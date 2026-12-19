@@ -1261,6 +1261,13 @@ struct Particle {
     // The 0x12 scale rate (x/y); zero while the generator's sec3 0x08 scale updater is off
     // (research/xim ParticleUpdaters.kt ScaleUpdater is the only integrator).
     scale_vel: Vec2,
+    // The z-axis scale, which only a 3-D weighted mesh reads. It carries the init z-scale plus
+    // the 0x11/0x10 variance draws and the 0x12 rate, as the reference's element does.
+    scale_z: f32,
+    // The spawn-time z scale, seeding the life-progress z track.
+    scale_z_seed: f32,
+    // The 0x12 z rate, integrated with the x/y rate.
+    scale_z_vel: f32,
     // Euler radians, seeded from the generator's 0x09 rotation and turned by its spin
     // (CYyGenerator.cpp CYyGenerator::ElemIdle case 0x05 integrates the 0x0B rate per frame).
     rotation: Vec3,
@@ -4145,6 +4152,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
             }
         }
         p.scale += p.scale_vel * frames;
+        p.scale_z += p.scale_z_vel * frames;
         p.rotation += p.spin * frames;
         let progress = (p.age_frames / p.life_frames).clamp(0.0, 1.0);
         for (axis, track) in g.tracks.rotation.iter().enumerate() {
@@ -4160,6 +4168,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         if g.def.scale_updater {
             if let Some(accel) = g.def.scale_accel {
                 p.scale_vel += Vec2::new(accel[0], accel[1]) * frames;
+                p.scale_z_vel += accel[2] * frames;
             }
         }
         // sec3 0x0C ColorTransformModifier: the transform itself drifts — floor(modifier ×
@@ -4427,6 +4436,54 @@ fn view_turned_offset(cam_rot: Quat, offset: Vec3) -> Vec3 {
     cam_rot * ((cam_rot * offset) * game_world_to_bevy)
 }
 
+/// The particle's spawn scale on x/y and z: the 0x0F base plus the 0x11 shared draw and the
+/// 0x10 per-axis draws (research/xim ParticleInitializers.kt; CYyGenerator.cpp ElemGenerate
+/// case 0x10 draws x, y and z). The z draw runs for a flat sprite too, keeping the draw stream.
+fn initial_scale(g: &mut LiveGenerator) -> (Vec2, f32) {
+    let mut scale = Vec2::new(g.def.init_scale[0], g.def.init_scale[1]);
+    let mut scale_z = g.def.init_scale[2];
+    if let Some(v) = g.def.single_scale_variance {
+        let draw = next_unit(&mut g.emit_rng) * v;
+        scale += Vec2::splat(draw);
+        scale_z += draw;
+    }
+    if let Some(var) = g.def.scale_variance {
+        scale += Vec2::new(
+            next_unit(&mut g.emit_rng) * var[0],
+            next_unit(&mut g.emit_rng) * var[1],
+        );
+        scale_z += next_unit(&mut g.emit_rng) * var[2];
+    }
+    (scale, scale_z)
+}
+
+/// The 0x12 scale rate on x/y and z plus the 0x13 per-axis variance draws; zero while the
+/// sec3 0x08 ScaleUpdater is off, so a rate without it stays inert. The variance draws run
+/// even without the updater, as the reference's transform velocity does.
+fn initial_scale_velocity(
+    g: &mut LiveGenerator,
+    random_velocity: Option<(TransformSlot, f32)>,
+) -> (Vec2, f32) {
+    let mut scale_vel = Vec2::ZERO;
+    let mut scale_z_vel = 0.0;
+    if let Some(rate) = g.def.scale_rate() {
+        scale_vel = Vec2::new(rate[0], rate[1]);
+        scale_z_vel = rate[2];
+        if let Some(var) = g.def.scale_velocity_variance {
+            scale_vel += Vec2::new(
+                (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[0],
+                (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[1],
+            );
+            scale_z_vel += (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[2];
+        }
+        if let Some((TransformSlot::Scale, draw)) = random_velocity {
+            scale_vel = Vec2::splat(draw);
+            scale_z_vel = draw;
+        }
+    }
+    (scale_vel, scale_z_vel)
+}
+
 fn emit(g: &mut LiveGenerator, life_frames: f32) {
     // A batched sheet element skips the 0x06 spread but keeps the 0x07 one (FFXiMain.dll
     // 30261102_0 ElemGenerate VA 0x10051EA4 and 0x10051F53); its sub-particles carry the rest.
@@ -4578,44 +4635,8 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         Some((TransformSlot::Rotation, draw)) if g.def.spin().is_some() => Vec3::splat(draw),
         _ => spin,
     };
-    // 0x11 SingleScaleVarianceInitializer: one [0, v) draw shared by every scale axis, on top
-    // of the 0x0F base (research/xim ParticleInitializers.kt — scale += posRand(v); retail's
-    // ElemGenerate case 0x11 adds a single ufrand to x, y and z).
-    let mut scale = Vec2::new(g.def.init_scale[0], g.def.init_scale[1]);
-    if let Some(v) = g.def.single_scale_variance {
-        scale += Vec2::splat(next_unit(&mut g.emit_rng) * v);
-    }
-    // 0x10 ScaleVarianceInitializer: a per-axis [0, v) draw on top of the 0x0F base; the z
-    // bound has no axis on the engine's 2D sprite (CYyGenerator.cpp
-    // CYyGenerator::ElemGenerate case 0x10 — field_EC.x/y/z += ufrand(payload)).
-    if let Some(var) = g.def.scale_variance {
-        scale += Vec2::new(
-            next_unit(&mut g.emit_rng) * var[0],
-            next_unit(&mut g.emit_rng) * var[1],
-        );
-    }
-    // 0x12 ScaleVelocitySetup: the per-frame growth the sec3 0x08 ScaleUpdater integrates
-    // (research/xim ParticleUpdaters.kt — scale += velocity × elapsedFrames); zero while the
-    // updater is off, so a rate without it stays inert.
-    // 0x13 VelocityVarianceSetup (scale): a uniform [-v, v] draw per axis on top of the
-    // 0x12 rate (research/xim ParticleInitializers.kt VelocityVarianceSetup — the
-    // allocationOffset binds it to the scale transform; retail's shared 0x03/0x0C/0x13 case
-    // adds frand(bounds) to the transform's velocity). The draw lands on the same transform
-    // velocity the sec3 0x08 ScaleUpdater integrates, so it is inert without the updater,
-    // as for 0x0C; the z bound has no axis on the engine's 2D sprite, as for 0x10.
-    let mut scale_vel = Vec2::ZERO;
-    if let Some(rate) = g.def.scale_rate() {
-        scale_vel = Vec2::new(rate[0], rate[1]);
-        if let Some(var) = g.def.scale_velocity_variance {
-            scale_vel += Vec2::new(
-                (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[0],
-                (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[1],
-            );
-        }
-        if let Some((TransformSlot::Scale, draw)) = random_velocity {
-            scale_vel = Vec2::splat(draw);
-        }
-    }
+    let (mut scale, scale_z) = initial_scale(g);
+    let (scale_vel, scale_z_vel) = initial_scale_velocity(g, random_velocity);
     // 0x17 ColorVarianceSetup: each rgb channel gains its bound times one [0, 1) draw, on top
     // of the 0x16 base (research/xim ParticleInitializers.kt ColorVarianceSetup — the shipped
     // alpha byte is always 0 and the engine's alpha comes from the 0x16 base / alpha track).
@@ -4710,6 +4731,9 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         scale,
         scale_seed: scale,
         scale_vel,
+        scale_z,
+        scale_z_seed: scale_z,
+        scale_z_vel,
         rotation,
         spin,
         negate_rotation_y,
@@ -4998,10 +5022,12 @@ pub fn sync_particle_meshes(
 struct ParticleDraw {
     flipbook_frame: usize,
     scale: Vec2,
-    // The armed time-of-day z-scale track's value. It replaces the init z-scale wherever the
-    // mesh keeps its depth axis (see `depth_scale`).
+    // The particle's z-axis scale (init z-scale plus the variance draws and the 0x12 rate).
+    scale_z: f32,
+    // The armed time-of-day z-scale track's value. It replaces the particle's z-scale wherever
+    // the mesh keeps its depth axis (see `depth_scale`).
     tod_scale_z: Option<f32>,
-    // The life-progress z-scale track's value, seeded from the init z-scale.
+    // The life-progress z-scale track's value, seeded from the particle's spawn-time z-scale.
     track_scale_z: Option<f32>,
     // Stage 1's F argument (TEXTUREFACTOR): the generator colour after the time-of-day,
     // day-of-week and moon-phase modulations, in raw byte/255 space.
@@ -5137,12 +5163,13 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     ParticleDraw {
         flipbook_frame,
         scale: Vec2::new(sx, sy),
+        scale_z: p.scale_z,
         tod_scale_z: tod_scale[2],
         track_scale_z: g
             .tracks
             .scale_z
             .as_ref()
-            .map(|t| t.sample_from(progress, Some(g.def.init_scale[2]))),
+            .map(|t| t.sample_from(progress, Some(p.scale_z_seed))),
         factor_rgb: rgb,
         factor_alpha,
         world,
@@ -5158,10 +5185,13 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
 fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
     if axial {
         axial_depth_scale(g, draw)
-    } else if g.orientation.is_some() || g.def.billboard == ParticleBillboard::Xz {
+    } else if g.orientation.is_some()
+        || g.def.billboard == ParticleBillboard::Xz
+        || g.def.mesh_kind == ParticleMeshKind::WeightedMesh
+    {
         draw.tod_scale_z
             .or(draw.track_scale_z)
-            .unwrap_or(g.def.init_scale[2])
+            .unwrap_or(draw.scale_z)
     } else {
         1.0
     }
@@ -5330,9 +5360,10 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
     }
     let spatial = |v: f32| quantized(v, MESH_KEY_SPATIAL_QUANTUM);
     let color = |v: f32| quantized(v, MESH_KEY_COLOR_QUANTUM);
+    let axial = is_axial_camera_billboard(g);
     MeshKey::Live {
         rot: cam.rot.to_array().map(spatial),
-        cam_pos: is_axial_camera_billboard(g).then(|| cam.pos.to_array().map(spatial)),
+        cam_pos: axial.then(|| cam.pos.to_array().map(spatial)),
         light: element_lit(&g.def).then(|| clock.element_light.key()),
         particles: g
             .particles
@@ -5349,7 +5380,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                         .map(|values| values.map(spatial)),
                     flipbook_frame: draw.flipbook_frame,
                     scale: [spatial(draw.scale.x), spatial(draw.scale.y)],
-                    scale_z: draw.tod_scale_z.map(spatial),
+                    scale_z: Some(spatial(depth_scale(g, axial, &draw))),
                     factor_rgb: draw.factor_rgb.to_array().map(color),
                     factor_alpha: color(draw.factor_alpha * m),
                     rotation: p.rotation.to_array().map(spatial),
@@ -5845,6 +5876,10 @@ fn linked_zone_mesh(
         LinkedMesh::D3m(d3m) => (sprite_template(d3m)?, Vec::new()),
         LinkedMesh::SpriteSheet(sheet) => {
             let frames = sprite_sheet_templates(sheet);
+            (frames.first().cloned()?, frames)
+        }
+        LinkedMesh::WeightedMesh(mesh) => {
+            let frames = weighted::templates(mesh);
             (frames.first().cloned()?, frames)
         }
         LinkedMesh::Mmb(mmb) => (mmb_sprite_template(mmb)?, Vec::new()),
@@ -8069,6 +8104,9 @@ mod tests {
                 scale: Vec2::ONE,
                 scale_seed: Vec2::ONE,
                 scale_vel: Vec2::ZERO,
+                scale_z: 1.0,
+                scale_z_seed: 1.0,
+                scale_z_vel: 0.0,
                 rotation: Vec3::ZERO,
                 spin: Vec3::ZERO,
                 negate_rotation_y: false,
@@ -8959,6 +8997,9 @@ mod tests {
             scale: Vec2::ONE,
             scale_seed: Vec2::ONE,
             scale_vel: Vec2::ZERO,
+            scale_z: 1.0,
+            scale_z_seed: 1.0,
+            scale_z_vel: 0.0,
             rotation: Vec3::ZERO,
             spin: Vec3::ZERO,
             negate_rotation_y: false,
@@ -9117,6 +9158,9 @@ mod tests {
                 scale: Vec2::ONE,
                 scale_seed: Vec2::ONE,
                 scale_vel: Vec2::ZERO,
+                scale_z: 1.0,
+                scale_z_seed: 1.0,
+                scale_z_vel: 0.0,
                 rotation: Vec3::ZERO,
                 spin: Vec3::ZERO,
                 negate_rotation_y: false,
@@ -10227,6 +10271,9 @@ mod tests {
             scale: Vec2::ONE,
             scale_seed: Vec2::ONE,
             scale_vel: Vec2::ZERO,
+            scale_z: 1.0,
+            scale_z_seed: 1.0,
+            scale_z_vel: 0.0,
             rotation: Vec3::ZERO,
             spin: Vec3::ZERO,
             negate_rotation_y: false,
@@ -11133,6 +11180,42 @@ mod tests {
         assert_eq!(z_at(&g, LIFE / 2.0), 7.0, "the time-of-day track wins");
     }
 
+    // A weighted-mesh element is a 3-D solid under a Movement billboard, so its depth axis
+    // takes the particle's z scale: the init z-scale plus the 0x10 z variance draw. The
+    // reference reports gyj2's fish at init 0.025 + a draw of the 0.005 bound.
+    #[test]
+    fn weighted_mesh_depth_takes_the_particle_z_scale() {
+        let mut d = def(30.0, 1.0, 1);
+        d.mesh_kind = ParticleMeshKind::WeightedMesh;
+        d.billboard = ParticleBillboard::Movement;
+        d.init_scale = [0.015, 0.015, 0.025];
+        d.scale_variance = Some([0.005, 0.005, 0.005]);
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        let p = &g.particles[0];
+        assert!(
+            (0.025..=0.030 + 1e-6).contains(&p.scale_z),
+            "z scale {}",
+            p.scale_z
+        );
+        let clock = CelestialClock::default();
+        let draw = particle_draw(&g, p, &clock);
+        assert_eq!(draw.scale_z, p.scale_z);
+        assert_eq!(
+            depth_scale(&g, is_axial_camera_billboard(&g), &draw),
+            p.scale_z
+        );
+
+        // A flat sprite keeps its depth at 1.0, so its mesh stays a billboard.
+        let mut flat = def(30.0, 1.0, 1);
+        flat.billboard = ParticleBillboard::Movement;
+        flat.init_scale = [0.015, 0.015, 0.025];
+        let mut g = live(flat, 1000.0);
+        advance(&mut g, 1.0);
+        let draw = particle_draw(&g, &g.particles[0], &clock);
+        assert_eq!(depth_scale(&g, is_axial_camera_billboard(&g), &draw), 1.0);
+    }
+
     // The cast-aura streaks gn10..gn12 (ROM/0/0.DAT neri) each pulse one colour channel
     // through kn12 between 0 and 0.5 while the other two hold the 0x16 base.
     #[test]
@@ -11750,6 +11833,9 @@ mod tests {
             scale: Vec2::splat(0.1),
             scale_seed: Vec2::splat(0.1),
             scale_vel: Vec2::ZERO,
+            scale_z: 1.0,
+            scale_z_seed: 1.0,
+            scale_z_vel: 0.0,
             rotation: Vec3::ZERO,
             spin: Vec3::ZERO,
             negate_rotation_y: false,
