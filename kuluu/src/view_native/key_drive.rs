@@ -54,6 +54,7 @@
 //!   {"query":"chat_log","since":N,"limit":N} read chat lines as seq, retail log mode and text
 //!   {"query":"config"} read the current value of every Config option by name
 //!   {"query":"recasts"} read spell and ability recast timers (id, remaining seconds) from the published scene
+//!   {"query":"routine_clock"} read the routine frames and host seconds of every update so far
 //!   {"menu_cursor_reset":true} put the top menu level's cursor on row 0
 //!
 //! `world_input` preserves raw scene fields. Its `session` object identifies app phase and published session stage.
@@ -70,6 +71,7 @@ mod distortion_draws;
 mod effect_draws;
 mod entities;
 mod event_state;
+mod failed_query;
 mod fog_range;
 mod input_injection;
 mod key_names;
@@ -79,6 +81,7 @@ mod model_draws;
 mod particle_census;
 mod recasts;
 mod resize;
+mod routine_clock;
 mod rumble;
 mod scene_reads;
 mod sun_screen;
@@ -351,6 +354,7 @@ impl KeyMsg {
                 "effect_draws" => Some(Self::Query(StateQuery::EffectDraws)),
                 "sun_screen" => Some(Self::Query(StateQuery::SunScreen)),
                 "clock_hold" => Some(Self::Query(StateQuery::ClockHold)),
+                "routine_clock" => Some(Self::Query(StateQuery::RoutineClock)),
                 "model_draws" => Some(Self::Query(StateQuery::ModelDraws)),
                 "transport_pose" => Some(Self::Query(StateQuery::TransportPose)),
                 "fog_range" => Some(Self::Query(StateQuery::FogRange)),
@@ -551,6 +555,7 @@ pub enum StateQuery {
     EffectDraws,
     SunScreen,
     ClockHold,
+    RoutineClock,
     ModelDraws,
     TransportPose,
     FogRange,
@@ -564,48 +569,6 @@ pub enum StateQuery {
         limit: usize,
     },
     Config,
-}
-
-fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::Value {
-    let mut response = match query {
-        StateQuery::Rumble(_) => serde_json::json!({"query":"rumble","events":[]}),
-        StateQuery::ChatSources => chat_sources_response(None),
-        StateQuery::ZoneLod(placement) => zone_lod::response(None, placement),
-        StateQuery::ParticleCensus { filter, elements } => {
-            particle_census::response(None, None, filter, elements)
-        }
-        StateQuery::DistortionDraws => distortion_draws::response(None),
-        StateQuery::EffectDraws => effect_draws::response(None, None),
-        StateQuery::SunScreen => sun_screen::response(None, None),
-        StateQuery::ClockHold => clock_hold::response(None),
-        StateQuery::ModelDraws => model_draws::unavailable(),
-        StateQuery::TransportPose => transport_pose::unavailable(),
-        StateQuery::FogRange => fog_range::unavailable(),
-        StateQuery::MenuStack => menu_stack::response(None, None, false, None, None),
-        StateQuery::UnityInfo => unity_info::response(None, None, None),
-        StateQuery::Recasts => recasts::response(None, 0),
-        StateQuery::Entities => entities::response(None),
-        StateQuery::EventState => event_state::response(None, None),
-        StateQuery::ChatLog { since, limit } => chat_log::response(
-            None,
-            None,
-            chat_log::Toasts {
-                lines: &[],
-                pushed: 0,
-            },
-            since,
-            limit,
-        ),
-        StateQuery::Config => config::response(None),
-        StateQuery::WorldInput => {
-            let mut response = world_input_response(None, None, None, None, None);
-            response["source"] = serde_json::Value::Null;
-            response["selected_entity_status"] = serde_json::Value::Null;
-            response
-        }
-    };
-    response["status"] = serde_json::Value::String(status.into());
-    response
 }
 
 #[cfg(test)]
@@ -632,7 +595,7 @@ async fn queued_state_query_response(
     let (reply, receiver) = tokio::sync::oneshot::channel();
     {
         let Ok(mut queue) = queue.try_lock() else {
-            return failed_state_query_response(query, "queue_unavailable");
+            return failed_query::response(query, "queue_unavailable");
         };
         queue.push(match query {
             StateQuery::ChatSources => KeyMsg::ReadChatSources(reply),
@@ -657,13 +620,14 @@ async fn queued_state_query_response(
             }
             StateQuery::Config => KeyMsg::ReadScene(scene_reads::Read::Config, reply),
             StateQuery::ClockHold => KeyMsg::ReadScene(scene_reads::Read::ClockHold, reply),
+            StateQuery::RoutineClock => KeyMsg::ReadScene(scene_reads::Read::RoutineClock, reply),
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
         });
     }
     match tokio::time::timeout(timeout, receiver).await {
         Ok(Ok(response)) => response,
-        Ok(Err(_)) => failed_state_query_response(query, "cancelled"),
-        Err(_) => failed_state_query_response(query, "timeout"),
+        Ok(Err(_)) => failed_query::response(query, "cancelled"),
+        Err(_) => failed_query::response(query, "timeout"),
     }
 }
 
@@ -766,6 +730,7 @@ pub struct HostControlRequests<'w, 's> {
     view_fov: Option<Res<'w, kuluu_render::ViewFov>>,
     sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
     vana_clock: Option<Res<'w, kuluu_render::vana_time::VanaClock>>,
+    routine_clock: Option<Res<'w, kuluu_render::scheduler_runtime::RoutineClock>>,
     models: model_draws::Scene<'w, 's>,
     weather: Option<Res<'w, kuluu_render::weather::ZoneWeather>>,
     weather_transition: Option<Res<'w, kuluu_render::weather_transition::WeatherTransition>>,
@@ -884,7 +849,7 @@ pub fn key_drive_system(
                     trace.clear();
                 }
             } else {
-                let _ = reply.send(failed_state_query_response(
+                let _ = reply.send(failed_query::response(
                     StateQuery::Rumble(clear),
                     "unavailable",
                 ));

@@ -45,7 +45,10 @@ mod object_close;
 #[cfg(not(target_arch = "wasm32"))]
 pub use object_close::close_opened_objects;
 mod paced_clock;
-pub use paced_clock::PacedRoutineClock;
+pub use paced_clock::{
+    advance_routine_clock, routine_delta_secs, BaselineRoutineClockPlugin, PacedRoutineClock,
+    RoutineClock,
+};
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod caster_link_tests;
 #[cfg(test)]
@@ -1002,6 +1005,7 @@ pub struct CutsceneMotionDone {
 
 pub fn tick_active_schedulers(
     time: Res<Time>,
+    routine_clock: Option<Res<RoutineClock>>,
     mut q: Query<(Entity, &mut ActiveSchedulers)>,
     mut writer: MessageWriter<SchedulerStageEvent>,
     mut motion_done: MessageWriter<CutsceneMotionDone>,
@@ -1010,7 +1014,7 @@ pub fn tick_active_schedulers(
     #[cfg(not(target_arch = "wasm32"))] q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
     q_world: Query<&crate::components::WorldEntity>,
 ) {
-    let dt = time.delta_secs();
+    let dt = routine_delta_secs(&time, routine_clock.as_deref());
     for (entity, mut scheds) in &mut q {
         #[cfg(not(target_arch = "wasm32"))]
         let mut context = q_children

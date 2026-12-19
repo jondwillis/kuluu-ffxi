@@ -10565,6 +10565,15 @@
    "scenario": "Ice Elemental Blizzaga cast: eis3/ge34 distortion-model ring (screen-copy brightening disk) around the caster",
    "status": "matched",
    "reason": "Both clients draw a soft purple disk around the caster, fading to no change by about 0.11 frame widths, starting 3.65 s (reference) and 3.57 s (Kuluu) after send; impact flash at 4.82 s and 4.72 s. Brightening is of the same size (+20 to +35 per channel at mid radius)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "World zone routine clock: routine frames per second at divisor 2 (Bastok Markets)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.41",
+   "evidence": "reference pin baseline --timing, game 30261102_0, scripts/reference_routine_trace.py --wall, Surveyfour zone 235, MacBookPro 2026-12-19 (implement-2660-w47) vs Kuluu commit a823bfb0c (binary built before its rustfmt pass and the failed_query move; same behavior) target/debug/kuluu sha256 5cb32658..., --timing, key-drive routine_clock over 60 s, Surveyfoun zone 235; docs/world-routine-clock-rate-implement-2660-w47-20261219.json",
+   "reason": "Reference: published delta and routine step 2.0 in all 3071 frames, mean frame 34.25 ms, 58.40 routine frames/s; /heal res2 runs 29 frames in 0.989-0.996 s. Kuluu: 3532 routine frames in 60.04 s, 58.82 frames/s (0.7% faster); res2 length would be 0.986 s. Before, Kuluu ran routines at 60 frames/s of host time.",
+   "identity": "november"
   }
  ]
 }

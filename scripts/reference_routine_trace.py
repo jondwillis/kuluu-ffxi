@@ -9,7 +9,7 @@ When a routine is first seen, the listener lists the command offsets whose opcod
 trace can name the frame at which the routine's command pointer first reached or passed the damage
 callback. It uses only xi.memory reads, xi.events and xi.game entity reads.
 
-  reference_routine_trace.py --port 54301 install [--per-frame | --per-frame-all]
+  reference_routine_trace.py --port 54301 install [--per-frame | --per-frame-all] [--wall]
   reference_routine_trace.py --port 54301 read --out trace.jsonl   # drains the ring, appends
   reference_routine_trace.py --port 54301 remove
 """
@@ -55,11 +55,24 @@ if @PER_FRAME@ >= 1 then
   T.h2 = xi.events.on('text_in', function(e)
     if e.blocked then return end
     local txt = tostring(e.modified or e.data or '')
-    push({ f = T.frame, ev = 'text', mode = e.mode_modified or e.mode, text = string.sub(txt, 1, 48) })
+    -- Chat text carries game-encoded bytes that are not UTF-8; the control port's JSON rejects them.
+    txt = string.gsub(string.sub(txt, 1, 48), '[\128-\255]', '?')
+    push({ f = T.frame, ev = 'text', mode = e.mode_modified or e.mode, text = txt })
   end, '@NAME@.txt')
 end
 T.h1 = xi.events.on('frame', function()
   T.frame = T.frame + 1
+  if @WALL@ == 1 then
+    local g = rd(@GAME@)
+    local w = rd(@WALKER@)
+    local d = -1
+    local s = -1
+    if g ~= 0 then d = m.read_float(g + @FRAME_TICKS@) end
+    if w ~= 0 then s = m.read_float(w + @WALKER_STEP@) end
+    -- The control port's JSON drops the fraction of a number, so the clock words travel as text.
+    push({ f = T.frame, ev = 'clk', t = string.format('%.6f', xi.clock()),
+           d = string.format('%.4f', d), s = string.format('%.4f', s) })
+  end
   local mgr = rd(@TASKS@)
   if mgr == 0 then return end
   local task = rd(mgr + @TASK_HEAD@)
@@ -145,9 +158,20 @@ return out
 REMOVE = "local T = rawget(_G, '@NAME@') if T then T.remove() end return { removed = T ~= nil }"
 
 
-def install_code(pin, per_frame=0):
+# Read-only frame clock words of the same pinned build (docs/title-clip-duration-rule-implement-2660-w47-20261219.json).
+# The game global's +0x28 float is the published frame delta; the walker global's +0xEB0 float is
+# the step that a routine subtracts from its wait each update.
+FRAME_CLOCK = {"game": 0x10457AAC, "frame_ticks": 0x28, "walker": 0x1047D158, "walker_step": 0xEB0}
+
+
+def install_code(pin, per_frame=0, wall=False):
     subs = {
         "@PER_FRAME@": str(int(per_frame)),
+        "@WALL@": str(int(wall)),
+        "@GAME@": str(FRAME_CLOCK["game"]),
+        "@FRAME_TICKS@": str(FRAME_CLOCK["frame_ticks"]),
+        "@WALKER@": str(FRAME_CLOCK["walker"]),
+        "@WALKER_STEP@": str(FRAME_CLOCK["walker_step"]),
         "@NAME@": NAME,
         "@MAX_RING@": str(MAX_RING),
         "@TASKS@": str(pin["task_manager"]),
@@ -184,6 +208,8 @@ def main(argv=None):
                    help="also log each frame's elapsed for every ati? routine and dada ('el' records) and each chat line ('text' records)")
     p.add_argument("--per-frame-all", action="store_true",
                    help="like --per-frame, but log the elapsed of every routine each frame (spell trees: main, shwh, wash, tgt0, mdam)")
+    p.add_argument("--wall", action="store_true",
+                   help="also log each frame's xi.clock(), published frame delta and routine step as decimal text ('clk' records)")
     p = sub.add_parser("read")
     p.add_argument("--out", required=True, help="append records as JSON lines")
     sub.add_parser("remove")
@@ -192,7 +218,7 @@ def main(argv=None):
     if args.cmd == "install":
         pin = lookup_pin(read_stamp_commit(None, args.port), args.game_build)
         level = 2 if args.per_frame_all else int(args.per_frame)
-        print(json.dumps(ctl.lua(install_code(pin, level))))
+        print(json.dumps(ctl.lua(install_code(pin, level, args.wall))))
     elif args.cmd == "read":
         doc = ctl.lua(READ.replace("@NAME@", NAME))
         recs = doc.get("records") or []
