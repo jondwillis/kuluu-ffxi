@@ -704,12 +704,11 @@
   {
    "family": "transport",
    "scenario": "Runic Portal: Imperial Standing prompt waits for advance before the choice menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.42",
-   "evidence": "docs/transport-paired-observations-20261128.json case runic-portal; artifacts/survey-8409-f/cases/rp/02-azouph, rp/03-ref-advance",
+   "evidence": "docs/transport-paired-observations-20261128.json case runic-portal; artifacts/survey-8409-f/cases/rp/02-azouph, rp/03-ref-advance | MacBookPro 2026-12-18 implement-2660-w7 Kuluu ad56e2f682e5c4666f981bd55524322dfc307ae0927b7e3808e1431bd6c5266e (fc9299264, includes 676e690c2), xi-trial shared server, --menu-profile baseline --timing, char Shadenative; frames build/implement-2660-w7/rp/01-talk_kuluu.png, 02-azouph_kuluu.png, 03-advance_kuluu.png.",
    "identity": "november",
-   "reason": "Reference shows the 'Proceed?' message with an advance arrow and opens the menu after one Enter; Kuluu opens the menu with the message.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu check implement-2660-w7 2026-12-18: Runic Portal event 101 with runic_portal bit 2 and 400 Imperial Standing shows 'You currently have 400 credits of Imperial Standing..' and 'It will cost 200 credits to travel to your destination. Proceed?' with an advance arrow and no menu; one Enter opens 'Spend Imperial Standing?' with 'No, cancel.' focused and 'Yes, proceed.'. Matches recorded reference frames rp/02-azouph/r.png and rp/03-ref-advance/r.png."
   },
   {
    "family": "transport",
@@ -742,12 +741,11 @@
   {
    "family": "transport",
    "scenario": "Unity Concord: confirm closes the menu before the warp effect",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.43",
-   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/14-teleport/early.png",
+   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/14-teleport/early.png | MacBookPro 2026-12-18 implement-2660-w7 Kuluu ad56e2f682e5c4666f981bd55524322dfc307ae0927b7e3808e1431bd6c5266e (fc9299264, includes 519cd2db1), xi-trial shared server, --menu-profile baseline --timing, char Shadenative; frames build/implement-2660-w7/un/01-talk_kuluu.png .. 08-warp_kuluu.png.",
    "identity": "november",
-   "reason": "Reference removes 'Teleport anyway?' at once; Kuluu keeps it drawn 2-3 s while the warp plays.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu check implement-2660-w7 2026-12-18: Enter on 'Yes, please.' in 'Teleport anyway?' removes the menu by 0.388 s after the key (frame 07-after-enter_kuluu.png shows no menu and the warning line in chat), matching recorded reference r-00.png at 0.385 s. The warp plays and arrives in South Gustaberg (zone 107) at (-450, 38.75, -149) with 150 to 50 accolades."
   },
   {
    "family": "transport",
