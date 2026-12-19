@@ -299,6 +299,8 @@ pub(crate) fn ffxi_to_bevy_basis() -> Quat {
 #[derive(Clone)]
 struct NamedTexture {
     name: String,
+    /// The chunk is the actor's own environment-reflection texture (chunk name `evev`).
+    is_evev: bool,
     texture: DecodedTexture,
 }
 
@@ -531,7 +533,10 @@ fn prepare_actor_parts(
                 tint: crate::skinned_ffxi_material::t_factor_tint(
                     buffer.render_properties.t_factor,
                 ),
-                texture_alpha_test: !default_reflection_covers_alpha(&buffer.render_properties),
+                texture_alpha_test: !reflection_covers_alpha(
+                    &buffer.render_properties,
+                    loaded.textures.iter().any(|t| t.is_evev),
+                ),
                 ambient_from_material: !buffer.has_vertex_color,
                 light_multiplier: buffer.render_properties.ambient_multiplier,
                 joint_aabbs: skel_joint_bounds(buffer, joint_count),
@@ -849,7 +854,11 @@ fn collect_textures(node: &ChunkNode<'_>, out: &mut Vec<NamedTexture>) {
     if ChunkKind::from_u8(node.chunk.kind) == Some(ChunkKind::Img) {
         if let Ok(texture) = decode_texture(node.chunk.data) {
             let name = full_texture_name(node.chunk.data);
-            out.push(NamedTexture { name, texture });
+            out.push(NamedTexture {
+                name,
+                texture,
+                is_evev: node.chunk.name == *b"evev",
+            });
         }
     }
     for child in &node.children {
@@ -1600,10 +1609,14 @@ struct BuiltGroup {
     model_slot: Option<u8>,
 }
 
-fn default_reflection_covers_alpha(properties: &ffxi_dat::skel_mesh::RenderProperties) -> bool {
-    // The default reflection cube adds alpha above the actor cutoff, even over transparent base texels.
-    // Preserve that coverage while reflection colour remains unimplemented. Custom selectors need separate evidence.
-    properties.specular_highlight_enabled && properties.flag2 == 0 && properties.flag3 == 0
+/// A block with a custom selector and an actor `evev` texture, or any non-zero spec_enabled,
+/// adds reflection alpha on top of the base alpha, so the cutout test does not apply.
+fn reflection_covers_alpha(
+    properties: &ffxi_dat::skel_mesh::RenderProperties,
+    actor_has_evev: bool,
+) -> bool {
+    let custom_selector = properties.flag2 != 0 || properties.flag3 != 0;
+    (custom_selector && actor_has_evev) || properties.specular_highlight_enabled
 }
 
 fn clamp_joint(idx: u16, joint_count: usize) -> u32 {
@@ -8432,12 +8445,36 @@ mod actor_texture_tests {
                 instance.texture_alpha_test
             })
             .collect();
-        assert_eq!(policy, [0.0, 1.0, 1.0]);
+        assert_eq!(policy, [0.0, 1.0, 0.0]);
         assert_eq!(
             cache.len(),
             1,
             "baseline sections share one opaque material"
         );
+    }
+
+    fn reflection_props(
+        spec_enabled_nonzero: bool,
+        flag2: u8,
+    ) -> ffxi_dat::skel_mesh::RenderProperties {
+        ffxi_dat::skel_mesh::RenderProperties {
+            specular_highlight_enabled: spec_enabled_nonzero,
+            flag2,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn non_unit_spec_enabled_selects_default_reflection_and_covers_alpha() {
+        assert!(reflection_covers_alpha(&reflection_props(true, 0), false));
+        assert!(!reflection_covers_alpha(&reflection_props(false, 0), false));
+    }
+
+    #[test]
+    fn custom_selector_covers_alpha_only_with_actor_evev() {
+        assert!(reflection_covers_alpha(&reflection_props(false, 1), true));
+        assert!(!reflection_covers_alpha(&reflection_props(false, 1), false));
+        assert!(reflection_covers_alpha(&reflection_props(true, 1), false));
     }
 
     fn tex(width: u32, height: u32) -> DecodedTexture {
@@ -8494,6 +8531,7 @@ mod actor_texture_tests {
     fn prepared_actor_retains_no_decoded_texture_bytes() {
         let mut loaded = synth_loaded(vec![NamedTexture {
             name: "nsxxxxxxtexture1".to_string(),
+            is_evev: false,
             texture: tex(2, 2),
         }]);
         let (names, images) = split_actor_textures(
@@ -8517,10 +8555,12 @@ mod actor_texture_tests {
             vec![
                 NamedTexture {
                     name: "first".to_string(),
+                    is_evev: false,
                     texture: tex(2, 2),
                 },
                 NamedTexture {
                     name: "second".to_string(),
+                    is_evev: false,
                     texture: tex(4, 1),
                 },
             ],
