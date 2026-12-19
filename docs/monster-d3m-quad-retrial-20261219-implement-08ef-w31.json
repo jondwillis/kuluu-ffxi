@@ -1,0 +1,63 @@
+{
+ "date": "2026-12-19",
+ "beads": ["kuluu-next-fk50.127", "kuluu-next-fk50.124", "kuluu-next-fk50.123", "kuluu-next-fk50.122", "kuluu-next-w7r7.7"],
+ "observer": "implement-08ef-w31",
+ "scope": "Re-trial of four extra-quad rows found by survey-67d9 and survey-131d on Kuluu e73dae38 (2026-12-06), before 1b517065, 964a13a8c and 39e2f4ed0. Three monster cases no longer reproduce. The Pashhow light column still showed a hard-edged base glow; it is fixed here.",
+ "setup": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "server": "synthetic_provider.py local slot 0 (ports 57431,57430,57001,57002), lazy; monsters staged with !spawnmob and !exec, so the behaviour is not LSB-produced",
+  "accounts": "xssvnat1111 (Surveynat, charid 10) and xssvref1111 (Surveyref, charid 9) from synthetic_provider.py local 0 creds",
+  "kuluu_monster_checks": "target/debug/kuluu built from main 86a42d5c6 with no change (sha256 not recorded), --graphics-profile saved, key-drive 58004",
+  "kuluu_pashhow_check": "target/debug/kuluu sha256 40596c5a9809aba0, main 86a42d5c6 plus the depth-shift change in kuluu-render/src/ffxi_particle_material.rs, --graphics-profile saved, key-drive 59567, KULUU_PARTICLE_DRAW_FILTER_FILE set to 'all'",
+  "reference": "--reference-root reference/xi-on-anything (pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2), baseline profile, game 30261102_0, control port 54790 (Pashhow only); the monster cases use the stored halves",
+  "stored_reference_halves": {
+   "fk50.127": "build/survey-67d9-p131/monoceros/{idle,chase,damage,death}/ref (docs/monster-family-abyssea-vunkerl-paired-observations-20261206-survey-67d9-p131.json)",
+   "fk50.124": "build/survey-67d9-p130/qutrub/{idle,chase,damage,death}/ref (docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json)",
+   "fk50.123 and fk50.122": "build/survey-67d9-p127/wasp_nest/{idle,chase,damage,death}/ref (docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json)"
+  },
+  "capture": "capture_keydrive.py at 2 fps (4 fps for the nest death); pair_drive.py capture for the live Pashhow pairs. Frames stay in build/implement-08ef-w31 (git-ignored)."
+ },
+ "trials": [
+  {
+   "bead": "kuluu-next-fk50.127",
+   "scenario": "Abyssea - Vunkerl (217) Karkadann 17666502, player at (-434,-48,-350), mob 9 yalms ahead: idle, chase, melee, death (14 s)",
+   "result": "No black rectangle in any phase. Same horned beast, pose and death fall as the stored reference. Body still lying at 14 s; the reference body is gone between 13 and 14 s of 16 s.",
+   "frames": "build/implement-08ef-w31/kark_idle2, kark_chase, kark_death; sheet kark_sheet.jpg; reference sheet ref_monoceros.jpg",
+   "score": "matched"
+  },
+  {
+   "bead": "kuluu-next-fk50.124",
+   "scenario": "Abyssea - Tahrongi (45) Manananggal 16961938, player at (-24,44.46,-678), mob 6 yalms ahead: idle, chase, melee, death (12 s)",
+   "result": "No half-disc under the mob at idle, chase, melee or death. Corpse lying at 12 s, as in the stored reference through 16 s.",
+   "frames": "build/implement-08ef-w31/qut_idle, qut_chase, qut_death; sheet qut_sheet.jpg; reference sheet ref_qutrub.jpg",
+   "score": "matched; the dense 28 s corpse-fade row keeps status different because the 18 to 22 s corpse window was not captured"
+  },
+  {
+   "bead": "kuluu-next-fk50.123",
+   "scenario": "Ceizak Battlegrounds (261) Wasp_Nest 17846604 (model 2781), player at (431,0.45,178) heading 110, nest at (427,0.45,179): idle and approach",
+   "result": "No gradient rectangle behind the nest at idle or approach. The nest made no visible attack, so melee was not compared.",
+   "frames": "build/implement-08ef-w31/nest_idle, nest_chase; sheet nest_chase_sheet.jpg"
+  },
+  {
+   "bead": "kuluu-next-fk50.122",
+   "scenario": "Same nest, killed with setUnkillable(false), setHP(0); 48 frames at 4 fps (12 s)",
+   "result": "Removal timing matches: Kuluu nest stands to about 1.75 s, bursts 1.75 to 2.5 s, is gone from 2.5 s, and a brown dust puff fades by about 5 s with only the nameplate left. Reference: stands to about 2 s, burst about 0.6 s, gone from the burst, puff to about 5.3 s. Difference: the Kuluu burst is long yellow spikes across most of a 640 px crop; the reference burst is compact (about 150 px) with small shards.",
+   "frames": "build/implement-08ef-w31/nest_death (timestamps.json); sheets nest_death_sheet.jpg, kn_sheet.jpg; reference sheet refnest_sheet.jpg",
+   "score": "different (needs-fix): death burst spike size; the quad and the standing corpse are gone"
+  },
+  {
+   "bead": "kuluu-next-w7r7.7",
+   "scenario": "Pashhow Marshlands (109) Ethereal Junction 17224358 (model 2447, DAT 52742 /kira/junc) at (281.2,24.22,-51.89); both players at !pos 283 24.2 -50 109, camera turned right 0.5 s; Vana'diel 1:43 (before) and 8:26 (after)",
+   "before": "Kuluu draws the base glow with a hard straight lower edge and a dark band below it; the reference glow is soft (build/implement-08ef-w31/pashpair/t3_*.png, crop2.jpg).",
+   "cause": "A KULUU_PARTICLE_DRAW_FILTER_FILE bisection isolated junc/pou2: an additive camera billboard at ground level with op 0x30 sort offset -1.5 and no op 0x72. Kuluu used the offset only for draw order, so the terrain cut the lower half of the sprite. Reference census (reference_particle_census.py --id pou2) and Kuluu census both show pou2 running with 2 live elements at the same origin.",
+   "fix": "kuluu-render FfxiParticleMaterial::for_def moves the depth of every element with a negative op 0x30 or 0x72 offset toward the camera, as for the lamp halos (b3314a2ec) and the Potion star (b0c6aa43e). The screen position does not move.",
+   "after": "Paired live frame fix1: the hard edge is gone; base glow, dark disc and swirl rings agree with the reference in shape and proportion (build/implement-08ef-w31/pashpair/fix1_*.png, pairfix.jpg, cropfix.jpg).",
+   "score": "matched"
+  }
+ ],
+ "not_checked": [
+  "Buburimu Peninsula dusk ground slab row (kuluu-next-w7r7.7): not re-trialled.",
+  "Other op 0x30 negative-offset users (for example gl -0.01, gin2 -1) now also take the depth shift; not compared."
+ ],
+ "unit_test": "kuluu-render ffxi_particle_material::tests::a_negative_op_0x30_offset_alone_pulls_any_element_toward_the_camera"
+}

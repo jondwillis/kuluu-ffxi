@@ -55,10 +55,11 @@ fn particle_depth_bias() -> DepthBiasState {
     }
 }
 
-/// How far a lamp halo sprite's depth moves toward the camera. The generator's op 0x30 value is
-/// negative for a halo (-0.4 on the San d'Oria gate lamps), and the reference draws the sprite
-/// with that offset in its projection, so a wall nearer than the sprite plane does not cut the
-/// glow at the plane's intersection with the wall. The screen position does not move.
+/// How far an element's depth moves toward the camera. Op 0x30 and op 0x72 write the same
+/// offset, and the reference draws the element with it in its projection. With a negative
+/// offset, a wall or the ground nearer than the sprite plane does not cut the sprite along
+/// its intersection: the gate lamp halos (-0.4), the Potion star (-1.0) and the Pashhow
+/// Ethereal Junction base glow pou2 (-1.5). The screen position does not move.
 pub(crate) fn halo_depth_shift(def: &ParticleGeneratorDef) -> f32 {
     -def.sort_offset
 }
@@ -227,12 +228,10 @@ impl FfxiParticleMaterial {
             // frame to frame and dance under/over one another as the camera moves.
             material.sort_bias = crate::element_sort::pinned_order_bias(dat_offset);
         }
-        if crate::particle_sim::is_lamp_halo_def(def)
-            || (def.projection_bias.is_some() && def.sort_offset < 0.0)
-        {
-            // A lamp halo, or an element with a negative projection bias (sec2 0x72, the
-            // item-use star), draws nearer the camera than its origin. A wall or a body around
-            // the origin then does not cut it.
+        if crate::particle_sim::is_lamp_halo_def(def) || def.sort_offset < 0.0 {
+            // A lamp halo, or any element with a negative op 0x30 or 0x72 offset, draws nearer
+            // the camera than its origin. A wall, the ground or a body around the origin then
+            // does not cut it.
             material.data.depth.x = halo_depth_shift(def);
         }
         if crate::particle_sim::d3m_untextured_alpha_2x(def, path) {
@@ -515,11 +514,30 @@ mod tests {
         };
         let m = FfxiParticleMaterial::for_def(&biased, None, 0, D3mDrawPath::D3m);
         assert_eq!(m.data.depth.x, 1.0);
+    }
+
+    // The Pashhow Ethereal Junction base glow pou2 is a camera billboard at ground level with
+    // op 0x30 -1.5 and no op 0x72. The shift keeps the ground from cutting its lower half.
+    #[test]
+    fn a_negative_op_0x30_offset_alone_pulls_any_element_toward_the_camera() {
         let sort_only = ParticleGeneratorDef {
-            sort_offset: -1.0,
+            sort_offset: -1.5,
             ..Default::default()
         };
         let m = FfxiParticleMaterial::for_def(&sort_only, None, 0, D3mDrawPath::D3m);
+        assert_eq!(m.data.depth.x, 1.5);
+        let later = ParticleGeneratorDef {
+            sort_offset: 2.0,
+            ..Default::default()
+        };
+        let m = FfxiParticleMaterial::for_def(&later, None, 0, D3mDrawPath::D3m);
+        assert_eq!(m.data.depth.x, 0.0);
+        let m = FfxiParticleMaterial::for_def(
+            &ParticleGeneratorDef::default(),
+            None,
+            0,
+            D3mDrawPath::D3m,
+        );
         assert_eq!(m.data.depth.x, 0.0);
     }
 
