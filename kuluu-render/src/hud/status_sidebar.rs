@@ -70,77 +70,21 @@ pub struct StatusSidebarModel {
     pub master_highlight: bool,
 }
 
-/// "Lv 2 Monk", or both jobs in short form when a support job is set. The
-/// support job form is not observed in the reference.
-pub(crate) fn job_line(jobs: Option<crate::snapshot::SelfJobs>) -> String {
-    let Some(jobs) = jobs else {
-        return "Lv —".to_string();
-    };
-    let main = super::status_panel::job_abbrev(jobs.main);
-    if jobs.sub != 0 {
-        format!(
-            "{main}{} / {}{}",
-            jobs.main_level,
-            super::status_panel::job_abbrev(jobs.sub),
-            jobs.sub_level
-        )
-    } else {
-        format!(
-            "Lv {} {}",
-            jobs.main_level,
-            ffxi_vocab::job_names::lookup(jobs.main.into()).unwrap_or(&main)
-        )
-    }
-}
-
-/// The sidebar's main and support job lines, each 'Lv99 Blue Mage', as the
-/// reference shows them (kuluu-next-u0c9). The level is right-aligned in two
-/// places, which also gives 'Lv 2 Monk'.
-fn sidebar_job_text(
-    jobs: Option<crate::snapshot::SelfJobs>,
-    text: &super::status_text::StatusText,
-) -> (String, String) {
-    let Some(jobs) = jobs else {
-        return ("Lv —".to_string(), String::new());
-    };
-    let line = |job: u8, level: u8| {
-        let abbrev = super::status_panel::job_abbrev(job);
-        let name = text.job_name(job).unwrap_or(&abbrev);
-        format!("Lv{level:>2} {name}")
-    };
-    let main = line(jobs.main, jobs.main_level);
-    let sub = if jobs.sub == 0 {
-        String::new()
-    } else {
-        line(jobs.sub, jobs.sub_level)
-    };
-    (main, sub)
-}
-
 pub fn status_sidebar_model(
     snap: &kuluu_snapshot::SceneSnapshot,
     text: &super::status_text::StatusText,
 ) -> StatusSidebarModel {
-    let me = crate::snapshot::resolve_self(&snap.party, snap.self_char_id);
+    let summary = super::character_summary::character_summary(snap, text);
     let jobs = crate::snapshot::self_jobs(snap);
-    let (job, sub_job) = sidebar_job_text(jobs, text);
+    let me = crate::snapshot::resolve_self(&snap.party, snap.self_char_id);
     let stats = snap.stats.as_ref();
-    let name = me
-        .and_then(|me| me.name.clone())
-        .or_else(|| snap.char_name.clone())
-        .unwrap_or_else(|| "—".to_string());
     let of_max = |now: Option<u32>, max: Option<u32>| match (now, max) {
         (Some(now), Some(max)) => format!("{now}/{max}"),
         (Some(now), None) => now.to_string(),
         _ => "—".to_string(),
     };
-    let item_level = match stats.map(|stats| stats.item_level) {
-        Some(level) if level > 0 => level.to_string(),
-        _ => "---".to_string(),
-    };
-    let su_level = stats.map_or(0, |stats| stats.su_level);
     let mut lines: [(&'static str, String); VALUE_LINES] = Default::default();
-    lines[0] = ("ILv", format!("{item_level}/ Su {su_level}"));
+    lines[0] = ("ILv", summary.item_level_value());
     lines[1] = (
         "HP",
         of_max(me.map(|me| me.hp), stats.map(|stats| stats.hp_max)),
@@ -202,9 +146,9 @@ pub fn status_sidebar_model(
         master,
         master_fill,
         master_highlight,
-        name,
-        job,
-        sub_job,
+        name: summary.name,
+        job: summary.job,
+        sub_job: summary.sub_job,
         lines,
         level: jobs.map_or_else(
             || "Level —".to_string(),

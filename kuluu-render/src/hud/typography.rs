@@ -174,8 +174,8 @@ fn apply_role_fonts(
         use equipment_screen::EquipRole;
         let source = match role.0 {
             EquipRole::StatusName => &named,
+            EquipRole::StatusJob | EquipRole::StatusSubJob => &menu_face,
             EquipRole::StatusTitle
-            | EquipRole::StatusJob
             | EquipRole::StatusVital(_)
             | EquipRole::StatusILvl
             | EquipRole::StatusAttr(_)

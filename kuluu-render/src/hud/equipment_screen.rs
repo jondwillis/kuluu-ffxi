@@ -100,6 +100,7 @@ pub(super) enum EquipRole {
     StatusTitle,
     StatusName,
     StatusJob,
+    StatusSubJob,
     StatusVital(usize),
     StatusILvl,
     StatusAttr(usize),
@@ -318,7 +319,8 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                     .with_children(|status| {
                         spawn_text(status, EquipRole::StatusTitle, 11.0, theme::MUTED);
                         spawn_text(status, EquipRole::StatusName, 11.0, theme::TITLE);
-                        spawn_text(status, EquipRole::StatusJob, 10.0, theme::TEXT);
+                        spawn_text(status, EquipRole::StatusJob, 10.0, theme::PANEL_HIGHLIGHT);
+                        spawn_text(status, EquipRole::StatusSubJob, 10.0, theme::TEXT);
                         spawn_text(status, EquipRole::StatusILvl, 11.0, theme::TEXT);
                         for i in 0..3 {
                             spawn_text(status, EquipRole::StatusVital(i), 11.0, theme::TEXT);
@@ -723,7 +725,11 @@ fn update_grid_cell_art(
 }
 
 fn spawn_text(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: Color) {
-    style::spawn_text(p, EquipText(role), size, color).insert((
+    let mut entity = style::spawn_text(p, EquipText(role), size, color);
+    if matches!(role, EquipRole::StatusJob | EquipRole::StatusSubJob) {
+        entity.insert(super::typography::MenuLabelFace);
+    }
+    entity.insert((
         bevy::text::LineHeight::Px(size + 2.0),
         TextLayout {
             justify: if matches!(role, EquipRole::StatusTitle | EquipRole::StorageTitle) {
@@ -913,6 +919,7 @@ fn prepare_equipment_list(
 fn update_equipment_screen(
     mode: Res<InputMode>,
     state: Res<SceneState>,
+    status_text: Option<Res<super::status_text::StatusText>>,
     dynamic: Res<crate::hud::menu::DynamicMenu>,
     order: Res<EquipmentItemOrder>,
     dat_root: Res<ItemDatRoot>,
@@ -1077,9 +1084,15 @@ fn update_equipment_screen(
         };
     }
 
+    let fallback = super::status_text::StatusText::default();
+    let summary = super::character_summary::character_summary(
+        snap,
+        status_text.as_deref().unwrap_or(&fallback),
+    );
     for (tag, mut text, mut ti, mut color, mut node) in text_q.iter_mut() {
         let (mut want, mut want_color, visible) = role_value(
             tag.0,
+            &summary,
             snap,
             me,
             selected_slot,
@@ -1192,6 +1205,7 @@ fn update_equipment_screen(
 #[allow(clippy::too_many_arguments)]
 fn role_value(
     role: EquipRole,
+    summary: &super::character_summary::CharacterSummary,
     snap: &kuluu_snapshot::SceneSnapshot,
     me: Option<&kuluu_snapshot::PartyMember>,
     selected_slot: EquipmentIndex,
@@ -1215,17 +1229,12 @@ fn role_value(
     };
     match role {
         EquipRole::StatusTitle => ("Status".to_string(), theme::MUTED, true),
-        EquipRole::StatusName => (
-            me.and_then(|m| m.name.clone())
-                .or_else(|| snap.char_name.clone())
-                .unwrap_or_else(|| "—".to_string()),
-            theme::TITLE,
-            true,
-        ),
-        EquipRole::StatusJob => (
-            job_line(crate::snapshot::self_jobs(snap)),
+        EquipRole::StatusName => (summary.name.clone(), theme::TITLE, true),
+        EquipRole::StatusJob => (summary.job.clone(), theme::PANEL_HIGHLIGHT, true),
+        EquipRole::StatusSubJob => (
+            summary.sub_job.clone(),
             theme::TEXT,
-            true,
+            !summary.sub_job.is_empty(),
         ),
         EquipRole::StatusVital(index) => {
             let value = match (index, me, snap.stats.as_ref()) {
@@ -1238,13 +1247,7 @@ fn role_value(
             };
             (value, theme::TEXT, true)
         }
-        EquipRole::StatusILvl => {
-            let s = match snap.stats.as_ref().filter(|s| s.item_level > 0) {
-                Some(st) => format!("ILv {:>3}", st.item_level),
-                None => "ILv  —".to_string(),
-            };
-            (s, theme::MUTED, true)
-        }
+        EquipRole::StatusILvl => (summary.item_level_line(), theme::TEXT, true),
         EquipRole::StatusAttr(i) => {
             let name = status_panel::PRIMARY_ATTRS.get(i).copied().unwrap_or("");
             let s = match (attr(i), snap.stats.as_ref()) {
@@ -1388,8 +1391,6 @@ fn equipment_storage_rows(
         .collect()
 }
 
-use super::status_sidebar::job_line;
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1424,8 +1425,11 @@ mod tests {
             },
         ];
         let color = |snapshot: &kuluu_snapshot::SceneSnapshot, index| {
+            let summary =
+                crate::hud::character_summary::character_summary(snapshot, &Default::default());
             role_value(
                 EquipRole::StorageRow(index),
+                &summary,
                 snapshot,
                 None,
                 EquipmentIndex::Main,
@@ -1530,6 +1534,85 @@ mod tests {
                 .display,
             Display::None
         );
+    }
+
+    #[test]
+    fn sidebar_identity_shows_job_lines_and_item_level_like_the_status_sidebar() {
+        use kuluu_snapshot::{CharStats, CliStatusJobContext};
+        let mut snapshot = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(7),
+            stats: Some(CharStats::default()),
+            ..Default::default()
+        };
+        snapshot.party.push(kuluu_snapshot::PartyMember {
+            id: 7,
+            act_index: 0,
+            name: Some("Surveywtor".into()),
+            hp: 1439,
+            mp: 229,
+            tp: 0,
+            hp_pct: 100,
+            mp_pct: 100,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            in_mog_house: false,
+        });
+        snapshot.received_clistatus_jobs = Some(CliStatusJobContext {
+            main_job: 17,
+            main_level: 99,
+            sub_job: 3,
+            sub_level: 49,
+        });
+        let value = |snapshot: &kuluu_snapshot::SceneSnapshot, role| {
+            let summary =
+                crate::hud::character_summary::character_summary(snapshot, &Default::default());
+            role_value(
+                role,
+                &summary,
+                snapshot,
+                snapshot.party.first(),
+                EquipmentIndex::Main,
+                false,
+                "",
+                &[],
+                &[],
+                0,
+                0,
+            )
+        };
+        let (job, job_color, _) = value(&snapshot, EquipRole::StatusJob);
+        assert_eq!(job, "Lv99 Corsair");
+        assert_eq!(job_color, theme::PANEL_HIGHLIGHT);
+        let (sub_job, _, sub_visible) = value(&snapshot, EquipRole::StatusSubJob);
+        assert_eq!(sub_job, "Lv49 White Mage");
+        assert!(sub_visible);
+        let (item_level, _, _) = value(&snapshot, EquipRole::StatusILvl);
+        assert_eq!(item_level, "ILv ---/ Su 0");
+
+        snapshot.received_clistatus_jobs = Some(CliStatusJobContext {
+            main_job: 3,
+            main_level: 99,
+            sub_job: 0,
+            sub_level: 0,
+        });
+        snapshot.stats = Some(CharStats {
+            item_level: 119,
+            su_level: 5,
+            ..Default::default()
+        });
+        let (job, _, _) = value(&snapshot, EquipRole::StatusJob);
+        assert_eq!(job, "Lv99 White Mage");
+        let (sub_job, _, sub_visible) = value(&snapshot, EquipRole::StatusSubJob);
+        assert_eq!(sub_job, "");
+        assert!(!sub_visible);
+        let (item_level, _, _) = value(&snapshot, EquipRole::StatusILvl);
+        assert_eq!(item_level, "ILv 119/ Su 5");
     }
 
     #[test]
