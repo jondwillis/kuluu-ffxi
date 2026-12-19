@@ -68,6 +68,34 @@ impl StandingCameraLocator {
     }
 }
 
+/// Skeleton reference slot the actor-contact size reads (retail locator 44).
+pub const CONTACT_SIZE_LOCATOR: usize = 44;
+
+/// Factor from the xz length of locator 44 to the contact size.
+pub const CONTACT_SIZE_FACTOR: f32 = 0.8;
+
+/// An actor's body-contact size: 0.8 times the xz length of its skeleton's locator 44,
+/// scaled with the model. Two actors block each other when their distance is below the sum
+/// of their sizes. Absent for a skeleton without that locator.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
+pub struct ContactSizeLocator {
+    pub size: Option<f32>,
+}
+
+impl ContactSizeLocator {
+    pub fn from_skeleton(skeleton: &ffxi_dat::skel::Skeleton, model_scale: f32) -> Self {
+        let size = skeleton
+            .reference_at(CONTACT_SIZE_LOCATOR)
+            .filter(|_| model_scale.is_finite() && model_scale > 0.0)
+            .map(|r| {
+                let [x, _, z] = r.position_offset;
+                x.hypot(z) * model_scale * CONTACT_SIZE_FACTOR
+            })
+            .filter(|size| size.is_finite());
+        Self { size }
+    }
+}
+
 /// Skeletons whose nameplate hangs on a joint, not on the above-head reference.
 ///
 /// Observed once, on the Mhaura Laughing Bison sign (NPC DAT 2615, kuluu-next-fk50.110): the
@@ -1388,6 +1416,61 @@ pub fn process_entity_look_changes(q_changed: Query<(&WorldEntity, &LookComp), C
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn contact_size_is_point_eight_of_locator_44_xz_length() {
+        use ffxi_dat::skel::{JointReference, Skeleton};
+        let mut skeleton = Skeleton {
+            id: ffxi_dat::datid::DatId::from_str("test"),
+            joints: Vec::new(),
+            references: Vec::new(),
+            bounding_boxes: Vec::new(),
+            look_at_limits: Vec::new(),
+        };
+        assert_eq!(ContactSizeLocator::from_skeleton(&skeleton, 1.0).size, None);
+        skeleton.references = vec![
+            JointReference {
+                index: 0,
+                rotation: [0.0; 3],
+                position_offset: [3.0, -9.0, 4.0],
+            };
+            CONTACT_SIZE_LOCATOR + 1
+        ];
+        let size =
+            |skeleton: &Skeleton, scale| ContactSizeLocator::from_skeleton(skeleton, scale).size;
+        assert!(
+            (size(&skeleton, 1.0).unwrap() - 4.0).abs() < 1e-6,
+            "0.8 x hypot(3,4)"
+        );
+        assert!((size(&skeleton, 0.5).unwrap() - 2.0).abs() < 1e-6);
+        assert_eq!(size(&skeleton, 0.0), None);
+        skeleton.references[CONTACT_SIZE_LOCATOR].position_offset[0] = f32::NAN;
+        assert_eq!(size(&skeleton, 1.0), None);
+    }
+
+    /// Retail HumeM skeleton (ROM/27/82.DAT): the contact size comes from its authored
+    /// locator 44, not from the 0.4 sweep radius.
+    #[test]
+    fn real_dat_hume_contact_size_comes_from_locator_44() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(loc) = root.resolve(ffxi_dat::file_ids::HUME_M_SKELETON_FILE) else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(loc.path_under(&root)) else {
+            return;
+        };
+        let dir = ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes);
+        let Some(skeleton) = dir.collect_skeletons().into_iter().next() else {
+            return;
+        };
+        let size = ContactSizeLocator::from_skeleton(&skeleton, 1.0)
+            .size
+            .expect("HumeM carries locator 44");
+        eprintln!("HUME_CONTACT_SIZE {size}");
+        assert!(size > 0.05 && size < 1.0, "contact size {size}");
+    }
 
     #[test]
     fn standing_camera_locator_preserves_authored_height_and_rejects_unknown_shapes() {

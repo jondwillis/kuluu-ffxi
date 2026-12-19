@@ -3555,6 +3555,7 @@ pub fn spawn_live_actor(
     commands.entity(wire_entity).insert((
         crate::scene::NameplateLocator::from_skeleton(&prepared.loaded.skeleton, scale),
         crate::scene::StandingCameraLocator::from_skeleton(&prepared.loaded.skeleton, scale),
+        crate::scene::ContactSizeLocator::from_skeleton(&prepared.loaded.skeleton, scale),
     ));
     let facing_dir = 0.0;
 

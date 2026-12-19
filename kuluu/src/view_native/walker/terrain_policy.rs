@@ -125,6 +125,7 @@ pub fn step(
     if !geometry_ready {
         let actor_blocked = super::step::contact_blocks(
             &obstacles.mobs,
+            obstacles.self_size,
             Vec2::new(x + dx, -y - dy),
             dt,
             &mut state.contact,
@@ -182,6 +183,7 @@ pub fn step(
                 let projected = Vec2::new(from.x + requested.x, from.z + requested.z);
                 let blocked = super::step::contact_blocks(
                     &obstacles.mobs,
+                    obstacles.self_size,
                     projected,
                     super::reference_motion::FRAME_SECONDS as f32,
                     contact,

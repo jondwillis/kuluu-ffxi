@@ -27,6 +27,7 @@ use ffxi_dat::zone_interaction::ZoneInteraction;
 use ffxi_proto::decode::animation;
 use kuluu_render::{
     components::{IsSelf, WorldEntity},
+    scene::ContactSizeLocator,
     zone_doors::{DoorPose, ZoneDoorLeaf, ZoneDoors},
 };
 use kuluu_snapshot::{Entity as WireEntity, EntityLook};
@@ -137,6 +138,8 @@ pub struct ObstacleSet {
     pub doors: Vec<DoorObstacle>,
     /// Mobs that body-block this tick: circle-vs-circle in xz.
     pub mobs: Vec<MobObstacle>,
+    /// The local actor's contact size from its locator 44; `None` until its skeleton loads.
+    pub self_size: Option<f32>,
 }
 
 /// An enabled door's solid geometry.
@@ -274,9 +277,11 @@ pub fn rebuild_obstacles_system(
             Option<&Children>,
             &Transform,
             &MobBlockRadius,
+            Option<&ContactSizeLocator>,
         ),
         Without<IsSelf>,
     >,
+    self_q: Query<&ContactSizeLocator, With<IsSelf>>,
     children_q: Query<&Children>,
     mesh_vis: Query<&InheritedVisibility, With<Mesh3d>>,
     policy: Res<ActorBlockPolicy>,
@@ -363,7 +368,7 @@ pub fn rebuild_obstacles_system(
             dead_ids.insert(e.id);
         }
     }
-    for (_ent, we, kids, t, r) in mob_q.iter() {
+    for (_ent, we, kids, t, r, size) in mob_q.iter() {
         if dead_ids.contains(&we.id) {
             continue;
         }
@@ -379,9 +384,10 @@ pub fn rebuild_obstacles_system(
         mobs.push(MobObstacle {
             id: we.id,
             center: Vec2::new(t.translation.x, t.translation.z),
-            radius: r.radius,
+            radius: size.and_then(|s| s.size).unwrap_or(r.radius),
         });
     }
+    set.self_size = self_q.iter().next().and_then(|s| s.size);
 
     set.doors = doors;
     set.mobs = mobs;
@@ -549,6 +555,30 @@ pub(crate) mod tests {
             pos += Vec2::new(result.dx, result.dy);
         }
         (pos - center).dot(outward)
+    }
+
+    #[test]
+    fn locator_contact_size_replaces_the_mesh_bound_and_feeds_self_size() {
+        let mut app = app_with_mobs(vec![snap_entity(8, Some(50))]);
+        spawn_drawn_mob(app.world_mut(), 8, Vec2::new(4.0, 0.0));
+        let mob = app
+            .world_mut()
+            .query::<(bevy::prelude::Entity, &WorldEntity)>()
+            .iter(app.world())
+            .next()
+            .map(|(e, _)| e)
+            .unwrap();
+        app.world_mut()
+            .entity_mut(mob)
+            .insert(ContactSizeLocator { size: Some(0.3) });
+        app.world_mut()
+            .spawn((IsSelf, ContactSizeLocator { size: Some(0.45) }));
+
+        app.update();
+
+        let set = app.world().resource::<ObstacleSet>();
+        assert_eq!(set.mobs[0].radius, 0.3);
+        assert_eq!(set.self_size, Some(0.45));
     }
 
     #[test]
