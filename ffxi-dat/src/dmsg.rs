@@ -759,6 +759,10 @@ impl StringDat {
                         prompt = Some(DialogPrompt::Manual);
                         text_since_prompt = false;
                         i += 4;
+                    } else if auto_code_has_operand(kind) {
+                        // The operand byte may be 0, which would end the walk.
+                        text_since_prompt |= kind != AUTO_CAPITALIZE;
+                        i += 3;
                     } else {
                         i += 2; // other 7F codes (emote slots, gender choice)
                     }
@@ -794,6 +798,14 @@ impl StringDat {
             Some(prompt) => prompt,
         })
     }
+}
+
+/// True for a `0x7F` code that carries one operand byte, as the decoder reads it.
+fn auto_code_has_operand(kind: u8) -> bool {
+    matches!(
+        kind,
+        AUTO_CAPITALIZE | AUTO_PADDED_NUM | AUTO_PLURAL | AUTO_GIL
+    ) || AUTO_DATE_FIELDS.iter().any(|(k, _)| *k == kind)
 }
 
 /// The `num[]` slots `text` substitutes. Reads the rendered markers, so the mask
@@ -1305,6 +1317,36 @@ mod tests {
 
         // Out of range: None.
         assert_eq!(dat.prompt(1), None);
+    }
+
+    /// Mog Cowboy zone 100 entry 8328 reads `7F 92 00 [brand/brands], pardner.`
+    /// then `7F 31`. The plural operand is 0; it is not the end of the text, so
+    /// the manual prompt after it governs and the frame waits for a key press.
+    #[test]
+    fn a_zero_operand_after_a_plural_marker_does_not_hide_the_prompt() {
+        let entry = [
+            b'b',
+            b'o',
+            b'v',
+            b'i',
+            b'n',
+            b'e',
+            b' ',
+            CC_AUTO,
+            AUTO_PLURAL,
+            0x00,
+            b'[',
+            b'a',
+            b'/',
+            b'b',
+            b']',
+            b'.',
+            CC_AUTO,
+            0x31,
+            0x00,
+        ];
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
     }
 
     /// Decodes the real zone-230 event-503 narration line to clean text — no
