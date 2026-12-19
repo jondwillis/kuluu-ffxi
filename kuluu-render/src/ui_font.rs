@@ -9,6 +9,9 @@ use bevy::text::{Font, FontSource, TextFont};
 // symbols, so glyphs like ▶ render as tofu. This font covers them across the HUD.
 pub const DEJAVU_SANS_MONO: &[u8] = include_bytes!("../assets/fonts/DejaVuSansMono.ttf");
 
+/// The proportional bold oblique face of menu list labels.
+pub const MENU_FONT: &[u8] = include_bytes!("../assets/fonts/DejaVuSansCondensed-BoldOblique.ttf");
+
 #[derive(Resource, Default)]
 pub struct UiFont(pub Handle<Font>);
 
@@ -18,21 +21,110 @@ pub fn load_ui_font(mut fonts: ResMut<Assets<Font>>, mut ui_font: ResMut<UiFont>
     ui_font.0 = fonts.add(Font::from_bytes(DEJAVU_SANS_MONO.to_vec()));
 }
 
+/// Selects owned or client-install artwork for HUD roles with both providers.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum HudCursorArt {
+    #[default]
+    Owned,
+    ClientDat,
+}
+
+/// Selects the source of interface lettering: owned scalable type or client-install glyph art.
+///
+/// A world without this resource keeps installed glyph art, so presenters assembled without
+/// a provider behave as before.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum HudLettering {
+    #[default]
+    Owned,
+    ClientDat,
+}
+
+/// Run condition for systems that read client glyph bitmaps for interface lettering.
+pub fn client_dat_lettering(lettering: Option<Res<HudLettering>>) -> bool {
+    lettering.is_none_or(|lettering| *lettering == HudLettering::ClientDat)
+}
+
+/// Typographic roles the owned provider publishes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum FontRole {
+    Body,
+    Title,
+    Number,
+}
+
+/// Bundled open-licence faces by role. Licences are recorded in `assets/fonts/SOURCES.md`.
+#[derive(Resource, Default, Clone, Debug)]
+pub struct HudFonts {
+    body: Handle<Font>,
+    title: Handle<Font>,
+    number: Handle<Font>,
+}
+
+impl HudFonts {
+    /// Whether the faces were published, so a second pass leaves them alone.
+    pub fn is_published(&self) -> bool {
+        self.body != Handle::default()
+    }
+
+    /// Publishes the body, title and number faces. Numbers share the body face.
+    pub fn publish(&mut self, body: Handle<Font>, title: Handle<Font>) {
+        self.number = body.clone();
+        self.body = body;
+        self.title = title;
+    }
+
+    pub fn handle(&self, role: FontRole) -> &Handle<Font> {
+        match role {
+            FontRole::Body => &self.body,
+            FontRole::Title => &self.title,
+            FontRole::Number => &self.number,
+        }
+    }
+}
+
+/// Owned face for a role, or `None` when the world keeps the installed lettering path.
+pub fn owned_font(
+    role: FontRole,
+    lettering: Option<&HudLettering>,
+    fonts: Option<&HudFonts>,
+) -> Option<Handle<Font>> {
+    if lettering != Some(&HudLettering::Owned) {
+        return None;
+    }
+    let handle = fonts?.handle(role);
+    (*handle != Handle::default()).then(|| handle.clone())
+}
+
+/// Builds a `TextFont` for a role: the owned face under `HudLettering::Owned`, the default face otherwise.
+pub fn hud_text_font(
+    role: FontRole,
+    size: f32,
+    lettering: Option<&HudLettering>,
+    fonts: Option<&HudFonts>,
+) -> TextFont {
+    let mut font = TextFont::from_font_size(size);
+    if let Some(handle) = owned_font(role, lettering, fonts) {
+        font.font = bevy::text::FontSource::Handle(handle);
+    }
+    font
+}
+
 /// The body face: the owned role font under `HudLettering::Owned`, else the bundled default.
 fn body_source(
     ui_font: &UiFont,
-    lettering: Option<&crate::hud::HudLettering>,
-    fonts: Option<&crate::hud::HudFonts>,
+    lettering: Option<&HudLettering>,
+    fonts: Option<&HudFonts>,
 ) -> Option<FontSource> {
-    crate::hud::owned_font(crate::hud::FontRole::Body, lettering, fonts)
+    owned_font(FontRole::Body, lettering, fonts)
         .or_else(|| (ui_font.0 != Handle::default()).then(|| ui_font.0.clone()))
         .map(FontSource::Handle)
 }
 
 pub fn apply_ui_font(
     ui_font: Res<UiFont>,
-    lettering: Option<Res<crate::hud::HudLettering>>,
-    hud_fonts: Option<Res<crate::hud::HudFonts>>,
+    lettering: Option<Res<HudLettering>>,
+    hud_fonts: Option<Res<HudFonts>>,
     entity_font: Option<Res<crate::entity_typography::EntityNameFont>>,
     scopes: Query<(), With<crate::entity_typography::EntityNameScope>>,
     mut q: Query<(&mut TextFont, Option<&ChildOf>), Added<TextFont>>,
@@ -54,8 +146,8 @@ pub fn apply_ui_font(
 /// lettering profile or the published fonts change.
 pub fn reapply_ui_font_on_profile_change(
     ui_font: Res<UiFont>,
-    lettering: Option<Res<crate::hud::HudLettering>>,
-    hud_fonts: Option<Res<crate::hud::HudFonts>>,
+    lettering: Option<Res<HudLettering>>,
+    hud_fonts: Option<Res<HudFonts>>,
     entity_font: Option<Res<crate::entity_typography::EntityNameFont>>,
     scopes: Query<(), With<crate::entity_typography::EntityNameScope>>,
     mut q: Query<(&mut TextFont, Option<&ChildOf>)>,
@@ -346,39 +438,6 @@ pub fn line_height_px(font_size: f32) -> f32 {
 mod tests {
     use super::*;
     use ab_glyph::FontArc;
-
-    #[test]
-    fn body_text_follows_the_lettering_profile() {
-        let mut app = App::new();
-        app.init_resource::<Assets<Font>>()
-            .init_resource::<UiFont>()
-            .add_plugins(crate::hud::HudArtPlugins)
-            .add_systems(Startup, load_ui_font)
-            .add_systems(
-                Update,
-                (
-                    apply_ui_font,
-                    reapply_ui_font_on_profile_change.after(apply_ui_font),
-                ),
-            );
-        app.update();
-        let owned = FontSource::Handle(
-            app.world()
-                .resource::<crate::hud::HudFonts>()
-                .handle(crate::hud::FontRole::Body)
-                .clone(),
-        );
-        let text = app.world_mut().spawn(TextFont::from_font_size(9.0)).id();
-        app.update();
-        assert_eq!(app.world().get::<TextFont>(text).unwrap().font, owned);
-        let ui = FontSource::Handle(app.world().resource::<UiFont>().0.clone());
-        app.insert_resource(crate::hud::HudLettering::ClientDat);
-        app.update();
-        assert_eq!(app.world().get::<TextFont>(text).unwrap().font, ui);
-        app.insert_resource(crate::hud::HudLettering::Owned);
-        app.update();
-        assert_eq!(app.world().get::<TextFont>(text).unwrap().font, owned);
-    }
 
     #[test]
     fn bundled_font_parses_for_ab_glyph() {

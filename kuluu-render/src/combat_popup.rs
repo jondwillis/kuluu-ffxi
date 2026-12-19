@@ -40,7 +40,6 @@ use crate::camera::{nameplate_anchor, OperatorCamera};
 use crate::chat_filter::ChatFilterPolicy;
 use crate::components::{InGameEntity, MountedRider, WorldEntity};
 use crate::damage_display::{DamageDisplayPolicy, DamageDisplayPolicyPlugin};
-use crate::hud::style::Length;
 use crate::nameplate_billboard::{
     legibility_scale_for_view_depth, scale_for_view_depth, NameplateLettering,
 };
@@ -48,6 +47,7 @@ use crate::nameplate_final_pass::FinalPassQuad;
 use crate::scene::NameplateLocator;
 use crate::scheduler_runtime::{tick_active_schedulers, SchedulerStageEvent};
 use crate::snapshot::{EventLog, SceneState};
+use crate::ui_style::Length;
 
 /// The reference's animation clock: the popup keyframes are game frames at 30 fps.
 const FRAME_RATE: f32 = 30.0;
@@ -193,7 +193,7 @@ struct CombatPopupFont(FontArc);
 impl Default for CombatPopupFont {
     fn default() -> Self {
         Self(
-            FontArc::try_from_slice(crate::hud::typography::MENU_FONT)
+            FontArc::try_from_slice(crate::ui_font::MENU_FONT)
                 .expect("bundled menu font must parse"),
         )
     }

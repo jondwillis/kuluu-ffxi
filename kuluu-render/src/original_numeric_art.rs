@@ -23,7 +23,7 @@ impl Plugin for OriginalNumericArtPlugin {
         app.init_resource::<OriginalNumericArt>().add_systems(
             Update,
             prepare_art
-                .run_if(crate::hud::client_dat_lettering)
+                .run_if(crate::ui_font::client_dat_lettering)
                 .in_set(OriginalNumericArtSet),
         );
     }
@@ -320,7 +320,7 @@ mod tests {
             return;
         };
         let root = Arc::new(root);
-        let ready = |lettering: crate::hud::HudLettering| {
+        let ready = |lettering: crate::ui_font::HudLettering| {
             let mut app = App::new();
             app.add_plugins(OriginalNumericArtPlugin)
                 .insert_resource(lettering)
@@ -334,8 +334,8 @@ mod tests {
                 images,
             )
         };
-        assert_eq!(ready(crate::hud::HudLettering::Owned), (false, 0));
-        assert!(ready(crate::hud::HudLettering::ClientDat).0);
+        assert_eq!(ready(crate::ui_font::HudLettering::Owned), (false, 0));
+        assert!(ready(crate::ui_font::HudLettering::ClientDat).0);
     }
 
     #[test]

@@ -2220,7 +2220,7 @@ fn refresh(
     ui: Option<Res<UiElementDatRoot>>,
     atlas: Option<ResMut<UiElementAtlas>>,
     images: Option<ResMut<Assets<Image>>>,
-    lettering: Option<Res<crate::hud::HudLettering>>,
+    lettering: Option<Res<crate::ui_font::HudLettering>>,
     mut state: ResMut<DefaultCatalogueArtState>,
     mut art: ResMut<CatalogueArt>,
 ) {
@@ -2233,7 +2233,7 @@ fn refresh(
         images: images.is_some(),
         owned_lettering: lettering
             .as_deref()
-            .is_some_and(|lettering| *lettering == crate::hud::HudLettering::Owned),
+            .is_some_and(|lettering| *lettering == crate::ui_font::HudLettering::Owned),
     };
     if !same_arc(state.command_source.as_ref(), sources.item.as_ref()) {
         state.command_icons = sources.item.as_ref().map(|root| {

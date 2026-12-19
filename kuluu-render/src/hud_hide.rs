@@ -2,7 +2,11 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 
-use crate::hud::layout::{HudLayoutNode, HudPlace};
+use crate::ui_layout::{HudLayoutNode, HudPlace};
+
+/// The compass and clock wrapper above the chat log.
+#[derive(Component)]
+pub struct CompassClockCluster;
 
 /// Independent HUD suppressors, OR-ed by [`apply_hud_hidden`]: the player's
 /// own screenshot toggle must survive a cutscene or a zone-line hold taking
@@ -122,7 +126,7 @@ mod tests {
 
     #[test]
     fn a_placed_surface_hides_and_an_exempt_one_beside_it_stays() {
-        use crate::hud::layout::{HudLayoutPlugin, HudRegion};
+        use crate::ui_layout::{HudLayoutPlugin, HudRegion};
 
         let mut app = test_app();
         app.add_plugins(HudLayoutPlugin::new(Startup));

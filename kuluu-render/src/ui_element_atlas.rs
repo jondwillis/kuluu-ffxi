@@ -664,10 +664,6 @@ impl Plugin for UiElementAtlasPlugin {
         embedded_asset!(app, "ui_alpha.wesl");
         app.init_resource::<UiElementDatRoot>()
             .init_resource::<UiElementAtlas>();
-        app.add_systems(
-            PostUpdate,
-            crate::hud::chrome::sync_alpha_body.after(crate::hud::chrome::sync_additive_body),
-        );
         if !app.is_plugin_added::<UiMaterialPlugin<UiAlphaMaterial>>() {
             app.add_plugins(UiMaterialPlugin::<UiAlphaMaterial>::default());
         }

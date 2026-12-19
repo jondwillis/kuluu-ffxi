@@ -62,7 +62,9 @@ pub mod item_screen;
 pub mod item_ui;
 pub mod key_item_detail;
 pub mod key_item_window;
-pub mod layout;
+#[cfg(test)]
+mod layout_features_tests;
+pub use crate::ui_layout as layout;
 pub mod link_menu;
 pub mod linkshell;
 pub mod list_view;
@@ -138,7 +140,7 @@ pub mod status_panel;
 pub mod status_ribbon;
 pub mod status_sidebar;
 pub mod status_text;
-pub mod style;
+pub use crate::ui_style as style;
 pub mod target_panel;
 pub mod trade;
 #[cfg(feature = "enhanced-treasure-list")]
@@ -409,7 +411,12 @@ impl Plugin for HudPlugin {
         );
         app.add_systems(
             PostUpdate,
-            chrome::sync_additive_body.after(bevy::ui::UiSystems::Layout),
+            (
+                chrome::sync_additive_body.after(bevy::ui::UiSystems::Layout),
+                chrome::sync_alpha_body
+                    .after(chrome::sync_additive_body)
+                    .run_if(resource_exists::<Assets<crate::ui_element_atlas::UiAlphaMaterial>>),
+            ),
         );
         app.init_resource::<mesh_debug::MeshHoverDebug>();
         app.init_resource::<stair_debug::StairDebugSnapshot>();

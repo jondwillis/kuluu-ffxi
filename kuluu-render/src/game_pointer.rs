@@ -10,8 +10,8 @@ use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
 use crate::cursor::{resolve_cursor_style_system, CursorStyle};
-use crate::hud::style::Length;
 use crate::mouse::MousePointer;
+use crate::ui_style::Length;
 
 /// What the game pointer sprite shows this frame.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
