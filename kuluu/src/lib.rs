@@ -32,6 +32,8 @@ pub mod padbinds_store;
 pub mod settings_backup;
 #[cfg(feature = "native-window")]
 pub mod style_lock_store;
+#[cfg(feature = "native-window")]
+pub mod view_zoom_store;
 
 /// The windowed viewer lives in the library (not the binary) so examples and
 /// integration tests can drive it headless, e.g. the walker's zz-field-walk.

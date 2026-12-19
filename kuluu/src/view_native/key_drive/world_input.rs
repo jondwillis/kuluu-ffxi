@@ -240,6 +240,11 @@ pub(super) fn full_reading(
             "pose_override".into(),
             super::camera_pose::pose_json(controls.pose.as_deref()),
         );
+        // Third-person view focal in reference focal units (350 default, 242..900).
+        camera.insert(
+            "view_focal".into(),
+            controls.view_fov.as_ref().map(|f| f.focal_length).into(),
+        );
     }
     let self_id = scene.and_then(|scene| scene.snapshot.self_char_id);
     reading["near_camera_fade"] = near_camera_fade_json(

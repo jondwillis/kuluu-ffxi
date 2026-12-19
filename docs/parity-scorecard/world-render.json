@@ -690,12 +690,11 @@
   {
    "family": "world-render",
    "scenario": "Default 3D view field of view at the same camera eye and bearing",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-ray3",
    "identity": "november",
-   "evidence": "docs/server-clock-world-paired-observations-20261201.json fov_difference; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7)",
-   "reason": "The reference frame is about 1.25x narrower (estimated vertical FOV 47-48 deg against Kuluu 57.5 deg), so fixed scenery is framed larger. The estimate is uncalibrated, and calibration is the Bead's first step. 2026-12-01 survey-e1c4 static research (docs/reference-camera-focal-research-20261201.md): the default focal 350 gives 57.50 deg in both clients; the narrower reference frame fits a saved zoom (config slot 0x49, focal about 436) that the reference restores at camera reset and Kuluu does not. Mechanism: kuluu-next-ray3; Matched-focal re-measure done (docs/camera-focal-zone291-paired-implement-08ef-w6-20261218.json): at focal 350 both clients frame alike at 960x720, 1280x720 and 1680x720; the reference restores focal 410 for charid 13 at each zone entry."
+   "evidence": "docs/server-clock-world-paired-observations-20261201.json fov_difference; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7) ; 2026-12-19 implement-08ef-w10 Kuluu check (Surveynat, charid 10): zoom to focal 596, !zone 231 and !zone 232 kept 596; after stop and relaunch with the stored view-zoom file the client logged in at 596 (world_input camera.view_focal). Default 350 for a character with no stored value. At equal focal Kuluu's projection equals the reference (docs/camera-focal-zone291-paired-implement-08ef-w6-20261218.json, goldens docs/trial-goldens/camera-focal350-*).",
+   "reason": "Resolved: Kuluu persists and restores the per-character focal (range 242..900, default 350) as the reference does; at equal focal the projections match exactly. Earlier text kept as history: The reference frame is about 1.25x narrower (estimated vertical FOV 47-48 deg against Kuluu 57.5 deg), so fixed scenery is framed larger. The estimate is uncalibrated, and calibration is the Bead's first step. 2026-12-01 survey-e1c4 static research (docs/reference-camera-focal-research-20261201.md): the default focal 350 gives 57.50 deg in both clients; the narrower reference frame fits a saved zoom (config slot 0x49, focal about 436) that the reference restores at camera reset and Kuluu does not. Mechanism: kuluu-next-ray3; Matched-focal re-measure done (docs/camera-focal-zone291-paired-implement-08ef-w6-20261218.json): at focal 350 both clients frame alike at 960x720, 1280x720 and 1680x720; the reference restores focal 410 for charid 13 at each zone entry."
   },
   {
    "family": "world-render",
@@ -18292,16 +18291,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Body lies down and goes in both and is gone by death6. The Synmob label sits behind the player name in the frame in both clients at 0 yalms, so no separate nameplate verdict is recorded for this model.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family ghos (model 368) (group 149): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same round brown husk body with spindly legs in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 4.17 s against 4.10 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
    "reason_class": null
   }
  ]

@@ -4,6 +4,16 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family ghos (model 368) (group 149): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same round brown husk body with spindly legs in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 4.17 s against 4.10 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family ghos (model 368) (group 149): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -9615,7 +9625,7 @@
    "bead": "kuluu-next-ray3",
    "reason_class": "needs-fix",
    "evidence": "docs/moon-phase-odd-steps-paired-observations-20261208.json; same pins",
-   "reason": "Reference disc centre is 32-40 px higher (about 3 degrees) than Kuluu at every step with equal readback pitch. It scales with the reference vertical focal 768.7 versus 657 (ratio 1.17), so the FOV row owns the fix; re-trial after kuluu-next-ray3 / fk50.90 land.",
+   "reason": "Reference disc centre is 32-40 px higher (about 3 degrees) than Kuluu at every step with equal readback pitch. It scales with the reference vertical focal 768.7 versus 657 (ratio 1.17), so the FOV row owns the fix; re-trial after kuluu-next-ray3 / fk50.90 land. 2026-12-19 implement-08ef-w10: Kuluu now keeps the third-person focal per character in its own view-zoom store and restores it at login and zone entry (kuluu-next-ray3, commit on branch implement-08ef-w10). Needs a paired trial at the restored focal (re-trial pass).",
    "family": "world-render",
    "identity": "november"
   },
@@ -9625,7 +9635,7 @@
    "bead": "kuluu-next-ray3",
    "reason_class": "needs-fix",
    "evidence": "docs/moon-phase-odd-steps-paired-observations-20261208.json; same pins",
-   "reason": "Reference disc is 62-72 px across and Kuluu 54-60 px at 1280x720 (Kuluu/reference 0.84-0.88), outside the 10 percent band. Same projection cause as the position row (focal 1.17x).",
+   "reason": "Reference disc is 62-72 px across and Kuluu 54-60 px at 1280x720 (Kuluu/reference 0.84-0.88), outside the 10 percent band. Same projection cause as the position row (focal 1.17x). 2026-12-19 implement-08ef-w10: Kuluu now keeps the third-person focal per character in its own view-zoom store and restores it at login and zone entry (kuluu-next-ray3, commit on branch implement-08ef-w10). Needs a paired trial at the restored focal (re-trial pass).",
    "family": "world-render",
    "identity": "november"
   },
