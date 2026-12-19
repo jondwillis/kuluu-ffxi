@@ -849,6 +849,13 @@ impl DialogSession {
                 }
             }
             ffxi_event::Park::Hold => {
+                // A participant that holds a 0x43 SendTag parks the root at
+                // its end while the tag is in flight. The reference waits for
+                // the server answer: zone 246 event 324 holds the root until
+                // the ack releases the storyline line.
+                if send_tag {
+                    return advance;
+                }
                 // The deadline sweep releases a hold that outlives its routine
                 // and the script continues - that is progress, and it changes
                 // the tuple. A tuple held past the longest pending-hold
@@ -8004,6 +8011,102 @@ pub(crate) mod tests {
         } = advance
         else {
             panic!("the acked tag must let event 451 end");
+        };
+        assert_eq!(end_para, 0);
+        assert!(error.is_none(), "{error:?}");
+    }
+
+    /// Zone 246 event 324 is the Port Jeuno Abyssea zone-in (real LSB script
+    /// behaviour). The zone-master block resolves to its wildcard END entry.
+    /// The participant block 0x010F6090 runs the storyline and sends two 0x43
+    /// tags before the line and the "Start Abyssea?" offer. The reference
+    /// waits for the server answer. A late answer must not trip the root's
+    /// Park::Hold watchdog (docs/synthetic-provider-paired-observations-
+    /// 20261201b.json, event 324 row).
+    #[test]
+    fn installed_port_jeuno_event_324_offers_abyssea_after_a_late_tag_ack() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: event offsets observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+        session.set_player_position(Default::default());
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: 246,
+            text_zone: 246,
+            unique_no: 0x17,
+            act_index: 0,
+            event_id: 324,
+            params: vec![],
+            npc_name: None,
+        };
+        assert!(session.begin(trigger).is_ok());
+        for _ in 0..64 {
+            if session.has_pending_tag() {
+                break;
+            }
+            assert!(matches!(session.tick(0.5), Advance::Waiting));
+        }
+        assert_eq!(
+            session.pending_tag(),
+            Some(ffxi_event::PendingTag::SendTag { end_para: 0 })
+        );
+        for _ in 0..3 {
+            session.age_liveness_for_test(std::time::Duration::from_secs(30));
+            assert!(matches!(session.tick(0.5), Advance::Waiting));
+        }
+        let mut advance = session.ack_server();
+        for _ in 0..64 {
+            if matches!(advance, Advance::Frame(_)) {
+                break;
+            }
+            assert!(
+                matches!(advance, Advance::Waiting),
+                "the acked tag must release the storyline line"
+            );
+            advance = session.tick(0.5);
+        }
+        let Advance::Frame(line) = advance else {
+            panic!("the storyline line should follow the ack");
+        };
+        let line_text = line.prompt.clone().unwrap_or_default();
+        assert!(
+            line_text.contains("You are now able to enjoy a new storyline, Abyssea."),
+            "{line_text:?}"
+        );
+        assert!(line.choices.is_empty(), "{:?}", line.choices);
+        assert!(matches!(session.advance(None), Advance::Waiting));
+        let Advance::Frame(offer) = session.tick(0.5) else {
+            panic!("the offer should follow the storyline line");
+        };
+        let offer_text = offer.prompt.clone().unwrap_or_default();
+        assert!(offer_text.contains("Start Abyssea?"), "{offer_text:?}");
+        assert_eq!(offer.choices, ["Yes (View cutscene).", "Maybe later."]);
+        let mut advance = session.advance(Some(1));
+        let mut ended = None;
+        for _ in 0..64 {
+            match advance {
+                Advance::Frame(frame) => {
+                    let text = frame.prompt.clone().unwrap_or_default();
+                    eprintln!("frame: {text:?} {:?}", frame.choices);
+                    advance = session.advance(None);
+                }
+                Advance::Ended {
+                    end_para, error, ..
+                } => {
+                    ended = Some((end_para, error));
+                    break;
+                }
+                Advance::Waiting => advance = session.tick(0.5),
+            }
+        }
+        let Some((end_para, error)) = ended else {
+            panic!("Maybe later should end event 324");
         };
         assert_eq!(end_para, 0);
         assert!(error.is_none(), "{error:?}");
