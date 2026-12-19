@@ -2029,19 +2029,28 @@
    "scenario": "Selbina sky band near the horizon is brighter in Kuluu at most Vana hours",
    "status": "different",
    "bead": "kuluu-next-fk50.109",
-   "evidence": "docs/selbina-exposure-capture-calibration-implement-08ef-w7-20261218.json | local slot 0 (synthetic provider, not LSB-produced behaviour), reference pin 4cb22de1 game 30261102_0 control capture, Kuluu worktree implement-08ef-w7 build key-drive capture, implement-08ef-w7 2026-12-18",
+   "evidence": "docs/zhayolm-sky-sheet-stage-table-paired-implement-08ef-w14-20261219.json | local slot 1 synthetic provider, pin 4cb22de1 game 30261102_0, reference pitch 0.24-0.25, Kuluu pitch -0.236, implement-08ef-w14 2026-12-19",
    "identity": "november",
-   "reason": "implement-08ef-w7 2026-12-18 paired check after the gamma dome blend: band x 0.66-0.88 y 0.55-0.70 Kuluu/reference 1.06 to 1.09 at 22, 03 and 13 (1.07 to 1.10 before); single 5 percent rows reach 1.15 just above the sea line. At 13:00 Kuluu red there (165) exceeds the horizon ring stored red (154), so a near-horizon additive layer carries the rest. Earlier: survey-f8a8-w90 1.11-1.27.",
+   "reason": "implement-08ef-w14 2026-12-19 at 12:58, reference pitch capped at 0.238 so the box sits nearer the sea line: sky 0.98, mid 1.04, horizon box x 0.66-0.88 y 0.55-0.70 1.15 (195.5 vs 225.7). Kuluu haze is whiter; the reference shows a darker translucent plane across the right of the horizon. Earlier: implement-08ef-w7 1.06-1.09 at pitch 0.313; survey-f8a8-w90 1.11-1.27.",
    "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm sky brightness at dawn and dusk (weather 1)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.109",
+   "evidence": "docs/zhayolm-sky-sheet-stage-table-paired-implement-08ef-w14-20261219.json | local slot 1 synthetic provider, pin 4cb22de1 game 30261102_0, reference pitch 0.24-0.25, Kuluu pitch -0.234, implement-08ef-w14 2026-12-19",
+   "identity": "november",
+   "reason": "implement-08ef-w14 paired after the ring time-of-day Y scale and the generator stage table for non-canopy sky sheets: sky band luma Kuluu/reference 0.94-1.02 at 23:13, 0.97-1.01 at 02:05, 1.03-1.06 at 04:59, 1.04-1.05 at 17:43, 0.91-1.03 at 18:00. The dusk hue residual is its own row."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount Zhayolm dusk sky hue (weather 1)",
    "status": "different",
    "bead": "kuluu-next-fk50.109",
-   "evidence": "docs/zhayolm-la-theine-sky-sheets-paired-implement-08ef-w13-20261219.json | local slot 1 synthetic provider, pin 4cb22de1 game 30261102_0, reference focal 386, Kuluu focal 380, implement-08ef-w13 2026-12-19",
+   "evidence": "docs/zhayolm-sky-sheet-stage-table-paired-implement-08ef-w14-20261219.json | local slot 1 synthetic provider, pin 4cb22de1 game 30261102_0, reference pitch 0.24-0.25, Kuluu pitch -0.234, implement-08ef-w14 2026-12-19",
    "identity": "november",
-   "reason": "After the set1 sky sheets were drawn: dawn 1.10-1.11 (was 1.25), 05:43-06:30 1.07-1.08, 17:41 1.08 with blue 1.27 (was 1.45), 17:59 luma 1.04 but neutral grey against red-brown (red 0.86, blue 1.26), night 00:50 1.13. Kuluu stays about 4 levels bright at night and dawn and lacks the dusk red.",
+   "reason": "At 17:43 the top band is reference RGB (51,44,35) and Kuluu (51,46,45): red matches, blue is about 10 levels high (1.29). The reference shows an orange glow above the ridge that Kuluu lacks, and Kuluu draws a dark smoke plume the reference does not. Sheet TEXTUREFACTORs match the reference; draw order (reference ring, wlt1, bkc1, bkc2) and the tss1 alpha op are unverified.",
    "reason_class": "needs-fix"
   },
   {
@@ -18281,16 +18290,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Same green raptor-like drake with an orange crest in both; at00, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.09 s against 2.03 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family wyve (model 319) (group 129): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Body lies down and goes in both and is gone by death6. The Synmob label sits behind the player name in the frame in both clients at 0 yalms, so no separate nameplate verdict is recorded for this model.",
    "reason_class": null
   }
  ]
