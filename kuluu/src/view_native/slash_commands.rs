@@ -6614,6 +6614,17 @@ pub(crate) mod tests {
         ));
     }
 
+    /// Solo, a bare command with no target prints the refusal line, not a
+    /// command error (re-observed in kuluu-next-f6s0.100).
+    #[test]
+    fn focustarget_bare_solo_refuses() {
+        use crate::view_native::focus_target::refused_feedback;
+        for party in [vec![], vec![named_member(1, "Selfy")]] {
+            let (change, feedback) = focus_parts(focus_line("/focustarget", &party, None, None));
+            assert_eq!((change, feedback), (None, refused_feedback()));
+        }
+    }
+
     /// With focus on, the reference disables it on a named command and keeps
     /// it on when a bare command has no target to use
     /// (docs/focustarget-search-paired-observations-20261201.json).
