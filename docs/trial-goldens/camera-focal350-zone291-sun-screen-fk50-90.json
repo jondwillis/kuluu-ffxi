@@ -1,0 +1,23 @@
+{
+ "name": "camera-focal350-zone291-sun-screen-fk50-90",
+ "specs": [
+  "sun_screen.x",
+  "sun_screen.y",
+  "sun_screen.on_screen",
+  "sun_screen.target_size_px"
+ ],
+ "loose": false,
+ "tol": 2.0,
+ "note": "zone 291 !pos -250 -85 430, eye (-247.085,-85.927,430.707) game, pitch up 0.1218 (eye floor), yaw 2.9038 (look-rot 118.3), standoff 3; reference focal set to 350 (vfov 57.50, aspect 1.6856); 1280x720. Zone-in restores saved focal 410 (kuluu-next-ray3). Sun position depends on Vana time (recorded about 16:39); check at that time with the clock held (clock_hold).",
+ "recorded_at": 1797646426,
+ "ref": {
+  "sun_screen.x": 666.28,
+  "sun_screen.y": 264.91,
+  "sun_screen.on_screen": true,
+  "sun_screen.target_size_px": [
+   1280,
+   720
+  ]
+ },
+ "ref_missing": []
+}

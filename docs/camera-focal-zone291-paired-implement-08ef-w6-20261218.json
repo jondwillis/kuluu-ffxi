@@ -1,0 +1,87 @@
+{
+ "title": "Camera projection, eye and framing at matched focal: zone 291 Reisenjima and Selbina dock, 1280x720, 960x720, 1680x720",
+ "beads": ["kuluu-next-fk50.115", "kuluu-next-fk50.90"],
+ "date": "2026-12-18",
+ "actor": "implement-08ef-w6",
+ "identities": {
+  "reference": "reference/xi-on-anything pin 4cb22de, baseline profile, game install 30261102_0, 15 FPS, Surveythrr (charid 13, race 1 size 1)",
+  "kuluu": "target/idx-pool-1/debug/kuluu built from main e15e09714 (sha256 prefix 68973b43f71a4736), menu profile baseline, keyboard Standard, 15 FPS, Surveythrn (charid 14, race 1 size 1)",
+  "server": "shared xi-trial LSB, Vana time natural (16:00 to 18:20)",
+  "frames": "host-local build/implement-08ef-w6/cap/ in the implement-08ef-w6 worktree (A to I, *_ref.png and *_kuluu.png); not in Git"
+ },
+ "method": {
+  "reference_projection": "control-port lua reads the D3D view (transform state 2) and projection (state 3) matrices; focal = m22*192, vfov = 2*atan(1/m22), effective aspect = m22/m11. The live focal is read and written at the camera manager focal field through xi.memory.",
+  "reference_eye": "eye = -t * R^T from the view matrix; also the FFXI_MOTIONLOG row (game coordinates, y down)",
+  "kuluu_eye": "key-drive world_input camera: view_translation (Bevy, y up, z = -game z), chase_pitch, chase_distance",
+  "screen_projection": "pair_drive state --path sun_screen: both clients project the same sun direction to window pixels, so the pixel pair checks the whole projection (focal and aspect)"
+ },
+ "saved_zoom": {
+  "finding": "The reference restores a per-character saved zoom focal (config slot 0x49, USER/<hex charid>/cnf.dat offset 0xF4) at every zone entry. A live write of the focal does not persist across a zone change. Kuluu starts at the default focal 350 (restore tracked by kuluu-next-ray3).",
+  "cnf_dat_focal_by_charid_hex": {"6": 242, "7": 242, "9": 278, "c": 314, "d": 410, "14": 422, "others": 350},
+  "live_checks": [
+   "Selbina zone-in: reference focal 410 (vfov 50.19 deg, m11 1.26684, m22 2.13542, effective aspect 1.6856, near 0.1)",
+   "zone 291 zone-in after the live focal was set to 350: reference focal 410 again",
+   "three reference relaunches: cnf.dat offset 0xF4 stayed 0x19a (410) for charid 13"
+  ],
+  "p35_character": "survey-67d9-p35 used Shadecheck (charid 7), saved focal 242"
+ },
+ "observations": {
+  "A_zone291_down_d4_ref410_k350": {
+   "reference": {"focal": 410, "eye_game": [-246.0306, -87.1789, 430.5017], "pitch_down": 0.2217},
+   "kuluu": {"focal": 350, "eye_bevy": [-246.0316, 87.1727, -430.5013], "chase_pitch": 0.2152},
+   "frame": "reference character about 1.17x taller than Kuluu, equal to 410/350"
+  },
+  "B_zone291_down_d4_ref350_k350": {
+   "reference": {"focal": 350, "vfov_deg": 57.4957},
+   "frame": "character head about y 258 and feet about y 545 in both; ridge and horizon rows equal"
+  },
+  "C_zone291_up_d3_ref350_k350": {
+   "reference": {"focal": 350, "eye_game": [-247.0231, -85.8453, 430.377], "pitch_up": 0.1432},
+   "kuluu": {"focal": 350, "eye_bevy": [-247.0238, 85.8426, -430.3758], "chase_pitch": -0.1508, "requested": "--pitch 0.232 --distance 3, eye floor clamp"},
+   "frame": "character about 415 px in both (head about 222, feet about 637 to 640); mountain horizon row within a few px"
+  },
+  "D_zone291_up_d3_ref242_k350": {
+   "reference": {"focal": 242},
+   "frame": "reference character about 284 px against Kuluu about 413 px: reproduces the p35 285 versus 410 gap"
+  },
+  "E_F_selbina_dock_up_d3": {
+   "pose": "!pos 46 1.04 -47.5 248, yaw -2.8203 (look-rot 141.1), pitch up 0.2554, standoff 3",
+   "reference": {"eye_game": [48.8467, 0.6848, -48.4474], "pitch_up": 0.25541, "focal_E": 410, "focal_F": 350, "vfov_deg_F": 57.4957, "effective_aspect": 1.68563},
+   "kuluu": {"eye_bevy": [48.8463, -0.6847, 48.448], "chase_pitch": -0.2554},
+   "sun_screen_px_F": {"reference": [433.56, 174.69], "kuluu": [433.37, 174.98]},
+   "frame_F": "head about y 228, feet about y 625, water line about y 540 in both; ship, pier and buildings at the same positions",
+   "golden": "docs/trial-goldens/camera-focal350-selbina-sun-screen-fk50-90.json"
+  },
+  "G_zone291_sun_1280x720": {
+   "pose": "!pos -250 -85 430 291, yaw 2.9038 (look-rot 118.3), pitch up 0.1218 (eye floor), standoff 3",
+   "reference": {"eye_game": [-247.0849, -85.9269, 430.7072], "pitch_up": 0.12182, "focal": 350, "vfov_deg": 57.4957, "effective_aspect": 1.68563},
+   "kuluu": {"eye_bevy": [-247.0844, 85.9353, -430.7068], "chase_pitch": -0.12180},
+   "sun_screen_px": {"reference": [657.3, 253.88], "kuluu": [657.08, 253.56]},
+   "frame": "head about y 222, feet about y 640 in both; mountain ridge and tree line equal",
+   "golden": "docs/trial-goldens/camera-focal350-zone291-sun-screen-fk50-90.json"
+  },
+  "H_zone291_960x720": {
+   "pose": "zone 291 same feet, yaw 2.6803, pitch up 0.0453, standoff 3; reference relaunched with --window 960x720, Kuluu resized by key-drive resize",
+   "reference": {"eye_game": [-247.3137, -86.158, 431.3354], "focal": 350, "vfov_deg": 57.4957, "effective_aspect": 1.26422},
+   "kuluu": {"eye_bevy": [-247.3136, 86.1664, -431.3355], "chase_pitch": -0.04534},
+   "sun_screen_px": {"reference": [787.62, 347.9], "kuluu": [788.06, 348.39]},
+   "sun_screen_px_yaw_2_4569": {"reference": [978.27, 324.12], "kuluu": [978.27, 323.69]},
+   "frame": "character, ridge and tree line at the same positions",
+   "golden": "docs/trial-goldens/camera-focal350-zone291-960x720-sun-screen-fk50-90.json"
+  },
+  "I_zone291_1680x720": {
+   "pose": "zone 291 same feet, yaw 2.4573, pitch up 0.0468, standoff 3; reference relaunched with --window 1680x720",
+   "reference": {"eye_game": [-247.6757, -86.1572, 431.8958], "focal": 350, "vfov_deg": 57.4957, "effective_aspect": 2.21239},
+   "kuluu": {"eye_bevy": [-247.6753, 86.1621, -431.8964], "chase_pitch": -0.04680},
+   "sun_screen_px": {"reference": [1471.52, 455.24], "kuluu": [1471.37, 455.07]},
+   "frame": "character, ridge and tree line at the same positions; the reference chat log was open after login (HUD only)",
+   "golden": "docs/trial-goldens/camera-focal350-zone291-1680x720-sun-screen-fk50-90.json"
+  }
+ },
+ "conclusions": [
+  "Vertical FOV: 57.50 deg (focal 350) in both clients at 960x720, 1280x720 and 1680x720.",
+  "Effective aspect: the reference uses 0.948 x the window aspect (1.2642, 1.6856, 2.2124); Kuluu projects the same sun direction to within 0.5 px at all three sizes, so its aspect term matches.",
+  "Eye: within 0.01 yalm at every pose. At the eye floor Kuluu clamps pitch about 0.007 rad higher than the reference (C); at other poses pitch is set equal.",
+  "kuluu-next-fk50.115: the 410 versus 285 px body height is wholly the reference saved zoom (Shadecheck focal 242). At equal focal, body height and horizon row match. The remaining Kuluu gap is the saved-zoom restore, kuluu-next-ray3."
+ ]
+}
