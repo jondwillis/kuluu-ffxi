@@ -116,6 +116,8 @@ mod tests {
                 control_flow: None,
                 random_group: None,
                 local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+                motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                random_gate_bit: None,
             },
         }
     }
@@ -153,6 +155,7 @@ mod tests {
                     max_loops: 0,
                     transition_in: crate::ffxi_actor_render::HalfFrames::ZERO,
                     transition_out: crate::ffxi_actor_render::HalfFrames::ZERO,
+                    clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 },
             );
         }

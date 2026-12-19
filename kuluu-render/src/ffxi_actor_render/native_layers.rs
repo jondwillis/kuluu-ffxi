@@ -201,7 +201,15 @@ pub(super) fn register_selected_layers(
             loop_duration: authored_rate.map(|rate| clip.length_in_frames() / rate),
             ..loop_params
         };
-        coordinator.register_animation(clip.clone(), loop_params, Some(tp.clone()), |_| true);
+        let frame_range =
+            action.and_then(|a| ffxi_actor::animation::clip_range_bounds(clip, a.clip_range));
+        coordinator.register_animation_with_range(
+            clip.clone(),
+            loop_params,
+            Some(tp.clone()),
+            frame_range,
+            |_| true,
+        );
         registered_slots[slot] = Some((clip.id, from_battle));
     }
 }

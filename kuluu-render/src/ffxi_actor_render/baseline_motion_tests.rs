@@ -120,6 +120,7 @@ fn an_attack_plays_once_and_completes_through_retirement() {
         settle: None,
         authored_rate: None,
         item_preparation: false,
+        clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     });
     step(&mut actor, 2);
     let attack = *body(&actor).last().unwrap();
@@ -209,6 +210,7 @@ fn selection_requests_carry_action_timing_and_one_shot_counts() {
         settle: None,
         authored_rate: Some(0.5),
         item_preparation: false,
+        clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     };
     let request = baseline_motion::selection_request(&selection, Some(&action), 1.0);
     assert_eq!(
@@ -315,6 +317,7 @@ fn playback_samples_report_the_prepared_queue_nodes() {
         settle: None,
         authored_rate: None,
         item_preparation: false,
+        clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     });
     step(&mut actor, 2);
     let attack = actor.motion_playback();
@@ -347,6 +350,8 @@ fn an_idle_selection_admits_a_hit_reaction_through_the_provider() {
             max_loops: 1,
             transition_in: HalfFrames::from_flinch_total(10.0),
             transition_out: HalfFrames::from_flinch_total(10.0),
+
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         },
     );
     step(&mut actor, 2);

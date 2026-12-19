@@ -892,7 +892,7 @@ pub fn apply_zone_door_stages(
             .start(
                 ev.stage.stage.kind,
                 Vec3::from_array(m.final_value),
-                ev.stage.stage.duration_frames as f32,
+                ev.stage.stage.duration_u32() as f32,
             );
     }
 }
@@ -978,8 +978,8 @@ mod tests {
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                 kind: StageKind::ModelRotation,
                 raw_type: 0x0D,
-                delay_frames: delay,
-                duration_frames: duration,
+                delay_frames: delay as i16,
+                duration_frames: duration as i16,
                 id: [0; 4],
                 max_loops: 0,
                 transition_in: 0,
@@ -1007,6 +1007,8 @@ mod tests {
                 hand: None,
                 turn_toward_step_degrees: None,
                 local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+                motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                random_gate_bit: None,
             },
         }
     }

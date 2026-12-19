@@ -178,7 +178,7 @@ fn transport_pose(
         let Some(path) = asset.paths.get(&stage.stage.id) else {
             continue;
         };
-        let duration = stage.stage.duration_frames as f32;
+        let duration = stage.stage.duration_u32() as f32;
         let progress = if duration > 0.0 {
             ((elapsed_frames - stage.frame as f32) / duration).clamp(0.0, 1.0)
         } else {
@@ -473,6 +473,8 @@ mod tests {
                 hand: None,
                 turn_toward_step_degrees: None,
                 local_dir: [0; 4],
+                motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                random_gate_bit: None,
             },
         }
     }
