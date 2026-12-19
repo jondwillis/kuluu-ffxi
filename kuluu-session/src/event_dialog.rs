@@ -849,6 +849,13 @@ impl DialogSession {
                 }
             }
             ffxi_event::Park::Hold => {
+                // A participant that holds a 0x43 SendTag parks the root at
+                // its end while the tag is in flight. The reference waits for
+                // the server answer: zone 246 event 324 holds the root until
+                // the ack releases the storyline line.
+                if send_tag {
+                    return advance;
+                }
                 // The deadline sweep releases a hold that outlives its routine
                 // and the script continues - that is progress, and it changes
                 // the tuple. A tuple held past the longest pending-hold
@@ -8103,6 +8110,379 @@ pub(crate) mod tests {
         };
         assert_eq!(end_para, 0);
         assert!(error.is_none(), "{error:?}");
+    }
+
+    /// Zone 246 event 324 is the Port Jeuno Abyssea zone-in (real LSB script
+    /// behaviour). The zone-master block resolves to its wildcard END entry.
+    /// The participant block 0x010F6090 runs the storyline and sends two 0x43
+    /// tags before the line and the "Start Abyssea?" offer. The reference
+    /// waits for the server answer. A late answer must not trip the root's
+    /// Park::Hold watchdog (docs/synthetic-provider-paired-observations-
+    /// 20261201b.json, event 324 row).
+    #[test]
+    fn installed_port_jeuno_event_324_offers_abyssea_after_a_late_tag_ack() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: event offsets observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+        session.set_player_position(Default::default());
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: 246,
+            text_zone: 246,
+            unique_no: 0x17,
+            act_index: 0,
+            event_id: 324,
+            params: vec![],
+            npc_name: None,
+        };
+        assert!(session.begin(trigger).is_ok());
+        for _ in 0..64 {
+            if session.has_pending_tag() {
+                break;
+            }
+            assert!(matches!(session.tick(0.5), Advance::Waiting));
+        }
+        assert_eq!(
+            session.pending_tag(),
+            Some(ffxi_event::PendingTag::SendTag { end_para: 0 })
+        );
+        for _ in 0..3 {
+            session.age_liveness_for_test(std::time::Duration::from_secs(30));
+            assert!(matches!(session.tick(0.5), Advance::Waiting));
+        }
+        let mut advance = session.ack_server();
+        for _ in 0..64 {
+            if matches!(advance, Advance::Frame(_)) {
+                break;
+            }
+            assert!(
+                matches!(advance, Advance::Waiting),
+                "the acked tag must release the storyline line"
+            );
+            advance = session.tick(0.5);
+        }
+        let Advance::Frame(line) = advance else {
+            panic!("the storyline line should follow the ack");
+        };
+        let line_text = line.prompt.clone().unwrap_or_default();
+        assert!(
+            line_text.contains("You are now able to enjoy a new storyline, Abyssea."),
+            "{line_text:?}"
+        );
+        assert!(line.choices.is_empty(), "{:?}", line.choices);
+        assert!(matches!(session.advance(None), Advance::Waiting));
+        let Advance::Frame(offer) = session.tick(0.5) else {
+            panic!("the offer should follow the storyline line");
+        };
+        let offer_text = offer.prompt.clone().unwrap_or_default();
+        assert!(offer_text.contains("Start Abyssea?"), "{offer_text:?}");
+        assert_eq!(offer.choices, ["Yes (View cutscene).", "Maybe later."]);
+        let mut advance = session.advance(Some(1));
+        let mut ended = None;
+        for _ in 0..64 {
+            match advance {
+                Advance::Frame(frame) => {
+                    let text = frame.prompt.clone().unwrap_or_default();
+                    eprintln!("frame: {text:?} {:?}", frame.choices);
+                    advance = session.advance(None);
+                }
+                Advance::Ended {
+                    end_para, error, ..
+                } => {
+                    ended = Some((end_para, error));
+                    break;
+                }
+                Advance::Waiting => advance = session.tick(0.5),
+            }
+        }
+        let Some((end_para, error)) = ended else {
+            panic!("Maybe later should end event 324");
+        };
+        assert_eq!(end_para, 0);
+        assert!(error.is_none(), "{error:?}");
+    }
+
+    /// Hazhalm Testing Grounds director 17097390 event 19 (real LSB script
+    /// behaviour; docs/einherjar-lock-paired-observations-zz71-20261202.json).
+    /// The director places actor 17097391 and requests its walk routine.
+    /// The bounded walk lets the script reach the "What do you know?" menu
+    /// and end on the Rishfee choice. A walk from an unplaced origin once
+    /// streamed transforms without bound.
+    #[test]
+    fn installed_einherjar_event_19_walks_bounded_and_reaches_the_question_menu() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: event offsets observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+        session.set_player_position(Default::default());
+        for (actor, table_position) in [
+            (17097390_u32, 686_u16),
+            (17097391, 687),
+            (17097392, 688),
+            (17097393, 689),
+            (17097394, 690),
+        ] {
+            session.note_actor_table_position(actor, table_position);
+            session.note_entity_position(actor, Default::default());
+        }
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: 78,
+            text_zone: 78,
+            unique_no: 17097391,
+            act_index: 687,
+            event_id: 19,
+            params: vec![],
+            npc_name: None,
+        };
+        assert!(session.begin(trigger).is_ok());
+        let mut prompts = Vec::new();
+        let mut menu = Vec::new();
+        let mut transforms = Vec::new();
+        let mut ended = None;
+        let mut advance = session.tick(0.5);
+        for _ in 0..400 {
+            transforms.extend(session.take_cues().into_iter().filter_map(|cue| match cue {
+                ResolvedCue::Scene(crate::state::CutsceneCue::ActorTransform {
+                    actor:
+                        crate::state::CutsceneActor::Entity {
+                            server_id: 17097391,
+                        },
+                    x,
+                    y,
+                    z,
+                    ..
+                }) => Some((x, y, z)),
+                _ => None,
+            }));
+            match advance {
+                Advance::Frame(frame) => {
+                    let prompt = frame.prompt.clone().unwrap_or_default();
+                    if prompt == "What do you know?" {
+                        menu = frame.choices.clone();
+                    }
+                    prompts.push(prompt);
+                    let choice = if frame.choices.iter().any(|c| c.contains("Rishfee")) {
+                        Some(1)
+                    } else {
+                        None
+                    };
+                    advance = session.advance(choice);
+                }
+                Advance::Ended {
+                    end_para, error, ..
+                } => {
+                    ended = Some((end_para, error));
+                    break;
+                }
+                Advance::Waiting => advance = session.tick(0.5),
+            }
+        }
+        transforms.extend(session.take_cues().into_iter().filter_map(|cue| match cue {
+            ResolvedCue::Scene(crate::state::CutsceneCue::ActorTransform {
+                actor:
+                    crate::state::CutsceneActor::Entity {
+                        server_id: 17097391,
+                    },
+                x,
+                y,
+                z,
+                ..
+            }) => Some((x, y, z)),
+            _ => None,
+        }));
+        let Some((end_para, error)) = ended else {
+            panic!("event 19 must end within the bounded walk; prompts {prompts:?}");
+        };
+        assert_eq!(end_para, 0);
+        assert!(error.is_none(), "{error:?}");
+        assert_eq!(menu, ["Nothing really.", "Talk about Rishfee."]);
+        assert!(prompts.iter().any(|p| p == "Hraaah!"), "{prompts:?}");
+        assert_eq!(
+            prompts.last().map(String::as_str),
+            Some("Let's catch the fiend and find out."),
+            "{prompts:?}"
+        );
+        let Some(&(first_x, _, _)) = transforms.first() else {
+            panic!("the walk must report its reached position");
+        };
+        assert!(
+            (492_858..=497_791).contains(&first_x),
+            "the walk starts from the placed position, not the origin: {transforms:?}"
+        );
+        let goal = (492_858, -226_075, -20_169);
+        let arrival = transforms
+            .iter()
+            .position(|&p| p == goal)
+            .unwrap_or_else(|| panic!("the first walk reaches its goal: {transforms:?}"));
+        assert!(arrival < 16, "the walk ends bounded: {transforms:?}");
+        assert!(
+            transforms[..=arrival]
+                .iter()
+                .all(|&(x, _, _)| (492_858..=497_791).contains(&x)),
+            "the first walk stays between the placed position and its goal: {transforms:?}"
+        );
+        assert!(
+            transforms.len() < 64
+                && transforms
+                    .iter()
+                    .all(|&(x, _, _)| (490_000..510_000).contains(&x)),
+            "the event's walks stay bounded: {transforms:?}"
+        );
+    }
+
+    /// Northern San d'Oria cs 70 (zone 231 event 70, real LSB script
+    /// behaviour; docs/cutscene-music-paired-observations-20261201.json case
+    /// kuluu_cutscene_stuck_move_hold). The zone-master script requests actor
+    /// 17723443's walk routines. Each walk starts from the actor's real
+    /// position and ends bounded; the event ends with five lines. A session
+    /// once armed a 179.82 s MOVE hold from entity positions for this walk.
+    #[test]
+    fn installed_northern_san_doria_cs70_walks_end_bounded() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: event offsets observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+        session.set_player_position(Default::default());
+        for (actor, table_position) in [
+            (0x7FFF_FFF0_u32, 0_u16),
+            (17723442, (17723442 & 0x3FF) as u16),
+            (17723443, (17723443 & 0x3FF) as u16),
+        ] {
+            session.note_actor_table_position(actor, table_position);
+            session.note_entity_position(actor, Default::default());
+        }
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: 231,
+            text_zone: 231,
+            unique_no: 0x0100_0001,
+            act_index: 1,
+            event_id: 70,
+            params: vec![],
+            npc_name: None,
+        };
+        match session.begin(trigger) {
+            Ok(Begin::Undriveable { stopped_op, reason }) => {
+                panic!("cs 70 must drive: {stopped_op:?} {reason:?}")
+            }
+            Ok(_) => {}
+            Err(_) => panic!("cs 70 must begin"),
+        }
+        let mut prompts = Vec::new();
+        let mut moves = Vec::new();
+        let mut transforms = Vec::new();
+        let mut max_hold = std::time::Duration::ZERO;
+        let mut ended = None;
+        let mut advance = session.tick(0.5);
+        for _ in 0..400 {
+            for (_, _, _, deadline) in session.pending_motion_holds.values() {
+                max_hold = max_hold.max(*deadline);
+            }
+            for cue in session.take_cues() {
+                let ResolvedCue::Scene(cue) = cue else {
+                    continue;
+                };
+                match cue {
+                    crate::state::CutsceneCue::Scheduler { actor, tag, .. } => {
+                        session.motion_done(actor, tag);
+                    }
+                    crate::state::CutsceneCue::ExtScheduler { actor, key, .. } => {
+                        session.motion_done(actor, key);
+                    }
+                    crate::state::CutsceneCue::ZoneScheduler { actor, key, .. } => {
+                        session.motion_done(actor, key);
+                    }
+                    crate::state::CutsceneCue::ActorMotion { actor, key, .. } => {
+                        session.motion_done(actor, key);
+                    }
+                    crate::state::CutsceneCue::ActorMove {
+                        actor:
+                            crate::state::CutsceneActor::Entity {
+                                server_id: 17723443,
+                            },
+                        x,
+                        y,
+                        z,
+                        ..
+                    } => moves.push((x, y, z)),
+                    crate::state::CutsceneCue::ActorTransform {
+                        actor:
+                            crate::state::CutsceneActor::Entity {
+                                server_id: 17723443,
+                            },
+                        x,
+                        y,
+                        z,
+                        ..
+                    } => transforms.push((x, y, z)),
+                    _ => {}
+                }
+            }
+            match advance {
+                Advance::Frame(frame) => {
+                    prompts.push(frame.prompt.clone().unwrap_or_default());
+                    advance = session.advance(None);
+                }
+                Advance::Ended {
+                    end_para, error, ..
+                } => {
+                    ended = Some((end_para, error));
+                    break;
+                }
+                Advance::Waiting => advance = session.tick(0.5),
+            }
+        }
+        let Some((end_para, error)) = ended else {
+            panic!("cs 70 must end bounded; prompts {prompts:?}");
+        };
+        assert_eq!(end_para, 0);
+        assert!(error.is_none(), "{error:?}");
+        assert_eq!(prompts.len(), 5, "{prompts:?}");
+        assert!(
+            prompts[0].starts_with("So this is the Altepa polishing stone"),
+            "{prompts:?}"
+        );
+        assert_eq!(prompts[4], "I'm most grateful to you!");
+        assert_eq!(
+            moves,
+            [(-171_151, 3_999, 159_235), (-177_963, 3_999, 161_135)]
+        );
+        assert!(transforms.len() < 32, "{transforms:?}");
+        assert!(
+            transforms.contains(&moves[0]),
+            "the first walk reaches its goal {:?}: {transforms:?}",
+            moves[0]
+        );
+        assert!(
+            transforms.iter().all(|&(x, y, z)| x >= moves[1].0
+                && x <= moves[0].0
+                && y == 3_999
+                && z >= moves[0].2
+                && z <= moves[1].2),
+            "the walks stay between their starts and goals: {transforms:?}"
+        );
+        assert!(
+            max_hold <= PENDING_MOTION_HOLD_MAX,
+            "no motion hold exceeds the fallback bound: {max_hold:?}"
+        );
+        assert!(session.pending_motion_holds.is_empty());
     }
 
     /// Gaol amplifier line 7259 in instance 12900 (zone 129, ZoneSubNo 1025): the

@@ -585,6 +585,30 @@ fn npc_walks_on_different_actors_progress_independently() {
 }
 
 #[test]
+fn npc_walk_to_a_goal_behind_the_actor_ends_bounded() {
+    let refs = [100, (-10000_i32) as u32, 0, 3000];
+    let root = block(ACTOR, npc_walk(OP_MOVE, 1, OP_END), vec![0], refs.to_vec());
+    let mut vm = controller_at(root, vec![], &[(ACTOR, 0)]);
+    assert_eq!(vm.step(), StepResult::Waiting, "the poll holds");
+    vm.take_cues();
+    let mut xs = Vec::new();
+    for _ in 0..9 {
+        vm.tick(0.1);
+        assert_eq!(vm.step(), StepResult::Waiting, "the walk has not arrived");
+        xs.extend(transforms(&vm.take_cues()).into_iter().map(|(_, x, _)| x));
+    }
+    assert_eq!(xs, (-9..=-1).rev().map(|n| n * 1000).collect::<Vec<_>>());
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Idle, "arrival releases the poll");
+    assert_eq!(
+        transforms(&vm.take_cues()),
+        [(ActorLookup(ACTOR), -10000, 3000)],
+        "the walk ends at its goal behind the start"
+    );
+    assert!(vm.scene.as_ref().unwrap().motion.is_none());
+}
+
+#[test]
 fn npc_walk_starts_from_an_event_placement() {
     let mut data = vec![OP_SET_EVENT_POS, 4, 0x80, 2, 0x80, 2, 0x80, 2, 0x80];
     data.extend(npc_walk(OP_MOVE, 1, OP_END));
