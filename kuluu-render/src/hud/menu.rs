@@ -2025,15 +2025,18 @@ pub(super) fn update_main_menu(
     scene: Res<crate::snapshot::SceneState>,
     target: Option<Res<crate::scene::Target>>,
     dynamic: Res<DynamicMenu>,
-    key_item_texts: Option<Res<super::key_item_detail::KeyItemDescriptions>>,
-    equip_sets: Option<Res<super::equip_set::EquipmentSets>>,
-    macro_library: Option<Res<crate::hud::macro_bar::MacroLibrary>>,
+    row_sources: MenuRowSources,
     mut menu_q: Query<&mut Node, (With<MainMenu>, Without<MainMenuPane>)>,
     mut pane_q: Query<(&mut Node, &mut MenuList), With<MainMenuPane>>,
     mut row_q: Query<&mut ProviderMenuRow>,
     mut title_q: Query<&mut Text, With<MainMenuTitle>>,
     mut title_rules: TitleRuleVisibility,
 ) {
+    let MenuRowSources {
+        key_item_texts,
+        equip_sets,
+        macro_library,
+    } = row_sources;
     let Ok(mut node) = menu_q.single_mut() else {
         return;
     };
@@ -2251,6 +2254,16 @@ pub(super) fn update_main_menu(
             row.selection = selection;
         }
     }
+}
+
+/// Optional resources that fill the rows of the key item, equipment set and
+/// macro book menus. Grouped so `update_main_menu` stays within Bevy's system
+/// parameter limit.
+#[derive(bevy::ecs::system::SystemParam)]
+pub(super) struct MenuRowSources<'w> {
+    key_item_texts: Option<Res<'w, super::key_item_detail::KeyItemDescriptions>>,
+    equip_sets: Option<Res<'w, super::equip_set::EquipmentSets>>,
+    macro_library: Option<Res<'w, crate::hud::macro_bar::MacroLibrary>>,
 }
 
 /// The menu pane's title row and the full-width rule it shows when untitled.
