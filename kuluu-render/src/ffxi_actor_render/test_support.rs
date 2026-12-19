@@ -1,0 +1,66 @@
+//! Render-actor constructors for tests in this crate and, behind the `test-support`
+//! feature, in crates layered above it.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use bevy::prelude::Mat4;
+use ffxi_dat::datid::DatId;
+use ffxi_dat::scheduler::Scheduler;
+use ffxi_dat::skel::Skeleton;
+use ffxi_dat::skel_anim::SkeletonAnimation;
+
+use super::{
+    advance_actor_pose, empty_loaded_actor, make_render_actor, render_actor_stub, FfxiRenderActor,
+};
+
+/// A posed actor with no model behind it, for tests that need the pose/skeleton pair a particle
+/// attachment reads and nothing else.
+pub fn render_actor_for_test(skeleton: Skeleton, world_pose: Vec<Mat4>) -> FfxiRenderActor {
+    let loaded = empty_loaded_actor(skeleton, None);
+    FfxiRenderActor {
+        world_pose,
+        ..make_render_actor(&loaded, 0, Vec::new(), 0, 0.0, 1.0)
+    }
+}
+
+/// A no-model render actor carrying an explicit routine table, for tests that start a model
+/// routine through the scheduler runtime.
+pub fn render_actor_with_routines_for_test(
+    world_id: u32,
+    routines: HashMap<DatId, Scheduler>,
+) -> FfxiRenderActor {
+    let mut actor = render_actor_stub(world_id);
+    actor.routines = Arc::new(routines);
+    actor
+}
+
+/// A stub actor carrying the skeleton's clip set, the way load_pc fills
+/// `animations` from the race skeleton DAT, for the cutscene cast tests.
+pub fn render_actor_with_skeleton_clips(
+    world_id: u32,
+    clips: Vec<SkeletonAnimation>,
+) -> FfxiRenderActor {
+    let mut actor = render_actor_stub(world_id);
+    actor.animations = Arc::new(clips);
+    actor
+}
+
+/// The same standalone advance with the caller's routine-lock state instead of
+/// the fixed `false`: the flag the full pose system passes from
+/// scheduler_runtime's `is_locked_now`.
+pub fn advance_actor_pose_standalone_locked(
+    actor: &mut FfxiRenderActor,
+    elapsed_frames: f32,
+    animation_locked: bool,
+) {
+    advance_actor_pose(
+        actor,
+        elapsed_frames,
+        crate::look_at_gates::LookState::IdleNoTarget,
+        None,
+        None,
+        animation_locked,
+        None,
+    );
+}

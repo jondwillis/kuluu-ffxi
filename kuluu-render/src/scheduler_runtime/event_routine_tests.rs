@@ -120,8 +120,10 @@ fn event_end_app() -> App {
 
 // The device and its render child, holding the activation pose without a loop limit.
 fn spawn_device(app: &mut App, routines: Vec<ActiveScheduler>) -> (Entity, Entity) {
-    let mut render =
-        crate::ffxi_actor_render::render_actor_with_skeleton_clips(DEVICE_ID, Vec::new());
+    let mut render = crate::ffxi_actor_render::test_support::render_actor_with_skeleton_clips(
+        DEVICE_ID,
+        Vec::new(),
+    );
     render.begin_event_motion(ffxi_dat::datid::DatId::from_name(&HOLD), unlimited_hold());
     let device = app
         .world_mut()

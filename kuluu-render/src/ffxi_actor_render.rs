@@ -871,16 +871,7 @@ fn first_skeleton(bytes: &[u8]) -> Option<Skeleton> {
         .next()
 }
 
-// Every PC/NPC/mount load resolves through one shared root: `DatRoot::open` re-runs overlay
-// discovery and the FFXiMain.dll SHA-256 client-profile probe, so opening one per actor spawn is
-// pure repeat work competing with the render task pool. Wired by kuluu's `insert_dat_roots` like
-// every other `*DatRoot` (see `scheduler_runtime::ActionDatRoot`).
-#[derive(Resource, Default, Clone)]
-pub struct ActorDatRoot(pub Option<Arc<DatRoot>>);
-
-pub(crate) fn resolve_actor_root(wired: Option<Arc<DatRoot>>) -> Result<Arc<DatRoot>, String> {
-    wired.ok_or_else(|| "no DAT root wired".to_string())
-}
+pub use crate::dat_root::{resolve_actor_root, ActorDatRoot};
 
 /// Ridden-chocobo race configs, one per coat colour, paired with the equipment
 /// table row its body parts come from. Retail's race index and equipment row
@@ -3419,7 +3410,7 @@ pub fn make_render_actor(
 }
 
 /// A LoadedActor with no model data behind it: the given skeleton and empty
-/// clip/routine sets. The test constructors below share it.
+/// clip/routine sets. The test constructors share it.
 fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
     LoadedActor {
         skeleton: Arc::new(skeleton),
@@ -3466,17 +3457,6 @@ impl ActorAnimModes {
     }
 }
 
-/// A posed actor with no model behind it, for tests that need the pose/skeleton pair a particle
-/// attachment reads and nothing else.
-#[cfg(test)]
-pub(crate) fn render_actor_for_test(skeleton: Skeleton, world_pose: Vec<Mat4>) -> FfxiRenderActor {
-    let loaded = empty_loaded_actor(skeleton, None);
-    FfxiRenderActor {
-        world_pose,
-        ..make_render_actor(&loaded, 0, Vec::new(), 0, 0.0, 1.0)
-    }
-}
-
 /// A no-model render actor with a chosen world id: cross-crate test seams
 /// (kuluu's movement-gate tests) spawn one and read its engage state.
 pub fn render_actor_stub(world_id: u32) -> FfxiRenderActor {
@@ -3495,30 +3475,6 @@ pub fn render_actor_stub(world_id: u32) -> FfxiRenderActor {
         0.0,
         1.0,
     )
-}
-
-/// A no-model render actor carrying an explicit routine table, for tests that start a model
-/// routine through the scheduler runtime.
-#[cfg(test)]
-pub(crate) fn render_actor_with_routines_for_test(
-    world_id: u32,
-    routines: HashMap<DatId, Scheduler>,
-) -> FfxiRenderActor {
-    let mut actor = render_actor_stub(world_id);
-    actor.routines = Arc::new(routines);
-    actor
-}
-
-/// A stub actor carrying the skeleton's clip set, the way load_pc fills
-/// `animations` from the race skeleton DAT, for the cutscene cast tests.
-#[cfg(test)]
-pub(crate) fn render_actor_with_skeleton_clips(
-    world_id: u32,
-    clips: Vec<SkeletonAnimation>,
-) -> FfxiRenderActor {
-    let mut actor = render_actor_stub(world_id);
-    actor.animations = Arc::new(clips);
-    actor
 }
 
 /// A render actor with no model behind it, carrying an explicit Cib Info movement byte, for the
@@ -3661,25 +3617,6 @@ pub fn advance_actor_pose_standalone(
     );
 }
 
-/// The same standalone advance with the caller's routine-lock state instead of
-/// the fixed `false`: the flag the full pose system passes from
-/// scheduler_runtime's `is_locked_now`.
-#[cfg(test)]
-pub(crate) fn advance_actor_pose_standalone_locked(
-    actor: &mut FfxiRenderActor,
-    elapsed_frames: f32,
-    animation_locked: bool,
-) {
-    advance_actor_pose(
-        actor,
-        elapsed_frames,
-        crate::look_at_gates::LookState::IdleNoTarget,
-        None,
-        None,
-        animation_locked,
-        None,
-    );
-}
 /// Register this pose owner in `ActorMotionSystems::Pose` when using ordered motion providers.
 pub fn tick_ffxi_render_actors(
     context: crate::actor_pose::ActorPoseContext,
@@ -3979,7 +3916,7 @@ const RANGED_FINISH_ROUTINE: &str = "shlg";
 // routine's FourCC in BATTLE2 cmd_arg ("cate"/"cait"/"calg"); "sp??" is that category's
 // interrupt. A payload that is not such a FourCC falls back to the category's hard-coded retail
 // default. Category 8 keeps its spell-table suffix path for unknown payloads.
-pub(crate) fn action_routine(
+pub fn action_routine(
     action_kind: u8,
     cmd_arg: u32,
     cast_suffix: Option<&str>,
@@ -5853,6 +5790,39 @@ impl ActorLoadInFlight {
         self.keys.remove(&entity_id);
         self.uploads.retain(|upload| upload.entity_id != entity_id);
         self.ready.retain(|pending| pending.entity_id != entity_id);
+    }
+}
+
+/// Actor half of the zone DAT load chain, plus the body fade on loaded actors.
+/// `DatOverlayPlugin` configures the [`ZoneLoadSet`](crate::schedule_sets::ZoneLoadSet)
+/// chain that orders it against zone loads.
+pub struct ActorLoadPlugin;
+
+impl Plugin for ActorLoadPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::schedule_sets::{ActorBodyFadeSet, ZoneLoadSet};
+        app.add_message::<crate::dat_vos2::LoadVos2Request>()
+            .add_message::<LoadActorRequest>()
+            .add_message::<ActorLookPublished>()
+            .init_resource::<ActorLoadInFlight>()
+            .configure_sets(
+                Update,
+                ActorBodyFadeSet.after(crate::view_camera::self_body_fade_system),
+            )
+            .add_systems(
+                Update,
+                (
+                    crate::look_resolver::dispatch_look_driven_models.in_set(ZoneLoadSet::Looks),
+                    (kick_load_actor_tasks, poll_load_actor_tasks)
+                        .chain()
+                        .in_set(ZoneLoadSet::Actors),
+                    (tick_cutscene_transpar, apply_self_body_fade)
+                        .chain()
+                        .in_set(ActorBodyFadeSet)
+                        .after(crate::near_camera_fade::NearCameraFadeSet)
+                        .after(poll_load_actor_tasks),
+                ),
+            );
     }
 }
 
@@ -17393,6 +17363,15 @@ mod motion_producer_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/baseline_motion_tests.rs"]
 mod baseline_motion_tests;
+
+#[cfg(any(test, feature = "test-support"))]
+#[path = "ffxi_actor_render/test_support.rs"]
+pub mod test_support;
+#[cfg(any(test, feature = "test-support"))]
+pub use test_support::{
+    advance_actor_pose_standalone_locked, render_actor_for_test,
+    render_actor_with_routines_for_test, render_actor_with_skeleton_clips,
+};
 
 #[cfg(test)]
 #[path = "ffxi_actor_render/pose_graph_tests.rs"]

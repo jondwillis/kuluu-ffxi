@@ -15,6 +15,17 @@ impl SharedDatRoot {
     }
 }
 
+// Every PC/NPC/mount load resolves through one shared root: `DatRoot::open` re-runs overlay
+// discovery and the FFXiMain.dll SHA-256 client-profile probe, so opening one per actor spawn is
+// pure repeat work competing with the render task pool. Wired by kuluu's `insert_dat_roots` like
+// every other `*DatRoot` (see `scheduler_runtime::ActionDatRoot`).
+#[derive(Resource, Default, Clone)]
+pub struct ActorDatRoot(pub Option<Arc<DatRoot>>);
+
+pub fn resolve_actor_root(wired: Option<Arc<DatRoot>>) -> Result<Arc<DatRoot>, String> {
+    wired.ok_or_else(|| "no DAT root wired".to_string())
+}
+
 /// Replace the Arc when install, build, or overlay identity changes, including replacements at the same path.
 #[derive(Resource, Default, Clone)]
 pub struct ItemDatRoot(pub Option<Arc<DatRoot>>);

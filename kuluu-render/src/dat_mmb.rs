@@ -16,7 +16,7 @@ use ffxi_dat::{mmb, walk, ChunkKind, DatRoot};
 
 use crate::ffxi_zone_material::FfxiZoneMaterial;
 use crate::graphics_settings::GraphicsSettings;
-use crate::look_resolver::dispatch_look_driven_models;
+use crate::schedule_sets::{zone_load_sets, ZoneLoadSet};
 use crate::target_state::TrackedEntities;
 use crate::zone_texture::decoded_texture_to_image;
 
@@ -185,15 +185,14 @@ pub fn apply_zone_shadow_cast(
 /// `kick_load_mzb_tasks` reads it. Split across schedule runs, that leaves a
 /// frame with the floor gone and `LoadMzbInFlight::any_pending()` false — the
 /// gate `kuluu::view_native::input::ground_recovery_candidate` reads before
-/// recovering the player upward (kuluu-oubj). Registered as one ordered unit and
-/// driven whole by `sub_area_activation::doorway_tests`.
+/// recovering the player upward (kuluu-oubj). The [`zone_load_sets`] chain orders the
+/// two; `sub_area_activation::doorway_tests` drives them with that chain.
 pub fn zone_load_dispatch_systems() -> ScheduleConfigs<ScheduleSystem> {
     (
-        crate::sub_area_activation::drive_sub_area_activation,
-        dispatch_look_driven_models,
-        crate::dat_mzb::kick_load_mzb_tasks,
+        crate::sub_area_activation::drive_sub_area_activation.in_set(ZoneLoadSet::Activate),
+        crate::dat_mzb::kick_load_mzb_tasks.in_set(ZoneLoadSet::Meshes),
     )
-        .chain()
+        .into_configs()
 }
 
 pub struct DatOverlayPlugin;
@@ -202,9 +201,6 @@ impl Plugin for DatOverlayPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(crate::gpu_assets::GpuAssetResidencyPlugin);
         app.add_message::<LoadMmbRequest>()
-            .add_message::<crate::dat_vos2::LoadVos2Request>()
-            .add_message::<crate::ffxi_actor_render::LoadActorRequest>()
-            .add_message::<crate::ffxi_actor_render::ActorLookPublished>()
             .add_message::<crate::dat_mzb::LoadMzbRequest>()
             .add_message::<crate::sub_area_activation::SubAreaChanged>()
             .add_message::<crate::sub_area_activation::SetSubArea>()
@@ -224,29 +220,20 @@ impl Plugin for DatOverlayPlugin {
             .init_resource::<crate::dat_mzb::LoadMzbInFlight>()
             .init_resource::<crate::dat_mzb::ZoneGeomCache>()
             .init_resource::<crate::zone_lod_readout::ZoneLodReadout>()
-            .init_resource::<crate::ffxi_actor_render::ActorLoadInFlight>()
-            .init_resource::<crate::ffxi_actor_render::ActorDatRoot>()
+            .init_resource::<crate::dat_root::ActorDatRoot>()
             .init_resource::<crate::view_camera::SelfBodyFade>()
+            .configure_sets(Update, zone_load_sets())
             .add_systems(
                 Update,
                 (
-                    crate::ffxi_actor_render::tick_cutscene_transpar,
-                    crate::ffxi_actor_render::apply_self_body_fade,
-                )
-                    .chain()
-                    .after(crate::view_camera::self_body_fade_system)
-                    .after(crate::near_camera_fade::NearCameraFadeSet)
-                    .after(crate::ffxi_actor_render::poll_load_actor_tasks),
-            )
-            .add_systems(
-                Update,
-                (
-                    crate::dat_mzb::auto_load_zone_geometry_system,
+                    crate::dat_mzb::auto_load_zone_geometry_system.in_set(ZoneLoadSet::Activate),
                     zone_load_dispatch_systems(),
-                    crate::dat_mzb::poll_load_mzb_tasks,
-                    process_load_mmb_requests,
-                    crate::ffxi_actor_render::kick_load_actor_tasks,
-                    crate::ffxi_actor_render::poll_load_actor_tasks,
+                    (
+                        crate::dat_mzb::poll_load_mzb_tasks,
+                        process_load_mmb_requests,
+                    )
+                        .chain()
+                        .in_set(ZoneLoadSet::Meshes),
                 )
                     .chain(),
             )
@@ -510,7 +497,7 @@ pub fn process_load_mmb_requests(
         Option<Res<crate::snapshot::SceneState>>,
     ),
     mut in_flight: ResMut<MmbLoadInFlight>,
-    actor_root: Res<crate::ffxi_actor_render::ActorDatRoot>,
+    actor_root: Res<crate::dat_root::ActorDatRoot>,
 ) {
     let mut newly_parsed: Vec<((u32, usize), Option<LoadedMmb>)> = Vec::new();
     in_flight.tasks.retain(
@@ -970,8 +957,7 @@ pub fn process_load_mmb_requests(
                     in_flight.tasks.insert(
                         asset,
                         pool.spawn(async move {
-                            let root =
-                                crate::ffxi_actor_render::resolve_actor_root(root_arc).ok()?;
+                            let root = crate::dat_root::resolve_actor_root(root_arc).ok()?;
                             load_mmb(&root, file_id, chunk_idx).ok()
                         }),
                     );
