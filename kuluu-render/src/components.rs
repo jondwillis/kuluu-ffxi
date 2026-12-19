@@ -113,3 +113,10 @@ pub struct PrevRenderPos(pub Vec3);
 
 #[derive(Component, Debug, Clone, Copy, Default)]
 pub struct CurrRenderPos(pub Vec3);
+
+/// A model root hidden by a running cutscene's ActorHide cue (ffxi-event/src/cue.rs).
+/// Distance-culling and the entity sync respect it the way they already respect
+/// server-invisible entities, so an in-range hide is not re-shown on the next cull
+/// pass; release_cutscene_actors removes it at CutsceneEnded.
+#[derive(Component, Debug, Default)]
+pub struct CutsceneHidden;

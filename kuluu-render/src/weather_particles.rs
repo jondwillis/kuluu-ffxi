@@ -482,6 +482,7 @@ impl Plugin for WeatherParticlesPlugin {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+    use crate::test_support::zone_dat;
     use ffxi_dat::zone_dat::ZONE_DAT_TABLE;
 
     // La Theine Plateau. Its weat/rain is the reference set: one camera-following curtain
@@ -489,12 +490,6 @@ pub(crate) mod tests {
     // five placed ground splashes (`~1h1..5`) — plus a cld2/~4cl canopy pair that belongs to
     // zone_clouds and must not appear here.
     const LA_THEINE_ZONE_DAT: u32 = 202;
-
-    pub(crate) fn zone_dat(file_id: u32) -> Option<Vec<u8>> {
-        let root = ffxi_dat::archive::open_test_install()?;
-        let loc = root.resolve(file_id).ok()?;
-        std::fs::read(loc.path_under(&root)).ok()
-    }
 
     // Every Generator chunk anywhere under weat/, whatever its weather tag — the set no other
     // module may claim.

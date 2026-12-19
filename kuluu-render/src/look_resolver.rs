@@ -5,9 +5,9 @@ use kuluu_snapshot::EntityLook;
 
 use crate::components::{EntityModel, LookComp, WorldEntity};
 use crate::dat_mmb::LoadMmbRequest;
+use crate::dat_root::{main_dll_from_env, ActionMainDll};
 use crate::graphics_settings::GraphicsSettings;
 use crate::scene::TrackedEntities;
-use crate::scheduler_runtime::{main_dll_from_env, ActionMainDll};
 use crate::snapshot::SceneState;
 
 const EQUIP_SLOT_ORDER_LEN: usize = 8;

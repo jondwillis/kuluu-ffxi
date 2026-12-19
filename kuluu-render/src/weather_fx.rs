@@ -245,7 +245,7 @@ const FLASH_SUN_MUL: f32 = 4.0;
 const FLASH_AMBIENT_MUL: f32 = 3.0;
 
 fn lcg_next(state: &mut u64) -> f32 {
-    *state = crate::scheduler_runtime::lcg_next(*state);
+    *state = crate::lcg::lcg_next(*state);
     ((*state >> 33) as f32) / (u32::MAX as f32)
 }
 
@@ -274,7 +274,7 @@ pub fn update_weather_modifier_system(
 
         if let Some((lo, hi)) = active.modifier.lightning {
             if lightning.rng == 0 {
-                lightning.rng = crate::scheduler_runtime::SPLITMIX64_GOLDEN_RATIO;
+                lightning.rng = crate::lcg::SPLITMIX64_GOLDEN_RATIO;
             }
             let r = lcg_next(&mut lightning.rng);
             lightning.time_to_next = lo + r * (hi - lo);

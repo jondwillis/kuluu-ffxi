@@ -153,21 +153,14 @@ impl ModelRoutineContext {
     }
 }
 
-// research/xim util/Fps.kt — `internalFps = 60.0` is the clock every effect routine and
-// particle generator is authored against (poc/MainTool.kt internalLoop feeds the raw elapsed frames to
-// EffectManager). Only the skeleton domain is halved: poc/ActorManager.kt updateAll "In game,
-// skeletal animations are only updated every other frame", see SKELETON_FRAME_DIVISOR. DAT stage
-// durations count whole frames of this clock; DAT transition fields (CompletionMotion's HalfFrames)
-// count half-frames, so a stored V plays as V/2 whole frames at ROUTINE_FPS.
-pub const ROUTINE_FPS: f32 = 60.0;
-
-// research/xim poc/ActorManager.kt updateAll — `elapsedFrames / 2f` into updateAnimation.
-pub const SKELETON_FRAME_DIVISOR: f32 = 2.0;
-
-// The rate the retail/vanilla client renders at, distinct from the 60 fps routine clock above.
-// Anything authored per *rendered* frame — cloud texture-coordinate velocities, the targeted
-// nameplate pulse — advances on this one.
-pub const RETAIL_FPS: f32 = 30.0;
+pub use crate::components::CutsceneHidden;
+#[cfg(not(target_arch = "wasm32"))]
+pub use crate::dat_root::{
+    install_root_from_env, main_dll_for_root, main_dll_from_env, reload_main_dll_for_root,
+    ActionMainDll,
+};
+pub use crate::frame_clock::{RETAIL_FPS, ROUTINE_FPS, SKELETON_FRAME_DIVISOR};
+pub use crate::lcg::{lcg_next, LCG_INCREMENT, LCG_MULTIPLIER, SPLITMIX64_GOLDEN_RATIO};
 
 const POST_FINISH_TTL_SECS: f32 = 2.0;
 
@@ -1418,24 +1411,6 @@ const MAX_SUBROUTINE_DEPTH: usize = 6;
 /// When flattening cannot inline it (the global dir degraded to empty), the CALL survives as a
 /// marker stage so `dispatch_damage_callback_stages` still fires on that frame.
 pub(crate) const DADA_IMPACT_MARKER: [u8; 4] = *b"dada";
-
-// Knuth's MMIX LCG. Every DAT-driven choice the format leaves unauthored (random routine
-// branches, particle spawn spread, sound-emitter jitter) advances this same recurrence, so the
-// pair lives here once rather than being retyped per consumer.
-pub const LCG_MULTIPLIER: u64 = 6364136223846793005;
-pub const LCG_INCREMENT: u64 = 1442695040888963407;
-
-/// splitmix64's increment (Steele et al., "Fast Splittable Pseudorandom Number
-/// Generators"): the shared deterministic seed multiplier for the pseudo-random
-/// spreads each system derives on its own (per-owner particle and sfx seeds,
-/// lightning jitter, launcher vantage sequence).
-pub const SPLITMIX64_GOLDEN_RATIO: u64 = 0x9E37_79B9_7F4A_7C15;
-
-pub fn lcg_next(state: u64) -> u64 {
-    state
-        .wrapping_mul(LCG_MULTIPLIER)
-        .wrapping_add(LCG_INCREMENT)
-}
 
 /// Account and install expansion masks a random block's gate tests. Bit `n` is an expansion
 /// the player owns on the account and the installed client carries. Both default to the
@@ -4257,66 +4232,8 @@ fn weapon_skill_file_id(
 // (ffxi-dat/src/main_dll.rs::load), which is why it loads off-thread once per DAT root instead
 // of on the first weaponskill or emote to reach the render thread.
 #[cfg(not(target_arch = "wasm32"))]
-#[derive(Resource, Default)]
-pub struct ActionMainDll(pub Option<Arc<ffxi_dat::main_dll::MainDll>>);
-
-#[cfg(not(target_arch = "wasm32"))]
 #[derive(Resource)]
 pub(crate) struct ActionMainDllTask(bevy::tasks::Task<Option<Arc<ffxi_dat::main_dll::MainDll>>>);
-
-#[cfg(not(target_arch = "wasm32"))]
-type MainDllCache =
-    std::sync::Mutex<HashMap<std::path::PathBuf, Option<Arc<ffxi_dat::main_dll::MainDll>>>>;
-
-#[cfg(not(target_arch = "wasm32"))]
-static MAIN_DLLS: std::sync::OnceLock<MainDllCache> = std::sync::OnceLock::new();
-
-/// The parsed FFXiMain.dll of one install root, shared by every consumer (action
-/// dispatch, the actor loader, the look resolver, the minimap calibration). One
-/// load per root; a root whose dll is unreadable is remembered as `None` so a
-/// broken install is not re-read per actor. A different root is a different
-/// entry, which is how a launcher install switch reaches every holder.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn main_dll_for_root(root: &std::path::Path) -> Option<Arc<ffxi_dat::main_dll::MainDll>> {
-    let cache = MAIN_DLLS.get_or_init(Default::default);
-    let mut guard = cache.lock().ok()?;
-    if let Some(entry) = guard.get(root) {
-        return entry.clone();
-    }
-    let loaded = ffxi_dat::main_dll::MainDll::load(root)
-        .inspect_err(|e| warn!("FFXiMain.dll unreadable under {}: {e}", root.display()))
-        .ok()
-        .map(Arc::new);
-    guard.insert(root.to_path_buf(), loaded.clone());
-    loaded
-}
-
-/// Drop the cached parse of `root` and read it again: a launcher setup or patch
-/// rewrites FFXiMain.dll in place under the same path.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn reload_main_dll_for_root(
-    root: &std::path::Path,
-) -> Option<Arc<ffxi_dat::main_dll::MainDll>> {
-    if let Some(mut guard) = MAIN_DLLS.get().and_then(|cache| cache.lock().ok()) {
-        guard.remove(root);
-    }
-    main_dll_for_root(root)
-}
-
-/// The install [`ffxi_dat::install::resolve`] names, without opening it:
-/// callers that only need the dll must not pay the VTABLE/FTABLE parse a
-/// `DatRoot` costs.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn install_root_from_env() -> Option<std::path::PathBuf> {
-    ffxi_dat::install::resolve().ok().map(|r| r.path)
-}
-
-/// [`main_dll_for_root`] for [`install_root_from_env`]; the entry point for
-/// code paths that open their `DatRoot` from the environment.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn main_dll_from_env() -> Option<Arc<ffxi_dat::main_dll::MainDll>> {
-    main_dll_for_root(&install_root_from_env()?)
-}
 
 // Both halves of a DAT-root change: the parsed-DAT cache re-keys onto the new install and the
 // dll is re-read from it (its per-root cache entry is evicted first, since a launcher setup or
@@ -4844,13 +4761,6 @@ pub struct CutsceneActorState {
     /// runs no ground query, so its steps keep their height. Cleared at CutsceneEnded.
     spatial_walk: HashSet<u32>,
 }
-
-/// A model root hidden by a running cutscene's ActorHide cue (ffxi-event/src/cue.rs).
-/// Distance-culling and the entity sync respect it the way they already respect
-/// server-invisible entities, so an in-range hide is not re-shown on the next cull
-/// pass; release_cutscene_actors removes it at CutsceneEnded.
-#[derive(Component, Debug, Default)]
-pub struct CutsceneHidden;
 
 impl CutsceneActorState {
     pub fn is_touched(&self, id: u32) -> bool {

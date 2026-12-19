@@ -316,7 +316,7 @@ fn idle_anim_for_file(
 }
 
 fn baked_skeleton(root: &DatRoot, race: u8) -> Option<BakedSkeleton> {
-    let dll = crate::scheduler_runtime::main_dll_from_env();
+    let dll = crate::dat_root::main_dll_from_env();
     let file_id = skeleton_file_id_for_race(dll.as_deref(), race)?;
     baked_skeleton_for_file(root, file_id)
 }
@@ -2289,7 +2289,7 @@ pub fn prepare_equipped(
         "head", "body", "hands", "legs", "feet", "main", "sub", "ranged",
     ];
     let slots = [head, body, hands, legs, feet, main, sub, ranged];
-    let dll = crate::scheduler_runtime::main_dll_from_env();
+    let dll = crate::dat_root::main_dll_from_env();
 
     let baked_skel = baked_skeleton(root, race);
     let mut loaded_slots: Vec<LoadedSlot> = Vec::new();

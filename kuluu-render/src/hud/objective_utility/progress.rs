@@ -30,7 +30,7 @@ pub(super) struct ObjectiveSideNames(pub Option<ObjectiveSideLabels>);
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn read_side_names(
-    dll: Option<Res<crate::scheduler_runtime::ActionMainDll>>,
+    dll: Option<Res<crate::dat_root::ActionMainDll>>,
     mut names: ResMut<ObjectiveSideNames>,
 ) {
     let Some(dll) = dll.filter(|dll| dll.is_changed()) else {

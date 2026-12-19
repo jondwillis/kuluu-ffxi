@@ -845,7 +845,7 @@ mod tests {
     #[test]
     fn vanilla_feed_preserves_monument_light_and_uses_outdoor_clock_track() {
         const LOWER_JEUNO_DAT: u32 = 345;
-        let Some(bytes) = crate::weather_particles::tests::zone_dat(LOWER_JEUNO_DAT) else {
+        let Some(bytes) = crate::test_support::zone_dat(LOWER_JEUNO_DAT) else {
             return;
         };
         let lights = point_lights_from_dat(&bytes);

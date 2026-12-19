@@ -76,6 +76,7 @@ pub mod fishing_nudge;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod fishing_rod;
 pub mod fishing_spot;
+pub mod frame_clock;
 pub mod game_pointer;
 pub mod gpu_assets;
 pub mod graphics;
@@ -113,6 +114,7 @@ pub mod input_mode;
 pub mod journal_metadata;
 pub mod keybinds;
 pub mod launcher_filter;
+pub mod lcg;
 pub mod lens_flare;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod light_clustering;
