@@ -2161,22 +2161,20 @@
   {
    "family": "npc",
    "scenario": "Erudite Moogle confirm line 'Purchase 12 pinches of pungent powder for 10 points?': item name highlighted (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.84",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r, kuluu/e6-k",
+   "evidence": "docs/event-item-help-live-check-implement-2660-w10-20261218.json; Kuluu implement-2660-w10 at main 70847b149 (target/debug/kuluu sha256 eee63eea8201), baseline menu profile, local slot 0 MacBookPro; recorded reference pin 4cb22de1 baseline, game 30261102_0; reference frame /Volumes/Kuluu/src/kuluu/artifacts/zz67/ref/e7-r.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference highlights the item name in the chat line; Kuluu prints plain text."
+   "reason": "Baseline Kuluu check 2026-12-18 after fix 485154479: the log line 'Erudite Moogle : Purchase 12 pinches of pungent powder for 10 points?' draws 'pinches of pungent powder' green, as e7-r."
   },
   {
    "family": "npc",
    "scenario": "Erudite Moogle confirm menu with an item id 0 slot: prompt 'Purchase 0 ?' (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.56",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e7-r, kuluu/e6-k",
+   "evidence": "docs/event-item-help-live-check-implement-2660-w10-20261218.json; Kuluu implement-2660-w10 at main 70847b149 (target/debug/kuluu sha256 eee63eea8201), baseline menu profile, local slot 0 MacBookPro; recorded reference pin 4cb22de1 baseline, game 30261102_0; reference frame /Volumes/Kuluu/src/kuluu/artifacts/zz67/ref/e7-r.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both show quantity 0 (fixture or reference quirk), but Kuluu reads 'Purchase 0 .?': the empty item placeholder renders '.' instead of nothing."
+   "reason": "Baseline Kuluu check 2026-12-18 after fix 485154479: prompt 'Purchase 0 ? (100 pt.)' with Yes. (Cost: 0 pt.) / No., cursor No., under the Pinch of pungent powder card, as e7-r."
   },
   {
    "family": "npc",
@@ -2676,11 +2674,10 @@
   {
    "family": "npc",
    "scenario": "Adventuring Fellow Points: item list shows 3 rows with a scroll bar, green names and an item help box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.101",
-   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0); synS 1, synU 1, fellow_point 500 (m2.png). survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial: the list now draws as the bottom-left 3-row window with a scroll bar (Which item? (Your points: 500). None / Flask of metamorphose balsam(30) / perfume(30), m2.png), so the window part of yxn4.82 is fixed. Still different: names are white and there is no item help box (reference green names plus help box over the cursor row). Follow-up kuluu-next-yxn4.101.",
+   "evidence": "docs/event-item-help-live-check-implement-2660-w10-20261218.json; Kuluu implement-2660-w10 at main 70847b149 (target/debug/kuluu sha256 eee63eea8201), baseline menu profile, local slot 0 MacBookPro; recorded reference pin 4cb22de1 baseline, game 30261102_0; reference frame /Volumes/Kuluu/src/kuluu/artifacts/survey-4ce9-w52/ref/b1-s2.png, b1-s3.png",
+   "reason": "Baseline Kuluu check 2026-12-18: 'Which item? (Your points: 0).' draws in the bottom-left 3-row window with a scroll bar and green item names (label tags), as b1-s2. Picking balsam opens the 0x93 event item card (Flask of metamorphose balsam, badges, description) above the log with the refusal line, as b1-s3.",
    "identity": "november"
   },
   {
@@ -2850,12 +2847,11 @@
   {
    "family": "npc",
    "scenario": "Mog Cowboy prize list: item-row menu window and green item names (synthetic provider, build e98b0c43)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.101",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72 (shots/pair_c3.png); identities in that file; synAward 1, !additem 2677 12 (q1.png, q2.png). survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
+   "evidence": "docs/event-item-help-live-check-implement-2660-w10-20261218.json; Kuluu implement-2660-w10 at main 70847b149 (target/debug/kuluu sha256 eee63eea8201), baseline menu profile, local slot 0 MacBookPro; recorded reference pin 4cb22de1 baseline, game 30261102_0; reference frame /Volumes/Kuluu/src/kuluu/artifacts/survey-a0a0-w2/shots/pair_c3.png",
    "identity": "november",
-   "reason": "Re-trial: the prize list now draws as the bottom-left 3-row window with a scroll bar (Trade in for a prize? Not now./A jug of miracle milk (2 brands)./A drover's mantle (3 brands)., q1.png), so the window residual of yxn4.82 is fixed. Still different: item names are white, not green (reference green names). Confirm prompt not reached on the synAward route. Follow-up kuluu-next-yxn4.101 (item colour also kuluu-next-yxn4.84).",
-   "reason_class": "needs-fix"
+   "reason": "Baseline Kuluu check 2026-12-18: 'Trade in for a prize?' draws in the bottom-left 3-row window with a scroll bar, cursor on Not now., and green 'jug of miracle milk' and 'drover's mantle', as pair_c3."
   },
   {
    "family": "npc",

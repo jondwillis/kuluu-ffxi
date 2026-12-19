@@ -1,0 +1,58 @@
+{
+ "bead": [
+  "kuluu-next-yxn4.101",
+  "kuluu-next-yxn4.56",
+  "kuluu-next-yxn4.84"
+ ],
+ "date": "2026-12-18",
+ "actor": "implement-2660-w10",
+ "host": "MacBookPro.lan",
+ "label": "local slot 0 synthetic provider (not LSB-produced behaviour); fixtures ajahkeem-fellow-points-10104-10106, mog-cowboy-talk-71-78, shabi-talk-5300, erudite-moogle-talk-3637-3638, michaela-talk-404-405",
+ "build": {
+  "path": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w10/target/debug/kuluu",
+  "branch": "implement-2660-w10",
+  "commit": "70847b149",
+  "sha256_prefix": "eee63eea8201",
+  "snapshot_protocol": 147,
+  "launch": "scripts/run-client.py --menu-profile baseline --credentials build/synthetic-provider/creds/nat.json --character Surveythrn --server-ports 57431,57430,57001,57002 --chat-keep-visible"
+ },
+ "reference": "recorded frames only (pin 4cb22de1 baseline, game 30261102_0); no live reference launched",
+ "frames_kuluu": "build/implement-2660-w10/*.png (git-ignored)",
+ "cases": [
+  {
+   "menu": "Fellow Points 'Which item?' list (event 10105, Ajahkeem 17772771, zone 243)",
+   "reference": "/Volumes/Kuluu/src/kuluu/artifacts/survey-4ce9-w52/ref/b1-s2.png, b1-s3.png",
+   "kuluu": "aj2-row1.png, aj2-pick.png, ajahkeem-list.png",
+   "mechanism": "Green names come from {Item:N} label tags (choice_item_tags [None,2646,2647,2646,2647,1820,1839,1876]); item_rows is empty. The help box in b1-s3 is the VM 0x93 event item card: after the pick, the dialog carries item_card 2646 with the refusal line 'You do not have sufficient fellow points.'.",
+   "result": "matched. List: bottom-left 3-row window, scroll bar, 'Which item? (Your points: 0).', None./balsam(30)/perfume(30), green names. After the pick: the card (Flask of metamorphose balsam, Rare/Ex badges, description) sits above the log with the refusal line, as in b1-s3."
+  },
+  {
+   "menu": "Mog Cowboy prize list (event 72, zone 100, synAward 1)",
+   "reference": "/Volumes/Kuluu/src/kuluu/artifacts/survey-a0a0-w2/shots/pair_c3.png (top half)",
+   "kuluu": "mog-list.png",
+   "mechanism": "Label tags (choice_item_tags [None,5733,16243,15455,15919,15456,415,25604,23806,2517]); item_rows empty; no 0x93 card.",
+   "result": "matched. 'Trade in for a prize?' bottom-left 3-row window, scroll bar, cursor on Not now., green 'jug of miracle milk' and 'drover's mantle'. The recorded reference has the cursor on Not now. only, so a help pane on an item row is unrecorded (kuluu-next-yxn4.71)."
+  },
+  {
+   "menu": "Shabi offer menu (event 5300, synS 2, zone 256)",
+   "reference": "/Volumes/Kuluu/src/kuluu/artifacts/zz65/ref/sh5-r.png",
+   "kuluu": "shabi-offer.png",
+   "mechanism": "0xD4 case 3 item_rows [1065, None] drive the event_item_help card; tags [1065, None].",
+   "result": "Kuluu shows the Orvail box key card above 'What say you?' with the green row, as in sh5-r. Row owned by kuluu-next-yxn4.71; not scored here."
+  },
+  {
+   "menu": "Erudite Moogle prize list and confirm (event 3638, synS 7, zone 230)",
+   "reference": "/Volumes/Kuluu/src/kuluu/artifacts/zz67/ref/e5-r.png, e6-r.png, e7-r.png",
+   "kuluu": "erudite-list0.png, erudite-confirm.png",
+   "mechanism": "item_rows [21951,6717,5724,...,2517,None] drive the help card; the confirm menu has item_rows [5724,5724] and the held chat line carries prompt_item_tag 5724.",
+   "result": "List: card for Shaded moogle rod +1 with stats over a 3-row window with green names, as e5-r; Kuluu omits the blue usage line '<1/1 0:30/[1:00:00, 0:30]>' of e5-r (yxn4.71 row). Confirm: 'Purchase 0 ? (100 pt.)', 'Yes. (Cost: 0 pt.)' / 'No.', cursor No., Pinch of pungent powder card above, chat line 'Purchase 12 pinches of pungent powder for 10 points?' with the item name green: matches e7-r."
+  },
+  {
+   "menu": "Michaela event 405 by Talk (zero parameters, zone 70)",
+   "reference": "/Volumes/Kuluu/src/kuluu/artifacts/synthetic-provider-wf/ref-09-405b.png",
+   "kuluu": "m405-menu.png",
+   "result": "matched. 'all of your  details are inscribed onto your .' with empty item slots, warning lines, 'Continue with the engraving?' Yes, please./No, thank you. with cursor on No."
+  }
+ ],
+ "decision_yxn4_101": "No Kuluu change needed. Each menu already uses the reference path: item_rows (0xD4 case 3) for Shabi and Erudite, label tags for green names in Fellow Points and Mog Cowboy, and the VM 0x93 card for the Fellow Points help box after a pick. A row-hover preview for label-tag rows has no recorded reference frame; it stays with kuluu-next-yxn4.71."
+}
