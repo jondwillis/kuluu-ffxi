@@ -1592,3 +1592,32 @@ fn bee_initial_corpse_accepts_one_late_explicit_defeated_notification() {
         assert_eq!(collapse_count(&app), 1);
     }
 }
+
+#[test]
+fn carbuncle_dead_routine_plays_spell_effect_clips_gh00_then_gh10() {
+    // Model 16's `dead` routine holds only a spell effect stage. The effect DAT
+    // supplies gh00 and gh10; the paired synmob trace shows them in this order.
+    let Some(car) = load_model(1316) else {
+        return;
+    };
+    let mut app = death_motion_app();
+    let (_parent, child) = spawn_actor(&mut app, RARAB_W, EntityKind::Mob, &car);
+    step_n(&mut app, 10);
+    set_snapshot_hp(&mut app, RARAB_W, 0);
+    let mut order: Vec<String> = Vec::new();
+    for _ in 0..240 {
+        step(&mut app);
+        if let Some(clip) = pose_clip(app.world(), child) {
+            let name: String = clip.chars().take(4).collect();
+            if order.last() != Some(&name) {
+                order.push(name);
+            }
+        }
+    }
+    let gh00 = order.iter().position(|clip| clip == "gh00");
+    let gh10 = order.iter().position(|clip| clip == "gh10");
+    assert!(
+        matches!((gh00, gh10), (Some(a), Some(b)) if a < b),
+        "death pose order {order:?}"
+    );
+}
