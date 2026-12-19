@@ -741,12 +741,11 @@
   {
    "family": "npc",
    "scenario": "Space opens the chat line while an NPC dialogue line waits",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.49",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'npc: Dialogue interrupted'; frames artifacts/survey-8409-n/ref/s01-ref-dialog-chat.png, kul/s00-space.png",
+   "evidence": "docs/event-chat-over-message-observations-20261219.json kuluu_check (paired 2026-12-18, implement-2660-w22, ref 4cb22de baseline, game 30261102_0, shared xi-trial, Southern San d'Oria Namonutice event 31); frames artifacts/event-chat-over-message-20261219/ref/g02-chat-open_ref.png, kul/g02-chat-open_kul.png, ref/g04-wave-refused_ref.png, kul/g04-wave-refused_kul.png, ref/g08-after-esc_ref.png, kul/g08-after-esc_kul.png, ref/g11-esc-closes_ref.png, kul/g11-esc-closes_kul.png; goldens docs/trial-goldens/event-chat-over-message-chat-open-yxn4-122.json and event-chat-over-message-refused-yxn4-49.json (Kuluu-only check match true)",
    "identity": "november",
-   "reason": "Reference opens the chat line under Namonutice's waiting line and shows '/wave'; Kuluu opens nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Both open the Say line under Namonutice's waiting line on Space and show the typed '/wave'; Enter prints 'You cannot use that command at this time.' and leaves the event page waiting; /logout prints the same refusal with no logout; Escape clears typed text then closes the line and leaves the page waiting. Kuluu draws the event line in the unified chat log where the reference uses a separate event box; same text, order and continue marker."
   },
   {
    "family": "npc",

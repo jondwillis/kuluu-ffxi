@@ -179,7 +179,6 @@ fn chat_input_system(
     session_gates: SessionGates,
     mut slash_writers: SlashWriters,
     mut outcomes: FeatureOutcomes,
-    cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
 ) {
     let skip = slash_writers
         .chat_handoff
@@ -233,10 +232,9 @@ fn chat_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
-        let over_choices = matches!(&*mode, InputMode::Chat(b) if b.dialog_return.is_some());
-        if dialog::cutscene_input_locked(&cutscene_mode, &scene_state) && !over_choices {
-            continue;
-        }
+        // An open chat line over an event frame keeps its keys: the line
+        // opened over the frame or the event started under the line. Closing
+        // the line returns to the event frame.
         if let InputMode::Chat(buffer) = &mut *mode {
             if buffer.swallow_key == Some(ev.key_code) {
                 buffer.swallow_key = None;

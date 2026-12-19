@@ -2147,14 +2147,27 @@ fn emote_outcome(ctx: &SlashCtx, emote_id: u8, mode_arg: &str, param: u16) -> Sl
     })
 }
 
+/// The refusal for a command the reference blocks while an event frame is up
+/// (`docs/event-chat-over-message-observations-20261219.json`).
+fn not_at_this_time() -> SlashOutcome {
+    SlashOutcome::Feedback(CommandFeedback::game_message(
+        MessageResource::Errors,
+        error_message::NOT_AT_THIS_TIME,
+    ))
+}
+
 /// A bare `/wave`-style command: the word is a scraped emote name. `None` when
-/// it isn't one (falls through to unknown-command).
+/// it isn't one (falls through to unknown-command). The reference refused
+/// `/wave` during a waiting event page with message 67 and kept the page.
 fn parse_canned_emote(cmd: &str, rest: &str, ctx: &SlashCtx) -> Option<SlashOutcome> {
     use ffxi_proto::map::emote;
     let id = ffxi_vocab::emote_names::id_for_command(cmd)?;
     if emote::HELM_ONLY.contains(&id) || id == emote::BELL || id == emote::JOB {
         // HELM ids are server-initiated; Bell/Job have their own commands.
         return None;
+    }
+    if ctx.facts.in_event {
+        return Some(not_at_this_time());
     }
     Some(emote_outcome(ctx, id, rest, 0))
 }
@@ -2203,10 +2216,7 @@ fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
     // and fight phases, and fishing ran on (docs/fishing-branches-paired-
     // observations-20261202.json C3, C4).
     if arms && (c.facts.in_event || c.facts.fishing) {
-        return SlashOutcome::Feedback(CommandFeedback::game_message(
-            MessageResource::Errors,
-            error_message::NOT_AT_THIS_TIME,
-        ));
+        return not_at_this_time();
     }
     // The reference's /logout handler sends its request only for a resting
     // player; typed while engaged it prints nothing and starts nothing. The
@@ -4972,6 +4982,53 @@ pub(crate) mod tests {
                 kind: ReqLogoutKind::LogoutOff
             })
         ));
+    }
+
+    /// The reference refused `/wave` while a waiting event page was up with
+    /// message 67 and kept the page (docs/event-chat-over-message-observations-20261219.json).
+    #[test]
+    fn emotes_are_refused_during_an_event() {
+        let parse = |line: &str, in_event: bool| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    in_event,
+                    ..Default::default()
+                },
+            )
+        };
+        for line in ["/wave", "/bow", "/dance"] {
+            let out = parse(line, true);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        resource: MessageResource::Errors,
+                        index: error_message::NOT_AT_THIS_TIME,
+                        ..
+                    })
+                ),
+                "{line}: {out:?}"
+            );
+            assert!(
+                matches!(
+                    parse(line, false),
+                    SlashOutcome::Command(AgentCommand::Emote { .. })
+                ),
+                "{line} outside an event"
+            );
+        }
     }
 
     #[test]

@@ -456,7 +456,7 @@ pub(crate) fn text_input_system(
             continue;
         }
         if ev.state != ButtonState::Pressed
-            || dialog::open_chat_over_choices(&mut mode, &scene_state, ev, &bindings)
+            || dialog::open_chat_over_event(&mut mode, &scene_state, ev, &bindings)
         {
             continue;
         }
@@ -1289,16 +1289,16 @@ fn apply_chat_action_in(
             if let Some(owner) = slash_writers.engaged_menu.as_deref_mut() {
                 owner.clear_pending();
             }
-            if let InputMode::Chat(buffer) = mode {
-                if buffer.dialog_return.is_some() {
-                    *mode = InputMode::after_chat(buffer.dialog_return.take());
-                    return;
+            let (dialog_return, checkpoint) = match mode {
+                InputMode::Chat(buffer) => {
+                    (buffer.dialog_return.take(), buffer.commands_return.take())
                 }
-            }
-            let checkpoint = match mode {
-                InputMode::Chat(buffer) => buffer.commands_return.take(),
-                _ => None,
+                _ => (None, None),
             };
+            if dialog_return.is_some() || scene_state.snapshot.dialog.is_some() {
+                *mode = chat_return(dialog_return, scene_state);
+                return;
+            }
             *mode = commands_return_mode(checkpoint, current_target, scene_state, slash_writers);
         }
         ChatAction::Submit => {
@@ -1342,7 +1342,7 @@ fn apply_chat_action_in(
             };
             let trimmed = buffer.trim();
             if trimmed.is_empty() {
-                *mode = InputMode::after_chat(dialog_return);
+                *mode = chat_return(dialog_return, scene_state);
                 return;
             }
             slash_writers.chat_history.push(trimmed);
@@ -1545,7 +1545,7 @@ fn apply_chat_action_in(
                     .expect("nonempty ordinary chat is qualified before consuming editor text");
                 send_plain_chat(kind, trimmed, cmd_tx, scene_state, slash_writers);
             }
-            *mode = InputMode::after_chat(dialog_return);
+            *mode = chat_return(dialog_return, scene_state);
             if let (Some(target_id), Some(owner)) = (
                 attack_on_submitted,
                 slash_writers.engaged_menu.as_deref_mut(),
@@ -1553,6 +1553,18 @@ fn apply_chat_action_in(
                 owner.arm_slash(scene_state, target.id, target_id, fishing_gate.is_ready());
             }
         }
+    }
+}
+
+/// The mode a closed chat line returns to. A line opened over an event frame
+/// restores its saved cursor; an event frame that arrived under the line
+/// takes the keys again on its default cursor; otherwise the line returns to
+/// the world.
+fn chat_return(dialog_return: Option<Box<DialogCursor>>, scene_state: &SceneState) -> InputMode {
+    match dialog_return {
+        Some(cursor) => InputMode::after_chat(Some(cursor)),
+        None if scene_state.snapshot.dialog.is_some() => InputMode::Dialog(DialogCursor::default()),
+        None => InputMode::World,
     }
 }
 
