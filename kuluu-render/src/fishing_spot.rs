@@ -129,7 +129,7 @@ pub fn update_fishing_spot(
     if let Some(geom) = geom.filter(|g| g.tri_count() > 0) {
         use crate::combat_stance::heading_forward;
         use crate::dat_mzb::facing_water;
-        let pos = crate::ffxi_to_bevy(snapshot.self_pos.pos);
+        let pos = crate::scene::ffxi_to_bevy(snapshot.self_pos.pos);
         if gate != FishingGate::Busy
             && !facing_water(&geom, pos, heading_forward(snapshot.self_pos.heading))
         {

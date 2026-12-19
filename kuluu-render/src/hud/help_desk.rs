@@ -13,10 +13,10 @@ use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProviderHovered, MenuRoute, MenuRowSelection,
 };
 use super::{chrome, list_view, style, HudCursorArt};
+use crate::input_mode::{InputMode, MenuKind};
 use crate::ui_element_atlas::{
     spawn_element_quads, UiElementAtlas, UiElementDatRoot, UiElementQuad,
 };
-use crate::{InputMode, MenuKind};
 
 pub const ROOT_HELP: &str =
     "Search for solutions to past problems or report new instances of trouble.";
@@ -554,7 +554,7 @@ mod tests {
                 frames: Some(vec![vec![pointer_quad()]; list_view::POINTER_FRAMES]),
                 ..default()
             })
-            .insert_resource(InputMode::Menu(crate::MenuStack::direct(kind)))
+            .insert_resource(InputMode::Menu(crate::input_mode::MenuStack::direct(kind)))
             .insert_resource(dynamic)
             .add_systems(Update, update_surface);
         app.update();

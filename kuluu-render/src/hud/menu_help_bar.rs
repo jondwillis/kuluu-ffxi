@@ -2523,7 +2523,7 @@ mod tests {
         app.world_mut().resource_mut::<DynamicMenu>().provider = providers
             .projection(MenuRoute::Magic, MenuPageId::ROOT)
             .cloned();
-        app.insert_resource(InputMode::Menu(crate::MenuStack::direct(
+        app.insert_resource(InputMode::Menu(crate::input_mode::MenuStack::direct(
             MenuKind::Provided {
                 route: MenuRoute::Magic,
                 page: MenuPageId::ROOT,

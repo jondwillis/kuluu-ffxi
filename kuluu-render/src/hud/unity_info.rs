@@ -21,8 +21,8 @@ use super::menu_navigation::{
 };
 use super::style::{self, space, text_size, theme, Length};
 use super::{chrome, item_screen::CoversCompassClock};
+use crate::input_mode::{InputMode, MenuKind};
 use crate::snapshot::SceneState;
-use crate::{InputMode, MenuKind};
 
 /// The page of the Unity route that this plugin draws.
 pub const UNITY_INFO_PAGE: MenuPageId = MenuPageId(1);
@@ -418,7 +418,7 @@ mod tests {
         MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuProviders,
         MenuRowAction, MenuSurface, MenuVerticalPolicy,
     };
-    use crate::MenuStack;
+    use crate::input_mode::MenuStack;
 
     fn row(id: u64, label: &str, enabled: bool) -> MenuProviderRow {
         MenuProviderRow {

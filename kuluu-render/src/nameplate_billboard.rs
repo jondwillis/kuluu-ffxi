@@ -469,7 +469,7 @@ impl Plugin for NameplateBillboardPlugin {
         app.add_systems(
             Update,
             update_nameplate_billboards_system
-                .in_set(crate::ActorPresentationSet::Attachments)
+                .in_set(crate::schedule_sets::ActorPresentationSet::Attachments)
                 .after(crate::nameplate::update_nameplates_system)
                 .after(crate::scene::sync_entities_system)
                 .after(crate::despawn_sequence::DespawnSequenceSystems)

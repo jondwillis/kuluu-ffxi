@@ -65,7 +65,7 @@ impl Plugin for AreaEffectIndicatorPlugin {
                 (publish_preview_system, draw_indicator_system)
                     .chain()
                     .in_set(AreaEffectPreviewSet)
-                    .in_set(crate::ActorPresentationSet::Attachments)
+                    .in_set(crate::schedule_sets::ActorPresentationSet::Attachments)
                     .after(crate::scene::sync_entities_system),
             );
     }

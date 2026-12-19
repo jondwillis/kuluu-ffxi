@@ -717,7 +717,7 @@ impl Plugin for CameraPresentationPlugin {
             Update,
             (chase_camera_system, firstperson_camera_system)
                 .chain()
-                .in_set(crate::ActorPresentationSet::Camera)
+                .in_set(crate::schedule_sets::ActorPresentationSet::Camera)
                 .after(camera_transition_system)
                 .after(crate::scene::self_visual_yaw_system)
                 .run_if(resource_exists::<crate::scene::EntityMesh>),

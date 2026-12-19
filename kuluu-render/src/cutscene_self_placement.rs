@@ -138,7 +138,7 @@ impl Plugin for CutsceneSelfPlacementPlugin {
             hold_cutscene_self_placement
                 .after(crate::scene::self_visual_yaw_system)
                 .after(crate::scheduler_runtime::apply_cutscene_actor_cues)
-                .before(crate::ActorPresentationSet::Camera),
+                .before(crate::schedule_sets::ActorPresentationSet::Camera),
         );
     }
 }

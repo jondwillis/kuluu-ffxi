@@ -1499,7 +1499,7 @@ mod tests {
         app.world_mut().spawn((
             OperatorCamera,
             Transform::from_xyz(0.0, 1.0, -3.0).looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y),
-            Projection::Perspective(crate::PerspectiveProjection {
+            Projection::Perspective(bevy::prelude::PerspectiveProjection {
                 fov: crate::graphics_settings::retail_default_fov_deg().to_radians(),
                 ..Default::default()
             }),

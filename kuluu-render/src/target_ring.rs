@@ -23,7 +23,7 @@ impl Plugin for TargetRingPlugin {
         app.add_systems(
             Update,
             draw_target_ring_system
-                .in_set(crate::ActorPresentationSet::Attachments)
+                .in_set(crate::schedule_sets::ActorPresentationSet::Attachments)
                 .after(crate::nameplate_billboard::update_nameplate_billboards_system)
                 // A despawned actor loses its ring on the same frame.
                 .after(crate::scene::sync_entities_system)

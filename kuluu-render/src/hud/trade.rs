@@ -1668,7 +1668,7 @@ mod tests {
         use crate::hud::item_screen::{yield_compass_and_clock, CompassClockCluster};
         let mut app = App::new();
         app.init_resource::<Assets<Image>>()
-            .insert_resource(crate::InputMode::World)
+            .insert_resource(crate::input_mode::InputMode::World)
             .add_systems(Startup, spawn_trade_window)
             .add_systems(Update, yield_compass_and_clock);
         let cluster = app

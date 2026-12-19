@@ -24,7 +24,7 @@ use super::menu_navigation::{MenuPageId, MenuRoute};
 use super::style::{self, space, text_size, theme, Length};
 use super::vanabout_list::VANABOUT_PAGE;
 use super::{chrome, item_screen::CoversCompassClock};
-use crate::{InputMode, MenuKind};
+use crate::input_mode::{InputMode, MenuKind};
 
 /// The detail page of the Quests route.
 pub const VANABOUT_DETAIL_PAGE: MenuPageId = MenuPageId(5);
@@ -290,7 +290,7 @@ fn spawn_gauge(pane: &mut ChildSpawnerCommands, fraction: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::MenuStack;
+    use crate::input_mode::MenuStack;
 
     fn sample(hold: bool) -> VanaboutDetail {
         VanaboutDetail {
@@ -417,7 +417,7 @@ mod tests {
             .collect();
         assert!(texts.contains(&SET_QUESTION.to_owned()));
         for (page, drawn) in [(list, 1), (MenuPageId(99), 0)] {
-            let mut stack = crate::MenuStack::root();
+            let mut stack = crate::input_mode::MenuStack::root();
             stack.push(MenuKind::Provided {
                 route: MenuRoute::Quests,
                 page,

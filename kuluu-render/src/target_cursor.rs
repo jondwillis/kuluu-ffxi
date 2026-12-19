@@ -317,12 +317,12 @@ fn cursor_tip(
 /// Who the cursor marks and its colour gain: the sub-target candidate while
 /// an action asks for one, otherwise the current target, untinted.
 pub fn cursor_subject(
-    mode: Option<&crate::InputMode>,
+    mode: Option<&crate::input_mode::InputMode>,
     target: &Target,
     distance_to: impl Fn(u32) -> Option<f32>,
 ) -> Option<(u32, LinearRgba)> {
     match mode {
-        Some(crate::InputMode::SubTarget(st)) => {
+        Some(crate::input_mode::InputMode::SubTarget(st)) => {
             let candidate = st.candidate?;
             let tint = distance_to(candidate).map_or(SUB_TARGET_IN_RANGE, |d| {
                 sub_target_tint(d, action_max_range(st.action))
@@ -336,9 +336,12 @@ pub fn cursor_subject(
 /// The current target the beside cursor keeps marking while a typed line
 /// waits for its `<st>` pick: the reference leaves the main-target cursor on
 /// it next to the sub-target arrow.
-fn beside_subject(mode: Option<&crate::InputMode>, target: &Target) -> Option<(u32, LinearRgba)> {
+fn beside_subject(
+    mode: Option<&crate::input_mode::InputMode>,
+    target: &Target,
+) -> Option<(u32, LinearRgba)> {
     match mode {
-        Some(crate::InputMode::SubTarget(st))
+        Some(crate::input_mode::InputMode::SubTarget(st))
             if st.action == crate::input_mode::SubTargetAction::HeldLine =>
         {
             target.id.map(|id| (id, LinearRgba::WHITE))
@@ -350,7 +353,7 @@ fn beside_subject(mode: Option<&crate::InputMode>, target: &Target) -> Option<(u
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 fn place_target_cursor(
     target: Res<Target>,
-    mode: Option<Res<crate::InputMode>>,
+    mode: Option<Res<crate::input_mode::InputMode>>,
     table: Option<Res<crate::entity_table::EntityTable>>,
     time: Res<Time>,
     settings: Option<Res<crate::graphics::settings::GraphicsSettings>>,
@@ -611,15 +614,19 @@ mod tests {
             Some((7, LinearRgba::WHITE)),
             "the main target is untinted"
         );
-        let mut st = SubTargetState::open(SubTargetAction::Ranged, 0, crate::InputMode::World);
+        let mut st = SubTargetState::open(
+            SubTargetAction::Ranged,
+            0,
+            crate::input_mode::InputMode::World,
+        );
         st.candidate = Some(9);
-        let mode = crate::InputMode::SubTarget(st.clone());
+        let mode = crate::input_mode::InputMode::SubTarget(st.clone());
         let near = cursor_subject(Some(&mode), &target, |_| Some(3.0));
         assert_eq!(near, Some((9, SUB_TARGET_IN_RANGE)));
         let far = cursor_subject(Some(&mode), &target, |_| Some(RANGE_SPELL_RANGED));
         assert_eq!(far, Some((9, SUB_TARGET_OUT_OF_RANGE)));
         st.candidate = None;
-        let none = crate::InputMode::SubTarget(st);
+        let none = crate::input_mode::InputMode::SubTarget(st);
         assert_eq!(
             cursor_subject(Some(&none), &target, |_| Some(3.0)),
             None,
@@ -631,9 +638,13 @@ mod tests {
     fn a_held_line_keeps_the_main_cursor_beside_the_sub_target_arrow() {
         use crate::input_mode::{SubTargetAction, SubTargetState};
         let target = Target { id: Some(7) };
-        let mut held = SubTargetState::open(SubTargetAction::HeldLine, 0, crate::InputMode::World);
+        let mut held = SubTargetState::open(
+            SubTargetAction::HeldLine,
+            0,
+            crate::input_mode::InputMode::World,
+        );
         held.candidate = Some(9);
-        let mode = crate::InputMode::SubTarget(held);
+        let mode = crate::input_mode::InputMode::SubTarget(held);
         assert_eq!(
             cursor_subject(Some(&mode), &target, |_| Some(3.0)),
             Some((9, SUB_TARGET_IN_RANGE))
@@ -645,10 +656,10 @@ mod tests {
         );
         assert_eq!(beside_subject(Some(&mode), &Target { id: None }), None);
         assert_eq!(beside_subject(None, &target), None);
-        let menu_pick = crate::InputMode::SubTarget(SubTargetState::open(
+        let menu_pick = crate::input_mode::InputMode::SubTarget(SubTargetState::open(
             SubTargetAction::Ranged,
             0,
-            crate::InputMode::World,
+            crate::input_mode::InputMode::World,
         ));
         assert_eq!(
             beside_subject(Some(&menu_pick), &target),

@@ -246,7 +246,7 @@ pub(super) fn update_target_lock_art_system(
     mut commands: Commands,
     target: Res<Target>,
     lock_on: Res<LockOn>,
-    mode: Res<crate::InputMode>,
+    mode: Res<crate::input_mode::InputMode>,
     state: Res<SceneState>,
     art_selection: Option<Res<crate::hud::HudCursorArt>>,
     atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
@@ -270,7 +270,7 @@ pub(super) fn update_target_lock_art_system(
     >,
 ) {
     let shown_target = match &*mode {
-        crate::InputMode::SubTarget(st) => st.candidate.or(target.id),
+        crate::input_mode::InputMode::SubTarget(st) => st.candidate.or(target.id),
         _ => target.id,
     };
     let locked = state.snapshot.stage == kuluu_snapshot::Stage::InZone
@@ -685,7 +685,7 @@ impl TargetGauge<'_, '_> {
 /// candidate, so the swap shows before the commit.
 pub fn update_target_panel_system(
     target: Res<Target>,
-    mode: Res<crate::InputMode>,
+    mode: Res<crate::input_mode::InputMode>,
     state: Res<SceneState>,
     lock_on: Res<LockOn>,
     name_colors: Res<crate::nameplate_color::NameColorTable>,
@@ -717,9 +717,9 @@ pub fn update_target_panel_system(
     };
 
     let target_id = match &*mode {
-        crate::InputMode::SubTarget(st) => st.candidate.or(target.id),
+        crate::input_mode::InputMode::SubTarget(st) => st.candidate.or(target.id),
         // The reference hides the target window while the trade window is open.
-        crate::InputMode::Trade => None,
+        crate::input_mode::InputMode::Trade => None,
         // The reference Mog House Layout view drew no target window
         // (docs/mog-layout-reference-observations-20261216.json).
         _ if layout.as_deref().is_some_and(|layout| layout.active) => None,
@@ -1035,7 +1035,7 @@ mod tests {
     fn owned_lock_world(locked: bool) -> World {
         let mut world = World::new();
         world.insert_resource(crate::hud::HudCursorArt::Owned);
-        world.init_resource::<crate::InputMode>();
+        world.init_resource::<crate::input_mode::InputMode>();
         world.insert_resource(Target { id: Some(1) });
         world.insert_resource(LockOn {
             target_id: locked.then_some(1),
@@ -1256,7 +1256,7 @@ mod tests {
         world.init_resource::<Assets<Image>>();
         world.insert_resource(Target { id: Some(1) });
         world.init_resource::<LockOn>();
-        world.init_resource::<crate::InputMode>();
+        world.init_resource::<crate::input_mode::InputMode>();
         world.insert_resource(SceneState {
             snapshot: kuluu_snapshot::SceneSnapshot {
                 stage: kuluu_snapshot::Stage::InZone,
@@ -1326,7 +1326,7 @@ mod tests {
         world.init_resource::<UiElementAtlas>();
         world.init_resource::<Assets<Image>>();
         world.init_resource::<Assets<UiAdditiveMaterial>>();
-        world.init_resource::<crate::InputMode>();
+        world.init_resource::<crate::input_mode::InputMode>();
         world.insert_resource(Target { id: Some(1) });
         world.insert_resource(LockOn { target_id: Some(1) });
         world.insert_resource(SceneState {
@@ -1368,15 +1368,16 @@ mod tests {
         let mut sub = crate::input_mode::SubTargetState::open(
             crate::input_mode::SubTargetAction::PickSub,
             0,
-            crate::InputMode::World,
+            crate::input_mode::InputMode::World,
         );
         sub.candidate = Some(2);
-        *world.resource_mut::<crate::InputMode>() = crate::InputMode::SubTarget(sub);
+        *world.resource_mut::<crate::input_mode::InputMode>() =
+            crate::input_mode::InputMode::SubTarget(sub);
         world
             .run_system_once(update_target_lock_art_system)
             .unwrap();
         assert_eq!(world.get::<Node>(art).unwrap().display, Display::None);
-        *world.resource_mut::<crate::InputMode>() = crate::InputMode::World;
+        *world.resource_mut::<crate::input_mode::InputMode>() = crate::input_mode::InputMode::World;
         world.resource_mut::<LockOn>().target_id = None;
         world
             .run_system_once(update_target_lock_art_system)
@@ -1430,7 +1431,7 @@ mod tests {
         world.init_resource::<UiElementAtlas>();
         world.init_resource::<Assets<Image>>();
         world.init_resource::<Assets<UiAdditiveMaterial>>();
-        world.init_resource::<crate::InputMode>();
+        world.init_resource::<crate::input_mode::InputMode>();
         world.insert_resource(Target { id: Some(1) });
         world.insert_resource(LockOn { target_id: Some(1) });
         world.insert_resource(SceneState {

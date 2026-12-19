@@ -104,7 +104,7 @@ fn refresh(root: Option<Res<ItemDatRoot>>, mut cache: ResMut<OriginalCatalogueTe
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{InputMode, MenuStack};
+    use crate::input_mode::{InputMode, MenuStack};
     use ffxi_dat::catalogue_text::CatalogueTextError;
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicU64, Ordering};
@@ -279,15 +279,15 @@ mod tests {
     fn loss_retires_both_tables_and_session_changes_do_not_replace_the_arc() {
         let fixture = SyntheticRoot::new();
         let mut app = cache_app();
-        app.init_resource::<crate::SceneState>()
+        app.init_resource::<crate::snapshot::SceneState>()
             .insert_resource(ItemDatRoot(Some(fixture.open())));
         app.update();
         app.world_mut()
-            .resource_mut::<crate::SceneState>()
+            .resource_mut::<crate::snapshot::SceneState>()
             .snapshot
             .zone_generation += 1;
         app.world_mut()
-            .resource_mut::<crate::SceneState>()
+            .resource_mut::<crate::snapshot::SceneState>()
             .snapshot
             .stage = kuluu_snapshot::Stage::Disconnected;
         app.update();

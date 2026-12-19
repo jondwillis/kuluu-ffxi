@@ -10,7 +10,7 @@ use super::menu::DynamicMenu;
 use super::menu_navigation::{MenuPageId, MenuProjectionKey, MenuRoute};
 use super::style::{self, space, text_size, theme, Length};
 use super::{chrome, item_screen::CoversCompassClock};
-use crate::{InputMode, MenuKind};
+use crate::input_mode::{InputMode, MenuKind};
 
 const ROW_HEIGHT: Length = Length::points(16.0);
 const PADDING: Length = Length::points(8.0);

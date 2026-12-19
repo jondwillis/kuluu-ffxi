@@ -21,8 +21,8 @@ use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
 use super::stack_count::{self, StackCount, StackCountPart};
 use super::style::{self, space, text_size, theme, Length};
 use super::trade::PLACED_TINT;
+use crate::input_mode::{InputMode, MenuKind};
 use crate::snapshot::SceneState;
-use crate::{InputMode, MenuKind};
 
 pub const ROOT_HELP: &str = "View the list of synthesis-related options.";
 /// The side menu's title and the help-bar title of the Synthesis window.

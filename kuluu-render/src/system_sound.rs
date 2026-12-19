@@ -1,5 +1,5 @@
 //! Menu and system sounds, and the [`AudioPlugins`] group that composes every sound feature.
-//! The menu cues read [`crate::InputMode`], so they sit above the audio player.
+//! The menu cues read [`crate::input_mode::InputMode`], so they sit above the audio player.
 
 use bevy::prelude::*;
 
@@ -21,20 +21,20 @@ pub enum InputModeKind {
 }
 
 impl InputModeKind {
-    fn of(mode: &crate::InputMode) -> Self {
+    fn of(mode: &crate::input_mode::InputMode) -> Self {
         match mode {
-            crate::InputMode::World => Self::World,
-            crate::InputMode::Chat(_) => Self::Chat,
-            crate::InputMode::Menu(_) => Self::Menu,
-            crate::InputMode::Trade => Self::Overlay,
-            crate::InputMode::SubTarget(_) => Self::Overlay,
-            crate::InputMode::Dialog(_) => Self::Dialog,
-            crate::InputMode::DeliveryBox => Self::Dialog,
-            crate::InputMode::Check
-            | crate::InputMode::Bazaar
-            | crate::InputMode::Auction
-            | crate::InputMode::Shop => Self::Menu,
-            crate::InputMode::PassiveCursor(_) => Self::PassiveCursor,
+            crate::input_mode::InputMode::World => Self::World,
+            crate::input_mode::InputMode::Chat(_) => Self::Chat,
+            crate::input_mode::InputMode::Menu(_) => Self::Menu,
+            crate::input_mode::InputMode::Trade => Self::Overlay,
+            crate::input_mode::InputMode::SubTarget(_) => Self::Overlay,
+            crate::input_mode::InputMode::Dialog(_) => Self::Dialog,
+            crate::input_mode::InputMode::DeliveryBox => Self::Dialog,
+            crate::input_mode::InputMode::Check
+            | crate::input_mode::InputMode::Bazaar
+            | crate::input_mode::InputMode::Auction
+            | crate::input_mode::InputMode::Shop => Self::Menu,
+            crate::input_mode::InputMode::PassiveCursor(_) => Self::PassiveCursor,
         }
     }
 }
@@ -43,13 +43,13 @@ impl InputModeKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MenuCursorSpot {
     depth: usize,
-    kind: crate::MenuKind,
+    kind: crate::input_mode::MenuKind,
     cursor: usize,
 }
 
 impl MenuCursorSpot {
-    fn of(mode: &crate::InputMode) -> Option<Self> {
-        let crate::InputMode::Menu(stack) = mode else {
+    fn of(mode: &crate::input_mode::InputMode) -> Option<Self> {
+        let crate::input_mode::InputMode::Menu(stack) = mode else {
             return None;
         };
         let level = stack.active_level()?;
@@ -103,14 +103,14 @@ fn menu_sound(
 }
 
 pub fn observe_ui_mode_transitions(
-    mode: Res<crate::InputMode>,
+    mode: Res<crate::input_mode::InputMode>,
     table: Res<SystemSfxTable>,
     mut writer: MessageWriter<SfxEvent>,
     mut prev: Local<(InputModeKind, usize, Option<MenuCursorSpot>)>,
 ) {
     let new_kind = InputModeKind::of(&mode);
     let new_menu_depth = match &*mode {
-        crate::InputMode::Menu(stack) => stack.levels.len(),
+        crate::input_mode::InputMode::Menu(stack) => stack.levels.len(),
         _ => 0,
     };
     let new = (new_kind, new_menu_depth, MenuCursorSpot::of(&mode));
@@ -208,16 +208,20 @@ mod tests {
         assert_eq!(audio_systems(&mut app, "play_sfx_system"), 1);
     }
 
-    fn menu_run(steps: &[&dyn Fn(&mut crate::InputMode)]) -> Vec<u32> {
+    fn menu_run(steps: &[&dyn Fn(&mut crate::input_mode::InputMode)]) -> Vec<u32> {
         let mut app = App::new();
         app.add_message::<SfxEvent>()
             .insert_resource(SystemSfxTable::reference_baseline())
-            .insert_resource(crate::InputMode::World)
+            .insert_resource(crate::input_mode::InputMode::World)
             .add_systems(Update, observe_ui_mode_transitions);
         let mut heard = Vec::new();
         app.update();
         for step in steps {
-            step(&mut app.world_mut().resource_mut::<crate::InputMode>());
+            step(
+                &mut app
+                    .world_mut()
+                    .resource_mut::<crate::input_mode::InputMode>(),
+            );
             app.update();
             let world = app.world_mut();
             let mut messages = world.resource_mut::<Messages<SfxEvent>>();
@@ -226,8 +230,8 @@ mod tests {
         heard
     }
 
-    fn cursor_to(mode: &mut crate::InputMode, cursor: usize) {
-        let crate::InputMode::Menu(stack) = mode else {
+    fn cursor_to(mode: &mut crate::input_mode::InputMode, cursor: usize) {
+        let crate::input_mode::InputMode::Menu(stack) = mode else {
             panic!("menu expected")
         };
         stack.active_level_mut().unwrap().cursor = cursor;
@@ -236,22 +240,22 @@ mod tests {
     #[test]
     fn menu_open_move_confirm_and_cancel_play_the_reference_ids_once() {
         let heard = menu_run(&[
-            &|m| *m = crate::InputMode::Menu(crate::MenuStack::root()),
+            &|m| *m = crate::input_mode::InputMode::Menu(crate::input_mode::MenuStack::root()),
             &|m| cursor_to(m, 1),
             &|m| cursor_to(m, 2),
             &|m| {
-                let crate::InputMode::Menu(s) = m else {
+                let crate::input_mode::InputMode::Menu(s) = m else {
                     panic!()
                 };
-                s.push(crate::MenuKind::Status);
+                s.push(crate::input_mode::MenuKind::Status);
             },
             &|m| {
-                let crate::InputMode::Menu(s) = m else {
+                let crate::input_mode::InputMode::Menu(s) = m else {
                     panic!()
                 };
                 s.pop();
             },
-            &|m| *m = crate::InputMode::World,
+            &|m| *m = crate::input_mode::InputMode::World,
         ]);
         assert_eq!(heard, vec![14, 1, 1, 2, 3, 3]);
     }
@@ -259,7 +263,7 @@ mod tests {
     #[test]
     fn menu_stays_silent_when_the_cursor_does_not_move() {
         let heard = menu_run(&[
-            &|m| *m = crate::InputMode::Menu(crate::MenuStack::root()),
+            &|m| *m = crate::input_mode::InputMode::Menu(crate::input_mode::MenuStack::root()),
             &|m| cursor_to(m, 0),
             &|m| cursor_to(m, 0),
         ]);
@@ -269,13 +273,13 @@ mod tests {
     #[test]
     fn menu_pushing_a_level_is_one_sound_not_a_move_too() {
         let heard = menu_run(&[
-            &|m| *m = crate::InputMode::Menu(crate::MenuStack::root()),
+            &|m| *m = crate::input_mode::InputMode::Menu(crate::input_mode::MenuStack::root()),
             &|m| {
                 cursor_to(m, 3);
-                let crate::InputMode::Menu(s) = m else {
+                let crate::input_mode::InputMode::Menu(s) = m else {
                     panic!()
                 };
-                s.push(crate::MenuKind::Status);
+                s.push(crate::input_mode::MenuKind::Status);
             },
         ]);
         assert_eq!(heard, vec![14, 2]);

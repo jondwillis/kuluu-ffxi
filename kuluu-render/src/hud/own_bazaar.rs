@@ -20,8 +20,8 @@ use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
 use super::stack_count::{self, StackCount, StackCountPart};
 use super::style::{self, space, text_size, theme};
 use crate::hud::bazaar_view::group_digits;
+use crate::input_mode::{InputMode, MenuKind};
 use crate::snapshot::SceneState;
-use crate::{InputMode, MenuKind};
 
 pub use crate::search_nav::{CommentDraft, COMMENT_LINES, COMMENT_LINE_LETTERS};
 
