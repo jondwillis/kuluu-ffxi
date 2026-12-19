@@ -26,11 +26,11 @@ usage: scripts/goal <survey|implement> [-H claude|codex|pi] [-t TURNS] [-b BEAD]
   -f  start although scripts/goal_gate.py refuses; the reason is logged and shown as a flow flag
   -n  print the command instead of running it
   -p  provider profile from scripts/harness_buckets.py (default: native; nexus or hybrid)
-      (also --profile NAME); hybrid keeps the main and deep workers on Claude Opus and runs
-      the other workers on Nexus Auto
+      (also --profile NAME); hybrid keeps the main on Claude Opus and runs workers on Nexus Auto
   -m  main model override for the profile, e.g. sonnet or fable (also --main MODEL); a pinned
       alias stays on native Claude
-  -r  per-tier route override BUCKET=TARGET, repeatable; target is native, auto, or a model id
+  -r  per-tier route override BUCKET=TARGET; give each route its own -r, e.g.
+      -r frontier=native -r deep=native; target is native, auto, or a model id
       (also --route BUCKET=TARGET)
   Arguments after -- go to the harness, e.g. -- --verbose
 EOF
@@ -45,9 +45,11 @@ harness=${KULUU_GOAL_HARNESS:-claude} turns=0 batch="" actor="" extra="" force="
 profile=native main=""
 routes=()
 # Long profile flags are peeled off before getopts; their values are plain words.
-plain=()
+# Arguments after the first -- go to the harness unchanged.
+plain=() harness_args=()
 while (( $# )); do
   case "$1" in
+    --) shift; harness_args=("$@"); break ;;
     --profile) [[ $# -ge 2 ]] || { echo "--profile needs a value" >&2; exit 2; }; profile=$2; shift 2 ;;
     --profile=*) profile=${1#*=}; shift ;;
     --route) [[ $# -ge 2 ]] || { echo "--route needs BUCKET=TARGET" >&2; exit 2; }; routes+=("$2"); shift 2 ;;
@@ -69,7 +71,15 @@ while getopts "H:t:b:a:x:f:np:r:m:h" opt; do
   esac
 done
 shift $((OPTIND - 1))
-[[ ${1:-} == "--" ]] && shift
+# A stray word would reach the harness as its first prompt and start the session on it.
+if (( $# )); then
+  if [[ $1 == *=* ]]; then
+    echo "unexpected argument '$1'; give each route its own flag: -r $1" >&2
+  else
+    echo "unexpected argument '$1'; put harness arguments after --" >&2
+  fi
+  exit 2
+fi
 
 # Start from the other machine's latest commits. A conflict or an unpublished local change stops
 # only the sync; the session reports it at start and resolves it before it builds.
@@ -128,19 +138,19 @@ case "$harness" in
     [[ -n $main_model ]] && model_args=(--model "$main_model")
     settings_args=()
     [[ -n $profile_settings ]] && settings_args=(--settings "$profile_settings")
-    cmd=(env "${profile_env[@]}" claude --disallowedTools AskUserQuestion --append-system-prompt "$(cat "$style_file")" ${settings_args[@]+"${settings_args[@]}"} ${model_args[@]+"${model_args[@]}"} "$@" "/goal $goal") ;;
+    cmd=(env "${profile_env[@]}" claude --disallowedTools AskUserQuestion --append-system-prompt "$(cat "$style_file")" ${settings_args[@]+"${settings_args[@]}"} ${model_args[@]+"${model_args[@]}"} ${harness_args[@]+"${harness_args[@]}"} "/goal $goal") ;;
   codex)
     # developer_instructions is parsed as TOML; a JSON string is a valid TOML basic string.
     style_text=$(cat "$style_file")
     [[ -n $profile_prompt ]] && style_text+=$'\n'"$profile_prompt"
     instructions=$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$style_text")
-    cmd=(env "${profile_env[@]}" codex -c "developer_instructions=$instructions" "$@" "/goal $goal") ;;
+    cmd=(env "${profile_env[@]}" codex -c "developer_instructions=$instructions" ${harness_args[@]+"${harness_args[@]}"} "/goal $goal") ;;
   pi)
     echo "pi: no built-in goal loop. The goal runs as the first prompt; continue it manually." >&2
     pi_style=$(cat "$style_file")
     [[ -n $profile_prompt ]] && pi_style+=$'\n'"$profile_prompt"
     pi_style+=$'\nPi has no automatic next turn. Continue available work in this turn or return a resumable checkpoint.'
-    cmd=(env "${profile_env[@]}" pi --append-system-prompt "$pi_style" "$@" "$goal") ;;
+    cmd=(env "${profile_env[@]}" pi --append-system-prompt "$pi_style" ${harness_args[@]+"${harness_args[@]}"} "$goal") ;;
   *) echo "unknown harness: $harness" >&2; exit 2 ;;
 esac
 

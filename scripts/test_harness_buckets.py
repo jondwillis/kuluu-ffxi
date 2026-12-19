@@ -44,13 +44,12 @@ class Profiles(unittest.TestCase):
 
     def test_hybrid_keeps_the_main_on_native_claude(self):
         rendered = harness_buckets.render("claude", "hybrid", path="/nonexistent")
-        self.assertEqual(rendered["model"], "opus")
-        self.assertEqual(rendered["routes"]["deep"], "native")
-        self.assertNotIn("ANTHROPIC_DEFAULT_OPUS_MODEL", rendered["env"])
+        self.assertEqual(rendered["model"], "claude-opus-5-5")
         self.assertEqual(set(rendered["env"].values()), {"auto[1m]"})
-        self.assertEqual(len(rendered["env"]), 3)
-        pinned = harness_buckets.render("claude", "hybrid", ["deep=auto"], path="/nonexistent")
-        self.assertEqual(pinned["model"], "claude-opus-5-5")
+        self.assertEqual(len(rendered["env"]), 4)
+        deep_native = harness_buckets.render("claude", "hybrid", ["deep=native"], path="/nonexistent")
+        self.assertEqual(deep_native["model"], "opus")
+        self.assertNotIn("ANTHROPIC_DEFAULT_OPUS_MODEL", deep_native["env"])
         tagged = harness_buckets.render("claude", "hybrid", main="sonnet[1m]", path="/nonexistent")
         self.assertEqual(tagged["model"], "claude-sonnet-5-5[1m]")
         unpinned = harness_buckets.render("claude", "hybrid", ["standard=native"], main="sonnet", path="/nonexistent")
@@ -126,6 +125,15 @@ class Integration(unittest.TestCase):
         self.assertEqual(mixed.returncode, 0, mixed.stderr)
         self.assertNotIn("ANTHROPIC_DEFAULT_FABLE_MODEL", mixed.stdout)
         self.assertIn("ANTHROPIC_DEFAULT_OPUS_MODEL=glm-latest\\[1m\\]", mixed.stdout)
+        for stray, hint in ((["-r", "frontier=native", "deep=native"], "-r deep=native"),
+                            (["--route", "frontier=native", "deep=native"], "-r deep=native"),
+                            (["go"], "after --")):
+            refused = subprocess.run(base + stray, capture_output=True, text=True, env=env, cwd=ROOT)
+            self.assertEqual(refused.returncode, 2, refused.stdout)
+            self.assertIn(hint, refused.stderr)
+        passed = subprocess.run(base + ["--", "--verbose"], capture_output=True, text=True, env=env, cwd=ROOT)
+        self.assertEqual(passed.returncode, 0, passed.stderr)
+        self.assertIn("--verbose", passed.stdout)
         native = subprocess.run(base, capture_output=True, text=True, env=env, cwd=ROOT)
         self.assertEqual(native.returncode, 0, native.stderr)
         self.assertNotIn("--model ", native.stdout)

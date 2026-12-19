@@ -10,7 +10,7 @@ same tables.
 Built-in profiles:
   native  leave every slot on the harness default (the default profile)
   nexus   main on Nexus Auto; every Claude Code tier alias pinned to Nexus Auto
-  hybrid  main and `deep` workers on native Claude Opus; the other tier aliases on Nexus Auto
+  hybrid  main on native Claude Opus; every tier alias (so every worker) on Nexus Auto
 
 A Claude Code main alias (haiku, sonnet, opus, fable, optionally with [1m]) whose
 slot a route pins resolves to its native model id, so the main stays on Claude.
@@ -90,7 +90,7 @@ def _native_routes():
 BUILTIN_PROFILES = {
     "native": {"main": None, "routes": _native_routes()},
     "nexus": {"main": "auto[1m]", "routes": {bucket: "auto" for bucket in BUCKETS}},
-    "hybrid": {"main": "opus", "routes": {**{bucket: "auto" for bucket in BUCKETS}, "deep": "native"}},
+    "hybrid": {"main": "opus", "routes": {bucket: "auto" for bucket in BUCKETS}},
 }
 
 
