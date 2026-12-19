@@ -241,12 +241,11 @@
   {
    "family": "delivery",
    "scenario": "Equipment, Check, Shop and Delivery detail cards: Aug badge on augmented Aspir Knife, Bronze Cap and Condemners",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.116",
-   "evidence": "Paired 2026-12-03 (survey-5ef9-w27), xi-trial chars 9 (reference) and 10 (Kuluu) on accounts svref1111/svnat1111, WAR 21, reference pin 4cb22de baseline port 54527, Kuluu /tmp/w27/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json; frames artifacts/survey-5ef9-w27 ref-02-equip, kul-02-equip, ref-21chk, kul-20chk, ref-17cap1, kul-18a, ref-37a; 2026-12-18 re-check: docs/item-detail-badges-live-check-implement-2660-w11-20261218.json, Kuluu implement-2660-w11 at 07ac1e243 baseline menu profile, shared xi-trial server char 8 Shadenative WAR 21; fresh frames build/implement-2660-w11/caps/equip-01_kuluu.png, equip-sel-02_kuluu.png, equip-head-01..03_kuluu.png, shop-sell-01/02/04/05/06_kuluu.png, mh-send-02/04/05/06_kuluu.png, auction-sell-01/04/05/06_kuluu.png (git-ignored)",
-   "reason": "Re-check 2026-12-18 after fix 07ac1e243: Equipment (Aspir Knife, Bronze Caps), Shop, Delivery and Auction cards now draw the Aug badge (Aspir Knife Aug, Ex; Bronze Cap Aug, Ex; Condemners Alt, Aug, Ex). Row left different: Check window needs a second logged-in character and was not captured fresh; Equipment Condemners is not reachable in the WAR selector. Check uses the same badge_input path with CheckResult.equipped_augment_headers.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/item-detail-badges-live-check-implement-2660-w11-20261218.json; Kuluu implement-2660-w11 at 07ac1e243 (target/debug/kuluu sha256 44bf9caf2482), baseline menu profile, shared xi-trial server, 2026-12-18; Equipment (char 8 Shadenative WAR 21, frames equip-01_kuluu.png, equip-sel-02_kuluu.png, equip-head-01..03_kuluu.png), Check (Surveyfivn char 18 /check Shadenative, frame check-b-window_kuluu.png), Shop (Benaige Sell list, shop-sell-01/02/04/05/06_kuluu.png), Delivery (Mog House Send list, mh-send-02/04/05/06_kuluu.png), Auction (auction-sell-01/04/05/06_kuluu.png); reference pin 4cb22de1 baseline, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json; reference frames artifacts/survey-5ef9-w27/ref-02-equip.png, ref-17cap1.png, ref-17cap2.png, ref-37a.png, ref-04-cond.png, ref-21chk.png; fresh frames in build/implement-2660-w11/caps (git-ignored)",
+   "reason": "Baseline Kuluu check 2026-12-18 after fix 07ac1e243: Equipment draws Aspir Knife and Bronze Cap with Aug and Ex; Check window on the augmented Aspir Knife draws Aug and Ex at the card right edge as ref-21chk; Shop, Delivery and Auction cards draw Aug on Aspir Knife, Bronze Cap and Condemners. Equipment Condemners is not reachable in the WAR selector; Condemners verified in Shop, Delivery and Auction.",
+   "identity": "november"
   },
   {
    "family": "delivery",

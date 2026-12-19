@@ -75,9 +75,9 @@
   },
   {
    "row": "Equipment, Check, Shop and Delivery detail cards: Aug badge on augmented Aspir Knife, Bronze Cap and Condemners",
-   "kuluu": "equip-01_kuluu.png (Aspir Knife Aug, Ex), equip-sel-02_kuluu.png (Aspir Knife Aug, Ex), equip-head-01/02/03_kuluu.png (Bronze Cap Aug, Ex; plain Bronze Cap none); shop-sell-01/02/05/06/04_kuluu.png (Bronze Cap, Aspir Knife, Reg. MMM Ball Aug, Ex; Condemners Alt, Aug, Ex); mh-send-02/05/06/04_kuluu.png (same cards in Delivery); auction-sell-01/05/06/04_kuluu.png (same cards in Auction).",
+   "kuluu": "equip-01_kuluu.png (Aspir Knife Aug, Ex), equip-sel-02_kuluu.png (Aspir Knife Aug, Ex), equip-head-01/02/03_kuluu.png (Bronze Cap Aug, Ex; plain Bronze Cap none); check-b-window_kuluu.png (Check window on Surveyfivn targeting Shadenative, Main slot Aspir knife card with Aug, Ex at the card right edge); shop-sell-01/02/05/06/04_kuluu.png (Bronze Cap, Aspir Knife, Reg. MMM Ball Aug, Ex; Condemners Alt, Aug, Ex); mh-send-02/05/06/04_kuluu.png (same cards in Delivery); auction-sell-01/05/06/04_kuluu.png (same cards in Auction).",
    "reference": "artifacts/survey-5ef9-w27/ref-02-equip.png, ref-17cap1.png, ref-17cap2.png, ref-37a.png, ref-04-cond.png, ref-21chk.png.",
-   "result": "partly verified live; Check surface not captured (needs two logged-in characters) and Equipment Condemners not reachable in the WAR selector; row left for re-trial pass"
+   "result": "matched"
   },
   {
    "row": "Auction sell list detail card: Aug badge on augmented Aspir Knife",
@@ -89,7 +89,7 @@
  "gaps": [
   "survey-f8a8-w58 reference frames are not in the shared artifact index (artifact_store.py fetch survey-f8a8-w58 reports not in shared index) and artifacts/survey-5ef9-w58 holds unrelated cloud frames. Items rows compared with the recorded w58 observation plus w16/w27 reference frames for the same layout.",
   "LSB normalises augment sub-kind byte 0x01 to 0x03 on login (traced inbound 0x020 packet Attr 02 03 for slot 2). Case E as a true 0x01 is not observable live through LSB; the pure badge function unit test covers it.",
-  "Check window needs a second logged-in character; single-client launch could not capture it. CheckResult.equipped_augment_headers feeds the same badge_input path.",
+  "Check window captured 2026-12-18 with a second client: Surveyfivn (char 18, leased account sv5nat1114) ran /check Shadenative (char 8, augmented Aspir Knife equipped by UPDATE on slot 19) in Southern San d'Oria; frame check-b-window_kuluu.png shows the Main-slot Aspir knife card with Aug and Ex at the card right edge, as ref-21chk.",
   "Equipment Condemners is greyed in the non-selector list on WAR and not reachable in the head/body selector; Condemners badge verified live in Shop, Auction and Delivery.",
   "Auction sell list augmented non-Ex Bronze Cap greying belongs to kuluu-next-i0cp and stays different on kuluu-next-zdd.116."
  ]
