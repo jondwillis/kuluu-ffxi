@@ -155,11 +155,10 @@
   {
    "family": "craft",
    "scenario": "Mounted NPC talk refusal 'You cannot use that command while mounted.'",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.5",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl1.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints nothing.",
+   "evidence": "docs/npc-talk-refusals-and-event-commands-paired-observations-implement-2660-w40-20261219.json + docs/trial-goldens/mounted-npc-talk-refusal-yxn4-5.json; paired live trial 2026-12-19 implement-2660-w40: Kuluu branch implement-2660-w40 at f6c242870 (fix 173105d96 / cd9d77094, target/debug/kuluu sha256 07592fe6ac52, baseline menu profile, 15 FPS), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, host MacBookPro.lan, shared xi-trial chars Surveyref 9 / Surveynat 10; stored reference artifacts/parity-survey-61fc/w4/pairs/cl1.png",
+   "reason": "Within tolerance: in Bibiki Bay mounted on a chocobo both print pink mode 123 'You cannot use that command while mounted.' after Enter on Toh Zonikki, stay mounted (status 5), and open no menu or event; golden matches.",
    "identity": "november"
   },
   {

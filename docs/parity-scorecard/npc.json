@@ -1616,11 +1616,10 @@
   {
    "family": "npc",
    "scenario": "/logout and /attack typed during an open NPC event print message 67 and keep the event open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.64",
-   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens the chat line over event 17 and prints 'You cannot use that command at this time.' for each; Kuluu cannot open the chat line in Dialog mode (Enter advances the event) and agent-socket commands print nothing.",
+   "evidence": "docs/npc-talk-refusals-and-event-commands-paired-observations-implement-2660-w40-20261219.json + docs/trial-goldens/event-command-logout-refused-open-yxn4-64.json + docs/trial-goldens/event-command-enter-advances-page2-yxn4-64.json; paired live trial 2026-12-19 implement-2660-w40: Kuluu branch implement-2660-w40 at f6c242870 (fix 173105d96 / cd9d77094, target/debug/kuluu sha256 07592fe6ac52, baseline menu profile, 15 FPS), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, host MacBookPro.lan, shared xi-trial chars Surveyref 9 / Surveynat 10; stored reference artifacts/survey-e1c4-xf/ref/",
+   "reason": "Within tolerance: with event 17 open both print pink mode 123 'You cannot use that command at this time.' for /logout and again for /attack, keep the event open (menu_stack rem4line/rem4li2 depth 2), advance on Enter to the same page 2 'Chusarlaud' line, and end on Escape; goldens match. The live reference also does not echo the refused command.",
    "identity": "november"
   },
   {

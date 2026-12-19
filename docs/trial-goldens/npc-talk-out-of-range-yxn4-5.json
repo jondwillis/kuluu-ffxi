@@ -1,0 +1,26 @@
+{
+ "name": "npc-talk-out-of-range-yxn4-5",
+ "specs": [
+  {
+   "name": "refusal line present",
+   "path": "chat",
+   "contains": "Target out of range."
+  },
+  "menu_stack.open",
+  "menu_stack.depth",
+  "menu_stack.top",
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference state after Enter on Ambuscade Tome from the Mhaura upper terrace (-25.91 -8.0 49.64 249): pink refusal 'Target out of range.' printed, no menu or event open, player in world. Recorded 2026-12-19 implement-2660-w40 (docs/npc-talk-refusals-and-event-commands-paired-observations-implement-2660-w40-20261219.json).",
+ "recorded_at": 1797676689,
+ "ref": {
+  "refusal line present": true,
+  "menu_stack.open": false,
+  "menu_stack.depth": 0,
+  "menu_stack.top": null,
+  "player.status": 0
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,334 @@
+{
+ "title": "NPC talk refusals (out of range, mounted) and /logout and /attack during open event 17 (implement-2660-w40 re-trial)",
+ "beads": [
+  "kuluu-next-yxn4.5",
+  "kuluu-next-yxn4.64"
+ ],
+ "date": "2026-12-19",
+ "actor": "implement-2660-w40",
+ "host": "MacBookPro.lan",
+ "identity": {
+  "kuluu_branch": "implement-2660-w40",
+  "kuluu_base": "f6c242870ac26a99ae85bde0741ec09417f71d31",
+  "kuluu_fix": "173105d96 (fix cd9d77094, owner kuluu-next-yxn4.5 and kuluu-next-yxn4.64; no source changes in this pass)",
+  "kuluu_binary": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w40/target/debug/kuluu",
+  "kuluu_sha256": "07592fe6ac5234b58ecbc40492faf91c3b6509a8e08d8245657b99f3279ffe8d",
+  "kuluu_launch": "scripts/run-client.py --credentials survey-nat-login.json --character Surveynat --menu-profile baseline --executable /Users/jon/src/kuluu/.claude/worktrees/implement-2660-w40/target/debug/kuluu --chat-keep-visible --chat-char-id 10 (FFXI_AGENT_LISTEN=/tmp/kuluu-w40.sock FFXI_KEY_DRIVE=127.0.0.1:55442)",
+  "kuluu_profile": "baseline menu profile, Reference Minimum, 15 FPS",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_launch": "XI_CONTROL_PORT=54442 scripts/run-reference.py --reference-root /Users/jon/src/kuluu/build/reference-november --reference-profile baseline --accept-agreement --window 1280x720 --credentials survey-ref-login.json --character Surveyref",
+  "reference_profile": "baseline, 15 FPS (divisor 4)",
+  "game_install": "30261102_0",
+  "server": "shared xi-trial relay",
+  "characters": "Surveyref charid 9, account svref1111, gmlevel 5 (reference); Surveynat charid 10, account svnat1111, gmlevel 5 (Kuluu)",
+  "staging": "Both characters logged in at Southern San d'Oria zone 230 (-110 0 -55), then !pos to each scenario; fixture restored after the trial with UPDATE on chars 9 and 10 (pos_zone 230, pos_prevzone 100, pos_rot 0, pos -110 0 -55, moghouse 0, boundary 0) and char_effects timestamps restored; verified stable after clients stopped.",
+  "driving_aid": "Kuluu Tab only cycles entities projected inside the camera frustum; at the Mhaura upper terrace the Ambuscade Tome is 7.5 yalms below the terrace and outside the default chase view. Key-drive camera_pose {yaw 0.677, pitch 1.2, distance 20} put it in view for Tab selection; camera_pose {clear:true} returned the default view and the target stayed selected before Enter and the capture."
+ },
+ "goldens": {
+  "recorded": [
+   "docs/trial-goldens/npc-talk-out-of-range-yxn4-5.json",
+   "docs/trial-goldens/mounted-npc-talk-refusal-yxn4-5.json",
+   "docs/trial-goldens/event-command-logout-refused-open-yxn4-64.json",
+   "docs/trial-goldens/event-command-enter-advances-page2-yxn4-64.json"
+  ],
+  "checked": "All four recorded with the reference attached and compared against Kuluu in the same state; each returned match true with no diffs. Each golden checks Kuluu only on the next run.",
+  "notes": "Chat assertions use contains projections because reference chat_log and Kuluu chat_log differ in duplicate dialog rows and in some mode values. menu_stack, player.status (world 0, mounted 5), and menu_stack.top (null) use the same vocabulary on both sides."
+ },
+ "rows": [
+  {
+   "bead": "kuluu-next-yxn4.5",
+   "scenario": "NPC talk refusal lines ('Target out of range.')",
+   "steps": "both !pos -25.91 -8.0 49.64 249 (Mhaura upper terrace); reference_target.py --name 'Ambuscade Tome' (index 151, id 17797271); Kuluu camera_pose lookdown then Tab until target.id 17797271 (act_index 151), camera_pose clear; Enter on both",
+   "reference": {
+    "rendered": "pink 'Target out of range.' in the lower log window; Target box 'Ambuscade Tome'; no event or menu",
+    "chat_log_tail": {
+     "mode": 121,
+     "text": "yTarget out of range.1"
+    },
+    "note": "mode 121 text carries control decoding prefix/suffix bytes; the rendered frame shows the exact line 'Target out of range.'",
+    "menu": "",
+    "player_status": 0,
+    "menu_stack": {
+     "open": false,
+     "depth": 0,
+     "levels": [],
+     "top": null
+    }
+   },
+   "kuluu": {
+    "rendered": "pink 'Target out of range.' in the Say log; Target box 'Ambuscade Tome'; no event or menu",
+    "chat_log_tail": {
+     "mode": 123,
+     "text": "Target out of range."
+    },
+    "input_mode": "world",
+    "player_status": 0,
+    "menu_stack": {
+     "open": false,
+     "depth": 0,
+     "levels": [],
+     "top": null
+    }
+   },
+   "golden": "docs/trial-goldens/npc-talk-out-of-range-yxn4-5.json",
+   "frames": [
+    "build/implement-2660-w40/frames/s1-outofrange_ref.png",
+    "build/implement-2660-w40/frames/s1-outofrange_kuluu.png"
+   ],
+   "stored_reference": "artifacts/parity-survey-61fc/w4/pairs/am1.png",
+   "result": "matched",
+   "within_tolerance": "Same refusal text, same pink error emphasis, same Target box, no menu or event on either side."
+  },
+  {
+   "bead": "kuluu-next-yxn4.5",
+   "scenario": "Sanity check: in-range talk to the same NPC opens its event (not scored)",
+   "steps": "both !pos -27.2 -15.9 50.9 249; reference_target.py --name 'Ambuscade Tome'; Kuluu Tab until target.id 17797271; Enter on both",
+   "reference": {
+    "menu_stack": {
+     "open": true,
+     "depth": 1,
+     "levels": [
+      {
+       "title": "query",
+       "row": 0,
+       "label": null,
+       "length": 3
+      }
+     ],
+     "top": {
+      "title": "query",
+      "row": 0,
+      "label": null,
+      "length": 3
+     }
+    },
+    "chat_new": "no refusal line"
+   },
+   "kuluu": {
+    "menu_stack": {
+     "open": true,
+     "depth": 1,
+     "levels": [
+      {
+       "title": "query",
+       "row": 0,
+       "label": "No Ambuscade for now.",
+       "length": 3
+      }
+     ],
+     "top": {
+      "title": "query",
+      "row": 0,
+      "label": "No Ambuscade for now.",
+      "length": 3
+     }
+    },
+    "input_mode": "dialog",
+    "chat_new": "no refusal line"
+   },
+   "frames": [
+    "build/implement-2660-w40/frames/s1-inrange_ref.png",
+    "build/implement-2660-w40/frames/s1-inrange_kuluu.png"
+   ],
+   "result": "sanity-ok",
+   "note": "Both open the Ambuscade query menu (title query, depth 1, length 3) with no refusal line. Kuluu reports the row label 'No Ambuscade for now.'; reference menu_stack row label is null (reference readback does not decode that row). Pre-existing, outside the scored rows."
+  },
+  {
+   "bead": "kuluu-next-yxn4.5",
+   "scenario": "Mounted NPC talk refusal 'You cannot use that command while mounted.'",
+   "steps": "both !pos -369 -0.9 -418 4 (Bibiki Bay); both !chocobo (status 5); reference_target.py --name 'Toh Zonikki' (index 390, id 16793990); Kuluu Tab until target.id 16793990 (act_index 390); Enter on both; then both !deleffect MOUNTED",
+   "reference": {
+    "rendered": "mounted chocobo, Target box 'Toh Zonikki', pink 'You cannot use that command while mounted.'; no event or menu",
+    "chat_log_tail": {
+     "mode": 123,
+     "text": "You cannot use that command while mounted."
+    },
+    "menu": "",
+    "player_status": 5,
+    "menu_stack": {
+     "open": false,
+     "depth": 0,
+     "levels": [],
+     "top": null
+    }
+   },
+   "kuluu": {
+    "rendered": "mounted chocobo, Target box 'Toh Zonikki', pink 'You cannot use that command while mounted.'; no event or menu",
+    "chat_log_tail": {
+     "mode": 123,
+     "text": "You cannot use that command while mounted."
+    },
+    "input_mode": "world",
+    "player_status": 5,
+    "menu_stack": {
+     "open": false,
+     "depth": 0,
+     "levels": [],
+     "top": null
+    }
+   },
+   "golden": "docs/trial-goldens/mounted-npc-talk-refusal-yxn4-5.json",
+   "frames": [
+    "build/implement-2660-w40/frames/s2-mounted_ref.png",
+    "build/implement-2660-w40/frames/s2-mounted_kuluu.png"
+   ],
+   "stored_reference": "artifacts/parity-survey-61fc/w4/pairs/cl1.png",
+   "result": "matched",
+   "within_tolerance": "Same refusal text, same pink error emphasis, same Target box, still mounted and no menu or event on either side."
+  },
+  {
+   "bead": "kuluu-next-yxn4.64",
+   "scenario": "/logout and /attack typed during an open NPC event print message 67 and keep the event open",
+   "steps": "both in Southern San d'Oria zone 230; both chat '!exec player:startEvent(17)'; wait menu_stack.open; both type '/logout' (key-drive/SDL type route) and Enter; both type '/attack' and Enter; both press Enter to advance; both Escape",
+   "reference": {
+    "event_open_state": {
+     "menu": "rem4li2",
+     "menu_stack": {
+      "open": true,
+      "depth": 2,
+      "levels": [
+       {
+        "title": "rem4line"
+       },
+       {
+        "title": "rem4li2"
+       }
+      ],
+      "top": {
+       "title": "rem4li2",
+       "row": null
+      }
+     }
+    },
+    "after_logout": {
+     "chat_tail": {
+      "mode": 123,
+      "text": "You cannot use that command at this time."
+     },
+     "menu": "rem4li2",
+     "menu_stack_open": true
+    },
+    "after_attack": {
+     "chat_tail": [
+      {
+       "mode": 123,
+       "text": "You cannot use that command at this time."
+      },
+      {
+       "mode": 123,
+       "text": "You cannot use that command at this time."
+      }
+     ],
+     "menu": "rem4li2",
+     "menu_stack_open": true
+    },
+    "after_enter": {
+     "chat_tail": {
+      "mode": 152,
+      "text": "Najjar : Chusarlaud used to paint my portrait a lot. He was so talented. Some of his paintings are right here in this tavern."
+     },
+     "menu": "rem4li2",
+     "menu_stack_open": true
+    },
+    "echo": "no refused-command echo line in the live reference chat log",
+    "after_escape": {
+     "menu": "",
+     "menu_stack_open": false
+    }
+   },
+   "kuluu": {
+    "event_open_state": {
+     "input_mode": "dialog",
+     "player_status": 4,
+     "menu_stack": {
+      "open": true,
+      "depth": 2,
+      "levels": [
+       {
+        "title": "rem4line"
+       },
+       {
+        "title": "rem4li2"
+       }
+      ],
+      "top": {
+       "title": "rem4li2",
+       "row": null
+      }
+     }
+    },
+    "after_logout": {
+     "chat_tail": {
+      "mode": 123,
+      "text": "You cannot use that command at this time."
+     },
+     "input_mode": "dialog",
+     "player_status": 4,
+     "menu_stack_open": true
+    },
+    "after_attack": {
+     "chat_tail": [
+      {
+       "mode": 123,
+       "text": "You cannot use that command at this time."
+      },
+      {
+       "mode": 123,
+       "text": "You cannot use that command at this time."
+      }
+     ],
+     "input_mode": "dialog",
+     "player_status": 4,
+     "menu_stack_open": true
+    },
+    "after_enter": {
+     "chat_tail": {
+      "mode": 9,
+      "text": "Chusarlaud used to paint my portrait a lot. He was so talented. Some of his paintings are right here in this tavern."
+     },
+     "input_mode": "dialog",
+     "player_status": 4,
+     "menu_stack_open": true
+    },
+    "echo": "no refused-command echo line in the Kuluu chat log",
+    "after_escape": {
+     "input_mode": "world",
+     "player_status": 0,
+     "menu_stack_open": false
+    }
+   },
+   "goldens": [
+    "docs/trial-goldens/event-command-logout-refused-open-yxn4-64.json",
+    "docs/trial-goldens/event-command-enter-advances-page2-yxn4-64.json"
+   ],
+   "frames": [
+    "build/implement-2660-w40/frames/s3-event_ref.png",
+    "build/implement-2660-w40/frames/s3-event_kuluu.png",
+    "build/implement-2660-w40/frames/s3-logout_ref.png",
+    "build/implement-2660-w40/frames/s3-logout_kuluu.png",
+    "build/implement-2660-w40/frames/s3-attack_ref.png",
+    "build/implement-2660-w40/frames/s3-attack_kuluu.png",
+    "build/implement-2660-w40/frames/s3-adv1_ref.png",
+    "build/implement-2660-w40/frames/s3-adv1_kuluu.png",
+    "build/implement-2660-w40/frames/s3-adv1-rerun_ref.png",
+    "build/implement-2660-w40/frames/s3-adv1-rerun_kuluu.png"
+   ],
+   "stored_reference": "artifacts/survey-e1c4-xf/ref/s2-ref-event.png, s2-ref-logout.png, s2-ref-attack.png, s2-ref-adv1.png",
+   "result": "matched",
+   "within_tolerance": "Both print pink mode 123 'You cannot use that command at this time.' for /logout and again for /attack while event 17 stays open; Enter advances to page 2 with the same 'Chusarlaud' line; Escape ends the event.",
+   "reconciled_observations": "Live reference spells 'Chusarlaud' and matches Kuluu; the survey readback 'Chusaraud' does not reproduce. The survey's 'Surveythrr : logout' line was a plain Say sent before the /logout test, not a refused-command echo; the live reference does not echo the refused command either, matching Kuluu."
+  }
+ ],
+ "gaps": [
+  "Reference order of the range refusal against the mounted refusal is still unobserved (Kuluu checks range first).",
+  "The reference outgoing packet on a refused talk or command is still unrecorded.",
+  "Kuluu publishes the event dialog line as chat mode 9 while the reference chat_log reports modes 150/152 and duplicate rows per page; the rendered frames match. Pre-existing chat-log mode/duplicate mapping, not part of these rows.",
+  "The reference chat_log reports the out-of-range refusal as mode 121 text 'yTarget out of range.1'; the rendered frame shows 'Target out of range.' Kuluu publishes mode 123 text 'Target out of range.' Control decode artifact, not a rendered difference.",
+  "In-range Ambuscade query menu: Kuluu reports row label 'No Ambuscade for now.'; reference menu_stack label is null. Outside the scored rows."
+ ],
+ "cleanup": {
+  "clients": "stop_client.py --key-drive 55442 (kuluu pid 27904 exited); stop_client.py --reference-port 54442 (reference pid 28020 exited); host_capacity.running_clients() empty.",
+  "fixtures": "chars 9 and 10 restored to zone 230, prevzone 100, rot 0, pos -110 0 -55, moghouse 0, boundary 0; char_effects rows 9/10 effectid 255 timestamps restored to 1797672842 and 1797674875; verified stable after clients stopped.",
+  "leases": "released after commit: retrial:kuluu-next-yxn4.5, retrial:kuluu-next-yxn4.64, account:svref1111, account:svnat1111, reference-port:54442, kuluu-keydrive-port:55442, pair reservation implement-2660-w40"
+ }
+}
