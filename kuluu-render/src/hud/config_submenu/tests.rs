@@ -490,7 +490,7 @@ fn a_default_row_asks_first_and_yes_restores_its_fields_only() {
 #[test]
 fn message_rows_list_the_observed_log_modes_once() {
     let mode = |row: &LogRow| -> Vec<u8> {
-        row.channels
+        row.log_modes
             .iter()
             .map(|channel| match channel {
                 kuluu_snapshot::ChatChannel::GameMessage { log_mode } => log_mode.unwrap(),
@@ -499,16 +499,55 @@ fn message_rows_list_the_observed_log_modes_once() {
             .collect()
     };
     let system: Vec<_> = RowGroup::System.rows().iter().map(mode).collect();
-    assert_eq!(system, [vec![90, 122], vec![16], vec![129, 133, 140]]);
+    assert_eq!(
+        system,
+        [
+            vec![51, 52, 90, 100, 105, 110, 112, 122, 177],
+            vec![16],
+            vec![121, 127, 129, 133, 140]
+        ]
+    );
     let own: Vec<_> = RowGroup::ForSelf.rows().iter().map(mode).collect();
-    assert_eq!(own, [vec![31], vec![28], vec![], vec![], vec![], vec![29]]);
+    assert_eq!(
+        own,
+        [
+            vec![31],
+            vec![28],
+            vec![56, 101],
+            vec![102],
+            vec![59],
+            vec![29]
+        ]
+    );
+    let others: Vec<_> = RowGroup::ForOthers.rows().iter().map(mode).collect();
+    assert_eq!(
+        others,
+        [
+            vec![24, 43],
+            vec![20, 25, 32, 40],
+            vec![64, 111],
+            vec![107],
+            vec![63, 69],
+            vec![21, 33, 41]
+        ]
+    );
     let mut all: Vec<u8> = [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System]
         .into_iter()
         .flat_map(RowGroup::rows)
         .flat_map(mode)
         .collect();
+    let unique = all.len();
     all.sort_unstable();
+    all.dedup();
+    assert_eq!(unique, all.len(), "a log mode is listed twice");
     assert_eq!(all, crate::hud::chat_log_settings::ROUTED_LOG_MODES);
+    assert!(
+        RowGroup::Chat
+            .rows()
+            .iter()
+            .all(|row| row.log_modes.is_empty()),
+        "chat rows route by channel"
+    );
 }
 
 #[test]

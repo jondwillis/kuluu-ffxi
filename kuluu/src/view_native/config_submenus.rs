@@ -101,8 +101,8 @@ pub(super) fn multi_window_layout(value: u16) -> ChatLayout {
 }
 
 /// The chat log settings the Windows and Log fields give. A window shows a
-/// chat channel when its Log > Chat row is ON for that window, and every
-/// other line when any For Self, For Others or System row is ON for it.
+/// chat channel or game-message mode when the row that lists it is ON for
+/// that window. Lines with no row stay in Window 1 under every setting.
 pub(super) fn chat_log_settings(values: &ConfigFieldValues) -> ChatLogSettings {
     let on = |key| values.get(key) == 1;
     ChatLogSettings {
@@ -124,15 +124,20 @@ pub(super) fn chat_log_settings(values: &ConfigFieldValues) -> ChatLogSettings {
                     .iter()
                     .filter(move |row| on(row.log[window.index()]))
             };
-            let others = [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System]
-                .into_iter()
-                .any(|group| shown(group).next().is_some());
             let routed: Vec<_> = RowGroup::ALL
                 .into_iter()
                 .flat_map(shown)
-                .flat_map(|row| row.channels)
+                .flat_map(|row| {
+                    row.channels
+                        .iter()
+                        .copied()
+                        .chain(row.log_modes.iter().copied())
+                })
                 .collect();
-            LogRoute::new(|channel| routed.contains(&&channel), others)
+            LogRoute::new(
+                |channel| routed.contains(&channel),
+                window == LogWindow::One,
+            )
         }),
     }
 }

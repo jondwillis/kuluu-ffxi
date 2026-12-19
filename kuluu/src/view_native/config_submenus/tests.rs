@@ -364,8 +364,17 @@ fn a_message_row_routes_and_recolours_its_own_log_modes() {
     let log = chat_log_settings(&values);
     assert!(!log.route(LogWindow::One).shows(game(122)));
     assert!(!log.route(LogWindow::One).shows(game(90)));
+    assert!(!log.route(LogWindow::One).shows(game(110)));
+    assert!(!log.route(LogWindow::One).shows(game(112)));
     assert!(log.route(LogWindow::One).shows(game(129)));
-    assert!(log.route(LogWindow::One).shows(game(123)), "no row: others");
+    assert!(log.route(LogWindow::One).shows(game(40)));
+    assert!(log.route(LogWindow::One).shows(game(41)));
+    assert!(log.route(LogWindow::One).shows(game(69)));
+    assert!(
+        log.route(LogWindow::One).shows(game(123)),
+        "no row: Window 1"
+    );
+    assert!(!log.route(LogWindow::Two).shows(game(123)));
     assert!(log.route(LogWindow::One).shows(ChatChannel::Battle));
     assert!(log.route(LogWindow::Two).shows(game(16)));
     // Basic system messages OFF in Window 1 hides the /clock lines (mode
@@ -398,6 +407,9 @@ fn a_message_row_routes_and_recolours_its_own_log_modes() {
 
 #[test]
 fn log_rows_route_each_window() {
+    let game = |log_mode| ChatChannel::GameMessage {
+        log_mode: Some(log_mode),
+    };
     let mut values = ConfigFieldValues::default();
     values.set(ConfigKey::new("log_window1_say"), 1);
     let log = chat_log_settings(&values);
@@ -407,7 +419,7 @@ fn log_rows_route_each_window() {
     assert!(log.route(LogWindow::One).shows(ChatChannel::Battle));
     assert!(!log.route(LogWindow::Two).shows(ChatChannel::Battle));
 
-    // Window 1 keeps the other lines while any of its three groups has a row ON.
+    // Lines with no Log row stay in Window 1 under every row setting.
     for group in [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System] {
         for row in group.rows() {
             values.set(row.log[LogWindow::One.index()], 0);
@@ -419,8 +431,67 @@ fn log_rows_route_each_window() {
         .shows(ChatChannel::System));
     values.set(ConfigKey::new("log_window1_system_help"), 0);
     let log = chat_log_settings(&values);
-    assert!(!log.route(LogWindow::One).shows(ChatChannel::System));
-    assert!(!log.route(LogWindow::One).shows(ChatChannel::Echo));
+    assert!(log.route(LogWindow::One).shows(ChatChannel::System));
+    assert!(log.route(LogWindow::One).shows(ChatChannel::Echo));
+    assert!(!log.route(LogWindow::Two).shows(ChatChannel::System));
+    assert!(!log.route(LogWindow::Two).shows(ChatChannel::Echo));
+    assert!(log.route(LogWindow::One).shows(game(123)));
+    assert!(!log.route(LogWindow::Two).shows(game(123)));
+}
+
+#[test]
+fn log_window_routes_modes_by_their_rows_and_log_default_resets_them() {
+    let game = |log_mode| ChatChannel::GameMessage {
+        log_mode: Some(log_mode),
+    };
+    let mut values = ConfigFieldValues::default();
+    // Window 1: For Others resist and evade ON, lose OFF, System all OFF.
+    // Window 2: For Others lose ON, resist and evade OFF, System all ON.
+    for (key, value) in [
+        ("log_window1_others_lose", 0),
+        ("log_window1_others_resist", 1),
+        ("log_window1_others_evade", 1),
+        ("log_window1_system_battle", 0),
+        ("log_window1_system_help", 0),
+        ("log_window1_system_basic", 0),
+        ("log_window2_others_lose", 1),
+        ("log_window2_others_resist", 0),
+        ("log_window2_others_evade", 0),
+        ("log_window2_system_battle", 1),
+        ("log_window2_system_help", 1),
+        ("log_window2_system_basic", 1),
+    ] {
+        values.set(ConfigKey::new(key), value);
+    }
+    let log = chat_log_settings(&values);
+    let one = |mode| log.route(LogWindow::One).shows(game(mode));
+    let two = |mode| log.route(LogWindow::Two).shows(game(mode));
+    for mode in [69, 41] {
+        assert!(one(mode), "mode {mode} stays in Window 1");
+        assert!(!two(mode), "mode {mode} stays out of Window 2");
+    }
+    for mode in [40, 110, 112, 122] {
+        assert!(!one(mode), "mode {mode} leaves Window 1");
+        assert!(two(mode), "mode {mode} goes to Window 2");
+    }
+    for mode in [123, 157, 200, 206] {
+        assert!(one(mode), "unrouted mode {mode} stays in Window 1");
+        assert!(!two(mode), "unrouted mode {mode} stays out of Window 2");
+    }
+    // Log > Default > Yes restores every Log row to its initial switch.
+    for row in all_rows() {
+        for key in row.log {
+            values.set(key, key.initial());
+        }
+    }
+    let log = chat_log_settings(&values);
+    assert_eq!(log, ChatLogSettings::default());
+    for mode in [40, 41, 59, 69, 110, 112, 122] {
+        assert!(log.route(LogWindow::One).shows(game(mode)));
+        assert!(!log.route(LogWindow::Two).shows(game(mode)));
+    }
+    assert!(!log.route(LogWindow::One).shows(ChatChannel::Say));
+    assert!(log.route(LogWindow::Two).shows(ChatChannel::Say));
 }
 
 #[test]

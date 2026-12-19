@@ -54,6 +54,10 @@ pub struct LogRow {
     /// stored but unused. A message row lists the game messages by the log
     /// mode the reference showed for them.
     pub channels: &'static [ChatChannel],
+    /// The reference log modes whose Config > Log Window 1 and 2 rows route
+    /// them. Chat rows leave this empty: their channel does the routing.
+    /// Unlisted game-message modes have no row and stay in Window 1.
+    pub log_modes: &'static [ChatChannel],
     /// The initial R, G and B levels, each 0 to [`COLOR_LEVELS`]. Chat rows
     /// that have a channel take the chat log's channel colour. The other
     /// rows are estimates from the reference editor's bar lengths.
@@ -111,7 +115,7 @@ const fn level_of(channel: u8) -> u16 {
 macro_rules! log_rows {
     ($rows:ident, $fields:ident, $w1:literal, $w2:literal, $level:path, [$(
         ($id:literal, $label:literal, $log_label:literal, $sample:literal, $channel:expr,
-         [$r:literal, $g:literal, $b:literal])
+         $log_modes:expr, [$r:literal, $g:literal, $b:literal])
     ),* $(,)?]) => {
         pub static $rows: &[LogRow] = &[$(
             LogRow {
@@ -119,6 +123,7 @@ macro_rules! log_rows {
                 log_label: $log_label,
                 sample: $sample,
                 channels: $channel,
+                log_modes: $log_modes,
                 initial: [$level($r), $level($g), $level($b)],
                 log: [
                     ConfigKey::new(concat!("log_window1_", $id)),
@@ -169,6 +174,7 @@ log_rows!(
             "Immediate vicinity (\"Say\")",
             "Player: Color of \"say\" text",
             &[ChatChannel::Say],
+            &[],
             [255, 255, 255]
         ),
         (
@@ -177,6 +183,7 @@ log_rows!(
             "Tell target only (\"Tell\")",
             ">>Player : Color of \"tell\" text",
             &[ChatChannel::Tell],
+            &[],
             [255, 168, 255]
         ),
         (
@@ -185,6 +192,7 @@ log_rows!(
             "All party members (\"Party\")",
             "(Player) Color of \"party\" text",
             &[ChatChannel::Party],
+            &[],
             [95, 255, 255]
         ),
         (
@@ -193,6 +201,7 @@ log_rows!(
             "Linkshell group (\"Linkshell\")",
             "<Player> Color of \"linkshell\" text",
             &[ChatChannel::Linkshell],
+            &[],
             [197, 255, 255]
         ),
         (
@@ -200,6 +209,7 @@ log_rows!(
             "Linkshell group 2 (\"Linkshell 2\")",
             "Linkshell group 2 (\"Linkshell 2\")",
             "<Player> Color of \"linkshell 2\" text",
+            &[],
             &[],
             [25, 255, 73]
         ),
@@ -209,6 +219,7 @@ log_rows!(
             "Assistance in Japanese (\"Assist J\")",
             "Sample(J): AssistJ text color",
             &[],
+            &[],
             [31, 170, 255]
         ),
         (
@@ -216,6 +227,7 @@ log_rows!(
             "Assistance in English (\"Assist E\")",
             "Assistance in English (\"Assist E\")",
             "Sample(E): AssistE text color",
+            &[],
             &[],
             [31, 222, 255]
         ),
@@ -225,6 +237,7 @@ log_rows!(
             "Unity group (\"Unity\")",
             "{Player} Color of \"unity\" text",
             &[ChatChannel::Unity],
+            &[],
             [255, 255, 136]
         ),
         (
@@ -233,6 +246,7 @@ log_rows!(
             "Emotes",
             "Player: Color of emote text",
             &[ChatChannel::Emote],
+            &[],
             [209, 176, 255]
         ),
         (
@@ -240,6 +254,7 @@ log_rows!(
             "Messages (\"Message\")",
             "Messages (\"Message\")",
             "Message: Color of Friend List messages",
+            &[],
             &[],
             [255, 255, 255]
         ),
@@ -249,6 +264,7 @@ log_rows!(
             "NPC conversations",
             "Townswoman : Color of NPC text",
             &[],
+            &[],
             [255, 255, 255]
         ),
         (
@@ -257,6 +273,7 @@ log_rows!(
             "Wide area (\"Shout\")",
             "Player: Color of \"shout\" text",
             &[ChatChannel::Shout],
+            &[],
             [255, 170, 151]
         ),
         (
@@ -265,6 +282,7 @@ log_rows!(
             "Extremely wide area (\"Yell\")",
             "Player: Color of \"yell\" text",
             &[ChatChannel::Yell],
+            &[],
             [255, 128, 128]
         ),
     ]
@@ -286,6 +304,7 @@ log_rows!(
             "HP/MP you recover",
             "Player recovers 10 HP.",
             &[game(31)],
+            &[game(31)],
             [26, 38, 50]
         ),
         (
@@ -293,6 +312,7 @@ log_rows!(
             "HP/MP you lose",
             "HP/MP you lose",
             "Enemy hits Player for 1 point of damage.",
+            &[game(28)],
             &[game(28)],
             [42, 20, 20]
         ),
@@ -302,6 +322,7 @@ log_rows!(
             "Beneficial effects you are granted",
             "Player gains beneficial effect.",
             &[],
+            &[game(56), game(101)],
             [34, 34, 34]
         ),
         (
@@ -310,6 +331,7 @@ log_rows!(
             "Detrimental effects you receive",
             "Player receives detrimental effect.",
             &[],
+            &[game(102)],
             [34, 34, 34]
         ),
         (
@@ -318,6 +340,7 @@ log_rows!(
             "Effects you resist",
             "No effect on Player.",
             &[],
+            &[game(59)],
             [34, 34, 24]
         ),
         (
@@ -325,6 +348,7 @@ log_rows!(
             "Actions you evade",
             "Actions you evade",
             "Enemy misses Player.",
+            &[game(29)],
             &[game(29)],
             [34, 34, 34]
         ),
@@ -344,6 +368,7 @@ log_rows!(
             "HP/MP others recover",
             "Ally recovers 10 HP.",
             &[],
+            &[game(24), game(43)],
             [38, 50, 61]
         ),
         (
@@ -352,6 +377,7 @@ log_rows!(
             "HP/MP others lose",
             "Enemy hits Ally for 10 points of damage.",
             &[game(20)],
+            &[game(20), game(25), game(32), game(40)],
             [50, 34, 34]
         ),
         (
@@ -360,6 +386,7 @@ log_rows!(
             "Beneficial effects others are granted",
             "Ally gains beneficial effect.",
             &[],
+            &[game(64), game(111)],
             [34, 34, 34]
         ),
         (
@@ -368,6 +395,7 @@ log_rows!(
             "Detrimental effects others receive",
             "Ally receives detrimental effect.",
             &[],
+            &[game(107)],
             [34, 34, 34]
         ),
         (
@@ -376,6 +404,7 @@ log_rows!(
             "Effects others resist",
             "No effect on Enemy.",
             &[],
+            &[game(63), game(69)],
             [42, 34, 20]
         ),
         (
@@ -384,6 +413,7 @@ log_rows!(
             "Actions others evade",
             "Enemy misses Ally.",
             &[game(21)],
+            &[game(21), game(33), game(41)],
             [31, 31, 31]
         ),
     ]
@@ -402,6 +432,17 @@ log_rows!(
             "Battle Messages",
             "Player starts casting Spell.",
             &[game(90), game(122)],
+            &[
+                game(51),
+                game(52),
+                game(90),
+                game(100),
+                game(105),
+                game(110),
+                game(112),
+                game(122),
+                game(177)
+            ],
             [34, 34, 9]
         ),
         (
@@ -409,6 +450,7 @@ log_rows!(
             "Calls for help",
             "Calls for help",
             "Player calls for help!",
+            &[game(16)],
             &[game(16)],
             [50, 27, 53]
         ),
@@ -420,6 +462,7 @@ log_rows!(
             // The reference Log switch also hid the /clock lines (mode
             // 140); whether this colour applies to them is unobserved.
             &[game(129), game(133), game(140)],
+            &[game(121), game(127), game(129), game(133), game(140)],
             [50, 50, 24]
         ),
     ]

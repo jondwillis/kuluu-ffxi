@@ -151,6 +151,8 @@ const MSG_SKILL_MISS: u16 = 188;
 const MSG_STATUS_EFFECT: [u16; 4] = [127, 231, 242, 277];
 /// "<user> uses <ability> on <target>.", observed for Provoke.
 const MSG_USES_ABILITY_ON: u16 = 119;
+/// "<caster> uses <skill>. No effect on <target>."
+const MSG_NO_EFFECT: u16 = 189;
 /// "<target>'s <skill> skill rises 0.N points."
 const MSG_SKILL_RISES: u16 = 38;
 /// "<target>'s <skill> skill reaches level N."
@@ -222,7 +224,16 @@ const OWN_READIES_MODE: u8 = 110;
 const OUT_OF_SIGHT_MODE: u8 = 122;
 /// The weapon-skill readies line of an NPC-class actor, and the effect line
 /// of an NPC-class skill (docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json).
+/// A monster's readies and effect lines on another player use the same modes
+/// (docs/survey-4ce9-w2-chat-filters-20261203.json).
 const NPC_STATUS_EFFECT_MODE: u8 = 112;
+/// The resist line on the player, a party member and anyone else: "No effect
+/// on <target>." (docs/lock-bundle-obdg2-paired-observations-20261204-survey-0a90-w10.json,
+/// docs/party-music-chat-filters-paired-observations-20261204-survey-0a90-w17.json,
+/// docs/survey-4ce9-w2-chat-filters-20261203.json).
+const SELF_RESIST_MODE: u8 = 59;
+const PARTY_RESIST_MODE: u8 = 63;
+const OTHER_RESIST_MODE: u8 = 69;
 /// Alliance member lines, observed from a party observer
 /// (docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json):
 /// the member's hits and casts, miss, starts-casting, the monster's readies,
@@ -330,6 +341,15 @@ pub(super) fn battle_log_mode(
         return None;
     }
     let on_self = target == self_id;
+    if message_num == MSG_NO_EFFECT {
+        return Some(if on_self {
+            SELF_RESIST_MODE
+        } else if party.contains(target) {
+            PARTY_RESIST_MODE
+        } else {
+            OTHER_RESIST_MODE
+        });
+    }
     if caster == self_id {
         match message_num {
             MSG_STARTS_CASTING if kinds.target == Some(EntityKind::Mob) => {
@@ -349,11 +369,14 @@ pub(super) fn battle_log_mode(
         }
     }
     if unrelated && !caster_ally && !party.is_ally(target) {
-        let npc_sides = third_party_relation(kinds) == Some(ActorRelation::Npc);
-        if npc_sides && message_num == MSG_READIES {
+        let third_party = matches!(
+            third_party_relation(kinds),
+            Some(ActorRelation::Npc | ActorRelation::MonsterOnOther)
+        );
+        if third_party && message_num == MSG_READIES {
             return Some(OWN_READIES_MODE);
         }
-        if npc_sides && MSG_STATUS_EFFECT.contains(&message_num) {
+        if third_party && MSG_STATUS_EFFECT.contains(&message_num) {
             return Some(NPC_STATUS_EFFECT_MODE);
         }
     }
@@ -466,8 +489,12 @@ pub(super) fn classify(
         return;
     };
     let relation = match log_mode {
-        THIRD_PARTY_HIT_MODE | THIRD_PARTY_MISS_MODE => third_party_relation(kinds),
-        OWN_READIES_MODE | NPC_STATUS_EFFECT_MODE if caster != self_id => Some(ActorRelation::Npc),
+        THIRD_PARTY_HIT_MODE | THIRD_PARTY_MISS_MODE | OTHER_RESIST_MODE => {
+            third_party_relation(kinds)
+        }
+        OWN_READIES_MODE | NPC_STATUS_EFFECT_MODE if caster != self_id => {
+            third_party_relation(kinds)
+        }
         STARTS_CASTING_MODE | ABILITY_USE_MODE if caster != self_id => Some(ActorRelation::OtherPc),
         _ => None,
     };
@@ -1027,6 +1054,7 @@ mod tests {
         assert_eq!(mode(MSG_MISS, SOLDIER, MOB, npc), Some(41));
         assert_eq!(mode(MSG_READIES, MOB, SOLDIER, npc), Some(110));
         assert_eq!(mode(SPORE_MSG, MOB, SOLDIER, npc), Some(112));
+        assert_eq!(mode(MSG_NO_EFFECT, MOB, SOLDIER, npc), Some(69));
         assert_eq!(
             mode(MSG_READIES, MOB, SOLDIER, ActorKinds::default()),
             None,
@@ -1038,6 +1066,12 @@ mod tests {
         }];
         classify(&mut lines, MSG_HIT, SOLDIER, MOB, ME, &party, npc);
         assert_eq!(lines[0].relation, Some(ActorRelation::Npc));
+        let mut readies = [ChatLine {
+            channel: ChatChannel::Battle,
+            ..Default::default()
+        }];
+        classify(&mut readies, MSG_READIES, MOB, SOLDIER, ME, &party, npc);
+        assert_eq!(readies[0].relation, Some(ActorRelation::Npc));
         let mut own = [ChatLine {
             channel: ChatChannel::Battle,
             ..Default::default()
@@ -1072,7 +1106,100 @@ mod tests {
                 &party,
                 kinds(EntityKind::Mob, EntityKind::Pc)
             ),
-            None
+            Some(110),
+            "a monster's readies line on another player takes mode 110"
         );
+    }
+
+    #[test]
+    fn resist_lines_take_their_target_modes_and_relations() {
+        let roster = || {
+            let mut party = PartyRoster::default();
+            party.set_party(ME, 0, true);
+            party.set_party(FRIEND, 0, false);
+            party
+        };
+        let party = roster();
+        let mode = |message, caster, target, kinds| {
+            battle_log_mode(message, caster, target, ME, &party, kinds)
+        };
+        assert_eq!(
+            mode(MSG_NO_EFFECT, MOB, ME, ActorKinds::default()),
+            Some(59)
+        );
+        assert_eq!(
+            mode(MSG_NO_EFFECT, MOB, FRIEND, ActorKinds::default()),
+            Some(63)
+        );
+        assert_eq!(
+            mode(MSG_NO_EFFECT, MOB, ALLY, ActorKinds::default()),
+            Some(69)
+        );
+        assert_eq!(
+            mode(
+                MSG_NO_EFFECT,
+                MOB,
+                SOLDIER,
+                kinds(EntityKind::Mob, EntityKind::Npc)
+            ),
+            Some(69)
+        );
+        let run = |message, caster, target, kinds| {
+            let mut lines = [ChatLine {
+                channel: ChatChannel::Battle,
+                ..Default::default()
+            }];
+            classify(&mut lines, message, caster, target, ME, &party, kinds);
+            let [line] = lines;
+            line
+        };
+        let own_resist = run(MSG_NO_EFFECT, MOB, ME, ActorKinds::default());
+        assert_eq!(
+            own_resist.channel,
+            ChatChannel::GameMessage { log_mode: Some(59) }
+        );
+        assert_eq!(own_resist.relation, None);
+        let other_resist = run(
+            MSG_NO_EFFECT,
+            MOB,
+            ALLY,
+            kinds(EntityKind::Mob, EntityKind::Pc),
+        );
+        assert_eq!(
+            other_resist.channel,
+            ChatChannel::GameMessage { log_mode: Some(69) }
+        );
+        assert_eq!(other_resist.relation, Some(ActorRelation::MonsterOnOther));
+        let npc_resist = run(
+            MSG_NO_EFFECT,
+            MOB,
+            SOLDIER,
+            kinds(EntityKind::Mob, EntityKind::Npc),
+        );
+        assert_eq!(npc_resist.relation, Some(ActorRelation::Npc));
+        let monster_readies = run(
+            MSG_READIES,
+            MOB,
+            ALLY,
+            kinds(EntityKind::Mob, EntityKind::Pc),
+        );
+        assert_eq!(
+            monster_readies.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(110)
+            }
+        );
+        assert_eq!(
+            monster_readies.relation,
+            Some(ActorRelation::MonsterOnOther)
+        );
+        let monster_effect = run(SPORE_MSG, MOB, ALLY, kinds(EntityKind::Mob, EntityKind::Pc));
+        assert_eq!(
+            monster_effect.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(112)
+            }
+        );
+        assert_eq!(monster_effect.relation, Some(ActorRelation::MonsterOnOther));
     }
 }
