@@ -6822,31 +6822,31 @@
   {
    "family": "world-render",
    "scenario": "Monster family shiva (synmob zone 253 Abyssea - Uleguerand, model 22; inventory Chione 17813932): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-clionid-avatars-paired-observations-20261206-survey-67d9-p132.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 861c2f7a), survey-67d9-p132 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Model, idle, chase, melee and damage match: same pale blue winged female body. After setHP(0) the reference makes the body translucent, shows a light column and removes it within about 5 s; Kuluu keeps the body standing and opaque for 16 s. Bead kuluu-next-fk50.128 (needs-fix). Skills not scored (Leech base).",
+   "evidence": "docs/avatar-model-death-paired-check-w27-20261219.json (implement-08ef-w27 2026-12-19, Kuluu-only against the stored p132 reference half); reference docs/monster-family-clionid-avatars-paired-observations-20261206-survey-67d9-p132.json",
+   "reason_class": null,
+   "reason": "Kuluu check 2026-12-19 (main 5a51dd7f9): shiva plays gh10 then gh00, shows the light column, and the body is gone 2.7 to 3.15 s after death start; reference about 3.0 to 3.3 s. Plate stays in both.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster family ramuh (synmob zone 217 Abyssea - Vunkerl, model 23; inventory Fulmotondro 17666474): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-clionid-avatars-paired-observations-20261206-survey-67d9-p132.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 861c2f7a), survey-67d9-p132 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Model, idle, chase, melee and damage match: same dark robed figure with a staff. Death: the reference goes translucent with a light column and removes the body; Kuluu keeps it standing for 16 s. Bead kuluu-next-fk50.128 (needs-fix). Skills not scored (Leech base).",
+   "evidence": "docs/avatar-model-death-paired-check-w27-20261219.json (implement-08ef-w27 2026-12-19, Kuluu-only against the stored p132 reference half); reference docs/monster-family-clionid-avatars-paired-observations-20261206-survey-67d9-p132.json",
+   "reason_class": null,
+   "reason": "Kuluu check 2026-12-19 (main 5a51dd7f9): ramuh plays gh00 then gh10 with the light column; body gone about 2.85 s after death start, reference about 2.5 to 3 s. Grey plate stays in both.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster family diabolos (synmob zone 254 Abyssea - Grauberg, model 25; inventory Maere 17818070): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-clionid-avatars-paired-observations-20261206-survey-67d9-p132.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 861c2f7a), survey-67d9-p132 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Chase, melee and damage show the same red-black clawed legs and wings in both; the high flyer is out of frame at idle (not compared). Death: the reference fades and removes the body, Kuluu keeps it standing for 16 s. Bead kuluu-next-fk50.128 (needs-fix). Skills not scored (Leech base).",
+   "evidence": "docs/avatar-model-death-paired-check-w27-20261219.json (implement-08ef-w27 2026-12-19, Kuluu-only against the stored p132 reference half); reference docs/monster-family-clionid-avatars-paired-observations-20261206-survey-67d9-p132.json",
+   "reason_class": null,
+   "reason": "Kuluu check 2026-12-19 (main 5a51dd7f9): diabolos plays gh00 then gh10 with purple columns; body gone 2.7 to 3.1 s after death start, reference about 2.7 s.",
    "identity": "november"
   },
   {
@@ -7161,13 +7161,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family titan (Abyssea - Tahrongi Bhumi 16961904): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Reference collapses at about 6 s and the body is gone by 10 s. Kuluu stays upright with no fall pose until 18 s, gone by 22 s.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.24"
-   ]
+   "status": "matched",
+   "evidence": "docs/avatar-model-death-paired-check-w27-20261219.json (paired synmob titan model 794 in zone 108, local slot 0, implement-08ef-w27 2026-12-19; Bhumi 16961904 run stayed out of view)",
+   "reason": "Paired 2026-12-19 (main 5a51dd7f9) with Bhumi model 794 as synmob: ref gh00 1.47 s then pp00 crouch, Kuluu gh00 1.50 s then pp00; yellow pillar; body gone 2.8 s after death in both.",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -10245,25 +10242,21 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family car (model 16) (group 8): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the small carbuncle; melee clips at00, at10, at20 and btl0 match (at00 1.74 s against 1.79 s). The reference body is bright translucent light blue, Kuluu is a darker teal.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.45"
-   ]
+   "status": "matched",
+   "evidence": "docs/avatar-model-death-paired-check-w27-20261219.json (paired synmob car 16, local slot 0, implement-08ef-w27 2026-12-19)",
+   "reason": "Paired 2026-12-19 (main 5a51dd7f9): both draw the bright translucent light-blue body. Mean body RGB ref 85,155,187 vs Kuluu 84,148,182; same hue, Kuluu about 6 percent darker.",
+   "reason_class": null
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family car (model 16) (group 8): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference plays gh00 then gh10 and the body is gone by about 3 s; Kuluu plays no death clip, loops idl0 and keeps the body about 1 s longer. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (full-size frame death12); the reference drops it with the corpse.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/avatar-model-death-paired-check-w27-20261219.json (paired synmob car 16, local slot 0, implement-08ef-w27 2026-12-19)",
+   "reason": "Paired 2026-12-19 (main 5a51dd7f9): ref gh00 1.54 s then gh10 0.65 s, Kuluu gh00 1.54 s then gh10 0.66 s; body gone about 3 s after death in both; grey plate stays in both.",
+   "reason_class": null,
    "needs": [
-    "kuluu-next-w7r7.45",
     "kuluu-next-w7r7.18"
    ]
   },
@@ -10282,13 +10275,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family ef (model 18) (group 10): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference plays gh00 then pp00 with a cream light pillar and the body is gone by about 3 s; Kuluu plays no death clip, loops idl0, keeps the body to about 5 s and draws no pillar. No Kuluu nameplate lingers.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.45"
-   ]
+   "status": "matched",
+   "evidence": "docs/avatar-model-death-paired-check-w27-20261219.json (paired synmob ef 18, local slot 0, implement-08ef-w27 2026-12-19)",
+   "reason": "Paired 2026-12-19 (main 5a51dd7f9): ref gh00 then pp00, Kuluu gh00 then pp00; cream pillar in both; body ends within 0.5 s of the reference on the shared clock.",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -18270,6 +18260,26 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Same green raptor-like drake with an orange crest in both; at00, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.09 s against 2.03 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Bat (Qufim Island Glow Bat 17293340, model 256): player-hit death pose (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.120",
+   "evidence": "docs/monster-paired-glow-bat-death-implement-08ef-w19-20261219.json | local slot 0 (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu main build, implement-08ef-w19 2026-12-19",
+   "reason_class": null,
+   "reason": "Two kills: both clients drop the flying body to the ground, hold it lying flat and fade it; Kuluu does not return to the hover pose.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family wyve (model 319) (group 129): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body lies down and goes in both and is gone by death6. The Synmob label sits behind the player name in the frame in both clients at 0 yalms, so no separate nameplate verdict is recorded for this model.",
    "reason_class": null
   }
  ]
