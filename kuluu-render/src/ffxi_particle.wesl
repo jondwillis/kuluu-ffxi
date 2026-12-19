@@ -101,6 +101,8 @@ const PATH_MMB_UNTEXTURED: f32 = 3.0;
 // before blending (the San d'Oria Mog House hearth glow dn00).
 const PATH_MMB_UNTEXTURED_ADD: f32 = 4.0;
 // The textureless D3m table at blend byte 0x44: stage 0 alpha is MODULATE2X, not MODULATE4X.
+// Like PATH_MMB_UNTEXTURED, both textureless D3m tables run on stored bytes and linearise
+// their result before fog: the Shisai Kaboku stick skm1 draws raw vertex colours up to 0x43.
 const PATH_D3M_UNTEXTURED_ALPHA_2X: f32 = 5.0;
 // The textured D3m table at blend byte 0x49: colour is the white TFACTOR, alpha is
 // MODULATE4X(MODULATE2X(DIFFUSE, TEXTURE), TFACTOR), and the blend is DESTCOLOR / SRCALPHA,
@@ -361,8 +363,14 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         staged = specular_add(staged, in.env_uv, in.factor, stored_stage);
     }
 
+    // The textureless tables run their stage math on stored bytes too: the Shisai Kaboku
+    // stick skm1 (PATH_D3M_UNTEXTURED_ALPHA_2X) draws raw vertex colours up to 0x43 with
+    // TFACTOR 0x808080, and the reference's black rod is that stored byte result. Treating
+    // it as linear lifted it to medium grey.
+    let untextured_d3m = data.params.w == PATH_D3M_UNTEXTURED
+        || data.params.w == PATH_D3M_UNTEXTURED_ALPHA_2X;
     var core = clamp(staged, vec4<f32>(0.0), vec4<f32>(1.0));
-    if (data.params.w == PATH_MMB_UNTEXTURED || stored_stage) {
+    if (data.params.w == PATH_MMB_UNTEXTURED || untextured_d3m || stored_stage) {
         core = vec4<f32>(srgb_to_linear(core.rgb), core.a);
     }
 

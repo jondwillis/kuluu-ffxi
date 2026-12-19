@@ -763,8 +763,8 @@ mod tests {
         assert!(FfxiParticleMaterialKey::from(&m).depth_write);
     }
 
-    /// Blended and additive untextured MMB sheets linearise their gamma output;
-    /// subtractive ones and the untextured D3m table keep the shared table.
+    /// Blended and additive untextured MMB sheets select their own tables; the untextured
+    /// D3m table keeps the shared selector. The shader linearises every untextured result.
     #[test]
     fn untextured_mmb_blended_and_additive_linearise() {
         let mut def = ParticleGeneratorDef {
