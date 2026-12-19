@@ -100,3 +100,63 @@ fn the_hud_host_keeps_the_shared_item_state_without_the_window() {
         .is_none());
     assert!(world.contains_resource::<ItemListViewport>());
 }
+
+/// The detail card builds with DetailBadgesPlugin omitted, as a host can omit
+/// that presentation member.
+#[test]
+fn the_detail_card_builds_with_the_badge_plugin_omitted() {
+    fn spawn_card(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+        let placeholder = item_ui::transparent_placeholder(&mut images);
+        commands.spawn_empty().with_children(|col| {
+            spawn_item_detail_card_as_child(col, placeholder);
+        });
+    }
+    let mut app = window_app();
+    app.insert_resource(SceneState {
+        snapshot: kuluu_snapshot::SceneSnapshot {
+            containers: vec![kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 30,
+                items: vec![kuluu_snapshot::InventoryItem {
+                    container: 0,
+                    index: 1,
+                    item_no: 86,
+                    quantity: 1,
+                    locked: false,
+                    unselectable: false,
+                    charges_remaining: None,
+                    next_use_vana_ts: None,
+                    use_delay_end_vana_ts: None,
+                    ready: None,
+                    bazaar_price: 0,
+                }],
+            }],
+            ..Default::default()
+        },
+        ..default()
+    });
+    app.add_systems(Startup, spawn_card);
+    assert!(!app.is_plugin_added::<crate::hud::detail_badges::DetailBadgesPlugin>());
+    set_mode(&mut app, &[MenuKind::Items]);
+    app.update();
+    let world = app.world_mut();
+    let cards = world
+        .query_filtered::<&Node, With<ItemDetailCard>>()
+        .iter(world)
+        .count();
+    assert_eq!(cards, 1);
+    let title = world
+        .query::<(&ItemText, &Text)>()
+        .iter(world)
+        .find(|(tag, _)| tag.0 == ItemRole::DetailName)
+        .map(|(_, text)| text.as_str().to_owned());
+    assert!(
+        title.as_deref().is_some_and(|name| !name.is_empty()),
+        "{title:?}"
+    );
+    let badges = world
+        .query_filtered::<&DetailBadges, With<ItemDetailBadges>>()
+        .iter(world)
+        .count();
+    assert_eq!(badges, 1);
+}

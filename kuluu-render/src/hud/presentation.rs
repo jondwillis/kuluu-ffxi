@@ -68,6 +68,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(bazaar_view::BazaarViewPresentationPlugin::new(s))
             .add(self_fishing::FishingPresentationPlugin::new(s))
             .add(item_screen::ItemsWindowPlugin::new(s))
+            .add(crate::hud::detail_badges::DetailBadgesPlugin)
             .add(navigation_hud::NavigationHudPlugin::new(s))
             .add(shop::ShopPresentationPlugin::new(s))
             .add(dialog::DialogPresentationPlugin::new(s))
@@ -262,6 +263,23 @@ mod tests {
             systems_named(&mut app, PostUpdate, "sync_count_outlines"),
             1
         );
+    }
+
+    /// The badge row is a presentation member that can be omitted alone.
+    #[test]
+    fn the_badge_row_can_be_omitted_alone() {
+        let mut app = hud_app();
+        app.add_plugins(HudPresentationPlugins::new(Startup));
+        assert_eq!(systems_named(&mut app, Update, "draw_detail_badges"), 1);
+
+        let mut app = hud_app();
+        app.add_plugins(
+            HudPresentationPlugins::new(Startup)
+                .build()
+                .disable::<crate::hud::detail_badges::DetailBadgesPlugin>(),
+        );
+        assert_eq!(systems_named(&mut app, Update, "draw_detail_badges"), 0);
+        assert_eq!(systems_named(&mut app, Startup, "spawn_item_screen"), 1);
     }
 
     /// The baseline spawners add the whole group once.

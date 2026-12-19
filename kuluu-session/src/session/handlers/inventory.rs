@@ -256,6 +256,11 @@ pub(super) fn handle(
                                 objective: data.objective,
                             },
                         ),
+                        augment_header: {
+                            let header = decode::AugmentHeader::decode(&a.extdata);
+                            matches!(header.kind, 0x02 | 0x03)
+                                .then_some([header.kind, header.sub_kind])
+                        },
                     },
                 });
                 if crate::furnishing::is_furnishing_item(a.item_no) {

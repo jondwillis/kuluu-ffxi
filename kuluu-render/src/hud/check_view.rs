@@ -253,6 +253,7 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
             let (mut n, bg, bd) = menu_frame();
             n.width = pt(CARD_PX);
             root.spawn((n, bg, bd)).with_children(|p| {
+                p.spawn((CheckDetailBadges, DetailBadges::node()));
                 spawn_text(p, CheckRole::Message, 13.0, theme::MUTED);
                 p.spawn(Node {
                     flex_direction: FlexDirection::Row,
@@ -278,7 +279,6 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                         text_font(14.0),
                         TextColor(theme::TITLE),
                     ));
-                    h.spawn((CheckDetailBadges, DetailBadges::inline()));
                 });
                 for i in 0..style::DETAIL_ROWS_COMPACT {
                     spawn_text(p, CheckRole::DetailRow(i), 12.0, theme::TEXT);
@@ -398,10 +398,15 @@ pub(crate) fn update_check_view(
     let focused_item = equipped(focused_slot);
     let (detail_name, detail_rows) =
         item_ui::focus_detail(focused_item, None, snap, &dat_root, &mut icon_cache);
-    let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
+    let mut badge_input = item_ui::badge_input(focused_item, &dat_root, &mut icon_cache);
+    if focused_item.is_some() {
+        badge_input.augment = m.check.map_or([0, 0], |c| {
+            c.equipped_augment_headers[focused_slot as usize]
+        });
+    }
     for mut badges in &mut badges_q {
-        if badges.flags != flags {
-            badges.flags = flags;
+        if badges.input != badge_input {
+            badges.input = badge_input;
         }
     }
 
@@ -653,6 +658,7 @@ mod tests {
             master_lv: 0,
             linkshell: String::new(),
             linkshell_icon: None,
+            equipped_augment_headers: [[0, 0]; 16],
         };
         assert_eq!(job_ribbon(Some(&c)), "Lv.75 Black Mage / Lv.37 White Mage");
         c.sub_job = 0;
@@ -681,6 +687,7 @@ mod tests {
             master_lv: 0,
             linkshell: String::new(),
             linkshell_icon: None,
+            equipped_augment_headers: [[0, 0]; 16],
         };
         assert_eq!(job_ribbon(Some(&anon)), UNKNOWN_JOB_RIBBON);
         assert_eq!(job_ribbon(None), UNKNOWN_JOB_RIBBON);

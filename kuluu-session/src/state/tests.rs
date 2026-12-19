@@ -2317,12 +2317,12 @@ fn check_result_accumulates_equipment_batches_and_general() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(0, 17440), (4, 12511)],
+        items: vec![(0, 17440, [0, 0]), (4, 12511, [0, 0])],
     });
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(15, 13465)],
+        items: vec![(15, 13465, [0, 0])],
     });
     s.apply_event(&AgentEvent::CheckGeneralReceived {
         target_id: 0xCAFE,
@@ -2365,7 +2365,7 @@ fn check_message_is_kept_beside_the_result_and_cleared_with_it() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(0, 17440)],
+        items: vec![(0, 17440, [0, 0])],
     });
     assert!(s.check_message.is_some(), "gear batch keeps the message");
 
@@ -2578,12 +2578,12 @@ fn check_result_resets_on_new_target_and_clears() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(0, 17440)],
+        items: vec![(0, 17440, [0, 0])],
     });
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xBEEF,
         act_index: 0x456,
-        items: vec![(4, 12511)],
+        items: vec![(4, 12511, [0, 0])],
     });
     let r = s.check_result.as_ref().expect("new target");
     assert_eq!(r.target_id, 0xBEEF);
@@ -2599,7 +2599,7 @@ fn check_result_resets_on_new_target_and_clears() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xBEEF,
         act_index: 0x456,
-        items: vec![(4, 12511)],
+        items: vec![(4, 12511, [0, 0])],
     });
     s.apply_event(&AgentEvent::ZoneChanged {
         from: None,
@@ -2616,7 +2616,7 @@ fn check_equip_out_of_range_slot_is_ignored() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(16, 17440), (0xFF, 1)],
+        items: vec![(16, 17440, [0, 0]), (0xFF, 1, [0, 0])],
     });
     let r = s.check_result.as_ref().expect("result created");
     assert!(r.equipped.iter().all(|c| c.is_none()));
@@ -6765,6 +6765,7 @@ fn augments_changed(index: u8, item_no: u16, words: Option<[u16; 5]>) -> Invento
         item_no,
         words,
         escutcheon: None,
+        augment_header: None,
     }
 }
 
@@ -6786,6 +6787,7 @@ fn escutcheon_progress_refreshes_and_only_survives_the_same_occupied_slot() {
                 item_no: item,
                 words: None,
                 escutcheon: Some(progress),
+                augment_header: None,
             },
         );
         apply_inventory(&mut state, augment_slot(5, item, 1));

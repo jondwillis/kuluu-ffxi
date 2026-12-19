@@ -551,6 +551,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                         (node, background, border)
                     })
                     .with_children(|detail| {
+                        detail.spawn((EquipDetailBadges, DetailBadges::node()));
                         detail
                             .spawn(Node {
                                 flex_direction: FlexDirection::Row,
@@ -603,7 +604,6 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                             12.0,
                                             theme::TITLE,
                                         );
-                                        header.spawn((EquipDetailBadges, DetailBadges::inline()));
                                     });
                                     for i in 0..style::DETAIL_ROWS {
                                         spawn_row(body, EquipRole::DetailRow(i), 12.0, theme::TEXT);
@@ -1018,6 +1018,20 @@ fn update_equipment_screen(
     } else {
         equipped(selected_slot)
     };
+    let focused_slot = if selector_open {
+        None
+    } else if storage_active {
+        storage_cursor
+            .checked_sub(1)
+            .and_then(|cursor| dynamic.rows.get(cursor))
+            .and_then(|row| row.action.item_slot())
+    } else {
+        snap.equipped_refs
+            .get(selected_slot as usize)
+            .copied()
+            .flatten()
+            .map(|r| (r.container, r.container_index))
+    };
 
     let (mut detail_name, card, _) =
         item_ui::focus_card(focused_item, None, snap, &dat_root, &mut icon_cache);
@@ -1029,10 +1043,14 @@ fn update_equipment_screen(
     if focused_item.is_none() {
         detail_name.clear();
     }
-    let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
+    let badge_input = item_ui::with_slot(
+        item_ui::badge_input(focused_item, &dat_root, &mut icon_cache),
+        focused_slot,
+        snap,
+    );
     for mut badges in &mut badges_q {
-        if badges.flags != flags {
-            badges.flags = flags;
+        if badges.input != badge_input {
+            badges.input = badge_input;
         }
     }
 

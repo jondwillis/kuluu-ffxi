@@ -4,6 +4,7 @@
 
 use bevy::prelude::*;
 
+use crate::hud::detail_badges::BadgeInput;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::{item_detail, item_meta};
 
@@ -105,7 +106,7 @@ pub(crate) fn focus_card(
     (name, item_detail::detail_card(&detail), furnishing)
 }
 
-/// The focused item's DAT flags for its detail badges; 0 without an item.
+/// The focused item's DAT flags; 0 without an item.
 pub fn focus_flags(
     item_no: Option<u16>,
     dat_root: &ItemDatRoot,
@@ -115,9 +116,56 @@ pub fn focus_flags(
         .and_then(|item_no| {
             icon_cache
                 .table(dat_root)
-                .and_then(|table| item_detail::lookup_static(&table, item_no))
+                .and_then(|table| item_detail::static_badge_fields(&table, item_no))
         })
-        .map_or(0, |s| s.flags)
+        .map_or(0, |(flags, _)| flags)
+}
+
+/// The DAT badge inputs of an item; an instance adds its augment and bag.
+pub fn badge_input(
+    item_no: Option<u16>,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> BadgeInput {
+    let Some(item_no) = item_no else {
+        return BadgeInput::default();
+    };
+    let (flags, item_type) = icon_cache
+        .table(dat_root)
+        .and_then(|table| item_detail::static_badge_fields(&table, item_no))
+        .unwrap_or((0, 0));
+    BadgeInput {
+        item_no,
+        item_type,
+        flags,
+        ..Default::default()
+    }
+}
+
+/// Fills an item's instance badge inputs from the focused bag slot.
+pub fn with_slot(
+    mut input: BadgeInput,
+    slot: Option<(u8, u8)>,
+    snap: &kuluu_snapshot::SceneSnapshot,
+) -> BadgeInput {
+    if let Some((container, index)) = slot {
+        input.augment = augment_header(snap, container, index, input.item_no).unwrap_or_default();
+        input.temporary = container == ffxi_proto::map::container::LOC_TEMPITEMS;
+    }
+    input
+}
+
+/// The augment kind and sub-kind of the exact instance at `(container, index)`.
+pub fn augment_header(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    container: u8,
+    index: u8,
+    item_no: u16,
+) -> Option<[u8; 2]> {
+    snap.item_augment_headers
+        .iter()
+        .find(|h| h.container == container && h.slot == index && h.item == item_no)
+        .map(|h| [h.kind, h.sub_kind])
 }
 
 /// Equipped items' list rows and detail titles (glyph core).

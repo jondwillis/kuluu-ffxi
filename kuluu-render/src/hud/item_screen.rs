@@ -1128,7 +1128,6 @@ pub(crate) fn update_item_screen(
     let focused_slot = rows.get(cursor).and_then(|r| r.action.item_slot());
     let (detail_name, card, _) =
         item_ui::focus_card(focused_item, focused_slot, snap, &dat_root, &mut icon_cache);
-    let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
     let focused_instance = focused_slot
         .zip(focused_item)
         .map(|((container, index), item_no)| (container, index, item_no));
@@ -1140,7 +1139,6 @@ pub(crate) fn update_item_screen(
             .iter()
             .find(|entry| (entry.container, entry.slot, entry.item) == key)
     });
-    let augmented = augments.is_some() || escutcheon.is_some();
     let (summary, second_page) = if let Some((entry, text)) =
         escutcheon.and_then(|entry| icon_cache.escutcheon(&dat_root).map(|text| (entry, text)))
     {
@@ -1172,18 +1170,15 @@ pub(crate) fn update_item_screen(
         .map(|card| card.size().x * card.inverse_scale_factor())
         .filter(|width| *width > 0.0)
         .unwrap_or(DETAIL_WIDTH_PX);
-    let temporary = focused_slot
-        .is_some_and(|(container, _)| container == ffxi_proto::map::container::LOC_TEMPITEMS);
+    let badge_input = item_ui::with_slot(
+        item_ui::badge_input(focused_item, &dat_root, &mut icon_cache),
+        focused_slot,
+        snap,
+    );
     let mut right_inset = DETAIL_INSET_X + 1.0;
     for (mut badges, computed) in &mut presentation.badges {
-        if badges.flags != flags {
-            badges.flags = flags;
-        }
-        if badges.temporary != temporary {
-            badges.temporary = temporary;
-        }
-        if badges.augmented != augmented {
-            badges.augmented = augmented;
+        if badges.input != badge_input {
+            badges.input = badge_input;
         }
         right_inset = right_inset.max(badges.title_right_inset(computed));
     }
