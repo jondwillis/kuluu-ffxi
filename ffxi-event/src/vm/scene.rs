@@ -795,6 +795,7 @@ impl EventVm {
         let elapsed = scheduler.lock().unwrap().elapsed.take();
         let mut after = None;
         let mut surfaced = None;
+        let mut root_message_ack = false;
         loop {
             let next = scheduler.lock().unwrap().next_actor(after);
             let Some(next) = next else { break };
@@ -872,6 +873,10 @@ impl EventVm {
                 StepResult::AwaitServerAck(_) if surfaced.is_none() => {
                     surfaced = Some(result.clone())
                 }
+                // The runner dismisses the shared message marker on this result and
+                // runs the root again; dropping it leaves the script parked on the
+                // open message until the event is cancelled.
+                StepResult::AwaitMessageAck if root => root_message_ack = true,
                 StepResult::Cancelled => surfaced = Some(result.clone()),
                 StepResult::Unimplemented(_) | StepResult::Spun(_) if root => {
                     surfaced = Some(result.clone())
@@ -895,19 +900,21 @@ impl EventVm {
                 break;
             }
         }
-        surfaced.unwrap_or_else(|| {
-            if scheduler
-                .lock()
-                .unwrap()
-                .actors
-                .values()
-                .any(|queue| queue.active())
-            {
-                StepResult::Waiting
-            } else {
-                StepResult::Idle
-            }
-        })
+        surfaced
+            .or_else(|| root_message_ack.then_some(StepResult::AwaitMessageAck))
+            .unwrap_or_else(|| {
+                if scheduler
+                    .lock()
+                    .unwrap()
+                    .actors
+                    .values()
+                    .any(|queue| queue.active())
+                {
+                    StepResult::Waiting
+                } else {
+                    StepResult::Idle
+                }
+            })
     }
 
     pub(super) fn tick_tasks(&mut self, dt: f32) {

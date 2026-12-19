@@ -2660,4 +2660,63 @@ mod tests {
             DialogStep::Ended { .. }
         ));
     }
+
+    /// An outbox MESSAGE opens the shared message marker, then a 0xD4 menu
+    /// follows. On the choice, QUERYWAIT reports AwaitMessageAck while the
+    /// marker is still open. A scene root must surface that result so the
+    /// runner dismisses the marker and runs on to SENDTAG instead of parking.
+    #[test]
+    fn a_scene_root_dismisses_an_open_message_before_querywait_sends_the_choice() {
+        use crate::vm::scene::{EventPosition, SceneAction};
+        use crate::vm::OP_SENDTAG;
+
+        let strings = strings_with(&[b"Trade?\x0bYes.\x07No.\x00"]);
+        let data = vec![
+            OP_MESSAGE,
+            0x00,
+            0x80,
+            0xD4,
+            0x02,
+            0x00,
+            0x80,
+            0x00,
+            0x80,
+            0x00,
+            0x80,
+            OP_QUERYWAIT,
+            OP_SENDTAG,
+            0x00,
+            OP_SENDTAG,
+            0x01,
+            OP_END,
+        ];
+        let init = [OP_END];
+        let selected_offset = init.len() as u16;
+        let mut block = one_event_block([init.as_slice(), &data].concat(), vec![0]);
+        block.event_ids = vec![0, 1];
+        block.event_offsets = vec![0, selected_offset];
+        let dat = std::sync::Arc::new(EventDat {
+            blocks: vec![block.clone()],
+        });
+        let mut runner =
+            DialogRunner::start_staged(&block, 1, 0, vec![], std::time::Duration::ZERO, |runner| {
+                runner.attach_scene(dat, ZONE_PLAYER_ACTOR, EventPosition::default());
+            })
+            .unwrap();
+        runner.finish_bootstrap();
+        assert_eq!(runner.advance(None, &strings), DialogStep::Waiting);
+        let DialogStep::Frame(confirm) = runner.tick(1.0 / 30.0, &strings) else {
+            panic!("the confirm menu should be a frame");
+        };
+        assert_eq!(confirm.choices, ["Yes.", "No."]);
+        assert!(runner.frame_displayed());
+
+        let tag = PendingTag::SendTag { end_para: 0 };
+        assert_eq!(
+            runner.advance(Some(0), &strings),
+            DialogStep::AwaitServerAck(tag.clone())
+        );
+        assert_eq!(runner.pending_tag(), Some(tag.clone()));
+        assert_eq!(runner.take_scene_actions(), [SceneAction::PendingTag(tag)]);
+    }
 }
