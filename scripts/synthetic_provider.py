@@ -2119,6 +2119,41 @@ def parse_synmob_pos(text):
     return tuple(float(part) for part in parts)
 
 
+def fixture_sql_staging(registry, fixture_id):
+    """Return the registry `sql_staging` statements of a fixture. Exit when the fixture has none."""
+    statements = fixture(registry, fixture_id).get('sql_staging') or []
+    if not statements:
+        raise SystemExit(f'fixture {fixture_id} has no sql_staging')
+    return list(statements)
+
+
+def stage_fixture_target_error(local, project, holder, owner):
+    """Return why stage-fixture must refuse this target, or None. Only a local slot held by `owner` qualifies."""
+    if not (local and project.startswith('xi-local')):
+        return 'stage-fixture runs only on a local slot: use `local N stage-fixture ...`'
+    if holder != owner:
+        return f'{LOCK_RESOURCE} is held by {holder or "nobody"}, not {owner}; refusing to stage'
+    return None
+
+
+def cmd_stage_fixture(args):
+    """Apply a fixture's registry sql_staging to the held local slot database, then restart its map service."""
+    statements = fixture_sql_staging(load_registry(), args.fixture)
+    if args.dry_run:
+        print('\n'.join(statements + [f'docker compose -p {PROJECT} restart map']))
+        return
+    error = stage_fixture_target_error(LOCAL, PROJECT, lock_holder() if LOCAL else None, args.owner)
+    if error:
+        sys.exit(error)
+    private_sql(';\n'.join(statements) + ';')
+    print(f'{args.fixture}: applied {len(statements)} sql_staging statements')
+    if not args.no_restart:
+        compose('restart', 'map')
+        if not wait_map(since=utc_now()):
+            sys.exit('map server did not become ready after the restart')
+        print('map restarted; log the clients in again')
+
+
 def cmd_synmob(args):
     """Seed a mob group with a chosen model on a local slot, restart the map, and print the GM lines."""
     if not LOCAL and not args.dry_run:
@@ -2324,6 +2359,12 @@ def main():
     synmob.add_argument('--dry-run', action='store_true', help='print the SQL and restart command only')
     synmob.add_argument('--no-restart', action='store_true')
     synmob.set_defaults(func=cmd_synmob)
+    staged = sub.add_parser('stage-fixture', help="apply a fixture's registry sql_staging to a held local slot, restart map")
+    staged.add_argument('fixture')
+    staged.add_argument('--owner', default=os.environ.get('BEADS_ACTOR'), required=os.environ.get('BEADS_ACTOR') is None)
+    staged.add_argument('--dry-run', action='store_true', help='print the SQL and restart command only')
+    staged.add_argument('--no-restart', action='store_true')
+    staged.set_defaults(func=cmd_stage_fixture)
     sql = sub.add_parser('sql', help='run SQL on the private database only')
     sql.add_argument('statement')
     sql.set_defaults(func=lambda a: private_sql(a.statement))

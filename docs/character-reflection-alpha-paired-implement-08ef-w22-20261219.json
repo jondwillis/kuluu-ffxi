@@ -1,0 +1,24 @@
+{
+  "bead": "kuluu-next-fk50.105",
+  "date": "2026-12-19",
+  "host": "JonathaMini8044.lan",
+  "kuluu_commit": "2f1fe8455",
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline"},
+  "server": "shared",
+  "zone": "La Theine Plateau (102)",
+  "race": "Hume male",
+  "kuluu_fps_before_capture": 28,
+  "spec": "docs/particle-rotator-reflection-static-research-20261202.md section B",
+  "fixtures": [
+    {"id": 1, "path": "custom selector with actor evev", "item": "Banded Mail", "slot": "body", "model": 12, "job": "WAR75",
+     "result": "Shoulder and chest plates opaque in both clients; no cut-out texels. Alpha coverage matches."},
+    {"id": 2, "path": "default cube path, spec_enabled 4.0", "item": "Star Rod", "slot": "main", "model": 240, "job": "WHM75",
+     "result": "Blue star head and shaft opaque in both clients. Alpha coverage matches."}
+  ],
+  "frames": "build/implement-08ef-w22/cap/ (git-ignored): mail_0_crop.png, mail_64_crop.png, mail_ref_ref.png, rod_all.png, rod_ref_all.png, rod_ref_all2.png",
+  "not_covered": [
+    "Opo-opo Crown (head 105): the server stored char_look head 105 but neither client showed it; the hair still drew. Cause not found.",
+    "Reflection RGB gain (section B item 4): not implemented; outside the alpha scope.",
+    "Conflux (caxl.1): unit test only, no live render."
+  ]
+}

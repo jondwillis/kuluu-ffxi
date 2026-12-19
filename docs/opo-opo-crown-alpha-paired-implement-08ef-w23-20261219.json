@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-19",
+ "worker": "implement-08ef-w23",
+ "host": "JonathaMini8044.lan",
+ "server": "shared",
+ "zone": "La Theine Plateau (102)",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "flags": "--timing"
+ },
+ "pair": "svref1111 Surveyref (reference, charid 9) and svnat1111 Surveynat (Kuluu, charid 10), Hume male, RDM75/BLM37 at (383,41.7,272)",
+ "beads": [
+  "kuluu-next-fk50.141",
+  "kuluu-next-fk50.105"
+ ],
+ "kuluu": "main 200a7b0c9 (2f1fe8455 reflection alpha), run-client.py --timing",
+ "fixture": "Item 13870 Opo-opo Crown (model 105, level 65, all jobs) added with !additem and worn with /equip head \"Opo-opo Crown\" in both clients, then both logged in again.",
+ "cause_of_no_draw": "Not the look path and not the fixture row. The server sends GrapIDTbl[1] = 0 when the player config bit DisplayHeadOffFlg is set (vendor/server/src/map/packets/s2c/0x051_grap_list.cpp and 0x00a_login.cpp). Both trial characters had Display headgear off, so every head piece sent head 0 and both clients drew the hair. After /displayhead on in each client the server sent head 105 and both clients drew the crown. Before the command Kuluu's scene model.look was [0,...]; after it, [105,...].",
+ "result": "Kuluu and the reference both draw the crown. Gold lattice band, red velvet cap and spikes opaque in both at a matched close crop (reference camera was about 0.15 rad higher, which shows more of the cap). No cut-out texels in Kuluu where the reference is opaque. Matched.",
+ "frames": "build/implement-08ef-w23/crown/front2_ref.png, front2_kuluu.png, d2_crop.png, crown_pair.png (git-ignored)",
+ "restore": "Crown removed with !delitem 13870 on both; /displayhead off in both; Surveyref freed slot 27 by !delitem 515 and restored with !additem 515; its Fire Crystal stack 4096 slot 8 (9 to 8 by a first mistaken !delitem) restored by UPDATE quantity=9."
+}

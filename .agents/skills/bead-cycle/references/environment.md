@@ -73,6 +73,7 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
 - Local servers: `python3 scripts/synthetic_provider.py local any lock acquire --why <cause>` starts an ephemeral lock-server copy in the first free slot.
   `--why` is required: `time`, `weather`, `transport`, `restart`, `overlay`, `inject`, `db`, `empty-zone`, `zone-busy`, or `other`.
   A slot with no logged-in client for 20 minutes is released by any later acquire or reap, whoever holds it.
+  To apply a fixture's registry `sql_staging` and restart map, run `local N stage-fixture <fixture-id>` after acquire (add `--dry-run` to print).
   It prints the slot N and the client ports. Run later commands as `local N ...`, and end with `local N lock release`.
   A host runs up to 8 slots, the Mac mini included.
   A local stack is lazy by default: its map server loads each zone at the first entry.

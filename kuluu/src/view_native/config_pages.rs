@@ -694,7 +694,7 @@ impl ConfigStoreRes {
 pub(super) fn sync_config_store(
     scene: Res<SceneState>,
     mut res: ResMut<ConfigStoreRes>,
-    mut received_filters: Local<Option<(u32, u64, [u32; 2])>>,
+    mut received_filters: Local<Option<(u32, u64, [u32; 2], Option<u32>)>>,
     mut map: Option<ResMut<kuluu_render::hud::map_screen::MapScreenState>>,
     mode: Option<Res<InputMode>>,
 ) {
@@ -742,13 +742,17 @@ pub(super) fn sync_config_store(
         }
         *received_filters = None;
     }
-    let server_filters = scene
-        .snapshot
-        .chat_filter_words
-        .map(|words| (id, scene.snapshot.zone_generation, words));
+    let server_filters = scene.snapshot.chat_filter_words.map(|words| {
+        (
+            id,
+            scene.snapshot.zone_generation,
+            words,
+            scene.snapshot.config_word,
+        )
+    });
     if *received_filters != server_filters {
-        if let Some((_, _, words)) = server_filters {
-            server_fields::restore_chat_filters(&mut res.values, words);
+        if let Some((_, _, words, config)) = server_filters {
+            server_fields::restore_chat_filters(&mut res.values, words, config);
         }
         *received_filters = server_filters;
     }

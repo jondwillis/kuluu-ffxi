@@ -4692,6 +4692,8 @@ pub enum AgentCommand {
     SetChatFilters {
         low: u32,
         high: u32,
+        /// The System level (0 to 3). It lives in the config word, bits 11 and 12.
+        system: u8,
     },
 
     /// Set one line (0 to 2) of the search comment the session keeps. Nothing

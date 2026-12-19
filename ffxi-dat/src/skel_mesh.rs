@@ -14,6 +14,7 @@ pub enum MeshType {
 #[derive(Debug, Clone)]
 pub struct RenderProperties {
     pub t_factor: [u8; 4],
+    /// The block's spec_enabled word is non-zero.
     pub specular_highlight_enabled: bool,
     pub specular_highlight_power: f32,
     pub display_type_flag: u8,
@@ -478,7 +479,7 @@ fn read_render_properties(c: &mut Cursor) -> RenderProperties {
     let _f4 = c.next_f32();
     let _unk3 = c.next16();
     let specular_highlight_power = c.next_f32();
-    let specular_highlight_enabled = c.next_f32() == 1.0;
+    let specular_highlight_enabled = c.next_f32() != 0.0;
     RenderProperties {
         t_factor,
         specular_highlight_enabled,

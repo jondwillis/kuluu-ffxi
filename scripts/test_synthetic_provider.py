@@ -4663,5 +4663,28 @@ class PinnedMobFixtures(unittest.TestCase):
         self.assertTrue((ROOT / 'scripts/provision_trial_pair.py').is_file())
 
 
+class StageFixture(unittest.TestCase):
+    def test_sql_staging_selection_returns_registry_statements(self):
+        registry = {'fixtures': [{'id': 'a', 'sql_staging': ['X', 'Y']}, {'id': 'b'}]}
+        self.assertEqual(provider.fixture_sql_staging(registry, 'a'), ['X', 'Y'])
+        with self.assertRaises(SystemExit):
+            provider.fixture_sql_staging(registry, 'b')
+        with self.assertRaises(SystemExit):
+            provider.fixture_sql_staging(registry, 'missing')
+
+    def test_trove_fixture_has_item_flag_statement(self):
+        statements = provider.fixture_sql_staging(provider.load_registry(), 'aman-trove-horlais-139')
+        self.assertEqual(len(statements), 3)
+        self.assertTrue(statements[2].startswith('UPDATE item_basic'))
+
+    def test_target_check_refuses_shared_server_and_other_holders(self):
+        check = provider.stage_fixture_target_error
+        self.assertIsNone(check(True, 'xi-local-1', 'w', 'w'))
+        self.assertIn('local slot', check(False, 'xi-trial', 'w', 'w'))
+        self.assertIn('local slot', check(True, 'xi-trial', 'w', 'w'))
+        self.assertIn('held by other', check(True, 'xi-local-1', 'other', 'w'))
+        self.assertIn('held by nobody', check(True, 'xi-local-1', None, 'w'))
+
+
 if __name__ == '__main__':
     unittest.main()

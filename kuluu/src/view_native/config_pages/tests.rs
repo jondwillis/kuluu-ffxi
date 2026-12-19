@@ -745,7 +745,8 @@ fn say_filter_is_sent_when_the_chat_filters_page_closes() {
         drain(&mut rx),
         [AgentCommand::SetChatFilters {
             low: 1,
-            high: 0x19_0000
+            high: 0x19_0000,
+            system: 0
         }]
     );
     let (mut app, mut rx) = server_app(ConfigPageId::ChatFilters);
@@ -755,7 +756,8 @@ fn say_filter_is_sent_when_the_chat_filters_page_closes() {
         drain(&mut rx),
         [AgentCommand::SetChatFilters {
             low: 0,
-            high: 0x19_0000
+            high: 0x19_0000,
+            system: 0
         }],
         "Hold clears the Say bit"
     );
@@ -784,6 +786,7 @@ fn battle_filter_restore_and_edit_keep_unassigned_bits() {
         [AgentCommand::SetChatFilters {
             low: 0x8000_0111,
             high: 0x8000_0001,
+            system: 0,
         }]
     );
 }
@@ -801,7 +804,7 @@ fn the_chat_filter_policy_follows_received_and_sent_words_and_clears_with_them()
     press(&mut app, &[Key::Enter]);
     leave_page(&mut app);
     let sent = drain(&mut rx);
-    let [AgentCommand::SetChatFilters { low, high }] = sent[..] else {
+    let [AgentCommand::SetChatFilters { low, high, .. }] = sent[..] else {
         panic!("expected one send, got {sent:?}");
     };
     assert_eq!(
@@ -836,7 +839,8 @@ fn filter_edit_waits_for_server_words_and_survives_their_arrival() {
         drain(&mut rx),
         [AgentCommand::SetChatFilters {
             low: (1 << 9) | 1,
-            high: 1 << 31
+            high: 1 << 31,
+            system: 0
         }]
     );
 }
@@ -872,7 +876,13 @@ fn slash_filter_switches_send_only_their_bit_at_once() {
     app.add_plugins(crate::view_native::client_options::OptionCommandsPlugin);
     leave_page(&mut app);
     drain(&mut rx);
-    let sent = |high| [AgentCommand::SetChatFilters { low: 2, high }];
+    let sent = |high| {
+        [AgentCommand::SetChatFilters {
+            low: 2,
+            high,
+            system: 0,
+        }]
+    };
     assert_eq!(
         slash_filter(&mut app, &mut rx, Switch::YellFilter, [2, 0x18_0000]),
         sent(0x19_0000)

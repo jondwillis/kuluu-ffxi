@@ -90,40 +90,83 @@ impl ChatFilterPolicy {
     pub fn hides_with_filter(&self, line: &ChatLine, filter: &BattleMessageFilter) -> bool {
         match line.battle {
             Some(meta) => filter.hides(&meta),
-            None => hides_line_with_words(line, filter.words()),
+            None => hides_line_with_words(line, filter.words(), filter.system_level()),
         }
     }
 
     /// True when `line` is a battle line whose row is ON by its log mode.
     pub fn hides(&self, line: &ChatLine) -> bool {
-        hides_line_with_words(line, self.words)
+        hides_line_with_words(line, self.words, 0)
+    }
+
+    /// True when `line` is a client-authored notice that the System level
+    /// hides, such as "Equipment removed." Other client-authored lines stay.
+    pub fn hides_local_notice(line: &ChatLine, system: u8) -> bool {
+        hides_system_notice(line, system)
     }
 }
 
-/// Where the System level sits in the first filter word: a 2-bit value at bits
-/// 11 and 12, which the Chat Filters page shows as three linked rows.
+/// Where the System level sits in the config word (the first word of c2s
+/// 0x0DB, not a filter word): a 2-bit value at bits 11 and 12, which the Chat
+/// Filters page shows as three linked rows.
 pub const SYSTEM_LEVEL_SHIFT: u32 = 11;
 pub const SYSTEM_LEVEL_MASK: u32 = 3 << SYSTEM_LEVEL_SHIFT;
 
-/// The System level the filter words set, 0 to 3.
-pub fn system_level(words: [u32; 2]) -> u8 {
-    ((words[0] & SYSTEM_LEVEL_MASK) >> SYSTEM_LEVEL_SHIFT) as u8
+/// The System level the config word sets, 0 to 3. A missing word is level 0.
+pub fn system_level(config_word: Option<u32>) -> u8 {
+    config_word.map_or(0, |word| {
+        ((word & SYSTEM_LEVEL_MASK) >> SYSTEM_LEVEL_SHIFT) as u8
+    })
 }
 
 /// The log mode of the "<name> examines you." notice. The reference hides it
 /// from System level 1 (docs/two-client-party-filter-paired-observations-20261128.json).
 const EXAMINE_LOG_MODE: u8 = 208;
 
-/// The observed log-mode row table, for lines without decoded result metadata.
-fn hides_line_with_words(line: &ChatLine, words: Option<[u32; 2]>) -> bool {
-    if let (
-        Some(words),
+/// The log mode of the "Equipment removed." notice and of the seller's bazaar
+/// browse and leave lines. The System level, not the mode, decides each one.
+const SYSTEM_NOTICE_LOG_MODE: u8 = 121;
+
+/// The lowest System level that hides a mode-121 system notice, or `None` for
+/// any other mode-121 line such as a dice roll or an item find. The reference
+/// hides "Equipment removed." from Lv. 1 and the bazaar browse and leave lines
+/// from Lv. 2 (docs/config-chat-filters-system-bazaar-w94-20261203.json and
+/// artifacts/survey-e1c4-yg).
+fn system_notice_level(text: &str) -> Option<u8> {
+    const EQUIPMENT_REMOVED: &str = "Equipment removed.";
+    const BAZAAR_BROWSE: &str = " begins to browse the merchandise in your bazaar.";
+    const BAZAAR_LEAVE: &str = " leaves your bazaar.";
+    if text == EQUIPMENT_REMOVED {
+        Some(1)
+    } else if text.ends_with(BAZAAR_BROWSE) || text.ends_with(BAZAAR_LEAVE) {
+        Some(2)
+    } else {
+        None
+    }
+}
+
+/// Whether the System level hides this mode-121 notice.
+fn hides_system_notice(line: &ChatLine, system: u8) -> bool {
+    matches!(
+        line.channel,
         ChatChannel::GameMessage {
-            log_mode: Some(EXAMINE_LOG_MODE),
-        },
-    ) = (words, line.channel)
-    {
-        return system_level(words) >= 1;
+            log_mode: Some(SYSTEM_NOTICE_LOG_MODE)
+        }
+    ) && system_notice_level(&line.text).is_some_and(|level| system >= level)
+}
+
+/// The observed log-mode row table, for lines without decoded result metadata.
+fn hides_line_with_words(line: &ChatLine, words: Option<[u32; 2]>, system: u8) -> bool {
+    if matches!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(EXAMINE_LOG_MODE)
+        }
+    ) {
+        return system >= 1;
+    }
+    if hides_system_notice(line, system) {
+        return true;
     }
     let (
         Some([low, high]),
@@ -203,6 +246,7 @@ struct ActorFacts {
 #[derive(Debug, Clone, Default)]
 pub struct BattleMessageFilter {
     words: Option<[u32; 2]>,
+    system_level: u8,
     self_id: Option<u32>,
     self_act_index: Option<u16>,
     own_party_no: Option<u8>,
@@ -229,6 +273,7 @@ impl BattleMessageFilter {
             .filter(|&no| no != ffxi_proto::decode::NO_PARTY);
         Self {
             words,
+            system_level: system_level(snapshot.config_word),
             self_id,
             self_act_index,
             own_party_no,
@@ -250,6 +295,11 @@ impl BattleMessageFilter {
                 .collect(),
             self_pet_targid: snapshot.self_pet_targid,
         }
+    }
+
+    /// The System level from the config word, 0 to 3.
+    pub fn system_level(&self) -> u8 {
+        self.system_level
     }
 
     /// The filter words the filter tests.
@@ -450,11 +500,45 @@ mod tests {
     #[test]
     fn system_level_one_hides_the_examine_notice_and_keeps_other_system_lines() {
         let examine = line(Some(EXAMINE_LOG_MODE));
-        assert!(!policy(0).hides(&examine));
-        assert!(policy(1 << SYSTEM_LEVEL_SHIFT).hides(&examine));
-        assert!(policy(3 << SYSTEM_LEVEL_SHIFT).hides(&examine));
-        assert!(!policy(3 << SYSTEM_LEVEL_SHIFT).hides(&line(Some(121))));
-        assert_eq!(system_level([3 << SYSTEM_LEVEL_SHIFT, 0]), 3);
+        let hides = |line: &ChatLine, level: u8| hides_line_with_words(line, None, level);
+        assert!(!hides(&examine, 0));
+        assert!(hides(&examine, 1));
+        assert!(hides(&examine, 3));
+        assert!(!hides(&line(Some(121)), 3));
+        assert_eq!(system_level(Some(3 << SYSTEM_LEVEL_SHIFT)), 3);
+        assert_eq!(system_level(None), 0);
+    }
+
+    #[test]
+    fn system_levels_hide_equipment_removed_from_one_and_bazaar_notices_from_two() {
+        let notice = |text: &str| ChatLine {
+            text: text.into(),
+            ..line(Some(SYSTEM_NOTICE_LOG_MODE))
+        };
+        let removed = notice("Equipment removed.");
+        let browse = notice("Surveynat begins to browse the merchandise in your bazaar.");
+        let leave = notice("Surveynat leaves your bazaar.");
+        let hides = |line: &ChatLine, level: u8| hides_line_with_words(line, None, level);
+        for line in [&removed, &browse, &leave] {
+            assert!(!hides(line, 0));
+        }
+        assert!(hides(&removed, 1));
+        assert!(!hides(&browse, 1));
+        assert!(!hides(&leave, 1));
+        for level in [2, 3] {
+            assert!(hides(&removed, level));
+            assert!(hides(&browse, level));
+            assert!(hides(&leave, level));
+        }
+        // Other mode-121 lines, and the same text in another mode, stay.
+        assert!(!hides(&notice("Surveynat rolls 5!"), 3));
+        assert!(!hides(
+            &ChatLine {
+                text: "Equipment removed.".into(),
+                ..line(Some(120))
+            },
+            3
+        ));
     }
 
     #[test]
