@@ -11,6 +11,7 @@ use super::preparation_gauge::{
     PreparationActionIds, PreparationEvent, PreparationGauge, PreparationGaugeInput,
     PreparationGaugeSet, PreparationScope,
 };
+pub use crate::schedule_sets::PreparationLifecycleSet;
 use crate::snapshot::EventLog;
 use crate::spell_catalog::{OriginalSpellCatalog, OriginalSpellCatalogSet};
 
@@ -43,10 +44,6 @@ pub struct PreparationAdmissionSource(pub Option<PreparationAdmission>);
 /// Optional receipt publisher; installs neither admission, metadata, clock nor presentation providers.
 /// Spell metadata gates spell publication; admitted item terminals remain independent of that provider.
 pub struct PreparationLifecyclePlugin;
-
-/// Receipt publication precedes same-frame clock callbacks and gauge application.
-#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct PreparationLifecycleSet;
 
 impl Plugin for PreparationLifecyclePlugin {
     fn build(&self, app: &mut App) {

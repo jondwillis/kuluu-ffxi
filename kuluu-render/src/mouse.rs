@@ -9,6 +9,7 @@ use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow, WindowEvent};
 
 use crate::camera::{yaw_for_heading, CameraMode, ChaseCamera, ViewFov, WheelZoom};
 use crate::input_mode::InputMode;
+use crate::schedule_sets::PointerSet;
 use crate::snapshot::SceneState;
 
 // The chase-camera aim laws, single-sourced here so keyboard, gamepad and mouse
@@ -290,9 +291,13 @@ impl Plugin for MousePlugin {
             .init_resource::<ViewFov>()
             .init_resource::<WheelZoom>()
             .init_resource::<PointerWalk>()
+            .configure_sets(PreUpdate, PointerSet::WheelZoom.after(PointerSet::Collect))
             .add_systems(
                 PreUpdate,
-                (collect_mouse_system, pointer_walk_system)
+                (
+                    collect_mouse_system.in_set(PointerSet::Collect),
+                    pointer_walk_system,
+                )
                     .chain()
                     .after(bevy::input::InputSystems),
             )
@@ -303,12 +308,14 @@ impl Plugin for MousePlugin {
             // counter honest (`FFXiMain.dll retail-2026-09`, M34).
             .add_systems(
                 PreUpdate,
-                wheel_zoom_accumulate_system.after(collect_mouse_system),
+                wheel_zoom_accumulate_system.in_set(PointerSet::WheelZoom),
             )
             .add_systems(FixedPostUpdate, wheel_zoom_drain_system)
             .add_systems(
                 Update,
-                mouse_camera_system.run_if(crate::cutscene::player_camera_allowed),
+                mouse_camera_system
+                    .in_set(PointerSet::Camera)
+                    .run_if(crate::cutscene::player_camera_allowed),
             );
     }
 }

@@ -40,7 +40,7 @@ impl Plugin for EntityHoverCardPlugin {
             .add_systems(
                 Update,
                 update_entity_hover_card_system
-                    .after(crate::picking::update_hovered_entity_system)
+                    .after(crate::schedule_sets::PointerSet::Hover)
                     .in_set(EntityHoverCardSet),
             );
     }

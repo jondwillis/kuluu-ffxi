@@ -687,40 +687,6 @@ mod tests {
     }
 
     #[test]
-    fn full_world_weather_scheduler_and_visual_publication_graph_is_acyclic() {
-        #[derive(Resource)]
-        struct EmptySource;
-        impl crate::source::SceneSource for EmptySource {
-            fn poll_snapshot(&mut self) -> Option<Box<kuluu_snapshot::SceneSnapshot>> {
-                None
-            }
-            fn drain_deltas(&mut self) -> Vec<kuluu_snapshot::SceneDelta> {
-                Vec::new()
-            }
-            fn drain_events(&mut self) -> Vec<kuluu_snapshot::ViewerEvent> {
-                Vec::new()
-            }
-        }
-        use bevy::asset::AssetApp;
-        let mut app = App::new();
-        app.add_plugins((MinimalPlugins, bevy::asset::AssetPlugin::default()))
-            .init_asset::<bevy::shader::Shader>()
-            .init_asset_loader::<bevy::shader::ShaderLoader>()
-            .init_asset::<Image>()
-            .init_asset::<Mesh>()
-            .init_asset::<StandardMaterial>()
-            .add_plugins((
-                crate::ViewerPlugins::<EmptySource>::default(),
-                RemoteNpcMotionPlugins,
-            ));
-        app.world_mut().schedule_scope(Update, |world, schedule| {
-            schedule
-                .initialize(world)
-                .expect("world publication and presentation graph must be acyclic");
-        });
-    }
-
-    #[test]
     fn visual_position_publication_and_withdrawal_reach_same_frame_consumers() {
         #[derive(Resource, Default)]
         struct Seen(Option<Vec3>);

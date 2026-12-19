@@ -68,7 +68,7 @@ impl Plugin for PickingPlugin {
                 Update,
                 (
                     click_to_target_system,
-                    update_hovered_entity_system,
+                    update_hovered_entity_system.in_set(crate::schedule_sets::PointerSet::Hover),
                     sync_entity_hitboxes
                         .after(crate::npc_presentation_motion::NpcPresentationMotionSet::Apply)
                         .run_if(resource_exists::<HitboxAssets>),

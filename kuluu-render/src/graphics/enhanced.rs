@@ -500,34 +500,6 @@ mod tests {
     }
 
     #[test]
-    fn the_enhancement_plugins_own_every_lever() {
-        let mut app = App::new();
-        app.add_plugins((
-            EnhancedGraphicsPlugins,
-            crate::zone_point_lights::EnhancedLampFlickerPlugin,
-            crate::zone_point_lights::EnhancedPointShadowsPlugin,
-            crate::actor_arrival::EnhancedActorArrivalPlugin,
-        ));
-        assert_eq!(owners_of(&app), EnhancedGraphicsOwners::all());
-    }
-
-    #[test]
-    fn the_reference_composition_owns_no_lever() {
-        let group = EnhancedGraphicsPlugins
-            .build()
-            .add(crate::zone_point_lights::EnhancedLampFlickerPlugin)
-            .add(crate::zone_point_lights::EnhancedPointShadowsPlugin)
-            .add(crate::actor_arrival::EnhancedActorArrivalPlugin);
-        let mut app = App::new();
-        app.add_plugins(crate::omit_graphics_enhancements(group));
-        assert_eq!(owners_of(&app), EnhancedGraphicsOwners::default());
-        assert!(app
-            .world()
-            .get_resource::<EnhancedGraphicsOwners>()
-            .is_none());
-    }
-
-    #[test]
     fn a_disabled_member_removes_only_its_lever() {
         let mut app = App::new();
         app.add_plugins(

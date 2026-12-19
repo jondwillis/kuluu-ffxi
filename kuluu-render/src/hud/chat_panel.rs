@@ -122,9 +122,9 @@ impl Plugin for ChatPanelPlugin {
                 bevy::app::PreUpdate,
                 // Claim the wheel over the log before the camera zoom spends it.
                 chat_wheel_scroll_system
-                    .after(crate::mouse::collect_mouse_system)
+                    .after(crate::schedule_sets::PointerSet::Collect)
                     .after(bevy::ui::UiSystems::Focus)
-                    .before(crate::mouse::wheel_zoom_accumulate_system),
+                    .before(crate::schedule_sets::PointerSet::WheelZoom),
             )
             .add_systems(
                 Update,
@@ -1657,7 +1657,7 @@ impl Plugin for EnhancedChatHoverScrollPlugin {
             bevy::app::PreUpdate,
             chat_hover_wheel_scroll_system
                 .after(chat_wheel_scroll_system)
-                .before(crate::mouse::wheel_zoom_accumulate_system),
+                .before(crate::schedule_sets::PointerSet::WheelZoom),
         );
     }
 }

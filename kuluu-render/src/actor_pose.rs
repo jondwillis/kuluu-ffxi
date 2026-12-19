@@ -55,10 +55,10 @@ pub struct ActorPosePlugin {
 }
 
 #[derive(Resource)]
-struct ActorPoseSettings {
-    policy: PosePolicy,
-    role_admission: AnimationRoleAdmission,
-    producer: MotionProducer,
+pub struct ActorPoseSettings {
+    pub policy: PosePolicy,
+    pub role_admission: AnimationRoleAdmission,
+    pub producer: MotionProducer,
 }
 
 impl Plugin for ActorPosePlugin {
@@ -251,36 +251,6 @@ mod tests {
         }
     }
     #[test]
-    fn viewer_and_group_select_explicit_nonfinite_policy() {
-        use ffxi_actor::skeleton_instance::NonfiniteRotationPolicy;
-        for nonfinite_rotation in [
-            NonfiniteRotationPolicy::Propagate,
-            NonfiniteRotationPolicy::BindOrIdentity,
-        ] {
-            let policy = PosePolicy {
-                nonfinite_rotation,
-                ..PosePolicy::ACTOR_BASELINE
-            };
-            let viewer = crate::ViewerCorePlugin::<()>::default().with_pose_policy(policy);
-            assert_eq!(viewer.pose_policy, policy);
-            let mut app = App::new();
-            app.add_plugins(ActorPosePlugins.build().set(ActorPosePlugin {
-                policy,
-                ..Default::default()
-            }));
-            assert_eq!(app.world().resource::<ActorPoseSettings>().policy, policy);
-            assert!(app.is_plugin_added::<ActorPosePlugin>());
-            assert!(app.is_plugin_added::<ActorMotionClockPlugin>());
-        }
-        assert_eq!(
-            crate::ViewerCorePlugin::<()>::default()
-                .pose_policy
-                .nonfinite_rotation,
-            NonfiniteRotationPolicy::Propagate
-        );
-    }
-
-    #[test]
     fn duplicate_pose_plugin_rejects_a_second_owner_before_policy_override() {
         use ffxi_actor::skeleton_instance::NonfiniteRotationPolicy;
         let policy = PosePolicy {
@@ -301,29 +271,6 @@ mod tests {
         assert_eq!(
             app.world().resource::<ActorPoseSettings>().role_admission,
             AnimationRoleAdmission::NativeEight
-        );
-    }
-    #[test]
-    fn viewer_role_selection_reaches_the_existing_plugin_group() {
-        for admission in [
-            AnimationRoleAdmission::ObservedSeven,
-            AnimationRoleAdmission::NativeEight,
-        ] {
-            let viewer = crate::ViewerCorePlugin::<()>::default().with_role_admission(admission);
-            assert_eq!(viewer.role_admission, admission);
-            let mut app = App::new();
-            app.add_plugins(ActorPosePlugins.build().set(ActorPosePlugin {
-                role_admission: admission,
-                ..Default::default()
-            }));
-            assert_eq!(
-                app.world().resource::<ActorPoseSettings>().role_admission,
-                admission
-            );
-        }
-        assert_eq!(
-            crate::ViewerCorePlugin::<()>::default().role_admission,
-            AnimationRoleAdmission::ObservedSeven
         );
     }
 }

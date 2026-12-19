@@ -33,6 +33,8 @@ pub mod combat_popup;
 pub mod combat_stance;
 pub mod command_text;
 pub mod components;
+#[cfg(test)]
+mod composition_tests;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod corpse_fade;
 pub mod cursor;
@@ -147,6 +149,7 @@ pub mod near_camera_fade;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod particle_sim;
 pub mod perf_probe;
+pub mod phase_steps;
 pub mod picking;
 pub mod pose_update_gate;
 pub mod processed_frame_order;
@@ -159,6 +162,7 @@ pub mod scene;
 pub mod scene_gamma;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod scene_map_camera;
+pub mod schedule_sets;
 pub mod scheduler_runtime;
 pub mod screen_add_view;
 pub mod shot_dissolve;
@@ -252,6 +256,7 @@ pub use scene::{
     sync_aggro_system, sync_entities_system, sync_entity_looks_system, Aggroing, BakedActor,
     EntityMaterials, EntityMesh, LastTalkTarget, Target, TrackedEntities,
 };
+pub use schedule_sets::ActorPresentationSet;
 pub use snapshot::{
     apply_delta, drain_toast_events, ingest_system, EventLog, SceneState, ToastEvent,
     CHAT_HISTORY_CAP,
@@ -265,14 +270,6 @@ pub use zone_lines::{
 use std::marker::PhantomData;
 
 use bevy::prelude::*;
-
-/// Camera placement precedes projecting nameplates and target attachments to prevent first-person jitter.
-/// World and weather sampling stay outside this chain so motion can publish before drawing.
-#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum ActorPresentationSet {
-    Camera,
-    Attachments,
-}
 
 /// Default viewer composition with selectable view and lighting features.
 /// The default includes every graphics enhancement plugin; [`Self::reference`]

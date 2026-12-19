@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use bevy::prelude::*;
 
 use crate::input_mode::{InputMode, MenuKind};
+pub use crate::schedule_sets::MenuNavigationSet;
 
 use super::menu::DynamicMenu;
 
@@ -410,16 +411,6 @@ pub struct ProviderMenuInputAvailable;
 
 #[derive(Message, Debug, Clone, Copy)]
 pub struct MenuProviderHovered(pub MenuRowSelection);
-
-#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum MenuNavigationSet {
-    Context,
-    Providers,
-    Projection,
-    Input,
-    Pointer,
-    Presentation,
-}
 
 pub struct MenuNavigationPlugin;
 

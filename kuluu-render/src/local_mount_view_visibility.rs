@@ -638,31 +638,6 @@ mod tests {
             .get());
     }
 
-    #[derive(Resource)]
-    struct EmptySource;
-
-    impl crate::source::SceneSource for EmptySource {
-        fn poll_snapshot(&mut self) -> Option<Box<kuluu_snapshot::SceneSnapshot>> {
-            None
-        }
-        fn drain_deltas(&mut self) -> Vec<kuluu_snapshot::SceneDelta> {
-            Vec::new()
-        }
-        fn drain_events(&mut self) -> Vec<kuluu_snapshot::ViewerEvent> {
-            Vec::new()
-        }
-    }
-
-    #[test]
-    fn viewer_group_exposes_optional_mount_view_owner() {
-        let group = crate::ViewerPlugins::<EmptySource>::default().build();
-        assert!(group.enabled::<super::LocalMountViewVisibilityPlugin>());
-        let group = group.disable::<super::LocalMountViewVisibilityPlugin>();
-        assert!(!group.enabled::<super::LocalMountViewVisibilityPlugin>());
-        assert!(group.enabled::<crate::ViewerCorePlugin<EmptySource>>());
-        assert!(group.enabled::<crate::zone_point_lights::ZonePointLightsPlugin>());
-    }
-
     #[test]
     #[should_panic(expected = "already added")]
     fn duplicate_view_owner_is_rejected() {

@@ -63,7 +63,7 @@ pub fn configure_processed_frame_order(render_app: &mut SubApp) {
         chain()
             .after(Core3dSystems::PostProcess)
             .before(bevy::ui_render::ui_pass)
-            .before(crate::byte_space_ui::ByteSpaceUiPassSet)
+            .before(crate::schedule_sets::ByteSpaceUiPassSet)
             .before(upscaling),
     );
 }

@@ -1,6 +1,6 @@
 //! Indexed native receipt facts; admission remains a separate capability.
 
-use crate::hud::preparation_lifecycle::PreparationLifecycleSet;
+use crate::schedule_sets::PreparationLifecycleSet;
 use crate::{
     snapshot::EventLog,
     source::SceneSource,
