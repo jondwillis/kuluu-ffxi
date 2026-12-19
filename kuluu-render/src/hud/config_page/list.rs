@@ -16,6 +16,7 @@ use std::collections::BTreeMap;
 
 use bevy::prelude::*;
 
+use super::list_pages::CHAT_FILTERS;
 use super::{
     ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageId, HelpEntry, PageKey, PageOutcome,
 };
@@ -24,6 +25,11 @@ use super::{
 pub const STATE_OFF: u16 = 0;
 pub const STATE_ON: u16 = 1;
 pub const STATE_HOLD: u16 = 2;
+/// The Tell row's chime choice, stored with its state: OFF or Hold plus this
+/// bit. Older stores hold only OFF and Hold.
+pub const STATE_CHIME: u16 = 4;
+/// The bits of a row value that name its OFF, ON or Hold state.
+pub const STATE_MASK: u16 = 3;
 
 /// The states Enter cycles through.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,12 +40,20 @@ pub enum ListStates {
     OffHold,
     /// OFF, ON, Hold.
     Tri,
+    /// The Tell row: OFF and Hold, each with and without the chime. Enter
+    /// alternates the text every press and toggles the chime every second
+    /// press: Hold, OFF with chime, Hold with chime, OFF, Hold.
+    TellChime,
 }
 
 impl ListStates {
     /// The state after `state`, wrapping to OFF.
     pub const fn next(self, state: u16) -> u16 {
         match (self, state) {
+            (Self::TellChime, STATE_HOLD) => STATE_OFF | STATE_CHIME,
+            (Self::TellChime, v) if v == STATE_OFF | STATE_CHIME => STATE_HOLD | STATE_CHIME,
+            (Self::TellChime, v) if v == STATE_HOLD | STATE_CHIME => STATE_OFF,
+            (Self::TellChime, _) => STATE_HOLD,
             (Self::OffHold, STATE_OFF) => STATE_HOLD,
             (_, STATE_OFF) => STATE_ON,
             (Self::Tri, STATE_ON) => STATE_HOLD,
@@ -52,6 +66,9 @@ impl ListStates {
             Self::OnOff => state <= STATE_ON,
             Self::Tri => state <= STATE_HOLD,
             Self::OffHold => matches!(state, STATE_OFF | STATE_HOLD),
+            Self::TellChime => {
+                state & !(STATE_MASK | STATE_CHIME) == 0 && state & STATE_MASK != STATE_ON
+            }
         }
     }
 }
@@ -66,6 +83,9 @@ pub struct ListRow {
     pub sound: bool,
     /// The bits owned by this row in the two server chat-filter words.
     pub filter_mask: [u32; 2],
+    /// The System level this row stands for, 1 to 3; 0 for any other row.
+    /// The three rows share one 2-bit server value.
+    pub system_level: u8,
 }
 
 impl ListRow {
@@ -77,6 +97,7 @@ impl ListRow {
             states: ListStates::OnOff,
             sound: false,
             filter_mask: [0, 0],
+            system_level: 0,
         }
     }
 
@@ -93,6 +114,16 @@ impl ListRow {
     pub const fn high_filter_bit(mut self, bit: u8) -> Self {
         self.filter_mask = [0, 1 << bit];
         self
+    }
+
+    pub const fn system_level(mut self, level: u8) -> Self {
+        self.system_level = level;
+        self
+    }
+
+    /// Whether the row's state travels in the server filter words.
+    pub const fn in_filter_words(&self) -> bool {
+        self.system_level != 0 || self.filter_mask[0] != 0 || self.filter_mask[1] != 0
     }
 
     pub const fn sound(mut self) -> Self {
@@ -140,6 +171,51 @@ fn list_pages() -> impl Iterator<Item = (ConfigPageId, &'static ListPage)> {
     ConfigPageId::ALL
         .into_iter()
         .filter_map(|id| id.list().map(|list| (id, list)))
+}
+
+/// The edits that keep the System rows linked after `edited` changed. One
+/// threshold shows as three rows: turning a level ON turns the lower levels
+/// ON, and turning it OFF turns the higher levels OFF
+/// (docs/two-client-party-filter-paired-observations-20261128.json,
+/// system-level-filters).
+pub fn system_level_follow(
+    edited: ConfigKey,
+    values: &ConfigFieldValues,
+) -> Vec<ConfigFieldEdited> {
+    let Some((list, row)) = row_for(edited) else {
+        return Vec::new();
+    };
+    if row.system_level == 0 {
+        return Vec::new();
+    }
+    let on = values.get(row.key) == STATE_ON;
+    list.rows
+        .iter()
+        .filter(|other| {
+            other.system_level != 0
+                && if on {
+                    other.system_level < row.system_level
+                } else {
+                    other.system_level > row.system_level
+                }
+        })
+        .filter(|other| (values.get(other.key) == STATE_ON) != on)
+        .map(|other| ConfigFieldEdited {
+            key: other.key,
+            value: u16::from(on),
+        })
+        .collect()
+}
+
+/// The System level the rows show: the highest level that is ON.
+pub fn system_level(values: &ConfigFieldValues) -> u8 {
+    CHAT_FILTERS
+        .rows
+        .iter()
+        .filter(|row| row.system_level != 0 && values.get(row.key) == STATE_ON)
+        .map(|row| row.system_level)
+        .max()
+        .unwrap_or(0)
 }
 
 /// A list page's cursor: the row, and the first row the window shows.
@@ -360,7 +436,8 @@ mod tests {
         for (index, row) in CHAT_FILTERS.rows.iter().enumerate() {
             let states: &[u16] = match index + 1 {
                 1 | 6 | 7 | 9 | 10 | 52 => &[STATE_OFF, STATE_ON, STATE_HOLD],
-                2..=5 | 8 => &[STATE_OFF, STATE_HOLD],
+                2 => &[STATE_HOLD, 4, 6, STATE_OFF],
+                3..=5 | 8 => &[STATE_OFF, STATE_HOLD],
                 _ => &[STATE_OFF, STATE_ON],
             };
             let mut cursor = ListCursor { row: index, top: 0 };
@@ -384,6 +461,62 @@ mod tests {
                 );
             }
         }
+    }
+
+    fn lv(values: &ConfigFieldValues) -> [u16; 3] {
+        let keys = [
+            "chat_filter_system_lv_1_check_notices",
+            "chat_filter_system_lv_2_bazaar_notices",
+            "chat_filter_system_lv_3_countdowns",
+        ];
+        keys.map(|name| values.get(ConfigKey::new(name)))
+    }
+
+    fn confirm(values: &mut ConfigFieldValues, row: usize) {
+        let mut cursor = ListCursor { row, top: 0 };
+        let PageOutcome::Edit(edit) = cursor.press(&CHAT_FILTERS, values, PageKey::Confirm) else {
+            panic!("Enter edits");
+        };
+        values.set(edit.key, edit.value);
+        for pushed in system_level_follow(edit.key, values) {
+            values.set(pushed.key, pushed.value);
+        }
+    }
+
+    #[test]
+    fn system_rows_are_one_linked_threshold() {
+        let mut values = ConfigFieldValues::default();
+        confirm(&mut values, 54);
+        assert_eq!(lv(&values), [1, 1, 1], "Lv. 3 ON sets the lower levels");
+        assert_eq!(system_level(&values), 3);
+        confirm(&mut values, 52);
+        assert_eq!(lv(&values), [0, 0, 0], "Lv. 1 OFF clears the higher levels");
+        confirm(&mut values, 53);
+        assert_eq!(lv(&values), [1, 1, 0]);
+        confirm(&mut values, 53);
+        assert_eq!(lv(&values), [1, 0, 0], "Lv. 2 OFF keeps Lv. 1");
+        assert_eq!(system_level(&values), 1);
+    }
+
+    #[test]
+    fn tell_cycles_text_each_press_and_the_chime_every_second() {
+        let mut values = ConfigFieldValues::default();
+        let key = CHAT_FILTERS.rows[1].key;
+        assert_eq!(values.get(key), STATE_HOLD);
+        let mut seen = vec![STATE_HOLD];
+        for _ in 0..4 {
+            confirm(&mut values, 1);
+            seen.push(values.get(key));
+        }
+        assert_eq!(
+            seen,
+            [2, 4, 6, 0, 2],
+            "Hold, OFF+note, Hold+note, OFF, Hold"
+        );
+        for stored in [0, 2, 4, 6] {
+            assert_eq!(key.admit(stored), Some(stored));
+        }
+        assert_eq!(key.admit(1), None);
     }
 
     #[test]

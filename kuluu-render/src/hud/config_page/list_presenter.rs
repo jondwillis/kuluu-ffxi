@@ -7,7 +7,10 @@
 
 use bevy::prelude::*;
 
-use super::list::{ListCursor, ListPage, ListPageCursors, STATE_HOLD, STATE_ON, VISIBLE_ROWS};
+use super::list::{
+    ListCursor, ListPage, ListPageCursors, STATE_CHIME, STATE_HOLD, STATE_MASK, STATE_ON,
+    VISIBLE_ROWS,
+};
 use super::presenter::ConfigPageText;
 use super::{open_page, ConfigFieldValues, ConfigPageHelp, ConfigPageId, ConfigPagePresenterSet};
 use crate::hud::chrome::menu_frame;
@@ -319,7 +322,7 @@ fn style_list_rows(
     for (slot, mut text) in &mut parts.labels {
         set_text(&mut text, row_at(slot.0).map_or("", |row| row.label));
     }
-    let state_of = |slot: usize| row_at(slot).map(|row| values.get(row.key));
+    let state_of = |slot: usize| row_at(slot).map(|row| values.get(row.key) & STATE_MASK);
     for (slot, mut fill) in &mut parts.icons {
         let want = match state_of(slot.0) {
             Some(STATE_ON) => ICON_ON,
@@ -340,7 +343,8 @@ fn style_list_rows(
         set_text(&mut text, want);
     }
     for (slot, mut visibility) in &mut parts.marks {
-        let want = if row_at(slot.0).is_some_and(|row| row.sound) {
+        let chimed = |row: &super::list::ListRow| values.get(row.key) & STATE_CHIME != 0;
+        let want = if row_at(slot.0).is_some_and(|row| row.sound && chimed(row)) {
             Visibility::Inherited
         } else {
             Visibility::Hidden

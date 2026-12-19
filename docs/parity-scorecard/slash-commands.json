@@ -987,31 +987,31 @@
   {
    "family": "slash-commands",
    "scenario": "/quarry with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.24",
-   "evidence": "docs/slash-command-november-retrial-observations.json, /quarry; artifacts/parity-survey-f643-commands/scope-check/observations.private.json. October resting sweep: docs/command-sweep-20261111.json.",
+   "evidence": "Kuluu worker implement-08ef-w15 2026-12-19, shared server, Surveynat (zone 146 and own Mog House zone 230), build of branch implement-08ef-w15; chat log + delivery_box input mode",
    "reason_class": "needs-fix",
-   "reason": "Outside Conflict, the reference refused the command locally without sending an action request. Kuluu displayed an unsupported-command line. The in-Conflict action has a separate Bead.",
+   "reason": "Kuluu prints the mode 123 Conflict-only line outside Conflict and sends no request (checked for /sprint, /scout, /quarry).",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/scout with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.24",
-   "evidence": "docs/slash-command-november-retrial-observations.json, /scout; artifacts/parity-survey-f643-commands/scope-check/observations.private.json. October resting sweep: docs/command-sweep-20261111.json.",
+   "evidence": "Kuluu worker implement-08ef-w15 2026-12-19, shared server, Surveynat (zone 146 and own Mog House zone 230), build of branch implement-08ef-w15; chat log + delivery_box input mode",
    "reason_class": "needs-fix",
-   "reason": "Outside Conflict, the reference refused the command locally without sending an action request. Kuluu displayed an unsupported-command line. The in-Conflict action has a separate Bead.",
+   "reason": "Kuluu prints the mode 123 Conflict-only line outside Conflict and sends no request (checked for /sprint, /scout, /quarry).",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/sprint with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.24",
-   "evidence": "docs/slash-command-november-retrial-observations.json, /sprint; artifacts/parity-survey-f643-commands/scope-check/observations.private.json. October resting sweep: docs/command-sweep-20261111.json.",
+   "evidence": "Kuluu worker implement-08ef-w15 2026-12-19, shared server, Surveynat (zone 146 and own Mog House zone 230), build of branch implement-08ef-w15; chat log + delivery_box input mode",
    "reason_class": "needs-fix",
-   "reason": "Outside Conflict, the reference refused the command locally without sending an action request. Kuluu displayed an unsupported-command line. The in-Conflict action has a separate Bead.",
+   "reason": "Kuluu prints the mode 123 Conflict-only line outside Conflict and sends no request (checked for /sprint, /scout, /quarry).",
    "identity": "november"
   },
   {

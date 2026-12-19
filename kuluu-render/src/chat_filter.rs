@@ -100,8 +100,31 @@ impl ChatFilterPolicy {
     }
 }
 
+/// Where the System level sits in the first filter word: a 2-bit value at bits
+/// 11 and 12, which the Chat Filters page shows as three linked rows.
+pub const SYSTEM_LEVEL_SHIFT: u32 = 11;
+pub const SYSTEM_LEVEL_MASK: u32 = 3 << SYSTEM_LEVEL_SHIFT;
+
+/// The System level the filter words set, 0 to 3.
+pub fn system_level(words: [u32; 2]) -> u8 {
+    ((words[0] & SYSTEM_LEVEL_MASK) >> SYSTEM_LEVEL_SHIFT) as u8
+}
+
+/// The log mode of the "<name> examines you." notice. The reference hides it
+/// from System level 1 (docs/two-client-party-filter-paired-observations-20261128.json).
+const EXAMINE_LOG_MODE: u8 = 208;
+
 /// The observed log-mode row table, for lines without decoded result metadata.
 fn hides_line_with_words(line: &ChatLine, words: Option<[u32; 2]>) -> bool {
+    if let (
+        Some(words),
+        ChatChannel::GameMessage {
+            log_mode: Some(EXAMINE_LOG_MODE),
+        },
+    ) = (words, line.channel)
+    {
+        return system_level(words) >= 1;
+    }
     let (
         Some([low, high]),
         ChatChannel::GameMessage {
@@ -422,6 +445,16 @@ mod tests {
         ChatFilterPolicy {
             words: Some([low, 0]),
         }
+    }
+
+    #[test]
+    fn system_level_one_hides_the_examine_notice_and_keeps_other_system_lines() {
+        let examine = line(Some(EXAMINE_LOG_MODE));
+        assert!(!policy(0).hides(&examine));
+        assert!(policy(1 << SYSTEM_LEVEL_SHIFT).hides(&examine));
+        assert!(policy(3 << SYSTEM_LEVEL_SHIFT).hides(&examine));
+        assert!(!policy(3 << SYSTEM_LEVEL_SHIFT).hides(&line(Some(121))));
+        assert_eq!(system_level([3 << SYSTEM_LEVEL_SHIFT, 0]), 3);
     }
 
     #[test]
