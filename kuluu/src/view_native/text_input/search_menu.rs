@@ -55,7 +55,10 @@ pub(super) fn search_menu_input_system(
         return;
     };
     // The area list and the results window own the keys while open.
-    if stack.search_area.is_some() || stack.search_results.is_some() {
+    if stack.search_area.is_some()
+        || stack.search_results.is_some()
+        || stack.search_comment.is_some()
+    {
         return;
     }
     for key in confirms {

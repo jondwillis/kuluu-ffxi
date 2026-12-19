@@ -51,6 +51,9 @@ impl Keepalive<'_> {
                         .filter(char::is_ascii)
                         .take(codec::SEARCH_COMMENT_LINE_LEN)
                         .collect();
+                    let _ = self.event_tx.send(AgentEvent::SearchCommentUpdated {
+                        lines: self.search_comment.clone(),
+                    });
                 }
             }
             AgentCommand::RequestServerMessage => {
@@ -91,7 +94,45 @@ impl Keepalive<'_> {
                         tracing::warn!(error = %e, "search comment send failed");
                     } else {
                         self.search_comment_sent = Some(self.search_comment.clone());
+                        let _ = self.event_tx.send(AgentEvent::SearchCommentUpdated {
+                            lines: self.search_comment.clone(),
+                        });
                     }
+                }
+            }
+            AgentCommand::SubmitSearchComment { origin, lines } => {
+                let lines = lines.map(|line| {
+                    line.chars()
+                        .filter(char::is_ascii)
+                        .take(codec::SEARCH_COMMENT_LINE_LEN)
+                        .collect::<String>()
+                });
+                let Some(payload) = build_subpacket_search_comment_for(
+                    self.sub_seq,
+                    &lines,
+                    self.session_started_unix,
+                    origin,
+                ) else {
+                    tracing::warn!(?origin, "search comment origin has no observed wire form");
+                    return Ok(Flow::Next);
+                };
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, ?origin, "search comment send failed");
+                } else {
+                    self.search_comment = lines.clone();
+                    self.search_comment_sent = Some(lines.clone());
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::SearchCommentUpdated { lines });
                 }
             }
             AgentCommand::SetJobMasteryDisplay { shown } => {

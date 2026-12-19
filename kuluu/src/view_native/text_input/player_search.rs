@@ -123,7 +123,7 @@ fn reset_player_search(mut queries: ResMut<PlayerSearchQueries>) {
     queries.pending = None;
 }
 
-fn player_search_input_system(
+pub(super) fn player_search_input_system(
     mut events: KeyEventStreams,
     mut confirmed: MessageReader<SearchRowConfirmed>,
     bindings: Res<Bindings>,

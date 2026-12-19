@@ -31,6 +31,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::party_menu::PartyMenuActionsPlugin)
             .add(super::party_menu_input::PartyMenuInputPlugin)
             .add(super::search_menu::SearchMenuPlugin)
+            .add(super::search_comment::SearchCommentPlugin)
             .add(super::friend_list_menu::FriendListMenuPlugin)
             .add(super::blacklist_menu::BlacklistMenuPlugin)
             .add(super::player_search::PlayerSearchUiPlugin)

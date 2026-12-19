@@ -43,6 +43,10 @@ const PILL_STOP_PERCENTS: [f32; 5] = [0.0, 35.0, 60.0, 85.0, 100.0];
 #[derive(Component)]
 pub(super) struct SlotPillIcon;
 
+/// The coloured dot at the left end of a genre row.
+#[derive(Component)]
+pub(super) struct LeadingDot;
+
 /// The pill fill of a slot row, in the focus colours on the cursor row.
 pub(super) fn pill_fill(focused: bool) -> BackgroundGradient {
     let colors = if focused {
@@ -79,6 +83,24 @@ pub(super) fn icon_fill(color: Color) -> BackgroundGradient {
 pub(super) fn spawn_icon(cell: &mut ChildSpawnerCommands) {
     cell.spawn((
         SlotPillIcon,
+        Node {
+            display: Display::None,
+            position_type: PositionType::Absolute,
+            left: ICON_LEFT.val(),
+            top: FOCUS_BAR_HEIGHT.plus(-ICON_SIZE).times(0.5).val(),
+            width: ICON_SIZE.val(),
+            height: ICON_SIZE.val(),
+            border_radius: BorderRadius::MAX,
+            ..default()
+        },
+        BackgroundGradient::default(),
+    ));
+}
+
+/// Spawns the hidden dot under a label cell, before the label.
+pub(super) fn spawn_leading_dot(cell: &mut ChildSpawnerCommands) {
+    cell.spawn((
+        LeadingDot,
         Node {
             display: Display::None,
             position_type: PositionType::Absolute,

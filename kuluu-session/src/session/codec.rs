@@ -657,6 +657,34 @@ pub fn build_subpacket_search_comment(
     lines: &[String; 3],
     session_started_unix: u32,
 ) -> Vec<u8> {
+    build_subpacket_search_comment_for(
+        sync,
+        lines,
+        session_started_unix,
+        ffxi_proto::map::search_comment::Origin::Slash,
+    )
+    .expect("the slash origin has a wire form")
+}
+
+/// c2s 0x0E0 for a typed origin. The Search > Edit Comment flow with EXP Party
+/// and Seek Party sends `WIN\x08` at 136 and 0x11 at 148 in the recorded
+/// reference packet. Other genre and subtype origins have no observed wire form
+/// yet.
+pub fn build_subpacket_search_comment_for(
+    sync: u16,
+    lines: &[String; 3],
+    session_started_unix: u32,
+    origin: ffxi_proto::map::search_comment::Origin,
+) -> Option<Vec<u8>> {
+    use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
+    let (tail, kind) = match origin {
+        Origin::Slash => (b"WIN\x01", 0x73_u32),
+        Origin::Menu {
+            genre: Genre::ExpParty,
+            subtype: Subtype::SeekParty,
+        } => (b"WIN\x08", 0x11_u32),
+        Origin::Menu { .. } => return None,
+    };
     let mut buf = vec![0u8; 152];
     buf[0..4].copy_from_slice(&build_subpacket_header(
         ffxi_proto::map::c2s::SEARCH_COMMENT,
@@ -677,11 +705,11 @@ pub fn build_subpacket_search_comment(
         }
     }
     buf[132..136].copy_from_slice(&session_started_unix.to_le_bytes());
-    buf[136..140].copy_from_slice(b"WIN\x01");
+    buf[136..140].copy_from_slice(tail);
     buf[140..144].copy_from_slice(&0x0fff_u32.to_le_bytes());
     buf[144..148].copy_from_slice(&0x0fff_u32.to_le_bytes());
-    buf[148..152].copy_from_slice(&0x73_u32.to_le_bytes());
-    buf
+    buf[148..152].copy_from_slice(&kind.to_le_bytes());
+    Some(buf)
 }
 
 /// c2s 0x11B as the reference sent it for `/jobmasterdisp`: `01 00 01 00` to
