@@ -72,6 +72,15 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
         handler: |c| {
             if c.rest.is_empty() {
                 SlashOutcome::SetTarget(None)
+            } else if c.rest.eq_ignore_ascii_case("<stnpc>")
+                && (c.facts.attack_stance || c.battle_target.is_some())
+            {
+                // Engaged, the reference starts the sub-target cursor; Tab cycles the
+                // other mobs and Escape returns to the battle target (kuluu-next-uttd).
+                SlashOutcome::OpenSubTarget {
+                    action: kuluu_render::input_mode::SubTargetAction::TypedAttack,
+                    narrow: Some(STNPC_FLAGS),
+                }
             } else {
                 match resolve_player_name(c.rest, c.entities, c.self_pos) {
                     Some(ent) => SlashOutcome::SetTarget(Some(ent.id)),

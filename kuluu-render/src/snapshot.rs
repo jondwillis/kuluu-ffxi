@@ -214,6 +214,10 @@ pub struct SceneState {
     /// Wire heading the camera looks along, published each frame by the client.
     /// The sub-target cursor orders its candidates by bearing from it.
     pub camera_forward_heading: u8,
+
+    /// Horizontal distance from the player back to the camera eye, published with
+    /// [`Self::camera_forward_heading`]. The cursor measures bearings from the eye.
+    pub camera_standoff: f32,
 }
 
 pub const LOCAL_TOAST_CAP: usize = 256;

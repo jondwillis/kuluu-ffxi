@@ -1775,8 +1775,13 @@ fn dynamic_action_for(
 /// state see no spurious change.
 pub(crate) fn publish_camera_heading_system(
     camera: Query<&Transform, With<kuluu_render::OperatorCamera>>,
+    chase: Option<Res<kuluu_render::ChaseCamera>>,
     mut scene_state: ResMut<SceneState>,
 ) {
+    let standoff = chase.map_or(0.0, |c| c.distance);
+    if scene_state.camera_standoff != standoff {
+        scene_state.camera_standoff = standoff;
+    }
     let Ok(transform) = camera.single() else {
         return;
     };
@@ -1816,12 +1821,18 @@ fn gather_sub_target_entities(
         .iter()
         .find(|m| Some(m.id) == self_id)
         .map_or(0, |m| m.party_no);
+    let (self_fx, self_fy) = super::input::heading_to_forward(snap.self_pos.heading);
+    // The reference sweeps candidates by their screen position, which is a bearing
+    // from the camera eye. The eye sits `camera_standoff` behind the player.
+    let eye_x = self_pos.x - cam_fx * scene_state.camera_standoff;
+    let eye_y = self_pos.y - cam_fy * scene_state.camera_standoff;
     snap.entities
         .iter()
         .map(|e| {
             let dx = e.pos.x - self_pos.x;
             let dy = e.pos.y - self_pos.y;
             let dz = e.pos.z - self_pos.z;
+            let (bx, by) = (e.pos.x - eye_x, e.pos.y - eye_y);
             let member = snap.party.iter().find(|m| m.id == e.id);
             let is_party = member.is_some_and(|m| m.party_no == self_party);
             kuluu_render::sub_target::SubTargetEntity {
@@ -1839,9 +1850,10 @@ fn gather_sub_target_entities(
                 // status byte (2 or 3) marks it dead.
                 is_dead: e.hp_pct == Some(0) || matches!(e.status, 2 | 3),
                 dist_sq: dx * dx + dy * dy + dz * dz,
-                bearing: (dx * cam_rx + dy * cam_ry)
-                    .atan2(dx * cam_fx + dy * cam_fy)
+                bearing: (bx * cam_rx + by * cam_ry)
+                    .atan2(bx * cam_fx + by * cam_fy)
                     .rem_euclid(std::f32::consts::TAU),
+                ahead: dx * self_fx + dy * self_fy > 0.0,
             }
         })
         .collect()
@@ -2045,7 +2057,12 @@ fn step_typed_spell_cursor(
         ),
         None => {
             ents.retain(|e| !e.is_self);
-            kuluu_render::sub_target::cycle_candidate(flags, state.candidate, &ents, shift)
+            kuluu_render::sub_target::cycle_candidate_players_first(
+                flags,
+                state.candidate,
+                &ents,
+                shift,
+            )
         }
     };
     if next.is_some() {

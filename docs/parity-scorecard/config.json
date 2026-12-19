@@ -3289,12 +3289,11 @@
   {
    "family": "config",
    "identity": "november",
-   "bead": "kuluu-next-vxne.23.3",
-   "reason_class": "needs-fix",
-   "status": "different",
-   "evidence": "docs/area-cursor-hostile-stnpc-paired-observations-20261208.json (survey-131d-w428, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
+   "bead": "kuluu-next-f6s0.37.1",
+   "status": "matched",
+   "evidence": "docs/st-cursor-start-and-tab-order-paired-observations-implement-08ef-w11-20261219.json (reference half, local slot 0, pin 4cb22de game 30261102_0) with fresh Kuluu run at the f6s0.37.1 commit, 2026-12-19, implement-08ef-w11",
    "scenario": "Area spell cursor <stnpc> opens on the same first sub-target",
-   "reason": "With a Forest Hare 0.8 yalms away and a Carrion Worm 11.7 away the reference opens on the Carrion Worm and Kuluu on the Forest Hare (3 of 4 runs differ)."
+   "reason": "Fresh Kuluu run with a Forest Hare 1 yalm behind, a Carrion Worm 11.7 and an Orcish Fodder 13 ahead: the cursor opens on the Carrion Worm and Tab goes Hare, Fodder, Worm, as the reference does. The L2 layout also matches."
   },
   {
    "family": "config",

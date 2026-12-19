@@ -5687,6 +5687,13 @@ pub(crate) mod tests {
                 }
             ));
             assert!(matches!(
+                parse("/target <STNPC>", Some(42)),
+                SlashOutcome::OpenSubTarget {
+                    action: kuluu_render::input_mode::SubTargetAction::TypedAttack,
+                    narrow: Some(_),
+                }
+            ));
+            assert!(matches!(
                 parse("/attack <T>", Some(42)),
                 SlashOutcome::Command(AgentCommand::Action {
                     target_id: 42,
