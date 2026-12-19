@@ -117,17 +117,6 @@ pub fn initial_candidate(
         .map(|e| e.id)
 }
 
-/// Sort key of a bearing in a ring. The typed `<st>` ring runs from the left of the
-/// screen to the right (signed angle, left negative) and wraps at the screen edge,
-/// as the reference did in its L1 and L5 observations under `docs/`.
-fn ring_key(bearing: f32, screen_order: bool) -> f32 {
-    if screen_order && bearing > std::f32::consts::PI {
-        bearing - std::f32::consts::TAU
-    } else {
-        bearing
-    }
-}
-
 /// Next/previous candidate (Tab / Shift-Tab, arrow keys). The order sweeps the
 /// camera's view clockwise from straight ahead, so the first Tab picks the
 /// candidate nearest the screen centre line on the right and the cycle then
@@ -140,29 +129,6 @@ pub fn cycle_candidate(
     entities: &[SubTargetEntity],
     reverse: bool,
 ) -> Option<u32> {
-    cycle_ring(flags, from, entities, reverse, false)
-}
-
-/// The typed `<st>` Tab ring: players come before the other actors, each group in
-/// left-to-right screen order. The reference ring, with a party member beside the caster, went
-/// other player, then the mobs left to right, then the player again
-/// (docs/st-cursor-start-and-tab-order-paired-observations-implement-08ef-w11-20261219.json, L5).
-pub fn cycle_candidate_players_first(
-    flags: TargetFlags,
-    from: Option<u32>,
-    entities: &[SubTargetEntity],
-    reverse: bool,
-) -> Option<u32> {
-    cycle_ring(flags, from, entities, reverse, true)
-}
-
-fn cycle_ring(
-    flags: TargetFlags,
-    from: Option<u32>,
-    entities: &[SubTargetEntity],
-    reverse: bool,
-    players_first: bool,
-) -> Option<u32> {
     let mut valid: Vec<&SubTargetEntity> =
         entities.iter().filter(|e| entity_valid(flags, e)).collect();
     if valid.iter().any(|e| bearing_is_ahead(e.bearing)) {
@@ -172,9 +138,8 @@ fn cycle_ring(
         return None;
     }
     valid.sort_by(|a, b| {
-        (players_first && !a.is_pc)
-            .cmp(&(players_first && !b.is_pc))
-            .then(ring_key(a.bearing, players_first).total_cmp(&ring_key(b.bearing, players_first)))
+        a.bearing
+            .total_cmp(&b.bearing)
             .then(a.dist_sq.total_cmp(&b.dist_sq))
             .then(a.id.cmp(&b.id))
     });
@@ -187,6 +152,126 @@ fn cycle_ring(
         None => 0,
     };
     Some(valid[next].id)
+}
+
+/// Where an entity stands left to right on screen: the signed bearing from the
+/// camera axis (left negative), then a tie order. Level with the caster, an NPC or
+/// mob sits left of the caster and another player right of it (reference, Tab and
+/// B/M with the other player and a mob both on the screen centre line; unmeasured
+/// beyond that one pair).
+fn screen_slot(e: &SubTargetEntity) -> (f32, u8) {
+    let bearing = if e.bearing > std::f32::consts::PI {
+        e.bearing - std::f32::consts::TAU
+    } else {
+        e.bearing
+    };
+    let class = if e.is_self {
+        1
+    } else if e.is_pc {
+        2
+    } else {
+        0
+    };
+    (bearing, class)
+}
+
+fn slot_cmp(a: (f32, u8), b: (f32, u8)) -> std::cmp::Ordering {
+    a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))
+}
+
+/// The actors a typed `<st>` cursor can reach, left to right on screen, and the
+/// caster's own slot among them. The caster is not in the list: it is where the
+/// cursor starts and where a walk off either end returns to.
+fn screen_line(
+    flags: TargetFlags,
+    entities: &[SubTargetEntity],
+) -> (Vec<&SubTargetEntity>, Option<&SubTargetEntity>) {
+    let caster = entities.iter().find(|e| e.is_self);
+    let mut line: Vec<&SubTargetEntity> = entities
+        .iter()
+        .filter(|e| !e.is_self && entity_valid(flags, e) && screen_reach(e.bearing))
+        .collect();
+    line.sort_by(|a, b| {
+        slot_cmp(screen_slot(a), screen_slot(b))
+            .then(a.dist_sq.total_cmp(&b.dist_sq))
+            .then(a.id.cmp(&b.id))
+    });
+    (line, caster)
+}
+
+/// Is a bearing on the screen line? The reference kept a party member 6 yalms to the
+/// caster's left but dropped one 7 yalms left, while on the right it kept one 15 yalms
+/// out. In Kuluu's camera, 4 yalms behind the caster, that is a cut between 56 and
+/// 60 degrees on the left. The right limit is the quarter turn behind which an actor
+/// is off the camera plane (docs/st-cursor-ring-and-bm-paired-observations-implement-08ef-w16-20261219.json).
+fn screen_reach(bearing: f32) -> bool {
+    if bearing <= std::f32::consts::FRAC_PI_2 {
+        return true;
+    }
+    std::f32::consts::TAU - bearing <= SCREEN_RING_LEFT_ARC
+}
+
+/// Left limit of the screen line, in radians from the camera axis.
+pub const SCREEN_RING_LEFT_ARC: f32 = 1.0;
+
+/// The typed `<st>` Tab ring. The reference walked the actors left to right on
+/// screen and wrapped from the right end to the left, leaving the caster out:
+/// the first Tab goes to the first actor right of the caster, Shift-Tab to the
+/// first one left of it.
+pub fn cycle_screen_ring(
+    flags: TargetFlags,
+    from: Option<u32>,
+    entities: &[SubTargetEntity],
+    reverse: bool,
+) -> Option<u32> {
+    let (line, caster) = screen_line(flags, entities);
+    if line.is_empty() {
+        return None;
+    }
+    let n = line.len();
+    if let Some(i) = from.and_then(|id| line.iter().position(|e| e.id == id)) {
+        let next = if reverse {
+            (i + n - 1) % n
+        } else {
+            (i + 1) % n
+        };
+        return Some(line[next].id);
+    }
+    let at = caster.map_or((0.0, 1), screen_slot);
+    let right_of = |e: &&SubTargetEntity| slot_cmp(screen_slot(e), at).is_gt();
+    let pick = if reverse {
+        line.iter().rposition(|e| !right_of(e)).unwrap_or(n - 1)
+    } else {
+        line.iter().position(right_of).unwrap_or(0)
+    };
+    Some(line[pick].id)
+}
+
+/// One bound Target Cursor Left or Right press on a typed `<st>` cursor. The
+/// reference steps along the same left-to-right line as Tab without wrapping: a press
+/// past either end goes to the caster, and from the caster the first actor on that
+/// side is the next one. With nobody on that side the cursor stays on the caster.
+pub fn step_screen_side(
+    flags: TargetFlags,
+    from: Option<u32>,
+    entities: &[SubTargetEntity],
+    left: bool,
+) -> Option<u32> {
+    let (line, caster) = screen_line(flags, entities);
+    let home = caster.map(|c| c.id);
+    if let Some(i) = from.and_then(|id| line.iter().position(|e| e.id == id)) {
+        let step = if left { i.checked_sub(1) } else { Some(i + 1) };
+        return Some(step.and_then(|j| line.get(j)).map_or(home?, |e| e.id));
+    }
+    let at = caster.map_or((0.0, 1), screen_slot);
+    let side = if left {
+        line.iter()
+            .rev()
+            .find(|e| slot_cmp(screen_slot(e), at).is_lt())
+    } else {
+        line.iter().find(|e| slot_cmp(screen_slot(e), at).is_gt())
+    };
+    side.map(|e| e.id).or(home)
 }
 
 /// TARGETTYPE bitmask for the pending action. Weapon skills are always
@@ -445,42 +530,109 @@ mod tests {
         assert_eq!(initial_candidate(flags, None, &ents[..1]), None);
     }
 
-    #[test]
-    fn the_players_first_ring_puts_players_before_mobs() {
-        let flags = TargetFlags(TargetFlags::ENEMY | TargetFlags::PLAYER);
-        let player = SubTargetEntity {
-            is_pc: true,
-            is_enemy: false,
-            bearing: 0.1,
-            ..mob(2, 1.0)
-        };
-        let ents = [
+    fn actor(id: u32, bearing_deg: f32) -> SubTargetEntity {
+        SubTargetEntity {
+            bearing: bearing_deg.rem_euclid(360.0).to_radians(),
+            ahead: true,
+            is_npc: true,
+            ..ent(id, 10.0)
+        }
+    }
+
+    /// Caster dead ahead, a mob 10 degrees left and one 10 right, a party member 30 left.
+    fn line_up() -> [SubTargetEntity; 4] {
+        [
             SubTargetEntity {
                 bearing: 0.0,
-                ..mob(3, 9.0)
+                ..me()
             },
-            player,
             SubTargetEntity {
-                bearing: 0.2,
-                ..mob(4, 9.0)
+                is_npc: false,
+                is_pc: true,
+                is_party: true,
+                ..actor(2, -30.0)
             },
-        ];
-        let walk = |from| cycle_candidate_players_first(flags, from, &ents, false);
-        assert_eq!(walk(None), Some(2));
-        assert_eq!(walk(Some(2)), Some(3));
-        assert_eq!(walk(Some(3)), Some(4));
-        assert_eq!(walk(Some(4)), Some(2));
+            actor(3, -10.0),
+            actor(4, 10.0),
+        ]
     }
 
     #[test]
-    fn the_players_first_ring_runs_left_to_right() {
-        let flags = TargetFlags(TargetFlags::NPC);
-        // Worm 15 degrees left, Hare dead ahead, Fodder 15 degrees right.
-        let ents = [at(10, 11.0, 345.0), at(11, 5.0, 0.0), at(12, 13.0, 15.0)];
-        let walk = |from| cycle_candidate_players_first(flags, from, &ents, false);
-        assert_eq!(walk(None), Some(10));
-        assert_eq!(walk(Some(10)), Some(11));
-        assert_eq!(walk(Some(11)), Some(12));
-        assert_eq!(walk(Some(12)), Some(10));
+    fn tab_walks_the_screen_line_from_the_caster_and_wraps() {
+        let flags = TargetFlags(TargetFlags::SELF | TargetFlags::PLAYER_PARTY | TargetFlags::NPC);
+        let ents = line_up();
+        let tab = |from, rev| cycle_screen_ring(flags, from, &ents, rev);
+        // From the caster: first actor right of it, then wrap to the far left.
+        assert_eq!(tab(Some(1), false), Some(4));
+        assert_eq!(tab(Some(4), false), Some(2));
+        assert_eq!(tab(Some(2), false), Some(3));
+        assert_eq!(tab(Some(3), false), Some(4));
+        // Shift-Tab from the caster: first actor left of it.
+        assert_eq!(tab(Some(1), true), Some(3));
+        assert_eq!(tab(Some(3), true), Some(2));
+        assert_eq!(tab(Some(2), true), Some(4));
+    }
+
+    #[test]
+    fn side_keys_step_along_the_line_and_fall_to_the_caster_at_the_ends() {
+        let flags = TargetFlags(TargetFlags::SELF | TargetFlags::PLAYER_PARTY | TargetFlags::NPC);
+        let ents = line_up();
+        let go = |from, left| step_screen_side(flags, from, &ents, left);
+        assert_eq!(go(Some(1), true), Some(3));
+        assert_eq!(go(Some(3), true), Some(2));
+        assert_eq!(go(Some(2), true), Some(1));
+        assert_eq!(go(Some(1), false), Some(4));
+        assert_eq!(go(Some(4), false), Some(1));
+        // From a non-caster, the opposite key retraces.
+        assert_eq!(go(Some(3), false), Some(4));
+        assert_eq!(go(Some(4), true), Some(3));
+    }
+
+    #[test]
+    fn side_keys_stay_on_the_caster_with_nobody_on_that_side() {
+        let flags = TargetFlags(TargetFlags::SELF | TargetFlags::NPC);
+        let ents = [
+            SubTargetEntity {
+                bearing: 0.0,
+                ..me()
+            },
+            actor(3, -10.0),
+        ];
+        assert_eq!(step_screen_side(flags, Some(1), &ents, false), Some(1));
+    }
+
+    #[test]
+    fn a_mob_level_with_the_caster_is_left_of_it_and_a_player_right() {
+        let flags = TargetFlags(TargetFlags::SELF | TargetFlags::PLAYER_PARTY | TargetFlags::NPC);
+        let ents = [
+            SubTargetEntity {
+                bearing: 0.0,
+                ..me()
+            },
+            actor(3, 0.0),
+            SubTargetEntity {
+                is_npc: false,
+                is_pc: true,
+                is_party: true,
+                ..actor(2, 0.0)
+            },
+        ];
+        assert_eq!(step_screen_side(flags, Some(1), &ents, true), Some(3));
+        assert_eq!(step_screen_side(flags, Some(1), &ents, false), Some(2));
+    }
+
+    #[test]
+    fn an_actor_far_off_the_left_edge_leaves_the_line() {
+        let flags = TargetFlags(TargetFlags::SELF | TargetFlags::PLAYER_PARTY | TargetFlags::NPC);
+        let ents = [
+            SubTargetEntity {
+                bearing: 0.0,
+                ..me()
+            },
+            actor(3, -70.0),
+            actor(4, 70.0),
+        ];
+        assert_eq!(cycle_screen_ring(flags, Some(1), &ents, false), Some(4));
+        assert_eq!(cycle_screen_ring(flags, Some(4), &ents, false), Some(4));
     }
 }

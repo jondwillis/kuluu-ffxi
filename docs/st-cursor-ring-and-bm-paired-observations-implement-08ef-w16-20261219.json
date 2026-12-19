@@ -1,0 +1,339 @@
+{
+ "actor": "implement-08ef-w16",
+ "date": "2026-12-19",
+ "beads": [
+  "kuluu-next-f6s0.37.12",
+  "kuluu-next-uttd"
+ ],
+ "provenance": "local server slot 0; reference pin as the other w-trials, Surveyfour (charid 15), WHM unconfirmed; Kuluu debug build of this branch before the change, Surveyfoun (charid 16); West Ronfaure (100) at x 135, vertical -48.4, horizontal 72, heading 0; both characters in one party. T/G/B/M bound to Target Cursor Up/Down/Left/Right in both clients (Key Assignment, Movement). Frames and scripts under build/implement-08ef-w16 (not tracked).",
+ "setup": "Caster ('/ma \"Dia\" <st>') at the point above. Mobs held 8 ahead / 3 left (Forest Hare, screen x 449) and 10 ahead / 4 right (Orcish Fodder, screen x 863); Carrion Worm held 12 ahead / 8 left (screen x 244) in the 0 yalm layout only. The other party member stands d yalms to the caster's horizontal side; positive d is screen-left. Reference screen x from the reference view/projection readback; the caster is x 640. Press gap 0.8 to 1.0 s; reads are the Target window name per press.",
+ "model": {
+  "ring": "Left to right on screen by projected x, caster excluded. Tab starts from the caster's slot: the first press picks the first actor right of the caster, then walks right and wraps to the leftmost. Shift+Tab walks the other way, the first press picking the first actor left of the caster. It is not players-first.",
+  "bm": "B (Target Cursor Left) and M (Right) step one place along the same line without wrapping. Past either end the cursor goes to the caster. From the caster, B goes to the nearest actor on the left and M to the nearest on the right; with nobody on that side it stays on the caster. From any other actor the opposite key retraces.",
+  "level_tie": "With the caster, another player and a mob all at x 640, the mob sorts left of the caster and the other player right of it.",
+  "screen_cut": "An actor is on the line unless it is far past the left edge: the member kept at x -265 (d 6) and dropped at x -415 (d 7). On the right it was kept at x 2902 (d -15). Only these layouts bound the cut."
+ },
+ "layouts": {
+  "d=0": {
+   "screen_x": {
+    "Worm": 244,
+    "Hare": 449,
+    "caster": 640,
+    "Surveyfoun": 640,
+    "Fodder": 863
+   },
+   "reference_tab": [
+    "caster",
+    "Surveyfoun",
+    "Fodder",
+    "Worm",
+    "Hare",
+    "Surveyfoun"
+   ],
+   "reference_B": [
+    "caster",
+    "Hare",
+    "Worm",
+    "caster"
+   ],
+   "reference_M": [
+    "caster",
+    "Surveyfoun",
+    "Fodder",
+    "caster"
+   ]
+  },
+  "d=+5 (member x -114)": {
+   "reference_tab": [
+    "caster",
+    "Fodder",
+    "Surveyfoun",
+    "Hare",
+    "Fodder",
+    "Surveyfoun",
+    "Hare"
+   ],
+   "reference_shift_tab": [
+    "Hare",
+    "Surveyfoun",
+    "Fodder",
+    "Hare"
+   ],
+   "reference_B": [
+    "Hare",
+    "Surveyfoun",
+    "caster"
+   ],
+   "reference_M": [
+    "Fodder",
+    "caster"
+   ]
+  },
+  "d=+6 (member x -265)": {
+   "reference_tab": [
+    "caster",
+    "Fodder",
+    "Surveyfoun",
+    "Hare",
+    "Fodder"
+   ]
+  },
+  "d=+7 (member x -415)": {
+   "reference_tab": [
+    "caster",
+    "Fodder",
+    "Hare",
+    "Fodder",
+    "Hare"
+   ]
+  },
+  "d=+8 (member x -566)": {
+   "reference_tab": [
+    "caster",
+    "Fodder",
+    "Hare",
+    "Fodder",
+    "Hare"
+   ]
+  },
+  "d=+9 (member x -495)": {
+   "reference_tab": [
+    "caster",
+    "Fodder",
+    "Hare",
+    "Fodder",
+    "Hare"
+   ]
+  },
+  "d=+10 (member x -868)": {
+   "reference_tab": [
+    "caster",
+    "Fodder",
+    "Hare",
+    "Fodder",
+    "Hare",
+    "Fodder",
+    "Hare"
+   ],
+   "reference_B": [
+    "caster",
+    "Hare",
+    "caster",
+    "Hare"
+   ],
+   "reference_M": [
+    "caster",
+    "Fodder",
+    "caster",
+    "Fodder"
+   ],
+   "reference_shift_tab": [
+    "caster",
+    "Hare",
+    "Fodder",
+    "Hare",
+    "Fodder"
+   ],
+   "kuluu_before": {
+    "tab": [
+     "caster",
+     "caster",
+     "Hare",
+     "Fodder",
+     "caster"
+    ],
+    "B": [
+     "caster",
+     "Hare",
+     "caster",
+     "Fodder"
+    ],
+    "M": [
+     "caster",
+     "Fodder",
+     "caster",
+     "Hare"
+    ]
+   }
+  },
+  "d=+15 (member x -1622)": {
+   "reference_tab": [
+    "caster",
+    "Fodder",
+    "Hare",
+    "Fodder",
+    "Hare"
+   ],
+   "reference_B": [
+    "caster",
+    "Hare",
+    "caster",
+    "Hare"
+   ],
+   "reference_M": [
+    "caster",
+    "Fodder",
+    "caster",
+    "Fodder"
+   ],
+   "reference_shift_tab": [
+    "caster",
+    "Hare",
+    "Fodder",
+    "Hare",
+    "Fodder"
+   ]
+  },
+  "d=-5 (member x 1394)": {
+   "reference_tab": [
+    "caster",
+    "Fodder",
+    "Surveyfoun",
+    "Hare",
+    "Fodder",
+    "Surveyfoun",
+    "Hare"
+   ],
+   "reference_B": [
+    "caster",
+    "Hare",
+    "caster",
+    "Hare"
+   ],
+   "reference_M": [
+    "caster",
+    "Fodder",
+    "Surveyfoun",
+    "caster",
+    "Fodder",
+    "Surveyfoun",
+    "caster"
+   ],
+   "reference_shift_tab": [
+    "caster",
+    "Hare",
+    "Surveyfoun",
+    "Fodder",
+    "Hare"
+   ]
+  },
+  "d=-10 (member x 2148)": {
+   "same_as": "d=-5"
+  },
+  "d=-15 (member x 2902)": {
+   "same_as": "d=-5"
+  }
+ },
+ "stnpc_initial_selection": {
+  "layout": "Hare, Fodder and Worm ahead, member 5 to the left (x -114)",
+  "reference": {
+   "start": "Forest Hare",
+   "tab": [
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Forest Hare",
+    "Orcish Fodder"
+   ],
+   "shift_tab": [
+    "Carrion Worm",
+    "Orcish Fodder",
+    "Forest Hare"
+   ]
+  },
+  "kuluu_before": {
+   "start": "Forest Hare",
+   "tab": [
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Forest Hare",
+    "Orcish Fodder"
+   ],
+   "shift_tab": [
+    "Carrion Worm",
+    "Orcish Fodder",
+    "Forest Hare"
+   ]
+  },
+  "note": "Identical here. The earlier Wild Sheep versus Forest Hare start difference did not reproduce with the mobs ahead of the camera."
+ },
+ "enter_with_overlap": {
+  "geometry": "No target, Enter, the other player and a Forest Hare held at the same point 8 yalms ahead, zone 100",
+  "reference": "3 of 3 select the Forest Hare",
+  "kuluu": "3 of 3 select the Forest Hare (target.id 17186897)",
+  "conflict": "docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json had the reference select the player for the same case in zone 230 with a static NPC. The tie-break is not settled, so the row is not scored."
+ },
+ "uttd_reference": {
+  "refusal": "Recorded by survey-485f-w28 (docs/combat-attack-spell-aura-paired-observations-20261201.json): with a sub-target open, /attack <t>, bare /attack and /lockon print mode 123 'You cannot perform that action on the selected sub-target.' This run saw the same mode 123 line for '/attack <t>' twice with a '<stnpc>' cursor left open from an earlier line.",
+  "enter_after_target_stnpc_engaged": "Not observed: after an engage the command menu stays open on Switch Target, and typed lines and Tab did not change the target in this launch (the engaged target stayed Fodder, out of range). Kuluu's Enter sends Switch Target and moves the battle target."
+ },
+ "out_of_range": "Not measured: mobs held 45 and 55 yalms away were not in the Kuluu scene or the reference entity list.",
+ "kuluu_after_change": {
+  "build": "implement-08ef-w16 worktree target/debug/kuluu, Kuluu left arc 1.0 rad (SCREEN_RING_LEFT_ARC), roles caster Surveyfoun, other player Surveyfour, Hare 3 ahead, Fodder 6 ahead and 3 left",
+  "sequences": {
+   "member +5 (kept)": {
+    "tab": [
+     "Fodder",
+     "member",
+     "Hare"
+    ],
+    "shift_tab": [
+     "Hare",
+     "member",
+     "Fodder"
+    ],
+    "B": [
+     "Hare",
+     "member",
+     "caster"
+    ],
+    "M": [
+     "Fodder",
+     "caster"
+    ]
+   },
+   "member +6 (kept)": "same as +5",
+   "member +7 (dropped)": {
+    "tab": [
+     "Fodder",
+     "Hare"
+    ],
+    "shift_tab": [
+     "Hare",
+     "Fodder"
+    ],
+    "B": [
+     "Hare",
+     "caster"
+    ],
+    "M": [
+     "Fodder",
+     "caster"
+    ]
+   },
+   "member -5": {
+    "tab": [
+     "Fodder",
+     "member",
+     "Hare"
+    ],
+    "shift_tab": [
+     "Hare",
+     "member",
+     "Fodder"
+    ],
+    "B": [
+     "Hare",
+     "caster"
+    ],
+    "M": [
+     "Fodder",
+     "member",
+     "caster"
+    ]
+   }
+  },
+  "result": "Each layout equals the reference sequence recorded above (cut kept at 6, dropped at 7).",
+  "uttd_live": "A chat line opens over the typed-spell cursor on the chat key. /attack <t> and /lockon print mode 123 \"You cannot perform that action on the selected sub-target.\" and leave the cursor up. Escape closes the cursor and /lockon then works.",
+  "not_rechecked": "<stnpc> ring after the cycle_candidate rewrite: the Hare was dead in the last launch, so no <stnpc> cursor opened. Unit tests cover the order."
+ }
+}

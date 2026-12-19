@@ -325,6 +325,10 @@ pub struct ChatBuffer {
     /// from the Link menu sets it; the reference keeps both beneath the line.
     pub under_link_menu: Option<PassiveCursorState>,
 
+    /// The sub-target cursor that stays up under this line. Typing a slash line
+    /// does not close it; closing the line returns to it.
+    pub under_sub_target: Option<Box<SubTargetState>>,
+
     /// The event choice menu cursor that stays on screen under this line. The
     /// line opened over the menu, and closing it returns to that cursor row.
     pub dialog_return: Option<Box<DialogCursor>>,

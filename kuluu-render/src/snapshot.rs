@@ -169,6 +169,10 @@ pub struct SceneState {
 
     pub dirty: bool,
 
+    /// A sub-target cursor is up, or a chat line is open over one. Typed
+    /// `/attack` and `/lockon` refuse while it is set.
+    pub sub_target_open: bool,
+
     pub local_toasts: Vec<ChatLine>,
 
     /// Applies to lines as they arrive. A line already in the log keeps the
