@@ -140,6 +140,14 @@ pub struct EventQueryWindow;
 #[derive(Component)]
 pub struct EventQueryTitle;
 
+/// The title's item-name and remaining runs. A prompt without an item tag
+/// draws its whole text in [`EventQueryTitle`].
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+pub enum EventQueryTitleSpan {
+    Item,
+    Rest,
+}
+
 /// One row slot. Its [`DialogChoiceButton`] names the choice it shows now.
 #[derive(Component)]
 pub struct EventQueryRow {
@@ -345,12 +353,27 @@ pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Asset
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|window| {
-            window.spawn((
-                EventQueryTitle,
-                line_text(TEXT_PX),
-                at(TITLE_AT - BORDER_PX),
-                ZIndex(1),
-            ));
+            window
+                .spawn((
+                    EventQueryTitle,
+                    line_text(TEXT_PX),
+                    at(TITLE_AT - BORDER_PX),
+                    ZIndex(1),
+                ))
+                .with_children(|title| {
+                    title.spawn((
+                        EventQueryTitleSpan::Item,
+                        TextSpan::default(),
+                        style::text_font(TEXT_PX),
+                        TextColor(crate::hud::event_item_help::item_name_color()),
+                    ));
+                    title.spawn((
+                        EventQueryTitleSpan::Rest,
+                        TextSpan::default(),
+                        style::text_font(TEXT_PX),
+                        TextColor(theme::TEXT),
+                    ));
+                });
             for (slot, top) in ROW_TOPS_PX.into_iter().enumerate() {
                 window
                     .spawn((
@@ -569,6 +592,7 @@ fn update_event_query_window(
     >,
     mut labels: Query<(&EventQueryRowText, &mut Text), Without<EventQueryTitle>>,
     mut spans: Query<(&EventQueryRowSpan, &mut TextSpan, &mut TextColor)>,
+    mut title_spans: Query<(&EventQueryTitleSpan, &mut TextSpan), Without<EventQueryRowSpan>>,
     dat_root: Option<Res<ItemDatRoot>>,
     mut item_cache: Option<ResMut<ItemIconCache>>,
     mut pointers: Query<
@@ -633,9 +657,34 @@ fn update_event_query_window(
     }
 
     let title = crate::ui_font::drawable_text(dialog.prompt.as_deref().unwrap_or_default());
+    let title_run = dialog.prompt_item_tag.and_then(|item| {
+        crate::hud::event_item_help::item_name_run(
+            &title,
+            item,
+            dat_root.as_deref(),
+            item_cache.as_deref_mut(),
+        )
+    });
+    let title_parts = match title_run {
+        Some(run) => [
+            title[..run.start].to_string(),
+            title[run.clone()].to_string(),
+            title[run.end..].to_string(),
+        ],
+        None => [title.into_owned(), String::new(), String::new()],
+    };
     for mut text in &mut titles {
-        if text.as_str() != title {
-            **text = title.to_string();
+        if text.as_str() != title_parts[0] {
+            **text = title_parts[0].clone();
+        }
+    }
+    for (span, mut text) in &mut title_spans {
+        let want = match *span {
+            EventQueryTitleSpan::Item => &title_parts[1],
+            EventQueryTitleSpan::Rest => &title_parts[2],
+        };
+        if text.as_str() != want {
+            **text = want.clone();
         }
     }
     for (row, mut button, mut node) in &mut rows {
@@ -1128,6 +1177,64 @@ mod tests {
         };
         show(&mut app, Some(item_query), 0);
         assert_eq!(display::<EventItemHelp>(&mut app), Some(Display::Flex));
+    }
+
+    /// The confirm header names the item through a prompt tag: the item name
+    /// draws in the item colour inside the title, and the rest stays white.
+    #[test]
+    fn a_prompt_item_tag_colours_the_item_name_in_the_title() {
+        use crate::hud::event_item_help::item_name_color;
+        let name = ffxi_vocab::item_names::lookup(1)
+            .expect("built-in name")
+            .to_ascii_lowercase();
+        let confirm = DialogState {
+            prompt_item_tag: Some(1),
+            ..selection(
+                &format!("Trade for the {name}? (500 Domain Points)"),
+                &["Yes.", "No."],
+            )
+        };
+        let mut app = app(true);
+        show(&mut app, Some(confirm), 1);
+        let world = app.world_mut();
+        let title = world
+            .query_filtered::<&Text, With<EventQueryTitle>>()
+            .single(world)
+            .expect("one title")
+            .0
+            .clone();
+        assert_eq!(title, "Trade for the ");
+        let span = |world: &mut World, want: EventQueryTitleSpan| {
+            world
+                .query::<(&EventQueryTitleSpan, &TextSpan, &TextColor)>()
+                .iter(world)
+                .find(|(span, _, _)| **span == want)
+                .map(|(_, text, color)| (text.0.clone(), color.0))
+                .expect("title span")
+        };
+        assert_eq!(
+            span(world, EventQueryTitleSpan::Item),
+            (name, item_name_color())
+        );
+        assert_eq!(
+            span(world, EventQueryTitleSpan::Rest),
+            ("? (500 Domain Points)".to_string(), theme::TEXT)
+        );
+
+        show(
+            &mut app,
+            Some(selection("Choose a prize?", &["A.", "B."])),
+            0,
+        );
+        let world = app.world_mut();
+        let title = world
+            .query_filtered::<&Text, With<EventQueryTitle>>()
+            .single(world)
+            .expect("one title")
+            .0
+            .clone();
+        assert_eq!(title, "Choose a prize?");
+        assert_eq!(span(world, EventQueryTitleSpan::Item).0, "");
     }
 
     /// The reference draws the exit door's four destinations in one window with
