@@ -171,8 +171,12 @@ impl SysMesResolver {
             .ok()
             .and_then(|id| self.item_forms(id));
         let mut params = SysMesParams::default();
-        params.numbers[0] = i64::from(message.para);
-        params.numbers[1] = i64::from(message.para2);
+        // s2c 0x053 copies the two parameters into both the battle array B
+        // and the event array E.
+        params.b_numbers[0] = i64::from(message.para);
+        params.b_numbers[1] = i64::from(message.para2);
+        params.e_numbers[0] = i64::from(message.para);
+        params.e_numbers[1] = i64::from(message.para2);
         if let Some(item) = &item {
             item.fill(&mut params, 0);
         }
@@ -206,8 +210,9 @@ impl SysMesResolver {
     ) -> Option<Vec<ChatLine>> {
         let item = self.item_forms(item_id);
         let mut params = SysMesParams::default();
-        params.numbers[0] = i64::from(item_id);
-        params.numbers[1] = i64::from(count);
+        params.b_numbers[0] = i64::from(item_id);
+        params.b_numbers[1] = i64::from(count);
+        params.e_numbers = params.b_numbers;
         if let Some(item) = &item {
             item.fill(&mut params, 0);
         }
@@ -358,7 +363,8 @@ pub(super) fn handle_trophy_list(
         // LSB server reaches this arm today.
         let mut params = SysMesParams::default();
         params.strings[0] = Some(self_char_name);
-        params.numbers[0] = t.gold as i64;
+        params.b_numbers[0] = t.gold as i64;
+        params.e_numbers[0] = t.gold as i64;
         emit(event_tx, sysmes, sysmes::treasure::OBTAINS_GIL, &params);
     }
 

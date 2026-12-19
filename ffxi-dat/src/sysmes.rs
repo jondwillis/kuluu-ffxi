@@ -17,11 +17,11 @@
 //! "What the screenshots show").
 
 use crate::dmsg::{
-    self, parse_inline_tag, split_alternative, InlineTag, StringDat, ALT_OPEN, CC_AUTO,
-    CC_INLINE_TAG, CC_NEWLINE, CC_NUM, INLINE_KIND_ITEM_ANY, INLINE_KIND_ITEM_PLURAL,
-    INLINE_KIND_NUM2, INLINE_KIND_ROE_OBJECTIVE, INLINE_KIND_STATUS, INLINE_KIND_STATUS_ADJECTIVE,
-    MARKER_ITEM, MARKER_KEY_ITEM, NAME_QUOTE_CLOSE_TRAIL, NAME_QUOTE_LEAD, NAME_QUOTE_OPEN_TRAIL,
-    PRINTABLE,
+    self, apply_case_mode, format_binary, format_hex, parse_inline_tag, split_alternative,
+    InlineTag, StringDat, ALT_OPEN, CC_AUTO, CC_INLINE_TAG, CC_NEWLINE, CC_NUM,
+    INLINE_KIND_ITEM_ANY, INLINE_KIND_ITEM_PLURAL, INLINE_KIND_NUM2, INLINE_KIND_ROE_OBJECTIVE,
+    INLINE_KIND_STATUS, INLINE_KIND_STATUS_ADJECTIVE, MARKER_ITEM, MARKER_KEY_ITEM,
+    NAME_QUOTE_CLOSE_TRAIL, NAME_QUOTE_LEAD, NAME_QUOTE_OPEN_TRAIL, PRINTABLE,
 };
 
 /// The system-message table's file id; `ROM/27/76.DAT` on the horizonxi-2023
@@ -84,7 +84,7 @@ const CC_WEAPON_SKILL: u8 = 0x16;
 // `0x7F <kind> [<param>]` sequences. The emote table's caster-emphasis pair
 // (0xFC/0xFB), article alternative (0x88) and terminator (0x31) are shared;
 // see [`crate::dmsg`] for those.
-/// Capitalize the next substitution.
+/// Set the case mode (1..4) of the next substitution.
 const AUTO_CAPITALIZE: u8 = 0x80;
 /// `[singular/plural]` chosen by numeric parameter `n`.
 const AUTO_PLURAL_WORD: u8 = 0x86;
@@ -115,6 +115,18 @@ const AUTO_TENTHS: u8 = 0x9b;
 /// the JP table (`ROM/27/71.DAT`) at the same point, right after that table's
 /// double-arrow separator.
 const AUTO_RESULT_CLAUSE: u8 = 0x84;
+/// `E[p]` as `%02d`.
+const AUTO_PADDED_NUM: u8 = 0x94;
+/// `E[p]` as `$` plus hexadecimal.
+const AUTO_HEX_E: u8 = 0x95;
+/// `E[p]` as `%` plus binary.
+const AUTO_BINARY_E: u8 = 0x96;
+/// `B[p]` as `$` plus hexadecimal.
+const AUTO_HEX_B: u8 = 0x97;
+/// `E[p]` as `%03d`, `%04d` and `%05d`.
+const AUTO_PADDED_NUM3: u8 = 0x98;
+const AUTO_PADDED_NUM4: u8 = 0x99;
+const AUTO_PADDED_NUM5: u8 = 0x9a;
 /// `[his/her]` for the actor and for the target. Two bytes, not three — the
 /// gender comes from the entity, not from a parameter
 /// ([`crate::dmsg::AUTO_EMOTE_GENDER`] is the actor's, shared with the emote
@@ -173,7 +185,15 @@ impl SysMesLine {
 #[derive(Debug, Default, Clone)]
 pub struct SysMesParams<'a> {
     pub strings: [Option<&'a str>; PARAM_SLOTS],
-    pub numbers: [i64; PARAM_SLOTS],
+    /// The battle parameter array `B`. The reference fills it from s2c 0x029
+    /// and 0x02D battle messages. Codes `0x12`, `0x14`, `0x86`, `0x8F`, `0x97`,
+    /// `0x9B`, `0xB0`, `0xB1`, `0xB4` and `0xB7`, inline item and count tags,
+    /// and the item and resource lookups read it.
+    pub b_numbers: [i64; PARAM_SLOTS],
+    /// The event parameter array `E`. The reference fills it from event
+    /// parameters and from s2c 0x053 system messages. Codes `0x0A`, `0x92`,
+    /// `0x94`..`0x9A`, `0xA0`..`0xAC`, `0xB5` and `0x81` read it.
+    pub e_numbers: [i64; PARAM_SLOTS],
     pub items: [Option<&'a str>; PARAM_SLOTS],
     /// Plural log names. An item tag that names more than one item takes its
     /// name here and falls back to [`Self::items`].
@@ -557,8 +577,8 @@ pub mod delivery {
             // counts and the item sit where each entry's codes name them.
             let index = match *self {
                 Self::SlotGilSent { slot, gil, sender } => {
-                    params.numbers[0] = i64::from(slot);
-                    params.numbers[1] = i64::from(gil);
+                    params.b_numbers[0] = i64::from(slot);
+                    params.b_numbers[1] = i64::from(gil);
                     params.strings[2] = Some(sender);
                     SLOT_GIL_SENT
                 }
@@ -568,9 +588,9 @@ pub mod delivery {
                     item,
                     count,
                 } => {
-                    params.numbers[0] = i64::from(slot);
-                    params.numbers[1] = i64::from(gil);
-                    params.numbers[3] = i64::from(count);
+                    params.b_numbers[0] = i64::from(slot);
+                    params.b_numbers[1] = i64::from(gil);
+                    params.b_numbers[3] = i64::from(count);
                     name_item(2, item, &mut params);
                     if count > 1 {
                         SLOT_AUCTION_PROCEEDS_COUNTED
@@ -579,8 +599,8 @@ pub mod delivery {
                     }
                 }
                 Self::TakeGil { slot, gil } | Self::ReturnGil { slot, gil } => {
-                    params.numbers[0] = i64::from(slot);
-                    params.numbers[2] = i64::from(gil);
+                    params.b_numbers[0] = i64::from(slot);
+                    params.b_numbers[2] = i64::from(gil);
                     params.strings[2] = Some(BOX_NAME);
                     if matches!(self, Self::TakeGil { .. }) {
                         TAKE_GIL
@@ -589,8 +609,8 @@ pub mod delivery {
                     }
                 }
                 Self::TakeItem { slot, item, count } => {
-                    params.numbers[0] = i64::from(slot);
-                    params.numbers[2] = i64::from(count);
+                    params.b_numbers[0] = i64::from(slot);
+                    params.b_numbers[2] = i64::from(count);
                     params.strings[2] = Some(BOX_NAME);
                     name_item(1, item, &mut params);
                     if count > 1 {
@@ -600,15 +620,25 @@ pub mod delivery {
                     }
                 }
                 Self::ReturnItem { slot, item } => {
-                    params.numbers[0] = i64::from(slot);
+                    params.b_numbers[0] = i64::from(slot);
                     params.strings[2] = Some(BOX_NAME);
                     name_item(1, item, &mut params);
                     RETURN_ITEM
                 }
             };
+            // System messages fill both arrays alike in the reference (s2c
+            // 0x053 copies the same parameters into B and E).
+            params.e_numbers = params.b_numbers;
             dat.message(index, &params)
         }
     }
+}
+
+/// Which parameter array a numeric code reads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum NumArray {
+    B,
+    E,
 }
 
 /// Which `[a/b]` alternative the pending `0x7F` code selects.
@@ -617,8 +647,9 @@ enum Alt {
     None,
     /// `[the /]` — keep the first branch for an unnamed entity.
     Article,
-    /// `[singular/plural]` or `[/s]`, decided by a numeric parameter.
-    Plural(usize),
+    /// `[singular/plural]` or `[/s]`, decided by a numeric parameter in the
+    /// named array.
+    Plural(NumArray, usize),
     /// A branch retail picks from the entity rather than from a parameter:
     /// subject agreement and `[his/her]`. Composition names every entity in the
     /// third person singular, which is the first branch of both.
@@ -640,7 +671,7 @@ struct Composer {
     lines: Vec<Vec<Span>>,
     pending: String,
     alt: Alt,
-    capitalize: bool,
+    case_mode: u8,
     fully_rendered: bool,
     resources: Vec<MesBasicResourceRef>,
     item_slots: Vec<usize>,
@@ -655,7 +686,7 @@ impl Composer {
             lines: vec![Vec::new()],
             pending: String::new(),
             alt: Alt::None,
-            capitalize: false,
+            case_mode: 0,
             fully_rendered: true,
             resources: Vec::new(),
             item_slots: Vec::new(),
@@ -688,7 +719,7 @@ impl Composer {
     }
 
     fn push_text(&mut self, s: &str) {
-        let s = self.take_capitalization(s);
+        let s = self.take_case_mode(s);
         self.pending.push_str(&s);
     }
 
@@ -696,21 +727,16 @@ impl Composer {
         if text.is_empty() {
             return;
         }
-        let text = self.take_capitalization(text);
+        let text = self.take_case_mode(text);
         self.flush_text();
         self.current().push(Span { text, kind });
     }
 
-    fn take_capitalization(&mut self, s: &str) -> String {
-        if !self.capitalize {
-            return s.to_string();
-        }
-        self.capitalize = false;
-        let mut chars = s.chars();
-        match chars.next() {
-            Some(c) => c.to_uppercase().collect::<String>() + chars.as_str(),
-            None => String::new(),
-        }
+    /// Apply the pending `7F 80` case mode to the next substitution and clear
+    /// it, as the reference does after one substituted string.
+    fn take_case_mode(&mut self, s: &str) -> String {
+        let mode = std::mem::replace(&mut self.case_mode, 0);
+        apply_case_mode(mode, s)
     }
 
     fn newline(&mut self) {
@@ -745,16 +771,42 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
             let param = entry.get(i + 2).copied().unwrap_or(0) as usize;
             match kind {
                 dmsg::AUTO_EMOTE_END => break,
-                AUTO_CAPITALIZE => c.capitalize = true,
+                AUTO_CAPITALIZE => c.case_mode = param as u8,
                 dmsg::AUTO_EMOTE_TARGET_ARTICLE => c.alt = Alt::Article,
-                AUTO_PLURAL_WORD | AUTO_PLURAL_SUFFIX => c.alt = Alt::Plural(param),
+                AUTO_PLURAL_WORD => c.alt = Alt::Plural(NumArray::B, param),
+                AUTO_PLURAL_SUFFIX => c.alt = Alt::Plural(NumArray::E, param),
                 AUTO_GIL => {
-                    let n = params.numbers.get(param).copied().unwrap_or(0);
+                    let n = params.b_numbers.get(param).copied().unwrap_or(0);
                     c.push_text(&format_gil(n));
                 }
                 AUTO_TENTHS => {
-                    let n = params.numbers.get(param).copied().unwrap_or(0);
+                    let n = params.b_numbers.get(param).copied().unwrap_or(0);
                     c.push_text(&format_tenths(n));
+                }
+                AUTO_PADDED_NUM => {
+                    let n = params.e_numbers.get(param).copied().unwrap_or(0);
+                    c.push_text(&format!("{n:02}"));
+                }
+                AUTO_HEX_E => {
+                    let n = params.e_numbers.get(param).copied().unwrap_or(0);
+                    c.push_text(&format_hex(n));
+                }
+                AUTO_BINARY_E => {
+                    let n = params.e_numbers.get(param).copied().unwrap_or(0);
+                    c.push_text(&format_binary(n));
+                }
+                AUTO_HEX_B => {
+                    let n = params.b_numbers.get(param).copied().unwrap_or(0);
+                    c.push_text(&format_hex(n));
+                }
+                AUTO_PADDED_NUM3 | AUTO_PADDED_NUM4 | AUTO_PADDED_NUM5 => {
+                    let n = params.e_numbers.get(param).copied().unwrap_or(0);
+                    let width = match kind {
+                        AUTO_PADDED_NUM3 => 3,
+                        AUTO_PADDED_NUM4 => 4,
+                        _ => 5,
+                    };
+                    c.push_text(&format!("{n:0width$}"));
                 }
                 AUTO_JOB_ABILITY => c.push_resource(MesBasicResource::JobAbility, param, params),
                 AUTO_SUBJECT_AGREEMENT => c.alt = Alt::Entity,
@@ -836,13 +888,13 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                     // from the shop." both come from entry 230.
                     Some(_)
                         if tag.kind == INLINE_KIND_NUM2
-                            && params.numbers.get(slot).copied() == Some(1)
+                            && params.b_numbers.get(slot).copied() == Some(1)
                             && counted_item_follows(entry, i + tag.len, tag.param) =>
                     {
                         c.push_text(next_item_article(entry, i + tag.len, params));
                     }
                     Some(_) => {
-                        let n = params.numbers.get(slot).copied().unwrap_or(0);
+                        let n = params.b_numbers.get(slot).copied().unwrap_or(0);
                         c.push_text(&n.to_string());
                     }
                     None if tag.kind == INLINE_KIND_STATUS => {
@@ -865,7 +917,7 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
 
         if b == CC_DURATION {
             let slot = entry.get(i + 1).copied().unwrap_or(0) as usize;
-            let seconds = params.numbers.get(slot).copied().unwrap_or(0).max(0);
+            let seconds = params.b_numbers.get(slot).copied().unwrap_or(0).max(0);
             c.push_text(&format!(
                 "{}:{:02}:{:02}",
                 seconds / 3600,
@@ -878,7 +930,12 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
 
         if matches!(b, CC_NUM | CC_NUM2) {
             let slot = entry.get(i + 1).copied().unwrap_or(0) as usize;
-            let n = params.numbers.get(slot).copied().unwrap_or(0);
+            let numbers = if b == CC_NUM {
+                &params.e_numbers
+            } else {
+                &params.b_numbers
+            };
+            let n = numbers.get(slot).copied().unwrap_or(0);
             c.push_text(&n.to_string());
             i += 2;
             continue;
@@ -909,7 +966,13 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
             if let Some((first, second, after)) = split_alternative(&entry[i..]) {
                 let keep_first = match c.alt {
                     Alt::Article => next_name_article(entry, i, params),
-                    Alt::Plural(slot) => params.numbers.get(slot).copied().unwrap_or(0) == 1,
+                    Alt::Plural(array, slot) => {
+                        let numbers = match array {
+                            NumArray::B => &params.b_numbers,
+                            NumArray::E => &params.e_numbers,
+                        };
+                        numbers.get(slot).copied().unwrap_or(0) == 1
+                    }
                     Alt::Entity | Alt::None => true,
                 };
                 let branch = if keep_first { first } else { second }.to_string();
@@ -1049,7 +1112,7 @@ fn counted_item_follows(entry: &[u8], from: usize, count_slot: u8) -> bool {
 fn item_name<'a>(tag: &InlineTag, params: &SysMesParams<'a>) -> &'a str {
     let slot = tag.param as usize;
     let plural = match tag.count_param {
-        Some(count) => params.numbers.get(count as usize).copied() != Some(1),
+        Some(count) => params.b_numbers.get(count as usize).copied() != Some(1),
         None => matches!(tag.kind, INLINE_KIND_ITEM_PLURAL | INLINE_KIND_ITEM_ANY),
     };
     let singular = params.items.get(slot).copied().flatten();
@@ -1148,7 +1211,7 @@ mod tests {
         let entry = b"\x1fy\x1c\x02 rolls \x0a\x00!";
         let mut p = SysMesParams::default();
         p.strings[2] = Some("Daisy");
-        p.numbers[0] = 7;
+        p.e_numbers[0] = 7;
         let line = compose(entry, &p).line;
         assert_eq!(line.log_mode, Some(0x79));
         assert_eq!(line.to_plain(), "Daisy rolls 7!");
@@ -1158,7 +1221,7 @@ mod tests {
     fn duration_slot_formats_elapsed_seconds() {
         let mut p = SysMesParams::default();
         for (seconds, expected) in [(59, "0:00:59"), (60, "0:01:00"), (3661, "1:01:01")] {
-            p.numbers[0] = seconds;
+            p.b_numbers[0] = seconds;
             assert_eq!(
                 compose(b"Time left: (\x14\x00)", &p).line.to_plain(),
                 format!("Time left: ({expected})")
@@ -1252,11 +1315,11 @@ mod tests {
         p.items[0] = Some("antidote");
         p.item_plurals[0] = Some("antidotes");
         p.item_articles[0] = Some("an");
-        p.numbers[1] = 1;
+        p.b_numbers[1] = 1;
         let one = compose(entry, &p).line;
         assert_eq!(one.to_plain(), "You buy an antidote from the shop.");
         assert_eq!(one.lines[0][1].kind, SpanKind::Item);
-        p.numbers[1] = 2;
+        p.b_numbers[1] = 2;
         assert_eq!(
             compose(entry, &p).line.to_plain(),
             "You buy 2 antidotes from the shop."
@@ -1283,9 +1346,9 @@ mod tests {
     fn plural_alternative_follows_its_numeric_parameter() {
         let entry = b"\x12\x00 \x7f\x86\x00[second/seconds] left";
         let mut p = SysMesParams::default();
-        p.numbers[0] = 1;
+        p.b_numbers[0] = 1;
         assert_eq!(compose(entry, &p).line.to_plain(), "1 second left");
-        p.numbers[0] = 9;
+        p.b_numbers[0] = 9;
         assert_eq!(compose(entry, &p).line.to_plain(), "9 seconds left");
     }
 
@@ -1310,7 +1373,7 @@ mod tests {
         let entry = b"\x1f\x7f\x1c\x00 obtains \x7f\xb4\x00.";
         let mut p = SysMesParams::default();
         p.strings[0] = Some("Daisy");
-        p.numbers[0] = 1_200;
+        p.b_numbers[0] = 1_200;
         let line = compose(entry, &p).line;
         assert_eq!(line.log_mode, Some(0x7f));
         assert_eq!(line.to_plain(), "Daisy obtains 1,200 gil.");
@@ -1413,9 +1476,9 @@ mod tests {
     fn tenths_render_with_one_decimal_place() {
         let entry = b"rises \x7f\x9b\x01 points.";
         let mut params = SysMesParams::default();
-        params.numbers[1] = 15;
+        params.b_numbers[1] = 15;
         assert_eq!(compose(entry, &params).line.to_plain(), "rises 1.5 points.");
-        params.numbers[1] = 3;
+        params.b_numbers[1] = 3;
         assert_eq!(compose(entry, &params).line.to_plain(), "rises 0.3 points.");
     }
 
@@ -1493,5 +1556,121 @@ mod tests {
     fn status_names_reject_a_table_without_the_paralysis_row() {
         assert!(StatusNameDat::parse(b"d_msg\0\0\0").is_none());
         assert!(StatusNameDat::parse(b"XISTRING").is_none());
+    }
+
+    /// `7F 80 <mode>`: mode 1 upper-cases the first character only, 2 all
+    /// characters, 3 lower-cases all, and 4 alternates starting upper. Any
+    /// other mode copies the next substitution unchanged.
+    #[test]
+    fn case_modes_apply_to_the_next_substitution() {
+        let mut p = SysMesParams::default();
+        p.strings[0] = Some("aLl MiXeD wOrD");
+        let cases: [(u8, &str); 6] = [
+            (1, "ALl MiXeD wOrD"),
+            (2, "ALL MIXED WORD"),
+            (3, "all mixed word"),
+            (4, "AlL MiXeD WoRd"),
+            (0, "aLl MiXeD wOrD"),
+            (5, "aLl MiXeD wOrD"),
+        ];
+        for (mode, want) in cases {
+            let entry = [CC_AUTO, AUTO_CAPITALIZE, mode, CC_TEXT_PARAM, 0];
+            assert_eq!(compose(&entry, &p).line.to_plain(), want, "mode {mode}");
+        }
+    }
+
+    /// `7F 95` and `7F 96` print event parameter `E[p]` as `$` plus hex and
+    /// `%` plus binary; `7F 97` prints battle parameter `B[p]` as `$` plus
+    /// hex. The digits are lower-case with no padding.
+    #[test]
+    fn hex_and_binary_codes_read_their_arrays() {
+        let mut p = SysMesParams::default();
+        p.e_numbers[0] = 0x1f;
+        p.b_numbers[0] = 0xab;
+        p.e_numbers[1] = 5;
+        p.b_numbers[1] = 5;
+        assert_eq!(
+            compose(&[CC_AUTO, AUTO_HEX_E, 0], &p).line.to_plain(),
+            "$1f"
+        );
+        assert_eq!(
+            compose(&[CC_AUTO, AUTO_BINARY_E, 1], &p).line.to_plain(),
+            "%101"
+        );
+        assert_eq!(
+            compose(&[CC_AUTO, AUTO_HEX_B, 0], &p).line.to_plain(),
+            "$ab"
+        );
+        // Each code reads only its own array.
+        let only_b = SysMesParams {
+            b_numbers: p.b_numbers,
+            ..Default::default()
+        };
+        assert_eq!(
+            compose(&[CC_AUTO, AUTO_HEX_E, 0], &only_b).line.to_plain(),
+            "$0"
+        );
+        let only_e = SysMesParams {
+            e_numbers: p.e_numbers,
+            ..Default::default()
+        };
+        assert_eq!(
+            compose(&[CC_AUTO, AUTO_HEX_B, 0], &only_e).line.to_plain(),
+            "$0"
+        );
+    }
+
+    /// Basic message 740 reads `B[0]` and `B[1]` as hex around the target
+    /// name.
+    #[test]
+    fn basic_message_740_prints_battle_parameters_in_hex() {
+        let entry = b"\x01\x01\x11:< \x7f\x97\x00/\x7f\x97\x01 >\x7f1\x00\x07";
+        let p = SysMesParams {
+            b_numbers: [255, 16, 0, 0, 0, 0, 0, 0],
+            target_name: Some("Chest"),
+            ..Default::default()
+        };
+        assert_eq!(compose(entry, &p).line.to_plain(), "Chest:< $ff/$10 >");
+    }
+
+    /// The `E`-only and `B`-only codes pick their own array: `7F 92` reads
+    /// `E[p]` while `7F 86` reads `B[p]`, and first-level `0x0A` reads `E[p]`
+    /// while `0x12` reads `B[p]`.
+    #[test]
+    fn plural_codes_and_number_codes_select_their_array() {
+        let entry = b"\x0a\x00 \x12\x00 \x7f\x86\x00[one/ones] \x7f\x92\x00[/s]";
+        let p = SysMesParams {
+            b_numbers: [2, 0, 0, 0, 0, 0, 0, 0],
+            e_numbers: [7, 0, 0, 0, 0, 0, 0, 0],
+            ..Default::default()
+        };
+        assert_eq!(compose(entry, &p).line.to_plain(), "7 2 ones s");
+        let p = SysMesParams {
+            b_numbers: [1, 0, 0, 0, 0, 0, 0, 0],
+            e_numbers: [1, 0, 0, 0, 0, 0, 0, 0],
+            ..Default::default()
+        };
+        assert_eq!(compose(entry, &p).line.to_plain(), "1 1 one ");
+    }
+
+    /// `7F 94` and `7F 98`..`7F 9A` print `E[p]` with two to five digits.
+    #[test]
+    fn padded_number_codes_read_the_event_array() {
+        let p = SysMesParams {
+            e_numbers: [7, 0, 0, 0, 0, 0, 0, 0],
+            ..Default::default()
+        };
+        for (kind, want) in [
+            (AUTO_PADDED_NUM, "07"),
+            (AUTO_PADDED_NUM3, "007"),
+            (AUTO_PADDED_NUM4, "0007"),
+            (AUTO_PADDED_NUM5, "00007"),
+        ] {
+            assert_eq!(
+                compose(&[CC_AUTO, kind, 0], &p).line.to_plain(),
+                want,
+                "kind {kind:#x}"
+            );
+        }
     }
 }

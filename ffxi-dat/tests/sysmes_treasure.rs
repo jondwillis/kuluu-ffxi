@@ -147,7 +147,7 @@ fn found_gil_carries_its_unit() {
     let Some(dat) = open() else { return };
     let mut params = SysMesParams::default();
     params.strings[0] = Some("Macnugget");
-    params.numbers[0] = 1_200;
+    params.b_numbers[0] = 1_200;
     assert_eq!(
         plain(&dat, treasure::OBTAINS_GIL, &params),
         "Macnugget obtains 1,200 gil."

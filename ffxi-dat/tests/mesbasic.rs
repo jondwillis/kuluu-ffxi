@@ -27,7 +27,7 @@ const RETAIL: &str = "retail-2026-09";
 struct Case {
     /// The battle packet's `MesNo`.
     index: usize,
-    numbers: [i64; PARAM_SLOTS],
+    b_numbers: [i64; PARAM_SLOTS],
     /// Name the caller resolves for whatever resource the entry asks for.
     resource: &'static str,
     /// Composed plain text per KNOWN_CLIENTS row.
@@ -50,7 +50,7 @@ fn cases() -> Vec<Case> {
     vec![
         Case {
             index: 100,
-            numbers: numbers(&[(ACTION_ID, 39)]),
+            b_numbers: numbers(&[(ACTION_ID, 39)]),
             resource: "Boost",
             expected: &[
                 (HORIZON, "Daisy uses Boost."),
@@ -59,7 +59,7 @@ fn cases() -> Vec<Case> {
         },
         Case {
             index: 136,
-            numbers: numbers(&[(ACTION_ID, 39)]),
+            b_numbers: numbers(&[(ACTION_ID, 39)]),
             resource: "Charm",
             expected: &[
                 (
@@ -74,7 +74,7 @@ fn cases() -> Vec<Case> {
         },
         Case {
             index: 317,
-            numbers: numbers(&[(ACTION_ID, 39), (MAIN_VALUE, 42)]),
+            b_numbers: numbers(&[(ACTION_ID, 39), (MAIN_VALUE, 42)]),
             resource: "Boost",
             expected: &[
                 (
@@ -89,7 +89,7 @@ fn cases() -> Vec<Case> {
         },
         Case {
             index: 565,
-            numbers: numbers(&[(ACTION_ID, 1200)]),
+            b_numbers: numbers(&[(ACTION_ID, 1200)]),
             resource: "",
             expected: &[
                 (HORIZON, "Rock Lizard obtains 1,200 gil."),
@@ -98,7 +98,7 @@ fn cases() -> Vec<Case> {
         },
         Case {
             index: 38,
-            numbers: numbers(&[(ACTION_ID, 2), (MAIN_VALUE, 15)]),
+            b_numbers: numbers(&[(ACTION_ID, 2), (MAIN_VALUE, 15)]),
             resource: "Dagger",
             expected: &[
                 (HORIZON, "The Rock Lizard's Dagger skill rises 0.15 points."),
@@ -107,7 +107,7 @@ fn cases() -> Vec<Case> {
         },
         Case {
             index: 537,
-            numbers: numbers(&[(MAIN_VALUE, 100)]),
+            b_numbers: numbers(&[(MAIN_VALUE, 100)]),
             resource: "",
             expected: &[
                 (HORIZON, "The Rock Lizard's TP is increased to 100%."),
@@ -116,7 +116,7 @@ fn cases() -> Vec<Case> {
         },
         Case {
             index: 679,
-            numbers: numbers(&[(MAIN_VALUE, 5)]),
+            b_numbers: numbers(&[(MAIN_VALUE, 5)]),
             resource: "",
             expected: &[
                 (HORIZON, "Daisy will return to the Feretory in: 5."),
@@ -125,7 +125,7 @@ fn cases() -> Vec<Case> {
         },
         Case {
             index: 795,
-            numbers: numbers(&[(ACTION_ID, 1), (MAIN_VALUE, 7)]),
+            b_numbers: numbers(&[(ACTION_ID, 1), (MAIN_VALUE, 7)]),
             resource: "",
             expected: &[
                 (HORIZON, "You receive 1 deeds of heroism, for a total of 7!"),
@@ -163,7 +163,7 @@ fn compose(dat: &MesBasicDat, case: &Case) -> Option<String> {
         names[r.slot] = Some(case.resource);
     }
     let params = SysMesParams {
-        numbers: case.numbers,
+        b_numbers: case.b_numbers,
         names,
         caster_name: Some(CASTER),
         caster_article: false,

@@ -149,8 +149,9 @@ impl SysMesResolver {
         };
         let mut params = SysMesParams::default();
         params.strings[OBSERVER_NAME_SLOT] = crafter;
-        params.numbers[0] = i64::from(item_no);
-        params.numbers[1] = i64::from(count);
+        params.b_numbers[0] = i64::from(item_no);
+        params.b_numbers[1] = i64::from(count);
+        params.e_numbers = params.b_numbers;
         forms.fill(&mut params, 0);
         self.table()
             .and_then(|table| table.message(entry, &params))

@@ -940,7 +940,7 @@ pub(super) fn compose_mes_basic(
         .map(|&slot| tables.item_log_name(numbers.get(slot).copied().unwrap_or(0) as u16))
         .collect();
     let mut params = sysmes::SysMesParams {
-        numbers,
+        b_numbers: numbers,
         caster_name: Some(cas_name),
         caster_article: !cas_articleless,
         target_name: Some(tar_name),
