@@ -203,8 +203,14 @@ pub struct CliStatus {
     pub attack: u16,
     pub defense: u16,
     pub def_elem: [i16; Self::DEF_ELEM_COUNT],
+    /// Title id (`designation`); 0 is no title.
+    pub title: u16,
     /// Rank in the home nation.
     pub rank: u16,
+    /// Rank points drawn by the Profile gauge.
+    pub rank_points: u16,
+    /// Home point zone id (`BindZoneNo`).
+    pub home_point_zone: u16,
     /// 0 San d'Oria, 1 Bastok, 2 Windurst.
     pub nation: u8,
     /// Superior equipment level.
@@ -250,7 +256,10 @@ impl CliStatus {
     const ATTACK_OFFSET: usize = 44;
     const DEFENSE_OFFSET: usize = 46;
     const DEF_ELEM_OFFSET: usize = 48;
+    const DESIGNATION_OFFSET: usize = 64;
     const RANK_OFFSET: usize = 66;
+    const RANKBAR_OFFSET: usize = 68;
+    const BIND_ZONE_NO_OFFSET: usize = 70;
     const NATION_OFFSET: usize = 76;
     const SU_LV_OFFSET: usize = 78;
     const ILVL_OFFSET: usize = 81;
@@ -310,7 +319,10 @@ impl CliStatus {
             attack: rd16(Self::ATTACK_OFFSET),
             defense: rd16(Self::DEFENSE_OFFSET),
             def_elem,
+            title: rd16(Self::DESIGNATION_OFFSET),
             rank: rd16(Self::RANK_OFFSET),
+            rank_points: rd16(Self::RANKBAR_OFFSET),
+            home_point_zone: rd16(Self::BIND_ZONE_NO_OFFSET),
             nation: body[Self::NATION_OFFSET],
             su_lv: body[Self::SU_LV_OFFSET],
             ilvl: body[Self::ILVL_OFFSET],
@@ -404,6 +416,8 @@ pub struct JobInfo {
     /// (the low half of `encumbrance` after GP_MYROOM_DANCER). Zero when the
     /// body ends before it.
     pub equip_lock_slots: u16,
+    /// Mastery rank shown on the Profile page. Zero when the body ends before it.
+    pub mastery_rank: u8,
 }
 
 impl JobInfo {
@@ -419,6 +433,7 @@ impl JobInfo {
     pub(crate) const JOB_LEVELS_OFFSET: usize = 0x44;
     pub(crate) const MIN_LEN: usize = Self::JOB_LEVELS_OFFSET + Self::MAX_JOBTYPE;
     pub(crate) const ENCUMBRANCE_OFFSET: usize = Self::MIN_LEN;
+    pub(crate) const MASTERY_RANK_OFFSET: usize = 0x62;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         if body.len() < Self::MIN_LEN {
@@ -446,6 +461,7 @@ impl JobInfo {
             equip_lock_slots: body
                 .get(Self::ENCUMBRANCE_OFFSET..Self::ENCUMBRANCE_OFFSET + 2)
                 .map_or(0, |b| u16::from_le_bytes([b[0], b[1]])),
+            mastery_rank: body.get(Self::MASTERY_RANK_OFFSET).copied().unwrap_or(0),
         })
     }
 }
@@ -525,6 +541,26 @@ pin_s2c_offset!(
     lsb::STATUSDATA_ILVL,
     "CLISTATUS.ilvl"
 );
+pin_s2c_offset!(
+    CliStatus::DESIGNATION_OFFSET,
+    lsb::STATUSDATA_DESIGNATION,
+    "CLISTATUS.designation"
+);
+pin_s2c_offset!(
+    CliStatus::RANK_OFFSET,
+    lsb::STATUSDATA_RANK,
+    "CLISTATUS.rank"
+);
+pin_s2c_offset!(
+    CliStatus::RANKBAR_OFFSET,
+    lsb::STATUSDATA_RANKBAR,
+    "CLISTATUS.rankbar"
+);
+pin_s2c_offset!(
+    CliStatus::BIND_ZONE_NO_OFFSET,
+    lsb::STATUSDATA_BIND_ZONE_NO,
+    "CLISTATUS.BindZoneNo"
+);
 
 #[cfg(test)]
 mod cli_status_tests {
@@ -541,7 +577,10 @@ mod cli_status_tests {
         buf[11] = 37; // sjob_lv
         buf[12..14].copy_from_slice(&40_000u16.to_le_bytes()); // exp_now
         buf[14..16].copy_from_slice(&44_500u16.to_le_bytes()); // exp_next
+        buf[64..66].copy_from_slice(&206u16.to_le_bytes()); // title
         buf[66..68].copy_from_slice(&6u16.to_le_bytes()); // rank
+        buf[68..70].copy_from_slice(&1250u16.to_le_bytes()); // rank points
+        buf[70..72].copy_from_slice(&230u16.to_le_bytes()); // home point zone
         buf[76] = 2; // nation
         buf[78] = 3; // su_lv
         for i in 0..7 {
@@ -562,6 +601,9 @@ mod cli_status_tests {
         assert_eq!(cs.sjob_lv, 37);
         assert_eq!((cs.exp_now, cs.exp_next), (40_000, 44_500));
         assert_eq!((cs.rank, cs.nation, cs.su_lv), (6, 2, 3));
+        assert_eq!(cs.title, 206, "designation");
+        assert_eq!(cs.rank_points, 1250, "rankbar");
+        assert_eq!(cs.home_point_zone, 230, "BindZoneNo");
         assert_eq!(cs.bp_base[0], 50, "STR base");
         assert_eq!(cs.bp_base[6], 80, "CHR base");
         assert_eq!(cs.bp_adj[0], 7, "STR gear delta");
@@ -656,6 +698,7 @@ mod job_info_tests {
         assert_eq!(JobInfo::SJOBFLG_OFFSET, 0x40);
         assert_eq!(JobInfo::JOB_LEVELS_OFFSET, 0x44);
         assert_eq!(JobInfo::ENCUMBRANCE_OFFSET, 0x5C);
+        assert_eq!(JobInfo::MASTERY_RANK_OFFSET, 0x62);
         assert_eq!(JobInfo::MAX_JOBTYPE, 24);
     }
 
@@ -679,6 +722,7 @@ mod job_info_tests {
         // Slots Body and Hands locked; the high half is stat debilitation.
         buf[JobInfo::ENCUMBRANCE_OFFSET..JobInfo::ENCUMBRANCE_OFFSET + 4]
             .copy_from_slice(&0x0003_0060u32.to_le_bytes());
+        buf[JobInfo::MASTERY_RANK_OFFSET] = 1;
         // Legacy truncated job_lev[16] @0x0C left zeroed: proves we read job_lev2.
         let info = JobInfo::decode(&buf).unwrap();
         assert_eq!(info.mjob_no, 5);
@@ -689,10 +733,17 @@ mod job_info_tests {
         assert_eq!(info.mp_max, 1295);
         assert_eq!(info.sjobflg, 1);
         assert_eq!(info.equip_lock_slots, 0x0060);
+        assert_eq!(info.mastery_rank, 1);
         assert_eq!(
             JobInfo::decode(&buf[..JobInfo::MIN_LEN])
                 .unwrap()
                 .equip_lock_slots,
+            0
+        );
+        assert_eq!(
+            JobInfo::decode(&buf[..JobInfo::MIN_LEN])
+                .unwrap()
+                .mastery_rank,
             0
         );
         assert_eq!(info.job_levels[1], 3, "WAR");

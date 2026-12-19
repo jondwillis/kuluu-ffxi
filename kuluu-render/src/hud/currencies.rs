@@ -44,6 +44,19 @@ impl CurrencyText {
     }
 }
 
+/// Menu label table entry of the Profile page's Prestige line.
+pub const PRESTIGE_LABEL: u16 = 176;
+
+/// Currencies_1 field that carries Prestige.
+pub const PRESTIGE_FIELD: CurrencyField = CurrencyField::u16(106);
+
+/// The character's Prestige, or `None` before the server sends it.
+pub fn prestige(snap: &kuluu_snapshot::SceneSnapshot) -> Option<u32> {
+    PRESTIGE_FIELD
+        .read(&snap.currencies_1)
+        .map(|v| u32::try_from(v).unwrap_or(0))
+}
+
 pub fn currency_rows(page: u8) -> &'static [CurrencyRow] {
     if page == 2 {
         CURRENCIES_2_ROWS

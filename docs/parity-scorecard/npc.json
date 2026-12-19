@@ -466,10 +466,10 @@
    "scenario": "Title changer NPC: show the newly selected earned title in Status > Profile",
    "status": "different",
    "bead": "kuluu-next-6cdn",
-   "evidence": "docs/npc-title-selection-observations-20261122.json",
-   "reason": "Both earned and saved title 45 for 200 gil. The reference Profile changed from New Adventurer to Bean Cuisine Salter. Kuluu omitted the title before and after the same selection.",
+   "evidence": "build/implement-2660-w52/check/profile_fresh.png and profile_title_rank2_final.png; docs/npc-title-selection-observations-20261122.json",
+   "reason": "Kuluu now reads the title from CLISTATUS and shows Title: New Adventurer on the fresh fixture and Title: Bean Cuisine Salter after a staged title 45 and rank 2 relaunch, with unit tests for the snapshot title refresh. The live 200-gil Moozo-Koozo selection was not replayed in this launch, so immediate refresh without relog remains unpaired.",
    "identity": "november",
-   "reason_class": "needs-fix"
+   "reason_class": "undecided"
   },
   {
    "family": "npc",

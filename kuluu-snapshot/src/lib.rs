@@ -245,7 +245,8 @@ pub use self_chat::*;
 // v150: SceneSnapshot.config_word - the character's config word from login ConfData and 0x0B4.
 // v151: SceneSnapshot.fish_ranking - the 0xB3 Fish Ranking list window.
 // v152: SceneSnapshot.own_search_comment - the character's own search comment lines.
-pub const PROTOCOL_VERSION: u32 = 152;
+// v153: CharStats title, rank points and home point; SceneSnapshot.mastery_rank.
+pub const PROTOCOL_VERSION: u32 = 153;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1624,6 +1625,9 @@ pub struct SceneSnapshot {
     /// item DAT slot-mask order), from s2c 0x01B JOB_INFO. Zero until then.
     #[serde(default)]
     pub equip_lock_slots: u16,
+    /// Mastery rank from s2c 0x01B JOB_INFO. `None` until then.
+    #[serde(default)]
+    pub mastery_rank: Option<u8>,
     /// Raw skill table from s2c 0x062 CLISTATUS2 (index = skill id). Empty until
     /// the first CLISTATUS2. See ffxi_proto::decode::CliStatus2 for the encoding.
     #[serde(default)]
@@ -2317,6 +2321,24 @@ pub struct CheckMessage {
     pub message: String,
 }
 
+/// The reference sentence for a play time in seconds, with singular units.
+pub fn play_time_sentence(total_s: u64) -> String {
+    fn unit(n: u64, one: &str, many: &str) -> String {
+        format!("{n} {}", if n == 1 { one } else { many })
+    }
+    let days = total_s / 86_400;
+    let hours = total_s % 86_400 / 3_600;
+    let minutes = total_s % 3_600 / 60;
+    let seconds = total_s % 60;
+    format!(
+        "Total time played is: {}, {}, {} and {}.",
+        unit(days, "day", "days"),
+        unit(hours, "hour", "hours"),
+        unit(minutes, "minute", "minutes"),
+        unit(seconds, "second", "seconds")
+    )
+}
+
 impl SceneSnapshot {
     /// Total play time in seconds at clock second `now`: the server's report
     /// plus the time since it arrived. `None` before the server reports it.
@@ -2817,6 +2839,15 @@ pub struct CharStats {
     /// Rank in the home nation.
     #[serde(default)]
     pub rank: u16,
+    /// Earned title id; zero is no title.
+    #[serde(default)]
+    pub title_id: u16,
+    /// Rank points drawn by the Profile gauge.
+    #[serde(default)]
+    pub rank_points: u16,
+    /// Home point zone id.
+    #[serde(default)]
+    pub home_point_zone: u16,
     /// Master level block of s2c 0x061: mastery job, master level and flags
     /// (bit 0 unlocked, bit 1 highlight).
     #[serde(default)]
@@ -5063,6 +5094,7 @@ mod tests {
             job_levels: Vec::new(),
             main_job: 0,
             equip_lock_slots: 0,
+            mastery_rank: None,
             skill_base: Vec::new(),
             currencies_1: Vec::new(),
             currencies_2: Vec::new(),
@@ -5382,7 +5414,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 152;
+        const VERSION: u32 = 153;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5893,6 +5925,7 @@ mod tests {
             "roe",
             "unity_info",
             "map_marker_masks",
+            "mastery_rank",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -6047,7 +6080,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
@@ -6103,6 +6136,26 @@ mod tests {
     /// the wire format. Any reorder/retype (and any append) changes these
     /// bytes; consumers built from the same commit stay in sync, but the
     /// change must be deliberate.
+    #[test]
+    fn play_time_sentence_uses_singular_units() {
+        assert_eq!(
+            play_time_sentence(2 * 86_400 + 3_600 + 59 * 60 + 46),
+            "Total time played is: 2 days, 1 hour, 59 minutes and 46 seconds."
+        );
+        assert_eq!(
+            play_time_sentence(1),
+            "Total time played is: 0 days, 0 hours, 0 minutes and 1 second."
+        );
+        assert_eq!(
+            play_time_sentence(86_400 + 60 + 2),
+            "Total time played is: 1 day, 0 hours, 1 minute and 2 seconds."
+        );
+        assert_eq!(
+            play_time_sentence(0),
+            "Total time played is: 0 days, 0 hours, 0 minutes and 0 seconds."
+        );
+    }
+
     #[test]
     fn snapshot_default_postcard_bytes_are_pinned() {
         let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();

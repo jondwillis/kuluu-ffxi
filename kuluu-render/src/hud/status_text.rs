@@ -11,6 +11,7 @@
 //! therefore follows the install.
 
 use bevy::prelude::*;
+use ffxi_dat::zone_short_names::read_area_short_names;
 use ffxi_dat::MenuTextTable;
 
 use super::menu::DynamicMenu;
@@ -31,6 +32,12 @@ pub const ALTER_EGO_POINTS_HELP: u16 = 1096;
 pub const MASTER_LEVEL_LABEL: u16 = 515;
 pub const EXEMPLAR_POINTS_LABEL: u16 = 516;
 pub const NEXT_MASTER_LEVEL_LABEL: u16 = 517;
+
+/// Help-table entry of the Profile page's title line; the title name follows.
+pub const PROFILE_TITLE_HELP: u16 = 78;
+
+/// The reference's placeholder for a value the server has not sent.
+pub const MISSING_VALUE: &str = "—";
 
 /// Which name the install gives the Status list's last row.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -77,6 +84,12 @@ pub struct StatusText {
     pub jobs: MenuTextTable,
     /// The menu label table, which holds the master level line labels.
     pub menu: MenuTextTable,
+    /// Title names indexed by title id.
+    pub titles: MenuTextTable,
+    /// Race names indexed by race look minus one.
+    pub races: MenuTextTable,
+    /// Area short names indexed by zone id.
+    pub area_short_names: Vec<String>,
 }
 
 impl StatusText {
@@ -105,6 +118,50 @@ impl StatusText {
             .get(index)
             .filter(|label| !label.is_empty())
             .unwrap_or(fallback)
+    }
+
+    /// The title name for a title id, or `None` for no title.
+    pub fn title_name(&self, id: u16) -> Option<&str> {
+        self.titles.get(id).filter(|name| !name.is_empty())
+    }
+
+    /// The Profile help line: the "Title: " prefix and the earned title name.
+    pub fn title_help(&self, id: u16) -> String {
+        let prefix = self
+            .help
+            .get(PROFILE_TITLE_HELP)
+            .filter(|line| !line.is_empty())
+            .unwrap_or("Title: ");
+        format!("{prefix}{}", self.title_name(id).unwrap_or(MISSING_VALUE))
+    }
+
+    /// The race name of a race look byte (1 Hume Male through 8 Galka). The
+    /// look byte 0 draws as Hume. The table entry's first word is the race.
+    pub fn race_name(&self, race: u8) -> &str {
+        const FALLBACK: [&str; 8] = [
+            "Hume", "Hume", "Elvaan", "Elvaan", "Tarutaru", "Tarutaru", "Mithra", "Galka",
+        ];
+        let look = race.clamp(1, 8);
+        self.races
+            .get(u16::from(look - 1))
+            .and_then(|name| name.split_whitespace().next())
+            .unwrap_or(FALLBACK[usize::from(look - 1)])
+    }
+
+    /// The area short name for a zone id, such as "SSandOria" for 230.
+    pub fn area_short_name(&self, zone: u16) -> Option<&str> {
+        self.area_short_names
+            .get(usize::from(zone))
+            .filter(|name| !name.is_empty())
+            .map(String::as_str)
+    }
+
+    /// The Prestige line label from the menu label table.
+    pub fn prestige_label(&self) -> &str {
+        self.menu
+            .get(super::currencies::PRESTIGE_LABEL)
+            .filter(|label| !label.is_empty())
+            .unwrap_or("Prestige")
     }
 
     pub fn alter_ego_row(&self) -> AlterEgoRow {
@@ -204,10 +261,28 @@ fn load_status_text(
             help: MenuTextTable::open_from_root(root, ffxi_dat::menu_text::MENU_HELP_FILE_ID),
             jobs: MenuTextTable::open_from_root(root, ffxi_dat::menu_text::JOB_NAME_FILE_ID),
             menu: MenuTextTable::open_from_root(root, ffxi_dat::menu_text::MENU_LABEL_FILE_ID),
+            titles: MenuTextTable::open_from_root(root, ffxi_dat::menu_text::TITLE_NAME_FILE_ID),
+            races: MenuTextTable::open_from_root(root, ffxi_dat::menu_text::RACE_NAME_FILE_ID),
+            area_short_names: read_area_short_names(root),
         },
         None => StatusText::default(),
     };
     dynamic.status_alter_ego_row = text.alter_ego_row();
+}
+
+/// A menu text table of the given entries for tests.
+#[cfg(test)]
+pub(crate) fn test_table(entries: &[(u16, &str)]) -> MenuTextTable {
+    let len = entries
+        .iter()
+        .map(|(i, _)| *i as usize + 1)
+        .max()
+        .unwrap_or(0);
+    let mut rows = vec![String::new(); len];
+    for (i, text) in entries {
+        rows[*i as usize] = text.to_string();
+    }
+    MenuTextTable::from_entries(rows)
 }
 
 #[cfg(test)]
@@ -215,16 +290,7 @@ mod tests {
     use super::*;
 
     fn table(entries: &[(u16, &str)]) -> MenuTextTable {
-        let len = entries
-            .iter()
-            .map(|(i, _)| *i as usize + 1)
-            .max()
-            .unwrap_or(0);
-        let mut rows = vec![String::new(); len];
-        for (i, text) in entries {
-            rows[*i as usize] = text.to_string();
-        }
-        MenuTextTable::from_entries(rows)
+        test_table(entries)
     }
 
     #[test]
@@ -306,6 +372,9 @@ mod tests {
                 help: MenuTextTable::open_from_root(&dat, ffxi_dat::menu_text::MENU_HELP_FILE_ID),
                 jobs: MenuTextTable::open_from_root(&dat, ffxi_dat::menu_text::JOB_NAME_FILE_ID),
                 menu: MenuTextTable::open_from_root(&dat, ffxi_dat::menu_text::MENU_LABEL_FILE_ID),
+                titles: MenuTextTable::open_from_root(&dat, ffxi_dat::menu_text::TITLE_NAME_FILE_ID),
+                races: MenuTextTable::open_from_root(&dat, ffxi_dat::menu_text::RACE_NAME_FILE_ID),
+                area_short_names: read_area_short_names(&dat),
             };
             assert_eq!(text.master_label(MASTER_LEVEL_LABEL), "M. Level", "{game}");
             assert_eq!(text.master_label(EXEMPLAR_POINTS_LABEL), "Exemplar Points", "{game}");
@@ -321,6 +390,45 @@ mod tests {
                 "View your profile including current allegiance and title.",
                 "{game}"
             );
+            assert_eq!(text.title_name(206), Some("New Adventurer"), "{game}");
+            assert_eq!(text.title_name(45), Some("Bean Cuisine Salter"), "{game}");
+            assert_eq!(text.title_help(206), "Title: New Adventurer", "{game}");
+            assert_eq!(text.race_name(1), "Hume", "{game}");
+            assert_eq!(text.area_short_name(230), Some("SSandOria"), "{game}");
+            assert_eq!(text.prestige_label(), "Prestige", "{game}");
         }
+    }
+
+    #[test]
+    fn profile_helpers_use_the_tables_and_fall_back_without_them() {
+        let text = StatusText {
+            help: table(&[(PROFILE_TITLE_HELP, "Title: ")]),
+            titles: table(&[(45, "Bean Cuisine Salter")]),
+            races: table(&[(0, "Hume Male"), (1, "Hume Female"), (7, "Galka")]),
+            area_short_names: vec![String::new(); 230]
+                .into_iter()
+                .chain(std::iter::once("SSandOria".to_string()))
+                .collect(),
+            menu: table(&[(super::super::currencies::PRESTIGE_LABEL, "Prestige")]),
+            ..Default::default()
+        };
+        assert_eq!(text.title_help(45), "Title: Bean Cuisine Salter");
+        assert_eq!(
+            text.title_help(0),
+            "Title: —",
+            "no title id shows placeholder"
+        );
+        assert_eq!(text.race_name(1), "Hume");
+        assert_eq!(text.race_name(8), "Galka");
+        assert_eq!(text.race_name(0), "Hume", "look 0 draws as Hume");
+        assert_eq!(text.area_short_name(230), Some("SSandOria"));
+        assert_eq!(text.area_short_name(1), None);
+        assert_eq!(text.prestige_label(), "Prestige");
+
+        let empty = StatusText::default();
+        assert_eq!(empty.title_help(45), "Title: —");
+        assert_eq!(empty.race_name(4), "Elvaan");
+        assert_eq!(empty.race_name(5), "Tarutaru");
+        assert_eq!(empty.prestige_label(), "Prestige");
     }
 }

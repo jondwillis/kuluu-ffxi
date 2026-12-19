@@ -83,11 +83,7 @@ fn play_time(c: &SlashCtx) -> SlashOutcome {
 }
 
 fn play_time_text(total: u64) -> String {
-    let (days, hours) = (total / 86_400, total % 86_400 / 3_600);
-    let (minutes, seconds) = (total % 3_600 / 60, total % 60);
-    format!(
-        "Total time played is: {days} days, {hours} hours, {minutes} minutes and {seconds} seconds."
-    )
+    kuluu_snapshot::play_time_sentence(total)
 }
 
 /// The channel a `/chatmode` argument names. Tell, yell and assist modes are

@@ -647,6 +647,7 @@ pub fn update_menu_help_bar(
     shop_screen: Res<crate::hud::shop::ShopScreenState>,
     auction_inv: Option<Res<crate::hud::auction::AuctionSellInventory>>,
     sources: HelpSources,
+    page: Option<Res<crate::hud::status_panel::StatusPageOpen>>,
     mut views: HelpBarViews,
 ) {
     let Ok(mut node) = views.bar.single_mut() else {
@@ -897,10 +898,18 @@ pub fn update_menu_help_bar(
                                 MenuKind::FriendList | MenuKind::FriendView(_) => {
                                     crate::hud::friend_list::help_for(l.kind, l.cursor).1
                                 }
-                                MenuKind::Status => {
-                                    status_help(sources.status_text.as_deref(), l.cursor)
-                                        .to_string()
-                                }
+                                MenuKind::Status => match page.as_deref() {
+                                    Some(crate::hud::status_panel::StatusPageOpen::Profile) => {
+                                        let fallback =
+                                            crate::hud::status_text::StatusText::default();
+                                        crate::hud::status_panel::profile_help(
+                                            &scene.snapshot,
+                                            sources.status_text.as_deref().unwrap_or(&fallback),
+                                        )
+                                    }
+                                    _ => status_help(sources.status_text.as_deref(), l.cursor)
+                                        .to_string(),
+                                },
                                 MenuKind::EquipmentChoice => {
                                     crate::hud::automaton_equipment::choice_help(l.cursor)
                                         .to_string()
