@@ -730,12 +730,11 @@
   {
    "family": "content",
    "scenario": "Port Jeuno Abyssea storyline zone-in event 324: storyline line and 'Start Abyssea?' offer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.59",
-   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-st-02.png, artifacts/synthetic-provider-ww/nat-launch.log (2026-12-01T17:07:29Z event stalled event_id=324 op 0x00 ep 11)",
-   "reason": "Real LSB zone-in script behaviour on the private stack. Reference prints 'You are now able to enjoy a new storyline, Abyssea.' then 'Start Abyssea?' Yes (View cutscene). / Maybe later.; Maybe later prints 'Examine the Tales' Beginning in Port Jeuno (F-8) when you wish to start Abyssea.'. Kuluu stalls after about 6 s with 'animation never finished', cancels the event and prints a Cutscene error line; no storyline line or menu.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-st-02.png, artifacts/synthetic-provider-ww/nat-launch.log (2026-12-01T17:07:29Z event stalled event_id=324 op 0x00 ep 11); docs/port-jeuno-abyssea-zone-in-324-retrial-20261218-yxn4-59.json; docs/trial-goldens/port-jeuno-abyssea-zone-in-324-yxn4-59.json",
+   "reason": "Paired re-trial 2026-12-18 on the local overlay server (fixture abyssea-campaign-talk-362-364, zone 246, Surveythrn char 14, implement-2660-w4 build c6481ffa1): on zone-in event 324 opened, printed 'You are now able to enjoy a new storyline, Abyssea.' and the 'Start Abyssea?' menu with Yes (View cutscene). / Maybe later. (cursor on Maybe later); Maybe later printed 'Examine the Tales' Beginning in Port Jeuno (F-8) when you wish to start Abyssea.'; the event closed with exit=ScriptEnded and no Cutscene error line. Same lines, order and menu as the stored reference frame ref-st-02.png. The old stall at ep 11 ('animation never finished') is gone.",
+   "identity": "november"
   },
   {
    "family": "content",
