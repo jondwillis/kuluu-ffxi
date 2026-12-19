@@ -1,0 +1,40 @@
+{
+ "worker": "implement-2660-w48",
+ "date": "2026-12-19",
+ "beads": ["kuluu-next-vxne.47", "kuluu-next-vxne.35"],
+ "identity": {
+  "kuluu": "worktree implement-2660-w48 commit 8617a7cc8, target/debug/kuluu sha256 prefix 4efe98d63188b701, minimal-ui 30 FPS (--timing), menu profile enhanced (the baseline profile resets the seeded Multi-window layout to Unified), --chat-layout Vertical, 2560x1440 key-drive captures",
+  "server": "shared xi-trial, West Ronfaure (100)",
+  "accounts": "pair jwref1102 / jwnat1102: observer Shadecheck (7) and fighter Shadenative (8), both Kuluu",
+  "reference": "not launched; the recorded halves are docs/survey-4ce9-w2-chat-filters-20261203.json gap log_window_routing and docs/survey-485f-w5-social-paired-observations-20261201.json case log_window_custom_routing"
+ },
+ "observer_settings": {
+  "window1": "Say ON, Shout ON; For Others lose OFF, resist ON, evade ON; System Battle, Calls for help and Basic OFF; other rows initial",
+  "window2": "Say OFF, Tell OFF, Shout OFF; For Others lose ON, resist OFF, evade OFF; System Battle, Calls for help and Basic ON; other rows initial"
+ },
+ "cases": {
+  "custom_chat_routing_history": {
+   "bead": "kuluu-next-vxne.35",
+   "steps": "Fighter sent 8 /say, 2 /shout, 1 /tell to the observer and /wave, 1.5 s apart. Observer pressed F (input_mode passive_cursor); captures 2 s and 25 s later.",
+   "kuluu": "Window 1 (bottom) lists the 10 Say and Shout rows (say 1-8, shout 1-2) at 2 s and at 27 s after F. Window 2 (top) shows only the emote. The tell shows in neither window.",
+   "reference": "Window 1 keeps 10 rows of Say and Shout history at 2 s and 27 s after F; Window 2 emotes only; tells in neither window.",
+   "verdict": "matched",
+   "frames": "build/implement-2660-w48/live/v35-lines_kuluu.png, v35-f2s_kuluu.png, v35-f27s_kuluu.png (scratch, not in Git)"
+  },
+  "for_others_resist_and_system_routing": {
+   "bead": "kuluu-next-vxne.47",
+   "steps": "Fighter spawned Forest Funguar 17187262 beside itself, held it (NO_MOVE, unkillable), set enmity on itself and sent !mobskill 309 (Spore) four times. The observer, 20 yalms away, targeted the mob with F8 and sent /attack, which gave 'Unable to see' refusals.",
+   "kuluu_modes": "Observer chat_log: hits 40, misses 41, readies 110, uses and 'is paralyzed' 112, a resisted Spore 'uses Spore' and 'No effect on Shadenative' 69, 'Unable to see the Forest Funguar' 122.",
+   "kuluu_windows": "Window 1 drew the misses (41), 'No effect on Shadenative.' (69) and the area banner. Window 2 drew the hits (40), readies (110), uses and paralyzed (112) and 'Unable to see' (122).",
+   "reference": "Mode 69 and misses 41 to Window 1; hits 40, readies 110, uses 112 and mode 122 to Window 2.",
+   "verdict": "matched",
+   "frames": "build/implement-2660-w48/live/v47-routed_kuluu.png, v47-resist2_kuluu.png; chat_log dump v47-resist2-chat.txt (scratch, not in Git)"
+  }
+ },
+ "not_checked_live": [
+  "Log > Default reset of routing: covered by the unit test log_window_routes_modes_by_their_rows_and_log_default_resets_them only",
+  "Mode 121 Basic system lines and the 'cannot call for help' 122 line (config rows on System rows and Multi-window System routing)",
+  "For Self resist mode 59 with Window 1 'Effects you resist' OFF and Window 2 ON"
+ ],
+ "restore": "Mob despawned (!despawnmob 17187262). Observer returned to !pos 147 -49.65 116 100 and fighter to !pos 381 -37.75 45 101, their positions at login. The fighter took a few points of damage and paralysis, which wear off."
+}
