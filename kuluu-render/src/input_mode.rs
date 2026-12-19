@@ -845,6 +845,10 @@ pub struct MenuStack {
     pub search_results: Option<crate::hud::player_search::SearchResultsFocus>,
     /// The Search > Edit Comment flow while it is open on the Search level.
     pub search_comment: Option<Box<crate::hud::search_comment::SearchCommentNav>>,
+    /// The open Search criterion window on the Search level.
+    pub search_criteria: Option<Box<crate::hud::search_criteria::SearchCriteriaNav>>,
+    /// The refine menu cursor while the results window has refined the Search rows.
+    pub search_refine: Option<usize>,
 }
 
 impl MenuStack {
@@ -890,7 +894,18 @@ impl MenuStack {
             search_zones: None,
             search_results: None,
             search_comment: None,
+            search_criteria: None,
+            search_refine: None,
         }
+    }
+
+    /// True while a Search sub-flow owns the keys on the Search level.
+    pub fn search_flow_open(&self) -> bool {
+        self.search_area.is_some()
+            || self.search_results.is_some()
+            || self.search_comment.is_some()
+            || self.search_criteria.is_some()
+            || self.search_refine.is_some()
     }
 
     /// Consume the one-shot open-`-` absorb flag; returns true the first time
@@ -1031,6 +1046,8 @@ impl MenuStack {
                         self.search_zones = None;
                         self.search_results = None;
                         self.search_comment = None;
+                        self.search_criteria = None;
+                        self.search_refine = None;
                     }
                     _ => {}
                 }

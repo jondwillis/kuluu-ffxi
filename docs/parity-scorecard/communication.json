@@ -283,12 +283,12 @@
   {
    "family": "communication",
    "scenario": "Search: criteria menu rows and the Name editor (field with OK and Cancel)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-20); ref2/se3c.png sn1c.png; nat2/sk2c.png sk4c.png",
+   "evidence": "docs/search-criteria-evidence-implement-2660-w46-20261219.json; build/implement-2660-w46/final_search_rows.png, final_name.png, final_name_edit.png, final_results.png; prior artifacts/parity-survey-61fc/g1/notes.md (b1-20), se3c.png, sn1c.png, sk2c.png, sk4c.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference Search lists Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Monstrosity, Comment, Edit Comment; Name opens a Name field with OK/Cancel. Kuluu lists the same rows but Name prints '[menu] Name - not implemented'; Friend, Linkshell, Linkshell 2 and Ballista are dim."
+   "reason_class": null,
+   "reason": "2026-12-19 w46 Kuluu baseline on xi-trial zone 230 (Surveyfivn): Search lists 17 pill rows with Area selected and dim Friend, Linkshell, Linkshell 2 and Ballista; Name opens an empty focused field with OK/Cancel and help 'Enter name to search.'; typing, Enter commit, Down to OK, Escape return, OK submit, reopen retention and the self-name result line 'Only one person found in this area.' all match the recorded observation."
   },
   {
    "family": "communication",
@@ -1516,21 +1516,21 @@
   {
    "family": "communication",
    "scenario": "Search: Job, Country, Race, Level, Master Level and Rank rows open their criteria windows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7",
-   "evidence": "docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json; build/survey-8d0c-w66/shots/; reference 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08; chars Trialmr (ref) and Trialmk (Kuluu) on xi-trial, survey-8d0c-w66 (s4, x_country, x_race, x_level, x_mlevel, y_rank frames)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Enter opens a 19-row job list (Warrior to Rune Fencer), a Country list (San d'Oria, Bastok, Windurst), a Race list (Hume, Elvaan, Tarutaru, Mithra, Galka), Level and Master Level Min/Max fields with OK and Cancel, and a Rank 1 to 10 list. Kuluu opens nothing for these rows, as it does for Name. Area opens the same five-row list in both.",
+   "evidence": "docs/search-criteria-evidence-implement-2660-w46-20261219.json; build/implement-2660-w46/final_job.png, final_country.png, final_race.png, final_level.png, final_mlevel.png, final_rank.png; prior docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json and build/survey-8d0c-w66/shots/",
+   "reason_class": null,
+   "reason": "2026-12-19 w46 Kuluu baseline on xi-trial zone 230 (Surveyfivn): Job opens 22 pill rows Warrior..Rune Fencer and Enter submits WAR; Country opens San d'Oria/Bastok/Windurst; Race opens Hume/Elvaan/Tarutaru/Mithra/Galka; Rank opens Rank 1..10; Level and Master Level open Min/Max forms with OK/Cancel, help lines and the observed navigation and level coupling/clamp; Master Level opens 0/0. Unobserved request bytes for Country, Race, Rank and Master Level remain inert and are listed as gaps.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Search: after results, the Search menu refines the search (15 rows, help \"Refine search by area.\")",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7",
-   "evidence": "docs/static-alias-reaudit-b0c-survey-8d0c-w72-20261208.json; build/survey-8d0c-w72/shots/; reference 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08; chars Lobbyrtwo (ref) and Lobbyktwo (Kuluu) on xi-trial, survey-8d0c-w72 (srch3_ref.png, ks3_kuluu.png)",
-   "reason_class": "needs-fix",
-   "reason": "With a result list open, Enter on the reference Search menu opens the refine menu (window scsibori): Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Comment, with Area help \"Refine search by area.\" Monstrosity and Edit Comment are not in it. Kuluu keeps its 17-row menu with help \"Add condition to search.\" and Enter on Area opens nothing.",
+   "evidence": "docs/search-criteria-evidence-implement-2660-w46-20261219.json; build/implement-2660-w46/final_refine.png, final_results.png; prior docs/static-alias-reaudit-b0c-survey-8d0c-w72-20261208.json and build/survey-8d0c-w72/shots/srch3_ref.png",
+   "reason_class": null,
+   "reason": "2026-12-19 w46 Kuluu baseline on xi-trial zone 230 (Surveyfivn): with results open, Enter on Search rows opens the 15-row refine menu (Area..Comment; no Monstrosity or Edit Comment) with Area selected, help 'Refine search by area.' and results kept left; Down reaches Name with 'Refine search by character name.'; a criterion opens from refine and Escape returns to refine, then to Search rows; normal Search with results open shows 'Add condition to search.'.",
    "identity": "november"
   }
  ]

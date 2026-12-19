@@ -1,0 +1,460 @@
+//! Search criteria windows: Name, Job, Country, Race, Level, Master Level and
+//! Rank, and the refine menu shown over an open result window.
+//!
+//! The Search shell reports a confirmed criterion row; this owner opens the
+//! matching window and takes its keys. Job, Level and Name submit through the
+//! existing player-search path. The requests of Country, Race, Master Level
+//! and Rank were not captured, so their OK and Enter stay inert. A refine
+//! confirmation reuses the same windows. A zone change, disconnect or
+//! character change drops the open windows and their retained values.
+
+use super::*;
+
+use kuluu_render::hud::player_search::ListFocus;
+use kuluu_render::hud::search_criteria::{
+    self as view, CriteriaKey, CriteriaKind, CriteriaOutcome, NameFocus, RangeField,
+    SearchCriteriaNav, MASTER_LEVEL_MAX, MASTER_LEVEL_MIN,
+};
+use kuluu_snapshot::PlayerSearchScope;
+
+use super::player_search::{PlayerSearchSubmit, SearchFilter, SearchOrigin, SearchRowConfirmed};
+
+/// Values the criteria windows keep across openings and submissions.
+#[derive(Resource, Debug, Default)]
+pub struct SearchCriteriaMemory {
+    owner: Option<(u32, u64)>,
+    name_text: String,
+    name_focus: NameFocus,
+    job_cursor: usize,
+    country_cursor: usize,
+    race_cursor: usize,
+    rank_cursor: usize,
+    level_min: u8,
+    level_max: u8,
+    level_field: RangeField,
+    level_ready: bool,
+    master_min: u8,
+    master_max: u8,
+    master_field: RangeField,
+}
+
+impl SearchCriteriaMemory {
+    fn remember(&mut self, nav: &SearchCriteriaNav) {
+        match nav.kind {
+            CriteriaKind::Name => {
+                self.name_text = nav.name_text.clone();
+                self.name_focus = nav.name_focus;
+            }
+            CriteriaKind::Job => self.job_cursor = nav.list_cursor,
+            CriteriaKind::Country => self.country_cursor = nav.list_cursor,
+            CriteriaKind::Race => self.race_cursor = nav.list_cursor,
+            CriteriaKind::Rank => self.rank_cursor = nav.list_cursor,
+            CriteriaKind::Level => {
+                self.level_min = nav.range_min;
+                self.level_max = nav.range_max;
+                self.level_field = nav.range_field;
+                self.level_ready = true;
+            }
+            CriteriaKind::MasterLevel => {
+                self.master_min = nav.range_min;
+                self.master_max = nav.range_max;
+                self.master_field = nav.range_field;
+            }
+        }
+    }
+
+    fn open(&mut self, kind: CriteriaKind, main_level: u8) -> SearchCriteriaNav {
+        match kind {
+            CriteriaKind::Name => SearchCriteriaNav::name(self.name_text.clone(), self.name_focus),
+            CriteriaKind::Job => SearchCriteriaNav::list(kind, self.job_cursor),
+            CriteriaKind::Country => SearchCriteriaNav::list(kind, self.country_cursor),
+            CriteriaKind::Race => SearchCriteriaNav::list(kind, self.race_cursor),
+            CriteriaKind::Rank => SearchCriteriaNav::list(kind, self.rank_cursor),
+            CriteriaKind::Level => {
+                if !self.level_ready {
+                    let level = main_level.clamp(view::LEVEL_MIN, view::LEVEL_MAX);
+                    self.level_min = level;
+                    self.level_max = level;
+                    self.level_ready = true;
+                }
+                SearchCriteriaNav::range(kind, self.level_min, self.level_max, self.level_field)
+            }
+            CriteriaKind::MasterLevel => {
+                let min = self.master_min.clamp(MASTER_LEVEL_MIN, MASTER_LEVEL_MAX);
+                let max = self.master_max.clamp(MASTER_LEVEL_MIN, MASTER_LEVEL_MAX);
+                SearchCriteriaNav::range(kind, min, max, self.master_field)
+            }
+        }
+    }
+}
+
+/// Owns the Search criteria windows and the refine menu.
+pub struct SearchCriteriaPlugin;
+
+impl Plugin for SearchCriteriaPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::{input::handle_input_system, AppPhase};
+        app.init_resource::<SearchCriteriaMemory>()
+            .add_message::<SearchRowConfirmed>()
+            .add_systems(
+                Update,
+                search_criteria_input_system
+                    .after(handle_input_system)
+                    .before(super::search_menu::search_menu_input_system)
+                    .before(super::player_search::player_search_input_system)
+                    .before(super::text_input_system)
+                    .before(super::mouse_nav_dispatch_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(OnExit(AppPhase::InGame), reset_search_criteria);
+    }
+}
+
+fn reset_search_criteria(mut memory: ResMut<SearchCriteriaMemory>) {
+    *memory = SearchCriteriaMemory::default();
+}
+
+fn owner_of(snapshot: &kuluu_snapshot::SceneSnapshot) -> Option<(u32, u64)> {
+    if snapshot.stage != kuluu_snapshot::Stage::InZone {
+        return None;
+    }
+    snapshot
+        .self_char_id
+        .filter(|id| *id != 0)
+        .map(|id| (id, snapshot.zone_generation))
+}
+
+fn matches_action(bindings: Option<&Bindings>, action: Action, key: &Key) -> bool {
+    match bindings {
+        Some(bindings) => bindings.matches_logical(action, key),
+        None => match action {
+            Action::NavUp => matches!(key, Key::ArrowUp),
+            Action::NavDown => matches!(key, Key::ArrowDown),
+            Action::NavConfirm => matches!(key, Key::Enter),
+            Action::NavCancel => matches!(key, Key::Escape),
+            _ => false,
+        },
+    }
+}
+
+fn criteria_key(key: &Key, bindings: Option<&Bindings>) -> Option<CriteriaKey> {
+    match key {
+        Key::Character(text) => {
+            let mut letters = text.chars();
+            match (letters.next(), letters.next()) {
+                (Some(letter), None) => Some(CriteriaKey::Text(letter)),
+                _ => None,
+            }
+        }
+        Key::Space => Some(CriteriaKey::Text(' ')),
+        Key::Backspace => Some(CriteriaKey::Backspace),
+        Key::ArrowUp => Some(CriteriaKey::Up),
+        Key::ArrowDown => Some(CriteriaKey::Down),
+        Key::ArrowLeft => Some(CriteriaKey::Left),
+        Key::ArrowRight => Some(CriteriaKey::Right),
+        Key::Enter => Some(CriteriaKey::Confirm),
+        Key::Escape => Some(CriteriaKey::Cancel),
+        _ => {
+            if matches_action(bindings, Action::NavUp, key) {
+                Some(CriteriaKey::Up)
+            } else if matches_action(bindings, Action::NavDown, key) {
+                Some(CriteriaKey::Down)
+            } else if matches_action(bindings, Action::NavLeft, key) {
+                Some(CriteriaKey::Left)
+            } else if matches_action(bindings, Action::NavRight, key) {
+                Some(CriteriaKey::Right)
+            } else if matches_action(bindings, Action::NavConfirm, key) {
+                Some(CriteriaKey::Confirm)
+            } else if matches_action(bindings, Action::NavCancel, key) {
+                Some(CriteriaKey::Cancel)
+            } else {
+                None
+            }
+        }
+    }
+}
+
+/// The submit a criteria outcome sends, if any.
+fn submit_for(outcome: &CriteriaOutcome) -> Option<PlayerSearchSubmit> {
+    match outcome {
+        CriteriaOutcome::SubmitName(name) => Some(PlayerSearchSubmit {
+            scope: PlayerSearchScope::World,
+            origin: SearchOrigin::Menu,
+            filter: SearchFilter::default(),
+            zone: None,
+            name: Some(name.clone()),
+            empty_list: false,
+        }),
+        CriteriaOutcome::SubmitJob(job) => Some(PlayerSearchSubmit {
+            scope: PlayerSearchScope::CurrentArea,
+            origin: SearchOrigin::Menu,
+            filter: SearchFilter {
+                job: Some(*job),
+                levels: None,
+            },
+            zone: None,
+            name: None,
+            empty_list: false,
+        }),
+        CriteriaOutcome::SubmitLevels(min, max) => Some(PlayerSearchSubmit {
+            scope: PlayerSearchScope::CurrentArea,
+            origin: SearchOrigin::Menu,
+            filter: SearchFilter {
+                job: None,
+                levels: Some((*min, *max)),
+            },
+            zone: None,
+            name: None,
+            empty_list: false,
+        }),
+        CriteriaOutcome::None | CriteriaOutcome::Close => None,
+    }
+}
+
+/// True when a refine row label opens a criteria window.
+fn refine_kind(label: &str) -> Option<CriteriaKind> {
+    CriteriaKind::from_search_label(label)
+}
+
+fn search_criteria_input_system(
+    mut events: KeyEventStreams,
+    mut confirmed: MessageReader<SearchRowConfirmed>,
+    bindings: Option<Res<Bindings>>,
+    scene: Res<SceneState>,
+    mut mode: ResMut<InputMode>,
+    mut submits: MessageWriter<PlayerSearchSubmit>,
+    mut claims: ResMut<WorldKeyClaims>,
+    mut memory: ResMut<SearchCriteriaMemory>,
+) {
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let keys: Vec<Key> = events
+        .keyboard
+        .read()
+        .chain(pad_synth.iter())
+        .filter(|ev| ev.state == ButtonState::Pressed)
+        .map(|ev| ev.logical_key.clone())
+        .collect();
+    let opened: Option<CriteriaKind> = confirmed
+        .read()
+        .find_map(|row| CriteriaKind::from_search_label(&row.label));
+    let current_owner = owner_of(&scene.snapshot);
+
+    if memory.owner != current_owner {
+        memory.owner = current_owner;
+        if current_owner.is_none() {
+            *memory = SearchCriteriaMemory::default();
+        }
+        if let InputMode::Menu(stack) = &mut *mode {
+            stack.search_criteria = None;
+            stack.search_refine = None;
+        }
+    }
+    if current_owner.is_none() {
+        if let InputMode::Menu(stack) = &mut *mode {
+            stack.search_criteria = None;
+            stack.search_refine = None;
+        }
+        return;
+    }
+
+    let main_level = scene
+        .snapshot
+        .received_clistatus_jobs
+        .as_ref()
+        .map_or(1, |jobs| jobs.main_level);
+    let bindings = bindings.as_deref();
+
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    if !stack.current().is_some_and(|l| l.kind == MenuKind::Search) {
+        return;
+    }
+
+    if let Some(kind) = opened {
+        if stack.search_criteria.is_none() {
+            let nav = memory.open(kind, main_level);
+            stack.search_criteria = Some(Box::new(nav));
+        }
+        return;
+    }
+
+    if let Some(nav) = stack.search_criteria.as_mut() {
+        let mut closed = false;
+        let mut outcomes = Vec::new();
+        for key in keys {
+            claims.claim(&key);
+            let Some(mapped) = criteria_key(&key, bindings) else {
+                continue;
+            };
+            let outcome = nav.apply_key(mapped);
+            match outcome {
+                CriteriaOutcome::None => {}
+                CriteriaOutcome::Close => {
+                    closed = true;
+                    break;
+                }
+                other => {
+                    outcomes.push(other);
+                    break;
+                }
+            }
+        }
+        memory.remember(nav);
+        if closed {
+            stack.search_criteria = None;
+        }
+        for outcome in outcomes {
+            stack.search_criteria = None;
+            if let Some(submit) = submit_for(&outcome) {
+                submits.write(submit);
+            }
+        }
+        return;
+    }
+
+    let Some(cursor) = stack.search_refine else {
+        return;
+    };
+    let mut close_refine = false;
+    let mut open_kind = None;
+    let mut open_area = false;
+    let mut moved = None;
+    for key in keys {
+        if matches_action(bindings, Action::NavUp, &key) {
+            claims.claim(&key);
+            moved = Some(cursor.saturating_sub(1));
+            break;
+        } else if matches_action(bindings, Action::NavDown, &key) {
+            claims.claim(&key);
+            moved = Some((cursor + 1).min(view::REFINE_ROWS.len() - 1));
+            break;
+        } else if matches_action(bindings, Action::NavConfirm, &key) {
+            claims.claim(&key);
+            let label = view::REFINE_ROWS[cursor.min(view::REFINE_ROWS.len() - 1)];
+            if label == "Area" {
+                open_area = true;
+            } else {
+                open_kind = refine_kind(label);
+            }
+            break;
+        } else if matches_action(bindings, Action::NavCancel, &key) {
+            claims.claim(&key);
+            close_refine = true;
+            break;
+        }
+    }
+    if let Some(next) = moved {
+        stack.search_refine = Some(next);
+    } else if close_refine {
+        stack.search_refine = None;
+    } else if open_area {
+        stack.search_refine = None;
+        stack.search_area = Some(ListFocus::default());
+    } else if let Some(kind) = open_kind {
+        let nav = memory.open(kind, main_level);
+        stack.search_criteria = Some(Box::new(nav));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_submitting_editor_builds_its_search_request() {
+        let name = submit_for(&CriteriaOutcome::SubmitName("Readability".into())).unwrap();
+        assert_eq!(name.scope, PlayerSearchScope::World);
+        assert_eq!(name.origin, SearchOrigin::Menu);
+        assert_eq!(name.name.as_deref(), Some("Readability"));
+        assert_eq!(name.filter, SearchFilter::default());
+
+        let job = submit_for(&CriteriaOutcome::SubmitJob(1)).unwrap();
+        assert_eq!(job.scope, PlayerSearchScope::CurrentArea);
+        assert_eq!(
+            job.filter,
+            SearchFilter {
+                job: Some(1),
+                levels: None
+            }
+        );
+        assert_eq!(job.name, None);
+
+        let levels = submit_for(&CriteriaOutcome::SubmitLevels(99, 99)).unwrap();
+        assert_eq!(levels.scope, PlayerSearchScope::CurrentArea);
+        assert_eq!(
+            levels.filter,
+            SearchFilter {
+                job: None,
+                levels: Some((99, 99))
+            }
+        );
+        assert!(submit_for(&CriteriaOutcome::None).is_none());
+        assert!(submit_for(&CriteriaOutcome::Close).is_none());
+    }
+
+    #[test]
+    fn level_defaults_to_the_main_level_once_and_is_retained() {
+        let mut memory = SearchCriteriaMemory::default();
+        let nav = memory.open(CriteriaKind::Level, 99);
+        assert_eq!((nav.range_min, nav.range_max), (99, 99));
+        let mut edited = nav.clone();
+        edited.range_min = 12;
+        edited.range_max = 40;
+        edited.range_field = RangeField::Ok;
+        memory.remember(&edited);
+        let reopened = memory.open(CriteriaKind::Level, 75);
+        assert_eq!((reopened.range_min, reopened.range_max), (12, 40));
+        assert_eq!(reopened.range_field, RangeField::Ok);
+    }
+
+    #[test]
+    fn name_text_and_ok_focus_are_retained_after_a_query() {
+        let mut memory = SearchCriteriaMemory::default();
+        let mut nav = memory.open(CriteriaKind::Name, 99);
+        nav.apply_key(CriteriaKey::Confirm);
+        for letter in "Readability".chars() {
+            nav.apply_key(CriteriaKey::Text(letter));
+        }
+        nav.apply_key(CriteriaKey::Confirm);
+        nav.apply_key(CriteriaKey::Down);
+        let outcome = nav.apply_key(CriteriaKey::Confirm);
+        assert_eq!(outcome, CriteriaOutcome::SubmitName("Readability".into()));
+        memory.remember(&nav);
+        let reopened = memory.open(CriteriaKind::Name, 99);
+        assert_eq!(reopened.name_text, "Readability");
+        assert_eq!(reopened.name_focus, NameFocus::Ok);
+    }
+
+    #[test]
+    fn master_level_starts_at_zero_and_rank_opens_at_rank_one() {
+        let mut memory = SearchCriteriaMemory::default();
+        let master = memory.open(CriteriaKind::MasterLevel, 99);
+        assert_eq!((master.range_min, master.range_max), (0, 0));
+        assert_eq!(master.kind.form_title(), "Master Level");
+        let rank = memory.open(CriteriaKind::Rank, 99);
+        assert_eq!(rank.list_cursor, 0);
+    }
+
+    #[test]
+    fn refine_rows_map_to_the_observed_criteria_and_inert_rows() {
+        assert_eq!(refine_kind("Area"), None);
+        assert_eq!(refine_kind("Name"), Some(CriteriaKind::Name));
+        assert_eq!(refine_kind("Job"), Some(CriteriaKind::Job));
+        assert_eq!(refine_kind("Country"), Some(CriteriaKind::Country));
+        assert_eq!(refine_kind("Race"), Some(CriteriaKind::Race));
+        assert_eq!(refine_kind("Level"), Some(CriteriaKind::Level));
+        assert_eq!(refine_kind("Master Level"), Some(CriteriaKind::MasterLevel));
+        assert_eq!(refine_kind("Rank"), Some(CriteriaKind::Rank));
+        for inert in [
+            "Request",
+            "Unity",
+            "Friend",
+            "Linkshell",
+            "Ballista",
+            "Comment",
+        ] {
+            assert_eq!(refine_kind(inert), None, "{inert}");
+        }
+    }
+}

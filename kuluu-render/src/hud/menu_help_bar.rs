@@ -675,6 +675,19 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
+        // The Search title stays while a criterion window or the refine menu
+        // owns the keys, with the window's own line.
+        mode if crate::hud::search_criteria::active(mode) => (
+            Some(BarContent {
+                title: crate::hud::search_criteria::HELP_TITLE.to_string(),
+                counter: None,
+                hint: crate::hud::search_criteria::active_help(
+                    mode,
+                    sources.search_criteria.as_deref(),
+                ),
+            }),
+            false,
+        ),
         // The Search title stays while the area list or the results window
         // owns the keys, with the window's own line.
         mode if crate::hud::player_search::area_list_open(mode) => (
@@ -1241,6 +1254,7 @@ pub struct HelpSources<'w> {
     automaton: Option<Res<'w, crate::hud::automaton_equipment::AutomatonHelp>>,
     blue_spells: Option<Res<'w, crate::hud::blue_spell_editor::BlueSpellView>>,
     search_comment: Option<Res<'w, crate::hud::search_comment::SearchCommentText>>,
+    search_criteria: Option<Res<'w, crate::hud::search_criteria::SearchCriteriaText>>,
     status_icons: Option<Res<'w, crate::hud::status_ribbon::StatusIconCache>>,
 }
 

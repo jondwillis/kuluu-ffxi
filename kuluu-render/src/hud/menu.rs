@@ -2158,8 +2158,11 @@ pub(super) fn update_main_menu(
                 underlined: projection.zip(provided).is_some_and(|(projection, row)| {
                     projection.presentation.underlined_row == Some(row.id)
                 }),
-                // The reference draws the root commands and the Status rows as pills.
-                pill: matches!(view.kind, MenuKind::Root | MenuKind::Status),
+                // The reference draws the root commands, Status and Search rows as pills.
+                pill: matches!(
+                    view.kind,
+                    MenuKind::Root | MenuKind::Status | MenuKind::Search
+                ),
                 ..MenuListRow::new(format_row_body(
                     view.kind,
                     list_idx,

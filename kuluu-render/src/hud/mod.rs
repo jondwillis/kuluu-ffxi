@@ -69,6 +69,7 @@ pub mod log_view;
 pub mod own_bazaar;
 pub mod region_maps;
 pub mod search_comment;
+pub mod search_criteria;
 pub mod speaker_panel;
 pub mod synthesis;
 pub mod tinted_text;
