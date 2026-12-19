@@ -44,11 +44,10 @@
   {
    "family": "status",
    "scenario": "Status > Combat Skills page labels",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0a68",
-   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68); artifacts/survey-uncharted81/ref-recheck.png; artifacts/survey-uncharted81/k-combat.png; kuluu-next-0a68.1",
-   "reason_class": "needs-fix",
-   "reason": "Current pinned reference shows Guarding 0 while Kuluu shows Guard 0 for the same Monk fixture; neighboring labels and values match in the observed frames. Relevant live Advanced pages and launch provenance were inspected; 36 numeric FX getters were not established.",
+   "evidence": "build/implement-2660-w52/check/combat.png; kuluu-next-0a68.1 recorded reference artifacts/survey-uncharted81/ref-combat.png (SHA256 835e4f942d06fa4a9344a291a4b0814968cb63d126c4e2a2fa0c5f1e780dec60)",
+   "reason": "Same Monk 1 Readability fixture: Kuluu shows Guarding 0, matching the recorded reference label and value; adjacent labels and values agree.",
    "identity": "november"
   },
   {
@@ -78,31 +77,28 @@
   {
    "family": "status",
    "scenario": "Status > Unity submenu and points box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0a68",
-   "evidence": "2026-12-08 survey-8d0c-w69 pair sv7ref1114/sv7nat1114, reference pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu Minimum 30 FPS, xi-trial; artifacts untracked at build/survey-8d0c-w69/shots (docs/static-alias-reaudit-b2b-survey-8d0c-w69-20261208.json)",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-08: Unity now opens the same three-row submenu (Unity Info, Ranking Info, Unity Lists). The reference also draws a Unity Points box (0/99999) at lower right and keeps the status sidebar at left; Kuluu draws neither.",
+   "evidence": "build/implement-2660-w52/check/unity.png; recorded reference build/implement-2660-w52/ref/unity_points.png, unity_left.png",
+   "reason": "Unity opens the three-row submenu (Unity Info, Ranking Info, Unity Lists), keeps the Status sidebar visible, and draws the Unity Points box with the Unity Points header and 0/99999 above the Solo frame for Readability. The recorded reference box used the paired character value 300/99999.",
    "identity": "november"
   },
   {
    "family": "status",
    "scenario": "Status > Play Time line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0a68",
-   "evidence": "docs/target-status-paired-observations-20261120.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference reported days, hours, minutes and seconds in a full sentence. Kuluu reported “Play time: 0m”. Different characters leave numerical accuracy unresolved.",
+   "evidence": "build/implement-2660-w52/check/playtime.png; recorded reference build/implement-2660-w52/ref/survey-f643-btl/ref-status-play.png",
+   "reason": "Play Time prints the reference sentence: Total time played is: 2 days, 0 hours, 34 minutes and 44 seconds. The sentence has the same units and punctuation as the recorded reference; the numbers follow each character's own played time.",
    "identity": "november"
   },
   {
    "family": "status",
    "scenario": "Status > Profile page",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6cdn",
-   "evidence": "docs/target-status-paired-observations-20261120.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference Profile includes title, nation, race, home point, rank points, mastery, mentor and Monstrosity fields. Kuluu opens a panel containing only Nation and Rank.",
+   "evidence": "build/implement-2660-w52/check/profile_fresh.png and profile_title_rank2_final.png; recorded reference build/implement-2660-w52/ref/profile_zoom.png (artifacts/survey-f643-btl/ref-status-profile.png, artifacts/survey-8409-h)",
+   "reason": "Fresh Kuluu Readability (Monk 1, title 206, rank 1, home zone 230) shows Title: New Adventurer, San d'Oria flag and name, Race Hume, Home Point SSandOria, Rank 1 with Rank Points gauge and green end caps, Mastery Rank 1, Mentor flag, Monstrosity band, Gladiator Rank Gla, Prestige 0, and the Status sidebar; Escape returns to the list. A staged title 45 and rank 2 relaunch shows Title: Bean Cuisine Salter and Rank 2. Live NPC title selection is covered by the title-changer row.",
    "identity": "november"
   },
   {

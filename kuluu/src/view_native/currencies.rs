@@ -5,6 +5,7 @@
 
 use bevy::prelude::*;
 use kuluu_render::hud::currencies::CurrencyText;
+use kuluu_render::hud::status_panel::StatusPageOpen;
 use kuluu_render::input_mode::{InputMode, MenuKind};
 use kuluu_render::snapshot::{system_chat_line, SceneState};
 
@@ -62,25 +63,34 @@ fn open_page(mode: &InputMode) -> Option<u8> {
 }
 
 /// Sends one request per open; closes the list again when the text is missing.
+/// The Profile page reads Prestige from the first currency page, so opening it
+/// requests page 1 too.
 pub fn request_currencies_on_open(
     mut mode: ResMut<InputMode>,
+    page_open: Option<Res<StatusPageOpen>>,
     text: Res<CurrencyText>,
     cmd_tx: Res<CommandTx>,
     mut scene: ResMut<SceneState>,
     mut was_open: Local<Option<u8>>,
 ) {
-    let now = open_page(&mode);
+    let menu_page = open_page(&mode);
+    let profile_open = page_open.is_some_and(|page| *page == StatusPageOpen::Profile);
+    let now = menu_page.or(profile_open.then_some(1));
     if now.is_none() || now == *was_open {
         *was_open = now;
         return;
     }
     let Some(page) = now else { return };
     if !text.is_available() {
-        if let InputMode::Menu(stack) = &mut *mode {
-            stack.pop();
+        if menu_page.is_some() {
+            if let InputMode::Menu(stack) = &mut *mode {
+                stack.pop();
+            }
+            scene.push_local_toast(system_chat_line(CURRENCIES_UNAVAILABLE.into()));
+            *was_open = None;
+        } else {
+            *was_open = now;
         }
-        scene.push_local_toast(system_chat_line(CURRENCIES_UNAVAILABLE.into()));
-        *was_open = None;
         return;
     }
     *was_open = now;
@@ -111,6 +121,7 @@ mod tests {
         stack.push(MenuKind::Status);
         stack.push(MenuKind::Currencies { page: 2 });
         world.insert_resource(InputMode::Menu(stack));
+        world.insert_resource(StatusPageOpen::None);
         world.insert_resource(text);
         world.insert_resource(CommandTx(tx));
         world.insert_resource(SceneState::default());
@@ -129,6 +140,32 @@ mod tests {
             Some(AgentCommand::RequestCurrencies { page: 2 })
         );
         assert!(rx.try_recv().is_err(), "held open: no repeat");
+    }
+
+    #[test]
+    fn profile_open_requests_the_first_page_once() {
+        let (mut world, mut rx) = world(true);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        world.insert_resource(InputMode::Menu(stack));
+        world.insert_resource(StatusPageOpen::Profile);
+        let mut system = IntoSystem::into_system(request_currencies_on_open);
+        system.initialize(&mut world);
+        system.run((), &mut world).unwrap();
+        system.run((), &mut world).unwrap();
+        assert_eq!(
+            rx.try_recv().ok(),
+            Some(AgentCommand::RequestCurrencies { page: 1 })
+        );
+        assert!(rx.try_recv().is_err(), "held open: no repeat");
+        world.insert_resource(StatusPageOpen::None);
+        system.run((), &mut world).unwrap();
+        world.insert_resource(StatusPageOpen::Profile);
+        system.run((), &mut world).unwrap();
+        assert_eq!(
+            rx.try_recv().ok(),
+            Some(AgentCommand::RequestCurrencies { page: 1 })
+        );
     }
 
     #[test]

@@ -57,6 +57,10 @@ pub const COMPASS_FIRST_ENTRY: u16 = 8;
 /// "New Adventurer" (docs/social-status-observations.json).
 pub const TITLE_NAME_FILE_ID: u32 = 55704;
 
+/// VTABLE/FTABLE file id of the race names (`ROM/...` d_msg table), indexed
+/// by race look minus one: entry 0 reads "Hume Male" and entry 7 "Galka".
+pub const RACE_NAME_FILE_ID: u32 = 55469;
+
 /// VTABLE/FTABLE file id of the mount names (`ROM/351/84.DAT` on the
 /// retail-2026-10 install), indexed by mount number: entry 0 reads "Chocobo"
 /// and entry 1 "Raptor", the numbers the reference sent for those names

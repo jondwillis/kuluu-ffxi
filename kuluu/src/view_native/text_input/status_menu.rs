@@ -165,8 +165,9 @@ fn confirm_status_row(
             stack.push(MenuKind::Currencies { page: list });
         }
         StatusEntryKind::PlayTime => {
-            let line = play_time_chat_line(&scene_state.snapshot);
-            push_system_chat_line(scene_state, line);
+            if let Some(line) = play_time_chat_line(&scene_state.snapshot) {
+                push_system_chat_line(scene_state, line);
+            }
         }
         StatusEntryKind::MeritPoints if owners.merit => {
             *page = StatusPageOpen::None;
@@ -294,14 +295,26 @@ mod tests {
         }
     }
 
-    /// Play Time prints one chat line and opens nothing.
+    /// Play Time waits for the server time report, then prints one reference
+    /// sentence and opens nothing.
     #[test]
     fn play_time_prints_one_line() {
         let mut stack = status_at(StatusEntryKind::PlayTime);
         let mut page = StatusPageOpen::None;
         let mut scene = SceneState::default();
         press(Key::Enter, &mut stack, &mut page, &mut scene);
+        assert!(scene.local_toasts.is_empty(), "no report, no line");
+        scene.snapshot.play_time_synced_unix = kuluu_snapshot::recast_now_unix();
+        scene.snapshot.play_time_s = 0;
+        assert!(press(Key::Enter, &mut stack, &mut page, &mut scene));
         assert_eq!(scene.local_toasts.len(), 1);
+        assert!(
+            scene.local_toasts[0]
+                .text
+                .starts_with("Total time played is: 0 days, 0 hours, 0 minutes and 0 seconds."),
+            "{:?}",
+            scene.local_toasts[0].text
+        );
         assert_eq!(page, StatusPageOpen::None);
     }
 

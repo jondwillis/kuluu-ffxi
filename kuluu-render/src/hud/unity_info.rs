@@ -13,6 +13,7 @@ use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
+use super::layout::{HudPlace, HudRegion};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProjection, MenuProjectionKey, MenuProviderHovered,
@@ -20,6 +21,7 @@ use super::menu_navigation::{
 };
 use super::style::{self, space, text_size, theme, Length};
 use super::{chrome, item_screen::CoversCompassClock};
+use crate::snapshot::SceneState;
 use crate::{InputMode, MenuKind};
 
 /// The page of the Unity route that this plugin draws.
@@ -27,6 +29,15 @@ pub const UNITY_INFO_PAGE: MenuPageId = MenuPageId(1);
 
 /// The heading inside the window.
 pub const HEADING: &str = "Unity Information";
+
+/// Heading of the Unity Points box shown beside the Unity submenu.
+pub const POINTS_HEADING: &str = "Unity Points";
+
+/// The points ceiling the reference shows after the slash.
+pub const UNITY_POINTS_MAX: u32 = 99_999;
+
+/// Column order of the Unity Points box, above the Solo party frame.
+const UNITY_POINTS_ORDER: i8 = 2;
 
 const WINDOW_WIDTH: Length = Length::points(366.0);
 const ROW_HEIGHT: Length = Length::points(25.0);
@@ -75,6 +86,14 @@ struct DrawKey {
 #[derive(Component)]
 struct ValueText;
 
+/// Root of the Unity Points box.
+#[derive(Component)]
+pub struct UnityPointsBox;
+
+/// The "points/max" line of the Unity Points box.
+#[derive(Component)]
+pub struct UnityPointsValue;
+
 #[derive(Component)]
 struct Row {
     index: usize,
@@ -96,6 +115,10 @@ impl Plugin for UnityInfoPresentationPlugin {
                 update_surface
                     .after(MenuNavigationSet::Presentation)
                     .before(chrome::apply_panel_chrome),
+            )
+            .add_systems(
+                Update,
+                update_unity_points_box.before(chrome::apply_panel_chrome),
             );
     }
 }
@@ -117,6 +140,97 @@ fn open_page<'a>(
     }
     let projection = dynamic?.provider_projection(level.kind)?;
     Some((level.cursor, projection))
+}
+
+/// True while the Unity submenu of Status is the current menu level.
+fn unity_menu_open(mode: Option<&InputMode>) -> bool {
+    let Some(InputMode::Menu(stack)) = mode else {
+        return false;
+    };
+    matches!(
+        stack.current().map(|level| level.kind),
+        Some(MenuKind::Provided {
+            route: MenuRoute::Unity,
+            ..
+        })
+    )
+}
+
+/// The Unity Points box, shown at the lower right while the Unity submenu is
+/// open and removed when it closes. The value is `—/99999` until the server
+/// reports the points.
+fn update_unity_points_box(
+    mut commands: Commands,
+    mode: Option<Res<InputMode>>,
+    state: Option<Res<SceneState>>,
+    boxes: Query<Entity, With<UnityPointsBox>>,
+    mut values: Query<&mut Text, With<UnityPointsValue>>,
+) {
+    if !unity_menu_open(mode.as_deref()) {
+        for entity in &boxes {
+            commands.entity(entity).despawn();
+        }
+        return;
+    }
+    let points = state.and_then(|state| state.snapshot.unity_info.unity_points);
+    if boxes.is_empty() {
+        let (node, background, border) = chrome::menu_frame();
+        commands
+            .spawn((
+                crate::components::InGameEntity,
+                UnityPointsBox,
+                HudPlace::at(HudRegion::RightColumn).order(UNITY_POINTS_ORDER),
+                Node {
+                    width: space::PANEL_WIDTH.val(),
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::Center,
+                    padding: UiRect::axes(Length::points(4.0).val(), Length::points(4.0).val()),
+                    row_gap: Length::points(2.0).val(),
+                    ..node
+                },
+                background,
+                border,
+                GlobalZIndex(style::WINDOW_Z),
+            ))
+            .with_children(|box_| {
+                box_.spawn((
+                    Text::new(POINTS_HEADING),
+                    style::text_font(text_size::SMALL),
+                    style::text_outline(),
+                    TextColor(theme::TEXT),
+                ));
+                box_.spawn((
+                    Node {
+                        width: Val::Percent(100.0),
+                        height: Length::points(1.0).val(),
+                        ..default()
+                    },
+                    BackgroundColor(theme::FRAME_EDGE.with_alpha(0.4)),
+                ));
+                box_.spawn((
+                    UnityPointsValue,
+                    Text::new(points_text(points)),
+                    style::text_font(text_size::VALUE),
+                    style::text_outline(),
+                    TextColor(theme::TEXT),
+                ));
+            });
+        return;
+    }
+    let want = points_text(points);
+    for mut text in &mut values {
+        if text.0 != want {
+            text.0 = want.clone();
+        }
+    }
+}
+
+/// The Unity Points line: the points over the ceiling, or the placeholder.
+pub fn points_text(points: Option<u32>) -> String {
+    match points {
+        Some(points) => format!("{points}/{UNITY_POINTS_MAX}"),
+        None => format!("{}/{}", super::status_text::MISSING_VALUE, UNITY_POINTS_MAX),
+    }
 }
 
 fn update_surface(
@@ -399,6 +513,67 @@ mod tests {
         let mut app = app();
         app.update();
         assert_eq!(app.world_mut().query::<&Row>().iter(app.world()).count(), 2);
+    }
+
+    fn points_app() -> App {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Unity,
+            page: MenuPageId::ROOT,
+        });
+        let mut app = App::new();
+        app.insert_resource(InputMode::Menu(stack))
+            .init_resource::<SceneState>()
+            .add_systems(Update, update_unity_points_box);
+        app
+    }
+
+    #[test]
+    fn the_points_box_shows_above_the_party_frame_while_unity_is_open() {
+        let mut app = points_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .unity_info
+            .unity_points = Some(300);
+        app.update();
+        let all = texts(&mut app);
+        assert_eq!(all, [POINTS_HEADING, "300/99999"]);
+        let place = app
+            .world_mut()
+            .query_filtered::<&HudPlace, With<UnityPointsBox>>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(place.region, HudRegion::RightColumn);
+        assert_eq!(place.order, UNITY_POINTS_ORDER);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .unity_info
+            .unity_points = Some(450);
+        app.update();
+        assert_eq!(texts(&mut app), [POINTS_HEADING, "450/99999"]);
+    }
+
+    #[test]
+    fn the_points_box_shows_the_placeholder_without_a_report() {
+        let mut app = points_app();
+        app.update();
+        assert_eq!(texts(&mut app), [POINTS_HEADING, "—/99999"]);
+    }
+
+    #[test]
+    fn the_points_box_leaves_with_the_unity_submenu() {
+        let mut app = points_app();
+        app.update();
+        assert!(!texts(&mut app).is_empty());
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        assert!(texts(&mut app).is_empty(), "Unity submenu closed");
     }
 
     #[test]

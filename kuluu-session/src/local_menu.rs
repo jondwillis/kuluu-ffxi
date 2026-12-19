@@ -2200,6 +2200,7 @@ mod tests {
             sub_job_unlocked: true,
             job_levels,
             equip_lock_slots: 0,
+            mastery_rank: 0,
         }
     }
 

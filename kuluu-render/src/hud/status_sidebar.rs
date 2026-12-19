@@ -226,11 +226,29 @@ pub fn status_sidebar_model(
     }
 }
 
-/// True when the Status list is the current menu level. A list that opens
-/// over Status, such as Currencies, hides the sidebar.
+/// True when the Status list is the current menu level, or only the Unity
+/// submenu opened above it. The reference keeps the sidebar beside the Unity
+/// submenu. A list that opens over Status, such as Currencies, hides it.
 pub fn status_list_is_current(mode: &InputMode) -> bool {
-    matches!(mode, InputMode::Menu(stack)
-        if stack.current().is_some_and(|level| level.kind == MenuKind::Status))
+    let InputMode::Menu(stack) = mode else {
+        return false;
+    };
+    let Some(status) = stack
+        .levels
+        .iter()
+        .rposition(|level| level.kind == MenuKind::Status)
+    else {
+        return false;
+    };
+    stack.levels[status + 1..].iter().all(|level| {
+        matches!(
+            level.kind,
+            MenuKind::Provided {
+                route: crate::hud::menu_navigation::MenuRoute::Unity,
+                ..
+            }
+        )
+    })
 }
 
 #[derive(Component)]
@@ -775,6 +793,14 @@ mod tests {
             [StatusSidebarText::Job, StatusSidebarText::SubJob],
             "only the job lines are narrow"
         );
+
+        stack.push(MenuKind::Provided {
+            route: crate::hud::menu_navigation::MenuRoute::Unity,
+            page: crate::hud::menu_navigation::MenuPageId::ROOT,
+        });
+        app.insert_resource(InputMode::Menu(stack.clone()));
+        app.update();
+        assert_eq!(sidebar_display(&mut app), Display::Flex, "Unity submenu");
 
         stack.push(MenuKind::Currencies { page: 1 });
         app.insert_resource(InputMode::Menu(stack));

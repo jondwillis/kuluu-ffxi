@@ -108,6 +108,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
             .unwrap_or_default(),
         main_job: s.job_info.map_or(0, |j| j.mjob_no),
         equip_lock_slots: s.job_info.map_or(0, |j| j.equip_lock_slots),
+        mastery_rank: s.job_info.map(|j| j.mastery_rank),
         skill_base: s.skill_base.clone(),
         currencies_1: s.currencies_1.clone(),
         currencies_2: s.currencies_2.clone(),
@@ -417,6 +418,9 @@ fn char_stats_to_wire(c: crate::state::CharStatsRaw) -> wire::CharStats {
         su_level: c.su_level,
         nation: c.nation,
         rank: c.rank,
+        title_id: c.title_id,
+        rank_points: c.rank_points,
+        home_point_zone: c.home_point_zone,
         mastery_job: c.mastery_job,
         master_level: c.master_level,
         mastery_flags: c.mastery_flags,
@@ -1752,6 +1756,7 @@ mod tests {
             sub_job_unlocked: false,
             job_levels,
             equip_lock_slots: 0x0020,
+            mastery_rank: 0,
         });
         let snap = state_to_snapshot(&s);
         assert_eq!(
@@ -2733,6 +2738,7 @@ mod tests {
                     sub_job_unlocked: false,
                     job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
                     equip_lock_slots: 0,
+                    mastery_rank: 0,
                 }),
                 ability_recasts: vec![(1, 99)],
                 ..Default::default()

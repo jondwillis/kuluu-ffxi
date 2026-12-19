@@ -191,20 +191,10 @@ pub(crate) fn job_abbrev(job_id: u8) -> String {
     }
 }
 
-pub fn play_time_chat_line(snap: &kuluu_snapshot::SceneSnapshot) -> String {
-    let total = snap
-        .play_time_total_s(kuluu_snapshot::recast_now_unix())
-        .unwrap_or(snap.play_time_s);
-    let days = total / 86_400;
-    let hours = (total % 86_400) / 3_600;
-    let mins = (total % 3_600) / 60;
-    if days > 0 {
-        format!("Play time: {days}d {hours}h {mins}m")
-    } else if hours > 0 {
-        format!("Play time: {hours}h {mins}m")
-    } else {
-        format!("Play time: {mins}m")
-    }
+/// The Play Time chat line, or `None` until the server reports the time.
+pub fn play_time_chat_line(snap: &kuluu_snapshot::SceneSnapshot) -> Option<String> {
+    snap.play_time_total_s(kuluu_snapshot::recast_now_unix())
+        .map(kuluu_snapshot::play_time_sentence)
 }
 
 pub fn status_entries_for(_overlay: &ActiveOverlay) -> &'static [StatusEntry] {
@@ -242,6 +232,34 @@ pub struct StatusPagePanel;
 
 #[derive(Component)]
 pub struct StatusPageTitle;
+
+/// The Profile page body, shown only while the Profile page is open.
+#[derive(Component)]
+pub struct ProfileBody;
+
+/// A Profile value line whose text comes from the snapshot.
+#[derive(Component, Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ProfileValue {
+    Nation,
+    Race,
+    HomePoint,
+    Rank,
+    MasteryRank,
+    GladiatorRank,
+    PrestigeLabel,
+    Prestige,
+}
+
+/// An owned vector flag on the Profile page.
+#[derive(Component, Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ProfileFlag {
+    Nation,
+    Mentor,
+}
+
+/// The filled part of the Profile rank points gauge.
+#[derive(Component)]
+pub struct RankGaugeFill;
 
 /// One panel row; rows past the listed entries are hidden so the frame's row
 /// gap does not pad the bottom.
@@ -305,6 +323,7 @@ pub fn spawn_status_page_panel(mut commands: Commands) {
                 style::text_font(14.0),
                 TextColor(theme::TITLE),
             ));
+            spawn_profile_body(p);
             for row in 0..STATUS_PAGE_ROWS {
                 p.spawn((
                     StatusPageRow(row),
@@ -333,6 +352,243 @@ pub fn spawn_status_page_panel(mut commands: Commands) {
                 });
             }
         });
+}
+
+fn profile_text(p: &mut ChildSpawnerCommands, label: &str) {
+    p.spawn((
+        Text::new(label),
+        style::text_font(13.0),
+        TextColor(theme::TEXT),
+    ));
+}
+
+fn profile_value(p: &mut ChildSpawnerCommands, value: ProfileValue) {
+    p.spawn((
+        value,
+        Text::new(""),
+        style::text_font(13.0),
+        TextColor(theme::TEXT),
+    ));
+}
+
+/// The Profile page body: identity lines, the rank points gauge, and the
+/// Monstrosity section. Values are filled by [`update_status_page_panel`].
+fn spawn_profile_body(p: &mut ChildSpawnerCommands) {
+    p.spawn((
+        ProfileBody,
+        Node {
+            display: Display::None,
+            flex_direction: FlexDirection::Column,
+            row_gap: pt(5.0),
+            width: Val::Percent(100.0),
+            ..default()
+        },
+    ))
+    .with_children(|body| {
+        body.spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            column_gap: pt(4.0),
+            ..default()
+        })
+        .with_children(|row| {
+            profile_text(row, "Nation:");
+            row.spawn((
+                ProfileFlag::Nation,
+                Node {
+                    width: pt(14.0),
+                    height: pt(11.0),
+                    border: UiRect::all(pt(1.0)),
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                },
+                BackgroundColor(theme::FAINT),
+                BorderColor::all(theme::TEXT),
+            ))
+            .with_children(|flag| {
+                flag.spawn((
+                    Node {
+                        width: pt(5.0),
+                        height: pt(5.0),
+                        ..default()
+                    },
+                    BackgroundColor(theme::COIN_FACE),
+                ));
+            });
+            profile_value(row, ProfileValue::Nation);
+        });
+
+        body.spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            column_gap: pt(4.0),
+            ..default()
+        })
+        .with_children(|row| {
+            profile_text(row, "Race:");
+            profile_value(row, ProfileValue::Race);
+        });
+
+        body.spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            column_gap: pt(2.0),
+            ..default()
+        })
+        .with_children(|row| {
+            profile_text(row, "Home Point:");
+            profile_value(row, ProfileValue::HomePoint);
+        });
+
+        body.spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            column_gap: pt(4.0),
+            ..default()
+        })
+        .with_children(|row| {
+            profile_text(row, "Rank:");
+            profile_value(row, ProfileValue::Rank);
+            row.spawn((
+                Text::new("Rank Points"),
+                style::text_font(13.0),
+                TextColor(theme::TEXT),
+                Node {
+                    margin: UiRect::left(pt(8.0)),
+                    ..default()
+                },
+            ));
+        });
+
+        // The gauge spans the panel under the rank value with green end caps.
+        body.spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            column_gap: pt(3.0),
+            margin: UiRect::axes(pt(0.0), pt(2.0)),
+            padding: UiRect::left(pt(58.0)),
+            ..default()
+        })
+        .with_children(|row| {
+            let cap = || Node {
+                width: pt(2.0),
+                height: pt(8.0),
+                flex_shrink: 0.0,
+                ..default()
+            };
+            row.spawn((cap(), BackgroundColor(GAUGE_CAP)));
+            row.spawn((
+                Node {
+                    flex_grow: 1.0,
+                    height: pt(3.0),
+                    ..default()
+                },
+                BackgroundColor(GAUGE_TRACK),
+            ))
+            .with_children(|track| {
+                track.spawn((
+                    RankGaugeFill,
+                    Node {
+                        width: Val::Percent(0.0),
+                        height: Val::Percent(100.0),
+                        ..default()
+                    },
+                    BackgroundColor(GAUGE_FILL),
+                ));
+            });
+            row.spawn((cap(), BackgroundColor(GAUGE_CAP)));
+        });
+
+        body.spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            column_gap: pt(4.0),
+            ..default()
+        })
+        .with_children(|row| {
+            profile_text(row, "Mastery Rank:");
+            profile_value(row, ProfileValue::MasteryRank);
+            row.spawn((
+                Text::new("Mentor:"),
+                style::text_font(13.0),
+                TextColor(theme::TEXT),
+                Node {
+                    margin: UiRect::left(pt(12.0)),
+                    ..default()
+                },
+            ));
+            row.spawn((
+                ProfileFlag::Mentor,
+                Node {
+                    width: pt(12.0),
+                    height: pt(13.0),
+                    align_items: AlignItems::FlexStart,
+                    justify_content: JustifyContent::FlexEnd,
+                    column_gap: pt(1.0),
+                    ..default()
+                },
+                BackgroundColor(Color::NONE),
+                BorderColor::all(Color::NONE),
+            ))
+            .with_children(|flag| {
+                flag.spawn((
+                    Node {
+                        width: pt(2.0),
+                        height: pt(12.0),
+                        ..default()
+                    },
+                    BackgroundColor(theme::COIN_HIGHLIGHT),
+                ));
+                flag.spawn((
+                    Node {
+                        width: pt(8.0),
+                        height: pt(6.0),
+                        ..default()
+                    },
+                    BackgroundColor(MENTOR_FLAG),
+                ));
+            });
+        });
+
+        body.spawn((
+            Node {
+                width: Val::Percent(100.0),
+                padding: UiRect::axes(pt(2.0), pt(2.0)),
+                ..default()
+            },
+            BackgroundColor(SECTION_BAND),
+        ))
+        .with_children(|band| {
+            band.spawn((
+                Text::new("Monstrosity"),
+                style::text_font(13.0),
+                TextColor(theme::TEXT),
+            ));
+        });
+
+        body.spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            column_gap: pt(12.0),
+            ..default()
+        })
+        .with_children(|row| {
+            profile_text(row, "Gladiator Rank:");
+            profile_value(row, ProfileValue::GladiatorRank);
+        });
+
+        body.spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            column_gap: pt(12.0),
+            ..default()
+        })
+        .with_children(|row| {
+            profile_value(row, ProfileValue::PrestigeLabel);
+            profile_value(row, ProfileValue::Prestige);
+        });
+    });
 }
 
 /// Jobs with a level, in job-id order. The reference lists the six starter
@@ -411,12 +667,86 @@ pub fn craft_skill_entries(
         .collect()
 }
 
+/// Width of the Profile panel, wider than the pair grids for the gauge row.
+const PROFILE_PANEL_WIDTH: f32 = 250.0;
+/// Rank points the gauge fills at. The reference gauge was empty at rank
+/// points zero only, so the full scale is unobserved.
+pub const RANK_POINTS_FULL: u16 = 5000;
+/// Gladiator rank text observed on the reference Profile page.
+pub const GLADIATOR_RANK: &str = "Gla";
+
+const GAUGE_TRACK: Color = Color::Srgba(Srgba::new(70.0 / 255.0, 74.0 / 255.0, 92.0 / 255.0, 1.0));
+const GAUGE_CAP: Color = Color::Srgba(Srgba::new(120.0 / 255.0, 190.0 / 255.0, 90.0 / 255.0, 1.0));
+const GAUGE_FILL: Color =
+    Color::Srgba(Srgba::new(170.0 / 255.0, 230.0 / 255.0, 140.0 / 255.0, 1.0));
+const MENTOR_FLAG: Color =
+    Color::Srgba(Srgba::new(240.0 / 255.0, 150.0 / 255.0, 40.0 / 255.0, 1.0));
+const SECTION_BAND: Color = Color::Srgba(Srgba::new(0.75, 0.78, 0.95, 0.28));
+
+/// Values the Profile page draws. `None` marks a value the server has not
+/// sent, which the page shows as the missing-value placeholder.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProfileView {
+    pub nation: Option<u8>,
+    pub race: Option<String>,
+    pub home_point: Option<String>,
+    pub rank: Option<u16>,
+    pub rank_points_pct: Option<f32>,
+    pub mastery_rank: Option<u8>,
+    pub mentor: Option<bool>,
+    pub gladiator_rank: Option<&'static str>,
+    pub prestige_label: String,
+    pub prestige: Option<u32>,
+}
+
+/// The self entity of the snapshot, which carries race and mentor flag.
+fn self_entity(snap: &kuluu_snapshot::SceneSnapshot) -> Option<&kuluu_snapshot::Entity> {
+    let id = snap.self_char_id?;
+    snap.entities.iter().find(|e| e.id == id)
+}
+
+pub fn profile_view(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    text: &super::status_text::StatusText,
+) -> ProfileView {
+    let stats = snap.stats.as_ref();
+    let me = self_entity(snap);
+    let race = me.and_then(|e| match e.look {
+        Some(kuluu_snapshot::EntityLook::Equipped { race, .. }) => Some(race),
+        _ => None,
+    });
+    ProfileView {
+        nation: stats.map(|s| s.nation),
+        race: race.map(|race| text.race_name(race).to_string()),
+        home_point: stats.and_then(|s| text.area_short_name(s.home_point_zone).map(str::to_string)),
+        rank: stats.map(|s| s.rank),
+        rank_points_pct: stats
+            .map(|s| (f32::from(s.rank_points) / f32::from(RANK_POINTS_FULL)).clamp(0.0, 1.0)),
+        mastery_rank: snap.mastery_rank,
+        mentor: me.map(|e| e.char_flags.mentor),
+        gladiator_rank: stats.map(|_| GLADIATOR_RANK),
+        prestige_label: text.prestige_label().to_string(),
+        prestige: super::currencies::prestige(snap),
+    }
+}
+
+/// The help line for the Profile page: "Title: " and the earned title name.
+pub fn profile_help(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    text: &super::status_text::StatusText,
+) -> String {
+    let title = snap.stats.as_ref().map_or(0, |s| s.title_id);
+    text.title_help(title)
+}
+
 /// What the Status page panel draws: a title, slot widths, and rows of four
-/// (text, highlighted) cells.
+/// (text, highlighted) cells. The Profile page fills `profile` instead of rows.
 pub struct StatusPageGrid {
     pub title: &'static str,
     pub widths: [f32; STATUS_PAGE_SLOTS],
     pub rows: Vec<[(String, bool); STATUS_PAGE_SLOTS]>,
+    pub panel_width: Option<f32>,
+    pub profile: Option<ProfileView>,
 }
 
 const PAIR_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [110.0, 24.0, 110.0, 24.0];
@@ -445,39 +775,18 @@ pub fn status_page_grid(
 ) -> Option<StatusPageGrid> {
     match open {
         StatusPageOpen::None => None,
-        // Nation and rank only. The reference page also lists the race, the
-        // home point, rank points and more (kuluu-next-6cdn).
         StatusPageOpen::Profile => Some(StatusPageGrid {
             title: "Profile",
             widths: PROFILE_WIDTHS,
-            rows: snap
-                .stats
-                .as_ref()
-                .map(|stats| {
-                    let nation = ["San d'Oria", "Bastok", "Windurst"]
-                        .get(usize::from(stats.nation))
-                        .copied()
-                        .unwrap_or("—");
-                    [
-                        ("Nation:", nation.to_string()),
-                        ("Rank:", stats.rank.to_string()),
-                    ]
-                    .into_iter()
-                    .map(|(label, value)| {
-                        [
-                            (label.to_string(), false),
-                            (value, false),
-                            Default::default(),
-                            Default::default(),
-                        ]
-                    })
-                    .collect()
-                })
-                .unwrap_or_default(),
+            rows: Default::default(),
+            panel_width: Some(PROFILE_PANEL_WIDTH),
+            profile: Some(profile_view(snap, text)),
         }),
         StatusPageOpen::JobLevels => Some(StatusPageGrid {
             title: "Job Levels",
             widths: PAIR_WIDTHS,
+            panel_width: None,
+            profile: None,
             rows: pair_rows(
                 job_level_entries(snap, overlay)
                     .into_iter()
@@ -497,11 +806,15 @@ pub fn status_page_grid(
         StatusPageOpen::MasterLevels => Some(StatusPageGrid {
             title: "Master Levels",
             widths: PROFILE_WIDTHS,
+            panel_width: None,
+            profile: None,
             rows: Default::default(),
         }),
         StatusPageOpen::CombatSkills => Some(StatusPageGrid {
             title: "Combat Skills",
             widths: PAIR_WIDTHS,
+            panel_width: None,
+            profile: None,
             rows: pair_rows(
                 combat_skill_entries(snap)
                     .into_iter()
@@ -512,6 +825,8 @@ pub fn status_page_grid(
         StatusPageOpen::CraftSkills => Some(StatusPageGrid {
             title: "Craft Skills",
             widths: CRAFT_WIDTHS,
+            panel_width: None,
+            profile: None,
             rows: craft_skill_entries(snap)
                 .into_iter()
                 .map(|(name, rank, level)| {
@@ -527,6 +842,37 @@ pub fn status_page_grid(
     }
 }
 
+/// The text of one Profile value line, with the missing-value placeholder.
+pub fn profile_value_text(view: &ProfileView, value: ProfileValue) -> String {
+    use super::status_text::MISSING_VALUE as MISSING;
+    const NATIONS: [&str; 3] = ["San d'Oria", "Bastok", "Windurst"];
+    match value {
+        ProfileValue::Nation => view
+            .nation
+            .and_then(|nation| NATIONS.get(usize::from(nation)).copied())
+            .unwrap_or(MISSING)
+            .to_string(),
+        ProfileValue::Race => view.race.clone().unwrap_or_else(|| MISSING.to_string()),
+        ProfileValue::HomePoint => view
+            .home_point
+            .clone()
+            .unwrap_or_else(|| MISSING.to_string()),
+        ProfileValue::Rank => view
+            .rank
+            .map_or_else(|| MISSING.to_string(), |rank| rank.to_string()),
+        ProfileValue::MasteryRank => view
+            .mastery_rank
+            .map_or_else(|| MISSING.to_string(), |rank| rank.to_string()),
+        ProfileValue::GladiatorRank => view
+            .gladiator_rank
+            .map_or_else(|| MISSING.to_string(), str::to_string),
+        ProfileValue::PrestigeLabel => format!("{}:", view.prestige_label),
+        ProfileValue::Prestige => view
+            .prestige
+            .map_or_else(|| MISSING.to_string(), |p| p.to_string()),
+    }
+}
+
 pub fn update_status_page_panel(
     open: Res<StatusPageOpen>,
     state: Res<SceneState>,
@@ -537,17 +883,54 @@ pub fn update_status_page_panel(
             With<StatusPagePanel>,
             Without<StatusPageRow>,
             Without<StatusPageCell>,
+            Without<ProfileBody>,
+            Without<RankGaugeFill>,
         ),
     >,
     mut title_q: Query<&mut Text, (With<StatusPageTitle>, Without<StatusPageCell>)>,
     mut row_q: Query<
         (&StatusPageRow, &mut Node),
-        (Without<StatusPagePanel>, Without<StatusPageCell>),
+        (
+            Without<StatusPagePanel>,
+            Without<StatusPageCell>,
+            Without<ProfileBody>,
+            Without<RankGaugeFill>,
+        ),
     >,
     mut cell_q: Query<
         (&StatusPageCell, &mut Node, &mut Text, &mut TextColor),
-        (Without<StatusPagePanel>, Without<StatusPageRow>),
+        (
+            Without<StatusPagePanel>,
+            Without<StatusPageRow>,
+            Without<ProfileBody>,
+            Without<RankGaugeFill>,
+        ),
     >,
+    mut body_q: Query<
+        &mut Node,
+        (
+            With<ProfileBody>,
+            Without<StatusPagePanel>,
+            Without<StatusPageRow>,
+            Without<StatusPageCell>,
+            Without<RankGaugeFill>,
+        ),
+    >,
+    mut gauge_q: Query<
+        &mut Node,
+        (
+            With<RankGaugeFill>,
+            Without<StatusPagePanel>,
+            Without<StatusPageRow>,
+            Without<StatusPageCell>,
+            Without<ProfileBody>,
+        ),
+    >,
+    mut value_q: Query<
+        (&ProfileValue, &mut Text),
+        (Without<StatusPageTitle>, Without<StatusPageCell>),
+    >,
+    mut flag_q: Query<(&ProfileFlag, &mut BackgroundColor, &mut BorderColor)>,
     status_text: Option<Res<super::status_text::StatusText>>,
 ) {
     let Ok(mut panel) = panel_q.single_mut() else {
@@ -571,6 +954,10 @@ pub fn update_status_page_panel(
     let Some(grid) = grid else {
         return;
     };
+    let want_width = grid.panel_width.map_or(Val::Auto, pt);
+    if panel.width != want_width {
+        panel.width = want_width;
+    }
     if let Ok(mut title) = title_q.single_mut() {
         if **title != *grid.title {
             **title = grid.title.to_string();
@@ -615,6 +1002,57 @@ pub fn update_status_page_panel(
         };
         if color.0 != want_color {
             color.0 = want_color;
+        }
+    }
+    for mut node in body_q.iter_mut() {
+        let display = if grid.profile.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    let Some(view) = grid.profile.as_ref() else {
+        return;
+    };
+    for (value, mut text) in value_q.iter_mut() {
+        let want_text = profile_value_text(view, *value);
+        if **text != want_text {
+            **text = want_text;
+        }
+    }
+    let nation_color = view
+        .nation
+        .map_or(theme::FAINT, super::party_member_list::emblem_color);
+    for (flag, mut bg, mut border) in flag_q.iter_mut() {
+        match flag {
+            ProfileFlag::Nation => {
+                let color = nation_color;
+                if bg.0 != color {
+                    bg.0 = color;
+                }
+                let edge = color.lighter(0.5);
+                if border.top != edge {
+                    *border = BorderColor::all(edge);
+                }
+            }
+            ProfileFlag::Mentor => {
+                if bg.0 != Color::NONE {
+                    bg.0 = Color::NONE;
+                }
+                if border.top != Color::NONE {
+                    *border = BorderColor::all(Color::NONE);
+                }
+            }
+        }
+    }
+    let pct = view.rank_points_pct.unwrap_or(0.0) * 100.0;
+    for mut node in gauge_q.iter_mut() {
+        let width = Val::Percent(pct);
+        if node.width != width {
+            node.width = width;
         }
     }
 }
@@ -870,6 +1308,241 @@ mod tests {
         assert_eq!(job_abbrev(2), "MNK"); // not "MON"
         assert_eq!(job_abbrev(3), "WHM"); // not "WHI"
         assert_eq!(job_abbrev(4), "BLM"); // not "BLA"
+    }
+
+    fn self_entity_with(race: u8, mentor: bool) -> kuluu_snapshot::Entity {
+        kuluu_snapshot::Entity {
+            id: 7,
+            act_index: 7,
+            kind: kuluu_snapshot::EntityKind::Pc,
+            name: Some("Tester".to_string()),
+            pos: kuluu_snapshot::Vec3::default(),
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            name_vis: None,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: Some(kuluu_snapshot::EntityLook::Equipped {
+                face: 0,
+                race,
+                head: 0,
+                body: 0,
+                hands: 0,
+                legs: 0,
+                feet: 0,
+                main: 0,
+                sub: 0,
+                ranged: 0,
+            }),
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: kuluu_snapshot::CharFlags {
+                mentor,
+                ..Default::default()
+            },
+            monstrosity: false,
+        }
+    }
+
+    fn profile_texts(view: &ProfileView) -> Vec<(ProfileValue, String)> {
+        [
+            ProfileValue::Nation,
+            ProfileValue::Race,
+            ProfileValue::HomePoint,
+            ProfileValue::Rank,
+            ProfileValue::MasteryRank,
+            ProfileValue::GladiatorRank,
+            ProfileValue::PrestigeLabel,
+            ProfileValue::Prestige,
+        ]
+        .into_iter()
+        .map(|value| (value, profile_value_text(view, value)))
+        .collect()
+    }
+
+    #[test]
+    fn profile_page_shows_the_reference_fresh_character_values() {
+        let text = super::super::status_text::StatusText {
+            help: crate::hud::status_text::test_table(&[(78, "Title: ")]),
+            titles: crate::hud::status_text::test_table(&[
+                (206, "New Adventurer"),
+                (45, "Bean Cuisine Salter"),
+            ]),
+            races: crate::hud::status_text::test_table(&[(0, "Hume Male")]),
+            area_short_names: vec![String::new(); 230]
+                .into_iter()
+                .chain(std::iter::once("SSandOria".to_string()))
+                .collect(),
+            menu: crate::hud::status_text::test_table(&[(176, "Prestige")]),
+            ..Default::default()
+        };
+        let mut currencies = vec![0u8; 108];
+        currencies[106..108].copy_from_slice(&0u16.to_le_bytes());
+        let snap = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(7),
+            entities: vec![self_entity_with(1, false)],
+            mastery_rank: Some(1),
+            currencies_1: currencies,
+            stats: Some(kuluu_snapshot::CharStats {
+                nation: 0,
+                rank: 1,
+                title_id: 206,
+                rank_points: 0,
+                home_point_zone: 230,
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let grid = status_page_grid(
+            StatusPageOpen::Profile,
+            &snap,
+            &ActiveOverlay::default(),
+            &text,
+        )
+        .unwrap();
+        assert_eq!(grid.title, "Profile");
+        assert_eq!(grid.panel_width, Some(PROFILE_PANEL_WIDTH));
+        assert!(grid.rows.is_empty());
+        let view = grid.profile.as_ref().unwrap();
+        assert_eq!(profile_help(&snap, &text), "Title: New Adventurer");
+        assert_eq!(
+            profile_texts(view),
+            [
+                (ProfileValue::Nation, "San d'Oria".to_string()),
+                (ProfileValue::Race, "Hume".to_string()),
+                (ProfileValue::HomePoint, "SSandOria".to_string()),
+                (ProfileValue::Rank, "1".to_string()),
+                (ProfileValue::MasteryRank, "1".to_string()),
+                (ProfileValue::GladiatorRank, "Gla".to_string()),
+                (ProfileValue::PrestigeLabel, "Prestige:".to_string()),
+                (ProfileValue::Prestige, "0".to_string()),
+            ]
+        );
+        assert_eq!(view.rank_points_pct, Some(0.0), "gauge empty at zero");
+        assert_eq!(view.mentor, Some(false));
+    }
+
+    #[test]
+    fn profile_page_follows_a_title_change_and_a_rank_six_character() {
+        let text = super::super::status_text::StatusText {
+            help: crate::hud::status_text::test_table(&[(78, "Title: ")]),
+            titles: crate::hud::status_text::test_table(&[
+                (206, "New Adventurer"),
+                (45, "Bean Cuisine Salter"),
+            ]),
+            races: crate::hud::status_text::test_table(&[(0, "Hume Male")]),
+            area_short_names: vec![String::new(); 230]
+                .into_iter()
+                .chain(std::iter::once("SSandOria".to_string()))
+                .collect(),
+            ..Default::default()
+        };
+        let mut currencies = vec![0u8; 108];
+        currencies[106..108].copy_from_slice(&1250u16.to_le_bytes());
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(7),
+            entities: vec![self_entity_with(1, true)],
+            mastery_rank: Some(1),
+            currencies_1: currencies,
+            stats: Some(kuluu_snapshot::CharStats {
+                nation: 1,
+                rank: 6,
+                title_id: 206,
+                rank_points: 0,
+                home_point_zone: 230,
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let view = status_page_grid(
+            StatusPageOpen::Profile,
+            &snap,
+            &ActiveOverlay::default(),
+            &text,
+        )
+        .unwrap()
+        .profile
+        .unwrap();
+        assert_eq!(profile_value_text(&view, ProfileValue::Nation), "Bastok");
+        assert_eq!(profile_value_text(&view, ProfileValue::Rank), "6");
+        assert_eq!(view.mentor, Some(true));
+        assert_eq!(view.prestige, Some(1250));
+        assert_eq!(profile_value_text(&view, ProfileValue::Prestige), "1250");
+        assert_eq!(view.rank_points_pct, Some(0.0));
+
+        // A title update arrives in a fresh stat block without a relog.
+        snap.stats.as_mut().unwrap().title_id = 45;
+        snap.stats.as_mut().unwrap().rank_points = RANK_POINTS_FULL / 2;
+        assert_eq!(profile_help(&snap, &text), "Title: Bean Cuisine Salter");
+        let view = status_page_grid(
+            StatusPageOpen::Profile,
+            &snap,
+            &ActiveOverlay::default(),
+            &text,
+        )
+        .unwrap()
+        .profile
+        .unwrap();
+        assert_eq!(view.rank_points_pct, Some(0.5));
+    }
+
+    #[test]
+    fn profile_page_shows_placeholders_for_unavailable_values() {
+        let snap = kuluu_snapshot::SceneSnapshot::default();
+        let text = super::super::status_text::StatusText::default();
+        let view = status_page_grid(
+            StatusPageOpen::Profile,
+            &snap,
+            &ActiveOverlay::default(),
+            &text,
+        )
+        .unwrap()
+        .profile
+        .unwrap();
+        for (value, shown) in profile_texts(&view) {
+            if value == ProfileValue::PrestigeLabel {
+                assert_eq!(shown, "Prestige:");
+            } else {
+                assert_eq!(shown, "—", "{value:?} missing is not zero");
+            }
+        }
+        assert_eq!(view.rank, None);
+        assert_eq!(view.prestige, None);
+        assert_eq!(view.rank_points_pct, None);
+        assert_eq!(profile_help(&snap, &text), "Title: —");
+    }
+
+    #[test]
+    fn profile_page_closes_with_the_status_list() {
+        let mut app = App::new();
+        app.insert_resource(StatusPageOpen::Profile)
+            .insert_resource(crate::input_mode::InputMode::Menu(
+                crate::input_mode::MenuStack::root(),
+            ));
+        app.add_systems(Update, close_status_page_outside_status);
+        app.update();
+        assert_eq!(
+            *app.world().resource::<StatusPageOpen>(),
+            StatusPageOpen::None
+        );
+    }
+
+    #[test]
+    fn play_time_line_uses_the_reference_sentence_and_waits_for_the_report() {
+        let mut snap = kuluu_snapshot::SceneSnapshot::default();
+        assert_eq!(play_time_chat_line(&snap), None);
+        let now = kuluu_snapshot::recast_now_unix();
+        snap.play_time_synced_unix = now;
+        snap.play_time_s = 0;
+        let line = play_time_chat_line(&snap).unwrap();
+        assert!(line.starts_with("Total time played is: "), "{line}");
+        assert!(line.ends_with('.'), "{line}");
     }
 
     #[test]

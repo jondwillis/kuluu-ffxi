@@ -468,6 +468,12 @@ pub struct CharStatsRaw {
     pub su_level: u8,
     pub nation: u8,
     pub rank: u16,
+    /// Earned title id; zero is no title.
+    pub title_id: u16,
+    /// Rank points drawn by the Profile gauge.
+    pub rank_points: u16,
+    /// Home point zone id.
+    pub home_point_zone: u16,
     /// Master level block of s2c 0x061: job, level, flags (bit 0 unlocked,
     /// bit 1 highlight), exemplar points and points to the next level.
     pub mastery_job: u8,
@@ -500,6 +506,9 @@ pub struct JobInfoState {
     /// Equipment slots the server has locked, bit N for equipment slot N.
     #[serde(default)]
     pub equip_lock_slots: u16,
+    /// Mastery rank shown on the Profile page; zero when not sent.
+    #[serde(default)]
+    pub mastery_rank: u8,
 }
 
 impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
@@ -511,6 +520,7 @@ impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
             sub_job_unlocked: j.sub_job_unlocked,
             job_levels: j.job_levels,
             equip_lock_slots: j.equip_lock_slots,
+            mastery_rank: j.mastery_rank,
         }
     }
 }
