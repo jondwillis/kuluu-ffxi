@@ -1,0 +1,25 @@
+{
+ "date": "2026-12-19",
+ "worker": "implement-08ef-w29",
+ "bead": "kuluu-next-fk50.117",
+ "scope": "Re-trial of textured additive effects after byte-space blend change 4c3d70aa: Cure II self-cast (row kuluu-next-dwfc.4.4) and the lamp residual from 2c0120e6.",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, baseline profile, --skip-agreement, --timing, game 30261102_0, control port 54300, Surveythrr (charid 13, WHM 99)",
+  "kuluu": "worktree implement-08ef-w29 at main 1a9f5bd63, debug build target/debug/kuluu sha256 e6170376e3cc0c01ecc82c74fe1b3e26f67447e28ac43597e51d17243ce57287, --menu-profile baseline, --timing, key-drive 56536, Surveythrn (charid 14, WHM 99)",
+  "server": "xi-trial shared LSB; leases zone:101, zone:245, server:lock (!addtime 1886 then !addtime 0)"
+ },
+ "case_cure_ii": {
+  "row": "Spell effect particles: Cure II swirl rings, violet haze and stars",
+  "inputs": "East Ronfaure, characters 24 yalms apart; reference /ma \"Cure II\" <me>, Kuluu agent cast_magic spell 2 target index 1024; scripts/cast_capture.py --window 6 --no-focus --ref-tap (pyobjc Quartz is missing, so the window raise failed and --no-focus was used); ref 23.8 fps, Kuluu 20.0 fps, 65 of 66 pairs ok",
+  "observation": "0.5 s to 6 s after cast start, 0.5 s steps. Both clients: casting hand sparkles at 0.5 to 2.5 s, then one white ring at the feet (Kuluu also draws a pale column), then two swirling white-violet rings around the body, then a violet flash with white stars and haze. Order, colours and sizes agree. Kuluu stars are slightly larger and whiter and its rings appear about 0.5 s earlier. No clipped, black or darkened additive quads in Kuluu. The Kuluu frames show a flat grey sky and no terrain (camera and ground differ from the reference); that is outside this row.",
+  "result": "matched, unchanged",
+  "frames": "build/implement-08ef-w29/cure2/ref_sheet.png, kuluu_sheet.png, cast_capture.json (local, untracked)"
+ },
+ "case_lamp_residual": {
+  "row": "kuluu-next-fk50.98 lamp additive blending (not re-scored)",
+  "inputs": "!zone 103, !addtime 1886 (Vana 22:12), !exec player:setPos(-112,-1.2,-171.1,128,245) to Lower Jeuno, GetNPCByID(17780881):setAnimation(8) then (9), pair_drive capture",
+  "observation": "Anim 8 and anim 9 frames are identical in both clients: the arched tower window ahead does not change (same as impl-lamp-w31 on 2026-12-05). The lamp did not light in the reference or Kuluu on the shared server, so the lit halo cannot be compared. The static window glass (crop 18x30 at 622,100 of 1280x720) averages 23/24/28 in the reference and 18/18/21 in Kuluu in both anim states; the frame edge is darker navy in Kuluu. The residual still holds but it is a static unlit-mesh difference, not an additive blend.",
+  "follow_up": "Bead opened under kuluu-next-fk50: Lower Jeuno tower window glass darker than reference"
+ },
+ "cleanup": "!addtime 0 sent; both clients stopped with stop_client.py (exited); leases and reservation released."
+}
