@@ -720,11 +720,9 @@
   {
    "family": "chat",
    "scenario": "Zone dialog 7F AC/AB with a zero value (zone 80 Sigil message 12964)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.77",
-   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
-   "reason_class": "needs-fix",
-   "reason": "Case D4. Reference \"... expire on 886/1/1 0:00 (2001, Dec. 31 7:00:00 Earth time).\"; Kuluu \"... expire on  ( Earth time).\".",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json | implement-2660-w2 2026-12-18 live Kuluu check (cc81edcef+4b1e0a5f8, local slot 0, baseline, Surveythrn): zone 80 !messagespecial 12964 789012345 0 0 0 0 -> \"Your current Sigil will expire on 886/1/1 0:00 (2001, Dec. 31 7:00:00 Earth time).\" equals reference case D4. Scored by implement-08ef 2026-12-18 from the kuluu-next-yxn4.77 notes; the row was missed when 08c1864c1 scored D1-D3.",
    "identity": "november"
   },
   {
