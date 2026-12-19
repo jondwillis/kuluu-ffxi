@@ -99,6 +99,9 @@ pub enum SkyCanopyChain {
     Off,
     Blend,
     Add,
+    /// An alpha-blended sky sheet that is not a named canopy, drawn through the
+    /// generator stage table instead (Mount Zhayolm's `ring`, `wlt1`, `bkc1`, `bkc2`).
+    BlendGenerator,
 }
 
 impl FfxiZoneMaterialKey {
@@ -121,6 +124,7 @@ pub const GENERATOR_STAGE_CHAIN_DEF: &str = "FFXI_GENERATOR_STAGE_CHAIN";
 /// Shader defs `specialize` pushes for [`FfxiZoneMaterialKey::sky_canopy`].
 pub const SKY_CANOPY_CHAIN_DEF: &str = "FFXI_SKY_CANOPY_CHAIN";
 pub const SKY_CANOPY_ADD_DEF: &str = "FFXI_SKY_CANOPY_ADD";
+pub const SKY_SHEET_GENERATOR_DEF: &str = "FFXI_SKY_SHEET_GENERATOR";
 /// Shader def for [`FfxiZoneMaterialKey::vertex_blend`], on both vertex stages.
 pub const VERTEX_BLEND_DEF: &str = "FFXI_VERTEX_BLEND";
 
@@ -626,8 +630,12 @@ impl Material for FfxiZoneMaterial {
         if rk.sky_canopy != SkyCanopyChain::Off {
             if let Ok(fragment) = descriptor.fragment_mut() {
                 fragment.shader_defs.push(SKY_CANOPY_CHAIN_DEF.into());
-                if rk.sky_canopy == SkyCanopyChain::Add {
-                    fragment.shader_defs.push(SKY_CANOPY_ADD_DEF.into());
+                match rk.sky_canopy {
+                    SkyCanopyChain::Add => fragment.shader_defs.push(SKY_CANOPY_ADD_DEF.into()),
+                    SkyCanopyChain::BlendGenerator => {
+                        fragment.shader_defs.push(SKY_SHEET_GENERATOR_DEF.into())
+                    }
+                    SkyCanopyChain::Off | SkyCanopyChain::Blend => {}
                 }
             }
         }

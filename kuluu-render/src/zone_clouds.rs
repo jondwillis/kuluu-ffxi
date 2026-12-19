@@ -98,8 +98,8 @@ struct CloudLayer {
     /// The weat/<type> container this layer came from. Its alpha follows that
     /// container's share of the [`WeatherTransition`].
     set: WeatherTypeId,
-    // FFXI-space base offset added camera-relative (cld1 [0,0,0] / cld2 [0,30,0]).
-    base_position: Vec3,
+    /// The authored placement that [`layer_placement`] pushes out each frame.
+    placement: CloudPlacement,
     /// The generator's initial colour alpha, which the reference keeps as the
     /// TEXTUREFACTOR alpha all day (`clod` 0x4E).
     tfactor_alpha: f32,
@@ -115,8 +115,7 @@ struct CloudLayer {
 struct CloudLayerBuild {
     mesh: Handle<Mesh>,
     material: Handle<FfxiZoneMaterial>,
-    base_position: Vec3,
-    scale: Vec3,
+    placement: CloudPlacement,
     tfactor_alpha: f32,
     uv_scroll: Vec2,
     tracks: CloudColorTracks,
@@ -331,14 +330,27 @@ fn build_cloud_layers(
                     .find(|c| c.chunk.kind == ChunkKind::Img as u8)
             })
             .and_then(&mut texture_of);
-        let material = materials.add(cloud_material(texture, def.fog_enabled, stages.blend));
+        let material = materials.add(cloud_material(
+            texture,
+            def.fog_enabled,
+            stages.blend,
+            CLOUD_CANOPY_GENERATOR_NAMES.contains(&c.chunk.name),
+        ));
 
-        let (scale, base_position) = layer_placement(&def, half_xz);
+        let placement = CloudPlacement {
+            scale: Vec3::from_array(def.scale),
+            base_position: def_base_to_vec(&def),
+            half_xz,
+            scale_tracks: std::array::from_fn(|axis| {
+                stages.tod_scale_driven[axis]
+                    .then(|| resolve_keyframe(parent, stages.tod_scale_tracks[axis]))
+                    .flatten()
+            }),
+        };
         out.push(CloudLayerBuild {
             mesh: meshes.add(mesh),
             material,
-            base_position,
-            scale,
+            placement,
             tfactor_alpha: stages.init_color[3],
             uv_scroll: Vec2::from_array(def.uv_scroll),
             tracks: resolve_color_tracks(parent, &def, stages.init_color),
@@ -355,21 +367,45 @@ fn def_base_to_vec(def: &CloudGeneratorDef) -> Vec3 {
     )
 }
 
+/// A sky sheet's authored placement: the 0x0F scale, the base offset and the mesh's
+/// half width. An axis with an armed time-of-day scale track (0x64..0x66 with 0x40..0x42)
+/// takes the track's value in place of the authored scale. The reference draws Mount
+/// Zhayolm's `ring` with its world Y scale equal to `tmpy` at 18:04, 19:23 and 20:09.
+#[derive(Clone)]
+struct CloudPlacement {
+    scale: Vec3,
+    base_position: Vec3,
+    half_xz: f32,
+    scale_tracks: [Option<KeyFrameTrack>; 3],
+}
+
+impl CloudPlacement {
+    // Returns (scale, base offset) at a Vana'diel day fraction.
+    fn at(&self, day_fraction: f32) -> (Vec3, Vec3) {
+        let mut scale = self.scale;
+        for (axis, track) in self.scale_tracks.iter().enumerate() {
+            if let Some(track) = track {
+                scale[axis] = track.sample(day_fraction);
+            }
+        }
+        layer_placement(scale, self.base_position, self.half_xz)
+    }
+}
+
 // Camera-follow cloud canopies sit on the camera, so their rim (half_xz * authored
 // 0x0F scale) is pushed out to at least CLOUD_MIN_RIM so distant terrain stays nearer and
 // depth-occludes them. The base offset grows by the same factor: the layer then scales about
 // the camera, and every part of it keeps the elevation the authored placement gives it.
 // Selbina's fine cld2 sits 40 below the camera; an unscaled offset lifted it ~4 degrees.
 // Returns (scale, base offset).
-fn layer_placement(def: &CloudGeneratorDef, half_xz: f32) -> (Vec3, Vec3) {
-    let authored = Vec3::from_array(def.scale);
+fn layer_placement(authored: Vec3, base_position: Vec3, half_xz: f32) -> (Vec3, Vec3) {
     let rim = half_xz * authored.x.max(authored.z);
     let factor = if rim > 1.0 {
         (CLOUD_MIN_RIM / rim).max(1.0)
     } else {
         1.0
     };
-    (authored * factor, def_base_to_vec(def) * factor)
+    (authored * factor, base_position * factor)
 }
 
 fn id_str(id: [u8; 4]) -> String {
@@ -382,17 +418,24 @@ fn id_str(id: [u8; 4]) -> String {
 }
 
 // The canopy runs unlit through the MMB stage table with the ToD tint as its
-// TEXTUREFACTOR, blended as its generator says. The reference draws the fogged
+// TEXTUREFACTOR, blended as its generator says. An alpha-blended sheet that is not a
+// named canopy takes the generator stage table instead. The reference draws the fogged
 // layer before the unfogged one, so the fogged layer sorts a half step farther.
 fn cloud_material(
     texture: Option<Handle<Image>>,
     fog_enabled: bool,
     blend: ParticleBlend,
+    named_canopy: bool,
 ) -> FfxiZoneMaterial {
     let has_texture = if texture.is_some() { 1.0 } else { 0.0 };
     let (alpha_mode, sky_canopy) = match blend {
         ParticleBlend::Additive => (AlphaMode::Add, SkyCanopyChain::Add),
-        ParticleBlend::Blend | ParticleBlend::Subtract => (AlphaMode::Blend, SkyCanopyChain::Blend),
+        ParticleBlend::Blend | ParticleBlend::Subtract if named_canopy => {
+            (AlphaMode::Blend, SkyCanopyChain::Blend)
+        }
+        ParticleBlend::Blend | ParticleBlend::Subtract => {
+            (AlphaMode::Blend, SkyCanopyChain::BlendGenerator)
+        }
     };
     let sort_depth = if fog_enabled {
         crate::skybox::SKY_SORT_DEPTH_FOGGED_CLOUDS
@@ -536,20 +579,21 @@ fn spawn_cloud_layers(
     layers
         .into_iter()
         .map(|layer| {
+            let (scale, _) = layer.placement.at(0.0);
             commands
                 .spawn((
                     InGameEntity,
                     CloudMesh,
                     CloudLayer {
                         set,
-                        base_position: layer.base_position,
+                        placement: layer.placement,
                         tfactor_alpha: layer.tfactor_alpha,
                         uv_scroll: layer.uv_scroll,
                         tracks: layer.tracks,
                     },
                     Mesh3d(layer.mesh),
                     MeshMaterial3d(layer.material),
-                    Transform::from_rotation(ffxi_to_bevy_basis()).with_scale(layer.scale),
+                    Transform::from_rotation(ffxi_to_bevy_basis()).with_scale(scale),
                     Visibility::Inherited,
                     bevy::light::NotShadowCaster,
                     bevy::light::NotShadowReceiver,
@@ -591,8 +635,10 @@ fn drive_zone_clouds(
     let weights = state.set_weights(&transition);
 
     for (mut xf, layer, mat) in &mut clouds {
+        let (scale, base_position) = layer.placement.at(day_fraction);
         xf.rotation = basis;
-        xf.translation = cam_pos + basis * layer.base_position;
+        xf.scale = scale;
+        xf.translation = cam_pos + basis * base_position;
 
         // get_mut_untracked: tint/uv flow to the GPU through the persistent
         // buffers in upload_zone_material_buffers; marking the asset Modified
@@ -856,7 +902,7 @@ mod tests {
     fn canopy_material_sorts_at_the_sky_depth_not_on_the_camera() {
         use bevy::pbr::Material;
         assert_eq!(
-            cloud_material(None, false, ParticleBlend::Blend).depth_bias(),
+            cloud_material(None, false, ParticleBlend::Blend, true).depth_bias(),
             crate::skybox::SKY_SORT_DEPTH_CLOUDS
         );
     }
@@ -868,14 +914,14 @@ mod tests {
     fn canopy_material_carries_the_generator_fog_bit() {
         use crate::ffxi_zone_material::{ZONE_FLAG_FOGGED, ZONE_FLAG_UNFOGGED};
         assert_eq!(
-            cloud_material(None, true, ParticleBlend::Blend)
+            cloud_material(None, true, ParticleBlend::Blend, true)
                 .material_flags
                 .flags
                 .z,
             ZONE_FLAG_FOGGED
         );
         assert_eq!(
-            cloud_material(None, false, ParticleBlend::Blend)
+            cloud_material(None, false, ParticleBlend::Blend, true)
                 .material_flags
                 .flags
                 .z,
@@ -887,20 +933,22 @@ mod tests {
     #[test]
     fn canopy_material_follows_the_generator_blend() {
         use bevy::pbr::Material;
-        let add = cloud_material(None, false, ParticleBlend::Additive);
+        let add = cloud_material(None, false, ParticleBlend::Additive, true);
         assert_eq!(add.alpha_mode(), AlphaMode::Add);
         assert_eq!(add.render_key.sky_canopy, SkyCanopyChain::Add);
-        let blend = cloud_material(None, false, ParticleBlend::Blend);
+        let blend = cloud_material(None, false, ParticleBlend::Blend, true);
         assert_eq!(blend.alpha_mode(), AlphaMode::Blend);
         assert_eq!(blend.render_key.sky_canopy, SkyCanopyChain::Blend);
+        let sheet = cloud_material(None, false, ParticleBlend::Blend, false);
+        assert_eq!(sheet.render_key.sky_canopy, SkyCanopyChain::BlendGenerator);
         assert!(!blend.render_key.generator_stage_chain);
     }
 
     #[test]
     fn the_fogged_canopy_layer_draws_first() {
         use bevy::pbr::Material;
-        let fogged = cloud_material(None, true, ParticleBlend::Blend).depth_bias();
-        let clear = cloud_material(None, false, ParticleBlend::Blend).depth_bias();
+        let fogged = cloud_material(None, true, ParticleBlend::Blend, true).depth_bias();
+        let clear = cloud_material(None, false, ParticleBlend::Blend, true).depth_bias();
         assert!(fogged < clear);
         assert!(fogged > crate::skybox::SKY_SORT_DEPTH_STARS);
     }
@@ -959,7 +1007,11 @@ mod tests {
             fog_enabled: false,
         };
         let half_xz = 39.85;
-        let (scale, base) = layer_placement(&def, half_xz);
+        let (scale, base) = layer_placement(
+            Vec3::from_array(def.scale),
+            Vec3::from_array(def.base_position),
+            half_xz,
+        );
         assert!(
             scale.x * half_xz > CLOUD_MIN_RIM - 1.0,
             "the rim is pushed out"
@@ -1002,7 +1054,10 @@ mod tests {
         assert_eq!(set(*b"clod"), Some(false));
     }
 
-    fn real_dat_sky_sheets(zone: u16, want: WeatherTypeId) -> Option<Vec<(String, Vec4)>> {
+    // A sheet's name, its tint at noon, and its time-of-day scale tracks.
+    type SheetSample = (String, Vec4, [Option<KeyFrameTrack>; 3]);
+
+    fn real_dat_sky_sheets(zone: u16, want: WeatherTypeId) -> Option<Vec<SheetSample>> {
         let root = ffxi_dat::archive::open_test_install()?;
         let bytes = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(zone), None)
             .and_then(|id| read_zone_dat(&root, id))?;
@@ -1021,7 +1076,12 @@ mod tests {
                     let def =
                         Generator::parse_cloud_generator(c.chunk.name, c.chunk.data).ok()??;
                     let tracks = resolve_color_tracks(parent, &def, stages.init_color);
-                    Some((id_str(c.chunk.name), tracks.sample(0.5)))
+                    let scale_tracks = std::array::from_fn(|axis| {
+                        stages.tod_scale_driven[axis]
+                            .then(|| resolve_keyframe(parent, stages.tod_scale_tracks[axis]))
+                            .flatten()
+                    });
+                    Some((id_str(c.chunk.name), tracks.sample(0.5), scale_tracks))
                 })
                 .collect(),
         )
@@ -1034,8 +1094,20 @@ mod tests {
         let Some(zhayolm) = real_dat_sky_sheets(61, *b"suny") else {
             return;
         };
-        let names: Vec<&str> = zhayolm.iter().map(|(n, _)| n.as_str()).collect();
+        let names: Vec<&str> = zhayolm.iter().map(|(n, ..)| n.as_str()).collect();
         assert_eq!(names, ["bkc2", "wlt1", "bkc1", "ring"]);
+        // The reference draws `ring` with a world Y scale of 86.68, 60.68 and 62.22 at
+        // 18:04, 19:23 and 20:09; the authored 0x0F Y is 100.
+        let [None, Some(ring_y), None] = &zhayolm[3].2 else {
+            panic!("ring scales only Y by time of day");
+        };
+        for (hour, want) in [(18.0 + 4.0 / 60.0, 86.68), (19.0 + 23.0 / 60.0, 60.68)] {
+            let got = ring_y.sample(hour / 24.0);
+            assert!((got - want).abs() < 1.0, "ring Y at {hour}: {got}");
+        }
+        assert!(zhayolm[..3]
+            .iter()
+            .all(|(_, _, t)| t.iter().all(Option::is_none)));
         let bkc2 = zhayolm[0].1;
         let stored = Vec3::new(4.0, 6.0, 8.0) / 255.0;
         assert!(bkc2.truncate().distance(stored) < 1e-6, "bkc2 tint {bkc2}");
@@ -1046,7 +1118,7 @@ mod tests {
         );
 
         let la_theine = real_dat_sky_sheets(102, *b"suny").expect("La Theine DAT");
-        let names: Vec<&str> = la_theine.iter().map(|(n, _)| n.as_str()).collect();
+        let names: Vec<&str> = la_theine.iter().map(|(n, ..)| n.as_str()).collect();
         assert_eq!(names, ["cld1", "cld2"]);
     }
 
@@ -1148,7 +1220,12 @@ mod tests {
 
         let layer = CloudLayer {
             set: clod,
-            base_position: Vec3::ZERO,
+            placement: CloudPlacement {
+                scale: Vec3::ONE,
+                base_position: Vec3::ZERO,
+                half_xz: 1.0,
+                scale_tracks: [None, None, None],
+            },
             tfactor_alpha: TFACTOR_ALPHA,
             uv_scroll: Vec2::ZERO,
             tracks: CloudColorTracks::default(),
