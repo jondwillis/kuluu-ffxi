@@ -74,6 +74,8 @@ pub mod region_maps;
 pub mod search_comment;
 pub mod search_criteria;
 pub mod speaker_panel;
+#[cfg(test)]
+mod spell_catalog_input_tests;
 pub mod synthesis;
 pub mod tinted_text;
 pub mod widescan_tracking;

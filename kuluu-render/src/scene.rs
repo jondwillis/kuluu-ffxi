@@ -15,6 +15,26 @@ pub use crate::coords::{ffxi_to_bevy, heading_to_quat, mzb_to_bevy};
 pub use crate::nameplate_locator::{NameplateLocator, JOINT_NAMEPLATE_RISE};
 pub use crate::target_state::{LastTalkTarget, Target, TrackedEntities};
 
+#[derive(Resource)]
+pub struct HitboxAssets {
+    pub mesh: Handle<Mesh>,
+    pub material: Handle<StandardMaterial>,
+}
+
+impl HitboxAssets {
+    pub fn new(meshes: &mut Assets<Mesh>, materials: &mut Assets<StandardMaterial>) -> Self {
+        Self {
+            mesh: meshes.add(Cuboid::new(1.0, 1.0, 1.0)),
+            material: materials.add(StandardMaterial {
+                base_color: Color::NONE,
+                alpha_mode: AlphaMode::Blend,
+                unlit: true,
+                ..default()
+            }),
+        }
+    }
+}
+
 #[inline]
 pub fn entity_visual_height(kind: EntityKind) -> f32 {
     match kind {
@@ -316,10 +336,7 @@ pub fn setup_world(
         pet: orb_mesh(0.22, 0.62, &mut meshes),
     });
 
-    commands.insert_resource(crate::picking::HitboxAssets::new(
-        &mut meshes,
-        &mut materials,
-    ));
+    commands.insert_resource(HitboxAssets::new(&mut meshes, &mut materials));
 
     crate::sun_moon::spawn_sun_and_moon(
         &mut commands,

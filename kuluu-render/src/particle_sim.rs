@@ -2,6 +2,7 @@ mod census;
 mod draw_filter;
 mod haze;
 mod ring;
+pub mod rumble_source;
 mod specular;
 mod weighted;
 
@@ -2101,8 +2102,14 @@ fn arm_rumble_effect(
     commands.spawn((
         InGameEntity,
         Transform::from_translation(origin),
-        crate::rumble::RumbleSource::new(envelope, near, far, camera_factor, life_frames)
-            .with_scale_rule(scale, caster),
+        crate::particle_sim::rumble_source::RumbleSource::new(
+            envelope,
+            near,
+            far,
+            camera_factor,
+            life_frames,
+        )
+        .with_scale_rule(scale, caster),
     ));
 }
 
@@ -5363,7 +5370,7 @@ fn draw_distance_alpha(
     cam_pos: Vec3,
 ) -> f32 {
     match (g.def.draw_distance_near, g.def.draw_distance_far) {
-        (Some(near), Some(far)) => crate::rumble::distance_falloff(
+        (Some(near), Some(far)) => crate::particle_sim::rumble_source::distance_falloff(
             cam_pos.distance(world_pos) + draw_distance_radius(g, draw),
             near,
             far,
@@ -11624,7 +11631,7 @@ mod tests {
             return;
         };
         let tree = ffxi_dat::chunk::walk_tree(&bytes);
-        let Some(set) = crate::zone_clouds::find_weat_set(&tree, *b"fine")
+        let Some(set) = ffxi_dat::weather::find_weat_set(&tree, *b"fine")
             .filter(|s| s.dir.chunk.name == *b"fine")
         else {
             eprintln!("skipping: file {BIBIKI_WEATHER} has no weat/fine");
@@ -15971,7 +15978,7 @@ mod tests {
             return;
         };
         let tree = ffxi_dat::chunk::walk_tree(&bytes);
-        let weat = crate::zone_clouds::find_weat_type(&tree, *b"bliz").expect("weat/bliz");
+        let weat = ffxi_dat::weather::find_weat_type(&tree, *b"bliz").expect("weat/bliz");
         let def = weat
             .children
             .iter()
@@ -16046,7 +16053,7 @@ mod tests {
         };
         let tree = ffxi_dat::chunk::walk_tree(&bytes);
         let alpha_at = |tag: [u8; 4], name: [u8; 4], t: f32| {
-            let weat = crate::zone_clouds::find_weat_type(&tree, tag).expect("weat container");
+            let weat = ffxi_dat::weather::find_weat_type(&tree, tag).expect("weat container");
             let def = weat
                 .children
                 .iter()

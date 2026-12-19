@@ -13,6 +13,8 @@ use crate::components::{IsSelf, Nameplate, WorldEntity};
 use crate::input_mode::InputMode;
 use crate::scene::{BakedActor, Target};
 
+pub use crate::scene::HitboxAssets;
+
 #[derive(Resource, Debug, Default, Clone, Copy)]
 pub struct HoveredEntity {
     pub id: Option<u32>,
@@ -120,26 +122,6 @@ fn pick_nameplates(
             .collect::<Vec<_>>();
         if !picks.is_empty() {
             hits.write(PointerHits::new(id.pointer, picks, camera.order as f32));
-        }
-    }
-}
-
-#[derive(Resource)]
-pub struct HitboxAssets {
-    pub mesh: Handle<Mesh>,
-    pub material: Handle<StandardMaterial>,
-}
-
-impl HitboxAssets {
-    pub fn new(meshes: &mut Assets<Mesh>, materials: &mut Assets<StandardMaterial>) -> Self {
-        Self {
-            mesh: meshes.add(Cuboid::new(1.0, 1.0, 1.0)),
-            material: materials.add(StandardMaterial {
-                base_color: Color::NONE,
-                alpha_mode: AlphaMode::Blend,
-                unlit: true,
-                ..default()
-            }),
         }
     }
 }

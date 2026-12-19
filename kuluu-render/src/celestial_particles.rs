@@ -15,7 +15,7 @@ use crate::scheduler_runtime::{parse_action_bytes, parse_action_tree, ActionAsse
 use crate::snapshot::{effective_zone_file_id, SceneState};
 use crate::sun_moon::{moon_phase_frame, vana_day_index, DatCelestials, VanaSky, ZoneCelestial};
 use crate::weather_transition::{WeatherTransition, WeatherTransitionSet};
-use crate::zone_clouds::find_weat_set;
+use ffxi_dat::weather::find_weat_set;
 
 // The reference draws the sun-attached billboards 1000 and the moon-attached ones 900 from the
 // camera (draw-log translations at Selbina, every hour). Riding those spheres keeps each
