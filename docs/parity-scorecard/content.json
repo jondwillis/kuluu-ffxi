@@ -740,12 +740,11 @@
   {
    "family": "content",
    "scenario": "Shami's Trove: Shami's Coffer event 451 (zero params) plays and ends without an error",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.58",
-   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-st-03.png, artifacts/synthetic-provider-ww/ref-st-06-1.png .. ref-st-06-4.png, artifacts/synthetic-provider-ww/nat-st-01.png .. nat-st-04.png, artifacts/synthetic-provider-ww/nat-launch.log (2026-12-01T17:12:46Z event stalled event_id=451 op 0x43 ep 19)",
-   "reason": "synthetic provider (not LSB-produced behaviour): fixture shamis-trove-talk-451-453; chests revealed with server-side !exec setStatus(0). Reference plays event 451 with no visible text and ends it with option 0 (outgoing 0x05B) after about 7.4 s. Kuluu opens the coffer lid, stalls at op 0x43 after about 5.6 s with 'server did not answer', cancels with EVENT_CANCELLED_END_PARA and prints a Cutscene error line.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-st-03.png, artifacts/synthetic-provider-ww/ref-st-06-1.png .. ref-st-06-4.png, artifacts/synthetic-provider-ww/nat-st-01.png .. nat-st-04.png, artifacts/synthetic-provider-ww/nat-launch.log (2026-12-01T17:12:46Z event stalled event_id=451 op 0x43 ep 19); docs/shamis-coffer-451-late-tag-ack-retrial-20261218-yxn4-58.json; docs/trial-goldens/shamis-coffer-451-late-tag-ack-yxn4-58.json (local slot 2, implement-2660-w4 build c6481ffa1, 2026-12-18)",
+   "reason": "Paired re-trial 2026-12-18 on a local overlay server (synthetic provider (not LSB-produced behaviour)): fixture shamis-trove-talk-451-453 with an 8 s busy-wait on Shamis_Coffer.onEventUpdate so the 0x052 ack arrives late. Kuluu held event 451 through the 8 s delay in two talks and closed with exit=ScriptEnded at 9.2 s and 10.1 s after event_start, with no Cutscene error line and no text, as in the stored reference (ends with option 0 after about 7.4 s). The old stall at op 0x43 after about 5.6 s with 'server did not answer' and EVENT_CANCELLED_END_PARA is gone.",
+   "identity": "november"
   },
   {
    "family": "content",
