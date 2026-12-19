@@ -1,0 +1,139 @@
+{
+ "beads": [
+  "kuluu-next-fk50.131",
+  "kuluu-next-fk50.109",
+  "kuluu-next-ray3"
+ ],
+ "date": "2026-12-19",
+ "actor": "implement-08ef-w12",
+ "host": "Mac mini",
+ "label": "local slot 0 synthetic provider, full zones (not LSB-produced behaviour); Surveyref and Surveynat on a fresh local database",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, baseline profile, game 30261102_0, 1280x720, --timing",
+  "kuluu": "worktree implement-08ef-w12 target/debug/kuluu (main plus 8129f0891), menu profile baseline, minimal-ui, 1280x720, --timing"
+ },
+ "method": "pair_drive.py capture (internal capture both sides, skew under 0.65 s). Focal set equal before every frame: reference PageUp until reference_readback --moon focal_px/1.875 is 374, Kuluu PageUp/PageDown until key-drive world_input camera.view_focal is 374 (+-3). Both reference focal and Kuluu focal read back as 374. Reference pitch 0.31 request (achieved 0.3106-0.3147); Kuluu chase pitch -0.31 request (readback -0.315). Server clock stepped with !addtime then both clients relaunched, because a forward clock jump drops both sessions; frames taken with no further jump. Luma is Rec.709 on the 8-bit frame.",
+ "la_theine": {
+  "zone": 102,
+  "pos": "480 69 235",
+  "view": "look-rot 0, facing a hillside; sky is the top-left corner only",
+  "boxes": {
+   "corner": "x 0-0.04 y 0-0.05",
+   "corner_wide": "x 0-0.07 y 0-0.08",
+   "frame": "y 0-0.62 (above the chat window)"
+  },
+  "weather1": {
+   "12:00 (capture 11:42-12:43)": {
+    "corner": 1.008,
+    "corner_wide": 1.034,
+    "frame": 1.047,
+    "frame_12_43": 1.064
+   },
+   "18:03": {
+    "corner": 1.298,
+    "corner_wide": 1.218,
+    "frame": 1.024,
+    "corner_rgb": [
+     1.35,
+     1.31,
+     1.07
+    ]
+   },
+   "00:30": {
+    "corner": 0.68,
+    "corner_wide": 0.709,
+    "frame": 1.014
+   },
+   "05:43": {
+    "corner": 1.709,
+    "corner_wide": 1.726,
+    "frame": 1.196
+   }
+  },
+  "weather2_12:03": {
+   "corner": 0.831,
+   "frame": 1.011
+  },
+  "finding": "No global exposure offset. Whole frame is 1.01-1.06 at 12:00 for both weathers and at 18:00 and 00:30. The sky corner differs by hour: 1.0 at noon, 1.2-1.3 at dusk, 0.7-0.8 at midnight, 1.64-1.73 at dawn (reference corner is neutral grey 50 at 05:43, Kuluu 85). Weather 2 corner 0.83 (reference lighter cloud grey)."
+ },
+ "moon": {
+  "zone": 248,
+  "pos": "46 1.04 -47.5",
+  "view": "west (look-rot 128), pitch 0.31, weather 1",
+  "vana": "1519/5/14 02:56 Waxing Gibbous 79%",
+  "focal": "374 both",
+  "reference_disc": {
+   "bbox_px": [
+    604,
+    667,
+    7,
+    65
+   ],
+   "centre": [
+    635.5,
+    36.0
+   ],
+   "width": 64,
+   "height": 59
+  },
+  "kuluu_disc": {
+   "bbox_px": [
+    612,
+    674,
+    7,
+    66
+   ],
+   "centre": [
+    643.0,
+    36.5
+   ],
+   "width": 63,
+   "height": 60
+  },
+  "result": "Vertical centre differs 0.5 px (was 32-40 px). Disc width ratio 0.984, height ratio 1.017, area ratio 1.000 (was 0.84-0.88). The 7.5 px horizontal offset is the reference yaw residual (camera_view closed loop reports look-rot error 0.018 rad, about 12 px at focal 656)."
+ },
+ "zhayolm": {
+  "zone": 61,
+  "pos": "682 -24 363",
+  "weather": 1,
+  "boxes": "sky y 0-0.15 full width; mid y 0.06-0.12; near-ridge band y 0.12-0.16 (x 0.02-0.45)",
+  "05:00 (capture 05:01-05:15, rot 0, reference pitch 0.2379 clamp, Kuluu 0.237)": {
+   "sky": [
+    1.252,
+    1.23,
+    1.228,
+    1.229,
+    1.232,
+    1.227,
+    1.222
+   ],
+   "mid": 1.262,
+   "near_ridge_band": 1.274,
+   "rgb": [
+    1.26,
+    1.26,
+    1.2
+   ],
+   "note": "six frames 1 s apart, reference flicker small; ratio flat from top to ridge, so it is the whole sky colour, not a horizon band"
+  },
+  "17:00 (capture 17:20-17:53, rot 128, both pitch 0.31 after correcting Kuluu)": {
+   "sky": [
+    1.164,
+    1.15,
+    1.128,
+    1.088
+   ],
+   "rgb_first": [
+    1.11,
+    1.16,
+    1.45
+   ],
+   "note": "ratio falls as the clock passes 17:50; hue differs: reference warm orange-brown (47,39,33), Kuluu grey-violet (52,45,48); Kuluu draws a grey smoke plume the reference does not"
+  }
+ },
+ "not_done": [
+  "Selbina 13:00 near-horizon layer comparison against the reference draw log: needs the patched reference clone (scripts/reference-patches/fog-light-drawlog.patch); not built this run",
+  "MacBookPro readback repeat of one Selbina hour"
+ ],
+ "frames": "build/implement-08ef-w12/frames/ (git-ignored): lt12b lt18 lt00 lt06 lt12w2 moon1 zh05 zh05_s1-6 zh17 zh17p_s1-4, each _ref and _kuluu"
+}

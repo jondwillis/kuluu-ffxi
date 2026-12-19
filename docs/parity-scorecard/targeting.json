@@ -540,13 +540,11 @@
   {
    "family": "targeting",
    "scenario": "Sub-target cursor (/ma \"Cure\" <st>) with the Left and Right arrows and a bound Target cursor Left key",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.68.2",
-   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block target_cursor; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block target_cursor; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded) ; Kuluu check implement-08ef-w11 2026-12-19, commit c77dd41d8 plus the arrows-inert follow-up, local slot 1 on JonathaMini8044.lan, West Ronfaure, observer Surveysixn with Lobbyrone and Lobbykone in a party, two pinned Forest Hares, Compact 2 with T/G/B/M seeded (run-client --keybinds). Reference half: docs/st-cursor-keys-reference-observation-implement-08ef-w9-20261218.md. Kuluu-only trial, no golden.",
    "identity": "november",
-   "reason": "Compact 2 on both, Target Cursor Left bound to U, a second player and an NPC nearby. Reference: the sub-target stays on the other player through U, Left and Right. Kuluu: U does nothing, Left clears the target box, Right moves to A.M.A.N. Liaison (an NPC). So Kuluu's sub-target candidates include NPCs and an empty slot, where the reference kept one player. A bound Target Cursor key had no effect on either client. Kuluu 6d378bec9 (merge c795b474d) check implement-08ef 2026-12-18, local slot 1 on JonathaMini8044.lan, Surveysixn with Surveysevn and Surveysixr, baseline Compact 2: Left and Right now leave the cursor on the caster (no NPC, no empty slot). Not yet scored: the bound U key and the start when a main target is set (Kuluu opens on the caster; the reference start then is unobserved).",
-   "reason_class": "needs-fix",
-   "decision": "Baseline follows the reference: Cure is a player-only spell, so NPC and empty candidates are a Kuluu defect. Reference cycling order with two valid players still needs a fresh trial, recorded on the Bead."
+   "reason": "Reference (w9 doc): arrows leave the cursor; the bound Left key (B) steps through all nearby kinds with no spell filter and never an empty slot. Kuluu: Left, Right, Up and Down arrows left the cursor on the caster; B and M stepped Lobbyrone, Lobbykone, Forest Hare, caster, never an empty slot. Step order for B/M is undecided in the reference and is not scored."
   },
   {
    "family": "targeting",
@@ -623,12 +621,11 @@
   {
    "family": "targeting",
    "scenario": "Sub-target cursor with Target Cursor keys bound to T (up), G (down), B (left) and M (right)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.68.2",
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06 ; Kuluu check implement-08ef-w11 2026-12-19, commit c77dd41d8 plus the arrows-inert follow-up, local slot 1 on JonathaMini8044.lan, West Ronfaure, observer Surveysixn with Lobbyrone and Lobbykone in a party, two pinned Forest Hares, Compact 2 with T/G/B/M seeded (run-client --keybinds). Reference half: docs/st-cursor-keys-reference-observation-implement-08ef-w9-20261218.md. Kuluu-only trial, no golden.",
    "identity": "november",
-   "reason": "Reference: M moved the cursor from the caster to a Forest Hare, a second M and B moved it again to the caster and the other player, T and G and the arrows left it. Kuluu: none of the four bound keys moved the cursor (Forest Hare stayed). Binds were saved on both (rows read [T] [G] [B] [M] after the bind). Kuluu 6d378bec9 check implement-08ef 2026-12-18 (local slot 1, Bastok Mines, binds seeded with run-client --keybinds, caster and two players, NPC Pavvke 14 yalms): cursor caster, M Surveysevn, M Surveysixr, M caster, B Surveysixr, T Surveysevn, G Surveysixr. Bound keys now move the cursor over players only. Still differs: G moves in Kuluu; the reference G changed nothing (rule for G not isolated).",
-   "reason_class": "needs-fix"
+   "reason": "Reference (w9 doc): G and T walk only the party list with wrap, B and M reach players, NPCs and mobs, a set main target is the start. Kuluu: Cure <st> with no target opened on the caster; G walked Lobbyrone, Lobbykone, caster, Lobbyrone; T reversed with wrap; B and M reached a Forest Hare; Tab skipped the caster; Escape kept the main target; with Lobbyrone targeted the cursor opened on Lobbyrone and the party window hand cursor and Target window showed the candidate. Not run live: no-party T/G (unit tested), NPC or mob as main target (/target could not select the Hare; unit tested), B/M step order and Tab order (undecided in the reference)."
   },
   {
    "family": "targeting",

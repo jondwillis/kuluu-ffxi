@@ -248,6 +248,16 @@ pub struct KeyAssignments {
     commands: BTreeMap<String, Option<KeyCode>>,
 }
 
+/// One of the four Target Cursor rows. Up and Down walk the party list;
+/// Left and Right walk every nearby entity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TargetCursorKey {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
 impl KeyAssignments {
     /// Whether every row holds its default.
     pub fn is_default(&self) -> bool {
@@ -279,17 +289,16 @@ impl KeyAssignments {
         self.table(list).get(row.id).copied().unwrap_or(row.default)
     }
 
-    /// Which way a key bound to a Target Cursor row moves a sub-target
-    /// cursor: `Some(false)` for Down and Right, `Some(true)` for Up and Left.
-    /// The reference moved its `<st>` cursor with these bound keys and not with
-    /// the arrows (docs/input-bindings-paired-observations-survey-131d-w277-20261206.json).
-    pub fn target_cursor_reverse(&self, key: &bevy::input::keyboard::Key) -> Option<bool> {
+    /// Which Target Cursor row a bound key holds. The reference moved its
+    /// `<st>` cursor with these keys and not with the arrows
+    /// (docs/st-cursor-keys-reference-observation-implement-08ef-w9-20261218.md).
+    pub fn target_cursor_key(&self, key: &bevy::input::keyboard::Key) -> Option<TargetCursorKey> {
         let code = super::nav_keycode_for(key)?;
         [
-            ("target_cursor_down", false),
-            ("target_cursor_right", false),
-            ("target_cursor_up", true),
-            ("target_cursor_left", true),
+            ("target_cursor_down", TargetCursorKey::Down),
+            ("target_cursor_right", TargetCursorKey::Right),
+            ("target_cursor_up", TargetCursorKey::Up),
+            ("target_cursor_left", TargetCursorKey::Left),
         ]
         .into_iter()
         .find(|(id, _)| {
@@ -298,7 +307,7 @@ impl KeyAssignments {
                 .iter()
                 .any(|row| row.id == *id && self.key(AssignList::Movement, row) == Some(code))
         })
-        .map(|(_, reverse)| reverse)
+        .map(|(_, which)| which)
     }
 
     /// The text a row's key column shows: the key in brackets, or blank
@@ -359,7 +368,7 @@ mod tests {
         let mut table = KeyAssignments::default();
         let m = Key::Character("m".into());
         let b = Key::Character("b".into());
-        assert_eq!(table.target_cursor_reverse(&m), None);
+        assert_eq!(table.target_cursor_key(&m), None);
         let row = |id: &str| {
             AssignList::Movement
                 .all_rows()
@@ -377,8 +386,8 @@ mod tests {
             row("target_cursor_left"),
             KeyCode::KeyB
         ));
-        assert_eq!(table.target_cursor_reverse(&m), Some(false));
-        assert_eq!(table.target_cursor_reverse(&b), Some(true));
+        assert_eq!(table.target_cursor_key(&m), Some(TargetCursorKey::Right));
+        assert_eq!(table.target_cursor_key(&b), Some(TargetCursorKey::Left));
     }
 
     #[test]

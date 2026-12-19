@@ -655,7 +655,8 @@ pub(crate) fn text_input_system(
                     continue;
                 }
                 let item_use = state.item_origin.is_some();
-                if typed_cursor_key(state, &scene_state, &key_assignments, &ev.logical_key) {
+                let keys = (&key_assignments, &*bindings, &events.held);
+                if typed_cursor_key(state, &scene_state, keys, ev) {
                     continue;
                 }
                 if let Some(next) = handle_sub_target_key(
@@ -1894,30 +1895,35 @@ pub(super) fn gather_filtered_sub_targets(
     entities
 }
 
-/// The reference's `/ma ... <st>` cursor opens on the caster and cycles
-/// players and monsters but never NPCs, whatever the spell's NPC bit says.
-fn typed_spell_flags(
-    flags: ffxi_vocab::valid_target::TargetFlags,
-    narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
-) -> ffxi_vocab::valid_target::TargetFlags {
-    use ffxi_vocab::valid_target::TargetFlags;
-    let keep_npc = narrow.is_some_and(|n| n.contains(TargetFlags::NPC));
-    let npc = if keep_npc { 0 } else { TargetFlags::NPC };
-    TargetFlags((flags.0 | TargetFlags::SELF) & !npc)
-}
+/// A typed `/ma ... <st>` cursor takes every kind of nearby entity: the
+/// reference applied no spell valid-target filter to it.
+const TYPED_ST_KINDS: u16 = ffxi_vocab::valid_target::TargetFlags::SELF
+    | ffxi_vocab::valid_target::TargetFlags::PLAYER
+    | ffxi_vocab::valid_target::TargetFlags::PLAYER_PARTY
+    | ffxi_vocab::valid_target::TargetFlags::PLAYER_ALLIANCE
+    | ffxi_vocab::valid_target::TargetFlags::NPC
+    | ffxi_vocab::valid_target::TargetFlags::ENEMY;
 
+/// Opens on the main target when it is set and in reach, else on the caster.
 fn open_typed_spell_sub_target(
     action: kuluu_render::input_mode::SubTargetAction,
     narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
+    current_target: Option<u32>,
     scene: &mut SceneState,
 ) -> Option<InputMode> {
     use kuluu_render::sub_target;
-    let flags = typed_spell_flags(sub_target::action_flags(action), narrow);
+    let flags = ffxi_vocab::valid_target::TargetFlags(TYPED_ST_KINDS);
     let ents = gather_filtered_sub_targets(scene, narrow.map(|n| n.0));
-    let candidate = ents
-        .iter()
-        .find(|e| e.is_self && sub_target::entity_valid(flags, e))
-        .map(|e| e.id)
+    let candidate = current_target
+        .filter(|id| {
+            ents.iter()
+                .any(|e| e.id == *id && sub_target::entity_valid(flags, e))
+        })
+        .or_else(|| {
+            ents.iter()
+                .find(|e| e.is_self && sub_target::entity_valid(flags, e))
+                .map(|e| e.id)
+        })
         .or_else(|| sub_target::initial_candidate(flags, None, &ents));
     let Some(candidate) = candidate else {
         push_system_chat_line(scene, "Unable to see any qualified targets.".into());
@@ -1930,40 +1936,108 @@ fn open_typed_spell_sub_target(
     Some(InputMode::SubTarget(st))
 }
 
-/// Steps a typed spell cursor when `key` is a bound Target Cursor key.
-/// Returns whether the key was consumed.
+/// Next or previous id in the party list, wrapping. A cursor off the list
+/// steps from the caster. With no party the cursor returns to the caster.
+fn party_list_step(party: &[u32], self_id: u32, from: Option<u32>, reverse: bool) -> Option<u32> {
+    if party.len() < 2 || !party.contains(&self_id) {
+        return Some(self_id);
+    }
+    let at = from
+        .and_then(|id| party.iter().position(|p| *p == id))
+        .or_else(|| party.iter().position(|p| *p == self_id))?;
+    let n = party.len();
+    let next = if reverse {
+        (at + n - 1) % n
+    } else {
+        (at + 1) % n
+    };
+    Some(party[next])
+}
+
+/// Party-list ids of the caster's own party, in list order, that are in reach.
+fn typed_party_ids(
+    scene: &SceneState,
+    ents: &[kuluu_render::sub_target::SubTargetEntity],
+) -> Vec<u32> {
+    let snap = &scene.snapshot;
+    let own = snap
+        .party
+        .iter()
+        .find(|m| Some(m.id) == snap.self_char_id)
+        .map_or(0, |m| m.party_no);
+    snap.party
+        .iter()
+        .filter(|m| m.party_no == own && ents.iter().any(|e| e.id == m.id && !e.is_dead))
+        .map(|m| m.id)
+        .collect()
+}
+
+/// The key bindings and held keys a typed spell cursor reads.
+type TypedCursorInputs<'a, 'w> = (
+    &'a Option<Res<'w, KeybindsStateRes>>,
+    &'a Bindings,
+    &'a Option<Res<'w, ButtonInput<KeyCode>>>,
+);
+
+/// Steps a typed spell cursor for one key. Bound Target Cursor Up/Down keys
+/// walk the party list, bound Left/Right keys walk all nearby entities, and
+/// Tab walks the Tab ring without the caster. Returns whether the key was
+/// consumed.
 fn typed_cursor_key(
     state: &mut kuluu_render::input_mode::SubTargetState,
     scene: &SceneState,
-    key_assignments: &Option<Res<KeybindsStateRes>>,
-    key: &Key,
+    (key_assignments, bindings, held): TypedCursorInputs,
+    ev: &KeyboardInput,
 ) -> bool {
+    let key = &ev.logical_key;
     if !state.typed_spell {
         return false;
     }
-    let reverse = key_assignments
+    let bound = key_assignments
         .as_deref()
-        .and_then(|k| k.persisted.assignments.target_cursor_reverse(key));
-    let Some(reverse) = reverse else {
+        .and_then(|k| k.persisted.assignments.target_cursor_key(key));
+    let which = bound;
+    let tab = bindings.matches_logical(Action::CycleTarget, key);
+    if which.is_none() && !tab {
         return false;
-    };
-    step_typed_spell_cursor(state, scene, reverse);
+    }
+    let shift = held
+        .as_ref()
+        .is_some_and(|h| h.pressed(KeyCode::ShiftLeft) || h.pressed(KeyCode::ShiftRight));
+    step_typed_spell_cursor(state, scene, which, shift);
     true
 }
 
-/// One bound Target Cursor key press on a typed spell cursor. An empty pool
-/// leaves the cursor where it is.
+/// One cursor step. `which` is `None` for Tab; `shift` reverses Tab.
 fn step_typed_spell_cursor(
     state: &mut kuluu_render::input_mode::SubTargetState,
     scene: &SceneState,
-    reverse: bool,
+    which: Option<kuluu_render::keybinds::TargetCursorKey>,
+    shift: bool,
 ) {
+    use kuluu_render::keybinds::TargetCursorKey as K;
     let flags = ffxi_vocab::valid_target::TargetFlags(state.flags);
-    let ents = gather_filtered_sub_targets(scene, state.candidate_filter);
-    if let Some(next) =
-        kuluu_render::sub_target::cycle_candidate(flags, state.candidate, &ents, reverse)
-    {
-        state.candidate = Some(next);
+    let mut ents = gather_filtered_sub_targets(scene, state.candidate_filter);
+    state.pending_switch = None;
+    state.pending_since = None;
+    let next = match which {
+        Some(K::Up | K::Down) => scene.snapshot.self_char_id.and_then(|self_id| {
+            let party = typed_party_ids(scene, &ents);
+            party_list_step(&party, self_id, state.candidate, which == Some(K::Up))
+        }),
+        Some(K::Left | K::Right) => kuluu_render::sub_target::cycle_candidate(
+            flags,
+            state.candidate,
+            &ents,
+            which == Some(K::Left),
+        ),
+        None => {
+            ents.retain(|e| !e.is_self);
+            kuluu_render::sub_target::cycle_candidate(flags, state.candidate, &ents, shift)
+        }
+    };
+    if next.is_some() {
+        state.candidate = next;
     }
 }
 
@@ -1976,7 +2050,7 @@ fn open_slash_sub_target(
     can_fish: bool,
 ) -> Option<InputMode> {
     if matches!(action, kuluu_render::input_mode::SubTargetAction::Spell(_)) {
-        return open_typed_spell_sub_target(action, narrow, scene);
+        return open_typed_spell_sub_target(action, narrow, current_target, scene);
     }
     let mut pick =
         open_sub_target_narrowed(action, narrow, current_target, scene, InputMode::World)?;
@@ -2058,8 +2132,8 @@ fn handle_sub_target_key(
         }
     }
 
-    // A typed spell cursor ignores the arrows; its Target Cursor keys are
-    // handled before this function.
+    // A typed spell cursor ignores the arrows (they turn the camera in the
+    // reference under Compact 2); typed_cursor_key took its other keys.
     let arrows = !state.typed_spell;
     let forward = bindings.matches_logical(Action::CycleTarget, key)
         || (arrows
@@ -4614,48 +4688,128 @@ mod sub_target_pick_tests {
         s
     }
 
-    #[test]
-    fn a_typed_cure_cursor_opens_on_the_caster_and_skips_npcs() {
-        let mut scene = battle_scene();
-        scene
-            .snapshot
-            .entities
-            .push(ent(0x0100_0100, EntityKind::Npc, 2.0));
+    const NPC_ID: u32 = 0x0100_0100;
+    const MEMBER3_ID: u32 = 0x0100_0003;
+
+    fn typed_open(
+        scene: &mut SceneState,
+        target: Option<u32>,
+    ) -> kuluu_render::input_mode::SubTargetState {
         let cure = ffxi_vocab::spell_names::id_for("Cure").unwrap();
-        let Some(InputMode::SubTarget(mut st)) = open_slash_sub_target(
+        let Some(InputMode::SubTarget(st)) = open_slash_sub_target(
             SubTargetAction::Spell(cure),
             None,
-            None,
-            &mut scene,
+            target,
+            scene,
             None,
             false,
         ) else {
             panic!("Cure <st> must open the cursor");
         };
-        assert_eq!(st.candidate, Some(SELF_ID));
         assert!(st.typed_spell);
-        for _ in 0..8 {
-            step_typed_spell_cursor(&mut st, &scene, false);
-            assert!(st.candidate.is_some());
-            assert_ne!(st.candidate, Some(0x0100_0100), "NPCs never join the cycle");
+        st
+    }
+
+    /// A party of three (caster, PARTY_ID, MEMBER3_ID) with an NPC and mobs near.
+    fn party_scene() -> SceneState {
+        let mut scene = battle_scene();
+        scene
+            .snapshot
+            .entities
+            .push(ent(NPC_ID, EntityKind::Npc, 2.0));
+        scene
+            .snapshot
+            .entities
+            .push(ent(MEMBER3_ID, EntityKind::Pc, 4.0));
+        scene.snapshot.party = vec![
+            party_member(SELF_ID),
+            party_member(PARTY_ID),
+            party_member(MEMBER3_ID),
+        ];
+        scene
+    }
+
+    #[test]
+    fn a_typed_cursor_opens_on_the_caster_with_no_target() {
+        let mut scene = party_scene();
+        assert_eq!(typed_open(&mut scene, None).candidate, Some(SELF_ID));
+    }
+
+    #[test]
+    fn a_typed_cursor_opens_on_the_main_target_of_any_kind() {
+        let mut scene = party_scene();
+        for id in [PARTY_ID, NPC_ID, MOB_ID] {
+            assert_eq!(typed_open(&mut scene, Some(id)).candidate, Some(id));
         }
     }
 
     #[test]
-    fn a_typed_dia_cursor_still_opens_on_the_caster() {
-        let mut scene = battle_scene();
-        let dia = ffxi_vocab::spell_names::id_for("Dia").unwrap();
-        let Some(InputMode::SubTarget(st)) = open_slash_sub_target(
-            SubTargetAction::Spell(dia),
-            None,
-            None,
-            &mut scene,
-            None,
-            false,
-        ) else {
-            panic!("Dia <st> must open the cursor");
+    fn up_and_down_walk_only_the_party_list_with_wrap() {
+        use kuluu_render::keybinds::TargetCursorKey::{Down, Up};
+        let mut scene = party_scene();
+        let mut st = typed_open(&mut scene, None);
+        let walk = |st: &mut kuluu_render::input_mode::SubTargetState, k| {
+            step_typed_spell_cursor(st, &scene, Some(k), false);
+            st.candidate
         };
+        assert_eq!(walk(&mut st, Down), Some(PARTY_ID));
+        assert_eq!(walk(&mut st, Down), Some(MEMBER3_ID));
+        assert_eq!(walk(&mut st, Down), Some(SELF_ID));
+        assert_eq!(walk(&mut st, Up), Some(MEMBER3_ID));
+        assert_eq!(walk(&mut st, Up), Some(PARTY_ID));
+    }
+
+    #[test]
+    fn up_and_down_without_a_party_return_to_the_caster() {
+        use kuluu_render::keybinds::TargetCursorKey::{Down, Up};
+        let mut scene = battle_scene();
+        scene.snapshot.party.clear();
+        let mut st = typed_open(&mut scene, None);
+        step_typed_spell_cursor(&mut st, &scene, Some(Down), false);
         assert_eq!(st.candidate, Some(SELF_ID));
+        st.candidate = Some(MOB_ID);
+        step_typed_spell_cursor(&mut st, &scene, Some(Up), false);
+        assert_eq!(st.candidate, Some(SELF_ID));
+    }
+
+    #[test]
+    fn left_and_right_reach_npcs_and_mobs_and_never_an_empty_slot() {
+        use kuluu_render::keybinds::TargetCursorKey::Right;
+        let mut scene = party_scene();
+        let mut st = typed_open(&mut scene, None);
+        let mut seen = std::collections::HashSet::new();
+        for _ in 0..20 {
+            step_typed_spell_cursor(&mut st, &scene, Some(Right), false);
+            let id = st.candidate.expect("never an empty slot");
+            assert!(scene.snapshot.entities.iter().any(|e| e.id == id));
+            seen.insert(id);
+        }
+        assert!(seen.contains(&NPC_ID));
+        assert!(seen.contains(&MOB_ID));
+        assert!(seen.contains(&PARTY_ID));
+    }
+
+    #[test]
+    fn tab_cycles_the_ring_without_the_caster() {
+        let mut scene = party_scene();
+        let mut st = typed_open(&mut scene, None);
+        for shift in [false, true] {
+            for _ in 0..20 {
+                step_typed_spell_cursor(&mut st, &scene, None, shift);
+                assert_ne!(st.candidate, Some(SELF_ID));
+                assert!(st.candidate.is_some());
+            }
+        }
+    }
+
+    #[test]
+    fn party_list_step_wraps_and_falls_back_to_the_caster() {
+        let party = [1, 2, 3];
+        assert_eq!(party_list_step(&party, 1, Some(3), false), Some(1));
+        assert_eq!(party_list_step(&party, 1, Some(1), true), Some(3));
+        assert_eq!(party_list_step(&party, 1, Some(99), false), Some(2));
+        assert_eq!(party_list_step(&[1], 1, Some(9), false), Some(1));
+        assert_eq!(party_list_step(&[], 1, None, true), Some(1));
     }
 
     #[test]

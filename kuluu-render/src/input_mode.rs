@@ -129,8 +129,9 @@ pub struct SubTargetState {
     pub flags: u16,
     pub candidate_filter: Option<u16>,
 
-    /// A typed `/ma ... <st>` line opened this pick. The reference moved that
-    /// cursor with bound Target Cursor keys and Tab, never with the arrows.
+    /// A typed `/ma ... <st>` line opened this pick. Up and Down walk the
+    /// party list, Left and Right every nearby entity, and Tab the world ring
+    /// without the caster.
     pub typed_spell: bool,
 
     /// Entity currently under the sub-target cursor. None when no valid
