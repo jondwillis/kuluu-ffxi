@@ -422,7 +422,7 @@ pub fn dispatch_look_driven_models(
     dat_root: Res<crate::dat_root::SharedDatRoot>,
     departures: Option<Res<crate::mount_departure::MountDepartures>>,
     mut in_flight: Option<ResMut<crate::ffxi_actor_render::ActorLoadInFlight>>,
-    global_dir: Option<Res<crate::scheduler_runtime::GlobalEffectDir>>,
+    global_dir: Option<Res<crate::action_assets::GlobalEffectDir>>,
 ) {
     let Some(zone_id) = state.snapshot.zone_id else {
         return;

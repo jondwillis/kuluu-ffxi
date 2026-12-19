@@ -11,6 +11,7 @@
   "windows": {"package": "kuluu-render-windows", "may_use": ["core", "ui"]}
  },
  "modules": {
+  "action_assets": "gfx",
   "actor_arrival": "actors",
   "actor_attachment_release": "effects",
   "actor_diag": "actors",
@@ -102,7 +103,7 @@
   "look_resolver": "actors",
   "melee_swing": "actors",
   "menu_nav": "ui",
-  "mesh_link": "effects",
+  "mesh_link": "gfx",
   "minimap": "windows",
   "model_slot_visibility": "actors",
   "mog_gardening_view": "windows",

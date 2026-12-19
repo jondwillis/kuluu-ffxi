@@ -34,7 +34,7 @@ use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
 use ffxi_dat::texture::DecodedTexture;
 use ffxi_dat::ChunkKind;
 
-use crate::scheduler_runtime::{mmb_sprite_mesh, ActionAssets, MmbSpriteMesh};
+use crate::action_assets::{mmb_sprite_mesh, ActionAssets, MmbSpriteMesh};
 
 /// The DAT 0 top folder that step 3 searches.
 pub const GLOBAL_TOP_FOLDER: [u8; 4] = *b"syst";
@@ -766,7 +766,7 @@ fn link_sprite_sheet(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::scheduler_runtime::{parse_action_bytes, parse_action_tree, EffectFileLoad};
+    use crate::action_assets::{parse_action_bytes, parse_action_tree, EffectFileLoad};
 
     const GENERATOR: u8 = ChunkKind::Generator as u8;
     const FOLDER: u8 = ChunkKind::Rmp as u8;
@@ -968,7 +968,7 @@ mod tests {
             std::fs::read(loc.path_under(&root)).ok()
         };
         let zone = DatResourceTree::new(read(file_id)?);
-        let global_bytes = read(crate::scheduler_runtime::GLOBAL_EFFECT_DIR_FILE_ID)?;
+        let global_bytes = read(crate::action_assets::GLOBAL_EFFECT_DIR_FILE_ID)?;
         let (_s, mut global_assets, _c) = parse_action_bytes(&global_bytes);
         global_assets.apply_d3m_load_context(EffectFileLoad::OutsideZoneLoad);
         Some(RealDat {

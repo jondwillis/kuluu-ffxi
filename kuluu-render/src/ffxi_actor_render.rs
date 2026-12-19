@@ -327,7 +327,7 @@ pub struct LoadedActor {
 
     // Particle generators + their sprite meshes/textures embedded in the actor
     // DAT; auto-run generators (research/xim Actor.kt startAutoRunParticles) start at spawn.
-    action_assets: Arc<crate::scheduler_runtime::ActionAssets>,
+    action_assets: Arc<crate::action_assets::ActionAssets>,
 
     /// Motion chunks present in this model's DAT walk whose parse yielded no usable frames
     /// (zero key frame sets or zero frames). Kept out of `animations`'s usability, not out of
@@ -439,8 +439,8 @@ fn model_dat_label(root: &DatRoot, file_id: u32) -> String {
 // in the FACE model DAT. Only Sep and Generator chunks are collected; the Img/D3M/MMB decode
 // that `parse_action_bytes` also does is the actor loader's expensive tail and is not needed to
 // turn a stage id into an se_id (ffxi_dat::action::resolve_stage_to_se).
-fn collect_sound_assets(dirs: &[&[ResourceDir]]) -> crate::scheduler_runtime::ActionAssets {
-    let mut assets = crate::scheduler_runtime::ActionAssets::default();
+fn collect_sound_assets(dirs: &[&[ResourceDir]]) -> crate::action_assets::ActionAssets {
+    let mut assets = crate::action_assets::ActionAssets::default();
     for dir in dirs.iter().flat_map(|d| d.iter()) {
         for c in ffxi_dat::chunk::walk(dir.bytes()).flatten() {
             match ffxi_dat::kind::ChunkKind::from_u8(c.kind) {
@@ -1803,7 +1803,7 @@ pub struct FfxiRenderActor {
     battle_clips: Arc<Vec<SkeletonAnimation>>,
 
     routines: Arc<HashMap<DatId, Scheduler>>,
-    action_assets: Arc<crate::scheduler_runtime::ActionAssets>,
+    action_assets: Arc<crate::action_assets::ActionAssets>,
     rejected_clips: Vec<DatId>,
     rejected_routines: Vec<ffxi_dat::resource_dir::RejectedRoutine>,
     model_dat: String,
@@ -2200,7 +2200,7 @@ impl FfxiRenderActor {
     // does not hold it: a PC's grunt SEPs ship in the FACE model DAT and the weapon's swing
     // whoosh in the equipped weapon's DAT (research/xim EffectRoutineInstance.kt searchAssociatedDir
     // searchAssociatedDir over `actor.getAllAnimationDirectories()`).
-    pub(crate) fn action_assets(&self) -> &crate::scheduler_runtime::ActionAssets {
+    pub(crate) fn action_assets(&self) -> &crate::action_assets::ActionAssets {
         &self.action_assets
     }
 
@@ -3138,13 +3138,13 @@ fn insert_auto_run_effects(commands: &mut Commands, actor_root: Entity, loaded: 
     if has_auto_run_effects(&loaded.action_assets) {
         commands
             .entity(actor_root)
-            .insert(crate::particle_sim::ActorAutoRunEffects {
+            .insert(crate::action_assets::ActorAutoRunEffects {
                 assets: Arc::clone(&loaded.action_assets),
             });
     }
 }
 
-fn has_auto_run_effects(assets: &crate::scheduler_runtime::ActionAssets) -> bool {
+fn has_auto_run_effects(assets: &crate::action_assets::ActionAssets) -> bool {
     assets.particle_defs.values().any(|d| d.auto_run)
         || assets.sound_defs.values().any(|d| d.auto_run)
 }
@@ -8475,7 +8475,7 @@ mod actor_texture_tests {
             animations: Arc::new(Vec::new()),
             battle_clips: Arc::new(Vec::new()),
             routines: Arc::new(HashMap::new()),
-            action_assets: Arc::new(crate::scheduler_runtime::ActionAssets::default()),
+            action_assets: Arc::new(crate::action_assets::ActionAssets::default()),
             rejected_clips: Vec::new(),
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
@@ -8993,7 +8993,7 @@ mod mesh_dedup_tests {
             animations: Arc::new(Vec::new()),
             battle_clips: Arc::new(Vec::new()),
             routines: Arc::new(HashMap::new()),
-            action_assets: Arc::new(crate::scheduler_runtime::ActionAssets::default()),
+            action_assets: Arc::new(crate::action_assets::ActionAssets::default()),
             rejected_clips: Vec::new(),
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
@@ -13934,7 +13934,7 @@ mod pose_resolution_tests {
         let Ok(bytes) = std::fs::read(loc.path_under(&root)) else {
             return;
         };
-        let (schedulers, _, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
+        let (schedulers, _, _) = crate::action_assets::parse_action_bytes(&bytes);
         let routines: HashMap<DatId, Scheduler> = schedulers
             .into_iter()
             .map(|s| (DatId::from_name(&s.name), s))

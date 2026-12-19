@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use ffxi_dat::scheduler::Scheduler;
 
-use crate::scheduler_runtime::ActionAssets;
+use crate::action_assets::ActionAssets;
 
 /// Which hand a weapon routine belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -75,7 +75,7 @@ pub fn hand_routines(bytes: &[u8], hand: WeaponHand) -> Option<HandRoutines> {
     if !has_routine {
         return None;
     }
-    let (schedulers, assets, _cameras) = crate::scheduler_runtime::parse_action_bytes(bytes);
+    let (schedulers, assets, _cameras) = crate::action_assets::parse_action_bytes(bytes);
     Some(HandRoutines {
         schedulers,
         assets: Arc::new(assets),
