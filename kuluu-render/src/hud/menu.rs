@@ -847,7 +847,9 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. } => &[],
         // Drawn by `hud::equip_set`; its owner moves the grid and piece list.
         MenuKind::EquipSetEdit { .. } | MenuKind::EquipSetPiece { .. } => &[],
-        MenuKind::EquipSetConfirm { .. } => DROP_CONFIRM_ENTRIES,
+        MenuKind::EquipSetConfirm { .. } | MenuKind::MacroBookConfirm { .. } => {
+            DROP_CONFIRM_ENTRIES
+        }
         MenuKind::EmoteList => &[],
         MenuKind::GraphicsDlss => &[],
         // The Map screen renders its own bespoke panes; it has no generic list.
@@ -902,7 +904,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. } => "Macro",
         MenuKind::EquipSetEdit { .. } => "Equipment",
         MenuKind::EquipSetPiece { .. } => "Storage Options",
-        MenuKind::EquipSetConfirm { .. } => "Options",
+        MenuKind::EquipSetConfirm { .. } | MenuKind::MacroBookConfirm { .. } => "Options",
         MenuKind::EmoteList => "Emote List",
         MenuKind::GraphicsDlss => "DLSS Config",
         MenuKind::Map => "Map",
@@ -971,7 +973,10 @@ pub(crate) fn generic_menu_suppressed(kind: MenuKind, dynamic: &DynamicMenu) -> 
         // `hud::equip_set` hangs Options and the questions beside the set list.
         || matches!(
             kind,
-            MenuKind::EquipSetOptions { .. } | MenuKind::EquipSetConfirm { .. }
+            MenuKind::EquipSetOptions { .. }
+                | MenuKind::EquipSetConfirm { .. }
+                | MenuKind::MacroBookOptions { .. }
+                | MenuKind::MacroBookConfirm { .. }
         )
         || (dynamic.key_item_window && super::key_item_window::is_key_item_view(kind))
         || dynamic
@@ -1027,6 +1032,7 @@ fn is_root_column(kind: MenuKind) -> bool {
             | MenuKind::Macros
             | MenuKind::MacroBooks { .. }
             | MenuKind::MacroBookOptions { .. }
+            | MenuKind::MacroBookConfirm { .. }
             | MenuKind::EquipSets { .. }
             | MenuKind::EquipSetOptions { .. }
     )
@@ -1889,6 +1895,22 @@ fn retained_equip_set_list(stack: &MenuStack) -> Option<PaneView> {
     })
 }
 
+/// The macro book list stays drawn, without focus, under its Options and
+/// questions.
+fn retained_macro_book_list(stack: &MenuStack) -> Option<PaneView> {
+    if !matches!(
+        stack.current()?.kind,
+        MenuKind::MacroBookOptions { .. } | MenuKind::MacroBookConfirm { .. }
+    ) {
+        return None;
+    }
+    let level = &stack.levels[stack.levels.len().checked_sub(2)?];
+    matches!(level.kind, MenuKind::MacroBooks { .. }).then_some(PaneView {
+        kind: level.kind,
+        cursor: level.cursor,
+    })
+}
+
 fn retained_currency_status(stack: &MenuStack) -> Option<PaneView> {
     if !matches!(stack.current()?.kind, MenuKind::Currencies { .. }) {
         return None;
@@ -1960,6 +1982,7 @@ fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneVi
         .or_else(|| retained_friend_list(stack))
         .or_else(|| retained_config_categories(stack))
         .or_else(|| retained_equip_set_list(stack))
+        .or_else(|| retained_macro_book_list(stack))
         .or_else(|| retained_root_backdrop(stack, dynamic))
 }
 
@@ -1995,6 +2018,7 @@ pub(super) fn update_main_menu(
     dynamic: Res<DynamicMenu>,
     key_item_texts: Option<Res<super::key_item_detail::KeyItemDescriptions>>,
     equip_sets: Option<Res<super::equip_set::EquipmentSets>>,
+    macro_library: Option<Res<crate::hud::macro_bar::MacroLibrary>>,
     mut menu_q: Query<&mut Node, (With<MainMenu>, Without<MainMenuPane>)>,
     mut pane_q: Query<(&mut Node, &mut MenuList), With<MainMenuPane>>,
     mut row_q: Query<&mut ProviderMenuRow>,
@@ -2118,6 +2142,10 @@ pub(super) fn update_main_menu(
                 (view.kind, equip_sets.as_deref())
             {
                 sets.row_label(usize::from(super::macro_menu::list_index(page, list_idx)))
+            } else if let (MenuKind::MacroBooks { page }, Some(library)) =
+                (view.kind, macro_library.as_deref())
+            {
+                library.row_label(super::macro_menu::list_index(page, list_idx))
             } else if view.kind == MenuKind::Root
                 || is_dynamic(view.kind)
                 || matches!(view.kind, MenuKind::Provided { .. })
@@ -2142,7 +2170,13 @@ pub(super) fn update_main_menu(
                             target.as_ref().is_some_and(|t| t.id.is_some()),
                         )
                 }))
-                || super::macro_menu::macro_entry_dimmed(view.kind, &label_owned)
+                || super::macro_menu::macro_entry_dimmed(
+                    view.kind,
+                    &label_owned,
+                    macro_library
+                        .as_deref()
+                        .is_some_and(|library| library.book_clipboard.is_some()),
+                )
                 || (view.kind == MenuKind::Status
                     && super::status_panel::STATUS_ENTRIES
                         .get(list_idx)

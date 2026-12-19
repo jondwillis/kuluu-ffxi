@@ -681,9 +681,16 @@ pub enum MenuKind {
         page: u8,
     },
 
-    /// Inert Options for one zero-based macro book (mcrselop).
+    /// Options for one zero-based macro book (mcrselop).
     MacroBookOptions {
         book: u8,
+    },
+
+    /// Yes/No question on a macro book before Paste or Delete; the cursor is
+    /// 0 Yes, 1 No (survey-8409-c r77, r87).
+    MacroBookConfirm {
+        book: u8,
+        ask: crate::hud::macro_editor::MacroBookAsk,
     },
 
     /// Macro editor grid (mcr1edlo/mcr2edlo) for a zero-based book and set;

@@ -70,10 +70,10 @@ pub fn macro_title(kind: MenuKind) -> Option<&'static str> {
     })
 }
 
-/// Book Paste is drawn dim but the cursor still lands on it. The equipment
-/// set Options window dims Paste only while nothing is copied.
-pub fn macro_entry_dimmed(kind: MenuKind, label: &str) -> bool {
-    matches!(kind, MenuKind::MacroBookOptions { .. }) && label == "Paste"
+/// Book Paste is drawn dim until a book is copied; the cursor still lands on
+/// it.
+pub fn macro_entry_dimmed(kind: MenuKind, label: &str, clipboard: bool) -> bool {
+    matches!(kind, MenuKind::MacroBookOptions { .. }) && label == "Paste" && !clipboard
 }
 
 /// The same list kind on the next or previous page, wrapping.
@@ -105,8 +105,13 @@ fn set_label(set: u8) -> String {
     format!("Set{:03}", set as usize + 1)
 }
 
-/// Settled reference help-bar (title, text) for the macro kinds.
-pub fn macro_help(kind: MenuKind, cursor: usize) -> Option<(String, String)> {
+/// Settled reference help-bar (title, text) for the macro kinds. `library`
+/// supplies the book names; without it the rows show "BookNN".
+pub fn macro_help(
+    kind: MenuKind,
+    cursor: usize,
+    library: Option<&crate::hud::macro_bar::MacroLibrary>,
+) -> Option<(String, String)> {
     let label = macro_entries(kind)
         .and_then(|rows| rows.get(cursor))
         .copied()
@@ -121,10 +126,17 @@ pub fn macro_help(kind: MenuKind, cursor: usize) -> Option<(String, String)> {
                 _ => "",
             },
         ),
-        MenuKind::MacroBooks { page } => Some((
-            label.to_string(),
-            format!("Macro Book (#{})", list_index(page, cursor) as usize + 1),
-        )),
+        MenuKind::MacroBooks { page } => {
+            let book = list_index(page, cursor);
+            let title = match library {
+                Some(lib) => match &lib.naming {
+                    Some((named, text)) if *named == book => text.clone(),
+                    _ => lib.book_name(book),
+                },
+                None => label.to_string(),
+            };
+            Some((title, format!("Macro Book (#{})", usize::from(book) + 1)))
+        }
         MenuKind::EquipSets { page } => Some((
             label.to_string(),
             format!(
@@ -177,7 +189,15 @@ pub fn macro_help(kind: MenuKind, cursor: usize) -> Option<(String, String)> {
                 EquipSetAsk::Delete => 4,
                 EquipSetAsk::UseCurrent => 5,
             };
-            macro_help(MenuKind::EquipSetOptions { set }, row)
+            macro_help(MenuKind::EquipSetOptions { set }, row, library)
+        }
+        MenuKind::MacroBookConfirm { book, ask } => {
+            use super::macro_editor::MacroBookAsk;
+            let row = match ask {
+                MacroBookAsk::Paste => 3,
+                MacroBookAsk::Delete => 4,
+            };
+            macro_help(MenuKind::MacroBookOptions { book }, row, library)
         }
         _ => None,
     }
@@ -279,22 +299,22 @@ mod tests {
     #[test]
     fn help_matches_the_settled_reference_bar() {
         assert_eq!(
-            macro_help(MenuKind::MacroBooks { page: 0 }, 19),
+            macro_help(MenuKind::MacroBooks { page: 0 }, 19, None),
             Some(("Book20".into(), "Macro Book (#20)".into()))
         );
         assert_eq!(
-            macro_help(MenuKind::EquipSets { page: 9 }, 19),
+            macro_help(MenuKind::EquipSets { page: 9 }, 19, None),
             Some(("Set200".into(), "Equipment Set (#200)".into()))
         );
         assert_eq!(
-            macro_help(MenuKind::EquipSetOptions { set: 199 }, 5),
+            macro_help(MenuKind::EquipSetOptions { set: 199 }, 5, None),
             Some((
                 "Set200".into(),
                 "Overwrite this set with the equipment you are currently wearing.".into()
             ))
         );
         assert_eq!(
-            macro_help(MenuKind::Macros, 1),
+            macro_help(MenuKind::Macros, 1, None),
             Some((MACRO_HELP_TITLE.into(), "Edit equipment sets.".into()))
         );
     }

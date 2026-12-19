@@ -177,6 +177,24 @@ pub(super) fn apply_slash_outcome(
             super::equip_sets::equip_set(&chosen, set, scene_state, &wear, echo);
             return SlashApplyReceipt::default();
         }
+        SlashOutcome::MacroPalette { book, set } => {
+            let Some(root) = slash_writers
+                .item_root
+                .as_deref()
+                .and_then(|r| r.0.as_deref())
+            else {
+                return SlashApplyReceipt::default();
+            };
+            let Some(library) = slash_writers.macro_library.as_deref_mut() else {
+                return SlashApplyReceipt::default();
+            };
+            let Some(id) = library.char_id else {
+                return SlashApplyReceipt::default();
+            };
+            let dir = crate::macro_store::user_dir(root.root(), id);
+            crate::macro_store::switch_macro_set(&dir, Some(root), library, scene_state, book, set);
+            return SlashApplyReceipt::default();
+        }
         SlashOutcome::LinkshellMake { slot } => {
             let held = slash_writers
                 .chat_availability
