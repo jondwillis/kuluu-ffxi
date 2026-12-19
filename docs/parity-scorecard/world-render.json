@@ -1889,10 +1889,10 @@
    "family": "world-render",
    "scenario": "Title screen loop: clip start-to-start durations per routine",
    "status": "different",
-   "bead": "kuluu-next-dwfc.5.9",
+   "bead": "kuluu-next-dwfc.5.37",
    "reason_class": "needs-fix",
    "evidence": "artifacts/survey-19ec-tc1/clips.jsonl (sha256 d6a75588..., scripts/reference_title_clips.py, MacBookPro 2026-12-02, pin 4cb22de baseline, game 30261102_0, 1800 s, 3 cycles); Kuluu kuluu::launcher_camera trace from survey-19ec-ts1 2026-12-03 (1500 s title idle, isolated HOME saved profile, mask 0xFFF) recorded in the census gap state",
-   "reason": "Reference mov, ex1 and ex2 clips each last 169.1-169.5 s (uniform), ex3d 220.7 s, ex3e 247.5 s. Kuluu varies per clip: mov7 163 s, ex1c 166.1 s and ex1a 166 s, ex2a 176 s, ex3c 203 s, ex3e 242.3 s. Same-routine deltas ex1c -3.4 s, ex3e -5.2 s, and mixed signs (mov -6.5, ex2a +6.7) show Kuluu derives clip length by another rule, not a constant offset. kuluu-next-dwfc.5.9 owns the title routine timing.",
+   "reason": "Reference mov, ex1 and ex2 clips each last 169.1-169.5 s (uniform), ex3d 220.7 s, ex3e 247.5 s. Kuluu varies per clip: mov7 163 s, ex1c 166.1 s and ex1a 166 s, ex2a 176 s, ex3c 203 s, ex3e 242.3 s. Same-routine deltas ex1c -3.4 s, ex3e -5.2 s, and mixed signs (mov -6.5, ex2a +6.7) show Kuluu derives clip length by another rule, not a constant offset. kuluu-next-dwfc.5.9 owns the title routine timing. Kuluu at 252302bc8 (implement-2660-w33 2026-12-19, after the random-block fix): mov5 179.4 s, ex1b 166.7 s, ex2d 187.4 s, ex3a 167.2 s; still varies. Owner moved to kuluu-next-dwfc.5.37.",
    "identity": "november"
   },
   {
