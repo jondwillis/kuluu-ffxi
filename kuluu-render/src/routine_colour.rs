@@ -17,11 +17,13 @@ use bevy::prelude::*;
 use ffxi_dat::scheduler::StageKind;
 use kuluu_snapshot::EntityKind;
 
-use super::{SchedulerStageEvent, ROUTINE_FPS};
 use crate::components::WorldEntity;
+use crate::defeat_latch::DeadFromAction;
 use crate::entity_table::EntityTable;
 use crate::ffxi_actor_render::FfxiRenderRoot;
+use crate::frame_clock::ROUTINE_FPS;
 use crate::scene::mount_actor_rider;
+use crate::scheduler_runtime::SchedulerStageEvent;
 
 /// The channel value that leaves an actor's colour unchanged.
 const NEUTRAL_CHANNEL: f32 = 128.0;
@@ -85,7 +87,7 @@ pub fn dispatch_routine_colour_stages(
     table: Option<Res<EntityTable>>,
     worlds: Query<(&WorldEntity, Option<&FfxiRenderRoot>)>,
     current: Query<&RoutineActorColour>,
-    latched: Query<(), With<super::DeadFromAction>>,
+    latched: Query<(), With<DeadFromAction>>,
 ) {
     let mut started: HashMap<Entity, RoutineActorColour> = HashMap::new();
     for ev in events.read() {
@@ -125,7 +127,7 @@ fn is_dead(
     table: Option<&EntityTable>,
     world: &WorldEntity,
     root: Option<&FfxiRenderRoot>,
-    latched: &Query<(), With<super::DeadFromAction>>,
+    latched: &Query<(), With<DeadFromAction>>,
 ) -> bool {
     root.is_some_and(|root| latched.contains(root.0)) || table_dead(table, world)
 }
@@ -160,7 +162,7 @@ pub fn clear_revived_routine_colour(
         &WorldEntity,
         Option<&FfxiRenderRoot>,
     )>,
-    latched: Query<(), With<super::DeadFromAction>>,
+    latched: Query<(), With<DeadFromAction>>,
 ) {
     for (wire, task, world, root) in &tasks {
         if task.set_while_dead && !is_dead(table.as_deref(), world, root, &latched) {

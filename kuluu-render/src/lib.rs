@@ -49,6 +49,7 @@ pub mod coords;
 pub mod corpse_fade;
 pub mod cursor;
 pub mod cutscene;
+pub mod cutscene_actor_state;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod cutscene_camera;
 pub mod cutscene_mode;
@@ -66,6 +67,7 @@ pub mod dat_root;
 pub mod dat_vos2;
 pub mod debug_chat;
 pub mod debug_panels;
+pub mod defeat_latch;
 pub mod despawn_sequence;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod distortion_pass;
@@ -117,17 +119,9 @@ pub mod teleport_body;
 pub mod term_filter;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod weapon_effect;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod weapon_routines;
 pub use graphics::settings as graphics_settings;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod actor_attachment_release;
-pub mod afterimage;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod area_effect_indicator;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod camera_shake;
-pub mod elevators;
-pub mod entity_typography;
-pub mod footmark;
 pub mod hud;
 pub mod hud_hide;
 pub mod input_mode;
@@ -138,21 +132,17 @@ pub mod lcg;
 pub mod lens_flare;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod light_clustering;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod list_cursor;
-pub mod local_mount_view_visibility;
 pub mod lock_on;
 pub mod logout_flow;
 /// Retail's gates on an actor's look-at pass and the `0x89` LockLookAt tasks that suppress it.
 pub mod look_at_gates;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod look_resolver;
+pub mod melee_swing;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod mesh_link;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod minimap;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod model_slot_visibility;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod mog_gardening_view;
 #[cfg(not(target_arch = "wasm32"))]
@@ -160,9 +150,7 @@ pub mod mog_layout;
 pub mod mog_layout_view;
 pub mod moon_material;
 pub mod motion_facing;
-pub mod mount_departure;
 pub mod mouse;
-pub mod movement_lock;
 pub mod name_claim;
 pub mod nameplate;
 pub mod nameplate_billboard;
@@ -173,11 +161,6 @@ pub mod nameplate_locator;
 pub mod nameplate_marker;
 pub mod nameplate_overlay;
 pub mod near_camera_fade;
-pub mod npc_arrival_timing;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod npc_presentation_adapter;
-pub mod npc_presentation_motion;
-pub mod original_numeric_art;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod particle_sim;
 pub mod perf_probe;
@@ -188,6 +171,8 @@ pub mod processed_frame_order;
 mod ranged_motion;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod rotation_drives;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod routine_colour;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod rumble;
 pub mod scene;
@@ -208,7 +193,6 @@ pub mod skybox;
 pub mod snapshot;
 pub mod source;
 pub mod source_receipts;
-pub mod spell_catalog;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod sub_area_activation;
 pub mod sub_target;
@@ -220,9 +204,6 @@ pub mod target_ring;
 pub mod target_state;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod target_strobe;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod teleport_body;
-pub mod term_filter;
 pub mod ui_element_atlas;
 pub mod ui_font;
 pub mod ui_layout;
@@ -231,8 +212,6 @@ pub mod vana_time;
 pub mod view_camera;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod water_ripple;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod weapon_effect;
 pub mod weather;
 pub mod weather_fx;
 #[cfg(not(target_arch = "wasm32"))]

@@ -12,7 +12,6 @@ use crate::rotation_drives::{
 };
 #[cfg(not(target_arch = "wasm32"))]
 use crate::scene::BakedActor;
-use crate::snapshot::EVENT_LOG_CAP;
 use bevy::prelude::*;
 use ffxi_actor::actor_state;
 use ffxi_dat::generator::Generator;
@@ -35,7 +34,7 @@ pub mod additional_effect;
 mod control_flow;
 #[cfg(not(target_arch = "wasm32"))]
 mod death;
-pub mod follow_up_swing;
+pub use crate::melee_swing::follow_up_swing;
 mod job_change;
 pub use job_change::JobChangeEffectPlugin;
 #[cfg(test)]
@@ -54,12 +53,12 @@ mod caster_link_tests;
 #[cfg(test)]
 mod model_condition_tests;
 #[cfg(not(target_arch = "wasm32"))]
-mod routine_colour;
+use crate::routine_colour;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod routine_colour_tests;
 mod routine_tasks;
 #[cfg(not(target_arch = "wasm32"))]
-pub use routine_colour::{RoutineActorColour, RoutineColourSystems};
+pub use crate::routine_colour::{RoutineActorColour, RoutineColourSystems};
 pub mod routine_tree;
 mod server_routine;
 #[cfg(not(target_arch = "wasm32"))]
@@ -154,13 +153,21 @@ impl ModelRoutineContext {
 }
 
 pub use crate::components::CutsceneHidden;
+pub use crate::cutscene_actor_state::CutsceneActorState;
 #[cfg(not(target_arch = "wasm32"))]
 pub use crate::dat_root::{
     install_root_from_env, main_dll_for_root, main_dll_from_env, reload_main_dll_for_root,
     ActionMainDll,
 };
+pub use crate::defeat_latch::{settle_dead_from_action, DeadFromAction};
 pub use crate::frame_clock::{RETAIL_FPS, ROUTINE_FPS, SKELETON_FRAME_DIVISOR};
 pub use crate::lcg::{lcg_next, LCG_INCREMENT, LCG_MULTIPLIER, SPLITMIX64_GOLDEN_RATIO};
+pub use crate::melee_swing::{
+    melee_travel_for_event, moving_swing_routine, swing_routine, swing_routine_for,
+    swing_travel_direction, MeleeTravel,
+};
+#[cfg(not(target_arch = "wasm32"))]
+pub use crate::rotation_drives::ActorRotationDrives;
 
 const POST_FINISH_TTL_SECS: f32 = 2.0;
 
@@ -3782,14 +3789,6 @@ pub fn tick_knockbacks(
     }
 }
 
-/// The ActorRotation drive-tasks one entity has running: retail keeps a task per fired stage and ends
-/// it with the routine that spawned it (`crate::rotation_drives`).
-#[cfg(not(target_arch = "wasm32"))]
-#[derive(Component, Default)]
-pub struct ActorRotationDrives {
-    drives: Vec<ActorRotationDrive>,
-}
-
 /// A fired 0xA9/0xAA stage spawns its drive-task, and retail's constructor reads the actor's angle
 /// record at that instant (`FFXiMain.dll retail-2026-09` RVA 0x5FA64..0x5FA8B) rather than starting
 /// from the authored value: a re-fired stage turns from wherever the last turn left the actor.
@@ -3829,7 +3828,7 @@ pub fn spawn_actor_rotation_drives(
             [0.0, live_heading_rad, 0.0],
         );
         match q_drives.get_mut(ev.actor) {
-            Ok(Some(mut held)) => held.drives.push(drive),
+            Ok(Some(mut held)) => held.drives_mut().push(drive),
             // Buffered like the scheduler inserts above: two stages firing at one entity without
             // drives yet merge into a single insert instead of overwriting each other.
             Ok(None) => pending_inserts.entry(ev.actor).or_default().push(drive),
@@ -3839,7 +3838,7 @@ pub fn spawn_actor_rotation_drives(
     for (entity, drives) in std::mem::take(&mut *pending_inserts) {
         commands
             .entity(entity)
-            .insert(ActorRotationDrives { drives });
+            .insert(ActorRotationDrives::new(drives));
     }
 }
 
@@ -4057,13 +4056,14 @@ pub fn tick_actor_rotation_drives(
             .get(entity)
             .map(|scheds| scheds.actor_rotation_intervals_now())
             .unwrap_or_default();
-        held.drives.retain(|drive| open.contains(&drive.stage()));
-        if held.drives.is_empty() {
+        held.drives_mut()
+            .retain(|drive| open.contains(&drive.stage()));
+        if held.drives().is_empty() {
             commands.entity(entity).remove::<ActorRotationDrives>();
             continue;
         }
         let mut heading_rad = None;
-        for drive in &mut held.drives {
+        for drive in held.drives_mut() {
             heading_rad = Some(heading_of(drive.advance(elapsed_frames)));
         }
         let Some(heading_rad) = heading_rad else {
@@ -4737,95 +4737,6 @@ pub fn dispatch_cutscene_motion(
 /// The 0x6C TRANSPAR value that draws an actor opaque.
 const TRANSPAR_OPAQUE: f32 = 128.0;
 
-/// Tracks actors changed by the event VM. At event end, the session snapshot
-/// supplies each actor's retained event pose or its server pose.
-#[derive(Resource, Debug, Default)]
-pub struct CutsceneActorState {
-    touched: std::collections::HashSet<u32>,
-    /// Server ids hidden by a running cutscene's EVENT_HIDE cue; cleared at CutsceneEnded.
-    hidden: std::collections::HashSet<u32>,
-    /// Server ids whose model a running cutscene holds undrawn (the 0x59 case 5
-    /// cue, ffxi-event/src/cue.rs ActorModelHidden); cleared at CutsceneEnded.
-    model_held: std::collections::HashSet<u32>,
-    /// Server ids a running cutscene faded with 0x6C TRANSPAR (the
-    /// crate::ffxi_actor_render::CutsceneTranspar and CutsceneOpacity
-    /// components); cleared at CutsceneEnded.
-    faded: std::collections::HashSet<u32>,
-    /// Event flag bits the running cutscene set, by server id. The session's
-    /// `event_actor_flags` is the readout owner, but its snapshot reaches the
-    /// renderer on a separate channel from the cues. This copy applies the
-    /// ActorFlag cues in stream order, so a placement reads the floor-snap hold
-    /// as of its own opcode. Cleared at CutsceneEnded.
-    event_flags: HashMap<u32, kuluu_snapshot::EventActorFlags>,
-    /// Server ids whose current event walk is an 0x5A spatial move. That handler
-    /// runs no ground query, so its steps keep their height. Cleared at CutsceneEnded.
-    spatial_walk: HashSet<u32>,
-}
-
-impl CutsceneActorState {
-    pub fn is_touched(&self, id: u32) -> bool {
-        self.touched.contains(&id)
-    }
-
-    pub fn touch(&mut self, id: u32) {
-        self.touched.insert(id);
-    }
-
-    pub fn hide(&mut self, id: u32) {
-        self.hidden.insert(id);
-    }
-
-    pub fn unhide(&mut self, id: u32) {
-        self.hidden.remove(&id);
-    }
-
-    pub fn hold_model(&mut self, id: u32, held: bool) {
-        if held {
-            self.model_held.insert(id);
-        } else {
-            self.model_held.remove(&id);
-        }
-    }
-
-    /// Whether the event hide flag or the model hold keeps `id` undrawn.
-    pub fn keeps_hidden(&self, id: u32) -> bool {
-        self.hidden.contains(&id) || self.model_held.contains(&id)
-    }
-
-    pub fn fade(&mut self, id: u32) {
-        self.faded.insert(id);
-    }
-
-    pub fn unfade(&mut self, id: u32) {
-        self.faded.remove(&id);
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.touched.is_empty()
-            && self.hidden.is_empty()
-            && self.model_held.is_empty()
-            && self.faded.is_empty()
-            && self.event_flags.is_empty()
-            && self.spatial_walk.is_empty()
-    }
-
-    /// Apply one ActorFlag cue to the cutscene's flag copy for `id`.
-    pub fn assign_event_flag(&mut self, id: u32, flag: kuluu_snapshot::EventActorFlag, set: bool) {
-        self.event_flags
-            .entry(id)
-            .or_insert_with(|| kuluu_snapshot::EventActorFlags {
-                id,
-                ..Default::default()
-            })
-            .assign(flag, set);
-    }
-
-    /// The flag bits the running cutscene's ActorFlag cues left on `id`, if any.
-    pub fn event_flags_of(&self, id: u32) -> Option<kuluu_snapshot::EventActorFlags> {
-        self.event_flags.get(&id).copied()
-    }
-}
-
 #[cfg(not(target_arch = "wasm32"))]
 /// Hides `entity` while the event hide flag or the model hold applies, and otherwise
 /// leaves Visibility to culling and the entity sync (scene.rs apply_invis_flag_system).
@@ -5035,11 +4946,7 @@ pub fn apply_cutscene_actor_cues(
                 ..
             } => {
                 if let Some(id) = moved(actor) {
-                    if spatial {
-                        state.spatial_walk.insert(id);
-                    } else {
-                        state.spatial_walk.remove(&id);
-                    }
+                    state.set_spatial_walk(id, spatial);
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",
                         id,
@@ -5067,7 +4974,7 @@ pub fn apply_cutscene_actor_cues(
                     continue;
                 };
                 // An 0x5A spatial walk runs no ground query, so its steps keep their height.
-                let translation = if state.spatial_walk.contains(&id) {
+                let translation = if state.is_spatial_walk(id) {
                     event_to_world(x, y, z)
                 } else {
                     placed(&state, id, x, y, z)
@@ -5385,12 +5292,7 @@ pub fn release_cutscene_actors(
             crate::ffxi_actor_render::CutsceneOpacity,
         )>();
     }
-    state.touched.clear();
-    state.hidden.clear();
-    state.model_held.clear();
-    state.faded.clear();
-    state.event_flags.clear();
-    state.spatial_walk.clear();
+    state.clear();
 }
 
 /// At the event end, release every loop-count-0 event motion that no running event routine owns.
@@ -5653,40 +5555,6 @@ pub struct PendingHitReaction {
     pub armed_by: [u8; 4],
 }
 
-// When the result's info bit carries Defeated, retail flips StatusServer on the same frame as the
-// HP packet (.agents/skills/retail-observe/references/2026-09-09-wormwatch-runtime.md "First non-burrow routines"): the victim's death path starts immediately instead of waiting for the next
-// 0x0E to report hp_pct 0. Latched on the render-actor child (the pose pass reads it there); it
-// dies with the model on despawn/zone change, which is when a fresh `init` would run anyway.
-#[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct DeadFromAction {
-    /// Set once the snapshot has caught up (hp_pct 0); the latch is released when the snapshot
-    /// then reports the entity alive again (a Raise), so a revived actor stands back up.
-    pub snapshot_confirmed: bool,
-}
-
-pub fn settle_dead_from_action(
-    state: Res<crate::snapshot::SceneState>,
-    q_world: Query<&crate::components::WorldEntity>,
-    mut q_dead: Query<(Entity, &ChildOf, &mut DeadFromAction)>,
-    mut commands: Commands,
-) {
-    for (child, child_of, mut latch) in &mut q_dead {
-        let Ok(world) = q_world.get(child_of.parent()) else {
-            continue;
-        };
-        let Some(snap) = state.snapshot.entities.iter().find(|e| e.id == world.id) else {
-            continue;
-        };
-        match (snap.hp_pct == Some(0), latch.snapshot_confirmed) {
-            (true, false) => latch.snapshot_confirmed = true,
-            (false, true) => {
-                commands.entity(child).remove::<DeadFromAction>();
-            }
-            _ => {}
-        }
-    }
-}
-
 // ROM/0/0.DAT dam0/daml switch-test field selectors, as carried by CF_FIELD_SELECTOR_OP words.
 pub const HIT_FIELD_RESOLUTION: u32 = 0x28;
 // dam0's sb00..sb09 / cnt0 selector. No record establishes its client input, and the swing
@@ -5793,24 +5661,6 @@ pub fn evaluate_switch(
     out
 }
 
-// research/xim Actor.kt displayAutoAttack: the swing routine is chosen by which limb struck - the
-// standing form of it, which is also what a travelling attacker falls back to when its model does
-// not carry the direction-of-travel variant `moving_swing_routine` names. No attacker-side crit
-// swing exists on purpose: LSB flags the crit only in the VICTIM's result block
-// (CBattleEntity::OnAttack sets info CriticalHit + hitDistortion Heavy from one bool;
-// vendor/server/src/map/entities/battle_entity.cpp) and this `animation` field is limb-selected,
-// never crit-selected - do not re-add a crit variant here.
-pub fn swing_routine(animation: ffxi_proto::melee::AttackAnimation) -> Option<[u8; 4]> {
-    use ffxi_proto::melee::AttackAnimation;
-    Some(match animation {
-        AttackAnimation::RightAttack => *b"ati0",
-        AttackAnimation::LeftAttack => *b"bti0",
-        AttackAnimation::RightKick => *b"cti0",
-        AttackAnimation::LeftKick => *b"dti0",
-        AttackAnimation::Throw => return None,
-    })
-}
-
 // .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Supported rule
 #[cfg(not(target_arch = "wasm32"))]
 fn resolved_offhand_context(
@@ -5830,222 +5680,6 @@ fn resolved_offhand_context(
     Some(rule.qualifies(model))
 }
 
-/// research/xim Actor.kt onAttackMainHand / onAttackSubHand: an attacker that is travelling takes the
-/// direction-of-travel routine - `atf0/atl0/atr0/atb0` main hand, `btf0/btl0/btr0/btb0` off-hand - and
-/// only a standing attack takes the limb's `ati?`/`bti?`. The H2H kicks have no directional form in
-/// xim's selection, so they answer `None` here and keep the limb routine. Whether such a routine is
-/// on this model is the caller's question; `real_dat_moving_swings_name_their_clips` pins which clip
-/// each one names in the race weapon-motion DAT.
-pub fn moving_swing_routine(
-    animation: ffxi_proto::melee::AttackAnimation,
-    direction: actor_state::Direction,
-) -> Option<[u8; 4]> {
-    use ffxi_proto::melee::AttackAnimation;
-    if direction == actor_state::Direction::None {
-        return None;
-    }
-    Some(match (animation, direction) {
-        (AttackAnimation::RightAttack, actor_state::Direction::Forward) => *b"atf0",
-        (AttackAnimation::RightAttack, actor_state::Direction::Left) => *b"atl0",
-        (AttackAnimation::RightAttack, actor_state::Direction::Right) => *b"atr0",
-        (AttackAnimation::RightAttack, actor_state::Direction::Backward) => *b"atb0",
-        (AttackAnimation::LeftAttack, actor_state::Direction::Forward) => *b"btf0",
-        (AttackAnimation::LeftAttack, actor_state::Direction::Left) => *b"btl0",
-        (AttackAnimation::LeftAttack, actor_state::Direction::Right) => *b"btr0",
-        (AttackAnimation::LeftAttack, actor_state::Direction::Backward) => *b"btb0",
-        _ => return None,
-    })
-}
-
-/// The routine one swing takes, answered once so both consumers of a single BATTLE2 melee start agree: this
-/// module's arm (which queues the voice routine, its SE subroutines and the damage callback) and the pose pass
-/// (`ffxi_actor_render::dispatch_action_overlay`, which poses the body). A live RNG here would arm one swing's
-/// sounds over another swing's animation, so the standing draw is keyed to `seed` — the swing's position in the
-/// event log, which each consumer derives identically from its own drain cursor.
-///
-/// Standing swings vary across the limb's authored variants: research/xim Actor.kt onAttackMainHand takes
-/// `getMainAttackIds(...)?.randomOrNull() ?: DatId("ati0")`, so a round may draw any authored `ati?` while kuluu
-/// has always drawn `ati0`. Whether retail randomises is unread — [I] sticks to xim, not the DLL. Only variants
-/// this model actually carries are candidates (`carried`), preserving what a model with no off-hand routines got:
-/// the limb routine, then `ati0`, rather than nothing.
-pub fn swing_routine_for(
-    animation: ffxi_proto::melee::AttackAnimation,
-    travel: actor_state::Direction,
-    seed: u64,
-    last_swing: Option<[u8; 4]>,
-    carried: &impl Fn([u8; 4]) -> bool,
-) -> [u8; 4] {
-    if let Some(moving) = moving_swing_routine(animation, travel).filter(|r| carried(*r)) {
-        return moving;
-    }
-    standing_swing_routine(animation, seed, last_swing, carried).unwrap_or(*b"ati0")
-}
-
-/// A Kuluu-owned uniform draw from a swing's event index (splitmix64 finaliser). The reference draws from a
-/// process-wide C `rand`; only the distribution is observable, so a keyed hash stands in and lets both
-/// consumers of one swing agree without a shared generator.
-fn swing_draw(seed: u64) -> u64 {
-    let mut z = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
-    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-    z ^ (z >> 31)
-}
-
-/// The limb's standing routine drawn across its authored variants (`ati?`, `bt?`, `ct?`, `dt?`), lowest digit
-/// first. An empty candidate set answers `None`, which is where a limb the model does not ship falls through to
-/// the caller's fallback.
-fn standing_swing_routine(
-    animation: ffxi_proto::melee::AttackAnimation,
-    seed: u64,
-    last_swing: Option<[u8; 4]>,
-    carried: &impl Fn([u8; 4]) -> bool,
-) -> Option<[u8; 4]> {
-    let limb = swing_limb_prefix(animation)?;
-    let variants: Vec<[u8; 4]> = (b'0'..=b'9')
-        .map(|digit| [limb[0], limb[1], limb[2], digit])
-        .filter(|r| carried(*r))
-        .collect();
-    let first = *variants.first()?;
-    if variants.len() == 1 {
-        return Some(first);
-    }
-    // The reference draws over one fewer routine once the actor has swung, then steps past the previous swing:
-    // two routines alternate strictly and three never repeat.
-    let span = variants.len() - usize::from(last_swing.is_some());
-    let idx = (swing_draw(seed) % span as u64) as usize;
-    if Some(variants[idx]) == last_swing {
-        return Some(variants[(idx + 1) % variants.len()]);
-    }
-    Some(variants[idx])
-}
-
-/// The three letters of a limb's standing routine name (`ati`/`bti`/`cti`/`dti`), digit slot free.
-fn swing_limb_prefix(animation: ffxi_proto::melee::AttackAnimation) -> Option<[u8; 3]> {
-    use ffxi_proto::melee::AttackAnimation;
-    Some(match animation {
-        AttackAnimation::RightAttack => *b"ati",
-        AttackAnimation::LeftAttack => *b"bti",
-        AttackAnimation::RightKick => *b"cti",
-        AttackAnimation::LeftKick => *b"dti",
-        AttackAnimation::Throw => return None,
-    })
-}
-
-/// One direction-of-travel answer per BATTLE2 melee start, shared by the two consumers of that event.
-/// The scheduler arm and the pose pass drain the action EventLog on opposite sides of the pose pass,
-/// and `track_entity_motion_system` re-integrates motion samples between them: measured live on a
-/// strafe hold, one swing read velocity 0.0 at one consumer (`Direction::None`, so it posed the
-/// standing limb clip) and 0.02 four tenths of a millisecond later at the other (`Right`, so `atr0`'s
-/// sounds and damage went over that body). Retail cannot fork — there is one motion state per frame —
-/// so kuluu classifies once and replays the answer, keyed on the EventLog index both cursors use.
-#[derive(Resource, Default)]
-pub struct MeleeTravel {
-    answered: std::collections::VecDeque<(u64, actor_state::Direction)>,
-    swings: std::collections::VecDeque<(u64, [u8; 4])>,
-    last_swing: std::collections::HashMap<u32, [u8; 4]>,
-}
-
-/// Actors whose last swing is remembered; a full map resets, so departed actors do not accumulate.
-const LAST_SWING_CAP: usize = 256;
-
-impl MeleeTravel {
-    /// The swing routine for one melee start: picked on first sight with the actor's previous swing, replayed
-    /// to the other consumer, and recorded as that actor's last swing. The last swing outlives engage and
-    /// disengage, as the reference keeps it on the actor object.
-    pub fn swing_for_event(
-        &mut self,
-        event_index: u64,
-        actor_id: u32,
-        pick: impl FnOnce(Option<[u8; 4]>) -> [u8; 4],
-    ) -> [u8; 4] {
-        if let Some((_, routine)) = self.swings.iter().find(|(index, _)| *index == event_index) {
-            return *routine;
-        }
-        let routine = pick(self.last_swing.get(&actor_id).copied());
-        if self.last_swing.len() >= LAST_SWING_CAP && !self.last_swing.contains_key(&actor_id) {
-            self.last_swing.clear();
-        }
-        self.last_swing.insert(actor_id, routine);
-        self.swings.push_back((event_index, routine));
-        while self.swings.len() > EVENT_LOG_CAP {
-            self.swings.pop_front();
-        }
-        routine
-    }
-
-    /// The travel bucket for one melee start: classified on first sight and replayed thereafter, so
-    /// `swing_routine_for` cannot be handed two different answers for the same swing.
-    pub fn for_event(
-        &mut self,
-        event_index: u64,
-        classify: impl FnOnce() -> actor_state::Direction,
-    ) -> actor_state::Direction {
-        if let Some((_, direction)) = self
-            .answered
-            .iter()
-            .find(|(index, _)| *index == event_index)
-        {
-            return *direction;
-        }
-        let direction = classify();
-        self.answered.push_back((event_index, direction));
-        while self.answered.len() > EVENT_LOG_CAP {
-            self.answered.pop_front();
-        }
-        direction
-    }
-}
-
-/// The travel bucket both consumers of a BATTLE2 melee start must agree on: memoised per EventLog
-/// index, and logged with its inputs on the one frame it is classified (a per-consumer line would let
-/// two different answers look like one swing).
-pub fn melee_travel_for_event(
-    memo: &mut MeleeTravel,
-    motion: &crate::combat_stance::EntityMotion,
-    event_index: u64,
-    attacker_id: u32,
-    victim_id: Option<u32>,
-) -> actor_state::Direction {
-    memo.for_event(event_index, || {
-        let direction = swing_travel_direction(motion, attacker_id, victim_id);
-        let samples = (motion.sample(attacker_id), victim_id.and_then(|id| motion.sample(id)));
-        if let (Some(attacker), Some(victim)) = samples {
-            tracing::debug!(target: "combat", "COMBAT_TRAVEL actor={} event={} vel=({:.2},{:.2}) bearing=({:.2},{:.2}) bucket={:?}",
-                attacker_id,
-                event_index,
-                attacker.smooth_vx,
-                attacker.smooth_vz,
-                victim.last_pos.x - attacker.last_pos.x,
-                victim.last_pos.z - attacker.last_pos.z,
-                direction,
-            );
-        }
-        direction
-    })
-}
-
-/// How an attacker is travelling relative to the thing it attacks. Both consumers reach it through
-/// [`melee_travel_for_event`], so it reads motion samples only: `MotionSample::last_pos` is where that
-/// entity was rendered, which is what its smoothed velocity moved along. An attacker or victim with no
-/// sample answers `Direction::None`, leaving the limb's standing routine.
-pub fn swing_travel_direction(
-    motion: &crate::combat_stance::EntityMotion,
-    attacker_id: u32,
-    victim_id: Option<u32>,
-) -> actor_state::Direction {
-    let (Some(attacker), Some(victim)) = (
-        motion.sample(attacker_id),
-        victim_id.and_then(|id| motion.sample(id)),
-    ) else {
-        return actor_state::Direction::None;
-    };
-    actor_state::movement_direction_toward(
-        attacker.smooth_vx,
-        attacker.smooth_vz,
-        victim.last_pos.x - attacker.last_pos.x,
-        victim.last_pos.z - attacker.last_pos.z,
-    )
-}
 // vendor/server/src/map/enums/four_cc.h — BasicAttack's FourCC is "atk0", the self-targeted
 // voice routine research/xim Actor.kt displayAutoAttack enqueues alongside the swing.
 #[cfg(not(target_arch = "wasm32"))]
@@ -9048,7 +8682,7 @@ mod tests {
             app.world()
                 .get::<ActorRotationDrives>(actor)
                 .unwrap()
-                .drives
+                .drives()
                 .len(),
             2
         );
@@ -9065,7 +8699,7 @@ mod tests {
             app.world()
                 .get::<ActorRotationDrives>(actor)
                 .unwrap()
-                .drives
+                .drives()
                 .len(),
             1
         );
@@ -12253,119 +11887,6 @@ mod tests {
         );
     }
 
-    // vendor/server/src/map/attack.h AttackAnimation -> the limb routine
-    // research/xim Actor.kt displayAutoAttack enqueues.
-    #[test]
-    fn swing_routines_follow_lsb_attack_animation_order() {
-        use ffxi_proto::melee::AttackAnimation;
-        assert_eq!(swing_routine(AttackAnimation::RightAttack), Some(*b"ati0"));
-        assert_eq!(swing_routine(AttackAnimation::LeftAttack), Some(*b"bti0"));
-        assert_eq!(swing_routine(AttackAnimation::RightKick), Some(*b"cti0"));
-        assert_eq!(swing_routine(AttackAnimation::LeftKick), Some(*b"dti0"));
-        assert_eq!(swing_routine(AttackAnimation::Throw), None);
-    }
-
-    /// research/xim Actor.kt onAttackMainHand / onAttackSubHand: travelling selects the direction of
-    /// travel; standing (and the H2H kicks, which have no directional form there) does not.
-    #[test]
-    fn moving_swings_take_the_direction_of_travel_routine() {
-        use ffxi_actor::actor_state::Direction;
-        use ffxi_proto::melee::AttackAnimation;
-
-        let name = |n: Option<[u8; 4]>| n.map(|b| String::from_utf8_lossy(&b).into_owned());
-        let main = |d| name(moving_swing_routine(AttackAnimation::RightAttack, d));
-        let off = |d| name(moving_swing_routine(AttackAnimation::LeftAttack, d));
-
-        assert_eq!(main(Direction::Forward).as_deref(), Some("atf0"));
-        assert_eq!(main(Direction::Left).as_deref(), Some("atl0"));
-        assert_eq!(main(Direction::Right).as_deref(), Some("atr0"));
-        assert_eq!(main(Direction::Backward).as_deref(), Some("atb0"));
-
-        assert_eq!(off(Direction::Forward).as_deref(), Some("btf0"));
-        assert_eq!(off(Direction::Left).as_deref(), Some("btl0"));
-        assert_eq!(off(Direction::Right).as_deref(), Some("btr0"));
-        assert_eq!(off(Direction::Backward).as_deref(), Some("btb0"));
-
-        assert_eq!(
-            moving_swing_routine(AttackAnimation::RightAttack, Direction::None),
-            None
-        );
-        assert_eq!(
-            moving_swing_routine(AttackAnimation::LeftAttack, Direction::None),
-            None
-        );
-        for d in [
-            Direction::Forward,
-            Direction::Left,
-            Direction::Right,
-            Direction::Backward,
-        ] {
-            assert_eq!(moving_swing_routine(AttackAnimation::RightKick, d), None);
-            assert_eq!(moving_swing_routine(AttackAnimation::LeftKick, d), None);
-        }
-    }
-
-    /// One BATTLE2 melee start is answered once. Captured live on a strafe hold: the scheduler arm and
-    /// the pose pass classified the same swing from motion samples four tenths of a millisecond apart,
-    /// took `None` and `Right`, and put an `atr0`'s sounds and damage over a standing body.
-    #[test]
-    fn one_melee_start_gets_one_travel_answer() {
-        use ffxi_actor::actor_state::Direction;
-        let mut memo = MeleeTravel::default();
-        assert_eq!(
-            memo.for_event(7, || Direction::Right),
-            Direction::Right,
-            "first sight classifies"
-        );
-        assert_eq!(
-            memo.for_event(7, || Direction::None),
-            Direction::Right,
-            "the other consumer replays that answer rather than re-reading motion"
-        );
-        assert_eq!(
-            memo.for_event(8, || Direction::Left),
-            Direction::Left,
-            "a different start classifies on its own samples"
-        );
-    }
-
-    #[test]
-    fn retained_melee_batches_replay_without_reclassifying() {
-        use crate::snapshot::EventLog;
-        use ffxi_actor::actor_state::Direction;
-
-        let mut events = EventLog::default();
-        let mut memo = MeleeTravel::default();
-        for _ in 0..2 {
-            for _ in 0..EVENT_LOG_CAP {
-                events.push(kuluu_snapshot::ViewerEvent::ActionStarted {
-                    actor_id: 1,
-                    action_id: 0,
-                    action_kind: ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
-                    target_id: None,
-                    result: None,
-                    animation: None,
-                    outcome: None,
-                    first_value: None,
-                });
-            }
-            assert_eq!(events.recent.len(), EVENT_LOG_CAP);
-            for (event_index, _) in events.recent_with_index() {
-                assert_eq!(
-                    memo.for_event(event_index, || Direction::Right),
-                    Direction::Right
-                );
-            }
-            for (event_index, _) in events.recent_with_index() {
-                assert_eq!(
-                    memo.for_event(event_index, || panic!("retained melee start reclassified")),
-                    Direction::Right,
-                );
-            }
-            assert_eq!(memo.answered.len(), EVENT_LOG_CAP);
-        }
-    }
-
     /// The swings the race weapon-motion DAT actually ships, and which clip each one names: those
     /// Motion stages are exactly what the pose pass resolves. `atf0` and `atb0` share the authored
     /// lunge clip; only left/right have their own.
@@ -12394,165 +11915,6 @@ mod tests {
                 String::from_utf8_lossy(routine)
             );
         }
-    }
-
-    /// research/xim Actor.kt onAttackMainHand draws a standing swing over the limb's authored variants; kuluu
-    /// keys that draw to the swing's event index so its two consumers (sounds, pose) cannot disagree. The
-    /// selection law these pin: candidates are only routines this model carries, a carried travelling routine
-    /// wins over any standing draw, and an empty candidate set falls through to `ati0` as it always did.
-    #[test]
-    fn standing_swing_draws_stay_inside_the_carried_variants() {
-        use ffxi_actor::actor_state::Direction;
-        use ffxi_proto::melee::AttackAnimation;
-
-        let three = holds(&[*b"ati0", *b"ati1", *b"ati2"]);
-        let picks: Vec<[u8; 4]> = (0..6)
-            .map(|seed| {
-                swing_routine_for(
-                    AttackAnimation::RightAttack,
-                    Direction::None,
-                    seed,
-                    None,
-                    &three,
-                )
-            })
-            .collect();
-        assert!(
-            picks
-                .iter()
-                .all(|p| matches!(p, b"ati0" | b"ati1" | b"ati2")),
-            "drew {picks:?}, outside the carried set"
-        );
-        let distinct = picks.iter().collect::<std::collections::BTreeSet<_>>();
-        assert!(
-            distinct.len() >= 2,
-            "six standing swings all drew {picks:?}"
-        );
-        for (seed, pick) in picks.iter().enumerate() {
-            assert_eq!(
-                *pick,
-                swing_routine_for(
-                    AttackAnimation::RightAttack,
-                    Direction::None,
-                    seed as u64,
-                    None,
-                    &three
-                ),
-                "the same seed drew differently"
-            );
-        }
-
-        let with_travel = holds(&[*b"ati0", *b"ati1", *b"atr0"]);
-        assert_eq!(
-            swing_routine_for(
-                AttackAnimation::RightAttack,
-                Direction::Right,
-                3,
-                None,
-                &with_travel
-            ),
-            *b"atr0",
-            "a carried travelling routine must win the pick"
-        );
-
-        let standing_only = swing_routine_for(
-            AttackAnimation::RightAttack,
-            Direction::Left,
-            1,
-            None,
-            &three,
-        );
-        assert!(
-            matches!(&standing_only, b"ati0" | b"ati1" | b"ati2"),
-            "an uncarried travel direction falls back to the standing draw, got {standing_only:?}"
-        );
-
-        let one = holds(&[*b"bti0"]);
-        for seed in 0..4 {
-            assert_eq!(
-                swing_routine_for(
-                    AttackAnimation::LeftAttack,
-                    Direction::None,
-                    seed,
-                    None,
-                    &one
-                ),
-                *b"bti0",
-                "a limb with one variant draws it every time"
-            );
-        }
-
-        let kicks = holds(&[*b"ati0", *b"cti1"]);
-        assert_eq!(
-            swing_routine_for(AttackAnimation::RightKick, Direction::None, 7, None, &kicks),
-            *b"cti1",
-            "the kick draws its own limb, not the main hand"
-        );
-
-        let nothing = holds(&[]);
-        assert_eq!(
-            swing_routine_for(
-                AttackAnimation::LeftAttack,
-                Direction::None,
-                5,
-                None,
-                &nothing
-            ),
-            *b"ati0",
-            "an uncarried limb falls through to ati0 exactly as before"
-        );
-    }
-
-    /// The reference never repeats the previous swing: two carried routines alternate, three never repeat, and
-    /// the draw still reaches every routine over many swings.
-    #[test]
-    fn a_swing_never_repeats_the_previous_one() {
-        use ffxi_actor::actor_state::Direction;
-        use ffxi_proto::melee::AttackAnimation;
-
-        for carried in [vec![*b"ati0", *b"ati1"], vec![*b"ati0", *b"ati1", *b"ati2"]] {
-            let has = holds(&carried);
-            let mut last = None;
-            let mut seen = std::collections::BTreeSet::new();
-            for seed in 0..200 {
-                let pick = swing_routine_for(
-                    AttackAnimation::RightAttack,
-                    Direction::None,
-                    seed,
-                    last,
-                    &has,
-                );
-                assert_ne!(Some(pick), last, "repeat at seed {seed}");
-                seen.insert(pick);
-                last = Some(pick);
-            }
-            assert_eq!(seen.len(), carried.len(), "{carried:?} drew {seen:?}");
-        }
-    }
-
-    /// Per-actor last swing, and one pick per melee start shared by both consumers.
-    #[test]
-    fn the_pick_is_memoised_per_event_and_remembered_per_actor() {
-        let mut memo = MeleeTravel::default();
-        let first = memo.swing_for_event(1, 9, |last| {
-            assert_eq!(last, None);
-            *b"ati0"
-        });
-        assert_eq!(first, *b"ati0");
-        assert_eq!(memo.swing_for_event(1, 9, |_| unreachable!()), *b"ati0");
-        memo.swing_for_event(2, 9, |last| {
-            assert_eq!(last, Some(*b"ati0"));
-            *b"ati1"
-        });
-        memo.swing_for_event(3, 4, |last| {
-            assert_eq!(last, None, "another actor has its own last swing");
-            *b"ati1"
-        });
-    }
-
-    fn holds(names: &[[u8; 4]]) -> impl Fn([u8; 4]) -> bool {
-        let names = names.to_vec();
-        move |r| names.contains(&r)
     }
 
     /// What the shipped race weapon-motion DAT carries for standing swings. More than one `ati?` is what makes
@@ -13605,10 +12967,7 @@ mod tests {
             Visibility::Hidden
         );
         let state = app.world().resource::<CutsceneActorState>();
-        assert!(
-            state.hidden.contains(&NPC),
-            "hide must record the id for release"
-        );
+        assert!(state.is_hidden(NPC), "hide must record the id for release");
 
         push_hide(
             &mut app,
@@ -13621,7 +12980,7 @@ mod tests {
             "unhide must remove the marker; culling/sync own Visibility from here"
         );
         let state = app.world().resource::<CutsceneActorState>();
-        assert!(state.hidden.is_empty());
+        assert!(!state.hides_any());
     }
 
     /// The second Mog House Moogle: event 30023 holds its model, then shows it
@@ -13716,7 +13075,7 @@ mod tests {
         );
         let state = app.world().resource::<CutsceneActorState>();
         assert!(
-            !state.hidden.contains(&SELF),
+            !state.is_hidden(SELF),
             "no visibility override was acquired"
         );
     }
@@ -13782,7 +13141,7 @@ mod tests {
         );
         let state = app.world().resource::<CutsceneActorState>();
         assert!(
-            state.faded.contains(&NPC),
+            state.is_faded(NPC),
             "the fade must be recorded so release finds it"
         );
 

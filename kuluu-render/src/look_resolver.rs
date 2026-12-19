@@ -295,7 +295,7 @@ pub(crate) fn equipped_subject(
 ///
 /// `global` holds the file-0 routines that `init` may call. `None` when the model has a skeleton, builds no look,
 /// or sets face 0.
-pub(crate) fn standard_init_model(
+pub fn standard_init_model(
     root: &ffxi_dat::DatRoot,
     modelid: u16,
     global: &[ffxi_dat::scheduler::Scheduler],
