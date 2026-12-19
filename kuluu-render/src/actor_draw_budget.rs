@@ -35,8 +35,8 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 use crate::components::{IsSelf, WorldEntity};
+use crate::cutscene_actor_state::CutsceneActorState;
 use crate::ffxi_actor_render::FfxiActorMeshChild;
-use crate::scheduler_runtime::CutsceneActorState;
 use crate::snapshot::EventLog;
 use crate::view_camera::{reference_projection_aspect, OperatorCamera};
 use kuluu_snapshot::EntityKind;

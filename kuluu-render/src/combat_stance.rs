@@ -1591,7 +1591,7 @@ pub fn predict_entities_system(
     time: Res<Time>,
     mut prediction: ResMut<EntityPrediction>,
     mut probe: ResMut<MotionProbe>,
-    cutscene: Res<crate::scheduler_runtime::CutsceneActorState>,
+    cutscene: Res<crate::cutscene_actor_state::CutsceneActorState>,
     mut q: Query<(&WorldEntity, &mut Transform), Without<IsSelf>>,
 ) {
     let dt = time.delta_secs().max(1e-4);
@@ -1674,11 +1674,11 @@ static GROUND_OFF_MESH_SEEN: OnceLock<Mutex<std::collections::HashSet<u32>>> = O
 pub fn ground_remote_movers_system(
     collision: Res<crate::dat_mzb::MzbCollisionGeometry>,
     prediction: Res<EntityPrediction>,
-    cutscene: Res<crate::scheduler_runtime::CutsceneActorState>,
+    cutscene: Res<crate::cutscene_actor_state::CutsceneActorState>,
     mut q: Query<(Entity, &WorldEntity, &mut Transform), Without<IsSelf>>,
     q_children: Query<&Children>,
     q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
-    q_dead: Query<(), With<crate::scheduler_runtime::DeadFromAction>>,
+    q_dead: Query<(), With<crate::defeat_latch::DeadFromAction>>,
     mut trajectories: Option<ResMut<crate::npc_arrival_timing::NpcArrivalTrajectories>>,
     table: Option<Res<crate::entity_table::EntityTable>>,
     scene: Option<Res<SceneState>>,
@@ -2341,7 +2341,7 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<Time>()
             .init_resource::<EntityPrediction>()
-            .init_resource::<crate::scheduler_runtime::CutsceneActorState>()
+            .init_resource::<crate::cutscene_actor_state::CutsceneActorState>()
             .insert_resource(MotionProbe::init())
             .insert_resource(crate::dat_mzb::MzbCollisionGeometry::from_block(
                 crate::dat_mzb::ground_tests::slab_block(&[(floor_y, Vec3::Y)]),
@@ -2573,7 +2573,7 @@ mod tests {
         app.world_mut().entity_mut(mob).add_child(child);
         app.world_mut()
             .entity_mut(child)
-            .insert(crate::scheduler_runtime::DeadFromAction::default());
+            .insert(crate::defeat_latch::DeadFromAction::default());
         app.world_mut().resource_mut::<EntityPrediction>().observe(
             904,
             Vec3::new(0.5, 1.5, 0.0),
@@ -2614,7 +2614,7 @@ mod tests {
         app.world_mut().entity_mut(mob).add_child(child);
         app.world_mut()
             .entity_mut(child)
-            .insert(crate::scheduler_runtime::DeadFromAction::default());
+            .insert(crate::defeat_latch::DeadFromAction::default());
         app.world_mut().resource_mut::<EntityPrediction>().observe(
             905,
             Vec3::new(0.5, 1.5, 0.0),
@@ -2631,7 +2631,7 @@ mod tests {
         );
         app.world_mut()
             .entity_mut(child)
-            .remove::<crate::scheduler_runtime::DeadFromAction>();
+            .remove::<crate::defeat_latch::DeadFromAction>();
         tick_frames(&mut app, 1);
         let t = app.world().get::<Transform>(mob).unwrap();
         assert!(
@@ -3036,7 +3036,7 @@ mod tests {
         app.init_resource::<Time>()
             .init_resource::<SceneState>()
             .init_resource::<EntityPrediction>()
-            .init_resource::<crate::scheduler_runtime::CutsceneActorState>()
+            .init_resource::<crate::cutscene_actor_state::CutsceneActorState>()
             .init_resource::<EntityMotion>();
         app.world_mut().insert_resource(MotionProbe::init());
         app.add_systems(

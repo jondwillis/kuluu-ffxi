@@ -9,13 +9,13 @@ use crate::combat_stance::{
     EntityPrediction,
 };
 use crate::components::{ActorVisualPosition, WorldEntity};
+use crate::cutscene_actor_state::CutsceneActorState;
 use crate::entity_table::EntityTable;
 use crate::ffxi_actor_render::{tick_live_ffxi_actors, FfxiRenderRoot};
 use crate::npc_arrival_timing::{NpcArrivalTiming, NpcArrivalTimingPlugin, NpcArrivalTrajectories};
 use crate::npc_presentation_motion::{
     ActorMotionIdentity, NpcMotionInput, NpcPresentationMotionPlugin, NpcPresentationMotionSet,
 };
-use crate::scheduler_runtime::CutsceneActorState;
 use crate::snapshot::SceneState;
 
 pub struct RemoteNpcMotionPlugins;
@@ -86,7 +86,7 @@ fn collect_frames(
         &WorldEntity,
         &Transform,
         &FfxiRenderRoot,
-        Option<&crate::scheduler_runtime::ActorRotationDrives>,
+        Option<&crate::rotation_drives::ActorRotationDrives>,
         Option<&crate::rotation_drives::PendingTurn>,
     )>,
     roots: Query<
@@ -635,7 +635,7 @@ mod tests {
         assert!(app.world().get::<ActorVisualPosition>(wire).is_some());
         app.world_mut()
             .entity_mut(wire)
-            .insert(crate::scheduler_runtime::ActorRotationDrives::default());
+            .insert(crate::rotation_drives::ActorRotationDrives::default());
         app.update();
         assert!(app.world().get::<ActorVisualPosition>(wire).is_none());
         assert!(app
@@ -646,7 +646,7 @@ mod tests {
             .is_none());
         app.world_mut()
             .entity_mut(wire)
-            .remove::<crate::scheduler_runtime::ActorRotationDrives>();
+            .remove::<crate::rotation_drives::ActorRotationDrives>();
         step(&mut app, wire, 0.4, 1.0 / 30.0);
         assert!(app.world().get::<ActorVisualPosition>(wire).is_some());
         app.world_mut()

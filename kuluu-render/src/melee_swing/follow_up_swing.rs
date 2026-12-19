@@ -9,7 +9,8 @@
 //!
 //! [`release_follow_up_swings`] pushes each later result into the event log as its own basic-attack
 //! `ActionStarted` when the swing before it ends. The melee dispatch and the pose pass then play it
-//! as they play the first swing. Only [`super::dispatch_melee_action_started`] reads swing ends.
+//! as they play the first swing. Only
+//! [`crate::scheduler_runtime::dispatch_melee_action_started`] reads swing ends.
 
 use bevy::prelude::*;
 use kuluu_snapshot::{FollowUpSwing, ViewerEvent};
@@ -41,7 +42,8 @@ pub fn round_swing_speed(multi_swing: bool) -> f32 {
 /// Seconds from a swing's start to its end, when the next swing of the round starts.
 /// `authored_frames` is the routine's end frame on its authored clock.
 pub fn swing_duration_secs(authored_frames: u32, speed: f32) -> f32 {
-    (authored_frames as f32 / speed - SWING_END_LEAD_FRAMES).max(0.0) / super::ROUTINE_FPS
+    (authored_frames as f32 / speed - SWING_END_LEAD_FRAMES).max(0.0)
+        / crate::frame_clock::ROUTINE_FPS
 }
 
 /// The rest of each attacker's current round, and the log indices of the swings released from it.
@@ -290,7 +292,8 @@ mod tests {
     #[test]
     fn a_swing_lasts_its_traced_length_at_the_round_speed() {
         let frames = |authored, multi| {
-            swing_duration_secs(authored, round_swing_speed(multi)) * super::super::ROUTINE_FPS
+            swing_duration_secs(authored, round_swing_speed(multi))
+                * crate::frame_clock::ROUTINE_FPS
         };
         assert!((frames(110, true) - 67.0).abs() < 0.01);
         assert!((frames(68, true) - 37.6).abs() < 0.01);

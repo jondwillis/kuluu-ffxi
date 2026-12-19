@@ -363,7 +363,7 @@ pub struct LoadedActor {
     pub engage_routines: EngageRoutines,
 
     /// The weapon DATs' `!w01`/`!w02`/`!w11`/`!w12` routines ([`crate::weapon_effect`]).
-    pub weapon_effects: crate::weapon_effect::WeaponEffects,
+    pub weapon_effects: crate::weapon_routines::WeaponEffects,
 
     /// The ranged slot model's Info range byte, which names the ranged charge and release
     /// routines ([`crate::ranged_motion`]). `None` without a ranged model.
@@ -1390,7 +1390,7 @@ pub fn load_pc_with_sub_model(
     let engage_routines =
         EngageRoutines::for_weapons(main_weapon_cib.as_ref(), sub_weapon_cib.as_ref());
     let weapon_effects = {
-        use crate::weapon_effect::{hand_routines, WeaponEffects, WeaponHand};
+        use crate::weapon_routines::{hand_routines, WeaponEffects, WeaponHand};
         let hand = |file: Option<u32>, hand| {
             file.and_then(|f| read_dat(root, f))
                 .and_then(|bytes| hand_routines(&bytes, hand))
@@ -1941,7 +1941,7 @@ pub struct FfxiRenderActor {
     /// The draw and sheathe this actor plays ([`EngageRoutines`]).
     engage_routines: EngageRoutines,
 
-    weapon_effects: crate::weapon_effect::WeaponEffects,
+    weapon_effects: crate::weapon_routines::WeaponEffects,
 
     /// The ranged slot model's Info range byte ([`LoadedActor::ranged_info`]).
     ranged_info: Option<u8>,
@@ -2189,7 +2189,7 @@ impl FfxiRenderActor {
 
     // pub (not pub(crate)): the AnimationTest box reads an actor's own routine table to merge it
     // into its lookups.
-    pub(crate) fn weapon_effects(&self) -> &crate::weapon_effect::WeaponEffects {
+    pub(crate) fn weapon_effects(&self) -> &crate::weapon_routines::WeaponEffects {
         &self.weapon_effects
     }
 
@@ -3029,7 +3029,7 @@ impl LoadedActor {
         Arc::clone(&self.animations)
     }
 
-    fn all_battle_clips(&self) -> Arc<Vec<SkeletonAnimation>> {
+    pub fn all_battle_clips(&self) -> Arc<Vec<SkeletonAnimation>> {
         Arc::clone(&self.battle_clips)
     }
 
@@ -3459,6 +3459,10 @@ impl ActorAnimModes {
             ffxi_dat::scheduler::AnimModeSlot::Walking => self.walking = variant,
             ffxi_dat::scheduler::AnimModeSlot::Running => self.running = variant,
         }
+    }
+
+    pub fn idle(&self) -> u8 {
+        self.idle
     }
 }
 
@@ -3990,7 +3994,7 @@ pub(crate) fn action_routine(
         1 => (
             animation
                 .and_then(ffxi_proto::melee::AttackAnimation::from_wire)
-                .and_then(crate::scheduler_runtime::swing_routine)
+                .and_then(crate::melee_swing::swing_routine)
                 .map(|name| DatId::from_name(&name))
                 .unwrap_or_else(|| DatId::from_str("ati0")),
             false,
@@ -6895,7 +6899,7 @@ pub fn tick_live_ffxi_actors(
         &mut FfxiRenderActor,
         &GlobalTransform,
         &mut Visibility,
-        Option<&crate::scheduler_runtime::DeadFromAction>,
+        Option<&crate::defeat_latch::DeadFromAction>,
     )>,
     mut commands: Commands,
 
@@ -7105,7 +7109,7 @@ pub fn tick_live_ffxi_actors(
                 if latch.is_none() && dead_now.contains(&actor.world_id) {
                     commands
                         .entity(entity)
-                        .insert(crate::scheduler_runtime::DeadFromAction::default());
+                        .insert(crate::defeat_latch::DeadFromAction::default());
                 }
             }
         }
@@ -7118,7 +7122,7 @@ pub fn tick_live_ffxi_actors(
                 if latch.is_some() && frame_scratch.raised.contains(&actor.world_id) {
                     commands
                         .entity(entity)
-                        .remove::<crate::scheduler_runtime::DeadFromAction>();
+                        .remove::<crate::defeat_latch::DeadFromAction>();
                 }
             }
         }
@@ -7782,12 +7786,12 @@ impl SpellSuffixCache {
 pub fn dispatch_action_overlay(
     events: Res<crate::snapshot::EventLog>,
     motion: Res<crate::combat_stance::EntityMotion>,
-    mut melee_travel: ResMut<crate::scheduler_runtime::MeleeTravel>,
+    mut melee_travel: ResMut<crate::melee_swing::MeleeTravel>,
     mut q_actors: Query<&mut FfxiRenderActor>,
     mut last_seen: Local<u64>,
     mut spell_suffix: ResMut<SpellSuffixCache>,
     actor_root: Res<ActorDatRoot>,
-    follow_ups: Option<Res<crate::scheduler_runtime::follow_up_swing::FollowUpSwings>>,
+    follow_ups: Option<Res<crate::melee_swing::follow_up_swing::FollowUpSwings>>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -7881,7 +7885,7 @@ pub fn dispatch_action_overlay(
                 // that swing's sounds and damage for the same event, and a standing body under them is
                 // the bug.
                 if action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK {
-                    let travel = crate::scheduler_runtime::melee_travel_for_event(
+                    let travel = crate::melee_swing::melee_travel_for_event(
                         &mut melee_travel,
                         &motion,
                         event_index,
@@ -7902,7 +7906,7 @@ pub fn dispatch_action_overlay(
                             event_index,
                             actor_id,
                             |last| {
-                                crate::scheduler_runtime::swing_routine_for(
+                                crate::melee_swing::swing_routine_for(
                                     anim,
                                     travel,
                                     event_index,
@@ -7998,9 +8002,9 @@ pub fn dispatch_action_overlay(
                     let multi_swing = follow_ups
                         .as_ref()
                         .is_some_and(|f| f.in_multi_swing_round(actor_id, event_index));
-                    actor.speed_up_action(
-                        crate::scheduler_runtime::follow_up_swing::round_swing_speed(multi_swing),
-                    );
+                    actor.speed_up_action(crate::melee_swing::follow_up_swing::round_swing_speed(
+                        multi_swing,
+                    ));
                 }
             }
         }
@@ -9677,405 +9681,6 @@ mod pose_resolution_tests {
                 .collect::<Vec<_>>()
                 .join("\n")
         );
-    }
-
-    #[derive(Resource, Default)]
-    struct StageSchedulers(Vec<[u8; 4]>);
-
-    fn record_stage_schedulers(
-        mut events: MessageReader<crate::scheduler_runtime::SchedulerStageEvent>,
-        mut seen: ResMut<StageSchedulers>,
-    ) {
-        for event in events.read() {
-            if !seen.0.contains(&event.scheduler) {
-                seen.0.push(event.scheduler);
-            }
-        }
-    }
-
-    /// The state one model run ends in: the idle animation mode, the root joint's height, the
-    /// body joint's height off the root, the routines seen running and the clips the pose pass
-    /// selected, in order, and the routine colour task the wire entity ends with.
-    struct ModelRun {
-        idle: u8,
-        root_y: f32,
-        body_height: f32,
-        fired: Vec<[u8; 4]>,
-        clips: Vec<DatId>,
-        colour: Option<crate::scheduler_runtime::RoutineActorColour>,
-    }
-
-    /// Runs model `file_id` through the live pose pass and the routine scheduler with one mob
-    /// whose wire sub is `animationsub` from its first sighting. Returns the idle animation mode
-    /// the routines selected, the root joint's height, and the routines seen running.
-    fn first_sight_model_run(file_id: u32, animationsub: u8) -> Option<(u8, f32, Vec<[u8; 4]>)> {
-        let run = model_wire_run(file_id, &[(0, animationsub, 600)])?;
-        Some((run.idle, run.root_y, run.fired))
-    }
-
-    /// As [`first_sight_model_run`], plus the routine colour task the wire entity ends with.
-    fn first_sight_model_colour_run(
-        file_id: u32,
-        animationsub: u8,
-    ) -> Option<(
-        u8,
-        f32,
-        Vec<[u8; 4]>,
-        Option<crate::scheduler_runtime::RoutineActorColour>,
-    )> {
-        let run = model_wire_run(file_id, &[(0, animationsub, 600)])?;
-        Some((run.idle, run.root_y, run.fired, run.colour))
-    }
-
-    /// Runs model `file_id` through the live pose pass and the routine scheduler with one mob.
-    /// Each step sets the wire animation and sub, then ticks that many frames.
-    fn model_wire_run(file_id: u32, steps: &[(u8, u8, u32)]) -> Option<ModelRun> {
-        let &(animation, animationsub, _) = steps.first()?;
-        let root = ffxi_dat::archive::open_test_install()?;
-        bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
-        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
-        let loaded = load_npc(&root, file_id).expect("installed model DAT");
-        let mut app = App::new();
-        app.set_error_handler(bevy::ecs::error::ignore);
-        app.init_resource::<Time>()
-            .init_resource::<crate::snapshot::SceneState>()
-            .init_resource::<combat_stance::EntityMotion>()
-            .init_resource::<combat_stance::RestStance>()
-            .init_resource::<combat_stance::WalkMode>()
-            .init_resource::<combat_stance::SelfMoveIntent>()
-            .init_resource::<FfxiSkinRegistry>()
-            .init_resource::<crate::scene::Target>()
-            .init_resource::<crate::scene::TrackedEntities>()
-            .add_plugins(crate::scheduler_runtime::SchedulerRuntimePlugin)
-            .init_resource::<StageSchedulers>()
-            .add_systems(Update, (tick_live_ffxi_actors, record_stage_schedulers));
-        let skin = app
-            .world_mut()
-            .resource_mut::<FfxiSkinRegistry>()
-            .alloc_skin();
-        let wire = app
-            .world_mut()
-            .spawn((
-                crate::components::WorldEntity {
-                    id: 1,
-                    act_index: 1,
-                    kind: kuluu_snapshot::EntityKind::Mob,
-                },
-                Transform::default(),
-                GlobalTransform::default(),
-                Visibility::Inherited,
-            ))
-            .id();
-        let visual = app
-            .world_mut()
-            .spawn((
-                make_render_actor(&loaded, skin, Vec::new(), 1, 0.0, 1.0),
-                GlobalTransform::default(),
-                Visibility::Inherited,
-                ChildOf(wire),
-            ))
-            .id();
-        app.world_mut()
-            .resource_mut::<crate::scene::TrackedEntities>()
-            .by_id
-            .insert(1, wire);
-        app.world_mut()
-            .resource_mut::<crate::snapshot::SceneState>()
-            .snapshot
-            .entities
-            .push(kuluu_snapshot::Entity {
-                id: 1,
-                act_index: 1,
-                kind: kuluu_snapshot::EntityKind::Mob,
-                name: Some("Om'yovra".into()),
-                pos: kuluu_snapshot::Vec3 {
-                    x: 0.0,
-                    y: 0.0,
-                    z: 0.0,
-                },
-                heading: 0,
-                hp_pct: Some(100),
-                bt_target_id: 0,
-                face_target: 0,
-                position_update: None,
-                claim_id: 0,
-                speed: 0,
-                speed_base: 0,
-                look: None,
-                animation,
-                animationsub,
-                mount: None,
-                status: 1,
-                char_flags: Default::default(),
-                monstrosity: false,
-                name_vis: None,
-            });
-        let mut clips = Vec::new();
-        for &(animation, animationsub, frames) in steps {
-            {
-                let mut state = app
-                    .world_mut()
-                    .resource_mut::<crate::snapshot::SceneState>();
-                let entity = &mut state.snapshot.entities[0];
-                entity.animation = animation;
-                entity.animationsub = animationsub;
-                // Wire animation 3 stands for a mob killed: its hp reads 0, which latches `dead`.
-                entity.hp_pct = Some(if animation == 3 { 0 } else { 100 });
-            }
-            for _ in 0..frames {
-                app.world_mut()
-                    .resource_mut::<Time>()
-                    .advance_by(std::time::Duration::from_secs_f32(1.0 / FRAME_RATE));
-                app.update();
-                let clip = app
-                    .world()
-                    .get::<FfxiRenderActor>(visual)
-                    .unwrap()
-                    .last_clip;
-                if let Some(clip) = clip.filter(|c| clips.last() != Some(c)) {
-                    clips.push(clip);
-                }
-            }
-        }
-        let fired = app.world().resource::<StageSchedulers>().0.clone();
-        let actor = app.world().get::<FfxiRenderActor>(visual).unwrap();
-        let pose = actor.world_pose();
-        let run = ModelRun {
-            idle: actor.anim_modes().idle,
-            root_y: pose[0].w_axis.y,
-            body_height: (pose[1].w_axis.y - pose[0].w_axis.y).abs(),
-            fired,
-            clips,
-            colour: app
-                .world()
-                .get::<crate::scheduler_runtime::RoutineActorColour>(wire)
-                .copied(),
-        };
-        println!(
-            "steps {steps:?}: idle mode {}, root y {}, body height {}, fired {:?}, clips {:?}",
-            run.idle,
-            run.root_y,
-            run.body_height,
-            run.fired
-                .iter()
-                .map(|n| String::from_utf8_lossy(n).into_owned())
-                .collect::<Vec<_>>(),
-            run.clips
-        );
-        Some(run)
-    }
-
-    /// Mhaura's Laughing Bison sign (model 1315, DAT 2615): its mode routines set idle mode 0
-    /// (blue tile face) for sub 0 and 4 and idle mode 1 (beige knot face) for sub 1.
-    const MHAURA_SIGN_DAT: u32 = 2615;
-
-    #[test]
-    fn mhaura_sign_face_follows_every_sub_change() {
-        let mut steps = vec![(0, 4, 600)];
-        for (sub, idle) in [(1, 1), (0, 0), (4, 0), (1, 1), (4, 0)] {
-            steps.push((0, sub, 600));
-            let Some(run) = model_wire_run(MHAURA_SIGN_DAT, &steps) else {
-                return;
-            };
-            assert_eq!(run.idle, idle, "after subs {steps:?}");
-        }
-    }
-
-    #[test]
-    fn mhaura_sign_face_follows_the_spawn_sub() {
-        for (sub, idle) in [(0, 0), (1, 1), (4, 0)] {
-            let Some((mode, _, _)) = first_sight_model_run(MHAURA_SIGN_DAT, sub) else {
-                return;
-            };
-            assert_eq!(mode, idle, "spawn sub {sub}");
-        }
-    }
-
-    #[test]
-    fn model_641_first_seen_at_animationsub_zero_ends_with_alpha_zero_colour() {
-        let id = crate::look_resolver::npc_dat_id(641);
-        let Some((_, _, fired, colour)) = first_sight_model_colour_run(id, 0) else {
-            return;
-        };
-        let colour = colour.unwrap_or_else(|| panic!("no colour task, fired {fired:?}"));
-        assert_eq!(colour.to[3], 0, "{colour:?}");
-        assert!(colour.hides_body(), "{colour:?}");
-    }
-
-    #[test]
-    fn model_641_first_seen_at_animationsub_one_ends_opaque() {
-        let id = crate::look_resolver::npc_dat_id(641);
-        let Some((_, _, fired, colour)) = first_sight_model_colour_run(id, 1) else {
-            return;
-        };
-        let colour = colour.unwrap_or_else(|| panic!("no colour task, fired {fired:?}"));
-        assert_eq!(colour.to[3], 0x80, "{colour:?}");
-        assert!(!colour.hides_body(), "{colour:?}");
-    }
-
-    /// The death of a model 641 mob keeps the alpha 0 routine colour: the corpse stays hidden.
-    #[test]
-    fn model_641_death_keeps_the_alpha_zero_colour() {
-        let id = crate::look_resolver::npc_dat_id(641);
-        {
-            let death = 3u8;
-            let Some(run) = model_wire_run(id, &[(0, 0, 600), (1, 0, 150), (death, 0, 600)]) else {
-                return;
-            };
-            let colour = run
-                .colour
-                .unwrap_or_else(|| panic!("no colour task, fired {:?}", run.fired));
-            assert!(
-                colour.hides_body(),
-                "death {death}: {colour:?} {:?}",
-                run.fired
-            );
-        }
-    }
-
-    #[test]
-    fn model_612_first_seen_stays_opaque() {
-        let id = crate::look_resolver::npc_dat_id(612);
-        let Some((_, _, _, colour)) = first_sight_model_colour_run(id, 0) else {
-            return;
-        };
-        assert!(colour.is_none_or(|c| !c.hides_body()), "{colour:?}");
-    }
-
-    #[test]
-    fn om_yovra_first_seen_with_spawn_sub_six_plays_init_then_ini2_and_settles_down() {
-        let Some((idle, y, fired)) =
-            first_sight_model_run(crate::look_resolver::npc_dat_id(1148), 6)
-        else {
-            return;
-        };
-        let position = |name: &[u8; 4]| fired.iter().position(|f| f == name);
-        assert!(
-            position(b"init") < position(b"ini2") && position(b"ini2").is_some(),
-            "{fired:?}"
-        );
-        assert_eq!(idle, 1, "ini2 selects the down mode");
-        assert!((0.0..=8.0).contains(&y), "root y {y}");
-    }
-
-    #[test]
-    fn om_yovra_first_seen_with_sub_zero_stays_in_the_up_mode() {
-        let Some((idle, _, fired)) =
-            first_sight_model_run(crate::look_resolver::npc_dat_id(1148), 0)
-        else {
-            return;
-        };
-        assert_eq!(idle, 0);
-        assert!(!fired.contains(b"ini2"), "{fired:?}");
-    }
-
-    /// A standard look of model 1012 draws model 29: the face word its `init` writes. The pinned reference reads
-    /// look word 29 on that actor and traces `btl0`, `ma10` and `cor0`, all clips of the model 29 DAT
-    /// (docs/monster-paired-implement-0013-w20-20261212.json). Engaged, that model plays its own `btl0`.
-    #[test]
-    fn standard_model_1012_draws_the_model_its_init_face_word_names() {
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
-            return;
-        };
-        assert_eq!(
-            crate::look_resolver::standard_init_model(&root, 1012, &[]),
-            Some(29)
-        );
-        let file_id = crate::look_resolver::npc_dat_id(29);
-        let loaded = load_npc(&root, file_id).expect("model 29 loads with its own skeleton");
-        for clip in [b"btl0", b"ma10", b"cor0"] {
-            assert!(
-                loaded
-                    .animations
-                    .iter()
-                    .chain(loaded.all_battle_clips().iter())
-                    .any(|a| a.id == DatId::from_name(clip)),
-                "model 29 lacks {}",
-                String::from_utf8_lossy(clip)
-            );
-        }
-        let Some(run) = model_wire_run(file_id, &[(1, 0, 300)]) else {
-            return;
-        };
-        assert!(
-            run.clips.contains(&DatId::from_name(b"btl0")),
-            "{:?}",
-            run.clips
-        );
-    }
-
-    /// A model with its own skeleton keeps its wire model word.
-    #[test]
-    fn standard_model_with_a_skeleton_keeps_its_model_word() {
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
-            return;
-        };
-        assert_eq!(
-            crate::look_resolver::standard_init_model(&root, 29, &[]),
-            None
-        );
-    }
-
-    /// Om'yovra's real spawn: first seen unengaged with spawn sub 5, then engaged with sub 6.
-    /// The live change plays ini2: the descent `dwn?`, then the down idle and battle mode 1.
-    /// The wire keeps sub 6 while engaged, so the descent must not stay pinned over the body.
-    #[test]
-    fn om_yovra_engaged_live_with_sub_six_comes_down() {
-        let Some(run) = model_wire_run(
-            crate::look_resolver::npc_dat_id(1148),
-            &[(0, 5, 150), (1, 6, 150)],
-        ) else {
-            return;
-        };
-        assert!(run.fired.contains(b"ini2"), "{:?}", run.fired);
-        assert_eq!(run.idle, 1, "ini2 selects the down mode");
-        assert!(
-            run.clips.contains(&DatId::from_name(b"dwn5")),
-            "{:?}",
-            run.clips
-        );
-        assert_eq!(run.clips.last(), Some(&DatId::from_name(b"1tl0")));
-        assert!(run.body_height < 8.0, "body height {}", run.body_height);
-    }
-
-    /// The disengage that follows: sub 6 back to 5 plays ini1, which sets the up mode at its
-    /// first frame and names no motion, so no rise clip plays.
-    #[test]
-    fn om_yovra_disengaged_live_with_sub_five_goes_back_up() {
-        let Some(run) = model_wire_run(
-            crate::look_resolver::npc_dat_id(1148),
-            &[(0, 5, 150), (1, 6, 150), (0, 5, 150)],
-        ) else {
-            return;
-        };
-        assert_eq!(run.idle, 0, "ini1 selects the up mode");
-        assert!(
-            !run.clips.contains(&DatId::from_name(b"up05")),
-            "{:?}",
-            run.clips
-        );
-        assert_eq!(run.clips.last(), Some(&DatId::from_name(b"idl0")));
-        assert!(run.body_height > 20.0, "body height {}", run.body_height);
-    }
-
-    /// A live change to sub 7 plays ini3: the rise `up0?`, then the up idle and mode 0.
-    #[test]
-    fn om_yovra_live_sub_seven_rises_back_up() {
-        let Some(run) = model_wire_run(
-            crate::look_resolver::npc_dat_id(1148),
-            &[(0, 6, 150), (0, 7, 200)],
-        ) else {
-            return;
-        };
-        assert!(run.fired.contains(b"ini3"), "{:?}", run.fired);
-        assert_eq!(run.idle, 0, "ini3 selects the up mode");
-        assert!(
-            run.clips.contains(&DatId::from_name(b"up05")),
-            "{:?}",
-            run.clips
-        );
-        assert_eq!(run.clips.last(), Some(&DatId::from_name(b"idl0")));
-        assert!(run.body_height > 20.0, "body height {}", run.body_height);
     }
 
     #[test]
@@ -13996,7 +13601,7 @@ mod pose_resolution_tests {
         });
         app.world_mut()
             .entity_mut(actor_entity)
-            .insert(crate::scheduler_runtime::DeadFromAction::default());
+            .insert(crate::defeat_latch::DeadFromAction::default());
 
         tick(&mut app);
         let actor = app.world().get::<FfxiRenderActor>(actor_entity).unwrap();
@@ -14004,7 +13609,7 @@ mod pose_resolution_tests {
         assert!(app
             .world()
             .entity(actor_entity)
-            .contains::<crate::scheduler_runtime::DeadFromAction>());
+            .contains::<crate::defeat_latch::DeadFromAction>());
 
         // Raise: the wire hp_pct goes 0 -> >0. The removal is a command (scheduler_runtime.rs
         // DeadFromAction), so it lands after this frame's pose pass; from the next frame the
@@ -14015,7 +13620,7 @@ mod pose_resolution_tests {
         assert!(
             !app.world()
                 .entity(actor_entity)
-                .contains::<crate::scheduler_runtime::DeadFromAction>(),
+                .contains::<crate::defeat_latch::DeadFromAction>(),
             "the raise clears the Defeated latch"
         );
         assert!(
@@ -14114,7 +13719,7 @@ mod pose_resolution_tests {
         snapshot.death_homepoint_secs = Some(30);
         app.world_mut()
             .entity_mut(self_entity)
-            .insert(crate::scheduler_runtime::DeadFromAction::default());
+            .insert(crate::defeat_latch::DeadFromAction::default());
 
         tick(&mut app);
         let actor = app.world().get::<FfxiRenderActor>(self_entity).unwrap();
@@ -14144,7 +13749,7 @@ mod pose_resolution_tests {
         assert!(
             !app.world()
                 .entity(self_entity)
-                .contains::<crate::scheduler_runtime::DeadFromAction>(),
+                .contains::<crate::defeat_latch::DeadFromAction>(),
             "the raise clears self's Defeated latch"
         );
         assert!(
@@ -14494,7 +14099,7 @@ mod pose_resolution_tests {
         let mut world = World::new();
         world.init_resource::<crate::snapshot::EventLog>();
         world.init_resource::<SpellSuffixCache>();
-        world.init_resource::<crate::scheduler_runtime::MeleeTravel>();
+        world.init_resource::<crate::melee_swing::MeleeTravel>();
         world.init_resource::<ActorDatRoot>();
         world.init_resource::<crate::combat_stance::EntityMotion>();
         let skeleton = Skeleton {
@@ -14514,7 +14119,7 @@ mod pose_resolution_tests {
                 .run_system_once(
                     |events: Res<crate::snapshot::EventLog>,
                      motion: Res<crate::combat_stance::EntityMotion>,
-                     travel_memo: ResMut<crate::scheduler_runtime::MeleeTravel>,
+                     travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
@@ -14575,7 +14180,7 @@ mod pose_resolution_tests {
         let mut world = World::new();
         world.init_resource::<crate::snapshot::EventLog>();
         world.init_resource::<SpellSuffixCache>();
-        world.init_resource::<crate::scheduler_runtime::MeleeTravel>();
+        world.init_resource::<crate::melee_swing::MeleeTravel>();
         world.init_resource::<ActorDatRoot>();
         world.init_resource::<crate::combat_stance::EntityMotion>();
         let ent = world.spawn(actor).id();
@@ -14586,7 +14191,7 @@ mod pose_resolution_tests {
     // several swings plays at the routine's speed, 1/0.7; a one-swing round keeps the natural rate.
     #[test]
     fn a_swing_of_a_multi_swing_round_plays_its_body_faster() {
-        use crate::scheduler_runtime::follow_up_swing::{
+        use crate::melee_swing::follow_up_swing::{
             release_follow_up_swings, round_swing_speed, FollowUpSwings,
         };
         use bevy::ecs::system::RunSystemOnce;
@@ -14636,7 +14241,7 @@ mod pose_resolution_tests {
                 .run_system_once(
                     |events: Res<crate::snapshot::EventLog>,
                      motion: Res<crate::combat_stance::EntityMotion>,
-                     travel_memo: ResMut<crate::scheduler_runtime::MeleeTravel>,
+                     travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
@@ -14695,7 +14300,7 @@ mod pose_resolution_tests {
             .run_system_once(
                 |events: Res<crate::snapshot::EventLog>,
                  motion: Res<crate::combat_stance::EntityMotion>,
-                 travel_memo: ResMut<crate::scheduler_runtime::MeleeTravel>,
+                 travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                  q: Query<&mut FfxiRenderActor>,
                  last: Local<u64>,
                  suffix: ResMut<SpellSuffixCache>,
@@ -14901,7 +14506,7 @@ mod pose_resolution_tests {
         let mut world = World::new();
         world.init_resource::<crate::snapshot::EventLog>();
         world.init_resource::<SpellSuffixCache>();
-        world.init_resource::<crate::scheduler_runtime::MeleeTravel>();
+        world.init_resource::<crate::melee_swing::MeleeTravel>();
         world.init_resource::<ActorDatRoot>();
         world.init_resource::<crate::combat_stance::EntityMotion>();
         let skeleton = Skeleton {
@@ -14921,7 +14526,7 @@ mod pose_resolution_tests {
                 .run_system_once(
                     |events: Res<crate::snapshot::EventLog>,
                      motion: Res<crate::combat_stance::EntityMotion>,
-                     travel_memo: ResMut<crate::scheduler_runtime::MeleeTravel>,
+                     travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
@@ -14980,7 +14585,7 @@ mod pose_resolution_tests {
             let mut world = World::new();
             world.init_resource::<crate::snapshot::EventLog>();
             world.init_resource::<SpellSuffixCache>();
-            world.init_resource::<crate::scheduler_runtime::MeleeTravel>();
+            world.init_resource::<crate::melee_swing::MeleeTravel>();
             world.init_resource::<ActorDatRoot>();
 
             let mut motion = crate::combat_stance::EntityMotion::default();
@@ -15029,7 +14634,7 @@ mod pose_resolution_tests {
                 .run_system_once(
                     |events: Res<crate::snapshot::EventLog>,
                      motion: Res<crate::combat_stance::EntityMotion>,
-                     travel_memo: ResMut<crate::scheduler_runtime::MeleeTravel>,
+                     travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
@@ -15110,7 +14715,7 @@ mod pose_resolution_tests {
             let mut world = World::new();
             world.init_resource::<crate::snapshot::EventLog>();
             world.init_resource::<SpellSuffixCache>();
-            world.init_resource::<crate::scheduler_runtime::MeleeTravel>();
+            world.init_resource::<crate::melee_swing::MeleeTravel>();
             world.init_resource::<ActorDatRoot>();
             let mut motion = crate::combat_stance::EntityMotion::default();
             motion.by_id.insert(
@@ -15147,7 +14752,7 @@ mod pose_resolution_tests {
                 .run_system_once(
                     |events: Res<crate::snapshot::EventLog>,
                      motion: Res<crate::combat_stance::EntityMotion>,
-                     travel_memo: ResMut<crate::scheduler_runtime::MeleeTravel>,
+                     travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,

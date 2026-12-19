@@ -54,12 +54,12 @@ use kuluu_snapshot::{status_type, EntityKind};
 
 use crate::actor_arrival::{ActorArrivalSystems, WholeActorFade, WholeActorFadeKind};
 use crate::components::WorldEntity;
+use crate::defeat_latch::DeadFromAction;
 pub use crate::despawn_sequence::{
     ActorDespawnSequence, DespawnPhase, DespawnSequenceSystems, CORPSE_FADE_SECS, CORPSE_HOLD_SECS,
 };
 use crate::entity_table::EntityTable;
 use crate::ffxi_actor_render::FfxiRenderRoot;
-use crate::scheduler_runtime::DeadFromAction;
 
 /// Baseline corpse hold and fade for mobs.
 pub struct BaselineCorpseFadePlugin;

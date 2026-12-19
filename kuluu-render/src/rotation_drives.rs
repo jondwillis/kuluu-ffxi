@@ -34,6 +34,28 @@ const WRAP_LIMIT_RADIANS: f32 = 3.141_5;
 /// nowhere.
 pub const HEADING_COMPONENT: usize = 1;
 
+/// The ActorRotation drive-tasks one entity has running: retail keeps a task per fired stage and ends
+/// it with the routine that spawned it.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Component, Default)]
+pub struct ActorRotationDrives {
+    drives: Vec<ActorRotationDrive>,
+}
+
+impl ActorRotationDrives {
+    pub fn new(drives: Vec<ActorRotationDrive>) -> Self {
+        Self { drives }
+    }
+
+    pub fn drives(&self) -> &[ActorRotationDrive] {
+        &self.drives
+    }
+
+    pub fn drives_mut(&mut self) -> &mut Vec<ActorRotationDrive> {
+        &mut self.drives
+    }
+}
+
 /// One live ActorRotation task: what the actor's angles were when its stage fired, where the authored
 /// record says they should end up, and the countdown between them.
 #[derive(Debug, Clone, Copy)]

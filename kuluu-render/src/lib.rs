@@ -40,6 +40,7 @@ pub mod coords;
 pub mod corpse_fade;
 pub mod cursor;
 pub mod cutscene;
+pub mod cutscene_actor_state;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod cutscene_camera;
 #[cfg(not(target_arch = "wasm32"))]
@@ -55,6 +56,7 @@ pub mod dat_root;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod dat_vos2;
 pub mod debug_chat;
+pub mod defeat_latch;
 pub mod despawn_sequence;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod distortion_pass;
@@ -101,6 +103,8 @@ pub mod teleport_body;
 pub mod term_filter;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod weapon_effect;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod weapon_routines;
 pub use graphics::settings as graphics_settings;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_attachment_release;
@@ -128,6 +132,7 @@ pub mod logout_flow;
 pub mod look_at_gates;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod look_resolver;
+pub mod melee_swing;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod mesh_link;
 #[cfg(not(target_arch = "wasm32"))]
@@ -158,6 +163,8 @@ pub mod processed_frame_order;
 mod ranged_motion;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod rotation_drives;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod routine_colour;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod rumble;
 pub mod scene;

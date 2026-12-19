@@ -125,9 +125,9 @@ mod tests {
     use super::*;
     use crate::combat_stance::{AnimationBlends, EntityMotion, MotionProbe};
     use crate::components::WorldEntity;
+    use crate::cutscene_actor_state::CutsceneActorState;
     use crate::entity_table::EntityTable;
     use crate::scene::{EntityMaterials, EntityMesh, TrackedEntities};
-    use crate::scheduler_runtime::CutsceneActorState;
     use kuluu_snapshot::{Entity, PositionUpdate};
     use serde::Deserialize;
     use std::time::Duration;
