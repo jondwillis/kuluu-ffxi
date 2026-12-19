@@ -83,6 +83,9 @@ struct PendingSearch {
     origin: SearchOrigin,
     /// The zone the query was sent from. Leaving it drops the query.
     zone: Option<u16>,
+    /// The result line's format entry. A menu Name query asks by name but
+    /// prints the area wording the reference shows.
+    line_scope: PlayerSearchScope,
 }
 
 /// Owns Search > Area, the area list, the results window and the player
@@ -147,6 +150,9 @@ pub(super) fn player_search_input_system(
     let mut close_to_world = false;
     if let InputMode::Menu(stack) = &mut *mode {
         for key in keys {
+            if claims.contains(&key) {
+                continue;
+            }
             match search_key(&key, &bindings, stack, rows, table, &scene.snapshot) {
                 KeyOutcome::Unused => {}
                 KeyOutcome::Used => claims.claim(&key),
@@ -201,6 +207,9 @@ fn search_key(
     snapshot: &kuluu_snapshot::SceneSnapshot,
 ) -> KeyOutcome {
     if !stack.current().is_some_and(|l| l.kind == MenuKind::Search) {
+        return KeyOutcome::Unused;
+    }
+    if stack.search_criteria.is_some() || stack.search_refine.is_some() {
         return KeyOutcome::Unused;
     }
     if let (Some(zones), Some(table)) = (stack.search_zones, table) {
@@ -357,12 +366,18 @@ fn submit_player_search(
             tracing::warn!(?submit, "player search: the session took no command");
             continue;
         }
+        let line_scope = if submit.name.is_some() && submit.origin == SearchOrigin::Menu {
+            PlayerSearchScope::CurrentArea
+        } else {
+            submit.scope
+        };
         queries.last_revision = revision;
         queries.pending = Some(PendingSearch {
             revision,
             scope: submit.scope,
             origin: submit.origin,
             zone: scene.snapshot.zone_id,
+            line_scope,
         });
     }
 }
@@ -402,7 +417,7 @@ fn reconcile(pending: PendingSearch, snapshot: &kuluu_snapshot::SceneSnapshot) -
     }
     match answer.state {
         PlayerSearchState::Rows => Reconciled::Answered {
-            scope: answer.scope,
+            scope: pending.line_scope,
             total: answer.total,
             origin: pending.origin,
         },
@@ -708,6 +723,7 @@ mod tests {
             scope,
             origin: SearchOrigin::Command,
             zone: Some(107),
+            line_scope: scope,
         }
     }
 

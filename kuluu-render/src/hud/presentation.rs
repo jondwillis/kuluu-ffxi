@@ -54,6 +54,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(party_member_list::PartyMemberListWindowPlugin::new(s))
             .add(player_search::PlayerSearchPresentationPlugin::new(s))
             .add(crate::hud::search_comment::SearchCommentPresentationPlugin::new(s))
+            .add(crate::hud::search_criteria::SearchCriteriaPresentationPlugin::new(s))
             .add(yes_no_prompt::YesNoPromptPlugin::new(s))
             .add(auction::AuctionPresentationPlugin::new(s))
             .add(menu::MainMenuPresentationPlugin::new(s))
