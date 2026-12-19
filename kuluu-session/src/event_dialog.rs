@@ -7193,6 +7193,49 @@ pub(crate) mod tests {
         );
     }
 
+    /// Treasure Casket event 1001 rows (zone 101): the article and singular
+    /// log name at sentence start, the lower-case article mid-sentence, and the
+    /// item span that the choice window draws in the item colour.
+    #[test]
+    fn casket_item_choice_rows_capitalise_the_article_and_span_only_the_name() {
+        use ffxi_dat::sysmes::SpanKind;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let items = ItemWording::new(Some(Arc::new(root)));
+        let row = "{Capitalize}{ItemArticle:0} {Item:0}.";
+        for (id, want) in [
+            (4113, "A potion +1."),
+            (4150, "A flask of eye drops."),
+            (4423, "A bottle of apple juice."),
+        ] {
+            assert_eq!(
+                substitute_entity_names(row.to_string(), &[id], &items),
+                want
+            );
+            let spans = spanned_entity_names(row, &[id], &items);
+            let item: Vec<&str> = spans
+                .iter()
+                .filter(|s| s.kind == SpanKind::Item)
+                .map(|s| s.text.as_str())
+                .collect();
+            assert_eq!(item, [&want[2..want.len() - 1]]);
+        }
+        let mid = "You receive {ItemArticle:0} {Item:0}.";
+        assert_eq!(
+            substitute_entity_names(mid.to_string(), &[4150], &items),
+            "You receive a flask of eye drops."
+        );
+        let spans = spanned_entity_names(mid, &[4150], &items);
+        let item: Vec<&str> = spans
+            .iter()
+            .filter(|s| s.kind == SpanKind::Item)
+            .map(|s| s.text.as_str())
+            .collect();
+        assert_eq!(item, ["flask of eye drops"]);
+    }
+
     /// The zone "You obtain" entry carries a counted item kind. The reference
     /// prints the plural log name for a stack ("You obtain 12 pickaxes!"). A
     /// count of one follows the system-message composer's singular rule.
