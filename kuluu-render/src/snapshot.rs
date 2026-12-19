@@ -302,6 +302,10 @@ impl SceneState {
             tracing::debug!(text = %line.text, "local stub line kept out of the chat log");
             return;
         }
+        let system = crate::chat_filter::system_level(self.snapshot.config_word);
+        if crate::chat_filter::ChatFilterPolicy::hides_local_notice(&line, system) {
+            return;
+        }
         line.local_seq = self.server_chat_seen;
         if let Some(stamp) = self.chat_timestamp.stamp_now(line.channel) {
             line.stamp = stamp;
@@ -781,6 +785,23 @@ mod tests {
             text: "hello".into(),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn system_level_keeps_the_equipment_removed_toast_out_of_the_chat_log() {
+        let removed = || ChatLine {
+            channel: ChatChannel::GameMessage {
+                log_mode: Some(121),
+            },
+            text: "Equipment removed.".into(),
+            ..Default::default()
+        };
+        let mut state = SceneState::default();
+        state.push_local_toast(removed());
+        assert_eq!(state.local_toasts.len(), 1);
+        state.snapshot.config_word = Some(1 << crate::chat_filter::SYSTEM_LEVEL_SHIFT);
+        state.push_local_toast(removed());
+        assert_eq!(state.local_toasts.len(), 1);
     }
 
     #[test]

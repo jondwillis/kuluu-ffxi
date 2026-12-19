@@ -549,12 +549,12 @@
   {
    "family": "config",
    "scenario": "Chat Filters System Lv. 1 suppresses examine notices",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.48",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case system-level-filters; artifacts/survey-8409-k/cases/sys1-on-kcheck, sys1-off-kcheck2, sys1-on-rcheck",
+   "evidence": "Kuluu worker implement-08ef-w20 2026-12-19, shared server, Surveythrn (Kuluu, branch implement-08ef-w20 target/debug/kuluu, baseline menu profile) with Surveythrr (reference, pin 4cb22de) in East Ronfaure; frames build/implement-08ef-w20/{q10,p4,p6,r2,b8,s2}",
    "identity": "november",
-   "reason": "Kuluu now sends the System level to the server (filter word bit 11-12) and drops the 'examines you' notice (log mode 208) when Lv. 1+ is set. Not verified live: it needs a second character to /check this one.",
-   "reason_class": "needs-fix"
+   "reason": "Lv. 0: 'Surveythrr examines you.' drawn (q10). Lv. 1, 2 and 3: the mode-208 line reaches the chat log but is not drawn (p4, r2). Matches the recorded reference. The System level now travels in the config word (c2s 0x0DB word A bits 11-12), no longer in the Attacks by NPCs filter bits.",
+   "reason_class": null
   },
   {
    "family": "config",
@@ -1170,11 +1170,11 @@
   {
    "family": "config",
    "scenario": "Chat Filters System Lv. 1, 2 and 3 suppress 'Equipment removed.' (mode 121); OFF shows it",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.48",
-   "evidence": "artifacts/survey-e1c4-yg/ (MANIFEST.txt); Bastok Markets 235, ref char 13 Surveythrr, Kuluu char 14 Surveythrn, partied; pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu Minimum 30 FPS; xi-trial",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the line at every level and shows it at OFF (frames rlv0_c-rlv3_c, ref/e0r-e3r logs). Kuluu shows it at every level (klv0_c, klv1_c, klv3_c). Not implemented in Kuluu: only the examine notice is filtered client-side; Equipment removed (mode 121) needs a log filter at Lv. 1-3.",
+   "evidence": "Kuluu worker implement-08ef-w20 2026-12-19, shared server, Surveythrn (Kuluu, branch implement-08ef-w20 target/debug/kuluu, baseline menu profile) with Surveythrr (reference, pin 4cb22de) in East Ronfaure; frames build/implement-08ef-w20/{q10,p4,p6,r2,b8,s2}",
+   "reason_class": null,
+   "reason": "Lv. 0 draws 'Equipment removed.' (q10). Lv. 1, 2 and 3 draw only 'Equipment changed.' (p6, r2, Lv. 3 frame lv3). Matches the recorded reference at every level.",
    "identity": "november"
   },
   {
@@ -1780,12 +1780,12 @@
   {
    "family": "config",
    "scenario": "Chat Filters System Lv. 2 suppresses bazaar browse and leave notices on the seller",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.48",
-   "evidence": "docs/config-chat-filters-system-bazaar-w94-20261203.json; artifacts/survey-f8a8-w94/ref/p5_c.png, artifacts/survey-f8a8-w94/kuluu/d11c.png",
+   "evidence": "Kuluu worker implement-08ef-w20 2026-12-19, shared server, Surveythrn (Kuluu, branch implement-08ef-w20 target/debug/kuluu, baseline menu profile) with Surveythrr (reference, pin 4cb22de) in East Ronfaure; frames build/implement-08ef-w20/{q10,p4,p6,r2,b8,s2}",
    "identity": "november",
-   "reason": "Reference with Lv. 1 and Lv. 2 ON prints no browse or leave line for a buyer in the bazaar; Kuluu with Lv. 2 ON still prints the browse line. Not implemented in Kuluu: no client filter yet for bazaar browse/leave notices.",
-   "reason_class": "needs-fix"
+   "reason": "Reference buyer View Wares then leave on the Kuluu seller: Lv. 2 hides both mode-121 lines (b8; lines in the chat log); Lv. 1 draws both (s2). Matches the recorded reference.",
+   "reason_class": null
   },
   {
    "family": "config",

@@ -2,6 +2,10 @@
 
 use super::*;
 
+/// The System level in the config word: a 2-bit value at bits 11 and 12.
+const CHAT_SYSTEM_LEVEL_SHIFT: u32 = 11;
+const CHAT_SYSTEM_LEVEL_MASK: u32 = 3 << CHAT_SYSTEM_LEVEL_SHIFT;
+
 impl Keepalive<'_> {
     /// Configuration flags, chat filters and search comments.
     pub(super) async fn settings_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
@@ -22,9 +26,10 @@ impl Keepalive<'_> {
                     tracing::warn!(error = %e, ?flag, raise, "config flag send failed");
                 }
             }
-            AgentCommand::SetChatFilters { low, high } => {
-                let payload =
-                    build_subpacket_chat_filters(self.sub_seq, self.config_flags, low, high);
+            AgentCommand::SetChatFilters { low, high, system } => {
+                let config = (self.config_flags & !CHAT_SYSTEM_LEVEL_MASK)
+                    | (u32::from(system.min(3)) << CHAT_SYSTEM_LEVEL_SHIFT);
+                let payload = build_subpacket_chat_filters(self.sub_seq, config, low, high);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
@@ -39,6 +44,10 @@ impl Keepalive<'_> {
                 } else {
                     // The reference filters from the words it just set; the
                     // server's echo is not awaited.
+                    self.config_flags = config;
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::ConfigWordReceived { word: config });
                     let _ = self
                         .event_tx
                         .send(AgentEvent::ChatFilterWordsReceived { words: [low, high] });
