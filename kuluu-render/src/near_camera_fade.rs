@@ -6,9 +6,9 @@
 
 use bevy::prelude::*;
 
-use crate::camera::OperatorCamera;
 use crate::components::{ActorVisualPosition, WorldEntity};
 use crate::scene::StandingCameraLocator;
+use crate::view_camera::OperatorCamera;
 
 /// Horizontal eye distance at or below which an actor is invisible.
 pub const NEAR_CAMERA_FADE_NEAR: f32 = 0.2;

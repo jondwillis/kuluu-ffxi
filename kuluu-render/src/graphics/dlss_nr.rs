@@ -51,7 +51,7 @@ use super::dlss::KULUU_DLSS_PROJECT_ID;
 
 const NGX_FAIL_PLATFORM_ERROR: u32 = kuluu_dlss_nr::FAIL_PLATFORM_ERROR;
 use super::settings::GraphicsSettings;
-use crate::camera::OperatorCamera;
+use crate::view_camera::OperatorCamera;
 
 /// Main-world marker on the operator camera: "Neural Uplift is enabled, with
 /// these knobs". Extracted into the render world (see impls below); the

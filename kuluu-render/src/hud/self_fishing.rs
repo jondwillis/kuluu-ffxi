@@ -5,10 +5,11 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use kuluu_snapshot::{FishSize, FishingArrow, SelfFishing};
 
-use crate::camera::{nameplate_anchor, OperatorCamera};
+use crate::camera::nameplate_anchor;
 use crate::components::{IsSelf, MountedRider};
 use crate::scene::NameplateLocator;
 use crate::snapshot::SceneState;
+use crate::view_camera::OperatorCamera;
 
 #[derive(Component)]
 pub struct FishingHudGauge;

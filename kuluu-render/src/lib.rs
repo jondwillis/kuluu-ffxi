@@ -35,6 +35,7 @@ pub mod command_text;
 pub mod components;
 #[cfg(test)]
 mod composition_tests;
+pub mod coords;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod corpse_fade;
 pub mod cursor;
@@ -187,6 +188,7 @@ pub mod target_strobe;
 pub mod ui_element_atlas;
 pub mod ui_font;
 pub mod vana_time;
+pub mod view_camera;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod water_ripple;
 pub mod weather;

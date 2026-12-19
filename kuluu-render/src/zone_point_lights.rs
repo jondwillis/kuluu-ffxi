@@ -5,7 +5,7 @@ use ffxi_dat::{chunk::walk, generator::Generator, kind::ChunkKind, mzb};
 use kuluu_snapshot::Vec3 as WireVec3;
 
 use crate::components::InGameEntity;
-use crate::scene::mzb_to_bevy;
+use crate::coords::mzb_to_bevy;
 use crate::snapshot::SceneState;
 
 const FAITHFUL_LIGHT_INTENSITY: f32 = 25_000.0;
@@ -472,7 +472,7 @@ pub(crate) fn pick_shadowed(
 
 fn select_shadowed_zone_lights(
     settings: crate::graphics::enhanced::GraphicsLevers,
-    cam: Query<&GlobalTransform, With<crate::camera::OperatorCamera>>,
+    cam: Query<&GlobalTransform, With<crate::view_camera::OperatorCamera>>,
     mut q: Query<(Entity, &GlobalTransform, &Visibility, &mut PointLight), With<FaithfulZoneLight>>,
 ) {
     let count = if settings.point_shadows() {
@@ -572,8 +572,10 @@ mod tests {
                         plugins = plugins.disable::<EnhancedLampFlickerPlugin>();
                     }
                     app.add_plugins(plugins);
-                    app.world_mut()
-                        .spawn((crate::camera::OperatorCamera, GlobalTransform::default()));
+                    app.world_mut().spawn((
+                        crate::view_camera::OperatorCamera,
+                        GlobalTransform::default(),
+                    ));
                     app.world_mut().resource_mut::<ZonePointLights>().lights =
                         vec![light(Vec3::X, 10.0)];
                     app.update();
@@ -675,8 +677,10 @@ mod tests {
                         .build()
                         .disable::<EnhancedLampFlickerPlugin>(),
                 );
-            app.world_mut()
-                .spawn((crate::camera::OperatorCamera, GlobalTransform::default()));
+            app.world_mut().spawn((
+                crate::view_camera::OperatorCamera,
+                GlobalTransform::default(),
+            ));
             app.world_mut().resource_mut::<ZonePointLights>().lights = vec![light(Vec3::X, 10.0)];
             app.update();
             app.update();

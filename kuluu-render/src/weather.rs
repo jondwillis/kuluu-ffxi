@@ -665,9 +665,7 @@ pub(crate) fn zone_clear_color(rec: Option<&WeatherRecord>, default: Color) -> C
     }
 }
 
-/// The camera that supplies the eye for zone lighting, weather and sky effects.
-#[derive(Component, Default)]
-pub struct ZoneViewCamera;
+pub use crate::view_camera::ZoneViewCamera;
 
 /// Applies the zone weather record to the scene: the backdrop clear color, the
 /// ground-haze volume, the distance fog, and the ambient light. The Debug menu

@@ -5,9 +5,9 @@ use bevy::prelude::*;
 
 pub use kuluu_snapshot::Weather;
 
-use crate::camera::OperatorCamera;
 use crate::snapshot::SceneState;
 use crate::sun_moon::IsSun;
+use crate::view_camera::OperatorCamera;
 
 #[derive(Resource, Default, Clone, Copy)]
 pub struct CurrentWeather(pub Option<Weather>);

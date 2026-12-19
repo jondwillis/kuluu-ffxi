@@ -150,8 +150,9 @@ pub fn recenter_minimap_view(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::camera::{CameraMode, ChaseCamera, ViewFov};
+    use crate::camera::{ChaseCamera, ViewFov};
     use crate::snapshot::SceneState;
+    use crate::view_camera::CameraMode;
     use bevy::input::mouse::MouseScrollUnit;
     use bevy::input::ButtonInput;
 

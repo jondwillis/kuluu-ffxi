@@ -3550,7 +3550,7 @@ pub fn main_zone_floor_ready(
 /// and then hands the device whichever of the h/m/l variants the squared distance
 /// falls into.
 pub fn select_zone_mmb_lod(
-    camera_q: Query<&GlobalTransform, With<crate::weather::ZoneViewCamera>>,
+    camera_q: Query<&GlobalTransform, With<crate::view_camera::ZoneViewCamera>>,
     active: Res<crate::sub_area_activation::SubAreaActivation>,
     draw: Res<DrawDistance>,
     settings: Res<crate::graphics::GraphicsSettings>,
@@ -3652,7 +3652,7 @@ pub fn cull_entities_by_distance(
     table: Res<EntityTable>,
     scene: Option<Res<SceneState>>,
     self_q: Query<&GlobalTransform, With<IsSelf>>,
-    view_q: Query<&GlobalTransform, With<crate::weather::ZoneViewCamera>>,
+    view_q: Query<&GlobalTransform, With<crate::view_camera::ZoneViewCamera>>,
     mut ent_q: Query<
         (
             &WorldEntity,
@@ -4686,11 +4686,11 @@ mod lod_tests {
             if launcher {
                 app.world_mut()
                     .entity_mut(camera)
-                    .insert(crate::weather::ZoneViewCamera);
+                    .insert(crate::view_camera::ZoneViewCamera);
             } else {
                 app.world_mut()
                     .entity_mut(camera)
-                    .insert(crate::camera::OperatorCamera);
+                    .insert(crate::view_camera::OperatorCamera);
             }
             // An unrelated preview camera must not participate in world LOD selection.
             app.world_mut()
@@ -5543,7 +5543,7 @@ mod cull_tests {
             GlobalTransform::from(Transform::from_xyz(12.5, 0.0, 539.6)),
         ));
         app.world_mut().spawn((
-            crate::weather::ZoneViewCamera,
+            crate::view_camera::ZoneViewCamera,
             GlobalTransform::from(Transform::from_xyz(-60.0, 110.0, 20.0)),
         ));
         let actor = app

@@ -23,8 +23,8 @@ pub fn nameplate_render_layers() -> RenderLayers {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::camera::WORLD_GIZMO_LAYER;
     use crate::minimap::topdown::MINIMAP_BAKE_LAYER;
+    use crate::view_camera::WORLD_GIZMO_LAYER;
 
     #[test]
     fn nameplate_layer_collides_with_no_other_view() {

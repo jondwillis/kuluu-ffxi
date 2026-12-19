@@ -247,7 +247,7 @@ mod zone_ambient_tests {
             .init_resource::<crate::entity_table::EntityTable>()
             .init_resource::<ActionDatCache>()
             .init_resource::<CutsceneCameraTasks>()
-            .init_resource::<crate::camera::CameraMode>()
+            .init_resource::<crate::view_camera::CameraMode>()
             .init_resource::<ZoneAmbientRoutines>()
             .insert_resource(GlobalEffectDir::default())
             .insert_resource(ActionDatRoot(Some(Arc::new(root))));

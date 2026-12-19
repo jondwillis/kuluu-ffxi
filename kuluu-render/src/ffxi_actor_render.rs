@@ -292,9 +292,7 @@ fn clip_ok(id: u32, asked: &DatId, resolved: &SkeletonAnimation, movement_type: 
     );
 }
 
-pub(crate) fn ffxi_to_bevy_basis() -> Quat {
-    Quat::from_rotation_x(std::f32::consts::PI)
-}
+pub use crate::coords::ffxi_to_bevy_basis;
 
 #[derive(Clone)]
 struct NamedTexture {
@@ -3293,7 +3291,7 @@ fn shadow_cast_wanted(cast_enabled: bool, currently_blocked: bool, dist_to_camer
 pub(crate) fn apply_character_shadow_cast(
     levers: crate::graphics::enhanced::GraphicsLevers,
     mut commands: Commands,
-    q_cam: Query<&GlobalTransform, With<crate::camera::OperatorCamera>>,
+    q_cam: Query<&GlobalTransform, With<crate::view_camera::OperatorCamera>>,
     q_all: Query<
         (Entity, &GlobalTransform, Has<bevy::light::NotShadowCaster>),
         With<FfxiActorMeshChild>,
@@ -6238,7 +6236,7 @@ pub fn tick_cutscene_transpar(
 }
 
 /// Draws the self body, its ridden mount and any actor near the camera eye at a partial opacity.
-/// The self body and mount follow the camera's [`crate::camera::SelfBodyFade`]; every actor also
+/// The self body and mount follow the camera's [`crate::view_camera::SelfBodyFade`]; every actor also
 /// multiplies its [`crate::near_camera_fade::NearCameraFade`] and its event [`CutsceneOpacity`].
 /// Parts blend while the opacity is partial and return to the alpha-tested materials once it is
 /// opaque. A partial fade draws each part after a depth-only sibling, so the far side of the body
@@ -6246,7 +6244,7 @@ pub fn tick_cutscene_transpar(
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn apply_self_body_fade(
     mut commands: Commands,
-    fade: Res<crate::camera::SelfBodyFade>,
+    fade: Res<crate::view_camera::SelfBodyFade>,
     mut applied: Local<HashMap<Entity, f32>>,
     q_actors: Query<(
         &FfxiRenderRoot,
@@ -6364,7 +6362,7 @@ mod self_body_fade_tests {
             .init_asset::<FfxiSkinnedMaterial>()
             .init_resource::<FfxiSkinRegistry>()
             .init_resource::<FfxiSkinnedMaterialCache>()
-            .init_resource::<crate::camera::SelfBodyFade>()
+            .init_resource::<crate::view_camera::SelfBodyFade>()
             .add_systems(Update, apply_self_body_fade);
         let world = app.world_mut();
         let opaque = world.resource_scope(|world, mut cache: Mut<FfxiSkinnedMaterialCache>| {
@@ -6436,7 +6434,7 @@ mod self_body_fade_tests {
         };
 
         app.world_mut()
-            .resource_mut::<crate::camera::SelfBodyFade>()
+            .resource_mut::<crate::view_camera::SelfBodyFade>()
             .opacity = 0.5;
         app.update();
         assert_eq!(state(&app, self_slot, self_part), (0.5, true));
@@ -6460,7 +6458,7 @@ mod self_body_fade_tests {
         );
 
         app.world_mut()
-            .resource_mut::<crate::camera::SelfBodyFade>()
+            .resource_mut::<crate::view_camera::SelfBodyFade>()
             .opacity = 1.0;
         app.update();
         assert_eq!(state(&app, self_slot, self_part), (1.0, false));
@@ -6482,7 +6480,7 @@ mod self_body_fade_tests {
             .init_asset::<FfxiSkinnedMaterial>()
             .init_resource::<FfxiSkinRegistry>()
             .init_resource::<FfxiSkinnedMaterialCache>()
-            .init_resource::<crate::camera::SelfBodyFade>()
+            .init_resource::<crate::view_camera::SelfBodyFade>()
             .add_systems(Update, apply_self_body_fade);
         let world = app.world_mut();
         let opaque = world.resource_scope(|world, mut cache: Mut<FfxiSkinnedMaterialCache>| {
@@ -6520,7 +6518,9 @@ mod self_body_fade_tests {
         let (far_slot, _) = actor(world, false, 1.0);
         let (event_slot, event_wire) = actor(world, false, 1.0);
         world.entity_mut(event_wire).insert(CutsceneOpacity(0.375));
-        world.resource_mut::<crate::camera::SelfBodyFade>().opacity = 0.5;
+        world
+            .resource_mut::<crate::view_camera::SelfBodyFade>()
+            .opacity = 0.5;
         app.update();
         let registry = app.world().resource::<FfxiSkinRegistry>();
         assert_eq!(registry.instance_opacity(self_slot), 0.25);

@@ -230,7 +230,7 @@ impl Plugin for FootstepSoundPlugin {
                     emit_self_footsteps,
                 )
                     .chain()
-                    .run_if(crate::camera::in_game)
+                    .run_if(crate::view_camera::in_game)
                     .before(super::play_sfx_system),
             );
     }

@@ -226,7 +226,7 @@ impl Plugin for DatOverlayPlugin {
             .init_resource::<crate::zone_lod_readout::ZoneLodReadout>()
             .init_resource::<crate::ffxi_actor_render::ActorLoadInFlight>()
             .init_resource::<crate::ffxi_actor_render::ActorDatRoot>()
-            .init_resource::<crate::camera::SelfBodyFade>()
+            .init_resource::<crate::view_camera::SelfBodyFade>()
             .add_systems(
                 Update,
                 (
@@ -234,7 +234,7 @@ impl Plugin for DatOverlayPlugin {
                     crate::ffxi_actor_render::apply_self_body_fade,
                 )
                     .chain()
-                    .after(crate::camera::self_body_fade_system)
+                    .after(crate::view_camera::self_body_fade_system)
                     .after(crate::near_camera_fade::NearCameraFadeSet)
                     .after(crate::ffxi_actor_render::poll_load_actor_tasks),
             )
@@ -506,7 +506,7 @@ pub fn process_load_mmb_requests(
     draw: Res<crate::dat_mzb::DrawDistance>,
     (self_q, view_q, scene): (
         Query<&GlobalTransform, With<crate::components::IsSelf>>,
-        Query<&GlobalTransform, With<crate::weather::ZoneViewCamera>>,
+        Query<&GlobalTransform, With<crate::view_camera::ZoneViewCamera>>,
         Option<Res<crate::snapshot::SceneState>>,
     ),
     mut in_flight: ResMut<MmbLoadInFlight>,

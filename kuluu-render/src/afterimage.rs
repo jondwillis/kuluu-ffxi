@@ -258,9 +258,9 @@ mod render {
     use bevy::render::{Extract, RenderApp, RenderStartup};
 
     use super::{AfterimageBlend, AfterimageState};
-    use crate::camera::OperatorCamera;
     use crate::processed_frame_order::{configure_processed_frame_order, ProcessedFramePass};
     use crate::shot_dissolve::SceneCameraDissolve;
+    use crate::view_camera::OperatorCamera;
 
     /// Headless apps have no render app, and no asset registry for the shader either.
     pub(super) fn build(app: &mut App) {

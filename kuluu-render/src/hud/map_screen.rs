@@ -804,7 +804,7 @@ pub(crate) fn tracked_world(
 ) -> Option<Vec3> {
     let t = tracked?;
     Some(lookup_local(t.act_index).unwrap_or_else(|| {
-        crate::scene::ffxi_to_bevy(kuluu_snapshot::Vec3 {
+        crate::coords::ffxi_to_bevy(kuluu_snapshot::Vec3 {
             x: t.x,
             y: t.z,
             z: t.y,
@@ -817,7 +817,7 @@ pub(crate) fn tracked_world(
 /// swap, see `ffxi-proto decode/movement.rs`), applied to the self transform.
 pub fn widescan_dot_world(self_world: Vec3, rel_x: i16, rel_z: i16) -> Vec3 {
     self_world
-        + crate::scene::ffxi_to_bevy(kuluu_snapshot::Vec3 {
+        + crate::coords::ffxi_to_bevy(kuluu_snapshot::Vec3 {
             x: rel_x as f32,
             y: rel_z as f32,
             z: 0.0,
@@ -829,7 +829,7 @@ pub fn widescan_dot_world(self_world: Vec3, rel_x: i16, rel_z: i16) -> Vec3 {
 /// map focuses this point when the player chooses the row.
 pub fn widescan_entry_focus(snap: &SceneSnapshot, act_index: u16) -> Option<Vec2> {
     let world = match snap.entities.iter().find(|e| e.act_index == act_index) {
-        Some(ent) => crate::scene::ffxi_to_bevy(ent.pos),
+        Some(ent) => crate::coords::ffxi_to_bevy(ent.pos),
         None => {
             let me = snap
                 .entities
@@ -840,7 +840,11 @@ pub fn widescan_entry_focus(snap: &SceneSnapshot, act_index: u16) -> Option<Vec2
                 .entries
                 .iter()
                 .find(|e| e.act_index == act_index)?;
-            widescan_dot_world(crate::scene::ffxi_to_bevy(me.pos), entry.rel_x, entry.rel_z)
+            widescan_dot_world(
+                crate::coords::ffxi_to_bevy(me.pos),
+                entry.rel_x,
+                entry.rel_z,
+            )
         }
     };
     Some(Vec2::new(world.x, world.z))
@@ -2267,7 +2271,7 @@ mod tests {
             z: 0.0,
         };
         snap.entities.extend([me, npc]);
-        let spawned = crate::scene::ffxi_to_bevy(Vec3 {
+        let spawned = crate::coords::ffxi_to_bevy(Vec3 {
             x: -5.0,
             y: 6.0,
             z: 0.0,
@@ -2276,7 +2280,7 @@ mod tests {
             widescan_entry_focus(&snap, 7),
             Some(bevy::math::Vec2::new(spawned.x, spawned.z))
         );
-        let me_world = crate::scene::ffxi_to_bevy(Vec3 {
+        let me_world = crate::coords::ffxi_to_bevy(Vec3 {
             x: 10.0,
             y: 20.0,
             z: 0.0,
@@ -2605,7 +2609,7 @@ mod tests {
                 .world_mut()
                 .spawn((
                     IsSelf,
-                    Transform::from_rotation(crate::scene::heading_to_quat(0)),
+                    Transform::from_rotation(crate::coords::heading_to_quat(0)),
                 ))
                 .id();
             app.world_mut().insert_resource(map_mode());
@@ -2624,7 +2628,7 @@ mod tests {
             assert!(angle(&mut app).abs() < 1e-4);
             app.world_mut()
                 .entity_mut(self_id)
-                .insert(Transform::from_rotation(crate::scene::heading_to_quat(64)));
+                .insert(Transform::from_rotation(crate::coords::heading_to_quat(64)));
             let down = angle(&mut app);
             assert!(
                 (down - std::f32::consts::FRAC_PI_2).abs() < 1e-4,

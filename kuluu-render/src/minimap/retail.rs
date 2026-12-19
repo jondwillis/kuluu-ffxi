@@ -299,7 +299,7 @@ pub fn update_current_map_cell(
         return;
     };
     let feet = self_q.single().map_or_else(
-        |_| crate::scene::ffxi_to_bevy(scene_state.snapshot.self_pos.pos),
+        |_| crate::coords::ffxi_to_bevy(scene_state.snapshot.self_pos.pos),
         |tf| tf.translation,
     );
     let collision_changed = collision.as_ref().is_some_and(|c| c.is_changed());
@@ -536,7 +536,7 @@ mod tests {
                 x_offset,
                 y_offset,
             };
-            let world = crate::scene::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y: z, z: 0.0 });
+            let world = crate::coords::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y: z, z: 0.0 });
             assert_eq!(
                 zone_map_to_aabb(&rec).world_to_grid(world),
                 want,
@@ -562,7 +562,7 @@ mod tests {
 
     /// A server position (x, height, z) as a Bevy point.
     fn server_to_bevy(x: f32, height: f32, z: f32) -> Vec3 {
-        crate::scene::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y: z, z: height })
+        crate::coords::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y: z, z: height })
     }
 
     #[test]
