@@ -33,8 +33,8 @@ use bevy::prelude::*;
 use kuluu_snapshot::{CutsceneCue, EntityKind, ViewerEvent};
 
 use crate::components::WorldEntity;
-use crate::cutscene::CutsceneSet;
 use crate::entity_table::EntityTable;
+use crate::schedule_sets::CutsceneSet;
 use crate::snapshot::EventLog;
 
 /// The mode-word bit that withholds other player characters.

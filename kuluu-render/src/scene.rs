@@ -12,6 +12,8 @@ use crate::graphics_settings::GraphicsSettings;
 use crate::snapshot::SceneState;
 
 pub use crate::coords::{ffxi_to_bevy, heading_to_quat, mzb_to_bevy};
+pub use crate::nameplate_locator::{NameplateLocator, JOINT_NAMEPLATE_RISE};
+pub use crate::target_state::{LastTalkTarget, Target, TrackedEntities};
 
 #[inline]
 pub fn entity_visual_height(kind: EntityKind) -> f32 {
@@ -88,66 +90,6 @@ impl ContactSizeLocator {
     }
 }
 
-/// Skeletons whose nameplate hangs on a joint, not on the above-head reference.
-///
-/// Observed once, on the Mhaura Laughing Bison sign (NPC DAT 2615, kuluu-next-fk50.110): the
-/// reference draws the label just over the Galka head, while the above-head reference (joint 0,
-/// 2.6 up) lands on the board centre. Joint 41 is the head-top joint of the Galka chain in the
-/// bind pose (2.14 up, behind the board); joint 28, tried before, is a hip-level joint 1.07 up.
-/// The general rule is unrecorded and no other skeleton is known to differ.
-const NAMEPLATE_ANCHOR_JOINTS: &[(&str, usize)] = &[("kan-", 41)];
-
-/// Rise of a joint-anchored nameplate above its joint, in yalms at model scale 1.
-///
-/// The paired re-trial (docs/retrial-fk50110-nameplate-anchor-implement-cc5-p18-20261207.json)
-/// put the label centre 46 px under the Galka head top, where the reference centre sits about
-/// 0.15 Galka heights over it. The gap is about 0.23 Galka heights, about 0.5 yalm.
-pub const JOINT_NAMEPLATE_RISE: f32 = 0.5;
-
-fn nameplate_anchor_joint(id: &ffxi_dat::datid::DatId) -> Option<usize> {
-    let name = id.as_str();
-    NAMEPLATE_ANCHOR_JOINTS
-        .iter()
-        .find_map(|&(skeleton, joint)| (skeleton == name).then_some(joint))
-}
-
-#[derive(Component, Clone, Copy, Debug)]
-pub struct NameplateLocator {
-    pub offset: Option<Vec3>,
-    pub root_attached: bool,
-    /// Joint the offset follows. Its sub-model stands off the root and is posed by animation,
-    /// so [`track_joint_nameplate_offsets`](crate::ffxi_actor_render::track_joint_nameplate_offsets)
-    /// refreshes the offset from the pose, and the offset turns with the actor's heading. The
-    /// above-head reference sits on the root axis and does not.
-    pub anchor_joint: Option<usize>,
-    pub model_scale: f32,
-}
-
-impl NameplateLocator {
-    pub fn from_skeleton(skeleton: &ffxi_dat::skel::Skeleton, model_scale: f32) -> Self {
-        let scale = Vec3::splat(model_scale);
-        let anchor_joint = nameplate_anchor_joint(&skeleton.id);
-        let joint_offset = anchor_joint.and_then(|joint| {
-            ffxi_actor::skeleton_instance::nameplate_joint_offset(skeleton, joint, scale)
-        });
-        let offset = joint_offset
-            .or_else(|| ffxi_actor::skeleton_instance::nameplate_locator_offset(skeleton, scale))
-            .map(|p| Vec3::new(p.x, -p.y, -p.z));
-        let offset = match anchor_joint.and(joint_offset) {
-            Some(_) => offset.map(|o| o + Vec3::Y * JOINT_NAMEPLATE_RISE * model_scale),
-            None => offset,
-        };
-        Self {
-            offset,
-            anchor_joint: joint_offset.and(anchor_joint),
-            root_attached: skeleton
-                .reference_at(ffxi_dat::skel::standard_position::ABOVE_HEAD)
-                .is_some_and(|r| r.index == 0),
-            model_scale,
-        }
-    }
-}
-
 #[derive(Resource)]
 pub struct EntityMaterials {
     pub pc: Handle<StandardMaterial>,
@@ -180,33 +122,6 @@ pub struct EntityMesh {
     pub pet: Handle<Mesh>,
 }
 
-#[derive(Resource, Default)]
-pub struct Target {
-    pub id: Option<u32>,
-}
-
-/// The NPC whose talk released the target. The reference drops the target
-/// when a talk starts, and the next confirm with no target selects that NPC
-/// again without talking; a later confirm talks.
-#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
-pub struct LastTalkTarget(pub Option<u32>);
-
-impl LastTalkTarget {
-    /// Remembers the NPC of a sent talk. Its event start releases the target.
-    pub fn remember_for_talk(&mut self, npc: u32) {
-        self.0 = Some(npc);
-    }
-
-    /// Takes the remembered NPC while it is still in the scene and targetable.
-    pub fn take_reselect(&mut self, entities: &[kuluu_snapshot::Entity]) -> Option<u32> {
-        let id = self.0.take()?;
-        entities
-            .iter()
-            .any(|e| e.id == id && e.is_targetable())
-            .then_some(id)
-    }
-}
-
 pub fn should_clear_target(id: Option<u32>, entities: &[kuluu_snapshot::Entity]) -> bool {
     let Some(id) = id else {
         return false;
@@ -226,134 +141,13 @@ pub fn auto_clear_target_system(
     // The reference releases the target when the own character is defeated
     // and draws no Target box or lock marker while it is K.O.
     // (kuluu-next-ewrr.1).
-    let self_defeated = crate::hud::death_prompt::is_dead(&state);
+    let self_defeated = crate::snapshot::is_dead(&state);
     if self_defeated || should_clear_target(target.id, entities) {
         target.id = None;
     }
     if self_defeated || should_clear_target(lock_on.target_id, entities) {
         lock_on.target_id = None;
     }
-}
-
-/// Whether the reference holds no target in this input mode.
-///
-/// It draws no Target panel and no target cursor from the Buy/Sell menu on,
-/// or in the Deliveries window, and reports no target after they close.
-/// Interaction target release: an event or a shop window drops the target,
-/// and a talk's NPC is remembered for the next confirm. Runs after the
-/// server retarget and the stale-target clear, before entities sync.
-pub struct EventTargetPlugin;
-
-impl Plugin for EventTargetPlugin {
-    fn build(&self, app: &mut App) {
-        app.init_resource::<LastTalkTarget>().add_systems(
-            Update,
-            (clear_event_target_system, clear_modal_target_system)
-                .chain()
-                .after(auto_clear_target_system)
-                .before(sync_entities_system),
-        );
-    }
-}
-
-fn mode_holds_no_target(mode: Option<&crate::InputMode>) -> bool {
-    matches!(
-        mode,
-        Some(crate::InputMode::Shop | crate::InputMode::DeliveryBox)
-    )
-}
-
-/// Holds no target while a window of [`mode_holds_no_target`] has the input.
-pub fn clear_modal_target_system(
-    mode: Option<Res<crate::InputMode>>,
-    mut target: ResMut<Target>,
-    mut lock_on: ResMut<crate::lock_on::LockOn>,
-) {
-    if !mode_holds_no_target(mode.as_deref()) {
-        return;
-    }
-    if target.id.is_some() {
-        target.id = None;
-    }
-    if lock_on.target_id.is_some() {
-        lock_on.target_id = None;
-    }
-}
-
-/// First Treasure Casket event id. The server casket script numbers its events
-/// from 1000 in steps of three per casket: the unlocked item chest, the
-/// temporary-item chest and the locked chest. The last casket event is 1050.
-pub const TREASURE_CASKET_EVENT_FIRST: u32 = 1000;
-/// Last Treasure Casket event id.
-pub const TREASURE_CASKET_EVENT_LAST: u32 = 1050;
-
-/// Whether `event_id` is a locked Treasure Casket event, which keeps the
-/// target. The event id carries the acting entity in its high bits and the
-/// script event id in its low 16 bits. After a wrong combination the reference
-/// keeps the target and Enter reopens the casket
-/// (docs/casket-number-input-paired-observations-20261206.json). An unlocked
-/// casket event drops the target: the blue temporary-item event ends with no
-/// target after either choice
-/// (docs/blue-casket-item-choice-paired-observations-implement-2660-w23-20261219.json).
-fn is_locked_treasure_casket_event(event_id: u32) -> bool {
-    let script_event_id = event_id & 0xFFFF;
-    (TREASURE_CASKET_EVENT_FIRST..=TREASURE_CASKET_EVENT_LAST).contains(&script_event_id)
-        && (script_event_id - TREASURE_CASKET_EVENT_FIRST) % 3 == 2
-}
-
-/// Drops the target when an event starts, and again when the event of the
-/// targeted NPC ends.
-///
-/// The pinned reference draws no Target box, target cursor or floor ring while
-/// an event runs, and holds no target after it. It dropped the Moogle target
-/// within 0.6 s of the Enter that started the Mog House first-talk event
-/// (docs/event-mog-house-first-talk-observations.json). It also draws no Target
-/// box in Home Point menus and reports no target after that event ends
-/// (docs/event-homepoint-live-observations.json).
-///
-/// The release at the end covers a target taken during the event: only the NPC
-/// that spoke in the event is released then.
-pub fn clear_event_target_system(
-    events: Res<crate::snapshot::EventLog>,
-    state: Res<SceneState>,
-    mut cursor: Local<u64>,
-    mut speaker: Local<Option<u32>>,
-    mut keep_target: Local<bool>,
-    mut last_talk: ResMut<LastTalkTarget>,
-    mut target: ResMut<Target>,
-    mut lock_on: ResMut<crate::lock_on::LockOn>,
-) {
-    if let Some(dialog) = state.snapshot.dialog.as_ref() {
-        *speaker = Some(dialog.npc_id);
-    }
-    let total = events.pushed_total;
-    let first_global = total.saturating_sub(events.recent.len() as u64);
-    for g in (*cursor).max(first_global)..total {
-        match events.recent[(g - first_global) as usize] {
-            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id }
-                if is_locked_treasure_casket_event(event_id) =>
-            {
-                *keep_target = true;
-                last_talk.0 = None;
-            }
-            kuluu_snapshot::ViewerEvent::CutsceneStarted { .. } => {
-                *keep_target = false;
-                target.id = None;
-                lock_on.target_id = None;
-            }
-            kuluu_snapshot::ViewerEvent::CutsceneEnded if *keep_target => {
-                *keep_target = false;
-                speaker.take();
-            }
-            kuluu_snapshot::ViewerEvent::CutsceneEnded
-                if speaker.take().is_some_and(|npc| target.id == Some(npc)) =>
-            {
-                target.id = None;
-            }
-            _ => {}
-        }
-    }
-    *cursor = total;
 }
 
 /// Snapshot frames a server retarget waits for its entity to appear. The 0x058
@@ -448,11 +242,6 @@ pub fn apply_server_retarget_system(
     if lock_on.target_id.is_some() && lock_on.target_id != Some(p.id) {
         lock_on.target_id = Some(p.id);
     }
-}
-
-#[derive(Resource, Default)]
-pub struct TrackedEntities {
-    pub by_id: HashMap<u32, Entity>,
 }
 
 /// A ridden mount is a second actor standing where its rider stands, so it needs
@@ -1116,7 +905,7 @@ pub struct SelfFacingMode<'w> {
     intent: Option<Res<'w, crate::combat_stance::SelfMoveIntent>>,
     camera: Option<Res<'w, crate::view_camera::CameraMode>>,
     lock: Option<Res<'w, crate::lock_on::LockOn>>,
-    cutscene: Option<Res<'w, crate::cutscene::CutsceneMode>>,
+    cutscene: Option<Res<'w, crate::cutscene_mode::CutsceneMode>>,
     cadence: Option<Res<'w, SelfMotionCadence>>,
 }
 
@@ -2237,279 +2026,6 @@ mod tests {
             .push(ev);
     }
 
-    #[test]
-    fn shop_and_delivery_windows_hold_no_target_and_other_modes_keep_theirs() {
-        let mut app = App::new();
-        app.insert_resource(Target { id: Some(7) })
-            .insert_resource(crate::lock_on::LockOn { target_id: Some(7) })
-            .insert_resource(crate::InputMode::World)
-            .add_systems(Update, clear_modal_target_system);
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, Some(7));
-
-        for mode in [crate::InputMode::Shop, crate::InputMode::DeliveryBox] {
-            app.insert_resource(Target { id: Some(7) })
-                .insert_resource(crate::lock_on::LockOn { target_id: Some(7) })
-                .insert_resource(mode);
-            app.update();
-            assert_eq!(app.world().resource::<Target>().id, None);
-            assert_eq!(
-                app.world().resource::<crate::lock_on::LockOn>().target_id,
-                None
-            );
-        }
-    }
-
-    fn event_target_app() -> App {
-        let mut app = App::new();
-        app.init_resource::<crate::snapshot::EventLog>()
-            .init_resource::<SceneState>()
-            .init_resource::<Target>()
-            .init_resource::<crate::lock_on::LockOn>()
-            .init_resource::<crate::InputMode>()
-            .add_plugins(EventTargetPlugin);
-        assert!(app.world().contains_resource::<LastTalkTarget>());
-        app
-    }
-
-    fn show_dialog_from(app: &mut App, npc_id: u32) {
-        app.world_mut().resource_mut::<SceneState>().snapshot.dialog =
-            Some(kuluu_snapshot::DialogState {
-                npc_id,
-                ..Default::default()
-            });
-    }
-
-    /// The Moogle target goes when the Mog House first-talk event starts.
-    #[test]
-    fn an_event_start_drops_the_target_and_the_lock() {
-        const MOOGLE: u32 = 17_719_437;
-        let mut app = event_target_app();
-        app.world_mut().resource_mut::<Target>().id = Some(MOOGLE);
-        app.world_mut()
-            .resource_mut::<crate::lock_on::LockOn>()
-            .target_id = Some(MOOGLE);
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, Some(MOOGLE));
-
-        push_event(
-            &mut app,
-            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 30023 },
-        );
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, None);
-        assert_eq!(
-            app.world().resource::<crate::lock_on::LockOn>().target_id,
-            None
-        );
-    }
-
-    /// The casket target stays through its event, so Enter reopens it.
-    #[test]
-    fn a_treasure_casket_event_keeps_the_target_and_the_lock() {
-        const CASKET: u32 = 17_191_481;
-        let mut app = event_target_app();
-        app.world_mut().resource_mut::<Target>().id = Some(CASKET);
-        app.world_mut()
-            .resource_mut::<crate::lock_on::LockOn>()
-            .target_id = Some(CASKET);
-        app.world_mut()
-            .resource_mut::<LastTalkTarget>()
-            .remember_for_talk(CASKET);
-
-        push_event(
-            &mut app,
-            kuluu_snapshot::ViewerEvent::CutsceneStarted {
-                event_id: (CASKET << 16) | 1002,
-            },
-        );
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, Some(CASKET));
-        assert_eq!(
-            app.world().resource::<crate::lock_on::LockOn>().target_id,
-            Some(CASKET)
-        );
-        assert_eq!(
-            *app.world().resource::<LastTalkTarget>(),
-            LastTalkTarget(None)
-        );
-
-        show_dialog_from(&mut app, CASKET);
-        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
-        push_event(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, Some(CASKET));
-    }
-
-    /// An unlocked casket event drops the target, as the reference does after
-    /// the blue temporary-item choice.
-    #[test]
-    fn an_unlocked_treasure_casket_event_drops_the_target() {
-        const CASKET: u32 = 17_191_481;
-        let mut app = event_target_app();
-        app.world_mut().resource_mut::<Target>().id = Some(CASKET);
-        app.world_mut()
-            .resource_mut::<crate::lock_on::LockOn>()
-            .target_id = Some(CASKET);
-
-        push_event(
-            &mut app,
-            kuluu_snapshot::ViewerEvent::CutsceneStarted {
-                event_id: (CASKET << 16) | 1001,
-            },
-        );
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, None);
-        assert_eq!(
-            app.world().resource::<crate::lock_on::LockOn>().target_id,
-            None
-        );
-    }
-
-    #[test]
-    fn the_event_npc_target_is_released_when_its_event_ends() {
-        const NPC: u32 = 17_739_860;
-        let mut app = event_target_app();
-        // A target taken during the event, after its start dropped the old one.
-        app.world_mut().resource_mut::<Target>().id = Some(NPC);
-        show_dialog_from(&mut app, NPC);
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, Some(NPC));
-
-        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
-        push_event(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, None);
-    }
-
-    #[test]
-    fn a_target_on_another_actor_survives_the_event_end() {
-        const NPC: u32 = 17_739_860;
-        const OTHER: u32 = 17_739_893;
-        let mut app = event_target_app();
-        app.world_mut().resource_mut::<Target>().id = Some(OTHER);
-        show_dialog_from(&mut app, NPC);
-        app.update();
-        push_event(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, Some(OTHER));
-    }
-
-    /// An NPC dialogue hides the target panel, arrow and ring. Leaving the
-    /// dialogue, by its end event or by a zone change, brings the HUD back for
-    /// the next target.
-    #[test]
-    fn dialogue_hides_and_restores_the_target_hud_including_on_zone_change() {
-        use crate::cutscene::{
-            drain_cutscene_events, CutsceneMode, EventNameOverrides, FadePrograms, ScreenAdd,
-            ScreenAddPrograms, ScreenFade,
-        };
-        use crate::hud::target_panel::{TargetPanel, TargetPanelPlugin};
-        const NPC: u32 = 17_739_860;
-        const OTHER: u32 = 17_739_893;
-
-        let mut app = App::new();
-        app.init_resource::<crate::snapshot::EventLog>()
-            .init_resource::<SceneState>()
-            .init_resource::<Target>()
-            .init_resource::<crate::lock_on::LockOn>()
-            .init_resource::<crate::InputMode>()
-            .init_resource::<CutsceneMode>()
-            .init_resource::<ScreenFade>()
-            .init_resource::<ScreenAdd>()
-            .init_resource::<ScreenAddPrograms>()
-            .init_resource::<FadePrograms>()
-            .init_resource::<EventNameOverrides>()
-            .init_resource::<EntityTable>()
-            .init_resource::<crate::nameplate_color::NameColorTable>()
-            .init_resource::<crate::ui_element_atlas::UiElementAtlas>()
-            .init_resource::<crate::ui_element_atlas::UiElementDatRoot>()
-            .init_resource::<Assets<Image>>()
-            .add_plugins((EventTargetPlugin, TargetPanelPlugin::new(Startup)))
-            .add_systems(
-                Update,
-                drain_cutscene_events.before(crate::hud::target_panel::TargetPanelSet),
-            );
-        push_snapshot(&mut app, &[NPC]);
-        app.world_mut().resource_mut::<Target>().id = Some(NPC);
-        app.update();
-        let panel = |app: &mut App| {
-            let world = app.world_mut();
-            let mut q = world.query_filtered::<&Node, With<TargetPanel>>();
-            q.single(world).unwrap().display
-        };
-        let hud_shown = |app: &mut App, want: Option<u32>| {
-            let target = Target {
-                id: app.world().resource::<Target>().id,
-            };
-            let mode = *app.world().resource::<CutsceneMode>();
-            let subject = crate::target_cursor::cursor_subject(
-                Some(&crate::InputMode::World),
-                &target,
-                |_| None,
-            );
-            let ring = crate::target_ring::ring_target(&target, Some(&mode), false);
-            let panel_display = panel(app);
-            (
-                panel_display == Display::Flex,
-                subject.map(|(id, _)| id),
-                ring,
-            ) == (want.is_some(), want, want)
-        };
-        assert!(
-            hud_shown(&mut app, Some(NPC)),
-            "a held target draws the HUD"
-        );
-
-        // Talk: the dialogue frame arrives and the event takes over.
-        show_dialog_from(&mut app, NPC);
-        push_event(
-            &mut app,
-            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 32000 },
-        );
-        app.update();
-        assert!(app.world().resource::<CutsceneMode>().active);
-        assert!(hud_shown(&mut app, None), "dialogue hides the target HUD");
-
-        // Leave by the event's own end. The event releases the NPC target, so
-        // the HUD returns for the next target taken.
-        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
-        push_event(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
-        push_snapshot(&mut app, &[NPC, OTHER]);
-        app.world_mut().resource_mut::<Target>().id = Some(OTHER);
-        app.update();
-        assert!(!app.world().resource::<CutsceneMode>().active);
-        assert!(
-            hud_shown(&mut app, Some(OTHER)),
-            "the target HUD returns after the dialogue ends"
-        );
-
-        // Enter again and leave by a zone change.
-        show_dialog_from(&mut app, NPC);
-        push_event(
-            &mut app,
-            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 32000 },
-        );
-        app.update();
-        assert!(hud_shown(&mut app, None));
-        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
-        push_snapshot(&mut app, &[NPC, OTHER]);
-        push_event(
-            &mut app,
-            kuluu_snapshot::ViewerEvent::ZoneChanged {
-                from: Some(146),
-                to: 230,
-            },
-        );
-        app.world_mut().resource_mut::<Target>().id = Some(OTHER);
-        app.update();
-        assert!(!app.world().resource::<CutsceneMode>().active);
-        assert!(
-            hud_shown(&mut app, Some(OTHER)),
-            "the target HUD returns after a zone change"
-        );
-    }
-
     fn retarget_to(id: u32) -> kuluu_snapshot::ViewerEvent {
         kuluu_snapshot::ViewerEvent::TargetChanged {
             target_id: Some(id),
@@ -2708,6 +2224,123 @@ mod tests {
             char_flags: Default::default(),
             monstrosity: false,
         }
+    }
+}
+
+#[cfg(test)]
+mod lock_on_tests {
+    use super::*;
+    use crate::lock_on::LockOn;
+    use bevy::ecs::system::RunSystemOnce;
+
+    fn targetable_entity(id: u32) -> kuluu_snapshot::Entity {
+        kuluu_snapshot::Entity {
+            id,
+            act_index: 0,
+            kind: kuluu_snapshot::EntityKind::Mob,
+            name: None,
+            pos: kuluu_snapshot::Vec3::default(),
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            name_vis: None,
+        }
+    }
+
+    #[test]
+    fn auto_clear_never_invents_a_camera_lock() {
+        let mut scene = crate::snapshot::SceneState::default();
+        scene.snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id: 42,
+            attack_issued: true,
+        });
+        scene.snapshot.entities = vec![targetable_entity(7), targetable_entity(42)];
+
+        let mut world = World::new();
+        world.insert_resource(scene);
+        world.insert_resource(Target::default());
+        world.insert_resource(LockOn::default());
+        world.run_system_once(auto_clear_target_system).unwrap();
+        // Lock creation belongs to the client's engage input system;
+        // auto-clear only drops a lock
+        // whose entity is gone or no longer targetable.
+        assert_eq!(world.resource::<LockOn>().target_id, None);
+
+        world.resource_mut::<LockOn>().target_id = Some(7);
+        world.run_system_once(auto_clear_target_system).unwrap();
+        assert_eq!(world.resource::<LockOn>().target_id, Some(7));
+    }
+
+    /// Another party member's kill (HP 0 under their claim) or the despawn
+    /// releases the target and the lock, whoever caused the death.
+    #[test]
+    fn a_target_another_actor_defeats_releases_target_and_lock() {
+        const PARTNER: u32 = 2;
+        let mut defeated = targetable_entity(42);
+        defeated.hp_pct = Some(0);
+        defeated.claim_id = PARTNER;
+        defeated.bt_target_id = PARTNER;
+        for entities in [vec![defeated], Vec::new()] {
+            let mut scene = crate::snapshot::SceneState::default();
+            scene.snapshot.entities = entities;
+            let mut world = World::new();
+            world.insert_resource(scene);
+            world.insert_resource(Target { id: Some(42) });
+            world.insert_resource(LockOn {
+                target_id: Some(42),
+            });
+            world.run_system_once(auto_clear_target_system).unwrap();
+            assert_eq!(world.resource::<Target>().id, None);
+            assert_eq!(world.resource::<LockOn>().target_id, None);
+        }
+    }
+
+    /// The own defeat releases the target and the lock (kuluu-next-ewrr.1).
+    #[test]
+    fn the_own_defeat_releases_target_and_lock() {
+        let mut scene = crate::snapshot::SceneState::default();
+        scene.snapshot.self_char_id = Some(1);
+        scene.snapshot.party = vec![kuluu_snapshot::PartyMember {
+            id: 1,
+            act_index: 0,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            in_mog_house: false,
+        }];
+        scene.snapshot.entities = vec![targetable_entity(42)];
+        let mut world = World::new();
+        world.insert_resource(scene);
+        world.insert_resource(Target { id: Some(42) });
+        world.insert_resource(LockOn {
+            target_id: Some(42),
+        });
+        world.run_system_once(auto_clear_target_system).unwrap();
+        assert_eq!(world.resource::<Target>().id, None);
+        assert_eq!(world.resource::<LockOn>().target_id, None);
     }
 }
 

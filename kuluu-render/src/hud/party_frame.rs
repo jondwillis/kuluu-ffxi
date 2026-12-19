@@ -19,8 +19,8 @@ use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style::{self, theme, Length};
 use crate::hud::HudCursorArt;
 use crate::nameplate_color::{ncol, NameColorTable};
-use crate::scene::Target;
 use crate::snapshot::SceneState;
+use crate::target_state::Target;
 
 /// Pending-invitation icon: `menu    keytops3` element 69, one 12x12 quad
 /// cropping the `menu    ustats` invitation cell. The reference party window

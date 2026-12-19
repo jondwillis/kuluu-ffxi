@@ -9,8 +9,8 @@ use crate::entity_table::EntityTable;
 use crate::graphics_settings::MinimapRadar;
 use crate::lock_on::LockOn;
 use crate::nameplate_color::{name_color_choice, NameColorTable, SelfContext};
-use crate::scene::Target;
 use crate::snapshot::SceneState;
+use crate::target_state::Target;
 
 use super::{MinimapAabb, MinimapOverlayLayer, MinimapView};
 

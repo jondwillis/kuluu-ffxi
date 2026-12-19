@@ -8,8 +8,8 @@ use crate::hud::gauge::{Gauge, GaugeKind};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style::{self, theme};
 use crate::lock_on::LockOn;
-use crate::scene::Target;
 use crate::snapshot::SceneState;
+use crate::target_state::Target;
 
 #[derive(Component)]
 pub struct TargetPanel;
@@ -690,7 +690,7 @@ pub fn update_target_panel_system(
     lock_on: Res<LockOn>,
     name_colors: Res<crate::nameplate_color::NameColorTable>,
     layout: Option<Res<crate::mog_layout_view::MogLayoutView>>,
-    cutscene: Option<Res<crate::cutscene::CutsceneMode>>,
+    cutscene: Option<Res<crate::cutscene_mode::CutsceneMode>>,
     mut panel_q: Query<(&mut Node, &mut BorderColor), (With<TargetPanel>, Without<TargetHpFill>)>,
     mut header_q: Query<
         (&mut Text, &mut TextColor),
@@ -797,7 +797,7 @@ pub fn update_target_panel_system(
     let pct = ent.hp_pct.unwrap_or(0);
     let hidden = ent.target_hp_hidden_by_flags()
         || ent.is_door()
-        || crate::nameplate::model_suppresses_name(ent.look.as_ref());
+        || crate::nameplate_locator::model_suppresses_name(ent.look.as_ref());
     gauge.apply(!hidden, pct);
 }
 
@@ -1053,7 +1053,7 @@ mod tests {
 
     #[test]
     fn an_event_hides_the_target_window_and_keeps_it_after() {
-        use crate::cutscene::CutsceneMode;
+        use crate::cutscene_mode::CutsceneMode;
         use crate::input_mode::InputMode;
         use kuluu_snapshot::{SceneSnapshot, Stage};
 

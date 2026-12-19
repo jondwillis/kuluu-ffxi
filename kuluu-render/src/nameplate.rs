@@ -1,28 +1,13 @@
 use std::collections::HashMap;
 
 use bevy::prelude::*;
-use kuluu_snapshot::{EntityKind, EntityLook};
+use kuluu_snapshot::EntityKind;
 
 use crate::camera::{nameplate_anchor, OperatorCamera};
 use crate::components::{Nameplate, WorldEntity};
+pub use crate::nameplate_locator::model_suppresses_name;
 use crate::scene::NameplateLocator;
 use crate::snapshot::SceneState;
-
-/// Some NPC model classes suppress overhead names and target gauges independently of server flags.
-/// The entity can remain visible and targetable.
-pub(crate) fn model_suppresses_name(look: Option<&EntityLook>) -> bool {
-    let Some(
-        EntityLook::Standard { modelid }
-        | EntityLook::Appearance { modelid }
-        | EntityLook::InitializedAppearance { modelid },
-    ) = look
-    else {
-        return false;
-    };
-    matches!(modelid,
-        0x32..=0x3b | 0x974..=0x978 | 0x737..=0x746 | 0x9ba..=0x9be |
-        0x3c0..=0x3c9 | 0x32e..=0x331 | 0x979..=0x97d | 0x9bf..=0x9c3)
-}
 
 /// Identifies labels whose visibility belongs to the screen-space UI path.
 #[derive(Component)]

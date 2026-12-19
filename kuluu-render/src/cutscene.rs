@@ -21,7 +21,9 @@ use ffxi_dat::scheduler::{Scheduler, ScreenColor, StageKind};
 use ffxi_event::{FourCc, SCHEDULER_FADE_DAT_ID, SCHEDULER_TAG_FADE_IN};
 use kuluu_snapshot::{CutsceneActor, CutsceneCue, ViewerEvent};
 
+pub use crate::cutscene_mode::{player_camera_allowed, CutsceneMode};
 use crate::hud_hide::{HudHidden, HudHideExempt};
+pub use crate::schedule_sets::CutsceneSet;
 use crate::scheduler_runtime::ROUTINE_FPS;
 use crate::snapshot::EventLog;
 use crate::vana_time::{ClockHoldOrigin, VanaClock};
@@ -380,54 +382,6 @@ impl ScreenAddPrograms {
     pub fn insert(&mut self, dat_id: u32, tag: FourCc, program: FadeProgram) {
         self.by_key.insert((dat_id, tag), program);
     }
-}
-
-/// What the running event script has taken from the player.
-#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct CutsceneMode {
-    pub active: bool,
-    pub camera_locked: bool,
-    /// The last 0x67/0x68 the running event staged; `None` until one arrives.
-    /// research/XiEvents/OpCodes/0x0067.md
-    pub(crate) hud_event: Option<bool>,
-    /// True once the running event's 0x20 released the player's control
-    /// (retail's `CliEventUcFlag` written 0), lifting the event-wide pin
-    /// until a later 0x20 re-locks. research/XiEvents/OpCodes/0x0020.md
-    pub player_released: bool,
-}
-
-impl CutsceneMode {
-    fn end(&mut self) {
-        *self = Self::default();
-    }
-
-    /// True while a running event has not released the player: the event owns
-    /// movement and the world keys, between its frames too.
-    ///
-    /// Observed in Bastok Mines event 1 on the reference: Tab, Enter, Space and Escape
-    /// inside a wait change no target, menu or chat input. Pointer input is unobserved.
-    pub fn holds_player(&self) -> bool {
-        self.active && !self.player_released
-    }
-
-    /// An active session holding the camera, no 0x67/0x68 staged yet — what tests construct
-    /// when they need a locked cutscene without driving the cue stream.
-    /// research/XiEvents/OpCodes/0x0067.md
-    pub fn active_locked() -> Self {
-        Self {
-            active: true,
-            camera_locked: true,
-            hud_event: None,
-            player_released: false,
-        }
-    }
-}
-
-/// True while nothing is holding the camera, so a caller can `run_if` its input systems on
-/// it. `Option` because the mouse-camera systems are also registered by tests and by the
-/// wasm viewer, neither of which builds this plugin.
-pub fn player_camera_allowed(mode: Option<Res<CutsceneMode>>) -> bool {
-    !mode.is_some_and(|m| m.camera_locked)
 }
 
 /// The scheduler DAT the fade tags live in, kept per-consumer like every other `*DatRoot`
@@ -909,14 +863,6 @@ pub fn screen_add_programs_in(dat: &[u8]) -> Vec<(FourCc, FadeProgram)> {
             (!program.is_empty()).then_some((chunk.name, program))
         })
         .collect()
-}
-
-/// Cutscene handling stages. Event control settles mode, the latched fade, and the clock
-/// before any presentation reads them.
-#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
-pub enum CutsceneSet {
-    Control,
-    Presentation,
 }
 
 /// The cutscene stack: one event-control owner and its optional presentation adapters.

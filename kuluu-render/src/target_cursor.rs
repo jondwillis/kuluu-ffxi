@@ -316,7 +316,7 @@ fn cursor_tip(
 
 /// Who the cursor marks and its colour gain: the sub-target candidate while
 /// an action asks for one, otherwise the current target, untinted.
-pub(crate) fn cursor_subject(
+pub fn cursor_subject(
     mode: Option<&crate::InputMode>,
     target: &Target,
     distance_to: impl Fn(u32) -> Option<f32>,

@@ -13817,7 +13817,7 @@ mod tests {
         app.init_resource::<Time>()
             .init_resource::<crate::snapshot::EventLog>()
             .init_resource::<crate::snapshot::SceneState>()
-            .init_resource::<crate::cutscene::CutsceneMode>()
+            .init_resource::<crate::cutscene_mode::CutsceneMode>()
             .init_resource::<crate::cutscene::FadePrograms>()
             .init_resource::<crate::cutscene::ScreenFade>()
             .init_resource::<crate::cutscene::ScreenAdd>()
@@ -14165,7 +14165,7 @@ mod tests {
         step(&mut app, 1);
         assert!(
             app.world()
-                .resource::<crate::cutscene::CutsceneMode>()
+                .resource::<crate::cutscene_mode::CutsceneMode>()
                 .camera_locked,
             "the camera lock must hold the scene"
         );

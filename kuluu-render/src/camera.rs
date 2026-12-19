@@ -4,7 +4,11 @@ use crate::components::IsSelf;
 pub use crate::coords::{heading_for_yaw, yaw_for_heading};
 pub use crate::graphics::operator_camera::build_operator_camera;
 use crate::graphics_settings::GraphicsSettings;
-use crate::scene::{BakedActor, NameplateLocator, StandingCameraLocator};
+pub use crate::nameplate_locator::{
+    anchor_bias_y, nameplate_anchor, ANCHOR_MAX_SPAN, ANCHOR_SPAN_SCALE, FALLBACK_ACTOR_HEIGHT,
+    MOUNTED_ANCHOR_RISE,
+};
+use crate::scene::{BakedActor, StandingCameraLocator};
 pub use crate::view_camera::{
     in_game, reference_projection_aspect, self_body_fade_system, CameraMode, OperatorCamera,
     SelfBodyFade, REFERENCE_ASPECT_FACTOR, WORLD_GIZMO_LAYER,
@@ -41,19 +45,6 @@ pub fn reset_camera_follow(
 ) {
     *follow = AnchorFollow::default();
     *step = CameraStepSmoothing::default();
-}
-
-/// Retail's chase-camera pivot-height law (`FFXiMain.dll retail-2026-09`, RVAs
-/// `0x1F3A2..0x1F446`): the followed actor's skeleton box (vt+0x3CC, read as
-/// `ffxi_dat::skel::Skeleton::height_span`) supplies a vertical span, capped at `2.5` (compare
-/// against .rdata 0x329ea0, imm store at 0x1F3CC) when actor predicate vt+0x14C holds (ported as
-/// always-on, its identity is [I]); the pivot sits span × `0.6` (.rdata 0x329a30) above the feet.
-const ANCHOR_MAX_SPAN: f32 = 2.5;
-const ANCHOR_SPAN_SCALE: f32 = 0.6;
-
-#[inline]
-pub fn anchor_bias_y(h_span: f32) -> f32 {
-    h_span.min(ANCHOR_MAX_SPAN) * ANCHOR_SPAN_SCALE
 }
 
 const FIRST_PERSON_EYE_SCALE: f32 = 0.91;
@@ -123,8 +114,6 @@ pub enum FirstPersonEntry {
     Done,
 }
 
-pub const FALLBACK_ACTOR_HEIGHT: f32 = 2.3;
-
 /// The pivot height over the actor's feet: from its skeleton's span, else from its measured mesh
 /// extent when it was built without one.
 #[inline]
@@ -168,26 +157,6 @@ pub fn first_person_pose(
         -yaw.cos() * pitch.cos(),
     );
     Transform::from_translation(eye).looking_to(look, Vec3::Y)
-}
-
-// research/XIClient/src/XIClient/source/World/Actor/SkeletalMeshActor.cpp::GetElem,
-// root-bone chocobo branch. Other mount/chair policies remain separate parity work.
-const MOUNTED_ANCHOR_RISE: f32 = 1.3;
-
-pub fn nameplate_anchor(
-    model: &Transform,
-    locator: Option<&NameplateLocator>,
-    mounted: bool,
-) -> Option<Vec3> {
-    let locator = locator?;
-    let mut offset = locator.offset?;
-    if mounted && locator.root_attached {
-        offset.y += MOUNTED_ANCHOR_RISE * locator.model_scale;
-    }
-    if locator.anchor_joint.is_some() {
-        return Some(model.translation + model.rotation * (offset * model.scale));
-    }
-    Some(model.translation + offset * model.scale)
 }
 
 pub fn configure_gizmo_render_layer(mut store: ResMut<bevy::gizmos::config::GizmoConfigStore>) {
@@ -991,6 +960,7 @@ pub fn toggle_camera_mode(mode: &mut CameraMode, chase: &mut ChaseCamera) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::nameplate_locator::NameplateLocator;
 
     /// Reference eye rise after a 0.5 curb riser, per 30 Hz frame from the frame before the riser.
     /// The body rises 0.4183 then 0.0817 over the first two frames.

@@ -99,8 +99,8 @@ mod tests {
         spawn_party_frames, update_party_frame_system, PartyFrameSettings, PartyTitle,
     };
     use crate::nameplate_color::NameColorTable;
-    use crate::scene::Target;
     use crate::snapshot::SceneState;
+    use crate::target_state::Target;
 
     fn marker(app: &mut App) -> (Display, bool) {
         app.update();

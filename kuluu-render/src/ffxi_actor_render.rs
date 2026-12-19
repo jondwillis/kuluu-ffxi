@@ -10208,7 +10208,8 @@ mod pose_resolution_tests {
             rotation: Quat::from_rotation_y(std::f32::consts::FRAC_PI_2),
             scale: Vec3::ONE,
         };
-        let local = crate::camera::nameplate_anchor(&model, Some(&locator), false).unwrap()
+        let local = crate::nameplate_locator::nameplate_anchor(&model, Some(&locator), false)
+            .unwrap()
             - model.translation;
         assert!(local.x.abs() > 1.0 && local.z.abs() < 0.5, "{local:?}");
     }

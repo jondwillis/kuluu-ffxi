@@ -17,7 +17,7 @@ use ffxi_dat::{mmb, walk, ChunkKind, DatRoot};
 use crate::ffxi_zone_material::FfxiZoneMaterial;
 use crate::graphics_settings::GraphicsSettings;
 use crate::look_resolver::dispatch_look_driven_models;
-use crate::scene::TrackedEntities;
+use crate::target_state::TrackedEntities;
 use crate::zone_texture::decoded_texture_to_image;
 
 #[derive(Component)]

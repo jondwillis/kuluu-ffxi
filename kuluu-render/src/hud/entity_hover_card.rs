@@ -5,8 +5,8 @@ use kuluu_snapshot::EntityKind;
 use crate::hud::style::{self, theme};
 use crate::mouse::MousePointer;
 use crate::picking::HoveredEntity;
-use crate::scene::Target;
 use crate::snapshot::SceneState;
+use crate::target_state::Target;
 
 /// Ordering label for the hover card update.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
