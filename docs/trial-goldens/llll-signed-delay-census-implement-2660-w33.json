@@ -1,0 +1,23 @@
+{
+ "name": "llll-signed-delay-census-implement-2660-w33",
+ "specs": [
+  "llll.s104_start",
+  "llll.s104_lifetime_s",
+  "llll.signed_delay_frames"
+ ],
+ "loose": true,
+ "tol": 0.0,
+ "note": "Kuluu half is an offline scheduler census at commit 252302bc8, not a live client run: launching the shared-server Kuluu check with credentials was denied by the auto mode classifier. Command: FFXI_DAT_PATH=/Users/jon/src/kuluu/build/game-installs/30261102_0 python3 scripts/cargo.py run -p ffxi-dat --example zone-scheduler-stages -- 54. It prints /d_pa/effe/1pba/llll stages: g0a1 frame 0; g0b1 frame 100 delay 200 dur -820; g0c2, s102, s103 and s104 at frame 300; s104 is 0x03 delay -1020 signed; end stage frame 300. Old u16 parse would put the stage after s104 at 64816 frames (about 18 min). Reference half is the stored observation docs/negative-delay-routines-survey-131d-w543-20261209.json: llll lives 5.114 s and 5.058 s, then s102, s103 and s104 start; s104 lives 0.102 s; tw31-34 start about 1.1 s later, with ll01-ll08 and g0c3. Live Kuluu trigger !entityvisual llll in zone 54 remains for re-trial.",
+ "recorded_at": 1797069420,
+ "ref": {
+  "llll.s104_start": "routine end after 5.114 s and 5.058 s (stored reference w543)",
+  "llll.s104_lifetime_s": 0.102,
+  "llll.signed_delay_frames": null
+ },
+ "kuluu": {
+  "llll.s104_start": "frame 300 = 5.0 s at 60 fps (offline census)",
+  "llll.s104_lifetime_s": null,
+  "llll.signed_delay_frames": -1020
+ },
+ "ref_missing": []
+}
