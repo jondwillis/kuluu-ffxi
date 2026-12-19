@@ -1,5 +1,5 @@
 use super::*;
-use crate::vm::{CompletionPhase, Park, OP_END, OP_RANKING, OP_YIELD_FOREVER};
+use crate::vm::{CompletionPhase, Park, OP_END, OP_MAP_QUERY, OP_YIELD_FOREVER};
 
 const FIRST: u32 = 0x0100_0001;
 const SECOND: u32 = FIRST + 1;
@@ -81,16 +81,22 @@ fn nonempty_return_resumes_the_caller_instead_of_retiring() {
 /// reference-observed stop.
 #[test]
 fn unsupported_handlers_neither_alias_task_stop_nor_request_completion() {
-    let mut vm = controller(vec![OP_RANKING, 0, 0], vec![OP_YIELD_FOREVER, OP_END]);
+    let mut vm = controller(
+        vec![OP_MAP_QUERY, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        vec![OP_YIELD_FOREVER, OP_END],
+    );
     for _ in 0..3 {
-        assert_eq!(vm.step(), StepResult::Unimplemented(OP_RANKING));
+        assert_eq!(vm.step(), StepResult::Unimplemented(OP_MAP_QUERY));
         assert_eq!(vm.active_requests(FIRST).len(), 1);
         assert_eq!(vm.active_requests(SECOND).len(), 1);
         assert_eq!(phase(&vm), CompletionPhase::Running);
         assert_eq!(vm.completion_result(), None);
     }
 
-    let mut vm = controller(vec![OP_YIELD_FOREVER], vec![OP_RANKING, 0, 0]);
+    let mut vm = controller(
+        vec![OP_YIELD_FOREVER],
+        vec![OP_MAP_QUERY, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    );
     assert_eq!(vm.step(), StepResult::Waiting);
     assert_eq!(vm.active_requests(FIRST).len(), 1);
     assert!(vm.active_requests(SECOND).is_empty());

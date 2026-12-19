@@ -120,7 +120,13 @@ impl Plugin for BaselineEventDialogPlugin {
             .init_resource::<ChatPromptLine>()
             .init_resource::<EventQueryViewport>()
             .init_resource::<crate::hud::yes_no_prompt::YesNoPrompt>()
-            .add_systems(self.spawn_schedule, spawn_event_query_window)
+            .add_systems(
+                self.spawn_schedule,
+                (
+                    spawn_event_query_window,
+                    crate::hud::fish_ranking::spawn_fish_ranking_window,
+                ),
+            )
             .add_systems(
                 Update,
                 (
@@ -128,6 +134,7 @@ impl Plugin for BaselineEventDialogPlugin {
                     load_event_query_pointer,
                     publish_exit_confirm,
                     update_event_query_window,
+                    crate::hud::fish_ranking::update_fish_ranking_window,
                     crate::hud::event_item_help::update_event_item_help,
                     event_item_card::update_event_item_card
                         .before(crate::hud::item_screen::yield_compass_and_clock),

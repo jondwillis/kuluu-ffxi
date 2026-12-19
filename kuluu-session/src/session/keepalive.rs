@@ -1510,16 +1510,27 @@ impl<'a> Keepalive<'a> {
         }
 
         if sub.opcode == ffxi_proto::map::s2c::FRAGMENTS {
-            inbound_services::server_message_fragment(
-                &sub,
-                self.map,
-                &mut self.sub_seq,
-                self.server_last_seq,
-                &mut self.server_message,
-                &self.autotranslate_names,
-                &self.event_tx,
-            )
-            .await;
+            if matches!(sub.data.get(2), Some(2)) {
+                inbound_services::fish_ranking_fragment(
+                    &sub,
+                    self.map,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &mut self.dialog_session,
+                )
+                .await;
+            } else {
+                inbound_services::server_message_fragment(
+                    &sub,
+                    self.map,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &mut self.server_message,
+                    &self.autotranslate_names,
+                    &self.event_tx,
+                )
+                .await;
+            }
             return true;
         }
 
