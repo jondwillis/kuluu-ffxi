@@ -90,7 +90,11 @@ impl RingGate<'_> {
 /// hides it even when a target is still held. The Mog House Layout view drew
 /// no ring or target box over the Moogle
 /// (docs/mog-layout-reference-observations-20261216.json).
-fn ring_target(target: &Target, cutscene: Option<&CutsceneMode>, layout: bool) -> Option<u32> {
+pub(crate) fn ring_target(
+    target: &Target,
+    cutscene: Option<&CutsceneMode>,
+    layout: bool,
+) -> Option<u32> {
     if layout || cutscene.is_some_and(|mode| mode.active) {
         return None;
     }
