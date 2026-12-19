@@ -125,6 +125,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         containers: project_containers(s),
         furnishings: s.furnishings.clone(),
         item_augments: s.item_augments.clone(),
+        item_augment_headers: s.item_augment_headers.clone(),
         item_escutcheons: s.item_escutcheons.clone(),
         inventory_initial_load_complete: s.inventory.all_loaded,
         storage_access: s.storage_access.clone(),
@@ -327,6 +328,7 @@ fn check_to_wire(c: &crate::state::CheckResult) -> wire::CheckResult {
     wire::CheckResult {
         target_id: c.target_id,
         equipped: c.equipped,
+        equipped_augment_headers: c.equipped_augment_headers,
         main_job: c.main_job,
         sub_job: c.sub_job,
         main_job_lv: c.main_job_lv,
@@ -2134,7 +2136,7 @@ mod tests {
         s.apply_event(&AgentEvent::CheckEquipReceived {
             target_id: 0xCAFE,
             act_index: 0x123,
-            items: vec![(0, 17440), (15, 13465)],
+            items: vec![(0, 17440, [0, 0]), (15, 13465, [0, 0])],
         });
         s.apply_event(&AgentEvent::CheckGeneralReceived {
             target_id: 0xCAFE,

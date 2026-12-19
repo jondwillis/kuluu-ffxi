@@ -379,9 +379,7 @@ impl Plugin for HudPlugin {
         app.insert_resource(bevy::text::RemSize(style::ROOT_SIZE));
         app.init_resource::<HudVerbosity>();
         app.init_resource::<HudPanels>();
-        // Rare/Alt/Ex art on the item detail cards (kuluu-next-zdd.14.3).
         app.add_plugins((
-            detail_badges::DetailBadgesPlugin,
             gil_panel::CurrentGilPlugin,
             typography::HudTypographyPlugin::default(),
             // The list cursor row's slot focus and side pointer.

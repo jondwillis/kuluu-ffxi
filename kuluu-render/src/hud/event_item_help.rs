@@ -228,7 +228,8 @@ pub(super) fn update_event_item_help(
     };
 
     let snap = &state.snapshot;
-    let (name, rows, flags, icon) = match (art.dat_root.as_deref(), art.cache.as_deref_mut()) {
+    let (name, rows, badge_input, icon) = match (art.dat_root.as_deref(), art.cache.as_deref_mut())
+    {
         (Some(root), Some(cache)) => {
             let (name, card, _) = item_ui::focus_card(Some(item), None, snap, root, cache);
             let page = card.page(0, CARD_ROWS, Vec::new());
@@ -236,11 +237,11 @@ pub(super) fn update_event_item_help(
             let footer = page
                 .right_aligned_with_arrow()
                 .and_then(|row| (row < rows.len()).then(|| rows.remove(row)));
-            let flags = item_ui::focus_flags(Some(item), root, cache);
+            let badge_input = item_ui::badge_input(Some(item), root, cache);
             (
                 name,
                 (rows, footer),
-                flags,
+                badge_input,
                 cache.ensure(item, root, &mut art.images),
             )
         }
@@ -249,7 +250,7 @@ pub(super) fn update_event_item_help(
                 .map(str::to_string)
                 .unwrap_or_else(|| format!("Item #{item}")),
             (Vec::new(), None),
-            0,
+            Default::default(),
             None,
         ),
     };
@@ -284,8 +285,8 @@ pub(super) fn update_event_item_help(
         set_icon(&mut image, icon.clone());
     }
     for mut row in &mut parts.badges {
-        if row.flags != flags {
-            row.flags = flags;
+        if row.input != badge_input {
+            row.input = badge_input;
         }
     }
 }

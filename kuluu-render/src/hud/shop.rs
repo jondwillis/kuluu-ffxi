@@ -713,6 +713,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                 n.flex_direction = FlexDirection::Row;
                 n.column_gap = pt(6.0);
                 under.spawn((n, bg, bd)).with_children(|d| {
+                    d.spawn((ShopDetailBadges, DetailBadges::node()));
                     d.spawn((
                         ShopDetailIcon,
                         Node {
@@ -738,7 +739,6 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                                 text_font(13.0),
                                 TextColor(theme::TITLE),
                             ));
-                            title.spawn((ShopDetailBadges, DetailBadges::inline()));
                         });
                         t.spawn((
                             ShopText(ShopTextRole::DetailBody),
@@ -955,12 +955,24 @@ pub(super) fn update_shop_panel_system(
     let focused_item = focused
         .map(|r| r.item_no)
         .filter(|&item_no| item_no != INVENTORY_ROW_ITEM);
+    let focused_slot = if screen.mode == ShopMode::Sell
+        && !(guild_sell && screen.guild_sell == GuildSellView::Merchandise)
+    {
+        focused_item
+            .and_then(|_| focused.map(|r| (ffxi_proto::map::container::LOC_INVENTORY, r.index)))
+    } else {
+        None
+    };
     let (detail_name, detail_rows) =
-        item_ui::focus_detail(focused_item, None, snap, &dat_root, &mut icon_cache);
-    let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
+        item_ui::focus_detail(focused_item, focused_slot, snap, &dat_root, &mut icon_cache);
+    let badge_input = item_ui::with_slot(
+        item_ui::badge_input(focused_item, &dat_root, &mut icon_cache),
+        focused_slot,
+        snap,
+    );
     for mut badges in &mut badges_q {
-        if badges.flags != flags {
-            badges.flags = flags;
+        if badges.input != badge_input {
+            badges.input = badge_input;
         }
     }
 

@@ -52,10 +52,19 @@ pub(crate) fn lookup_static(
         item_level: s.item_level,
         skill: s.skill,
         flags: s.flags,
+        item_type: s.item_type,
         max_charges: (s.max_charges != 0).then_some(s.max_charges),
         recast_base: (s.recast_base != 0).then_some(s.recast_base),
         furnishing: s.furnishing,
     })
+}
+
+/// The DAT fields the detail badges read: the flag word and the item type word.
+pub(crate) fn static_badge_fields(
+    table: &ffxi_dat::item_dat::ItemTable,
+    item_no: u16,
+) -> Option<(u16, u8)> {
+    table.lookup(item_no).map(|s| (s.flags, s.item_type))
 }
 
 /// The name an item list shows, such as "Eye Drops": the item DAT's short

@@ -119,7 +119,11 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::CheckEquipReceived {
                     target_id: eq.unique_no,
                     act_index: eq.act_index,
-                    items: eq.items.iter().map(|i| (i.equip_kind, i.item_no)).collect(),
+                    items: eq
+                        .items
+                        .iter()
+                        .map(|i| (i.equip_kind, i.item_no, i.augment_header))
+                        .collect(),
                 });
             }
             Ok(decode::EquipInspect::General(g)) => {

@@ -896,6 +896,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
             );
 
             exchange_panes::spawn_under(root, |detail| {
+                detail.spawn((DeliveryDetailBadges, DetailBadges::node()));
                 detail
                     .spawn(Node {
                         flex_direction: FlexDirection::Row,
@@ -942,7 +943,6 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                         text_font(13.0),
                                         TextColor(theme::TITLE),
                                     ));
-                                    head.spawn((DeliveryDetailBadges, DetailBadges::inline()));
                                 });
                                 for i in 0..style::DETAIL_ROWS_COMPACT {
                                     spawn_row_hidden(card, Role::DetailRow(i), 12.0, theme::TEXT);
@@ -1332,15 +1332,26 @@ pub(crate) fn update_delivery_screen(
             .and_then(|c| c.as_ref())
             .map(|it| it.item_no),
     };
+    let focus_slot = match focus {
+        DeliveryFocus::InvRow(i) => inv
+            .rows
+            .get(i)
+            .map(|r| (ffxi_proto::map::container::LOC_INVENTORY, r.inv_slot)),
+        _ => None,
+    };
     // The reference leaves the strip empty with no item under the cursor.
     let (detail_name, detail_rows) = match focus_item {
-        Some(_) => item_ui::focus_detail(focus_item, None, snap, &dat_root, &mut icon_cache),
+        Some(_) => item_ui::focus_detail(focus_item, focus_slot, snap, &dat_root, &mut icon_cache),
         None => Default::default(),
     };
-    let flags = item_ui::focus_flags(focus_item, &dat_root, &mut icon_cache);
+    let badge_input = item_ui::with_slot(
+        item_ui::badge_input(focus_item, &dat_root, &mut icon_cache),
+        focus_slot,
+        snap,
+    );
     for mut badges in &mut badges_q {
-        if badges.flags != flags {
-            badges.flags = flags;
+        if badges.input != badge_input {
+            badges.input = badge_input;
         }
     }
 

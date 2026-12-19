@@ -612,6 +612,11 @@ pub struct SessionState {
     #[serde(default)]
     pub item_augments: Vec<kuluu_snapshot::ItemAugments>,
 
+    /// Augment kind and sub-kind of container items with an augment header,
+    /// in container and slot order. Follows the item like `item_augments`.
+    #[serde(default)]
+    pub item_augment_headers: Vec<kuluu_snapshot::ItemAugmentHeader>,
+
     #[serde(default)]
     pub item_escutcheons: Vec<kuluu_snapshot::ItemEscutcheon>,
 
@@ -1356,6 +1361,9 @@ pub struct CheckResult {
     pub act_index: u16,
     #[serde(default = "default_check_equipped")]
     pub equipped: [Option<u16>; EQUIPMENT_SLOTS],
+    /// Extdata bytes 0 and 1 (augment kind and sub-kind) of each equipped slot.
+    #[serde(default = "default_check_equipped_augment_headers")]
+    pub equipped_augment_headers: [[u8; 2]; EQUIPMENT_SLOTS],
     pub main_job: u8,
     pub sub_job: u8,
     pub main_job_lv: u8,
@@ -1375,6 +1383,7 @@ impl CheckResult {
             target_id,
             act_index,
             equipped: default_check_equipped(),
+            equipped_augment_headers: default_check_equipped_augment_headers(),
             main_job: 0,
             sub_job: 0,
             main_job_lv: 0,
@@ -1388,6 +1397,10 @@ impl CheckResult {
 
 fn default_check_equipped() -> [Option<u16>; EQUIPMENT_SLOTS] {
     [None; EQUIPMENT_SLOTS]
+}
+
+fn default_check_equipped_augment_headers() -> [[u8; 2]; EQUIPMENT_SLOTS] {
+    [[0; 2]; EQUIPMENT_SLOTS]
 }
 
 pub const EQUIPMENT_SLOTS: usize = 16;
@@ -1935,6 +1948,9 @@ pub enum InventoryUpdate {
         words: Option<[u16; 5]>,
         #[serde(default)]
         escutcheon: Option<kuluu_snapshot::EscutcheonProgress>,
+        /// Extdata bytes 0 and 1 (augment kind and sub-kind) for kinds 2 and 3.
+        #[serde(default)]
+        augment_header: Option<[u8; 2]>,
     },
 }
 
@@ -3647,12 +3663,12 @@ pub enum AgentEvent {
     FishingEnded,
 
     /// One s2c 0x0C9 EQUIP_INSPECT EQUIPMENT batch (OptionFlag 0x03): up to 8
-    /// `(slot, item_no)` pairs of the checked PC's gear; slot ids follow
-    /// SAVE_EQUIP_KIND (0 = Main .. 15 = Back).
+    /// `(slot, item_no, augment_header)` triples of the checked PC's gear;
+    /// slot ids follow SAVE_EQUIP_KIND (0 = Main .. 15 = Back).
     CheckEquipReceived {
         target_id: u32,
         act_index: u16,
-        items: Vec<(u8, u16)>,
+        items: Vec<(u8, u16, [u8; 2])>,
     },
 
     ChatFilterWordsReceived {

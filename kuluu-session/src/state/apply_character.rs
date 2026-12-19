@@ -663,10 +663,14 @@ impl SessionState {
             } => {
                 let r = self.check_result_mut(*target_id, *act_index);
                 let mut changed = false;
-                for &(slot, item_no) in items {
+                for &(slot, item_no, augment_header) in items {
                     if let Some(cell) = r.equipped.get_mut(slot as usize) {
                         changed |= *cell != Some(item_no);
                         *cell = Some(item_no);
+                    }
+                    if let Some(header) = r.equipped_augment_headers.get_mut(slot as usize) {
+                        changed |= *header != augment_header;
+                        *header = augment_header;
                     }
                 }
                 changed

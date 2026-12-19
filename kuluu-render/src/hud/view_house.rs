@@ -957,14 +957,20 @@ fn update_detail(
     } else {
         (String::new(), Vec::new(), None)
     };
-    let flags = item_ui::focus_flags(item.map(|item| item.item_no), &root, &mut cache);
+    let badge_input = match (item, scene.as_ref()) {
+        (Some(item), Some(scene)) => item_ui::with_slot(
+            item_ui::badge_input(Some(item.item_no), &root, &mut cache),
+            Some((item.container, item.index)),
+            &scene.snapshot,
+        ),
+        _ => Default::default(),
+    };
     for mut badges in &mut badges {
-        if badges.flags != flags {
-            badges.flags = flags;
+        if badges.input != badge_input {
+            badges.input = badge_input;
         }
     }
-    let badge_count = super::detail_badges::badges(flags).len();
-    let title_width = 306.0 - badge_count as f32 * 16.0 - if badge_count == 0 { 0.0 } else { 36.0 };
+    let title_width = 306.0 - super::detail_badges::title_inset(&badge_input);
     for (tag, mut text, mut node, mut font, mut layout) in &mut texts {
         let value = if tag.0 == 0 {
             Some(name.as_str()).filter(|s| !s.is_empty())

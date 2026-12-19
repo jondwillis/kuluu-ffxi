@@ -21,6 +21,8 @@ pub struct ItemStatic {
     pub skill: u8,
 
     pub flags: u16,
+    /// The DAT item type word; badges read types 4 and 5 for augmentation.
+    pub item_type: u8,
 
     pub max_charges: Option<u8>,
 

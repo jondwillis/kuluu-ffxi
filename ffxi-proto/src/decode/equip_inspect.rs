@@ -118,6 +118,8 @@ impl EquipInspectGeneral {
 pub struct EquipInspectItem {
     pub item_no: u16,
     pub equip_kind: u8,
+    /// Extdata bytes 0 and 1: the augment kind and sub-kind.
+    pub augment_header: [u8; 2],
 }
 
 /// Mode 0x03: one batch of up to 8 equipped items.
@@ -141,6 +143,7 @@ impl EquipInspectEquipment {
     pub(crate) const ITEM_STRIDE: usize = 28;
     const ITEM_NO_OFFSET: usize = 0;
     const ITEM_EQUIP_KIND_OFFSET: usize = 2;
+    const ITEM_DATA_OFFSET: usize = 4;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         if body.len() < Self::ITEMS_OFFSET {
@@ -160,6 +163,10 @@ impl EquipInspectEquipment {
                         body[base + Self::ITEM_NO_OFFSET + 1],
                     ]),
                     equip_kind: body[base + Self::ITEM_EQUIP_KIND_OFFSET],
+                    augment_header: [
+                        body[base + Self::ITEM_DATA_OFFSET],
+                        body[base + Self::ITEM_DATA_OFFSET + 1],
+                    ],
                 }
             })
             .collect();
@@ -256,7 +263,8 @@ mod equip_inspect_tests {
                 .iter()
                 .map(|&(item_no, equip_kind)| EquipInspectItem {
                     item_no,
-                    equip_kind
+                    equip_kind,
+                    augment_header: [0, 0],
                 })
                 .collect::<Vec<_>>()
         );
