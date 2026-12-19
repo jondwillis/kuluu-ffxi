@@ -23,6 +23,7 @@ pub(super) fn handle(
         kind_cache,
         current_zone_id,
         current_zone_sub_no,
+        deferred_zone_lines,
         self_pos,
         self_pos_seeded,
         npc_name_resolver,
@@ -115,6 +116,7 @@ pub(super) fn handle(
                     myroom: mog.myroom,
                     mog_zone_flag: mog.mog_zone_flag,
                 });
+                publish_deferred(deferred_zone_lines, event_tx, mog, login.zone_no);
 
                 if login.unique_no == self_char_id {
                     chat_receipts.login(self_char_id, login.zone_no, event_tx);

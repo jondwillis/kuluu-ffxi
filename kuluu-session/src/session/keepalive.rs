@@ -858,7 +858,7 @@ impl<'a> Keepalive<'a> {
         if self.ctx.self_pos_seeded {
             if let Some(announcement) = self.pending_in_zone.take() {
                 tracing::info!("self position seed landed after the bootstrap; claiming InZone");
-                announcement.publish(
+                self.ctx.deferred_zone_lines = announcement.publish(
                     &self.event_tx,
                     &self.ctx.mog,
                     self.ctx.current_zone_id,
