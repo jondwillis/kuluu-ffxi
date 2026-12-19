@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.6.3.1",
+  "parent": "kuluu-next-f6s0.18.11.8.6.3",
+  "actor": "implement-e595-w10",
+  "date": "2026-12-19",
+  "scope": "Allocation failure of an event forecast bank read: the request allocator, the worker's cleanup call, the dispatcher and loader-thread handling, and live heap outcomes on the pinned reference. Extends docs/event-forecast-queue-observations.json (allocation_pressure, padding_cleanup_residual) and docs/event-forecast-live-lifecycle-observations.json.",
+  "identity": {
+    "reference_commit": "4cb22de",
+    "game_version": "30261102_0",
+    "host64_sha256": "6eecc747a157f90281e099ac8e650f0cdb23ea940a0df792c68cd28deb78ec71",
+    "profile": "baseline (scripts/run-reference.py, 15 FPS divisor; no timing claims beyond rough rates)",
+    "server": "ephemeral local synthetic slot 2 on MacBookPro.lan (synthetic_provider.py local any lock acquire --why inject)",
+    "character": "Surveyref, private local account copy of svref1111, Bastok Mines (zone 234)",
+    "evidence": "artifacts/event-forecast-alloc-e595w10 (published to the shared index), SHA256SUMS inside. Guest addresses, probe scripts and raw results stay there."
+  },
+  "method": [
+    "Static reading of the pinned build's generated instructions for the request submission entry, the default request allocator, the bank read worker, the dispatcher and the loader thread. Behaviour is described below; no code is copied.",
+    "Direct live calls to the default request allocator in its three modes, reading the port heap header of each result.",
+    "Live allocation failure: Lua reserved every free range of the guest address window with heap blocks that are not zero filled, checked that a bank-sized allocation fails and a 768-byte allocation succeeds, then called the original request entry for bank 7033 with a private marker, the original forecast completion callback and the default allocator. After a hold of N frames it released the reserved blocks.",
+    "Before each run, 20,000 blocks of the 1024-byte heap class were allocated and freed, so later small allocations reuse known addresses. Afterwards the probe counted which of them were live and their requested sizes.",
+    "A control run held the same exhaustion for 8 frames with no submission. A drain variant also took every free 1024-class block, so the padding allocation failed too.",
+    "Page-by-page scan of all mapped guest memory for references to three leaked blocks, with two positive controls (an image global and a value written into a fresh heap block)."
+  ],
+  "static_contract": {
+    "request_allocator": "The submission entry substitutes the default allocator when the caller passes none; the forecast opcode passes none. The allocator takes (size, buffer). A nonzero size allocates size plus 768 bytes from the CRT heap. A zero size with a buffer frees that buffer and returns null. A zero size with a null buffer allocates 768 bytes and returns them.",
+    "worker_allocation_failure": "When the bank allocation returns null, the worker closes the file, calls the allocator with zero size and a null buffer, discards its result, and returns the allocation-pressure code. It does not call the completion callback, so the request marker stays pending.",
+    "dispatcher_first_attempt": "On the first attempt, allocation pressure returns the dispatcher's special status at once: no retry count, no log line, no error.",
+    "dispatcher_retry_attempts": "If the first attempt failed for another reason, attempts 2 to 7 treat allocation pressure as an ordinary failure. Exhaustion then returns the ordinary failure code, which leads to error record 2003 and removal of the request. In that case the marker keeps whatever the first failure left (failure after a read or close failure). Static only; not executed live.",
+    "loader_thread": "On the special status the thread releases processing ownership, puts the same request back at the queue head, sleeps for zero milliseconds and loops. There is no count, backoff or error. Requests queued behind it wait (head-of-line). Only the ordinary failure code enqueues error record 2003.",
+    "crt_heap": "Live CRT heap mode is the system heap (mode 1): CRT allocation goes straight to the process heap. The new-handler retry inside CRT allocation does not apply because no handler is installed (static)."
+  },
+  "observations": [
+    {
+      "name": "default_allocator_modes",
+      "observed": "Zero size with null buffer returned a live 768-byte block. Size 16 returned a live 784-byte block. Zero size with that block freed it (header cleared) and returned 0. A bank-sized request returned a live block of 246,240 + 768 bytes from the port's large-block path.",
+      "artifact": "a_alloc.json"
+    },
+    {
+      "name": "control_without_request",
+      "observed": "Exhaustion for 8 frames (0.47 s) with no submission left 0 of 20,000 primed blocks live. The game kept running.",
+      "artifact": "b_control_count.json"
+    },
+    {
+      "name": "allocation_failure_retry_and_leak",
+      "observed": "With one bank request under exhaustion for 8 frames (0.47 s), the private marker stayed pending. On the first sample after release the marker read success and the shared pointer held a fresh live 247,008-byte buffer. 299 primed blocks were live with requested size 768.",
+      "repeat": "A 45-frame (2.97 s) hold gave the same outcome with 8,949 leaked 768-byte blocks, about 3,000 loop iterations a second on a busy host (load 23.5 at launch). Rate depends on host load and file I/O.",
+      "meaning": "Allocation failure is retried, not aborted or reported. Each retry repeats open, size, seek, the failed allocation and close, and leaks one 768-byte block while the small allocation succeeds. The leak grows with time under pressure; it is not bounded by a retry count.",
+      "artifacts": "b_submit_count.json, b_long_count.json"
+    },
+    {
+      "name": "padding_owner",
+      "observed": "No mapped guest page held a reference to any of three sampled leaked blocks. Both positive controls were found. The blocks stayed live after the request completed and nothing released them during the session.",
+      "meaning": "The padding-only allocation has no owner from the moment it is made. Nothing frees it until process exit. It is not later consumed or released by queue recovery or forecast consumption.",
+      "artifact": "c_refs3.json"
+    },
+    {
+      "name": "padding_also_fails",
+      "observed": "With the 1024-byte class drained as well (11,130 blocks), the request stayed pending for 15 frames (0.95 s) and completed with success on the first sample after release.",
+      "meaning": "A failing padding allocation is also discarded. The loop continues the same way, without error, and leaks nothing while small allocations fail.",
+      "artifact": "b_drain_count.json"
+    },
+    {
+      "name": "no_error_presentation",
+      "observed": "The client stayed in zone and kept answering control commands during and after every hold. No screen capture was taken, so an on-screen error message is not excluded by observation.",
+      "limit": "The error-record queue was not read directly. Absence of record 2003 follows from the static thread contract and from the request completing after release; a removed request would have stayed pending."
+    }
+  ],
+  "reachability_limits": [
+    "Every live failure was forced by reserving the guest address window. No natural allocation failure was seen.",
+    "The port's guest window is 4 GB with 64 KB granules and a size-class heap. A bank needs 4 contiguous granules. The original Windows process has a 2 GB user space and a different heap, so natural reachability and leak rates on Windows are not established by the port.",
+    "Only direct calls to the original request entry were used, not the authored Shashan-Mishan conversation. The opcode passes the same default allocator, and w6 already traced its pending poll, so the event should keep yielding until success. That event-level stall under failure is inferred, not observed.",
+    "The retry-attempt path (allocation failure on attempts 2 to 7, then error 2003 and removal) was not executed live. It needs a read or close failure followed by allocation failure.",
+    "Heap exhaustion lasted at most 3 s. Effects of longer pressure on other game systems were not observed."
+  ],
+  "native_safety_policy": {
+    "status": "Intended decision for an independent Kuluu implementation. Not checked against current Kuluu code.",
+    "visible_behaviour": "Keep the reference's visible result: storage pressure delays the forecast; it never shows an error, removes the request, or prints partial lines. The event keeps waiting and then prints the normal lines.",
+    "allocation": "Acquire bank storage fallibly (no abort on failure). Failure leaves the request pending and owned by its single event/provider owner.",
+    "retry": "Retry on later ticks with bounded backoff, never a zero-delay spin. Other requests are not blocked behind a stalled one. Teardown of the event cancels the pending request.",
+    "cleanup": "Freeing existing storage, and cleanup when no storage exists, are separate operations. Cleanup with no storage does nothing and allocates nothing.",
+    "residuals": "No allocation exists without an owner. Each attempt leaves zero residual allocations, whether it succeeds or fails.",
+    "error_reporting": "Allocation pressure is not an error record. Ordinary read failures keep their own failure contract from the parent records."
+  },
+  "differences": [
+    {
+      "kind": "original",
+      "reason_class": "intentional",
+      "intent": "reference-defect",
+      "summary": "The worker's cleanup calls the allocator with zero size and a null buffer, which allocates 768 bytes and discards them. One block leaks per failed attempt. Reproduced live: 299 and 8,949 blocks, none referenced."
+    },
+    {
+      "kind": "original",
+      "reason_class": "intentional",
+      "intent": "reference-defect",
+      "summary": "Allocation pressure is retried with a zero-millisecond sleep, no bound and no backoff, and blocks the loader queue head. Reproduced live as about 3,000 iterations a second. Kuluu keeps the visible wait but not the spin."
+    },
+    {
+      "kind": "port",
+      "reason_class": "undecided",
+      "summary": "The port heap (4 GB window, size classes, unmapped large blocks) differs from the Windows process heap. Live failure reachability and leak rates on the port do not stand for the original."
+    }
+  ],
+  "kuluu_difference": {
+    "reason_class": "intentional",
+    "intent": "reference-defect",
+    "summary": "Kuluu should follow native_safety_policy: same visible wait, no leak, no spin. This record does not check Kuluu's current forecast provider."
+  }
+}
