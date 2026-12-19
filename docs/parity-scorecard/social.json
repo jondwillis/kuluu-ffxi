@@ -40,7 +40,7 @@
    "family": "social",
    "scenario": "Unity: accolade reward list presentation and advance before purchase confirmation",
    "status": "different",
-   "bead": "kuluu-next-yxn4.10",
+   "bead": "kuluu-next-yxn4.42",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/um5.png um6-crop.png um7.png um8-crop.png um9.png; frames build/implement-08ef-w8/un1-un15.png",
    "identity": "november",
    "reason_class": "needs-fix",
