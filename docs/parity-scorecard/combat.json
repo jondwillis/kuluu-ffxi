@@ -934,21 +934,19 @@
   {
    "family": "combat",
    "scenario": "Treasure casket item list and take confirm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.8",
-   "evidence": "artifacts/parity-survey-61fc/w5/notes.md; pairs/k2.png, k13-crop.png, k15-crop.png, k16.png; nat1/k26.png, k31.png, k32.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference untitled lower-left box, capitalised green item names, item description on confirm, casket hidden; Kuluu centred titled panel, lower-case plain names, no description, casket shown.",
+   "evidence": "docs/blue-casket-item-choice-paired-observations-implement-2660-w23-20261219.json; docs/trial-goldens/casket-blue-choice-menu-yxn4-8.json; docs/trial-goldens/casket-blue-take-confirm-yxn4-8.json; Kuluu re-check 2026-12-19 implement-2660-w23: branch implement-2660-w23, baseline menu profile, binary target/debug/kuluu sha256 e55deb68d161d72d732ce5e0c10c663cdf0484de1ddac811f7b9e0c23e0200d9, xi-trial Surveythrn char 14 / reference Surveythrr char 13, zone 101, Treasure Casket 17191481 staged blue model 965 TEMP1 4150 TEMP2 4423 on both sides; reference frames build/implement-2660-w23/blue/c1_ref.png c2_ref.png c3_ref.png c4_ref.png c15_ref.png, Kuluu frames k1b_kuluu.png k2_kuluu.png k3_kuluu.png k4_kuluu.png k5_kuluu.png k6_kuluu.png (git-ignored)",
+   "reason": "Paired blue (temporary-item) casket run with the same loot on both clients (TEMP1 4150, TEMP2 4423): untitled lower-left choice box with 'Which temporary item will you obtain?' / 'None of them.' / 'A flask of eye drops.' / 'A bottle of apple juice.', capitalised article and green item names; confirming an item shows the lower-left card with the icon, 'Flask of eye drops' and 'This potion remedies blindness.' and logs 'Obtain this item?'; then 'Obtain this temporary item?' Yes./No. with the cursor on No. Goldens casket-blue-choice-menu-yxn4-8 (6/6) and casket-blue-take-confirm-yxn4-8 (5/5) match. Kuluu draws the box at the bottom of the screen with the chat log hidden where the reference keeps the log below the box (accepted presentation difference). The casket model is drawn during the event in both clients: the earlier 'casket hidden' note was not reproduced on the live reference. An unlocked casket event drops the target on the reference; Kuluu now does the same (re-checked on the rebuilt binary after the fix).",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Treasure casket take result line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.55",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/k33-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference item name form lower case (flask of eye drops); Kuluu title case (Bottle of Apple Juice).",
+   "evidence": "docs/blue-casket-item-choice-paired-observations-implement-2660-w23-20261219.json; docs/trial-goldens/casket-blue-choice-menu-yxn4-8.json; docs/trial-goldens/casket-blue-take-confirm-yxn4-8.json; Kuluu re-check 2026-12-19 implement-2660-w23: branch implement-2660-w23, baseline menu profile, binary target/debug/kuluu sha256 e55deb68d161d72d732ce5e0c10c663cdf0484de1ddac811f7b9e0c23e0200d9, xi-trial Surveythrn char 14 / reference Surveythrr char 13, zone 101, Treasure Casket 17191481 staged blue model 965 TEMP1 4150 TEMP2 4423 on both sides; reference frames build/implement-2660-w23/blue/c1_ref.png c2_ref.png c3_ref.png c4_ref.png c15_ref.png, Kuluu frames k1b_kuluu.png k2_kuluu.png k3_kuluu.png k4_kuluu.png k5_kuluu.png k6_kuluu.png (git-ignored)",
+   "reason": "Paired blue casket take with the same item: reference log mode 121 'Surveythrr obtains the temporary item: flask of eye drops!' and Kuluu 'Surveythrn obtains the temporary item: flask of eye drops!' have the same lower-case name form and the same colours (item name green, rest white).",
    "identity": "november"
   },
   {

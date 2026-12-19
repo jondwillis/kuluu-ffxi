@@ -267,14 +267,18 @@ pub const TREASURE_CASKET_EVENT_FIRST: u32 = 1000;
 /// Last Treasure Casket event id.
 pub const TREASURE_CASKET_EVENT_LAST: u32 = 1050;
 
-/// Whether `event_id` is a Treasure Casket event. The event id carries the
-/// acting entity in its high bits and the script event id in its low 16 bits.
-/// The reference keeps the target through a casket event: after a wrong
-/// combination the target stays and Enter reopens the casket
-/// (docs/casket-number-input-paired-observations-20261206.json).
-fn is_treasure_casket_event(event_id: u32) -> bool {
+/// Whether `event_id` is a locked Treasure Casket event, which keeps the
+/// target. The event id carries the acting entity in its high bits and the
+/// script event id in its low 16 bits. After a wrong combination the reference
+/// keeps the target and Enter reopens the casket
+/// (docs/casket-number-input-paired-observations-20261206.json). An unlocked
+/// casket event drops the target: the blue temporary-item event ends with no
+/// target after either choice
+/// (docs/blue-casket-item-choice-paired-observations-implement-2660-w23-20261219.json).
+fn is_locked_treasure_casket_event(event_id: u32) -> bool {
     let script_event_id = event_id & 0xFFFF;
     (TREASURE_CASKET_EVENT_FIRST..=TREASURE_CASKET_EVENT_LAST).contains(&script_event_id)
+        && (script_event_id - TREASURE_CASKET_EVENT_FIRST) % 3 == 2
 }
 
 /// Drops the target when an event starts, and again when the event of the
@@ -307,7 +311,7 @@ pub fn clear_event_target_system(
     for g in (*cursor).max(first_global)..total {
         match events.recent[(g - first_global) as usize] {
             kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id }
-                if is_treasure_casket_event(event_id) =>
+                if is_locked_treasure_casket_event(event_id) =>
             {
                 *keep_target = true;
                 last_talk.0 = None;
@@ -2264,6 +2268,31 @@ mod tests {
         push_event(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
         app.update();
         assert_eq!(app.world().resource::<Target>().id, Some(CASKET));
+    }
+
+    /// An unlocked casket event drops the target, as the reference does after
+    /// the blue temporary-item choice.
+    #[test]
+    fn an_unlocked_treasure_casket_event_drops_the_target() {
+        const CASKET: u32 = 17_191_481;
+        let mut app = event_target_app();
+        app.world_mut().resource_mut::<Target>().id = Some(CASKET);
+        app.world_mut()
+            .resource_mut::<crate::lock_on::LockOn>()
+            .target_id = Some(CASKET);
+
+        push_event(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::CutsceneStarted {
+                event_id: (CASKET << 16) | 1001,
+            },
+        );
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, None);
+        assert_eq!(
+            app.world().resource::<crate::lock_on::LockOn>().target_id,
+            None
+        );
     }
 
     #[test]

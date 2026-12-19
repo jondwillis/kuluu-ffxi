@@ -1,0 +1,48 @@
+{
+ "schema": "kuluu.paired-observations/1",
+ "date": "2026-12-19",
+ "actor": "implement-2660-w23",
+ "beads": [
+  "kuluu-next-yxn4.8",
+  "kuluu-next-yxn4.105",
+  "kuluu-next-f6s0.55"
+ ],
+ "scenario": "Blue (unlocked, temporary-item) Treasure Casket choice in East Ronfaure (zone 101): choice box, item description on confirm, Yes/No prompt, take result line, casket visibility and target after the event",
+ "identity": {
+  "server": "xi-trial shared server (zone 101)",
+  "fixture": "Treasure Casket entity 17191481 (naturally spawned earlier, kept in zone 101), re-staged by GM exec from the player's side with the local vars a natural blue casket gets: ITEMS_SET 1, MOBLVL 20, LOCKED 0, LOOT_TYPE 1, TEMP1 4150 (flask of eye drops), TEMP2 4423 (bottle of apple juice), TEMP3 0, SPAWNSTATUS 1, SPAWNTIME GetSystemTime(), PARTYID player:getLeaderID(), setPos p.x+1.5, setAnimation 0, setAnimationSub 0, setStatus NORMAL, setUntargetable false, hideName false, entityAnimationPacket STATUS_VISIBLE, setModelId 965. The casket triggers only for the player whose leader id equals PARTYID, so each side's staging was sent from that side.",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, 1280x720, Surveythrr (charid 13), at x=86.0 vertical=-62.0 horizontal=272.6; control port 54412",
+  "kuluu": "branch implement-2660-w23 (commit 4641e23b4 for the paired run; unlocked-event target fix added on top), baseline menu profile, frames 2560x1440, Surveythrn (charid 14), at x=86.0 vertical=-62.0 horizontal=273.9"
+ },
+ "inputs": "Target the casket (Tab or target index 569); Enter; at the choice box Down then Enter on 'A flask of eye drops.'; Enter to pass the description card; Up then Enter to answer Yes at 'Obtain this temporary item?'",
+ "observations": {
+  "reference": {
+   "choice_box": "Untitled lower-left box above the visible chat log: header 'Which temporary item will you obtain?' then rows 'None of them.', 'A flask of eye drops.', 'A bottle of apple juice.' with the cursor arrow on 'None of them.'. Item names are green; the article 'A' is upper case; header and 'None of them.' are white.",
+   "description": "After Enter on 'A flask of eye drops.' a lower-left card shows the item icon, 'Flask of eye drops' and 'This potion remedies blindness.' (white text) and the log gets 'Obtain this item?' (mode 190; a mode 151 record 'Obtain this item?1' also arrives).",
+   "confirm": "'Obtain this temporary item?' with 'Yes.' / 'No.', cursor on 'No.'",
+   "result": "Yes gives log mode 121 'Surveythrr obtains the temporary item: flask of eye drops!' with the item name green and the rest white.",
+   "casket_visibility": "The casket model IS drawn while the event runs: frame c15 (rotated camera) shows the blue chest between the players with the choice box open. The earlier note that the reference hides the casket during the event is not reproduced.",
+   "target_after_event": "The target is dropped: target window Name empty after both Yes and 'None of them.'; no Target box in the frame. The casket does not reopen without re-staging (Enter with no target opens nothing; a second GM staging restores the event).",
+   "frames": "build/implement-2660-w23/blue/c1_ref.png (choice box), c2_ref.png (description card), c3_ref.png (Yes/No), c4_ref.png (result line), c15_ref.png (choice box with the casket visible), c16_ref.png (Yes/No), c19_ref.png (target box before the event), c20_ref.png (after 'None of them.')"
+  },
+  "kuluu": {
+   "choice_box": "Untitled lower-left box at the bottom of the screen with the chat log hidden: same header and three rows in the same order, capitalised article, green item names, cursor on 'None of them.' with the diamond and arrow markers.",
+   "description": "Same lower-left card with the icon, 'Flask of eye drops' and 'This potion remedies blindness.'; the log shows 'Obtain this item?'.",
+   "confirm": "'Obtain this temporary item?' with 'Yes.' / 'No.', cursor on 'No.'.",
+   "result": "Log line 'Surveythrn obtains the temporary item: flask of eye drops!' with the item name green and the rest white.",
+   "casket_visibility": "The casket model is drawn while the event runs (k1b, k2, k3), as the reference draws it.",
+   "target_after_event": "Before the unlocked-event fix Kuluu kept the target (target.id 17191481, Target box drawn) after the event ended, where the reference drops it. Re-checked on the rebuilt binary (sha256 e55deb68d161d72d732ce5e0c10c663cdf0484de1ddac811f7b9e0c23e0200d9, sources after the fix): the blue event now drops the target at CutsceneStarted (target.id null, selected_entity null, no Target box) and keeps it null after both the Yes take (log mode 121 'Surveythrn obtains the temporary item: flask of eye drops!', frame k6_kuluu.png) and the No answer (frame k5_kuluu.png). Both goldens match on that binary: casket-blue-choice-menu-yxn4-8 6/6, casket-blue-take-confirm-yxn4-8 5/5.",
+   "frames": "build/implement-2660-w23/blue/k1b_kuluu.png (choice box), k2_kuluu.png (description card), k3_kuluu.png (Yes/No), k4_kuluu.png (result line)"
+  }
+ },
+ "goldens": [
+  "docs/trial-goldens/casket-blue-choice-menu-yxn4-8.json",
+  "docs/trial-goldens/casket-blue-take-confirm-yxn4-8.json"
+ ],
+ "notes": [
+  "The reference refused to trigger the staged casket until PARTYID matched the talking player's leader id: caskets.lua onTrigger returns silently when leaderId ~= PARTYID and LSB then sends EVENTUCOFF, which clears the reference target with no message. The 0x01A talk packet carried the correct UniqueNo 17191481 and ActIndex 569 (c2s tap).",
+  "Kuluu box placement (bottom of the screen, chat log hidden) differs from the reference (above the visible chat log); accepted as a presentation difference within tolerance, like the event input bar row.",
+  "Reference menu_stack.top.length reads 3 at the Yes/No prompt where the prompt has 2 rows; Kuluu reads 2. The confirm golden omits length."
+ ],
+ "goldens_note": "Goldens recorded/checked 2026-12-19: reference recorded live; Kuluu checked on sha256 e55deb68."
+}
