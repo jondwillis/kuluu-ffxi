@@ -303,12 +303,11 @@
   {
    "family": "targeting",
    "scenario": "/focustarget outside and inside a party: lines and command errors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.112",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-c-focustarget | docs/focustarget-search-paired-observations-20261201.json row_a_focustarget; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-c-focustarget | docs/focustarget-search-paired-observations-20261201.json row_a_focustarget; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2) | docs/focustarget-command-retrial-implement-2660-w12-20261218.md",
    "identity": "november",
-   "reason": "Solo refusal, party enable line and focus-off command errors match. With focus on, the reference resolves /check <ft>, keeps focus on bare /focustarget without a target (command error), and disables focus on /focustarget <name>; Kuluu errors on /check <ft>, toggles off, and re-enables respectively.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu implement-2660-w12 de81687ce re-trial 2026-12-18, Shadenative and Surveysixn in one party in Southern San d'Oria: party enable line and label, non-party target refusal, solo refusal after party leave, and focus-off command errors match the recorded reference. With focus on, /check <ft> resolves the focus target, bare /focustarget with no target prints the command error and keeps focus, and /focustarget <name> disables focus (docs/focustarget-command-retrial-implement-2660-w12-20261218.md)."
   },
   {
    "family": "targeting",
@@ -348,32 +347,29 @@
   {
    "family": "targeting",
    "scenario": "/check <ft> with focus on resolves the focus target and opens the check window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.112",
-   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c02-check-ft.png, kul e02-check-ft.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c02-check-ft.png, kul e02-check-ft.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2) | docs/focustarget-command-retrial-implement-2660-w12-20261218.md",
    "identity": "november",
-   "reason": "Reference opens the check window and prints the title line; Kuluu prints '...A command error occurred.'",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu implement-2660-w12 de81687ce re-trial 2026-12-18: with focus on Surveysixn, /check <ft> opens the check window and prints \"Surveysixn's title: New Adventurer\"; with focus off it prints the command error and opens no window. Matches the recorded reference."
   },
   {
    "family": "targeting",
    "scenario": "Bare /focustarget with no target while focus is on prints a command error and keeps focus",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.112",
-   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c04-bare-focus.png, kul e03-bare-on.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c04-bare-focus.png, kul e03-bare-on.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2) | docs/focustarget-command-retrial-implement-2660-w12-20261218.md",
    "identity": "november",
-   "reason": "Reference prints the command error and focus stays on; Kuluu prints 'Focus targeting is disabled.'",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu implement-2660-w12 de81687ce re-trial 2026-12-18: with focus on and no target, bare /focustarget prints '>> /focustarget' and '...A command error occurred.' and keeps the <Surveysixn> label. Matches the recorded reference."
   },
   {
    "family": "targeting",
    "scenario": "/focustarget <name> while focus is on disables focus",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.112",
-   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c05-focus-again.png, kul j0-j4; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c05-focus-again.png, kul j0-j4; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2) | docs/focustarget-command-retrial-implement-2660-w12-20261218.md",
    "identity": "november",
-   "reason": "Reference prints 'Focus targeting is disabled.'; Kuluu prints 'Focus targeting is enabled.' again.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu implement-2660-w12 de81687ce re-trial 2026-12-18: with focus on, /focustarget Surveysixn prints 'Focus targeting is disabled.' and removes the label. Matches the recorded reference."
   },
   {
    "family": "targeting",
