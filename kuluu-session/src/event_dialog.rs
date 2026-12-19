@@ -2896,6 +2896,15 @@ fn frame_to_dialog(
     let choices_empty = choices.is_empty();
     let choice_item_tags = tagged_item_rows(&choices, &params);
     let prompt_item_tag = tagged_item(&text, &params);
+    let (prompt_text, prompt_runs) = ffxi_event::split_color_runs(&substitute(text));
+    let prompt_colors = prompt_runs
+        .into_iter()
+        .map(|run| kuluu_snapshot::ChoiceColorRun {
+            start: run.start as u32,
+            end: run.end as u32,
+            code: run.code,
+        })
+        .collect();
     let (choices, choice_colors): (Vec<String>, Vec<Vec<ffxi_event::ColorRun>>) = choices
         .into_iter()
         .map(|choice| ffxi_event::split_color_runs(&substitute(choice)))
@@ -2928,7 +2937,7 @@ fn frame_to_dialog(
         event_para2: 0,
         strings: Vec::new(),
         nums: params.clone(),
-        prompt: Some(substitute(text)),
+        prompt: Some(prompt_text),
         choices,
         text_entry: false,
         text_max_len: None,
@@ -2954,6 +2963,7 @@ fn frame_to_dialog(
         choice_item_tags,
         prompt_item_tag,
         choice_colors,
+        prompt_colors,
     }
 }
 
@@ -7492,6 +7502,49 @@ pub(crate) mod tests {
         assert_eq!(dialog.prompt.as_deref(), Some("Trion: 250 gil, Zeid."));
         assert_eq!(dialog.choices, vec!["Pay 250.", "Decline."]);
         assert!(dialog.cancel_armed, "the VM's cancel flag rides the frame");
+    }
+
+    /// A speech frame keeps the runs its event string set with `{SetColor:n}`
+    /// as offsets into the substituted prompt (kuluu-next-yxn4.84).
+    #[test]
+    fn frame_prompt_carries_its_colour_runs() {
+        let active = ActiveEvent {
+            unique_no: 0x0102,
+            act_index: 4,
+            event_id: 9,
+            agent_event_id: (0x0102u32 << 16) | 9,
+            npc_name: Some("Keturah".to_string()),
+        };
+        let frame = ffxi_event::DialogFrame {
+            speaker_index: Some(4),
+            text: "the all \u{e105}new\u{e101}, completely \u{e105}original\u{e101} game"
+                .to_string(),
+            choices: Vec::new(),
+            params: Vec::new(),
+            prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            default_choice: 0,
+            choice_ids: Vec::new(),
+            map_rows: Vec::new(),
+            item_rows: Vec::new(),
+            item_card: None,
+            query_serial: 1,
+            string_slots: Default::default(),
+        };
+        let dialog = frame_to_dialog(
+            &active,
+            frame,
+            &DialogPlayer::named("Zeid"),
+            &ItemWording::default(),
+            false,
+        );
+        let prompt = dialog.prompt.as_deref().expect("prompt");
+        assert_eq!(prompt, "the all new, completely original game");
+        let runs: Vec<_> = dialog
+            .prompt_colors
+            .iter()
+            .map(|run| (&prompt[run.start as usize..run.end as usize], run.code))
+            .collect();
+        assert_eq!(runs, [("new", 5), ("original", 5)]);
     }
 
     /// The event item-information card's item rides the frame to the viewer.

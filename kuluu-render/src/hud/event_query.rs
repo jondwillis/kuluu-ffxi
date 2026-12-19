@@ -531,13 +531,13 @@ fn load_event_query_pointer(
 }
 
 /// The text colour `{SetColor:n}` selects in a selection row. Code 5 is
-/// measured in the reference's Ancestry Moogle menu: its "Selected" and
-/// "Changing" markers draw about RGB 255,79,255. Other codes are unmeasured,
-/// so their runs keep the default colour. A client-local unavailable row
-/// draws in the muted text colour, as the reference draws it dim lavender.
+/// measured in the reference's Ancestry Moogle menu and in Keturah's keyword
+/// runs, which draw about RGB 255,79,255. Other codes are unmeasured, so
+/// their runs keep the default colour. A client-local unavailable row draws
+/// in the muted text colour, as the reference draws it dim lavender.
 fn dialog_text_color(code: u8) -> Option<Color> {
     match code {
-        5 => Some(Color::srgb_u8(255, 79, 255)),
+        5 => Some(theme::TEXT_HIGHLIGHT),
         kuluu_snapshot::CHOICE_RUN_UNAVAILABLE => Some(theme::MUTED),
         _ => None,
     }

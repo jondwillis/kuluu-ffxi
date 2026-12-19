@@ -240,7 +240,8 @@ pub use self_chat::*;
 // v145: SceneSnapshot.area_zone - the 0x00A MapNumber area, when it differs from ZoneNo.
 // v146: DialogState.prompt_item_tag - the item a prompt's text names for its item colour.
 // v147: DialogState.item_card - the item an event item-information card shows (0x93/0xCC).
-pub const PROTOCOL_VERSION: u32 = 147;
+// v148: ChatSpanKind::Highlight - an event speech keyword run set by {SetColor:5}.
+pub const PROTOCOL_VERSION: u32 = 148;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -980,6 +981,9 @@ pub enum ChatSpanKind {
     Text,
     Item,
     KeyItem,
+    /// A keyword run an event string set with `{SetColor:5}`, drawn in the
+    /// reference highlight colour.
+    Highlight,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
@@ -5315,7 +5319,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 147;
+        const VERSION: u32 = 148;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

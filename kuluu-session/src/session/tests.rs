@@ -1007,6 +1007,41 @@ fn event_speech_colours_the_item_it_names() {
     .is_empty());
 }
 
+/// Keturah's keyword runs: each `{SetColor:5}` run becomes a Highlight span,
+/// and the spans still cover the plain text (kuluu-next-yxn4.84).
+#[test]
+fn event_speech_colours_keyword_runs() {
+    let text = "That's right, I'm talking about the all new, completely original \u{201c}Chocobo Hot and Cold Game\u{201d}!";
+    let run = |word: &str| {
+        let start = text.find(word).unwrap();
+        kuluu_snapshot::ChoiceColorRun {
+            start: start as u32,
+            end: (start + word.len()) as u32,
+            code: 5,
+        }
+    };
+    let spans = event_speech_spans(
+        text,
+        &[],
+        &crate::event_dialog::ItemWording::default(),
+        &[run("new"), run("original")],
+    );
+    let coloured: Vec<(&str, crate::state::ChatSpanKind)> = spans
+        .iter()
+        .filter(|s| s.kind != crate::state::ChatSpanKind::Text)
+        .map(|s| (s.text.as_str(), s.kind))
+        .collect();
+    assert_eq!(
+        coloured,
+        [
+            ("new", crate::state::ChatSpanKind::Highlight),
+            ("original", crate::state::ChatSpanKind::Highlight),
+        ]
+    );
+    let joined: String = spans.iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(joined, text);
+}
+
 /// The reference's request for actor index 2: 16 04, sequence, 02 00 00 00.
 #[test]
 fn actor_request_carries_the_index_after_the_header() {
