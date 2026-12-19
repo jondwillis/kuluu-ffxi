@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.103",
+  "scope": "Automaton equipment screen: layout leftovers, Element filter cycling, Remove All with several attachments, and pointer row activation.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline",
+    "kuluu_commits": [
+      "2c0b6f142",
+      "b8da61f64"
+    ],
+    "kuluu_binary_sha256": "56db51cbc305e84a724799b790b77587ceb0446a4144ea466a6da4c581702d0b",
+    "window": [
+      1280,
+      720
+    ],
+    "fps": 15
+  },
+  "settings": "Baseline effective settings; game 30261102_0; Kuluu launched by scripts/run-client.py baseline profile.",
+  "server": "Shared xi-trial loopback server. Leased pair Surveyref (charid 9, reference) and Surveynat (charid 10, Kuluu), both PUP99/WHM49 with several unlocked attachments.",
+  "evidence_root": "build/implement-2660-w45/frames/ (untracked); stored reference layout frames in artifacts/cf72-w28/ref/",
+  "prerequisites": "Both characters staged PUP with unlocked attachments; original char_pet rows saved in build/implement-2660-w45/before.sql and restored after the trial. Reference control port 54301; Kuluu key-drive 65528.",
+  "scenarios": [
+    {
+      "name": "Layout leftovers (items 3-6)",
+      "inputs": "Open Equipment on a PUP character and choose Automaton; inspect the choice list, screen chrome, head list and Remove All prompt.",
+      "observed": "Reference has no empty frame at top right, no 'Equipment' frame title on the choice list, 10 head list rows, and the Remove All prompt 'Remove all attachments?' in a separate Yes/No window at bottom left (No highlighted first; Left highlights Yes) with the help bar hidden. Kuluu matches all four; fresh frames k_choice, k_auto, k_list, k_prompt, k_prompt_yes compare against artifacts/cf72-w28/ref and r_prompt_open/r_prompt_yes.",
+      "artifacts": [
+        "k_choice/pair_kuluu.png",
+        "k_auto/pair_kuluu.png",
+        "k_list/pair_kuluu.png",
+        "k_prompt/pair_kuluu.png",
+        "k_prompt_yes/pair_kuluu.png",
+        "r_prompt_open/pair_ref.png",
+        "r_prompt_yes/pair_ref.png"
+      ]
+    },
+    {
+      "name": "Element filter cycling",
+      "inputs": "On an empty attachment slot open the list; confirm the Element row opens the top-right picker titled 'Refine by'/'Refine by', move Up/Down over the eight elements, confirm one, reopen and Escape.",
+      "observed": "Reference picker lists Fire, Ice, Wind, Earth, Thunder, Water, Light, Dark; Up/Down wraps; Enter applies the element filter to attachments spending that element; Escape closes the picker and keeps the filter; the Ice list is Mana Booster, Loudspeaker, Scanner, Loudspeaker II, Tactical Processor, Tranquilizer, Ice Maker, Power Cooler. Kuluu matches live: k_picker (title 'Refine by', 8 pills, selected Ice), k_filter_ice (same 8 rows in order), k_click_picker (pointer click on Ice pill applied the filter), against r_filter_ice.",
+      "artifacts": [
+        "k_picker/pair_kuluu.png",
+        "k_filter_ice/pair_kuluu.png",
+        "k_click_picker/pair_kuluu.png",
+        "r_filter_ice/pair_ref.png",
+        "r_filter_ice_again/pair_ref.png"
+      ]
+    },
+    {
+      "name": "Remove All with several attachments",
+      "inputs": "Equip several attachments (reference: 0x21, 0x24, 0x27; Kuluu: Mana Booster 0x24 and Loudspeaker 0x22), select (Remove All), confirm Yes, and read c2s 0x102 packets and the result.",
+      "observed": "Reference prompt 'Remove all attachments?' appears in the separate Yes/No box; Yes sends ONE c2s 0x102 packet with value 0, job 18, sub 0, opaque 0, head/frame bytes zero and the previous attachment bytes in body[10..22] (observed [0,0,0,0,18,0,0,0,0,0,0x21,0x24,0x27,0,0,0]). Result: grid empties, capacity returns to 0/5 Ice, list stays open with (Remove All) selected at top. Kuluu sent ONE 0x102 packet with body[0]=0, job 18, sub 0, opaque 0, head/frame zero, body[10..12]=0x21,0x22; grid emptied, capacity 0/5, list stayed open on (Remove All) at top; DB equipped_attachments became 2001000000000000000000000000. Frames k_prompt, k_prompt_yes, k_after_removeall match r_prompt_open, r_prompt_yes, r_after_removeall.",
+      "artifacts": [
+        "k_prompt/pair_kuluu.png",
+        "k_prompt_yes/pair_kuluu.png",
+        "k_after_removeall/pair_kuluu.png",
+        "r_prompt_open/pair_ref.png",
+        "r_prompt_yes/pair_ref.png",
+        "r_after_removeall/pair_ref.png"
+      ],
+      "exact_wire": "c2s 0x102 single request; see ffxi-proto/src/automaton.rs test remove_all_request_matches_the_reference_bytes"
+    },
+    {
+      "name": "Pointer row activation (item 7)",
+      "inputs": "Post real primary clicks on a grid cell, a list row, a picker pill and (Remove All) row on the reference and Kuluu.",
+      "observed": "Reference supports mouse activation: ref_click_removeall shows a grid slot chosen by pointer and ref_picker_click_water shows the Water filter list after clicking the Water pill. Kuluu matches: cell click selected the slot and opened its list (k_click_cell2), (Remove All) row click opened the prompt (k_click_removeall), picker pill click applied Ice (k_click_picker), and an item row click sent a 0x102 set request and equipped the item (Loudspeaker 0x22 and Mana Booster 0x24 verified in DB and log).",
+      "artifacts": [
+        "k_click_cell2/pair_kuluu.png",
+        "k_click_removeall/pair_kuluu.png",
+        "k_click_picker/pair_kuluu.png",
+        "ref_click_removeall/pair_ref.png_ref.png",
+        "ref_picker_click_water/pair_ref.png_ref.png"
+      ]
+    }
+  ]
+}

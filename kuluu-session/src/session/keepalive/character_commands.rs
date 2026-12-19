@@ -689,6 +689,34 @@ impl Keepalive<'_> {
                     }
                 }
             }
+            AgentCommand::RemoveAllAutomatonAttachments {
+                attachments,
+                sub,
+                opaque_prefix,
+            } => {
+                if let Some(edit) = ffxi_proto::automaton::SetEditRequest::remove_all(
+                    sub,
+                    opaque_prefix,
+                    attachments,
+                ) {
+                    let payload = build_subpacket_automaton_edit(self.sub_seq, &edit);
+                    self.sub_seq = self.sub_seq.wrapping_add(1);
+                    if let Err(e) = self
+                        .map
+                        .send_encrypted(
+                            &payload,
+                            datagram_header_id(self.sub_seq),
+                            self.server_last_seq,
+                        )
+                        .await
+                    {
+                        tracing::warn!(error = %e, "automaton remove all failed");
+                        let _ = self.event_tx.send(AgentEvent::Error {
+                            message: format!("automaton remove all: {e}"),
+                        });
+                    }
+                }
+            }
             AgentCommand::EditBlueMagicSet {
                 table,
                 opaque_prefix,

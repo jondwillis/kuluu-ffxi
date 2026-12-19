@@ -41,11 +41,11 @@
   {
    "family": "jobs",
    "scenario": "Puppetmaster: Equipment > Automaton attachment screen",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.103",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p4.png, artifacts/parity-survey-61fc/w4/pairs/p5.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/cf72-w28/kuluu/ vs reference artifacts/cf72-w28/ref/.",
-   "reason_class": "needs-fix",
-   "reason": "Master/Automaton choice and automaton screen exist, but attachment equip, remove, Remove All and Element filter are not live-verified, and a leftover empty frame, an extra 'Equipment' frame title and a 9-row head list (reference 10) remain.",
+   "evidence": "docs/automaton-equipment-paired-observations-20261219.json; fresh Kuluu frames build/implement-2660-w45/frames/{k_auto,k_choice,k_list,k_picker,k_filter_ice,k_prompt,k_prompt_yes,k_after_removeall,k_click_cell2,k_click_removeall,k_click_picker} (untracked) vs reference r_* and artifacts/cf72-w28/ref; reference 4cb22de, game 30261102_0, baseline; Kuluu b8da61f64 (build sha256 56db51cbc305e84a724799b790b77587ceb0446a4144ea466a6da4c581702d0b) paired on xi-trial 2026-12-19.",
+   "reason_class": "",
+   "reason": "Master/Automaton choice, Automaton screen, 10-row head list, attachment list with Element filter picker (Fire..Dark, wraps, applies and keeps filter), Remove All prompt in a separate Yes/No box and one-packet Remove All with several attachments match the reference. Empty top-right frame and extra 'Equipment' choice title are gone; pointer cell, row and picker activation match the reference. Paired 2026-12-19 implement-2660-w45, commits 2c0b6f142 and b8da61f64.",
    "identity": "november"
   },
   {
@@ -416,6 +416,26 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.32.39",
    "evidence": "docs/trial-goldens/blue-magic-list-first-row-zdd32-39.json; impl-cc-w-r 2026-12-13 paired frames: reference and Kuluu both show 12 rows with a scrollbar (BLU16, pin 4cb22de)",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: Automaton Element filter cycling",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.103",
+   "evidence": "docs/automaton-equipment-paired-observations-20261219.json; fresh Kuluu frames build/implement-2660-w45/frames/{k_auto,k_choice,k_list,k_picker,k_filter_ice,k_prompt,k_prompt_yes,k_after_removeall,k_click_cell2,k_click_removeall,k_click_picker} (untracked) vs reference r_* and artifacts/cf72-w28/ref; reference 4cb22de, game 30261102_0, baseline; Kuluu b8da61f64 (build sha256 56db51cbc305e84a724799b790b77587ceb0446a4144ea466a6da4c581702d0b) paired on xi-trial 2026-12-19. frames k_picker, k_filter_ice, r_filter_ice",
+   "reason_class": "",
+   "reason": "Element row opens a top-right picker titled Refine by with Fire, Ice, Wind, Earth, Thunder, Water, Light, Dark; Up/Down wraps, Enter applies the element filter and Escape keeps it. Ice filter lists Mana Booster, Loudspeaker, Scanner, Loudspeaker II, Tactical Processor, Tranquilizer, Ice Maker, Power Cooler in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: Automaton Remove All with several attachments",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.103",
+   "evidence": "docs/automaton-equipment-paired-observations-20261219.json; fresh Kuluu frames build/implement-2660-w45/frames/{k_auto,k_choice,k_list,k_picker,k_filter_ice,k_prompt,k_prompt_yes,k_after_removeall,k_click_cell2,k_click_removeall,k_click_picker} (untracked) vs reference r_* and artifacts/cf72-w28/ref; reference 4cb22de, game 30261102_0, baseline; Kuluu b8da61f64 (build sha256 56db51cbc305e84a724799b790b77587ceb0446a4144ea466a6da4c581702d0b) paired on xi-trial 2026-12-19. frames k_prompt, k_prompt_yes, k_after_removeall, r_prompt_yes, r_after_removeall",
+   "reason_class": "",
+   "reason": "Remove All row opens the separate Yes/No prompt Remove all attachments? with No default and Left to Yes; Yes sends one c2s 0x102 request carrying every previous attachment byte, empties the grid, restores capacity 0/5 and keeps the list open with (Remove All) selected at top. Both clients match.",
    "identity": "november"
   }
  ]
