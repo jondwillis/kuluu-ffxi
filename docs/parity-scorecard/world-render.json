@@ -1886,11 +1886,10 @@
   {
    "family": "world-render",
    "scenario": "Title screen loop: clip start-to-start durations per routine",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.37",
-   "reason_class": "needs-fix",
-   "evidence": "artifacts/survey-19ec-tc1/clips.jsonl (sha256 d6a75588..., scripts/reference_title_clips.py, MacBookPro 2026-12-02, pin 4cb22de baseline, game 30261102_0, 1800 s, 3 cycles); Kuluu kuluu::launcher_camera trace from survey-19ec-ts1 2026-12-03 (1500 s title idle, isolated HOME saved profile, mask 0xFFF) recorded in the census gap state",
-   "reason": "Reference mov, ex1 and ex2 clips each last 169.1-169.5 s (uniform), ex3d 220.7 s, ex3e 247.5 s. Kuluu varies per clip: mov7 163 s, ex1c 166.1 s and ex1a 166 s, ex2a 176 s, ex3c 203 s, ex3e 242.3 s. Same-routine deltas ex1c -3.4 s, ex3e -5.2 s, and mixed signs (mov -6.5, ex2a +6.7) show Kuluu derives clip length by another rule, not a constant offset. kuluu-next-dwfc.5.9 owns the title routine timing. Kuluu at 252302bc8 (implement-2660-w33 2026-12-19, after the random-block fix): mov5 179.4 s, ex1b 166.7 s, ex2d 187.4 s, ex3a 167.2 s; still varies. Owner moved to kuluu-next-dwfc.5.37.",
+   "evidence": "reference artifacts/survey-19ec-tc1/clips.jsonl (sha256 d6a75588..., scripts/reference_title_clips.py, MacBookPro 2026-12-02, pin 4cb22de baseline, game 30261102_0) vs Kuluu commit 9cb2832ef target/debug/kuluu sha256 abd031e5..., baseline minimal-ui --timing, kuluu::launcher_camera trace, MacBookPro 2026-12-19 (implement-2660-w47); docs/title-loop-clip-durations-kuluu-check-20261219-implement-2660-w47.json; rule docs/title-clip-duration-rule-implement-2660-w47-20261219.json",
+   "reason": "Paired per routine: a clip lasts its routine end frame on the paced routine clock (2 frames per 34 ms update at divisor 2, about 58.4 frames/s). Kuluu/reference: ex1b 169.9/169.13 s, mov3 169.48/169.27-169.53, ex1c 169.37/169.45-169.57, ex3d 220.6/220.77, ex3e 247.1/247.5; all within 0.5%. mov7 165.7 and ex2d 191.3 s match the reference rate (165.8, 191.3). The earlier uniform 169 s held only for 9900-frame routines.",
    "identity": "november"
   },
   {

@@ -1,0 +1,62 @@
+{
+ "schema_version": 1,
+ "worker": "implement-2660-w47",
+ "date": "2026-12-19",
+ "beads": ["kuluu-next-dwfc.5.37"],
+ "question": "What ends a reference title clip: a routine end stage, a fixed timer, or the 0x3E closer delay?",
+ "answer": "The clip routine's own end. The title `loop` routine runs each picked clip routine (opcode 0x3B) to its end; every loop stage and every 0x3E closer has delay 0, so no timer or closer delay adds time. A clip lasts its authored end frame (sum of stage delays, equal to the max of frame + duration) counted on the routine frame clock. The routine frame clock advances by the published frame step on each engine update. At the baseline divisor 2 (30 FPS), each update adds 2 frames and the pacer makes each update last at least 34 ms. The routine clock therefore runs at about 58.4 frames per second, not 60.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "title_dat": "ROM/0/23.DAT (file id 23)",
+  "reference_clips": "artifacts/survey-19ec-tc1/clips.jsonl sha256 d6a7558811e574f2307e2038fd362f632234aab4131a720f0b4e4fcfecf22310 (scripts/reference_title_clips.py, MacBookPro 2026-12-02)",
+  "reference_settings": "artifacts/survey-19ec-tc1/ref.log: baseline profile; frame-rate divisor global set to 2 (30 fps); no login past the lobby title"
+ },
+ "dat_facts": {
+  "main": "0x73 starts routine `loop`.",
+  "loop": "0x3D block of mov1..mov8, then 0xAF blocks for bits 1, 2 and 3 (ex1*, ex2*, ex3*). Every 0x3B, 0x3D, 0xAF and 0x3E stage has delay 0.",
+  "clip_end_frames": {
+   "mov1": 9900, "mov2": 9900, "mov3": 9900, "mov4": 8900, "mov5": 10650, "mov6": 9410, "mov7": 9678, "mov8": 10260,
+   "ex1a": 9900, "ex1b": 9900, "ex1c": 9900,
+   "ex2a": 10500, "ex2b": 9900, "ex2c": 9900, "ex2d": 11169,
+   "ex3a": 9900, "ex3c": 12100, "ex3d": 12900, "ex3e": 14461
+  },
+  "method": "Stage walk of 23.DAT from the section-2 offset (scripts/reference_title_clips.py routines/stages); end frame = sum of s16 stage delays = max(frame + duration)."
+ },
+ "static_evidence": {
+  "walker": "Routine update 0x10057E10 subtracts a per-update step from the instance balance (+0x98) before it dispatches the next stage. Without instance flag +0x140 the step is the float frame step at [[0x1047D158]+0xEB0]; with it, the game-clock integer delta at [0x1065DCC4] (written at 0x1018DA7E). Title clip routines contain 0x7D clock sets, so a game-clock step would not give the measured uniform rate.",
+  "frame_step": "docs/particle-rotator-reflection-static-research-20261202.md and docs/cloud-uv-scroll-time-base-research-20261203.md: +0xEB0 = max(published simulation delta at [0x10457AAC]+0x28, 1.0), in sixtieths; 2.0 at the 30 FPS baseline.",
+  "pacer": "docs/original-capped-clock-observations.json: the published delta is trunc(mean of four 60/rate samples), floored at the divisor and capped at 20. The pacer waits in 1 ms steps while the sample is below the divisor, so at divisor 2 an update lasts at least 34 ms (33 ms gives 1.98).",
+  "source_rule": "Recomp C read as evidence only; nothing transcribed."
+ },
+ "reference_measurement": {
+  "method": "Start-to-start span of consecutive clip records in clips.jsonl; the first mov5 record is partial (observer attached mid-clip) and is excluded.",
+  "clips": [
+   {"clip": "ex1c", "seconds": 169.57, "end_frame": 9900, "frames_per_second": 58.384},
+   {"clip": "ex2b", "seconds": 169.28, "end_frame": 9900, "frames_per_second": 58.483},
+   {"clip": "ex3d", "seconds": 220.77, "end_frame": 12900, "frames_per_second": 58.431},
+   {"clip": "mov3", "seconds": 169.53, "end_frame": 9900, "frames_per_second": 58.397},
+   {"clip": "ex1c", "seconds": 169.45, "end_frame": 9900, "frames_per_second": 58.424},
+   {"clip": "ex2c", "seconds": 169.25, "end_frame": 9900, "frames_per_second": 58.494},
+   {"clip": "ex3e", "seconds": 247.5, "end_frame": 14461, "frames_per_second": 58.429},
+   {"clip": "mov3", "seconds": 169.27, "end_frame": 9900, "frames_per_second": 58.487},
+   {"clip": "ex1b", "seconds": 169.13, "end_frame": 9900, "frames_per_second": 58.534}
+  ],
+  "result": "Every clip runs at 58.38-58.53 routine frames per second (34.17-34.26 ms per 2-frame update), whatever its length. A linear fit of span on end frame has slope 17.13 ms per frame and intercept -0.2 s, so zone load adds no measurable time.",
+  "earlier_framing": "The Bead's 'mov, ex1 and ex2 last 169.1-169.5 s' holds only because every reference pick in those groups was a 9900-frame routine. mov5 (10650), ex2a (10500) and ex2d (11169) are longer by authoring."
+ },
+ "kuluu_before": {
+  "commit": "252302bc8",
+  "rule": "launcher_backdrop/title.rs advanced the clip tick by host seconds x 60 while the zone was ready; the clip ended at the same authored end frame.",
+  "spans": "w33: mov5 179.4 (end 10650, 177.5 s at 60), ex1b 166.7 (9900), ex2d 187.4 (11169), ex3a 167.2 (9900). ts1: ex1c 166.1, ex3e 242.3. Each is end_frame/60 plus 1.0-2.2 s zone load.",
+  "difference": "Kuluu ran the routine clock at 60 frames per second instead of about 58.4, so each clip was about 2.6% short before the load pause."
+ },
+ "observable_specification": {
+  "rule": "A title clip lasts its routine end frame on a routine clock that gains the published frame step, max(step, 1), once per original paced update. At the baseline divisor 2 a paced update lasts 34 ms and publishes 2 frames.",
+  "kuluu_model": "Kuluu feeds host time into a virtual original pacer (ffxi_actor CappedMotionClock at the baseline settings). Each full 34 ms step publishes one update; its frame step advances the title tick. Kuluu's render rate (15 FPS in trials) does not change the rate.",
+  "expected_spans": "9900 frames: 168.3 s plus Kuluu zone load; reference 169.1-169.6 s. 12900: 219.3 s (ref 220.8). 14461: 245.8 s (ref 247.5).",
+  "not_modelled": "Platform sleep overshoot (reference 34.2 ms instead of 34 ms, 0.7%). Kuluu keeps its pause while the zone geometry loads.",
+  "ordering": "Unchanged: one random member per enabled group, in group order.",
+  "cleanup": "None; the virtual pacer belongs to the title flight resource."
+ }
+}
