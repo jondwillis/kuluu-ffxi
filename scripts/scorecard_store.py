@@ -10,6 +10,7 @@ The row schema is unchanged. `load()` returns the old document shape: meta keys 
 Rows keep their order inside a family. Families load in file name order.
 `save()` writes `json.dumps(obj, indent=1, ensure_ascii=False) + "\\n"`, drops shards of vanished families,
 and leaves unchanged files untouched.
+`python3 scripts/scorecard_store.py merge` resolves a conflicted Git merge of the shards row by row.
 """
 import json
 from pathlib import Path
@@ -124,3 +125,65 @@ def save(doc, path=None, root=None, split_bytes=SPLIT_BYTES):
             stale.unlink()
             changed.append(stale.name)
     return changed
+
+
+def _key(row):
+    return row['family'], row['scenario']
+
+
+def merge_rows(base, ours, theirs):
+    """Merge three row lists by (family, scenario). Return (rows, conflicts) in our order, then new rows of theirs.
+
+    A row that one side changed takes that side's version. A row that both sides changed differently is a conflict
+    and keeps our version. A row that one side removed and the other side left unchanged is removed.
+    """
+    base_map = {_key(row): row for row in base}
+    our_map = {_key(row): row for row in ours}
+    their_map = {_key(row): row for row in theirs}
+    rows, conflicts = [], []
+    for row in ours:
+        key = _key(row)
+        old, their = base_map.get(key), their_map.get(key)
+        if their is None:
+            if old is None or old != row:
+                rows.append(row)
+                if old is not None:
+                    conflicts.append(key)
+        elif their == row or their == old:
+            rows.append(row)
+        elif row == old:
+            rows.append(their)
+        else:
+            rows.append(row)
+            conflicts.append(key)
+    for key, their in their_map.items():
+        if key in our_map:
+            continue
+        if key not in base_map:
+            rows.append(their)
+        elif their != base_map[key]:
+            conflicts.append(key)
+    return rows, conflicts
+
+
+def resolve_merge(root=None):
+    """Resolve an in-progress Git merge of the scorecard shards by rows. Return (changed files, conflicts)."""
+    base_rev = _git(['merge-base', 'HEAD', 'MERGE_HEAD'], root).decode().strip()
+    ours = load_at('HEAD', root)
+    rows, conflicts = merge_rows(load_at(base_rev, root)['rows'], ours['rows'], load_at('MERGE_HEAD', root)['rows'])
+    if conflicts:
+        return [], conflicts
+    ours['rows'] = rows
+    return save(ours, root=root), []
+
+
+if __name__ == '__main__':
+    import sys
+    if sys.argv[1:] != ['merge']:
+        sys.exit('usage: scorecard_store.py merge  (resolve an in-progress merge of the scorecard shards by row)')
+    changed, conflicts = resolve_merge()
+    for family, scenario in conflicts:
+        print(f'conflict: [{family}] {scenario}')
+    if conflicts:
+        sys.exit('both sides changed these rows; edit them by hand, then save through scorecard_store')
+    print('resolved:', ', '.join(changed) or 'no file changed', '- stage docs/parity-scorecard/ and commit')

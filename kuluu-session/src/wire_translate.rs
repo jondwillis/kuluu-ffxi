@@ -201,6 +201,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
 
         chat_filter_words: s.chat_filter_words,
         config_word: s.config_word,
+        own_search_comment: s.own_search_comment.clone(),
         check: s.check_result.as_ref().map(check_to_wire),
 
         check_message: s.check_message.as_ref().map(|m| wire::CheckMessage {

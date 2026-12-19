@@ -557,9 +557,11 @@ pub(crate) fn d3m_dest_color_blend(def: &ParticleGeneratorDef, path: D3mDrawPath
     path == D3mDrawPath::D3m && def.blend_byte == D3M_BLEND_BYTE_49
 }
 
-// The specular class sets the element colour as TEXTUREFACTOR without the promotion.
+// The specular class and the weighted-mesh element class set the element colour as TEXTUREFACTOR
+// without the promotion (docs/particle-weighted-mesh-colour-gain-observations-20261219.json).
 fn tfactor_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath, alpha: f32) -> f32 {
     if matches!(path, D3mDrawPath::D3m | D3mDrawPath::D3mUntextured)
+        && def.mesh_kind != ParticleMeshKind::WeightedMesh
         && !is_specular_element(def)
         && def.blend_byte == D3M_BLEND_BYTE_44
         && alpha >= D3M_TFACTOR_PROMOTE_MIN
@@ -5663,10 +5665,10 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                 }
                 let color = match normal.filter(|_| element_lit(&g.def)) {
                     Some(n) => {
-                        let world_n = g.entity_world.affine().transform_vector3(orient(n));
-                        clock
-                            .element_light
-                            .shade(*vertex, world_n.normalize_or_zero())
+                        let scale = Vec3::new(draw.scale.x, draw.scale.y, sz) * g.model_fit;
+                        let mesh_n = lit_element_normal(n, scale);
+                        let world_n = g.entity_world.affine().transform_vector3(orient(mesh_n));
+                        clock.element_light.shade(*vertex, world_n)
                     }
                     None => *vertex,
                 };
@@ -5701,6 +5703,26 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
 /// Whether the element's vertex colour takes the area lights. The specular class draws unlit.
 fn element_lit(def: &ParticleGeneratorDef) -> bool {
     def.lit && !is_specular_element(def)
+}
+
+/// The mesh normal a lit element hands to the lights. The reference transforms it by the
+/// world-view inverse transpose and sets NORMALIZENORMALS only for the specular class
+/// (docs/particle-weighted-mesh-colour-gain-observations-20261219.json). The element scale
+/// therefore divides the normal per axis: a small scale lengthens it, and N.L saturates.
+/// A zero scale axis contributes nothing, so a flat element never yields a NaN normal.
+fn lit_element_normal(normal: Vec3, scale: Vec3) -> Vec3 {
+    let axis = |n: f32, s: f32| {
+        if s.abs() > f32::EPSILON {
+            n / s
+        } else {
+            0.0
+        }
+    };
+    Vec3::new(
+        axis(normal.x, scale.x),
+        axis(normal.y, scale.y),
+        axis(normal.z, scale.z),
+    )
 }
 
 const HIDDEN_PRIMITIVE_VERTS: usize = 3;
@@ -8059,6 +8081,15 @@ mod tests {
                 at_threshold,
                 "DoMMBDraw carries no promotion, textured or not"
             );
+            let mut weighted = def(1.0, 1.0, 1);
+            weighted.blend_byte = promote_byte;
+            weighted.mesh_kind = ParticleMeshKind::WeightedMesh;
+            let full = 0x80 as f32 / u8::MAX as f32;
+            assert_eq!(
+                tfactor_alpha(&weighted, D3mDrawPath::D3m, full),
+                full,
+                "the weighted-mesh element class writes TEXTUREFACTOR unchanged"
+            );
         }
 
         // The mesh carries D (template colour, COLOR) and F (per-particle factor, TANGENT
@@ -10398,6 +10429,65 @@ mod tests {
             .all(|c| c.abs_diff_eq(Vec4::new(0.5, 0.5, 0.5, 0.25), 1e-6)));
     }
 
+    // The reference transforms a lit element's normal by the world-view inverse transpose and
+    // sets NORMALIZENORMALS only for the specular class
+    // (docs/particle-weighted-mesh-colour-gain-observations-20261219.json). A small element
+    // scale therefore lengthens the normal, and N.L saturates on a face turned toward a light.
+    #[test]
+    fn a_lit_element_keeps_its_normal_unnormalised_across_the_element_scale() {
+        use bevy::mesh::VertexAttributeValues::Float32x4;
+        let mut g = celestial(ParticleGeneratorDef {
+            lit: true,
+            ..Default::default()
+        });
+        g.vel_basis = Vec3::ONE;
+        g.particles[0].scale = Vec2::new(0.02, 0.02);
+        g.particles[0].scale_z = 0.03;
+        g.template = SpriteTemplate {
+            positions: vec![Vec3::ZERO; 3],
+            uvs: vec![[0.0, 0.0]; 3],
+            indices: vec![0, 1, 2],
+            colors: vec![Vec4::new(0.5, 0.5, 0.5, 0.25); 3],
+            normals: vec![Vec3::Y, Vec3::NEG_Y, Vec3::X],
+        };
+        let colours = |g: &LiveGenerator, ambient: f32, diffuse: Vec3| {
+            let clock = CelestialClock {
+                element_light: ElementLight {
+                    ambient: Vec3::splat(ambient),
+                    lights: [(Vec3::Y, diffuse), (Vec3::NEG_Y, Vec3::ZERO)],
+                },
+                ..Default::default()
+            };
+            let mut mesh = empty_mesh();
+            rebuild_mesh(g, view(Quat::IDENTITY), &clock, &mut mesh);
+            let Some(Float32x4(col)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR) else {
+                panic!("rebuilt mesh has f32x4 colours");
+            };
+            col.iter().map(|c| Vec4::from_array(*c)).collect::<Vec<_>>()
+        };
+
+        // |N| = 1 / 0.02 = 50 on the y axis: 0.01 * 50 = 0.5, ambient 0.25, material 0.5.
+        let lit = colours(&g, 0.25, Vec3::splat(0.01));
+        assert!(lit[0].abs_diff_eq(Vec4::new(0.375, 0.375, 0.375, 0.25), 1e-5));
+        assert!(lit[1].abs_diff_eq(Vec4::new(0.125, 0.125, 0.125, 0.25), 1e-5));
+        assert!(lit[2].abs_diff_eq(Vec4::new(0.125, 0.125, 0.125, 0.25), 1e-5));
+
+        // N.L saturates the lit colour at 1.0, with no upper clamp on the dot product.
+        let bright = colours(&g, 0.25, Vec3::splat(0.5));
+        assert!(bright[0].abs_diff_eq(Vec4::new(1.0, 1.0, 1.0, 0.25), 1e-5));
+
+        // The model fit scales the same axes the position uses.
+        g.model_fit = Vec3::splat(2.0);
+        let fitted = colours(&g, 0.25, Vec3::splat(0.01));
+        assert!(fitted[0].abs_diff_eq(Vec4::new(0.25, 0.25, 0.25, 0.25), 1e-5));
+
+        // A zero scale axis stays finite.
+        g.model_fit = Vec3::ONE;
+        g.particles[0].scale = Vec2::new(0.0, 0.02);
+        let flat = colours(&g, 0.25, Vec3::splat(0.01));
+        assert!(flat.iter().all(|c| c.is_finite()));
+    }
+
     fn d3m_with_normals(color: [f32; 4], normals: [[f32; 3]; 3]) -> ffxi_dat::d3m::D3m {
         ffxi_dat::d3m::D3m {
             name: *b"ele_",
@@ -11214,6 +11304,70 @@ mod tests {
         advance(&mut g, 1.0);
         let draw = particle_draw(&g, &g.particles[0], &clock);
         assert_eq!(depth_scale(&g, is_axial_camera_billboard(&g), &draw), 1.0);
+    }
+
+    // East Ronfaure's riverbed gyj2 generator draws its weighted-mesh fish through the
+    // weighted-mesh element class: op 0x16 colour 3a3a3a, blend byte 0x44, and no
+    // TEXTUREFACTOR alpha promotion
+    // (docs/particle-weighted-mesh-colour-gain-observations-20261219.json). The live
+    // reference factor is 803a3a3a at full and 573a3a3a..5b3a3a3a while fading.
+    #[test]
+    fn real_dat_east_ronfaure_gyj2_tfactor_keeps_the_element_colour_and_alpha() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let file_id = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(101), None)
+            .expect("zone 101 has a DAT");
+        let path = root
+            .resolve(file_id)
+            .expect("zone 101 resolves")
+            .path_under(&root);
+        let bytes = std::fs::read(path).expect("installed zone 101");
+        let def = ffxi_dat::walk(&bytes)
+            .filter_map(Result::ok)
+            .find(|c| {
+                ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::Generator)
+                    && &c.name == b"gyj2"
+            })
+            .and_then(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
+            .expect("DAT 201 declares gyj2");
+        assert_eq!(def.mesh_kind, ParticleMeshKind::WeightedMesh);
+        assert!(def.lit);
+        assert_eq!(def.blend_byte, D3M_BLEND_BYTE_44);
+        let rgb = 0x3a as f32 / u8::MAX as f32;
+        assert!(Vec3::from_slice(&def.init_color[..3]).distance(Vec3::splat(rgb)) < 1e-6);
+        let full = 0x80 as f32 / u8::MAX as f32;
+        assert_eq!(tfactor_alpha(&def, D3mDrawPath::D3m, full), full);
+    }
+
+    // At V10:44 the reference sets D3DRS_AMBIENT 00686771 for the East Ronfaure terrain and
+    // element draws (docs/particle-weighted-mesh-colour-gain-observations-20261219.json). The
+    // shared server weather at that capture was clod: Kuluu's ambient_landscape for the clod
+    // record matches the reference within two encoded bytes.
+    #[test]
+    fn real_dat_east_ronfaure_ambient_matches_the_reference_at_1044() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let file_id = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(101), None)
+            .expect("zone 101 has a DAT");
+        let path = root
+            .resolve(file_id)
+            .expect("zone 101 resolves")
+            .path_under(&root);
+        let bytes = std::fs::read(path).expect("installed zone 101");
+        let sets = ffxi_dat::weather::collect_zone_weather_sets(&bytes);
+        let rec = sets
+            .by_type
+            .get(b"clod")
+            .and_then(|s| ffxi_dat::weather::sample_weather(&s.outdoor, 10 * 60 + 44))
+            .expect("cloudy record at 10:44");
+        let expected = Vec3::new(0x68 as f32, 0x67 as f32, 0x71 as f32) / 255.0;
+        let actual = Vec3::from_slice(&rec.ambient_landscape[..3]);
+        assert!(
+            actual.distance(expected) < 2.0 / 255.0,
+            "ambient {actual:?}, reference {expected:?}"
+        );
     }
 
     // The cast-aura streaks gn10..gn12 (ROM/0/0.DAT neri) each pulse one colour channel

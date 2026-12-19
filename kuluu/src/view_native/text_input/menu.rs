@@ -565,6 +565,7 @@ pub(super) fn handle_menu_key(
         || stack.party_member_list.is_some()
         || stack.search_area.is_some()
         || stack.search_results.is_some()
+        || stack.search_comment.is_some()
     {
         return None;
     }

@@ -50,7 +50,9 @@ pub use party_menu_input::PartyMenuInputPlugin;
 
 mod blacklist_menu;
 mod friend_list_menu;
+mod search_comment;
 mod search_menu;
+pub use search_comment::SearchCommentPlugin;
 pub use search_menu::SearchMenuPlugin;
 mod link_menu_session;
 mod player_search;

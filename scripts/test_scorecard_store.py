@@ -56,6 +56,23 @@ class ScorecardStoreTest(unittest.TestCase):
             path.write_text(json.dumps({'rows': [row('a', '1')]}), encoding='utf-8')
             self.assertEqual(len(store.load(path)['rows']), 1)
 
+    def test_merge_rows_takes_each_sides_change_and_keeps_new_rows(self):
+        base = [row('a', '1'), row('a', '2'), row('b', '3')]
+        ours = [row('a', '1'), dict(row('a', '2'), status='different'), row('b', '3'), row('a', 'ours-new')]
+        theirs = [dict(row('a', '1'), status='missing'), row('a', '2'), row('a', 'theirs-new')]
+        rows, conflicts = store.merge_rows(base, ours, theirs)
+        self.assertEqual(conflicts, [])
+        self.assertEqual([(r['scenario'], r['status']) for r in rows],
+                         [('1', 'missing'), ('2', 'different'), ('ours-new', 'matched'), ('theirs-new', 'matched')])
+
+    def test_merge_rows_reports_rows_both_sides_changed(self):
+        base = [row('a', '1'), row('a', '2')]
+        ours = [dict(row('a', '1'), status='different'), dict(row('a', '2'), status='missing')]
+        theirs = [dict(row('a', '1'), status='missing')]
+        rows, conflicts = store.merge_rows(base, ours, theirs)
+        self.assertEqual(conflicts, [('a', '1'), ('a', '2')])
+        self.assertEqual([r['status'] for r in rows], ['different', 'missing'])
+
 
 if __name__ == '__main__':
     unittest.main()

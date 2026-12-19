@@ -847,6 +847,8 @@ pub struct MenuStack {
     pub search_zones: Option<crate::hud::player_search::ZoneListFocus>,
     /// The Search Results window while it is open on the Search level.
     pub search_results: Option<crate::hud::player_search::SearchResultsFocus>,
+    /// The Search > Edit Comment flow while it is open on the Search level.
+    pub search_comment: Option<Box<crate::hud::search_comment::SearchCommentNav>>,
 }
 
 impl MenuStack {
@@ -891,6 +893,7 @@ impl MenuStack {
             search_area: None,
             search_zones: None,
             search_results: None,
+            search_comment: None,
         }
     }
 
@@ -1031,6 +1034,7 @@ impl MenuStack {
                         self.search_area = None;
                         self.search_zones = None;
                         self.search_results = None;
+                        self.search_comment = None;
                     }
                     _ => {}
                 }

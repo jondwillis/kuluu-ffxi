@@ -65,6 +65,28 @@ fn a_specular_element_draws_unlit_with_normals() {
     assert_eq!(normals[0], [0.0, 1.0, 0.0]);
 }
 
+// The specular class is the one lit class the reference normalises. Its normals stay unit
+// length at a small element scale, and its colour stays unlit.
+#[test]
+fn a_specular_element_keeps_unit_normals_at_a_small_scale() {
+    let mut g = lit_triangle(specular_def());
+    g.particles[0].scale = Vec2::new(0.02, 0.02);
+    g.particles[0].scale_z = 0.03;
+    let mesh = rebuilt(&g);
+    let Some(Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR) else {
+        panic!("rebuilt mesh has f32x4 colours");
+    };
+    assert!(colours
+        .iter()
+        .all(|c| Vec4::from_array(*c).abs_diff_eq(Vec4::new(0.5, 0.5, 0.5, 0.25), 1e-6)));
+    let Some(Float32x3(normals)) = mesh.attribute(Mesh::ATTRIBUTE_NORMAL) else {
+        panic!("a specular element's mesh carries normals");
+    };
+    assert_eq!(normals[0], [0.0, 1.0, 0.0]);
+    assert_eq!(normals[1], [0.0, -1.0, 0.0]);
+    assert_eq!(normals[2], [1.0, 0.0, 0.0]);
+}
+
 // Every other element keeps its mesh layout and its lighting.
 #[test]
 fn a_plain_lit_element_carries_no_normals() {

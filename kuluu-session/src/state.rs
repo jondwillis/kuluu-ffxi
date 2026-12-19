@@ -529,6 +529,9 @@ pub struct SessionState {
     /// update range and clears on the despawn form, a zone change or logout.
     #[serde(default)]
     pub own_pet: Option<kuluu_snapshot::PetState>,
+    /// The character's own search comment lines, as last set or sent.
+    #[serde(default)]
+    pub own_search_comment: [String; 3],
     /// Zone-scoped master act index by pet act index, reconciled from entity ownership receipts.
     #[serde(default)]
     pub entity_masters: std::collections::BTreeMap<u16, u16>,
@@ -2605,7 +2608,8 @@ impl SessionState {
             | AgentEvent::DeathMenuUpdated { .. }
             | AgentEvent::ObjectiveUtilityReceived { .. }
             | AgentEvent::ChatFilterWordsReceived { .. }
-            | AgentEvent::ConfigWordReceived { .. } => self.apply_client_event(event),
+            | AgentEvent::ConfigWordReceived { .. }
+            | AgentEvent::SearchCommentUpdated { .. } => self.apply_client_event(event),
             AgentEvent::EntityUpserted { .. }
             | AgentEvent::EntityRemoved { .. }
             | AgentEvent::EntityPetSet { .. }
@@ -3694,6 +3698,11 @@ pub enum AgentEvent {
         words: [u32; 2],
     },
 
+    /// The session's own search comment lines changed.
+    SearchCommentUpdated {
+        lines: [String; 3],
+    },
+
     /// The character's config word from login ConfData or s2c 0x0B4.
     ConfigWordReceived {
         word: u32,
@@ -4686,6 +4695,12 @@ pub enum AgentCommand {
 
     /// Send the search comment (c2s 0x0E0).
     RegisterSearchComment,
+
+    /// Send one typed search comment from the Edit Comment menu (c2s 0x0E0).
+    SubmitSearchComment {
+        origin: ffxi_proto::map::search_comment::Origin,
+        lines: [String; 3],
+    },
 
     /// Ask the server for its message again (c2s 0x04B, command 1). The
     /// reply prints the lines as at login. `/servmes`.

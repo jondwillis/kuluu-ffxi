@@ -244,7 +244,8 @@ pub use self_chat::*;
 // v149: ChatSpanKind::Highlight - an event speech keyword run set by {SetColor:5}.
 // v150: SceneSnapshot.config_word - the character's config word from login ConfData and 0x0B4.
 // v151: SceneSnapshot.fish_ranking - the 0xB3 Fish Ranking list window.
-pub const PROTOCOL_VERSION: u32 = 151;
+// v152: SceneSnapshot.own_search_comment - the character's own search comment lines.
+pub const PROTOCOL_VERSION: u32 = 152;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1797,6 +1798,10 @@ pub struct SceneSnapshot {
     /// The solo Party rows and the own seek marker read it.
     #[serde(default)]
     pub config_word: Option<u32>,
+
+    /// The character's own search comment lines, as last set or sent.
+    #[serde(default)]
+    pub own_search_comment: [String; 3],
 
     /// Accumulated /check answer (s2c 0x0C9 EQUIP_INSPECT) for the last checked
     /// PC; drives the Check panel grid and job ribbon.
@@ -5113,6 +5118,7 @@ mod tests {
             emote_chairs: None,
             chat_filter_words: None,
             config_word: None,
+            own_search_comment: Default::default(),
             check: None,
             check_message: None,
             widescan: WidescanList::default(),
@@ -5376,7 +5382,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 151;
+        const VERSION: u32 = 152;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5783,6 +5789,7 @@ mod tests {
             "chat_base_seq",
             "chat_filter_words",
             "config_word",
+            "own_search_comment",
             "diagnostics",
             "net_stats",
             "current_goal",
@@ -6040,7 +6047,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

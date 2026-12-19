@@ -494,6 +494,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::SetChatFilters { .. }
             | AgentCommand::SetSearchCommentLine { .. }
             | AgentCommand::RegisterSearchComment
+            | AgentCommand::SubmitSearchComment { .. }
             | AgentCommand::RequestServerMessage
             | AgentCommand::SetJobMasteryDisplay { .. } => self.settings_command(cmd).await,
             AgentCommand::PartyInvite { .. }
