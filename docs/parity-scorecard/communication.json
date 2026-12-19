@@ -166,12 +166,11 @@
   {
    "family": "communication",
    "scenario": "Search > Edit Comment: genre list, subtype list, 3x40 comment box, Escape stores the comment",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.62",
-   "evidence": "artifacts/parity-survey-61fc/w6/ref1/sc05.png; November reference editor and commit trace in artifacts/communications-568a/search-editor-lines.png and search-packets-{before,after}-escape.json",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref1/sc03.png, sc04.png, sc05.png, sc07.png, sc11.png vs build/implement-2660-w39/v2-{genres,subtypes,editor-idle,typed,after-escape}_kuluu.png; reference packets artifacts/communications-568a/search-packets-including-cleanup.json vs Kuluu opcode=224 trace in build/implement-2660-w39/client2.log",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints '[menu] Edit Comment — not implemented'."
+   "reason": "Kuluu 137d89b7f (baseline, Shadenative, West Ronfaure): Options shows seven genre rows with dots and help; EXP Party opens Search with Seek Party/Find Member/Other; Seek Party opens the lower-left three-line box; typing advances lines and Enter on line three stays; Escape returns to the subtype list and sends one 152-byte c2s 0x0E0 with WIN 0x08 and type 0x11; empty reopen and Escape sends the zero buffer. Box height 58 px vs reference 57 px, line pitch 15 px, and normalized sync/time packet bytes match the stored reference."
   },
   {
    "family": "communication",
