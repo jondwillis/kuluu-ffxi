@@ -6050,7 +6050,7 @@
    "family": "world-render",
    "scenario": "Monster family wasp_nest (Ceizak Battlegrounds Wasp_Nest 17846604, model 2781, skeleton hach (unclassified)): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-fk50.143",
    "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json",
    "reason_class": "needs-fix",
    "reason": "Re-trial 2026-12-19 (Kuluu 86a42d5c6): no gradient rectangle at idle or approach, and the nest is removed at the burst with a dust puff to about 5 s, as in the reference. Remaining: the death burst is long yellow spikes across most of a 640 px crop; the reference burst is compact (about 150 px) with small shards.",
@@ -18277,6 +18277,16 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Body lies down and goes in both and is gone by death6. The Synmob label sits behind the player name in the frame in both clients at 0 yalms, so no separate nameplate verdict is recorded for this model.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ghos (model 368) (group 149): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same round brown husk body with spindly legs in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 4.17 s against 4.10 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
    "reason_class": null
   }
  ]
