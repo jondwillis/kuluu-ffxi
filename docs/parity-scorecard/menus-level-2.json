@@ -394,11 +394,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Abilities > Job Abil. Asylum row icon",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-98ra",
-   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71, WHM 99): still differs. Reference draws an icon on the Asylum row; Kuluu draws none. Other WHM rows match.",
+   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json and docs/ability-menu-live-check-implement-2660-w54-20261219.json; reference pin 4cb22de, game 30261102_0, baseline 1280x720 (frames build/implement-2660-w54/frames/ref_jobabil_ref.png and ref5_afteruse_ref.png); Kuluu implement-2660-w54 979817164 build sha256 b7ec1593894b baseline menu profile 15 FPS, shared xi-trial, Shadenative 8 staged WHM99, West Ronfaure zone 100, 2026-12-19; frame build/implement-2660-w54/frames/k2_jobabil_kuluu.png",
+   "reason_class": null,
+   "reason": "WHM 99 Job Abil. shows the seven rows in the same order with an icon on every row, including Asylum; the Option box '+ :Sort' and Manual button also match.",
    "identity": "november"
   },
   {
