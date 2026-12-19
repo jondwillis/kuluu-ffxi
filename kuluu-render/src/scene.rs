@@ -267,12 +267,14 @@ pub const TREASURE_CASKET_EVENT_FIRST: u32 = 1000;
 /// Last Treasure Casket event id.
 pub const TREASURE_CASKET_EVENT_LAST: u32 = 1050;
 
-/// Whether `event_id` is a Treasure Casket event. The reference keeps the
-/// target through a casket event: after a wrong combination the target stays
-/// and Enter reopens the casket
+/// Whether `event_id` is a Treasure Casket event. The event id carries the
+/// acting entity in its high bits and the script event id in its low 16 bits.
+/// The reference keeps the target through a casket event: after a wrong
+/// combination the target stays and Enter reopens the casket
 /// (docs/casket-number-input-paired-observations-20261206.json).
 fn is_treasure_casket_event(event_id: u32) -> bool {
-    (TREASURE_CASKET_EVENT_FIRST..=TREASURE_CASKET_EVENT_LAST).contains(&event_id)
+    let script_event_id = event_id & 0xFFFF;
+    (TREASURE_CASKET_EVENT_FIRST..=TREASURE_CASKET_EVENT_LAST).contains(&script_event_id)
 }
 
 /// Drops the target when an event starts, and again when the event of the
@@ -2242,7 +2244,9 @@ mod tests {
 
         push_event(
             &mut app,
-            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 1002 },
+            kuluu_snapshot::ViewerEvent::CutsceneStarted {
+                event_id: (CASKET << 16) | 1002,
+            },
         );
         app.update();
         assert_eq!(app.world().resource::<Target>().id, Some(CASKET));
