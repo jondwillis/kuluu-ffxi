@@ -978,12 +978,12 @@
   {
    "family": "status",
    "scenario": "Network indicator: percentage under staged downstream loss (0.2, 0.6, 0.9) and added delay (200 and 1000 ms) through a fault proxy (lock server)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.19.2",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json network-loss-delay (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "evidence": "docs/network-loss-delay-jitter-blackhole-kuluu-check-w7-20261219.json (implement-e595-w7, Kuluu-only against stored reference half); docs/lock-bundle-ak76-paired-observations-w103-20261203.json network-loss-delay (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference stays 100 % except one dip at loss 0.9 (94 to 64 in -6 steps every 3 s, then +12 to 100). Kuluu send_health swings 0-100 % at loss 0.6 and 0.9 and reads 0-67 % at 1000 ms delay."
+   "reason_class": null,
+   "reason": "Kuluu check 2026-12-19 (implement-e595-w7, main 93604b932 sha256 54028941, baseline menu profile, local slot 0 synthetic provider, fault proxy s2c loss 0.2/0.6/0.9 at +90/+165/+240 s and delay 200/1000 ms at +315/+375 s): HUD reads 100% through loss 0.2, loss 0.6 and both delays. At loss 0.9 it dips once, 94, 88, 82, 76, 70, 64% in -6 steps about every 3 s from +274.7 s, then 76, 88, 100% by +298.7 s (+12 per tick). The stored reference stays 100% except one dip at loss 0.9, 94 to 64 in -6 steps every 3 s then +12 to 100. Both follow the recorded rule (3 s tick, -6 when fresh-packet age is 10 s or more, +12 otherwise); the 64% floor and 24 s recovery agree. During the dip S 49 R 0; at 1000 ms delay S fell from about 175 to 75."
   },
   {
    "family": "status",
@@ -1064,22 +1064,22 @@
   {
    "family": "status",
    "scenario": "Network indicator: percentage under delay 300 ms with 250 ms jitter and 50% upstream loss through a fault proxy (lock server, synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.19.2",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b5ref/ b5kul.jsonl | repeat sample survey-131d-w5 2026-12-04: docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json (reference 100% under jitter, 70% floor in blackholes; Kuluu 34 to 92% under jitter, 0% in blackholes)",
+   "evidence": "docs/network-loss-delay-jitter-blackhole-kuluu-check-w7-20261219.json (implement-e595-w7, Kuluu-only against stored reference half); docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b5ref/ b5kul.jsonl | repeat sample survey-131d-w5 2026-12-04: docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json (reference 100% under jitter, 70% floor in blackholes; Kuluu 34 to 92% under jitter, 0% in blackholes)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference HUD stays 100% (S/R about 50 to 200). Kuluu NetStats send_health fluctuates 59 to 100 and send_bps stays about 450 B/s. Kuluu publishes two health values where the reference shows one percentage; the Kuluu HUD was not read, so the comparison is the published values."
+   "reason_class": null,
+   "reason": "Kuluu check 2026-12-19 (implement-e595-w7, main 93604b932 sha256 54028941, baseline menu profile, local slot 0 synthetic provider, fault proxy both delay 300 ms with 250 ms jitter at +90 to +150 s and c2s loss 0.5 at +170 to +230 s): HUD reads 100% on every visible frame from +11.2 to +258.2 s, through jitter, upstream loss and recovery, with S/R from 49 to 196. The stored reference stays 100% with S/R about 50 to 200 through the same profiles. Kuluu publishes one percentage equal for send and receive health; the prior 59 to 100 fluctuation and dual health values are gone."
   },
   {
    "family": "status",
    "scenario": "Network indicator: percentage during a 25 s upstream blackhole and a 25 s downstream blackhole through a fault proxy (lock server, synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.19.2",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b5ref/ b5kul.jsonl | repeat sample survey-131d-w5 2026-12-04: docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json (reference 100% under jitter, 70% floor in blackholes; Kuluu 34 to 92% under jitter, 0% in blackholes)",
+   "evidence": "docs/network-loss-delay-jitter-blackhole-kuluu-check-w7-20261219.json (implement-e595-w7, Kuluu-only against stored reference half); docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b5ref/ b5kul.jsonl | repeat sample survey-131d-w5 2026-12-04: docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json (reference 100% under jitter, 70% floor in blackholes; Kuluu 34 to 92% under jitter, 0% in blackholes)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference falls 100 to 88, 76, then 82 in the c2s blackhole (S 50, R 0) and 94, 82, 70 in the s2c blackhole, then recovers to 100. Kuluu send_health drops to 0 in both blackholes and recv_health 95 then 74; recv_bps falls to 0."
+   "reason_class": null,
+   "reason": "Kuluu check 2026-12-19 (implement-e595-w7, main 93604b932 sha256 54028941, baseline menu profile, local slot 0 synthetic provider, fault proxy 25 s c2s blackhole at +70 s and 25 s s2c blackhole at +140 s): c2s blackhole 100% through +82.5 s (+12.5 s), then 94, 88, 82, 76, 70% in -6 steps about every 3 s, then 82, 94, 100% by +104.5 s, with S 50 R 0. s2c blackhole 100% through +153.5 s (+13.5 s), then 94, 88, 82, 76, 70%, then 82, 94, 100% by +175.5 s, with S 49 R 0. The stored reference falls 100 to 88, 76, then 82 in the c2s blackhole (S 50, R 0) and to 94, 82, 70 in the s2c blackhole, then recovers to 100. Both follow the recorded rule; every reference value appears in the Kuluu -6/+12 ladder, and the reference readings are coarser samples. The prior 0% drop and 95/74 recv_health are gone."
   },
   {
    "family": "status",
