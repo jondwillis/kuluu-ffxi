@@ -44,7 +44,7 @@
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/um5.png um6-crop.png um7.png um8-crop.png um9.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Both clients list the same rewards in the same order. Kuluu uses a centered panel, title-case names without item emphasis, and skips the advance before confirmation."
+   "reason": "Both clients list the same rewards in the same order. Kuluu uses a centered panel, title-case names without item emphasis, and skips the advance before confirmation. Retrial 2026-12-18 implement-08ef-w4: not re-run, needs the Unity leader and accolade staging through !exec; preview card owner kuluu-next-yxn4.26."
   },
   {
    "family": "social",

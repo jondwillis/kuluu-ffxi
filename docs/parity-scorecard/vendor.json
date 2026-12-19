@@ -383,7 +383,7 @@
    "bead": "kuluu-next-yxn4.10",
    "evidence": "docs/craft-commerce-paired-observations-20261128.json case sparks; artifacts/survey-8409-j/cases/rol-items",
    "identity": "november",
-   "reason": "Reference lists the items in the lower-left query window with the item detail card; Kuluu uses a centered titled panel without the card.",
+   "reason": "Reference lists the items in the lower-left query window with the item detail card; Kuluu uses a centered titled panel without the card. Retrial 2026-12-18 implement-08ef-w4: not re-run, needs a Rolandienne exchange fixture (sparks 1000, memorandoll key item); no fixture registered.",
    "reason_class": "needs-fix"
   },
   {

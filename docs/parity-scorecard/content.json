@@ -222,7 +222,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/ap1.png ap2.png",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Retrial 2026-12-18 implement-08ef-w4: not re-run, needs the ENABLE_LOGIN_CAMPAIGN server setting on a full local server; item preview card owned by kuluu-next-yxn4.26."
   },
   {
    "family": "content",
@@ -326,7 +327,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf8-crop.png sf73.png sf3.png (private survey server xi-survey, ENABLE_SYNERGY=true)",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Retrial 2026-12-18 implement-08ef-w4: not re-run, needs the ENABLE_SYNERGY setting on a full local server; capture owner kuluu-next-zdd.98, preview card owner kuluu-next-yxn4.26."
   },
   {
    "family": "content",

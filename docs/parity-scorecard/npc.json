@@ -599,7 +599,7 @@
    "bead": "kuluu-next-f6s0.24.11",
    "evidence": "artifacts/event-storage-568a/trial.json and paired quote, confirmation and result captures.",
    "identity": "november",
-   "reason": "Both select the stored tree under Furnishings 1, confirm the 250-gil fee and receive item 86. Each balance falls by 250 and the stored-item bit clears."
+   "reason": "Both select the stored tree under Furnishings 1, confirm the 250-gil fee and receive item 86. Each balance falls by 250 and the stored-item bit clears. Retrial 2026-12-18 implement-08ef-w4: not re-run, needs Mog House staging with a stored Kadomatsu; no fixture exists yet."
   },
   {
    "family": "npc",
@@ -754,12 +754,11 @@
   {
    "family": "npc",
    "scenario": "Chululu compatibility reading: 'Password:' string input bar and typed-name reply",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.48",
    "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'npc: Event text entry'; frames artifacts/survey-8409-n/{ref,kul}/v08-compat-next.png, ref/v09-ref-typed.png, ref/v10-ref-partner.png",
    "identity": "november",
-   "reason": "Reference opens the 'Password:' bar and replies 'Well, not bad. Just don't expectaru too much.'; Kuluu cancels event 199 at opcode 0x71 (offset 294) with a Cutscene error line.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu opens a lower-left 'Password: _' string-input bar after the compatibility choice, accepts a typed second character name (Surveyfoun), sends it on Enter and Chululu prints a partner-reading line; the event ends with no Cutscene error. Matches recorded reference v08-compat-next.png in layout and flow; the reply line differs only because the server picks one of six replies at random. Kuluu retrial 2026-12-18 implement-08ef-w4: main 84caea967, target/debug/kuluu sha256 0bd8fb72e0f7, Mac mini local synthetic slot 0, fixture quest 3/10 complete, two characters in Windurst Woods (245). Unpaired cases (empty name, Chululu, Kurou-Morou, absent name, Escape) have no recorded reference and are server-driven text."
   },
   {
    "family": "npc",
@@ -922,12 +921,11 @@
   {
    "family": "npc",
    "scenario": "Michaela synthetic stand submenu presentation",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.10",
    "identity": "november",
    "evidence": "artifacts/survey-michaela94/ref-stand.png; artifacts/survey-michaela94/kuluu/stand-menu.png; kuluu-next-f6s0.27.19",
-   "reason_class": "needs-fix",
-   "reason": "Paired November synthetic Michaela event 404 on a separately identified isolated provider; injected inputs do not establish actual eligibility or settlement. Reference shows a lower-left scrolling query with green item names; Kuluu shows a centered titled panel with white item names and all rows visible. World pose after the event is excluded."
+   "reason": "Kuluu shows 'Which trophy stand would you like?' as a lower-left scrolling window with green item names (CS gold, mythril, bronze stand), pointer and scroll bar, replacing the centred white-name panel. Recorded reference description: lower-left scrolling query with green names; the stored ref-stand.png was not recoverable from the artifact store, so the comparison uses the recorded reference text. Kuluu retrial 2026-12-18 implement-08ef-w4: main 84caea967, target/debug/kuluu sha256 0bd8fb72e0f7, Mac mini local synthetic slot 0, fixture michaela-talk-404-405, Chocobo Circuit (70), agent trade then Enter."
   },
   {
    "family": "npc",
@@ -941,12 +939,11 @@
   {
    "family": "npc",
    "scenario": "Smithy Moogle synthetic reforge preview: scrolling query and item name presentation",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.10",
    "evidence": "artifacts/ancestry-retrial94/smithy/1058-preview.png and 1058-preview-down.png; smithy-k/preview.png and preview-down2.png. Reference pin 4cb22de, game 30261102_0, 36/36 live FX; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.31.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows a lower-left three-row scrolling green item list; Kuluu shows a centred titled list with 16 white rows. This uses synthetic event 1058 with zero parameters; it does not establish ordinary eligibility or trade."
+   "reason": "Kuluu shows the reforge preview as item card above a lower-left 'View which?' scrolling window with green item names, pointer and scroll bar, matching the recorded reference 1058-preview.png in layout, order and emphasis. Kuluu retrial 2026-12-18 implement-08ef-w4: main 84caea967, target/debug/kuluu sha256 0bd8fb72e0f7, Mac mini local synthetic slot 0, fixture smithy-moogle-talk-1057, Metalworks, agent trade then Enter. Outside row scope: chat line colours only 'moogle iris' green, not the plural 'es'; event camera framing differs."
   },
   {
    "family": "npc",
@@ -960,12 +957,11 @@
   {
    "family": "npc",
    "scenario": "Curator Moogle synthetic item selector: query layout and item names",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.10",
    "evidence": "artifacts/curator-retrial94/{ref,kuluu}/; synthetic event 1061, zero arguments; reference pin 4cb22de, game 30261102_0, live FX 36/36; Kuluu be28b1e6 from 2d765263. Fixture and limits: kuluu-next-f6s0.28.19.",
    "identity": "november",
-   "reason": "Reference shows three lower-left green rows; Kuluu shows a centered white list. The forced event does not establish ordinary eligibility, trade or rewards.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu shows the item help card above a lower-left 'Which would you like?' scrolling 3-row window with green item names, pointer and scroll bar, matching ref-21-curator-menu.png. Kuluu retrial 2026-12-18 implement-08ef-w4: main 84caea967, target/debug/kuluu sha256 0bd8fb72e0f7, Mac mini local synthetic slot 0, fixture curator-moogle-talk-1061, Metalworks, agent Talk then Enter."
   },
   {
    "family": "npc",
@@ -1225,10 +1221,9 @@
   {
    "family": "npc",
    "scenario": "Curator Moogle event 1061 choice list presentation (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "artifacts/synthetic-provider-wj (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-11-30 survey-c8a2-wj; ref-21/22/24 vs nat-22/23/24",
-   "reason": "Same text in both. The reference draws a lower-left three-row query list with a focused item card; Kuluu draws a centred white 14-row list with no card.",
-   "reason_class": "needs-fix",
+   "reason": "Kuluu shows the lower-left scrolling choice window with green item names, pointer and scroll bar, same order as the recorded reference ref-21-curator-menu.png. Kuluu retrial 2026-12-18 implement-08ef-w4: main 84caea967, target/debug/kuluu sha256 0bd8fb72e0f7, Mac mini local synthetic slot 0, fixture curator-moogle-talk-1061, Metalworks.",
    "identity": "november",
    "bead": "kuluu-next-yxn4.10"
   },
