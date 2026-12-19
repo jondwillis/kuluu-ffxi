@@ -657,7 +657,6 @@ pub(crate) fn text_input_system(
                     *mode = InputMode::World;
                     continue;
                 }
-                let item_use = state.item_origin.is_some();
                 let keys = (&key_assignments, &*bindings, &events.held);
                 if typed_cursor_key(state, &scene_state, keys, ev) {
                     continue;
@@ -671,14 +670,9 @@ pub(crate) fn text_input_system(
                         &entities,
                         &cmd_tx.0,
                         slash_writers.item_submission.as_deref(),
+                        &mut target,
                     )
                 }) {
-                    // The confirm takes the origin. Back on the Items list,
-                    // the pick stays the target (docs/items-window-observations.md).
-                    if item_use && state.item_origin.is_none() && matches!(next, InputMode::Menu(_))
-                    {
-                        target.id = state.candidate;
-                    }
                     *mode = next;
                 }
             }
@@ -2220,6 +2214,7 @@ fn handle_sub_target_key(
     entities: &[kuluu_snapshot::Entity],
     cmd_tx: &Sender<AgentCommand>,
     item_boundary: Option<&super::slash_commands::ItemSubmissionBoundary>,
+    target: &mut Target,
 ) -> Option<InputMode> {
     use ffxi_vocab::valid_target::TargetFlags;
     use kuluu_render::input_mode::SubTargetAction;
@@ -2321,9 +2316,21 @@ fn handle_sub_target_key(
         // a sent use arrives while that list is up, as in the reference.
         if let Some(origin) = state.item_origin.take() {
             if origin.is_current(&scene_state.snapshot) {
+                // Back on the Items list, the pick stays the target
+                // (docs/items-window-observations.md).
+                target.id = Some(id);
                 return Some(InputMode::Menu(origin.list));
             }
             return Some(InputMode::World);
+        }
+        // A confirmed ability becomes the main target when none was set.
+        // The reference keeps the own character targeted after Afflatus
+        // Solace (docs/abilities-menu-level99-observations.json).
+        if submitted == DynamicActionSubmission::Submitted
+            && matches!(state.action, SubTargetAction::Ability(_))
+            && target.id.is_none()
+        {
+            target.id = Some(id);
         }
         if submitted == DynamicActionSubmission::Submitted {
             if let Some(continuation) = state
@@ -5036,6 +5043,7 @@ mod sub_target_pick_tests {
             &entities,
             &cmd_tx,
             None,
+            &mut Target::default(),
         );
         assert!(
             next.is_none(),
@@ -5093,6 +5101,7 @@ mod sub_target_pick_tests {
             &entities,
             &cmd_tx,
             None,
+            &mut Target::default(),
         );
         assert!(
             next.is_none(),
@@ -5160,6 +5169,52 @@ mod sub_target_pick_tests {
         assert_eq!(st.candidate, Some(PARTY_ID));
     }
 
+    /// The confirmed ability becomes the main target when none was set. The
+    /// reference keeps the own character targeted after Afflatus Solace
+    /// (docs/abilities-menu-level99-observations.json). An earlier target
+    /// stays, and Escape leaves the target alone.
+    #[test]
+    fn confirmed_ability_sets_the_target_only_when_none_was_set() {
+        const AFFLATUS_SOLACE: u16 = 245;
+        let confirm = |prior: Option<u32>, key: Key| {
+            let mut scene = battle_scene();
+            let mode = open_sub_target(
+                SubTargetAction::Ability(AFFLATUS_SOLACE),
+                None,
+                &mut scene,
+                InputMode::World,
+            )
+            .unwrap();
+            let InputMode::SubTarget(mut st) = mode else {
+                panic!("expected the sub-target picker");
+            };
+            st.candidate = Some(SELF_ID);
+            let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+            let entities = scene.snapshot.entities.clone();
+            let mut target = Target { id: prior };
+            let next = handle_sub_target_key(
+                &key,
+                &Bindings::default(),
+                &mut st,
+                &mut scene,
+                &entities,
+                &cmd_tx,
+                None,
+                &mut target,
+            );
+            (next, target.id)
+        };
+        let (next, id) = confirm(None, Key::Enter);
+        assert!(matches!(next, Some(InputMode::World)), "{next:?}");
+        assert_eq!(id, Some(SELF_ID));
+        let (next, id) = confirm(Some(MOB_ID), Key::Enter);
+        assert!(matches!(next, Some(InputMode::World)), "{next:?}");
+        assert_eq!(id, Some(MOB_ID), "an earlier target stays");
+        let (next, id) = confirm(None, Key::Escape);
+        assert!(matches!(next, Some(InputMode::World)), "{next:?}");
+        assert_eq!(id, None, "cancel leaves the target unset");
+    }
+
     /// Own-pet marking comes from the pet-sync targid (distinct wire targids
     /// per entity). A PET-flagged ability (Sic, 72) accepts the own pet; the
     /// ENEMY-only Switch Target does not.
@@ -5216,6 +5271,7 @@ mod sub_target_pick_tests {
             &entities,
             &cmd_tx,
             None,
+            &mut Target::default(),
         );
         assert!(
             st.pending_switch.is_some(),
@@ -5229,6 +5285,7 @@ mod sub_target_pick_tests {
             &entities,
             &cmd_tx,
             None,
+            &mut Target::default(),
         );
         assert_eq!(
             st.pending_switch, None,
