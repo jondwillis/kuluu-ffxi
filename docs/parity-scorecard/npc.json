@@ -511,12 +511,11 @@
   {
    "family": "npc",
    "scenario": "Ambleon’s Gold World Pass price quote and purchase confirmation",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.65",
-   "evidence": "artifacts/gold-recruit-568a/trial.json",
+   "evidence": "docs/trial-goldens/ambleon-world-pass-purchase-yxn4-65.json; artifacts/survey-e1c4-xh/ref/g31.png price quote, g32.png Yes/No, g33.png issued pass; live Kuluu implement-2660-w4 c6481ffa1 check implement-2660-w5 2026-12-18 on xi-trial, Surveynat charid 10, survey-e1c4-xh stage.sql fixture adapted to char 10 (gil 5000, expired code 3000001002, no active pass)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference quotes 1,000 gil, opens Yes/No and accepts No. Kuluu cancels event 710 at opcode 0x87 before showing the quote. 2026-12-01 survey-e1c4-xh: Kuluu stalls at event opcode 0x87 (offset 60) after 'Purchase'; owner kuluu-next-yxn4.65 under f6s0.32.5."
+   "reason": "Kuluu live check implement-2660-w5 2026-12-18, baseline profile, zone 232 Ambleon event 710: choosing 'Purchase a Gold World Pass.' prints 'Ambleon : You need 1000 gil to obtain a Gold World Pass.' with the down arrow, Enter opens the Yes/No menu 'Purchase a Gold World Pass?' / 'Yes.' / 'No.' with the cursor on Yes, and Enter on Yes prints 'Ambleon : Your World Pass is: “4175750939”', 'Number of uses left: 1', 'Pass becomes invalid in: 167 hours (Earth time)'; gil drops 5000 to 4000 and char_world_passes gains the code with a 604782 s expiry. Line order, wording and menu rows match the recorded reference frames g31, g32 and g33; no event-error line."
   },
   {
    "family": "npc",
@@ -1639,11 +1638,10 @@
   {
    "family": "npc",
    "scenario": "Gold World Pass purchase with an outstanding pass: pass code, uses left and hours remaining",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.65",
-   "evidence": "artifacts/survey-e1c4-xh/ (summary.json); 2026-12-01 survey-e1c4-xh pair sv2, reference pin 4cb22de, game 30261102_0, baseline, xi-trial. ref/g1-g33.png, kul/n5-n7.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference (Ambleon, event 710): with an outstanding pass, Purchase prints 'Your World Pass is: \"3000001103\"', 'Number of uses left: 0', 'Pass becomes invalid in: 143 hours (Earth time)'. An expired pass row is ignored and the 1000 gil quote and Yes/No follow; Yes issues a 10-digit code, uses left 1, 167 hours. Kuluu renders the dialog and menu, then prints 'Cutscene error: event 710 in zone 232 stalled at 0x87 (offset 60, unsupported opcode); cancelled.' Needs-fix: event interpreter gap.",
+   "evidence": "docs/trial-goldens/ambleon-world-pass-purchase-yxn4-65.json; artifacts/survey-e1c4-xh/ref/g18.png outstanding pass; live Kuluu implement-2660-w4 c6481ffa1 check implement-2660-w5 2026-12-18 on xi-trial, Surveynat charid 10, survey-e1c4-xh stage.sql fixture adapted to char 10 (valid code 3000001003)",
+   "reason": "Kuluu live check implement-2660-w5 2026-12-18, baseline profile, zone 232 Ambleon event 710: with valid pass 3000001003, choosing 'Purchase a Gold World Pass.' prints 'Ambleon : Your World Pass is: “3000001003”', 'Number of uses left: 0', 'Pass becomes invalid in: 143 hours (Earth time)' and ends on Enter with no event-error line. Text, order, quote glyphs and hours match the recorded reference frame g18 (reference code 3000001103 differs only by fixture charid); the earlier 0x87 stall is gone.",
    "identity": "november"
   },
   {

@@ -1,0 +1,54 @@
+{
+ "name": "ambleon-world-pass-purchase-yxn4-65",
+ "specs": [
+  {
+   "name": "outstanding pass line",
+   "path": "chat",
+   "contains": "Your World Pass is: “"
+  },
+  {
+   "name": "outstanding uses left 0",
+   "path": "chat",
+   "contains": "Number of uses left: 0"
+  },
+  {
+   "name": "outstanding hours 143",
+   "path": "chat",
+   "contains": "Pass becomes invalid in: 143 hours (Earth time)"
+  },
+  {
+   "name": "price quote",
+   "path": "chat",
+   "contains": "You need 1000 gil to obtain a Gold World Pass."
+  },
+  {
+   "name": "issued uses left 1",
+   "path": "chat",
+   "contains": "Number of uses left: 1"
+  },
+  {
+   "name": "issued hours 167",
+   "path": "chat",
+   "contains": "Pass becomes invalid in: 167 hours (Earth time)"
+  },
+  {
+   "name": "no cutscene error",
+   "path": "chat",
+   "contains": "Cutscene error"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Ambleon zone 232 event 710 Gold World Pass. Reference values from stored survey-e1c4-xh frames: ref/g18.png outstanding pass (uses 0, 143 hours), ref/g31.png price quote, ref/g32.png Yes/No menu 'Purchase a Gold World Pass?' / Yes. / No. (checked by screenshot), ref/g33.png issued pass (uses 1, 167 hours). Pass code differs by fixture charid (reference 3000001103/4082293717; Kuluu char 10 3000001003/4175750939), so the specs match the label text only. Live Kuluu check on implement-2660-w4 build c6481ffa1, Surveynat charid 10, survey-e1c4-xh stage.sql fixture adapted to char 10.",
+ "recorded_at": 1797644328,
+ "ref": {
+  "outstanding pass line": true,
+  "outstanding uses left 0": true,
+  "outstanding hours 143": true,
+  "price quote": true,
+  "issued uses left 1": true,
+  "issued hours 167": true,
+  "no cutscene error": false
+ },
+ "ref_missing": []
+}
