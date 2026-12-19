@@ -1944,7 +1944,7 @@ mod tests {
 
     #[test]
     fn real_dat_southern_sandoria_stables_door_swings_both_leaves() {
-        let Some(bytes) = crate::weather_particles::tests::zone_dat(SSANDY_ZONE_DAT) else {
+        let Some(bytes) = crate::test_support::zone_dat(SSANDY_ZONE_DAT) else {
             return;
         };
         let dirs = door_dirs(&bytes);
@@ -2004,7 +2004,7 @@ mod tests {
     /// (docs/door-type-lamp-light-routines-static-research-20261205.md).
     #[test]
     fn real_dat_lower_jeuno_lamp_registers_as_a_prop() {
-        let Some(bytes) = crate::weather_particles::tests::zone_dat(LOWER_JEUNO_ZONE_DAT) else {
+        let Some(bytes) = crate::test_support::zone_dat(LOWER_JEUNO_ZONE_DAT) else {
             return;
         };
         let dirs = door_dirs(&bytes);
@@ -2104,7 +2104,7 @@ mod tests {
 
     #[test]
     fn real_dat_door_leaves_are_tagged_by_their_placement_group() {
-        let Some(bytes) = crate::weather_particles::tests::zone_dat(SSANDY_ZONE_DAT) else {
+        let Some(bytes) = crate::test_support::zone_dat(SSANDY_ZONE_DAT) else {
             return;
         };
         let chunks: Vec<_> = ffxi_dat::walk(&bytes).filter_map(Result::ok).collect();
@@ -2169,8 +2169,7 @@ mod tests {
     /// [`crate::particle_sim::ParticleSimulator::stop_generator`]'s contract.
     #[test]
     fn real_dat_promyvion_holla_stream_starts_on_8_and_stops_emission_on_9() {
-        let Some(bytes) = crate::weather_particles::tests::zone_dat(PROMYVION_HOLLA_ZONE_DAT)
-        else {
+        let Some(bytes) = crate::test_support::zone_dat(PROMYVION_HOLLA_ZONE_DAT) else {
             return;
         };
         let stream = door_dirs(&bytes)
@@ -2327,8 +2326,7 @@ mod tests {
     #[test]
     fn real_dat_promyvion_holla_stream_mar1_and_mawa_resolve_zone_effect_meshes() {
         use crate::particle_sim::routine_mesh_summary;
-        let Some(bytes) = crate::weather_particles::tests::zone_dat(PROMYVION_HOLLA_ZONE_DAT)
-        else {
+        let Some(bytes) = crate::test_support::zone_dat(PROMYVION_HOLLA_ZONE_DAT) else {
             return;
         };
         let stream = door_dirs(&bytes)
@@ -2358,7 +2356,7 @@ mod tests {
         use crate::particle_sim::{routine_mesh_summary, D3mDrawPath};
         use ffxi_dat::particle_gen::{ParticleBlend, ParticleMeshKind};
 
-        let Some(bytes) = crate::weather_particles::tests::zone_dat(LOWER_JEUNO_ZONE_DAT) else {
+        let Some(bytes) = crate::test_support::zone_dat(LOWER_JEUNO_ZONE_DAT) else {
             return;
         };
         let dirs = door_dirs(&bytes);

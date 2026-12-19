@@ -15969,7 +15969,7 @@ mod tests {
         const NEAR_DEPTH: f32 = 5.0;
 
         let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(111), None).unwrap();
-        let Some(bytes) = crate::weather_particles::tests::zone_dat(file) else {
+        let Some(bytes) = crate::test_support::zone_dat(file) else {
             return;
         };
         let tree = ffxi_dat::chunk::walk_tree(&bytes);
@@ -16043,7 +16043,7 @@ mod tests {
     #[test]
     fn real_dat_blizzards_elements_fade_by_their_own_container_track() {
         let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(111), None).unwrap();
-        let Some(bytes) = crate::weather_particles::tests::zone_dat(file) else {
+        let Some(bytes) = crate::test_support::zone_dat(file) else {
             return;
         };
         let tree = ffxi_dat::chunk::walk_tree(&bytes);

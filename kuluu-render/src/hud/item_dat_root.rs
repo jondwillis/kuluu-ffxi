@@ -8,9 +8,7 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use ffxi_dat::item_dat::ItemTable;
 use ffxi_dat::DatRoot;
 
-/// Replace the Arc when install, build, or overlay identity changes, including replacements at the same path.
-#[derive(Resource, Default, Clone)]
-pub struct ItemDatRoot(pub Option<Arc<DatRoot>>);
+pub use crate::dat_root::ItemDatRoot;
 
 #[derive(Resource, Default)]
 pub struct ItemIconCache {

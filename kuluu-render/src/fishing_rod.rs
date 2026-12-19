@@ -25,9 +25,10 @@ use kuluu_snapshot::{Entity as WireEntity, EntityLook, SceneSnapshot};
 use crate::components::{InGameEntity, WorldEntity};
 use crate::ffxi_actor_render::{ActorSubject, FfxiRenderActor, LoadActorRequest};
 use crate::fishing_nudge::{Draws, FightPlan, FIGHT_ROUTINE, FIGHT_ROUTINES};
+use crate::frame_clock::ROUTINE_FPS;
 use crate::scene::TrackedEntities;
 use crate::scheduler_runtime::{
-    enqueue_routine, ActionTarget, ActiveScheduler, ActiveSchedulers, RoutineLookup, ROUTINE_FPS,
+    enqueue_routine, ActionTarget, ActiveScheduler, ActiveSchedulers, RoutineLookup,
 };
 use crate::snapshot::SceneState;
 
@@ -280,7 +281,7 @@ fn reconcile_fishing_anglers(
     } = actors;
     let snapshot = &state.snapshot;
     if state.dirty {
-        let dll = crate::scheduler_runtime::main_dll_from_env();
+        let dll = crate::dat_root::main_dll_from_env();
         let mut seen = HashMap::new();
         for entity in &snapshot.entities {
             let Some(phase) = angler_phase(snapshot, entity) else {
@@ -832,7 +833,7 @@ mod tests {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        let Some(dll) = crate::scheduler_runtime::main_dll_for_root(root.root()) else {
+        let Some(dll) = crate::dat_root::main_dll_for_root(root.root()) else {
             return;
         };
         // Willow Fishing Rod's look word: ranged slot 8 over model 10.

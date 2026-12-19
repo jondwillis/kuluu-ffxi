@@ -674,7 +674,7 @@ mod tests {
 
     #[test]
     fn real_dat_selbina_flare_sheet_follows_the_weather() {
-        let Some(bytes) = crate::weather_particles::tests::zone_dat(SELBINA_ZONE_DAT) else {
+        let Some(bytes) = crate::test_support::zone_dat(SELBINA_ZONE_DAT) else {
             return;
         };
         let sheet = |weather: &[u8; 4]| {

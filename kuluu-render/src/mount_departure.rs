@@ -21,8 +21,8 @@ use kuluu_snapshot::{Mount, SceneSnapshot};
 use crate::components::WorldEntity;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::ffxi_actor_render::FfxiRenderActor;
+use crate::frame_clock::ROUTINE_FPS;
 use crate::scene::{mount_actor_id, TrackedEntities};
-use crate::scheduler_runtime::ROUTINE_FPS;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::scheduler_runtime::{enqueue_routine, ActionTarget, ActiveScheduler, RoutineLookup};
 use crate::snapshot::SceneState;

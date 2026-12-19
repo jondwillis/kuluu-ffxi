@@ -333,7 +333,8 @@ impl Plugin for ZoneParticlesPlugin {
 mod tests {
     use super::*;
     use crate::scheduler_runtime::GLOBAL_EFFECT_DIR_FILE_ID;
-    use crate::weather_particles::tests::{weat_generator_names, zone_dat};
+    use crate::test_support::zone_dat;
+    use crate::weather_particles::tests::weat_generator_names;
 
     const BATALLIA_DOWNS_ZONE_DAT: u32 = 197;
     const SELBINA_ZONE_DAT: u32 = 348;

@@ -90,7 +90,7 @@ impl BattleMotionBlocks {
 /// model DAT) matches no row and, as before, has no battle DAT here.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn motion_dat_for_skel(skel_file_id: u32) -> Option<u32> {
-    if let Some(dll) = crate::scheduler_runtime::main_dll_from_env() {
+    if let Some(dll) = crate::dat_root::main_dll_from_env() {
         let race = crate::look_resolver::PC_LOOK_RACES
             .into_iter()
             .find(|&race| dll.base_race_config_index(race).map(u32::from) == Some(skel_file_id))?;
@@ -1556,7 +1556,7 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
         // The hold counts down in this layer's frame ticks, which is also the unit retail decrements
         // its task timer in (`FFXiMain.dll retail-2026-09` RVA 0x62520: `remaining -= tick`).
         s.orientation_hold_frames =
-            (s.orientation_hold_frames - dt * crate::scheduler_runtime::ROUTINE_FPS).max(0.0);
+            (s.orientation_hold_frames - dt * crate::frame_clock::ROUTINE_FPS).max(0.0);
     }
 
     let target = heading_to_rad(s.target_heading);

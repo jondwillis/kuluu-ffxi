@@ -42,9 +42,9 @@ use ffxi_dat::{walk_tree, ChunkKind, ChunkNode, DatRoot};
 
 use crate::combat_stance;
 pub use crate::combat_stance::{infers_walk_gait, WALK_RUN_BOUNDARY};
+use crate::dat_root::main_dll_for_root;
 use crate::dat_vos2::skeleton_file_id_for_race;
 use crate::scene::BakedActor;
-use crate::scheduler_runtime::main_dll_for_root;
 use crate::skeleton_authority::{Composition, Correction, Look, SkeletonAuthority};
 use crate::skinned_ffxi_material::{
     FfxiInstance, FfxiInstanceSlot, FfxiJointMatrices, FfxiLightingUniform, FfxiSkinRegistry,
@@ -130,7 +130,7 @@ pub struct PublishedLookKey(ActorPrepKey);
 // The skeleton domain ticks at half the routine clock (research/xim poc/ActorManager.kt updateAll);
 // every `half_frames()`/`* 0.5` conversion in this module is that same 2:1 bridge.
 pub const FRAME_RATE: f32 =
-    crate::scheduler_runtime::ROUTINE_FPS / crate::scheduler_runtime::SKELETON_FRAME_DIVISOR;
+    crate::frame_clock::ROUTINE_FPS / crate::frame_clock::SKELETON_FRAME_DIVISOR;
 
 /// The blend retail's motion queue runs when a locomotion request retakes a slot (`FFXiMain.dll
 /// retail-2026-09` RVA 0xC85F8..0xC8613, K6, see [`research/cow_ffxi_disassembly/Disassembly_Docs/locomotion_motion_camera_k_pass.md`]).
@@ -2637,7 +2637,7 @@ impl Default for EngageRoutines {
 /// What a draw or sheathe routine does over its run, read off its own stages and those of every routine it starts on
 /// this actor: a linked routine, or each hand's own routine through a hand-routine stage. Times are skeleton frames from
 /// the routine's start: a stage's fire frame on the routine clock over
-/// [`crate::scheduler_runtime::SKELETON_FRAME_DIVISOR`].
+/// [`crate::frame_clock::SKELETON_FRAME_DIVISOR`].
 #[derive(Clone, Debug, Default, PartialEq)]
 struct EngageTimeline {
     /// The motion clips it plays, by start time. One starting later takes the slots it shares with an earlier one.
@@ -2689,9 +2689,8 @@ fn engage_timeline(
         let Some(sched) = routines.get(&name) else {
             return;
         };
-        let frames = |routine_frame: u32| {
-            routine_frame as f32 / crate::scheduler_runtime::SKELETON_FRAME_DIVISOR
-        };
+        let frames =
+            |routine_frame: u32| routine_frame as f32 / crate::frame_clock::SKELETON_FRAME_DIVISOR;
         for t in &sched.stages {
             // A random block's members are alternatives retail picks one of per run, not stages that all fire.
             if t.stage.random_group.is_some() {
@@ -15705,7 +15704,7 @@ mod pose_resolution_tests {
         .collect();
         let pair = EngageRoutines::for_motion_option(0);
         let timeline = engage_timeline(pair.draw, &routines, pair);
-        let at = 36.0 / crate::scheduler_runtime::SKELETON_FRAME_DIVISOR;
+        let at = 36.0 / crate::frame_clock::SKELETON_FRAME_DIVISOR;
         assert_eq!(
             timeline
                 .sounds
@@ -15963,8 +15962,7 @@ mod pose_resolution_tests {
         // The same actor with nothing re-parented shows where the clips alone put each handle.
         let mut bare = two_weapon_test_actor(routines, clips, EngageRoutines::default());
         bare.weapon_handles.clear();
-        let busy_end =
-            f32::from(BUSY_ROUTINE_FRAMES) / crate::scheduler_runtime::SKELETON_FRAME_DIVISOR;
+        let busy_end = f32::from(BUSY_ROUTINE_FRAMES) / crate::frame_clock::SKELETON_FRAME_DIVISOR;
 
         drive_engage(&mut actor, false);
         drive_engage(&mut bare, false);

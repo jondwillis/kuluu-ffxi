@@ -745,7 +745,7 @@ fn headless_with_selected_gates(
             CatalogueArtPlugin, CatalogueArtTheme, CatalogueOrdinaryFace,
             CatalogueOrdinaryFaceSelection, CatalogueTheme,
         };
-        app.insert_resource(crate::hud::item_dat_root::ItemDatRoot(Some(root.clone())))
+        app.insert_resource(crate::dat_root::ItemDatRoot(Some(root.clone())))
             .insert_resource(crate::ui_element_atlas::UiElementDatRoot(Some(root)))
             .insert_resource(CatalogueArtTheme(Some(
                 CatalogueTheme::from_file_id(14).unwrap(),

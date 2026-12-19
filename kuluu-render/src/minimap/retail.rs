@@ -37,7 +37,7 @@ impl MapCalibration {
     pub(crate) fn ensure_dll(&mut self, root: &std::path::Path) -> Option<std::sync::Arc<MainDll>> {
         if self.root.as_deref() != Some(root) {
             self.root = Some(root.to_path_buf());
-            self.dll = crate::scheduler_runtime::main_dll_for_root(root);
+            self.dll = crate::dat_root::main_dll_for_root(root);
         }
         self.dll.clone()
     }

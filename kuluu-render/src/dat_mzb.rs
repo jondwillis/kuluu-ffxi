@@ -3657,7 +3657,7 @@ pub fn cull_entities_by_distance(
         (
             &WorldEntity,
             &GlobalTransform,
-            Option<&crate::scheduler_runtime::CutsceneHidden>,
+            Option<&crate::components::CutsceneHidden>,
             &mut Visibility,
         ),
         Without<IsSelf>,
@@ -5603,7 +5603,7 @@ mod cull_tests {
                     kind: EntityKind::Pc,
                 },
                 GlobalTransform::from(Transform::from_xyz(5.0, 0.0, 0.0)),
-                crate::scheduler_runtime::CutsceneHidden,
+                crate::components::CutsceneHidden,
                 Visibility::Inherited,
             ))
             .id();

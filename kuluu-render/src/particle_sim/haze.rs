@@ -392,7 +392,7 @@ mod tests {
     /// Starts West Ronfaure's bonfire 1 haze (`taki/dis1`) from DAT 200 as the zone does, with the
     /// camera inside its 20-yalm emit band, and runs it 60 frames at `day_fraction`.
     fn west_ronfaure_dis1(day_fraction: f32) -> Option<(ParticleSimulator, Vec3)> {
-        let bytes = crate::weather_particles::tests::zone_dat(200)?;
+        let bytes = crate::test_support::zone_dat(200)?;
         let (_, assets, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
         let haze = crate::zone_particles::zone_haze_defs(&bytes);
         let dis1 = haze

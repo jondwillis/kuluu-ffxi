@@ -439,7 +439,7 @@ pub(super) fn select_motion(
     // up owning the pose. It counts retail's rendered frames, so the skeleton-frame step is converted.
     let travel = side_step_latch.advance(
         inputs.travel(),
-        elapsed_frames * crate::scheduler_runtime::RETAIL_FPS / FRAME_RATE,
+        elapsed_frames * crate::frame_clock::RETAIL_FPS / FRAME_RATE,
     );
     let chosen = collapse_id
         .and_then(|id| try_tier(id, false, PoseTier::Death))
