@@ -109,6 +109,16 @@ class Forbidden(unittest.TestCase):
         })
         self.assertEqual(counted(found), [])
 
+    def test_after_the_split_a_layer_crate_path_counts_like_a_crate_path(self):
+        config = dict(CONFIG, sources=["kuluu-render/src", "kuluu-render-core/src", "kuluu-render-world/src"])
+        found = render_layers.Layers("/nonexistent", json.loads(json.dumps(config)))
+        found.feed("kuluu-render-core/src/components.rs", "use kuluu_render_world::camera::Rig;\n")
+        found.feed("kuluu-render-world/src/camera.rs", "use kuluu_render_core::components::Tag;\nuse crate::kit::A;\n")
+        found.feed("kuluu-render/src/lib.rs", "pub use kuluu_render_world::camera;\n")
+        self.assertEqual(
+            counted(found), [("components.rs", "components", "camera", "crate::camera::Rig")]
+        )
+
     def test_metrics_count_forbidden_references_per_file(self):
         found = layers({"kit.rs": "use crate::camera::{Rig, Yaw};\n", "camera.rs": "", "components.rs": ""})
         _, files = found.metrics()["render_layer_forbidden_refs"]
