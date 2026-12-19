@@ -1,0 +1,284 @@
+{
+ "title": "Sub-target cursor start and Tab order: <stnpc> and <st> over four layouts (implement-08ef-w11)",
+ "date": "2026-12-19",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, run-reference.py --timing",
+  "kuluu": "target/debug/kuluu at merge of c77dd41d8/5e2b0dfb9, --menu-profile baseline",
+  "server": "local slot 0 (synthetic provider, --why other), accounts xssv4ref1114 (Surveyfour) and xssv4nat1114 (Surveyfoun)"
+ },
+ "fixture": "West Ronfaure open field, both characters at x 135, vertical -48.4, horizontal 72 (setPos 135,-48.4,72), WHM 99, heading 0 (+x), camera behind the player. Mobs placed by !mobhere, !synpin, then NO_MOVE/unkillable and setPos. Cameras were read from the reference view matrix (reference_readback sun reply) and the Kuluu camera state. Command: /ma \"Dia\" <stnpc>, then Tab six times, then Escape. Reference name read from the Target window (reference_target READ); Kuluu name from sub_target.candidate_name.",
+ "layouts": [
+  {
+   "id": "L1",
+   "command": "<stnpc>, camera behind +x",
+   "actors_player_local": "Forest Hare (-1,0) dist 1 behind; Carrion Worm (11,4) dist 11.7; Orcish Fodder (12,-5) dist 13; Mouse Bat did not exist",
+   "reference_sequence": [
+    "Carrion Worm",
+    "Forest Hare",
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Forest Hare"
+   ],
+   "kuluu_sequence": [
+    "Forest Hare",
+    "Carrion Worm",
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Orcish Fodder"
+   ],
+   "note": "Screen order left to right (camera at 131, looking +x, horizontal positive is left): Worm, Hare, Fodder."
+  },
+  {
+   "id": "L2",
+   "command": "<stnpc>",
+   "ref_camera_eye": [
+    131,
+    -50.7447,
+    72
+   ],
+   "actors": [
+    {
+     "name": "Orcish Fodder",
+     "fwd": 15.0,
+     "horizontal": -1.0,
+     "dist": 15.0,
+     "ref_screen_x": 682,
+     "ref_clip_w": 16.3
+    },
+    {
+     "name": "Carrion Worm",
+     "fwd": 6.0,
+     "horizontal": -12.0,
+     "dist": 13.4,
+     "ref_screen_x": 1534,
+     "ref_clip_w": 9.3
+    },
+    {
+     "name": "Orcish Grappler",
+     "fwd": -8.0,
+     "horizontal": 2.0,
+     "dist": 8.2,
+     "ref_screen_x": -186,
+     "ref_clip_w": -1.7
+    }
+   ],
+   "reference_sequence": [
+    "Carrion Worm",
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Orcish Fodder",
+    "Carrion Worm"
+   ],
+   "kuluu_sequence": [
+    "Orcish Grappler",
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Orcish Fodder",
+    "Carrion Worm"
+   ]
+  },
+  {
+   "id": "L3",
+   "command": "<stnpc>, camera behind +x",
+   "ref_camera_eye": [
+    131,
+    -50.7447,
+    72
+   ],
+   "actors": [
+    {
+     "name": "Orcish Fodder",
+     "fwd": -3.0,
+     "horizontal": 10.0,
+     "dist": 10.4,
+     "ref_screen_x": -2448,
+     "ref_clip_w": 2.2
+    },
+    {
+     "name": "Carrion Worm",
+     "fwd": 10.0,
+     "horizontal": 12.0,
+     "dist": 15.6,
+     "ref_screen_x": -29,
+     "ref_clip_w": 12.4
+    },
+    {
+     "name": "Orcish Grappler",
+     "fwd": -5.0,
+     "horizontal": -8.0,
+     "dist": 9.4,
+     "ref_screen_x": 8849,
+     "ref_clip_w": 0.7
+    },
+    {
+     "name": "Forest Hare",
+     "fwd": 8.0,
+     "horizontal": 0.0,
+     "dist": 8.0,
+     "ref_screen_x": 640,
+     "ref_clip_w": 10.9
+    }
+   ],
+   "reference_sequence": [
+    "Forest Hare",
+    "Orcish Grappler",
+    "Carrion Worm",
+    "Forest Hare",
+    "Orcish Grappler",
+    "Carrion Worm",
+    "Forest Hare"
+   ],
+   "kuluu_sequence": [
+    "Forest Hare",
+    "Carrion Worm",
+    "Forest Hare",
+    "Carrion Worm",
+    "Forest Hare",
+    "Carrion Worm",
+    "Forest Hare"
+   ]
+  },
+  {
+   "id": "L4",
+   "command": "<stnpc>, camera turned 90 degrees (looks +h), player still faces +x",
+   "ref_camera_eye": [
+    134.305,
+    -50.7447,
+    68.0608
+   ],
+   "actors": [
+    {
+     "name": "Orcish Fodder",
+     "fwd": -3.0,
+     "horizontal": 10.0,
+     "dist": 10.4,
+     "ref_screen_x": 367,
+     "ref_clip_w": 11.9
+    },
+    {
+     "name": "Carrion Worm",
+     "fwd": 10.0,
+     "horizontal": 12.0,
+     "dist": 15.6,
+     "ref_screen_x": 993,
+     "ref_clip_w": 15.2
+    },
+    {
+     "name": "Orcish Grappler",
+     "fwd": -5.0,
+     "horizontal": -8.0,
+     "dist": 9.4,
+     "ref_screen_x": -442,
+     "ref_clip_w": -2.3
+    },
+    {
+     "name": "Forest Hare",
+     "fwd": 8.0,
+     "horizontal": 0.0,
+     "dist": 8.0,
+     "ref_screen_x": 1600,
+     "ref_clip_w": 5.7
+    }
+   ],
+   "reference_sequence": [
+    "Forest Hare",
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Forest Hare",
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Forest Hare"
+   ],
+   "kuluu_sequence": [
+    "Forest Hare",
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Forest Hare",
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Forest Hare"
+   ]
+  },
+  {
+   "id": "L5",
+   "command": "<st>, same scene and camera as L4, party of the two characters",
+   "ref_camera_eye": [
+    134.305,
+    -50.7447,
+    68.0608
+   ],
+   "actors": [
+    {
+     "name": "Orcish Fodder",
+     "fwd": -3.0,
+     "horizontal": 10.0,
+     "dist": 10.4,
+     "ref_screen_x": 367,
+     "ref_clip_w": 11.9
+    },
+    {
+     "name": "Carrion Worm",
+     "fwd": 10.0,
+     "horizontal": 12.0,
+     "dist": 15.6,
+     "ref_screen_x": 993,
+     "ref_clip_w": 15.2
+    },
+    {
+     "name": "Orcish Grappler",
+     "fwd": -5.0,
+     "horizontal": -8.0,
+     "dist": 9.4,
+     "ref_screen_x": -442,
+     "ref_clip_w": -2.3
+    },
+    {
+     "name": "Forest Hare",
+     "fwd": 8.0,
+     "horizontal": 0.0,
+     "dist": 8.0,
+     "ref_screen_x": 1600,
+     "ref_clip_w": 5.7
+    }
+   ],
+   "reference_sequence": [
+    "Surveyfour",
+    "Surveyfoun",
+    "Carrion Worm",
+    "Forest Hare",
+    "Orcish Fodder",
+    "Surveyfoun",
+    "Carrion Worm",
+    "Forest Hare",
+    "Orcish Fodder"
+   ],
+   "kuluu_sequence": [
+    "Surveyfoun",
+    "Carrion Worm",
+    "Forest Hare",
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Forest Hare",
+    "Orcish Fodder",
+    "Carrion Worm",
+    "Forest Hare"
+   ]
+  }
+ ],
+ "fit": {
+  "start_stnpc": "No main target and self not allowed: the nearest candidate in the player's forward half-plane (player-local x > 0 along the heading), by distance, within 50 yalms. L1: the Hare 1 yalm behind is skipped, the Worm (11.7) wins over the Fodder (13). L2: Worm 13.4 off-axis beats Fodder 15 on-axis, and the Grappler 8.2 behind is skipped. L3 and L4: Hare 8 ahead wins over the Fodder 10.4 behind the player even when the camera looks sideways, so the half-plane follows the player heading, not the camera. Kuluu started on the nearest of all in L1 and L2 (Hare, Grappler).",
+  "tab_order": "Tab walks the candidates by projected screen x, ascending (left to right), and wraps from the rightmost to the leftmost. L1 Worm, Hare, Fodder. L2 Fodder (682) then Worm (1534, off the right edge of the 1280 screen). L4 Fodder 367, Worm 993, Hare 1600, start on the Hare and wrap to the Fodder. Candidates outside the screen sideways stay in the ring.",
+  "behind_camera": "Actors behind the camera plane (clip w < 0) never appear: Grappler in L2 and L4 (w -1.7, -2.3). In L3 the Grappler at w 0.7 (about 1 yalm in front of the camera plane) was in the ring. In L3 the Orcish Fodder (clip w 2.2, screen x -2448) was missing from the reference ring and not explained.",
+  "party_in_st_ring": "L5, <st> with a two-member party and both characters 0 yalms apart: the reference Tab ring contained the other party member (Surveyfoun) between the Fodder and the Worm on the screen-x order, then the three mobs. Kuluu's Tab ring left the other player (Surveyfour) out: Worm, Hare, Fodder.",
+  "bm_order": "Not measured live: the reference Key Assignment menu binds were not set in this launch. Static research (Bead comment survey-e1c4-ww) and the w9 gate data fit one rule: B and M step to the next candidate left or right in the same screen-x order, with no wrap, and fall back to the caster at the end.",
+  "not_measured": [
+   "the 50 yalm radius (no mob at 45 and 55)",
+   "out-of-range tint",
+   "menu-pick Tab order (only the typed /ma form)"
+  ]
+ }
+}

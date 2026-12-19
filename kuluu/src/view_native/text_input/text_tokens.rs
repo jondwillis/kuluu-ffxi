@@ -750,6 +750,7 @@ pub(crate) mod tests {
             is_dead: false,
             dist_sq: dist * dist,
             bearing: 0.0,
+            ahead: true,
         }
     }
 

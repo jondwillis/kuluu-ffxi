@@ -29,6 +29,9 @@ pub struct SubTargetEntity {
     /// Angle from the camera's forward direction, swept clockwise (towards
     /// the screen's right, then behind, then left) in `[0, TAU)`.
     pub bearing: f32,
+    /// In front of the player (positive along the player's heading). The reference
+    /// starts an `<stnpc>` or other non-self cursor on the nearest such candidate.
+    pub ahead: bool,
 }
 
 /// Tab cycles only entities ahead of the camera: within this angle of its
@@ -84,7 +87,9 @@ pub fn entity_valid(flags: TargetFlags, e: &SubTargetEntity) -> bool {
 /// Initial cursor position, matching retail order of preference:
 /// 1. the currently locked/selected target, if still valid for this action;
 /// 2. self, if SELF is a valid type (cures default to self);
-/// 3. nearest valid entity.
+/// 3. nearest valid entity in front of the player (the reference skips actors
+///    behind the player; observed in
+///    docs/st-cursor-start-and-tab-order-paired-observations-implement-08ef-w11-20261219.json).
 pub fn initial_candidate(
     flags: TargetFlags,
     current_target: Option<u32>,
@@ -107,7 +112,7 @@ pub fn initial_candidate(
     }
     entities
         .iter()
-        .filter(|e| entity_valid(flags, e))
+        .filter(|e| e.ahead && entity_valid(flags, e))
         .min_by(|a, b| a.dist_sq.total_cmp(&b.dist_sq))
         .map(|e| e.id)
 }
@@ -201,12 +206,14 @@ mod tests {
             is_dead: false,
             dist_sq: dist * dist,
             bearing: 0.0,
+            ahead: true,
         }
     }
 
     fn at(id: u32, dist: f32, degrees: f32) -> SubTargetEntity {
         SubTargetEntity {
             bearing: degrees.to_radians(),
+            ahead: true,
             is_npc: true,
             ..ent(id, dist)
         }
@@ -389,5 +396,17 @@ mod tests {
             item_no: 4096
         })
         .is_self_only());
+    }
+
+    #[test]
+    fn the_start_skips_actors_behind_the_player() {
+        let behind = SubTargetEntity {
+            ahead: false,
+            ..mob(2, 1.0)
+        };
+        let ents = [behind, mob(3, 13.4), mob(4, 15.0)];
+        let flags = TargetFlags(TargetFlags::ENEMY);
+        assert_eq!(initial_candidate(flags, None, &ents), Some(3));
+        assert_eq!(initial_candidate(flags, None, &ents[..1]), None);
     }
 }

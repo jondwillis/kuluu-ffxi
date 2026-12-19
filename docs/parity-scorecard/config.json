@@ -3289,7 +3289,7 @@
   {
    "family": "config",
    "identity": "november",
-   "bead": "kuluu-next-vxne.23.3",
+   "bead": "kuluu-next-f6s0.37.1",
    "reason_class": "needs-fix",
    "status": "different",
    "evidence": "docs/area-cursor-hostile-stnpc-paired-observations-20261208.json (survey-131d-w428, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
