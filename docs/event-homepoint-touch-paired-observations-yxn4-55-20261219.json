@@ -1,0 +1,131 @@
+{
+    "schema_version": 1,
+    "bead": "kuluu-next-yxn4.55",
+    "scope": "Home Point #1 touch in Southern San d'Oria (zone 230, actor 135, entity 17719431) at (-84, 1, -66.4). Fresh Kuluu frames against the reference, request/response timing for both clients, and the frame classification owner.",
+    "identity": {
+        "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+        "reference_root": "build/reference-november",
+        "reference_profile": "baseline, 1280x720, 30 FPS",
+        "game": "30261102_0",
+        "server": "xi-trial",
+        "kuluu_commit": "f9e9b4ea416d2253c3e85f9b992dec4db1d381c9",
+        "kuluu_executable_sha256": "05f33259e421f39fddd61fca1c07c2cdd0440647f937f8df35d10525d2b598e0",
+        "kuluu_profile": "baseline menu profile, minimal-ui Reference Minimum 30 FPS, window 1280x720 logical (2560x1440 capture pixels)",
+        "characters": {
+            "reference": "Shadecheck (charid 7)",
+            "kuluu": "Shadenative (charid 8)"
+        },
+        "date": "2026-12-19 UTC"
+    },
+    "fixture": {
+        "staging": "Both characters were staged at zone 230 (-84, 1, -66.4) with homepoints 0008... (64 bytes) so both took a true first touch. The trigger sets the Home Point #1 bit (0008 -> 0108), and the live session caches it, so each client was relogged after the DB UPDATE.",
+        "restoration": "After the trials, UPDATE returns char 7 to homepoints 0008... and char 8 to 0108..., and both characters to pos_prevzone 235, pos_x 86.965, pos_y 0, pos_z 108.110, pos_rot 223."
+    },
+    "presentation": {
+        "first_touch_message": "Kuluu prints 'You have registered a new home point!' and 'You are now able to teleport here from any other home point.' as held chat-log lines with the advance marker; no centred panel. Same as the reference frame.",
+        "first_touch_selection": "After Enter on the message, Kuluu opens the selection window at the lower left above the chat log: title 'What will you do?', three visible rows ('Travel to another home point.', 'Set this as your home point.', 'Other settings.'), pointer on row 0, scroll bar, and the help paragraph in the chat log. Same rows, order, placement and pointer as the reference frame.",
+        "kuluu_frames": [
+            "build/implement-2660-w27/shots/kuluu3_touch1_msg.png",
+            "build/implement-2660-w27/shots/kuluu3_touch1_menu.png",
+            "build/implement-2660-w27/shots/kuluu2_touch2_menu.png"
+        ],
+        "reference_frames": [
+            "build/implement-2660-w27/shots/ref_touch1_msg.png/ref_touch1_msg_ref.png",
+            "build/implement-2660-w27/shots/ref3_now2.png",
+            "build/implement-2660-w27/shots/ref_touch2_menu.png/ref_touch2_menu_ref.png"
+        ],
+        "golden": {
+            "file": "docs/trial-goldens/homepoint-choice-chord-nav-e684-w5.json",
+            "command": "python3 scripts/pair_drive.py --key-drive 63378 --side kuluu golden homepoint-choice-chord-nav-e684-w5 --require-match",
+            "result": "match true, paths 3, diffs [], exit 0, on the first-touch selection menu; the same golden passed on the repeat-touch menu"
+        }
+    },
+    "timing": {
+        "note": "The reference tap holds one direction at a time (s2c or c2s); repeat-touch run 3 used a scratch both-direction tap (packet_in + packet_out). Kuluu times come from its map_packet trace (KULUU_TRACE_IN_IDS/KULUU_TRACE_OUT_IDS), with the log UTC clock anchored to time.monotonic by the poll-detected menu state. Server latency on the shared xi-trial server varied from 8.8 ms to 5.99 s across runs for both clients.",
+        "kuluu_first_touch": {
+            "enter1_key_down_utc": "06:58:43.99",
+            "c2s_0x01A": "06:58:44.365652",
+            "s2c_0x034": "06:58:46.540801",
+            "c2s_to_s2c_talk": "2.175 s",
+            "enter2_key_down_mono": 569767.2746,
+            "c2s_0x05B": "06:59:39.831958",
+            "s2c_0x05C_0x052": "06:59:40.306255",
+            "c2s_to_s2c_menu": "0.474 s",
+            "enter2_to_menu_packet": "1.031 s",
+            "presentation": "menu drawn on the frame after 0x05C/0x052 (state poll 0.07 s after the message level changed)"
+        },
+        "kuluu_repeat_touch": [
+            {
+                "run": "kuluu2.log",
+                "enter_mono": 569207.138,
+                "c2s_0x01A_utc": "06:50:19.732583",
+                "s2c_0x034_utc": "06:50:19.741395",
+                "c2s_to_s2c_talk": "8.8 ms",
+                "s2c_0x034_to_c2s_0x05B": "0.511 s",
+                "c2s_0x05B_utc": "06:50:20.252261",
+                "s2c_0x05C_0x052_utc": "06:50:20.281684",
+                "c2s_to_s2c_menu": "29.4 ms"
+            },
+            {
+                "run": "kuluu3.log",
+                "enter_mono": 570019.1139,
+                "c2s_0x01A_utc": "07:03:51.608542",
+                "s2c_0x034_utc": "07:03:56.544226",
+                "c2s_to_s2c_talk": "4.936 s",
+                "s2c_0x034_to_c2s_0x05B": "0.123 s",
+                "c2s_0x05B_utc": "07:03:56.667066",
+                "s2c_0x05C_0x052_utc": "07:04:02.654661",
+                "c2s_to_s2c_menu": "5.988 s"
+            }
+        ],
+        "reference_first_touch": {
+            "c2s_tap": "ref_c2s_touch1b.json: 0x01A at mono 569129.8706 and 569130.3502 (+0.480 s retry); 0x05B at 569143.5656 and 569144.0462 (+0.481 s retry)",
+            "s2c_tap": "ref3_s2c_touch1b.json: five 0x034 at mono 569586.418 to 569586.555, frames 445-449",
+            "note": "The reference repeats an unanswered talk or update request about every 0.5 s; the server answered after the retry (or in a burst). The first-touch message and menu frames were captured in both taps."
+        },
+        "reference_repeat_touch": {
+            "both_direction_tap_run_2": {
+                "key_down_mono": 569655.8382,
+                "c2s_0x01A": [569656.2750, 569656.8902],
+                "s2c_0x034": [569656.9595, 569656.9931],
+                "c2s_0x01A_to_s2c_0x034": "0.684 s from the first request, 0.069 s from the second",
+                "s2c_0x034_to_c2s_0x05B": "0.580 s (17 frames)",
+                "c2s_0x05B": [569657.5397, 569658.2587],
+                "note": "Menu state 'query' after the second 0x05B; the s2c read was taken before 0x05C/0x052 arrived"
+            },
+            "both_direction_tap_run_3": {
+                "key_down_mono": 569688.9240,
+                "c2s_0x01A": [569689.4983, 569690.0793, 569690.6976],
+                "s2c_0x034": [569690.9382],
+                "c2s_0x01A_to_s2c_0x034": "1.440 s from the first request, 0.241 s from the third",
+                "s2c_0x034_to_c2s_0x05B": "0.410 s (12 frames)",
+                "c2s_0x05B": [569691.3482, 569691.7592, 569692.2382, 569692.7519],
+                "s2c_0x05C_0x052": [569693.0611, 569693.0952, 569693.1292, 569693.1634],
+                "c2s_0x05B_to_s2c_0x05C_0x052": "1.713 s from the first update, 0.309 s from the fourth",
+                "menu_state_after_read": "query"
+            },
+            "s2c_tap_touch2": "0x034 at frame 139, 569168.2409; 0x05C/0x052 at frame 150, 569168.6149 (+0.374 s, 11 frames)",
+            "c2s_tap_touch3": "0x01A at frame 30, 569228.9444; 0x05B at frame 42, 569229.3555 (+0.411 s, 12 frames)"
+        },
+        "outgoing_request_bytes": {
+            "note": "Bytes 2-3 are the client datagram sequence; the payload from byte 4 is identical in both clients.",
+            "kuluu_first_touch_0x01A": "1a0e860287600e018700000000000000000000000000000000000000",
+            "reference_first_touch_0x01A": "1a0e2c0087600e018700000000000000000000000000000000000000",
+            "kuluu_first_touch_0x05B": "5b0a0a0387600e010800000087000100e600fc21",
+            "reference_first_touch_0x05B": "5b0a4a0087600e010800000087000100e600fc21",
+            "kuluu_repeat_touch_0x01A": "1a0e4e0187600e018700000000000000000000000000000000000000",
+            "reference_repeat_touch_0x01A": "1a0e130187600e018700000000000000000000000000000000000000"
+        }
+    },
+    "frame_classification": {
+        "owner": "BaselineEventDialogPlugin in kuluu-render/src/hud/event_query.rs claims chat_and_query_frame; CentredDialogScope stays the single exclusive switch.",
+        "unit_tests": [
+            "kuluu-render/src/hud/event_query.rs each_profile_leaves_one_presentation_owner_for_every_frame_kind: held message 'You have registered a new home point!' draws no centred panel and no selection window; selection 'What will you do?' with the four Home Point choices draws the selection window and no centred panel, for baseline/raw-frame combinations",
+            "kuluu-render/src/hud/event_query.rs selection_window_draws_three_rows_and_scrolls_with_the_cursor: the four-row Home Point menu draws three rows with the scroll bar and pointer row 0",
+            "kuluu-render/src/hud/event_query.rs baseline_message_frame_draws_no_window_and_names_the_held_line"
+        ],
+        "result": "pass"
+    },
+    "cause": "The old 4-7 s delay was the shared server's late answer plus the old client's centred four-row presentation. On current main the request payloads are identical to the reference, the server delay is common to both clients (2.175 s for Kuluu's first-touch talk, 4.936-5.988 s in one repeat-touch run, 8.8-29.4 ms in another), and the selection now draws at the lower left with three rows.",
+    "follow_up": "Kuluu sends the talk request once and waits for the server; the reference resends unanswered talk and update requests about every 0.5 s. This is packet-layer behavior, not specific to Home Point."
+}
