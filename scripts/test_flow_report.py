@@ -621,5 +621,16 @@ class PeerDataTest(unittest.TestCase):
                 self.assertEqual(flow_report.peer_dirs(), [Path(scratch) / 'peers' / 'mini'])
                 self.assertEqual(flow_report.sync_peers(), [])
 
+    def test_peer_dirs_skip_ssh_copies_while_every_peer_folder_is_readable(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            own, peer, missing = Path(scratch) / 'own', Path(scratch) / 'peer', Path(scratch) / 'missing'
+            (own / 'peers' / 'mini').mkdir(parents=True)
+            peer.mkdir()
+            with mock.patch.dict('os.environ', {'KULUU_FLOW_DIR': str(own), 'KULUU_FLOW_PEERS': str(peer)}):
+                self.assertEqual(flow_report.peer_dirs(), [peer])
+            peers = f'{peer}{flow_report.os.pathsep}{missing}'
+            with mock.patch.dict('os.environ', {'KULUU_FLOW_DIR': str(own), 'KULUU_FLOW_PEERS': peers}):
+                self.assertEqual(flow_report.peer_dirs(), [peer, own / 'peers' / 'mini'])
+
 if __name__ == '__main__':
     unittest.main()
