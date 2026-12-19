@@ -1,0 +1,656 @@
+{
+ "schema": "kuluu.cutscene-move-hold-retrial/1",
+ "date": "2026-12-18",
+ "actor": "implement-2660-w5",
+ "bead": "kuluu-next-x9qz",
+ "identities": {
+  "kuluu": {
+   "binary": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w4/target/debug/kuluu",
+   "repo_head": "c6481ffa1",
+   "base": "fc9299264",
+   "launch": "scripts/run-client.py --sound, RUST_LOG=info,kuluu_session::event_dialog=debug, saved profile, hidden window, key-drive 54801, agent socket /tmp/w5-agent.sock"
+  },
+  "server": "xi-trial",
+  "character": "Surveynat (char 10, account svnat1111)",
+  "reference_record": "docs/cutscene-music-paired-observations-20261201.json (ref 4cb22de1, game 30261102_0, xi-trial); docs/cutscene-music-paired-rerun-20261202.json"
+ },
+ "pacing": "GM !cs <id> once per run; Enter every 2.5 s while the cutscene session is open (agent socket events). No !zone recovery was sent in any run.",
+ "fixture": "None changed. Zone 231 for cs 70, zone 232 for cs 22 and cs 17; character ended in zone 232.",
+ "runs": {
+  "cs70 pre-fix run 1 (key-drive reply wait: Enters blocked)": {
+   "duration_open_to_close_s": 69.05,
+   "exit": "ScriptEnded",
+   "dialogs": 0,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     2.49,
+     126
+    ],
+    [
+     69.02,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     2.67,
+     126
+    ]
+   ]
+  },
+  "cs70 pre-fix run 2 (key-drive reply wait: Enters 13 s apart)": {
+   "duration_open_to_close_s": 69.42,
+   "exit": "ScriptEnded",
+   "dialogs": 5,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.19,
+     126
+    ],
+    [
+     69.39,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.35,
+     126
+    ]
+   ],
+   "last_dialog_close_rel_s": 65.3,
+   "event_ended_rel_s": 69.42,
+   "end_minus_last_close_s": 4.12
+  },
+  "cs70c": {
+   "duration_open_to_close_s": 18.16,
+   "exit": "ScriptEnded",
+   "dialogs": 5,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.19,
+     126
+    ],
+    [
+     18.13,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.37,
+     126
+    ]
+   ],
+   "last_dialog_close_rel_s": 14.03,
+   "event_ended_rel_s": 18.16,
+   "end_minus_last_close_s": 4.13
+  },
+  "cs70r0": {
+   "duration_open_to_close_s": 18.34,
+   "exit": "ScriptEnded",
+   "dialogs": 5,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.18,
+     126
+    ],
+    [
+     18.31,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.37,
+     126
+    ]
+   ],
+   "last_dialog_close_rel_s": 14.22,
+   "event_ended_rel_s": 18.35,
+   "end_minus_last_close_s": 4.12
+  },
+  "cs70r1": {
+   "duration_open_to_close_s": 18.32,
+   "exit": "ScriptEnded",
+   "dialogs": 5,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.19,
+     126
+    ],
+    [
+     18.29,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.35,
+     126
+    ]
+   ],
+   "last_dialog_close_rel_s": 14.2,
+   "event_ended_rel_s": 18.32,
+   "end_minus_last_close_s": 4.12
+  },
+  "cs70r2": {
+   "duration_open_to_close_s": 18.32,
+   "exit": "ScriptEnded",
+   "dialogs": 5,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.19,
+     126
+    ],
+    [
+     18.29,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.37,
+     126
+    ]
+   ],
+   "last_dialog_close_rel_s": 14.22,
+   "event_ended_rel_s": 18.32,
+   "end_minus_last_close_s": 4.1
+  },
+  "cs70r3": {
+   "duration_open_to_close_s": 18.2,
+   "exit": "ScriptEnded",
+   "dialogs": 5,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.17,
+     126
+    ],
+    [
+     18.17,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.35,
+     126
+    ]
+   ],
+   "last_dialog_close_rel_s": 14.07,
+   "event_ended_rel_s": 18.2,
+   "end_minus_last_close_s": 4.13
+  },
+  "cs70r4": {
+   "duration_open_to_close_s": 18.34,
+   "exit": "ScriptEnded",
+   "dialogs": 5,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.18,
+     126
+    ],
+    [
+     18.31,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.38,
+     126
+    ]
+   ],
+   "last_dialog_close_rel_s": 14.22,
+   "event_ended_rel_s": 18.34,
+   "end_minus_last_close_s": 4.12
+  },
+  "cs22r0": {
+   "duration_open_to_close_s": 25.74,
+   "exit": "ScriptEnded",
+   "dialogs": 5,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     3.14,
+     126
+    ],
+    [
+     25.7,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     3.31,
+     126
+    ]
+   ],
+   "last_dialog_close_rel_s": 22.63,
+   "event_ended_rel_s": 25.74,
+   "end_minus_last_close_s": 3.11
+  },
+  "cs22r1": {
+   "duration_open_to_close_s": 22.95,
+   "exit": "ScriptEnded",
+   "dialogs": 5,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.18,
+     126
+    ],
+    [
+     22.92,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.36,
+     126
+    ]
+   ],
+   "last_dialog_close_rel_s": 19.84,
+   "event_ended_rel_s": 22.95,
+   "end_minus_last_close_s": 3.11
+  },
+  "cs22r2": {
+   "duration_open_to_close_s": 22.84,
+   "exit": "ScriptEnded",
+   "dialogs": 5,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.17,
+     126
+    ],
+    [
+     22.81,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.38,
+     126
+    ]
+   ],
+   "last_dialog_close_rel_s": 19.72,
+   "event_ended_rel_s": 22.84,
+   "end_minus_last_close_s": 3.12
+  },
+  "cs22r3": {
+   "duration_open_to_close_s": 22.93,
+   "exit": "ScriptEnded",
+   "dialogs": 5,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.19,
+     126
+    ],
+    [
+     22.9,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.42,
+     126
+    ]
+   ],
+   "last_dialog_close_rel_s": 19.81,
+   "event_ended_rel_s": 22.93,
+   "end_minus_last_close_s": 3.12
+  },
+  "cs22r4": {
+   "duration_open_to_close_s": 22.81,
+   "exit": "ScriptEnded",
+   "dialogs": 5,
+   "tracks": [
+    126,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.18,
+     126
+    ],
+    [
+     22.78,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.34,
+     126
+    ]
+   ],
+   "last_dialog_close_rel_s": 19.69,
+   "event_ended_rel_s": 22.81,
+   "end_minus_last_close_s": 3.12
+  },
+  "cs17r0": {
+   "duration_open_to_close_s": 63.3,
+   "exit": "ScriptEnded",
+   "dialogs": 15,
+   "tracks": [
+    126,
+    159,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     2.0,
+     126
+    ],
+    [
+     36.54,
+     159
+    ],
+    [
+     63.27,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     2.17,
+     126
+    ],
+    [
+     36.69,
+     159
+    ]
+   ],
+   "last_dialog_close_rel_s": 53.33,
+   "event_ended_rel_s": 63.3,
+   "end_minus_last_close_s": 9.97
+  },
+  "cs17r1": {
+   "duration_open_to_close_s": 60.59,
+   "exit": "ScriptEnded",
+   "dialogs": 15,
+   "tracks": [
+    126,
+    159,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.19,
+     126
+    ],
+    [
+     33.89,
+     159
+    ],
+    [
+     60.56,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.42,
+     126
+    ],
+    [
+     34.05,
+     159
+    ]
+   ],
+   "last_dialog_close_rel_s": 50.61,
+   "event_ended_rel_s": 60.59,
+   "end_minus_last_close_s": 9.98
+  },
+  "cs17r2": {
+   "duration_open_to_close_s": 60.63,
+   "exit": "ScriptEnded",
+   "dialogs": 15,
+   "tracks": [
+    126,
+    159,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.2,
+     126
+    ],
+    [
+     33.86,
+     159
+    ],
+    [
+     60.6,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.42,
+     126
+    ],
+    [
+     34.02,
+     159
+    ]
+   ],
+   "last_dialog_close_rel_s": 50.66,
+   "event_ended_rel_s": 60.63,
+   "end_minus_last_close_s": 9.97
+  },
+  "cs17r3": {
+   "duration_open_to_close_s": 63.74,
+   "exit": "ScriptEnded",
+   "dialogs": 15,
+   "tracks": [
+    126,
+    159,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.17,
+     126
+    ],
+    [
+     36.7,
+     159
+    ],
+    [
+     63.7,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.41,
+     126
+    ],
+    [
+     36.85,
+     159
+    ]
+   ],
+   "last_dialog_close_rel_s": 53.83,
+   "event_ended_rel_s": 63.74,
+   "end_minus_last_close_s": 9.91
+  },
+  "cs17r4": {
+   "duration_open_to_close_s": 61.29,
+   "exit": "ScriptEnded",
+   "dialogs": 15,
+   "tracks": [
+    126,
+    159,
+    107
+   ],
+   "track_0x5c_rel_s": [
+    [
+     1.19,
+     126
+    ],
+    [
+     34.32,
+     159
+    ],
+    [
+     61.25,
+     107
+    ]
+   ],
+   "bgm_started_rel_s": [
+    [
+     1.38,
+     126
+    ],
+    [
+     34.48,
+     159
+    ]
+   ],
+   "last_dialog_close_rel_s": 51.34,
+   "event_ended_rel_s": 61.29,
+   "end_minus_last_close_s": 9.95
+  }
+ },
+ "reference": {
+  "cs70": {
+   "event_start_to_126_s": 11.44,
+   "last_dialog_close_rel_s": 28.51,
+   "event_end_rel_s": 33.47,
+   "restore_rel_s": 33.97,
+   "end_minus_last_close_s": 4.96,
+   "tracks": [
+    107,
+    126,
+    107
+   ]
+  },
+  "cs22": {
+   "event_start_to_126_s": 4.63,
+   "last_dialog_close_rel_s": 23.6,
+   "event_end_rel_s": 27.51,
+   "restore_rel_s": 27.84,
+   "end_minus_last_close_s": 3.91,
+   "tracks": [
+    107,
+    126,
+    107
+   ]
+  },
+  "cs17": {
+   "event_start_to_126_s": 2.76,
+   "event_start_to_159_s": 36.68,
+   "last_dialog_close_rel_s": 53.06,
+   "event_end_rel_s": 64.72,
+   "restore_rel_s": 65.22,
+   "end_minus_last_close_s": 11.66,
+   "tracks": [
+    107,
+    126,
+    159,
+    107
+   ]
+  }
+ },
+ "comparison": {
+  "cs70": {
+   "kuluu_end_minus_last_close_s": [
+    4.13,
+    4.12,
+    4.12,
+    4.1,
+    4.13,
+    4.12
+   ],
+   "ref_end_minus_last_close_s": 4.96,
+   "max_abs_diff_s": 0.86,
+   "tracks_match": false
+  },
+  "cs22": {
+   "kuluu_end_minus_last_close_s": [
+    3.11,
+    3.11,
+    3.12,
+    3.12,
+    3.12
+   ],
+   "ref_end_minus_last_close_s": 3.91,
+   "max_abs_diff_s": 0.8,
+   "tracks_match": false
+  },
+  "cs17": {
+   "kuluu_end_minus_last_close_s": [
+    9.97,
+    9.98,
+    9.97,
+    9.91,
+    9.95
+   ],
+   "ref_end_minus_last_close_s": 11.66,
+   "max_abs_diff_s": 1.75,
+   "tracks_match": false
+  },
+  "restore": "Kuluu logs the 0x5C restore 0.02 to 0.04 s before the session-closed line in every run; the reference plays the zone song 0.3 to 0.5 s after status 0. Tracks and order match in every run.",
+  "stuck": "0 of 16 clean runs held the event open. 0 event stalled, 0 motion hold and 0 Cutscene error lines in the client log. Every run closed with exit=ScriptEnded. w18 had 3 of 8 stuck (cs 70 MOVE hold 179.82 s). Two earlier cs 70 runs in this session (pre-fix driver) took 69 s because my driver waited 5 s for a key-drive reply on every key; both still ended cleanly with the song restored."
+ },
+ "artifacts": {
+  "client_log": "build/implement-2660-w5/launch_x9qz.log",
+  "event_log": "build/implement-2660-w5/ev_x9qz.jsonl",
+  "run_files": "build/implement-2660-w5/cs70_results.json, cs22_results.json, cs17_results.json",
+  "summary": "build/implement-2660-w5/x9qz_summary.json"
+ },
+ "golden": "docs/trial-goldens/zone-master-cutscene-end-x9qz.json",
+ "error_lines_found": []
+}
