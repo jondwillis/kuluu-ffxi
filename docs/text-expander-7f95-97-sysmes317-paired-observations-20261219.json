@@ -1,0 +1,70 @@
+{
+ "title": "Text expander 7F 95/96/97 and sysmes 317 E-array paired observations (implement-2660-w31)",
+ "date": "2026-12-19",
+ "worker": "implement-2660-w31",
+ "beads": [
+  "kuluu-next-yxn4.76",
+  "kuluu-next-yxn4.79",
+  "kuluu-next-yxn4.80"
+ ],
+ "source_doc": "docs/sysmes-7f-b7-research-20261202.md",
+ "identities": {
+  "game": "build/game-installs/30261102_0 (FFXiMain.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb)",
+  "reference": "xi-on-anything pin 4cb22de baseline profile, control port 54300, character Shadecheck (charid 7)",
+  "kuluu": "worktree implement-2660-w31 target/debug/kuluu built from e83caa153, baseline menu profile with --chat-keep-visible, key-drive port 58283, character Shadenative (charid 8)",
+  "server": "xi-trial shared server, pair accounts jwref1102/jwnat1102"
+ },
+ "fixture": {
+  "changes": "!additem 936 on both characters for the 7F 80 mode 1 check; !pos 0 0 0 210 on both for zone 210 entry 7492; then !delitem 936 on both and !pos back to Upper Jeuno (244) original positions. !pos reset both headings to 0 (reference was -2.06149 before; Kuluu 172 before)."
+ },
+ "cases": {
+  "zone_210_entry_7492": {
+   "input": "!pos 0 0 0 210 then !messagespecial 7492 26 (E[0]=26)",
+   "reference_raw": "New macro check.\nBase-16 (hexadecimal): $1a\nBase-2 (binary): %110101",
+   "reference_visible": "New macro check.\nBase-16 (hexadecimal): $1a\nBase-2 (binary): %11010",
+   "kuluu": "New macro check.\nBase-16 (hexadecimal): $1a\nBase-2 (binary): %11010",
+   "status": "matched",
+   "note": "Reference chat readback appends trailing '1' for the 7F 31 auto code; visible frame text matches Kuluu. 7F 95 and 7F 96 read E[0]=26 as $1a and %11010. Golden: docs/trial-goldens/chat-zone-dialog-95-96-gm-home-7492.json."
+  },
+  "sysmes_317_messageSystem": {
+   "inputs": [
+    "!exec player:messageSystem(317, 5, 0)",
+    "!exec player:messageSystem(317, 1, 1)",
+    "!exec player:messageSystem(317, 1, 2)",
+    "!exec player:messageSystem(317, 0, 0)"
+   ],
+   "reference_raw": [
+    "yYou will no longer be able to chat in this channel in 5 minutes.",
+    "yYou will no longer be able to chat in this channel in 1 hour.",
+    "yYou will no longer be able to chat in this channel in 1 .",
+    "yYou will no longer be able to chat in this channel in 0 minutes."
+   ],
+   "kuluu": [
+    "You will no longer be able to chat in this channel in 5 minutes.",
+    "You will no longer be able to chat in this channel in 1 hour.",
+    "You will no longer be able to chat in this channel in 1 .",
+    "You will no longer be able to chat in this channel in 0 minutes."
+   ],
+   "status": "matched",
+   "note": "Reference chat readback prepends 'y' for mode 121; visible text matches Kuluu. 0x92 plural and 0x0A read E[0]; first-level 0x0C chooses the E[1]-th branch of [minute/hour] (0 first, 1 second, 2 empty). Goldens: docs/trial-goldens/chat-sysmes-317-92-0a-0c-minutes.json, chat-sysmes-317-92-0a-0c-hour.json, chat-sysmes-317-92-0a-0c-empty-branch.json."
+  },
+  "sysmes_740_7f97": {
+   "inputs": [
+    "!messagebasic 740 255 16",
+    "!messagebasic 740 0 0",
+    "!exec player:messageBasic(740, 255, 16)"
+   ],
+   "reference": "No chat line; message 740 never reaches text_in. Other !messagebasic entries (5, 6, 20, 78, 565, 600, 700, 739, 741, 800, 900) print. Entries 179, 209, 468, 509, 510, 511 also print nothing.",
+   "kuluu": "Shadenative:< $ff/$10 >",
+   "status": "no-live-reference-line",
+   "note": "Entry 740 is the only 72.DAT entry with 7F 97. The reference suppresses the message in its chat log, so no paired live reference text exists for 0x97. Unit tests cover 0x97 reading B (sysmes::tests::basic_message_740_prints_battle_parameters_in_hex and dmsg::tests::hex_and_binary_codes_emit_their_markers)."
+  },
+  "additem_936_mode1": {
+   "input": "!additem 936",
+   "reference_raw": "Obtained: Chunk of rock salt.1",
+   "kuluu": "Obtained: Chunk of rock salt.",
+   "status": "matched",
+   "note": "7F 80 mode 1 still capitalises only the first letter after the new case-mode handling; reference trailing '1' is the 7F 31 quirk."
+  }
+ }
+}

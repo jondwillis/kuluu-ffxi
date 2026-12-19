@@ -3099,10 +3099,26 @@ pub fn substitute_nums(text: String, params: &[i32]) -> String {
     let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_PADDED_NUM, &|index| {
         Some(format!("{:02}", params.get(index).copied().unwrap_or(0)))
     });
-    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_GIL, &|index| {
+    let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_GIL, &|index| {
         Some(ffxi_dat::sysmes::format_gil(i64::from(
             params.get(index).copied().unwrap_or(0),
         )))
+    });
+    let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_HEX_E, &|index| {
+        Some(ffxi_dat::dmsg::format_hex(i64::from(
+            params.get(index).copied().unwrap_or(0),
+        )))
+    });
+    let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_BINARY_E, &|index| {
+        Some(ffxi_dat::dmsg::format_binary(i64::from(
+            params.get(index).copied().unwrap_or(0),
+        )))
+    });
+    // Zone dialog carries only the event array E. The battle array B has no
+    // source in this path, so `7F 97` reads zero here; no stock zone entry
+    // uses the code (basic-message 740 is the one known use).
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_HEX_B, &|_| {
+        Some(ffxi_dat::dmsg::format_hex(0))
     })
 }
 
@@ -3571,15 +3587,16 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
             // A capitalise flag before the slot applies to the article
             // ("A drover's belt", zone 100 entry 8329; kuluu-next-yxn4.62).
             // An article at a line or sentence start is capitalised too.
-            let (prefix_len, flagged) = match out.strip_suffix(CAPITALIZE_OPEN) {
-                Some(before) => (before.len(), true),
-                None => (out.len(), false),
-            };
+            let (before, mode) = ffxi_dat::dmsg::split_case_marker(&out);
+            let prefix_len = before.len();
+            let flagged = mode != 0;
             let capitalise = flagged || at_sentence_start(&out[..prefix_len]);
             if flagged {
                 out.truncate(prefix_len);
             }
-            let article = if capitalise {
+            let article = if mode != 0 {
+                ffxi_dat::dmsg::apply_case_mode(mode, article)
+            } else if capitalise {
                 capitalize_first(article)
             } else {
                 article.to_string()
@@ -3626,11 +3643,11 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         let id = u16::try_from(*params.get(index)?).ok()?;
         Some(items.key_item_name(id).unwrap_or_default())
     });
-    substitute_param_marker(text, MARKER_ITEM, &|index| {
+    let text = substitute_param_marker(text, MARKER_ITEM, &|index| {
         let id = u16::try_from(*params.get(index)?).ok()?;
         Some(items.slot_name(id).unwrap_or_default())
-    })
-    .replace(CAPITALIZE_OPEN, "")
+    });
+    ffxi_dat::dmsg::strip_case_markers(&text)
 }
 
 /// Resolve `{AreaName:N}`: `params[N]` is a zone id and the text is its name
@@ -3783,7 +3800,7 @@ pub fn spanned_entity_names(
 
     let mut spans: Vec<Span> = Vec::new();
     let push_text = |spans: &mut Vec<Span>, text: &str| {
-        let text = text.replace(CAPITALIZE_OPEN, "");
+        let text = ffxi_dat::dmsg::strip_case_markers(text);
         let text = text.as_str();
         if text.is_empty() {
             return;
@@ -3830,19 +3847,20 @@ pub fn spanned_entity_names(
         });
 
         let before = &rest[..at];
-        let (before, capitalize) = match before.strip_suffix(CAPITALIZE_OPEN) {
-            Some(before) => (before, true),
-            None => (before, false),
-        };
+        let (before, mode) = ffxi_dat::dmsg::split_case_marker(before);
+        let capitalize = mode != 0;
         push_text(&mut spans, before);
         match resolved {
             Some((Some((article, name)), consumed)) => {
-                let name = match (article, capitalize) {
-                    (None, true) => capitalize_first(&name),
-                    _ => name,
+                let name = if mode != 0 {
+                    ffxi_dat::dmsg::apply_case_mode(mode, &name)
+                } else {
+                    name
                 };
                 if let Some(article) = article.filter(|article| !article.is_empty()) {
-                    let article = if capitalize {
+                    let article = if mode != 0 {
+                        ffxi_dat::dmsg::apply_case_mode(mode, article)
+                    } else if capitalize {
                         capitalize_first(article)
                     } else {
                         article.to_string()
@@ -3871,9 +3889,6 @@ pub fn spanned_entity_names(
     push_text(&mut spans, rest);
     spans
 }
-
-/// The capitalise flag as the decoder writes it ([`MARKER_CAPITALIZE`]).
-const CAPITALIZE_OPEN: &str = "{Capitalize}";
 
 fn capitalize_first(name: &str) -> String {
     let mut chars = name.chars();
@@ -3904,12 +3919,13 @@ fn substitute_param_marker(
         });
         match resolved {
             Some((value, consumed)) => {
-                match out.strip_suffix(CAPITALIZE_OPEN) {
-                    Some(before) => {
-                        out.truncate(before.len());
-                        out.push_str(&capitalize_first(&value));
-                    }
-                    None => out.push_str(&value),
+                let (before, mode) = ffxi_dat::dmsg::split_case_marker(&out);
+                if mode != 0 {
+                    let len = before.len();
+                    out.truncate(len);
+                    out.push_str(&ffxi_dat::dmsg::apply_case_mode(mode, &value));
+                } else {
+                    out.push_str(&value);
                 }
                 rest = &rest[consumed..];
             }
@@ -4628,6 +4644,34 @@ pub(crate) mod tests {
     fn padded_numbers_print_two_digits_and_zero_for_absent_parameters() {
         let text = "{PaddedNum:0} {PaddedNum:1} {PaddedNum:5} {Num:0}".to_string();
         assert_eq!(super::substitute_nums(text, &[3, 120]), "03 120 00 3");
+    }
+
+    /// `7F 95` and `7F 96` print the event parameter as `$` plus hex and `%`
+    /// plus binary; `7F 97` reads the battle array, which zone dialog lacks.
+    #[test]
+    fn hex_and_binary_markers_format_event_parameters() {
+        let text = "{HexE:0} {BinaryE:1} {HexE:5} {HexB:0}".to_string();
+        assert_eq!(super::substitute_nums(text, &[0x1f, 5]), "$1f %101 $0 $0");
+    }
+
+    /// Each `7F 80 <mode>` marker sets the case of the next substitution.
+    #[test]
+    fn case_mode_markers_transform_the_next_substitution() {
+        let resolve = |_: usize| Some("aLl MiXeD wOrD".to_string());
+        let cases = [
+            ("{Capitalize}{Num:0}", "ALl MiXeD wOrD"),
+            ("{CaseUpper}{Num:0}", "ALL MIXED WORD"),
+            ("{CaseLower}{Num:0}", "all mixed word"),
+            ("{CaseAlternating}{Num:0}", "AlL MiXeD WoRd"),
+            ("{Num:0}", "aLl MiXeD wOrD"),
+        ];
+        for (text, want) in cases {
+            assert_eq!(
+                substitute_param_marker(text.to_string(), MARKER_NUM, &resolve),
+                want,
+                "{text}"
+            );
+        }
     }
 
     fn accept_completion_for_test(session: &mut super::DialogSession) {

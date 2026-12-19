@@ -1387,6 +1387,22 @@
    "evidence": "docs/trial-goldens/chat-dialog-code-0e-1e-upper-jeuno-13806.json; build/implement-2660-w29/caps/line13806_ref.png and line13806_kuluu.png (implement-2660-w29 paired trial, shared server, game 30261102_0, baseline profile)",
    "reason": "Kuluu build 1130cf434 check implement-2660-w29 2026-12-19: Upper Jeuno zone 244, !messagespecial 13806 prints mode 142 'Or maybe not!' in the default colour with no stray character, matching the reference frame and golden. Before the fix 0x1E read as SetColor and swallowed 7F 31, printing 'Or maybe not!1'.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F 95 and 7F 96: hex and binary of event parameter E[0] (GM Home 7492: $1a, %11010)",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.76",
+   "identity": "november",
+   "evidence": "docs/text-expander-7f95-97-sysmes317-paired-observations-20261219.json; docs/trial-goldens/chat-zone-dialog-95-96-gm-home-7492.json"
+  },
+  {
+   "family": "chat",
+   "scenario": "System message 317: 7F 92, 0x0A and 0x0C read event array E (5 minutes, 1 hour, empty branch)",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.80",
+   "identity": "november",
+   "evidence": "docs/text-expander-7f95-97-sysmes317-paired-observations-20261219.json; docs/trial-goldens/chat-sysmes-317-92-0a-0c-minutes.json; docs/trial-goldens/chat-sysmes-317-92-0a-0c-hour.json; docs/trial-goldens/chat-sysmes-317-92-0a-0c-empty-branch.json"
   }
  ]
 }

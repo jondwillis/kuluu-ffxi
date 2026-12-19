@@ -1,0 +1,14 @@
+{
+ "name": "chat-sysmes-317-92-0a-0c-hour",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Shared trial server, sysmes 317 via !exec player:messageSystem, paired implement-2660-w31 2026-12-19. Reference chat readback prepends 'y' for mode 121; the stored value is the visible text.",
+ "recorded_at": 1797669374,
+ "ref": {
+  "chat[-1].text": "You will no longer be able to chat in this channel in 1 hour."
+ },
+ "ref_missing": []
+}

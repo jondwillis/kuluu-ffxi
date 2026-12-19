@@ -1,0 +1,14 @@
+{
+ "name": "chat-zone-dialog-95-96-gm-home-7492",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "GM Home (zone 210) entry 7492 via !messagespecial 7492 26, paired implement-2660-w31 2026-12-19. Codes 7F 95 00 and 7F 96 00 read E[0]=26. Reference chat readback appends a trailing '1' for the 7F 31 auto code (same quirk as earlier goldens); stored value is the visible text.",
+ "recorded_at": 1797669383,
+ "ref": {
+  "chat[-1].text": "New macro check.\nBase-16 (hexadecimal): $1a\nBase-2 (binary): %11010"
+ },
+ "ref_missing": []
+}

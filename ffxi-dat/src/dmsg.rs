@@ -60,9 +60,16 @@ pub(crate) const CC_AUTO: u8 = 0x7f;
 const AUTO_GENDER_CHOICE: u8 = 0x85;
 /// `0x7F 0x94 <n>`: numeric parameter `n` printed with at least two digits.
 const AUTO_PADDED_NUM: u8 = 0x94;
-/// `0x7F 0x80 <n>`: capitalise the next substituted name; see
-/// [`MARKER_CAPITALIZE`].
+/// `0x7F 0x80 <mode>`: sets the case mode (1..4) of the next substitution;
+/// see [`apply_case_mode`]. The reference stores the mode and clears it after
+/// the next substituted string.
 const AUTO_CAPITALIZE: u8 = 0x80;
+/// `0x7F 0x95 <n>`: event parameter `n` printed as `$` plus hexadecimal.
+const AUTO_HEX_E: u8 = 0x95;
+/// `0x7F 0x96 <n>`: event parameter `n` printed as `%` plus binary.
+const AUTO_BINARY_E: u8 = 0x96;
+/// `0x7F 0x97 <n>`: battle parameter `n` printed as `$` plus hexadecimal.
+const AUTO_HEX_B: u8 = 0x97;
 /// `0x7F 0x92 <n>`: the `[singular/plural]` alternative that follows is
 /// chosen by numeric parameter `n`; see [`MARKER_PLURAL`]. Zone 230 entry 63
 /// reads `within <n1> minute 7F 92 01 [/s].`.
@@ -272,6 +279,18 @@ pub const MARKER_AUTO: &str = "Auto";
 /// code opens "Obtained key item: <name>." and the item lines that start with
 /// a name; a name in mid-sentence ("a chocobo license") has no such code.
 pub const MARKER_CAPITALIZE: &str = "Capitalize";
+/// `7F 80 02`: the next substituted text is all upper case.
+pub const MARKER_CASE_UPPER: &str = "CaseUpper";
+/// `7F 80 03`: the next substituted text is all lower case.
+pub const MARKER_CASE_LOWER: &str = "CaseLower";
+/// `7F 80 04`: the next substituted text alternates case, starting upper.
+pub const MARKER_CASE_ALTERNATING: &str = "CaseAlternating";
+/// `7F 95 <n>`: event parameter `n` as `$` plus hexadecimal.
+pub const MARKER_HEX_E: &str = "HexE";
+/// `7F 96 <n>`: event parameter `n` as `%` plus binary.
+pub const MARKER_BINARY_E: &str = "BinaryE";
+/// `7F 97 <n>`: battle parameter `n` as `$` plus hexadecimal.
+pub const MARKER_HEX_B: &str = "HexB";
 /// `{ItemNumber:C}` directly before `{Item:N}`: a counted item kind (0x29,
 /// 0x2A) whose count is parameter `C`. A count other than one selects the
 /// plural log name ("You obtain 12 pickaxes!").
@@ -348,12 +367,87 @@ pub fn plain_marker(name: &str) -> String {
     format!("{{{name}}}")
 }
 
+/// A number as the reference prints `7F 95` and `7F 97`: `$` plus lower-case
+/// hexadecimal of the 32-bit parameter, with no padding (`$%x`).
+pub fn format_hex(value: i64) -> String {
+    format!("${:x}", value as u32)
+}
+
+/// A number as the reference prints `7F 96`: `%` plus binary of the 32-bit
+/// parameter, with no padding (`%` then the bits, `0` for zero).
+pub fn format_binary(value: i64) -> String {
+    format!("%{:b}", value as u32)
+}
+
+/// Apply a `7F 80 <mode>` case mode to the next substituted string. Mode 1
+/// upper-cases the first character only, 2 upper-cases all, 3 lower-cases all,
+/// and 4 alternates starting upper. Any other mode copies the text unchanged.
+pub fn apply_case_mode(mode: u8, text: &str) -> String {
+    match mode {
+        1 => {
+            let mut chars = text.chars();
+            match chars.next() {
+                Some(first) => first.to_uppercase().chain(chars).collect(),
+                None => String::new(),
+            }
+        }
+        2 => text.chars().flat_map(char::to_uppercase).collect(),
+        3 => text.chars().flat_map(char::to_lowercase).collect(),
+        4 => text
+            .chars()
+            .enumerate()
+            .flat_map(|(i, c)| {
+                if i % 2 == 0 {
+                    c.to_uppercase().collect::<Vec<_>>()
+                } else {
+                    c.to_lowercase().collect::<Vec<_>>()
+                }
+            })
+            .collect(),
+        _ => text.to_string(),
+    }
+}
+
+/// Split a trailing case marker from `text`, returning the text before it and
+/// the mode it selects. Mode 0 means no marker was present.
+pub fn split_case_marker(text: &str) -> (&str, u8) {
+    for (marker, mode) in [
+        (MARKER_CAPITALIZE, 1),
+        (MARKER_CASE_UPPER, 2),
+        (MARKER_CASE_LOWER, 3),
+        (MARKER_CASE_ALTERNATING, 4),
+    ] {
+        let open = plain_marker(marker);
+        if let Some(before) = text.strip_suffix(open.as_str()) {
+            return (before, mode);
+        }
+    }
+    (text, 0)
+}
+
+/// Remove every case marker from `text`.
+pub fn strip_case_markers(text: &str) -> String {
+    let mut out = text.to_string();
+    for marker in [
+        MARKER_CAPITALIZE,
+        MARKER_CASE_UPPER,
+        MARKER_CASE_LOWER,
+        MARKER_CASE_ALTERNATING,
+    ] {
+        out = out.replace(&plain_marker(marker), "");
+    }
+    out
+}
+
 /// The markers whose `:param` indexes the message-parameter bank a TALKNUM
 /// packet carries in `num[]`. [`MARKER_CHOCOBO_NAME`] is excluded because its
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 27] = [
+const NUM_PARAM_MARKERS: [&str; 30] = [
+    MARKER_HEX_E,
+    MARKER_BINARY_E,
+    MARKER_HEX_B,
     MARKER_EVENT_NAME,
     MARKER_NAMING_WORD,
     MARKER_MISSION_NAME,
@@ -515,6 +609,19 @@ pub fn compose_emote_line(entry: &[u8], ctx: &EmoteLineContext) -> String {
         out.push('.');
     }
     out
+}
+
+/// The `index`-th `/`-separated branch of a leading `[a/b]` run and the
+/// byte length of the whole bracketed block. An index past the last branch
+/// yields an empty branch, as the reference prints nothing there.
+pub(crate) fn select_alternative(bytes: &[u8], index: usize) -> Option<(&str, usize)> {
+    let close = bytes.iter().position(|&b| b == ALT_CLOSE)?;
+    let branch = bytes[1..close]
+        .split(|&b| b == ALT_SPLIT)
+        .nth(index)
+        .unwrap_or(&[]);
+    let text = std::str::from_utf8(branch).ok()?;
+    Some((text, close + 1))
 }
 
 /// Split a leading `[a/b]` run into its branches; returns the byte length of
@@ -931,7 +1038,25 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
             }
             CC_AUTO => match bytes.get(i + 1) {
                 Some(&AUTO_CAPITALIZE) if i + 2 < bytes.len() => {
-                    push_plain(&mut out, MARKER_CAPITALIZE);
+                    match bytes[i + 2] {
+                        1 => push_plain(&mut out, MARKER_CAPITALIZE),
+                        2 => push_plain(&mut out, MARKER_CASE_UPPER),
+                        3 => push_plain(&mut out, MARKER_CASE_LOWER),
+                        4 => push_plain(&mut out, MARKER_CASE_ALTERNATING),
+                        _ => {}
+                    }
+                    i += 2;
+                }
+                Some(&AUTO_HEX_E) if i + 2 < bytes.len() => {
+                    out.push_str(&format!("{{{MARKER_HEX_E}:{}}}", bytes[i + 2]));
+                    i += 2;
+                }
+                Some(&AUTO_BINARY_E) if i + 2 < bytes.len() => {
+                    out.push_str(&format!("{{{MARKER_BINARY_E}:{}}}", bytes[i + 2]));
+                    i += 2;
+                }
+                Some(&AUTO_HEX_B) if i + 2 < bytes.len() => {
+                    out.push_str(&format!("{{{MARKER_HEX_B}:{}}}", bytes[i + 2]));
                     i += 2;
                 }
                 Some(&AUTO_PADDED_NUM) if i + 2 < bytes.len() => {
@@ -1437,7 +1562,7 @@ mod tests {
     #[test]
     fn unmodelled_codes_exclude_prompts() {
         let gil = [b'G', b'I', b'L', b':', CC_AUTO, 0xB4, 0x00];
-        let unmodelled = [b'x', CC_AUTO, 0x97, 0x00];
+        let unmodelled = [b'x', CC_AUTO, 0x9C, 0x00];
         let prompted = [b'H', b'i', CC_AUTO, 0x31, CC_AUTO, 0x34, 9];
         let dat = StringDat::parse(&synth(&[&gil, &prompted, &unmodelled])).expect("parse");
         assert!(!dat.has_unmodelled_code(0), "7F B4 is modelled");
@@ -1454,6 +1579,62 @@ mod tests {
         let dat = StringDat::parse(&synth(&[&gil])).expect("parse");
         assert_eq!(dat.text(0).as_deref(), Some("GIL:{Gil:0}"));
         assert_eq!(dat.param_slots(0), Some(1));
+    }
+
+    /// `7F 95`/`7F 96` read the event array E and `7F 97` reads the battle
+    /// array B; each consumes its parameter byte and records the slot.
+    #[test]
+    fn hex_and_binary_codes_emit_their_markers() {
+        let entry = [
+            CC_AUTO,
+            AUTO_HEX_E,
+            0x00,
+            b' ',
+            CC_AUTO,
+            AUTO_BINARY_E,
+            0x01,
+            b' ',
+            CC_AUTO,
+            AUTO_HEX_B,
+            0x02,
+        ];
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        assert_eq!(
+            dat.text(0).as_deref(),
+            Some("{HexE:0} {BinaryE:1} {HexB:2}")
+        );
+        assert_eq!(dat.param_slots(0), Some(0b111));
+    }
+
+    /// `7F 80 <mode>` selects the case mode of the next substitution; modes
+    /// 1..4 have markers and any other mode copies through unchanged.
+    #[test]
+    fn case_modes_emit_their_markers() {
+        let cases: [(&[u8], Option<&str>); 5] = [
+            (&[0x01], Some("{Capitalize}")),
+            (&[0x02], Some("{CaseUpper}")),
+            (&[0x03], Some("{CaseLower}")),
+            (&[0x04], Some("{CaseAlternating}")),
+            (&[0x00], None),
+        ];
+        let entries: Vec<Vec<u8>> = cases
+            .iter()
+            .map(|(mode, _)| {
+                let mut e = vec![b'x', CC_AUTO, AUTO_CAPITALIZE];
+                e.extend_from_slice(mode);
+                e.push(b'y');
+                e
+            })
+            .collect();
+        let refs: Vec<&[u8]> = entries.iter().map(Vec::as_slice).collect();
+        let dat = StringDat::parse(&synth(&refs)).expect("parse");
+        for (i, (_, want)) in cases.iter().enumerate() {
+            let want = match want {
+                Some(m) => format!("x{m}y"),
+                None => "xy".to_string(),
+            };
+            assert_eq!(dat.text(i).as_deref(), Some(want.as_str()), "case {i}");
+        }
     }
 
     #[test]
