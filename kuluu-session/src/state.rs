@@ -4155,6 +4155,14 @@ pub enum AgentCommand {
         opaque_prefix: [u8; 2],
     },
 
+    /// Clear every attachment slot in one request. `attachments` holds each attachment
+    /// slot's current value, from slot 2 to slot 13.
+    RemoveAllAutomatonAttachments {
+        attachments: [u8; 12],
+        sub: bool,
+        opaque_prefix: [u8; 2],
+    },
+
     /// Edit the Blue Magic set. `selected`, `table` and `opaque_prefix` come from the
     /// received selection record being edited; `slot` and `command` follow
     /// `ExtendedJob::slot_edit`. A `slot` of `None` removes every set spell.

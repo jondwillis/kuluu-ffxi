@@ -718,6 +718,18 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
+        // The Remove All prompt hides the help bar while it is open.
+        InputMode::Menu(stack)
+            if stack
+                .active_level()
+                .is_some_and(|l| l.kind == MenuKind::Automaton)
+                && sources
+                    .automaton_screen
+                    .as_ref()
+                    .is_some_and(|screen| screen.0.prompt.is_some()) =>
+        {
+            (None, false)
+        }
         InputMode::Menu(stack) => (
             stack.active_level().map(|l| {
                 let items = l.kind == MenuKind::Items;
@@ -815,6 +827,11 @@ pub fn update_menu_help_bar(
                                 .flatten()
                             {
                                 title.to_string()
+                            } else if let Some(title) = (l.kind == MenuKind::Automaton)
+                                .then(|| sources.automaton.as_ref().and_then(|help| help.title))
+                                .flatten()
+                            {
+                                title.to_string()
                             } else if l.kind == MenuKind::Items
                                 && active_bag.0 == ffxi_proto::map::container::LOC_RECYCLEBIN
                             {
@@ -883,7 +900,7 @@ pub fn update_menu_help_bar(
                                 MenuKind::Automaton => sources
                                     .automaton
                                     .as_ref()
-                                    .map(|help| help.0.clone())
+                                    .map(|help| help.text.clone())
                                     .unwrap_or_default(),
                                 MenuKind::Items
                                     if matches!(*item_focus, ItemMenuFocus::Move { .. }) =>
@@ -1244,6 +1261,7 @@ pub struct HelpSources<'w> {
     event_map: Option<Res<'w, crate::hud::event_map_preview::EventMapPreview>>,
     key_items: Option<Res<'w, crate::hud::key_item_detail::KeyItemDescriptions>>,
     automaton: Option<Res<'w, crate::hud::automaton_equipment::AutomatonHelp>>,
+    automaton_screen: Option<Res<'w, crate::hud::automaton_equipment::AutomatonScreen>>,
     blue_spells: Option<Res<'w, crate::hud::blue_spell_editor::BlueSpellView>>,
     search_comment: Option<Res<'w, crate::hud::search_comment::SearchCommentText>>,
     status_icons: Option<Res<'w, crate::hud::status_ribbon::StatusIconCache>>,

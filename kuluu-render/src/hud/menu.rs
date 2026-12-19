@@ -945,6 +945,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
     matches!(
         kind,
         MenuKind::Equipment
+            | MenuKind::Automaton
             | MenuKind::EquipSlot(_)
             | MenuKind::EquipInventory
             | MenuKind::Items
@@ -989,6 +990,10 @@ pub struct MainMenu;
 
 #[derive(Component)]
 pub struct MainMenuTitle;
+
+/// The title row of the general menu pane.
+#[derive(Component)]
+pub struct MainMenuTitleRow;
 
 #[derive(Component)]
 pub struct MainMenuRow {
@@ -1041,7 +1046,9 @@ fn is_root_column(kind: MenuKind) -> bool {
 /// The least pane width of a menu kind. A longer label widens the pane.
 fn pane_width_for(kind: MenuKind) -> f32 {
     match kind {
-        kind if is_root_column(kind) || kind == MenuKind::EquipmentStorage => {
+        kind if is_root_column(kind)
+            || matches!(kind, MenuKind::EquipmentStorage | MenuKind::EquipmentChoice) =>
+        {
             style::space::PANEL_WIDTH.pt()
         }
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss => GRAPHICS_PANE_WIDTH,
@@ -1090,7 +1097,8 @@ impl Plugin for MainMenuPresentationPlugin {
                 (
                     update_main_menu
                         .after(refresh_dynamic_menu_rows)
-                        .before(menu_list::MenuListSet),
+                        .before(menu_list::MenuListSet)
+                        .before(crate::hud::chrome::apply_panel_chrome),
                     menu_mouse_hover_system
                         .in_set(super::menu_navigation::MenuNavigationSet::Pointer),
                     menu_mouse_click_system
@@ -1124,9 +1132,10 @@ fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
     parent
         .spawn((MainMenuPane, list, node, fill, border))
         .with_children(|pane| {
-            crate::hud::chrome::spawn_title_row(pane, |row| {
+            let title_row = crate::hud::chrome::spawn_title_row(pane, |row| {
                 style::spawn_title(row, MainMenuTitle, "");
             });
+            pane.commands().entity(title_row).insert(MainMenuTitleRow);
             menu_list::spawn_slots(pane, MAX_ENTRY_COUNT, |row, slot| {
                 row.insert((
                     MainMenuRow { slot },
@@ -2016,14 +2025,18 @@ pub(super) fn update_main_menu(
     scene: Res<crate::snapshot::SceneState>,
     target: Option<Res<crate::scene::Target>>,
     dynamic: Res<DynamicMenu>,
-    key_item_texts: Option<Res<super::key_item_detail::KeyItemDescriptions>>,
-    equip_sets: Option<Res<super::equip_set::EquipmentSets>>,
-    macro_library: Option<Res<crate::hud::macro_bar::MacroLibrary>>,
+    row_sources: MenuRowSources,
     mut menu_q: Query<&mut Node, (With<MainMenu>, Without<MainMenuPane>)>,
     mut pane_q: Query<(&mut Node, &mut MenuList), With<MainMenuPane>>,
     mut row_q: Query<&mut ProviderMenuRow>,
     mut title_q: Query<&mut Text, With<MainMenuTitle>>,
+    mut title_rules: TitleRuleVisibility,
 ) {
+    let MenuRowSources {
+        key_item_texts,
+        equip_sets,
+        macro_library,
+    } = row_sources;
     let Ok(mut node) = menu_q.single_mut() else {
         return;
     };
@@ -2075,6 +2088,8 @@ pub(super) fn update_main_menu(
 
     let key_item_texts = key_item_texts.as_deref();
     let want_title = match view.kind {
+        // The reference Master / Automaton choice box has no frame title.
+        MenuKind::EquipmentChoice => String::new(),
         MenuKind::KeyItemExamine { id } => {
             super::key_item_detail::key_item_examine_prompt(id, key_item_texts)
         }
@@ -2091,6 +2106,21 @@ pub(super) fn update_main_menu(
     for mut text in &mut title_q {
         if **text != want_title {
             (**text).clone_from(&want_title);
+        }
+    }
+    // A pane with no title draws the full-width top rule instead of the sides.
+    let full_rule = if want_title.is_empty() {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    };
+    for children in &title_rules.title_rows {
+        for child in children.iter() {
+            if let Ok(mut visibility) = title_rules.full_rules.get_mut(child) {
+                if *visibility != full_rule {
+                    *visibility = full_rule;
+                }
+            }
         }
     }
 
@@ -2192,8 +2222,11 @@ pub(super) fn update_main_menu(
                 underlined: projection.zip(provided).is_some_and(|(projection, row)| {
                     projection.presentation.underlined_row == Some(row.id)
                 }),
-                // The reference draws the root commands and the Status rows as pills.
-                pill: matches!(view.kind, MenuKind::Root | MenuKind::Status),
+                // The reference draws the root commands, Status and choice rows as pills.
+                pill: matches!(
+                    view.kind,
+                    MenuKind::Root | MenuKind::Status | MenuKind::EquipmentChoice
+                ),
                 ..MenuListRow::new(format_row_body(
                     view.kind,
                     list_idx,
@@ -2221,6 +2254,23 @@ pub(super) fn update_main_menu(
             row.selection = selection;
         }
     }
+}
+
+/// Optional resources that fill the rows of the key item, equipment set and
+/// macro book menus. Grouped so `update_main_menu` stays within Bevy's system
+/// parameter limit.
+#[derive(bevy::ecs::system::SystemParam)]
+pub(super) struct MenuRowSources<'w> {
+    key_item_texts: Option<Res<'w, super::key_item_detail::KeyItemDescriptions>>,
+    equip_sets: Option<Res<'w, super::equip_set::EquipmentSets>>,
+    macro_library: Option<Res<'w, crate::hud::macro_bar::MacroLibrary>>,
+}
+
+/// The menu pane's title row and the full-width rule it shows when untitled.
+#[derive(bevy::ecs::system::SystemParam)]
+pub(super) struct TitleRuleVisibility<'w, 's> {
+    title_rows: Query<'w, 's, &'static Children, With<MainMenuTitleRow>>,
+    full_rules: Query<'w, 's, &'static mut Visibility, With<crate::hud::chrome::TitleRuleFull>>,
 }
 
 /// The pane title, with a `1/2` page marker appended for the Root Command
@@ -3918,6 +3968,16 @@ mod tests {
         assert_eq!(root_child_kind("Config"), Some(MenuKind::ConfigCategories));
         assert!(static_entries(MenuKind::Controls).contains(&"Standard"));
         assert_eq!(pane_width_for(MenuKind::Config), GRAPHICS_PANE_WIDTH);
+    }
+
+    #[test]
+    fn automaton_choice_and_screen_use_the_bespoke_layout() {
+        assert!(renders_bespoke_screen(MenuKind::Automaton));
+        assert!(!renders_bespoke_screen(MenuKind::EquipmentChoice));
+        assert_eq!(
+            pane_width_for(MenuKind::EquipmentChoice),
+            style::space::PANEL_WIDTH.pt()
+        );
     }
 
     #[test]

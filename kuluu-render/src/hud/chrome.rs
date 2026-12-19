@@ -299,12 +299,18 @@ pub struct TitleRule {
     to: f32,
 }
 
+/// The full-width top rule of a [`TitleRow`]. A panel with no title shows it
+/// instead of the two sides, so the rule has no gap at the centre.
+#[derive(Component)]
+pub struct TitleRuleFull;
+
 /// Spawns a [`TitleRow`] in a panel that has [`PanelChrome`]. `title` spawns
-/// the title text, for example with `style::spawn_title`.
+/// the title text, for example with `style::spawn_title`. Returns the row
+/// entity so a panel can tag it.
 pub fn spawn_title_row(
     panel: &mut ChildSpawnerCommands,
     title: impl FnOnce(&mut ChildSpawnerCommands),
-) {
+) -> Entity {
     // Each side is clear at both ends and solid between `from` and `to`
     // percent of its length. The outer end has the longer fade.
     let side = |margin: UiRect, from: f32, to: f32| {
@@ -337,10 +343,24 @@ pub fn spawn_title_row(
             },
         ))
         .with_children(|row| {
+            row.spawn((
+                TitleRuleFull,
+                Visibility::Hidden,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: px(0),
+                    right: px(0),
+                    top: px(0),
+                    height: pt(RULE_HEIGHT),
+                    ..default()
+                },
+                rule(TOP_RULE),
+            ));
             row.spawn(side(UiRect::right(gap), 35.0, 88.0));
             title(row);
             row.spawn(side(UiRect::left(gap), 12.0, 65.0));
-        });
+        })
+        .id()
 }
 
 /// Reference scanline period in UI pixels: two bright rows, two dark rows.
@@ -464,6 +484,7 @@ pub fn apply_panel_chrome(
     layers: Query<(), With<ChromeLayer>>,
     title_rows: Query<&Children, With<TitleRow>>,
     title_rules: Query<&TitleRule>,
+    title_full: Query<(), With<TitleRuleFull>>,
 ) {
     let help_visible = help.iter().any(|node| node.display != Display::None);
     let kind = pattern.map(|p| p.kind).unwrap_or_default();
@@ -489,6 +510,13 @@ pub fn apply_panel_chrome(
                     });
             }
             for rule in title_rows.get(*child).into_iter().flatten() {
+                // The panel's own title text decides whether the full rule shows.
+                if title_full.contains(*rule) {
+                    if want == ChromeState::Bare {
+                        commands.entity(*rule).insert(Visibility::Hidden);
+                    }
+                    continue;
+                }
                 if let Ok(side) = title_rules.get(*rule) {
                     titled = true;
                     let color = kind.rule_colour().unwrap_or(TOP_RULE);
@@ -777,7 +805,7 @@ mod tests {
             .with_children(|panel| {
                 spawn_title_row(panel, |row| {
                     row.spawn(Text::new("Solo"));
-                })
+                });
             })
             .id()
     }
@@ -807,11 +835,23 @@ mod tests {
             .query_filtered::<&Children, With<TitleRow>>()
             .single(world)
             .unwrap();
-        let order: Vec<bool> = row
+        let order: Vec<&str> = row
             .iter()
-            .map(|child| world.get::<TitleRule>(child).is_some())
+            .map(|child| {
+                if world.get::<TitleRuleFull>(child).is_some() {
+                    "full"
+                } else if world.get::<TitleRule>(child).is_some() {
+                    "rule"
+                } else {
+                    "title"
+                }
+            })
             .collect();
-        assert_eq!(order, [true, false, true], "rule, title, rule");
+        assert_eq!(
+            order,
+            ["full", "rule", "title", "rule"],
+            "full rule, rule, title, rule"
+        );
     }
 
     #[test]
@@ -873,7 +913,9 @@ mod tests {
         app.world_mut()
             .commands()
             .entity(net)
-            .with_children(|panel| spawn_title_row(panel, |_| {}));
+            .with_children(|panel| {
+                spawn_title_row(panel, |_| {});
+            });
         let title = |app: &mut App| {
             let world = app.world_mut();
             *world
