@@ -3732,7 +3732,7 @@ mod placement_transform_tests {
 }
 
 #[cfg(test)]
-pub(crate) mod ground_tests {
+pub mod ground_tests {
     use super::*;
 
     fn floor_at(h: f32) -> ([Vec3; 4], [u32; 6]) {
@@ -3894,7 +3894,7 @@ pub(crate) mod ground_tests {
 
     /// One up-facing slab whose footprint is centred on `centre_xz`, so two
     /// blocks can floor columns that do not overlap.
-    pub(crate) fn slab_block_at(centre_xz: Vec2, y: f32) -> MzbCollisionBlock {
+    pub fn slab_block_at(centre_xz: Vec2, y: f32) -> MzbCollisionBlock {
         let mut block = slab_block(&[(y, Vec3::Y)]);
         for p in &mut block.positions {
             p.x += centre_xz.x;

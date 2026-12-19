@@ -4,12 +4,14 @@ use bevy::camera::{ClearColorConfig, RenderTarget};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 
-use crate::components::InGameEntity;
+use crate::components::{InGameEntity, IsSelf};
 use crate::dat_mzb::{LoadMzbInFlight, MzbCollisionGeometry, ZONE_SLOT_MAIN};
 use crate::ffxi_zone_material::ZoneGlobalLighting;
+use crate::map_state::{
+    MinimapAabb, MinimapState, SelfFloorMapNumber, SelfFloorMapNumberSet, MINIMAP_TEX_SIZE,
+};
 use crate::snapshot::SceneState;
 
-use super::{MinimapAabb, MinimapState, MINIMAP_TEX_SIZE};
 pub use crate::map_state::MINIMAP_BAKE_LAYER;
 
 #[derive(Resource, Debug, Clone, Copy)]
@@ -34,7 +36,7 @@ const LIGHTING_REBAKE_BUCKETS: f32 = 12.0;
 
 // Only ambient + the two directional (sun/moon) terms drive the bucket; point
 // lights (braziers) flicker every frame and would thrash the re-bake trigger.
-pub(crate) fn lighting_bucket(l: &crate::skinned_ffxi_material::FfxiLightingUniform) -> u64 {
+pub fn lighting_bucket(l: &crate::skinned_ffxi_material::FfxiLightingUniform) -> u64 {
     let q = |x: f32| (x.clamp(0.0, 4.0) * LIGHTING_REBAKE_BUCKETS).round() as u64;
     let mut sig = 0u64;
     for v in [l.ambient, l.dir0_color, l.dir1_color] {
@@ -67,6 +69,9 @@ const BAKE_MIN_WARMUP_FRAMES: u8 = 4;
 #[derive(Component)]
 pub struct MinimapBakeCamera;
 
+/// The lit top-down map backend: an offscreen camera bakes the zone geometry into
+/// [`MinimapState::topdown_image`]. `MapPlugins` alone no longer bakes; the viewer
+/// composition adds this plugin after `MapDataPlugin`.
 pub struct TopdownBackendPlugin;
 
 impl Plugin for TopdownBackendPlugin {
@@ -83,6 +88,50 @@ impl Plugin for TopdownBackendPlugin {
                     .chain(),
             );
     }
+}
+
+/// Writes [`SelfFloorMapNumber`] from the zone collision under the player. The
+/// baseline map selection reads it, so this stays enabled when the top-down
+/// backend is omitted.
+pub struct SelfFloorMapPlugin;
+
+impl Plugin for SelfFloorMapPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SelfFloorMapNumber>().add_systems(
+            Update,
+            update_self_floor_map_number
+                .in_set(SelfFloorMapNumberSet)
+                .after(crate::schedule_sets::ActorPresentationSet::Camera),
+        );
+    }
+}
+
+/// Re-queries the collision map number whenever the zone, the player's position
+/// or the loaded collision changes. The camera set runs after the self pose
+/// settles, so the feet are this frame's.
+pub fn update_self_floor_map_number(
+    scene_state: Res<SceneState>,
+    collision: Option<Res<MzbCollisionGeometry>>,
+    self_q: Query<&Transform, With<IsSelf>>,
+    mut floor: ResMut<SelfFloorMapNumber>,
+    mut evaluated: Local<Option<(u16, Vec3)>>,
+) {
+    let Some(zone) = scene_state.snapshot.zone_id.filter(|&z| z != 0) else {
+        *evaluated = None;
+        return;
+    };
+    let feet = self_q.single().map_or_else(
+        |_| crate::coords::ffxi_to_bevy(scene_state.snapshot.self_pos.pos),
+        |tf| tf.translation,
+    );
+    let collision_changed = collision.as_ref().is_some_and(|c| c.is_changed());
+    if *evaluated == Some((zone, feet)) && !collision_changed {
+        return;
+    }
+    *evaluated = Some((zone, feet));
+    floor.set_if_neq(SelfFloorMapNumber(
+        collision.map_or(0, |c| c.map_number_at(feet)),
+    ));
 }
 
 pub fn bake_topdown_on_zone_or_policy_change(
@@ -225,7 +274,7 @@ pub fn despawn_bake_camera(mut stage: ResMut<BakeStage>, mut commands: Commands)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) struct WorldAabb3 {
+pub struct WorldAabb3 {
     pub min_x: f32,
     pub max_x: f32,
     pub min_y: f32,
@@ -234,7 +283,7 @@ pub(crate) struct WorldAabb3 {
     pub max_z: f32,
 }
 
-pub(crate) fn compute_world_aabb(positions: &[Vec3]) -> Option<WorldAabb3> {
+pub fn compute_world_aabb(positions: &[Vec3]) -> Option<WorldAabb3> {
     let mut iter = positions.iter().copied().filter(|p| p.is_finite());
     let first = iter.next()?;
     let mut min = first;

@@ -246,7 +246,7 @@ fn viewer_presentation_for(
     match profile {
         CommandMenuProfile::Baseline => viewer
             .disable::<kuluu_render::minimap::MinimapPlugin>()
-            .disable::<kuluu_render::minimap::topdown::TopdownBackendPlugin>()
+            .disable::<kuluu_render::minimap_bake::TopdownBackendPlugin>()
             .disable::<kuluu_render::target_ring::TargetRingPlugin>()
             .disable::<kuluu_render::target_strobe::TargetHighlightPlugin>(),
         CommandMenuProfile::Enhanced => viewer,
@@ -1203,10 +1203,8 @@ mod dat_root_wiring_tests {
     fn baseline_map_uses_retail_data_without_the_minimap_widget() {
         use bevy::app::PluginGroup;
         use kuluu_render::hud::command_menu::CommandMenuProfile;
-        use kuluu_render::minimap::{
-            retail::RetailBackendPlugin, topdown::TopdownBackendPlugin, MapDataPlugin,
-            MinimapPlugin,
-        };
+        use kuluu_render::minimap::{retail::RetailBackendPlugin, MapDataPlugin, MinimapPlugin};
+        use kuluu_render::minimap_bake::TopdownBackendPlugin;
 
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
             let viewer = kuluu_render::ViewerPlugins::<super::NativeSource>::default().build();

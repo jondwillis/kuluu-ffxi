@@ -208,43 +208,12 @@ mod tests {
         assert_eq!(t.name(), Some("Tunnel Worm"));
     }
 
-    fn tracking_app(plugins: bevy::app::PluginGroupBuilder) -> App {
-        let mut app = App::new();
-        app.add_plugins(MinimalPlugins)
-            .init_resource::<SceneState>()
-            .add_plugins(plugins);
-        app
-    }
-
     fn lone_app() -> App {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<SceneState>()
             .add_plugins(WideScanTrackingPlugin);
         app
-    }
-
-    #[test]
-    fn one_plugin_owns_tracking_inside_the_map_group() {
-        let group = crate::minimap::MapPlugins.build();
-        let app = tracking_app(group);
-        assert!(app.is_plugin_added::<WideScanTrackingPlugin>());
-        assert!(app.world().contains_resource::<WideScanTracking>());
-        // Adding the group twice must not be possible; the plugin is unique.
-        assert!(WideScanTrackingPlugin.is_unique());
-    }
-
-    #[test]
-    fn omitting_the_plugin_leaves_the_map_data_and_minimap() {
-        let app = tracking_app(
-            crate::minimap::MapPlugins
-                .build()
-                .disable::<WideScanTrackingPlugin>(),
-        );
-        let world = app.world();
-        assert!(!world.contains_resource::<WideScanTracking>());
-        assert!(world.contains_resource::<crate::minimap::MinimapState>());
-        assert!(world.contains_resource::<crate::minimap::MinimapView>());
     }
 
     #[test]
@@ -280,43 +249,5 @@ mod tests {
             app.world().resource::<Seen>().0.as_deref(),
             Some("Forest Hare")
         );
-    }
-
-    #[test]
-    fn the_plugin_is_the_only_input_owner_and_a_second_provider_replaces_it() {
-        let app = lone_app();
-        assert!(app.world().contains_resource::<WideScanInputOwner>());
-
-        // A replacement provider disables the first and supplies the same contracts.
-        struct OtherProvider;
-        impl Plugin for OtherProvider {
-            fn build(&self, app: &mut App) {
-                app.init_resource::<WideScanTracking>()
-                    .init_resource::<WideScanInputOwner>();
-            }
-        }
-        let app = tracking_app(
-            crate::minimap::MapPlugins
-                .build()
-                .disable::<WideScanTrackingPlugin>()
-                .add(OtherProvider),
-        );
-        assert!(!app.is_plugin_added::<WideScanTrackingPlugin>());
-        assert!(app.is_plugin_added::<OtherProvider>());
-        assert!(app.world().contains_resource::<WideScanInputOwner>());
-        assert!(app.world().contains_resource::<WideScanTracking>());
-    }
-
-    #[test]
-    fn omitting_the_provider_removes_the_input_owner_but_keeps_map_and_clock_data() {
-        let app = tracking_app(
-            crate::minimap::MapPlugins
-                .build()
-                .disable::<WideScanTrackingPlugin>(),
-        );
-        assert!(!app.world().contains_resource::<WideScanInputOwner>());
-        assert!(app
-            .world()
-            .contains_resource::<crate::minimap::MinimapState>());
     }
 }

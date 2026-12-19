@@ -106,6 +106,7 @@
   "mesh_link": "gfx",
   "map_state": "core",
   "minimap": "windows",
+  "minimap_bake": "world",
   "model_slot_visibility": "actors",
   "mog_gardening_view": "world",
   "mog_house": "world",

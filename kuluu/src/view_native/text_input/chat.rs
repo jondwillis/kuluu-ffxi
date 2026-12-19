@@ -847,9 +847,8 @@ mod plugin_tests {
 
     #[test]
     fn text_dispatch_works_without_minimap_widget_or_topdown_backend() {
-        use kuluu_render::minimap::{
-            topdown::TopdownCullPolicy, MinimapView, MinimapVisible, MinimapZoom,
-        };
+        use kuluu_render::minimap::{MinimapView, MinimapVisible, MinimapZoom};
+        use kuluu_render::minimap_bake::TopdownCullPolicy;
         let (mut app, mut rx) = app(true);
         app.world_mut().remove_resource::<MinimapView>();
         app.world_mut().remove_resource::<MinimapVisible>();

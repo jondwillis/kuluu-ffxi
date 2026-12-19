@@ -953,3 +953,285 @@ fn hover_card_cannot_intercept_its_own_world_hover() {
         assert_eq!(card.top, pt(318.0 / scale));
     }
 }
+
+/// Map tests that compose the windows-layer map plugins with the world-layer top-down bake, floor
+/// map number and camera, as the viewer does.
+mod map_composition {
+    use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
+    use bevy::input::ButtonInput;
+    use bevy::prelude::*;
+    use ffxi_dat::main_dll::MainDll;
+
+    use crate::camera::{ChaseCamera, ViewFov};
+    use crate::hud::widescan_tracking::{
+        WideScanInputOwner, WideScanTracking, WideScanTrackingPlugin,
+    };
+    use crate::keybinds::Bindings;
+    use crate::map_state::{SelfFloorMapNumber, SelfFloorMapNumberSet};
+    use crate::minimap::input::{self, handle_minimap_zoom_input, MinimapHoverGate};
+    use crate::minimap::retail::{
+        update_current_map_cell, zone_map_to_aabb, CurrentMapCell, MapCalibration, MinimapDatRoot,
+    };
+    use crate::minimap::{
+        overlay, retail, MinimapMode, MinimapPlugin, MinimapState, MinimapView, MinimapZoom,
+        ZOOM_DEFAULT_RADIUS, ZOOM_STEP_FACTOR,
+    };
+    use crate::minimap_bake::{self, update_self_floor_map_number};
+    use crate::pointer_state::MousePointer;
+    use crate::snapshot::SceneState;
+    use crate::view_camera::CameraMode;
+
+    fn map_plugins() -> bevy::app::PluginGroupBuilder {
+        crate::viewer_map_plugins()
+    }
+
+    fn server_to_bevy(x: f32, height: f32, z: f32) -> Vec3 {
+        crate::coords::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y: z, z: height })
+    }
+
+    fn map_app(plugins: bevy::app::PluginGroupBuilder) -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<SceneState>()
+            .add_plugins(plugins);
+        app
+    }
+
+    #[test]
+    fn map_data_stands_without_the_minimap_widget() {
+        let app = map_app(map_plugins().disable::<MinimapPlugin>());
+        let world = app.world();
+        assert!(world.contains_resource::<MinimapState>());
+        assert!(world.contains_resource::<MinimapMode>());
+        assert!(world.contains_resource::<overlay::MarkerFilters>());
+        assert!(!world.contains_resource::<MinimapView>());
+        assert!(!world.contains_resource::<MinimapZoom>());
+        assert!(!world.contains_resource::<input::MinimapDrag>());
+    }
+
+    #[test]
+    fn each_map_backend_can_be_omitted() {
+        let app = map_app(map_plugins().disable::<retail::RetailBackendPlugin>());
+        assert!(!app.world().contains_resource::<retail::MapCalibration>());
+        assert!(app
+            .world()
+            .contains_resource::<minimap_bake::TopdownCullPolicy>());
+        assert!(app.world().contains_resource::<MinimapView>());
+
+        let app = map_app(map_plugins().disable::<minimap_bake::TopdownBackendPlugin>());
+        assert!(!app
+            .world()
+            .contains_resource::<minimap_bake::TopdownCullPolicy>());
+        assert!(app.world().contains_resource::<retail::MapCalibration>());
+    }
+
+    #[test]
+    fn one_plugin_owns_tracking_inside_the_map_group() {
+        let group = map_plugins();
+        let app = map_app(group);
+        assert!(app.is_plugin_added::<WideScanTrackingPlugin>());
+        assert!(app.world().contains_resource::<WideScanTracking>());
+        // Adding the group twice must not be possible; the plugin is unique.
+        assert!(WideScanTrackingPlugin.is_unique());
+    }
+
+    #[test]
+    fn omitting_the_plugin_leaves_the_map_data_and_minimap() {
+        let app = map_app(map_plugins().disable::<WideScanTrackingPlugin>());
+        let world = app.world();
+        assert!(!world.contains_resource::<WideScanTracking>());
+        assert!(world.contains_resource::<crate::minimap::MinimapState>());
+        assert!(world.contains_resource::<crate::minimap::MinimapView>());
+    }
+
+    #[test]
+    fn the_plugin_is_the_only_input_owner_and_a_second_provider_replaces_it() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<SceneState>()
+            .add_plugins(WideScanTrackingPlugin);
+        assert!(app.world().contains_resource::<WideScanInputOwner>());
+
+        // A replacement provider disables the first and supplies the same contracts.
+        struct OtherProvider;
+        impl Plugin for OtherProvider {
+            fn build(&self, app: &mut App) {
+                app.init_resource::<WideScanTracking>()
+                    .init_resource::<WideScanInputOwner>();
+            }
+        }
+        let app = map_app(
+            map_plugins()
+                .disable::<WideScanTrackingPlugin>()
+                .add(OtherProvider),
+        );
+        assert!(!app.is_plugin_added::<WideScanTrackingPlugin>());
+        assert!(app.is_plugin_added::<OtherProvider>());
+        assert!(app.world().contains_resource::<WideScanInputOwner>());
+        assert!(app.world().contains_resource::<WideScanTracking>());
+    }
+
+    #[test]
+    fn omitting_the_provider_removes_the_input_owner_but_keeps_map_and_clock_data() {
+        let app = map_app(map_plugins().disable::<WideScanTrackingPlugin>());
+        assert!(!app.world().contains_resource::<WideScanInputOwner>());
+        assert!(app
+            .world()
+            .contains_resource::<crate::minimap::MinimapState>());
+    }
+
+    #[test]
+    fn a_new_map_number_reselects_without_a_zone_change() {
+        use crate::dat_mzb::{ground_tests::slab_block_at, MzbCollisionGeometry};
+
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<SceneState>()
+            .init_resource::<MinimapDatRoot>()
+            .init_resource::<MapCalibration>()
+            .init_resource::<CurrentMapCell>()
+            .init_resource::<SelfFloorMapNumber>()
+            .add_systems(
+                Update,
+                (
+                    update_self_floor_map_number.in_set(SelfFloorMapNumberSet),
+                    update_current_map_cell.after(SelfFloorMapNumberSet),
+                ),
+            );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(200);
+        let mut block = slab_block_at(Vec2::ZERO, 0.0);
+        block.tri_map_number = vec![2; block.indices.len() / 3];
+        app.insert_resource(MzbCollisionGeometry::from_block(block));
+        app.update();
+        assert_eq!(app.world().resource::<CurrentMapCell>().map_number, 2);
+
+        let mut block = slab_block_at(Vec2::ZERO, 0.0);
+        block.tri_map_number = vec![14; block.indices.len() / 3];
+        app.insert_resource(MzbCollisionGeometry::from_block(block));
+        app.update();
+        let current = app.world().resource::<CurrentMapCell>();
+        assert_eq!((current.zone, current.map_number), (Some(200), 14));
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .x = 500.0;
+        app.update();
+        assert_eq!(
+            app.world().resource::<CurrentMapCell>().map_number,
+            0,
+            "moving off the floor re-runs the query"
+        );
+    }
+
+    /// The three points the reference labelled in survey-61fc w4, w10 and g4.
+    #[test]
+    fn real_dat_collision_selects_the_reference_sub_map() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let dll = MainDll::load(root.root()).expect("FFXiMain.dll loads");
+        let cases = [
+            (200, (-127.756, 0.0, 379.906), 2, ('G', 6)),
+            (200, (255.0, 0.0, 19.0), 14, ('K', 8)),
+            (4, (-306.0, 0.14, -413.0), 2, ('H', 7)),
+        ];
+        for (zone, (x, height, z), want_map, want_cell) in cases {
+            let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(zone).expect("zone DAT");
+            let (submeshes, instances) =
+                crate::dat_mzb::load_mzb_placed(&root, file_id, None).expect("MZB loads");
+            let geom = crate::dat_mzb::MzbCollisionGeometry::from_block(
+                crate::dat_mzb::build_collision_geometry(&submeshes, &instances, Some(file_id)),
+            );
+            let feet = server_to_bevy(x, height, z);
+            let rows = dll.zone_maps(zone);
+            let containing = rows
+                .iter()
+                .filter(|rec| {
+                    zone_map_to_aabb(rec)
+                        .world_to_uv_or_offscreen(feet)
+                        .is_some()
+                })
+                .count();
+            assert!(containing > 1, "zone {zone}: the boxes overlap here");
+            let map_number = geom.map_number_at(feet);
+            let got = CurrentMapCell::select(zone, map_number, &rows, feet);
+            assert_eq!(
+                (got.map_number, got.cell),
+                (want_map, Some(want_cell)),
+                "zone {zone} at ({x}, {height}, {z})"
+            );
+        }
+        // The reference printed a cell in these zones (see the test above), so
+        // the key-item gate must not blank them.
+        for zone in [230, 111, 245] {
+            assert!(
+                dll.zone_maps(zone).iter().all(|rec| rec.key_item.is_some()),
+                "zone {zone}"
+            );
+        }
+    }
+
+    /// A wheel the minimap claims stays out of both camera channels: the chase rig's distance and
+    /// the view zoom's projection focal.
+    #[test]
+    fn hovered_scroll_steals_the_wheel_from_the_cameras_zoom() {
+        let mut hover_gate = MinimapHoverGate::default();
+        hover_gate.hovered = true;
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_message::<MouseWheel>()
+            .init_resource::<MinimapState>()
+            .init_resource::<MinimapMode>()
+            .init_resource::<MinimapView>()
+            .init_resource::<MinimapZoom>()
+            .init_resource::<Bindings>()
+            .init_resource::<crate::input_mode::InputMode>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<SceneState>()
+            .init_resource::<ChaseCamera>()
+            .init_resource::<ViewFov>()
+            .insert_resource(hover_gate)
+            .insert_resource(MousePointer {
+                wheel: 5.0,
+                ..Default::default()
+            });
+        app.insert_resource(CameraMode::Chase);
+        let initial = app.world().resource::<ChaseCamera>().distance;
+        app.add_systems(
+            Update,
+            (handle_minimap_zoom_input, crate::mouse::mouse_camera_system).chain(),
+        );
+        app.world_mut().write_message(MouseWheel {
+            phase: bevy::input::touch::TouchPhase::Moved,
+            unit: MouseScrollUnit::Line,
+            x: 0.0,
+            y: 5.0,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+
+        assert_eq!(
+            app.world().resource::<ChaseCamera>().distance,
+            initial,
+            "scrolling over the minimap must not move the chase camera"
+        );
+        let rest_focal = ViewFov::default().focal_length;
+        assert_eq!(
+            app.world().resource::<ViewFov>().focal_length,
+            rest_focal,
+            "the claimed wheel must leave the view zoom alone too"
+        );
+        assert_eq!(
+            app.world().resource::<MinimapZoom>().radius_yalms,
+            Some(ZOOM_DEFAULT_RADIUS / ZOOM_STEP_FACTOR),
+            "the same scroll should have zoomed the minimap instead"
+        );
+    }
+}
