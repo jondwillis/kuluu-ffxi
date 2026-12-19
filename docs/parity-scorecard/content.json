@@ -2055,11 +2055,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.18",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the hourglass box (28:54 shortly after entry, 27:44 later). Kuluu shows only the battlefield status icon, no box. Fallback T14 not used: the reference box comes from the server clock without it.",
+   "evidence": "docs/trove-time-limit-box-kuluu-check-w26-20261219.json (implement-08ef-w26 2026-12-19, Kuluu-only against the stored w8 reference half); reference docs/lock-bundle-4y3c-paired-observations-w8-20261204.json",
+   "reason_class": null,
+   "reason": "Kuluu check 2026-12-19: hourglass box at the upper left, m:ss counting down from 30:00 (29:30 about 30 s after entry, 28:22 a minute later), as the reference 28:54 and 27:44.",
    "identity": "november"
   },
   {
