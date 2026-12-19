@@ -2474,11 +2474,11 @@
   {
    "family": "config",
    "scenario": "Config > Font Colors > Chat: Tell default editor levels",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-4q4j",
-   "evidence": "docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json (survey-67d9-p73; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD 1c9ffe2d, minimal-ui chat-keep-visible; chars Surveythrr 13 / Surveythrn 14, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "After Default > Yes on the reference, its Tell editor reads 40,16,40 (bytes 160,64,160), so that is the reference default. Kuluu opens at 30,13,30 (120,52,120). Say reads 32,32,32 on both. Fix: set the Kuluu Tell default to 40,16,40 as part of the whole Chat defaults table (kuluu-next-4q4j).",
+   "evidence": "docs/font-color-defaults-live-survey-w49-20261219.json (paired xi-trial jwref1102/jwnat1102, reference pin 4cb22de baseline game 30261102_0 control port 54371, Kuluu worktree build 723b43702 baseline menu profile key-drive 58754, Shadecheck 7 / Shadenative 8, West Ronfaure 100, 2026-12-19)",
+   "reason_class": null,
+   "reason": "After Default > Yes on both clients, the Tell editor read back 40,16,40 (bytes 160,64,160) on the reference and on Kuluu. The Kuluu Chat defaults table now stores the reference levels, and the unit test pins the drawn channel colour to 8 x level.",
    "identity": "november"
   },
   {
@@ -2504,12 +2504,12 @@
   {
    "family": "config",
    "identity": "november",
-   "evidence": "docs/font-colors-survey-131d-w88-20261205.json (survey-131d-w88; reference pin 4cb22de baseline, game 30261102_0; Kuluu build sha256 5ca34862e11b, minimal-ui; chars Shadecheck 7 / Shadenative 8, xi-trial); captures build/survey-131d-w88/cap2",
+   "evidence": "docs/font-color-defaults-live-survey-w49-20261219.json (paired xi-trial jwref1102/jwnat1102, reference pin 4cb22de baseline game 30261102_0 control port 54371, Kuluu worktree build 723b43702 baseline menu profile key-drive 58754, Shadecheck 7 / Shadenative 8, West Ronfaure 100, 2026-12-19)",
    "scenario": "Config > Font Colors > Chat: default editor levels of the Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Emotes and Message rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-4q4j",
-   "reason_class": "needs-fix",
-   "reason": "After Default on both, the reference reads Party 8,48,40, Linkshell 20,63,24, Linkshell 2 0,51,0, Assist J 0,20,63, Assist E 0,28,63, Unity 63,43,15, Emotes 24,20,40, Message 40,52,52. Kuluu reads 12,32,32, 25,32,32, 3,32,9, 4,21,32, 4,28,32, 32,32,17, 26,22,32, 32,32,32. Say and NPC match (32,32,32). Fix: replace the Kuluu Chat defaults table with the reference values (kuluu-next-4q4j, scope widened there). Re-read 2026-12-05 (survey-67d9-p73, Kuluu build 430100a3e6d8): reference values repeat exactly. Kuluu reads Party 16,21,32, Linkshell 13,30,16, Linkshell 2 18,29,18, Assist J 18,21,32, Assist E 18,21,32, Unity 32,32,17, Emotes 29,29,30, Message 32,32,32 (these differ from the w88 build; every row but Say and NPC still differs). Evidence docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json"
+   "reason_class": null,
+   "reason": "After Default > Yes on both clients, all 13 Chat rows read back identical levels on reference and Kuluu: Party 8,48,40; Linkshell 20,63,24; Linkshell 2 0,51,0; Assist J 0,20,63; Assist E 0,28,63; Unity 63,43,15; Emotes 24,20,40; Message 40,52,52; Say and NPC 32,32,32; Shout 40,20,16; Yell 40,16,12; Tell 40,16,40. Kuluu stores these levels in CHAT_ROWS and draws each channel as 8 x level clamped to 255. Received-line colour capture after the change was not re-run because the permission system denied the relaunch; the unit test pins the default channel colours to the same 8 x level rule as the matched line-colour rows."
   },
   {
    "family": "config",
