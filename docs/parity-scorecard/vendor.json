@@ -379,12 +379,11 @@
   {
    "family": "vendor",
    "scenario": "Sparks exchange item list: lower-left query window with item detail card",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.10",
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json case sparks; artifacts/survey-8409-j/cases/rol-items",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case sparks; artifacts/survey-8409-j/cases/rol-items; frames build/implement-08ef-w8/sp2.png (1000 sparks, memorandoll key item, Rolandienne > Items). Stored reference frames artifacts/survey-8409-j/cases/rol-items were not on this host; scored against the recorded observation text",
    "identity": "november",
-   "reason": "Reference lists the items in the lower-left query window with the item detail card; Kuluu uses a centered titled panel without the card. Retrial 2026-12-18 implement-08ef-w4: not re-run, needs a Rolandienne exchange fixture (sparks 1000, memorandoll key item); no fixture registered.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu shows the lower-left window 'Exchange up to 100000 Spa. (Sparks: 1000)' with green item names, pointer, scroll bar, and the item detail card above it, matching the recorded reference description. Kuluu re-trial 2026-12-19 implement-08ef-w8: main e15e09714, build/implement-08ef-w8/kuluu sha256 299558ac4ece, Mac mini local synthetic slot 0, baseline, character Surveythrn, zone 230 (Mac mini host JonathaMini8044)."
   },
   {
    "family": "vendor",

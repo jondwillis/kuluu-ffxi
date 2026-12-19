@@ -237,12 +237,11 @@
   {
    "family": "content",
    "scenario": "Login Campaign: prize list and item preview (10-pt. items)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.10",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/gm13.png gm14-crop.png gm15.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/gm13.png gm14-crop.png gm15.png; frames build/implement-08ef-w8/lc1-lc3.png (event overlay login-campaign-greeter-806)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu uses a centred panel without the item preview box and prints 'Beastmens Seal' instead of the green log name 'Beastmen's seal'."
+   "reason": "Kuluu shows the lower-left 3-row prize window titled '10-pt. items (500 pts.):' with green names, pointer, scroll bar, 'Beastmen's seal' with its apostrophe, and the item preview card above it; the purchase line 'Beastmen's seal costs 10 points. Purchase this prize, kupo?' shows a green name, matching gm14-crop.png. Kuluu re-trial 2026-12-19 implement-08ef-w8: main e15e09714, build/implement-08ef-w8/kuluu sha256 299558ac4ece, Mac mini local synthetic slot 0, baseline, character Surveythrn, zone 230 (Mac mini host JonathaMini8044)."
   },
   {
    "family": "content",
@@ -420,12 +419,11 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: 'Operate furnace' action/skill list window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.10",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so1.png artifacts/parity-survey-61fc/w16/pairs/so1-crop.png",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so1.png artifacts/parity-survey-61fc/w16/pairs/so1-crop.png; frames build/implement-08ef-w8/sy0-sy6.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference uses the lower-left three-row scrolling window; Kuluu opens a centred tall panel titled 'Synergy Furnace'. Rows match."
+   "reason": "Kuluu shows 'Select an action/skill.' as the lower-left 3-row scrolling window with pointer and scroll bar, rows Lv.0: Thwack furnace. / Operate pressure handle. / Operate safety lever., matching so1-crop.png. Kuluu re-trial 2026-12-19 implement-08ef-w8: main e15e09714, build/implement-08ef-w8/kuluu sha256 299558ac4ece, Mac mini local synthetic slot 0 with XI_MAIN_ENABLE_SYNERGY=1 (settings overlay synergy-enable-settings), baseline, Surveythrn, furnace 17739943 in zone 235."
   },
   {
    "family": "content",
