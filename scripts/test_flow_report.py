@@ -456,6 +456,22 @@ class Buckets(unittest.TestCase):
         cell = state['buckets']['2026-12-10']['deep']
         self.assertEqual((cell['workers'], cell['turns']), (1, 1))
 
+    def test_a_no_build_worker_fills_its_own_cell_and_is_flagged_when_it_compiles(self):
+        state = {}
+        entry = self.worker(state, 's1', 'agent-n', '[standard] no-build: repair Bead abcd.1',
+                            [claude_line('n1', '2026-12-10T20:00:00Z', (1, 0, 10, 1))])
+        self.worker(state, 's1', 'agent-b', '[standard] build abcd.2', [claude_line('b1', '2026-12-10T20:00:00Z', (1, 0, 10, 1))])
+        cells = state['buckets']['2026-12-10']
+        self.assertTrue(entry['nobuild'])
+        self.assertEqual((cells['standard']['workers'], cells['no-build']['workers']), (2, 1))
+        at = 1796933100.0  # 2026-12-10T20:05:00Z
+        actors = {'n': {'actor': 'implement-1-w1'}, 'b': {'actor': 'implement-1-w2'}}
+        with tempfile.TemporaryDirectory() as folder:
+            rows = [{'at': at, 'actor': 'implement-1-w1', 'waited_s': 60, 'ran_s': 120}, {'at': at, 'actor': 'implement-1-w2', 'ran_s': 9}]
+            Path(folder, 'build-times.jsonl').write_text(''.join(json.dumps(row) + '\n' for row in rows))
+            found = flow_report.no_build_compilations(state, flow_report.local_day(at), folder, actors)
+        self.assertEqual(found, {'implement-1-w1': [1, 180.0]})
+
     def test_a_commit_or_close_counts_only_when_its_result_succeeds(self):
         state = {}
         lines = [claude_line('c1', '2026-12-10T20:00:00Z', (1, 0, 10, 1), command='git commit -q -m x'),
