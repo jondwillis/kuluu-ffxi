@@ -1827,22 +1827,21 @@
   {
    "family": "combat",
    "identity": "november",
-   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04",
+   "evidence": "docs/motion-finish-dispatch-live-check-implement-e595-w8-20261219.json (Kuluu commit 7cc493b20, synthetic provider local slot 0, implement-e595-w8 2026-12-19) | reference half docs/motion-trace-paired-observations-20261204-w33.json",
    "scenario": "Motion stage loop count above 1: own-character cmd_no 3 animation 271 (ma0 clips, loop limit 2)",
    "status": "different",
-   "bead": "kuluu-next-nxel",
+   "bead": "kuluu-next-ptu4.31",
    "reason_class": "needs-fix",
-   "reason": "Reference plays ma00/ma01 with loop limit 2 and finishes after 2 loops; Kuluu receives the 0x028 and plays idl0/idl1/idl2 only."
+   "reason": "Reference plays ma00/ma01 with loop limit 2, loops at +0.44 and +0.86 s, finish after 2 loops. Kuluu now loads file 61562 and starts ma00/ma01 with loop limit 2 at natural length (1.32 s per loop) and goes idle after 1 completed loop."
   },
   {
    "family": "combat",
    "identity": "november",
-   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04",
+   "evidence": "docs/motion-finish-dispatch-live-check-implement-e595-w8-20261219.json (Kuluu commit 7cc493b20, synthetic provider local slot 0, implement-e595-w8 2026-12-19) | reference half docs/motion-trace-paired-observations-20261204-w33.json",
    "scenario": "Motion stage ROM/192/98.DAT main: Elvaan male cmd_no 14 animation 20 (e20 then e22, 1 loop each)",
-   "status": "different",
-   "bead": "kuluu-next-nxel",
-   "reason_class": "needs-fix",
-   "reason": "Reference plays e200/e201 then e220/e221, each whole with loop limit 1 (one loop, not unlimited); Kuluu plays idl0/idl1/idl2 only."
+   "status": "matched",
+   "bead": null,
+   "reason": "Both play e200/e201 then e220/e221, each whole with loop limit 1 and 1 loop completed, then idle. Loop timing differs (Kuluu e200 0.49 s vs 1.03 s); tracked under kuluu-next-ptu4.31."
   },
   {
    "family": "combat",
