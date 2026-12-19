@@ -65,9 +65,9 @@ Verification is `source` when the formula comes from LSB `73e01519` in `build/ls
 
 ## Client clock
 
-Unverified: whether a running client re-reads the Vana'diel clock after `!addtime`.
-Check: send `!addtime` on a local server, then compare sky lighting on both clients at the same pose.
-If a client does not follow, send the line before login, or re-zone with `!pos` and send it again.
+A running client does not follow a backward `!addtime` jump (implement-08ef-w18, 2026-12-19). One run showed 20:00 on screen at server 16:51.
+Re-zone both clients after every jump, then check that both clocks agree before you capture.
+`!pos x y z zone` takes a zone id as its fourth argument, not a rotation. Set rotation with `!exec player:setPos(x,y,z,rot)`.
 Fixture notes say to set the clock again after each `!zone` or `!pos`. Do the same.
 
 ## Sources
