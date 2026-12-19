@@ -76,7 +76,8 @@
     {"date": "2026-12-18", "change": "The hourly worktree prune also removes equivalent-patch worktrees and retires clean unmerged worktrees idle for 7 days, keeping their branches (claim_reap.py --retire-unmerged-after)."},
     {"date": "2026-12-18", "change": "build-times.jsonl records why the source guard invalidated fingerprints (guard.cause: none, no-receipt, package, global with areas, layout). Measured on the MacBook: a guard invalidation of every local crate costs about 5 min for kuluu-render tests; a one-line edit costs about 20 s. No build behaviour changed."},
     {"date": "2026-12-18", "change": "cargo.py skips its storage sweep when the checkout had one in the last 10 minutes, unless free space is under the minimum and a sweep can help (storage_hygiene.sweep_due). A no-change build on the MacBook went from 38 s to 4 s. The hourly background sweep is unchanged."},
-    {"date": "2026-12-18", "change": "scripts/goal adds the hybrid profile (main and deep workers on native Claude Opus; light, standard, and frontier aliases on Nexus Auto) and -m/--main to override the main model; a main alias whose slot is pinned resolves to its native Claude model id"}
+    {"date": "2026-12-18", "change": "scripts/goal adds the hybrid profile (main on native Claude Opus; every tier alias on Nexus Auto) and -m/--main to override the main model; a main alias whose slot is pinned resolves to its native Claude model id"},
+    {"date": "2026-12-18", "change": "scripts/goal refuses a stray argument before --; it reached Claude Code as the first prompt. 'goal implement -p hybrid -r frontier=native deep=native' started a session on the prompt 'deep=native', which then changed the hybrid profile default"}
   ],
   "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
