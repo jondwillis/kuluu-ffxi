@@ -12,6 +12,7 @@ The repository is public, so every push publishes. Publishing:
 
 It never force-pushes and never stashes. A merge that would conflict, or touch uncommitted files,
 stops before it changes the tree, so concurrent sessions keep their working files.
+A conflict only in scorecard shards merges row by row (scripts/scorecard_store.py), unless both sides changed one row.
 
   python3 scripts/hub_push.py           fetch, merge, scan, push
   python3 scripts/hub_push.py --check   fetch and scan only
@@ -32,6 +33,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ci_gate  # noqa: E402
 import rust_format  # noqa: E402
+import scorecard_store  # noqa: E402
 
 REMOTE, HUB, LOCAL = "origin", "kuluu-main", "main"
 HUB_REF = f"{REMOTE}/{HUB}"
@@ -139,6 +141,9 @@ def integrate():
     if is_ancestor(HUB_REF, "HEAD"):
         return
     clashes = conflicts(HUB_REF)
+    if clashes and all(path.startswith(scorecard_store.SHARD_DIR + "/") for path in clashes):
+        join_scorecard_rows(clashes)
+        return
     if clashes:
         sys.exit(f"merging {HUB_REF} would conflict; resolve by hand:\n  " + "\n  ".join(clashes))
     fast = is_ancestor("HEAD", HUB_REF)
@@ -151,6 +156,28 @@ def integrate():
         sys.exit(f"merging {HUB_REF} failed; commit or move the files it names:\n"
                  f"{merged.stderr.strip() or merged.stdout.strip()}")
     print(f"{'fast-forwarded' if fast else 'merged'} {LOCAL} to include {HUB_REF}")
+
+
+def join_scorecard_rows(clashes):
+    """Merge the hub when only scorecard shards conflict, joining their rows by scenario.
+
+    Both hosts often add rows to the same shard. A row that both sides changed still stops the merge,
+    because a person must compare the two versions.
+    """
+    merged = git("merge", "--no-edit", "-q", HUB_REF, check=False)
+    if git("rev-parse", "-q", "--verify", "MERGE_HEAD", check=False).returncode:
+        sys.exit(f"merging {HUB_REF} failed; commit or move the files it names:\n"
+                 f"{merged.stderr.strip() or merged.stdout.strip()}")
+    top = Path(git("rev-parse", "--show-toplevel").stdout.strip())
+    _, both = scorecard_store.resolve_merge(root=top)
+    if both:
+        git("merge", "--abort", check=False)
+        sys.exit(f"merging {HUB_REF} would change scorecard rows that both sides changed:\n  "
+                 + "\n  ".join(f"[{family}] {scenario}" for family, scenario in both)
+                 + "\nmerge by hand, then run `python3 scripts/scorecard_store.py merge --take ours` or `--take theirs`")
+    git("add", "--", scorecard_store.SHARD_DIR)
+    git("commit", "--no-edit", "-q")
+    print(f"merged {LOCAL} to include {HUB_REF}; joined scorecard rows in " + ", ".join(clashes))
 
 
 def hub_moved(stderr):

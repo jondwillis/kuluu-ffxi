@@ -79,7 +79,8 @@
     {"date": "2026-12-18", "change": "scripts/goal adds the hybrid profile (main on native Claude Opus; every tier alias on Nexus Auto) and -m/--main to override the main model; a main alias whose slot is pinned resolves to its native Claude model id"},
     {"date": "2026-12-18", "change": "scripts/goal refuses a stray argument before --; it reached Claude Code as the first prompt. 'goal implement -p hybrid -r frontier=native deep=native' started a session on the prompt 'deep=native', which then changed the hybrid profile default"},
     {"date": "2026-12-19", "change": "scripts/scorecard_store.py merge resolves a conflicted Git merge of the scorecard shards by (family, scenario) rows; bead-cycle Implement step 6 names it. A worker save that repartitioned the world-render shards had conflicted at coordinator merge"},
-    {"date": "2026-12-19", "change": "flow_report.peer_dirs reads the ssh copies in build/flow/peers/ only while a configured peer folder is unreadable; a stale copy beside the mounted mini folder had counted the mini's friction notes and launch records twice"}
+    {"date": "2026-12-19", "change": "flow_report.peer_dirs reads the ssh copies in build/flow/peers/ only while a configured peer folder is unreadable; a stale copy beside the mounted mini folder had counted the mini's friction notes and launch records twice"},
+    {"date": "2026-12-19", "change": "hub_push.py --sync and publish merge a hub conflict that touches only scorecard shards row by row through scorecard_store.resolve_merge; a row both sides changed still stops the merge"}
   ],
   "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
