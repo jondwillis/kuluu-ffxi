@@ -1369,6 +1369,15 @@
    "reason_class": null,
    "reason": "Paired 2026-12-08 (survey-131d-w392, local LSB slot 3): muted Kuluu sender printed 'Surveyfoun(J) : kmut j one' and '(E)' on its own log; the reference receiver saw no line. Reference muted-sender control from w78 echoed the same format.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog inline kind 0x81 substitutes a quest title from the area table and drops one leading + (Nashmau 11281, quest 101 area 6)",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.52",
+   "evidence": "docs/trial-goldens/chat-quest-name-inline-0x81-nashmau-11281.json; build/implement-2660-w24/caps/line11281/pair_ref.png and pair_kuluu.png (implement-2660-w24 paired trial, shared server, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "reason": "Kuluu build a573ec7ceaa5 check implement-2660-w24 2026-12-18: Nashmau zone 53, !messagespecial 11281 1173 1 101 prints mode 142 'Right, so I'm takin' yer 1 hiraishin in exchange fer lettin' you take on “Scouting the Ashu Talif.”', matching the reference frame and golden. Quest area 6 file 55712 row 101 title '+Scouting the Ashu Talif' drops one leading +.",
+   "identity": "november"
   }
  ]
 }

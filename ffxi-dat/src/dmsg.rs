@@ -1967,6 +1967,31 @@ mod tests {
         );
     }
 
+    /// Nashmau zone 53 entry 11281 of game 30261102_0: the Maelstrom
+    /// Company line names a quest of area 6 (Aht Urhgan).
+    #[test]
+    fn installed_mercenary_line_names_its_quest() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let loc = root
+            .resolve(crate::zone_dat::string_dat_file_id(53))
+            .expect("zone 53 dialog resolves");
+        let bytes = std::fs::read(loc.path_under(&root)).expect("zone 53 dialog readable");
+        let dat = StringDat::parse(&bytes).expect("zone 53 dialog parses");
+        assert_eq!(
+            dat.text(11281).as_deref(),
+            Some(
+                "Right, so I'm takin' yer {Num:1} {ItemNumber:1}{Item:0} in exchange fer lettin' you take on \u{201c}{QuestName:2:6}.\u{201d}{Auto:49}\n"
+            )
+        );
+        assert_eq!(dat.param_slots(11281), Some(1 << 0 | 1 << 1 | 1 << 2));
+    }
+
     /// Zone dialog lines with the two-byte string code and the other date
     /// field widths (docs/sysmes-7f-b7-research-20261202.md).
     #[test]
