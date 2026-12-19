@@ -1,0 +1,39 @@
+{
+ "bead": "kuluu-next-vmkd",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, 1280x720, sound off",
+  "server": "xi-trial",
+  "character": "Shadecheck (charid 7)",
+  "date": "2026-12-18",
+  "scenario": "Bastok Markets Home Point #1 (actor 84, entity 17739860) after '!pos -342 -10 -154 235'; reference target set by scripts/reference_target.py --name 'Home Point #1'. Window cursor and length read by scripts/reference_menu.py from the query window."
+ },
+ "finding": "The reference query window length is its row-slot count, not its option count. It reads 3 for every selection window, including one with only two rows, and 4 for the Mog House exit door's destination list (docs/mog-house-exit-destinations-observations-20261215.json). The option count still bounds the cursor.",
+ "observations": [
+  {
+   "menu": "What will you do?",
+   "choices": ["Travel to another home point.", "Set this as your home point.", "Other settings.", "On second thought, never mind."],
+   "query_window_cursor": 1,
+   "query_window_length": 3,
+   "note": "Four rows in docs/home-point-menu-observations.json. Down three times shows rows 1-3 with the cursor on 'On second thought, never mind.'; the raw window reads cursor 3 and length 3. A further Down keeps the last row focused."
+  },
+  {
+   "menu": "Teleport to which region?",
+   "choices": ["On second thought, none.", "Select from favorites.", "San d'Oria.", "Next page."],
+   "query_window_cursor": 1,
+   "query_window_length": 3,
+   "note": "This character has one registered crystal in San d'Oria and no current home point."
+  },
+  {
+   "menu": "Which setting would you like?",
+   "visible_rows": 2,
+   "scroll_bar": false,
+   "choices": ["Select by region.", "Select by expansion."],
+   "query_window_cursor": 1,
+   "query_window_length": 3,
+   "note": "The dialog string's first row 'My current setting.' is masked out. The window draws two rows and no scroll bar, yet its length field stays 3."
+  }
+ ],
+ "kuluu_before": "Kuluu menu_stack reported dialog.choices.len() as length: 4 for the root menu and region list, 2 for the settings menu. Golden homepoint-choice-chord-nav-e684-w5 failed only on menu_stack.top.length (ref 3, Kuluu 4)."
+}

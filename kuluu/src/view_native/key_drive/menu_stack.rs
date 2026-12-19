@@ -113,8 +113,8 @@ fn full_log_levels(mode: &InputMode) -> Vec<serde_json::Value> {
 }
 
 /// The event choice menu that is on screen, as the reference `query` window level: the row under
-/// the cursor, its drawn label and the row count. Empty for speech frames and when no choice
-/// menu is open.
+/// the cursor, its drawn label and the row slots the window draws at once. Empty for speech frames
+/// and when no choice menu is open.
 fn event_menu_levels(mode: &InputMode, dialog: Option<&DialogState>) -> Vec<serde_json::Value> {
     let (Some(cursor), Some(dialog)) = (mode.dialog_cursor(), dialog) else {
         return Vec::new();
@@ -122,8 +122,8 @@ fn event_menu_levels(mode: &InputMode, dialog: Option<&DialogState>) -> Vec<serd
     if dialog.choices.is_empty() {
         return Vec::new();
     }
-    let length = dialog.choices.len();
-    let row = (cursor.cursor as usize).min(length - 1);
+    let length = kuluu_render::hud::event_query::visible_rows(dialog);
+    let row = (cursor.cursor as usize).min(dialog.choices.len() - 1);
     let label = drawable_text(&dialog.choices[row]).into_owned();
     vec![serde_json::json!({
         "depth": 0, "kind": "EventQuery", "title": "query", "cursor": row,
@@ -338,8 +338,42 @@ mod tests {
         assert_eq!(levels[0]["title"], "query");
         assert_eq!(levels[0]["cursor"], 1);
         assert_eq!(levels[0]["label"], "No.");
-        assert_eq!(levels[0]["length"], 2);
+        assert_eq!(levels[0]["length"], 3);
         assert_eq!(reading["top"], levels[0]);
+    }
+
+    /// The reference `query` window's `length` is its row slots, not its option count: a four-row
+    /// menu reads 3, and the exit door's destination list reads 4
+    /// (docs/event-query-window-length-observations-20261218.json).
+    #[test]
+    fn event_menu_length_is_the_window_row_slots() {
+        let dynamic = DynamicMenu::default();
+        let mode = InputMode::Dialog(kuluu_render::input_mode::DialogCursor::default());
+        let root = DialogState {
+            choices: vec![
+                "Travel to another home point.".into(),
+                "Set this as your home point.".into(),
+                "Other settings.".into(),
+                "On second thought, never mind.".into(),
+            ],
+            ..Default::default()
+        };
+        let reading = response(Some(&mode), Some(&dynamic), false, None, Some(&root));
+        assert_eq!(reading["top"]["length"], 3);
+        let exit = DialogState {
+            npc_id: kuluu_snapshot::MH_DOOR_NPC_ID,
+            prompt: Some(kuluu_snapshot::MH_EXIT_DESTINATIONS_PROMPT.into()),
+            choices: vec![
+                "A.".into(),
+                "B.".into(),
+                "C.".into(),
+                "D.".into(),
+                "E.".into(),
+            ],
+            ..Default::default()
+        };
+        let reading = response(Some(&mode), Some(&dynamic), false, None, Some(&exit));
+        assert_eq!(reading["top"]["length"], 4);
     }
 
     #[test]

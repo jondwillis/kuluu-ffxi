@@ -49,7 +49,10 @@ const QUERY_SLOTS: usize = 4;
 const EXIT_VISIBLE_ROWS: usize = 4;
 const EXIT_WINDOW_HEIGHT_PX: f32 = 108.0;
 
-fn visible_rows(dialog: &DialogState) -> usize {
+/// Row slots the reference query window draws at once: three for a selection, four for the Mog
+/// House exit door's destination list (docs/event-query-window-length-observations-20261218.json,
+/// docs/mog-house-exit-destinations-observations-20261215.json).
+pub fn visible_rows(dialog: &DialogState) -> usize {
     if dialog.is_exit_destinations() {
         EXIT_VISIBLE_ROWS
     } else {
