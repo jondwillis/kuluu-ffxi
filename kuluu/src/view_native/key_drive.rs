@@ -581,7 +581,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         StateQuery::ModelDraws => model_draws::unavailable(),
         StateQuery::TransportPose => transport_pose::unavailable(),
         StateQuery::FogRange => fog_range::unavailable(),
-        StateQuery::MenuStack => menu_stack::response(None, None, false, None),
+        StateQuery::MenuStack => menu_stack::response(None, None, false, None, None),
         StateQuery::UnityInfo => unity_info::response(None, None, None),
         StateQuery::Recasts => recasts::response(None, 0),
         StateQuery::Entities => entities::response(None),
@@ -860,7 +860,8 @@ pub fn key_drive_system(
             continue;
         }
         if let KeyMsg::ReadMenuStack(unity, reply) = msg {
-            let _ = reply.send(menu_stack::reading(mode.as_deref(), &controls, unity));
+            let d = scene.as_deref().and_then(|s| s.snapshot.dialog.as_ref());
+            let _ = reply.send(menu_stack::reading(mode.as_deref(), &controls, unity, d));
             continue;
         }
         if let KeyMsg::ReadScene(read, reply) = msg {
