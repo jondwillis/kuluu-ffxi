@@ -614,12 +614,11 @@
   {
    "family": "status",
    "scenario": "Status icon remaining-time label for long effects (Signet 6h)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6iaa",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (b5-20), ref1/effective-settings.json and pairs/c12d.png",
+   "evidence": "build/implement-2660-w51/evidence (Kuluu build 02a4616a2, !addeffect 253 1 21600, 2026-12-19; reference artifacts/parity-survey-61fc/g5/ref1/c12.png)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Signet status icon: reference draws the remaining time '6h' under the icon; Kuluu draws the icon without any time label"
+   "reason": "Kuluu now draws the italic '6h' label under the Signet icon, matching the reference '6h'; the GM-staged Signet qualification is recorded on kuluu-next-6iaa."
   },
   {
    "family": "status",
@@ -717,12 +716,11 @@
   {
    "family": "status",
    "scenario": "Status icon flashes before expiry and hides the final seconds",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.15",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "build/implement-2660-w51/evidence (Kuluu build 02a4616a2, Protect 25 s, 2026-12-19; reference artifacts/survey-8409-d/ref/d01-flash)",
    "identity": "november",
-   "reason": "Reference pulses the Protect icon from about 11.7 s after a 25 s add until removal and hides the label after 6 s remain. Kuluu has no pulse and counts 5..1.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu's Protect icon pulses with the recorded 0.72 s period from the 16-to-15 label transition (9.4 s after add) and hides the label when fewer than 6 s remain (19.5 s after add), matching the reference onset and cut-off."
   },
   {
    "family": "status",
@@ -737,22 +735,20 @@
   {
    "family": "status",
    "scenario": "Status icons overflow: icons per row before wrapping",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6iaa",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "build/implement-2660-w51/evidence (fresh Kuluu build 02a4616a2, 34 GM-added effects, 2026-12-19; reference artifacts/survey-8409-d/ref/c01-many.png)",
    "identity": "november",
-   "reason": "Reference wraps 9 icons per row; Kuluu wraps 16.",
-   "reason_class": "needs-fix"
+   "reason": "With 34 effects on the current server, Kuluu wraps 9 icons per row (rows of 9, 9, 9, 5) at x=144, pitch 26 px, matching the reference 9-per-row wrap and position within 2 px."
   },
   {
    "family": "status",
    "scenario": "Status icon label for effects without a server expiry (Blink '99h', Regen/Refresh '19m')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6iaa",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "build/implement-2660-w51/evidence (Kuluu build 02a4616a2, 2026-12-19; reference artifacts/survey-8409-d/ref/c01-many.png)",
    "identity": "november",
-   "reason": "Reference labels expiry-0 effects ('99h' under Blink, '19m' under Regen and Refresh); Kuluu shows no label.",
-   "reason_class": "needs-fix"
+   "reason": "The reference clamps the overflowed first timestamp to '99h' and prints floor-minute labels ('19m') under the rest; Kuluu now prints '99h' under the first icon and minute labels ('19m'/'18m') under the rest, in the italic face."
   },
   {
    "family": "status",
