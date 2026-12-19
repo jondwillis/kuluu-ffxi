@@ -2038,10 +2038,41 @@ fn parse_party_response(rest: &str, accept: bool) -> SlashOutcome {
     }
 }
 
+/// Retail commands the reference leaves available while an event frame is
+/// up. Chat channels stay open with the chat line; `/logout`, `/attack` and
+/// the canned emotes (`/wave`) print message 67 and leave the event open
+/// (docs/event-chat-over-message-observations-20261219.json,
+/// artifacts/survey-e1c4-xf/). Which other commands the reference allows is
+/// not observed.
+const EVENT_ALLOWED_COMMANDS: &[&str] = &[
+    "echo",
+    "say",
+    "yell",
+    "party",
+    "shout",
+    "linkshell",
+    "linkshell2",
+    "assistj",
+    "assiste",
+    "unity",
+    "tell",
+    "emote",
+];
+
+/// The reference's dispatcher checks a command's class before its handler
+/// runs, so an event-locked player gets message 67 for every retail command
+/// outside [`EVENT_ALLOWED_COMMANDS`].
+fn refused_during_event(word: &str, ctx: &SlashCtx) -> bool {
+    ctx.facts.in_event && !EVENT_ALLOWED_COMMANDS.contains(&word)
+}
+
 fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> SlashOutcome {
     if let Some(command) =
         commands(ctx.registry).find(|c| c.set.is_retail() && c.names.contains(&word))
     {
+        if refused_during_event(word, ctx) {
+            return not_at_this_time();
+        }
         return (command.handler)(ctx);
     }
     // Every emote is a command of its own (/wave, /bow, ...). The scraped names
@@ -2078,6 +2109,9 @@ const BARE_COMMAND_ERRORS: &[&str] = &[
 fn retail_miss(surface: &CommandSurface, ctx: &SlashCtx) -> SlashOutcome {
     let word = ctx.cmd;
     if surface.id_for(word).is_some() {
+        if refused_during_event(word, ctx) {
+            return not_at_this_time();
+        }
         return if ctx.rest.is_empty() && BARE_COMMAND_ERRORS.contains(&word) {
             command_error(ctx)
         } else {
@@ -4976,11 +5010,83 @@ pub(crate) mod tests {
                 "{line}: {out:?}"
             );
         }
+        // The dispatcher checks the command class before the handler reads
+        // its argument, so the off form is refused too.
+        let out = parse("/logout off");
+        assert!(
+            matches!(
+                out,
+                SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                    resource: MessageResource::Errors,
+                    index: error_message::NOT_AT_THIS_TIME,
+                    ..
+                })
+            ),
+            "/logout off: {out:?}"
+        );
+    }
+
+    /// The dispatcher refuses world and action commands during an event with
+    /// message 67, while chat channels still go out.
+    #[test]
+    fn attack_and_world_commands_are_refused_during_an_event() {
+        let parse = |line: &str| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    in_event: true,
+                    ..Default::default()
+                },
+            )
+        };
+        let refused = |out: &SlashOutcome| {
+            matches!(
+                out,
+                SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                    resource: MessageResource::Errors,
+                    index: error_message::NOT_AT_THIS_TIME,
+                    ..
+                })
+            )
+        };
+        for line in [
+            "/attack",
+            "/a",
+            "/attackoff",
+            "/logout",
+            "/shutdown",
+            "/sit",
+            "/item Potion",
+            "/targetnpc",
+            "/check",
+            "/help",
+            "/clock",
+        ] {
+            let out = parse(line);
+            assert!(refused(&out), "{line}: {out:?}");
+        }
         assert!(matches!(
-            parse("/logout off"),
-            SlashOutcome::Command(AgentCommand::ReqLogout {
-                kind: ReqLogoutKind::LogoutOff
-            })
+            parse("/echo hello"),
+            SlashOutcome::Echo(text) if text == "hello"
+        ));
+        assert!(matches!(
+            parse("/say hello"),
+            SlashOutcome::Command(AgentCommand::Chat { kind: 0, .. })
+        ));
+        assert!(matches!(
+            parse("/p hello"),
+            SlashOutcome::Command(AgentCommand::Chat { kind: 4, .. })
         ));
     }
 

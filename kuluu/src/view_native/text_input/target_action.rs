@@ -1,14 +1,24 @@
 use super::*;
 use kuluu_render::hud::commands_context::CommandsContext;
 
+/// Why target-action admission refused a direct action before submission.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum ActionRefusal {
+    /// The target lies beyond the action's 3D reach. The reference prints
+    /// "Target out of range." and opens nothing.
+    OutOfRange,
+    /// The player is mounted. The reference prints
+    /// "You cannot use that command while mounted." and opens nothing.
+    Mounted,
+}
+
 /// What a world key did besides choosing the next input mode.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub(super) struct WorldKeyEffects {
     /// A sent talk names its NPC, so the caller can release the target.
     pub talked_to: Option<u32>,
-    /// Confirm reached an NPC beyond talking range. The reference prints
-    /// "Target out of range." and opens nothing.
-    pub out_of_range: bool,
+    /// The admission refusal to print through the shared chat contract.
+    pub refusal: Option<ActionRefusal>,
 }
 
 /// The chat and confirm keys in the world. Confirm talks to an NPC or a door
@@ -47,7 +57,16 @@ pub(super) fn handle_world_key(
         .and_then(|id| scene_state.snapshot.entities.iter().find(|e| e.id == id))
         .filter(|e| e.kind == kuluu_snapshot::EntityKind::Npc || e.is_door());
     if let Some(npc) = npc {
-        if context.in_range {
+        let refusal = if !context.in_range {
+            Some(ActionRefusal::OutOfRange)
+        } else if context.mounted {
+            Some(ActionRefusal::Mounted)
+        } else {
+            None
+        };
+        if let Some(refusal) = refusal {
+            effects.refusal = Some(refusal);
+        } else {
             let sent = cmd_tx.try_send(AgentCommand::Action {
                 target_id: npc.id,
                 target_index: npc.act_index,
@@ -56,8 +75,6 @@ pub(super) fn handle_world_key(
             if sent.is_ok() {
                 effects.talked_to = Some(npc.id);
             }
-        } else {
-            effects.out_of_range = true;
         }
         return None;
     }
@@ -193,7 +210,48 @@ mod tests {
             entity(9, EntityKind::Npc, 40.0),
         ]);
         let (tx, _rx) = tokio::sync::mpsc::channel(4);
-        for (target, talked_to, out_of_range) in [(8, Some(8), false), (9, None, true)] {
+        for (target, talked_to, refusal) in [
+            (8, Some(8), None),
+            (9, None, Some(ActionRefusal::OutOfRange)),
+        ] {
+            let mut effects = WorldKeyEffects::default();
+            handle_world_key(
+                &Key::Enter,
+                KeyCode::Enter,
+                None,
+                &Bindings::default(),
+                Some(target),
+                false,
+                false,
+                false,
+                &tx,
+                &scene,
+                &mut effects,
+            );
+            assert_eq!(effects, WorldKeyEffects { talked_to, refusal });
+        }
+    }
+
+    /// A mounted player talks to no NPC or door, sends no action, and leaves
+    /// the event state untouched. The reference printed
+    /// "You cannot use that command while mounted." for Toh Zonikki
+    /// (artifacts/parity-survey-61fc/w4/pairs/cl1.png).
+    #[test]
+    fn a_mounted_player_is_refused_before_talk_submission() {
+        use kuluu_snapshot::EntityKind;
+        let mut scene = scene(vec![
+            entity(8, EntityKind::Npc, 2.0),
+            entity(9, EntityKind::Npc, 40.0),
+        ]);
+        scene.snapshot.self_mount = Some(kuluu_snapshot::Mount::Chocobo {
+            colour: kuluu_snapshot::ChocoboColour::Yellow,
+        });
+        let dialog_before = scene.snapshot.dialog.clone();
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        for (target, refusal) in [
+            (8, Some(ActionRefusal::Mounted)),
+            (9, Some(ActionRefusal::OutOfRange)),
+        ] {
             let mut effects = WorldKeyEffects::default();
             handle_world_key(
                 &Key::Enter,
@@ -211,11 +269,13 @@ mod tests {
             assert_eq!(
                 effects,
                 WorldKeyEffects {
-                    talked_to,
-                    out_of_range
+                    talked_to: None,
+                    refusal,
                 }
             );
+            assert!(rx.try_recv().is_err(), "no talk is sent on refusal");
         }
+        assert_eq!(scene.snapshot.dialog, dialog_before);
     }
 
     #[test]
