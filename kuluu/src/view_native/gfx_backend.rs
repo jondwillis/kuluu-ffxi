@@ -35,9 +35,14 @@ impl GfxBackend {
 }
 
 /// Default backends for the build OS, most preferred first.
+///
+/// A `dlss` build allows only Vulkan: DLSS runs only on the Vulkan backend,
+/// and a set with DX12 lets wgpu pick a DX12 adapter.
 pub fn default_order() -> &'static [GfxBackend] {
     if cfg!(target_os = "macos") {
         &[GfxBackend::Metal]
+    } else if cfg!(feature = "dlss") {
+        &[GfxBackend::Vulkan]
     } else if cfg!(target_os = "windows") {
         &[GfxBackend::Dx12, GfxBackend::Vulkan]
     } else {
