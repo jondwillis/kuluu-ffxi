@@ -501,13 +501,8 @@ pub(crate) fn text_input_system(
                     &scene_state,
                     &mut effects,
                 );
-                if effects.out_of_range {
-                    // The reference's line for a confirm on an NPC out of
-                    // reach; Trade prints the same message.
-                    push_system_chat_line(
-                        &mut scene_state,
-                        kuluu_render::hud::trade::TRADE_OUT_OF_RANGE.into(),
-                    );
+                if let Some(refusal) = effects.refusal {
+                    publish_action_refusal(&mut slash_writers.feedback, refusal);
                 }
                 if let Some(npc) = effects.talked_to {
                     let mut memory = kuluu_render::LastTalkTarget::default();
@@ -1568,6 +1563,29 @@ fn chat_return(dialog_return: Option<Box<DialogCursor>>, scene_state: &SceneStat
         None if scene_state.snapshot.dialog.is_some() => InputMode::Dialog(DialogCursor::default()),
         None => InputMode::World,
     }
+}
+
+/// Prints a refused target action in the command error mode, as the
+/// reference did for "Target out of range." (am1.png) and "You cannot use
+/// that command while mounted." (cl1.png).
+fn publish_action_refusal(
+    feedback: &mut MessageWriter<crate::view_native::command_feedback::CommandFeedbackEmitted>,
+    refusal: target_action::ActionRefusal,
+) {
+    use crate::view_native::command_feedback::CommandFeedbackEmitted;
+    use crate::view_native::command_surface::{
+        error_message, CommandFeedback, MessageResource, ERROR_MESSAGE_CHAT_MODE,
+    };
+    let line = match refusal {
+        target_action::ActionRefusal::OutOfRange => CommandFeedback::ModeLine {
+            log_mode: ERROR_MESSAGE_CHAT_MODE,
+            text: kuluu_snapshot::prompt_text::TARGET_OUT_OF_RANGE.into(),
+        },
+        target_action::ActionRefusal::Mounted => {
+            CommandFeedback::game_message(MessageResource::Errors, error_message::WHILE_MOUNTED)
+        }
+    };
+    feedback.write(CommandFeedbackEmitted(line));
 }
 
 pub(super) fn push_system_chat_line(scene_state: &mut SceneState, text: String) {

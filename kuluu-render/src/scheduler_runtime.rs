@@ -348,8 +348,7 @@ impl ActiveScheduler {
         let mut compiled = if s.has_control_flow() {
             branches.parse(selected_stages(s).copied())
         } else {
-            s.stages
-                .iter()
+            selected_stages(s)
                 .copied()
                 .map(|stage| (stage, Vec::new()))
                 .collect()
@@ -606,7 +605,7 @@ impl ActiveScheduler {
             self.branches.stage_admitted(index) == Some(true)
                 && t.stage.kind == StageKind::AnimationLock
                 && t.frame <= frame
-                && frame < t.frame + t.stage.duration_frames as u32
+                && frame < t.frame + t.stage.duration_u32()
         })
     }
 
@@ -619,7 +618,7 @@ impl ActiveScheduler {
             self.branches.stage_admitted(index) == Some(true)
                 && t.stage.kind == StageKind::MovementLock
                 && t.frame <= frame
-                && frame < t.frame + t.stage.duration_frames as u32
+                && frame < t.frame + t.stage.duration_u32()
         })
     }
 
@@ -638,14 +637,14 @@ impl ActiveScheduler {
                 self.branches.stage_admitted(*index) == Some(true)
                     && t.stage.kind == StageKind::LockLookAt
                     && t.frame <= frame
-                    && frame < t.frame + t.stage.duration_frames as u32
+                    && frame < t.frame + t.stage.duration_u32()
             })
             .map(
                 move |(stage_slot, t)| crate::look_at_gates::LockLookAtInterval {
                     routine_instance: self.instance,
                     stage_slot,
                     fire_frame: t.frame,
-                    end_frame: t.frame + t.stage.duration_frames as u32,
+                    end_frame: t.frame + t.stage.duration_u32(),
                 },
             )
     }
@@ -661,7 +660,7 @@ impl ActiveScheduler {
                 self.branches.stage_admitted(*index) == Some(true)
                     && t.stage.kind == StageKind::ActorRotation
                     && t.frame <= frame
-                    && frame < t.frame + t.stage.duration_frames as u32
+                    && frame < t.frame + t.stage.duration_u32()
             })
             .map(move |(stage_slot, t)| {
                 (
@@ -670,7 +669,7 @@ impl ActiveScheduler {
                         stage_slot,
                     },
                     t.frame,
-                    t.frame + t.stage.duration_frames as u32,
+                    t.frame + t.stage.duration_u32(),
                 )
             })
     }
@@ -685,7 +684,7 @@ impl ActiveScheduler {
             if self.branches.stage_admitted(index) == Some(true)
                 && t.stage.kind == StageKind::SetModelVisibility
                 && t.frame <= frame
-                && frame < t.frame + t.stage.duration_frames as u32
+                && frame < t.frame + t.stage.duration_u32()
             {
                 if let Some(mv) = t.stage.model_visibility {
                     f(&mv);
@@ -703,7 +702,7 @@ impl ActiveScheduler {
         for (index, t) in self.stages.iter().enumerate() {
             if self.branches.stage_admitted(index) == Some(true)
                 && t.stage.kind == StageKind::SetModelVisibility
-                && t.stage.duration_frames <= 1
+                && t.stage.duration_u32() <= 1
                 && t.frame <= frame
             {
                 if let Some(mv) = t.stage.model_visibility {
@@ -730,7 +729,7 @@ impl ActiveScheduler {
             .iter()
             .enumerate()
             .filter(|(index, _)| self.branches.stage_admitted(*index) != Some(false))
-            .map(|(_, stage)| stage.frame + u32::from(stage.stage.duration_frames))
+            .map(|(_, stage)| stage.frame + stage.stage.duration_u32())
             .max()
             .unwrap_or(0)
             .max(self.branches.last_decision_frame())
@@ -1432,6 +1431,50 @@ pub fn lcg_next(state: u64) -> u64 {
         .wrapping_add(LCG_INCREMENT)
 }
 
+/// Account and install expansion masks a random block's gate tests. Bit `n` is an expansion
+/// the player owns on the account and the installed client carries. Both default to the
+/// recorded reference install mask `0x0FFF`.
+#[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ExpansionEntitlement {
+    pub account_mask: u32,
+    pub install_mask: u32,
+}
+
+impl Default for ExpansionEntitlement {
+    fn default() -> Self {
+        Self {
+            account_mask: 0x0FFF,
+            install_mask: 0x0FFF,
+        }
+    }
+}
+
+impl ExpansionEntitlement {
+    /// A gate bit opens when both the account and the install carry it.
+    pub fn permits(self, bit: u32) -> bool {
+        bit < 32
+            && (self.account_mask & (1u32 << bit)) != 0
+            && (self.install_mask & (1u32 << bit)) != 0
+    }
+}
+
+/// The resource copy most recently synced, read by schedulers built outside a world.
+static EXPANSION_ENTITLEMENT: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(((0x0FFF_u64) << 32) | 0x0FFF_u64);
+
+fn stored_entitlement() -> ExpansionEntitlement {
+    let raw = EXPANSION_ENTITLEMENT.load(std::sync::atomic::Ordering::Relaxed);
+    ExpansionEntitlement {
+        account_mask: raw as u32,
+        install_mask: (raw >> 32) as u32,
+    }
+}
+
+fn sync_expansion_entitlement(entitlement: Res<ExpansionEntitlement>) {
+    let raw = ((u64::from(entitlement.install_mask)) << 32) | u64::from(entitlement.account_mask);
+    EXPANSION_ENTITLEMENT.store(raw, std::sync::atomic::Ordering::Relaxed);
+}
+
 // research/xim EffectRoutineParser.kt parseSection2 — a random block runs exactly one of its children
 // per activation, and which one is not authored in the DAT.
 static RANDOM_PICK_STATE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
@@ -1449,9 +1492,23 @@ fn next_random_pick(len: usize) -> usize {
 }
 
 fn selected_stages(s: &Scheduler) -> impl Iterator<Item = &TimedStage> {
+    selected_stages_with(s, stored_entitlement())
+}
+
+/// One member per random block whose gate permits its expansion bit. A failed gate drops
+/// every member of the block; the closer delay is already in the later stages' frames.
+fn selected_stages_with(
+    s: &Scheduler,
+    entitlement: ExpansionEntitlement,
+) -> impl Iterator<Item = &TimedStage> {
+    let permitted = move |t: &TimedStage| {
+        t.stage
+            .random_gate_bit
+            .is_none_or(|bit| entitlement.permits(bit))
+    };
     let mut chosen: HashMap<u16, usize> = HashMap::new();
     let mut seen_in_group: HashMap<u16, usize> = HashMap::new();
-    for t in &s.stages {
+    for t in s.stages.iter().filter(|t| permitted(t)) {
         if let Some(g) = t.stage.random_group {
             *seen_in_group.entry(g).or_insert(0) += 1;
         }
@@ -1462,6 +1519,9 @@ fn selected_stages(s: &Scheduler) -> impl Iterator<Item = &TimedStage> {
     let mut index_in_group: HashMap<u16, usize> = HashMap::new();
 
     s.stages.iter().filter(move |t| {
+        if !permitted(t) {
+            return false;
+        }
         let Some(group) = t.stage.random_group else {
             return true;
         };
@@ -2648,7 +2708,9 @@ fn scale_shot_dissolves(
             StageKind::ShotDissolve | StageKind::AfterimageDrive
         )
     }) {
-        timed.stage.duration_frames = (timed.stage.duration_frames as f32 * ratio).round() as u16;
+        timed.stage.duration_frames = (timed.stage.duration_frames as f32 * ratio)
+            .round()
+            .clamp(0.0, f32::from(i16::MAX)) as i16;
     }
 }
 
@@ -2743,7 +2805,7 @@ fn start_cutscene_camera_tasks(
             );
             continue;
         };
-        let total_frames = stage.stage.duration_frames as f32 * ratio;
+        let total_frames = stage.stage.duration_u32() as f32 * ratio;
         let attach_frame = match cutscene_attach_frame(cam, actor_entity, target_entity) {
             Ok(frame) => frame,
             Err(miss) => {
@@ -3404,7 +3466,7 @@ pub fn dispatch_motion_stages(
             if let Ok(mut actor) = q_actors.get_mut(child) {
                 let motion = crate::ffxi_actor_render::CompletionMotion {
                     local_clips,
-                    duration_frames: stage.duration_frames as f32,
+                    duration_frames: stage.duration_u32() as f32,
                     max_loops: stage.max_loops,
                     transition_in: crate::ffxi_actor_render::HalfFrames::from_dat(
                         stage.transition_in,
@@ -3412,6 +3474,7 @@ pub fn dispatch_motion_stages(
                     transition_out: crate::ffxi_actor_render::HalfFrames::from_dat(
                         stage.transition_out,
                     ),
+                    clip_range: stage.motion_clip_range,
                 };
                 if item_motion {
                     actor.begin_item_motion(clip, motion);
@@ -3547,6 +3610,7 @@ pub fn dispatch_flinch_stages(
                     transition_out: crate::ffxi_actor_render::HalfFrames::from_flinch_total(
                         anim_dur,
                     ),
+                    clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 },
             );
         }
@@ -3774,12 +3838,12 @@ pub fn spawn_actor_rotation_drives(
         else {
             continue;
         };
-        let end_frame = ev.stage.frame + ev.stage.stage.duration_frames as u32;
+        let end_frame = ev.stage.frame + ev.stage.stage.duration_u32();
         let drive = ActorRotationDrive::fired_at(
             ev.identity,
             ev.stage.frame,
             end_frame,
-            ev.stage.stage.duration_frames,
+            ev.stage.stage.duration_u16(),
             &rotation,
             [0.0, live_heading_rad, 0.0],
         );
@@ -3826,7 +3890,7 @@ pub fn hold_orientations_from_stages(
         let Some(sample) = prediction.by_id.get_mut(&world.id) else {
             continue;
         };
-        let hold = ev.stage.stage.duration_frames as f32;
+        let hold = ev.stage.stage.duration_u32() as f32;
         sample.orientation_hold_frames = sample.orientation_hold_frames.max(hold);
     }
 }
@@ -3870,7 +3934,7 @@ pub fn queue_turns_from_stages(
         };
         let plan = PlanTurn {
             step_degrees,
-            duration_frames: ev.stage.stage.duration_frames as f32,
+            duration_frames: ev.stage.stage.duration_u32() as f32,
         };
         match q_turns.get_mut(ev.actor) {
             Ok(Some(mut held)) => held.arm(
@@ -6929,6 +6993,7 @@ fn play_local_emote_clip(
                     max_loops: 1,
                     transition_in: crate::ffxi_actor_render::HalfFrames::ZERO,
                     transition_out: crate::ffxi_actor_render::HalfFrames::ZERO,
+                    clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 },
             );
         }
@@ -6947,11 +7012,13 @@ impl Plugin for SchedulerRuntimePlugin {
         // predict_entities_system, ground_remote_movers_system); only the native cutscene
         // systems write it.
         app.init_resource::<CutsceneActorState>();
+        app.init_resource::<ExpansionEntitlement>();
 
         #[cfg(target_arch = "wasm32")]
         app.add_systems(
             Update,
             (
+                sync_expansion_entitlement,
                 tick_active_schedulers,
                 dispatch_start_looping_routine_stages,
                 dispatch_stop_routine_stages,
@@ -7000,6 +7067,7 @@ impl Plugin for SchedulerRuntimePlugin {
             app.add_systems(
                 Update,
                 (
+                    sync_expansion_entitlement,
                     poll_global_effect_dir,
                     poll_action_main_dll,
                     dispatch_action_started,
@@ -8271,6 +8339,8 @@ mod tests {
                 spell_effect: None,
                 sound_range: None,
                 control_flow: None,
+                motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                random_gate_bit: None,
             },
         }
     }
@@ -8941,7 +9011,7 @@ mod tests {
                 0,
                 ffxi_dat::scheduler::NO_STAGE_ID,
             );
-            timed.stage.duration_frames = ROUTINE_FPS as u16;
+            timed.stage.duration_frames = ROUTINE_FPS as u16 as i16;
             timed.stage.actor_rotation = Some(ffxi_dat::scheduler::ActorRotation {
                 angles_degrees: [0.0, angle, 0.0],
                 mode: 0,
@@ -9011,7 +9081,7 @@ mod tests {
             0,
             ffxi_dat::scheduler::NO_STAGE_ID,
         );
-        turn.stage.duration_frames = ROUTINE_FPS as u16;
+        turn.stage.duration_frames = ROUTINE_FPS as u16 as i16;
         let active = ActiveScheduler::from_scheduler(&make_scheduler(*b"turn", vec![turn, turn]));
         let mut scheds = ActiveSchedulers::one(active.clone());
         scheds.push(active);
@@ -9076,7 +9146,7 @@ mod tests {
                 0,
                 ffxi_dat::scheduler::NO_STAGE_ID,
             );
-            timed.stage.duration_frames = ROUTINE_FPS as u16;
+            timed.stage.duration_frames = ROUTINE_FPS as u16 as i16;
             timed.stage.turn_toward_step_degrees = Some(STEP_DEGREES);
             let routine = ActiveScheduler::from_scheduler(&make_scheduler(*b"turn", vec![timed]))
                 .with_target(has_target.then_some(correct));
@@ -9121,7 +9191,7 @@ mod tests {
     fn animation_lock_is_refcounted_across_concurrent_routines() {
         let lock_stage = |frame: u32, raw: u8, dur: u16| -> TimedStage {
             let mut t = stage(frame, StageKind::AnimationLock, raw, *b"    ");
-            t.stage.duration_frames = dur;
+            t.stage.duration_frames = dur as i16;
             t
         };
         let swing = ActiveScheduler::from_scheduler(&make_scheduler(
@@ -9227,7 +9297,7 @@ mod tests {
         use crate::look_at_gates::{advance_look_at_locks, LOCK_WATCHDOG_DISTANCE_YALMS};
         const END_FRAME: u16 = 600;
         let mut lock = stage(0, StageKind::LockLookAt, 0x89, *b"    ");
-        lock.stage.duration_frames = END_FRAME;
+        lock.stage.duration_frames = END_FRAME as i16;
         let active = ActiveScheduler::from_scheduler(&make_scheduler(*b"lock", vec![lock]));
         let mut scheds = ActiveSchedulers::one(active.clone());
         let mut tasks = Vec::new();
@@ -9280,7 +9350,7 @@ mod tests {
     fn same_frame_look_locks_keep_distinct_stage_identity() {
         const END_FRAME: u16 = 600;
         let mut lock = stage(0, StageKind::LockLookAt, 0x89, *b"    ");
-        lock.stage.duration_frames = END_FRAME;
+        lock.stage.duration_frames = END_FRAME as i16;
         let active = ActiveScheduler::from_scheduler(&make_scheduler(*b"lock", vec![lock, lock]));
         let scheds = ActiveSchedulers::one(active);
         let open = scheds.lock_look_at_intervals_now();
@@ -9303,7 +9373,7 @@ mod tests {
     fn movement_lock_interval_is_independent_of_the_animation_lock() {
         let lock_stage = |frame: u32, kind: StageKind, raw: u8, dur: u16| -> TimedStage {
             let mut t = stage(frame, kind, raw, *b"    ");
-            t.stage.duration_frames = dur;
+            t.stage.duration_frames = dur as i16;
             t
         };
         let cast = ActiveScheduler::from_scheduler(&make_scheduler(
@@ -9348,7 +9418,7 @@ mod tests {
         let vis_stage =
             |frame: u32, hidden: bool, slot: u16, if_engaged: bool, dur: u16| -> TimedStage {
                 let mut t = stage(frame, StageKind::SetModelVisibility, 0x75, *b"    ");
-                t.stage.duration_frames = dur;
+                t.stage.duration_frames = dur as i16;
                 t.stage.model_visibility = Some(ModelVisibility {
                     hidden,
                     slot,
@@ -9421,7 +9491,7 @@ mod tests {
     fn one_frame_visibility_stages_fold_into_slot_state() {
         let vis_stage = |frame: u32, hidden: bool, slot: u16, dur: u16| -> TimedStage {
             let mut t = stage(frame, StageKind::SetModelVisibility, 0x75, *b"    ");
-            t.stage.duration_frames = dur;
+            t.stage.duration_frames = dur as i16;
             t.stage.model_visibility = Some(ModelVisibility {
                 hidden,
                 slot,
@@ -12540,7 +12610,7 @@ mod tests {
                 });
             assert_eq!(lock.frame, 0, "{name:?} locks from frame 0");
             assert_eq!(
-                lock.stage.duration_frames, lock_dur,
+                lock.stage.duration_frames as u16, lock_dur,
                 "retail measures the {name:?} lock at {lock_dur} ticks"
             );
             let stop = routine
@@ -13360,6 +13430,8 @@ mod tests {
                 max_loops: 0,
                 transition_in: crate::ffxi_actor_render::HalfFrames::from_dat(25),
                 transition_out: crate::ffxi_actor_render::HalfFrames::ZERO,
+
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
             },
         );
         assert!(actor.holds_unlimited_motion());
@@ -14360,7 +14432,7 @@ mod tests {
             ffxi_dat::scheduler::TURN_TOWARD_OPCODE,
             ffxi_dat::scheduler::NO_STAGE_ID,
         );
-        turn_toward.stage.duration_frames = STAGE_FRAMES;
+        turn_toward.stage.duration_frames = STAGE_FRAMES as i16;
         turn_toward.stage.turn_toward_step_degrees = Some(TURN_STEP_DEGREES);
         let mut hold_rotation = stage(
             0,
@@ -14368,14 +14440,14 @@ mod tests {
             ffxi_dat::scheduler::FACING_LOCK_OPCODE,
             ffxi_dat::scheduler::NO_STAGE_ID,
         );
-        hold_rotation.stage.duration_frames = STAGE_FRAMES;
+        hold_rotation.stage.duration_frames = STAGE_FRAMES as i16;
         let mut authored_rotation = stage(
             ROTATION_FRAME,
             StageKind::ActorRotation,
             ffxi_dat::scheduler::ACTOR_ROTATION_OPCODE,
             ffxi_dat::scheduler::NO_STAGE_ID,
         );
-        authored_rotation.stage.duration_frames = STAGE_FRAMES;
+        authored_rotation.stage.duration_frames = STAGE_FRAMES as i16;
         let rotation = ffxi_dat::scheduler::ActorRotation {
             angles_degrees: [0.0, AUTHORED_HEADING_DEGREES, 0.0],
             mode: 0,
@@ -14887,5 +14959,54 @@ mod tests {
         let plan = ready_routine_plan(Some(*b"cate"), start);
         assert_eq!(plan.routines, [Some(*b"stte"), Some(*b"cabk")]);
         assert_eq!(plan.store, Some(*b"cabk"));
+    }
+
+    #[test]
+    fn gated_random_block_skips_members_when_expansion_bit_is_clear() {
+        let mut body = vec![0u8; ffxi_dat::scheduler::SCHEDULER_HEADER_LEN];
+        // 0xAF opener gated on bit 3, delay 1; one member delay 1; closer delay 2; trailing stage.
+        body.extend_from_slice(&[0xAF, 3, 0, 0]);
+        body.extend_from_slice(&1i16.to_le_bytes());
+        body.extend_from_slice(&0i16.to_le_bytes());
+        body.extend_from_slice(&3u32.to_le_bytes());
+        body.extend_from_slice(&[0x01, 2, 0, 0]);
+        body.extend_from_slice(&1i16.to_le_bytes());
+        body.extend_from_slice(&0i16.to_le_bytes());
+        body.extend_from_slice(&[0x3E, 3, 0, 0]);
+        body.extend_from_slice(&2i16.to_le_bytes());
+        body.extend_from_slice(&0i16.to_le_bytes());
+        body.extend_from_slice(&0u32.to_le_bytes());
+        body.extend_from_slice(&[0x01, 2, 0, 0]);
+        body.extend_from_slice(&0i16.to_le_bytes());
+        body.extend_from_slice(&0i16.to_le_bytes());
+        let sched = Scheduler::parse(*b"loop", &body).unwrap();
+        let default = ExpansionEntitlement::default();
+        assert!(default.permits(0) && default.permits(3) && !default.permits(12));
+
+        let open = ExpansionEntitlement {
+            account_mask: 0x0FFF,
+            install_mask: 0x0FFF,
+        };
+        let selected: Vec<TimedStage> = selected_stages_with(&sched, open).copied().collect();
+        assert!(
+            selected.iter().any(|t| t.stage.random_group == Some(0)),
+            "permitted gate runs a member"
+        );
+        assert_eq!(selected.last().unwrap().frame, 2);
+
+        let closed = ExpansionEntitlement {
+            account_mask: 0x0FFF,
+            install_mask: 0x0FF7,
+        };
+        let selected: Vec<TimedStage> = selected_stages_with(&sched, closed).copied().collect();
+        assert!(
+            selected.iter().all(|t| t.stage.random_group.is_none()),
+            "clear gate runs no member"
+        );
+        assert_eq!(
+            selected.last().unwrap().frame,
+            2,
+            "closer delay still advances later stages"
+        );
     }
 }

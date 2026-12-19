@@ -57,9 +57,7 @@ fn walk(node: &ChunkNode<'_>, path: &str) {
             continue;
         };
         let interesting = s.stages.iter().any(|t| {
-            t.stage.raw_type == 0x2D
-                || t.stage.delay_frames >= 0x8000
-                || t.stage.duration_frames >= 0x8000
+            t.stage.raw_type == 0x2D || t.stage.delay_frames < 0 || t.stage.duration_frames < 0
         });
         if !interesting && std::env::var_os("DUMP_ALL").is_none() {
             continue;
@@ -75,13 +73,13 @@ fn walk(node: &ChunkNode<'_>, path: &str) {
             final_ops
         );
         for t in &s.stages {
-            let neg = t.stage.delay_frames >= 0x8000 || t.stage.duration_frames >= 0x8000;
+            let neg = t.stage.delay_frames < 0 || t.stage.duration_frames < 0;
             println!(
                 "  op=0x{:02X}\tframe={}\tdelay={}\tdur={}\tid={}\t{}{:?}",
                 t.stage.raw_type,
                 t.frame,
-                t.stage.delay_frames as i16,
-                t.stage.duration_frames as i16,
+                t.stage.delay_frames,
+                t.stage.duration_frames,
                 name(&t.stage.id),
                 if neg { "NEG " } else { "" },
                 t.stage.kind

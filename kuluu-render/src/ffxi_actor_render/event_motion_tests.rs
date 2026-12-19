@@ -27,6 +27,8 @@ fn hold(clips: &[SkeletonAnimation], max_loops: u16) -> CompletionMotion<'_> {
         max_loops,
         transition_in: HalfFrames::from_dat(20),
         transition_out: HalfFrames::ZERO,
+
+        clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     }
 }
 

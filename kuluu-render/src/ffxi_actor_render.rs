@@ -2249,6 +2249,8 @@ impl FfxiRenderActor {
                 max_loops: 1,
                 transition_in: KNOCKBACK_DOWN_TRANSITION_IN,
                 transition_out: KNOCKBACK_DOWN_TRANSITION_OUT,
+
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
             },
         );
     }
@@ -2270,6 +2272,8 @@ impl FfxiRenderActor {
                     max_loops: 1,
                     transition_in: KNOCKBACK_DOWN_TRANSITION_OUT,
                     transition_out: KNOCKBACK_DOWN_TRANSITION_IN,
+
+                    clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 },
             );
         }
@@ -2453,6 +2457,12 @@ impl FfxiRenderActor {
         let len = rest_clip_len_frames(&self.action_clips, clip_id)
             .max(rest_clip_len_frames(&self.battle_clips, clip_id))
             .max(rest_clip_len_frames(&self.animations, clip_id));
+        let range_len = self
+            .primary_motion_clip(clip_id)
+            .and_then(|primary| {
+                ffxi_actor::animation::clip_range_bounds(primary, motion.clip_range)
+            })
+            .map(|(start, end)| end - start);
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance - maxLoops
         // passes through to the coordinator verbatim: 0 loops until the effect ends, N ≥ 1 plays
         // N times and pins the end frame (SkeletonAnimator.kt applyLoopBounds). Retail holds the
@@ -2466,8 +2476,11 @@ impl FfxiRenderActor {
         let authored_rate = match timing {
             MotionTiming::AuthoredDuration if authored_frames > 0.0 => {
                 self.primary_motion_clip(clip_id).map(|primary| {
-                    let declared_span =
-                        primary.num_frames.max(1) as f32 / primary.key_frame_duration;
+                    let declared_span = if range_len.is_some() {
+                        primary.length_in_frames()
+                    } else {
+                        primary.num_frames.max(1) as f32 / primary.key_frame_duration
+                    };
                     declared_span / authored_frames
                 })
             }
@@ -2479,12 +2492,19 @@ impl FfxiRenderActor {
         // Every layer plays one loop at the shared rate before the overlay releases. A layer
         // longer than the primary clip therefore outlasts the authored duration. The contract
         // leaves terminal sampling open; the recorded arm-return envelopes support this release.
+        let play_len = range_len.unwrap_or(len);
+        let floor = if range_len.is_some() {
+            0.0
+        } else {
+            authored_frames
+        };
         let remaining = match authored_rate {
-            Some(rate) => (len / rate).max(authored_frames) * loops,
-            None => (len * loops).max(authored_frames),
+            Some(rate) => (play_len / rate).max(floor) * loops,
+            None => (play_len * loops).max(floor),
         };
         self.action = Some(ActionPlayback {
             clip_id,
+            clip_range: motion.clip_range,
             looping: num_loops.is_some(),
             remaining: remaining.max(1.0),
             num_loops,
@@ -2671,7 +2691,7 @@ fn engage_timeline(
                     .push((frames(at), DatId::from_name(&t.stage.id))),
                 (StageKind::WeaponHoldFor, Some(hand)) => {
                     out.holds.push((frames(at), hand.hand, true));
-                    let end = at + u32::from(t.stage.duration_frames);
+                    let end = at + t.stage.duration_u32();
                     out.holds.push((frames(end), hand.hand, false));
                 }
                 (StageKind::WeaponHold, Some(hand)) => {
@@ -2682,7 +2702,7 @@ fn engage_timeline(
                 }
                 (StageKind::BusyFor, _) => out
                     .busy
-                    .push((frames(at), frames(at + u32::from(t.stage.duration_frames)))),
+                    .push((frames(at), frames(at + t.stage.duration_u32()))),
                 (
                     StageKind::SoundOnCaster
                     | StageKind::SoundOnTarget
@@ -2919,6 +2939,8 @@ pub struct CompletionMotion<'a> {
     pub max_loops: u16,
     pub transition_in: HalfFrames,
     pub transition_out: HalfFrames,
+    /// Which slice of the clip the Motion stage plays.
+    pub clip_range: ffxi_dat::scheduler::MotionClipRange,
 }
 
 fn half_frames(v: u16) -> f32 {
@@ -2928,6 +2950,8 @@ fn half_frames(v: u16) -> f32 {
 #[derive(Clone, Copy)]
 struct ActionPlayback {
     clip_id: DatId,
+
+    clip_range: ffxi_dat::scheduler::MotionClipRange,
 
     looping: bool,
 
@@ -3926,7 +3950,7 @@ fn death_collapse_clip(routines: &HashMap<DatId, Scheduler>) -> Option<(DatId, f
     motions.next()?;
     Some((
         DatId::from_name(&collapse.stage.id),
-        half_frames(collapse.stage.duration_frames),
+        half_frames(collapse.stage.duration_u16()),
     ))
 }
 
@@ -7952,6 +7976,8 @@ pub fn dispatch_action_overlay(
                     settle,
                     authored_rate: None,
                     item_preparation: action_kind == ffxi_proto::melee::CATEGORY_ITEM_START,
+
+                    clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 });
                 // The swing body keeps the pace of its routine, which the melee dispatch speeds
                 // up for a round of several swings.
@@ -13420,6 +13446,8 @@ mod pose_resolution_tests {
                             look: None,
                             death_motion_file_scope: None,
                             spell_effect: None,
+                            motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                            random_gate_bit: None,
                         },
                     }],
                 },
@@ -13459,7 +13487,7 @@ mod pose_resolution_tests {
                             kind: StageKind::Motion,
                             raw_type: 0x05,
                             delay_frames: 0,
-                            duration_frames,
+                            duration_frames: duration_frames as i16,
                             id: *clip,
                             actor_rotation: None,
                             turn_toward_step_degrees: None,
@@ -13484,6 +13512,8 @@ mod pose_resolution_tests {
                             look: None,
                             death_motion_file_scope: None,
                             spell_effect: None,
+                            motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                            random_gate_bit: None,
                         },
                     })
                     .collect(),
@@ -13761,6 +13791,8 @@ mod pose_resolution_tests {
                 max_loops: 0,
                 transition_in: HalfFrames::from_dat(0),
                 transition_out: HalfFrames::from_dat(0),
+
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
             },
         );
         for frame in 0..600 {
@@ -14188,6 +14220,8 @@ mod pose_resolution_tests {
             settle: Some(settled),
             authored_rate: None,
             item_preparation: true,
+
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         });
 
         advance_actor_pose_standalone(&mut actor, 1.0, None);
@@ -14235,6 +14269,8 @@ mod pose_resolution_tests {
             settle: item_preparation.then_some(settled),
             authored_rate: None,
             item_preparation,
+
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         };
 
         for item_preparation in [true, false] {
@@ -15416,7 +15452,7 @@ mod pose_resolution_tests {
         stage.frame = frame;
         stage.stage.kind = kind;
         stage.stage.raw_type = raw_type;
-        stage.stage.duration_frames = duration_frames;
+        stage.stage.duration_frames = duration_frames as i16;
         stage.stage.hand = hand;
         stage
     }
@@ -16326,6 +16362,8 @@ mod pose_resolution_tests {
                 max_loops: 2,
                 transition_in: HalfFrames::ZERO,
                 transition_out: HalfFrames::ZERO,
+
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
             },
         );
         advance_actor_pose_standalone_locked(&mut actor, 10.0, true);
@@ -16365,6 +16403,8 @@ mod pose_resolution_tests {
                         max_loops: 2,
                         transition_in: HalfFrames::ZERO,
                         transition_out: HalfFrames::ZERO,
+
+                        clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                     },
                 );
             }
@@ -16411,6 +16451,8 @@ mod pose_resolution_tests {
             max_loops: 1,
             transition_in: HalfFrames::ZERO,
             transition_out: HalfFrames::from_dat(20),
+
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         };
         let mut item = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
         let natural = rest_clip_len_frames(&item.animations, clip_id)
@@ -16491,6 +16533,8 @@ mod pose_resolution_tests {
             max_loops: 1,
             transition_in: HalfFrames(transition_in),
             transition_out: HalfFrames(transition_out),
+
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         }
     }
 
@@ -16598,6 +16642,8 @@ mod pose_resolution_tests {
             max_loops: 100,
             transition_in: HalfFrames::ZERO,
             transition_out: HalfFrames::ZERO,
+
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         };
         let loops_at = |actor: &mut FfxiRenderActor, frames: u32| {
             let mut out = Vec::new();
@@ -16677,6 +16723,8 @@ mod pose_resolution_tests {
                 max_loops: 1,
                 transition_in: HalfFrames::ZERO,
                 transition_out: HalfFrames::ZERO,
+
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
             },
         );
         assert!(actor.action.is_some_and(|a| a.authored_rate.is_none()));

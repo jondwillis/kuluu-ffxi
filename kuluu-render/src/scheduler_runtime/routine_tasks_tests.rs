@@ -13,7 +13,7 @@ fn stage(kind: StageKind, id: [u8; 4], delay: u16) -> TimedStage {
                 _ => 0x02,
             },
             stage_words: 4,
-            delay_frames: delay,
+            delay_frames: delay as i16,
             duration_frames: 0,
             id,
             max_loops: 0,
@@ -39,6 +39,8 @@ fn stage(kind: StageKind, id: [u8; 4], delay: u16) -> TimedStage {
             control_flow: None,
             random_group: None,
             local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+            motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            random_gate_bit: None,
         },
     }
 }

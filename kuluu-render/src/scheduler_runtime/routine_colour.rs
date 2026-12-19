@@ -112,7 +112,7 @@ pub fn dispatch_routine_colour_stages(
         let dead = is_dead(table.as_deref(), world, root, &latched);
         started.insert(
             owner,
-            RoutineActorColour::starting(from, to, stage.duration_frames, dead),
+            RoutineActorColour::starting(from, to, stage.duration_u16(), dead),
         );
     }
     for (owner, task) in started {

@@ -1,0 +1,20 @@
+{
+ "name": "title-loop-groups-implement-2660-w33",
+ "specs": [
+  "title.scene_sequence",
+  "title.group_order"
+ ],
+ "loose": true,
+ "tol": 0.0,
+ "note": "Stored reference observation artifacts/survey-19ec-tc1/clips.jsonl (scripts/reference_title_clips.py, 1800 s, 3 cycles, reference pin 4cb22de, game 30261102_0) against a fresh Kuluu title launch at commit 252302bc8 (baseline menu profile, minimal-ui, 15 FPS, RUST_LOG kuluu::launcher_camera=trace). Reference cycles: mov5/ex1c/ex2b/ex3d, mov3/ex1c/ex2c/ex3e, mov3/ex1b/ex2a. Kuluu trace: mov5 zone106, ex1b zone123, ex2d zone4, ex3a zone50, mov8 zone141. One random member per group in group order mov, ex1, ex2, ex3 each cycle; picks differ only by randomness. Evidence docs/title-loop-kuluu-check-20261219-implement-2660-w33.json; log build/implement-2660-w33/title.log (ignored by Git).",
+ "recorded_at": 1797069420,
+ "ref": {
+  "title.scene_sequence": ["mov5", "ex1c", "ex2b", "ex3d", "mov3", "ex1c", "ex2c", "ex3e", "mov3", "ex1b", "ex2a"],
+  "title.group_order": ["mov", "ex1", "ex2", "ex3", "mov", "ex1", "ex2", "ex3", "mov", "ex1", "ex2"]
+ },
+ "kuluu": {
+  "title.scene_sequence": ["mov5", "ex1b", "ex2d", "ex3a", "mov8"],
+  "title.group_order": ["mov", "ex1", "ex2", "ex3", "mov"]
+ },
+ "ref_missing": []
+}
