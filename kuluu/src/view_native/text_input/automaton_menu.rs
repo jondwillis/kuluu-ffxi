@@ -1,8 +1,11 @@
 use super::*;
 
+use bevy::picking::events::PointerPress;
+use bevy::picking::pointer::PointerButton;
 use kuluu_render::hud::automaton_equipment::{
-    confirm_item, is_puppetmaster, list_rows, remove_all, AutomatonCatalog, AutomatonScreen, Focus,
-    ListRow, SetEdit, CHOICE_ROWS,
+    confirm_item, is_puppetmaster, list_rows, remove_all, AutomatonCatalog, AutomatonCell,
+    AutomatonListRow, AutomatonPickerRow, AutomatonScreen, Cursor, Focus, ListRow, PuppetCatalog,
+    SetEdit, CHOICE_ROWS,
 };
 use kuluu_render::hud::menu::MenuRowActivated;
 
@@ -20,9 +23,14 @@ impl Plugin for AutomatonEquipmentMenuPlugin {
             .init_resource::<AutomatonScreen>()
             .init_resource::<AutomatonCatalog>()
             .add_message::<MenuRowActivated>()
+            .add_message::<PointerPress>()
             .add_systems(
                 Update,
                 (
+                    automaton_pointer_system
+                        .after(handle_input_system)
+                        .before(super::text_input_system)
+                        .before(super::mouse_nav_dispatch_system),
                     automaton_menu_input_system
                         .after(handle_input_system)
                         .before(super::text_input_system)
@@ -168,22 +176,97 @@ fn send_edit(
     });
 }
 
+fn send_remove_all(cmd_tx: &Sender<AgentCommand>, automaton: &kuluu_snapshot::SelfAutomaton) {
+    if let Some(attachments) = remove_all(automaton) {
+        let _ = cmd_tx.try_send(AgentCommand::RemoveAllAutomatonAttachments {
+            attachments,
+            sub: automaton.sub,
+            opaque_prefix: automaton.opaque_prefix,
+        });
+    }
+}
+
+/// Opens the list for a slot, starting on the equipped part or the Element filter.
+fn open_slot_list(
+    catalog: &PuppetCatalog,
+    automaton: &kuluu_snapshot::SelfAutomaton,
+    screen: &mut Cursor,
+    slot: usize,
+) {
+    if slot >= kuluu_render::hud::automaton_equipment::SLOT_COUNT {
+        return;
+    }
+    screen.prompt = None;
+    screen.picker = None;
+    screen.slot = slot;
+    let rows = list_rows(catalog, automaton, slot, true, screen.filter);
+    let equipped = automaton.item_in_slot(slot);
+    screen.open_list(&rows, equipped);
+}
+
+/// Confirms the list row under the cursor: Filter opens the picker, Remove All asks,
+/// and an item sends its set request and returns to the slots.
+fn activate_list_row(
+    catalog: &PuppetCatalog,
+    automaton: &kuluu_snapshot::SelfAutomaton,
+    screen: &mut Cursor,
+    row: ListRow,
+    cmd_tx: &Sender<AgentCommand>,
+) {
+    match row {
+        ListRow::Filter => screen.open_picker(),
+        ListRow::RemoveAll => screen.prompt = Some(false),
+        ListRow::Item(id) => {
+            if let Some(edit) = confirm_item(catalog, automaton, screen.slot, id) {
+                send_edit(cmd_tx, automaton, edit);
+                screen.close_list();
+            }
+        }
+    }
+}
+
+/// Confirms Yes on the Remove All prompt: one request clears every attachment, and the
+/// list stays open with Remove All at the top.
+fn confirm_remove_all(
+    catalog: &PuppetCatalog,
+    automaton: &kuluu_snapshot::SelfAutomaton,
+    screen: &mut Cursor,
+    cmd_tx: &Sender<AgentCommand>,
+) {
+    send_remove_all(cmd_tx, automaton);
+    screen.prompt = None;
+    let rows = list_rows(catalog, automaton, screen.slot, true, screen.filter);
+    if let Some(index) = rows.iter().position(|row| *row == ListRow::RemoveAll) {
+        screen.scroll_row_to_top(index, rows.len());
+    }
+}
+
 /// One key on the automaton screen. Returns whether the screen used it; an unused cancel
 /// leaves the screen to the shared menu.
 fn automaton_key(
     key: &Key,
     bindings: &Bindings,
     snapshot: &kuluu_snapshot::SceneSnapshot,
-    catalog: &kuluu_render::hud::automaton_equipment::PuppetCatalog,
-    screen: &mut kuluu_render::hud::automaton_equipment::Cursor,
+    catalog: &PuppetCatalog,
+    screen: &mut Cursor,
     cmd_tx: &Sender<AgentCommand>,
 ) -> bool {
     let Some(automaton) = snapshot.self_automaton.as_ref() else {
         return false;
     };
-    let rows = list_rows(catalog, automaton, screen.slot, screen.focus == Focus::List);
+    let rows = list_rows(
+        catalog,
+        automaton,
+        screen.slot,
+        screen.focus == Focus::List,
+        screen.filter,
+    );
     let pressed = |action| bindings.matches_logical(action, key);
     if pressed(Action::NavCancel) {
+        if screen.picker.is_some() {
+            screen.cancel_picker();
+            return true;
+        }
         if screen.prompt.is_some() {
             screen.prompt = None;
             return true;
@@ -206,9 +289,16 @@ fn automaton_key(
         (0, 0)
     };
     if dx != 0 || dy != 0 {
+        if screen.picker.is_some() {
+            if dy != 0 {
+                screen.move_picker(dy);
+            }
+            return true;
+        }
         match (screen.focus, screen.prompt) {
             (Focus::Slots, _) => screen.move_slot(dx, dy),
-            (Focus::List, Some(_)) if dx != 0 => screen.prompt = Some(dx > 0),
+            // Left highlights Yes and Right highlights No.
+            (Focus::List, Some(_)) if dx != 0 => screen.prompt = Some(dx < 0),
             (Focus::List, Some(_)) => {}
             (Focus::List, None) if dy != 0 => screen.move_row(dy, rows.len()),
             (Focus::List, None) => screen.page(dx > 0, rows.len()),
@@ -218,35 +308,127 @@ fn automaton_key(
     if !pressed(Action::NavConfirm) {
         return false;
     }
+    if screen.picker.is_some() {
+        screen.apply_picker();
+        return true;
+    }
     match screen.focus {
-        Focus::Slots => {
-            let rows = list_rows(catalog, automaton, screen.slot, true);
-            let equipped = automaton.item_in_slot(screen.slot);
-            screen.open_list(&rows, equipped);
-        }
+        Focus::Slots => open_slot_list(catalog, automaton, screen, screen.slot),
         Focus::List => match (screen.prompt, rows.get(screen.row).copied()) {
             // Yes removes every attachment; No keeps the list open.
             (Some(yes), _) => {
                 if yes {
-                    for edit in remove_all(automaton) {
-                        send_edit(cmd_tx, automaton, edit);
-                    }
-                    screen.close_list();
+                    confirm_remove_all(catalog, automaton, screen, cmd_tx);
                 } else {
                     screen.prompt = None;
                 }
             }
-            (None, Some(ListRow::RemoveAll)) => screen.prompt = Some(false),
-            (None, Some(ListRow::Item(id))) => {
-                if let Some(edit) = confirm_item(catalog, automaton, screen.slot, id) {
-                    send_edit(cmd_tx, automaton, edit);
-                    screen.close_list();
-                }
-            }
-            (None, _) => {}
+            (None, Some(row)) => activate_list_row(catalog, automaton, screen, row, cmd_tx),
+            (None, None) => {}
         },
     }
     true
+}
+
+/// What a pointer press landed on.
+enum AutomatonHit {
+    Cell(usize),
+    ListRow(usize),
+    PickerRow(usize),
+}
+
+fn resolve_automaton_hit(
+    entity: Entity,
+    parents: &Query<&ChildOf>,
+    cells: &Query<&AutomatonCell>,
+    rows: &Query<&AutomatonListRow>,
+    pickers: &Query<&AutomatonPickerRow>,
+) -> Option<AutomatonHit> {
+    std::iter::once(entity)
+        .chain(parents.iter_ancestors(entity))
+        .find_map(|entity| {
+            if let Ok(cell) = cells.get(entity) {
+                Some(AutomatonHit::Cell(cell.0))
+            } else if let Ok(row) = rows.get(entity) {
+                Some(AutomatonHit::ListRow(row.0))
+            } else {
+                pickers
+                    .get(entity)
+                    .ok()
+                    .map(|row| AutomatonHit::PickerRow(row.0))
+            }
+        })
+}
+
+/// Primary presses on the screen: a grid cell chooses its slot and opens its list, a list
+/// row activates like Enter, and a picker row applies its element.
+fn automaton_pointer_system(
+    mut presses: MessageReader<PointerPress>,
+    parents: Query<&ChildOf>,
+    cells: Query<&AutomatonCell>,
+    rows_q: Query<&AutomatonListRow>,
+    pickers: Query<&AutomatonPickerRow>,
+    data: ScreenData,
+    mode: Res<InputMode>,
+) {
+    let InputMode::Menu(stack) = &*mode else {
+        return;
+    };
+    if stack
+        .current()
+        .is_none_or(|l| l.kind != MenuKind::Automaton)
+    {
+        return;
+    }
+    let ScreenData {
+        state,
+        catalog,
+        mut screen,
+        cmd_tx,
+    } = data;
+    let catalog = catalog.0.clone().unwrap_or_default();
+    let Some(automaton) = state.snapshot.self_automaton.as_ref() else {
+        return;
+    };
+    for press in presses.read() {
+        if press.button != PointerButton::Primary {
+            continue;
+        }
+        let Some(hit) = resolve_automaton_hit(press.entity, &parents, &cells, &rows_q, &pickers)
+        else {
+            continue;
+        };
+        match hit {
+            AutomatonHit::PickerRow(element) => {
+                if screen.0.picker.is_some()
+                    && element < kuluu_render::hud::automaton_equipment::ELEMENTS.len()
+                {
+                    screen.0.picker = Some(element);
+                    screen.0.apply_picker();
+                }
+            }
+            AutomatonHit::Cell(slot) => {
+                if screen.0.picker.is_some() || screen.0.prompt.is_some() {
+                    continue;
+                }
+                open_slot_list(&catalog, automaton, &mut screen.0, slot);
+            }
+            AutomatonHit::ListRow(index) => {
+                if screen.0.picker.is_some() || screen.0.prompt.is_some() {
+                    continue;
+                }
+                if screen.0.focus != Focus::List {
+                    continue;
+                }
+                let rows = list_rows(&catalog, automaton, screen.0.slot, true, screen.0.filter);
+                let Some(row) = rows.get(index).copied() else {
+                    continue;
+                };
+                screen.0.select_row(index, rows.len());
+                activate_list_row(&catalog, automaton, &mut screen.0, row, &cmd_tx.0);
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -397,6 +579,8 @@ mod tests {
             entry(0x2001, 0, [2; 8]),
             entry(0x2002, 0, [3, 0, 2, 3, 2, 0, 2, 0]),
             entry(0x2020, 1, [3; 8]),
+            entry(0x2101, 2, [1, 0, 0, 0, 0, 0, 0, 0]),
+            entry(0x2102, 2, [0, 1, 0, 0, 0, 0, 0, 0]),
         ]);
         let mut set = [0u8; 14];
         set[0] = 1;
@@ -408,7 +592,7 @@ mod tests {
                 set,
                 unlocked_heads: 0b110,
                 unlocked_frames: 1,
-                unlocked_attachments: [0; 8],
+                unlocked_attachments: [0b110, 0, 0, 0, 0, 0, 0, 0],
                 name: "Mk.IV".into(),
                 hp: [1; 2],
                 mp: [1; 2],
@@ -448,5 +632,71 @@ mod tests {
         assert_eq!(screen.focus, Focus::Slots);
         // An unused cancel at the slots leaves the screen to the shared menu.
         assert!(!press(Key::Escape, &mut screen));
+    }
+
+    #[test]
+    fn element_filter_picker_and_remove_all_follow_the_reference() {
+        let (snapshot, catalog) = fixture();
+        let (tx, mut rx) = mpsc::channel(4);
+        let bindings = Bindings::default();
+        let mut screen = Cursor::default();
+        let press = |key: Key, screen: &mut Cursor| {
+            automaton_key(&key, &bindings, &snapshot, &catalog, screen, &tx)
+        };
+        let mut occupied = snapshot.clone();
+        let automaton = occupied.self_automaton.as_mut().unwrap();
+        automaton.set[2] = 1;
+        automaton.set[3] = 2;
+        screen.slot = 4;
+        let press_occupied = |key: Key, screen: &mut Cursor| {
+            automaton_key(&key, &bindings, &occupied, &catalog, screen, &tx)
+        };
+        assert!(press_occupied(Key::Enter, &mut screen));
+        assert_eq!((screen.focus, screen.row), (Focus::List, 0));
+        // Enter on Element opens the picker on Fire; Down moves to Ice; Enter filters.
+        assert!(press_occupied(Key::Enter, &mut screen));
+        assert_eq!(screen.picker, Some(0));
+        assert!(press_occupied(Key::ArrowDown, &mut screen));
+        assert_eq!(screen.picker, Some(1));
+        assert!(press_occupied(Key::Enter, &mut screen));
+        assert_eq!((screen.filter, screen.picker), (Some(1), None));
+        assert_eq!(
+            list_rows(
+                &catalog,
+                occupied.self_automaton.as_ref().unwrap(),
+                4,
+                true,
+                screen.filter
+            ),
+            vec![ListRow::Filter, ListRow::RemoveAll, ListRow::Item(0x2102)]
+        );
+        // Reopening the picker starts on the active filter; Escape keeps it.
+        assert!(press_occupied(Key::Enter, &mut screen));
+        assert_eq!(screen.picker, Some(1));
+        assert!(press_occupied(Key::Escape, &mut screen));
+        assert_eq!((screen.filter, screen.picker), (Some(1), None));
+        // Remove All asks with No highlighted; Left highlights Yes; Yes sends one request.
+        assert!(press_occupied(Key::ArrowDown, &mut screen));
+        assert_eq!(screen.row, 1);
+        assert!(press_occupied(Key::Enter, &mut screen));
+        assert_eq!(screen.prompt, Some(false));
+        assert!(press_occupied(Key::ArrowLeft, &mut screen));
+        assert_eq!(screen.prompt, Some(true));
+        assert!(press_occupied(Key::Enter, &mut screen));
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::RemoveAllAutomatonAttachments {
+                attachments: [1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                sub: false,
+                opaque_prefix: [0, 0],
+            }
+        );
+        assert!(rx.try_recv().is_err());
+        assert_eq!(
+            (screen.focus, screen.prompt, screen.row),
+            (Focus::List, None, 1)
+        );
+        // A key path with no attachments still leaves the screen usable.
+        assert!(press(Key::Escape, &mut screen));
     }
 }

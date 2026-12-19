@@ -3197,6 +3197,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::Snapshot { .. } => (),
         AgentCommand::RequestCharacterStatus { .. } => (),
         AgentCommand::EditAutomatonSet { .. } => (),
+        AgentCommand::RemoveAllAutomatonAttachments { .. } => (),
         AgentCommand::EditBlueMagicSet { .. } => (),
         AgentCommand::EditMonstrosity { .. } => (),
         AgentCommand::DebugDrive { .. } => (),

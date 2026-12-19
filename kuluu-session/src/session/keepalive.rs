@@ -534,6 +534,7 @@ impl<'a> Keepalive<'a> {
             AgentCommand::StyleLock { .. }
             | AgentCommand::Equip { .. }
             | AgentCommand::EditAutomatonSet { .. }
+            | AgentCommand::RemoveAllAutomatonAttachments { .. }
             | AgentCommand::EditBlueMagicSet { .. }
             | AgentCommand::EditMonstrosity { .. } => self.equipment_command(cmd).await,
             AgentCommand::StackInventory { .. }

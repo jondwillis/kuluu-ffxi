@@ -21,6 +21,8 @@ pub const DETAIL_ORDER: [usize; 8] = [0, 2, 4, 6, 5, 3, 1, 7];
 pub const SLOT_HEAD: usize = 0;
 pub const SLOT_FRAME: usize = 1;
 pub const SLOT_COUNT: usize = 14;
+/// Attachment slots, from the first after the frame to the last grid cell.
+pub const ATTACHMENT_COUNT: usize = 12;
 pub const GRID_COLUMNS: usize = 4;
 /// Rows the list pane shows at once.
 pub const LIST_ROWS: usize = 10;
@@ -162,12 +164,13 @@ pub enum ListRow {
 
 /// What the list pane shows. With the slot cursor active it lists every unlocked part; with
 /// a slot chosen it lists the parts for that slot, attachments under the filter and Remove
-/// All rows.
+/// All rows. A filter keeps the attachments that spend capacity in that element.
 pub fn list_rows(
     catalog: &PuppetCatalog,
     automaton: &SelfAutomaton,
     slot: usize,
     slot_chosen: bool,
+    filter: Option<usize>,
 ) -> Vec<ListRow> {
     let unlocked = |entry: &&PuppetEntry| automaton.has_unlocked(entry.id);
     if !slot_chosen {
@@ -192,6 +195,10 @@ pub fn list_rows(
         catalog
             .of_slot(slot)
             .filter(unlocked)
+            .filter(|entry| {
+                filter
+                    .is_none_or(|element| entry.elements.get(element).is_some_and(|&cost| cost > 0))
+            })
             .map(|entry| ListRow::Item(entry.id)),
     );
     rows
@@ -244,16 +251,14 @@ pub fn confirm_item(
     })
 }
 
-/// One removal for each occupied attachment slot.
-pub fn remove_all(automaton: &SelfAutomaton) -> Vec<SetEdit> {
-    (SLOT_FRAME + 1..SLOT_COUNT)
-        .filter(|&slot| automaton.set[slot] != 0)
-        .map(|slot| SetEdit {
-            slot: slot as u8,
-            value: 0,
-            previous: automaton.set[slot],
-        })
-        .collect()
+/// The single Remove All request: every attachment slot's current value, in slot order.
+/// The head and frame keep their values and are not part of the array.
+pub fn remove_all(automaton: &SelfAutomaton) -> Option<[u8; ATTACHMENT_COUNT]> {
+    let attachments = std::array::from_fn(|index| automaton.set[SLOT_FRAME + 1 + index]);
+    attachments
+        .iter()
+        .any(|&value| value != 0)
+        .then_some(attachments)
 }
 
 /// The help-bar text for the slot cursor or the list row under the cursor.
@@ -285,6 +290,10 @@ pub struct Cursor {
     pub offset: usize,
     /// The Remove All prompt: `Some(true)` while Yes is highlighted.
     pub prompt: Option<bool>,
+    /// The chosen element filter on the attachment list.
+    pub filter: Option<usize>,
+    /// The highlighted row while the Element picker is open.
+    pub picker: Option<usize>,
 }
 
 impl Cursor {
@@ -339,11 +348,12 @@ impl Cursor {
     }
 
     /// Opens the list for the chosen slot: the cursor lands on the equipped part scrolled
-    /// to the top, else on Remove All or the first part.
+    /// to the top, else on the Element filter, Remove All or the first part.
     pub fn open_list(&mut self, rows: &[ListRow], equipped: Option<u16>) {
         self.focus = Focus::List;
         self.row = equipped
             .and_then(|id| rows.iter().position(|row| *row == ListRow::Item(id)))
+            .or_else(|| rows.iter().position(|row| *row == ListRow::Filter))
             .or_else(|| rows.iter().position(|row| *row == ListRow::RemoveAll))
             .unwrap_or(0);
         self.offset = if equipped.is_some() { self.row } else { 0 };
@@ -355,14 +365,57 @@ impl Cursor {
         self.row = 0;
         self.offset = 0;
         self.prompt = None;
+        self.picker = None;
     }
 
+    /// The list cursor stops at the first and last rows.
     pub fn move_row(&mut self, dy: i32, len: usize) {
         if len == 0 {
             return;
         }
-        self.row = (self.row as i32 + dy).rem_euclid(len as i32) as usize;
+        self.row = (self.row as i32 + dy).clamp(0, len as i32 - 1) as usize;
         self.scroll_to(len);
+    }
+
+    /// Puts the list cursor on a row, scrolling it into view.
+    pub fn select_row(&mut self, row: usize, len: usize) {
+        if len > 0 {
+            self.row = row.min(len - 1);
+            self.scroll_to(len);
+        }
+    }
+
+    /// Puts the list cursor on a row and scrolls that row to the top of the list.
+    pub fn scroll_row_to_top(&mut self, row: usize, len: usize) {
+        if len > 0 {
+            self.row = row.min(len - 1);
+            self.offset = self.row;
+            self.scroll_to(len);
+        }
+    }
+
+    /// Opens the Element picker on the active filter, or Fire when none is set.
+    pub fn open_picker(&mut self) {
+        self.picker = Some(self.filter.unwrap_or(0));
+    }
+
+    /// Moves the picker cursor; it wraps at the ends.
+    pub fn move_picker(&mut self, dy: i32) {
+        if let Some(row) = self.picker {
+            let len = ELEMENTS.len() as i32;
+            self.picker = Some((row as i32 + dy).rem_euclid(len) as usize);
+        }
+    }
+
+    /// Applies the highlighted element and closes the picker.
+    pub fn apply_picker(&mut self) {
+        if let Some(element) = self.picker.take() {
+            self.filter = Some(element);
+        }
+    }
+
+    pub fn cancel_picker(&mut self) {
+        self.picker = None;
     }
 
     /// Left and Right turn the list by one screen and put the cursor on its top row.
@@ -448,11 +501,11 @@ mod tests {
     fn lists_hold_unlocked_parts_and_attachment_lists_add_filter_and_remove_all() {
         let (catalog, automaton) = (catalog(), automaton());
         assert_eq!(
-            list_rows(&catalog, &automaton, SLOT_HEAD, true),
+            list_rows(&catalog, &automaton, SLOT_HEAD, true, None),
             vec![ListRow::Item(0x2001), ListRow::Item(0x2002)]
         );
         assert_eq!(
-            list_rows(&catalog, &automaton, 2, true),
+            list_rows(&catalog, &automaton, 2, true, None),
             vec![
                 ListRow::Filter,
                 ListRow::RemoveAll,
@@ -461,7 +514,7 @@ mod tests {
             ]
         );
         assert_eq!(
-            list_rows(&catalog, &automaton, 0, false),
+            list_rows(&catalog, &automaton, 0, false, None),
             vec![
                 ListRow::Item(0x2001),
                 ListRow::Item(0x2002),
@@ -469,6 +522,18 @@ mod tests {
                 ListRow::Item(0x2101),
                 ListRow::Item(0x2102)
             ]
+        );
+        assert_eq!(
+            list_rows(&catalog, &automaton, 2, true, Some(0)),
+            vec![ListRow::Filter, ListRow::RemoveAll, ListRow::Item(0x2101)]
+        );
+        assert_eq!(
+            list_rows(&catalog, &automaton, 2, true, Some(7)),
+            vec![ListRow::Filter, ListRow::RemoveAll, ListRow::Item(0x2102)]
+        );
+        assert_eq!(
+            list_rows(&catalog, &automaton, 2, true, Some(1)),
+            vec![ListRow::Filter, ListRow::RemoveAll]
         );
     }
 
@@ -493,6 +558,7 @@ mod tests {
             })
         );
         assert_eq!(confirm_item(&catalog, &automaton, 2, 0x2102), None);
+        assert_eq!(remove_all(&automaton), None);
         automaton.set[2] = 0x01;
         assert_eq!(
             confirm_item(&catalog, &automaton, 2, 0x2101),
@@ -502,7 +568,11 @@ mod tests {
                 previous: 1
             })
         );
-        assert_eq!(remove_all(&automaton).len(), 1);
+        automaton.set[3] = 0x22;
+        assert_eq!(
+            remove_all(&automaton),
+            Some([1, 0x22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+        );
     }
 
     #[test]
@@ -533,7 +603,9 @@ mod tests {
             .collect();
         let mut cursor = Cursor::default();
         cursor.open_list(&rows, None);
-        assert_eq!((cursor.row, cursor.offset), (1, 0));
+        assert_eq!((cursor.row, cursor.offset), (0, 0));
+        cursor.move_row(-1, rows.len());
+        assert_eq!(cursor.row, 0, "the list cursor stops at the first row");
         cursor.open_list(&rows, Some(0x2100));
         assert_eq!((cursor.row, cursor.offset), (2, 2));
         cursor.page(true, rows.len());
@@ -542,5 +614,28 @@ mod tests {
         assert_eq!((cursor.row, cursor.offset), (2, 2));
         cursor.move_row(-1, rows.len());
         assert_eq!(cursor.row, 1);
+        cursor.move_row(100, rows.len());
+        assert_eq!(cursor.row, rows.len() - 1);
+    }
+
+    #[test]
+    fn element_picker_wraps_applies_and_keeps_the_filter_across_the_list() {
+        let mut cursor = Cursor::default();
+        cursor.open_picker();
+        assert_eq!(cursor.picker, Some(0));
+        cursor.move_picker(-1);
+        assert_eq!(cursor.picker, Some(7));
+        cursor.move_picker(1);
+        assert_eq!(cursor.picker, Some(0));
+        cursor.move_picker(1);
+        cursor.apply_picker();
+        assert_eq!((cursor.filter, cursor.picker), (Some(1), None));
+        cursor.open_picker();
+        assert_eq!(cursor.picker, Some(1));
+        cursor.move_picker(1);
+        cursor.cancel_picker();
+        assert_eq!((cursor.filter, cursor.picker), (Some(1), None));
+        cursor.close_list();
+        assert_eq!((cursor.filter, cursor.picker), (Some(1), None));
     }
 }
