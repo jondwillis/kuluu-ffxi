@@ -5847,6 +5847,10 @@ fn linked_zone_mesh(
             let frames = sprite_sheet_templates(sheet);
             (frames.first().cloned()?, frames)
         }
+        LinkedMesh::WeightedMesh(mesh) => {
+            let frames = weighted::templates(mesh);
+            (frames.first().cloned()?, frames)
+        }
         LinkedMesh::Mmb(mmb) => (mmb_sprite_template(mmb)?, Vec::new()),
     };
     let tex = link

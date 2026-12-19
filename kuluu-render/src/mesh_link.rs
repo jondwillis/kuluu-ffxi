@@ -15,13 +15,13 @@
 //!    MMB with that model name in DAT file order and draws on the MMB path.
 //!
 //! The same-scope tie-break (first in file order) comes from a static reading only. The record
-//! says that sprite-sheet (0x21) links use the same search without step 5, also from a static
-//! reading.
+//! says that sprite-sheet (0x21) and weighted-mesh (0x25) links use the same search without
+//! step 5, also from a static reading.
 //!
 //! [`DatResourceTree`] indexes one DAT for these scoped searches, and [`ResourceScopes`] applies
-//! the rule. [`link_zone_mesh`] decodes what a zone or weather generator binds, for D3m and
-//! sprite-sheet links. Weighted-mesh links and action generators keep their name-keyed
-//! lookups. All of this runs when a generator set is built, never per frame.
+//! the rule. [`link_zone_mesh`] decodes what a zone or weather generator binds, for D3m,
+//! sprite-sheet and weighted-mesh links. Action generators keep their name-keyed lookups.
+//! All of this runs when a generator set is built, never per frame.
 
 use std::collections::HashMap;
 use std::ops::Range;
@@ -410,6 +410,7 @@ impl<'a> ResourceScopes<'a> {
 pub enum LinkedMesh {
     D3m(D3m),
     SpriteSheet(ParticleSpriteSheet),
+    WeightedMesh(ffxi_dat::weighted_mesh::WeightedMesh),
     Mmb(MmbSpriteMesh),
 }
 
@@ -469,6 +470,7 @@ impl ZoneMeshLookup {
                 let kind = match link.mesh {
                     LinkedMesh::D3m(_) => "D3m",
                     LinkedMesh::SpriteSheet(_) => "sprite sheet",
+                    LinkedMesh::WeightedMesh(_) => "weighted mesh",
                     LinkedMesh::Mmb(_) => "MMB fallback",
                 };
                 let stand_in = link
@@ -526,9 +528,9 @@ pub fn link_zone_mesh(
         ParticleMeshKind::SpriteSheet => {
             link_sprite_sheet(scopes, from, def.mesh_id, assets, global_assets)
         }
-        // The reference maps this link kind to resource type 0x25, which Kuluu does not
-        // decode; its name-keyed lookup draws a D3m instead.
-        ParticleMeshKind::WeightedMesh => return ZoneMeshLookup::NotCovered,
+        ParticleMeshKind::WeightedMesh => {
+            return link_weighted_mesh(scopes, from, def.mesh_id, assets, global_assets)
+        }
         // Ring and null links name no resource.
         ParticleMeshKind::RingMesh | ParticleMeshKind::Null => return ZoneMeshLookup::NotCovered,
     };
@@ -679,6 +681,54 @@ fn link_mmb(
         texture,
         stand_in_for: None,
     })
+}
+
+// Link kind 0x1D maps to resource type 0x25 and uses the same widening search as a D3m link
+// without the MMB fallback (docs/particle-mesh-lookup-order-observations-20261129.json,
+// other_link_types). A bound chunk Kuluu cannot parse keeps the name-keyed lookup, as for D3m.
+fn link_weighted_mesh(
+    scopes: &ResourceScopes<'_>,
+    from: ResourceNodeId,
+    name: [u8; 4],
+    assets: &ActionAssets,
+    global_assets: Option<&ActionAssets>,
+) -> ZoneMeshLookup {
+    let Some(found) = scopes.find(from, ChunkKind::WeightedMesh as u8, name) else {
+        return ZoneMeshLookup::Unresolved;
+    };
+    let Some(tree) = scopes.tree(found.tier) else {
+        return ZoneMeshLookup::Unresolved;
+    };
+    let Some(mesh) = ffxi_dat::weighted_mesh::WeightedMesh::parse(tree.data(found.node)) else {
+        bevy::log::debug!(
+            "particle weighted mesh link '{}' binds undecodable {}; keeping the name-keyed lookup",
+            String::from_utf8_lossy(&name),
+            tree.path(found.node)
+        );
+        return ZoneMeshLookup::NotCovered;
+    };
+    let (namespace, local) = &mesh.texture;
+    let mut keys = Vec::new();
+    if !local.is_empty() {
+        keys.push(TextureKey::Qualified(namespace, local));
+        keys.push(TextureKey::Name(local));
+    }
+    let texture = texture_tiers(scopes, found, assets, global_assets).find(
+        |a| {
+            a.images_by_qualified_name
+                .get(&(namespace.clone(), local.clone()))
+                .or_else(|| a.images_by_name.get(local))
+                .cloned()
+        },
+        &keys,
+    );
+    ZoneMeshLookup::Linked(Box::new(ZoneMeshLink {
+        source: tree.path(found.node),
+        source_offset: tree.offset(found.node),
+        mesh: LinkedMesh::WeightedMesh(mesh),
+        texture,
+        stand_in_for: None,
+    }))
 }
 
 fn link_sprite_sheet(
@@ -1106,6 +1156,38 @@ mod tests {
                 "{path}: {}",
                 lookup.describe()
             );
+        }
+    }
+
+    // East Ronfaure's jumping-fish generators (f_ro/effe/sakn) link weighted meshes mgyj and
+    // mgyi that sit in the sibling effe folder. The widening search reaches the parent scope;
+    // the generator's own folder holds no 0x25 chunk.
+    #[test]
+    fn real_dat_east_ronfaure_sakn_fish_bind_weighted_meshes() {
+        const EAST_RONFAURE_DAT: u32 = 201;
+        let Some(dat) = real_dat(EAST_RONFAURE_DAT) else {
+            return;
+        };
+        for (path, mesh) in [
+            ("f_ro/effe/sakn/gyj2", *b"mgyj"),
+            ("f_ro/effe/sakn/gyj4", *b"mgyj"),
+            ("f_ro/effe/sakn/gyi5", *b"mgyi"),
+            ("f_ro/effe/sakn/gi14", *b"mgyi"),
+        ] {
+            let (def, lookup) = dat.link(path);
+            assert_eq!(def.mesh_kind, ParticleMeshKind::WeightedMesh, "{path}");
+            assert_eq!(def.mesh_id, mesh, "{path}");
+            let ZoneMeshLookup::Linked(link) = lookup else {
+                panic!("{path}: {}", lookup.describe());
+            };
+            assert!(
+                matches!(link.mesh, LinkedMesh::WeightedMesh(_)),
+                "{path}: {}",
+                link.source
+            );
+            let expected = format!("f_ro/effe/{}", String::from_utf8_lossy(&mesh).trim_end());
+            assert_eq!(link.source, expected, "{path}");
+            assert!(link.texture.is_some(), "{path}: texture skij");
         }
     }
 
