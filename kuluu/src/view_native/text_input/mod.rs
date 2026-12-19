@@ -2079,16 +2079,36 @@ fn chat_over_cursor(
 
 /// Mirrors the cursor into [`SceneState::sub_target_open`]. A chat line open over
 /// the cursor keeps it set, so `/attack` and `/lockon` typed there refuse.
-pub(crate) fn sub_target_open_system(mode: Res<InputMode>, mut scene_state: ResMut<SceneState>) {
+pub(crate) fn sub_target_open_system(
+    mut mode: ResMut<InputMode>,
+    mut scene_state: ResMut<SceneState>,
+    mut seen: Local<(u64, bool)>,
+) {
+    let snap = &scene_state.snapshot;
+    let engaged = snap.self_server_status == ffxi_proto::decode::animation::ATTACK;
+    let ended = cursor_ended(*seen, (snap.zone_generation, engaged));
+    *seen = (snap.zone_generation, engaged);
+    if ended && cursor_is_up(&mode) {
+        *mode = InputMode::World;
+    }
     sync_sub_target_open(&mode, &mut scene_state);
 }
 
-fn sync_sub_target_open(mode: &InputMode, scene_state: &mut SceneState) {
-    let cursor_up = match mode {
+/// A zone change or a disengage ends an open sub-target cursor.
+fn cursor_ended(before: (u64, bool), now: (u64, bool)) -> bool {
+    before.0 != now.0 || (before.1 && !now.1)
+}
+
+fn cursor_is_up(mode: &InputMode) -> bool {
+    match mode {
         InputMode::SubTarget(_) => true,
         InputMode::Chat(buffer) => buffer.under_sub_target.is_some(),
         _ => false,
-    };
+    }
+}
+
+fn sync_sub_target_open(mode: &InputMode, scene_state: &mut SceneState) {
+    let cursor_up = cursor_is_up(mode);
     if scene_state.sub_target_open != cursor_up {
         scene_state.sub_target_open = cursor_up;
     }
@@ -3997,6 +4017,10 @@ mod chat_history_tests {
         assert!(!scene.sub_target_open);
         sync_sub_target_open(&InputMode::SubTarget(state), &mut scene);
         assert!(scene.sub_target_open);
+        assert!(cursor_ended((3, false), (4, false)));
+        assert!(cursor_ended((3, true), (3, false)));
+        assert!(!cursor_ended((3, false), (3, true)));
+        assert!(!cursor_ended((3, true), (3, true)));
     }
 
     #[test]

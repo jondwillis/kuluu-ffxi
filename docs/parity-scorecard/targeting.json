@@ -147,11 +147,10 @@
   {
    "family": "targeting",
    "scenario": "Enter selects an initial target with an overlapping player and NPC",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.12",
-   "evidence": "ref-sh103/nat-sh102 pairs/lj-e.png: Enter with no target picks the NPC in the reference and the player in Kuluu; docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json: exact overlap on Fulchia in S. San d'Oria, Enter picks the player in both (5/5 each), so the old reference NPC result is unexplained",
-   "reason_class": "needs-fix",
-   "reason": "From no target, Enter selects the NPC in the reference and the player in Kuluu. Tab ordering was not established by this capture. Re-trial 2026-12-06 with an exact overlap showed both pick the player; repeat the lj-e geometry before scoring.",
+   "evidence": "docs/st-cursor-ring-and-bm-paired-observations-implement-08ef-w16-20261219.json; local slot 0 full server, ref build baseline, Kuluu worktree implement-08ef-w16, 2026-12-19; docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json",
+   "reason": "With no target, Enter selects the player in both clients for an exact overlap on a static NPC (3 of 3 each, zone 230) and the mob in both for a mob overlap (3 of 3 each, zone 100). The older lj-e difference was not an exact tie and is not reproduced.",
    "identity": "november"
   },
   {

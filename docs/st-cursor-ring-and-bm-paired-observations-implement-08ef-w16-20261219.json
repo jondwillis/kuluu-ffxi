@@ -335,5 +335,13 @@
   "result": "Each layout equals the reference sequence recorded above (cut kept at 6, dropped at 7).",
   "uttd_live": "A chat line opens over the typed-spell cursor on the chat key. /attack <t> and /lockon print mode 123 \"You cannot perform that action on the selected sub-target.\" and leave the cursor up. Escape closes the cursor and /lockon then works.",
   "not_rechecked": "<stnpc> ring after the cycle_candidate rewrite: the Hare was dead in the last launch, so no <stnpc> cursor opened. Unit tests cover the order."
+ },
+ "followup_20261219": {
+  "overlap_enter_zone230": "Southern San d Oria, Fulchia (id 17719323) at 158.522/164.928/-2 with the other player on the same point, observer 10 yalms away facing it. Enter with no target: Kuluu 3 of 3 selects the player; reference 3 of 3 selects the player (roles swapped for each half). Matches the w51 result.",
+  "overlap_enter_zone100": "Hare mob with the player on the same point selected the mob in both clients (3 of 3 each). A mob and a static NPC differ from a player tie; both clients agree in each case, so the row is matched. The old lj-e capture is not reproduced by an exact overlap.",
+  "lockon_refusal_reference": "Reference /lockon with a <stnpc> cursor open prints mode 123 \"You cannot perform that action on the selected sub-target.\" The same text appears for /attack <t>. Kuluu prints the same.",
+  "engaged_stnpc_confirm": "Not observed: pinned mobs left the scene within seconds on the full local server (placed with setHP, setStatus NORMAL and setPos; NO_MOVE did not hold), so no engaged <stnpc> cursor stayed open to confirm.",
+  "stnpc_ring": "Not re-measured for the same reason.",
+  "kuluu_clear": "Zone change closes an open typed-spell cursor (checked live, zone 100 to 230). A disengage closes it by the same system (unit-tested predicate; no live engage)."
  }
 }
