@@ -7,8 +7,12 @@
 
 use bevy::prelude::*;
 use ffxi_dat::ui_element::find_ui_element_group;
-use kuluu_snapshot::{CharFlags, Entity, EntityKind, PartyMember};
+use kuluu_snapshot::{CharFlags, Entity, EntityKind};
 
+use crate::name_claim::{
+    claim_color, is_called_for_help, pc_flags_are_real, pre_claim_color, team_color_row,
+};
+pub use crate::name_claim::{is_party_claimed, ncol, NameColorChoice, SelfContext};
 use crate::ui_element_atlas::UiElementDatRoot;
 
 const NCOL_GROUP: &str = "menu    ncol    ";
@@ -16,44 +20,6 @@ const NCOL_GROUP: &str = "menu    ncol    ";
 // research/XIClient/src/XIClient/include/World/Actor/ActorTelemetry.h `NAME_COLOR_COUNT` — retail
 // reads only the first 23 quads of the group even though the DAT ships more.
 pub const NAME_COLOR_COUNT: usize = 23;
-
-/// Semantic names for the `ncol` indices `NameColorSet` selects. Only the ones
-/// reachable without a live event/ballista context are named here; the
-/// GM-level and allegiance rows are addressed by table lookup instead.
-pub mod ncol {
-    /// A player who is not in your party — plain white.
-    pub const PC: usize = 0;
-    /// A party or alliance member, and a player's pet.
-    pub const PARTY: usize = 1;
-    /// Seeking party / seeking master / auto-invite.
-    pub const SEEKING: usize = 2;
-    pub const ANONYMOUS: usize = 3;
-    /// NPCs, doors, lifts and scenery models.
-    pub const NPC: usize = 4;
-    /// A monster nobody has claimed.
-    pub const MOB: usize = 5;
-    /// A monster claimed by you or your own party.
-    pub const CLAIMED_BY_PARTY: usize = 6;
-    /// A monster claimed by anyone else.
-    pub const CLAIMED_BY_OTHER: usize = 7;
-    pub const YELL: usize = 8;
-    pub const DEAD: usize = 9;
-}
-
-// research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp `NameColorIndicesByState` —
-// GmLevel indexes this from 3 upward; levels 0..2 fall through to the normal
-// selection instead of taking a GM colour.
-const GM_COLOR_INDICES: [usize; 8] = [10, 10, 11, 12, 13, 14, 15, 16];
-const MIN_GM_LEVEL: u8 = 3;
-
-/// ALLEGIANCE_TYPE values that pick a nation/team colour, and the `ncol` row
-/// each one takes. vendor/server/data/enums/allegiance.yaml `ALLEGIANCE_TYPE`
-/// names the allegiances; `NameColorSet` maps them to rows.
-const ALLEGIANCE_COLOR_INDICES: [(u8, usize); 5] = [(2, 18), (3, 19), (4, 20), (5, 21), (6, 22)];
-
-// `NameColorSet` gates the whole allegiance block on this range.
-const ALLEGIANCE_COLORED_MIN: u8 = 2;
-const ALLEGIANCE_COLORED_MAX: u8 = 99;
 
 /// The belligerence bit LSB ORs into the allegiance byte while a monstrosity is
 /// outside the Ferretory (`Flags3.BallistaTeam |= 0x08`, char_update.cpp;
@@ -176,42 +142,16 @@ pub(crate) fn quad_color(raw: [u8; 4]) -> Color {
 // research/XIClient/src/XIClient/source/UI/UIShapeQuad.cpp `ParseFromResource`
 const ALPHA_LEGACY_SCALE: f32 = 1.5;
 
-/// Everything the colour rule needs about the viewer's own situation.
-#[derive(Debug, Clone, Copy)]
-pub struct SelfContext<'a> {
-    pub self_id: Option<u32>,
-    pub party: &'a [PartyMember],
-}
-
-impl SelfContext<'_> {
-    fn member(&self, id: u32) -> Option<&PartyMember> {
-        self.party.iter().find(|m| m.id == id)
-    }
-
-    /// The party number every claim is compared against: the local player's.
-    /// Retail reads it off the head of its own group list, which is always the
-    /// local player (`NameColorSet`); our list arrives in server
-    /// order, so look the player up by id and only fall back to the head.
-    fn own_party_no(&self) -> Option<u8> {
-        self.self_id
-            .and_then(|id| self.member(id))
-            .or_else(|| self.party.first())
-            .map(|m| m.party_no)
-    }
-}
-
-/// Which `ncol` row this actor's name draws in. `Blend(a, b)` is retail's
-/// alliance-but-other-party claim colour.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum NameColorChoice {
-    Row(usize),
-    Blend(usize, usize),
-}
-
-impl NameColorChoice {
+/// Turns a [`NameColorChoice`] into a drawn colour. It is a trait because the choice
+/// sits in a lower layer than the colour table.
+pub trait NameColorResolve {
     /// The drawn colour: the retail row once the install's table has loaded,
     /// the built-in stand-in until then (see [`NameColorTable::color`]).
-    pub fn resolve(self, table: &NameColorTable) -> Color {
+    fn resolve(self, table: &NameColorTable) -> Color;
+}
+
+impl NameColorResolve for NameColorChoice {
+    fn resolve(self, table: &NameColorTable) -> Color {
         match self {
             Self::Row(i) => table.color(i),
             Self::Blend(a, b) => table.blend(a, b),
@@ -360,126 +300,6 @@ pub fn name_color_choice(entity: &Entity, ctx: SelfContext<'_>) -> NameColorChoi
     }
 }
 
-/// Whether an entity's `CharFlags` carry their documented `CHAR_PC` meaning.
-///
-/// They only do on 0x0D. `CHAR_NPC` (0x0E) reuses the same bytes for unrelated
-/// data — `ref<uint8>(0x20) = status` puts STATUS_TYPE over `Flags1`'s low byte
-/// (so `MonsterFlag` is really `status & 1`, and 0 for a live mob), and
-/// `ref<uint32>(0x21) = m_flags` covers the rest of `Flags1`, landing `m_flags`
-/// bit 3 exactly on `LfgFlag` — which is why a plain NPC would otherwise draw in
-/// the seeking-party colour. vendor/server/src/map/packets/entity_update.cpp
-/// `CEntityUpdatePacket::updateWith`.
-///
-/// Retail reaches the same place from the other side: its 0x0E handler *zeroes*
-/// LfgFlag, AutoPartyFlag, AnonymousFlag, PlayOnelineFlag, LinkShellFlag and
-/// LinkDeadFlag rather than reading them off the packet
-/// (research/XIClient/src/XIClient/source/Game/Net/Packets/s2c/0x00E.cpp `RecvCharNpc`).
-///
-/// `allegiance` (0x29), `charm` (0x27 bit 3), `trust` and `pet` (0x28) survive:
-/// LSB writes those explicitly on 0x0E.
-fn pc_flags_are_real(kind: EntityKind) -> bool {
-    matches!(kind, EntityKind::Pc)
-}
-
-/// The `ncol` row a nation/team allegiance takes, if it takes one.
-fn team_color_row(allegiance: u8) -> Option<usize> {
-    if !(ALLEGIANCE_COLORED_MIN..=ALLEGIANCE_COLORED_MAX).contains(&allegiance) {
-        return None;
-    }
-    ALLEGIANCE_COLOR_INDICES
-        .iter()
-        .find(|(a, _)| *a == allegiance)
-        .map(|&(_, row)| row)
-}
-
-/// The `NameColorSet` branches that return before retail reaches the
-/// claimed-monster block: doors/lifts/models and the dead
-/// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp ActorTelemetry::NameColorSet), then the
-/// GM rows, whose `state >= 3` lookup returns ahead of the claim branch. A
-/// team allegiance (2..6) still wins over the GM row, as the paired reference
-/// trials show.
-fn pre_claim_color(entity: &Entity) -> Option<NameColorChoice> {
-    use NameColorChoice::Row;
-    if entity.is_door()
-        || matches!(
-            entity.look,
-            Some(kuluu_snapshot::EntityLook::Transport { .. })
-        )
-    {
-        return Some(Row(ncol::NPC));
-    }
-
-    if entity.is_dead() {
-        return Some(Row(ncol::DEAD));
-    }
-
-    let flags = &entity.char_flags;
-    // A team allegiance (2..6) wins over the GM colour on the plate: the
-    // reference draws the team colour at every visible GM level
-    // (docs/xi-trial-allegiance-pond-paired-observations-survey-5ef9-w11-20261203.json).
-    if pc_flags_are_real(entity.kind)
-        && flags.gm_level >= MIN_GM_LEVEL
-        && team_color_row(flags.allegiance).is_none()
-    {
-        if let Some(&row) = GM_COLOR_INDICES.get(usize::from(flags.gm_level)) {
-            return Some(Row(row));
-        }
-    }
-
-    None
-}
-
-/// Whether this actor is claimed by the player's party or alliance - the exact
-/// decision retail hangs its battle-music flag off: `NameColorSet` raises
-/// `GameManager::SomeMusicByte` from inside the branch that paints a
-/// party- or alliance-claimed monster
-/// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp ActorTelemetry::NameColorSet). Only the
-/// returns that precede that branch gate the music; it is deliberately not
-/// derived from [`name_color_choice`], whose allegiance early return has no
-/// retail counterpart.
-pub fn is_party_claimed(entity: &Entity, ctx: SelfContext<'_>) -> bool {
-    pre_claim_color(entity).is_none()
-        && matches!(
-            claim_color(entity, ctx),
-            Some(
-                NameColorChoice::Row(ncol::CLAIMED_BY_PARTY)
-                    | NameColorChoice::Blend(ncol::CLAIMED_BY_PARTY, ncol::CLAIMED_BY_OTHER)
-            )
-        )
-}
-
-/// A monster whose claimer used Call for Help. The server sets entity flag
-/// `CALL_FOR_HELP` (0x20), which lands on the `Yell` bit of the `CHAR_NPC`
-/// flags word; the observed name takes the yell row's orange, ahead of the
-/// claim colours (docs/help-call-for-help-observations-20261214.md).
-fn is_called_for_help(entity: &Entity) -> bool {
-    matches!(entity.kind, EntityKind::Mob) && entity.char_flags.yell
-}
-
-/// The claimed-monster block of `NameColorSet`. A claim only
-/// colours something retail treats as a monster.
-fn claim_color(entity: &Entity, ctx: SelfContext<'_>) -> Option<NameColorChoice> {
-    // Retail gates this on Flags1.MonsterFlag; that bit is unusable against LSB
-    // (see `pc_flags_are_real`), so gate on the classified kind instead.
-    if !matches!(entity.kind, EntityKind::Mob) || entity.claim_id == 0 {
-        return None;
-    }
-    let claimed_by_self = ctx.self_id == Some(entity.claim_id);
-    let Some(member) = ctx.member(entity.claim_id) else {
-        return Some(NameColorChoice::Row(if claimed_by_self {
-            ncol::CLAIMED_BY_PARTY
-        } else {
-            ncol::CLAIMED_BY_OTHER
-        }));
-    };
-    let same_party = ctx.own_party_no() == Some(member.party_no);
-    Some(if same_party {
-        NameColorChoice::Row(ncol::CLAIMED_BY_PARTY)
-    } else {
-        NameColorChoice::Blend(ncol::CLAIMED_BY_PARTY, ncol::CLAIMED_BY_OTHER)
-    })
-}
-
 /// The icon glyphs draw with a neutral diffuse so the sprite's own colours come
 /// through MODULATE2X unchanged; only the linkshell pearl is tinted.
 /// research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp `DrawActorNameText`.
@@ -539,7 +359,9 @@ impl Plugin for NameColorPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_snapshot::{Entity, EntityKind, Vec3};
+    use kuluu_snapshot::{Entity, EntityKind, PartyMember, Vec3};
+
+    use crate::name_claim::{ALLEGIANCE_COLOR_INDICES, GM_COLOR_INDICES, MIN_GM_LEVEL};
 
     use crate::test_support::SELF_ID;
     const MATE_ID: u32 = 0x0100_0002;

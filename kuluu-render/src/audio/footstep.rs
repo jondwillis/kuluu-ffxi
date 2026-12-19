@@ -214,7 +214,7 @@ pub fn emit_self_footsteps(
     writer.write(SfxEvent::at(se_id, pos));
 }
 
-/// Baseline footstep sounds for the local player. Added by [`super::AudioPlugins`].
+/// Baseline footstep sounds for the local player. Added by `system_sound::AudioPlugins`.
 pub struct FootstepSoundPlugin;
 
 impl Plugin for FootstepSoundPlugin {

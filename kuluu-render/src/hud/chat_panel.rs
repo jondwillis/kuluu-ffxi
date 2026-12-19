@@ -104,7 +104,7 @@ impl Plugin for ChatPanelPlugin {
             fill_chat_stack.after(crate::hud::spawn_bottom_left_stack),
         );
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_message::<crate::audio::SfxEvent>();
+        app.add_message::<crate::audio_state::SfxEvent>();
         crate::hud::icon_cell::add_icon_cells(app);
         app.init_resource::<ActiveChatTab>()
             .init_resource::<ChatLogSettings>()
@@ -1597,8 +1597,8 @@ pub fn chat_wheel_scroll_system(
     mut pointer: ResMut<MousePointer>,
     (graphics, log): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
     #[cfg(not(target_arch = "wasm32"))] (table, mut sfx): (
-        Option<Res<crate::audio::SystemSfxTable>>,
-        MessageWriter<crate::audio::SfxEvent>,
+        Option<Res<crate::audio_state::SystemSfxTable>>,
+        MessageWriter<crate::audio_state::SfxEvent>,
     ),
 ) {
     let events: Vec<(MouseScrollUnit, f32)> = wheel.read().map(|ev| (ev.unit, ev.y)).collect();
@@ -1640,7 +1640,7 @@ pub fn chat_wheel_scroll_system(
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(se_id) = table.as_deref().and_then(|t| t.ui_menu_move) {
         for _ in 0..moved {
-            sfx.write(crate::audio::SfxEvent::new(se_id));
+            sfx.write(crate::audio_state::SfxEvent::new(se_id));
         }
     }
     pointer.wheel = 0.0;
@@ -3803,7 +3803,7 @@ mod tests {
     fn wheel_app(lines: usize, expanded: bool) -> App {
         let mut app = App::new();
         app.add_message::<MouseWheel>()
-            .add_message::<crate::audio::SfxEvent>()
+            .add_message::<crate::audio_state::SfxEvent>()
             .init_resource::<SceneState>()
             .init_resource::<GraphicsSettings>()
             .init_resource::<ActiveChatTab>()
@@ -3814,7 +3814,7 @@ mod tests {
             .init_resource::<BattleScrollAccum>()
             .init_resource::<DebugScrollAccum>()
             .init_resource::<MousePointer>()
-            .insert_resource(crate::audio::SystemSfxTable::reference_baseline())
+            .insert_resource(crate::audio_state::SystemSfxTable::reference_baseline())
             .insert_resource(InputMode::PassiveCursor(
                 crate::input_mode::PassiveCursorState {
                     chat_expanded: expanded,
@@ -3850,7 +3850,7 @@ mod tests {
 
     fn sounds(app: &mut App) -> usize {
         app.world_mut()
-            .resource_mut::<Messages<crate::audio::SfxEvent>>()
+            .resource_mut::<Messages<crate::audio_state::SfxEvent>>()
             .drain()
             .count()
     }

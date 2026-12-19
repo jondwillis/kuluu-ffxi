@@ -332,6 +332,7 @@ impl<'a> MarkerContext<'a> {
     /// in (retail row once loaded, built-in stand-in until then), or the
     /// per-kind fallback when there is no live record at all.
     fn fill(&self, entity_id: u32, kind: EntityKind) -> Color {
+        use crate::nameplate_color::NameColorResolve;
         self.entities
             .get(&entity_id)
             .map(|e| name_color_choice(e, self.color_ctx).resolve(self.name_colors))

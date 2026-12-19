@@ -15,6 +15,8 @@ pub mod actor_pose;
 pub mod atmosphere;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod audio;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod audio_state;
 pub mod battle_tables;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod byte_space_particles;
@@ -140,6 +142,7 @@ pub mod mog_layout_view;
 pub mod moon_material;
 pub mod motion_facing;
 pub mod mouse;
+pub mod name_claim;
 pub mod nameplate;
 pub mod nameplate_billboard;
 pub mod nameplate_color;
@@ -182,6 +185,8 @@ pub mod source_receipts;
 pub mod sub_area_activation;
 pub mod sub_target;
 pub mod sun_moon;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod system_sound;
 pub mod target_cursor;
 pub mod target_ring;
 #[cfg(not(target_arch = "wasm32"))]
@@ -427,7 +432,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
             .add_group(minimap::MapPlugins)
-            .add_group(audio::AudioPlugins)
+            .add_group(system_sound::AudioPlugins)
             .add(local_mount_view_visibility::LocalMountViewVisibilityPlugin)
             .add(actor_draw_budget::ActorDrawBudgetPlugin)
             .add(mount_departure::BaselineMountDeparturePlugin)

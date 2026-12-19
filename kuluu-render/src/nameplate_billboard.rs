@@ -970,6 +970,7 @@ fn raster_key_for(
     name_colors: &crate::nameplate_color::NameColorTable,
     show_mob_hp: bool,
 ) -> RasterKey {
+    use crate::nameplate_color::NameColorResolve;
     let color = crate::nameplate_color::name_color_choice(ent, ctx).resolve(name_colors);
     #[cfg(feature = "enhanced-mob-hp-under")]
     let hp = if show_mob_hp {

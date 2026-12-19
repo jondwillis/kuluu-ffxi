@@ -777,6 +777,7 @@ pub fn update_target_panel_system(
     }
 
     if let Ok((mut text, mut color)) = header_q.single_mut() {
+        use crate::nameplate_color::NameColorResolve;
         let want_color = crate::nameplate_color::name_color_choice(
             ent,
             crate::nameplate_color::SelfContext {

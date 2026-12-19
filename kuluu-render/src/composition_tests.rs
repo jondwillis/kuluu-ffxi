@@ -6,12 +6,12 @@ use bevy::prelude::*;
 use crate::actor_motion::{ActorMotionClockPlugin, PlatformMotionClockPlugin};
 use crate::actor_pose::{ActorPosePlugin, ActorPosePlugins, ActorPoseSettings, MotionProducer};
 use crate::audio::{
-    footstep, weapon_draw, AudioPlugin, CombatSoundPlugin, MusicPlugin, SystemSoundPlugin,
-    ZoneAmbiencePlugin,
+    footstep, weapon_draw, AudioPlugin, CombatSoundPlugin, MusicPlugin, ZoneAmbiencePlugin,
 };
 use crate::graphics::enhanced::{EnhancedGraphicsOwners, EnhancedGraphicsPlugins};
 use crate::local_mount_view_visibility::LocalMountViewVisibilityPlugin;
 use crate::npc_presentation_adapter::RemoteNpcMotionPlugins;
+use crate::system_sound::SystemSoundPlugin;
 use crate::zone_point_lights::{EnhancedLampFlickerPlugin, ZonePointLightsPlugin};
 use ffxi_actor::animation::AnimationRoleAdmission;
 use ffxi_actor::skeleton_instance::PosePolicy;
