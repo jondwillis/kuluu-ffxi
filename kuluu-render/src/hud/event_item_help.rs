@@ -120,8 +120,8 @@ pub fn row_tag_item(dialog: &DialogState, choice: usize) -> Option<u16> {
 }
 
 /// The byte range of the item's name in a row label. The row prints the
-/// name as the item tag gives it, so the search tries the log name, the list
-/// name and the built-in name, with ASCII case folded.
+/// name as the item tag gives it, so the search tries the plural and singular
+/// log names, the list name and the built-in name, with ASCII case folded.
 pub fn item_name_run(
     label: &str,
     item: u16,
@@ -133,16 +133,26 @@ pub fn item_name_run(
         .and_then(|(root, cache)| cache.table(root))
         .and_then(|table| table.lookup(item));
     let built_in = ffxi_vocab::item_names::lookup(item).map(str::to_string);
-    let folded = label.to_ascii_lowercase();
-    entry
-        .map(|e| [Some(e.log_name), Some(e.name)])
+    let names = entry
+        .map(|e| [e.log_name_plural, e.log_name, e.name])
         .into_iter()
         .flatten()
-        .chain([built_in])
-        .flatten()
+        .chain(built_in);
+    longest_name_run(label, names)
+}
+
+/// The longest of `names` found in `label`, with ASCII case folded. In a plural
+/// row such as "Pieces of ash lumber." the reference colours the whole plural
+/// log name, not only the list name inside it (reference observation on
+/// kuluu-next-f6s0.102, Ramua recipe advice).
+fn longest_name_run(label: &str, names: impl IntoIterator<Item = String>) -> Option<Range<usize>> {
+    let folded = label.to_ascii_lowercase();
+    names
+        .into_iter()
         .map(|name| crate::ui_font::drawable_text(&name).to_ascii_lowercase())
         .filter(|name| !name.is_empty())
-        .find_map(|name| folded.find(&name).map(|at| at..at + name.len()))
+        .filter_map(|name| folded.find(&name).map(|at| at..at + name.len()))
+        .max_by_key(|run| run.len())
 }
 
 /// Spawns the hidden help window inside the query window `window`.
@@ -357,6 +367,19 @@ mod tests {
         let label = format!("{}: 30 silt.", name.to_ascii_uppercase());
         assert_eq!(item_name_run(&label, item, None, None), Some(0..name.len()));
         assert_eq!(item_name_run("Nothing.", item, None, None), None);
+    }
+
+    #[test]
+    fn a_plural_row_colours_the_whole_plural_log_name() {
+        let label = "Pieces of ash lumber.";
+        let names = ["pieces of ash lumber", "piece of ash lumber", "ash lumber"].map(String::from);
+        assert_eq!(longest_name_run(label, names), Some(0..20));
+        let singular =
+            ["pieces of ash lumber", "piece of ash lumber", "ash lumber"].map(String::from);
+        assert_eq!(
+            longest_name_run("A piece of ash lumber.", singular),
+            Some(2..21)
+        );
     }
 
     fn card_display(app: &mut App) -> Display {
