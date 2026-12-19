@@ -33,6 +33,7 @@ pub mod fishing;
 pub mod focus_target;
 pub mod frame_capture;
 mod gamepad_input;
+mod gfx_backend;
 mod grounding;
 pub mod idle_disconnect;
 pub mod input;
@@ -124,7 +125,10 @@ fn apply_fps_cap_system(
 
 fn gpu_timing_render_plugin() -> bevy::render::RenderPlugin {
     use bevy::render::settings::{RenderCreation, WgpuFeatures, WgpuSettings};
-    let mut settings = WgpuSettings::default();
+    let mut settings = WgpuSettings {
+        backends: Some(gfx_backend::configured_backends()),
+        ..default()
+    };
     settings.features |=
         WgpuFeatures::TIMESTAMP_QUERY | WgpuFeatures::TIMESTAMP_QUERY_INSIDE_ENCODERS;
     // Pass-level GPU spans (main_opaque_pass_3d etc.) require INSIDE_PASSES;
@@ -391,6 +395,16 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     });
     if std::env::var_os("FFXI_GPU_TIMING").is_some() {
         plugins = plugins.set(gpu_timing_render_plugin());
+    } else {
+        plugins = plugins.set(bevy::render::RenderPlugin {
+            render_creation: bevy::render::settings::RenderCreation::Automatic(Box::new(
+                bevy::render::settings::WgpuSettings {
+                    backends: Some(gfx_backend::configured_backends()),
+                    ..default()
+                },
+            )),
+            ..default()
+        });
     }
     let mut plugin_group = plugins.build().disable::<LogPlugin>();
     // Pipelined rendering (Bevy's macOS default) overlaps the render sub-app with the next
@@ -408,6 +422,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     qos::configure_schedule_executors(&mut app);
     app_icon::install(&mut app);
     app_nap::install(&mut app);
+    gfx_backend::install(&mut app);
     app.add_plugins(world_plugins::WorldPlugins);
     app.add_systems(
         Update,
