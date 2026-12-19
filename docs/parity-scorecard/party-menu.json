@@ -53,12 +53,11 @@
   {
    "family": "party-menu",
    "scenario": "Party > Seek Party toggles own seek flag (row 1 becomes 'Play Solo', icon changes)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.51",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md, ref1/sk01.png, ref1/sk02.png, nat1/sk02n.png, pairs/c-sk05n.png",
+   "evidence": "build/implement-2660-w16/caps/kuluu_party_open_before_kuluu.png, kuluu_party_after_on2_kuluu.png, kuluu_party_after_off_kuluu.png, kuluu_autogroup_on_kuluu.png; reference caps ref_party_before_ref.png, ref_party_after_on_ref.png, ref_party_after_off_ref.png, ref_party_autogroup_after_ref.png; docs/trial-goldens/party-solo-menu-open-zdd51.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints '[menu] Seek Party — not implemented'."
+   "reason": "Within tolerance: row 1 Seek Party toggles the seek flag. Both clients change row 1 to 'Play Solo', show the green seek icon and pale own name, and restore both on the second activation. Row 5 Autogroup independently changes its label to 'Play Solo' without changing the own icon."
   }
  ]
 }

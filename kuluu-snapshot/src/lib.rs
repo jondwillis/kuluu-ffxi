@@ -242,7 +242,8 @@ pub use self_chat::*;
 // v147: DialogState.item_card - the item an event item-information card shows (0x93/0xCC).
 // v148: SceneSnapshot.item_augment_headers - the augment kind and sub-kind of container items.
 // v149: ChatSpanKind::Highlight - an event speech keyword run set by {SetColor:5}.
-pub const PROTOCOL_VERSION: u32 = 149;
+// v150: SceneSnapshot.config_word - the character's config word from login ConfData and 0x0B4.
+pub const PROTOCOL_VERSION: u32 = 150;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1785,6 +1786,11 @@ pub struct SceneSnapshot {
     /// The most recent complete pair from the server, including unassigned bits.
     #[serde(default)]
     pub chat_filter_words: Option<[u32; 2]>,
+
+    /// The character's config word from the last s2c 0x0B4 or login ConfData.
+    /// The solo Party rows and the own seek marker read it.
+    #[serde(default)]
+    pub config_word: Option<u32>,
 
     /// Accumulated /check answer (s2c 0x0C9 EQUIP_INSPECT) for the last checked
     /// PC; drives the Check panel grid and job ribbon.
@@ -5081,6 +5087,7 @@ mod tests {
             emote_jobs: None,
             emote_chairs: None,
             chat_filter_words: None,
+            config_word: None,
             check: None,
             check_message: None,
             widescan: WidescanList::default(),
@@ -5344,7 +5351,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 149;
+        const VERSION: u32 = 150;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5750,6 +5757,7 @@ mod tests {
             "chat",
             "chat_base_seq",
             "chat_filter_words",
+            "config_word",
             "diagnostics",
             "net_stats",
             "current_goal",
