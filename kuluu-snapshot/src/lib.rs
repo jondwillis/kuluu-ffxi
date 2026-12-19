@@ -1561,8 +1561,8 @@ pub struct SceneSnapshot {
     pub status_icons: Vec<u16>,
 
     /// Absolute Unix expiry per `status_icons` entry, 0 for a permanent effect.
-    /// Never further out than [`MAX_STATUS_TIMER_SECS`] — the producer treats a
-    /// longer remaining time as a corrupt timestamp and drops it to 0.
+    /// Never further out than [`MAX_STATUS_TIMER_SECS`] — the producer clamps a
+    /// longer remaining time to the cap.
     #[serde(default)]
     pub status_icon_expiries: Vec<u32>,
 

@@ -1,4 +1,4 @@
-use crate::hud::style::pt;
+use crate::hud::style::{pt, space};
 use bevy::picking::hover::Hovered;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -152,9 +152,9 @@ impl Plugin for StatusRibbonPlugin {
                 (
                     update_status_ribbon,
                     #[cfg(feature = "enhanced-buff-timers")]
-                    timers::update_status_timers,
+                    timers::update_status_timers.after(update_status_ribbon),
                     #[cfg(not(feature = "enhanced-buff-timers"))]
-                    baseline_timer::update_baseline_status_timers,
+                    baseline_timer::update_baseline_status_timers.after(update_status_ribbon),
                     update_status_ribbon_selection,
                 )
                     .in_set(StatusRibbonSet),
@@ -173,18 +173,73 @@ pub struct StatusChip {
 #[derive(Component)]
 pub struct StatusChipFallback;
 
+/// Countdown phase of the effect in one chip. The ribbon derives it from the
+/// reconciled expiry and host monotonic time before HUD layout.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ChipExpiryPhase(pub ExpiryPhase);
+
+/// What the icon and its countdown do as the effect nears expiry.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ExpiryPhase {
+    /// The icon holds full brightness and keeps its countdown.
+    #[default]
+    Steady,
+    /// The icon pulses while its countdown still shows.
+    Flashing,
+    /// The icon pulses and the countdown is hidden for the last seconds.
+    LabelHidden,
+}
+
+/// A chip starts pulsing when this many seconds remain. In the recorded
+/// Protect 25 s trial the icon was steady on the "16" label and first dim on
+/// the "15" label (11.2 s after the add).
+pub const FLASH_REMAINING_SECS: u32 = 15;
+
+/// The countdown hides below this many remaining seconds. In the recorded
+/// trial the last label was "6" and the label was gone from the next second.
+pub const LABEL_HIDE_REMAINING_SECS: u32 = 6;
+
+/// Period of the pulse, in host monotonic seconds. A sinusoid at this period
+/// fits the recorded reference icon brightness with correlation 0.99.
+pub const PULSE_PERIOD_SECS: f32 = 0.72;
+
+/// Phase for an icon expiry in local Unix seconds. Zero marks a permanent
+/// effect, which stays steady without a countdown.
+pub fn expiry_phase(expiry_unix: u32, now_unix: u32) -> ExpiryPhase {
+    if expiry_unix == 0 {
+        return ExpiryPhase::Steady;
+    }
+    let remaining = expiry_unix.saturating_sub(now_unix);
+    if remaining < LABEL_HIDE_REMAINING_SECS {
+        ExpiryPhase::LabelHidden
+    } else if remaining <= FLASH_REMAINING_SECS {
+        ExpiryPhase::Flashing
+    } else {
+        ExpiryPhase::Steady
+    }
+}
+
+/// Icon brightness at `elapsed_secs` of host monotonic time: one full cycle
+/// per [`PULSE_PERIOD_SECS`], from 1 down to 0 and back.
+pub fn pulse_alpha(elapsed_secs: f32) -> f32 {
+    let phase = elapsed_secs.rem_euclid(PULSE_PERIOD_SECS) / PULSE_PERIOD_SECS;
+    0.5 + 0.5 * (phase * std::f32::consts::TAU).cos()
+}
+
 const MAX_VISIBLE: usize = 32;
 
-const ICON_SIZE_PX: f32 = 20.0;
+/// Reference icon box edge, in HUD points.
+const ICON_SIZE_PX: f32 = 24.0;
 
 /// Base gap between chips. The optional `timers` formatter widens their pitch.
 const MIN_ICON_GAP_PX: f32 = 2.0;
 
 /// Clearance between two wrapped rows of icons, on top of whatever line the
 /// enhanced countdown adds.
-const ROW_CLEARANCE_PX: f32 = 2.0;
+const ROW_CLEARANCE_PX: f32 = 4.0;
 
-pub const ICONS_PER_ROW: usize = 16;
+/// Reference wrap: nine icons fill one row before the ribbon wraps.
+pub const ICONS_PER_ROW: usize = 9;
 
 #[cfg(feature = "enhanced-buff-timers")]
 use timers::{cell_pitch_px, timer_line_px};
@@ -221,8 +276,9 @@ pub mod baseline_timer {
     pub struct BaselineChipTimer;
 
     const TIMER_FONT_PX: f32 = 10.0;
-    /// The digits straddle the lower edge of the icon.
-    const TIMER_DROP_PX: f32 = 5.0;
+    /// The italic digits hang just below the icon's lower edge, as the
+    /// reference frames show them.
+    const TIMER_DROP_PX: f32 = 8.0;
     /// Times shown as whole seconds.
     const SECONDS_RANGE: std::ops::Range<u32> = 1..60;
     /// Times shown as whole minutes with an `m` suffix. The reference shows
@@ -230,17 +286,20 @@ pub mod baseline_timer {
     /// one-hour effects, so the minutes round down.
     const MINUTES_RANGE: std::ops::Range<u32> = 60..3600;
     const SECS_PER_HOUR: u32 = 3600;
+    /// The reference never prints more than "99h"; longer timers clamp to it.
+    const MAX_HOURS_SHOWN: u32 = 99;
 
     /// Seconds, then minutes, then whole hours with an `h` suffix. The
-    /// reference shows "1h" on Light Arts and on Finishing Move; hours round
-    /// down like the minutes.
+    /// reference shows "6h" on a fresh Signet (21599 s left) and "99h" on its
+    /// longest timers; hours round to the nearest hour and minutes round down.
     pub fn timer_label(remaining_secs: u32) -> String {
         if SECONDS_RANGE.contains(&remaining_secs) {
             remaining_secs.to_string()
         } else if MINUTES_RANGE.contains(&remaining_secs) {
             format!("{}m", remaining_secs / 60)
         } else if remaining_secs >= SECS_PER_HOUR {
-            format!("{}h", remaining_secs / SECS_PER_HOUR)
+            let hours = (remaining_secs + SECS_PER_HOUR / 2) / SECS_PER_HOUR;
+            format!("{}h", hours.min(MAX_HOURS_SHOWN))
         } else {
             String::new()
         }
@@ -261,6 +320,7 @@ pub mod baseline_timer {
                 linebreak: LineBreak::NoWrap,
             },
             style::text_font(TIMER_FONT_PX),
+            crate::hud::typography::CatalogueItalic,
             TextColor(Color::WHITE),
             style::text_outline(),
         ));
@@ -269,17 +329,35 @@ pub mod baseline_timer {
     pub fn update_baseline_status_timers(
         state: Res<SceneState>,
         display: Res<StatusTimerDisplay>,
-        chips: Query<(&StatusChip, &Children)>,
+        time: Res<Time<Real>>,
+        mut chips: Query<(
+            &StatusChip,
+            &Children,
+            &mut ChipExpiryPhase,
+            &mut ImageNode,
+            &Node,
+        )>,
         mut timers: Query<&mut Text, With<BaselineChipTimer>>,
     ) {
         // Status expiries use local Unix seconds, as the enhanced formatter reads them.
         let now = kuluu_snapshot::recast_now_unix();
+        let elapsed = time.elapsed_secs();
         let expiries = &state.snapshot.status_icon_expiries;
-        for (chip, children) in &chips {
-            let want = expiries
+        for (chip, children, mut chip_phase, mut image, node) in &mut chips {
+            let present = node.display != Display::None
+                && state.snapshot.status_icons.get(chip.slot).is_some();
+            let expiry = expiries
                 .get(chip.slot)
                 .copied()
-                .filter(|&expiry| display.0 && expiry != 0)
+                .filter(|&expiry| present && expiry != 0);
+            let phase = expiry
+                .map(|expiry| expiry_phase(expiry, now))
+                .unwrap_or(ExpiryPhase::Steady);
+            if chip_phase.0 != phase {
+                chip_phase.0 = phase;
+            }
+            let want = expiry
+                .filter(|_| display.0 && phase != ExpiryPhase::LabelHidden)
                 .map(|expiry| timer_label(expiry.saturating_sub(now)))
                 .unwrap_or_default();
             for child in children.iter() {
@@ -289,12 +367,47 @@ pub mod baseline_timer {
                     }
                 }
             }
+            // A chip without a DAT icon keeps its transparent image tint, which
+            // the numeric fallback uses.
+            if image.color != Color::NONE {
+                let want_color =
+                    if matches!(phase, ExpiryPhase::Flashing | ExpiryPhase::LabelHidden) {
+                        Color::WHITE.with_alpha(pulse_alpha(elapsed))
+                    } else {
+                        Color::WHITE
+                    };
+                if image.color != want_color {
+                    image.color = want_color;
+                }
+            }
         }
     }
 
     #[cfg(test)]
     mod tests {
         use super::*;
+        use bevy::ecs::system::RunSystemOnce;
+
+        fn chip_timer_texts(world: &mut World) -> Vec<String> {
+            let labels: HashMap<Entity, String> = world
+                .query_filtered::<(Entity, &Text), With<BaselineChipTimer>>()
+                .iter(world)
+                .map(|(e, text)| (e, text.0.clone()))
+                .collect();
+            let mut by_slot: Vec<(usize, String)> = world
+                .query::<(&StatusChip, &Children)>()
+                .iter(world)
+                .map(|(chip, children)| {
+                    let label = children
+                        .iter()
+                        .find_map(|child| labels.get(&child).cloned())
+                        .expect("every chip carries a countdown label");
+                    (chip.slot, label)
+                })
+                .collect();
+            by_slot.sort_by_key(|(slot, _)| *slot);
+            by_slot.into_iter().map(|(_, label)| label).collect()
+        }
 
         #[test]
         fn the_label_is_whole_seconds_then_minutes_then_hours() {
@@ -306,8 +419,175 @@ pub mod baseline_timer {
             assert_eq!(timer_label(2699), "44m");
             assert_eq!(timer_label(3599), "59m");
             assert_eq!(timer_label(3600), "1h");
-            assert_eq!(timer_label(7199), "1h");
+            assert_eq!(timer_label(7199), "2h");
             assert_eq!(timer_label(7200), "2h");
+            assert_eq!(
+                timer_label(21_599),
+                "6h",
+                "a fresh 6 h Signet shows 6h at the recorded remaining time"
+            );
+            assert_eq!(timer_label(356_400), "99h");
+            assert_eq!(
+                timer_label(kuluu_snapshot::MAX_STATUS_TIMER_SECS),
+                "99h",
+                "the reference caps the hour display at 99h"
+            );
+        }
+
+        #[test]
+        fn the_phase_switches_at_the_recorded_reference_times() {
+            let now = 1_700_000_000;
+            // Recorded Protect 25 s trial: steady on the "16" label, first dim
+            // on "15"; the last label is "6" and it is gone from the next second.
+            assert_eq!(expiry_phase(now + 16, now), ExpiryPhase::Steady);
+            assert_eq!(expiry_phase(now + 15, now), ExpiryPhase::Flashing);
+            assert_eq!(expiry_phase(now + 7, now), ExpiryPhase::Flashing);
+            assert_eq!(expiry_phase(now + 6, now), ExpiryPhase::Flashing);
+            assert_eq!(expiry_phase(now + 5, now), ExpiryPhase::LabelHidden);
+            assert_eq!(expiry_phase(now + 1, now), ExpiryPhase::LabelHidden);
+            assert_eq!(expiry_phase(now, now), ExpiryPhase::LabelHidden);
+            assert_eq!(
+                expiry_phase(0, now),
+                ExpiryPhase::Steady,
+                "a permanent effect never pulses"
+            );
+        }
+
+        #[test]
+        fn the_pulse_runs_one_sine_cycle_per_reference_period() {
+            assert!((pulse_alpha(0.0) - 1.0).abs() < 1e-5);
+            assert!((pulse_alpha(PULSE_PERIOD_SECS / 2.0) - 0.0).abs() < 1e-5);
+            assert!((pulse_alpha(PULSE_PERIOD_SECS / 4.0) - 0.5).abs() < 1e-5);
+            assert!((pulse_alpha(PULSE_PERIOD_SECS) - 1.0).abs() < 1e-5);
+            assert!((pulse_alpha(5.0 * PULSE_PERIOD_SECS + 0.1) - pulse_alpha(0.1)).abs() < 1e-4);
+            for step in 0..100 {
+                let a = pulse_alpha(step as f32 * 0.01);
+                assert!((0.0..=1.0).contains(&a), "alpha {a} out of range");
+            }
+        }
+
+        fn timer_app() -> App {
+            let mut app = App::new();
+            app.init_resource::<Assets<Image>>()
+                .init_resource::<SceneState>()
+                .init_resource::<StatusTimerDisplay>()
+                .insert_resource(Time::<Real>::default());
+            app.world_mut()
+                .run_system_once(spawn_status_ribbon)
+                .unwrap();
+            for (_, mut node) in app
+                .world_mut()
+                .query::<(&StatusChip, &mut Node)>()
+                .iter_mut(app.world_mut())
+            {
+                node.display = Display::Flex;
+            }
+            app
+        }
+
+        fn chip_phase(world: &mut World, slot: usize) -> ExpiryPhase {
+            world
+                .query::<(&StatusChip, &ChipExpiryPhase)>()
+                .iter(world)
+                .find(|(chip, _)| chip.slot == slot)
+                .map(|(_, phase)| phase.0)
+                .expect("chip")
+        }
+
+        fn chip_alpha(world: &mut World, slot: usize) -> f32 {
+            world
+                .query::<(&StatusChip, &ImageNode)>()
+                .iter(world)
+                .find(|(chip, _)| chip.slot == slot)
+                .map(|(_, image)| image.color.alpha())
+                .expect("chip")
+        }
+
+        #[test]
+        fn the_countdown_hides_below_six_seconds_while_the_icon_pulses() {
+            let now = kuluu_snapshot::recast_now_unix();
+            let mut app = timer_app();
+            app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .advance_by(std::time::Duration::from_secs_f32(PULSE_PERIOD_SECS / 2.0));
+            {
+                let mut state = app.world_mut().resource_mut::<SceneState>();
+                state.snapshot.status_icons = vec![40, 40, 40, 40];
+                state.snapshot.status_icon_expiries = vec![now + 150, now + 10, now + 7, now + 5];
+            }
+            app.world_mut()
+                .run_system_once(update_baseline_status_timers)
+                .unwrap();
+
+            let texts = chip_timer_texts(app.world_mut());
+            assert_eq!(texts[0], "2m");
+            assert!(!texts[1].is_empty());
+            assert!(!texts[2].is_empty(), "the label shows down to 6 s");
+            assert_eq!(texts[3], "", "the label hides below 6 s");
+            assert_eq!(chip_phase(app.world_mut(), 0), ExpiryPhase::Steady);
+            assert_eq!(chip_phase(app.world_mut(), 1), ExpiryPhase::Flashing);
+            assert_eq!(chip_phase(app.world_mut(), 2), ExpiryPhase::Flashing);
+            assert_eq!(chip_phase(app.world_mut(), 3), ExpiryPhase::LabelHidden);
+            assert_eq!(chip_alpha(app.world_mut(), 0), 1.0);
+            assert!(
+                chip_alpha(app.world_mut(), 1) < 0.05,
+                "half a period in, the icon is at its dimmest"
+            );
+        }
+
+        #[test]
+        fn timer_display_off_hides_labels_but_keeps_the_pulse() {
+            let now = kuluu_snapshot::recast_now_unix();
+            let mut app = timer_app();
+            app.world_mut().resource_mut::<StatusTimerDisplay>().0 = false;
+            {
+                let mut state = app.world_mut().resource_mut::<SceneState>();
+                state.snapshot.status_icons = vec![40, 40];
+                state.snapshot.status_icon_expiries = vec![now + 150, now + 10];
+            }
+            app.world_mut()
+                .run_system_once(update_baseline_status_timers)
+                .unwrap();
+            let texts = chip_timer_texts(app.world_mut());
+            assert_eq!(texts[..2], ["", ""]);
+            assert_eq!(chip_phase(app.world_mut(), 1), ExpiryPhase::Flashing);
+        }
+
+        #[test]
+        fn removal_clears_the_phase_and_tint() {
+            let now = kuluu_snapshot::recast_now_unix();
+            let mut app = timer_app();
+            app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .advance_by(std::time::Duration::from_secs_f32(PULSE_PERIOD_SECS / 2.0));
+            {
+                let mut state = app.world_mut().resource_mut::<SceneState>();
+                state.snapshot.status_icons = vec![40];
+                state.snapshot.status_icon_expiries = vec![now + 10];
+            }
+            app.world_mut()
+                .run_system_once(update_baseline_status_timers)
+                .unwrap();
+            assert_eq!(chip_phase(app.world_mut(), 0), ExpiryPhase::Flashing);
+            assert!(chip_alpha(app.world_mut(), 0) < 0.05);
+
+            {
+                let mut state = app.world_mut().resource_mut::<SceneState>();
+                state.snapshot.status_icons.clear();
+                state.snapshot.status_icon_expiries.clear();
+            }
+            for (_, mut node) in app
+                .world_mut()
+                .query::<(&StatusChip, &mut Node)>()
+                .iter_mut(app.world_mut())
+            {
+                node.display = Display::None;
+            }
+            app.world_mut()
+                .run_system_once(update_baseline_status_timers)
+                .unwrap();
+            assert_eq!(chip_phase(app.world_mut(), 0), ExpiryPhase::Steady);
+            assert_eq!(chip_alpha(app.world_mut(), 0), 1.0);
         }
     }
 }
@@ -326,6 +606,7 @@ pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Ima
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::StatusIcons),
             Node {
                 width: pt(row_width),
+                margin: UiRect::left(Val::Percent(space::STATUS_ROW_START_PERCENT)),
                 flex_direction: FlexDirection::Row,
                 flex_wrap: FlexWrap::Wrap,
                 align_items: AlignItems::FlexStart,
@@ -341,6 +622,7 @@ pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Ima
             for slot in 0..MAX_VISIBLE {
                 p.spawn((
                     StatusChip { slot },
+                    ChipExpiryPhase::default(),
                     Node {
                         width: pt(ICON_SIZE_PX),
                         height: pt(ICON_SIZE_PX),
@@ -949,6 +1231,12 @@ mod tests {
             ribbon.width,
             pt(ICONS_PER_ROW as f32 * (ICON_SIZE_PX + MIN_ICON_GAP_PX))
         );
+        assert_eq!(
+            ribbon.margin.left,
+            Val::Percent(space::STATUS_ROW_START_PERCENT)
+        );
+        assert_eq!(ICONS_PER_ROW, 9, "the reference wraps nine icons per row");
+        assert_eq!(ICON_SIZE_PX, 24.0);
 
         let texts: Vec<Entity> = world
             .query_filtered::<Entity, With<Text>>()
@@ -968,6 +1256,11 @@ mod tests {
         assert!(labels
             .iter()
             .all(|node| node.position_type == PositionType::Absolute));
+        let italic_labels = world
+            .query_filtered::<Entity, With<crate::hud::typography::CatalogueItalic>>()
+            .iter(world)
+            .count();
+        assert_eq!(italic_labels, MAX_VISIBLE, "countdowns use the italic face");
     }
 
     /// The mounted effect (252) is an ordinary status-list entry: the ribbon

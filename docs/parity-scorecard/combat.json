@@ -326,11 +326,10 @@
   {
    "family": "combat",
    "scenario": "Status effect icon row position and size",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6iaa",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json (case status icons); ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2; earlier: docs/unverified-retrial-20261112.json",
-   "reason_class": "needs-fix",
-   "reason": "With Protect and Haste added, the reference draws the two icons at the top left about 12 percent of the width from the left edge, right of its menu-name box position; Kuluu draws them at the left edge about 2 percent in. Icon size looks similar in the half-scale frames, so the earlier 1.4 times size claim is not confirmed.",
+   "evidence": "build/implement-2660-w51/evidence (Kuluu build 02a4616a2, 2026-12-19; reference artifacts/survey-8409-d/ref/c01-many.png)",
+   "reason": "Kuluu's icon row starts at 11.2 % of the left HUD column (x=143-144 px at 1280x720, matching the reference x=144) and uses 24 px icons with 2 px gaps and 4 px row gaps, within 2 px of the reference boxes.",
    "identity": "november"
   },
   {

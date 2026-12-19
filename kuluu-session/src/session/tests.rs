@@ -5291,6 +5291,13 @@ fn status_icon_expiry_recovers_remaining_seconds() {
         0
     );
     assert_eq!(super::status_icon_expiry_unix(0, vana_now, now_unix), 0);
+    // A timestamp far past the cap (the server packet overflow writes icon ids
+    // into the first timestamp) clamps to the cap the reference shows as "99h".
+    let overflowed = vana_now.wrapping_mul(60).wrapping_add(60 * 500_000);
+    assert_eq!(
+        super::status_icon_expiry_unix(overflowed, vana_now, now_unix) as u64,
+        now_unix + kuluu_snapshot::MAX_STATUS_TIMER_SECS as u64
+    );
 }
 
 #[test]

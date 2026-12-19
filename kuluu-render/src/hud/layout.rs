@@ -110,9 +110,10 @@ impl HudRegion {
                 column_gap: space::GUTTER.val(),
                 ..default()
             },
+            // Stretches across the left cell so a child's percentage inset
+            // resolves against the full column width.
             Self::StatusIcons => Node {
                 align_self: AlignSelf::Start,
-                justify_self: JustifySelf::Start,
                 align_items: AlignItems::FlexStart,
                 column_gap: space::GUTTER.val(),
                 ..cell(2, 1)
