@@ -690,6 +690,7 @@ pub fn update_target_panel_system(
     lock_on: Res<LockOn>,
     name_colors: Res<crate::nameplate_color::NameColorTable>,
     layout: Option<Res<crate::mog_layout_view::MogLayoutView>>,
+    cutscene: Option<Res<crate::cutscene::CutsceneMode>>,
     mut panel_q: Query<(&mut Node, &mut BorderColor), (With<TargetPanel>, Without<TargetHpFill>)>,
     mut header_q: Query<
         (&mut Text, &mut TextColor),
@@ -704,6 +705,9 @@ pub fn update_target_panel_system(
         && !lock_on.is_changed()
         && !name_colors.is_changed()
         && !layout.as_ref().is_some_and(|layout| layout.is_changed())
+        && !cutscene
+            .as_ref()
+            .is_some_and(|cutscene| cutscene.is_changed())
     {
         return;
     }
@@ -719,6 +723,8 @@ pub fn update_target_panel_system(
         // The reference Mog House Layout view drew no target window
         // (docs/mog-layout-reference-observations-20261216.json).
         _ if layout.as_deref().is_some_and(|layout| layout.active) => None,
+        // The reference draws no Target box while an event runs.
+        _ if cutscene.as_deref().is_some_and(|cutscene| cutscene.active) => None,
         _ => target.id,
     };
     let Some(target_id) = target_id else {
@@ -1043,6 +1049,45 @@ mod tests {
         });
         world.run_system_once(spawn_target_panel).unwrap();
         world
+    }
+
+    #[test]
+    fn an_event_hides_the_target_window_and_keeps_it_after() {
+        use crate::cutscene::CutsceneMode;
+        use crate::input_mode::InputMode;
+        use kuluu_snapshot::{SceneSnapshot, Stage};
+
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<InputMode>()
+            .init_resource::<LockOn>()
+            .init_resource::<crate::nameplate_color::NameColorTable>()
+            .insert_resource(CutsceneMode::default())
+            .add_systems(Startup, spawn_target_panel)
+            .add_systems(Update, update_target_panel_system);
+        app.world_mut().resource_mut::<SceneState>().snapshot = SceneSnapshot {
+            stage: Stage::InZone,
+            entities: vec![ent("Fixture", EntityKind::Npc, Some(100), 0.0)],
+            ..default()
+        };
+        app.world_mut().resource_mut::<Target>().id = Some(1);
+        let panel_display = |app: &mut App| {
+            let world = app.world_mut();
+            let panel = world
+                .query_filtered::<Entity, With<TargetPanel>>()
+                .single(world)
+                .unwrap();
+            world.get::<Node>(panel).unwrap().display
+        };
+        app.update();
+        assert_eq!(panel_display(&mut app), Display::Flex);
+        *app.world_mut().resource_mut::<CutsceneMode>() = CutsceneMode::active_locked();
+        app.update();
+        assert_eq!(panel_display(&mut app), Display::None);
+        *app.world_mut().resource_mut::<CutsceneMode>() = CutsceneMode::default();
+        app.update();
+        assert_eq!(panel_display(&mut app), Display::Flex);
     }
 
     #[test]
