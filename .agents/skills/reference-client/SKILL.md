@@ -144,6 +144,7 @@ For direct launches, select the app through `reference/baseline.json`.
 Verify its `runtime.json` build and executable identity against the selected game.
 The source submodule's app can target a different game build.
 The source pin alone does not establish executable compatibility.
+To update the pin or build identity, follow [the pin update procedure](../../../docs/reference-pin-update.md).
 For MCP, call `game_launch` with `args: ["--accept-agreement"]`; its configured executable is `scripts/run-reference.py`.
 Check for an existing client first. Keep one driver per process.
 
