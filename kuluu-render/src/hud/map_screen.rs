@@ -44,8 +44,8 @@ use crate::lock_on::LockOn;
 use crate::minimap::overlay::{self, MarkerContext, MarkerFilters, MarkerNode, MinimapDot};
 use crate::minimap::{MapImagePlacement, MinimapMode, MinimapState};
 use crate::nameplate_color::NameColorTable;
-use crate::scene::Target;
 use crate::snapshot::SceneState;
+use crate::target_state::Target;
 
 use super::style::{MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 

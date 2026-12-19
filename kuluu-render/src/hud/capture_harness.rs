@@ -42,8 +42,8 @@ use crate::hud::{
     chat_input, chat_panel, layout, menu, menu_help_bar, network_status, party_frame, target_panel,
 };
 use crate::input_mode::{ChatBuffer, InputMode, MenuStack};
-use crate::scene::Target;
 use crate::snapshot::SceneState;
+use crate::target_state::Target;
 
 fn capture_size() -> (u32, u32) {
     std::env::var("HUD_CAPTURE_SIZE")

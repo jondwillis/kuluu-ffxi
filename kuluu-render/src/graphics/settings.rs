@@ -2601,7 +2601,7 @@ const DOF_FIRST_PERSON_FOCUS: f32 = 6.0;
 #[cfg(not(target_arch = "wasm32"))]
 pub fn update_depth_of_field_focus_system(
     settings: Res<GraphicsSettings>,
-    target: Res<crate::scene::Target>,
+    target: Res<crate::target_state::Target>,
     mode: Option<Res<crate::view_camera::CameraMode>>,
     q_self: Query<&Transform, (With<crate::components::IsSelf>, Without<OperatorCamera>)>,
     q_world: Query<(&Transform, &crate::components::WorldEntity), Without<OperatorCamera>>,

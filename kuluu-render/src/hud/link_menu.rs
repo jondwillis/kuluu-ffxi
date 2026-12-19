@@ -14,8 +14,8 @@ use crate::hud::chat_panel::{ActiveChatTab, ChatKind};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style::{self, space, text_size, theme};
 use crate::input_mode::{InputMode, LinkAction, PassiveCursorState};
-use crate::scene::Target;
 use crate::snapshot::{rendered_chat, SceneState};
+use crate::target_state::Target;
 
 /// Title bar text of the menu.
 pub const LINK_TITLE: &str = "Link";

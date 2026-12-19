@@ -2032,7 +2032,7 @@ pub(super) fn update_main_menu(
     #[cfg(not(target_arch = "wasm32"))] audio_mute: Res<crate::audio::AudioMuteState>,
 
     scene: Res<crate::snapshot::SceneState>,
-    target: Option<Res<crate::scene::Target>>,
+    target: Option<Res<crate::target_state::Target>>,
     dynamic: Res<DynamicMenu>,
     row_sources: MenuRowSources,
     mut menu_q: Query<&mut Node, (With<MainMenu>, Without<MainMenuPane>)>,

@@ -460,8 +460,8 @@ mod doorway_tests {
     };
     use crate::ffxi_actor_render::LoadActorRequest;
     use crate::graphics_settings::GraphicsSettings;
-    use crate::scene::TrackedEntities;
     use crate::snapshot::ToastEvent;
+    use crate::target_state::TrackedEntities;
     use bevy::ecs::message::Messages;
     use bevy::ecs::schedule::{LogLevel, ScheduleBuildSettings};
     use bevy::tasks::{AsyncComputeTaskPool, TaskPool};

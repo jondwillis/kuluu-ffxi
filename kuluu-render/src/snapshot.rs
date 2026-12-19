@@ -108,6 +108,13 @@ pub fn resolve_self(party: &[PartyMember], self_char_id: Option<u32>) -> Option<
     party.first()
 }
 
+pub fn is_dead(state: &SceneState) -> bool {
+    let snap = &state.snapshot;
+    resolve_self(&snap.party, snap.self_char_id)
+        .map(|m| m.hp_pct == 0)
+        .unwrap_or(false)
+}
+
 /// Whether a new chat line takes an arrival stamp. `/timestamp` steps it;
 /// the observed forms are in docs/option-command-observations.json.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]

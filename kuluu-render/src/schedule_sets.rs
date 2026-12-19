@@ -42,3 +42,11 @@ pub enum PointerSet {
     /// `update_hovered_entity_system`.
     Hover,
 }
+
+/// Cutscene handling stages. Event control settles mode, the latched fade, and the clock
+/// before any presentation reads them.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub enum CutsceneSet {
+    Control,
+    Presentation,
+}

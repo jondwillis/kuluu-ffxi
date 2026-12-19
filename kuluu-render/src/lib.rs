@@ -42,6 +42,7 @@ pub mod cursor;
 pub mod cutscene;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod cutscene_camera;
+pub mod cutscene_mode;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod cutscene_self_placement;
 pub mod damage_display;
@@ -67,6 +68,7 @@ pub mod equip_slot;
 #[cfg(not(target_arch = "wasm32"))]
 mod event_head_look;
 pub mod event_other_pcs;
+pub mod event_target;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ffxi_actor_render;
 #[cfg(not(target_arch = "wasm32"))]
@@ -145,6 +147,7 @@ pub mod nameplate_billboard;
 pub mod nameplate_color;
 pub mod nameplate_final_pass;
 pub mod nameplate_icons;
+pub mod nameplate_locator;
 pub mod nameplate_marker;
 pub mod nameplate_overlay;
 pub mod near_camera_fade;
@@ -184,6 +187,7 @@ pub mod sub_target;
 pub mod sun_moon;
 pub mod target_cursor;
 pub mod target_ring;
+pub mod target_state;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod target_strobe;
 pub mod ui_element_atlas;
@@ -726,7 +730,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .init_resource::<CameraMode>()
             .add_plugins((
                 lock_on::LockOnPlugin,
-                scene::EventTargetPlugin,
+                event_target::EventTargetPlugin,
                 zone_line_hold::ZoneLineHoldPlugin,
             ))
             .init_resource::<ZoneLineState>()

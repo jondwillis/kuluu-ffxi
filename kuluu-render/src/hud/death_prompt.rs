@@ -1,6 +1,7 @@
 use crate::hud::menu_list::{self, AnswerLayout, MenuList, MenuListRow, MenuListSet};
 use crate::hud::style::{self, theme};
-use crate::snapshot::{resolve_self, SceneState};
+pub use crate::snapshot::is_dead;
+use crate::snapshot::SceneState;
 use bevy::prelude::*;
 
 #[derive(Component)]
@@ -318,13 +319,6 @@ pub fn drain_death_prompt_selection(
 ) {
     *selection = DeathPromptSelection::default();
     help.0 = None;
-}
-
-pub fn is_dead(state: &SceneState) -> bool {
-    let snap = &state.snapshot;
-    resolve_self(&snap.party, snap.self_char_id)
-        .map(|m| m.hp_pct == 0)
-        .unwrap_or(false)
 }
 
 #[cfg(test)]
