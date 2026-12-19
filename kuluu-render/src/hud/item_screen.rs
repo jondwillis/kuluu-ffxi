@@ -995,6 +995,31 @@ pub(crate) fn update_item_screen_layout(
 /// Retail prints the window-change key's glyph before "Sort" ("+ :Sort"); ours
 /// follows whatever SelectActiveWindow is bound to.
 #[allow(clippy::too_many_arguments)]
+/// The augment description lines for the focused instance, from the
+/// installed client's format table. An item with no table emits no lines.
+fn augment_description_lines(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    instance: Option<(u8, u8, u16)>,
+    augments: Option<&kuluu_snapshot::ItemAugments>,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> Vec<String> {
+    let (Some((container, index, item_no)), Some(augment)) = (instance, augments) else {
+        return Vec::new();
+    };
+    let sub_kind = item_ui::augment_header(snap, container, index, item_no)
+        .map(|header| header[1])
+        .unwrap_or(0);
+    icon_cache
+        .augment_text(dat_root)
+        .map(|formats| {
+            ffxi_vocab::augments::description_lines(&augment.words, item_no, sub_kind, |id| {
+                formats.format(id)
+            })
+        })
+        .unwrap_or_default()
+}
+
 pub(crate) fn update_item_screen(
     mode: Res<InputMode>,
     state: Res<SceneState>,
@@ -1148,8 +1173,9 @@ pub(crate) fn update_item_screen(
             text.objective_lines(progress.penalty, progress.objective),
         )
     } else {
-        let line = augments.and_then(|a| ffxi_vocab::augments::description_line(&a.words));
-        (None, line.into_iter().collect())
+        let lines =
+            augment_description_lines(snap, focused_instance, augments, &dat_root, &mut icon_cache);
+        (None, lines)
     };
     let has_second_page = card.has_second_page(style::DETAIL_ROWS, &second_page);
     let page = presentation.page.resolve(focused_instance, has_second_page);

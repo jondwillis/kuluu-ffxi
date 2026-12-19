@@ -18,6 +18,7 @@ pub struct ItemIconCache {
 
     table: Option<Arc<ItemTable>>,
     escutcheon: Option<ffxi_dat::escutcheon_text::EscutcheonText>,
+    augment_text: Option<ffxi_dat::augment_text::AugmentText>,
 
     unavailable: bool,
 
@@ -81,6 +82,19 @@ impl ItemIconCache {
         )
     }
 
+    /// The installed client's augment description formats (DAT 55692).
+    pub fn augment_text(
+        &mut self,
+        root: &ItemDatRoot,
+    ) -> Option<&ffxi_dat::augment_text::AugmentText> {
+        self.sync_source(root);
+        let root = self.source.as_deref()?;
+        Some(
+            self.augment_text
+                .get_or_insert_with(|| ffxi_dat::augment_text::AugmentText::open(root)),
+        )
+    }
+
     pub fn unavailable(&self) -> bool {
         self.unavailable
     }
@@ -97,6 +111,7 @@ impl ItemIconCache {
         self.source = root.0.clone();
         self.table = None;
         self.escutcheon = None;
+        self.augment_text = None;
         self.icons.clear();
         self.unavailable = false;
     }
@@ -192,6 +207,7 @@ mod tests {
         let icon = images.add(Image::default());
         let mut cache = ItemIconCache {
             escutcheon: None,
+            augment_text: None,
             source: Some(source.clone()),
             table: Some(table.clone()),
             icons: HashMap::from([(536, Some(icon.clone()))]),
@@ -216,6 +232,7 @@ mod tests {
         let stale = images.add(Image::default());
         let mut cache = ItemIconCache {
             escutcheon: None,
+            augment_text: None,
             source: Some(source),
             table: Some(table),
             icons: HashMap::from([(536, Some(stale))]),
