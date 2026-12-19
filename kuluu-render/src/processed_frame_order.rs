@@ -20,6 +20,9 @@ use bevy::prelude::*;
 /// The passes in the slot, in the order they run and draw.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ProcessedFramePass {
+    /// Applies the Config > Gameplay Gamma gains to the scene, before any
+    /// nameplate or interface pixel is drawn.
+    SceneGamma,
     /// Flips the main texture: copies the frame and adds the flare.
     LensFlare,
     /// Draws heat and water distortion over the frame.
@@ -39,6 +42,7 @@ pub enum ProcessedFramePass {
 
 fn chain() -> ScheduleConfigs<InternedSystemSet> {
     (
+        ProcessedFramePass::SceneGamma,
         ProcessedFramePass::LensFlare,
         ProcessedFramePass::Distortion,
         ProcessedFramePass::DistortionRing,
@@ -93,6 +97,7 @@ mod tests {
             record(ProcessedFramePass::DistortionRing).in_set(ProcessedFramePass::DistortionRing),
             record(ProcessedFramePass::Distortion).in_set(ProcessedFramePass::Distortion),
             record(ProcessedFramePass::LensFlare).in_set(ProcessedFramePass::LensFlare),
+            record(ProcessedFramePass::SceneGamma).in_set(ProcessedFramePass::SceneGamma),
         ));
         for _ in 0..64 {
             world.resource::<Ran>().0.lock().unwrap().clear();
@@ -100,6 +105,7 @@ mod tests {
             assert_eq!(
                 *world.resource::<Ran>().0.lock().unwrap(),
                 [
+                    ProcessedFramePass::SceneGamma,
                     ProcessedFramePass::LensFlare,
                     ProcessedFramePass::Distortion,
                     ProcessedFramePass::DistortionRing,

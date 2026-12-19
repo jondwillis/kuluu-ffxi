@@ -540,21 +540,21 @@ const AUTOTRANSLATE_OPEN_COLOR: Color = Color::srgb(0.35, 0.90, 0.35);
 const AUTOTRANSLATE_CLOSE_COLOR: Color = Color::srgb(1.00, 0.35, 0.35);
 const LOG_TEXT_COLOR: Color = Color::srgb(0.95, 0.95, 0.55);
 const ACTION_TEXT_COLOR: Color = Color::srgb(1.00, 1.00, 0.20);
-const YELL_TEXT_COLOR: Color = Color::srgb(1.00, 0.50, 0.50);
-/// The Unity log colour, measured from the reference's `{name} text` lines
-/// (kuluu-next-0x8c.6): 255, 255, 136.
-/// Reference line colours measured from screenshots
-/// (docs/chat-batch-retrial-20261205.json): Party reads bright cyan, Linkshell 1
-/// pale cyan and Linkshell 2 bright green. Assist reads azure and Tell pastel
-/// pink (docs/chat-colour-retrial-20261205.json); the two Assist languages
-/// differ in blue depth.
-const ASSIST_J_TEXT_COLOR: Color = Color::srgb_u8(31, 170, 255);
-const ASSIST_E_TEXT_COLOR: Color = Color::srgb_u8(31, 222, 255);
-const TELL_TEXT_COLOR: Color = Color::srgb_u8(255, 168, 255);
-const PARTY_TEXT_COLOR: Color = Color::srgb_u8(95, 255, 255);
-const LINKSHELL1_TEXT_COLOR: Color = Color::srgb_u8(197, 255, 255);
-const LINKSHELL2_TEXT_COLOR: Color = Color::srgb_u8(25, 255, 73);
-const UNITY_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 136);
+const YELL_TEXT_COLOR: Color = Color::srgb_u8(255, 128, 96);
+const SHOUT_TEXT_COLOR: Color = Color::srgb_u8(255, 160, 128);
+/// Channel colours before any Font Colors edit. Each is eight times the
+/// reference default level, clamped to 255, as the config rows draw it.
+/// Defaults read from the reference editors after Font Colors Default
+/// (docs/font-color-defaults-live-survey-w49-20261219.json): Party bright
+/// cyan, Linkshell 1 pale cyan, Linkshell 2 green, Assist azure, Tell pastel
+/// pink, Unity pale yellow, Emote lavender, Yell salmon.
+const ASSIST_J_TEXT_COLOR: Color = Color::srgb_u8(0, 160, 255);
+const ASSIST_E_TEXT_COLOR: Color = Color::srgb_u8(0, 224, 255);
+const TELL_TEXT_COLOR: Color = Color::srgb_u8(255, 128, 255);
+const PARTY_TEXT_COLOR: Color = Color::srgb_u8(64, 255, 255);
+const LINKSHELL1_TEXT_COLOR: Color = Color::srgb_u8(160, 255, 192);
+const LINKSHELL2_TEXT_COLOR: Color = Color::srgb_u8(0, 255, 0);
+const UNITY_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 120);
 // The reference shades /echo and mode 121 glyphs from about (255,255,240) at
 // the top to (255,255,170) at the base. Their bright pixels average about
 // (255,255,218); a flat (255,255,235) read as white beside them
@@ -1502,7 +1502,7 @@ pub fn segment_chat_line(line: &str, base: Color) -> Vec<(String, Color)> {
 pub fn channel_color(c: ChatChannel) -> Color {
     match c {
         ChatChannel::Say => SAY_TEXT_COLOR,
-        ChatChannel::Shout => Color::srgb_u8(255, 170, 151),
+        ChatChannel::Shout => SHOUT_TEXT_COLOR,
         ChatChannel::Tell => TELL_TEXT_COLOR,
         ChatChannel::Party => PARTY_TEXT_COLOR,
         ChatChannel::Linkshell => LINKSHELL1_TEXT_COLOR,
@@ -1518,9 +1518,7 @@ pub fn channel_color(c: ChatChannel) -> Color {
 
         ChatChannel::Debug => Color::srgb(0.55, 0.75, 0.80),
 
-        // Retail's channel-8 emote color is unverified (bead kuluu-d4u
-        // retail_unknowns); reuse the say color until captured.
-        ChatChannel::Emote => Color::srgb_u8(209, 176, 255),
+        ChatChannel::Emote => Color::srgb_u8(192, 160, 255),
 
         ChatChannel::Echo => ECHO_TEXT_COLOR,
         ChatChannel::ServerMessage => SERVER_MESSAGE_TEXT_COLOR,
@@ -3623,12 +3621,16 @@ mod tests {
     #[test]
     fn party_linkshell_and_assist_use_the_measured_reference_colours() {
         let rgb = |c: ChatChannel| channel_color(c).to_srgba().to_u8_array_no_alpha();
-        assert_eq!(rgb(ChatChannel::Linkshell), [197, 255, 255]);
-        assert_eq!(rgb(ChatChannel::Linkshell2), [25, 255, 73]);
-        assert_eq!(rgb(ChatChannel::Party), [95, 255, 255]);
-        assert_eq!(rgb(ChatChannel::AssistE), [31, 222, 255]);
-        assert_eq!(rgb(ChatChannel::AssistJ), [31, 170, 255]);
-        assert_eq!(rgb(ChatChannel::Tell), [255, 168, 255]);
+        assert_eq!(rgb(ChatChannel::Linkshell), [160, 255, 192]);
+        assert_eq!(rgb(ChatChannel::Linkshell2), [0, 255, 0]);
+        assert_eq!(rgb(ChatChannel::Party), [64, 255, 255]);
+        assert_eq!(rgb(ChatChannel::AssistE), [0, 224, 255]);
+        assert_eq!(rgb(ChatChannel::AssistJ), [0, 160, 255]);
+        assert_eq!(rgb(ChatChannel::Tell), [255, 128, 255]);
+        assert_eq!(rgb(ChatChannel::Shout), [255, 160, 128]);
+        assert_eq!(rgb(ChatChannel::Yell), [255, 128, 96]);
+        assert_eq!(rgb(ChatChannel::Unity), [255, 255, 120]);
+        assert_eq!(rgb(ChatChannel::Emote), [192, 160, 255]);
     }
 
     #[test]

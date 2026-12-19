@@ -551,6 +551,30 @@ fn message_rows_list_the_observed_log_modes_once() {
 }
 
 #[test]
+fn chat_rows_hold_the_reference_default_levels() {
+    let expected = [
+        ("say", [32, 32, 32]),
+        ("tell", [40, 16, 40]),
+        ("party", [8, 48, 40]),
+        ("linkshell", [20, 63, 24]),
+        ("linkshell2", [0, 51, 0]),
+        ("assist_j", [0, 20, 63]),
+        ("assist_e", [0, 28, 63]),
+        ("unity", [63, 43, 15]),
+        ("emotes", [24, 20, 40]),
+        ("messages", [40, 52, 52]),
+        ("npc", [32, 32, 32]),
+        ("shout", [40, 20, 16]),
+        ("yell", [40, 16, 12]),
+    ];
+    assert_eq!(CHAT_ROWS.len(), expected.len());
+    for (row, (id, want)) in CHAT_ROWS.iter().zip(expected) {
+        assert_eq!(row.color[0].name(), format!("font_color_{id}_r"));
+        assert_eq!(row.initial, want, "{id}");
+    }
+}
+
+#[test]
 fn mapped_rows_start_near_the_chat_log_colours() {
     for row in CHAT_ROWS {
         let [channel] = *row.channels else {
