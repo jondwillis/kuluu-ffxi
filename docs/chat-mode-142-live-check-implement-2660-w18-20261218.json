@@ -1,0 +1,45 @@
+{
+ "bead": [
+  "kuluu-next-yxn4.119",
+  "kuluu-next-f6s0.27.18.4"
+ ],
+ "date": "2026-12-18",
+ "actor": "implement-2660-w18",
+ "host": "MacBookPro.lan",
+ "label": "local slot 0 synthetic provider (not LSB-produced behaviour); fixtures title-announce-0x027-8990/-8994/-8994-hidden and geas-fete-qm-affi-register-9200-9708",
+ "build": {
+  "path": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w18/target/debug/kuluu",
+  "branch": "implement-2660-w18",
+  "commit": "e8ed5dba4",
+  "sha256_prefix": "480d29d3fe01",
+  "launch": "scripts/run-client.py --executable /Users/jon/src/kuluu/.claude/worktrees/implement-2660-w18/target/debug/kuluu --menu-profile baseline --credentials build/synthetic-provider/creds/nat.json --character Surveythrn --server-ports 57431,57430,57001,57002 --chat-keep-visible"
+ },
+ "reference": "recorded observations only (pin 4cb22de1 baseline, game 30261102_0); no live reference launched",
+ "frames_kuluu": "build/implement-2660-w18/moozo.png, geas-dialog.png, geas-confirm.png, geas-result.png (git-ignored)",
+ "cases": [
+  {
+   "id": "Moozo-Koozo 0x027 8990/8994",
+   "bead": "kuluu-next-yxn4.119",
+   "inputs": "local 0 place Surveythrn title-announce-0x027-8990; !inject synthetic/title-announce-0x027-8990.bin, -8994.bin, -8994-hidden.bin",
+   "kuluu_chat_log": [
+    {"seq": 71, "mode": 142, "text": "Moozo-Koozo : This starving artist, your gil feeds\nNow tell me of your mighty deeds!♪"},
+    {"seq": 72, "mode": 142, "text": "Moozo-Koozo : Bean Cuisine Salter, a hero of our time!\nThe name of Bardprobe throughout the world will chime♪"},
+    {"seq": 73, "mode": 142, "text": "Bean Cuisine Salter, a hero of our time!\nThe name of Bardprobe throughout the world will chime♪"}
+   ],
+   "result": "matched: mode 142 with speaker prefix in the text; rendered line white with two-cell continuation indent, unchanged from the recorded reference"
+  },
+  {
+   "id": "Geas Fete Yes path",
+   "bead": "kuluu-next-f6s0.27.18.4",
+   "inputs": "!zone 288; !gfclear go; !pos -238 0 609.5; !addkeyitem 2895; !addcurrency escha_silt 1000; !exec player:setLocalVar('gfReward',2); /targetnpc; Enter; Proffer row Wepwawet's tooth; Commence battle Yes",
+   "kuluu_chat_log": [
+    {"mode": 142, "text": "The Wepwawet's tooth and the grisly trinket disappear!"},
+    {"mode": 142, "text": "The time limit for this battle is 30 minutes."},
+    {"mode": 142, "text": "??? : A monster appears!"},
+    {"mode": 142, "text": "You receive 100 pinches of escha silt for a total of 1100."},
+    {"mode": 142, "text": "You receive 5 escha beads for a total of 5."}
+   ],
+   "result": "matched: the 0x036 showText line 7711 logs mode 142 with the '??? : ' prefix in the text, rendered white in event order"
+  }
+ ]
+}
