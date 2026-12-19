@@ -3215,12 +3215,11 @@
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7.7",
-   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w20.json; frames build/survey-131d-w20 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 0 (synthetic provider (not LSB-produced behaviour)); survey-131d-w20 2026-12-05",
-   "identity": "november",
+   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json",
+   "identity": "Kuluu 40596c5a (86a42d5c6 + pou2 depth shift) vs live reference pin 4cb22de1, local slot 0, 2026-12-19",
    "scenario": "Pashhow Marshlands persistent light column near (283,24.2,-50): idle frames",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws an opaque black rectangle at the base of the swirling light column in every frame; the reference draws the column with soft transparent edges and no rectangle.",
+   "status": "matched",
+   "reason": "Paired live frames at the same pose and time: the base glow pou2 (op 0x30 -1.5) now takes the depth shift, so the ground no longer cuts it. Glow, dark disc and swirl rings agree with the reference in shape and proportion.",
    "note": "implement-0012-w1 2026-12-11 Kuluu-only re-trial on main 48fbd09f3 (local slot 2, Vana 12:37-20:09, camera rotated onto the column base; frames build/implement-0012-w1/z109, git-ignored): no black rectangle in any frame; column has soft edges and swirl rings like reference idle_ref.png. Still different: the Kuluu white base flare sits about 170 px of 720 higher and is larger/brighter than in the reference. Needs a paired night re-trial."
   },
   {
@@ -6052,9 +6051,9 @@
    "scenario": "Monster family wasp_nest (Ceizak Battlegrounds Wasp_Nest 17846604, model 2781, skeleton hach (unclassified)): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c936c36a), survey-67d9-p127 2026-12-06",
+   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws a bright white-to-black gradient rectangle behind the nest at idle, approach and melee (reference: nest alone), and keeps the nest standing and opaque for the whole 16 s death capture while the reference shows a puff and removes it by about 5 s. Same quad class as kuluu-next-w7r7.6. Beads kuluu-next-fk50.122 (death) and kuluu-next-fk50.123 (quad).",
+   "reason": "Re-trial 2026-12-19 (Kuluu 86a42d5c6): no gradient rectangle at idle or approach, and the nest is removed at the burst with a dust puff to about 5 s, as in the reference. Remaining: the death burst is long yellow spikes across most of a 640 px crop; the reference burst is compact (about 150 px) with small shards.",
    "identity": "november"
   },
   {
@@ -6299,12 +6298,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family qutrub (Abyssea - Tahrongi Manananggal 16961938): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 022d10c8), survey-67d9-p130 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Same purple-robed mob, approach, melee and death, but Kuluu draws a flat half-disc under it, white at idle and blue-purple in motion, which stays under the corpse; the reference draws none. Same quad class as kuluu-next-w7r7.6 and kuluu-next-fk50.123. Bead kuluu-next-fk50.124 (needs-fix).",
-   "identity": "november"
+   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json",
+   "reason": "Kuluu at 86a42d5c6 against the stored p130 reference half: no half-disc in idle, chase, melee or death; corpse lying through the capture as in the reference.",
+   "identity": "Kuluu built from main 86a42d5c6 vs stored reference half, local slot 0, 2026-12-19"
   },
   {
    "family": "world-render",
@@ -6359,12 +6357,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family monoceros (Abyssea - Vunkerl Karkadann 17666502): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-abyssea-vunkerl-paired-observations-20261206-survey-67d9-p131.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 51e2faee), survey-67d9-p131 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Both clients draw the same purple-white horned beast with dark mane; idle, approach, melee, damage and death match. Kuluu draws a black opaque rectangle behind the mob centre in every phase; the reference draws none. Bead kuluu-next-fk50.127 (needs-fix). Unlike Indrik in Uleguerand (kuluu-next-fk50.121, where the reference drew no model), the reference draws the Vunkerl monoceros model.",
-   "identity": "november"
+   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json",
+   "reason": "Kuluu at 86a42d5c6 against the stored p131 reference half: no black rectangle in idle, chase, melee or death; same beast, pose and death fall.",
+   "identity": "Kuluu built from main 86a42d5c6 vs stored reference half, local slot 0, 2026-12-19"
   },
   {
    "family": "world-render",
@@ -7148,8 +7145,8 @@
    "identity": "november",
    "scenario": "Monster family qutrub (Abyssea - Tahrongi Manananggal 16961938): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Same fall pose. Kuluu draws a lavender half-disc under the body from 0 to 18 s that the reference does not (fk50.124), and the corpse is present at 18 s and gone by 22 s while the reference corpse is gone by 18 s.",
+   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json",
+   "reason": "Re-trial 2026-12-19 (Kuluu 86a42d5c6): the lavender half-disc is gone. Not re-checked: the reference corpse is gone by 18 s, the Kuluu corpse was present at 18 s and gone by 22 s; the re-trial captured only 12 s.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-fk50.124",
