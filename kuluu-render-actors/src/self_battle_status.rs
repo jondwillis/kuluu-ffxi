@@ -226,14 +226,14 @@ mod tests {
     fn routine_ending_at(frame: u32) -> crate::routine_timeline::ActiveScheduler {
         use ffxi_dat::scheduler::{SchedulerStage, StageKind, TimedStage};
         let stage = TimedStage {
-            frame,
+            frame: 0,
             stage: SchedulerStage {
                 hand_off_to: None,
-                kind: StageKind::SubRoutine,
-                raw_type: 0x03,
+                kind: StageKind::AnimationLock,
+                raw_type: 0x07,
                 stage_words: 4,
-                delay_frames: frame as i16,
-                duration_frames: 0,
+                delay_frames: 0,
+                duration_frames: frame as _,
                 id: *b"test",
                 max_loops: 0,
                 transition_in: 0,
@@ -291,6 +291,22 @@ mod tests {
             (player, &emote),
         ];
         assert_eq!(busy_count_for(player, running), 2);
+
+        let no_lock = ActiveSchedulers::one(
+            crate::routine_timeline::ActiveScheduler::from_scheduler(
+                &ffxi_dat::scheduler::Scheduler {
+                    name: *b"ati0",
+                    stages: Vec::new(),
+                },
+            )
+            .with_target(Some(mob))
+            .holding_busy(),
+        );
+        assert_eq!(
+            busy_count_for(player, [(player, &no_lock)]),
+            0,
+            "a routine with no 0x07/0x59 stage holds no busy count"
+        );
 
         let mut ended = routine_ending_at(30).with_target(Some(mob)).holding_busy();
         ended.cursor = 1;

@@ -565,11 +565,12 @@ impl ActiveScheduler {
         self
     }
 
-    /// Whether this routine keeps its caster and target busy now: it is a `busy_holder` whose
-    /// stages have not all ended. The time a finished routine lingers for its post-finish TTL
-    /// does not count.
+    /// Whether this routine keeps its caster and target busy now: it is a `busy_holder` and an
+    /// animation-lock stage (0x07 / 0x59) covers the current frame. The reference holds the
+    /// count for those stage durations only, so the time between them, and a finished routine
+    /// lingering for its post-finish TTL, do not count.
     pub fn holds_busy(&self) -> bool {
-        self.busy_holder && (!self.finished() || self.current_frame() < self.end_frame())
+        self.busy_holder && self.locks_at(self.current_frame())
     }
 
     /// Marks the routine as one whose flinch stages play no clip (see `flinch_suppressed`).
