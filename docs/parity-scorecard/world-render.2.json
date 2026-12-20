@@ -4250,9 +4250,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family warp (model 2826) (group 724): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-model-retrial-implement-e757-w90-20261220.json | Kuluu build/implement-e757/kuluu-d619b8488/kuluu (main d619b8488), local slot 2 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, character Surveyfoun, default camera 4 yalms, mob 2 yalms away, Kuluu-only re-trial kuluu-next-w7r7.95-.99 implement-e757-w90 2026-12-20; frames artifacts/implement-e757-w90/m<model>/idle0|idle1_kuluu.png; reference half: stored idle frames of the original survey (artifacts/build-survey-131d-w3xx/f)",
-   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w90, main d619b8488): crystal in view, no purple wash over the cave (the wash of build 31454bc9 is gone)."
+   "reason": "The purple wash is gone (w90, build d619b8488). Kuluu draws an opaque dark crystal inside stone slabs and rings (artifacts/implement-e757-w90/m2826/idle0_kuluu.png); the reference draws a translucent glowing violet crystal with no frame (artifacts/build-survey-131d-w320/f/warp2826/idle4_ref.png). Same pattern as 1268 and 1287: solid mesh parts the reference hides or blends.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.95"
+   ]
   },
   {
    "family": "world-render",
