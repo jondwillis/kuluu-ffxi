@@ -1,0 +1,18 @@
+{
+  "beads": ["kuluu-next-zm81.44"],
+  "actor": "implement-e757-w128",
+  "date": "2026-12-20",
+  "question": "When the player engages a second mob inside the battle-end hold after a solo kill, do the sheathe and the zone music switch still happen?",
+  "identity": {
+    "reference": "xi-ref-audio pin 4cb22de plus silent-sound patches, FFXI_SOUND_LOG=1, --silent-audio --timing, character Surveyfour",
+    "kuluu": "main fc34d8e66 plus nothing, target/debug/kuluu sha256 ab0c99df3fb4218d52f93b8c7759658cf054476788859a323b65af706356a598, run-client.py baseline --timing --sound (private HOME, master 0), RUST_LOG audio=info combat=debug, character Surveyfoun",
+    "fixture": "shared server, zone lease zone:100. Forest Hare 17186911 at (135.7,117.0) and Forest Hare 17186912 at (137.6,117.0), both despawn, spawn, NO_MOVE and unkillable, then setPos. Player at (135.7,115.4). The killed mob is released with setUnkillable(false) and setHP(1) after 8 s of melee; the driver sends the re-engage when the first s2c 0x037 arrives after that GM line."
+  },
+  "observations": {
+    "reference_D0": {"run": "c1ref3", "kill_0x028": "45.761", "engage_sent": "+0.13 s", "result": "ignored: player status 1 for 1 s then 0, no new 0x058 effect, no battle track, battle fade from +1.5 s, music109 play +2.49 s, 0x029 defeat +1.57 s"},
+    "reference_late": {"run": "c1ref4", "result": "client chat 'You must wait longer to perform that action.' for the engage sent in the hold"},
+    "kuluu_D0": {"run": "c1kuluu3", "kill_0x028": "50.232", "engage_sent": "+0.07 s", "result": "accepted: server 0x058 at +0.08 s and +0.46 s, battle track 101 kept, no sheathe request, no 109 switch until /attack off 14 s later (then 101 to 109, sheathe 6084 after off)"}
+  },
+  "result": "different, reason_class needs-fix: Kuluu does not gate the engage command behind the battle-end busy hold; the reference drops it, ends battle and plays the zone music.",
+  "limits": "One fixture and one mob family. The reference sheathe se006084 cannot be identified in the sound log because the sound ring reuses buffers; the reference battle-end evidence here is the music switch and the player status. Reference ignore-versus-reject (client text) shown in only one of two runs."
+}
