@@ -260,6 +260,8 @@ pub enum PartyIntent {
     SeekParty,
     /// Raise or lower the autogroup flag (solo Autogroup row).
     AutoGroup,
+    /// Raise or lower request acceptance mode (Request row, every role).
+    Request,
 }
 
 /// What the member picked on the party list receives.

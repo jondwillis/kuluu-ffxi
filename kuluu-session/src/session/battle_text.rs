@@ -1263,6 +1263,27 @@ pub(super) fn party_invitation_line(data: &[u8], inviter: &str) -> ChatLine {
     }
 }
 
+/// The sender line after a party request, in [`PARTY_INVITATION_LOG_MODE`].
+/// The reference prints it with the leader's first letter missing and no
+/// apostrophe (docs/party-request-packets-20261220.json); the line is local,
+/// since the server sends the sender nothing.
+pub(super) fn party_request_line(leader: &str) -> ChatLine {
+    let mut chars = leader.chars();
+    chars.next();
+    ChatLine {
+        spans: Vec::new(),
+        channel: ChatChannel::GameMessage {
+            log_mode: Some(PARTY_INVITATION_LOG_MODE),
+        },
+        sender: "<server>".into(),
+        text: format!("You have made a request to join {}s party.", chars.as_str()),
+        server_ts: 0,
+        relation: None,
+        result: None,
+        battle: None,
+    }
+}
+
 /// The message number of an s2c 0x009 body.
 pub(super) fn std_message_number(data: &[u8]) -> Option<u16> {
     const MES_NO_OFFSET: usize = 6;

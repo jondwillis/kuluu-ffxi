@@ -1,0 +1,59 @@
+{
+  "title": "Party request: acceptance-mode toggle, request send and receiver notification",
+  "bead": "kuluu-next-1yjl.12.2",
+  "observer": "implement-e757-w38",
+  "date": "2026-12-20",
+  "evidence_identity": {
+    "reference": "xi-on-anything pin 4cb22de (build/reference-november), game 30261102_0, baseline profile",
+    "server": "shared trial server xi-trial (LSB)",
+    "host": "MacBookPro.lan",
+    "clients": "reference clients: A = Surveyref (charid 9, index 0x0400, control port 54300), B = Surveynat (charid 10, port 54310), C = Shadecheck (charid 7, port 54330)",
+    "fixture": "all in Southern San d'Oria (zone 230, -110 0 -55) after !pos from Monarch Linn (zone 31)",
+    "method": "scripts/reference_packet_tap.py: c2s tap on the sender, s2c tap with --payload on every id on the receiver; one command per window, settle, both taps cleared before each send",
+    "artifacts": "artifacts/implement-e757-w38 (published), one JSON per window t01..t28 with packets and chat lines of each client"
+  },
+  "provenance": "Byte layouts are an interoperability contract read from captured packets only. Header u16 = id | (size/4) << 9, then u16 sequence. Offsets are from the packet start.",
+  "packets": {
+    "c2s_0x0DC_request_toggle": {
+      "trigger": "Party > Request row",
+      "size": 20,
+      "fields": {
+        "+4 u32": "0x20000000 (the request-acceptance bit of the config word)",
+        "+16 u32": "1 raises the bit, 2 lowers it"
+      },
+      "example_on": "dc0a1102 00000020 00000000 00000000 00000000 01000000",
+      "reply": "s2c 0x0B4 (24 bytes) config word at +4: 0x28008004 with the bit raised, 0x08008004 lowered; an s2c 0x067 (40 bytes) follows",
+      "chat": "none",
+      "label": "the row reads 'Stop Request' while the bit is raised; help text 'Enter request acceptance mode.'"
+    },
+    "c2s_0x11C_request_send": {
+      "trigger": "/partyrequestcmd add <name> (sender C, target A)",
+      "size": 12,
+      "fields": {
+        "+4 u32": "target character id (9)",
+        "+8 u16": "target entity index (0x0400)",
+        "+10 u16": "0; the Link Cancel Request menu sends 1 here with the same id"
+      },
+      "example": "1c07e900 09000000 00040000",
+      "sender_chat": "mode 135, client-local, no packet: 'You have made a request to join urveyrefs party.' (first letter of the name missing, no apostrophe)",
+      "repeat": "a second request is accepted; the receiver gets a second 0x11D",
+      "rejection": "mode 123 'You were unable to make a request to join.' printed locally with no packet; seen for every request from the level-0 character A, never from the level-99 character C. Acceptance mode on the target is not required."
+    },
+    "s2c_0x11D_request_received": {
+      "sent_to": "the targeted character",
+      "size": 32,
+      "fields": {
+        "+4 u32": "sender character id (7)",
+        "+8 u32": "sender entity index (0x00000401)",
+        "+12 char[16]": "sender name, NUL padded",
+        "+28 u32": "sender character id again"
+      },
+      "example": "1d11eb00 07000000 01040000 'Shadecheck' 00.. 07000000",
+      "chat": "mode 135: 'You have received a request to join your party from hadecheck' (first letter missing, no final period)"
+    }
+  },
+  "recruitlist": {
+    "observation": "/recruitlist printed mode 121 'Search result: Only one person found in the entire world.' and opened the Search Results window listing the seeker (for example '[WHM99/WAR49]Mit Shadecheck'). The query runs on the search server, so the map-server c2s tap showed no packet. The empty case reads 'Search Results [0]'.",
+    "state": "not implemented in Kuluu; see the Bead notes for the next check"
+  }
+}

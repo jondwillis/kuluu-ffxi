@@ -169,6 +169,7 @@ impl Keepalive<'_> {
         match cmd {
             command @ (AgentCommand::PartyInvite { .. }
             | AgentCommand::AllianceInvite { .. }
+            | AgentCommand::PartyRequest { .. }
             | AgentCommand::PartyRespond { .. }
             | AgentCommand::PartyLeave
             | AgentCommand::PartyBreakup
@@ -210,6 +211,28 @@ impl Keepalive<'_> {
                             }
                         }
                     }
+                    AgentCommand::PartyRequest { name } => {
+                        let target = party_invite_target(
+                            name,
+                            &self.ctx.name_cache,
+                            Some(self.self_char_id),
+                        );
+                        match target {
+                            Some(id) => {
+                                let index = self
+                                    .ctx
+                                    .target_cache
+                                    .iter()
+                                    .find_map(|(index, known)| (*known == id).then_some(*index))
+                                    .unwrap_or(0);
+                                Some(build_subpacket_party_request(self.sub_seq, id, index))
+                            }
+                            None => {
+                                tracing::info!(%name, "party request: name not known; nothing sent");
+                                None
+                            }
+                        }
+                    }
                     AgentCommand::PartyRespond { accept } => {
                         Some(build_subpacket_group_response(self.sub_seq, *accept))
                     }
@@ -247,6 +270,10 @@ impl Keepalive<'_> {
                         tracing::warn!(error = %e, "party command send failed");
                         let _ = self.event_tx.send(AgentEvent::Error {
                             message: format!("party command send: {e}"),
+                        });
+                    } else if let AgentCommand::PartyRequest { name } = &command {
+                        let _ = self.event_tx.send(AgentEvent::ChatLine {
+                            line: party_request_line(name),
                         });
                     } else if matches!(command, AgentCommand::PartyRespond { .. }) {
                         let _ = self

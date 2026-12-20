@@ -38,6 +38,8 @@ pub mod c2s {
 
     // Sent by the pinned reference for Cancel Request in the Link character menu
     // (kuluu-next-0v2r.5): body u32 target character id, then 00 00 01 00.
+    // `/partyrequestcmd add` sends the same id with the target's entity index
+    // at +8 and kind 0 at +10 (docs/party-request-packets-20261220.json).
     pub const LINK_REQUEST_CANCEL: u16 = 0x11C;
 
     // Sent by the pinned reference after the second Yes of a merit Raise or Lower

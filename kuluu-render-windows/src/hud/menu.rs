@@ -301,6 +301,8 @@ pub struct DynamicMenu {
     pub(crate) party_seek: bool,
     /// The server's autogroup bit; the solo Autogroup row reads it.
     pub(crate) party_auto_party: bool,
+    /// The server's request-acceptance bit; the Request row reads it.
+    pub(crate) party_request: bool,
 }
 
 impl DynamicMenu {
@@ -666,7 +668,12 @@ pub fn entry_label(kind: MenuKind, idx: usize, dynamic: &DynamicMenu) -> &str {
     };
     if let MenuKind::Party(role) = kind {
         return role.row(idx).map_or("<unknown>", |_| {
-            role.label(idx, dynamic.party_seek, dynamic.party_auto_party)
+            role.label(
+                idx,
+                dynamic.party_seek,
+                dynamic.party_auto_party,
+                dynamic.party_request,
+            )
         });
     }
     if is_dynamic(kind) {
@@ -764,7 +771,14 @@ pub fn entries_for(
     }
     if let MenuKind::Party(role) = kind {
         return (0..role.rows().len())
-            .map(|idx| role.label(idx, dynamic.party_seek, dynamic.party_auto_party))
+            .map(|idx| {
+                role.label(
+                    idx,
+                    dynamic.party_seek,
+                    dynamic.party_auto_party,
+                    dynamic.party_request,
+                )
+            })
             .collect();
     }
     match settings_rows(kind, dlss_supported) {

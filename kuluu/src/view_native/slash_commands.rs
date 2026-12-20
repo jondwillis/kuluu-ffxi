@@ -362,8 +362,8 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
         names: &["partyrequestcmd", "prcmd"],
         set: CommandSet::Retail,
         usage: "",
-        summary: "party request command (no-argument form only)",
-        handler: bare_party_word,
+        summary: "ask a party leader to let you join (add <name>)",
+        handler: parse_party_request_command,
     },
 ];
 
@@ -386,6 +386,19 @@ fn parse_alliance_command(c: &SlashCtx) -> SlashOutcome {
     match (args.next(), args.next(), args.next()) {
         (Some(op), Some(name), None) if op.eq_ignore_ascii_case("add") => {
             SlashOutcome::Command(AgentCommand::AllianceInvite { name: name.into() })
+        }
+        _ => bare_party_word(c),
+    }
+}
+
+/// `/partyrequestcmd add <name>` asks that leader to let you join (c2s 0x11C).
+/// The bare form is silent; other operations stay unsupported and send
+/// nothing (kuluu-next-1yjl.12.2).
+fn parse_party_request_command(c: &SlashCtx) -> SlashOutcome {
+    let mut args = c.rest.split_whitespace();
+    match (args.next(), args.next(), args.next()) {
+        (Some(op), Some(name), None) if op.eq_ignore_ascii_case("add") => {
+            SlashOutcome::Command(AgentCommand::PartyRequest { name: name.into() })
         }
         _ => bare_party_word(c),
     }
@@ -4549,6 +4562,22 @@ pub(crate) mod tests {
                 SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
             ));
         }
+    }
+
+    #[test]
+    fn party_request_add_sends_the_request() {
+        assert!(matches!(
+            parse_slash_t("/partyrequestcmd add Other", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyRequest { name }) if name == "Other"
+        ));
+        assert!(matches!(
+            parse_slash_t("/prcmd ADD Other", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyRequest { .. })
+        ));
+        assert!(matches!(
+            parse_slash_t("/prcmd add", &[], origin(), None, None),
+            SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
+        ));
     }
 
     #[test]
