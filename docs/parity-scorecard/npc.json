@@ -4308,13 +4308,12 @@
   },
   {
    "family": "npc",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.11.8.7",
-   "reason_class": "needs-fix",
    "identity": "november",
    "scenario": "Mog Garden event 2045: 0x1F leg after the last MOVE2 snaps to the authored height",
-   "evidence": "Paired live trial 2026-12-20 implement-3471-w118: reference run-reference.py baseline game 30261102_0 --timing with frame hook artifacts/implement-cc-w3/refhook.py (idx 83,84); Kuluu debug build of main b652df640, baseline menus, key-drive model_draws; shared server, fresh clients, startEvent(2045) in zone 280; Bead note on kuluu-next-f6s0.18.11.8.5",
-   "reason": "Reference holds the authored 0.408 (idx 84 0.50) from the start of the 0x1F leg. Kuluu ground-follows and ramps -0.18 to 0.36 (idx 84 0.22 to 0.50), up to 0.6 yalm low mid-leg; final height matches. Cause: scheduler_runtime.rs ActorTransform ground query (placed()) for non-spatial walks. Update 2026-12-20: a paired run of zone 97 startEvent(4) idx 834 shows both clients ground-follow smoothly at every leg start (heights -63.1 to -60.5 and back, no snap after a spatial leg), so the reference does not snap after a 0x5A leg as a rule. The Mog Garden difference is more likely Kuluu's ground query returning a slope (-0.18 to 0.36) where the reference height is flat 0.408; no event-policy gate in scheduler_runtime.rs is justified. Update 2026-12-20 (offline and live): Kuluu zone collision has one floor layer there, a ramp -0.208 (x-13.82, north 16.91) to 0.410 (x-8.15, north 9.69). The reference player stood on the same ramp (setPos readback -0.210, 0.027, 0.239, 0.409 at x-13.8, -11.55, -9.85, -8.15), so the reference collision has the ramp too and its flat 0.408 NPC height is a floor-snap hold, not another mesh. Kuluu's floor_snap_hold for actors 0x1118053 and 0x1118054 is False during the first walk (about 42-47 s) and True only at 56-61 s. The cause is hold timing (opcode 0x33 / task setup), not the ground query or a 0x5A rule."
+   "evidence": "Kuluu trial 2026-12-20 implement-3471-w126: debug build of branch implement-3471-w126 (scheduler_runtime.rs server-height hold), baseline menus, --timing, shared server, !zone 280 then !exec player:startEvent(2045), key-drive model_draws sampled by act_index against the w123 reference trace (build/implement-3471-w123/run3.json)",
+   "reason": "Both clients hold 0.408 on the 0x1F leg: idx 83 height is flat 0.408 from x-13.66 to the end at x-8.15 (was a ramp -0.21 to 0.41 before the fix), and idx 84 is flat 0.21. Cause was the 0x00E Flags0 bit 15 latch (PosHead::keeps_server_height): the event walk now skips the ground query while it is set. Jugner Forest 104 startEvent(31) planar walks still follow the ground (idx 682 height 3.25 to 4.85 over x-151.4 to -145.6; idx 681 0.18 to 0.65)."
   },
   {
    "family": "npc",
