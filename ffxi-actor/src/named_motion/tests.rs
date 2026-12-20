@@ -568,3 +568,42 @@ fn failed_registration_reports_errors_without_erasing_admission() {
     );
     assert_eq!(target.queue.nodes(role(0)).len(), 0);
 }
+
+#[test]
+fn half_clip_range_starts_and_limits_the_registered_node() {
+    use ffxi_dat::scheduler::MotionClipRange;
+    let expected = [
+        (MotionClipRange::Whole, 0.0, 0.0),
+        (MotionClipRange::FirstHalf, 0.0, 12.5),
+        (MotionClipRange::SecondHalf, 13.5, 26.0),
+    ];
+    for (range, start, limit) in expected {
+        let mut target = Target::default();
+        let resources = target.resources("walk", &["wlk0"]);
+        let directories = [MotionDirectory {
+            resources: &resources,
+        }];
+        let sources = NamedMotionSources {
+            fallback: Some(MotionSource {
+                ready: true,
+                directories: &directories,
+            }),
+            ..Default::default()
+        };
+        let mut request = NamedMotionRequest::new(DatId::from_str("wlk?"));
+        request.loops = 1;
+        request.clip_range = range;
+        route_named_motion(
+            &mut target,
+            &request,
+            &sources,
+            NamedMotionPolicy::default(),
+        );
+        let node = target.queue.nodes(role(0)).next().expect("registered node");
+        assert_eq!(
+            (node.key_clock, node.clock_limit),
+            (start, limit),
+            "{range:?}"
+        );
+    }
+}
