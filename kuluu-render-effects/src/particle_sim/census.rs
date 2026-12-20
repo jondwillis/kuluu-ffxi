@@ -144,7 +144,11 @@ pub(super) fn label(g: &LiveGenerator) -> (GeneratorKind, [u8; 4], [u8; 4]) {
     } else if let Some(chunk) = g.child_label {
         (GeneratorKind::Unlabelled, chunk.directory, chunk.name)
     } else if let Some(origin) = g.origin_routine {
-        (GeneratorKind::Routine, g.def_directory, origin.gen_id)
+        (
+            GeneratorKind::Routine,
+            g.def_directory,
+            g.linked_id.unwrap_or(origin.gen_id),
+        )
     } else if let Some((_, id)) = g.auto_owner {
         (GeneratorKind::Actor, g.def_directory, id)
     } else {

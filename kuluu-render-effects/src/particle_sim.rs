@@ -939,6 +939,9 @@ struct LiveGenerator {
     chunk_label: Option<ChunkLabel>,
     /// The def chunk of a child or expiry generator. Only `census` reads it.
     child_label: Option<ChunkLabel>,
+    /// The def id of a generator that a sec2 0x3C immediate link started. It keeps its parent's
+    /// routine origin, so stop stages still reach it. Only `census` reads it.
+    linked_id: Option<[u8; 4]>,
     /// The directory that holds the def of a routine-started or actor auto-run generator, or
     /// `[0; 4]` when the spawn site does not record one. Only `census` reads it.
     def_directory: [u8; 4],
@@ -1184,6 +1187,7 @@ impl LiveGenerator {
             start_stage: None,
             chunk_label: None,
             child_label: None,
+            linked_id: None,
             def_directory: [0; 4],
             haze_offset: None,
         }
@@ -2664,6 +2668,8 @@ pub fn spawn_particle_generators(
             linked.emission = EmissionClock::Legacy;
             linked.hand_off_emissions = 0;
             linked.immediate_parent = Some(parent.entity);
+            linked.linked_id = Some(id);
+            linked.def_directory = dir;
             linked.def = linked_def;
             linked.origin = parent.origin;
             linked.setup_position = Vec3::from_array(linked_def.base_position);
@@ -6660,6 +6666,7 @@ mod tests {
             start_stage: None,
             chunk_label: None,
             child_label: None,
+            linked_id: None,
             def_directory: [0; 4],
             haze_offset: None,
         }

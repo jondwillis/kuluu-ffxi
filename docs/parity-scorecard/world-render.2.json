@@ -9608,21 +9608,19 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A type 1 fileNum 2) starts the same effect generators (synthetic provider)",
-   "status": "different",
-   "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
-   "reason": "Reference census also holds tm01 (it_p) and sh00 5-6 particles; Kuluu has no tm01 and sh00 9-10.",
+   "status": "matched",
+   "evidence": "docs/s2c-03a-kuluu-check-implement-e757-w64-20261220.json; Kuluu branch implement-e757-w64 target/debug/kuluu, --menu-profile baseline, --timing; local server slot 3 (synthetic provider, not LSB-produced behaviour); Surveythrr id 13 (headless partner) / Surveythrn id 14 in zone 103; compared with the stored reference halves; implement-e757-w64 2026-12-20",
+   "reason": "Both census tm01 and sh00 with the rest of the file's generators.",
    "identity": "november",
-   "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.66.11"
   },
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A type 0 fileNum 100 and 500) starts the same effect generators (synthetic provider)",
-   "status": "different",
-   "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
-   "reason": "Reference starts g005 (enw1) for fileNum 100 and ds00 for fileNum 500; Kuluu starts no generator. Clips equal.",
+   "status": "matched",
+   "evidence": "docs/s2c-03a-kuluu-check-implement-e757-w64-20261220.json; Kuluu branch implement-e757-w64 target/debug/kuluu, --menu-profile baseline, --timing; local server slot 3 (synthetic provider, not LSB-produced behaviour); Surveythrr id 13 (headless partner) / Surveythrn id 14 in zone 103; compared with the stored reference halves; implement-e757-w64 2026-12-20",
+   "reason": "Both census g005 (fileNum 100) and ds00 (fileNum 500); Kuluu lists the 0x22 generators as distortion rows.",
    "identity": "november",
-   "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.66.11"
   },
   {
@@ -9863,11 +9861,10 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A type 6) plays the same sound effects (synthetic provider)",
-   "status": "different",
-   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
-   "reason": "Reference se5010 then se18050 and se18051 +0.7 s; Kuluu se32001 then se8331 +1.2 s.",
+   "status": "matched",
+   "evidence": "docs/s2c-03a-kuluu-check-implement-e757-w64-20261220.json; Kuluu branch implement-e757-w64 target/debug/kuluu, --menu-profile baseline, --timing; local server slot 3 (synthetic provider, not LSB-produced behaviour); Surveythrr id 13 (headless partner) / Surveythrn id 14 in zone 103; compared with the stored reference halves; implement-e757-w64 2026-12-20",
+   "reason": "Both play se5010, then se18050 and se18051.",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.66.6"
   },
   {
@@ -10553,12 +10550,11 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A type 0 fileNum 99, 499, 501 and 200) starts the same effect generators (synthetic provider)",
-   "status": "different",
-   "evidence": "docs/sched-0x038-families-survey-131d-w546-20261209.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-09 11:00, baseline menu profile; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; survey-131d-w546 2026-12-09",
-   "reason": "Caster clips equal. Reference census adds ds00 (99, 501), dis0 (499) and dis1 with pou4 (200); Kuluu starts none. 3 of 3 runs each.",
+   "status": "matched",
+   "evidence": "docs/s2c-03a-kuluu-check-implement-e757-w64-20261220.json; Kuluu branch implement-e757-w64 target/debug/kuluu, --menu-profile baseline, --timing; local server slot 3 (synthetic provider, not LSB-produced behaviour); Surveythrr id 13 (headless partner) / Surveythrn id 14 in zone 103; compared with the stored reference halves; implement-e757-w64 2026-12-20",
+   "reason": "Both census ds00 (99, 501), dis0 (499), dis1 and pou4 (200).",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.66.11",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-f6s0.66.11"
   },
   {
    "family": "world-render",
