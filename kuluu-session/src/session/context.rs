@@ -57,6 +57,8 @@ pub(super) struct MapConnectionContext {
     pub(super) vana_clock: ServerVanaClock,
     /// The Casting Time readout the host's gauge publishes; each event VM reads it.
     pub(super) casting_time: ffxi_event::CastingTimeReadout,
+    /// The proposer `/vote` names; dropped with the context.
+    pub(super) party_poll: super::party_poll::PartyPollState,
 }
 
 #[cfg(test)]
@@ -103,6 +105,7 @@ impl MapConnectionContext {
             blue_magic_receipts: BlueMagicReceiptScope::new(false),
             vana_clock: Default::default(),
             casting_time: Default::default(),
+            party_poll: Default::default(),
             event_tx,
         }
     }

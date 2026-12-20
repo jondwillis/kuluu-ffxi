@@ -59,21 +59,19 @@ fn for_each_zone_generator(bytes: &[u8], mut visit: impl FnMut([u8; 4], [u8; 4],
     walk(&ffxi_dat::chunk::walk_tree(bytes), &mut visit);
 }
 
-/// A chunk that repeats an earlier one byte for byte collapses to one generator. West Ronfaure
-/// (file 200) authors its effe/fir1 campfire subtree twice this way.
-///
-/// Copies that differ in any byte all run. La Theine's (file 202) wata chunks come in pairs
-/// with the same name, mesh and position that differ only in the word at +0x50. The
-/// reference runs two generator nodes for each such pair
+/// Every static generator chunk runs, including a chunk that repeats an earlier one byte for
+/// byte. West Ronfaure (file 200) authors its effe/fir1 and effe/fir2 campfire subtrees twice,
+/// and the reference holds two generator nodes for each id there (fir5, fid1, fir3, fke1, fir1
+/// under both directories; miz1 ikm1 to ikm2 and ike1 to ike3 the same). La Theine's wata pairs
+/// differ in the word at +0x50 and also run twice
 /// (docs/effects-particle-paired-observations-survey-131d-w6-20261205.json block L).
 fn zone_static_defs(bytes: &[u8]) -> Vec<ZoneStaticDef> {
-    let mut seen = HashSet::new();
     let mut out = Vec::new();
     for_each_zone_generator(bytes, |directory, name, data, dat_offset| {
         let Ok(Some(def)) = ParticleGeneratorDef::parse(data) else {
             return;
         };
-        if is_zone_static(&def) && seen.insert((name, data.to_vec())) {
+        if is_zone_static(&def) {
             out.push(ZoneStaticDef {
                 directory,
                 name,
@@ -533,24 +531,27 @@ mod tests {
         );
     }
 
-    /// West Ronfaure authors its effe/fir1 and effe/fir2 campfire subtrees twice
-    /// each; the exact repeats collapse while the like-named lamps under
-    /// mode/ligh/s_li and mode/ligh/taki, at their own positions, all stay.
+    /// West Ronfaure authors its effe/fir1 and effe/fir2 campfire subtrees twice each. The
+    /// reference census holds two nodes for every id in them, so both copies run.
     #[test]
-    fn real_dat_west_ronfaure_repeated_campfire_collapses_to_one() {
+    fn real_dat_west_ronfaure_repeated_campfire_runs_both_copies() {
         let Some(bytes) = zone_dat(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT) else {
             return;
         };
-        let fir1: Vec<_> = zone_static_defs(&bytes)
-            .into_iter()
-            .filter(|d| &d.name == b"fir1")
-            .collect();
-        let positions: HashSet<[u32; 3]> = fir1
-            .iter()
-            .map(|d| d.def.base_position.map(f32::to_bits))
-            .collect();
-        assert_eq!(fir1.len(), 4, "s_li, taki, effe/fir1, effe/fir2");
-        assert_eq!(positions.len(), fir1.len(), "no two at one spot");
+        let defs = zone_static_defs(&bytes);
+        let count = |dir: &[u8; 4], name: &[u8; 4]| {
+            defs.iter()
+                .filter(|d| &d.directory == dir && &d.name == name)
+                .count()
+        };
+        for dir in [b"fir1", b"fir2"] {
+            for name in [b"fir5", b"fir1", b"fke1"] {
+                assert_eq!(count(dir, name), 2, "{}", String::from_utf8_lossy(name));
+            }
+        }
+        assert_eq!(count(b"s_li", b"fir5"), 1);
+        assert_eq!(count(b"taki", b"fir5"), 1);
+        assert_eq!(count(b"miz1", b"ikm2"), 2);
     }
 
     /// La Theine authors each wata spray chunk twice at one spot, the copies differing in one

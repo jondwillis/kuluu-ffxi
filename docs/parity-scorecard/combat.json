@@ -1845,12 +1845,11 @@
   {
    "family": "combat",
    "scenario": "Auto-attack swing strike motion profile (hand-to-hand, bare hands, 30 fps dense pairs)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.18",
-   "evidence": "docs/lock-bundle-obdg2-legP-paired-observations-20261205-survey-67d9-p10.json phase_2; ref pin 4cb22de1 baseline (phases 3-4 xi-ref-chatwin 813fd32), game 30261102_0, Kuluu repo 58890b93 exe sha256 8113fa8c, local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p10 2026-12-05",
+   "evidence": "Paired motion_trace slot 0, implement-3471-w34 2026-12-20, shared xi-trial zone 100 held Forest Funguar, both WAR10 bare hands; ref pin 4cb22de baseline --timing, game 30261102_0; Kuluu main 3636e64bc-era build; traces build/implement-3471-w34/mt_ref.json, mt_kul.json (worktree implement-3471-w34, git-ignored)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows two lunging strokes of about 0.9 s each in a 1.8 s round; Kuluu shows two upright punches of about 0.35 s each, a recoil bump and a slow return. Round interval 8.0 s and the clip wall time about 1.6 s match."
+   "reason": "Swing sequence at20 (25 frames) then at00 (49 frames) in both clients; clip rate Kuluu 1.43 vs reference 1.4286; at20->at00 0.45-0.67 s vs 0.48 s; at00->btl0 1.05-1.14 s vs 1.18-1.26 s (12 rounds). The third stroke differs by the random ati? variant draw (at10 vs at30), not a defect. The 12-05 0.35 s upright punch is gone (dual-wield tempo 12-17). Residual: Kuluu starts the btl0 return ~0.1 s (3 of 49 frames) before the clip end; within the 0.9 tolerance."
   },
   {
    "family": "combat",

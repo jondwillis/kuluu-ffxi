@@ -443,6 +443,23 @@ impl ActionDatCache {
         self.tasks.insert(file_id, task);
     }
 
+    /// Queues `routine` of `file_id` on the tracked actor `actor_id`, with the DAT's own
+    /// duration. A model that carries its routines in its own file, such as a ferry, starts
+    /// the particles and sounds of its sequence this way.
+    pub fn start_file_routine(&mut self, file_id: u32, actor_id: u32, routine: [u8; 4]) {
+        self.defer(
+            file_id,
+            PendingActionDispatch::Routine {
+                actor_id,
+                target_id: actor_id,
+                routine,
+                duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
+                cutscene_actor: None,
+                fit_motion: false,
+            },
+        );
+    }
+
     fn defer(&mut self, file_id: u32, dispatch: PendingActionDispatch) {
         self.request(file_id);
         if let PendingActionDispatch::TpcRoutine { b: Some(b), .. } = &dispatch {
@@ -761,10 +778,11 @@ fn scale_shot_dissolves(
 // A CameraRoute stage drives the operator camera instead of the skeleton (research/XIClient
 // Game/Scheduler/Tags/0x04.cpp HandleTag0x04): one task per such stage, each scaled by the 0x45
 // duration operand against the routine's authored end frame - the same ratio kuluu-session
-// applies when it arms the WAIT* hold for this cue. The endpoints a route substitutes come from
-// the held cutscene frame or, without one, the operator camera's live state
-// (START_AT_CURRENT_POS) and the player's default chase state (END_AT_CURRENT_POS), both
-// captured at start time.
+// applies when it arms the WAIT* hold for this cue. A stage starts at its own fire frame, scaled
+// the same way, and replaces the running route; a later stage waits in the task queue for
+// [`fire_queued_camera_routes`]. The endpoints a route substitutes come from the held cutscene
+// frame or, without one, the operator camera's live state (START_AT_CURRENT_POS) and the
+// player's default chase state (END_AT_CURRENT_POS), both captured when the stage fires.
 #[cfg(not(target_arch = "wasm32"))]
 fn start_cutscene_camera_tasks(
     parsed: &ParsedActionDat,
@@ -793,40 +811,6 @@ fn start_cutscene_camera_tasks(
     let ratio =
         crate::cutscene_control::scheduler_speed_ratio(duration_override, named.end_frame());
 
-    let Some((cam_t, cam_proj)) = q_cam.single().ok() else {
-        tracing::debug!(
-            target: "kuluu_render::scheduler_runtime",
-            routine = %fourcc(active.name()),
-            "no operator camera to start the cutscene route from; its stages are dropped"
-        );
-        return;
-    };
-    // A held cutscene frame is the camera's current state. The chase camera can write
-    // the operator transform earlier in the frame, before the hold is applied again.
-    let held = tasks
-        .held()
-        .map(crate::cutscene_camera::CurrentCameraState::from);
-    let Some(current) =
-        held.or_else(|| crate::cutscene_camera::capture_current_camera(cam_t, cam_proj))
-    else {
-        tracing::debug!(
-            target: "kuluu_render::scheduler_runtime",
-            routine = %fourcc(active.name()),
-            "the operator camera is not a perspective projection; the route stages are dropped"
-        );
-        return;
-    };
-    let default_chase = q_self.single().ok().map(|(self_t, baked)| {
-        crate::cutscene_camera::default_chase_endpoint(
-            self_t,
-            baked,
-            matches!(
-                *mode,
-                kuluu_render_core::view_camera::CameraMode::FirstPerson
-            ),
-        )
-    });
-
     for stage in active
         .stages
         .iter()
@@ -841,109 +825,246 @@ fn start_cutscene_camera_tasks(
             );
             continue;
         };
-        let Some(default_chase) = default_chase else {
+        let route = crate::cutscene_camera::QueuedCameraRoute {
+            wait_secs: stage.frame as f32 * ratio / ROUTINE_FPS,
+            routine: active.name(),
+            id: stage.stage.id,
+            camera: cam.clone(),
+            total_frames: stage.stage.duration_u32() as f32 * ratio,
+            actor: actor_entity,
+            target: target_entity,
+        };
+        if route.wait_secs > 0.0 {
             tracing::debug!(
                 target: "kuluu_render::scheduler_runtime",
                 routine = %fourcc(active.name()),
                 camera = %String::from_utf8_lossy(&stage.stage.id),
-                "no player entity for the route's end point; the stage is dropped"
+                wait_secs = route.wait_secs,
+                "camera route stage queued for its fire frame"
             );
+            tasks.queue(route);
             continue;
-        };
-        let total_frames = stage.stage.duration_u32() as f32 * ratio;
-        let attach_frame = match cutscene_attach_frame(cam, actor_entity, target_entity) {
-            Ok(frame) => frame,
-            Err(miss) => {
-                tracing::debug!(
-                    target: "kuluu_render::scheduler_runtime",
-                    routine = %fourcc(active.name()),
-                    camera = %String::from_utf8_lossy(&stage.stage.id),
-                    attachment_info = cam.attachment_info,
-                    "{miss}; the route plays in world space"
-                );
-                None
-            }
-        };
-        let mut attach = None;
-        if let Some(frame) = attach_frame {
-            let resolved = frame.matrix(|at| {
-                let (xform, baked) = q_attach.get(at.actor).map_err(|_| AttachMiss::ActorGone)?;
-                let render = q_children.get(at.actor).ok().and_then(|children| {
-                    children.iter().find_map(|child| q_render.get(child).ok())
-                });
-                let point = crate::cutscene_camera::eid_model_point(at.locator, baked, render)
-                    .ok_or(AttachMiss::LocatorUnresolved)?;
-                // The local player's rendered Transform lags its pose, and a
-                // zero-interp attach freezes the matrix at start, so the player
-                // attaches at `self_attach` instead (see self_attach_transform).
-                let xform = if q_self.get(at.actor).is_ok() {
-                    self_attach
-                } else {
-                    *xform
-                };
-                tracing::debug!(
-                    camera = %String::from_utf8_lossy(&stage.stage.id),
-                    actor = ?at.actor,
-                    locator = at.locator,
-                    translation = ?xform.translation,
-                    rotation = ?xform.rotation,
-                    model_point = ?point,
-                    world_point = ?crate::cutscene_camera::eid_world_point(&xform, point),
-                    "camera route attach locator"
-                );
-                Ok((xform, point))
-            });
-            match resolved {
-                Ok(initial_matrix) => {
-                    tracing::debug!(
-                        camera = %String::from_utf8_lossy(&stage.stage.id),
-                        attachment_info = cam.attachment_info,
-                        matrix = ?initial_matrix,
-                        "camera route attach matrix"
-                    );
-                    attach = Some(crate::cutscene_camera::AttachStart {
-                        frame,
-                        interp: cam.interp_factor as f32 / ffxi_dat::camera::INTERP_FACTOR_SCALE,
-                        initial_matrix,
-                    });
-                }
-                Err(AttachMiss::LocatorUnresolved) => {
-                    tracing::debug!(
-                        target: "kuluu_render::scheduler_runtime",
-                        routine = %fourcc(active.name()),
-                        camera = %String::from_utf8_lossy(&stage.stage.id),
-                        attachment_info = cam.attachment_info,
-                        "camera route attach locator does not resolve; the stage is dropped"
-                    );
-                    continue;
-                }
-                // A required actor is gone: the reference takes the identity matrix, so the
-                // route plays in world space.
-                Err(miss) => tracing::debug!(
-                    target: "kuluu_render::scheduler_runtime",
-                    routine = %fourcc(active.name()),
-                    camera = %String::from_utf8_lossy(&stage.stage.id),
-                    attachment_info = cam.attachment_info,
-                    "{miss}; the route plays in world space"
-                ),
-            }
         }
-        let task = crate::cutscene_camera::CutsceneCameraTask::start(
-            cam,
-            total_frames,
-            current,
-            default_chase,
-            attach,
+        start_camera_route(
+            &route,
+            q_cam,
+            q_self,
+            mode,
+            tasks,
+            self_attach,
+            q_attach,
+            q_children,
+            q_render,
         );
+    }
+}
+
+/// Starts one camera route stage on the operator camera, replacing the running route.
+#[cfg(not(target_arch = "wasm32"))]
+fn start_camera_route(
+    route: &crate::cutscene_camera::QueuedCameraRoute,
+    q_cam: &Query<(&Transform, &Projection), With<OperatorCamera>>,
+    q_self: &Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
+    mode: &kuluu_render_core::view_camera::CameraMode,
+    tasks: &mut ResMut<CutsceneCameraTasks>,
+    self_attach: Transform,
+    q_attach: &Query<
+        (&Transform, Option<&BakedActor>),
+        (
+            With<kuluu_render_core::components::WorldEntity>,
+            Without<OperatorCamera>,
+        ),
+    >,
+    q_children: &Query<&Children>,
+    q_render: &Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+) {
+    let cam = &route.camera;
+    let camera_id = String::from_utf8_lossy(&route.id).into_owned();
+    let Some((cam_t, cam_proj)) = q_cam.single().ok() else {
         tracing::debug!(
             target: "kuluu_render::scheduler_runtime",
-            routine = %fourcc(active.name()),
-            camera = %String::from_utf8_lossy(&stage.stage.id),
-            total_frames,
-            attached = attach.is_some(),
-            "cutscene camera route started"
+            routine = %fourcc(route.routine),
+            "no operator camera to start the cutscene route from; its stage is dropped"
         );
-        tasks.start(task);
+        return;
+    };
+    // A held cutscene frame is the camera's current state. The chase camera can write
+    // the operator transform earlier in the frame, before the hold is applied again.
+    let held = tasks
+        .held()
+        .map(crate::cutscene_camera::CurrentCameraState::from);
+    let Some(current) =
+        held.or_else(|| crate::cutscene_camera::capture_current_camera(cam_t, cam_proj))
+    else {
+        tracing::debug!(
+            target: "kuluu_render::scheduler_runtime",
+            routine = %fourcc(route.routine),
+            "the operator camera is not a perspective projection; the route stage is dropped"
+        );
+        return;
+    };
+    let Some(default_chase) = q_self.single().ok().map(|(self_t, baked)| {
+        crate::cutscene_camera::default_chase_endpoint(
+            self_t,
+            baked,
+            matches!(
+                *mode,
+                kuluu_render_core::view_camera::CameraMode::FirstPerson
+            ),
+        )
+    }) else {
+        tracing::debug!(
+            target: "kuluu_render::scheduler_runtime",
+            routine = %fourcc(route.routine),
+            camera = %camera_id,
+            "no player entity for the route's end point; the stage is dropped"
+        );
+        return;
+    };
+    let total_frames = route.total_frames;
+    let (actor_entity, target_entity) = (route.actor, route.target);
+    let attach_frame = match cutscene_attach_frame(cam, actor_entity, target_entity) {
+        Ok(frame) => frame,
+        Err(miss) => {
+            tracing::debug!(
+                target: "kuluu_render::scheduler_runtime",
+                routine = %fourcc(route.routine),
+                camera = %camera_id,
+                attachment_info = cam.attachment_info,
+                "{miss}; the route plays in world space"
+            );
+            None
+        }
+    };
+    let mut attach = None;
+    if let Some(frame) = attach_frame {
+        let resolved = frame.matrix(|at| {
+            let (xform, baked) = q_attach.get(at.actor).map_err(|_| AttachMiss::ActorGone)?;
+            let render = q_children
+                .get(at.actor)
+                .ok()
+                .and_then(|children| children.iter().find_map(|child| q_render.get(child).ok()));
+            let point = crate::cutscene_camera::eid_model_point(at.locator, baked, render)
+                .ok_or(AttachMiss::LocatorUnresolved)?;
+            // The local player's rendered Transform lags its pose, and a
+            // zero-interp attach freezes the matrix at start, so the player
+            // attaches at `self_attach` instead (see self_attach_transform).
+            let xform = if q_self.get(at.actor).is_ok() {
+                self_attach
+            } else {
+                *xform
+            };
+            tracing::debug!(
+                camera = %camera_id,
+                actor = ?at.actor,
+                locator = at.locator,
+                translation = ?xform.translation,
+                rotation = ?xform.rotation,
+                model_point = ?point,
+                world_point = ?crate::cutscene_camera::eid_world_point(&xform, point),
+                "camera route attach locator"
+            );
+            Ok((xform, point))
+        });
+        match resolved {
+            Ok(initial_matrix) => {
+                tracing::debug!(
+                    camera = %camera_id,
+                    attachment_info = cam.attachment_info,
+                    matrix = ?initial_matrix,
+                    "camera route attach matrix"
+                );
+                attach = Some(crate::cutscene_camera::AttachStart {
+                    frame,
+                    interp: cam.interp_factor as f32 / ffxi_dat::camera::INTERP_FACTOR_SCALE,
+                    initial_matrix,
+                });
+            }
+            Err(AttachMiss::LocatorUnresolved) => {
+                tracing::debug!(
+                    target: "kuluu_render::scheduler_runtime",
+                    routine = %fourcc(route.routine),
+                    camera = %camera_id,
+                    attachment_info = cam.attachment_info,
+                    "camera route attach locator does not resolve; the stage is dropped"
+                );
+                return;
+            }
+            // A required actor is gone: the reference takes the identity matrix, so the
+            // route plays in world space.
+            Err(miss) => tracing::debug!(
+                target: "kuluu_render::scheduler_runtime",
+                routine = %fourcc(route.routine),
+                camera = %camera_id,
+                attachment_info = cam.attachment_info,
+                "{miss}; the route plays in world space"
+            ),
+        }
+    }
+    let task = crate::cutscene_camera::CutsceneCameraTask::start(
+        cam,
+        total_frames,
+        current,
+        default_chase,
+        attach,
+    );
+    tracing::debug!(
+        target: "kuluu_render::scheduler_runtime",
+        routine = %fourcc(route.routine),
+        camera = %camera_id,
+        total_frames,
+        attached = attach.is_some(),
+        "cutscene camera route started"
+    );
+    tasks.start(task);
+}
+
+/// Starts each queued camera route stage when its fire frame comes, on the routine clock that
+/// paces the routine's other stages. Runs before [`crate::cutscene_camera::advance_cutscene_camera_task`],
+/// so a stage that fires this frame draws this frame.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn fire_queued_camera_routes(
+    time: Res<Time>,
+    routine_clock: Option<Res<RoutineClock>>,
+    mut tasks: ResMut<CutsceneCameraTasks>,
+    q_cam: Query<(&Transform, &Projection), With<OperatorCamera>>,
+    q_self: Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
+    q_attach: Query<
+        (&Transform, Option<&BakedActor>),
+        (
+            With<kuluu_render_core::components::WorldEntity>,
+            Without<OperatorCamera>,
+        ),
+    >,
+    q_children: Query<&Children>,
+    q_actors: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    (mode, placement, state): (
+        Res<kuluu_render_core::view_camera::CameraMode>,
+        Option<Res<crate::cutscene_self_placement::CutsceneSelfPlacement>>,
+        Res<kuluu_render_core::snapshot::SceneState>,
+    ),
+) {
+    if !tasks.has_queued() {
+        return;
+    }
+    let dt = routine_delta_secs(&time, routine_clock.as_deref());
+    let due = tasks.take_due(dt);
+    if due.is_empty() {
+        return;
+    }
+    let self_attach = self_attach_transform(placement.as_deref(), &state.snapshot.self_pos);
+    for route in &due {
+        start_camera_route(
+            route,
+            &q_cam,
+            &q_self,
+            &mode,
+            &mut tasks,
+            self_attach,
+            &q_attach,
+            &q_children,
+            &q_actors,
+        );
     }
 }
 
@@ -2536,6 +2657,25 @@ fn ext_scheduler_tries_owned_first(motion: Option<ExtSchedulerMotion>) -> bool {
     !matches!(motion, Some(ExtSchedulerMotion::Event(_)))
 }
 
+/// The routine lookup for a SCHEDULOR cue. The routine is in the actor's own tree first. A
+/// player-class actor 1 that lacks the key falls back to the global Scheduler tree
+/// (`FFXiMain.dll` 30261102_0, player routine start 0x100CEE40; other actors, 0x10084C30, do not;
+/// docs/home-point-bind-effect-research-20261202.md).
+#[cfg(not(target_arch = "wasm32"))]
+fn cutscene_motion_lookup<'a>(
+    own: Option<&'a HashMap<ffxi_dat::datid::DatId, Scheduler>>,
+    player_global: Option<&'a [Scheduler]>,
+) -> RoutineLookup<'a> {
+    let mut lookup = RoutineLookup::new();
+    if let Some(own) = own {
+        lookup = lookup.with_actor(own);
+    }
+    if let Some(global) = player_global {
+        lookup = lookup.with_dat(global);
+    }
+    lookup
+}
+
 // Cutscene motion cues (research/XiEvents/OpCodes/0x002C.md, 0x0045.md, 0x005B.md):
 // the event script's actor choreography. 0x2C names a routine in the actor's own model DAT,
 // so it plays straight off the render component; 0x45 (non-fade) and 0x5B/0x66 name a
@@ -2551,6 +2691,7 @@ pub fn dispatch_cutscene_motion(
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     mut cache: ResMut<ActionDatCache>,
+    global: Option<Res<GlobalEffectDir>>,
     mut q_scheds: Query<&mut ActiveSchedulers>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
@@ -2588,12 +2729,20 @@ pub fn dispatch_cutscene_motion(
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
                 };
-                let Some(routines) = actor_render_routines(actor_entity, &q_children, &q_render)
-                else {
+                let own = actor_render_routines(actor_entity, &q_children, &q_render);
+                let player_class = table
+                    .get(actor_id)
+                    .is_some_and(|r| r.entity.kind == kuluu_snapshot::EntityKind::Pc);
+                if own.is_none() && !player_class {
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
-                };
-                let lookup = RoutineLookup::new().with_actor(routines);
+                }
+                let lookup = cutscene_motion_lookup(
+                    own,
+                    player_class
+                        .then(|| global.as_deref().map(|g| g.schedulers.as_slice()))
+                        .flatten(),
+                );
                 let Some(mut active) = ActiveScheduler::from_routine(&lookup, &key) else {
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",
@@ -4500,6 +4649,8 @@ impl Plugin for SchedulerRuntimePlugin {
                     dispatch_level_up,
                     dispatch_cutscene_motion,
                     poll_action_dat_tasks,
+                    fire_queued_camera_routes
+                        .before(crate::cutscene_camera::advance_cutscene_camera_task),
                 )
                     .chain()
                     // The overlay and this chain both drain EventLog with private cursors; the
@@ -6303,8 +6454,10 @@ mod tests {
         );
     }
 
-    // 0x5F StopRoutine drops the named entry and only that one (xim EffectRoutineInstance.kt:
-    // 910-915 stops each matching sequence on the same actor).
+    // 0x5F StopRoutine drops the named entry on its own actor and only that one. The static
+    // reading (handler 0x10059B95, walker 0x10056EB0) predicted a stop on every actor, but the
+    // paired trial in docs/party-scheduler-timing-paired-observations-20261202.json case a shows
+    // a second actor's same routine outliving the first actor's stop in both clients.
     #[test]
     fn stop_routine_stage_removes_only_the_named_entry() {
         let mut app = App::new();
@@ -6335,6 +6488,35 @@ mod tests {
             scheds.routines[0].name, *b"ini1",
             "the stopper survives its own stage"
         );
+    }
+
+    // A player-class SCHEDULOR (0x100CEE40) falls back to the global Scheduler tree when the
+    // key is not in the player's own routines; the own tree wins a tie.
+    #[test]
+    fn cutscene_motion_lookup_falls_back_to_global_for_player() {
+        let own_sched = make_scheduler(*b"bind", vec![]);
+        let mut own = HashMap::new();
+        own.insert(ffxi_dat::datid::DatId::from_name(b"bind"), own_sched);
+        let global = vec![
+            make_scheduler(*b"wash", vec![]),
+            make_scheduler(
+                *b"bind",
+                vec![stage(1, StageKind::StopRoutine, 0x5F, *b"x000")],
+            ),
+        ];
+        let npc = cutscene_motion_lookup(Some(&own), None);
+        assert!(
+            npc.get(b"wash").is_none(),
+            "a non-player actor has no fallback"
+        );
+        let player = cutscene_motion_lookup(Some(&own), Some(&global));
+        assert!(player.get(b"wash").is_some(), "player falls back to global");
+        assert!(
+            player.get(b"bind").unwrap().stages.is_empty(),
+            "own tree wins a tie"
+        );
+        let bare = cutscene_motion_lookup(None, Some(&global));
+        assert!(bare.get(b"wash").is_some());
     }
 
     // The Amaranth (model 2825) starts `lop1` as a loop from `efon`. Its death `kil1` opens with a
@@ -9996,6 +10178,20 @@ mod tests {
         );
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_file_routine_request_defers_the_named_routine_on_the_actor() {
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut cache = ActionDatCache::default();
+        cache.start_file_routine(31_000, 0x0100_0001, *b"seq1");
+        assert!(matches!(
+            cache.pending.as_slice(),
+            [(31_000, PendingActionDispatch::Routine { actor_id: 0x0100_0001, routine, .. })]
+                if routine == b"seq1"
+        ));
+        assert!(cache.tasks.contains_key(&31_000));
+    }
+
     /// `adopt_action_dat_root` and `poll_action_main_dll` only reach a real client through
     /// `SchedulerRuntimePlugin`, and the tests around them register their own copies — so without
     /// this pin the plugin's registrations could be deleted with every test still green while
@@ -11166,7 +11362,12 @@ mod tests {
             (
                 adopt_action_dat_root.run_if(resource_exists_and_changed::<ActionDatRoot>),
                 crate::cutscene_control::drain_cutscene_events,
-                (dispatch_cutscene_motion, poll_action_dat_tasks).chain(),
+                (
+                    dispatch_cutscene_motion,
+                    poll_action_dat_tasks,
+                    fire_queued_camera_routes,
+                )
+                    .chain(),
                 crate::cutscene_camera::advance_cutscene_camera_task,
             )
                 .chain(),
@@ -11257,6 +11458,97 @@ mod tests {
         assert!(
             (eye - player_pos).length() < 6.0,
             "the mode 6 route put the camera at {eye:?}, away from the player at {player_pos:?}"
+        );
+    }
+
+    /// Mhaura ferry event 200 plays routine s010 of DAT 30853. Its world-space routes c101,
+    /// c103 and c104 fire at frames 0, 1260 and 1920, and each shot starts at its own frame.
+    /// The reference shows close ship shots first and the receding ship last
+    /// (docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json,
+    /// departure_observations). Starting every stage at once left only c104 on screen.
+    /// Self-skips without a real install.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn each_camera_route_stage_starts_at_its_own_frame() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        const FERRY_SHOT_DAT: u32 = 30853;
+        let Ok(loc) = root.resolve(FERRY_SHOT_DAT) else {
+            return;
+        };
+        let bytes = std::fs::read(loc.path_under(&root)).expect("the ferry shot DAT reads");
+        let (_schedulers, _assets, _report, cameras) = parse_action_bytes_reporting(&bytes);
+        let first_eye = |id: &[u8; 4]| {
+            let cam = cameras.get(id).expect("the routine's camera chunk");
+            let p = cam.points[0].position;
+            kuluu_render_core::coords::mzb_to_bevy(kuluu_snapshot::Vec3 {
+                x: p[0],
+                y: p[1],
+                z: p[2],
+            })
+        };
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut app = camera_route_app(Arc::new(root), 1, Vec3::new(80.0, -13.0, -52.0));
+        let step =
+            |app: &mut App, frames: u32| {
+                app.world_mut().resource_mut::<Time>().advance_by(
+                    std::time::Duration::from_secs_f32(frames as f32 / ROUTINE_FPS),
+                );
+                app.update();
+            };
+        let eye = |app: &mut App| {
+            app.world_mut()
+                .query_filtered::<&Transform, With<kuluu_render_core::view_camera::OperatorCamera>>(
+                )
+                .single(app.world())
+                .expect("one operator camera")
+                .translation
+        };
+        {
+            let mut log = app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::EventLog>();
+            log.push(kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 200 });
+            log.push(kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::CameraLock { lock: true },
+            });
+            log.push(kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::Scheduler {
+                    dat_id: FERRY_SHOT_DAT,
+                    actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                    partner: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                    tag: *b"s010",
+                    duration: 0,
+                },
+            });
+        }
+        let mut frame = 0;
+        while !app.world().resource::<CutsceneCameraTasks>().is_active() {
+            assert!(frame < 120, "the s010 route never started");
+            step(&mut app, 0);
+            frame += 1;
+        }
+        step(&mut app, 1);
+        let near = |at: Vec3, id: &[u8; 4]| (at - first_eye(id)).length() < 1.0;
+        let opening = eye(&mut app);
+        assert!(
+            near(opening, b"c101"),
+            "the opening shot is at {opening:?}, not on c101"
+        );
+        step(&mut app, 1255);
+        step(&mut app, 5);
+        let second = eye(&mut app);
+        assert!(
+            near(second, b"c103"),
+            "the frame 1260 shot is at {second:?}, not on c103"
+        );
+        step(&mut app, 655);
+        step(&mut app, 5);
+        let last = eye(&mut app);
+        assert!(
+            near(last, b"c104"),
+            "the frame 1920 shot is at {last:?}, not on c104"
         );
     }
 

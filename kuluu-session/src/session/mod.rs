@@ -42,6 +42,7 @@ mod combat_popups;
 mod guild_shop;
 mod key_items;
 pub(crate) mod level_up_hold;
+mod party_poll;
 mod send_cadence;
 mod spell_recasts;
 mod synthesis;
@@ -772,6 +773,7 @@ async fn run_map_session(
         blue_magic_receipts,
         vana_clock,
         casting_time: cfg.casting_time.clone(),
+        party_poll: Default::default(),
     };
     let self_login_received = drain_zone_flood(
         map,

@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import socket
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -36,9 +37,29 @@ class LaunchParameters(unittest.TestCase):
                 patch('sys.argv', ['run-reference', '--credentials', str(self.credentials), *args]), \
                 patch.object(module.os, 'chdir'), patch.object(module.os, 'execv') as execute, \
                 patch.object(module, 'keep_user_focus', lambda: None), \
-                patch.object(module, 'admit', lambda kind: None):
+                patch.object(module, 'admit', lambda kind: None), \
+                patch.object(module, 'control_port_free', lambda port: True):
             module.main()
             return execute.call_args.args[1], dict(os.environ)
+
+    def test_reference_refuses_a_control_port_another_reference_holds(self):
+        module = load('run-reference')
+        module.DATA = self.root
+        with socket.socket() as other:
+            other.bind(('127.0.0.1', 0))
+            other.listen()
+            port = other.getsockname()[1]
+            self.assertFalse(module.control_port_free(port))
+            with patch.dict(os.environ, {'XI_CONTROL_PORT': str(port)}, clear=True), \
+                    patch('sys.argv', ['run-reference', '--credentials', str(self.credentials)]), \
+                    patch.object(module.os, 'chdir'), patch.object(module.os, 'execv') as execute, \
+                    patch.object(module, 'keep_user_focus', lambda: None), \
+                    patch.object(module, 'admit', lambda kind: None), \
+                    contextlib.redirect_stderr(io.StringIO()) as note:
+                self.assertEqual(module.main(), 2)
+            execute.assert_not_called()
+            self.assertIn(f'control port {port} is in use', note.getvalue())
+        self.assertTrue(module.control_port_free(port))
 
     def test_reference_account_character_and_agreement_are_independent(self):
         argv, env = self.reference(['--character', 'Launchtwo'])
