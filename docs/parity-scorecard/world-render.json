@@ -9286,13 +9286,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family bit Surveyor (model 314) (group 128): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w265 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same small saucer body and pink ring flash in both. The reference plays atf0, ats0 and atb0 once each per round; Kuluu plays atf0 only and loops it about 3 times per round. motion clips (melee at*, battle btl0, death ded0) compared per actor with motion_trace.py.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.42"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-melee-chain-implement-e757-w87-20261220.json (Kuluu-only re-trial against the recorded reference half) | docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w265 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.42 fix (implement-e757-w87 2026-12-20): Kuluu plays atf0, ats0 and atb0 once each per round, ats0 at +0.24 s and atb0 at +0.61 s against +0.21 s and +0.55 s in the reference, back to btl0 at +1.02 s against +1.03 s, no atf0 loop. Same small saucer body and pink ring flash in both.",
+   "reason_class": null
   },
   {
    "family": "world-render",

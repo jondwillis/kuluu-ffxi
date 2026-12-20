@@ -2731,6 +2731,11 @@ impl FfxiRenderActor {
         if let Some(action) = self.action.as_mut() {
             action.authored_rate = Some(action.authored_rate.unwrap_or(1.0) * speed);
             action.remaining /= speed;
+            for later in action.chain.iter_mut().flatten() {
+                later.start /= speed;
+                later.duration /= speed;
+                later.speed *= speed;
+            }
         }
     }
 
@@ -2824,6 +2829,8 @@ impl FfxiRenderActor {
             settle: None,
             authored_rate,
             item_preparation: false,
+            chain: [None; 2],
+            elapsed: 0.0,
         });
     }
 
@@ -3285,6 +3292,82 @@ struct ActionPlayback {
     /// True for an item preparation (category 9 start). Movement ends it before the server's
     /// interruption arrives; see [`advance_actor_pose`].
     item_preparation: bool,
+
+    /// The Motion stages of a swing routine after its first, played in order. Each starts when its
+    /// own `start` skeleton frames of the action have run, and replaces the clip before it.
+    chain: [Option<ChainedClip>; 2],
+
+    /// Skeleton frames this action has run, which `chain` starts are measured on.
+    elapsed: f32,
+}
+
+/// One later Motion stage of a routine that plays several clips in a row.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct ChainedClip {
+    start: f32,
+    clip: DatId,
+    /// The stage duration in routine frames. The clip is fitted to it ([`fitted_loop_rate`]).
+    duration: f32,
+    /// The speed of the round this swing belongs to, as for [`FfxiRenderActor::speed_up_action`].
+    speed: f32,
+}
+
+/// The later Motion stages of a swing routine, for [`ActionPlayback::chain`]. A model whose
+/// swing routine authors a clip each for the first, second and back part of the swing (surveyor
+/// `atf?`, `ats?`, `atb?`: the reference plays each once, in order) plays all of them. Stages of a
+/// random block are alternatives and are left out, as are stages that repeat the clip before
+/// them. A routine has at most two later stages in the models surveyed; extra ones are dropped.
+fn routine_motion_chain(
+    routines: &HashMap<DatId, Scheduler>,
+    routine: DatId,
+    clip_id: DatId,
+) -> (f32, [Option<ChainedClip>; 2]) {
+    let mut chain = [None; 2];
+    let Some(sched) = routines.get(&routine) else {
+        return (0.0, chain);
+    };
+    let first_duration = sched
+        .stages
+        .iter()
+        .find(|t| t.stage.kind == StageKind::Motion)
+        .map_or(0.0, |t| t.stage.duration_u32() as f32);
+    let mut previous = clip_id;
+    let mut slots = chain.iter_mut();
+    for t in sched
+        .stages
+        .iter()
+        .filter(|t| t.stage.kind == StageKind::Motion && t.stage.random_group.is_none())
+        .skip(1)
+    {
+        let clip = DatId::from_name(&t.stage.id);
+        if clip == previous {
+            continue;
+        }
+        let Some(slot) = slots.next() else { break };
+        *slot = Some(ChainedClip {
+            start: t.frame as f32 / kuluu_render_core::frame_clock::SKELETON_FRAME_DIVISOR,
+            clip,
+            duration: t.stage.duration_u32() as f32,
+            speed: 1.0,
+        });
+        previous = clip;
+    }
+    (first_duration, chain)
+}
+
+/// The rate that fits one pass of `clip` into a `stage_duration` routine-frame stage, or `None`
+/// for a stage with no duration or a model without the clip.
+fn fitted_clip_rate(
+    battle_clips: &[SkeletonAnimation],
+    animations: &[SkeletonAnimation],
+    clip: DatId,
+    stage_duration: f32,
+) -> Option<f32> {
+    battle_clips
+        .iter()
+        .chain(animations)
+        .find(|a| a.id.parameterized_match(&clip))
+        .and_then(|a| fitted_loop_rate(a, stage_duration))
 }
 
 impl ActionPlayback {
@@ -8319,6 +8402,27 @@ pub fn dispatch_action_overlay(
                 } else {
                     len.max(1.0)
                 };
+                // A swing routine that plays several clips fits each to its stage; one clip keeps
+                // its natural pace.
+                let (chain, remaining, authored_rate) =
+                    if action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK && !looping {
+                        let (first_duration, chain) =
+                            routine_motion_chain(&actor.routines, routine, clip_id);
+                        let fitted = chain[0].and_then(|_| {
+                            fitted_clip_rate(
+                                &actor.battle_clips,
+                                &actor.animations,
+                                clip_id,
+                                first_duration,
+                            )
+                        });
+                        match fitted {
+                            Some(rate) => (chain, first_duration * 0.5, Some(rate)),
+                            None => ([None; 2], remaining, None),
+                        }
+                    } else {
+                        ([None; 2], remaining, None)
+                    };
                 // Only a start (vendor/server/src/map/enums/four_cc.h) holds a pose past its
                 // wind-up; a swing or a completion motion is over when its clip is.
                 let settle = (is_start && !looping)
@@ -8340,8 +8444,10 @@ pub fn dispatch_action_overlay(
                     transition_out: LOCOMOTION_XFADE_OUT,
                     cast_pose: action_kind == MAGIC_START_CATEGORY,
                     settle,
-                    authored_rate: None,
+                    authored_rate,
                     item_preparation: action_kind == ffxi_proto::melee::CATEGORY_ITEM_START,
+                    chain,
+                    elapsed: 0.0,
 
                     clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 });
@@ -14279,6 +14385,49 @@ mod pose_resolution_tests {
     }
 
     #[test]
+    fn swing_routine_chains_its_later_motion_stages() {
+        let mut routines = synth_routines(&[(b"atf0", b"atf?")]);
+        let routine = DatId::from_name(b"atf0");
+        let first = routines[&routine].stages[0];
+        let sched = routines.get_mut(&routine).unwrap();
+        for (frame, clip) in [(16, b"ats?"), (38, b"atb?"), (50, b"atb?")] {
+            let mut stage = first;
+            stage.frame = frame;
+            stage.stage.id = *clip;
+            sched.stages.push(stage);
+        }
+        let (_, chain) = routine_motion_chain(&routines, routine, DatId::from_name(b"atf?"));
+        assert_eq!(
+            chain,
+            [
+                Some(ChainedClip {
+                    start: 8.0,
+                    clip: DatId::from_name(b"ats?"),
+                    duration: 0.0,
+                    speed: 1.0,
+                }),
+                Some(ChainedClip {
+                    start: 19.0,
+                    clip: DatId::from_name(b"atb?"),
+                    duration: 0.0,
+                    speed: 1.0,
+                }),
+            ],
+            "the repeat of atb? adds no stage"
+        );
+        let single = synth_routines(&[(b"ati0", b"at0?")]);
+        assert_eq!(
+            routine_motion_chain(
+                &single,
+                DatId::from_name(b"ati0"),
+                DatId::from_name(b"at0?")
+            )
+            .1,
+            [None; 2]
+        );
+    }
+
+    #[test]
     fn routine_motion_clip_resolves_first_motion_stage() {
         let routines = synth_routines(&[(b"ati0", b"at0?"), (b"in 0", b"ind?")]);
         assert_eq!(
@@ -14365,6 +14514,8 @@ mod pose_resolution_tests {
             settle: Some(settled),
             authored_rate: None,
             item_preparation: true,
+            chain: [None; 2],
+            elapsed: 0.0,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         });
@@ -14414,6 +14565,8 @@ mod pose_resolution_tests {
             settle: item_preparation.then_some(settled),
             authored_rate: None,
             item_preparation,
+            chain: [None; 2],
+            elapsed: 0.0,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         };
