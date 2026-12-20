@@ -60,19 +60,6 @@ impl FadeProgram {
         })
     }
 
-    /// The [`StageKind::ScreenColorAdd`] stages of `routine`. Each step's `dest` holds the
-    /// added RGB and 0.0 in the fourth channel.
-    ///
-    /// Like the fade, a stage ramps from its fire frame; its own delay gates only later
-    /// stages. `whi1` (delay 60, duration 60) began to fade at its cue in the reference
-    /// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json, flash_fit).
-    pub fn additive_from_scheduler(routine: &Scheduler, speed_ratio: f32) -> Self {
-        Self::from_kind(routine, speed_ratio, StageKind::ScreenColorAdd, |c| {
-            let [r, g, b] = c.added();
-            [r, g, b, 0.0]
-        })
-    }
-
     fn from_kind(
         routine: &Scheduler,
         speed_ratio: f32,
@@ -207,6 +194,11 @@ impl ScreenFade {
         self.opacity() <= 0.0
     }
 
+    /// Whether a program is driving the tint now.
+    pub fn is_running(&self) -> bool {
+        self.run.is_some()
+    }
+
     pub fn start(&mut self, program: &FadeProgram) {
         if program.is_empty() {
             return;
@@ -295,8 +287,9 @@ impl ScreenFade {
 
 /// The persistent colour added over the scene (stage 0x72), and whatever is driving it.
 ///
-/// Event DAT 30905 `who0` ramps it to full white and `whi1` back to nothing. The
-/// reference adds the colour to the scene and clamps
+/// Every stage 0x72 a routine fires drives it through [`ScreenAddStage`]: event DAT 30905
+/// `who0` ramps it to full white and `whi1` back to nothing. The reference adds the colour to
+/// the scene and clamps
 /// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json). Like
 /// [`ScreenFade`] it latches, so [`kuluu_render_world::cutscene::release_cutscene_control`] and every event exit
 /// clear it.
@@ -319,7 +312,7 @@ impl ScreenAdd {
     }
 
     /// The stage 0x72 colour alone, without this frame's element flash.
-    fn base(&self) -> [f32; 3] {
+    pub fn base(&self) -> [f32; 3] {
         let [r, g, b, _] = self.run.as_ref().map_or(self.color, FadeRun::tint);
         [r, g, b]
     }
@@ -337,7 +330,27 @@ impl ScreenAdd {
         self.color().iter().all(|&c| c <= 0.0)
     }
 
-    pub fn start(&mut self, program: &FadeProgram) {
+    /// Whether a stage 0x72 ramp is running now.
+    pub fn is_running(&self) -> bool {
+        self.run.is_some()
+    }
+
+    /// Ramps the base colour linearly from where it is now to `dest` over `duration_secs`, then
+    /// latches it there. A stage ramps from its fire frame: `whi1` (delay 60, duration 60) began
+    /// to fade at its cue in the reference
+    /// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json, flash_fit).
+    pub fn drive(&mut self, dest: [f32; 3], duration_secs: f32) {
+        let [r, g, b] = dest;
+        self.start(&FadeProgram {
+            steps: vec![FadeStep {
+                start_secs: 0.0,
+                duration_secs,
+                dest: [r, g, b, 0.0],
+            }],
+        });
+    }
+
+    fn start(&mut self, program: &FadeProgram) {
         if program.is_empty() {
             return;
         }
@@ -365,24 +378,107 @@ impl ScreenAdd {
     }
 }
 
-/// The event scheduler DATs whose routines stage an additive screen colour. DAT 30905 holds
-/// the `who0`/`whi1` flash pair; a cue naming another DAT adds nothing.
-pub const SCREEN_ADD_DAT_IDS: [u32; 1] = [30_905];
+/// One stage 0x72 that a running routine fired. The scheduler runtime writes it for every
+/// routine and DAT, nested or not, so [`apply_screen_add_stages`] is the one place that drives
+/// [`ScreenAdd`] from a stage.
+#[derive(Message, Debug, Clone, Copy, PartialEq)]
+pub struct ScreenAddStage {
+    /// The name of the routine that fired the stage.
+    pub routine: FourCc,
 
-/// The additive routines of [`SCREEN_ADD_DAT_IDS`], keyed by DAT and scheduler tag.
-/// Process-wide like [`FadePrograms`].
-#[derive(Resource, Default)]
-pub struct ScreenAddPrograms {
-    by_key: HashMap<(u32, FourCc), FadeProgram>,
+    /// The added RGB the stage ramps to; see [`ScreenColor::added`].
+    pub dest: [f32; 3],
+
+    /// The ramp length, after the cue's duration operand has scaled it.
+    pub duration_secs: f32,
 }
 
-impl ScreenAddPrograms {
-    pub fn get(&self, dat_id: u32, tag: FourCc) -> Option<&FadeProgram> {
-        self.by_key.get(&(dat_id, tag))
+impl ScreenAddStage {
+    /// The [`StageKind::ScreenColorAdd`] stage of `timed`, or `None` for any other stage.
+    pub fn of(routine: FourCc, timed: &ffxi_dat::scheduler::TimedStage) -> Option<Self> {
+        if timed.stage.kind != StageKind::ScreenColorAdd {
+            return None;
+        }
+        let color = timed.stage.screen_color?;
+        Some(Self {
+            routine,
+            dest: color.added(),
+            duration_secs: timed.stage.duration_u32() as f32 / ROUTINE_FPS,
+        })
+    }
+}
+
+/// The number of entries [`ScreenColourCueLog`] keeps.
+pub const SCREEN_COLOUR_CUE_LOG_LEN: usize = 16;
+
+/// What one [`ScreenColourCueLog`] entry records.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum ScreenColourCueKind {
+    /// A LOADEVENTSCHEDULER2 cue.
+    Scheduler { dat_id: u32, duration: u16 },
+
+    /// A MAPSCHEDULOR cue, which names a routine of the zone's scene files.
+    ZoneScheduler { zone_id: u16 },
+
+    /// A [`ScreenAddStage`] that drove [`ScreenAdd`].
+    AddStage { dest: [f32; 3], duration_secs: f32 },
+
+    /// An event exit, zone change or disconnect that cleared [`ScreenAdd`].
+    Cleared { reason: &'static str },
+}
+
+/// One entry of [`ScreenColourCueLog`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ScreenColourCue {
+    /// Host seconds since startup when the entry was written.
+    pub t: f64,
+    pub kind: ScreenColourCueKind,
+
+    /// The routine name, or blank for a clear.
+    pub tag: FourCc,
+
+    /// For a cue: whether a later stage 0x72 of the same routine name drove [`ScreenAdd`].
+    /// Always true for an [`ScreenColourCueKind::AddStage`].
+    pub applied: bool,
+}
+
+/// The last [`SCREEN_COLOUR_CUE_LOG_LEN`] scheduler cues, screen-add stages and clears, oldest
+/// first. The key-drive `screen_colour` query reads it to show which cue drove the colour.
+#[derive(Resource, Debug, Default, Clone)]
+pub struct ScreenColourCueLog {
+    entries: std::collections::VecDeque<ScreenColourCue>,
+}
+
+impl ScreenColourCueLog {
+    pub fn entries(&self) -> impl Iterator<Item = &ScreenColourCue> {
+        self.entries.iter()
     }
 
-    pub fn insert(&mut self, dat_id: u32, tag: FourCc, program: FadeProgram) {
-        self.by_key.insert((dat_id, tag), program);
+    fn push(&mut self, t: f64, kind: ScreenColourCueKind, tag: FourCc) {
+        if self.entries.len() == SCREEN_COLOUR_CUE_LOG_LEN {
+            self.entries.pop_front();
+        }
+        let applied = matches!(kind, ScreenColourCueKind::AddStage { .. });
+        self.entries.push_back(ScreenColourCue {
+            t,
+            kind,
+            tag,
+            applied,
+        });
+    }
+
+    /// Marks the newest unapplied cue for `routine` as applied.
+    fn mark_applied(&mut self, routine: FourCc) {
+        if let Some(cue) = self.entries.iter_mut().rev().find(|c| {
+            !c.applied
+                && c.tag == routine
+                && !matches!(
+                    c.kind,
+                    ScreenColourCueKind::AddStage { .. } | ScreenColourCueKind::Cleared { .. }
+                )
+        }) {
+            cue.applied = true;
+        }
     }
 }
 
@@ -427,10 +523,15 @@ pub fn drain_cutscene_events(
     mut cursor: Local<u64>,
     mut mode: ResMut<CutsceneMode>,
     (programs, mut fade): (Res<FadePrograms>, ResMut<ScreenFade>),
-    (add_programs, mut add): (Res<ScreenAddPrograms>, ResMut<ScreenAdd>),
+    (mut add, mut log, real): (
+        ResMut<ScreenAdd>,
+        ResMut<ScreenColourCueLog>,
+        Option<Res<Time<Real>>>,
+    ),
     table: Res<kuluu_render_core::entity_table::EntityTable>,
     mut names: ResMut<EventNameOverrides>,
 ) {
+    let now = real.map_or(0.0, |real| real.elapsed_secs_f64());
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
     for g in (*cursor).max(first_global)..total {
@@ -438,7 +539,7 @@ pub fn drain_cutscene_events(
             ViewerEvent::CutsceneStarted { .. } => mode.active = true,
             ViewerEvent::Cutscene { cue } => {
                 apply_cue(cue, &programs, &mut mode, &mut fade);
-                apply_screen_add_cue(cue, &add_programs, &mut add);
+                log_scheduler_cue(cue, now, &mut log);
                 if let CutsceneCue::EntityName { actor, name } = cue {
                     if let Some(id) = cutscene_actor_server_id(table.self_id(), *actor) {
                         names.set(id, event_name_string(name));
@@ -448,7 +549,7 @@ pub fn drain_cutscene_events(
             ViewerEvent::CutsceneEnded => {
                 mode.end();
                 fade.release(programs.fade_in());
-                add.clear();
+                clear_screen_add(&mut add, &mut log, now, "cutscene_ended");
                 names.clear();
             }
             // Belt and braces: the producer guarantees a CutsceneEnded on both of these, so
@@ -456,13 +557,73 @@ pub fn drain_cutscene_events(
             ViewerEvent::ZoneChanged { .. } | ViewerEvent::Disconnected { .. } => {
                 mode.end();
                 fade.clear();
-                add.clear();
+                clear_screen_add(&mut add, &mut log, now, "zone_changed_or_disconnected");
                 names.clear();
             }
             _ => {}
         }
     }
     *cursor = total;
+}
+
+/// Drives [`ScreenAdd`] from each stage 0x72 the scheduler runtime fired. Runs after
+/// [`drain_cutscene_events`], so a stage that fires in the frame of an event exit still applies.
+pub fn apply_screen_add_stages(
+    mut stages: MessageReader<ScreenAddStage>,
+    mut add: ResMut<ScreenAdd>,
+    mut log: ResMut<ScreenColourCueLog>,
+    real: Option<Res<Time<Real>>>,
+) {
+    let now = real.map_or(0.0, |real| real.elapsed_secs_f64());
+    for stage in stages.read() {
+        debug!(
+            routine = %String::from_utf8_lossy(&stage.routine),
+            dest = ?stage.dest,
+            duration_secs = stage.duration_secs,
+            "cutscene: additive screen colour stage"
+        );
+        add.drive(stage.dest, stage.duration_secs);
+        log.mark_applied(stage.routine);
+        log.push(
+            now,
+            ScreenColourCueKind::AddStage {
+                dest: stage.dest,
+                duration_secs: stage.duration_secs,
+            },
+            stage.routine,
+        );
+    }
+}
+
+fn log_scheduler_cue(cue: &CutsceneCue, now: f64, log: &mut ScreenColourCueLog) {
+    match *cue {
+        CutsceneCue::Scheduler {
+            dat_id,
+            tag,
+            duration,
+            ..
+        } => log.push(
+            now,
+            ScreenColourCueKind::Scheduler { dat_id, duration },
+            tag,
+        ),
+        CutsceneCue::ZoneScheduler { key, zone_id, .. } => {
+            log.push(now, ScreenColourCueKind::ZoneScheduler { zone_id }, key);
+        }
+        _ => {}
+    }
+}
+
+fn clear_screen_add(
+    add: &mut ScreenAdd,
+    log: &mut ScreenColourCueLog,
+    now: f64,
+    reason: &'static str,
+) {
+    if !add.is_clear() || add.is_running() {
+        log.push(now, ScreenColourCueKind::Cleared { reason }, [0; 4]);
+    }
+    add.clear();
 }
 
 /// A `CutsceneCue::EntityName` target as a server id: the local player's own
@@ -539,36 +700,6 @@ fn apply_cue(
     }
 }
 
-/// Starts the additive colour program of a scheduler cue whose DAT and tag stage one. The
-/// duration operand scales it the way it scales a fade.
-fn apply_screen_add_cue(cue: &CutsceneCue, programs: &ScreenAddPrograms, add: &mut ScreenAdd) {
-    let CutsceneCue::Scheduler {
-        dat_id,
-        tag,
-        duration,
-        ..
-    } = *cue
-    else {
-        return;
-    };
-    let Some(program) = programs.get(dat_id, tag) else {
-        return;
-    };
-    let ratio = scheduler_speed_ratio(duration, fade_total_frames(program));
-    debug!(
-        dat_id,
-        tag = %String::from_utf8_lossy(&tag),
-        duration,
-        ratio,
-        "cutscene: additive screen colour starts"
-    );
-    if ratio == 1.0 {
-        add.start(program);
-    } else {
-        add.start(&scaled(program, ratio));
-    }
-}
-
 fn fade_total_frames(program: &FadeProgram) -> u32 {
     (program.total_secs() * ROUTINE_FPS).round() as u32
 }
@@ -588,29 +719,11 @@ fn scaled(program: &FadeProgram, ratio: f32) -> FadeProgram {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub fn load_fade_programs(
-    root: Res<CutsceneFadeDatRoot>,
-    mut programs: ResMut<FadePrograms>,
-    mut add_programs: ResMut<ScreenAddPrograms>,
-) {
+pub fn load_fade_programs(root: Res<CutsceneFadeDatRoot>, mut programs: ResMut<FadePrograms>) {
     *programs = FadePrograms::default();
-    *add_programs = ScreenAddPrograms::default();
     let Some(root) = root.0.as_ref() else {
         return;
     };
-    for dat_id in SCREEN_ADD_DAT_IDS {
-        let bytes = root
-            .resolve(dat_id)
-            .ok()
-            .and_then(|location| std::fs::read(location.path_under(root)).ok());
-        let Some(bytes) = bytes else {
-            warn!("cutscene: screen colour scheduler DAT {dat_id} is unreadable");
-            continue;
-        };
-        for (tag, program) in screen_add_programs_in(&bytes) {
-            add_programs.insert(dat_id, tag, program);
-        }
-    }
     let Ok(location) = root.resolve(SCHEDULER_FADE_DAT_ID) else {
         warn!("cutscene: fade scheduler DAT {SCHEDULER_FADE_DAT_ID} does not resolve");
         return;
@@ -635,19 +748,6 @@ pub fn fade_programs_in(dat: &[u8]) -> Vec<(FourCc, FadeProgram)> {
         .filter_map(|chunk| {
             let routine = Scheduler::parse(chunk.name, chunk.data).ok()?;
             let program = FadeProgram::from_scheduler(&routine, 1.0);
-            (!program.is_empty()).then_some((chunk.name, program))
-        })
-        .collect()
-}
-
-/// Every routine of an already-read scheduler DAT body that stages an additive screen colour.
-pub fn screen_add_programs_in(dat: &[u8]) -> Vec<(FourCc, FadeProgram)> {
-    ffxi_dat::walk(dat)
-        .flatten()
-        .filter(|chunk| chunk.kind == ffxi_dat::kind::ChunkKind::Scheduler as u8)
-        .filter_map(|chunk| {
-            let routine = Scheduler::parse(chunk.name, chunk.data).ok()?;
-            let program = FadeProgram::additive_from_scheduler(&routine, 1.0);
             (!program.is_empty()).then_some((chunk.name, program))
         })
         .collect()
@@ -851,41 +951,90 @@ mod tests {
     }
 
     #[test]
-    fn colour_stages_split_between_the_fade_and_the_additive_programs() {
+    fn colour_stages_split_between_the_fade_and_the_additive_stage() {
         let add = screen_add_routine(FLASH_ON, WHITE_ADD, 15);
         assert!(FadeProgram::from_scheduler(&add, 1.0).is_empty());
         let drive = screen_color_routine(SCHEDULER_TAG_FADE_OUT, FADE_OUT_DEST);
-        assert!(FadeProgram::additive_from_scheduler(&drive, 1.0).is_empty());
+        assert_eq!(ScreenAddStage::of(drive.name, &drive.stages[0]), None);
 
-        let program = FadeProgram::additive_from_scheduler(&add, 1.0);
-        assert_eq!(program.steps.len(), 1);
-        assert_eq!(program.steps[0].dest, [1.0, 1.0, 1.0, 0.0]);
+        let stage = ScreenAddStage::of(add.name, &add.stages[0]).expect("0x72 stage");
+        assert_eq!(stage.dest, [1.0, 1.0, 1.0]);
+        assert_eq!(stage.duration_secs, 15.0 / ROUTINE_FPS);
     }
 
-    /// Event DAT 30905 authors the cs 205 flash: `who0` ramps to full white over 15 frames
-    /// from its cue, and `whi1` takes the colour back to nothing over 60.
+    #[test]
+    fn a_stage_ramps_from_the_current_base_and_latches() {
+        let mut add = ScreenAdd::default();
+        add.drive([1.0; 3], 1.0);
+        add.tick(0.5);
+        assert_eq!(add.color(), [0.5; 3]);
+        add.tick(0.5);
+        assert_eq!(add.color(), [1.0; 3]);
+        assert!(!add.is_running());
+        add.drive([0.0; 3], 2.0);
+        add.tick(0.5);
+        assert_eq!(add.color(), [0.75; 3]);
+    }
+
+    /// The cue log marks the newest unapplied cue of a routine once its stage drives the
+    /// colour, and keeps only the last [`SCREEN_COLOUR_CUE_LOG_LEN`] entries.
+    #[test]
+    fn the_cue_log_marks_the_cue_its_stage_applied() {
+        let mut log = ScreenColourCueLog::default();
+        let cue = ScreenColourCueKind::Scheduler {
+            dat_id: FLASH_DAT_ID,
+            duration: 0,
+        };
+        log.push(1.0, cue, *b"who1");
+        log.push(1.5, cue, *b"whi1");
+        log.mark_applied(*b"who1");
+        let applied: Vec<_> = log.entries().map(|c| (c.tag, c.applied)).collect();
+        assert_eq!(applied, [(*b"who1", true), (*b"whi1", false)]);
+        for _ in 0..SCREEN_COLOUR_CUE_LOG_LEN {
+            log.push(2.0, cue, *b"next");
+        }
+        assert_eq!(log.entries().count(), SCREEN_COLOUR_CUE_LOG_LEN);
+        assert!(log.entries().all(|c| c.tag == *b"next"));
+    }
+
+    /// Event DAT 30905 authors the cs 205 flash and the zone 31 cs 15 whiteout: `who0` and `who1`
+    /// ramp the added colour to full white, and `whi1` takes it back to nothing over 60 frames.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
-    fn real_dat_who0_and_whi1_flash_white_and_back() {
+    fn real_dat_who_and_whi1_stage_white_and_back() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
         let location = root.resolve(FLASH_DAT_ID).expect("DAT 30905 resolves");
         let bytes = std::fs::read(location.path_under(&root)).expect("DAT 30905 reads");
-        let programs: HashMap<FourCc, FadeProgram> =
-            screen_add_programs_in(&bytes).into_iter().collect();
+        let stages: HashMap<FourCc, Vec<ScreenAddStage>> = ffxi_dat::walk(&bytes)
+            .flatten()
+            .filter(|chunk| chunk.kind == ffxi_dat::kind::ChunkKind::Scheduler as u8)
+            .filter_map(|chunk| {
+                let routine = Scheduler::parse(chunk.name, chunk.data).ok()?;
+                let stages: Vec<_> = routine
+                    .stages
+                    .iter()
+                    .filter_map(|timed| ScreenAddStage::of(chunk.name, timed))
+                    .collect();
+                Some((chunk.name, stages))
+            })
+            .collect();
 
-        let on = programs.get(&FLASH_ON).expect("who0 stages a colour");
-        assert_eq!(on.steps.len(), 1);
-        assert_eq!(on.steps[0].start_secs, 0.0);
-        assert_eq!(on.steps[0].duration_secs, 15.0 / ROUTINE_FPS);
-        assert_eq!(on.steps[0].dest, [1.0, 1.0, 1.0, 0.0]);
+        let on = &stages[&FLASH_ON];
+        assert_eq!(on.len(), 1);
+        assert_eq!(on[0].duration_secs, 15.0 / ROUTINE_FPS);
+        assert_eq!(on[0].dest, [1.0; 3]);
 
-        let off = programs.get(&FLASH_OFF).expect("whi1 stages a colour");
-        assert_eq!(off.steps.len(), 1);
-        assert_eq!(off.steps[0].start_secs, 0.0);
-        assert_eq!(off.steps[0].duration_secs, 60.0 / ROUTINE_FPS);
-        assert_eq!(off.steps[0].dest, [0.0; 4]);
+        let who1 = &stages[b"who1"];
+        assert_eq!(who1.len(), 1, "who1 fires one 0x72");
+        assert_eq!(who1[0].dest, [1.0; 3]);
+        assert_eq!(who1[0].duration_secs, 60.0 / ROUTINE_FPS);
+
+        let off = &stages[&FLASH_OFF];
+        assert_eq!(off.len(), 1);
+        assert_eq!(off[0].duration_secs, 60.0 / ROUTINE_FPS);
+        assert_eq!(off[0].dest, [0.0; 3]);
     }
 
     /// The Bastok Markets storyline prompt (zone event 22) starts `fdo1` and

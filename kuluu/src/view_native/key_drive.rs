@@ -48,6 +48,8 @@
 //!     Character Models Displayed and Clipping Plane settings
 //!   {"query":"transport_pose"} list transport entities (kind 0x3E): id, index, name, rendered pose pos and yaw, host_s
 //!   {"query":"fog_range"} read the fog start and end applied per draw class (landscape per zone and area, entity), with the terrain lights
+//!   {"query":"screen_colour"} read the event screen fade and added colour (base, flash, overlay display),
+//!     cutscene_active, and the last scheduler cues, applied 0x72 stages and clears, with host seconds
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
 //!   {"query":"unity_info"} read the Unity Information page: rows with values, setting orb and cursor
 //!   {"query":"entities"} read the snapshot entity table: id, name, model, pos and animation byte
@@ -84,6 +86,7 @@ mod resize;
 mod routine_clock;
 mod rumble;
 mod scene_reads;
+mod screen_colour;
 mod sun_screen;
 mod transport_pose;
 mod unity_info;
@@ -358,6 +361,7 @@ impl KeyMsg {
                 "model_draws" => Some(Self::Query(StateQuery::ModelDraws)),
                 "transport_pose" => Some(Self::Query(StateQuery::TransportPose)),
                 "fog_range" => Some(Self::Query(StateQuery::FogRange)),
+                "screen_colour" => Some(Self::Query(StateQuery::ScreenColour)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
                 "world_input" => Some(Self::Query(StateQuery::WorldInput)),
                 "zone_lod" => zone_lod::parse_query(query.placement),
@@ -559,6 +563,7 @@ pub enum StateQuery {
     ModelDraws,
     TransportPose,
     FogRange,
+    ScreenColour,
     MenuStack,
     UnityInfo,
     Recasts,
@@ -610,6 +615,7 @@ async fn queued_state_query_response(
             StateQuery::ModelDraws => KeyMsg::ReadDistortionDraws(Draw::ModelDraws, reply),
             StateQuery::TransportPose => KeyMsg::ReadDistortionDraws(Draw::TransportPoses, reply),
             StateQuery::FogRange => KeyMsg::ReadDistortionDraws(Draw::FogRange, reply),
+            StateQuery::ScreenColour => KeyMsg::ReadDistortionDraws(Draw::ScreenColour, reply),
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(false, reply),
             StateQuery::UnityInfo => KeyMsg::ReadMenuStack(true, reply),
             StateQuery::Recasts => KeyMsg::ReadScene(scene_reads::Read::Recasts, reply),
@@ -732,6 +738,7 @@ pub struct HostControlRequests<'w, 's> {
     vana_clock: Option<Res<'w, kuluu_render::vana_time::VanaClock>>,
     routine_clock: Option<Res<'w, kuluu_render::scheduler_runtime::RoutineClock>>,
     models: model_draws::Scene<'w, 's>,
+    screen_colour: screen_colour::Reads<'w, 's>,
     weather: Option<Res<'w, kuluu_render::weather::ZoneWeather>>,
     weather_transition: Option<Res<'w, kuluu_render::weather_transition::WeatherTransition>>,
     zone_lighting: Option<Res<'w, kuluu_render::ffxi_zone_material::ZoneGlobalLighting>>,

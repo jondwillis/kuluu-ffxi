@@ -61,6 +61,9 @@ mod routine_colour_tests;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::routine_colour::{RoutineActorColour, RoutineColourSystems};
 pub mod routine_tree;
+mod screen_add_stage;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod screen_add_stage_tests;
 mod server_routine;
 #[cfg(not(target_arch = "wasm32"))]
 pub use server_routine::dispatch_server_actor_routines;
@@ -723,7 +726,8 @@ fn flatten_file_routine(
 }
 
 /// Scales each shot-dissolve stage of a cue-started routine by the cue's 0x45 duration
-/// operand, as the camera routes are. Retail scales the dissolve's `[record+6]` frames by
+/// operand, as the camera routes are. Kuluu scales the additive screen colour (0x72) the same
+/// way; no reference observation covers a scaled 0x72 yet. Retail scales the dissolve's `[record+6]` frames by
 /// the routine's speed ratio (FFXiMain.dll 30261102_0 VA 0x10058CAB), and the stage
 /// event carries only the raw frames. The afterimage drive's duration is scaled the same
 /// way (handler VA 0x10058D94).
@@ -745,7 +749,7 @@ fn scale_shot_dissolves(
     for timed in stages.iter_mut().filter(|t| {
         matches!(
             t.stage.kind,
-            StageKind::ShotDissolve | StageKind::AfterimageDrive
+            StageKind::ShotDissolve | StageKind::AfterimageDrive | StageKind::ScreenColorAdd
         )
     }) {
         timed.stage.duration_frames = (timed.stage.duration_frames as f32 * ratio)
@@ -4436,6 +4440,11 @@ impl Plugin for SchedulerRuntimePlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<SchedulerStageEvent>();
         app.add_message::<CutsceneMotionDone>();
+        app.add_message::<crate::cutscene_control::ScreenAddStage>();
+        app.add_systems(
+            Update,
+            screen_add_stage::emit_screen_add_stages.after(tick_active_schedulers),
+        );
         // The test box's panel mirrors these lines (kuluu animation_test_scene collect_spawn_traces).
         app.add_message::<ParticleSpawnTrace>();
         // Prediction and grounding read this on every target (combat_stance.rs
@@ -11107,7 +11116,7 @@ mod tests {
             .init_resource::<crate::cutscene_control::FadePrograms>()
             .init_resource::<crate::cutscene_control::ScreenFade>()
             .init_resource::<crate::cutscene_control::ScreenAdd>()
-            .init_resource::<crate::cutscene_control::ScreenAddPrograms>()
+            .init_resource::<crate::cutscene_control::ScreenColourCueLog>()
             .init_resource::<crate::cutscene_control::EventNameOverrides>()
             .init_resource::<kuluu_render_core::entity_table::EntityTable>()
             .init_resource::<kuluu_render_actors::scene::TrackedEntities>()

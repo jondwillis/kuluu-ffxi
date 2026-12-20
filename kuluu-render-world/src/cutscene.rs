@@ -277,7 +277,8 @@ impl Plugin for CutsceneEventPlugin {
             .init_resource::<ScreenFade>()
             .init_resource::<ScreenAdd>()
             .init_resource::<FadePrograms>()
-            .init_resource::<ScreenAddPrograms>()
+            .init_resource::<ScreenColourCueLog>()
+            .add_message::<ScreenAddStage>()
             .init_resource::<CutsceneFadeDatRoot>()
             .init_resource::<EventNameOverrides>()
             .configure_sets(
@@ -288,6 +289,7 @@ impl Plugin for CutsceneEventPlugin {
                 Update,
                 (
                     drain_cutscene_events,
+                    apply_screen_add_stages,
                     tick_screen_fade,
                     drain_cutscene_clock,
                     apply_cutscene_camera_offset,
@@ -412,7 +414,8 @@ mod tests {
             .init_resource::<CutsceneMode>()
             .init_resource::<ScreenFade>()
             .init_resource::<ScreenAdd>()
-            .init_resource::<ScreenAddPrograms>()
+            .init_resource::<ScreenColourCueLog>()
+            .add_message::<ScreenAddStage>()
             .init_resource::<kuluu_render_core::entity_table::EntityTable>()
             .init_resource::<EventNameOverrides>()
             .insert_resource(synthetic_programs())
@@ -421,6 +424,7 @@ mod tests {
                 Update,
                 (
                     drain_cutscene_events,
+                    apply_screen_add_stages,
                     apply_cutscene_hud_hide,
                     tick_screen_fade,
                     apply_screen_fade,
@@ -1026,21 +1030,20 @@ mod tests {
         }
     }
 
+    /// The stage 0x72 that the scheduler runtime fires for a `who0` or `whi1` routine.
+    fn flash_stage(app: &mut App, tag: FourCc) {
+        let (rgba, frames) = if tag == FLASH_ON {
+            (WHITE_ADD, 15)
+        } else {
+            ([0x00, 0x00, 0x00, SCREEN_COLOR_UNIT], 60)
+        };
+        let routine = screen_add_routine(tag, rgba, frames);
+        let stage = ScreenAddStage::of(tag, &routine.stages[0]).expect("0x72 stage");
+        app.world_mut().write_message(stage);
+    }
+
     fn flash_app() -> App {
         let mut app = test_app();
-        let mut programs = ScreenAddPrograms::default();
-        for (tag, rgba, frames) in [
-            (FLASH_ON, WHITE_ADD, 15),
-            (FLASH_OFF, [0x00, 0x00, 0x00, SCREEN_COLOR_UNIT], 60),
-        ] {
-            let routine = screen_add_routine(tag, rgba, frames);
-            programs.insert(
-                FLASH_DAT_ID,
-                tag,
-                FadeProgram::additive_from_scheduler(&routine, 1.0),
-            );
-        }
-        app.insert_resource(programs);
         app.update();
         app
     }
@@ -1061,24 +1064,61 @@ mod tests {
         let mut app = flash_app();
         push(&mut app, ViewerEvent::CutsceneStarted { event_id: 205 });
         push(&mut app, flash_cue(FLASH_ON));
+        flash_stage(&mut app, FLASH_ON);
         step_frames(&mut app, 5);
         let mid = added(&app)[0];
-        assert!(mid > 0.0 && mid < 1.0, "who0 ramps from its cue: {mid}");
+        assert!(mid > 0.0 && mid < 1.0, "who0 ramps from its stage: {mid}");
         step_frames(&mut app, 15);
         assert_eq!(added(&app), [1.0; 3], "who0 ends at full white");
         step_frames(&mut app, 60);
         assert_eq!(added(&app), [1.0; 3], "the colour latches");
 
         push(&mut app, flash_cue(FLASH_OFF));
+        flash_stage(&mut app, FLASH_OFF);
         step_frames(&mut app, 30);
         let fading = added(&app)[0];
         assert!(fading > 0.0 && fading < 1.0, "whi1 fades: {fading}");
         step_frames(&mut app, 35);
         assert!(app.world().resource::<ScreenAdd>().is_clear());
+
+        let log = app.world().resource::<ScreenColourCueLog>();
+        let cues: Vec<_> = log
+            .entries()
+            .filter(|c| matches!(c.kind, ScreenColourCueKind::Scheduler { .. }))
+            .map(|c| (c.tag, c.applied))
+            .collect();
+        assert_eq!(cues, [(FLASH_ON, true), (FLASH_OFF, true)]);
+    }
+
+    /// A 30905 cue alone no longer starts the colour: the routine's own stage does, once.
+    #[test]
+    fn a_who_cue_starts_the_colour_only_through_its_stage() {
+        let mut app = flash_app();
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 15 });
+        push(&mut app, flash_cue(*b"who1"));
+        step_frames(&mut app, 20);
+        assert!(app.world().resource::<ScreenAdd>().is_clear());
+
+        flash_stage(&mut app, FLASH_ON);
+        step_frames(&mut app, 5);
+        let first = added(&app)[0];
+        step_frames(&mut app, 5);
+        let second = added(&app)[0];
+        assert!(
+            (second - 2.0 * first).abs() < 0.01,
+            "one linear ramp from 0: {first} then {second}"
+        );
+        let stages = app
+            .world()
+            .resource::<ScreenColourCueLog>()
+            .entries()
+            .filter(|c| matches!(c.kind, ScreenColourCueKind::AddStage { .. }))
+            .count();
+        assert_eq!(stages, 1);
     }
 
     #[test]
-    fn a_tag_with_no_additive_program_adds_nothing() {
+    fn a_tag_with_no_additive_stage_adds_nothing() {
         let mut app = flash_app();
         push(&mut app, ViewerEvent::CutsceneStarted { event_id: 205 });
         push(&mut app, fade_cue(SCHEDULER_TAG_FADE_OUT));
@@ -1090,15 +1130,20 @@ mod tests {
     fn event_end_and_session_release_clear_a_latched_flash() {
         let mut app = flash_app();
         push(&mut app, ViewerEvent::CutsceneStarted { event_id: 205 });
-        push(&mut app, flash_cue(FLASH_ON));
+        flash_stage(&mut app, FLASH_ON);
         step_frames(&mut app, 20);
         assert_eq!(added(&app), [1.0; 3]);
         push(&mut app, ViewerEvent::CutsceneEnded);
         step(&mut app, 1.0);
         assert!(app.world().resource::<ScreenAdd>().is_clear());
+        assert!(app
+            .world()
+            .resource::<ScreenColourCueLog>()
+            .entries()
+            .any(|c| matches!(c.kind, ScreenColourCueKind::Cleared { .. })));
 
         push(&mut app, ViewerEvent::CutsceneStarted { event_id: 205 });
-        push(&mut app, flash_cue(FLASH_ON));
+        flash_stage(&mut app, FLASH_ON);
         step_frames(&mut app, 20);
         assert_eq!(added(&app), [1.0; 3]);
         app.world_mut()
