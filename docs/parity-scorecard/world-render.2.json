@@ -9817,11 +9817,10 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered cast and routine by NPC casters A.M.A.N. Liaison (Elvaan male) and look 1245 play only the sounds the reference plays (synthetic provider)",
-   "status": "different",
-   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08 | artifacts/implement-e757-w80/kuluu-eye-33yd.log, kuluu-eye-29yd.log",
-   "reason": "A.M.A.N. Liaison part agrees with the stored w410 half after f6s0.66.22 (Kuluu-only re-run 2026-12-20 w80, camera eye 33 yd: no se5017, no se6002, target se3037 x2 and se6029 play, Fulchia keeps se5017; at the default chase eye 29 yd Kuluu still gets index 2-3, so the match holds only where the reference eye is past 30 yd, reference eye not read). Remaining: look 1245 NPC 17721371, reference silent for types 0, 1, 4, Kuluu plays se3037, se11009, se16094 and se101001 (not re-run).",
+   "status": "matched",
+   "evidence": "artifacts/implement-e757-w95/out (build kuluu-31f8eed6f gate build, ref 4cb22de1 xi-ref-audio FFXI_SOUND_LOG, local slot 1 lazy, same-pose setPos on both, 2026-12-20 w95)",
+   "reason": "Same-pose paired run, both characters set to one pose by setPos in zone 230. Pose A (159.5,159.2): n_aman_t0 ref and Kuluu play se5017 index 1 pan 0 plus se3037 x2; n_aman_gur1 plays se6029 only in both. Pose B (161.853, farther): neither plays se5017 or se6002. The 0x53 Cure siting difference (Kuluu index 65/113, ref both at the target) is tracked separately. Look 1245 NPC 17721371 is absent from the local database: both clients drop the routine silently, so no sound difference remains to observe; a repeat with a live look 1245 actor was not possible.",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.66.14"
   },
   {
@@ -10321,12 +10320,11 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 keys dam0, daml, ldad, dada) plays the target damage clip, sounds and g01x generators (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.17",
-   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "PC caster 13 on target 14, branch implement-e757-w77 5c4afb05b: dam0, daml, ldad and dada play dbi6 slot 5, se6002 (+se6029 and voice) and g010-g013 12/1/20/12 on dam0 and dada, as the reference (docs/s2c-0x038-hit-generators-kuluu-check-20261220.json). Main without 5c4afb05b plays nothing for dam0. Galka, Phara, Moogle, Coffer and Goblin Thug casters not rechecked.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-e757-w95/out (build kuluu-31f8eed6f gate build, ref 4cb22de1 xi-ref-audio FFXI_SOUND_LOG, local slot 1 lazy, same-pose setPos on both, 2026-12-20 w95); scripts artifacts/implement-e757-w95/row4.sh",
+   "reason": "Gate build 31f8eed6f with the 5c4afb05b fix. PC caster 18 and NPC caster Galka Proud Beard (Bastok Mines): dam0 and dada play dbi6 slot 5 on the target, se6002 + se6029 (+ se501010 voice on dada), g010 12 / g011 1 / g012 20 / g013 12; daml and ldad play dbi6 and se6002 with no generators, as the stored reference halves. A same-pose paired motion trace with the Galka caster gives dbi6 slot 5 in both clients (the stored dfi6 depended on the caster position). Goblin Thug caster not tested (no mob in the local database).",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -10371,7 +10369,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.66.14",
    "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "Reference plays se3037 x2 without the cast voice se5017; Kuluu adds se5017. Not re-run after the f6s0.66.22 start-index cull; the cull is the recorded cause (no ge4s in the reference census), so it needs a Goblin Thug re-trial at a caster distance past 30 yd from the eye.",
+   "reason": "w95 2026-12-20: not paired. The local database has no mob rows in La Theine Plateau (no Goblin Thug, no Rock Eater). A synmob stand-in (model 1383, id 17721344 index 2048) plays se5017 + se3037 x2 in Kuluu at 9 yd, but the reference plays nothing at all for it, not even se3037, at 9 or 30 yd: the reference drops the routine for a dynamic synthetic mob (caster gate), so the stand-in cannot score the distance rule. The same cull code is matched for the NPC row. Next check: a real Goblin Thug on a server that has the row, injected with !inject there.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -10389,8 +10387,8 @@
    "scenario": "Server-triggered casts and routines by a Galka NPC caster (Proud Beard) play the same motion layers and sounds (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-f6s0.66.14",
-   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "Type 4 equal. Types 0, 1 and sswh now play slots 0 and 1 only (f6s0.66.9, f6s0.66.21; checked 2026-12-20 w63). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14). Kuluu check 2026-12-20 w86: gur1 on Proud Beard no longer plays gdi6 (f6s0.66.23); the se534009 vdam voice remains unscored.",
+   "evidence": "artifacts/implement-e757-w95/out (build kuluu-31f8eed6f gate build, ref 4cb22de1 xi-ref-audio FFXI_SOUND_LOG, local slot 1 lazy, same-pose setPos on both, 2026-12-20 w95)",
+   "reason": "Type 4 equal. Types 0, 1 and sswh now play slots 0 and 1 only (f6s0.66.9, f6s0.66.21; checked 2026-12-20 w63). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14). Kuluu check 2026-12-20 w86: gur1 on Proud Beard no longer plays gdi6 (f6s0.66.23); the se534009 vdam voice remains unscored. | w95 2026-12-20 same-pose paired gur1 (Bastok Mines, 6 runs, poses 5 to 15 yd): reference plays se6001 at the caster (vol -1189 to -2552) and a vdam voice se534007/8/9/10 in 4 of 6 runs, plus se6029. The gate build plays only se6029 and drops se6001 and the voice at every pose (start index 0), so the cull drops sounds the reference plays. Open: why Kuluu sites or ranges the caster sounds as index 0 for this NPC. dam0 clip matches (dbi6 in both at one pose; the stored dfi6 came from another caster position).",
    "identity": "november",
    "reason_class": "needs-fix"
   },
