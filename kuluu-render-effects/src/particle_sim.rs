@@ -8039,7 +8039,10 @@ mod tests {
                 "let untextured_d3m = data.params.w == PATH_D3M_UNTEXTURED || data.params.w == PATH_D3M_UNTEXTURED_ALPHA_2X;"
             ));
             assert!(compact.contains(
-                "if (data.params.w == PATH_MMB_UNTEXTURED || untextured_d3m || stored_stage) { core = vec4<f32>(srgb_to_linear(core.rgb), core.a); }"
+                "var linearise = data.params.w == PATH_MMB_UNTEXTURED || untextured_d3m || stored_stage;"
+            ));
+            assert!(compact.contains(
+                "if (linearise) { core = vec4<f32>(srgb_to_linear(core.rgb), core.a); }"
             ));
         }
 
