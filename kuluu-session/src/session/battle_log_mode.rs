@@ -185,6 +185,9 @@ const MSG_CANNOT_CALL_FOR_HELP: u16 = 22;
 /// it, one battle packet with two rows. The reference logs both rows as mode
 /// 122 (paired Level Sync trial, kuluu-next-0x8c.19).
 const MSG_LEVEL_SYNC_DEACTIVATION: u16 = 553;
+/// "Unable to use item." from the server for a refused `/item`; the reference
+/// logged it as mode 122 (kuluu-next-1yjl.88, implement-3471-w113 trial).
+const MSG_ITEM_UNABLE_TO_USE: [u16; 2] = [55, 56];
 const LIMIT_POINTS_MODE: u8 = 131;
 const RESTRICTION_MODE: u8 = 123;
 const TOO_FAR_AWAY_MODE: u8 = 122;
@@ -371,6 +374,7 @@ pub(super) fn battle_log_mode(
             return Some(TOO_FAR_AWAY_MODE)
         }
         n if MSG_LEVEL_RESTRICTION.contains(&n) => return Some(RESTRICTION_MODE),
+        n if MSG_ITEM_UNABLE_TO_USE.contains(&n) => return Some(TOO_FAR_AWAY_MODE),
         _ => {}
     }
     if self_id == 0 {
@@ -619,6 +623,9 @@ mod tests {
         assert_eq!(mode(371), Some(131));
         assert_eq!(mode(78), Some(122));
         assert_eq!(mode(22), Some(122));
+        for m in MSG_ITEM_UNABLE_TO_USE {
+            assert_eq!(mode(m), Some(122));
+        }
         for m in [314, 107, 477] {
             assert_eq!(mode(m), Some(123));
         }
