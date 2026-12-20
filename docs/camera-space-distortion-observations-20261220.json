@@ -33,7 +33,8 @@
  },
  "uncertainty": [
   "The 1.67 factor between census and draw matrix is observed, not derived. It changes no projected position; the haze offset is added after it (see haze_shift).",
-  "The world-placed 0x22 generators in scene DAT ROM3/0/33 (moy1 bdis, adis; ai90) have billboard bit 0x1 only and are not on this path."
+  "The world-placed 0x22 generators in scene DAT ROM3/0/33 (moy1 bdis, adis; ai90) have billboard bit 0x1 only and are not on this path.",
+  "Copy-rect widths in dl_p7/dl_p8 are 482..624 px and rise then fall along the pair list, while the census scale grows monotonically to 0.0712 (about 820 px at depth 0.12). Kuluu draws 433..827 px. Not explained."
  ],
- "kuluu_check": "implement-3471-w21 first launch (haze at census depth): 10 gds0 copies per frame on q02..q07, 9 on q08, draw_seq stops after the kill; ghost shift about 110 px, larger than the reference."
+ "kuluu_check": "implement-3471-w21: run 1 (offset at census depth) ghost shift about 110 px; run 2 (offset at depth 0.20) about (+70, -70) px. Copies per frame 9-10 while gds0 runs, none after the second kill; all rects on screen."
 }
