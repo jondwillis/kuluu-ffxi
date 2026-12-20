@@ -10337,12 +10337,11 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered casts and routines by a Galka NPC caster (Proud Beard) play the same motion layers and sounds (synthetic provider)",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.66.14",
-   "evidence": "artifacts/implement-e757-w95/out (build kuluu-31f8eed6f gate build, ref 4cb22de1 xi-ref-audio FFXI_SOUND_LOG, local slot 1 lazy, same-pose setPos on both, 2026-12-20 w95)",
-   "reason": "Type 4 equal. Types 0, 1 and sswh now play slots 0 and 1 only (f6s0.66.9, f6s0.66.21; checked 2026-12-20 w63). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14). Kuluu check 2026-12-20 w86: gur1 on Proud Beard no longer plays gdi6 (f6s0.66.23); the se534009 vdam voice remains unscored. | w95 2026-12-20 same-pose paired gur1 (Bastok Mines, 6 runs, poses 5 to 15 yd): reference plays se6001 at the caster (vol -1189 to -2552) and a vdam voice se534007/8/9/10 in 4 of 6 runs, plus se6029. The gate build plays only se6029 and drops se6001 and the voice at every pose (start index 0), so the cull drops sounds the reference plays. Open: why Kuluu sites or ranges the caster sounds as index 0 for this NPC. dam0 clip matches (dbi6 in both at one pose; the stored dfi6 came from another caster position).",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.66.25",
+   "evidence": "artifacts/implement-e757-w111 (build kuluu-dd59d23ef with 78a6a86e9 and 721150e6c, ref 4cb22de1 xi-ref-audio FFXI_SOUND_LOG, local slot 3 lazy, same pose 6.8 yd both via setPos, 29 paired gur1 runs, 2026-12-20 w111)",
+   "reason": "Same-pose paired gur1 from Proud Beard, 29 runs each: se6001 at the caster 29/29 in both, se6029 at the target 29/29 in both. vdam voice (se534007 to 534010): reference 21/29 runs, Kuluu 18/29 (72% against 62%, inside sampling spread at n=29). No-voice members present in both. Both clients spread over all four voices; the most frequent voice differs (reference 534010, Kuluu 534009), not shown to be systematic. Clip layers: gdi6 gone (f6s0.66.23, w86); not re-sampled. Earlier: Type 4 equal. Types 0, 1 and sswh now play slots 0 and 1 only (f6s0.66.9, f6s0.66.21; checked 2026-12-20 w63). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14). Kuluu check 2026-12-20 w86: gur1 on Proud Beard no longer plays gdi6 (f6s0.66.23); the se534009 vdam voice remains unscored. | w95 2026-12-20 same-pose paired gur1 (Bastok Mines, 6 runs, poses 5 to 15 yd): reference plays se6001 at the caster (vol -1189 to -2552) and a vdam voice se534007/8/9/10 in 4 of 6 runs, plus se6029. The gate build plays only se6029 and drops se6001 and the voice at every pose (start index 0), so the cull dr",
+   "identity": "november"
   },
   {
    "family": "world-render",

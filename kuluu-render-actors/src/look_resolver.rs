@@ -285,6 +285,40 @@ pub(crate) fn equipped_subject(
     Some(subject)
 }
 
+/// The monster model an equipped look names when its race byte is no race the client builds a person for.
+///
+/// A server that sets a monster's model id on an entity whose look kind is 1 sends the id in the
+/// face and race bytes (`face | race << 8`) with every gear word zero. The reference draws that entity as the
+/// monster model: synmob model 2671 reads race 10 and face 111, and the reference draws the armoured Morimar
+/// figure (docs/synmob-retrial-implement-e757-w93-20261220.json). A race with an equipment row, a child
+/// race, a chocobo race or race 0 stays a person. A look that carries gear stays a person.
+pub(crate) fn monster_model_look(look: EntityLook) -> Option<EntityLook> {
+    let EntityLook::Equipped {
+        face,
+        race,
+        head,
+        body,
+        hands,
+        legs,
+        feet,
+        main,
+        sub,
+        ranged,
+    } = look
+    else {
+        return None;
+    };
+    let bare = [head, body, hands, legs, feet, main, sub, ranged] == [0; 8];
+    let person = race == 0 || equipment_table_row(race).is_some() || is_chocobo_race_look(race);
+    (bare && !person).then(|| EntityLook::Standard {
+        modelid: u16::from(face) | u16::from(race) << 8,
+    })
+}
+
+fn is_chocobo_race_look(race: u8) -> bool {
+    crate::ffxi_actor_render::is_chocobo_race(race)
+}
+
 /// The model a standard look (wire look type 0) draws when its model has no skeleton and builds a look in `init`.
 ///
 /// The `init` face stage writes the entity's first look word. A standard actor keeps its model id in that same
@@ -522,7 +556,7 @@ pub fn dispatch_look_driven_models(
                 crate::dat_vos2::dat_has_skinned_mesh(root, npc_dat_id(*modelid))
             })
         };
-        let mut drawn_look = look.0;
+        let mut drawn_look = monster_model_look(look.0).unwrap_or(look.0);
         let mut redirected = false;
         if let EntityLook::Standard { modelid } = drawn_look {
             let target = redirected_model(root, modelid, global_schedulers);
@@ -638,6 +672,34 @@ pub fn dispatch_look_driven_models(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_bare_look_with_a_non_person_race_names_a_monster_model() {
+        let look = |race: u8, face: u8, head: u16| EntityLook::Equipped {
+            face,
+            race,
+            head,
+            body: 0,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        assert_eq!(
+            monster_model_look(look(10, 111, 0)),
+            Some(EntityLook::Standard { modelid: 2671 })
+        );
+        for race in [0, 1, 8, 29, 31, 32] {
+            assert_eq!(monster_model_look(look(race, 1, 0)), None, "race {race}");
+        }
+        assert_eq!(monster_model_look(look(10, 111, 0x1234)), None);
+        assert_eq!(
+            monster_model_look(EntityLook::Standard { modelid: 5 }),
+            None
+        );
+    }
 
     #[test]
     fn race_zero_look_draws_as_the_first_race() {

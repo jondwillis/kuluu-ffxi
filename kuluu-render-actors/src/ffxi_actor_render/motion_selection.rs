@@ -139,6 +139,7 @@ fn step_selection_state(
         death_deferred,
         deferred_action_slot,
         dead_motion_by_mode,
+        dead_effect_by_mode,
         seen_alive,
         bodiless_corpse,
         engage,
@@ -174,6 +175,19 @@ fn step_selection_state(
     // left no `dead` routine clip behind: the reference starts `cor?` at frame 0. A base clip
     // that still plays under the action (a different slot) stays.
     if inputs.dead {
+        // A `dead` routine that plays its clips from a spell-effect DAT (cats 28: gh00, gh10) holds
+        // no living idle. Once those clips end, `btl?` would replay under the faded body.
+        let effect_driven = *dead_effect_by_mode[mode].get_or_insert_with(|| {
+            routines.contains_key(&actor_state::death_routine_id())
+                && crate::routine_timeline::routine_plays_spell_effect(
+                    routines,
+                    &actor_state::death_routine_id().0,
+                    mode as u8,
+                )
+        });
+        if effect_driven && !inputs.ships_death_routine {
+            *corpse_hold = Some(actor_state::corpse_pose_id());
+        }
         let base_slot =
             corpse_hold.and_then(|hold| coordinator.role_admission().animation_slot(hold));
         if replaced_base_at_death(
