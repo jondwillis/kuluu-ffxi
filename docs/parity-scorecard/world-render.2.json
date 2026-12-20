@@ -7124,13 +7124,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family corp (model 1732) (group 424): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w43/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w43 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference plays no death clip and keeps the hunched figure standing; Kuluu starts cor0 about 24 s into the trace and the figure lies down. The server logs falls to the ground in both. Plate part fixed: Kuluu-only re-trial (implement-e757-w21 2026-12-19, docs/synmob-death-batch-implement-e757-w21-20261219.json) body removed 17.32 s, plate gone 18.85 s, server end 19.36 s after setHP 0; the plate ends with the entity. Remaining: death clip difference above.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.87"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w43/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w43 2026-12-08, per-actor clip trace scripts/motion_trace.py | docs/synmob-death-clip-implement-e757-w32-20261219.json (Kuluu launch, no death clip, btl0 only)",
+   "reason": "Matched after kuluu-next-w7r7.87: Kuluu plays no death clip and keeps btl0, as the reference trace. Plate and body removal matched by implement-e757-w21 (docs/synmob-death-batch-implement-e757-w21-20261219.json)."
   },
   {
    "family": "world-render",
@@ -7922,7 +7918,7 @@
    "scenario": "Monster family hebi (model 1151) (group 300): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference plays no death clip in the trace (btl0 last); Kuluu starts cor0 and then idl0. Both draw no body at the last capture. Plate part fixed: Kuluu-only re-trial (implement-e757-w21 2026-12-19, docs/synmob-death-batch-implement-e757-w21-20261219.json) body removed 17.34 s, plate gone 18.87 s, server end 19.38 s after setHP 0; the plate ends with the entity. Remaining: death clip difference above.",
+   "reason": "The reference plays no death clip in the trace (btl0 last); Kuluu starts cor0 and then idl0. Both draw no body at the last capture. Plate part fixed: Kuluu-only re-trial (implement-e757-w21 2026-12-19, docs/synmob-death-batch-implement-e757-w21-20261219.json) body removed 17.34 s, plate gone 18.87 s, server end 19.38 s after setHP 0; the plate ends with the entity. Remaining: death clip difference above. Update (implement-e757-w32 launch): cor0 is gone; Kuluu holds idl0, not btl0, because the synthetic setHP(0) drops the engaged pose before the wire death. Needs a paired kill with the mob still engaged at death.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.87"
@@ -8032,13 +8028,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family hen- (model 1554) (group 400): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Neither client plays ded0. The reference trace keeps btl0 only; Kuluu starts cor0. Both draw the clock object gone at the last capture. Plate part fixed: Kuluu-only re-trial (implement-e757-w21 2026-12-19, docs/synmob-death-batch-implement-e757-w21-20261219.json) body removed 17.32 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate ends with the entity. Remaining: death clip difference above.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.87"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py | docs/synmob-death-clip-implement-e757-w32-20261219.json (Kuluu launch, no death clip, btl0 only)",
+   "reason": "Matched after kuluu-next-w7r7.87: Kuluu plays no death clip and keeps btl0, as the reference trace. Plate and body removal matched by implement-e757-w21 (docs/synmob-death-batch-implement-e757-w21-20261219.json)."
   },
   {
    "family": "world-render",
@@ -8055,13 +8047,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family hen- (model 1555) (group 401): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Neither client plays ded0. The reference trace keeps btl0 only; Kuluu starts cor0. Both draw the framed object gone at the last capture. Plate part fixed: Kuluu-only re-trial (implement-e757-w21 2026-12-19, docs/synmob-death-batch-implement-e757-w21-20261219.json) body removed 17.32 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate ends with the entity. Remaining: death clip difference above.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.87"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py | docs/synmob-death-clip-implement-e757-w32-20261219.json (Kuluu launch, no death clip, btl0 only)",
+   "reason": "Matched after kuluu-next-w7r7.87: Kuluu plays no death clip and keeps btl0, as the reference trace. Plate and body removal matched by implement-e757-w21 (docs/synmob-death-batch-implement-e757-w21-20261219.json)."
   },
   {
    "family": "world-render",
@@ -8103,7 +8091,7 @@
    "scenario": "Monster family riz (model 1620) (group 412): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference plays no death clip in the trace and the body is gone from view by the third capture; Kuluu plays dd00 then cr00, the sibling group 411 clip, and the body is gone at the last capture. Plate part fixed: Kuluu-only re-trial (implement-e757-w21 2026-12-19, docs/synmob-death-batch-implement-e757-w21-20261219.json) body removed 17.32 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate ends with the entity. Remaining: death clip difference above.",
+   "reason": "The reference plays no death clip in the trace and the body is gone from view by the third capture; Kuluu plays dd00 then cr00, the sibling group 411 clip, and the body is gone at the last capture. Plate part fixed: Kuluu-only re-trial (implement-e757-w21 2026-12-19, docs/synmob-death-batch-implement-e757-w21-20261219.json) body removed 17.32 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate ends with the entity. Remaining: death clip difference above. Update (implement-e757-w32): riz's own dead routine selects dd00 in mode 0, which Kuluu plays; the stored reference trace ends at 16.5 s before the death, so the no-clip reading needs a live reference death.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.87"
