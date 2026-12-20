@@ -1557,11 +1557,10 @@
   {
    "family": "npc",
    "scenario": "Script 0x5D music volume fade before the next event song (Port San d'Oria cs 17: fade to 0 over 100 frames, then song 159)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-4srj",
-   "evidence": "docs/cutscene-music-paired-observations-20261201.json case music_volume_fade_0x5d; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/; docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
-   "reason_class": "needs-fix",
-   "reason": "Reference ramps song 126 from -652 to -10000 (hundredths dB) over 1.73 s, holds silence 1.26 s, then song 159 starts at full 4.26 s after the fade began. Kuluu logs the 0x5D (volume 0, fade_frames 100) then the 159 change 2.11 s later with no ramp event; source applies the slot gain at once. Needs a faithful ramp (fade_frames 60 per second) and the song start after the fade. Kuluu audible ramp not measured (no volume log). Rerun 2026-12-02 cs 17: Kuluu logs 0x5D volume 0 fade_frames 100 at 39.29 s and song 159 at 42.23 s (2.9 s later); the reference script gap before the 0x5C fade is also 3.0 s (0x5D ramp start 36.84, 0x5C fade start 39.82), so only the ramp is missing.",
+   "evidence": "docs/cutscene-music-paired-observations-20261201.json case music_volume_fade_0x5d; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/; docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/ Kuluu c64a182f7 --sound, local server, Surveyfoun, 2026-12-20, artifacts/implement-e757-w76/cs17-kuluu-audio.log.",
+   "reason": "Kuluu !cs 17 in zone 232: the 0x5D (volume 0, fade_frames 100) ramps every slot dB-linear from 0 to -10000 millibels over 1.65 s (reference 1.73 s, tolerance 0.3 s). The 0x5C song 159 then fades the silent old track up to the switch end level in 1.0 s (-9812 to -3890 against the reference -9896 to -4595; the offset is the -538 base level of zm81.20), stops, and starts 159 0.37 s later at full level. The silence between ramp and 159 follows dialog pacing. Kuluu c64a182f7 --sound, local server, Surveyfoun, 2026-12-20, artifacts/implement-e757-w76/cs17-kuluu-audio.log.",
    "identity": "november-instrumented-audio"
   },
   {
@@ -1585,11 +1584,10 @@
   {
    "family": "npc",
    "scenario": "Event script 0x5C song change: old track fade-out, gap and new-track level (cs 22, cs 70, cs 17, cs 33, cs 104)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.30",
-   "evidence": "docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
-   "reason_class": "needs-fix",
-   "reason": "On every event song change the reference ramps the old track down over about 1.03 s (-621 to -4595 hundredths dB), stops it, and starts the new track 0.19 s later at full level with no fade-in. Kuluu code fades out over 1.5 s and fades in 1.5 s (AudioFade, not measured audibly). Same shape gap as the zone change row kuluu-next-zm81.20.",
+   "evidence": "docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/ Kuluu c64a182f7 --sound, local server, Surveyfoun, 2026-12-20, artifacts/implement-e757-w76/cs17-kuluu-audio.log.",
+   "reason": "Kuluu cs 17 (126 to 159) and cs 22 (107 to 126, 126 to 107): old track fades dB-linear over 1.0 s then stops, the new track starts 0.15-0.4 s after (reference 0.19 s; decode time varies) at full level with no fade-in. Kuluu c64a182f7 --sound, local server, Surveyfoun, 2026-12-20, artifacts/implement-e757-w76/cs17-kuluu-audio.log.",
    "identity": "november-instrumented-audio"
   },
   {

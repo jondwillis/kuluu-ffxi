@@ -11,11 +11,15 @@ use ffxi_audio::{decode_file, find_audio, AudioKind, DecodedAudio};
 use kuluu_snapshot::ViewerEvent;
 
 mod bgm_switch;
+mod fade;
 pub mod footstep;
 pub mod se_mixer;
+mod slot_ramp;
 pub mod weapon_draw;
 pub mod zone_ambience;
 pub use bgm_switch::*;
+pub use fade::*;
+pub use slot_ramp::*;
 
 pub use kuluu_render_core::audio_state::{
     AudioMuteState, SfxEvent, SystemSfxTable, ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT,
@@ -197,6 +201,11 @@ pub struct BgmSlots {
 
     pub slot_gain: [f32; SLOT_COUNT],
 
+    /// A 0x5D ramp in flight on each slot; it moves `slot_gain`.
+    pub slot_ramp: [Option<SlotRamp>; SLOT_COUNT],
+    /// The slot gain at the last 0x5C song change; the old track's switch fade starts there.
+    pub switch_from_gain: Option<f32>,
+
     pub install_root: Option<PathBuf>,
 
     pub event_cursor: usize,
@@ -215,6 +224,8 @@ impl Default for BgmSlots {
         Self {
             tracks: [None; SLOT_COUNT],
             slot_gain: [UNITY_SLOT_GAIN; SLOT_COUNT],
+            slot_ramp: [None; SLOT_COUNT],
+            switch_from_gain: None,
             install_root: resolve_install_root(),
             event_cursor: 0,
             active: None,
@@ -405,6 +416,8 @@ pub fn derive_bgm_playback_state(
     mut prev_claimed: Local<Vec<u32>>,
     mut state: ResMut<BgmPlaybackState>,
     mut last_engage_log: Local<Option<(bool, u32, u8, bool, bool, bool)>>,
+    battle_status: Option<Res<kuluu_render_actors::self_battle_status::SelfBattleStatus>>,
+    mut status_confirmed: Local<bool>,
 ) {
     let snap = &scene.snapshot;
     let self_id = snap.self_char_id;
@@ -415,7 +428,11 @@ pub fn derive_bgm_playback_state(
         snap.current_goal,
         Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
     );
-    let engaged = self_engaged(snap);
+    let engaged = self_battle(
+        self_engaged(snap),
+        battle_status.as_deref().map(|b| b.engaged()),
+        &mut status_confirmed,
+    );
     let (claimed, claimed_near) = party_claims(snap);
     let party_claim_near = !claimed_near.is_empty();
     let party_cause = if claimed_near.iter().any(|id| !prev_claimed.contains(id)) {
@@ -530,18 +547,19 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
                         composer,
                     );
                     slots.tracks[s] = Some(*track_id);
+                    slots.switch_from_gain = Some(slots.slot_gain[s]);
                 }
             }
-            ViewerEvent::MusicVolumeChanged { slot, volume } => {
-                let s = *slot as usize;
-                if s < SLOT_COUNT {
-                    slots.slot_gain[s] = (*volume as f32 / 127.0).clamp(0.0, 1.0);
-                }
-            }
+            ViewerEvent::MusicVolumeChanged {
+                slot,
+                volume,
+                fade_frames,
+            } => start_slot_ramp(&mut slots, *slot, *volume, *fade_frames),
             // An event script's 0x5D duck is scoped to its session the way every other
             // cutscene cue is: the bytecode routinely ends without restoring the volume.
             ViewerEvent::CutsceneEnded => {
                 slots.slot_gain = [UNITY_SLOT_GAIN; SLOT_COUNT];
+                slots.slot_ramp = [None; SLOT_COUNT];
             }
             _ => {}
         }
@@ -606,9 +624,11 @@ pub fn apply_bgm_system(
             slots.active, resolved, slots.tracks, *state
         );
 
+        let fade_from = slots.switch_from_gain.take();
         if let Some(e) = slots.active_entity.take() {
             if let Ok(mut ent) = commands.get_entity(e) {
-                ent.insert(AudioFade::db_fade_out(BGM_SWITCH_FADE_OUT_SECS));
+                let fade = AudioFade::db_fade_out(BGM_SWITCH_FADE_OUT_SECS);
+                ent.insert(fade.starting_at(fade_from.unwrap_or(UNITY_SLOT_GAIN)));
             }
             *fade_clear_at = now + BGM_SWITCH_FADE_OUT_SECS + BGM_SWITCH_GAP_SECS;
         }
@@ -667,7 +687,7 @@ pub fn apply_bgm_system(
             PlaybackSettings::ONCE.with_volume(bevy::audio::Volume::Linear(if due.ramp_in {
                 0.0
             } else {
-                mute.bgm_gain()
+                mute.bgm_gain() * slots.slot_gain[slot as usize % SLOT_COUNT]
             })),
         ))
         .id();
@@ -1178,102 +1198,6 @@ pub const WEATHER_FADE_SECS: f32 = 1.0;
 
 pub const BGM_FADE_SECS: f32 = 1.5;
 
-#[derive(Component, Debug, Clone, Copy)]
-pub struct AudioFade {
-    pub from: f32,
-    pub to: f32,
-    pub t: f32,
-    pub duration: f32,
-    pub despawn_on_end: bool,
-    /// The fade scales with the effects gain, not the music gain.
-    pub effect: bool,
-    /// The fade-out falls linearly in decibels ([`db_linear_gain`]) instead of in amplitude.
-    pub db_linear: bool,
-}
-
-impl AudioFade {
-    fn db_fade_out(duration: f32) -> Self {
-        Self {
-            db_linear: true,
-            ..Self::fade_out(duration)
-        }
-    }
-    fn fade_in(duration: f32) -> Self {
-        Self {
-            from: 0.0,
-            to: 1.0,
-            t: 0.0,
-            duration,
-            despawn_on_end: false,
-            effect: false,
-            db_linear: false,
-        }
-    }
-    fn fade_out(duration: f32) -> Self {
-        Self {
-            from: 1.0,
-            to: 0.0,
-            t: 0.0,
-            duration,
-            despawn_on_end: true,
-            effect: false,
-            db_linear: false,
-        }
-    }
-    fn on_effects(self) -> Self {
-        Self {
-            effect: true,
-            ..self
-        }
-    }
-}
-
-pub fn tick_audio_fades(
-    time: Res<Time>,
-    mute: Res<AudioMuteState>,
-    mut q: Query<(Entity, &mut AudioFade, Option<&mut bevy::audio::AudioSink>)>,
-    mut commands: Commands,
-) {
-    // The channel's gain scales the fade curve so a fade-in lands on the
-    // user's chosen level, not a hard 1.0.
-    let dt = time.delta_secs();
-    for (entity, mut fade, sink) in q.iter_mut() {
-        fade.t += dt;
-        let t = (fade.t / fade.duration).clamp(0.0, 1.0);
-        let gain = if fade.effect {
-            mute.sfx_gain()
-        } else {
-            mute.bgm_gain()
-        };
-        let level = if fade.db_linear {
-            fade.from * db_linear_gain(t)
-        } else {
-            fade.from + (fade.to - fade.from) * t
-        };
-        let vol = level * gain;
-        if fade.db_linear {
-            // Millibels (hundredths of a decibel, floor -10000) are the unit of the
-            // reference's sound-volume log, so the two fades compare step by step.
-            let millibel = if vol > 0.0 {
-                (2000.0 * vol.log10()).round().max(-10_000.0) as i32
-            } else {
-                -10_000
-            };
-            info!(target: "audio::fade", ?entity, t = fade.t, millibel, "db-linear fade step");
-        }
-        if let Some(mut s) = sink {
-            s.set_volume(bevy::audio::Volume::Linear(vol));
-        }
-        if fade.t >= fade.duration {
-            if fade.despawn_on_end {
-                commands.entity(entity).try_despawn();
-            } else {
-                commands.entity(entity).try_remove::<AudioFade>();
-            }
-        }
-    }
-}
-
 /// Live-apply the music gain to the playing BGM sink, and the effects gain
 /// to the zone ambient bed, when [`AudioMuteState`] changes. The fade tick
 /// owns a sink's volume while its fade is active; once the fade component is
@@ -1290,7 +1214,10 @@ pub fn apply_master_volume_on_change(
         return;
     }
     let steady = [
-        (slots.active_entity, mute.bgm_gain()),
+        (
+            slots.active_entity,
+            mute.bgm_gain() * active_slot_gain(&slots),
+        ),
         (bed.and_then(|bed| bed.entity), mute.sfx_gain()),
     ];
     for (entity, gain) in steady {
@@ -1335,7 +1262,8 @@ impl Plugin for AudioPlugin {
                 Update,
                 (AudioSet::Music, AudioSet::Produce, AudioSet::Play)
                     .chain()
-                    .after(kuluu_render_gfx::weather::WeatherSampleSet),
+                    .after(kuluu_render_gfx::weather::WeatherSampleSet)
+                    .after(kuluu_render_actors::self_battle_status::SelfBattleStatusSet),
             )
             .add_systems(
                 Update,
@@ -1362,6 +1290,7 @@ impl Plugin for MusicPlugin {
                 drain_music_events_system,
                 derive_bgm_playback_state,
                 apply_bgm_system,
+                drive_slot_gain_system,
                 report_bgm_loops_system,
             )
                 .chain()
@@ -1998,6 +1927,7 @@ mod tests {
             events.push(ViewerEvent::MusicVolumeChanged {
                 slot: 2,
                 volume: 64,
+                fade_frames: 0,
             });
         }
         app.update();
@@ -2017,7 +1947,11 @@ mod tests {
         {
             let mut events = app.world_mut().resource_mut::<EventLog>();
             events.push(ViewerEvent::CutsceneStarted { event_id: 599 });
-            events.push(ViewerEvent::MusicVolumeChanged { slot: 0, volume: 0 });
+            events.push(ViewerEvent::MusicVolumeChanged {
+                slot: 0,
+                volume: 0,
+                fade_frames: 0,
+            });
         }
         app.update();
         assert_eq!(app.world().resource::<BgmSlots>().slot_gain[0], 0.0);

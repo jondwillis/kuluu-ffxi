@@ -2576,7 +2576,11 @@ impl CutsceneScope {
             } => {
                 tracing::debug!(volume, fade_frames, "event script set music volume (0x5D)");
                 for slot in 0..crate::state::MUSIC_SLOT_COUNT {
-                    let _ = event_tx.send(AgentEvent::MusicVolumeChanged { slot, volume });
+                    let _ = event_tx.send(AgentEvent::MusicVolumeChanged {
+                        slot,
+                        volume,
+                        fade_frames,
+                    });
                 }
             }
             ResolvedCue::MusicSong {
@@ -2589,7 +2593,11 @@ impl CutsceneScope {
                     slot,
                     track_id: track,
                 });
-                let _ = event_tx.send(AgentEvent::MusicVolumeChanged { slot, volume });
+                let _ = event_tx.send(AgentEvent::MusicVolumeChanged {
+                    slot,
+                    volume,
+                    fade_frames: 0,
+                });
             }
             ResolvedCue::SoundVolume { .. } => {
                 tracing::warn!("unsupported event sound-volume cue ignored");
@@ -9858,8 +9866,13 @@ pub(crate) mod tests {
         let slots: Vec<u8> = drain(&mut rx)
             .into_iter()
             .filter_map(|ev| match ev {
-                AgentEvent::MusicVolumeChanged { slot, volume } => {
+                AgentEvent::MusicVolumeChanged {
+                    slot,
+                    volume,
+                    fade_frames,
+                } => {
                     assert_eq!(volume, VOLUME);
+                    assert_eq!(fade_frames, 30);
                     Some(slot)
                 }
                 _ => None,
