@@ -66,7 +66,7 @@ fn parse_item(ctx: &SlashCtx) -> SlashOutcome {
             && item.quantity != 0
             && (gear.item_names)(item.item_no)
                 .iter()
-                .any(|held| held == name)
+                .any(|held| held.eq_ignore_ascii_case(name))
     }) else {
         return command_error(ctx);
     };

@@ -17,6 +17,13 @@ const RECAST_MODE: u8 = 121;
 
 pub(super) const INFO_COMMANDS: &[Command] = &[
     Command {
+        names: &["?"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "list the retail commands this client answers",
+        handler: command_list,
+    },
+    Command {
         names: &["ver"],
         set: CommandSet::Retail,
         usage: "",
@@ -59,6 +66,25 @@ pub(super) const INFO_COMMANDS: &[Command] = &[
         handler: recast,
     },
 ];
+
+/// Chat mode of every `/?` line (docs/slash-question-observation-20261129.json).
+const COMMAND_LIST_MODE: u8 = 157;
+
+/// The reference printed the typed `/?`, then each name of the install's
+/// command table in row order, one line each, with no category or summary.
+/// An install whose table could not be read gets Kuluu's grouped listing.
+fn command_list(c: &SlashCtx) -> SlashOutcome {
+    if !c.surface.table_loaded() {
+        return extension_text(render_help_with(c.surface, c.registry, Surface::Retail));
+    }
+    let lines = std::iter::once("/?".to_owned())
+        .chain(c.surface.command_names().map(|name| format!("/{name}")))
+        .collect();
+    SlashOutcome::Feedback(CommandFeedback::ModeLines {
+        log_mode: COMMAND_LIST_MODE,
+        lines,
+    })
+}
 
 fn mode_line(log_mode: u8, text: String) -> SlashOutcome {
     SlashOutcome::Feedback(CommandFeedback::ModeLine { log_mode, text })

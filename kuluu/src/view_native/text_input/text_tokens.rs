@@ -72,12 +72,21 @@ impl Plugin for TextTokenPlugin {
 pub struct TextTokens {
     held: Option<String>,
     pick: Option<u32>,
+    /// The last confirmed sub-target pick and the zone it was made in.
+    last_sub_target: Option<(Option<u16>, u32)>,
 }
 
 impl TextTokens {
     /// Keep `line` until the sub-target cursor confirms or cancels.
     pub(super) fn hold(&mut self, line: String) {
         self.held = Some(line);
+    }
+
+    /// The last pick (`<lastst>`), dropped once the zone differs.
+    pub(super) fn last_sub_target(&self, zone: Option<u16>) -> Option<u32> {
+        self.last_sub_target
+            .filter(|(picked_in, _)| *picked_in == zone)
+            .map(|(_, id)| id)
     }
 
     /// The confirmed pick while the held line is sent again.
@@ -216,6 +225,7 @@ fn held_line_pick_system(
             HeldKey::Confirm(id) => {
                 let Some(line) = slash_writers.text_tokens.as_deref_mut().and_then(|tokens| {
                     tokens.pick = Some(id);
+                    tokens.last_sub_target = Some((scene_state.snapshot.zone_id, id));
                     tokens.held.take()
                 }) else {
                     *mode = InputMode::World;
@@ -273,6 +283,10 @@ pub struct TokenValues {
     pub grid_cell: Option<String>,
     /// The focus target's name while focus targeting is enabled (`<focust>`).
     pub focus_name: Option<String>,
+    /// The engaged monster's name (`<bt>`).
+    pub battle_name: Option<String>,
+    /// The last sub-target pick's name (`<lastst>`).
+    pub last_sub_target_name: Option<String>,
     /// Names of the player's own party in slot order (`<p0>`..`<p5>`).
     pub party_names: Vec<Option<String>>,
     /// The player's HP, MP and TP, or `None` before the vitals and the
@@ -384,6 +398,8 @@ impl TokenValues {
             self_name,
             grid_cell,
             focus_name: None,
+            battle_name: None,
+            last_sub_target_name: None,
             party_names,
             vitals,
             main_job,
@@ -399,12 +415,37 @@ impl TokenValues {
         self
     }
 
+    /// The same values with the names of the engaged target and of the last
+    /// sub-target pick filled in, each looked up among the scene's entities.
+    pub fn with_battle_and_last_pick(
+        mut self,
+        snapshot: &SceneSnapshot,
+        last_pick: Option<u32>,
+    ) -> Self {
+        let name_of = |id: u32| {
+            snapshot
+                .entities
+                .iter()
+                .find(|e| e.id == id)
+                .and_then(|e| e.name.clone())
+                .filter(|name| !name.is_empty())
+        };
+        self.battle_name = match snapshot.current_goal {
+            Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => name_of(target_id),
+            _ => None,
+        };
+        self.last_sub_target_name = last_pick.and_then(name_of);
+        self
+    }
+
     fn value(&self, token: &str) -> Option<Option<&str>> {
         match token {
             "t" => Some(self.target_name.as_deref()),
             "me" => Some(self.self_name.as_deref()),
             "pos" => Some(self.grid_cell.as_deref()),
             "focust" => Some(self.focus_name.as_deref()),
+            "bt" => Some(self.battle_name.as_deref()),
+            "lastst" => Some(self.last_sub_target_name.as_deref()),
             "hp" | "hpp" | "mp" | "mpp" | "tp" => Some(self.vitals.as_ref().map(|v| match token {
                 "hp" => v.hp.as_str(),
                 "hpp" => v.hpp.as_str(),
@@ -555,6 +596,38 @@ pub(crate) mod tests {
         assert_eq!(text, "Friend Selfy Friend <p2> <ft>");
         assert_eq!(missing, vec!["<p2>".to_string()]);
         assert_eq!(expand("<focust>", &TokenValues::default()).0, "<focust>");
+    }
+
+    /// Reference trial of 2026-12-20: engaged on a Pugil, `<bt>` printed
+    /// `Pugil`; after a sub-target pick `<lastst>` printed the pick.
+    #[test]
+    fn battle_and_last_pick_tokens_take_scene_names() {
+        let mut snapshot = SceneSnapshot::default();
+        snapshot.entities.push(named_entity(9, "Pugil"));
+        snapshot.entities.push(named_entity(10, "Worm"));
+        snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id: 9,
+            attack_issued: true,
+        });
+        let values = TokenValues::default().with_battle_and_last_pick(&snapshot, Some(10));
+        let (text, missing) = expand("<bt> <lastst> <BT>", &values);
+        assert_eq!(text, "Pugil Worm Pugil");
+        assert!(missing.is_empty());
+        snapshot.current_goal = None;
+        let values = TokenValues::default().with_battle_and_last_pick(&snapshot, None);
+        let (text, missing) = expand("<bt> <lastst>", &values);
+        assert_eq!(text, "<bt> <lastst>");
+        assert_eq!(missing, vec!["<bt>".to_string(), "<lastst>".to_string()]);
+    }
+
+    #[test]
+    fn last_sub_target_is_dropped_in_another_zone() {
+        let tokens = TextTokens {
+            last_sub_target: Some((Some(101), 9)),
+            ..Default::default()
+        };
+        assert_eq!(tokens.last_sub_target(Some(101)), Some(9));
+        assert_eq!(tokens.last_sub_target(Some(102)), None);
     }
 
     #[test]

@@ -118,7 +118,7 @@ const PET_TARGET_TOKEN: &str = "<pet>";
 
 /// Retail target tokens Kuluu parses but has no state to answer with yet, kept
 /// apart from a typo so the two report differently.
-const UNRESOLVED_TARGET_TOKENS: &[&str] = &["<ht>", "<r>", "<scan>", "<lastst>"];
+const UNRESOLVED_TARGET_TOKENS: &[&str] = &["<ht>", "<r>", "<scan>"];
 
 struct SlashCtx<'a> {
     /// The submitted line, which a command error echoes as typed.
@@ -156,6 +156,8 @@ pub struct SlashFacts<'a> {
     /// The entity picked for a held line's `<st>`. A check's sub-target
     /// token resolves to it; without it the check holds for a pick.
     pub sub_target_pick: Option<u32>,
+    /// The last confirmed sub-target pick in this zone (`<lastst>`).
+    pub last_sub_target: Option<u32>,
     /// The player's job and pet abilities. `None` until the server's lists
     /// arrive; `/pet` and `/bstpet` then name nothing.
     pub abilities: Option<AbilityFacts<'a>>,
@@ -1574,26 +1576,15 @@ fn unsupported(c: &SlashCtx) -> SlashOutcome {
 const COMMANDS: &[(&str, &[Command])] = &[
     (
         "Help",
-        &[
-            Command {
-                names: &["?"],
-                set: CommandSet::Retail,
-                usage: "",
-                summary: "list the retail commands this client answers",
-                handler: |c| {
-                    extension_text(render_help_with(c.surface, c.registry, Surface::Retail))
-                },
+        &[Command {
+            names: EXTENSION_HELP_NAMES,
+            set: CommandSet::Core,
+            usage: "",
+            summary: "list Kuluu's own commands",
+            handler: |c| {
+                extension_text(render_help_with(c.surface, c.registry, Surface::Extension))
             },
-            Command {
-                names: EXTENSION_HELP_NAMES,
-                set: CommandSet::Core,
-                usage: "",
-                summary: "list Kuluu's own commands",
-                handler: |c| {
-                    extension_text(render_help_with(c.surface, c.registry, Surface::Extension))
-                },
-            },
-        ],
+        }],
     ),
     (
         "Session",
@@ -2456,8 +2447,13 @@ fn split_command_args(rest: &str) -> Vec<String> {
     let mut started = false;
     for ch in rest.chars() {
         match ch {
+            ARG_QUOTE if open => {
+                open = false;
+                args.push(std::mem::take(&mut current));
+                started = false;
+            }
             ARG_QUOTE => {
-                open = !open;
+                open = true;
                 started = true;
             }
             _ if ch.is_whitespace() && !open => {
@@ -2536,6 +2532,17 @@ fn resolve_target_token(token: &str, ctx: &SlashCtx) -> Result<(u32, u16), Strin
                 .find(|e| e.act_index == targid)
                 .map(|e| (e.id, e.act_index))
                 .ok_or_else(|| format!("{token}: pet not in view"))
+        }
+        "<lastst>" => {
+            let id = ctx
+                .facts
+                .last_sub_target
+                .ok_or_else(|| format!("{token}: no sub-target pick"))?;
+            ctx.entities
+                .iter()
+                .find(|e| e.id == id)
+                .map(|e| (e.id, e.act_index))
+                .ok_or_else(|| format!("{token}: last sub-target not in view"))
         }
         "<ft>" | "<focust>" => {
             let id = ctx
@@ -7037,6 +7044,38 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn check_with_the_last_sub_target_examines_it() {
+        let entities = vec![ent(9, "Pugil", EntityKind::Mob, 3.0, 0.0)];
+        let parse = |last_sub_target| {
+            parse_slash_with(
+                "/check <lastst>",
+                &all_plugin_commands(),
+                &test_surface(),
+                &entities,
+                origin(),
+                None,
+                None,
+                None,
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    last_sub_target,
+                    ..Default::default()
+                },
+            )
+        };
+        assert!(matches!(
+            parse(Some(9)),
+            SlashOutcome::Command(AgentCommand::CheckTarget { target_id: 9, .. })
+        ));
+        for outcome in [parse(None), parse(Some(10))] {
+            assert!(is_command_error(&outcome, "/check <lastst>"));
+        }
+    }
+
+    #[test]
     fn stpt_token_narrows_to_party() {
         let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
         match parse_slash_as("/ma Cure <stpt>", &entities, Some(7), None, &[], None, None) {
@@ -7331,6 +7370,35 @@ pub(crate) mod tests {
             "/item \"Antidote\" <me> extra",
         ] {
             assert!(is_command_error(&parse_equipping(line), line));
+        }
+    }
+
+    /// Reference trial of /item: a whole name, ASCII case-folded, in quotes
+    /// when it holds a space; the closing quote ends the argument.
+    #[test]
+    fn named_item_accepts_the_reference_spellings() {
+        for line in [
+            "/item \"antidote\" <me>",
+            "/item \"ANTIDOTE\" <me>",
+            "/item Antidote <me>",
+            "/item antidote <me>",
+            "/item \"Antidote\"<me>",
+            "/item \"willow FISHING rod\" <me>",
+            "/item \"Willow Fish. Rod\" <me>",
+        ] {
+            let outcome = parse_equipping(line);
+            assert!(
+                matches!(outcome, SlashOutcome::Command(AgentCommand::UseItem { .. })),
+                "{line}"
+            );
+        }
+        for line in [
+            "/item \"Antid\" <me>",
+            "/item \"Antidote \" <me>",
+            "/item willow fishing rod <me>",
+            "/item \"Antidote\" extra <me>",
+        ] {
+            assert!(is_command_error(&parse_equipping(line), line), "{line}");
         }
     }
 
@@ -7630,16 +7698,41 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn help_command_returns_multiline_listing() {
-        let slash = "/?";
-        let out = parse_slash_t(slash, &empty_entities(), origin(), None, None);
+    fn question_mark_lists_the_install_table_in_order_in_mode_157() {
+        let surface = test_surface();
+        let out = parse_slash_t("/?", &empty_entities(), origin(), None, None);
+        let SlashOutcome::Feedback(CommandFeedback::ModeLines { log_mode, lines }) = out else {
+            panic!("expected mode lines from /?, got {out:?}");
+        };
+        assert_eq!(log_mode, 157);
+        let want: Vec<String> = std::iter::once("/?".to_owned())
+            .chain(surface.command_names().map(|n| format!("/{n}")))
+            .collect();
+        assert_eq!(lines, want);
+        assert_eq!(&lines[..3], ["/?", "/say", "/s"]);
+        assert!(lines.iter().all(|l| !l.contains(" -- ")));
+    }
+
+    #[test]
+    fn question_mark_without_an_install_table_keeps_the_grouped_listing() {
+        let out = parse_slash(
+            "/?",
+            &CommandSurface::default(),
+            &empty_entities(),
+            origin(),
+            None,
+            None,
+            None,
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+        );
         match out {
             SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
-                assert!(s.starts_with("=== Retail commands"), "{slash}: {s}");
-                assert!(s.contains("/follow"), "{slash} missing /follow");
-                assert!(s.contains("/help"), "{slash} missing /help self-reference");
+                assert!(s.starts_with("=== Retail commands"), "{s}");
             }
-            other => panic!("expected SystemMessage from {slash}, got {other:?}"),
+            other => panic!("expected the grouped listing, got {other:?}"),
         }
     }
 
@@ -8030,7 +8123,6 @@ pub(crate) mod tests {
     /// Retail commands whose own lines are the subject of other open work.
     /// Remove a name when its command prints only what the reference prints.
     const NATIVE_TEXT_EXEMPTIONS: &[(&str, &str)] = &[
-        ("?", "kuluu-next-1yjl.2"),
         ("logout", "kuluu-next-vtci: logout prompt and status lines"),
         ("shutdown", "kuluu-next-vtci"),
     ];
