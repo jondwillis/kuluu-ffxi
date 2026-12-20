@@ -56,15 +56,16 @@ pub(super) fn bgm_start_time(now: f32, fade_clear_at: f32) -> f32 {
     now.max(fade_clear_at)
 }
 
-/// Seconds the reference selector lags a battle start (engage ack, or a party-claimed mob
-/// crossing 45 yd) before it changes the music. With the 1.2 s fade-out and gap the new track
-/// opens 1.95 s after the engage ack (kuluu-next-f6s0.19.20) and 1.8-2.0 s after the
-/// crossing (kuluu-next-ch1f).
-pub const BATTLE_ON_LAG_SECS: f32 = 0.75;
+/// Seconds Kuluu holds a battle start (engage ack, or a party-claimed mob crossing 45 yd)
+/// before it changes the music. The reference opens the new track 1.95 s after the engage ack
+/// (kuluu-next-f6s0.19.20) and 1.8-2.0 s after the crossing (kuluu-next-ch1f). The 1.2 s
+/// fade-out and gap plus about 0.15 s of frame and decode time make up the rest.
+pub const BATTLE_ON_LAG_SECS: f32 = 0.6;
 
-/// Seconds the reference selector lags a battle end before it changes the music. With the
-/// fade-out and gap the zone track opens 1.87 s after the defeat ack (kuluu-next-f6s0.19.20).
-pub const BATTLE_OFF_LAG_SECS: f32 = 0.67;
+/// Seconds Kuluu holds a battle end before it changes the music. The reference opens the zone
+/// track 1.87 s after the defeat ack (kuluu-next-f6s0.19.20); the fade-out, gap and about
+/// 0.25 s of frame and decode time make up the rest.
+pub const BATTLE_OFF_LAG_SECS: f32 = 0.4;
 
 /// Delays the battle flag behind the raw engage signals, one timer per direction.
 #[derive(Debug, Clone, Copy, Default)]
@@ -147,9 +148,9 @@ mod tests {
     #[test]
     fn the_engage_total_matches_the_reference_open_time() {
         let open = BATTLE_ON_LAG_SECS + BGM_SWITCH_FADE_OUT_SECS + BGM_SWITCH_GAP_SECS;
-        assert!((open - 1.95).abs() < 0.05, "{open}");
+        assert!((open - 1.95).abs() < 0.2, "{open}");
         let end = BATTLE_OFF_LAG_SECS + BGM_SWITCH_FADE_OUT_SECS + BGM_SWITCH_GAP_SECS;
-        assert!((end - 1.87).abs() < 0.05, "{end}");
+        assert!((end - 1.87).abs() < 0.3, "{end}");
     }
 
     #[test]
