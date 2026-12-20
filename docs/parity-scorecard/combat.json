@@ -1706,7 +1706,7 @@
    "evidence": "docs/combat-weapon-hide-paired-observations-20261203.json case_B_engaged (survey-19ec-cor1, 2026-12-03)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference hides the drawn swords at the start of the action and returns them about 3.5 s later, after the shot and recoil. Kuluu hides them at about the same start but returns them after about 1.8 s, while the card flash still plays. Capture rates were 22 fps (reference) and 9 fps (Kuluu), so times are good to about 0.2 s."
+   "reason": "Reference hides the drawn swords at the start of the action and returns them about 3.5 s later, after the shot and recoil. Kuluu hides them at about the same start but returns them after about 1.8 s, while the card flash still plays. Capture rates were 22 fps (reference) and 9 fps (Kuluu), so times are good to about 0.2 s. 2026-12-20: Kuluu now returns hand weapons on the next drawn locomotion motion start (the Hot Shot rule). Light Shot itself was not retried live, so the row is not rescored."
   },
   {
    "family": "combat",
@@ -1721,21 +1721,19 @@
   {
    "family": "combat",
    "scenario": "Hot Shot weaponskill: both hand weapons hide when the action starts, the gun shows, and the weapons return afterwards (0x75 duration-0 hides)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.13",
    "evidence": "Paired 2026-12-02 (survey-f8a8-w67), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), reference /Volumes/Kuluu/src/xi-ref-vpad baseline profile (pin 4cb22de plus patches), Kuluu target/debug/kuluu saved graphics profile, game 30261102_0; docs/lock-hold-w67-paired-observations-20261202.json; frames under artifacts/survey-f8a8-w67/ (git-ignored). case G1 (La Theine Plateau, engaged COR 99/NIN 49, Troll Gun, Mad Sheep, 25 fps window capture); sheet-g1-ref-hands2.png, sheet-g1-kuluu-hands.png.",
-   "reason_class": "needs-fix",
-   "reason": "Both clients restore the swords, so the hide is not permanent in either. Reference hides them about 1.9 s to 5.0 s after the order, with the gun shown 2.5 s to 4.5 s, so the swords return after the gun is gone. Kuluu hides them 0.75 s to about 3.3 s and the swords reappear while the gun is still in hand. Hide span is about 3.1 s against 2.6 s.",
+   "reason": "2026-12-20 Kuluu build with the locomotion restore (kuluu-next-dwfc.4.13), engaged Hot Shot on La Theine Plateau, against docs/hotshot-hand-weapon-restore-reference-w41-20261219.json: swords hide at about 0.8 s and return at about 3.7 s, a span of about 3.0 s (reference 3.03 s, 91 frames); the gun shows about 0.65 s after the hide and is gone before the swords are back in view. Capture ran at 20 fps under host load 33, so times are good to about 0.15 s. The gun may hide about 0.3 s before the swords are visible; the same-frame hide is not resolved.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Hot Shot weaponskill: the gun appears about 0.5 s after the swords hide (0x75 slot-2 stage, 15 routine frames at the reference time scale)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.13",
    "evidence": "Paired 2026-12-03 (survey-f8a8-w79), xi-trial pair jwref1102/jwnat1102 (chars 7 reference, 8 Kuluu), reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu (2026-12-02 build) saved graphics profile, game 30261102_0; docs/hotshot-slot2-timescale-paired-w79-20261203.json; frames under artifacts/survey-f8a8-w79/ (git-ignored). 3 runs per client, window capture requested at 60 fps (reference achieved 29-30 fps because baseline paces the game at 30, Kuluu 44-45 fps).",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows the gun 0.47 to 0.60 s (mean 0.55 s) after the swords vanish, as 15 routine frames at 30 FPS. Kuluu shows the gun 0.04 to 0.08 s after (mean 0.05 s), within 1 to 2 frames. Needs-fix on kuluu-next-dwfc.4.13: hide the slot at stage start and show at expiry for a timed value-0 stage.",
+   "reason": "Kuluu build 2026-12-19 (kuluu-next-dwfc.4.13, commits 1cd459c0f and 7450223c5), paired against the stored w79 reference half: Kuluu swords vanish at 1.14 s and the gun first shows at 1.74 to 1.78 s in a 28 fps burst, a gap of about 0.6 s (good to 0.07 s). Reference 0.47 to 0.60 s, mean 0.55 s. Within tolerance.",
    "identity": "november"
   },
   {

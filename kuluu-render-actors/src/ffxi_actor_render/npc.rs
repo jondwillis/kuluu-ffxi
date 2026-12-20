@@ -53,6 +53,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
         ranged_info: None,
+        weapon_mesh_slots: Default::default(),
     })
 }
 
@@ -329,6 +330,7 @@ fn compose_npc(
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
         ranged_info: None,
+        weapon_mesh_slots: Default::default(),
     })
 }
 
