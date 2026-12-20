@@ -11,12 +11,14 @@ use ffxi_audio::{decode_file, find_audio, AudioKind, DecodedAudio};
 use kuluu_snapshot::ViewerEvent;
 
 mod bgm_switch;
+mod fade;
 pub mod footstep;
 pub mod se_mixer;
 mod slot_ramp;
 pub mod weapon_draw;
 pub mod zone_ambience;
 pub use bgm_switch::*;
+pub use fade::*;
 pub use slot_ramp::*;
 
 pub use kuluu_render_core::audio_state::{
@@ -1195,105 +1197,6 @@ pub fn fire_system_sfx_events(
 pub const WEATHER_FADE_SECS: f32 = 1.0;
 
 pub const BGM_FADE_SECS: f32 = 1.5;
-
-#[derive(Component, Debug, Clone, Copy)]
-pub struct AudioFade {
-    pub from: f32,
-    pub to: f32,
-    pub t: f32,
-    pub duration: f32,
-    pub despawn_on_end: bool,
-    /// The fade scales with the effects gain, not the music gain.
-    pub effect: bool,
-    /// The fade-out falls linearly in decibels ([`db_linear_gain`]) instead of in amplitude.
-    pub db_linear: bool,
-}
-
-impl AudioFade {
-    fn db_fade_out(duration: f32) -> Self {
-        Self {
-            db_linear: true,
-            ..Self::fade_out(duration)
-        }
-    }
-    fn starting_at(self, from: f32) -> Self {
-        Self { from, ..self }
-    }
-    fn fade_in(duration: f32) -> Self {
-        Self {
-            from: 0.0,
-            to: 1.0,
-            t: 0.0,
-            duration,
-            despawn_on_end: false,
-            effect: false,
-            db_linear: false,
-        }
-    }
-    fn fade_out(duration: f32) -> Self {
-        Self {
-            from: 1.0,
-            to: 0.0,
-            t: 0.0,
-            duration,
-            despawn_on_end: true,
-            effect: false,
-            db_linear: false,
-        }
-    }
-    fn on_effects(self) -> Self {
-        Self {
-            effect: true,
-            ..self
-        }
-    }
-}
-
-pub fn tick_audio_fades(
-    time: Res<Time>,
-    mute: Res<AudioMuteState>,
-    mut q: Query<(Entity, &mut AudioFade, Option<&mut bevy::audio::AudioSink>)>,
-    mut commands: Commands,
-) {
-    // The channel's gain scales the fade curve so a fade-in lands on the
-    // user's chosen level, not a hard 1.0.
-    let dt = time.delta_secs();
-    for (entity, mut fade, sink) in q.iter_mut() {
-        fade.t += dt;
-        let t = (fade.t / fade.duration).clamp(0.0, 1.0);
-        let gain = if fade.effect {
-            mute.sfx_gain()
-        } else {
-            mute.bgm_gain()
-        };
-        let level = if fade.db_linear {
-            db_fade_level(fade.from, t)
-        } else {
-            fade.from + (fade.to - fade.from) * t
-        };
-        let vol = level * gain;
-        if fade.db_linear {
-            // Millibels (hundredths of a decibel, floor -10000) are the unit of the
-            // reference's sound-volume log, so the two fades compare step by step.
-            let millibel = if vol > 0.0 {
-                (2000.0 * vol.log10()).round().max(-10_000.0) as i32
-            } else {
-                -10_000
-            };
-            info!(target: "audio::fade", ?entity, t = fade.t, millibel, "db-linear fade step");
-        }
-        if let Some(mut s) = sink {
-            s.set_volume(bevy::audio::Volume::Linear(vol));
-        }
-        if fade.t >= fade.duration {
-            if fade.despawn_on_end {
-                commands.entity(entity).try_despawn();
-            } else {
-                commands.entity(entity).try_remove::<AudioFade>();
-            }
-        }
-    }
-}
 
 /// Live-apply the music gain to the playing BGM sink, and the effects gain
 /// to the zone ambient bed, when [`AudioMuteState`] changes. The fade tick
