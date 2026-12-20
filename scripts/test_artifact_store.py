@@ -367,6 +367,10 @@ class SharedIndex(ArtifactStore):
         (self.artifacts / 'gone').symlink_to(self.root)
         with self.assertRaisesRegex(RuntimeError, 'not a local directory'):
             store.publish('gone')
+        stranded = self.artifacts.parent / '.claude/worktrees/w9/artifacts/kept'
+        stranded.mkdir(parents=True)
+        with self.assertRaisesRegex(RuntimeError, f'no directory .*copy it from {stranded}'):
+            store.publish('kept')
         self.assertFalse((self.root / 'network.tar.zst').exists())
 
     def test_tier_lock_excludes_by_exclusive_create_and_takes_over_a_stale_holder(self):

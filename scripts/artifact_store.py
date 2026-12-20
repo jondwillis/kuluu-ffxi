@@ -721,8 +721,14 @@ def publish(name, *, replace=False):
     if name in PUBLISH_REFUSED or name.startswith('.') or '/' in name:
         fail(f'{name}: not publishable (credentials or hidden)')
     source = ARTIFACTS / name
-    if source.is_symlink() or not source.is_dir():
+    if source.is_symlink():
         fail(f'{name}: not a local directory (a link already points into a tier; run share-index)')
+    if not source.is_dir():
+        # Workers write evidence in their worktree; publish reads only the main checkout.
+        stranded = sorted(str(path) for path in (ARTIFACTS.parent / '.claude/worktrees').glob(f'*/artifacts/{name}')
+                          if path.is_dir())
+        hint = f'; copy it from {stranded[0]} to {source}, then publish' if stranded else ''
+        fail(f'{name}: no directory {source}{hint}')
     private = sorted(str(path.relative_to(source)) for path in source.rglob('*') if CREDENTIAL_FILE.search(path.name))
     if private:
         fail(f'{name}: holds login files; remove them, then publish: {", ".join(private[:5])}')
