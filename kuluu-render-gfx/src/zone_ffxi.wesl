@@ -242,13 +242,15 @@ fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec
 }
 
 // Other weather sky sheets, such as Mount Zhayolm's ring and bkc1, take the generator
-// table. The reference logs tss0 MODULATE2X(DIFFUSE, TEXTURE) on colour and alpha and
-// tss1 MODULATE2X with the TEXTUREFACTOR, unlit, so the diffuse is the vertex colour.
+// table. The reference logs tss0 MODULATE2X(DIFFUSE, TEXTURE) on colour and alpha, then
+// tss1 MODULATE2X on colour and MODULATE4X on alpha with the TEXTUREFACTOR, unlit, so the
+// diffuse is the vertex colour.
 @if(FFXI_SKY_SHEET_GENERATOR)
 fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec4<f32> {
     let diffuse = vec4<f32>(vertex.rgb, vertex.a * VERTEX_ALPHA_TO_BYTE_SCALE);
     let stage0 = saturate(D3D_MODULATE_2X * diffuse * vec4<f32>(texel_g, texel_a));
-    return saturate(D3D_MODULATE_2X * stage0 * tint);
+    let stage1 = stage0 * tint;
+    return saturate(vec4<f32>(D3D_MODULATE_2X * stage1.rgb, D3D_MODULATE_4X * stage1.a));
 }
 
 // An additive canopy is a sky-pass layer: it adds in gamma against the dome behind it

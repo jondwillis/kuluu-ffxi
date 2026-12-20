@@ -1,5 +1,5 @@
 mod census;
-mod draw_filter;
+pub(crate) mod draw_filter;
 mod haze;
 mod ring;
 pub mod rumble_source;

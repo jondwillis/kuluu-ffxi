@@ -110,6 +110,8 @@ struct CloudLayer {
     /// `Time::elapsed_secs` when the layer spawned; the spin phase starts there.
     spawned_at: f32,
     tracks: CloudColorTracks,
+    /// The generator id, which the diagnostic draw filter matches.
+    name: [u8; 4],
 }
 
 /// A canopy generator's rotation about the vertical axis: the DAT start yaw and its
@@ -143,6 +145,7 @@ impl CanopyYaw {
 // despawn and rebuild them (zone change keeps AppPhase::InGame, so the OnExit
 // teardown never runs — see MEMORY zone-change-not-clean-lifecycle).
 struct CloudLayerBuild {
+    name: [u8; 4],
     mesh: Handle<Mesh>,
     material: Handle<FfxiZoneMaterial>,
     placement: CloudPlacement,
@@ -379,6 +382,7 @@ fn build_cloud_layers(
             }),
         };
         out.push(CloudLayerBuild {
+            name: c.chunk.name,
             mesh: meshes.add(mesh),
             material,
             placement,
@@ -634,6 +638,7 @@ fn spawn_cloud_layers(
                         yaw: layer.yaw,
                         spawned_at: now_secs,
                         tracks: layer.tracks,
+                        name: layer.name,
                     },
                     Mesh3d(layer.mesh),
                     MeshMaterial3d(layer.material),
@@ -674,6 +679,7 @@ fn drive_zone_clouds(
     >,
     mut clouds: Query<(
         &mut Transform,
+        &mut Visibility,
         &CloudLayer,
         &MeshMaterial3d<FfxiZoneMaterial>,
     )>,
@@ -686,7 +692,13 @@ fn drive_zone_clouds(
     let frames = now * ROUTINE_FPS;
     let weights = state.set_weights(&transition);
 
-    for (mut xf, layer, mat) in &mut clouds {
+    for (mut xf, mut visibility, layer, mat) in &mut clouds {
+        let shown = crate::particle_sim::draw_filter::filter_allows(layer.name, layer.name);
+        visibility.set_if_neq(if shown {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
         let (scale, base_position) = layer.placement.at(day_fraction);
         xf.rotation = layer.yaw.rotation(now - layer.spawned_at);
         xf.scale = scale;
@@ -1308,6 +1320,7 @@ mod tests {
             yaw: CanopyYaw::default(),
             spawned_at: 0.0,
             tracks: CloudColorTracks::default(),
+            name: *b"cld1",
         };
         let tint = cloud_tint(&layer, 0.5, weights[&clod]);
         assert_eq!(
