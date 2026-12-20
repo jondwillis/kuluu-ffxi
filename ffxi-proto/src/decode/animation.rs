@@ -4,6 +4,10 @@ pub const NONE: u8 = 0;
 
 pub const ATTACK: u8 = 1;
 
+/// The server animation byte of a dying entity (`ANIMATION_DEATH`). A synthetic `setHP(0)` sends it
+/// before the entity's `hp_pct` reads 0.
+pub const DEATH: u8 = 3;
+
 /// The server animation byte while a player is in an event (`ANIMATION_EVENT`).
 pub const EVENT: u8 = 4;
 
