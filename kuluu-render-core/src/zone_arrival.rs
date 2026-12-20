@@ -35,6 +35,11 @@ pub struct ZoneArrivalState {
     /// Time spent in [`ZoneArrivalPhase::Streaming`] by this arrival. The publisher advances it
     /// with [`Self::advance_streaming`]; it is zero in the other phases.
     pub streamed: Duration,
+    /// A zone-in event is queued or running and keeps the own character undrawn until it ends.
+    event_hold: bool,
+    /// Time since the zone-in event released the own character; `None` while held or when the
+    /// arrival had no event.
+    event_released: Option<Duration>,
 }
 
 impl ZoneArrivalState {
@@ -49,6 +54,37 @@ impl ZoneArrivalState {
         }
         self.phase = phase;
         self.streamed = Duration::ZERO;
+        if phase == ZoneArrivalPhase::Loading {
+            self.event_hold = false;
+            self.event_released = None;
+        }
+    }
+
+    /// Keeps the own character undrawn until the zone-in event ends. The reference draws the
+    /// own model only after the Selbina ferry arrival cutscene, as a fade-in about one second
+    /// after the cut to the beach
+    /// (docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json).
+    /// Ignored once the arrival is Ready.
+    pub fn hold_self_for_event(&mut self) {
+        if self.phase != ZoneArrivalPhase::Ready {
+            self.event_hold = true;
+            self.event_released = None;
+        }
+    }
+
+    /// Ends the event hold. The own character then waits [`SELF_ARRIVAL_DELAY`] and fades in.
+    pub fn release_self_event(&mut self) {
+        if self.event_hold {
+            self.event_hold = false;
+            self.event_released = Some(Duration::ZERO);
+        }
+    }
+
+    /// Adds `delta` to the time since the event released the own character.
+    pub fn advance_event_release(&mut self, delta: Duration) {
+        if let Some(waited) = self.event_released.as_mut() {
+            *waited += delta;
+        }
     }
 
     /// Adds `delta` to the Streaming time. Outside Streaming it does nothing.
@@ -66,9 +102,19 @@ impl ZoneArrivalState {
         self.phase == ZoneArrivalPhase::Loading
     }
 
-    /// Whether the own character must stay undrawn: during Loading, and during the first
-    /// [`SELF_ARRIVAL_DELAY`] of Streaming.
+    /// Whether the own character must stay undrawn: during Loading, during the first
+    /// [`SELF_ARRIVAL_DELAY`] of Streaming, while a zone-in event holds it, and for
+    /// [`SELF_ARRIVAL_DELAY`] after that event.
     pub fn withholds_self(&self) -> bool {
+        if self.event_hold {
+            return true;
+        }
+        if self
+            .event_released
+            .is_some_and(|waited| waited < SELF_ARRIVAL_DELAY)
+        {
+            return true;
+        }
         match self.phase {
             ZoneArrivalPhase::Loading => true,
             ZoneArrivalPhase::Streaming => self.streamed < SELF_ARRIVAL_DELAY,
@@ -146,6 +192,43 @@ mod tests {
         assert_eq!(state.streamed, Duration::ZERO);
         assert!(state.withholds_self());
         state.publish(ZoneArrivalPhase::Ready);
+        assert!(!state.withholds_self());
+    }
+
+    #[test]
+    fn a_zone_in_event_holds_the_self_until_it_ends_and_then_the_delay() {
+        let mut state = ZoneArrivalState::default();
+        state.publish(ZoneArrivalPhase::Loading);
+        state.publish(ZoneArrivalPhase::Streaming);
+        state.hold_self_for_event();
+        state.advance_streaming(Duration::from_secs(10));
+        assert!(
+            state.withholds_self(),
+            "the streaming delay does not release it"
+        );
+        state.publish(ZoneArrivalPhase::Ready);
+        assert!(state.withholds_self(), "the event is still running");
+        state.release_self_event();
+        state.advance_event_release(SELF_ARRIVAL_DELAY - Duration::from_millis(10));
+        assert!(state.withholds_self());
+        state.advance_event_release(Duration::from_millis(10));
+        assert!(!state.withholds_self());
+    }
+
+    #[test]
+    fn an_event_hold_does_not_survive_a_new_arrival_or_a_ready_zone() {
+        let mut state = ZoneArrivalState::default();
+        state.hold_self_for_event();
+        assert!(
+            !state.withholds_self(),
+            "a Ready zone has no arrival to hold"
+        );
+        state.publish(ZoneArrivalPhase::Loading);
+        state.hold_self_for_event();
+        state.publish(ZoneArrivalPhase::Ready);
+        state.publish(ZoneArrivalPhase::Loading);
+        state.publish(ZoneArrivalPhase::Streaming);
+        state.advance_streaming(SELF_ARRIVAL_DELAY);
         assert!(!state.withholds_self());
     }
 }
