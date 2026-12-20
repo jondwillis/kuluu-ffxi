@@ -7,6 +7,7 @@ It does not change focus and works for occluded windows. Writes
 No pyobjc or Quartz is needed: the Swift helper also lists windows (compiled once with swiftc,
 cached in ~/.cache/kuluu-capture). Targets may be labelled, for example: ref=pid:123 kuluu=pid:456.
 Both clients record in one helper process. List windows with --list. A target is a window id, pid:N, or an owner name.
+Exits 4 when a window is off screen, has no frames, or gives blank frames. --allow-blank only warns.
 """
 import argparse, contextlib, fcntl, hashlib, json, os, re, signal, subprocess, sys, time
 
