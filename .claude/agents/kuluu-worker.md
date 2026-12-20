@@ -57,6 +57,7 @@ Waits:
 Trials:
 - Build first. Reserve your client slot only when the build is ready: `host_capacity.py reserve --actor <your actor> --pair`.
   On exit 75, run `host_capacity.py watch --slots 1 --timeout 170` and reserve again. A slot held through a build blocks other trials.
+  When `reserve` prints "no room", you hold no slot. Never launch a client then. Wait, or park with the next check.
 - Use the shared server by default. `!pos`, GM commands on your leased characters, and your own fixture rows belong there.
 - For work that changes a zone for other players (a spawned mob, an NPC state), take `lease.py acquire zone:<id> --ttl 30m --note <bead>` first.
   On exit 3 do not wait: use a local server with `--why zone-busy`.
