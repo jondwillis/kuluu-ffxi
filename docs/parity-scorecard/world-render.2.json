@@ -8112,10 +8112,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family ei (model 1154) (group 302): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py | Kuluu worktree implement-e757-w73 commit 61b88dfe8 target/debug/kuluu, local slot 1 synmob (not LSB-produced), artifacts/implement-e757-w73/, implement-e757-w73 2026-12-20, compared with the stored reference half",
-   "reason": "Kuluu draws no body in idle and melee, with the Synmob nameplate and the mob attacking, as the reference does (artifacts/implement-e757-w73/k1154_melee1_kuluu.png).",
-   "reason_class": null
+   "reason": "Both clients draw no body and the mob attacks. Kuluu draws a 'Synmob' nameplate over the bodiless mob (artifacts/implement-e757-w73/k1154_melee1_kuluu.png); the reference draws no plate text at any time, alive or dead, only the target arrow while targeted (artifacts/implement-e757-w82/m1154/ref_*.png, trace.json). Corrects the earlier matched score, which read the plate as present in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.104"
+   ]
   },
   {
    "family": "world-render",
@@ -8124,10 +8127,10 @@
    "scenario": "Monster family ei (model 1154) (group 302): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py | Kuluu worktree implement-e757-w73 commit 61b88dfe8 target/debug/kuluu, local slot 1 synmob (not LSB-produced), artifacts/implement-e757-w73/, implement-e757-w73 2026-12-20, compared with the stored reference half",
-   "reason": "Kuluu draws no body at any point of the death, as the reference. The Synmob nameplate stays after 'falls to the ground' where the reference removes it (artifacts/implement-e757-w73/k1154_death_sheet.jpg). Remaining difference is the lingering nameplate.",
+   "reason": "Kuluu draws no body at any point of the death, as the reference. Kuluu keeps a 'Synmob' nameplate until the entity ends (about 19.3 s); the reference draws no plate for bodiless 1154 at any time, and its target arrow ends 0.7-1.1 s after setHP 0 when the entity reads hpp 0 (artifacts/implement-e757-w82/m1154/trace.json).",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.18"
+    "kuluu-next-w7r7.104"
    ]
   },
   {
