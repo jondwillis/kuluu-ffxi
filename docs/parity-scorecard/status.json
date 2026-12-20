@@ -797,12 +797,11 @@
   {
    "family": "status",
    "scenario": "Status > Profile: title, rank and allegiance details with rank 6 and an earned title",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6cdn",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h16-profile",
+   "evidence": "artifacts/implement-e757-w6/f1/profile-before-rank6_kuluu.png; reference artifacts/survey-8409-h/ref/s03-profile.png; docs/job-solo-gm-paired-observations-20261128.json case h16-profile",
    "identity": "november",
-   "reason": "Rank 6, title 120, Bastok: reference Profile shows title help, Nation flag, Race, Home Point, Rank 6 with Rank Points gauge, Mastery Rank, Mentor and Monstrosity group; Kuluu shows Nation Bastok and Rank 6 only.",
-   "reason_class": "needs-fix"
+   "reason": "implement-e757-w6 2026-12-20 Kuluu 3309eece3 baseline, rank 6, title 120, Bastok staged by UPDATE: help Title: Star Onion Brigade Member, Nation flag Bastok, Race, Home Point, Rank 6 with Rank Points gauge, Mastery Rank, Mentor flag and Monstrosity group (Gladiator Rank, Prestige) in the reference order. Home point zone differs by character data only."
   },
   {
    "family": "status",

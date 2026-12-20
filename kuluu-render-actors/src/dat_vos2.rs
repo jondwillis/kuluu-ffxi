@@ -444,7 +444,7 @@ fn decoded_texture_to_image(t: &DecodedTexture) -> Image {
             depth_or_array_layers: 1,
         },
         TextureDimension::D2,
-        t.rgba.clone(),
+        t.stored_rgba(),
         TextureFormat::Rgba8UnormSrgb,
         RenderAssetUsages::default(),
     )
