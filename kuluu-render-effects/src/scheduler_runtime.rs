@@ -4685,6 +4685,7 @@ impl Plugin for SchedulerRuntimePlugin {
                     dispatch_particle_dampen_stages,
                     dispatch_spell_effect_stages,
                     crate::particle_sim::stop_generators_for_despawned_owners,
+                    crate::particle_sim::clear_routine_effects_of_disappeared_owners,
                     crate::particle_sim::track_attached_origins,
                     crate::particle_sim::tick_particle_simulator,
                     crate::particle_sim::sync_particle_meshes,

@@ -10484,13 +10484,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family clea (model 298) (group 122): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 298) | reference half: docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
-   "reason": "Re-trial 2026-12-20 (paired, implement-e757-w45, docs/synmob-routine-fade-onset-abyssea-death-implement-e757-w45-20261220.json): Kuluu submits no mesh for model 298 (no model_draws entry, no body in a frame, alive or dead), so the 16.9 s removal below is the despawn of an actor that draws nothing. The reference draws a glass sphere with a floor glow at constant brightness, no fade, until the server DISAPPEAR at about 18.7 s. Earlier: Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 298): the body fades about 1 s and is removed at 16.9 s after setHP 0 (fade from 15.89 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). The plate ends with the entity as the reference drops it with the corpse (w7r7.18 holds). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.90"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-orb-298-disappear-and-bodiless-swap-implement-e757-w58-20261220.json | docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 298) | reference half: docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (implement-e757-w58): model 298 is an effect-only orb drawn by routine generators; Kuluu now ends it at the server DISAPPEAR (19-20 s after the kill, no corpse fade), as the reference does (constant to 18.7 s). Kuluu frame sampling is 1 Hz.",
+   "reason_class": null
   },
   {
    "family": "world-render",

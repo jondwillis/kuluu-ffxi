@@ -216,3 +216,33 @@ fn routine_auto_run_generator_ends_on_zone_change() {
     let glows = glows(&app);
     assert!(glows[0].stopped && glows[0].particles.is_empty());
 }
+
+// A dead mob whose entity the server ended draws no routine effect, whether or not its model
+// has an auto-run state (the glass sphere of model 298 is routine effects only).
+#[test]
+fn a_disappeared_mob_clears_its_routine_effects() {
+    use kuluu_render_actors::corpse_fade::{ActorDespawnSequence, DespawnPhase};
+    let mut app = auto_run_app();
+    app.add_systems(Update, clear_routine_effects_of_disappeared_owners);
+    let actor = glow_actor(&mut app, false);
+    write_stages(&mut app, actor, &[StageKind::Particle]);
+    advance_all(&mut app, 2);
+    let set_phase = |app: &mut App, phase| {
+        app.world_mut()
+            .entity_mut(actor)
+            .insert(ActorDespawnSequence {
+                elapsed: 0.0,
+                phase,
+            });
+        app.update();
+    };
+    set_phase(&mut app, DespawnPhase::Gone);
+    assert!(
+        glows(&app).iter().any(|g| !g.particles.is_empty()),
+        "the sphere stays through Gone"
+    );
+    set_phase(&mut app, DespawnPhase::Disappeared);
+    assert!(glows(&app)
+        .iter()
+        .all(|g| g.stopped && g.particles.is_empty()));
+}
