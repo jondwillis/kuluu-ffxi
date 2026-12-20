@@ -159,11 +159,14 @@
    "family": "audio",
    "scenario": "Zone change: music fade-out and new-track start",
    "status": "different",
-   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:28:03-06:28:05, 06:30:12-06:30:14, 06:32:25-06:32:26; kuluu-launch2.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
-   "reason": "The reference fades the old track about 1.0 s linearly in dB (-538 to about -4430), stops it, and starts the new track about 0.2 s later at full level with no fade-in. Kuluu uses a 1.5 s fade-out and a 1.5 s fade-in.",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:28:03-06:28:05, 06:30:12-06:30:14, 06:32:25-06:32:26; kuluu-launch2.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn) | Kuluu-only re-check implement-e757 2026-12-20: build/implement-e757/kuluu-b83a34e66/kuluu (main b83a34e66), local slot 1 lazy MacBookPro.lan, Surveyfoun --sound, !zone 100 and !zone 230; artifacts/implement-e757/zm8120/kuluu.log (audio::fade millibel steps)",
+   "reason": "Re-check 2026-12-20 (Kuluu-only against the stored reference half): the fade-out now matches. Kuluu falls linearly in dB from full level to -3836 mB over 1.0 s, then sets -10000 and stops; the reference falls -621 to -4595 over 0.95 to 1.02 s, then stops. Both start the new track at full level with no fade-in. Still different: Kuluu starts the new track 2.4 to 2.7 s after the fade starts, when the new zone's 0x05F arrives; the reference starts it 1.16 to 1.24 s after (kuluu-next-zm81.41).",
    "identity": "november-instrumented-audio",
-   "bead": "kuluu-next-zm81.20",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-zm81.41",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-zm81.41"
+   ]
   },
   {
    "family": "audio",

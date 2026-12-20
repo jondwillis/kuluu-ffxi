@@ -438,6 +438,26 @@ impl MainDll {
         self.read16(self.high_weapon_skill_base? + race_index as usize * 2)
     }
 
+    /// The two second-file bases of a race's weapon skill, for result animations below 0x100.
+    /// The first serves a body whose CIB waist byte is 1, the second any other positive waist.
+    /// The pinned reference loads that file beside the weapon-skill file and plays its
+    /// slot-2 clips, such as `b002`, from it. The pairs follow the base table: ten words on,
+    /// two words per race.
+    pub fn weapon_skill_second_file_bases(&self, race_index: u8) -> Option<(u16, u16)> {
+        self.second_file_pair(self.weapon_skill_base, race_index)
+    }
+
+    /// [`Self::weapon_skill_second_file_bases`] for result animations 0x100 and above.
+    pub fn high_weapon_skill_second_file_bases(&self, race_index: u8) -> Option<(u16, u16)> {
+        self.second_file_pair(self.high_weapon_skill_base?, race_index)
+    }
+
+    fn second_file_pair(&self, base_table: usize, race_index: u8) -> Option<(u16, u16)> {
+        const PAIR_TABLE_OFFSET: usize = 10 * 2;
+        let pair = base_table + PAIR_TABLE_OFFSET + race_index as usize * 4;
+        Some((self.read16(pair)?, self.read16(pair + 2)?))
+    }
+
     pub fn base_dance_skill_index(&self, race_index: u8) -> Option<u16> {
         self.read16(self.dance_skill_base + race_index as usize * 2)
     }
@@ -1387,6 +1407,16 @@ mod tests {
         assert_eq!(
             per_race(|r| dll.base_dance_skill_index(r), RACE_RANGE),
             DANCE_SKILL_BY_RACE
+        );
+        assert_eq!(
+            dll.weapon_skill_second_file_bases(1),
+            Some((33483, 33739)),
+            "Hume male second files: waist 1, then any other waist"
+        );
+        assert_eq!(dll.weapon_skill_second_file_bases(8), Some((38091, 38347)));
+        assert_eq!(
+            dll.high_weapon_skill_second_file_bases(1),
+            Some((61467, 61483))
         );
         assert_eq!(
             per_race(|r| dll.base_emote_index(r), RACE_RANGE),

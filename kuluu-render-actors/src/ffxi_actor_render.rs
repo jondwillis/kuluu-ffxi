@@ -415,6 +415,12 @@ pub struct LoadedActor {
     /// resource/InfoSection.kt readMountDefinition).
     cib: Option<Cib>,
 
+    /// The waist byte of the body slot's CIB for an equipped look, before the motion-DAT floor.
+    /// FFXiMain.dll 30261102_0 keeps the body CIB byte at model +0x881 (VA 0x100D0C48), and
+    /// the weapon-skill and Tpc second-file choices read it there. `None` for other looks,
+    /// which keep the primary DAT's own CIB byte.
+    body_waist: Option<u8>,
+
     /// The fixed-ambient rule of the primary model DAT's kind 0x5E chunk
     /// ([`ffxi_dat::fixed_light`]). `None` keeps the area lighting.
     fixed_light: Option<FixedLight>,
@@ -1043,6 +1049,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
         // research/xim resource/InfoSection.kt readMountDefinition); parsing it with the info
         // layout would misread poseType as a scale byte, so mounts carry no CIB.
         cib: None,
+        body_waist: None,
         fixed_light: None,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
@@ -1386,7 +1393,8 @@ pub fn load_pc_with_sub_model(
             .unwrap_or(0)
     };
     let is_shield = cib_byte(sub_weapon, |c| c.is_shield);
-    let waist_type = cib_byte(body, |c| c.body_armour_waist).max(WAIST_TYPE_MIN);
+    let body_waist = cib_byte(body, |c| c.body_armour_waist);
+    let waist_type = body_waist.max(WAIST_TYPE_MIN);
 
     for offset in [
         u32::from(is_shield) + UPPER_BODY_MOTION_OFFSET,
@@ -1593,6 +1601,7 @@ pub fn load_pc_with_sub_model(
         rejected_routines,
         model_dat: model_dat_label(root, skel_file_id),
         cib: race_cib,
+        body_waist: Some(body_waist),
         fixed_light: None,
         weapon_handles,
         engage_routines,
@@ -2273,8 +2282,9 @@ impl FfxiRenderActor {
         self.movement_type
     }
 
-    /// The Cib Info waist byte this model was loaded with (0 when the DAT carries no CIB):
-    /// which of a Tpc motion package's two tag-2 containers the renderer loads.
+    /// The Cib Info waist byte this model was loaded with: the body slot's for an equipped
+    /// look, else the primary DAT's (0 when it carries no CIB). It picks which of a Tpc motion
+    /// package's two tag-2 containers, or of a weapon skill's two second files, loads.
     pub fn body_armour_waist(&self) -> u8 {
         self.body_armour_waist
     }
@@ -3509,7 +3519,10 @@ pub fn make_render_actor(
             .cib
             .map(|c| c.movement_type)
             .unwrap_or(MovementType::Unset),
-        body_armour_waist: loaded.cib.map(|c| c.body_armour_waist).unwrap_or(0),
+        body_armour_waist: loaded
+            .body_waist
+            .or(loaded.cib.map(|c| c.body_armour_waist))
+            .unwrap_or(0),
         current_clip: None,
         locomotion_starts: 0,
         registered_slots: [None; 8],
@@ -3567,6 +3580,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         rejected_routines: Vec::new(),
         model_dat: String::new(),
         cib,
+        body_waist: None,
         fixed_light: None,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
@@ -7998,11 +8012,13 @@ pub fn dispatch_action_overlay(
             }
             Some((mut routine, mut looping)) => {
                 // `calg` and `shlg` author no motion of their own: they name the `lc??` aim or the
-                // `ls??` shot from the ranged model's Info byte (crate::ranged_motion).
+                // `ls??` shot from the ranged model's Info byte (crate::ranged_motion). The song
+                // cast `caso` carries the same stage in song mode and names the instrument's `lc??`.
                 if matches!(
                     action_kind,
                     ffxi_proto::melee::CATEGORY_RANGED_START
                         | ffxi_proto::melee::CATEGORY_RANGED_FINISH
+                        | MAGIC_START_CATEGORY
                 ) {
                     use crate::ranged_motion::{resolve_equipment_routine, EquipmentRoutine};
                     match resolve_equipment_routine(&actor.routines, routine, actor.ranged_info) {
@@ -8661,6 +8677,7 @@ mod actor_texture_tests {
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
             cib: None,
+            body_waist: None,
             fixed_light: None,
             weapon_handles: Vec::new(),
             engage_routines: EngageRoutines::default(),
@@ -9200,6 +9217,7 @@ mod mesh_dedup_tests {
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
             cib: None,
+            body_waist: None,
             fixed_light: None,
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
@@ -14569,14 +14587,15 @@ mod pose_resolution_tests {
     fn push_and_dispatch(world: &mut World, actor_id: u32, kind: u8, animation: Option<u16>) {
         use bevy::ecs::system::RunSystemOnce;
         const CALG: u32 = 0x676C6163;
+        const CASO: u32 = 0x6F736163;
         world
             .resource_mut::<kuluu_render_core::snapshot::EventLog>()
             .push(kuluu_snapshot::ViewerEvent::ActionStarted {
                 actor_id,
-                action_id: if kind == ffxi_proto::melee::CATEGORY_RANGED_START {
-                    CALG
-                } else {
-                    0
+                action_id: match kind {
+                    ffxi_proto::melee::CATEGORY_RANGED_START => CALG,
+                    MAGIC_START_CATEGORY => CASO,
+                    _ => 0,
                 },
                 action_kind: kind,
                 target_id: None,
@@ -14687,6 +14706,36 @@ mod pose_resolution_tests {
         let shot = action(&mut world).expect("the finish shoots");
         assert_eq!(shot.clip_id, DatId::from_str("yu2?"));
         assert!(!shot.held(), "the shot plays once");
+    }
+
+    // A song cast names its motion through the same equipment-motion stage, in song mode: the
+    // instrument's Info byte 1 picks `lc01`, whose clips scale the instrument into view.
+    #[test]
+    fn song_cast_plays_the_instrument_charge_routine() {
+        let skeleton = Skeleton {
+            id: DatId::from_str("test"),
+            joints: Vec::new(),
+            references: Vec::new(),
+            bounding_boxes: Vec::new(),
+            look_at_limits: Vec::new(),
+        };
+        let mut actor = render_actor_for_test(skeleton, vec![Mat4::IDENTITY]);
+        actor.world_id = 7;
+        actor.ranged_info = Some(1);
+        let mut routines = synth_routines(&[(b"caso", b"\0\0\0\0"), (b"lc01", b"sf0?")]);
+        let caso = routines.get_mut(&DatId::from_str("caso")).unwrap();
+        caso.stages[0].stage.kind = StageKind::Unknown;
+        caso.stages[0].stage.raw_type = ffxi_dat::scheduler::EQUIPMENT_CHARGE_OPCODE;
+        caso.stages[0].stage.id = 1u32.to_le_bytes();
+        actor.routines = Arc::new(routines);
+        let (mut world, ent) = ranged_overlay_world(actor);
+
+        push_and_dispatch(&mut world, 7, MAGIC_START_CATEGORY, None);
+        let song = world.get::<FfxiRenderActor>(ent).unwrap().action;
+        assert_eq!(
+            song.expect("the song arms").clip_id,
+            DatId::from_str("sf0?")
+        );
     }
 
     // With the installed Hume data, each ranged weapon draws its weapon only while the aim and the

@@ -13,7 +13,7 @@ pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
         StateQuery::ChatSources => chat_sources_response(None),
         StateQuery::ZoneLod(placement) => zone_lod::response(None, placement),
         StateQuery::ParticleCensus { filter, elements } => {
-            particle_census::response(None, None, filter, elements)
+            particle_census::response(None, None, None, filter, elements)
         }
         StateQuery::DistortionDraws => distortion_draws::response(None),
         StateQuery::EffectDraws => effect_draws::response(None, None),

@@ -126,6 +126,29 @@ fn census_filter_selects_a_directory_or_one_id() {
     assert!(sim.generator_census(Some(*b"none")).is_empty());
 }
 
+// File 4914 `sh00` links `tm01` through sec2 0x3C. The reference census lists `tm01` as its own
+// row, so the linked generator reports its own def id and not its parent's routine origin.
+#[test]
+fn census_lists_an_immediate_linked_generator_under_its_own_id() {
+    let origin = RoutineOrigin {
+        owner: Entity::PLACEHOLDER,
+        gen_id: *b"sh00",
+        routine: *b"main",
+    };
+    let mut parent = live(def(400.0, 50.0, 1), 1.0e9);
+    parent.origin_routine = Some(origin);
+    parent.def_directory = *b"it_p";
+    let mut linked = parent.clone();
+    linked.linked_id = Some(*b"tm01");
+    let sim = ParticleSimulator {
+        generators: vec![parent, linked],
+        ..Default::default()
+    };
+    let ids: Vec<[u8; 4]> = sim.generator_census(None).iter().map(|r| r.id).collect();
+    assert_eq!(ids.len(), 2);
+    assert!(ids.contains(b"sh00") && ids.contains(b"tm01"));
+}
+
 #[test]
 fn census_reports_the_distance_fade_the_draw_applies() {
     let mut d = def(400.0, 50.0, 1);

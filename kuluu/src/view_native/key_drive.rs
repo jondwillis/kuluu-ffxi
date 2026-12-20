@@ -40,7 +40,8 @@
 //!   {"wheel":[0,-1]}         scroll [dx, dy] lines at the current pointer, each within +-20
 //!   {"query":"zone_lod","placement":"_ron_w10_m"} read drawn LOD per zone placement; `placement` optional
 //!   {"query":"particle_census","id":"wata","elements":true} read live particle generators; `id` (generator
-//!     or directory) and `elements` (per-element age and position, newest first) optional
+//!     or directory) and `elements` (per-element age and position, newest first) optional; live
+//!     0x22 haze fields add one `distortion` row per generator
 //!   {"query":"distortion_draws"} read the last screen-space haze draw: per-field displacement in pixels
 //!   {"query":"effect_draws"} list live effect elements: id, class (screen-copy or particle), screen rect, age
 //!   {"query":"sun_screen"} read the sun's screen position (physical pixels), direction and altitude from state
@@ -727,6 +728,7 @@ pub struct HostControlRequests<'w, 's> {
     lock_on: Option<Res<'w, kuluu_render::lock_on::LockOn>>,
     particles: Option<Res<'w, kuluu_render::particle_sim::ParticleSimulator>>,
     distortion: Option<Res<'w, kuluu_render::distortion_pass::DistortionDrawLog>>,
+    live_distortion: Option<Res<'w, kuluu_render::distortion_pass::ActiveDistortion>>,
     frame: Option<Res<'w, bevy::diagnostic::FrameCount>>,
     menu: Option<Res<'w, kuluu_render::hud::menu::DynamicMenu>>,
     unity_info: Option<Res<'w, kuluu_render::hud::unity_info::UnityInfoView>>,
@@ -826,6 +828,7 @@ pub fn key_drive_system(
             let frame = controls.frame.as_deref().map(|f| f.0);
             let _ = reply.send(particle_census::response(
                 controls.particles.as_deref(),
+                controls.live_distortion.as_deref(),
                 frame,
                 filter,
                 elements,

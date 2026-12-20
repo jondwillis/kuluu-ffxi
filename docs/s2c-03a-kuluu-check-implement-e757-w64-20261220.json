@@ -1,0 +1,225 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.66.6",
+  "kuluu-next-f6s0.66.11"
+ ],
+ "actor": "implement-e757-w64",
+ "date": "2026-12-20",
+ "label": "synthetic provider (not LSB-produced behaviour); Kuluu-only check against the stored reference halves",
+ "reference_halves": [
+  "docs/s2c-03a-paired-retrial-survey-131d-w287-20261207.json",
+  "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json",
+  "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json",
+  "docs/sched-0x038-families-survey-131d-w546-20261209.json"
+ ],
+ "identity": "Kuluu branch implement-e757-w64 target/debug/kuluu (--features native-window), --menu-profile baseline, --timing (30 FPS); game 30261102_0",
+ "method": "Local server slot 3 (synthetic_provider local any lock acquire --why inject). Surveythrr id 13 as a headless partner (scripts/headless_partner.py), Kuluu as Surveythrn id 14, both zone 103. Per case: render magic-sched-0x03a-cast with --set 4:u32=13 8:u32=14 12:u16=1025 14:u16=1024 16:u16=fileNum 18:u8=type, !inject through pair_drive chat, particle_census on the key drive every 0.3 s for 6 to 8 s (ids absent from or higher than the pre-inject sample; counts are poll-bound and not scored), motion_trace on ids 13 and 14, sfx from the audio::sfx log. Zone ambient ids (kam*, sb*) and the ambient se2109 are removed.",
+ "rule": "See kuluu-next-f6s0.66.6 notes: type 6 on a skeleton caster loads the per-race weapon-skill file (Hume male n=1: 33228) and the slot-2 file the body CIB waist byte picks; types 6 and 9 suppress flinch stages. Census lists 0x22 distortion fields as kind distortion and immediate-linked generators under their own id.",
+ "results": {
+  "type6_file1": {
+   "runs": 2,
+   "clips": [
+    "13:b000",
+    "13:b001",
+    "13:b002",
+    "13:b020",
+    "13:b021",
+    "13:b022"
+   ],
+   "b020_after_b000_s": [
+    0.6,
+    0.55
+   ],
+   "sfx": [
+    "5010",
+    "18050",
+    "18051"
+   ],
+   "census": [
+    "g000",
+    "g001",
+    "g002",
+    "g003",
+    "g010",
+    "g011",
+    "g012",
+    "g013",
+    "g018",
+    "g019",
+    "ge10",
+    "ge11",
+    "ge12",
+    "ge13",
+    "ge14",
+    "ge15",
+    "ge16",
+    "ge17"
+   ],
+   "verdict": "clips and sounds match the reference (b000/b001/b002 then b020/b021/b022 +0.55 s; se5010 then se18050 and se18051). Census matches except g004 and ge1s: g004 links mesh hit2, which Kuluu resolves in no tier (DAT 0 holds only a hit2 sprite sheet); ge1s is a sound generator, which the Kuluu census does not list."
+  },
+  "type9_file1": {
+   "runs": 2,
+   "clips": [
+    "13:wz20"
+   ],
+   "census": [
+    "bf00",
+    "ht00",
+    "k200",
+    "k201",
+    "km02",
+    "km03",
+    "kn00",
+    "kp00",
+    "rn00",
+    "vib0"
+   ],
+   "verdict": "wz20 on 13 only; no dfm1 on target 14 (matches)."
+  },
+  "type1_file2": {
+   "census": [
+    "kr00",
+    "kr01",
+    "nr00",
+    "nr01",
+    "rn00",
+    "sh00",
+    "tm00",
+    "tm01"
+   ],
+   "verdict": "tm01 present as its own row (sh00 7, tm01 3); matches the reference id set."
+  },
+  "type0_file100": {
+   "census": [
+    "g000",
+    "g001",
+    "g002",
+    "g003",
+    "g004",
+    "g005 (distortion)",
+    "g006",
+    "ge40",
+    "ge41",
+    "ge42",
+    "ge43",
+    "ufs2"
+   ],
+   "verdict": "g005 present (distortion row); matches."
+  },
+  "type0_file500": {
+   "census": [
+    "ds00 (distortion)",
+    "ge40",
+    "ge41",
+    "ge42",
+    "ge43",
+    "km00",
+    "rn00",
+    "sd00",
+    "sr00",
+    "uz00",
+    "uz01"
+   ],
+   "verdict": "ds00 present (distortion row); matches."
+  },
+  "type0_file99": {
+   "census": [
+    "ds00 (distortion)",
+    "fg00",
+    "fr00",
+    "fs00",
+    "fs01",
+    "ge40",
+    "ge41",
+    "ge42",
+    "ge43",
+    "go02",
+    "kr00",
+    "ni00",
+    "ni20",
+    "nr00",
+    "nr01",
+    "nr02",
+    "pk00",
+    "rg00",
+    "ri00",
+    "ri04",
+    "ri20",
+    "rn00",
+    "sh00",
+    "sr00",
+    "sr01",
+    "ums3"
+   ],
+   "verdict": "ds00 present; matches."
+  },
+  "type0_file499": {
+   "census": [
+    "dis0 (distortion)",
+    "ge40",
+    "ge41",
+    "ge42",
+    "ge43",
+    "po00",
+    "po01",
+    "une0",
+    "une1",
+    "wa00",
+    "wa02",
+    "wa03"
+   ],
+   "verdict": "dis0 present; matches."
+  },
+  "type0_file501": {
+   "census": [
+    "ds00 (distortion)",
+    "ge40",
+    "ge41",
+    "ge42",
+    "ge43",
+    "mr00",
+    "mr01",
+    "mr02",
+    "mr03",
+    "pp00",
+    "sd00",
+    "uz00"
+   ],
+   "verdict": "ds00 present; matches."
+  },
+  "type0_file200": {
+   "census": [
+    "bom0",
+    "bom1",
+    "cyu0",
+    "cyu1",
+    "cyu2",
+    "dis1 (distortion)",
+    "ge30",
+    "ge31",
+    "ge32",
+    "ge33",
+    "ge34",
+    "hit0",
+    "hit1",
+    "nmw0",
+    "nmw1",
+    "nmw2",
+    "pou0",
+    "pou1",
+    "pou2",
+    "pou4",
+    "tam0",
+    "tam1",
+    "tam2",
+    "tam3",
+    "vib0"
+   ],
+   "verdict": "dis1 and pou4 present; matches."
+  }
+ },
+ "not_checked": [
+  "0x038 keys sdep and spop (ds00 on a PC): not run in this check",
+  "type 6 g004 (hit2 mesh unresolved) and ge1s (sound generator not in the Kuluu census)"
+ ]
+}

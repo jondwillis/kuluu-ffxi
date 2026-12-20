@@ -179,3 +179,69 @@ fn the_blizzaga_ring_ge34_reads_its_ring_setup_from_the_dat() {
     assert_eq!(ring.segments, GE34.segments);
     assert_eq!(ring.radius_count, GE34.radius_count);
 }
+
+// The Cure ring elements care/prn0 and prn1 are plain rings (no distortion bit). Their per-radius
+// colours are the violet of the reference haze: the middle radius is the brightest band. Skips
+// without a retail install.
+#[test]
+fn the_cure_rings_prn0_and_prn1_read_violet_ring_colours_from_the_dat() {
+    const CURE_EFFECT_FILE: u32 = 0xAF0 + 1;
+    let Some(bytes) = zone_bytes(CURE_EFFECT_FILE) else {
+        eprintln!("skipping: no retail DAT root (set FFXI_DAT_PATH)");
+        return;
+    };
+    let mut directory = [0u8; 4];
+    let mut found = Vec::new();
+    for chunk in ffxi_dat::chunk::walk(&bytes).flatten() {
+        match ffxi_dat::ChunkKind::from_u8(chunk.kind) {
+            Some(ffxi_dat::ChunkKind::Rmp) => directory = chunk.name,
+            Some(ffxi_dat::ChunkKind::Generator)
+                if &directory == b"care" && matches!(&chunk.name, b"prn0" | b"prn1") =>
+            {
+                found.extend(
+                    ParticleGeneratorDef::parse_detailed(chunk.data, &mut |_, _, _, _, _| {})
+                        .ok()
+                        .flatten(),
+                );
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(found.len(), 2, "care declares prn0 and prn1");
+    for def in found {
+        assert_eq!(
+            def.mesh_kind,
+            ffxi_dat::particle_gen::ParticleMeshKind::RingMesh
+        );
+        assert!(!def.distortion_model);
+        let ring = def.ring.expect("the care rings carry op 0x3A");
+        assert_eq!(ring.segments, 8);
+        assert_eq!(ring.radius_count, 3);
+        assert!((ring.radii[1] - 3.8).abs() < 1e-3 && (ring.radii[2] - 6.4).abs() < 1e-3);
+        // Violet: blue above red above green at the bright middle radius.
+        let [r, g, b, a] = ring.colors[1];
+        assert!(b > r && r > g && a > 0, "{:?}", ring.colors[1]);
+        let t = ring::ring_template(&ring);
+        assert_eq!(t.indices.len(), 2 * 8 * 6, "two bands of eight quads");
+        assert!(t.colors.iter().any(|c| c.z > c.x && c.x > c.y));
+    }
+}
+
+// A plain ring element resolves to its ring triangles; only a ring with no setup stays empty.
+#[test]
+fn a_plain_ring_element_resolves_to_ring_geometry() {
+    let mut d = def(f32::INFINITY, ROUTINE_FPS, 0);
+    d.mesh_kind = ffxi_dat::particle_gen::ParticleMeshKind::RingMesh;
+    d.distortion_model = false;
+    let mut images = Assets::<Image>::default();
+    let assets = ActionAssets::default();
+    d.ring = Some(GE34);
+    let (template, _, tex) =
+        resolve_mesh(&assets, None, [0; 4], &d, &mut images, false).expect("ring resolves");
+    assert!(tex.is_none());
+    assert_eq!(template.indices.len(), 2 * 12 * 6);
+    d.ring = None;
+    let (template, _, _) =
+        resolve_mesh(&assets, None, [0; 4], &d, &mut images, false).expect("ring resolves");
+    assert!(template.indices.is_empty());
+}

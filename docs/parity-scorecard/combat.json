@@ -1672,11 +1672,10 @@
   {
    "family": "combat",
    "scenario": "Bard song: instrument shown in hand during the song (0x75 duration-0 show slot 2, Cornette)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.39",
    "evidence": "docs/solo-field-render-paired-observations-20261202.json case E_weapon_part_hide_0x75 (survey-485f-w51, 2026-12-02); docs/combat-weapon-hide-kuluu-check-w54-20261220.json bard_instrument",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the Cornette raised to the mouth during Valor Minuet. 2026-12-20 recheck (implement-3471-w54, docs/combat-weapon-hide-kuluu-check-w54-20261220.json bard_instrument): with a Cornette equipped in the range slot, sheathed, Kuluu plays the song arms with no instrument drawn. Cause unproven: no part drawn for a range-slot instrument, or the 0x75 slot 2 show does not reach it.",
+   "reason": "2026-12-20 implement-3471-w56: the song cast's 0x76 equipment-motion stage now resolves to the instrument's lc01 routine (commit 93f414dd1). Kuluu-only check, shared server, Surveythrn BRD99 Cornette in the range slot, sheathed Valor Minuet: the Cornette is drawn raised to the mouth from the cast start for the whole song, 3 bursts (17-19 fps, host loaded). Back view only; the camera request timed out, so no front view, and fps was under 25.",
    "identity": "november"
   },
   {

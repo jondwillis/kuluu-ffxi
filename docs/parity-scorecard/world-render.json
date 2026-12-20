@@ -424,12 +424,12 @@
   {
    "family": "world-render",
    "scenario": "Spell casting animation and aura: white magic (Cure)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.37",
-   "evidence": "docs/effects-particle-wata-census-implement-ad37-w75-20261217.json legs.W2_cure_kr10; docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure.png, artifacts/survey-485f/w50/pairs/E_cure_osc.png ; build/implement-3471-w42 (cure3, fl, turn bursts; Kuluu debug build at main 149ef5c94 + merge, shared server, zone 102 (395,41,272), Surveynat, agent cast_magic, 15-20 fps)",
+   "evidence": "docs/effects-particle-wata-census-implement-ad37-w75-20261217.json legs.W2_cure_kr10; docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure.png, artifacts/survey-485f/w50/pairs/E_cure_osc.png ; build/implement-3471-w42 (cure3, fl, turn bursts; Kuluu debug build at main 149ef5c94 + merge, shared server, zone 102 (395,41,272), Surveynat, agent cast_magic, 15-20 fps) ; Kuluu check implement-3471-w60 (kuluu-next-dwfc.4.37, commit 821b41d67): artifacts/dwfc437-cure-haze-w60/k_2.8..k_4.4.png (Surveyfivn RDM99 at La Theine 383,41.7,272, shared server, --timing 30 fps) beside artifacts/dwfc437-cure-haze-w58/ref_4.8/5.4/6.0.png: soft violet disc about 2 m across around the caster, additive over the body, gone about 1.2 s after the peak. Kuluu timeline starts about 1.7 s earlier from the chat send than the reference probe.",
    "identity": "november",
-   "reason": "Re-checked after the sway fix (d34785419): Kuluu bubbles and small sparkles stay above the right shoulder; the reference arcs around the body from hand height with large stars. Re-trial requested by the earlier row. Cure bubbles orbit at a smaller radius near hand height with small dim sparkles; the reference arcs wide and rises above the head with large stars. The violet haze is faint grey in Kuluu. Earlier: matched (kuluu-next-ptu4). Re-trial implement-3471-w42 2026-12-20 after 149ef5c94: bubble arcs, heights and sparkles now match; the violet haze after the pillar stage (reference f030-f036) is still absent in Kuluu, so the row stays different (haze colour/emphasis, dwfc.4.7 row).",
-   "reason_class": "needs-fix"
+   "reason": "Matched 2026-12-20 implement-3471-w60 after 821b41d67: plain ring elements (care prn0/prn1) now draw their ring geometry through the untextured stage table; the violet haze appears around the caster and fades as in the reference. Re-checked after the sway fix (d34785419): Kuluu bubbles and small sparkles stay above the right shoulder; the reference arcs around the body from hand height with large stars. Re-trial requested by the earlier row. Cure bubbles orbit at a smaller radius near hand height with small dim sparkles; the reference arcs wide and rises above the head with large stars. The violet haze is faint grey in Kuluu. Earlier: matched (kuluu-next-ptu4). Re-trial implement-3471-w42 2026-12-20 after 149ef5c94: bubble arcs, heights and sparkles now match; the violet haze after the pillar stage (reference f030-f036) is still absent in Kuluu, so the row stays different (haze colour/emphasis, dwfc.4.7 row).",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -1122,11 +1122,11 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Cure violet haze colour and emphasis",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.37",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_cure_violet_haze; artifacts/survey-485f/w50/pairs/E_cure.png ; build/implement-3471-w42 (cure3, fl, turn bursts; Kuluu debug build at main 149ef5c94 + merge, shared server, zone 102 (395,41,272), Surveynat, agent cast_magic, 15-20 fps)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a strong violet haze with large stars; Kuluu draws a faint grey haze. The generator op that owns the colour is not attributed yet. Re-trial implement-3471-w42 2026-12-20 on the merged build: still no violet haze behind the caster in Kuluu after the pillar stage, only a blue streak phase and sparkles; row stays different.",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_cure_violet_haze; artifacts/survey-485f/w50/pairs/E_cure.png ; build/implement-3471-w42 (cure3, fl, turn bursts; Kuluu debug build at main 149ef5c94 + merge, shared server, zone 102 (395,41,272), Surveynat, agent cast_magic, 15-20 fps) ; Kuluu check implement-3471-w60 (kuluu-next-dwfc.4.37, commit 821b41d67): artifacts/dwfc437-cure-haze-w60/k_2.8..k_4.4.png (Surveyfivn RDM99 at La Theine 383,41.7,272, shared server, --timing 30 fps) beside artifacts/dwfc437-cure-haze-w58/ref_4.8/5.4/6.0.png: soft violet disc about 2 m across around the caster, additive over the body, gone about 1.2 s after the peak. Kuluu timeline starts about 1.7 s earlier from the chat send than the reference probe.",
+   "reason_class": null,
+   "reason": "Matched 2026-12-20 implement-3471-w60 after 821b41d67: plain ring elements (care prn0/prn1) now draw their ring geometry through the untextured stage table; the violet haze appears around the caster and fades as in the reference. Reference draws a strong violet haze with large stars; Kuluu draws a faint grey haze. The generator op that owns the colour is not attributed yet. Re-trial implement-3471-w42 2026-12-20 on the merged build: still no violet haze behind the caster in Kuluu after the pillar stage, only a blue streak phase and sparkles; row stays different.",
    "identity": "november"
   },
   {
@@ -7016,9 +7016,11 @@
    "scenario": "Monster family corse (Abyssea - Tahrongi Wiederganger 16961847): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
-   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, synmob stand-ins): body fade and removal at 16.8 s now match the reference (gone by 18 s). The yellow-green cast pillar at 1 to 3 s, which the reference does not draw, was not rechecked.",
-   "reason_class": "undecided",
-   "needs": []
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, synmob stand-ins): body fade and removal at 16.8 s now match the reference (gone by 18 s). The yellow-green cast pillar at 1 to 3 s, which the reference does not draw, was not rechecked. implement-e757 2026-12-20: the pillar is needs-fix until a Kuluu re-capture shows it gone (kuluu-next-w7r7.100).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.100"
+   ]
   },
   {
    "family": "world-render",
@@ -11013,22 +11015,20 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A type 6, fileNum 1) plays the same caster clips (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.6",
-   "evidence": "docs/s2c-03a-paired-retrial-survey-131d-w287-20261207.json; ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-06 22:18 (after 5ac66c204), --menu-profile baseline; local server slot 3 (synthetic provider, not LSB-produced behaviour); chars Surveythrr id 13 / Surveythrn id 14 in zone 103; motion_trace ids 13,14; survey-131d-w287 2026-12-07",
-   "reason": "Reference caster plays b000/b001/b002 then b020/b021/b022; Kuluu plays pp30 then pp40.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/s2c-03a-kuluu-check-implement-e757-w64-20261220.json; Kuluu branch implement-e757-w64 target/debug/kuluu, --menu-profile baseline, --timing; local server slot 3 (synthetic provider, not LSB-produced behaviour); Surveythrr id 13 (headless partner) / Surveythrn id 14 in zone 103; compared with the stored reference halves; implement-e757-w64 2026-12-20",
+   "reason": "Both play b000/b001/b002 then b020/b021/b022 about 0.55 s later (Kuluu 2 of 2).",
+   "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A type 9, fileNum 1) plays no target clip (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.6",
-   "evidence": "docs/s2c-03a-paired-retrial-survey-131d-w287-20261207.json; ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-06 22:18 (after 5ac66c204), --menu-profile baseline; local server slot 3 (synthetic provider, not LSB-produced behaviour); chars Surveythrr id 13 / Surveythrn id 14 in zone 103; motion_trace ids 13,14; survey-131d-w287 2026-12-07",
-   "reason": "Both play wz20 on the caster; Kuluu also plays dfm1 on the target, the reference does not.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/s2c-03a-kuluu-check-implement-e757-w64-20261220.json; Kuluu branch implement-e757-w64 target/debug/kuluu, --menu-profile baseline, --timing; local server slot 3 (synthetic provider, not LSB-produced behaviour); Surveythrr id 13 (headless partner) / Surveythrn id 14 in zone 103; compared with the stored reference halves; implement-e757-w64 2026-12-20",
+   "reason": "Both play wz20 on the caster and no clip on the target (Kuluu 2 of 2).",
+   "identity": "november"
   },
   {
    "family": "world-render",

@@ -262,6 +262,12 @@ pub struct ActiveScheduler {
     /// You -> you ON, and removed `hov1` under the same row.
     relation_exempt: bool,
 
+    /// True when the routine runs under an action request whose reaction level is 0: s2c 0x03A
+    /// types 6 and 9 build one with no result. Its flinch stages then play no clip.
+    /// FFXiMain.dll 30261102_0 reads the level from the request in the 0x21 and 0x25 handlers
+    /// (VA 0x1005A6B6, 0x1005A706), and its pose player (VA 0x100CDD60) returns for level 0.
+    flinch_suppressed: bool,
+
     /// The asset set of the effect DAT this routine came from. Stage consumers resolve against
     /// it before the entity's [`ActionAssets`], which keeps only its first writer: a Cure that
     /// starts while a Stone routine still runs must find its sounds in the Cure DAT.
@@ -317,6 +323,7 @@ impl ActiveScheduler {
             fitted_motion: false,
             speed: 1.0,
             relation_exempt: false,
+            flinch_suppressed: false,
             assets: None,
             loop_start: None,
         }
@@ -391,6 +398,7 @@ impl ActiveScheduler {
             fitted_motion: false,
             speed: 1.0,
             relation_exempt: false,
+            flinch_suppressed: false,
             assets: None,
             loop_start: None,
         })
@@ -424,6 +432,7 @@ impl ActiveScheduler {
             fitted_motion: false,
             speed: 1.0,
             relation_exempt: false,
+            flinch_suppressed: false,
             assets: None,
             loop_start: None,
         })
@@ -485,6 +494,12 @@ impl ActiveScheduler {
     /// Marks the routine as started by s2c 0x038, so the Effects relation rows leave it alone.
     pub fn relation_exempt(mut self, exempt: bool) -> Self {
         self.relation_exempt = exempt;
+        self
+    }
+
+    /// Marks the routine as one whose flinch stages play no clip (see `flinch_suppressed`).
+    pub fn without_flinch(mut self) -> Self {
+        self.flinch_suppressed = true;
         self
     }
 
@@ -775,6 +790,13 @@ impl ActiveSchedulers {
     pub fn drop_event_routines(&mut self) -> bool {
         self.routines.retain(|r| r.cutscene_motion_actor.is_none());
         self.routines.is_empty()
+    }
+
+    /// Whether routine instance `instance` plays no flinch clip.
+    pub fn routine_flinch_suppressed(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.flinch_suppressed)
     }
 
     /// Whether routine instance `instance` is exempt from the Effects relation rows.

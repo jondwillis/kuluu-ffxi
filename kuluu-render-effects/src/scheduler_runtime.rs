@@ -395,12 +395,13 @@ enum PendingActionDispatch {
         /// ([`ActiveScheduler::fitting_motion_loops`]). True for emotes.
         fit_motion: bool,
     },
-    /// A Tpc routine (the LOADEXTSCHEDULER cue, ffxi-event/src/cue.rs): the routine's
-    /// schedulers live in container A (the pending vec's file id); container B's clips join
-    /// A's assets before the routine queues so its Motion stages can resolve the waist clip -
-    /// the merge happens up front because the entity's ActionAssets is first-writer-wins, so a
-    /// second DAT could not attach separately (A's clips keep any name B also ships). `b`
-    /// is None when the actor's CIB waist byte loads A only.
+    /// A routine whose schedulers live in container A (the pending vec's file id) and whose
+    /// clips may also come from container B: a Tpc routine (the LOADEXTSCHEDULER cue,
+    /// ffxi-event/src/cue.rs), or an s2c 0x03A type 6 or 9 cast. B's clips join A's assets
+    /// before the routine queues so its Motion stages can resolve the waist clip - the merge
+    /// happens up front because the entity's ActionAssets is first-writer-wins, so a second DAT
+    /// could not attach separately (A's clips keep any name B also ships). `b` is None when
+    /// the actor's CIB waist byte loads A only.
     TpcRoutine {
         actor_id: u32,
         target_id: u32,
@@ -409,6 +410,8 @@ enum PendingActionDispatch {
         duration: u16,
         /// The cue's wire actor; the miss paths report it done.
         cutscene_actor: Option<kuluu_snapshot::CutsceneActor>,
+        /// False when the routine's flinch stages play no clip (an s2c 0x03A action request).
+        flinch: bool,
     },
 }
 
@@ -1364,6 +1367,7 @@ pub fn poll_action_dat_tasks(
                 routine,
                 duration,
                 cutscene_actor,
+                flinch,
                 ..
             } => {
                 let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
@@ -1445,6 +1449,9 @@ pub fn poll_action_dat_tasks(
                         .retain(|t| t.stage.kind != StageKind::CameraRoute);
                 }
                 active.cutscene_motion_actor = cutscene_actor;
+                if !flinch {
+                    active = active.without_flinch();
+                }
                 if !active.stages.is_empty() {
                     queue_routine_on_actor_assets(
                         &assets,
@@ -1696,6 +1703,17 @@ pub fn dispatch_flinch_stages(
             _ => continue,
         };
         let Some(host) = host else { continue };
+        // The flinch level comes from the routine's action request. A request with level 0
+        // plays nothing; the defend poses do not read the level.
+        if matches!(
+            stage.kind,
+            StageKind::FlinchOnCaster | StageKind::FlinchOnTarget
+        ) && q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.routine_flinch_suppressed(ev.identity.routine_instance))
+        {
+            continue;
+        }
         // retail skips the flinch when the model is animation-locked or not currentlyIdle
         // (research/xim EffectRoutineInterpolatedEffects.kt) - a swing/cast/death clip owns the
         // pose then, and overwriting it would fight the lock.
@@ -2902,6 +2920,7 @@ pub fn dispatch_cutscene_motion(
                                 routine: key,
                                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                                 cutscene_actor: Some(actor),
+                                flinch: true,
                             },
                         );
                     }
