@@ -3,12 +3,11 @@
   {
    "family": "party",
    "scenario": "Level Sync restriction and wear-off line colors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.19",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/wr01.png",
+   "evidence": "artifacts/levelsync-0x8c19/e1_ref.png, artifacts/levelsync-0x8c19/e1_kuluu.png, artifacts/levelsync-0x8c19/s1_ref.png, artifacts/levelsync-0x8c19/s1_kuluu.png (paired live Level Sync 2026-12-20, implement-3471-w102, commit dea38744e)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Same text; reference draws the restriction lines yellow and the wear-off line white, Kuluu the reverse. The deactivation warning remains yellow in both. Re-trial 2026-12-20: not reproduced live. The shared server has no !setplayerlevel and no addStatusEffectEx, and the Level Sync lines are not in the session log-mode table (battle_log_mode.rs maps only 314, 107, 477, 371); the live leg needs a party Level Sync."
+   "reason": "Paired live trial. Restriction message 238: all three lines mode 121 cream in both (pixel mean (254,254,~219) reference, (244,244,~210) Kuluu); the earlier 'lines 2-3 white' reading was wrong. Deactivation message 553: both rows mode 122 yellow (blue channel 113 reference, 111 Kuluu) after the fix; before it Kuluu drew the battle yellow (244,244,53). Wear-off message 206: mode 191 white in both."
   },
   {
    "family": "party",
