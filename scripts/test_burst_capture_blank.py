@@ -24,6 +24,11 @@ class CaptureExitTest(unittest.TestCase):
         P.returncode = 0
         burst_capture.check_capture_exit(P())
 
+    def test_kuluu_window_only_warns_when_keydrive_records_it(self):
+        self.assertEqual(burst_capture.capture_blank_flags("kul", 5555), ["--allow-blank-for", "kul"])
+        self.assertEqual(burst_capture.capture_blank_flags("kul", None), [])
+        self.assertEqual(burst_capture.capture_blank_flags(None, 5555), [])
+
 
 if __name__ == "__main__":
     unittest.main()

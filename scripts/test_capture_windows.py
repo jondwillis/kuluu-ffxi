@@ -152,6 +152,10 @@ class ExitCodeTest(unittest.TestCase):
         self.assertEqual(self.run_main(["--allow-blank"], (["w1: blank"], [])), 0)
         self.assertEqual(self.run_main([], ([], ["w1: identical"])), 0)
 
+    def test_allow_blank_for_covers_only_the_named_label(self):
+        self.assertEqual(self.run_main(["--allow-blank-for", "w1"], (["w1: blank"], [])), 0)
+        self.assertEqual(self.run_main(["--allow-blank-for", "other"], (["w1: blank"], [])), 4)
+
 
 if __name__ == "__main__":
     unittest.main()
