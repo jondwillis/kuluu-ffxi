@@ -1101,6 +1101,8 @@ pub struct EventVm {
     /// forecast DATs and shares one copy across every VM it drives; `None` in a
     /// host that never injects it, where 0x72 advances without writing.
     weather_forecast: Option<Arc<ffxi_dat::weather::WeatherForecast>>,
+    /// This task's accepted GETWEATHER request, consumed by its own next read.
+    forecast: ForecastResource,
     /// The client game clock 0x83 reads. `None` in a host that never syncs
     /// it, where 0x83 advances without writing.
     game_clock: Option<ClientGameClock>,
@@ -1147,7 +1149,6 @@ struct EventSignals {
     delivery_readiness: DeliveryReadiness,
     message_open: u8,
     send_tag_pending: bool,
-    forecast: ForecastResource,
     /// One enable state for all actor tasks. Kuluu completes setup when the VM starts.
     cancel_enable: CancelEnable,
     /// The current 16-bit event key that 0x52 case 2 must match.
@@ -1217,7 +1218,6 @@ impl Default for EventSignals {
             delivery_readiness: DeliveryReadiness::default(),
             message_open: 0,
             send_tag_pending: false,
-            forecast: ForecastResource::default(),
             cancel_enable: CancelEnable::started(),
             event_key: 0,
             server_cancel: ServerCancel::default(),
@@ -1239,16 +1239,16 @@ impl Default for EventSignals {
     }
 }
 
-// The resident cache outlives requests; only this event-wide state owns a consumable result.
+// The resident cache outlives requests; each task owns its own consumable result.
 #[derive(Default)]
 enum ForecastResource {
+    /// No request is outstanding: a read has nothing to consume.
     #[default]
-    Pending,
+    Unavailable,
     Ready {
         forecast: Arc<ffxi_dat::weather::WeatherForecast>,
         bank: ffxi_dat::weather::ForecastBank,
     },
-    Unavailable,
 }
 
 /// Whole sixtieths of a second the host published for the last update, with its
@@ -1530,6 +1530,7 @@ impl EventVm {
             parked_on_action_hold: false,
             parked_on_move_hold: false,
             weather_forecast: None,
+            forecast: ForecastResource::default(),
             game_clock: None,
             player_race: None,
             event_data_entry_67: None,
@@ -1768,8 +1769,8 @@ impl EventVm {
             let mut signals = self.event_signals.lock().unwrap();
             signals.completion.request(true);
             signals.completion.phase = CompletionPhase::Running;
-            signals.forecast = ForecastResource::Unavailable;
         }
+        self.forecast = ForecastResource::Unavailable;
         self.finished = true;
         self.pending_ack = None;
         self.scene_actions.clear();
@@ -2716,10 +2717,17 @@ impl EventVm {
     pub fn acknowledge_completion(&mut self) -> bool {
         let mut signals = self.event_signals.lock().unwrap();
         let acknowledged = signals.completion.acknowledge();
+        drop(signals);
         if acknowledged {
-            signals.forecast = ForecastResource::Unavailable;
+            self.release_forecast_results();
         }
         acknowledged
+    }
+
+    /// Release this task's and every child task's owned forecast result once.
+    fn release_forecast_results(&mut self) {
+        self.forecast = ForecastResource::Unavailable;
+        self.for_each_child_vm(&mut |child| child.release_forecast_results());
     }
 
     fn completion_pending(&self) -> bool {
@@ -2846,8 +2854,8 @@ impl EventVm {
             };
         }
         if owner && !aborted && self.completion_result().is_some() {
-            let mut signals = self.event_signals.lock().unwrap();
-            signals.forecast = ForecastResource::Unavailable;
+            self.release_forecast_results();
+            let signals = self.event_signals.lock().unwrap();
             result = if signals.completion.cancelled {
                 StepResult::Cancelled
             } else {
@@ -3701,21 +3709,13 @@ impl EventVm {
                                     })
                             });
                             self.exec_pointer += if result.is_some() { 4 } else { 10 };
-                            self.event_signals.lock().unwrap().forecast =
-                                result.unwrap_or(ForecastResource::Unavailable);
+                            self.forecast = result.unwrap_or(ForecastResource::Unavailable);
                         }
                         0x01 => {
-                            let resource = {
-                                let mut signals = self.event_signals.lock().unwrap();
-                                if matches!(signals.forecast, ForecastResource::Pending) {
-                                    self.update_yielded = true;
-                                    return StepResult::Waiting;
-                                }
-                                std::mem::replace(
-                                    &mut signals.forecast,
-                                    ForecastResource::Unavailable,
-                                )
-                            };
+                            let resource = std::mem::replace(
+                                &mut self.forecast,
+                                ForecastResource::Unavailable,
+                            );
                             if let ForecastResource::Ready { forecast, bank } = resource {
                                 let region = u32::try_from(self.getworkofs(2, 0)).ok();
                                 let day = u32::try_from(self.getworkofs(4, 0)).ok();
