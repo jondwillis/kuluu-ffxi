@@ -1446,6 +1446,9 @@ fn record_name_miss(
 /// 191, empty sender) in docs/event-overlap-live-observations.json.
 const EVENT_OVERLAP_WARNING: &str = "Another event was called while current event was running.";
 
+/// Retail chat mode of the overlap warning; it draws white like event dialogue.
+const EVENT_OVERLAP_LOG_MODE: u8 = 191;
+
 /// Route a server-initiated event into the event VM: display it when the VM
 /// can drive it (EVENT_END goes out when the script ends), auto-release it
 /// otherwise so the char never sticks server-side InEvent (which rejects
@@ -1495,7 +1498,9 @@ async fn begin_server_event(
         let _ = event_tx.send(AgentEvent::ChatLine {
             line: ChatLine {
                 spans: Vec::new(),
-                channel: ChatChannel::Other,
+                channel: ChatChannel::GameMessage {
+                    log_mode: Some(EVENT_OVERLAP_LOG_MODE),
+                },
                 sender: String::new(),
                 text: EVENT_OVERLAP_WARNING.into(),
                 server_ts: 0,

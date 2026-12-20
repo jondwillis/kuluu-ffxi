@@ -1585,14 +1585,20 @@ const OVERLAP_WARNING_TEXT: &str = "Another event was called while current event
 
 /// Pop the one local warning a rejected overlap publishes. The exact shape is
 /// the live-observed contract in docs/event-overlap-live-observations.json
-/// (`observable_warning_contract`): chat mode 191 maps to the catch-all
-/// channel, with no sender, no server timestamp, and no spans.
+/// (`observable_warning_contract`): a game message in chat mode 191,
+/// with no sender, no server timestamp, and no spans.
 fn take_overlap_warning(host: &mut Host, context: &str) -> ChatLine {
     let line = match host.receiver.try_recv() {
         Ok(AgentEvent::ChatLine { line }) => line,
         other => panic!("{context}: expected one overlap warning, got {other:?}"),
     };
-    assert_eq!(line.channel, ChatChannel::Other, "{context}");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(191)
+        },
+        "{context}"
+    );
     assert_eq!(line.sender, "", "{context}");
     assert_eq!(line.text, OVERLAP_WARNING_TEXT, "{context}");
     assert_eq!(line.server_ts, 0, "{context}");

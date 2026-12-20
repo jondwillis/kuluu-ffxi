@@ -4360,6 +4360,13 @@ mod tests {
             log_mode: Some(209),
         };
         assert_eq!(channel_color(greeting), Color::WHITE);
+        // The event overlap warning (mode 191) draws white like event dialogue.
+        assert_eq!(
+            channel_color(ChatChannel::GameMessage {
+                log_mode: Some(191)
+            }),
+            Color::WHITE
+        );
         assert_eq!(channel_color(time_left), SERVER_MESSAGE_TEXT_COLOR);
         assert_eq!(channel_color(faint), FAINT_GAME_MESSAGE_COLOR);
         assert_eq!(channel_color(refusal), REFUSAL_MESSAGE_COLOR);
