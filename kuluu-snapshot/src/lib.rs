@@ -3590,6 +3590,10 @@ pub struct DialogState {
     /// The session counts it down and advances exactly like a key press.
     #[serde(default)]
     pub auto_advance: Option<u8>,
+    /// Where the event line asks to be drawn, from its entry's `0x02`/`0x03`
+    /// codes; `None` keeps the default narration position.
+    #[serde(default)]
+    pub placement: Option<DialogPlacement>,
     /// Row an event selection opens on, from the script's QUERY instruction.
     /// `None` for frames no event script authored; those keep the client's
     /// remembered row.
@@ -3629,6 +3633,13 @@ pub struct DialogState {
     /// row. Zero for frames no event script authored.
     #[serde(default)]
     pub query_serial: u32,
+}
+
+/// A text position in pixels of the reference's 720-line frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DialogPlacement {
+    pub x: u16,
+    pub y: u16,
 }
 
 /// A run of a choice row drawn in a text colour other than the default.

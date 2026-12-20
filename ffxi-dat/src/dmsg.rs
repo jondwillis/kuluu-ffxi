@@ -31,6 +31,8 @@ const MAGIC_BASE: u32 = 0x1000_0000;
 /// (research/cexi-docs/dialog/format.md, set_x row.)
 const CC_SET_X: u8 = 0x02;
 /// Text Y position — see [`CC_SET_X`]; the narration lines' `set_y(340)`.
+/// The reference stores it and draws the line frameless at the stored X,Y
+/// (docs/event-hud-hide-triggers-paired-20261215.json, case D5).
 const CC_SET_Y: u8 = 0x03;
 pub(crate) const CC_NEWLINE: u8 = 0x07;
 const CC_PLAYER_NAME: u8 = 0x08;
@@ -363,6 +365,16 @@ impl DialogPrompt {
 /// The `{Name}` text the decoder emits for a plain control code — the single
 /// place the plain-marker wrapping is spelled, shared by the decoder and the
 /// render layer that substitutes `{PlayerName}` / `{SpeakerName}`.
+/// Where an entry places its text: the operands of its `0x02` (X) and `0x03`
+/// (Y) codes, in pixels of the reference's 720-line frame. The nation
+/// opening narrations carry them, for example San d'Oria (80, 340) and
+/// Windurst (86, 80), (100, 340) and (135, 180).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TextPlacement {
+    pub x: u16,
+    pub y: u16,
+}
+
 pub fn plain_marker(name: &str) -> String {
     format!("{{{name}}}")
 }
@@ -776,7 +788,13 @@ impl StringDat {
     /// The chat-log message type entry `index` selects for its line, when it
     /// carries one.
     pub fn log_mode(&self, index: usize) -> Option<u8> {
-        decode_dialog_entry(self.entries.get(index)?).1
+        decode_dialog_entry(self.entries.get(index)?).log_mode
+    }
+
+    /// The text placement entry `index` sets, when it carries a `0x03` code.
+    /// An X with no `0x02` before it is 0.
+    pub fn placement(&self, index: usize) -> Option<TextPlacement> {
+        decode_dialog_entry(self.entries.get(index)?).placement
     }
 
     /// Which message parameters entry `index` substitutes, as a bitmask over
@@ -1009,18 +1027,38 @@ pub(crate) fn sjis_pair(lead: u8, trail: Option<u8>) -> Option<char> {
 /// Decode an XOR-decoded dialog entry. Control codes per POLUtils
 /// `Things/DialogTableEntry.cs`; the parameterized ones consume a following byte.
 fn decode_dialog_text(bytes: &[u8]) -> String {
-    decode_dialog_entry(bytes).0
+    decode_dialog_entry(bytes).text
 }
 
-/// [`decode_dialog_text`] with the mode of the entry's first `0x1F` code.
-fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
+/// One decoded entry: its display text and the codes that print nothing.
+struct DecodedEntry {
+    text: String,
+    /// The mode of the entry's first `0x1F` code.
+    log_mode: Option<u8>,
+    placement: Option<TextPlacement>,
+}
+
+fn decode_dialog_entry(bytes: &[u8]) -> DecodedEntry {
     let mut out = String::with_capacity(bytes.len());
     let mut log_mode = None;
+    let mut x = 0;
+    let mut placement = None;
     let mut i = 0;
     while i < bytes.len() {
         let b = bytes[i];
         match b {
-            CC_SET_X | CC_SET_Y => i += 2,
+            CC_SET_X | CC_SET_Y => {
+                let operand = u16::from_le_bytes([
+                    bytes.get(i + 1).copied().unwrap_or(0),
+                    bytes.get(i + 2).copied().unwrap_or(0),
+                ]);
+                if b == CC_SET_X {
+                    x = operand;
+                } else {
+                    placement = Some(TextPlacement { x, y: operand });
+                }
+                i += 2;
+            }
             CC_NEWLINE => out.push('\n'),
             CC_PLAYER_NAME => push_plain(&mut out, MARKER_PLAYER_NAME),
             CC_SPEAKER_NAME => push_plain(&mut out, MARKER_SPEAKER_NAME),
@@ -1132,7 +1170,11 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
         }
         i += 1;
     }
-    (out, log_mode)
+    DecodedEntry {
+        text: out,
+        log_mode,
+        placement,
+    }
 }
 
 /// The a/an slot: an inline tag with no kind data.
@@ -1348,11 +1390,12 @@ mod tests {
             decode_dialog_text(&[0xEF, 0x1F, b'/', 0xEF, 0x26, 0xEF, 0x27]),
             "\u{E000}/\u{E007}\u{FFFD}"
         );
+        let entry = decode_dialog_entry(&[CC_LOG_MODE, 0x8D, 0xEF, 0x1F, b'1']);
         assert_eq!(
-            decode_dialog_entry(&[CC_LOG_MODE, 0x8D, 0xEF, 0x1F, b'1']),
+            (entry.text, entry.log_mode),
             ("\u{E000}1".to_string(), Some(0x8D))
         );
-        assert_eq!(decode_dialog_entry(b"plain").1, None);
+        assert_eq!(decode_dialog_entry(b"plain").log_mode, None);
         assert_eq!(
             decode_dialog_text(&[0xEF, 0x20, CC_AUTO, AUTO_PADDED_NUM, 0x01, b' ']),
             "\u{E001}{PaddedNum:1} "
@@ -1405,6 +1448,28 @@ mod tests {
             dat.text(0).as_deref(),
             Some("The\nnorth{Auto:52}{Auto:49}\n")
         );
+    }
+
+    /// `02 x x` stores X and `03 y y` places the line at X,Y; the operands
+    /// are little-endian words. The Windurst narration's `set_x(135)`
+    /// `set_y(180)` and an entry with no `0x03` show both cases.
+    #[test]
+    fn placement_codes_carry_their_position() {
+        let dat = StringDat::parse(&synth(&[
+            &[CC_SET_X, 0x50, 0x00, CC_SET_Y, 0x54, 0x01, b'T', b'h', b'e'],
+            &[CC_SET_X, 0x87, 0x00, CC_SET_Y, 0xB4, 0x00, b'A'],
+            &[CC_SET_Y, 0x50, 0x00, b'A'],
+            b"No placement",
+            &[CC_SET_X, 0x50, 0x00, b'X', b' ', b'o', b'n', b'l', b'y'],
+        ]))
+        .expect("parse");
+        assert_eq!(dat.placement(0), Some(TextPlacement { x: 80, y: 340 }));
+        assert_eq!(dat.placement(1), Some(TextPlacement { x: 135, y: 180 }));
+        assert_eq!(dat.placement(2), Some(TextPlacement { x: 0, y: 80 }));
+        assert_eq!(dat.placement(3), None);
+        assert_eq!(dat.placement(4), None);
+        assert_eq!(dat.text(4).as_deref(), Some("X only"));
+        assert_eq!(dat.placement(5), None);
     }
 
     /// The continue-prompt codes: the prompt that ends the displayed text
@@ -1521,6 +1586,13 @@ mod tests {
             text.starts_with("The fortress city"),
             "position bytes leaked into the narration line: {text:?}"
         );
+        let index = (lo..hi.min(dat.len()))
+            .find(|&i| {
+                dat.text(i)
+                    .is_some_and(|t| t.contains("fortress city of San d'Oria"))
+            })
+            .expect("found above");
+        assert_eq!(dat.placement(index), Some(TextPlacement { x: 80, y: 340 }));
     }
 
     /// "You obtain {Num:1} {Item:0}!" — the parameterized shape that tells the entry apart

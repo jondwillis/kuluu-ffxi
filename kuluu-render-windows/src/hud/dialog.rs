@@ -738,6 +738,7 @@ mod tests {
             speaker_index: None,
             contains_item: false,
             auto_advance: None,
+            placement: None,
             default_choice: None,
             map_rows: Vec::new(),
             item_rows: Vec::new(),

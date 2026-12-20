@@ -10,6 +10,7 @@ use crate::hud::event_query::EventDialogPresentationSet;
 use crate::hud::style;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::{HudHidden, HudHideExempt};
+use kuluu_snapshot::DialogPlacement;
 
 // Measured in the reference narration (720-line frame, so the pixel figures scale with viewport height) of Bastok Mines event 1
 // (docs/event-mines-opening-live-observations.json): the text starts 85 px
@@ -18,6 +19,15 @@ use kuluu_render_ui::hud_hide::{HudHidden, HudHideExempt};
 const LEFT_PX: f32 = 85.0;
 const TOP_PX: f32 = 342.0;
 const LINE_PX: f32 = 16.0;
+
+// The San d'Oria narration places its lines at (80, 340) with the `0x02`/`0x03`
+// codes, and the reference draws them where the unplaced Bastok lines are
+// (docs/event-hud-hide-triggers-paired-20261215.json, case D5). So an unplaced
+// line sits at (80, 340), and the text node is inset from the placement by the
+// difference.
+const DEFAULT_PLACEMENT: DialogPlacement = DialogPlacement { x: 80, y: 340 };
+const INSET_LEFT_PX: f32 = LEFT_PX - DEFAULT_PLACEMENT.x as f32;
+const INSET_TOP_PX: f32 = TOP_PX - DEFAULT_PLACEMENT.y as f32;
 const TEXT_PX: f32 = style::text_size::BODY.pt();
 
 /// The reference draws narration in a heavier cut than the body face.
@@ -121,12 +131,23 @@ fn update_event_subtitle(
     };
     let hidden = hud_hidden.is_some_and(|hidden| hidden.any());
     let snap = &state.snapshot;
-    let line = snap
+    let dialog = snap
         .dialog
         .as_ref()
-        .filter(|dialog| snap.delivery_box.is_none() && subtitle_frame(dialog, hidden))
+        .filter(|dialog| snap.delivery_box.is_none() && subtitle_frame(dialog, hidden));
+    let line = dialog
         .and_then(|dialog| dialog.prompt.as_deref())
         .map(kuluu_render_ui::ui_font::drawable_text);
+    let placement = dialog
+        .and_then(|dialog| dialog.placement)
+        .unwrap_or(DEFAULT_PLACEMENT);
+    let (left, top) = placed_offsets(placement);
+    if node.left != left {
+        node.left = left;
+    }
+    if node.top != top {
+        node.top = top;
+    }
     let want = if line.is_some() {
         Display::Flex
     } else {
@@ -139,6 +160,15 @@ fn update_event_subtitle(
     if **text != *line {
         **text = line.into_owned();
     }
+}
+
+/// The text node's offsets for a line placed at `placement`, in viewport-
+/// scaled points.
+fn placed_offsets(placement: DialogPlacement) -> (Val, Val) {
+    (
+        pt(f32::from(placement.x) + INSET_LEFT_PX),
+        pt(f32::from(placement.y) + INSET_TOP_PX),
+    )
 }
 
 #[cfg(test)]
@@ -248,6 +278,34 @@ mod tests {
     fn a_message_under_a_hidden_hud_is_drawn_as_plain_text() {
         let mut app = app_with(Some(message("Your story begins here.")), true);
         assert_eq!(shown(&mut app).as_deref(), Some("Your story begins here."));
+    }
+
+    fn offsets(app: &mut App) -> (Val, Val) {
+        let node = app
+            .world_mut()
+            .query_filtered::<&Node, With<EventSubtitle>>()
+            .single(app.world())
+            .expect("one subtitle");
+        (node.left, node.top)
+    }
+
+    /// An unplaced line and a line placed at the San d'Oria (80, 340) share
+    /// the measured narration position; the Windurst (135, 180) moves the
+    /// text by the same inset.
+    #[test]
+    fn a_placed_line_is_drawn_at_its_placement() {
+        let mut app = app_with(Some(message("In the Gustaberg Mountains")), true);
+        assert_eq!(offsets(&mut app), (pt(LEFT_PX), pt(TOP_PX)));
+
+        let mut placed = message("The fortress city of San d'Oria");
+        placed.placement = Some(DialogPlacement { x: 80, y: 340 });
+        let mut app = app_with(Some(placed), true);
+        assert_eq!(offsets(&mut app), (pt(LEFT_PX), pt(TOP_PX)));
+
+        let mut placed = message("And now, a new star of hope");
+        placed.placement = Some(DialogPlacement { x: 135, y: 180 });
+        let mut app = app_with(Some(placed), true);
+        assert_eq!(offsets(&mut app), (pt(LEFT_PX + 55.0), pt(TOP_PX - 160.0)));
     }
 
     #[test]
