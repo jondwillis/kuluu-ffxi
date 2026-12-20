@@ -42,7 +42,7 @@ impl Plugin for PreparationGaugePlugin {
 /// The session's Casting Time readout for event scripts. The host inserts it
 /// with the session; the gauge publishes into it after each application.
 #[derive(Resource, Debug, Clone, Default)]
-pub struct EventCastingTimeReadout(pub ffxi_event::CastingTimeReadout);
+pub struct EventCastingTimeReadout(pub ffxi_vocab::casting_time_readout::CastingTimeReadout);
 
 /// Authoritative session generation; absence disables the consumer and clears its state.
 /// Providers must use a fresh generation after reconnecting or zoning.

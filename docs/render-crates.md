@@ -23,6 +23,9 @@ Line counts come from `python3 scripts/render_layers.py` and change with each co
 They meet through contracts in `core` and system ordering in `kuluu-render`.
 This keeps a HUD edit from rebuilding the world, and a world edit from rebuilding the HUD.
 
+`forbidden_closure` in `scripts/render-layers.json` also bars `ffxi-event` from the normal dependency closure of `kuluu-render-windows`.
+`render_layers.py` fails on it. Share such a type through `ffxi-vocab`, as `CastingTimeReadout` is. Add later pairs to that list.
+
 ## Fix a wrong-way reference
 
 `python3 scripts/render_layers.py --zero` exits 1 when a module uses a module in a layer that its own layer may not use.
