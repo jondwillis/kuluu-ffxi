@@ -2080,6 +2080,14 @@ pub struct FfxiRenderActor {
     /// [`Self::corpse_hold`] as a dead one does. Cleared with the hold.
     routine_corpse: bool,
 
+    /// A living frame has posed this actor. An actor built while its status is dead never sets it,
+    /// so it has no alive-to-dead transition and no `dead` routine.
+    seen_alive: bool,
+
+    /// The actor was built dead and its family has no corpse clip, so it has no motion layer
+    /// and draws no body. Its nameplate stays.
+    bodiless_corpse: bool,
+
     /// The actor is not a PC, so its stance can close the waist role of a routine's Motion stage
     /// (see [`baseline_motion::waist_gated_selection`]). Set by the routine dispatcher.
     routine_stance_gates_waist: bool,
@@ -2436,6 +2444,30 @@ impl FfxiRenderActor {
             self.engage,
             EngageMachine::Drawing { .. } | EngageMachine::Engaged
         )
+    }
+
+    /// Whether a corpse of this model has no `cor?` clip to hold, so a rebuild at death draws
+    /// no body.
+    pub fn lacks_corpse_clip(&self) -> bool {
+        let mut inputs = self.inputs;
+        inputs.dead = true;
+        inputs.owner_is_none = true;
+        inputs.corpse_hold = None;
+        inputs.ships_death_routine = true;
+        !actor_state::corpse_idle(&inputs)
+            .unwrap_or_default()
+            .iter()
+            .any(|id| {
+                self.animations
+                    .iter()
+                    .chain(self.battle_clips.iter())
+                    .any(|clip| clip.id.parameterized_match(id))
+            })
+    }
+
+    /// Whether the actor was built dead and has no corpse clip to hold, so no body draws.
+    pub fn bodiless_corpse(&self) -> bool {
+        self.bodiless_corpse
     }
 
     pub fn routines(&self) -> &HashMap<DatId, Scheduler> {
@@ -3662,6 +3694,8 @@ pub fn make_render_actor(
         death_phase: actor_state::DeathPhase::Unobserved,
         corpse_hold: None,
         routine_corpse: false,
+        seen_alive: false,
+        bodiless_corpse: false,
         routine_stance_gates_waist: false,
         death_deferred: false,
         deferred_action_slot: None,

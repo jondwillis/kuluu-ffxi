@@ -8352,10 +8352,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family riz (model 1620) (group 412): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference plays no death clip in the trace and the body is gone from view by the third capture; Kuluu plays dd00 then cr00, the sibling group 411 clip, and the body is gone at the last capture. Plate part fixed: Kuluu-only re-trial (implement-e757-w21 2026-12-19, docs/synmob-death-batch-implement-e757-w21-20261219.json) body removed 17.32 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate ends with the entity. Remaining: death clip difference above. Update (implement-e757-w32): riz's own dead routine selects dd00 in mode 0, which Kuluu plays; the stored reference trace ends at 16.5 s before the death, so the no-clip reading needs a live reference death.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/implement-e757-w83/m1620b_alive_kuluu.png, m1620b_dead1s_kuluu.png | local slot 4 Surveynat (synthetic provider synmob model 1620, zone 234), Kuluu build f9647f125 (implement-e757-w83) baseline, vs Bead kuluu-next-w7r7.93 notes r78/r79 measurement, implement-e757-w83 2026-12-20",
+   "reason": "Kuluu draws the 1620 body alive, then no body 1 s after death with the nameplate kept, as r79 measured (the 0x98 redirect to 1600 reloads the actor dead at the death update, no cor? clip). First-death dd00/cr00 for riz 1600 and hebi cor0 on rebuild also match r79. Nameplate on a return within 19 s is absent in main too (separate finding, kuluu-next-w7r7.104).",
+   "reason_class": null,
    "needs": [
     "kuluu-next-w7r7.93"
    ]
