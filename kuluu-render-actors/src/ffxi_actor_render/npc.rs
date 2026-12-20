@@ -87,6 +87,23 @@ pub fn load_npc_init_look(
     npc_init_look(&ResourceDir::from_bytes(read_dat(root, file_id)?), global)
 }
 
+/// The model id the monster model `file_id` redirects to, from the stages of its `init` and `spop` routines that set
+/// the model id (look slot 0, [`ffxi_dat::scheduler::SchedulerStage::model_redirect`]). The reference rebuilds the
+/// actor as that model. The last stage wins. `None` when no such stage sets a model id or the DAT cannot be read.
+pub fn load_npc_model_redirect(root: &DatRoot, file_id: u32, global: &[Scheduler]) -> Option<u16> {
+    let schedulers = ResourceDir::from_bytes(read_dat(root, file_id)?).collect_schedulers();
+    let lookup = crate::routine_timeline::RoutineLookup::new()
+        .with_dat(&schedulers)
+        .with_dat(global);
+    [b"init", b"spop"]
+        .into_iter()
+        .filter(|name| schedulers.iter().any(|s| s.name == **name))
+        .filter_map(|name| crate::routine_timeline::ActiveScheduler::from_routine(&lookup, name))
+        .flat_map(|routine| routine.stages)
+        .filter_map(|timed| timed.stage.model_redirect())
+        .next_back()
+}
+
 /// `init` of `model` flattened, with calls the model does not define resolved in `global`.
 fn init_timeline(
     model: &[Scheduler],

@@ -305,6 +305,30 @@ pub fn standard_init_model(
     (face != 0).then_some(face)
 }
 
+/// The model a standard look finally draws after its model's `init` or `spop` routine sets the model id.
+///
+/// The reference rebuilds the actor as the target model and runs that model's own `init` again, so a chain of
+/// redirects ends at the last model. The hop count is bounded against a cycle. The server-sent id stays the entity's
+/// identity for targeting and names; only the drawn model changes. Returns `modelid` when no routine redirects.
+pub fn redirected_model(
+    root: &ffxi_dat::DatRoot,
+    modelid: u16,
+    global: &[ffxi_dat::scheduler::Scheduler],
+) -> u16 {
+    const MAX_HOPS: usize = 4;
+    let mut current = modelid;
+    for _ in 0..MAX_HOPS {
+        let Some(next) =
+            crate::ffxi_actor_render::load_npc_model_redirect(root, npc_dat_id(current), global)
+                .filter(|&next| next != current)
+        else {
+            break;
+        };
+        current = next;
+    }
+    current
+}
+
 /// The look an NPC model builds in `init` when it has no skeleton of its own
 /// ([`crate::ffxi_actor_render::load_npc_init_look`]), as the equipped look the PC path loads. `global` holds the
 /// file-0 routines that `init` may call. `None` when the model DAT is unreadable or builds no look.
@@ -494,6 +518,12 @@ pub fn dispatch_look_driven_models(
             })
         };
         let mut drawn_look = look.0;
+        if let EntityLook::Standard { modelid } = drawn_look {
+            let target = redirected_model(root, modelid, global_schedulers);
+            if target != modelid {
+                drawn_look = EntityLook::Standard { modelid: target };
+            }
+        }
         let mut npc = resolve_npc_appearance(drawn_look, graph_size);
         let mut skinned = has_skinned_mesh(&npc);
         if let (false, EntityLook::Standard { modelid }) = (skinned, drawn_look) {
@@ -977,6 +1007,18 @@ mod tests {
         assert!(
             resolve_npc_appearance(EntityLook::InitializedAppearance { modelid: 0 }, 0).is_none()
         );
+    }
+
+    /// A monster model whose `init` or `spop` sets the model id draws as the target model; a model with no such
+    /// stage draws as itself.
+    #[test]
+    fn monster_model_redirects_follow_the_dat_stage() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        for (model, target) in [(1620, 1600), (1615, 1601), (1564, 1554), (1600, 1600)] {
+            assert_eq!(redirected_model(&root, model, &[]), target, "model {model}");
+        }
     }
 
     /// Mhaura Laughing Bison ferry sign (modelid 1315): a prop NPC whose DAT
