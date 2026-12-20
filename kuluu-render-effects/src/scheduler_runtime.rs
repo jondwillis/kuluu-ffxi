@@ -3922,11 +3922,17 @@ pub fn dispatch_melee_action_started(
             continue;
         };
         let armed_by = active.name();
+        let busy_end_frames = (
+            active.busy_end_frame(ffxi_dat::scheduler::BusyHold::Actor),
+            active.busy_end_frame(ffxi_dat::scheduler::BusyHold::Target),
+        );
         let victim = target_id.and_then(|id| tracked.by_id.get(&id).copied());
+        // The swing's busy stages, not the whole routine, hold the attacker and the victim
+        // (docs/battle-end-swing-busy-stages-20261220-w110.json).
         enqueue_routine(
             &mut commands,
             actor_entity,
-            active.with_target(victim).holding_busy(),
+            active.with_target(victim).holding_busy_by_stages(),
         );
         let mut entity = commands.entity(actor_entity);
         entity.try_insert(ActionTarget(victim));
@@ -3948,7 +3954,7 @@ pub fn dispatch_melee_action_started(
             // it: without it the pose pass's drawn variant could not be checked against these sound lines.
             tracing::debug!(
                 target: "combat",
-                "COMBAT_ARM actor={} target={:?} outcome={:?} swing={} travel={:?} swing_seed={} armed_by={} offhand={:?}",
+                "COMBAT_ARM actor={} target={:?} outcome={:?} swing={} travel={:?} swing_seed={} armed_by={} offhand={:?} speed={} busy_end_frames={:?}",
                 actor_id,
                 victim,
                 outcome,
@@ -3956,7 +3962,9 @@ pub fn dispatch_melee_action_started(
                 travel,
                 swing_seed,
                 fourcc(armed_by),
-                offhand_context);
+                offhand_context,
+                speed,
+                busy_end_frames);
         }
     }
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
