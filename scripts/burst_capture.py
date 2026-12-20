@@ -30,6 +30,13 @@ KEYDRIVE = os.path.join(HERE, "capture_keydrive.py")
 KEYDRIVE_LABEL = "keydrive"
 
 
+def check_capture_exit(proc):
+    """Exit with the cause when capture_windows.py ended with exit 4 (blank, off-screen or missing frames)."""
+    if proc.returncode == 4:
+        sys.exit("capture_windows.py exited 4: blank, off-screen or missing frames (see its WARNING lines); "
+                 "the burst is not evidence. Show the windows or use capture_keydrive.py, then rerun.")
+
+
 def first_frame_ready(out, labels):
     """True when every label directory already holds a frame image."""
     for label in labels:
@@ -169,6 +176,7 @@ def run(args):
                 proc.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 proc.kill()
+    check_capture_exit(proc)
     labels = {"ref": ref_label, "kuluu": kul_label}
     if args.kuluu_keydrive:
         labels["keydrive"] = KEYDRIVE_LABEL

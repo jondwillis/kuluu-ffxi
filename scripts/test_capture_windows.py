@@ -110,6 +110,48 @@ class UnchangedAndWarningsTest(unittest.TestCase):
             self.assertIn(cause, text)
         self.assertEqual(capture_windows.capture_warnings("k", {"id": 7, "onscreen": True}, 30, {"sampled": 8, "blank": 0}, ok), [])
 
+    def test_identical_frames_alone_do_not_fail(self):
+        win = {"id": 7, "onscreen": True}
+        same = {"hashed": 8, "unique": 1, "unchanged": True}
+        fail, soft = capture_windows.capture_problems("k", win, 30, {"sampled": 8, "blank": 0}, same)
+        self.assertEqual(fail, [])
+        self.assertEqual(len(soft), 1)
+
+    def test_blank_offscreen_and_empty_are_failures(self):
+        fail, _ = capture_windows.capture_problems("k", {"id": 7, "onscreen": False}, 0, {"sampled": 8, "blank": 8}, None)
+        self.assertEqual(len(fail), 3)
+
+
+class ExitCodeTest(unittest.TestCase):
+    def run_main(self, argv, failures):
+        import unittest.mock as m
+        fake = m.Mock(returncode=0)
+        fake.wait.return_value = 0
+        with tempfile.TemporaryDirectory() as d, \
+             m.patch.object(capture_windows, "resolve", return_value={"id": 1, "pid": 2, "owner": "o", "title": "", "w": 9, "h": 9}), \
+             m.patch.object(capture_windows, "session_state", return_value=[]), \
+             m.patch.object(capture_windows, "helper_binary", return_value="x"), \
+             m.patch.object(capture_windows, "helper_lock"), \
+             m.patch.object(capture_windows.subprocess, "Popen", return_value=fake), \
+             m.patch.object(capture_windows, "capture_problems", return_value=failures), \
+             m.patch.object(sys, "argv", ["c", "--out", d, "t"] + argv):
+            os.makedirs(os.path.join(d, "w1"))
+            import json
+            json.dump({"frame_size": [1, 1], "frames": [{"file": "a.jpg", "t_mono": 1.0}]}, open(os.path.join(d, "w1", "timestamps.json"), "w"))
+            with m.patch.object(capture_windows, "blank_report", return_value={"sampled": 0, "blank": 0}), \
+                 m.patch.object(capture_windows, "unchanged_report", return_value={"hashed": 0, "unique": 0, "unchanged": False}):
+                try:
+                    capture_windows.main()
+                except SystemExit as e:
+                    return e.code
+            return 0
+
+    def test_exit_4_by_default_and_allow_blank_restores_warning(self):
+        self.assertEqual(self.run_main([], (["w1: blank"], [])), 4)
+        self.assertEqual(self.run_main(["--fail-on-blank"], (["w1: blank"], [])), 4)
+        self.assertEqual(self.run_main(["--allow-blank"], (["w1: blank"], [])), 0)
+        self.assertEqual(self.run_main([], ([], ["w1: identical"])), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

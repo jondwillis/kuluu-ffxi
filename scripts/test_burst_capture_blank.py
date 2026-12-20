@@ -15,5 +15,15 @@ class BlankCheckInReport(unittest.TestCase):
             self.assertEqual(report["windows"]["kul"]["blank_check"], {"sampled": 6, "blank": 6})
 
 
+class CaptureExitTest(unittest.TestCase):
+    def test_exit_4_is_surfaced_with_cause(self):
+        class P: returncode = 4
+        with self.assertRaises(SystemExit) as cm:
+            burst_capture.check_capture_exit(P())
+        self.assertIn("exited 4", str(cm.exception))
+        P.returncode = 0
+        burst_capture.check_capture_exit(P())
+
+
 if __name__ == "__main__":
     unittest.main()
