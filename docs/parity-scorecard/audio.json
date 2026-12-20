@@ -162,8 +162,7 @@
    "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:28:03-06:28:05, 06:30:12-06:30:14, 06:32:25-06:32:26; kuluu-launch2.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn) | Kuluu-only re-check implement-e757 2026-12-20: build/implement-e757/kuluu-b83a34e66/kuluu (main b83a34e66), local slot 1 lazy MacBookPro.lan, Surveyfoun --sound, !zone 100 and !zone 230; artifacts/implement-e757/zm8120/kuluu.log (audio::fade millibel steps) | Kuluu-only re-check after the fix implement-e757 2026-12-20: build/implement-e757/kuluu-94399bb5a/kuluu (main 94399bb5a), local slot 0 lazy MacBookPro.lan, Shadenative --sound, !zone 100 and !zone 230; artifacts/implement-e757/zm8141/kuluu.log",
    "reason": "Kuluu-only re-check 2026-12-20 against the stored reference half: both clients keep the old track through the zone-out and fade it when the new zone's music arrives, linearly in dB over about 1.0 s, then stop it and start the new track at full level with no fade-in. The new track starts 1.28 and 1.33 s after the fade starts in Kuluu, 1.16 to 1.24 s in the reference; about 0.25 s of the Kuluu time is track decode.",
    "identity": "november-instrumented-audio",
-   "bead": "kuluu-next-zm81.41",
-   "needs": []
+   "bead": "kuluu-next-zm81.41"
   },
   {
    "family": "audio",
