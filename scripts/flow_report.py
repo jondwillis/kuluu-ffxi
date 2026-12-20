@@ -136,7 +136,7 @@ OPEN = ('different', 'missing')
 # A worker's Agent description starts with its capability bucket. Index order is the escalation order.
 BUCKETS = ('light', 'standard', 'deep', 'frontier')
 BUCKET_TAG = re.compile(r'^\s*\[(light|standard|deep|frontier)\]', re.IGNORECASE)
-# A worker that must not compile: `no-build` follows the bucket tag. Its counts also fill the `no-build` cell.
+# A worker that must not compile: `no-build` follows the bucket tag. Its counts fill the `no-build` cell, not its bucket cell.
 NO_BUILD = re.compile(r'^\s*\[\w+\]\s*no-build\b', re.IGNORECASE)
 NO_BUILD_CELL = 'no-build'
 # Agents that are not expected to commit. They fill their own cells, not the bucket cells, so the bucket rates stay honest.
