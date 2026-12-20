@@ -8,7 +8,7 @@
 
 use bevy::prelude::*;
 
-use crate::ffxi_actor_render::FfxiRenderActor;
+use crate::ffxi_actor_render::{FfxiRenderActor, FfxiRenderRoot};
 use crate::routine_timeline::{ActiveSchedulers, VISIBILITY_SLOTS};
 use kuluu_render_core::components::WorldEntity;
 
@@ -45,14 +45,17 @@ fn record_slot_toggles(
             Entity,
             &ActiveSchedulers,
             Option<&ModelSlotToggles>,
-            Option<&FfxiRenderActor>,
+            Option<&FfxiRenderRoot>,
         ),
         With<WorldEntity>,
     >,
+    render_actors: Query<&FfxiRenderActor>,
 ) {
-    for (entity, scheds, current, actor) in &actors {
+    for (entity, scheds, current, root) in &actors {
         let mut next = current.copied().unwrap_or_default();
-        let engaged = actor.is_some_and(FfxiRenderActor::weapons_drawn);
+        let engaged = root
+            .and_then(|root| render_actors.get(root.0).ok())
+            .is_some_and(FfxiRenderActor::weapons_drawn);
         scheds.fold_slot_toggles(engaged, &mut next.0);
         if current != Some(&next) {
             commands.entity(entity).insert(next);
