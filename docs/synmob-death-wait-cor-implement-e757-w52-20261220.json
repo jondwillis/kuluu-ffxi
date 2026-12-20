@@ -1,0 +1,18 @@
+{
+ "bead": "kuluu-next-w7r7.87",
+ "actor": "implement-e757-w52",
+ "recorded": "2026-12-20",
+ "identity": "Kuluu debug native-window build of branch implement-e757-w52, local slot 2 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveythrn, Cirdas Caverns 270, motion_trace.py kuluu; kill = !exec GetMobByID(id):setHP(0). Traces in artifact implement-e757-w52.",
+ "rules": {
+  "1": "The local death waits while the mob has an action in progress (actor_death_deferred in ffxi_actor_render.rs).",
+  "2": "An action that ends on a dying mob and replaced the base clip slot gives corpse_hold cor? (replaced_base_at_death in motion_selection.rs). An action in another slot keeps the base clip."
+ },
+ "kills": {
+  "a1_at10": "kill at at10: at00 0.61-2.9 s after send, btl0 2.9 s, cor0 frame 0 at 2.93 s and held to 22 s. Reference hebi1: at10 end, cor0 one frame later, held.",
+  "a2_idle": "kill at btl0 only: btl0 held, no cor0, no idl0 over 22 s. Reference idle-moment kills (w40, w43).",
+  "a3_at45_over_btl0": "kill with at45 playing over btl0 (no at10): btl0 and at45 kept, no cor0 over 22 s. Reference hebi2.",
+  "first_run": "kill during at10 with a long-running at45 layer present: btl0 returned after at10, no cor0 (the at45 action slot differs from the base). Not compared with a reference kill of that shape."
+ },
+ "not_measured": "Body removal and nameplate timing were not re-timed; the corpse fade reads the snapshot hp, which the change does not touch (w21 timing: body 17.34 s, plate gone 18.87 s).",
+ "riz_1620": "Out of scope, unchanged."
+}

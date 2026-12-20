@@ -161,6 +161,14 @@ fn engaged_through_death_byte(
             ))
 }
 
+/// Whether the local death waits for the action in progress. The reference holds the server's
+/// death status until an attack routine reaches its last step, then starts the `dead` routine
+/// (hebi 1151: server status at 0.715 s, attack routine end and local death at 3.480 s,
+/// docs/synmob-death-routine-trace-implement-e757-w51-20261220.json). Only a wire death waits.
+fn actor_death_deferred(wire_dead: bool, is_self: bool, action_in_progress: bool) -> bool {
+    wire_dead && !is_self && action_in_progress
+}
+
 /// Whether an entity's wire `hp_pct` marks it dead. The self entity never receives its own 0x00D,
 /// so its `hp_pct` keeps the login value after a Raise; its death comes from
 /// [`kuluu_render_core::snapshot::self_knocked_out`] instead.
@@ -1885,6 +1893,14 @@ pub struct FfxiRenderActor {
     /// keeps the last one.
     corpse_hold: Option<DatId>,
 
+    /// The server reports the actor dead but an action still plays, so the local death waits for
+    /// the action to end (see [`actor_death_deferred`]). Set by the pose pass before selection.
+    death_deferred: bool,
+
+    /// The clip slot of the action that ended while the death was deferred, kept until the
+    /// actor reads dead ([`step_selection_state`]).
+    deferred_action_slot: Option<usize>,
+
     /// Whether the `dead` routine reaches a Motion stage in each displayed mode, filled when
     /// first asked ([`crate::routine_timeline::routine_plays_motion`]).
     dead_motion_by_mode: [Option<bool>; 4],
@@ -2109,6 +2125,8 @@ impl FfxiRenderActor {
         self.rest_phase = RestPlayback::Inactive;
         self.death_phase = actor_state::DeathPhase::Unobserved;
         self.corpse_hold = None;
+        self.death_deferred = false;
+        self.deferred_action_slot = None;
         self.engage = EngageMachine::NotEngaged;
         self.weapon_holds = WeaponHolds::default();
         self.head_look = HeadLook::default();
@@ -3405,6 +3423,8 @@ pub fn make_render_actor(
         rest_phase: RestPlayback::Inactive,
         death_phase: actor_state::DeathPhase::Unobserved,
         corpse_hold: None,
+        death_deferred: false,
+        deferred_action_slot: None,
         dead_motion_by_mode: [None; 4],
         engage: EngageMachine::NotEngaged,
         knockback: None,
@@ -4268,6 +4288,8 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     );
     actor.death_phase = actor_state::DeathPhase::Unobserved;
     actor.corpse_hold = None;
+    actor.death_deferred = false;
+    actor.deferred_action_slot = None;
 }
 
 /// The standing pose (`idl?`) from the actor's own sets, the pose that faces the target when a crossfade turns
@@ -7490,8 +7512,11 @@ pub fn tick_live_ffxi_actors(
             // takes over from there. While the `dead` routine is queued but its
             // fall-over has not started, hold idle instead of flashing cor? for the gap frame;
             // once ded? owns the pose via the completion motion, dead may be true again.
+            let wire_dead = snap.map(|s| s.dead).unwrap_or(false);
+            actor.death_deferred =
+                actor_death_deferred(wire_dead, is_self, actor.action.is_some());
             let dead = ((is_self && self_dead)
-                || snap.map(|s| s.dead).unwrap_or(false)
+                || (wire_dead && !actor.death_deferred)
                 || dead_from_action.is_some())
                 && !(dead_from_action.is_some() && dead_fall_pending.contains(&world_id));
 
@@ -13567,6 +13592,43 @@ mod pose_resolution_tests {
             true,
             death,
             &EngageMachine::Engaged
+        ));
+    }
+
+    #[test]
+    fn a_wire_death_waits_for_the_action_in_progress() {
+        assert!(actor_death_deferred(true, false, true));
+        assert!(
+            !actor_death_deferred(true, false, false),
+            "idle-moment kill"
+        );
+        assert!(!actor_death_deferred(false, false, true));
+        assert!(
+            !actor_death_deferred(true, true, true),
+            "self is not deferred"
+        );
+    }
+
+    #[test]
+    fn a_one_shot_that_replaced_the_base_clip_gives_the_corpse_cor() {
+        let admission = ffxi_actor::animation::AnimationRoleAdmission::default();
+        let slot = |name: &str| admission.animation_slot(DatId::from_str(name));
+        let replaced = |action: &str, base: &str, ships: bool| {
+            motion_selection::replaced_base_at_death(slot(action), slot(base), ships)
+        };
+        assert!(replaced("at10", "btl0", false), "hebi1 at10 over btl0");
+        assert!(
+            !replaced("at45", "btl0", false),
+            "hebi2 at45 over a running btl0"
+        );
+        assert!(
+            !replaced("at10", "btl0", true),
+            "a dead routine clip keeps its pose"
+        );
+        assert!(!motion_selection::replaced_base_at_death(
+            None,
+            slot("btl0"),
+            false
         ));
     }
 

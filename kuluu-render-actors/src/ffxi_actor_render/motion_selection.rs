@@ -97,6 +97,18 @@ impl MotionSelection {
     }
 }
 
+/// Whether a one-shot action that ended on a dying actor replaced its base clip, so the corpse
+/// starts `cor?` (hebi at10 over btl0: cor0 one frame after at10 finished). An action in another
+/// slot (at45) leaves the base clip playing under it, and the corpse keeps that clip. A model
+/// whose `dead` routine plays a clip keeps that routine's pose.
+pub(super) fn replaced_base_at_death(
+    action_slot: Option<usize>,
+    base_slot: Option<usize>,
+    ships_death_routine: bool,
+) -> bool {
+    !ships_death_routine && action_slot.is_some() && action_slot == base_slot
+}
+
 /// Selection state stepped before the tier chain runs.
 struct SteppedSelection {
     action_id: Option<DatId>,
@@ -121,7 +133,10 @@ fn step_selection_state(
         inputs,
         current_clip,
         death_phase,
+        coordinator,
         corpse_hold,
+        death_deferred,
+        deferred_action_slot,
         dead_motion_by_mode,
         engage,
         action,
@@ -150,6 +165,22 @@ fn step_selection_state(
     });
     if !inputs.ships_death_routine && !inputs.dead {
         *corpse_hold = actor_state::idle_animation_id(inputs).first().copied();
+    }
+    // A one-shot that replaced the base clip, ended on an actor whose death waited for it, and
+    // left no `dead` routine clip behind: the reference starts `cor?` at frame 0. A base clip
+    // that still plays under the action (a different slot) stays.
+    if inputs.dead {
+        let base_slot =
+            corpse_hold.and_then(|hold| coordinator.role_admission().animation_slot(hold));
+        if replaced_base_at_death(
+            deferred_action_slot.take(),
+            base_slot,
+            inputs.ships_death_routine,
+        ) {
+            *corpse_hold = Some(actor_state::corpse_pose_id());
+        }
+    } else if !*death_deferred {
+        *deferred_action_slot = None;
     }
     inputs.corpse_hold = *corpse_hold;
 
@@ -180,6 +211,10 @@ fn step_selection_state(
                         Some(settled)
                     }
                     None => {
+                        if *death_deferred {
+                            *deferred_action_slot =
+                                coordinator.role_admission().animation_slot(act.clip_id);
+                        }
                         *action = None;
                         action_clips.clear();
                         None
