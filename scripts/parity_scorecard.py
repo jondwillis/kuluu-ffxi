@@ -7,7 +7,7 @@ The optional argument is a monolithic scorecard file or a shard directory. Loadi
 
 A row's status is the observation. Its reason_class is the decision about a difference.
 A `different` row that is `intentional` is settled: it counts with matched rows, not as debt.
-With --check-beads, count re-trials for unsettled rows whose owning Bead is closed.
+With --check-beads, count re-trials for unsettled rows whose owning Bead, or every fix Bead in their needs, is closed.
 It also lists landed Beads: ones a commit cites that are still open and wait for their Kuluu check.
 With --check-census, also check the census gap register next to the scorecard.
 Open census gaps are the remaining survey work, not register errors; they are counted by family and fixture group.
@@ -214,15 +214,18 @@ def retrial_queue(rows, states):
     """Split unsettled rows by owner: rows whose Bead is closed, and rows whose Bead is unknown.
 
     A closed owner means the implementation landed and the row waits for a paired re-trial.
+    A row under an open owner, such as a family epic, also waits for one when it names fix Beads in `needs`
+    and every one of them is closed.
     """
     queue, unknown = [], []
     for row in rows:
         if settled(row) or row.get('status') == 'excluded' or not row.get('bead'):
             continue
         state = states.get(row['bead'])
+        needs = row.get('needs') or []
         if state is None:
             unknown.append(row)
-        elif state == 'closed':
+        elif state == 'closed' or (needs and all(states.get(need) == 'closed' for need in needs)):
             queue.append(row)
     return queue, unknown
 
@@ -445,7 +448,7 @@ def main(argv):
             f"matched {counts['matched']:<5}intentional {counts['intentional']:<4}different {counts['different']:<5}"
             f"missing {counts['missing']:<4}unverified {counts['unverified']:<4}undecided {counts['undecided']}")
     if check_beads:
-        out(f're-trial queue: {len(queue)} rows whose owning Bead is closed')
+        out(f're-trial queue: {len(queue)} rows whose owning Bead or every needed fix Bead is closed')
         by_family = collections.Counter(row['family'] for row in queue)
         for family, count in by_family.most_common():
             out(f'  {family:16} {count}')

@@ -285,6 +285,14 @@ class ZoneSelection(unittest.TestCase):
             with self.assertRaises(ValueError):
                 provider.zone_command_lines()
 
+    def test_an_empty_zone_choice_ignores_a_stale_stage_zone_file(self):
+        stage = Path(tempfile.mkdtemp())
+        (stage / 'zones').write_text('100,231')
+        with mock.patch.dict(os.environ, {'XI_SURVEY_ZONES': '', 'XI_SURVEY_LAZY': '1'}), \
+                mock.patch.object(provider, 'STAGE', stage):
+            self.assertIsNone(provider.selected_zones())
+            self.assertTrue(provider.lazy_zones())
+
     def test_bad_zone_list_is_refused(self):
         for text in ('abc', '1,-2', '70000'):
             with mock.patch.dict(os.environ, {'XI_SURVEY_ZONES': text}):

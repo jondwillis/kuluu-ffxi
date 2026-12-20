@@ -370,13 +370,20 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let untextured_d3m = data.params.w == PATH_D3M_UNTEXTURED
         || data.params.w == PATH_D3M_UNTEXTURED_ALPHA_2X;
     var core = clamp(staged, vec4<f32>(0.0), vec4<f32>(1.0));
-    if (data.params.w == PATH_MMB_UNTEXTURED || untextured_d3m || stored_stage) {
+    var linearise = data.params.w == PATH_MMB_UNTEXTURED || untextured_d3m || stored_stage;
+    // On the byte-space target the additive untextured table is linearised here like the
+    // others, so the encode below gives back its stored bytes.
+    @if(BYTE_SPACE_TARGET)
+    {
+        linearise = linearise || data.params.w == PATH_MMB_UNTEXTURED_ADD;
+    }
+    if (linearise) {
         core = vec4<f32>(srgb_to_linear(core.rgb), core.a);
     }
 
     let color = apply_element_fog(core, in.world_position.xyz, data.params.y);
 
-    // byte_space_particles.rs draws source-alpha and textured additive elements into an
+    // byte_space_particles.rs draws source-alpha and additive elements into an
     // 8-bit UNORM copy of the scene, where the fixed-function blend mixes stored bytes as the
     // reference does. The colour above is linear, so it is encoded once. Alpha carries
     // coverage. An additive element premultiplies for its ONE / ONE colour blend.
