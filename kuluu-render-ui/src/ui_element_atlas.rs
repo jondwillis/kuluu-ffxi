@@ -25,7 +25,6 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderRef;
 use bevy::ui_render::prelude::{UiMaterial, UiMaterialKey, UiMaterialPlugin};
-use ffxi_dat::texture::TexFormat;
 use ffxi_dat::ui_element::{
     crop_sprite, find_texture, find_ui_element_group, ui_sprite, BlendFactor as ShapeBlend,
     UiSprite, UI_SHEET_FILE_ID,
@@ -314,10 +313,12 @@ impl UiElementAtlas {
                 .map(|component| {
                     // An element may name a texture stored in another UI DAT
                     // ("menu    keytops3" in 39542 draws "menu    ustats" from 13).
-                    let texture = find_texture(bytes, &component.texture_ref).or_else(|| {
-                        dats.iter()
-                            .find_map(|other| find_texture(other, &component.texture_ref))
-                    })?;
+                    let texture = find_texture(bytes, &component.texture_ref)
+                        .or_else(|| {
+                            dats.iter()
+                                .find_map(|other| find_texture(other, &component.texture_ref))
+                        })?
+                        .into_stored();
                     let mut sprite = crop_sprite(
                         &texture,
                         component.uv_offset_x,
@@ -327,12 +328,11 @@ impl UiElementAtlas {
                         component.flip_mode,
                     )?;
                     let mut color = crate::nameplate_color::quad_color(component.colors[0]);
-                    let dxt = matches!(texture.format_tag, TexFormat::Dxt1 | TexFormat::Dxt3);
                     if gradient {
-                        modulate_corner_gradient(&mut sprite, component.colors, dxt);
+                        modulate_corner_gradient(&mut sprite, component.colors);
                         color = Color::WHITE;
-                    } else if dxt {
-                        modulate_dxt_ui_alpha(&mut sprite, color.alpha());
+                    } else {
+                        modulate_ui_alpha(&mut sprite, color.alpha());
                         color.set_alpha(1.0);
                     }
                     let additive = component.alpha_blend_enabled
@@ -397,10 +397,8 @@ impl UiElementAtlas {
             .iter()
             .find_map(|bytes| find_texture(bytes, texture))
             .and_then(|decoded| {
-                let mut sprite = crop_sprite(&decoded, x, y, w, h, 0)?;
-                if matches!(decoded.format_tag, TexFormat::Dxt1 | TexFormat::Dxt3) {
-                    modulate_dxt_ui_alpha(&mut sprite, vertex_alpha);
-                }
+                let mut sprite = crop_sprite(&decoded.into_stored(), x, y, w, h, 0)?;
+                modulate_ui_alpha(&mut sprite, vertex_alpha);
                 Some(upload_sprite(sprite, images))
             });
         self.regions.insert(key, handle.clone());
@@ -484,7 +482,7 @@ fn opaque_nonzero_alpha(image: &mut Image) {
     }
 }
 
-fn modulate_corner_gradient(sprite: &mut UiSprite, colors: [[u8; 4]; 4], dxt: bool) {
+fn modulate_corner_gradient(sprite: &mut UiSprite, colors: [[u8; 4]; 4]) {
     let corners = colors.map(|raw| {
         let c = crate::nameplate_color::quad_color(raw).to_srgba();
         Vec4::new(c.red, c.green, c.blue, c.alpha)
@@ -496,9 +494,7 @@ fn modulate_corner_gradient(sprite: &mut UiSprite, colors: [[u8; 4]; 4], dxt: bo
         let mut color = corners[0]
             .lerp(corners[1], x)
             .lerp(corners[2].lerp(corners[3], x), y);
-        if dxt {
-            color.w *= UI_ALPHA_MODULATE_2X;
-        }
+        color.w *= UI_ALPHA_MODULATE_2X;
         for (channel, factor) in pixel.iter_mut().zip(color.to_array()) {
             *channel = (f32::from(*channel) * factor).round().clamp(0.0, 255.0) as u8;
         }
@@ -506,11 +502,11 @@ fn modulate_corner_gradient(sprite: &mut UiSprite, colors: [[u8; 4]; 4], dxt: bo
 }
 
 /// The game draws UI quads with alpha MODULATE2X (texture x diffuse x 2;
-/// reference draw log, kuluu-next-754). DXT decoding gives full-range alpha,
-/// so the 2x is applied here; palette decoding already doubles its 0x80
-/// scale. Clamp after modulation so partially transparent vertices retain
-/// bright texels.
-fn modulate_dxt_ui_alpha(sprite: &mut UiSprite, vertex_alpha: f32) {
+/// reference draw log, kuluu-next-754). The sprite holds stored texel alpha for
+/// every format, as the reference uploads it (kuluu-next-y6mp.2), so the 2x is
+/// applied here. Clamp after modulation so partially transparent vertices
+/// retain bright texels.
+fn modulate_ui_alpha(sprite: &mut UiSprite, vertex_alpha: f32) {
     for pixel in sprite.rgba.as_chunks_mut::<4>().0 {
         pixel[3] = (f32::from(pixel[3]) * vertex_alpha * UI_ALPHA_MODULATE_2X)
             .round()
@@ -679,6 +675,7 @@ impl Plugin for UiElementAtlasPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ffxi_dat::texture::{DecodedTexture, TexFormat};
 
     const TEST_GROUP: &str = "test    element ";
     const TEST_TEXTURE: &str = "test    texture ";
@@ -931,11 +928,10 @@ mod tests {
                 [127, 127, 127, 32],
                 [127, 64, 64, 16],
             ],
-            false,
         );
-        assert_eq!(&sprite.rgba[0..4], &[255, 255, 255, 49]);
-        assert_eq!(&sprite.rgba[8..12], &[255, 130, 130, 25]);
-        assert_eq!(&sprite.rgba[4..8], &[255, 193, 193, 37]);
+        assert_eq!(&sprite.rgba[0..4], &[255, 255, 255, 98]);
+        assert_eq!(&sprite.rgba[8..12], &[255, 130, 130, 50]);
+        assert_eq!(&sprite.rgba[4..8], &[255, 193, 193, 74]);
         assert_eq!(&sprite.rgba[0..12], &sprite.rgba[24..36]);
         let mut dxt = UiSprite {
             width: 1,
@@ -950,7 +946,6 @@ mod tests {
                 [127, 127, 127, 16],
                 [127, 127, 127, 16],
             ],
-            true,
         );
         assert_eq!(dxt.rgba[3], 98);
         assert_eq!(dxt.rgba[7], 50);
@@ -996,6 +991,31 @@ mod tests {
         assert_eq!(merged[2].color, Color::BLACK);
     }
 
+    /// MODULATE2X reads the stored texel alpha, so a palettized and a DXT3 sprite at equal
+    /// stored alpha draw alike under a half-alpha vertex, above 0x7F too.
+    #[test]
+    fn ui_palettized_and_dxt3_sprites_share_one_alpha_at_equal_stored_alpha() {
+        let stored = [0x40u8, 0x80, 0xC0, 0xFF];
+        let rgba: Vec<u8> = stored.iter().flat_map(|&a| [20, 40, 60, a]).collect();
+        let dxt3 = DecodedTexture {
+            width: 4,
+            height: 1,
+            format_tag: TexFormat::Dxt3,
+            alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
+            rgba: rgba.clone(),
+        };
+        let palettized = DecodedTexture::palettized(4, 1, rgba);
+        let vertex_alpha = 0.5;
+        let drawn = |texture: DecodedTexture| {
+            let mut sprite = crop_sprite(&texture.into_stored(), 0, 0, 4, 1, 0).unwrap();
+            modulate_ui_alpha(&mut sprite, vertex_alpha);
+            sprite.rgba
+        };
+        let palettized = drawn(palettized);
+        assert_eq!(palettized, drawn(dxt3));
+        assert_eq!(palettized[11], 0xC0, "sat(2 x 0xC0 x 0.5) keeps 0xC0");
+    }
+
     #[test]
     fn dxt_ui_alpha_modulates_before_saturating() {
         let mut sprite = UiSprite {
@@ -1006,7 +1026,7 @@ mod tests {
             ],
         };
         let vertex_alpha = crate::nameplate_color::quad_color([127; 4]).alpha();
-        modulate_dxt_ui_alpha(&mut sprite, vertex_alpha);
+        modulate_ui_alpha(&mut sprite, vertex_alpha);
         assert_eq!(
             sprite.rgba,
             [20, 40, 60, 0, 20, 40, 60, 128, 20, 40, 60, 205, 20, 40, 60, 255],
@@ -1049,7 +1069,7 @@ mod tests {
                     .ensure_texture_region(texture, region, alpha, &root, &mut images)
                     .unwrap();
                 let mut expected = original.clone();
-                modulate_dxt_ui_alpha(&mut expected, alpha);
+                modulate_ui_alpha(&mut expected, alpha);
                 assert_eq!(
                     images.get(&handle).unwrap().data.as_ref().unwrap(),
                     &expected.rgba,
@@ -1086,7 +1106,7 @@ mod tests {
                     let handle = result.unwrap();
                     assert_ne!(handle, handles[index]);
                     let mut expected = original.clone();
-                    modulate_dxt_ui_alpha(&mut expected, alpha);
+                    modulate_ui_alpha(&mut expected, alpha);
                     assert_eq!(
                         images.get(&handle).unwrap().data.as_ref().unwrap(),
                         &expected.rgba
