@@ -452,7 +452,8 @@ fn id_str(id: [u8; 4]) -> String {
 // The canopy runs unlit through the MMB stage table with the ToD tint as its
 // TEXTUREFACTOR, blended as its generator says. An alpha-blended sheet that is not a
 // named canopy takes the generator stage table instead. The reference draws the fogged
-// layer before the unfogged one, so the fogged layer sorts a half step farther.
+// layer before the unfogged one, so the fogged layer sorts a half step farther, and the
+// additive sheet before the alpha-blended one of its fog class.
 fn cloud_material(
     texture: Option<Handle<Image>>,
     fog_enabled: bool,
@@ -469,10 +470,15 @@ fn cloud_material(
             (AlphaMode::Blend, SkyCanopyChain::BlendGenerator)
         }
     };
-    let sort_depth = if fog_enabled {
+    let base_depth = if fog_enabled {
         kuluu_render_gfx::skybox::SKY_SORT_DEPTH_FOGGED_CLOUDS
     } else {
         kuluu_render_gfx::skybox::SKY_SORT_DEPTH_CLOUDS
+    };
+    let sort_depth = if blend == ParticleBlend::Additive {
+        base_depth + kuluu_render_gfx::skybox::SKY_SORT_ADDITIVE_OFFSET
+    } else {
+        base_depth
     };
     FfxiZoneMaterial::new(
         texture,
@@ -993,6 +999,21 @@ mod tests {
         let sheet = cloud_material(None, false, ParticleBlend::Blend, false);
         assert_eq!(sheet.render_key.sky_canopy, SkyCanopyChain::BlendGenerator);
         assert!(!blend.render_key.generator_stage_chain);
+    }
+
+    #[test]
+    fn the_additive_canopy_sheet_draws_before_the_blended_one() {
+        use bevy::pbr::Material;
+        for fog in [false, true] {
+            let add = cloud_material(None, fog, ParticleBlend::Additive, true).depth_bias();
+            let blend = cloud_material(None, fog, ParticleBlend::Blend, true).depth_bias();
+            assert!(add < blend);
+        }
+        let fogged_add = cloud_material(None, true, ParticleBlend::Additive, true).depth_bias();
+        let clear_add = cloud_material(None, false, ParticleBlend::Additive, true).depth_bias();
+        let clear_blend = cloud_material(None, false, ParticleBlend::Blend, true).depth_bias();
+        assert!(fogged_add < clear_add && fogged_add < clear_blend);
+        assert!(fogged_add > kuluu_render_gfx::skybox::SKY_SORT_DEPTH_STARS);
     }
 
     #[test]
