@@ -549,6 +549,10 @@ fn dialog_text_color(code: u8) -> Option<Color> {
     match code {
         5 => Some(theme::TEXT_HIGHLIGHT),
         kuluu_snapshot::CHOICE_RUN_UNAVAILABLE => Some(theme::MUTED),
+        kuluu_snapshot::CHOICE_RUN_KEY_ITEM => Some(crate::hud::chat_panel::span_color(
+            kuluu_snapshot::ChatSpanKind::KeyItem,
+            theme::TEXT,
+        )),
         _ => None,
     }
 }
@@ -1096,6 +1100,16 @@ mod tests {
 
     /// The Ancestry Moogle's "Selected" marker draws magenta, the rest of
     /// its row in the default colour. An unmeasured code keeps the default.
+    #[test]
+    fn a_key_item_run_draws_in_the_key_item_colour() {
+        let color = dialog_text_color(kuluu_snapshot::CHOICE_RUN_KEY_ITEM).expect("palette colour");
+        assert_eq!(
+            color,
+            crate::hud::chat_panel::span_color(kuluu_snapshot::ChatSpanKind::KeyItem, theme::TEXT)
+        );
+        assert_ne!(Some(color), dialog_text_color(5));
+    }
+
     #[test]
     fn coloured_run_gives_the_measured_marker_colour() {
         use kuluu_snapshot::ChoiceColorRun;

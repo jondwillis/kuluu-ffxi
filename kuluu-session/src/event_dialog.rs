@@ -3143,23 +3143,25 @@ fn frame_to_dialog(
             code: run.code,
         })
         .collect();
-    let (choices, choice_colors): (Vec<String>, Vec<Vec<ffxi_event::ColorRun>>) = choices
+    let (choices, choice_colors): (Vec<String>, Vec<Vec<kuluu_snapshot::ChoiceColorRun>>) = choices
         .into_iter()
-        .map(|choice| ffxi_event::split_color_runs(&substitute(choice)))
+        .map(|choice| {
+            let key_items = key_item_names(&choice, &params, items);
+            let (text, runs) = ffxi_event::split_color_runs(&substitute(choice));
+            let mut runs: Vec<kuluu_snapshot::ChoiceColorRun> = runs
+                .into_iter()
+                .map(|run| kuluu_snapshot::ChoiceColorRun {
+                    start: run.start as u32,
+                    end: run.end as u32,
+                    code: run.code,
+                })
+                .collect();
+            runs.extend(key_item_runs(&text, &key_items));
+            (text, runs)
+        })
         .unzip();
     let choice_colors = if choice_colors.iter().any(|runs| !runs.is_empty()) {
         choice_colors
-            .into_iter()
-            .map(|runs| {
-                runs.into_iter()
-                    .map(|run| kuluu_snapshot::ChoiceColorRun {
-                        start: run.start as u32,
-                        end: run.end as u32,
-                        code: run.code,
-                    })
-                    .collect()
-            })
-            .collect()
     } else {
         Vec::new()
     };
@@ -3205,6 +3207,34 @@ fn frame_to_dialog(
         choice_colors,
         prompt_colors,
     }
+}
+
+/// The key-item names a choice row substitutes, in order of appearance.
+fn key_item_names(raw: &str, params: &[i32], items: &ItemWording) -> Vec<String> {
+    spanned_entity_names(raw, params, items)
+        .into_iter()
+        .filter(|span| span.kind == ffxi_dat::sysmes::SpanKind::KeyItem)
+        .map(|span| span.text)
+        .collect()
+}
+
+/// Colour runs that cover each key-item name in the substituted row `text`.
+/// The reference draws these names in the key-item colour inside choice rows.
+fn key_item_runs(text: &str, names: &[String]) -> Vec<kuluu_snapshot::ChoiceColorRun> {
+    let mut runs = Vec::new();
+    let mut from = 0;
+    for name in names {
+        let Some(at) = text[from..].find(name.as_str()).map(|at| at + from) else {
+            continue;
+        };
+        from = at + name.len();
+        runs.push(kuluu_snapshot::ChoiceColorRun {
+            start: at as u32,
+            end: from as u32,
+            code: kuluu_snapshot::CHOICE_RUN_KEY_ITEM,
+        });
+    }
+    runs
 }
 
 /// The item each choice row names through an item tag. A row's first item tag
@@ -8377,6 +8407,23 @@ pub(crate) mod tests {
         ))
     }
 
+    /// The Pilgrim Moogle's "I want a moglophone." row: the key-item name,
+    /// without its article, is the one coloured run of the substituted row.
+    #[test]
+    fn choice_row_colours_the_key_item_name_without_its_article() {
+        let wording = two_key_item_wording();
+        let raw = "I want {KeyItemArticled:0}.";
+        let names = key_item_names(raw, &[2544], &wording);
+        assert_eq!(names, ["job breaker"]);
+        let text = "I want a job breaker.";
+        let runs = key_item_runs(text, &names);
+        assert_eq!(runs.len(), 1);
+        let run = runs[0];
+        assert_eq!(&text[run.start as usize..run.end as usize], "job breaker");
+        assert_eq!(run.code, kuluu_snapshot::CHOICE_RUN_KEY_ITEM);
+        assert!(key_item_names("Tell me more.", &[2544], &wording).is_empty());
+    }
+
     #[test]
     fn key_item_markers_print_the_install_log_form_in_each_span() {
         use ffxi_dat::sysmes::SpanKind;
@@ -8857,6 +8904,7 @@ pub(crate) mod tests {
     /// (docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json
     /// part2_slow_ack). Zone 291 event 9100 (Ethereal Ingress) polls the same
     /// tag form at offset 6000, where Kuluu cancelled it.
+
     #[test]
     fn installed_shami_coffer_waits_for_a_late_tag_ack() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {

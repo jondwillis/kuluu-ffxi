@@ -2772,11 +2772,12 @@
   {
    "family": "npc",
    "scenario": "Pilgrim Moogle choice row 'I want a moglophone.' colours the item name",
-   "status": "different",
-   "evidence": "implement-e757-w116 paired trial 2026-12-20: build/implement-e757-w116/a2_ref.png vs a2_kuluu.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference colours 'moglophone' in the choice row (blue); Kuluu draws the row plain.",
-   "identity": "november"
+   "status": "matched",
+   "evidence": "build/implement-e757-w116/a2_ref.png (reference, stored) vs build/implement-e757-w116/g_kuluu.png (Kuluu 9a20efc0b + this fix), local slot 2, Rabao Pilgrim Moogle, rabao-segment-exchange-2001",
+   "reason_class": null,
+   "reason": "Choice rows colour a substituted key-item name in the key-item colour (code 244 run). Kuluu draws 'moglophone' pale violet like the reference (modal pixel about 146,139,255).",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.129"
   },
   {
    "family": "npc",
