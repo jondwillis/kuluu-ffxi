@@ -187,6 +187,9 @@ pub(super) fn request_baseline_motion(
     state.nodes = outcome.registered;
     state.idle = selection.is_idle && action.is_none();
     actor.current_clip = Some(key);
+    if matches!(selection.tier, PoseTier::Locomotion) {
+        actor.locomotion_starts = actor.locomotion_starts.wrapping_add(1);
+    }
 }
 
 impl FfxiRenderActor {

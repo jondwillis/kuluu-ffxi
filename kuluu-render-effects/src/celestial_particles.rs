@@ -153,9 +153,10 @@ fn take_weat_resources(assets: &mut ActionAssets, first_in_file: ActionAssets) {
 // SUN_DISTANCE and MOON_DISTANCE around the camera) and their sheets are 4-bit-alpha DXT3
 // (`dat-sky-alpha-histogram` on zone files 210/331), so they take the undithering converter the
 // cloud canopy, star dome and moon material already use (kuluu-u5mm, kuluu-d9wv).
-fn celestial_generator_options() -> ZoneGeneratorOptions {
+fn celestial_generator_options(name: [u8; 4]) -> ZoneGeneratorOptions {
     ZoneGeneratorOptions {
         resolve_alpha_dither: true,
+        name: Some(name),
         ..Default::default()
     }
 }
@@ -188,7 +189,7 @@ fn spawn_celestial_set(
                     assets,
                     None,
                     Vec3::ZERO,
-                    celestial_generator_options(),
+                    celestial_generator_options(*name),
                     meshes,
                     mats,
                     images,
@@ -200,7 +201,7 @@ fn spawn_celestial_set(
                     assets,
                     None,
                     Vec3::ZERO,
-                    celestial_generator_options(),
+                    celestial_generator_options(*name),
                     meshes,
                     mats,
                     images,
@@ -470,6 +471,12 @@ impl Plugin for CelestialParticlesPlugin {
 mod tests {
     use super::*;
 
+    /// The census labels a sun or moon generator by its chunk id, not four NUL bytes.
+    #[test]
+    fn celestial_generators_carry_their_chunk_id_for_the_census() {
+        assert_eq!(celestial_generator_options(*b"sun1").name, Some(*b"sun1"));
+    }
+
     // Retail-byte guard (skips without an install): zoning into Reisenjima sets its tilt, and
     // the next zone without `@ini` sun stages resets it.
     #[test]
@@ -656,7 +663,6 @@ mod tests {
 
         const MESH_ID: [u8; 4] = *b"kasa";
         const TEXTURE_NAME: &[u8; 16] = b"moon    kasa    ";
-        const TEXTURE_LOCAL: &str = "kasa";
         const DITHER_LO: u8 = 0x77;
         const DITHER_HI: u8 = 0x88;
         const SIDE: u32 = 8;
@@ -694,14 +700,18 @@ mod tests {
                 ],
             },
         );
-        assets.images_by_name.insert(
-            TEXTURE_LOCAL.to_string(),
-            DecodedTexture {
-                width: SIDE,
-                height: SIDE,
-                format_tag: TexFormat::Dxt3,
-                alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
-                rgba,
+        assets.texture_links.flat.insert(
+            (ffxi_dat::ChunkKind::D3m as u8, MESH_ID),
+            kuluu_render_gfx::action_assets::TextureLink {
+                name: *TEXTURE_NAME,
+                tier1: Some(std::sync::Arc::new(DecodedTexture {
+                    width: SIDE,
+                    height: SIDE,
+                    format_tag: TexFormat::Dxt3,
+                    alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
+                    rgba,
+                })),
+                zone_local_half: None,
             },
         );
 

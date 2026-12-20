@@ -4,9 +4,9 @@
 use std::collections::HashMap;
 
 use bevy::prelude::*;
-use ffxi_dat::scheduler::{ModelVisibility, Scheduler, StageKind, TimedStage};
+use ffxi_dat::scheduler::{Scheduler, StageKind, TimedStage};
 
-use kuluu_render_core::frame_clock::ROUTINE_FPS;
+use kuluu_render_core::frame_clock::{RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_core::lcg::lcg_next;
 use kuluu_render_gfx::action_assets::{ActionAssets, RoutineTree};
 
@@ -21,6 +21,21 @@ pub use paced_clock::{
     advance_routine_clock, routine_delta_secs, BaselineRoutineClockPlugin, PacedRoutineClock,
     RoutineClock,
 };
+
+/// The parts a 0x75 stage can address: the reference tags them `wep0` to `wep9`.
+pub const VISIBILITY_SLOTS: usize = 10;
+
+/// The routine frame at which a timed 0x75 stage expires, `None` for duration 0 (no task, the
+/// value applies at once and never reverts). The stored duration counts frames of the reference
+/// rate times the routine time scale; the routine clock runs at [`ROUTINE_FPS`]. The task is
+/// 0x10061960, allocated only for a duration above zero.
+fn visibility_timed_end(start: u32, duration: i16, time_scale: f32) -> Option<u32> {
+    if duration <= 0 {
+        return None;
+    }
+    let frames = f32::from(duration) * time_scale * (ROUTINE_FPS / RETAIL_FPS);
+    Some(start.saturating_add(frames.round() as u32))
+}
 
 /// Model state already published by the actor pose owner, rather than a pending wire request.
 #[derive(Clone, Copy, Debug, Default)]
@@ -612,41 +627,39 @@ impl ActiveScheduler {
             })
     }
 
-    /// The 0x75 SetModelVisibility overrides live at `frame`
-    /// (`stage.frame <= frame < stage.frame + duration_frames`), in timeline order. The render
-    /// layer folds them into the actor's hidden-slot set (research/xim EffectRoutineInstance.kt
-    /// handleSetModelVisibilityRoutine: each stage sets one model slot's visibility for the
-    /// stage's duration).
-    pub fn for_each_visibility_override_at(&self, frame: u32, mut f: impl FnMut(&ModelVisibility)) {
+    /// Fold the 0x75 SetModelVisibility stages that have started by `frame` onto `state`, in
+    /// timeline order, the later stage winning a slot (handler 0x1005BE14, pin 4cb22de). A
+    /// duration-0 stage sets its slot for good: any nonzero value hides it. A timed stage hides
+    /// the slot at its start; at expiry a zero value shows it and a nonzero value leaves it
+    /// hidden. The duration is in reference frames times `time_scale`. An `if_engaged` stage
+    /// applies only to an engaged actor, and a slot of [`VISIBILITY_SLOTS`] or more, or a
+    /// negative one, has no part.
+    pub fn fold_visibility_state_at(
+        &self,
+        frame: u32,
+        engaged: bool,
+        time_scale: f32,
+        state: &mut [Option<bool>; VISIBILITY_SLOTS],
+    ) {
         for (index, t) in self.stages.iter().enumerate() {
-            if self.branches.stage_admitted(index) == Some(true)
-                && t.stage.kind == StageKind::SetModelVisibility
-                && t.frame <= frame
-                && frame < t.frame + t.stage.duration_u32()
+            if self.branches.stage_admitted(index) != Some(true)
+                || t.stage.kind != StageKind::SetModelVisibility
+                || t.frame > frame
             {
-                if let Some(mv) = t.stage.model_visibility {
-                    f(&mv);
-                }
+                continue;
             }
-        }
-    }
-
-    /// The one-frame 0x75 SetModelVisibility stages that have started by `frame`, in timeline
-    /// order. A stage that lasts one frame sets a slot's state and does not expire with the
-    /// routine: a model's `init` calls `wof4` (one frame) to hide its slot 4 prop until an event
-    /// routine calls `won4`. Longer stages are intervals and are left to
-    /// [`Self::for_each_visibility_override_at`].
-    pub fn for_each_started_slot_toggle(&self, frame: u32, mut f: impl FnMut(&ModelVisibility)) {
-        for (index, t) in self.stages.iter().enumerate() {
-            if self.branches.stage_admitted(index) == Some(true)
-                && t.stage.kind == StageKind::SetModelVisibility
-                && t.stage.duration_u32() <= 1
-                && t.frame <= frame
-            {
-                if let Some(mv) = t.stage.model_visibility {
-                    f(&mv);
-                }
+            let Some(mv) = t.stage.model_visibility else {
+                continue;
+            };
+            if (mv.if_engaged && !engaged) || mv.slot as usize >= VISIBILITY_SLOTS {
+                continue;
             }
+            let timed_end = visibility_timed_end(t.frame, t.stage.duration_frames, time_scale);
+            let hidden = match timed_end {
+                None => mv.hidden,
+                Some(end) => mv.hidden || frame < end,
+            };
+            state[mv.slot as usize] = Some(hidden);
         }
     }
 
@@ -813,34 +826,25 @@ impl ActiveSchedulers {
 
     /// The hidden model-slot set this entity's running routines produce at their own current
     /// frame: the ranged slot (2) starts hidden - retail's default (research/xim ActorModel.kt
-    /// getHiddenSlotIds: "Ranged is hidden by default") - then each routine's active 0x75
-    /// overrides apply in queue order, the last one on a slot winning. An override with
-    /// `if_engaged` only applies while the actor is engaged (research/xim ActorModel.kt
-    /// getHiddenSlotIds ifEngaged gate); slots outside 0..5 are ignored (research/xim
-    /// ActorModel.kt getHiddenModelSlots).
-    pub fn hidden_model_slots_now(&self, engaged: bool) -> [bool; 5] {
-        let mut hidden = [false, false, true, false, false];
-        for r in &self.routines {
-            r.for_each_visibility_override_at(r.current_frame(), |mv| {
-                if mv.if_engaged && !engaged {
-                    return;
-                }
-                if (mv.slot as usize) < hidden.len() {
-                    hidden[mv.slot as usize] = mv.hidden;
-                }
-            });
+    /// getHiddenSlotIds: "Ranged is hidden by default") - then each routine's 0x75 stages apply
+    /// in queue order, the last one on a slot winning ([`Self::fold_slot_toggles`]).
+    pub fn hidden_model_slots_now(&self, engaged: bool) -> [bool; VISIBILITY_SLOTS] {
+        let mut state = [None; VISIBILITY_SLOTS];
+        self.fold_slot_toggles(engaged, &mut state);
+        let mut hidden = [false; VISIBILITY_SLOTS];
+        hidden[2] = true;
+        for (slot, set) in state.iter().enumerate() {
+            if let Some(h) = set {
+                hidden[slot] = *h;
+            }
         }
         hidden
     }
 
-    /// Fold the slot toggles of every running routine onto `state`, the newest routine last.
-    pub fn fold_slot_toggles(&self, state: &mut [Option<bool>; 5]) {
+    /// Fold the 0x75 slot state of every running routine onto `state`, the newest routine last.
+    pub fn fold_slot_toggles(&self, engaged: bool, state: &mut [Option<bool>; VISIBILITY_SLOTS]) {
         for r in &self.routines {
-            r.for_each_started_slot_toggle(r.current_frame(), |mv| {
-                if let Some(entry) = state.get_mut(mv.slot as usize) {
-                    *entry = Some(mv.hidden);
-                }
-            });
+            r.fold_visibility_state_at(r.current_frame(), engaged, 1.0, state);
         }
     }
 

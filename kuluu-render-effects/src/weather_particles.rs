@@ -245,6 +245,7 @@ impl GeneratorSpawner<'_, '_> {
             camera_relative: def.camera_relative,
             // Every generator here sits under the weat/ container, which thins its emission.
             weather_container: true,
+            name: Some(name),
             ..Default::default()
         };
         let entity = spawn_bound_zone_particle_generator(

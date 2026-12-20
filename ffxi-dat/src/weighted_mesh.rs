@@ -15,6 +15,11 @@ pub struct WeightedMesh {
     pub colors: Vec<[u8; 4]>,
 }
 
+/// The 16 raw texture name bytes of a weighted mesh chunk.
+pub fn raw_texture_name(body: &[u8]) -> Option<[u8; 16]> {
+    body.get(16..32)?.try_into().ok()
+}
+
 impl WeightedMesh {
     pub fn parse(body: &[u8]) -> Option<Self> {
         let word = |offset| {

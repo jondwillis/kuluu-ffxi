@@ -2657,6 +2657,25 @@ fn ext_scheduler_tries_owned_first(motion: Option<ExtSchedulerMotion>) -> bool {
     !matches!(motion, Some(ExtSchedulerMotion::Event(_)))
 }
 
+/// The routine lookup for a SCHEDULOR cue. The routine is in the actor's own tree first. A
+/// player-class actor 1 that lacks the key falls back to the global Scheduler tree
+/// (`FFXiMain.dll` 30261102_0, player routine start 0x100CEE40; other actors, 0x10084C30, do not;
+/// docs/home-point-bind-effect-research-20261202.md).
+#[cfg(not(target_arch = "wasm32"))]
+fn cutscene_motion_lookup<'a>(
+    own: Option<&'a HashMap<ffxi_dat::datid::DatId, Scheduler>>,
+    player_global: Option<&'a [Scheduler]>,
+) -> RoutineLookup<'a> {
+    let mut lookup = RoutineLookup::new();
+    if let Some(own) = own {
+        lookup = lookup.with_actor(own);
+    }
+    if let Some(global) = player_global {
+        lookup = lookup.with_dat(global);
+    }
+    lookup
+}
+
 // Cutscene motion cues (research/XiEvents/OpCodes/0x002C.md, 0x0045.md, 0x005B.md):
 // the event script's actor choreography. 0x2C names a routine in the actor's own model DAT,
 // so it plays straight off the render component; 0x45 (non-fade) and 0x5B/0x66 name a
@@ -2672,6 +2691,7 @@ pub fn dispatch_cutscene_motion(
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     mut cache: ResMut<ActionDatCache>,
+    global: Option<Res<GlobalEffectDir>>,
     mut q_scheds: Query<&mut ActiveSchedulers>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
@@ -2709,12 +2729,20 @@ pub fn dispatch_cutscene_motion(
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
                 };
-                let Some(routines) = actor_render_routines(actor_entity, &q_children, &q_render)
-                else {
+                let own = actor_render_routines(actor_entity, &q_children, &q_render);
+                let player_class = table
+                    .get(actor_id)
+                    .is_some_and(|r| r.entity.kind == kuluu_snapshot::EntityKind::Pc);
+                if own.is_none() && !player_class {
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
-                };
-                let lookup = RoutineLookup::new().with_actor(routines);
+                }
+                let lookup = cutscene_motion_lookup(
+                    own,
+                    player_class
+                        .then(|| global.as_deref().map(|g| g.schedulers.as_slice()))
+                        .flatten(),
+                );
                 let Some(mut active) = ActiveScheduler::from_routine(&lookup, &key) else {
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",
@@ -4577,10 +4605,11 @@ impl Plugin for SchedulerRuntimePlugin {
             app.init_resource::<kuluu_render_gfx::distortion_pass::ActiveDistortion>();
             app.init_resource::<ActionDatCache>();
             app.init_resource::<VfxTrace>();
-            // The running cutscene camera route; the advance system
-            // (advance_cutscene_camera_task) registers in the client's view module
-            // after resolve_camera.
+            // The running cutscene camera route and the frame it hands the free camera; the
+            // advance system (advance_cutscene_camera_task) registers in the client's view
+            // module before resolve_camera.
             app.init_resource::<CutsceneCameraTasks>();
+            app.init_resource::<crate::cutscene_camera::CutsceneCameraOverride>();
             app.init_resource::<ActionDatRoot>();
             app.init_resource::<PendingKnockbacks>();
             app.init_resource::<MeleeTravel>();
@@ -6426,8 +6455,10 @@ mod tests {
         );
     }
 
-    // 0x5F StopRoutine drops the named entry and only that one (xim EffectRoutineInstance.kt:
-    // 910-915 stops each matching sequence on the same actor).
+    // 0x5F StopRoutine drops the named entry on its own actor and only that one. The static
+    // reading (handler 0x10059B95, walker 0x10056EB0) predicted a stop on every actor, but the
+    // paired trial in docs/party-scheduler-timing-paired-observations-20261202.json case a shows
+    // a second actor's same routine outliving the first actor's stop in both clients.
     #[test]
     fn stop_routine_stage_removes_only_the_named_entry() {
         let mut app = App::new();
@@ -6458,6 +6489,35 @@ mod tests {
             scheds.routines[0].name, *b"ini1",
             "the stopper survives its own stage"
         );
+    }
+
+    // A player-class SCHEDULOR (0x100CEE40) falls back to the global Scheduler tree when the
+    // key is not in the player's own routines; the own tree wins a tie.
+    #[test]
+    fn cutscene_motion_lookup_falls_back_to_global_for_player() {
+        let own_sched = make_scheduler(*b"bind", vec![]);
+        let mut own = HashMap::new();
+        own.insert(ffxi_dat::datid::DatId::from_name(b"bind"), own_sched);
+        let global = vec![
+            make_scheduler(*b"wash", vec![]),
+            make_scheduler(
+                *b"bind",
+                vec![stage(1, StageKind::StopRoutine, 0x5F, *b"x000")],
+            ),
+        ];
+        let npc = cutscene_motion_lookup(Some(&own), None);
+        assert!(
+            npc.get(b"wash").is_none(),
+            "a non-player actor has no fallback"
+        );
+        let player = cutscene_motion_lookup(Some(&own), Some(&global));
+        assert!(player.get(b"wash").is_some(), "player falls back to global");
+        assert!(
+            player.get(b"bind").unwrap().stages.is_empty(),
+            "own tree wins a tie"
+        );
+        let bare = cutscene_motion_lookup(None, Some(&global));
+        assert!(bare.get(b"wash").is_some());
     }
 
     // The Amaranth (model 2825) starts `lop1` as a loop from `efon`. Its death `kil1` opens with a
@@ -7069,108 +7129,148 @@ mod tests {
         );
     }
 
-    // 0x75 SetModelVisibility: the hidden-slot set starts ranged-only (slot 2) - retail's
-    // default (research/xim ActorModel.kt getHiddenSlotIds) - and each active stage sets its
-    // slot for the interval, the later stage winning while both are live.
-    #[test]
-    fn hidden_model_slots_fold_the_ranged_default_with_the_active_overrides() {
-        let vis_stage =
-            |frame: u32, hidden: bool, slot: u16, if_engaged: bool, dur: u16| -> TimedStage {
-                let mut t = stage(frame, StageKind::SetModelVisibility, 0x75, *b"    ");
-                t.stage.duration_frames = dur as i16;
-                t.stage.model_visibility = Some(ModelVisibility {
-                    hidden,
-                    slot,
-                    if_engaged,
-                });
-                t
-            };
+    fn vis_stage(frame: u32, hidden: bool, slot: u16, if_engaged: bool, dur: i16) -> TimedStage {
+        let mut t = stage(frame, StageKind::SetModelVisibility, 0x75, *b"    ");
+        t.stage.duration_frames = dur;
+        t.stage.model_visibility = Some(ModelVisibility {
+            hidden,
+            slot,
+            if_engaged,
+        });
+        t
+    }
 
+    fn vis_slots_at(stages: Vec<TimedStage>, secs: f32, engaged: bool) -> [bool; 10] {
+        let mut scheds = ActiveSchedulers::one(ActiveScheduler::from_scheduler(&make_scheduler(
+            *b"cate", stages,
+        )));
+        for r in &mut scheds.routines {
+            r.elapsed = secs;
+        }
+        scheds.hidden_model_slots_now(engaged)
+    }
+
+    // Handler 0x1005BE14: the hidden-slot set starts ranged-only (slot 2), and an idle routine
+    // leaves it so.
+    #[test]
+    fn hidden_model_slots_start_with_the_ranged_default() {
         let idle = ActiveSchedulers::one(ActiveScheduler::from_scheduler(&make_scheduler(
             *b"ini1",
             vec![stage(0, StageKind::AnimationLock, 0x59, *b"    ")],
         )));
-        assert_eq!(
-            idle.hidden_model_slots_now(false),
-            [false, false, true, false, false]
-        );
+        let mut want = [false; 10];
+        want[2] = true;
+        assert_eq!(idle.hidden_model_slots_now(false), want);
+    }
 
-        let cast = ActiveSchedulers::one(ActiveScheduler::from_scheduler(&make_scheduler(
-            *b"cate",
-            vec![
-                vis_stage(0, true, 0, false, 30),
-                vis_stage(10, false, 0, false, 30),
-            ],
-        )));
-        for (frame, main_hidden) in [(0u32, true), (10, false), (30, false), (39, false)] {
-            let mut probe = cast.clone();
-            for r in &mut probe.routines {
-                r.elapsed = frame as f32 / ROUTINE_FPS;
-            }
-            assert_eq!(
-                probe.hidden_model_slots_now(false),
-                [main_hidden, false, true, false, false],
-                "frame {frame}"
-            );
-        }
+    // Handler 0x1005BE14: duration 0 applies at once and never reverts.
+    #[test]
+    fn a_duration_zero_stage_sets_its_slot_for_good() {
+        let hide = vec![vis_stage(0, true, 0, false, 0)];
+        assert!(vis_slots_at(hide.clone(), 0.0, false)[0]);
+        assert!(vis_slots_at(hide, 100.0, false)[0], "never reverts");
+        let show = vec![vis_stage(0, false, 2, false, 0)];
+        assert!(!vis_slots_at(show, 0.0, false)[2]);
+    }
 
-        // An ifEngaged override applies only to an engaged actor (research/xim ActorModel.kt
-        // getHiddenSlotIds ifEngaged gate).
-        let engaged_only = ActiveSchedulers::one(ActiveScheduler::from_scheduler(&make_scheduler(
-            *b"atkr",
-            vec![vis_stage(0, false, 2, true, 60)],
-        )));
-        assert_eq!(
-            engaged_only.hidden_model_slots_now(false),
-            [false, false, true, false, false]
+    // The timed task (0x10061960) hides the slot at stage start; a zero value shows it at
+    // expiry. Duration 15 at the reference rate is 30 routine frames, 0.5 s.
+    #[test]
+    fn a_timed_value_zero_stage_hides_then_shows_at_expiry() {
+        let gun = vec![vis_stage(0, false, 2, false, 15)];
+        assert!(vis_slots_at(gun.clone(), 0.0, false)[2]);
+        assert!(vis_slots_at(gun.clone(), 0.49, false)[2]);
+        assert!(
+            !vis_slots_at(gun.clone(), 0.51, false)[2],
+            "shown at expiry"
         );
-        assert_eq!(
-            engaged_only.hidden_model_slots_now(true),
-            [false, false, false, false, false]
-        );
+        assert!(!vis_slots_at(gun, 50.0, false)[2], "stays shown");
+    }
 
-        let mut both = ActiveSchedulers::one(ActiveScheduler::from_scheduler(&make_scheduler(
-            *b"cate",
-            vec![vis_stage(0, true, 1, false, 60)],
-        )));
-        both.push(ActiveScheduler::from_scheduler(&make_scheduler(
-            *b"damg",
-            vec![vis_stage(0, false, 1, false, 60)],
-        )));
+    // A timed nonzero value hides with no revert, and any nonzero value counts (the DAT
+    // payload decode folds it to `hidden`).
+    #[test]
+    fn a_timed_nonzero_stage_stays_hidden() {
+        let hide = vec![vis_stage(0, true, 1, false, 15)];
+        assert!(vis_slots_at(hide.clone(), 0.1, false)[1]);
+        assert!(vis_slots_at(hide, 50.0, false)[1]);
+    }
+
+    #[test]
+    fn if_engaged_stages_apply_only_to_an_engaged_actor() {
+        let engaged_only = vec![vis_stage(0, true, 0, true, 0)];
+        assert!(!vis_slots_at(engaged_only.clone(), 1.0, false)[0]);
+        assert!(vis_slots_at(engaged_only, 1.0, true)[0]);
+    }
+
+    // The reference tags parts wep0..wep9: slots 5 to 9 apply, slot 10 and above has no part.
+    #[test]
+    fn slots_up_to_nine_apply_and_larger_ones_are_ignored() {
+        let stages = vec![
+            vis_stage(0, true, 9, false, 0),
+            vis_stage(0, true, 10, false, 0),
+            vis_stage(0, true, 0x8000, false, 0),
+        ];
+        let hidden = vis_slots_at(stages, 0.0, false);
+        assert!(hidden[9]);
         assert_eq!(
-            both.hidden_model_slots_now(false),
-            [false, false, true, false, false],
-            "the later routine re-shows sub"
+            hidden.iter().filter(|h| **h).count(),
+            2,
+            "slot 2 and slot 9"
         );
     }
 
-    // A one-frame 0x75 stage sets a slot's state (Gumbah's `init` calls `wof4` to hide the
-    // slot 4 coupon); a longer stage is an interval and never latches.
+    #[test]
+    fn the_later_stage_wins_a_slot() {
+        let stages = vec![
+            vis_stage(0, true, 0, false, 0),
+            vis_stage(10, false, 0, false, 0),
+        ];
+        assert!(vis_slots_at(stages.clone(), 0.0, false)[0]);
+        assert!(!vis_slots_at(stages, 10.0 / ROUTINE_FPS, false)[0]);
+    }
+
+    // The stored duration scales with the routine time scale (stage+6 times +0x9C).
+    #[test]
+    fn the_timed_end_scales_with_the_time_scale() {
+        use kuluu_render_actors::routine_timeline::VISIBILITY_SLOTS;
+        let sched = ActiveScheduler::from_scheduler(&make_scheduler(
+            *b"cate",
+            vec![vis_stage(0, false, 2, false, 15)],
+        ));
+        let at = |frame: u32, scale: f32| {
+            let mut state = [None; VISIBILITY_SLOTS];
+            sched.fold_visibility_state_at(frame, false, scale, &mut state);
+            state[2]
+        };
+        assert_eq!(at(40, 1.0), Some(false));
+        assert_eq!(at(40, 2.0), Some(true), "60 frames at double scale");
+    }
+
+    // A one-frame 0x75 hide (Gumbah's `init` calls `wof4` for its slot 4 coupon) outlasts its
+    // frame, and `won4` shows the prop again.
     #[test]
     fn one_frame_visibility_stages_fold_into_slot_state() {
-        let vis_stage = |frame: u32, hidden: bool, slot: u16, dur: u16| -> TimedStage {
-            let mut t = stage(frame, StageKind::SetModelVisibility, 0x75, *b"    ");
-            t.stage.duration_frames = dur as i16;
-            t.stage.model_visibility = Some(ModelVisibility {
-                hidden,
-                slot,
-                if_engaged: false,
-            });
-            t
-        };
         let mut scheds = ActiveSchedulers::one(ActiveScheduler::from_scheduler(&make_scheduler(
             *b"wof4",
-            vec![vis_stage(0, true, 4, 1), vis_stage(0, true, 0, 30)],
+            vec![
+                vis_stage(0, true, 4, false, 1),
+                vis_stage(0, true, 0, false, 0),
+            ],
         )));
-        let mut state = [None; 5];
-        scheds.fold_slot_toggles(&mut state);
-        assert_eq!(state, [None, None, None, None, Some(true)]);
+        let mut state = [None; 10];
+        scheds.fold_slot_toggles(false, &mut state);
+        assert_eq!(state[4], Some(true));
+        assert_eq!(state[0], Some(true));
 
         scheds.push(ActiveScheduler::from_scheduler(&make_scheduler(
             *b"won4",
-            vec![vis_stage(0, false, 4, 1)],
+            vec![vis_stage(0, false, 4, false, 1)],
         )));
-        scheds.fold_slot_toggles(&mut state);
+        for r in &mut scheds.routines {
+            r.elapsed = 0.1;
+        }
+        scheds.fold_slot_toggles(false, &mut state);
         assert_eq!(state[4], Some(false), "the newer routine shows the prop");
     }
 

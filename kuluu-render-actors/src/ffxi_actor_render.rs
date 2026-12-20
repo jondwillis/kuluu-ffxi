@@ -338,6 +338,44 @@ fn split_actor_textures(
         .unzip()
 }
 
+/// The equipment files whose meshes `skel_meshes` holds, and the weapon part each mesh draws.
+///
+/// A 0x75 stage addresses a part by slot: 0 main hand, 1 off hand, 2 ranged. The equipment
+/// list drops slot identity, so the loader records each file's mesh range and
+/// [`Self::assign`] names the weapon ranges once the weapon files are known.
+#[derive(Debug, Clone, Default)]
+pub struct WeaponMeshSlots {
+    pub(crate) files: Vec<(u32, std::ops::Range<usize>)>,
+    slots: Vec<Option<u8>>,
+}
+
+impl WeaponMeshSlots {
+    /// Name the meshes of the main, sub and ranged weapon files. Equipment lists the files in
+    /// slot order, so each weapon claims the first unclaimed range of its file.
+    pub fn assign(&mut self, weapons: [Option<u32>; 3]) {
+        let mut claimed = [false; 3];
+        self.slots.clear();
+        for (file, range) in &self.files {
+            let slot = weapons
+                .iter()
+                .enumerate()
+                .position(|(i, w)| !claimed[i] && *w == Some(*file));
+            if let Some(slot) = slot {
+                claimed[slot] = true;
+                if self.slots.len() < range.end {
+                    self.slots.resize(range.end, None);
+                }
+                self.slots[range.clone()].fill(Some(slot as u8));
+            }
+        }
+    }
+
+    /// The weapon slot the mesh at `index` of `skel_meshes` draws.
+    pub fn slot_of(&self, index: usize) -> Option<u8> {
+        self.slots.get(index).copied().flatten()
+    }
+}
+
 pub struct LoadedActor {
     pub skeleton: Arc<Skeleton>,
 
@@ -394,6 +432,9 @@ pub struct LoadedActor {
     /// The ranged slot model's Info range byte, which names the ranged charge and release
     /// routines ([`crate::ranged_motion`]). `None` without a ranged model.
     pub ranged_info: Option<u8>,
+
+    /// Which equipped weapon each mesh draws, for the 0x75 part visibility ([`crate::model_slot_visibility`]).
+    pub weapon_mesh_slots: WeaponMeshSlots,
 }
 
 /// A parsed motion chunk the pose pass can actually play: at least one key frame set and at
@@ -546,7 +587,7 @@ fn prepare_actor_parts(
     ));
 
     let mut skel_built = Vec::new();
-    for skel_mesh in &loaded.skel_meshes {
+    for (mesh_index, skel_mesh) in loaded.skel_meshes.iter().enumerate() {
         for buffer in &skel_mesh.meshes {
             if buffer.vertices.is_empty() || is_occluded(buffer, &occlusion) {
                 continue;
@@ -564,9 +605,9 @@ fn prepare_actor_parts(
                 ambient_from_material: !buffer.has_vertex_color,
                 light_multiplier: buffer.render_properties.ambient_multiplier,
                 joint_aabbs: skel_joint_bounds(buffer, joint_count),
-                model_slot: crate::model_slot_visibility::prop_slot_of_mesh_name(
-                    &skel_mesh.id.as_str(),
-                ),
+                model_slot: loaded.weapon_mesh_slots.slot_of(mesh_index).or_else(|| {
+                    crate::model_slot_visibility::prop_slot_of_mesh_name(&skel_mesh.id.as_str())
+                }),
             });
         }
     }
@@ -1007,6 +1048,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
         ranged_info: None,
+        weapon_mesh_slots: Default::default(),
     })
 }
 
@@ -1234,6 +1276,51 @@ fn retain_weapon_families(
     )
 }
 
+/// Append each equipment file's meshes and textures to the PC's model, recording the mesh ranges.
+fn load_equipment_meshes(
+    root: &DatRoot,
+    race: u8,
+    equipment: &[u32],
+    skel_meshes: &mut Vec<SkelMesh>,
+    textures: &mut Vec<NamedTexture>,
+    anim_dirs: &mut Vec<ResourceDir>,
+    weapon_mesh_slots: &mut WeaponMeshSlots,
+) {
+    let mut equip_trace: Vec<(u32, &'static str)> = Vec::new();
+    for &file_id in equipment {
+        let Some(bytes) = read_dat(root, file_id) else {
+            equip_trace.push((file_id, "unreadable"));
+            continue;
+        };
+        let dir = ResourceDir::from_bytes(bytes.clone());
+        let meshes = dir.collect_skel_meshes();
+        if meshes.is_empty() {
+            equip_trace.push((file_id, "0 meshes"));
+            continue;
+        }
+        equip_trace.push((file_id, "ok"));
+        let first = skel_meshes.len();
+        skel_meshes.extend(meshes);
+        weapon_mesh_slots
+            .files
+            .push((file_id, first..skel_meshes.len()));
+        collect_textures(&walk_tree(&bytes), textures);
+        anim_dirs.push(ResourceDir::from_bytes(bytes));
+    }
+    debug!("load_pc race={race}: equipment {equip_trace:?}");
+    // A slot that resolved to a file but yielded no mesh renders as a missing
+    // body part (e.g. a headless PC when a head model fails to load) — surface it
+    // instead of silently dropping at debug level.
+    let dropped: Vec<u32> = equip_trace
+        .iter()
+        .filter(|(_, status)| *status != "ok")
+        .map(|&(file_id, _)| file_id)
+        .collect();
+    if !dropped.is_empty() {
+        warn!("load_pc race={race}: equipment files resolved but unrendered {dropped:?}");
+    }
+}
+
 /// A PC's model and motion sets. `sub_model` is the look's sub slot word, which decides dual wield ([`pc_dual_wields`]).
 #[allow(clippy::too_many_arguments)]
 pub fn load_pc_with_sub_model(
@@ -1363,35 +1450,16 @@ pub fn load_pc_with_sub_model(
         equipment
     };
 
-    let mut equip_trace: Vec<(u32, &'static str)> = Vec::new();
-    for &file_id in equipment {
-        let Some(bytes) = read_dat(root, file_id) else {
-            equip_trace.push((file_id, "unreadable"));
-            continue;
-        };
-        let dir = ResourceDir::from_bytes(bytes.clone());
-        let meshes = dir.collect_skel_meshes();
-        if meshes.is_empty() {
-            equip_trace.push((file_id, "0 meshes"));
-            continue;
-        }
-        equip_trace.push((file_id, "ok"));
-        skel_meshes.extend(meshes);
-        collect_textures(&walk_tree(&bytes), &mut textures);
-        anim_dirs.push(ResourceDir::from_bytes(bytes));
-    }
-    debug!("load_pc race={race}: equipment {equip_trace:?}");
-    // A slot that resolved to a file but yielded no mesh renders as a missing
-    // body part (e.g. a headless PC when a head model fails to load) — surface it
-    // instead of silently dropping at debug level.
-    let dropped: Vec<u32> = equip_trace
-        .iter()
-        .filter(|(_, status)| *status != "ok")
-        .map(|&(file_id, _)| file_id)
-        .collect();
-    if !dropped.is_empty() {
-        warn!("load_pc race={race}: equipment files resolved but unrendered {dropped:?}");
-    }
+    let mut weapon_mesh_slots = WeaponMeshSlots::default();
+    load_equipment_meshes(
+        root,
+        race,
+        equipment,
+        &mut skel_meshes,
+        &mut textures,
+        &mut anim_dirs,
+        &mut weapon_mesh_slots,
+    );
 
     let weapon_cib = |file: Option<u32>| {
         file.and_then(|f| read_dat(root, f))
@@ -1530,6 +1598,10 @@ pub fn load_pc_with_sub_model(
         engage_routines,
         weapon_effects,
         ranged_info: None,
+        weapon_mesh_slots: {
+            weapon_mesh_slots.assign([main_weapon, sub_weapon, None]);
+            weapon_mesh_slots
+        },
     })
 }
 
@@ -1872,6 +1944,10 @@ pub struct FfxiRenderActor {
     body_armour_waist: u8,
 
     current_clip: Option<(DatId, bool)>,
+
+    /// Counts the locomotion (idle, walk, run) motion starts. The weapon slot restore reads it
+    /// ([`crate::model_slot_visibility`]).
+    pub(crate) locomotion_starts: u32,
 
     /// The registered clip per slot, `(id, battle set)`: when the selection key changes, only
     /// slots whose clip actually changed re-register; an unchanged slot keeps its frame, the
@@ -3418,6 +3494,7 @@ pub fn make_render_actor(
             .unwrap_or(MovementType::Unset),
         body_armour_waist: loaded.cib.map(|c| c.body_armour_waist).unwrap_or(0),
         current_clip: None,
+        locomotion_starts: 0,
         registered_slots: [None; 8],
         pending_idle_registrations: [None; 8],
         rest_phase: RestPlayback::Inactive,
@@ -3476,6 +3553,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
         ranged_info: None,
+        weapon_mesh_slots: Default::default(),
     }
 }
 
@@ -4353,6 +4431,7 @@ fn advance_native_layers(
         inputs,
         presentation_playback,
         current_clip,
+        locomotion_starts,
         registered_slots,
         pending_idle_registrations,
         engage,
@@ -4468,6 +4547,9 @@ fn advance_native_layers(
             );
         }
         *current_clip = Some((selected_id, use_battle));
+        if matches!(selected_tier, PoseTier::Locomotion) {
+            *locomotion_starts = locomotion_starts.wrapping_add(1);
+        }
         // Any outstanding low-priority request belongs to the selection that made it.
         for pending in pending_idle_registrations.iter_mut() {
             *pending = None;
@@ -5988,6 +6070,9 @@ pub fn kick_load_actor_tasks(
                 )
                 .map(|mut loaded| {
                     loaded.ranged_info = ranged_weapon.and_then(|f| ranged_info_byte(&root, f));
+                    loaded
+                        .weapon_mesh_slots
+                        .assign([main_weapon, sub_weapon, ranged_weapon]);
                     loaded
                 }),
             }?;
@@ -8561,6 +8646,7 @@ mod actor_texture_tests {
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
             ranged_info: None,
+            weapon_mesh_slots: Default::default(),
         }
     }
 
@@ -9098,6 +9184,7 @@ mod mesh_dedup_tests {
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
             ranged_info: None,
+            weapon_mesh_slots: Default::default(),
         };
         let skel_built = (0..n_parts)
             .map(|_| BuiltGroup {

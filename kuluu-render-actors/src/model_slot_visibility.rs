@@ -8,7 +8,8 @@
 
 use bevy::prelude::*;
 
-use crate::routine_timeline::ActiveSchedulers;
+use crate::ffxi_actor_render::{FfxiRenderActor, FfxiRenderRoot};
+use crate::routine_timeline::{ActiveSchedulers, VISIBILITY_SLOTS};
 use kuluu_render_core::components::WorldEntity;
 
 /// The slot a skeletal mesh named `wep<digit>` belongs to. Slot 2 is excluded: its default
@@ -16,7 +17,7 @@ use kuluu_render_core::components::WorldEntity;
 pub(crate) fn prop_slot_of_mesh_name(name: &str) -> Option<u8> {
     let digit = name.trim_end_matches(['\0', ' ']).strip_prefix("wep")?;
     match digit.parse::<u8>().ok()? {
-        slot @ (0 | 1 | 3 | 4) => Some(slot),
+        slot @ (0 | 1 | 3..=9) => Some(slot),
         _ => None,
     }
 }
@@ -27,7 +28,35 @@ pub(crate) struct ActorModelSlot(pub u8);
 
 /// The slot states the actor's routines last set; `None` leaves the prop drawn.
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub(crate) struct ModelSlotToggles(pub [Option<bool>; 5]);
+pub(crate) struct ModelSlotToggles {
+    pub slots: [Option<bool>; VISIBILITY_SLOTS],
+    /// The locomotion start count the restore last ran for.
+    seen_locomotion_starts: u32,
+    /// What the live routines folded to last frame. A slot takes the fold only when it changes,
+    /// so a stage that stays in a running routine does not undo a later restore.
+    last_fold: [Option<bool>; VISIBILITY_SLOTS],
+}
+
+impl ModelSlotToggles {
+    /// Takes the slots the live routines changed since the last fold.
+    fn take_fold(&mut self, fold: [Option<bool>; VISIBILITY_SLOTS]) {
+        for (slot, (new, old)) in fold.iter().zip(self.last_fold).enumerate() {
+            if new.is_some() && *new != old {
+                self.slots[slot] = *new;
+            }
+        }
+        self.last_fold = fold;
+    }
+}
+
+/// A locomotion motion start of a drawn actor shows the two hand weapons and hides the ranged
+/// one, over any 0x75 toggle (reference 0x100C83C0). This is what returns the swords after a
+/// weapon skill: its duration 0 hides never revert by themselves.
+fn restore_drawn_stance(slots: &mut [Option<bool>; VISIBILITY_SLOTS]) {
+    slots[0] = Some(false);
+    slots[1] = Some(false);
+    slots[2] = Some(true);
+}
 
 pub struct ModelSlotVisibilityPlugin;
 
@@ -39,11 +68,32 @@ impl Plugin for ModelSlotVisibilityPlugin {
 
 fn record_slot_toggles(
     mut commands: Commands,
-    actors: Query<(Entity, &ActiveSchedulers, Option<&ModelSlotToggles>), With<WorldEntity>>,
+    actors: Query<
+        (
+            Entity,
+            &ActiveSchedulers,
+            Option<&ModelSlotToggles>,
+            Option<&FfxiRenderRoot>,
+        ),
+        With<WorldEntity>,
+    >,
+    render_actors: Query<&FfxiRenderActor>,
 ) {
-    for (entity, scheds, current) in &actors {
+    for (entity, scheds, current, root) in &actors {
         let mut next = current.copied().unwrap_or_default();
-        scheds.fold_slot_toggles(&mut next.0);
+        let render = root.and_then(|root| render_actors.get(root.0).ok());
+        let engaged = render.is_some_and(FfxiRenderActor::weapons_drawn);
+        let mut fold = [None; VISIBILITY_SLOTS];
+        scheds.fold_slot_toggles(engaged, &mut fold);
+        next.take_fold(fold);
+        if let Some(render) = render {
+            if render.locomotion_starts != next.seen_locomotion_starts {
+                next.seen_locomotion_starts = render.locomotion_starts;
+                if engaged {
+                    restore_drawn_stance(&mut next.slots);
+                }
+            }
+        }
         if current != Some(&next) {
             commands.entity(entity).insert(next);
         }
@@ -60,7 +110,7 @@ fn apply_slot_toggles(
             .iter_ancestors(entity)
             .find_map(|ancestor| toggles.get(ancestor).ok());
         let hidden = owner
-            .and_then(|t| t.0.get(slot.0 as usize).copied().flatten())
+            .and_then(|t| t.slots.get(slot.0 as usize).copied().flatten())
             .unwrap_or(false);
         let want = if hidden {
             Visibility::Hidden
@@ -77,12 +127,97 @@ fn apply_slot_toggles(
 mod tests {
     use super::*;
 
+    // The equipment list drops slot identity: two identical swords are two entries of one file,
+    // claimed main then sub, and the ranged file is the third weapon.
+    #[test]
+    fn weapon_meshes_are_named_by_equipment_order() {
+        use crate::ffxi_actor_render::WeaponMeshSlots;
+        let mut slots = WeaponMeshSlots::default();
+        slots.files = vec![(10, 0..2), (500, 2..3), (500, 3..4), (900, 4..5)];
+        slots.assign([Some(500), Some(500), Some(900)]);
+        let named: Vec<_> = (0..5).map(|i| slots.slot_of(i)).collect();
+        assert_eq!(named, [None, None, Some(0), Some(1), Some(2)]);
+    }
+
+    // The consumer hides a PC's weapon part while its slot state is hidden, and the ranged gun
+    // (slot 2) is drawn again once the timed stage restores it.
+    #[test]
+    fn weapon_parts_follow_the_slot_state() {
+        let mut app = App::new();
+        app.add_systems(Update, apply_slot_toggles);
+        let mut state = [None; VISIBILITY_SLOTS];
+        state[0] = Some(true);
+        state[2] = Some(true);
+        let actor = app
+            .world_mut()
+            .spawn(ModelSlotToggles {
+                slots: state,
+                ..Default::default()
+            })
+            .id();
+        let part = |app: &mut App, slot: u8| {
+            app.world_mut()
+                .spawn((ActorModelSlot(slot), Visibility::Inherited, ChildOf(actor)))
+                .id()
+        };
+        let main = part(&mut app, 0);
+        let sub = part(&mut app, 1);
+        let gun = part(&mut app, 2);
+        app.update();
+        let vis = |app: &App, e| *app.world().get::<Visibility>(e).unwrap();
+        assert_eq!(vis(&app, main), Visibility::Hidden);
+        assert_eq!(vis(&app, sub), Visibility::Inherited);
+        assert_eq!(vis(&app, gun), Visibility::Hidden);
+
+        let mut restored = state;
+        restored[2] = Some(false);
+        app.world_mut().entity_mut(actor).insert(ModelSlotToggles {
+            slots: restored,
+            ..Default::default()
+        });
+        app.update();
+        assert_eq!(vis(&app, gun), Visibility::Inherited);
+        assert_eq!(vis(&app, main), Visibility::Hidden);
+    }
+
     #[test]
     fn wep_meshes_name_their_prop_slot() {
         assert_eq!(prop_slot_of_mesh_name("wep4"), Some(4));
         assert_eq!(prop_slot_of_mesh_name("wep4\0\0"), Some(4));
+        assert_eq!(prop_slot_of_mesh_name("wep9"), Some(9));
         assert_eq!(prop_slot_of_mesh_name("wep2"), None);
         assert_eq!(prop_slot_of_mesh_name("hh_b"), None);
         assert_eq!(prop_slot_of_mesh_name("wepx"), None);
+    }
+
+    // Duration 0 hides persist until a locomotion start of a drawn actor shows the hand weapons.
+    #[test]
+    fn weapon_restore_on_a_drawn_locomotion_start() {
+        let mut slots = [None; VISIBILITY_SLOTS];
+        slots[0] = Some(true);
+        slots[1] = Some(true);
+        slots[2] = Some(false);
+        slots[4] = Some(true);
+        restore_drawn_stance(&mut slots);
+        assert_eq!(slots[0], Some(false));
+        assert_eq!(slots[1], Some(false));
+        assert_eq!(slots[2], Some(true));
+        assert_eq!(slots[4], Some(true));
+    }
+
+    #[test]
+    fn weapon_fold_does_not_undo_a_restore_while_the_routine_lives() {
+        let mut t = ModelSlotToggles::default();
+        let mut fold = [None; VISIBILITY_SLOTS];
+        fold[0] = Some(true);
+        t.take_fold(fold);
+        assert_eq!(t.slots[0], Some(true));
+        restore_drawn_stance(&mut t.slots);
+        t.take_fold(fold);
+        assert_eq!(t.slots[0], Some(false));
+        t.take_fold([None; VISIBILITY_SLOTS]);
+        assert_eq!(t.slots[0], Some(false));
+        t.take_fold(fold);
+        assert_eq!(t.slots[0], Some(true));
     }
 }

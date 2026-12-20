@@ -378,6 +378,10 @@ const RENDER_STATE_DISTORTION_MODEL: u16 = 0x0010;
 // 0x00100000 when the linked resource is a D3m mesh, and builds the projected element class
 // (docs/waypoint-projected-glow-observations-20261201.json).
 const RENDER_STATE_ZONE_PROJECTED: u16 = 0x0020;
+// The setup dword's 0x00800000, the high u16's 0x0080 here. The pinned reference's cast-bubble
+// generator (Cure's kr10) sets it; each element then keeps the generator frame it had at emission
+// (docs/parity-scorecard bead kuluu-next-dwfc.4.22 observation).
+const RENDER_STATE_BIRTH_FRAME: u16 = 0x0080;
 
 // research/xim ParticleInitializers.kt read `followCamera` — orthogonal to the billboard-type bits
 // in the same word. The weat/ precipitation curtains ride it (La Theine's `~1ra` is cfg 0x0004:
@@ -1088,6 +1092,9 @@ pub struct ParticleGeneratorDef {
     // CMoD3mSpecularElem, whose draw the XIClient decompile leaves as missing code; the sec2 0x55
     // record is kept alongside so the reconstruction has its inputs.
     pub specular_element: bool,
+    /// The setup dword's 0x00800000: every element captures the generator frame at emission and
+    /// draws with it for its whole life.
+    pub birth_frame: bool,
     pub specular: Option<SpecularParams>,
     /// A mesh, weighted-mesh or ring element whose setup selects the distortion-model element
     /// class ([`RENDER_STATE_DISTORTION_MODEL`]). Its linked mesh is a refraction footprint
@@ -1657,6 +1664,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) scale_velocity_variance: Option<[f32; 3]>,
     pub(crate) relife_on_expiry: bool,
     pub(crate) specular_element: bool,
+    pub(crate) birth_frame: bool,
     pub(crate) specular: Option<SpecularParams>,
     pub(crate) distortion_model: bool,
     pub(crate) zone_projected: bool,
@@ -1871,6 +1879,7 @@ impl ParticleGeneratorDef {
             scale_velocity_variance: s.scale_velocity_variance,
             relife_on_expiry: s.relife_on_expiry,
             specular_element: s.specular_element,
+            birth_frame: s.birth_frame,
             specular: s.specular,
             distortion_model: s.distortion_model,
             zone_projected: s.zone_projected,
@@ -2056,6 +2065,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut scale_velocity_variance = None;
     let mut specular = None;
     let mut specular_element = false;
+    let mut birth_frame = false;
     let mut distortion_model_flag = false;
     let mut zone_projected_flag = false;
     let mut specular_rot_y_track = None;
@@ -2130,6 +2140,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     && bb & BILLBOARD_ELEMENT_PROJECTION_EXCLUDED == 0;
                 camera_attached_base = render_state & RENDER_STATE_CAMERA_ATTACHED_BASE != 0;
                 specular_element = render_state & RENDER_STATE_SPECULAR_ELEMENT != 0;
+                birth_frame = render_state & RENDER_STATE_BIRTH_FRAME != 0;
                 distortion_model_flag = render_state & RENDER_STATE_DISTORTION_MODEL != 0;
                 zone_projected_flag = render_state & RENDER_STATE_ZONE_PROJECTED != 0;
                 mesh_id = [
@@ -3265,6 +3276,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             scale_velocity_variance,
             relife_on_expiry,
             specular_element,
+            birth_frame,
             specular,
             // The projected class takes the static-mesh case before the distortion class does.
             distortion_model: distortion_model_flag

@@ -464,10 +464,10 @@ pub struct ModelTransform {
     pub subchunk: u32,
 }
 
-/// 0x75 SetModelVisibility payload (research/xim EffectRoutineParser.kt parseSection2):
-/// show or hide one model slot of the actor for the stage's duration. Slot 2 is the
-/// weapon slot, hidden by default in retail (research/xim ActorModel.kt getHiddenSlotIds);
-/// `if_engaged` limits the override to engaged actors.
+/// 0x75 SetModelVisibility payload (handler 0x1005BE14, pin 4cb22de): hide or show one model
+/// slot of the actor. Any nonzero value hides and zero shows. `if_engaged` is any nonzero
+/// u16 and limits the stage to an actor in the engaged status. `slot` is the raw u16 of an
+/// s16 field: a value of 0x8000 or more is a negative slot, which no part carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ModelVisibility {
     pub hidden: bool,
@@ -484,9 +484,9 @@ fn model_visibility_payload(kind: StageKind, record: &[u8]) -> Option<ModelVisib
     // hidden u32, slot u16, ifEngaged u16 straight after delay/duration.
     let payload = record.get(ID_OFFSET..SET_MODEL_VISIBILITY_PAYLOAD_LEN)?;
     Some(ModelVisibility {
-        hidden: u32::from_le_bytes([payload[0], payload[1], payload[2], payload[3]]) == 1,
+        hidden: u32::from_le_bytes([payload[0], payload[1], payload[2], payload[3]]) != 0,
         slot: u16::from_le_bytes([payload[4], payload[5]]),
-        if_engaged: u16::from_le_bytes([payload[6], payload[7]]) == 1,
+        if_engaged: u16::from_le_bytes([payload[6], payload[7]]) != 0,
     })
 }
 
@@ -3234,6 +3234,25 @@ mod tests {
             })
         );
         assert_eq!(stage.id, NO_STAGE_ID);
+    }
+
+    // Handler 0x1005BE14 treats any nonzero value and any nonzero if_engaged as set.
+    #[test]
+    fn set_model_visibility_nonzero_value_and_engaged_flag_count_as_set() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(SET_MODEL_VISIBILITY_OPCODE, 4, 0, 0));
+        body.extend_from_slice(&7u32.to_le_bytes());
+        body.extend_from_slice(&9u16.to_le_bytes());
+        body.extend_from_slice(&2u16.to_le_bytes());
+        let s = Scheduler::parse(*b"splg", &body).unwrap();
+        assert_eq!(
+            s.stages[0].stage.model_visibility,
+            Some(ModelVisibility {
+                hidden: true,
+                slot: 9,
+                if_engaged: true
+            })
+        );
     }
 
     // The 0x19 payload is the spell animation index (research/xim EffectRoutineParser.kt
