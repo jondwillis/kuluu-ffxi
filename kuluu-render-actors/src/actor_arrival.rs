@@ -128,9 +128,11 @@ impl Plugin for BaselineActorFadePlugin {
                 // composite alpha.
                 (
                     tick_whole_actor_fade,
+                    // Deferred inserts apply in order, so the carrier fade of a routine colour or
+                    // translucent decision goes first and a publication's fade replaces it.
+                    start_routine_colour_fade,
                     withhold_arriving_self,
                     start_whole_actor_fade,
-                    start_routine_colour_fade,
                 )
                     .chain_ignore_deferred()
                     .in_set(ActorArrivalSystems),
