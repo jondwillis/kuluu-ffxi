@@ -430,12 +430,11 @@
   {
    "family": "transport",
    "scenario": "Port Jeuno Avijit: singular and plural minutes in the sailing estimates",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.54",
-   "evidence": "docs/transport-paired-observations-20261128.json case port-jeuno-airship; artifacts/survey-8409-f/cases/pj/02-avijit",
+   "evidence": "docs/transport-paired-observations-20261128.json case port-jeuno-airship; artifacts/survey-8409-f/cases/pj/02-avijit; artifacts/retrial-w130/a8_ref.png a8_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-11-28 (Kuluu be28b1e6): the plural form now resolves in both ('about 2 hours (6 minutes in Earth time)'). The singular '1 minute' state was not re-tested, so the row stays open."
+   "reason": "Paired 2026-12-20 (w130, shared server, natural phase): both Avijit lines read 'The flight bound for San d'Oria will arrive in less than an hour (1 minute in Earth time).' Plural matched earlier (2026-11-28). Kuluu also showed 'about 4 hours (11 minutes...)' and 'about 1 hour (2 minutes...)'."
   },
   {
    "family": "transport",

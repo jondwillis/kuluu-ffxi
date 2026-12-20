@@ -321,12 +321,12 @@
   {
    "family": "audio",
    "scenario": "Besieged and Al Zahbi music tracks 142 and 178 play",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.33",
-   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member A5",
+   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member A5 | Kuluu build .claude/worktrees/implement-e757-w125/target/debug/kuluu (branch implement-e757-w125, commit e139f1280) --sound master 0.0, shared LSB server, Surveyfivn, implement-e757-w125 2026-12-20",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens and plays music142 and music178; Kuluu fails to decode both (invalid block size 0) and plays nothing."
+   "reason_class": null,
+   "reason": "Reference opens and plays music142 and music178. Kuluu decodes both ATRAC3 tracks: !zone 48 logs 'audio: bgm 178 started (12026880 frames, loop_frame=Some(1663))' and !exec player:changeMusic(0,142) logs 'audio: bgm 142 started (3630080 frames, loop_frame=Some(215960))'; no decode failure."
   },
   {
    "family": "audio",
@@ -390,11 +390,11 @@
   {
    "family": "audio",
    "scenario": "Einherjar chamber music 143 (ATRAC3, sound4) plays after chamber entry",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.37",
-   "evidence": "docs/einherjar-music-survey-131d-w111-20261205.json | local lock server slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref xi-ref-audio pin 4cb22de1 baseline game 30261102_0 --silent-audio FFXI_SOUND_LOG=1, Kuluu build/survey-131d-w109/kuluu-bin (main 6fc6e34e) --sound master 0.0, survey-131d-w111 2026-12-05",
-   "reason_class": "needs-fix",
-   "reason": "Reference plays music143 (file opens every 280 ms). Kuluu logs 'bgm 143 decode failed: invalid block size 0' and is silent. ATRAC3 bgw files (format word 3, 81 files in the local install) fail the header check.",
+   "evidence": "docs/einherjar-music-survey-131d-w111-20261205.json (reference) | Kuluu build .claude/worktrees/implement-e757-w125/target/debug/kuluu (branch implement-e757-w125, commit e139f1280) --sound master 0.0, shared LSB server, Surveyfivn, implement-e757-w125 2026-12-20",
+   "reason_class": null,
+   "reason": "Reference plays music143. Kuluu receives track 143 by 0x05F (row kuluu-next-vw5n) and now decodes it: !exec player:changeMusic(0,143) logs 'audio: bgm 143 started (5852160 frames, loop_frame=Some(140028))'; no decode failure.",
    "identity": "november-instrumented-audio"
   },
   {
@@ -508,6 +508,16 @@
    "evidence": "artifacts/implement-e757-w46/party-order-20261220 (published) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline --silent-audio FFXI_SOUND_LOG=1, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn WHM99 party, implement-e757-w46 2026-12-20",
    "identity": "november-instrumented-audio",
    "reason": "Kuluu member engaged first. Reference opened battle track 103 about 4.7 s later while its own member stayed idle, and returned to zone track 109 about 1.1 s after the defeat. Kuluu switched to 103 within 0.3 s of the engage command. Same direction as the solo latency difference in f6s0.19.20; timing only. Track number matches.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "Battle end cleanup: engage a second mob inside the battle-end hold after a solo kill (sheathe and zone music switch)",
+   "status": "different",
+   "bead": "kuluu-next-zm81.44",
+   "evidence": "docs/battle-end-reengage-hold-implement-e757-w128-20261220.json | shared server zone 100 lease, Forest Hare 17186911 killed by a setHP(1) swing, second Forest Hare 17186912 2.7 yalms away, pair Surveyfour (ref, xi-ref-audio silent) and Surveyfoun (Kuluu fc34d8e66 baseline --timing --sound master 0), implement-e757-w128 2026-12-20",
+   "identity": "november-instrumented-audio",
+   "reason": "Re-engage sent 0.13 s (reference) and 0.05 s (Kuluu) after the killing 0x028. Reference ignored it (player status 1 then 0, no new battle track, zone music 109 opened 2.49 s after the kill, battle-track fade from 1.5 s); another run showed the client text 'You must wait longer to perform that action.'. Kuluu accepted the engage (server 0x058), kept battle track 101, and skipped the sheathe and the 109 switch until /attack off. Kuluu does not hold the engage command behind the battle-end busy gate.",
    "reason_class": "needs-fix"
   }
  ]

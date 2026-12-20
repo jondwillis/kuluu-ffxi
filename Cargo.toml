@@ -16,6 +16,10 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 opt-level = 3
 
+# A music start decodes the whole ATRAC3 track on the main thread; keep dev builds fast.
+[profile.dev.package.ffxi-audio]
+opt-level = 3
+
 [workspace.package]
 version = "0.8.0"
 edition = "2021"
