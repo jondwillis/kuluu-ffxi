@@ -1296,11 +1296,9 @@ struct Particle {
     // a plain add.
     vel_rot: Vec3,
     // The sec2 0x19 color transform for this element (base plus one 0x1A variance draw per
-    // channel), drifted by the sec3 0x0C modifier and applied to rgb by the sec3 0x0B
-    // applier. None while the generator carries no setup — xim allocates the slot only from
-    // ColorTransformSetup. The a channel is parsed and drifted but not applied: every shipped
-    // transform's alpha is 0, and per-particle alpha has no draw path of its own.
-    color_transform: Option<[i32; 4]>,
+    // rgb channel), drifted by the sec3 0x0C modifier and applied to the element colour by the
+    // sec3 0x0B applier. None while the generator carries no setup.
+    color_transform: Option<ColorTransformState>,
 
     // Some while the generator carries the sec2 0x3D block, which allocates the oscillation slot.
     osc: Option<Oscillation>,
@@ -1369,17 +1367,31 @@ const VELOCITY_ROTATOR_RATE_HALF: f32 = 0.5;
 // fmod(sample, 2.0) into the texture offset. Rust `%` keeps the dividend's sign, as fmod does.
 const UV_OFFSET_WRAP: f32 = 2.0;
 
-// research/xim ParticleUpdaters.kt ColorTransformApplier — the transform's shr-7 value is
-// added to the colour at half rate per frame.
-const COLOR_TRANSFORM_STEP_HALF: f32 = 0.5;
+// Per-element colour transform: four signed 16-bit words (R, G, B, A) as the reference keeps
+// them, plus the element's alpha byte once the applier has moved it. FFXiMain.dll reference
+// pin 4cb22de1: the sec3 0x0C handler (0x1004d822) adds trunc(word x seconds) to each word and
+// the sec3 0x0B handler (0x1004d808, helper 0x1003e500) moves each colour byte.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct ColorTransformState {
+    words: [i16; 4],
+    alpha: Option<f32>,
+}
 
-// research/xim ParticleUpdaters.kt ColorTransformModifier — the drift divisor: the modifier
-// accumulates floor(modifier × frames/30) into the transform each frame.
-const COLOR_TRANSFORM_MODIFIER_RATE_FRAMES: f32 = 30.0;
+// Seconds per 60 Hz frame; the 0x0C modifier scales by the update's wall seconds.
+const COLOR_TRANSFORM_FRAME_SECONDS: f32 = 1.0 / 60.0;
 
-// The particle colour is a D3DCOLOR (byte/255), so xim's raw-byte-space transform delta
-// normalises against the full byte range to land on p.rgb.
-const COLOR_TRANSFORM_BYTE_SCALE: f32 = u8::MAX as f32;
+// Reference tick step (globals+0xeb0 = max(60/fps, 1)) in 60 Hz frames: the updated frame
+// count, never below one tick.
+const COLOR_TRANSFORM_MIN_STEP: f32 = 1.0;
+
+// One 0x0B channel step (helper 0x1003e500): c = clamp((c << 8) + trunc(t x step), 0, 0xffff)
+// >> 8. The low eight bits drop every tick, so a small positive t never moves the byte and a
+// small negative t lowers it by one. Channels are bytes/255.
+fn apply_color_transform_channel(channel: f32, word: i16, step: f32) -> f32 {
+    let byte = (channel * 255.0).round().clamp(0.0, 255.0) as i32;
+    let fixed = (byte << 8) + (f32::from(word) * step).trunc() as i32;
+    (fixed.clamp(0, 0xffff) >> 8) as f32 / 255.0
+}
 
 // research/xim Particle.kt getTotalVelocity — the velocityRotation rotates the total velocity
 // before integration, negate_rotation_y flipping the y angle sign (yRotationMultiplier). xim's
@@ -4249,22 +4261,22 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         // applier reads the drifted value; no shipped generator carries both a nonzero base
         // and a modifier, so xim's table order between them is unobservable in the data.
         if let Some(ct) = p.color_transform.as_mut() {
+            // Handler 0x1004d822: each word gains trunc(modifier x wall seconds), truncating
+            // toward zero per update, as a wrapping 16-bit add.
             if let Some(modifier) = g.def.color_transform_modifier {
-                for (ch, m) in ct.iter_mut().zip(modifier) {
-                    *ch +=
-                        (m as f32 * frames / COLOR_TRANSFORM_MODIFIER_RATE_FRAMES).floor() as i32;
+                let seconds = frames * COLOR_TRANSFORM_FRAME_SECONDS;
+                for (word, m) in ct.words.iter_mut().zip(modifier) {
+                    *word = word.wrapping_add((f32::from(m) * seconds).trunc() as i32 as i16);
                 }
             }
-            // sec3 0x0B ColorTransformApplier: color += (transform shr 7) × (0.5 × dt), in
-            // xim's raw byte space — normalised by the full D3DCOLOR range so it lands on this
-            // particle's rgb (research/xim ParticleUpdaters.kt ColorTransformApplier).
+            // Handler 0x1004d808: R, G, B and alpha each take the byte step of their word.
             if g.def.color_transform_applier {
-                p.rgb.x += (ct[0] >> 7) as f32 * COLOR_TRANSFORM_STEP_HALF * frames
-                    / COLOR_TRANSFORM_BYTE_SCALE;
-                p.rgb.y += (ct[1] >> 7) as f32 * COLOR_TRANSFORM_STEP_HALF * frames
-                    / COLOR_TRANSFORM_BYTE_SCALE;
-                p.rgb.z += (ct[2] >> 7) as f32 * COLOR_TRANSFORM_STEP_HALF * frames
-                    / COLOR_TRANSFORM_BYTE_SCALE;
+                let step = frames.max(COLOR_TRANSFORM_MIN_STEP);
+                p.rgb.x = apply_color_transform_channel(p.rgb.x, ct.words[0], step);
+                p.rgb.y = apply_color_transform_channel(p.rgb.y, ct.words[1], step);
+                p.rgb.z = apply_color_transform_channel(p.rgb.z, ct.words[2], step);
+                let alpha = ct.alpha.unwrap_or(g.def.init_color[3]);
+                ct.alpha = Some(apply_color_transform_channel(alpha, ct.words[3], step));
             }
         }
     }
@@ -4727,18 +4739,18 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     };
     let (mut scale, scale_z) = initial_scale(g);
     let (scale_vel, scale_z_vel) = initial_scale_velocity(g, random_velocity);
-    // 0x17 ColorVarianceSetup: each rgb channel gains its bound times one [0, 1) draw, on top
-    // of the 0x16 base (research/xim ParticleInitializers.kt ColorVarianceSetup — the shipped
-    // alpha byte is always 0 and the engine's alpha comes from the 0x16 base / alpha track).
-    // Both are raw D3DCOLOR bytes/255: sum in that space. The PS2 half-scale doubling happens
-    // in the fixed-function stages (ffxi_particle.wesl), so nothing rescales here.
+    // 0x17 ColorVarianceSetup (handler 0x10051daf): each rgb byte gains one integer draw in
+    // 0..bound-1 (helper 0x1006bf60) with a wrapping byte add (0x1003e630/640/650), on top of
+    // the 0x16 base. The shipped alpha byte is always 0; alpha comes from the base or track.
+    // The PS2 half-scale doubling happens in the fixed-function stages (ffxi_particle.wesl).
     let mut rgb = Vec3::from_slice(&g.def.init_color[..3]);
     if let Some(var) = g.def.color_variance {
-        rgb += Vec3::new(
-            var[0] * next_unit(&mut g.emit_rng),
-            var[1] * next_unit(&mut g.emit_rng),
-            var[2] * next_unit(&mut g.emit_rng),
-        );
+        let mut add = |c: f32, v: f32| {
+            let bound = (v * 255.0).round().clamp(0.0, 255.0) as u8;
+            let draw = brightness_draw(bound, next_unit(&mut g.emit_rng));
+            f32::from(((c * 255.0).round().clamp(0.0, 255.0) as u8).wrapping_add(draw)) / 255.0
+        };
+        rgb = Vec3::new(add(rgb.x, var[0]), add(rgb.y, var[1]), add(rgb.z, var[2]));
     }
     if let Some(bound) = g.def.brightness_variance {
         rgb = brighten_wrapping(rgb, brightness_draw(bound, next_unit(&mut g.emit_rng)));
@@ -4746,17 +4758,18 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     if let Some(term) = g.environment_light {
         rgb = environment_lit(rgb, term);
     }
-    // sec2 0x19 ColorTransformSetup + 0x1A ColorTransformVariance: the per-element transform
-    // — base plus one round(posRand(1) × variance) draw per channel (research/xim
-    // ParticleInitializers.kt ColorTransformSetup / ColorTransformVariance).
+    // sec2 0x19 ColorTransformSetup + 0x1A ColorTransformVariance (handler 0x10051e4f): the
+    // per-element transform is the base plus a signed symmetric integer draw in (-|v|, |v|)
+    // (helper 0x1006bf40) on the R, G and B words only; the alpha word takes no draw.
     let color_transform = g.def.color_transform.map(|base| {
-        let mut ct: [i32; 4] = base.map(i32::from);
+        let mut words = base;
         if let Some(var) = g.def.color_transform_variance {
-            for (ch, v) in ct.iter_mut().zip(var) {
-                *ch += (next_unit(&mut g.emit_rng) * v as f32).round() as i32;
+            for (word, v) in words.iter_mut().zip(var).take(3) {
+                let draw = (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * f32::from(v).abs();
+                *word = word.wrapping_add(draw.trunc() as i16);
             }
         }
-        ct
+        ColorTransformState { words, alpha: None }
     });
     // sec2 0x3D..0x40: the oscillation slot. `pos` is the spawn offset in the integration
     // frame; `vel_basis` maps it back to the DAT frame for the heading.
@@ -5190,12 +5203,16 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     // Alpha is a raw D3DCOLOR byte/255: the 0x16 base and the alpha track's points share that
     // space (the seed must stay in it for the opening-segment override), and the PS2 half-scale
     // doubling happens in the fixed-function stages, not here.
+    let base_alpha = p
+        .color_transform
+        .and_then(|ct| ct.alpha)
+        .unwrap_or(g.def.init_color[3]);
     let alpha = g
         .tracks
         .alpha
         .as_ref()
-        .map(|t| t.sample_from(progress, Some(g.def.init_color[3])))
-        .unwrap_or(g.def.init_color[3]);
+        .map(|t| t.sample_from(progress, Some(base_alpha)))
+        .unwrap_or(base_alpha);
     // The life-progress colour tracks share the byte/255 space of the 0x16 base, which seeds
     // their opening segment as it does for alpha. Retail stores a non-positive sample as 0.
     let mut rgb = p.rgb;
@@ -9135,15 +9152,38 @@ mod tests {
         assert!((p.rotation.x - 0.5).abs() < 1e-6, "other axes keep theirs");
     }
 
-    // sec2 0x19 + sec3 0x0B: each frame rgb += (transform shr 7) × 0.5, in xim's raw byte
-    // space divided by the PS2 half-scale — a red transform of 256 adds 2 × 0.5 / 128 per
-    // frame (research/xim ParticleUpdaters.kt ColorTransformApplier).
+    // Reference helper 0x1003e500: c = clamp((c << 8) + trunc(t x step), 0, 0xffff) >> 8.
+    #[test]
+    fn color_transform_channel_drops_the_low_byte_each_tick() {
+        let at = |byte: u8, word: i16, step: f32| {
+            (apply_color_transform_channel(f32::from(byte) / 255.0, word, step) * 255.0).round()
+                as i32
+        };
+        assert_eq!(
+            at(100, 255, 1.0),
+            100,
+            "a small positive t never moves the byte"
+        );
+        assert_eq!(
+            at(100, -1, 1.0),
+            99,
+            "a small negative t lowers the byte by one"
+        );
+        assert_eq!(at(100, 256, 1.0), 101);
+        assert_eq!(at(100, 128, 2.0), 101, "the step scales t before the shift");
+        assert_eq!(at(255, 4096, 1.0), 255, "the sum clamps at 0xffff");
+        assert_eq!(at(3, -4096, 1.0), 0, "the sum clamps at zero");
+    }
+
+    // Handler 0x1004d808 moves R, G, B and alpha each tick; a red +256, green -256 transform
+    // adds one byte to red and removes one from green per 60 Hz update.
     #[test]
     fn color_transform_applies_the_shifted_rate() {
         let make = |applier: bool| -> LiveGenerator {
             let mut d = def(100.0, 1.0, 1);
             d.continuous = true;
-            d.color_transform = Some([256, -256, 0, 0]);
+            d.init_color = [100.0 / 255.0; 4];
+            d.color_transform = Some([256, -256, 0, 512]);
             d.color_transform_applier = applier;
             let mut g = live(d, 1000.0);
             advance(&mut g, 1.0);
@@ -9156,59 +9196,90 @@ mod tests {
         };
         let plain = make(false);
         let applied = make(true);
-        // Four frames × (256 shr 7) × 0.5 / 255 on red, the negative of it on green.
-        let step = 4.0 * 2.0 * COLOR_TRANSFORM_STEP_HALF / COLOR_TRANSFORM_BYTE_SCALE;
-        assert!((applied.particles[0].rgb.x - plain.particles[0].rgb.x - step).abs() < 1e-6);
-        assert!((plain.particles[0].rgb.y - applied.particles[0].rgb.y - step).abs() < 1e-6);
-        // Blue untouched.
-        assert_eq!(applied.particles[0].rgb.z, plain.particles[0].rgb.z);
-    }
-
-    // sec3 0x0C: the transform drifts by floor(modifier × dt/30) per frame and the applier
-    // reads the drifted value — a red modifier of 960 adds 32/frame, so shr-7 stays 0 until
-    // frame 4 (research/xim ParticleUpdaters.kt ColorTransformModifier).
-    #[test]
-    fn color_transform_modifier_drifts_the_transform() {
-        let make = |modifier: Option<[i16; 4]>| -> LiveGenerator {
-            let mut d = def(100.0, 1.0, 1);
-            d.continuous = true;
-            d.color_transform = Some([0, 0, 0, 0]);
-            d.color_transform_applier = true;
-            d.color_transform_modifier = modifier;
-            let mut g = live(d, 1000.0);
-            advance(&mut g, 1.0);
-            assert_eq!(g.particles.len(), 1);
-            g.stopped = true;
-            for _ in 0..5 {
-                advance(&mut g, 1.0);
-            }
-            g
-        };
-        let plain = make(None);
-        let drifted = make(Some([960, 0, 0, 0]));
-        // Frames 4 and 5 each add 1 × 0.5 / 255 to red.
-        let expected = 2.0 * COLOR_TRANSFORM_STEP_HALF / COLOR_TRANSFORM_BYTE_SCALE;
+        let byte = 1.0 / 255.0;
+        let (a, b) = (&applied.particles[0], &plain.particles[0]);
+        assert!((a.rgb.x - b.rgb.x - 4.0 * byte).abs() < 1e-4, "{:?}", a.rgb);
+        assert!((b.rgb.y - a.rgb.y - 4.0 * byte).abs() < 1e-4, "{:?}", a.rgb);
+        assert!((a.rgb.z - b.rgb.z).abs() < 1e-6, "blue untouched");
+        let alpha = a
+            .color_transform
+            .and_then(|ct| ct.alpha)
+            .expect("alpha moves");
         assert!(
-            (drifted.particles[0].rgb.x - plain.particles[0].rgb.x - expected).abs() < 1e-6,
-            "drifted: {}",
-            drifted.particles[0].rgb.x
+            (alpha - 108.0 * byte).abs() < 1e-3,
+            "alpha is transformed: {alpha}"
         );
     }
 
-    // sec2 0x1A: each element's transform gains round(posRand(1) × variance) per channel on
-    // top of the base (research/xim ParticleInitializers.kt ColorTransformVariance).
+    // Handler 0x1004d822: each word gains trunc(modifier x seconds) per update. One 1/30 s
+    // update (two 60 Hz frames) adds trunc(m / 30).
     #[test]
-    fn color_transform_variance_spreads_the_base() {
-        let mut d = def(100.0, 1.0, 1);
-        d.color_transform = Some([100, 0, 0, 0]);
-        d.color_transform_variance = Some([-100, 0, 0, 0]);
-        let mut g = live(d, 1000.0);
-        advance(&mut g, 1.0);
+    fn color_transform_modifier_truncates_toward_zero() {
+        let run = |m: i16, frames: f32, updates: usize| -> i16 {
+            let mut d = def(100.0, 1.0, 1);
+            d.continuous = true;
+            d.color_transform = Some([0, 0, 0, 0]);
+            d.color_transform_modifier = Some([m, 0, 0, 0]);
+            let mut g = live(d, 1000.0);
+            advance(&mut g, 1.0);
+            g.stopped = true;
+            g.particles[0].color_transform.as_mut().unwrap().words = [0; 4];
+            for _ in 0..updates {
+                advance(&mut g, frames);
+            }
+            g.particles[0].color_transform.unwrap().words[0]
+        };
+        assert_eq!(run(30, 2.0, 1), 1);
+        assert_eq!(run(-1, 2.0, 1), 0, "negative values truncate toward zero");
+        assert_eq!(run(-45, 2.0, 1), -1);
+        assert_eq!(
+            run(45, 2.0, 30),
+            30,
+            "30 updates of 1/30 s add 30 for m = 45"
+        );
+        assert_eq!(
+            run(45, 1.0, 60),
+            0,
+            "60 updates of 1/60 s add 0: each truncates"
+        );
+    }
+
+    // Handler 0x10051e4f: the 0x1A draw is a signed integer in (-|v|, |v|) added to the R, G
+    // and B words; the alpha word takes none.
+    #[test]
+    fn color_transform_variance_is_symmetric_and_skips_alpha() {
+        let mut d = def(10.0, 1.0, 1);
+        d.color_transform = Some([100, 100, 100, 100]);
+        d.color_transform_variance = Some([-50, 50, 10, 50]);
+        let mut g = live(d, 30.0);
+        advance(&mut g, 3.0);
         assert!(!g.particles.is_empty());
+        let (mut below, mut above) = (false, false);
         for p in &g.particles {
-            let ct = p.color_transform.expect("setup allocates the transform");
-            assert!(ct[0] >= 0 && ct[0] <= 100, "draw out of range: {}", ct[0]);
+            let w = p
+                .color_transform
+                .expect("setup allocates the transform")
+                .words;
+            assert!(
+                (51..=149).contains(&w[0]),
+                "red draw out of range: {}",
+                w[0]
+            );
+            assert!(
+                (51..=149).contains(&w[1]),
+                "green draw out of range: {}",
+                w[1]
+            );
+            assert!(
+                (91..=109).contains(&w[2]),
+                "blue draw out of range: {}",
+                w[2]
+            );
+            assert_eq!(w[3], 100, "alpha takes no draw");
+            below |= w[1] < 100;
+            above |= w[1] > 100;
         }
+        assert!(below && above, "the draw reaches both sides of the base");
     }
 
     // A stopped world-space generator holding one element at the origin with the given
@@ -10261,33 +10332,25 @@ mod tests {
         }
     }
 
-    // 0x17 ColorVarianceSetup: each rgb channel gains its bound times one [0, 1) draw on top
-    // of the 0x16 base (research/xim ParticleInitializers.kt ColorVarianceSetup). Both are raw
-    // D3DCOLOR bytes/255 and stay that way — the stage doubling happens in the shader.
+    // 0x17 ColorVarianceSetup (handler 0x10051daf): each rgb byte gains an integer draw in
+    // 0..bound-1 with a wrapping byte add (0x1003e630/640/650).
     #[test]
-    fn color_variance_spreads_each_channel_upward() {
+    fn color_variance_adds_a_wrapping_integer_draw() {
         let mut d = def(10.0, 1.0, 1);
-        d.init_color = [0.2, 0.2, 0.2, 1.0];
-        d.color_variance = Some([0.3, 0.15, 0.075, 0.0]);
+        d.init_color = [20.0 / 255.0, 250.0 / 255.0, 20.0 / 255.0, 1.0];
+        d.color_variance = Some([30.0 / 255.0, 30.0 / 255.0, 0.0, 0.0]);
         let mut g = live(d, 30.0);
         advance(&mut g, 3.0);
         assert_eq!(g.particles.len(), 6);
+        let (mut wrapped, mut kept) = (false, false);
         for p in &g.particles {
-            let c = p.rgb;
-            // raw [base, base + bound) per channel.
-            assert!(
-                (0.2..0.5).contains(&c.x),
-                "the red channel stays in the raw [base, base + bound): {c:?}"
-            );
-            assert!(
-                (0.2..0.35).contains(&c.y),
-                "the green channel stays in the raw [base, base + bound): {c:?}"
-            );
-            assert!(
-                (0.2..0.275).contains(&c.z),
-                "the blue channel stays in the raw [base, base + bound): {c:?}"
-            );
+            let c = (p.rgb * 255.0).round();
+            assert!((20.0..50.0).contains(&c.x), "red draws 0..29: {c:?}");
+            assert_eq!(c.z, 20.0, "a zero bound draws nothing");
+            wrapped |= c.y < 100.0;
+            kept |= c.y >= 250.0;
         }
+        assert!(wrapped && kept, "green wraps past 255 for some draws only");
     }
 
     // 0x18: one draw in 0..bound lifts red, green and blue by the same byte step.
