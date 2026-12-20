@@ -1514,6 +1514,11 @@ pub struct DialogState {
     /// The session counts it down and advances exactly like a key press.
     #[serde(default)]
     pub auto_advance: Option<u8>,
+    /// Byte offset in `prompt` where the segment the frame just added starts;
+    /// 0 for a frame that opens a message. The chat log takes the text from
+    /// there on.
+    #[serde(default)]
+    pub appended_from: u32,
     /// Where the event line asks to be drawn, from its entry's `0x02`/`0x03`
     /// codes; `None` keeps the default narration position.
     #[serde(default)]

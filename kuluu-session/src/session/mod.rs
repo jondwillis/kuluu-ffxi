@@ -2255,6 +2255,7 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         speaker_index: None,
         contains_item: false,
         auto_advance: None,
+        appended_from: 0,
         placement: None,
         default_choice: None,
         map_rows: Vec::new(),
@@ -2318,6 +2319,7 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         speaker_index: None,
         contains_item: false,
         auto_advance: None,
+        appended_from: 0,
         placement: None,
         default_choice: None,
         map_rows: Vec::new(),
@@ -2370,6 +2372,7 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         speaker_index: None,
         contains_item: false,
         auto_advance: None,
+        appended_from: 0,
         placement: None,
         default_choice: None,
         map_rows: Vec::new(),
@@ -2858,16 +2861,34 @@ fn emit_event_speech_to_chat(
     if !dialog.choices.is_empty() || dialog.text_entry {
         return;
     }
-    let Some(text) = dialog.prompt.as_ref() else {
+    let Some(shown) = dialog.prompt.as_ref() else {
         return;
     };
-    let spans = event_speech_spans(text, &dialog.nums, items, &dialog.prompt_colors);
+    // A segment added to the rows already logged logs alone.
+    let from = dialog.appended_from as usize;
+    let from = if shown.is_char_boundary(from) {
+        from
+    } else {
+        0
+    };
+    let text = &shown[from..];
+    let colors: Vec<_> = dialog
+        .prompt_colors
+        .iter()
+        .filter(|run| run.start as usize >= from)
+        .map(|run| kuluu_snapshot::ChoiceColorRun {
+            start: run.start - dialog.appended_from,
+            end: run.end - dialog.appended_from,
+            code: run.code,
+        })
+        .collect();
+    let spans = event_speech_spans(text, &dialog.nums, items, &colors);
     let _ = event_tx.send(AgentEvent::ChatLine {
         line: ChatLine {
             spans,
             channel: ChatChannel::Say,
             sender: dialog.npc_name.clone().unwrap_or_default(),
-            text: text.clone(),
+            text: text.to_string(),
             server_ts: 0,
             relation: None,
             result: None,
