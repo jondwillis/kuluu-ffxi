@@ -1896,6 +1896,8 @@ impl<'a> Keepalive<'a> {
         };
         let now = std::time::Instant::now();
         let mut load = EventActorLoad::new(trigger, participants, now);
+        // The reference sends the first request on its next periodic send.
+        load.set_first_request_at(self.send_cadence.next_due(now));
         if load.all_present(own, |index| entity_present(&self.ctx.kind_cache, index)) {
             let unbuilt = load.unbuilt_participants(own, |index| {
                 entity_cutscene_only(&self.ctx.kind_cache, index)
