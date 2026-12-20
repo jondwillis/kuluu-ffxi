@@ -15,7 +15,7 @@ use kuluu_render::mouse::{
     CAMERA_EYE_RISE_YALMS_PER_SEC,
 };
 
-use kuluu_render::cutscene_camera::{CameraFrame, CutsceneCameraOverride};
+use kuluu_render::cutscene_camera::{CameraFrame, CutsceneCameraOverride, FreeCameraSeed};
 
 use super::collision_bvh::{CameraDoorBoxes, CollisionBvh, ZoneCollisionBvh};
 use super::locked_camera::{
@@ -521,7 +521,8 @@ const TURN_OWED_SETTLED_RAD: f32 = 1e-3;
 /// toward the player, the eye keeps its band and is clipped against the active
 /// map collision. While the event holds the player, the band's outer pull does
 /// not run: the reference eye stayed 100.00 yalms out for 93 s with the player
-/// still.
+/// still. While a route frame is pending, the drawn view is that frame itself:
+/// the free step is not drawn until the route stops seeding it.
 ///
 /// The camera is a world point (the eye) on a leash from a focus point. The
 /// focus is what the camera looks at: it eases after the player's anchor
@@ -713,8 +714,12 @@ pub fn resolve_camera(
         };
     }
 
-    let route_frame = route_seed.as_deref().and_then(|seed| seed.0);
-    if let Some(frame) = route_frame.filter(|_| !chase.snap_to_anchor) {
+    let seed = route_seed
+        .as_deref()
+        .and_then(|seed| seed.0)
+        .filter(|_| !chase.snap_to_anchor);
+    let route_frame = seed.and_then(FreeCameraSeed::drawn);
+    if let Some(frame) = seed.map(FreeCameraSeed::frame) {
         seed_route_frame(
             &mut leash_state,
             &mut chase,
@@ -722,11 +727,12 @@ pub fn resolve_camera(
             player_anchor,
             anchor_rise,
         );
-        // A seeded frame starts again from the route, so its view is one frame's step. Reference
-        // observation (docs/event-route-free-camera-cs15-observations-20261220.json, scene_640): the
-        // reference eye holds 68 to 73 yalms behind the route eye, the two-tick step of a baseline
-        // 30 FPS frame. Every seeded frame runs exactly those ticks: a frame that a scene load
-        // slowed would pull the view toward the player, and a short frame would leave it on the route.
+        // A seeded frame starts again from the route, so the free state is one frame's step.
+        // Reference observation (docs/event-route-free-camera-cs15-observations-20261220.json,
+        // scene_640): the free eye holds 68 to 73 yalms behind the route eye, the two-tick step of
+        // a baseline 30 FPS frame. Every seeded frame runs exactly those ticks: a frame that a scene
+        // load slowed would pull the free state toward the player, and a short frame would leave it
+        // on the route.
         dt = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
     }
     let outer_pull = !cutscene.holds_player();
@@ -1128,14 +1134,18 @@ pub fn resolve_camera(
         (None, Some(h)) => (rig_eye + h.eye, pivot + h.look),
         (None, None) => (rig_eye, pivot),
     };
-    // A route frame's roll twists the up axis about the view direction the free step left.
-    let roll = route_frame.map_or(0.0, |frame| frame.roll);
-    let up = match (view_look - view_eye).try_normalize() {
+    // While a route is pending the reference draws the route frame itself, with its roll. The free
+    // step above runs underneath and is drawn from the first frame without a route.
+    let (drawn_eye, drawn_look, roll) = match route_frame {
+        Some(frame) => (frame.eye, frame.target, frame.roll),
+        None => (view_eye, view_look, 0.0),
+    };
+    let up = match (drawn_look - drawn_eye).try_normalize() {
         Some(dir) if roll != 0.0 => Quat::from_axis_angle(dir, roll) * Vec3::Y,
         _ => Vec3::Y,
     };
-    cam_t.translation = view_eye;
-    cam_t.look_at(view_look, up);
+    cam_t.translation = drawn_eye;
+    cam_t.look_at(drawn_look, up);
     tracing::trace!(
         target: "chase_cam",
         elapsed = time.elapsed_secs_f64(),
