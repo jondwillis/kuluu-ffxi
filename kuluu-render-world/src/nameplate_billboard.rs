@@ -394,9 +394,6 @@ pub struct RasterInputs<'w> {
     /// A running event decides its own actors' names
     /// ([`crate::cutscene::CutsceneNameplatePlugin`]).
     pub event_nameplates: Option<Res<'w, crate::cutscene::EventNameplates>>,
-    /// Withholds other player characters' names while the local player's event
-    /// mode withholds them ([`kuluu_render_actors::event_other_pcs::EventOtherPcPlugin`]).
-    pub event_other_pcs: Option<Res<'w, kuluu_render_actors::event_other_pcs::EventOtherPcHide>>,
     /// A plate stays undrawn while its model is withheld at zone arrival: the
     /// reference shows a name only once its model appears.
     pub zone_arrival: Option<Res<'w, kuluu_render_core::zone_arrival::ZoneArrivalState>>,
@@ -486,6 +483,7 @@ impl Plugin for NameplateBillboardPlugin {
                 .in_set(kuluu_render_core::schedule_sets::ActorPresentationSet::Attachments)
                 .after(crate::nameplate::update_nameplates_system)
                 .after(kuluu_render_actors::scene::sync_entities_system)
+                .after(kuluu_render_actors::scene::apply_invis_flag_system)
                 .after(kuluu_render_actors::despawn_sequence::DespawnSequenceSystems)
                 .run_if(resource_exists::<kuluu_render_actors::scene::EntityMesh>),
         );
@@ -585,6 +583,7 @@ pub fn update_nameplate_billboards_system(
             Option<&kuluu_render_core::components::ActorVisualPosition>,
             Has<kuluu_render_core::components::MountedRider>,
             Option<&kuluu_render_actors::despawn_sequence::ActorDespawnSequence>,
+            Option<&kuluu_render_actors::actor_visibility::ActorVisibility>,
         ),
         Without<NameplateBillboard>,
     >,
@@ -623,7 +622,13 @@ pub fn update_nameplate_billboards_system(
         std::collections::HashMap::with_capacity(world_q.iter().len());
     // Dead mobs whose despawn sequence has ended their nameplate.
     let mut sequence_ended = std::collections::HashSet::new();
-    for (t, w, locator, visual, mounted, sequence) in &world_q {
+    // Actors whose published visibility withholds the plate: a hidden peer, the own character
+    // under Invisible, a character the running event withholds.
+    let mut visibility_withheld = std::collections::HashSet::new();
+    for (t, w, locator, visual, mounted, sequence, visibility) in &world_q {
+        if visibility.is_some_and(|v| v.hides_nameplate()) {
+            visibility_withheld.insert(w.id);
+        }
         let placement = visual.map_or(*t, |position| position.transform(t));
         pos_by_id.insert(w.id, nameplate_anchor(&placement, locator, mounted));
         if sequence.is_some_and(|sequence| !sequence.phase.draws_nameplate()) {
@@ -723,11 +728,7 @@ pub fn update_nameplate_billboards_system(
         }
 
         if table.get(np.entity_id).is_some_and(|r| {
-            r.invis_flag()
-                || raster
-                    .event_other_pcs
-                    .as_deref()
-                    .is_some_and(|hide| hide.withholds(&table, np.entity_id, r.entity.kind))
+            visibility_withheld.contains(&np.entity_id)
                 || (is_self && self_name_withheld_by_event(r, event_loaded))
                 || (!is_self
                     && other_name_withheld(
@@ -2648,8 +2649,33 @@ mod tests {
     fn the_local_players_event_withholds_other_player_names() {
         use kuluu_render_actors::event_other_pcs::EventOtherPcHide;
         let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
+        // The actor integration publishes the visibility the plate pass reads.
+        let materials = kuluu_render_actors::scene::EntityMaterials {
+            pc: Handle::default(),
+            self_pc: Handle::default(),
+            npc: Handle::default(),
+            mob: Handle::default(),
+            pet: Handle::default(),
+            other: Handle::default(),
+            aggro: Handle::default(),
+            mob_claimed_self: Handle::default(),
+            mob_claimed_other: Handle::default(),
+            invis_orb: Handle::default(),
+        };
+        app.insert_resource(materials).add_systems(
+            Update,
+            kuluu_render_actors::scene::apply_invis_flag_system
+                .before(update_nameplate_billboards_system),
+        );
         let mut record = keyed_entity(0, Some(100));
         record.kind = EntityKind::Pc;
+        let set_wire_kind = |app: &mut App, kind: EntityKind| {
+            let mut wires = app.world_mut().query::<&mut WorldEntity>();
+            for mut wire in wires.iter_mut(app.world_mut()) {
+                wire.kind = kind;
+            }
+        };
+        set_wire_kind(&mut app, EntityKind::Pc);
         record.look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 2321 });
         app.world_mut()
             .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
@@ -2673,11 +2699,13 @@ mod tests {
         app.insert_resource(EventOtherPcHide::with_mode(0x2003));
         check(&mut app, Visibility::Hidden, "another player in the event");
         record.kind = EntityKind::Npc;
+        set_wire_kind(&mut app, EntityKind::Npc);
         app.world_mut()
             .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
             .upsert(&record);
         check(&mut app, Visibility::Visible, "an NPC keeps its name");
         record.kind = EntityKind::Pc;
+        set_wire_kind(&mut app, EntityKind::Pc);
         app.world_mut()
             .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
             .upsert(&record);
@@ -2698,6 +2726,37 @@ mod tests {
         set_self(&mut app, 2);
         app.insert_resource(EventOtherPcHide::default());
         check(&mut app, Visibility::Visible, "the hide ended");
+    }
+
+    /// The plate pass reads the one published visibility: a translucent own character and a
+    /// hidden peer lose the plate, and it returns when the decision is Shown again.
+    #[test]
+    fn the_published_visibility_withholds_the_plate_and_restores_it() {
+        use kuluu_render_actors::actor_visibility::ActorVisibility;
+        let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .upsert(&keyed_entity(0, Some(100)));
+        let wire = app
+            .world_mut()
+            .query_filtered::<Entity, With<WorldEntity>>()
+            .single(app.world())
+            .unwrap();
+        for (decision, expected) in [
+            (ActorVisibility::Shown, Visibility::Visible),
+            (ActorVisibility::SelfTranslucent, Visibility::Hidden),
+            (ActorVisibility::Hidden, Visibility::Hidden),
+            (ActorVisibility::Shown, Visibility::Visible),
+        ] {
+            app.world_mut().entity_mut(wire).insert(decision);
+            advance_one_frame(&mut app);
+            advance_one_frame(&mut app);
+            assert_eq!(
+                app.world().get::<Visibility>(plate),
+                Some(&expected),
+                "{decision:?}"
+            );
+        }
     }
 
     #[test]

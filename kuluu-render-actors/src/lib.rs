@@ -15,6 +15,7 @@ pub mod actor_draw_budget;
 pub mod actor_motion;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_pose;
+pub mod actor_visibility;
 pub mod combat_stance;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod corpse_fade;

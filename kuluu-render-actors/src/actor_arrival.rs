@@ -46,6 +46,7 @@ use bevy::render::render_phase::{sort_phase_system, ViewSortedRenderPhases};
 use bevy::render::sync_world::MainEntity;
 use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 
+use crate::actor_visibility::ActorVisibility;
 use crate::ffxi_actor_render::{
     finish_actor_reveal, poll_load_actor_tasks, tick_morph_in, ActorLookPublished,
     FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot,
@@ -192,14 +193,21 @@ impl WholeActorFade {
         }
     }
 
-    /// The gain of this fade with the actor's routine colour multiplied in.
-    fn composed_gain(&self, colour: Option<&RoutineActorColour>) -> Option<f32> {
+    /// The gain of this fade with the actor's routine colour and visibility opacity multiplied in.
+    fn composed_gain(
+        &self,
+        colour: Option<&RoutineActorColour>,
+        visibility: Option<&ActorVisibility>,
+    ) -> Option<f32> {
         let routine = colour.map(RoutineActorColour::alpha);
+        let translucent = visibility
+            .filter(|v| v.translucent())
+            .map(|v| v.body_opacity());
         let own = self.gain();
-        if own.is_none() && routine.is_none() {
+        if own.is_none() && routine.is_none() && translucent.is_none() {
             return None;
         }
-        let gain = own.unwrap_or(1.0) * routine.unwrap_or(1.0);
+        let gain = own.unwrap_or(1.0) * routine.unwrap_or(1.0) * translucent.unwrap_or(1.0);
         Some(gain.max(DEPARTED_GAIN))
     }
 
@@ -372,14 +380,26 @@ fn withhold_arriving_self(
     }
 }
 
-/// Gives an actor with a routine colour a fade to carry it, once its parts exist.
+/// Gives an actor with a routine colour or a translucent visibility a fade to carry it, once its
+/// parts exist.
 fn start_routine_colour_fade(
     mut commands: Commands,
-    actors: Query<(Entity, &FfxiRenderRoot), (With<RoutineActorColour>, Without<WholeActorFade>)>,
+    actors: Query<
+        (
+            Entity,
+            &FfxiRenderRoot,
+            Has<RoutineActorColour>,
+            Option<&ActorVisibility>,
+        ),
+        Without<WholeActorFade>,
+    >,
     children: Query<&Children>,
     parts: Query<(), (With<FfxiActorMeshChild>, With<FfxiInstanceSlot>)>,
 ) {
-    for (wire, root) in &actors {
+    for (wire, root, coloured, visibility) in &actors {
+        if !coloured && !visibility.is_some_and(|v| v.translucent()) {
+            continue;
+        }
         let has_parts = children
             .get(root.0)
             .is_ok_and(|kids| kids.iter().any(|kid| parts.contains(kid)));
@@ -397,7 +417,11 @@ fn start_routine_colour_fade(
 fn begin_whole_actor_fade(
     trigger: On<Insert<WholeActorFade>>,
     mut commands: Commands,
-    fades: Query<(&WholeActorFade, Option<&RoutineActorColour>)>,
+    fades: Query<(
+        &WholeActorFade,
+        Option<&RoutineActorColour>,
+        Option<&ActorVisibility>,
+    )>,
     children: Query<&Children>,
     parts: Query<
         (
@@ -411,10 +435,10 @@ fn begin_whole_actor_fade(
     mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
     mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
 ) {
-    let Ok((fade, colour)) = fades.get(trigger.event().event_target()) else {
+    let Ok((fade, colour, visibility)) = fades.get(trigger.event().event_target()) else {
         return;
     };
-    let gain = fade.composed_gain(colour).unwrap_or(0.0);
+    let gain = fade.composed_gain(colour, visibility).unwrap_or(0.0);
     let departed = fade.invisible(colour);
     let Ok(root_children) = children.get(fade.actor_root) else {
         return;
@@ -465,7 +489,12 @@ fn tick_whole_actor_fade(
     time: Res<Time>,
     arrival: Option<Res<ZoneArrivalState>>,
     mut commands: Commands,
-    mut fades: Query<(Entity, &mut WholeActorFade, Option<&RoutineActorColour>)>,
+    mut fades: Query<(
+        Entity,
+        &mut WholeActorFade,
+        Option<&RoutineActorColour>,
+        Option<&ActorVisibility>,
+    )>,
     children: Query<&Children>,
     parts: Query<(&FfxiInstanceSlot, Option<&RenderLayers>), With<WholeActorFadePart>>,
     depth_layers: Query<Option<&RenderLayers>, With<WholeActorFadeDepth>>,
@@ -474,7 +503,7 @@ fn tick_whole_actor_fade(
     mut published: MessageReader<ActorLookPublished>,
 ) {
     let republished: Vec<Entity> = published.read().map(|look| look.wire_entity).collect();
-    for (wire, mut fade, colour) in &mut fades {
+    for (wire, mut fade, colour, visibility) in &mut fades {
         let Ok(root_children) = children.get(fade.actor_root) else {
             // A publication this frame replaces the fade. Removing it here could land
             // before the replacement reads it and drop a seat change's restart.
@@ -508,16 +537,20 @@ fn tick_whole_actor_fade(
         if !fade.departed() && !held {
             fade.elapsed += time.delta_secs();
         }
-        if fade.kind == WholeActorFadeKind::Routine && colour.is_none() {
+        let translucent = visibility.is_some_and(|v| v.translucent());
+        if fade.kind == WholeActorFadeKind::Routine && colour.is_none() && !translucent {
             commands.entity(wire).remove::<WholeActorFade>();
             continue;
         }
-        let Some(gain) = fade.composed_gain(colour) else {
+        let Some(gain) = fade.composed_gain(colour, visibility) else {
             commands.entity(wire).remove::<WholeActorFade>();
             continue;
         };
         // A finished arrival ramp hands the draw to the routine colour, if the actor has one.
-        if colour.is_some() && fade.kind == WholeActorFadeKind::Arrival && fade.gain().is_none() {
+        if (colour.is_some() || translucent)
+            && fade.kind == WholeActorFadeKind::Arrival
+            && fade.gain().is_none()
+        {
             fade.kind = WholeActorFadeKind::Routine;
         }
         let departed = fade.invisible(colour);
@@ -914,6 +947,64 @@ mod tests {
                 1.0
             );
         }
+    }
+
+    /// The translucent visibility decision multiplies into the arrival ramp, outlives it, and
+    /// restores the opaque draw when the decision returns to Shown. The ramp stays a separate
+    /// owner: it advances the same with or without the decision.
+    #[test]
+    fn a_translucent_visibility_composes_with_the_arrival_fade_and_restores() {
+        use crate::actor_visibility::{ActorVisibility, SELF_TRANSLUCENT_OPACITY};
+
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let wire = app.world_mut().spawn(ActorVisibility::SelfTranslucent).id();
+        let (root, mut parts) = spawn_actor(&mut app);
+        parts.sort();
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(FfxiRenderRoot(root));
+        publish(&mut app, wire, root);
+        for frame in 0..15u8 {
+            if frame > 0 {
+                next_frame(&mut app);
+            }
+            for &(_, slot) in &parts {
+                assert_eq!(
+                    gain(&mut app, slot),
+                    composite_gain(8 * (frame + 1)) * SELF_TRANSLUCENT_OPACITY
+                );
+            }
+        }
+        // The ramp ends and the translucent colour keeps drawing.
+        next_frame(&mut app);
+        assert_eq!(
+            fade_kind(&app, wire),
+            Some(WholeActorFadeKind::Routine),
+            "the visibility, not the arrival, carries the draw now"
+        );
+        for &(part, slot) in &parts {
+            assert_eq!(gain(&mut app, slot), SELF_TRANSLUCENT_OPACITY);
+            assert!(blended(&app, part));
+        }
+        // A later decision change starts translucency on a settled actor too, and ends it.
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(ActorVisibility::Shown);
+        next_frame(&mut app);
+        assert!(app.world().get::<WholeActorFade>(wire).is_none());
+        assert_opaque(&mut app, &parts);
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(ActorVisibility::SelfTranslucent);
+        next_frame(&mut app);
+        next_frame(&mut app);
+        for &(part, slot) in &parts {
+            assert_eq!(gain(&mut app, slot), SELF_TRANSLUCENT_OPACITY);
+            assert!(blended(&app, part));
+        }
+        app.world_mut().entity_mut(wire).despawn();
+        next_frame(&mut app);
+        assert_opaque(&mut app, &parts);
     }
 
     #[test]
