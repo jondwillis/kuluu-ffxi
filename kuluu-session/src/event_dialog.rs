@@ -9143,6 +9143,131 @@ pub(crate) mod tests {
         );
     }
 
+    /// Kuftal Tunnel cs 14 (zone 174, player block event 14). Offset 945 is the
+    /// MESWAIT after actor 17490304's line 7370, whose entry ends in the manual
+    /// prompt `7F 31`. The event holds there until the player advances, with or
+    /// without a party member behind the member selectors, and then ends.
+    #[test]
+    fn installed_kuftal_cs14_holds_its_first_line_until_input_then_ends() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: event offsets observed on retail-2026-11 only");
+            return;
+        }
+        let root = Arc::new(root);
+        for party in [false, true] {
+            let (prompts, held, final_position) = walk_kuftal_cs14(Arc::clone(&root), party);
+            assert!(held, "party {party}: the first line waits for input");
+            assert_eq!(prompts.len(), 4, "party {party}: {prompts:?}");
+            assert_eq!(
+                prompts[0], "Hey! What the hell do you think you're doing up here?",
+                "party {party}"
+            );
+            assert!(
+                prompts[3].starts_with("Who'd be crazy enough"),
+                "party {party}: {prompts:?}"
+            );
+            eprintln!("party {party}: final position {final_position:?}");
+        }
+    }
+
+    /// Walk Kuftal Tunnel cs 14 to its end. Returns the lines, whether the first
+    /// line held through idle ticks, and the final player position.
+    fn walk_kuftal_cs14(
+        root: Arc<ffxi_dat::DatRoot>,
+        party: bool,
+    ) -> (
+        Vec<String>,
+        bool,
+        Option<ffxi_event::vm::scene::EventPosition>,
+    ) {
+        const PLAYER: u32 = 15;
+        const MATE: u32 = 16;
+        const SPEAKER: u32 = 17490304;
+        let mut session = DialogSession::new(Some(root), "Test".into());
+        session.set_player_position(Default::default());
+        session.note_actor_table_position(PLAYER, 1024);
+        session.note_player_id(PLAYER);
+        session.note_actor_table_position(SPEAKER, (SPEAKER & 0xFFF) as u16);
+        session.note_entity_position(SPEAKER, Default::default());
+        if party {
+            session.note_actor_table_position(MATE, 1025);
+            session.note_entity_position(MATE, Default::default());
+            let entry = |identity, table_position| group_roster::GroupTableEntry {
+                identity,
+                table_position,
+                party_no: 0,
+                zone: 174,
+            };
+            session.note_group_table(0, &[entry(PLAYER, 1024), entry(MATE, 1025)]);
+            assert_eq!(session.group_roster().members.len(), 2);
+        }
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: 174,
+            text_zone: 174,
+            unique_no: PLAYER,
+            act_index: 1024,
+            event_id: 14,
+            params: vec![],
+            npc_name: None,
+        };
+        match session.begin(trigger) {
+            Ok(Begin::Undriveable { stopped_op, reason }) => {
+                panic!("cs 14 must drive: {stopped_op:?} {reason:?}")
+            }
+            Ok(_) => {}
+            Err(_) => panic!("cs 14 must begin"),
+        }
+        let mut prompts = Vec::new();
+        let mut held = false;
+        let mut advance = session.tick(0.5);
+        for _ in 0..400 {
+            // Stand in for the renderer: every started motion finishes at once.
+            for cue in session.take_cues() {
+                let ResolvedCue::Scene(cue) = cue else {
+                    continue;
+                };
+                match cue {
+                    crate::state::CutsceneCue::Scheduler { actor, tag, .. } => {
+                        session.motion_done(actor, tag);
+                    }
+                    crate::state::CutsceneCue::ExtScheduler { actor, key, .. }
+                    | crate::state::CutsceneCue::ZoneScheduler { actor, key, .. }
+                    | crate::state::CutsceneCue::ActorMotion { actor, key, .. } => {
+                        session.motion_done(actor, key);
+                    }
+                    _ => {}
+                }
+            }
+            match advance {
+                Advance::Frame(frame) => {
+                    let prompt = frame.prompt.clone().unwrap_or_default();
+                    if prompts.is_empty() {
+                        assert_eq!(frame.auto_advance, None, "the first line is manual");
+                        held = (0..20).all(|_| matches!(session.tick(0.5), Advance::Waiting));
+                    }
+                    prompts.push(prompt);
+                    advance = session.advance(None);
+                }
+                Advance::Ended {
+                    end_para,
+                    error,
+                    final_position,
+                } => {
+                    assert_eq!(end_para, 0);
+                    assert!(error.is_none(), "{error:?}");
+                    return (prompts, held, final_position);
+                }
+                Advance::Waiting => advance = session.tick(0.5),
+            }
+        }
+        panic!("cs 14 must end bounded; party {party}, prompts {prompts:?}");
+    }
+
     /// Northern San d'Oria cs 70 (zone 231 event 70, real LSB script
     /// behaviour; docs/cutscene-music-paired-observations-20261201.json case
     /// kuluu_cutscene_stuck_move_hold). The zone-master script requests actor
