@@ -6,6 +6,7 @@
 //! the UI scale. Omitting [`GamePointerSpritePlugin`] leaves [`crate::cursor::CursorPlugin`]
 //! writing OS cursor icons.
 
+use bevy::picking::Pickable;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
@@ -88,6 +89,9 @@ fn spawn_pointer_sprite(mut commands: Commands) {
             },
             GlobalZIndex(i32::MAX - 1),
             Visibility::Hidden,
+            // The sprite sits under the pointer. A pickable node would take the hover from the
+            // actor that shows the ring. The ring then hides and the hover returns, in a loop.
+            Pickable::IGNORE,
         ))
         .with_children(|sprite| {
             sprite.spawn((
@@ -104,6 +108,7 @@ fn spawn_pointer_sprite(mut commands: Commands) {
                 },
                 BorderColor::all(Color::WHITE),
                 Visibility::Hidden,
+                Pickable::IGNORE,
             ));
             // A zero-size node whose left border mitres into a right triangle, tip at the origin.
             sprite.spawn((
@@ -120,6 +125,7 @@ fn spawn_pointer_sprite(mut commands: Commands) {
                     left: ARROW_FILL,
                     ..BorderColor::all(Color::NONE)
                 },
+                Pickable::IGNORE,
             ));
         });
 }
@@ -248,6 +254,27 @@ mod tests {
         app.world_mut().resource_mut::<MousePointer>().cursor_pos = Some(Vec2::new(9.0, 5.0));
         app.update();
         assert!(!app.world().resource::<PointerHiddenByInput>().0);
+    }
+
+    #[test]
+    fn no_sprite_node_takes_the_hover() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_pointer_sprite);
+        app.update();
+        let world = app.world_mut();
+        // The app spawns only the sprite, so every UI node belongs to it.
+        let nodes: Vec<Entity> = world
+            .query_filtered::<Entity, With<Node>>()
+            .iter(world)
+            .collect();
+        assert_eq!(nodes.len(), 3, "root, ring and arrow");
+        for node in nodes {
+            let pickable = world.get::<Pickable>(node);
+            assert!(
+                pickable.is_some_and(|p| !p.should_block_lower && !p.is_hoverable),
+                "{node} is pickable"
+            );
+        }
     }
 
     fn icon_after_hover(with_sprite: bool) -> Option<CursorIcon> {

@@ -51,9 +51,72 @@ impl Plugin for CursorPlugin {
                     >)),
                     #[cfg(not(target_arch = "wasm32"))]
                     apply_cursor_lock_system,
+                    trace_pointer_system
+                        .run_if(|| tracing::enabled!(target: "hover_trace", tracing::Level::DEBUG)),
                 )
                     .chain(),
             );
+    }
+}
+
+/// With `RUST_LOG=hover_trace=debug`, logs each frame where the pointer state changed: the hovered
+/// entity id, the resolved style, the window icon, and the mouse hover map and held UI hovers.
+/// Each hit names the Kuluu components on it and its nearest ancestors, so a blocking node is
+/// identifiable from the log.
+fn trace_pointer_system(
+    world: &World,
+    frame: Option<Res<bevy::diagnostic::FrameCount>>,
+    hovered: Res<HoveredEntity>,
+    style: Res<CursorStyle>,
+    hover_map: Option<Res<bevy::picking::hover::HoverMap>>,
+    ui_hovered: Query<(Entity, &Hovered)>,
+    icon: Query<&CursorIcon, With<PrimaryWindow>>,
+    parents: Query<&ChildOf>,
+    mut last: Local<String>,
+) {
+    let own_components = |entity: Entity| -> Vec<String> {
+        world
+            .inspect_entity(entity)
+            .map(|infos| {
+                infos
+                    .map(|(_, info)| info.name().to_string())
+                    .filter(|name| !name.starts_with("bevy_"))
+                    .map(|name| name.rsplit("::").next().unwrap_or(&name).to_string())
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let describe = |entity: Entity| -> String {
+        std::iter::once(entity)
+            .chain(parents.iter_ancestors(entity).take(3))
+            .map(|e| own_components(e).join("+"))
+            .collect::<Vec<_>>()
+            .join(" < ")
+    };
+    let mouse_hits: Vec<(Entity, f32, String)> = hover_map
+        .as_ref()
+        .and_then(|map| map.get(&bevy::picking::pointer::PointerId::Mouse))
+        .map(|hits| {
+            hits.iter()
+                .map(|(e, hit)| (*e, (hit.depth * 10.0).round() / 10.0, describe(*e)))
+                .collect()
+        })
+        .unwrap_or_default();
+    let ui: Vec<Entity> = ui_hovered
+        .iter()
+        .filter(|(_, h)| h.0)
+        .map(|(e, _)| e)
+        .collect();
+    let now = format!(
+        "hovered={:?} style={:?} icon={:?} mouse_hits={mouse_hits:?} ui_hovered={ui:?}",
+        hovered.id,
+        *style,
+        icon.single().ok()
+    );
+    if *last != now {
+        let frame = frame.map_or(0, |f| f.0);
+        tracing::debug!(target: "hover_trace", frame, "{now}");
+        *last = now;
     }
 }
 

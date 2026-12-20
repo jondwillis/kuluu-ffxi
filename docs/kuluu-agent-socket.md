@@ -256,6 +256,14 @@ Capture a frame:
 Send it on the key-drive connection. Wait for the file. Then inspect it.
 Use Minimum graphics at 30 FPS for UI checks. See the verify skill.
 
+Trace pointer hover:
+
+Launch with `RUST_LOG=info,hover_trace=debug`. Each frame where the pointer state changes logs one `hover_trace` line.
+The line holds the hovered entity, cursor style, window icon, and each mouse pick hit with its depth.
+It also gives the Kuluu components on each hit and its ancestors.
+A line pattern that repeats every few frames means a node takes the hover from the node below it.
+The window must be focused: the game pointer sprite shows only then.
+
 ## Known limits
 
 - Tab target cycling picks the nearest entity, often another player. Use `action` with an id.
