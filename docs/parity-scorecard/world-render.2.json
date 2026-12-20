@@ -10654,6 +10654,15 @@
    "evidence": "docs/world-render-op0x91-kazham-sea-tfactor-implement-e757-w25-20261220.json; artifacts/implement-e757-w25 (ref_sea_draws.txt, term.txt, frames)",
    "identity": "november",
    "reason": "Reference drawlog TFACTOR of the sea sheets is (70,170,136) and (141,170,152); DAT colour times the Kuluu weather entity light term (1.411,1.331,1.194) gives (70,170,137) and (141,170,152), within one byte. Kuluu build holds f3a184e37 (sha256 f6a21aa75177). Light read from the Kuluu code path (EnvironmentLight::term), not from a GPU readback."
+  },
+  {
+   "family": "world-render",
+   "scenario": "West Ronfaure night brazier torches: palettized f_ro g_li/lt fire glow particle halo (stored palette alpha 0x80-0xFF) at matched camera, Vana 0:22",
+   "status": "matched",
+   "bead": "kuluu-next-y6mp.3",
+   "evidence": "docs/world-render-palettized-fire-glow-night-implement-3471-w116-20261220.json; build/implement-3471-w116/f (k1..k8 pairs)",
+   "identity": "november",
+   "reason": "implement-3471-w116 2026-12-20, local server slot 0 (synthetic, --why time). Kuluu debug build of main 933d36a33 (has f33905388) vs reference, same !pos, camera look-rot 32 pitch 0.15 (reference closed loop with motionlog, Kuluu readback pitch -0.152 yaw -2.356), both Vana 0:22. Mean over 8 pairs, torch halo ROIs: mean luma ratio 1.024 and 1.031, p95 ratio 1.017 and 1.068, colour within 3 percent, area above luma 60 and 100 within 0.002 and 0.004 of the frame fraction. The torch fire glow here is the stored-alpha-high palettized sheet path; no pre-fix control frame was captured, so this shows the fixed build matches, not that the fix changed the picture."
   }
  ]
 }

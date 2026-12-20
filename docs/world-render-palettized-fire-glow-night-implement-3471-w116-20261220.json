@@ -1,0 +1,27 @@
+{
+  "bead": "kuluu-next-y6mp.3",
+  "actor": "implement-3471-w116",
+  "date": "2026-12-20",
+  "scenario": "West Ronfaure (100) at (-222,388,-59.9), Vana 0:22 (!addtime 2700 on local slot 0, --why time), two brazier torches with the f_ro g_li/lt palettized fire glow in view",
+  "kuluu_build": "debug build of main 933d36a33 (contains f33905388, decoder keeps stored palette alpha 0x80-0xFF), --timing 30 FPS, minimal-ui baseline profile",
+  "reference": "xi-on-anything pin, baseline profile, FFXI_MOTIONLOG closed loop camera",
+  "camera": {
+    "requested": {"look_rot": 32, "pitch_rad": 0.15},
+    "reference": {"yaw_rad_readback_pass": "look-rot 32 reached by camera_view.py closed loop (dyaw -0.78 to target)", "pitch_note": "closed loop within tolerance 0.03; earlier pass at rot 192 read 0.168 for target 0.15"},
+    "kuluu": {"chase_pitch": -0.15186, "chase_yaw": -2.35618, "chase_distance": 4.0}
+  },
+  "frames": "build/implement-3471-w116/f/k1..k8_{ref,kuluu}.png (8 matched pairs, 0.6 s apart, outside Git); single pair h32_{ref,kuluu}.png",
+  "roi_means_over_8_pairs": {
+    "right_torch_700_300_870_450": {
+      "ref": {"mean_luma": 34.98, "p95_luma": 59.64, "rgb": [36.4, 31.8, 47.3], "frac_luma_gt_60": 0.052, "frac_luma_gt_100": 0.013},
+      "kuluu": {"mean_luma": 35.81, "p95_luma": 60.63, "rgb": [37.4, 32.6, 48.0], "frac_luma_gt_60": 0.054, "frac_luma_gt_100": 0.015},
+      "ratio_mean": 1.024, "ratio_p95": 1.017
+    },
+    "left_torch_90_170_280_330": {
+      "ref": {"mean_luma": 36.76, "p95_luma": 89.75, "rgb": [44.7, 33.5, 33.0], "frac_luma_gt_60": 0.090, "frac_luma_gt_100": 0.043},
+      "kuluu": {"mean_luma": 37.91, "p95_luma": 95.88, "rgb": [46.1, 34.6, 33.4], "frac_luma_gt_60": 0.088, "frac_luma_gt_100": 0.047},
+      "ratio_mean": 1.031, "ratio_p95": 1.068
+    }
+  },
+  "verdict": "within the 0.9 tolerance: same glow shape and coverage, brightness ratio 1.02-1.07 (limit 0.9-1.1), colour within 3 percent per channel"
+}
