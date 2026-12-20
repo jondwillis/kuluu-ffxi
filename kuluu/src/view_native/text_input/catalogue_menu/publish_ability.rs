@@ -78,6 +78,7 @@ pub(super) fn publish_abilities(
     mut models: ResMut<CatalogueModels>,
     mut state: ResMut<AbilityState>,
     mut memory: ResMut<CatalogueCategoryMemory>,
+    mut store: ResMut<crate::ability_order_store::AbilityOrderStoreRes>,
     art: CatalogueArtAccess,
     bindings: Option<Res<Bindings>>,
     world_surface: WorldCommandsSurface,
@@ -105,7 +106,12 @@ pub(super) fn publish_abilities(
     if state.context != Some(context) {
         providers.clear_route(MenuRoute::Abilities);
         state.context = Some(context);
-        state.order.clear();
+        // A character switch loads that character's stored order.
+        state.order = store
+            .load(context.self_id)
+            .into_iter()
+            .map(|(page, ids)| (MenuPageId(page), ids))
+            .collect();
         memory.clear_abilities();
     }
     memory.keep_ability_category_for(context.self_id);
@@ -153,11 +159,7 @@ pub(super) fn publish_abilities(
         }
         let ids = category_ids(snapshot, &art, category);
         let retained = state.order.entry(category.page()).or_default();
-        if category == AbilityCategory::Job {
-            reconcile_id_order(retained, &ids);
-        } else {
-            reconcile_order(retained, &ids);
-        }
+        reconcile_order(retained, &ids);
         let ids = retained.clone();
         let built = if category == AbilityCategory::Mount {
             let owned: Vec<u8> = ids.iter().filter_map(|&id| u8::try_from(id).ok()).collect();
@@ -340,6 +342,12 @@ pub(super) fn publish_abilities(
         title,
         &art,
     );
+    let orders = state
+        .order
+        .iter()
+        .map(|(page, ids)| (page.0, ids.clone()))
+        .collect();
+    store.save_if_changed(context.self_id, &orders);
     state.suppress_actions = false;
 }
 
