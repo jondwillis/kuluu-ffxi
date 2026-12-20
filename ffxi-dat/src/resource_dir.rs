@@ -61,6 +61,16 @@ impl ResourceDir {
         out
     }
 
+    /// The ids of the motion chunks, without decoding their key frames.
+    pub fn animation_ids(&self) -> Vec<DatId> {
+        let root = self.tree();
+        let mut out = Vec::new();
+        collect(&root, ChunkKind::AnimMo2 as u8, &mut |node| {
+            out.push(DatId::from_name(&node.chunk.name));
+        });
+        out
+    }
+
     pub fn find_animations_matching(&self, query: &DatId) -> Vec<SkeletonAnimation> {
         self.collect_animations()
             .into_iter()

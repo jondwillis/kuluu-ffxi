@@ -249,7 +249,7 @@ pub fn dispatch_server_actor_routines(
         else {
             continue;
         };
-        let actor_routines = actor_render_routines(actor_entity, &q_children, &q_render);
+        let actor_routines = actor_server_routines(actor_entity, &q_children, &q_render);
         let global_routines = global.as_ref().map_or(&[][..], |g| &g.schedulers[..]);
         let source = server_routine_source(zone_dat, actor_routines, global_routines, &key, || {
             cache

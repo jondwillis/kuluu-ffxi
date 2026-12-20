@@ -54,6 +54,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
         ranged_info: None,
+        server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
     })
 }
@@ -354,6 +355,7 @@ fn compose_npc(
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
         ranged_info: None,
+        server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
     })
 }
@@ -882,5 +884,51 @@ mod tests {
             .all_battle_clips()
             .iter()
             .any(|a| a.id == DatId(*b"btl0")));
+    }
+
+    fn has_prefix(clips: &[ffxi_dat::skel_anim::SkeletonAnimation], prefix: &str) -> bool {
+        clips.iter().any(|a| a.id.starts_with(prefix))
+    }
+
+    /// A kind-1 NPC with a player-race look holds the NPC default motion files, which carry no guard clip.
+    /// A PC holds the battle set, which does.
+    #[test]
+    fn galka_npc_motion_set_has_no_guard_clip_but_a_pc_has() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let galka = load_pc_with_motion_family(&root, 8, false, &[], None, None, None, None, true)
+            .expect("galka npc");
+        assert!(has_prefix(&galka.animations, "idl0"));
+        assert!(!has_prefix(&galka.animations, "gdi"));
+        assert!(galka.server_search.npc_default_motion);
+        let hume = load_pc(&root, 1, false, &[], None, None, None).expect("hume pc");
+        assert!(has_prefix(&hume.all_animations(), "gdi6"));
+        assert!(!hume.server_search.npc_default_motion);
+    }
+
+    /// The 0x038 search of an idle Tarutaru NPC reaches no battle-only routine; engaged it does.
+    #[test]
+    fn idle_taru_npc_server_search_omits_the_battle_routines() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let taru = load_pc_with_motion_family(&root, 5, false, &[], None, None, None, None, true)
+            .expect("taru npc");
+        let idle = taru.server_search.idle.as_ref().expect("idle set");
+        let engaged = taru.server_search.engaged.as_ref().expect("engaged set");
+        for key in [b"atb0", b"ati0", b"out0"] {
+            let id = DatId::from_name(key);
+            assert!(
+                !idle.contains_key(&id),
+                "{key:?} must not be idle-searchable"
+            );
+        }
+        assert!(
+            [b"atb0", b"ati0", b"out0"]
+                .iter()
+                .any(|key| engaged.contains_key(&DatId::from_name(key))),
+            "the battle set joins while engaged"
+        );
     }
 }
