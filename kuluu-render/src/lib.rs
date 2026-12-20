@@ -706,6 +706,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             static_look_model::StaticLookModelPlugin,
             combat_popup::CombatPresentationPlugins,
             mog_house::MogHousePlugins,
+            kuluu_render_actors::self_battle_status::SelfBattleStatusPlugin,
         ));
 
         // Menus, Config pages and the audio store read the mute and volume

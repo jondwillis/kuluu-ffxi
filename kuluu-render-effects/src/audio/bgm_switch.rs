@@ -61,10 +61,12 @@ pub(super) fn bgm_start_time(now: f32, fade_clear_at: f32) -> f32 {
 /// fade-out and gap plus about 0.15 s of frame and decode time make up the rest.
 pub const BATTLE_ON_LAG_SECS: f32 = 0.6;
 
-/// Seconds Kuluu holds a battle end before it changes the music. The reference opens the zone
-/// track 1.87 s after the defeat ack (kuluu-next-f6s0.19.20); the fade-out, gap and about
-/// 0.25 s of frame and decode time make up the rest.
-pub const BATTLE_OFF_LAG_SECS: f32 = 0.4;
+/// Seconds Kuluu holds the player's own battle end before it changes the music. The battle
+/// signal already waits for the applied battle status
+/// ([`kuluu_render_actors::self_battle_status`]), which falls when the last action naming the
+/// player ends. The reference selector asks for the zone track on that frame, the frame the
+/// sheathe starts, so no further hold applies.
+pub const BATTLE_OFF_LAG_SECS: f32 = 0.0;
 
 /// What raised the battle signal; it sets how long the reference selector waits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -94,6 +96,24 @@ fn on_lag(cause: BattleCause) -> f32 {
 /// fade-out, gap and about 0.15 s of frame and decode time make up the rest.
 pub const PARTY_ENGAGE_LAG_SECS: f32 = 3.35;
 
+/// Whether the player's own battle drives the music. The selector reads the applied battle status
+/// (`applied`, from [`kuluu_render_actors::self_battle_status`]), so the battle track ends on the
+/// frame the sheathe starts. Before the server confirms an engage, the predicted engage
+/// (`predicted`) starts the battle track. Once the applied status has confirmed it, the prediction
+/// no longer holds the battle track: it ends with the applied status. Without the status resource,
+/// the prediction alone drives the music.
+pub(super) fn self_battle(predicted: bool, applied: Option<bool>, confirmed: &mut bool) -> bool {
+    let Some(applied) = applied else {
+        return predicted;
+    };
+    if applied {
+        *confirmed = true;
+    } else if !predicted {
+        *confirmed = false;
+    }
+    applied || (predicted && !*confirmed)
+}
+
 /// Delays the battle flag behind the raw engage signals, one timer per direction.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct BattleSettle {
@@ -113,10 +133,9 @@ impl BattleSettle {
             .get_or_insert((now, raw.unwrap_or(BattleCause::SelfEngage)));
         let lag = match raw {
             Some(_) => on_lag(cause),
-            // A party mate's battle ends without the engage-state wait; the player's own
-            // battle end waits the defeat ack hold.
-            None if self.shown == Some(BattleCause::SelfEngage) => BATTLE_OFF_LAG_SECS,
-            None => 0.0,
+            // Neither a party mate's battle end nor the player's own waits here: the
+            // player's own already waited for the applied battle status.
+            None => BATTLE_OFF_LAG_SECS,
         };
         if now - since >= lag {
             self.shown = raw;
@@ -147,13 +166,11 @@ mod tests {
     }
 
     #[test]
-    fn defeat_and_disengage_settle_behind_the_battle_end() {
+    fn the_players_battle_end_changes_the_music_on_the_frame_it_applies() {
         let mut s = BattleSettle::default();
         s.step(SELF, 0.0);
         assert!(s.step(SELF, BATTLE_ON_LAG_SECS));
-        assert!(s.step(None, 5.0), "defeat ack starts the wait");
-        assert!(s.step(None, 5.0 + BATTLE_OFF_LAG_SECS - 0.05));
-        assert!(!s.step(None, 5.0 + BATTLE_OFF_LAG_SECS));
+        assert!(!s.step(None, 5.0));
     }
 
     #[test]
@@ -192,6 +209,39 @@ mod tests {
     }
 
     #[test]
+    fn the_battle_track_ends_with_the_applied_status_not_the_prediction() {
+        let mut confirmed = false;
+        assert!(
+            self_battle(true, Some(false), &mut confirmed),
+            "engage sent"
+        );
+        assert!(
+            self_battle(true, Some(true), &mut confirmed),
+            "engage applied"
+        );
+        assert!(
+            self_battle(false, Some(true), &mut confirmed),
+            "an idle status held by the killing blow keeps the battle track"
+        );
+        assert!(
+            !self_battle(true, Some(false), &mut confirmed),
+            "a stale prediction does not outlast the applied status"
+        );
+        assert!(!self_battle(false, Some(false), &mut confirmed));
+        assert!(
+            self_battle(true, Some(false), &mut confirmed),
+            "next engage"
+        );
+    }
+
+    #[test]
+    fn without_the_status_resource_the_prediction_drives_the_battle_track() {
+        let mut confirmed = false;
+        assert!(self_battle(true, None, &mut confirmed));
+        assert!(!self_battle(false, None, &mut confirmed));
+    }
+
+    #[test]
     fn a_zone_change_reset_starts_from_the_raw_state() {
         let mut s = BattleSettle::default();
         s.step(SELF, 0.0);
@@ -204,8 +254,9 @@ mod tests {
     fn the_engage_total_matches_the_reference_open_time() {
         let open = BATTLE_ON_LAG_SECS + BGM_SWITCH_FADE_OUT_SECS + BGM_SWITCH_GAP_SECS;
         assert!((open - 1.95).abs() < 0.2, "{open}");
+        // The reference zone track opens about 1.23 s after the selector's request on a kill.
         let end = BATTLE_OFF_LAG_SECS + BGM_SWITCH_FADE_OUT_SECS + BGM_SWITCH_GAP_SECS;
-        assert!((end - 1.87).abs() < 0.3, "{end}");
+        assert!((end - 1.23).abs() < 0.1, "{end}");
     }
 
     #[test]
