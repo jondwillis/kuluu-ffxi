@@ -282,6 +282,49 @@ mod check_return_tests {
     }
 
     #[test]
+    fn seller_despawn_closes_wares_and_its_purchase_prompt() {
+        let (tx, _rx) = tokio::sync::mpsc::channel(4);
+        let mut app = super::super::cs_input_lock_tests::gate_app(tx);
+        app.add_systems(Update, bazaar_mode_sync_system);
+        app.world_mut().resource_mut::<SceneState>().snapshot.bazaar =
+            Some(kuluu_snapshot::BazaarView {
+                seller_id: 0xCAFE,
+                seller_name: "Aliya".into(),
+                items: vec![kuluu_snapshot::BazaarEntry {
+                    index: 25,
+                    item_no: 4096,
+                    quantity: 12,
+                    price: 50,
+                    tax_rate: 0,
+                }],
+            });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Bazaar;
+        app.world_mut().resource_mut::<BazaarScreenState>().pending =
+            Some(kuluu_render::hud::bazaar_view::PendingBuy {
+                index: 25,
+                item_no: 4096,
+                quantity: 1,
+                total_gil: 5,
+            });
+        app.update();
+        assert!(app
+            .world()
+            .resource::<BazaarScreenState>()
+            .pending
+            .is_some());
+
+        app.world_mut().resource_mut::<SceneState>().snapshot.bazaar = None;
+        app.update();
+        let screen = app.world().resource::<BazaarScreenState>();
+        assert!(screen.pending.is_none(), "the purchase prompt is dropped");
+        assert_eq!(screen.cursor, 0);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Check
+        ));
+    }
+
+    #[test]
     fn check_returns_to_its_caller_once() {
         let mut check = CheckTarget::default();
         let caller = MenuStack::root();

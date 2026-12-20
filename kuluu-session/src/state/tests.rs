@@ -2648,6 +2648,25 @@ fn bazaar_view_drops_on_close_and_on_zone_change() {
 }
 
 #[test]
+fn bazaar_view_closes_silently_when_the_seller_entity_despawns() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::BazaarOpened {
+        seller_id: 0xCAFE,
+        seller_index: 0x123,
+        seller_name: "Aliya".into(),
+    });
+    let before = s.chat.len();
+    s.apply_event(&AgentEvent::EntityRemoved { id: 0xBEEF });
+    assert!(
+        s.bazaar.is_some(),
+        "another entity's despawn keeps the wares open"
+    );
+    assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 0xCAFE }));
+    assert!(s.bazaar.is_none(), "the seller despawn closes the wares");
+    assert_eq!(s.chat.len(), before, "the close prints no line");
+}
+
+#[test]
 fn check_result_resets_on_new_target_and_clears() {
     let mut s = SessionState::default();
     s.apply_event(&AgentEvent::CheckEquipReceived {
