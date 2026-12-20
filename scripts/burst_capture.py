@@ -195,6 +195,7 @@ def write_report(out, sends, labels, window):
             continue
         w = analyze(frames, firsts[0], 0.5, window)
         w["freshness"] = freshness(w["frames"], os.path.join(out, label))
+        w["blank_check"] = cap["captures"].get(label, {}).get("blank_check")
         report["windows"][label] = w
     with open(os.path.join(out, "burst.json"), "w") as f:
         json.dump(report, f, indent=1)
@@ -231,6 +232,10 @@ def main(argv=None):
     rep = write_report(a.out, sends, labels, a.window)
     for label, w in rep["windows"].items():
         fr = w["freshness"]
+        bc = w.get("blank_check")
+        if bc and bc["sampled"] and bc["blank"]:
+            print(f'WARNING {label}: {bc["blank"]}/{bc["sampled"]} sampled frames are blank (locked display, occluded or hidden window, '
+                  "or client not rendering); the frame list is not evidence. Raise the window and rerun.")
         if fr["stale"]:
             print(f"WARNING {label}: stale surface (frames identical or near-frozen after the send); fps is not evidence")
         print(f'{label}: {w["frames_before"]} frames before, {w["frames_after"]} after, '

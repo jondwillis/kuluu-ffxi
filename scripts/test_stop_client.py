@@ -96,10 +96,32 @@ class StopClient(unittest.TestCase):
     def test_a_kept_copy_of_the_binary_is_a_kuluu_client(self):
         import host_capacity
         launch = "--server 127.0.0.1 --auth-port 1 --data-port 2 --view-port 3 --search-port 4 play"
-        for exe in ("build/w/kuluu", "/x/build/w/kuluu-3fa9c1d", "/x/build/w/kuluu-bin", "target/debug/kuluu"):
+        for exe in ("build/w/kuluu", "/x/build/w/kuluu-3fa9c1d", "/x/build/w/kuluu-bin", "target/debug/kuluu",
+                    "/x/build/w/kuluu_post", "/x/build/w/kuluu-w77-fix.2"):
             self.assertTrue(host_capacity.KULUU_ARGS.search(f"{exe} {launch}"), exe)
-        for args in ("/x/build/w/kuluu-3fa9c1d.log", "vim kuluu-bin", "/x/notkuluu play", "/x/kuluu_tool play"):
+        for args in ("/x/build/w/kuluu-3fa9c1d.log", "vim kuluu-bin", "/x/notkuluu play", "/x/other_kuluu play"):
             self.assertFalse(host_capacity.KULUU_ARGS.search(args), args)
+
+    def test_a_renamed_copy_is_a_client_only_when_it_owns_the_port(self):
+        exe = lambda pid: "/x/target/kuluu_post"
+        self.assertTrue(stop_client.kuluu_by_port(5, 9538, lambda port: 5, exe))
+        self.assertFalse(stop_client.kuluu_by_port(5, 9538, lambda port: 6, exe))
+        self.assertFalse(stop_client.kuluu_by_port(5, None, lambda port: 5, exe))
+        self.assertFalse(stop_client.kuluu_by_port(5, 9538, lambda port: 5, lambda pid: "/usr/bin/python3"))
+
+    def test_main_stops_a_renamed_copy_that_owns_the_key_drive_port(self):
+        calls = []
+        real = stop_client.kuluu_by_port, stop_client.stop, stop_client.alive
+        stop_client.kuluu_by_port = lambda pid, port, listener: True
+        stop_client.stop = lambda pid, send, **kw: calls.append(pid) or "terminated"
+        stop_client.alive = lambda pid: True
+        try:
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = stop_client.main(["--key-drive", "9538", "--wait", "0"], clients=lambda: {}, listener=lambda p: 42)
+        finally:
+            stop_client.kuluu_by_port, stop_client.stop, stop_client.alive = real
+        self.assertEqual((code, calls), (0, [42]))
 
 
 if __name__ == "__main__":

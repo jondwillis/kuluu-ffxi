@@ -51,6 +51,7 @@ import subprocess
 import sys
 import time
 
+from actor_guard import inherited_owner_problem
 from checkout_root import link_beads, main_checkout, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -804,6 +805,11 @@ def main(argv=None):
         return args.handler(args)  # runs servers and waits, so it manages its own retries
     if args.command in {"acquire", "release", "renew", "clear", "beat"} and not args.owner:
         parser.error("set --owner or BEADS_ACTOR")
+    if args.command == "acquire":
+        problem = inherited_owner_problem(args.owner)
+        if problem:
+            print(f"lease: {problem}", file=sys.stderr)
+            return EXIT_USAGE
     if args.command == "acquire" and args.wait:
         return wait_for_lock(args)
     return run(args)

@@ -75,5 +75,17 @@ class Verdict(unittest.TestCase):
         self.assertEqual(len(seen), 9)
 
 
+
+class FramesIdenticalTest(unittest.TestCase):
+    def test_identical_sample_warns_and_varied_does_not(self):
+        import capture_keydrive
+        data = {"a": b"x", "b": b"x", "c": b"x"}
+        read = lambda path: data[os.path.basename(path)]
+        self.assertTrue(capture_keydrive.frames_identical(["a", "b", "c"], "/o", read))
+        data["b"] = b"y"
+        self.assertFalse(capture_keydrive.frames_identical(["a", "b", "c"], "/o", read))
+        self.assertFalse(capture_keydrive.frames_identical(["a", "b"], "/o", read))
+
+
 if __name__ == "__main__":
     unittest.main()
