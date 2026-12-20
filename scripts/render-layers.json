@@ -197,6 +197,7 @@
   "zone_arrival": "core",
   "zone_clouds": "effects",
   "zone_doors": "world",
+  "zone_hide_filter": "gfx",
   "zone_lifts": "gfx",
   "zone_line_hold": "world",
   "zone_lines": "world",

@@ -3573,12 +3573,16 @@ pub fn select_zone_mmb_lod(
 
     for (chunk_t, lod, link, mut vis) in lod_q.iter_mut() {
         let suppressed = link.is_some_and(|l| mzb::is_suppressed_placeholder(l.0, active.active()));
-        let want =
-            if !suppressed && lod.is_drawn_at(chunk_t.translation().distance_squared(eye), cull) {
-                Visibility::Inherited
-            } else {
-                Visibility::Hidden
-            };
+        let hidden =
+            crate::zone_hide_filter::hides_placement(&lod.placement, chunk_t.translation());
+        let want = if !suppressed
+            && !hidden
+            && lod.is_drawn_at(chunk_t.translation().distance_squared(eye), cull)
+        {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
         if *vis != want {
             *vis = want;
         }
