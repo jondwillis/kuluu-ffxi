@@ -319,3 +319,38 @@ fn the_actors_previous_applied_mode_reaches_the_routine_context() {
     assert_eq!(context.field(MODEL_FIELD_MODE), Some(2));
     assert_eq!(context.field(MODEL_FIELD_PREVIOUS_MODE), Some(1));
 }
+
+/// The 0xA3 slot-hide state the fresh-spawn `init` routine of an installed model folds to.
+fn spawn_slot_hides(model: u16) -> Option<[Option<bool>; VISIBILITY_SLOTS]> {
+    let schedulers = installed_model_routines(model)?;
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let mut routine = ActiveScheduler::from_routine(&lookup, b"init").expect("init flattens");
+    decide(&mut routine, NO_HISTORY);
+    assert!(!routine.branches.pending(), "every branch is decided");
+    let mut state = [None; VISIBILITY_SLOTS];
+    routine.fold_slot_hide_state_at(u32::MAX, &mut state);
+    Some(state)
+}
+
+// Fresh spawn runs init -> mse0 -> ids0, which hides slots 3 and 4: all ten meshes of the model.
+#[test]
+fn installed_2058_spawns_with_slots_3_and_4_hidden() {
+    let Some(state) = spawn_slot_hides(2058) else {
+        return;
+    };
+    assert_eq!((state[3], state[4]), (Some(true), Some(true)), "{state:?}");
+}
+
+// Model 1154 hides wep3, its only mesh, through a permanent 0x75 stage of its init, not 0xA3.
+#[test]
+fn installed_1154_spawns_with_slot_3_hidden() {
+    let Some(schedulers) = installed_model_routines(1154) else {
+        return;
+    };
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let mut routine = ActiveScheduler::from_routine(&lookup, b"init").expect("init flattens");
+    decide(&mut routine, NO_HISTORY);
+    let mut state = [None; VISIBILITY_SLOTS];
+    routine.fold_visibility_state_at(u32::MAX, false, 1.0, &mut state);
+    assert_eq!(state[3], Some(true), "{state:?}");
+}

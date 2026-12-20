@@ -678,6 +678,30 @@ impl ActiveScheduler {
         }
     }
 
+    /// Fold the 0xA3 slot-hide stages that have started by `frame` onto `state`, the later stage
+    /// winning a slot (handler 0x1005BEF4). The flag is separate from the 0x75 state: it acts at
+    /// once, has no duration and no engaged gate, and a nonzero value hides while zero shows.
+    pub fn fold_slot_hide_state_at(
+        &self,
+        frame: u32,
+        state: &mut [Option<bool>; VISIBILITY_SLOTS],
+    ) {
+        for (index, t) in self.stages.iter().enumerate() {
+            if self.branches.stage_admitted(index) != Some(true)
+                || t.stage.kind != StageKind::SetModelSlotHide
+                || t.frame > frame
+            {
+                continue;
+            }
+            let Some(mv) = t.stage.model_visibility else {
+                continue;
+            };
+            if let Some(slot) = state.get_mut(mv.slot as usize) {
+                *slot = Some(mv.hidden);
+            }
+        }
+    }
+
     /// The routine timeline ends when its last stage ends, not when it starts: a trailing
     /// AnimationLock must keep the routine alive for its whole `duration_frames`.
     pub fn last_frame(&self) -> u32 {
@@ -867,6 +891,13 @@ impl ActiveSchedulers {
     pub fn fold_slot_toggles(&self, engaged: bool, state: &mut [Option<bool>; VISIBILITY_SLOTS]) {
         for r in &self.routines {
             r.fold_visibility_state_at(r.current_frame(), engaged, 1.0, state);
+        }
+    }
+
+    /// Fold the 0xA3 slot-hide state of every running routine onto `state`, the newest routine last.
+    pub fn fold_slot_hides(&self, state: &mut [Option<bool>; VISIBILITY_SLOTS]) {
+        for r in &self.routines {
+            r.fold_slot_hide_state_at(r.current_frame(), state);
         }
     }
 
