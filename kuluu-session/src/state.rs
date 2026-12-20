@@ -1514,6 +1514,10 @@ pub struct DialogState {
     /// The session counts it down and advances exactly like a key press.
     #[serde(default)]
     pub auto_advance: Option<u8>,
+    /// Where the event line asks to be drawn, from its entry's `0x02`/`0x03`
+    /// codes; `None` keeps the default narration position.
+    #[serde(default)]
+    pub placement: Option<kuluu_snapshot::DialogPlacement>,
     /// Row an event selection opens on, from the script's QUERY instruction.
     /// `None` for frames no event script authored; those keep the client's
     /// remembered row.

@@ -2900,6 +2900,7 @@ fn frame_to_dialog(
         choices,
         params,
         prompt,
+        placement,
         default_choice,
         choice_ids: _,
         map_rows,
@@ -2984,6 +2985,7 @@ fn frame_to_dialog(
         speaker_index,
         contains_item,
         auto_advance: prompt.auto_seconds(),
+        placement: placement.map(|p| kuluu_snapshot::DialogPlacement { x: p.x, y: p.y }),
         default_choice: (!choices_empty).then_some(default_choice),
         query_serial,
         map_rows: map_rows
@@ -7666,6 +7668,7 @@ pub(crate) mod tests {
             npc_name: Some("Trion".to_string()),
         };
         let frame = ffxi_event::DialogFrame {
+            placement: None,
             speaker_index: Some(4),
             text: "{SpeakerName}: {Num:1} gil, {PlayerName}.".to_string(),
             choices: vec!["Pay {Num:1}.".to_string(), "Decline.".to_string()],
@@ -7705,6 +7708,7 @@ pub(crate) mod tests {
             npc_name: Some("Keturah".to_string()),
         };
         let frame = ffxi_event::DialogFrame {
+            placement: None,
             speaker_index: Some(4),
             text: "the all \u{e105}new\u{e101}, completely \u{e105}original\u{e101} game"
                 .to_string(),
@@ -7747,6 +7751,7 @@ pub(crate) mod tests {
             npc_name: Some("Temenos Furnace".to_string()),
         };
         let frame = ffxi_event::DialogFrame {
+            placement: None,
             speaker_index: Some(4),
             text: "Able to create {Item:2}.".to_string(),
             choices: Vec::new(),
@@ -7782,6 +7787,7 @@ pub(crate) mod tests {
             npc_name: Some("Dremi".to_string()),
         };
         let frame = ffxi_event::DialogFrame {
+            placement: None,
             speaker_index: Some(4),
             text: "Which would you like?".to_string(),
             choices: vec!["Nothing.".to_string(), "Potion: 30 silt.".to_string()],
@@ -7833,6 +7839,7 @@ pub(crate) mod tests {
             npc_name: Some("Magian Moogle".to_string()),
         };
         let frame = ffxi_event::DialogFrame {
+            placement: None,
             speaker_index: Some(4),
             text: "~Trial 3~".to_string(),
             choices: vec![
@@ -7877,6 +7884,7 @@ pub(crate) mod tests {
             npc_name: None,
         };
         let frame = ffxi_event::DialogFrame {
+            placement: None,
             speaker_index: None,
             text: "Choose a word.({ChocoboName:0})".to_string(),
             choices: vec!["{NamingWord:0}".to_string(), "{NamingWord:1}".to_string()],
@@ -8059,6 +8067,7 @@ pub(crate) mod tests {
             choices: Vec::new(),
             params,
             prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            placement: None,
             default_choice: 0,
             choice_ids: Vec::new(),
             map_rows: Vec::new(),
@@ -8118,6 +8127,7 @@ pub(crate) mod tests {
         let wording = ItemWording::with_titles(ffxi_dat::MenuTextTable::from_entries(names));
         let params = vec![0, 206, 0, 0, 0, 0, 1, 0];
         let frame = ffxi_event::DialogFrame {
+            placement: None,
             speaker_index: Some(202),
             text: "{Title:6}, a hero's story! The deeds of {ChocoboName:0}, in all their glory"
                 .to_string(),
