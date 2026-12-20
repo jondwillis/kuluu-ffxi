@@ -1431,6 +1431,19 @@ pub(crate) const HELP_DESK_COMMANDS: &[Command] = &[Command {
     },
 }];
 
+/// `/guide` and `/primer`, registered by `HelpDeskPagesPlugin`. They open the
+/// Primer topic list directly, so the final close returns to the world.
+pub(crate) const PRIMER_COMMANDS: &[Command] = &[Command {
+    names: &["guide", "primer"],
+    set: CommandSet::Retail,
+    usage: "",
+    summary: "open the Adventuring Primer",
+    handler: |_| SlashOutcome::OpenProviderDirect {
+        route: kuluu_render::hud::menu_navigation::MenuRoute::HelpDesk,
+        page: crate::view_native::text_input::help_desk_pages::PRIMER_TOPICS,
+    },
+}];
+
 /// `/fish`, registered by `FishingInputPlugin`. Omitting that plugin leaves
 /// the word unclaimed.
 pub(crate) const FISHING_COMMANDS: &[Command] = &[Command {
