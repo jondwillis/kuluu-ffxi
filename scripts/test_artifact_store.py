@@ -289,6 +289,53 @@ class ArtifactStore(unittest.TestCase):
         with patch.object(store, 'lease_conflict', lambda name, owner=None: 'slot:paired-1'):
             self.assertEqual(store.stage_workers(), [])
 
+    def retired(self, name, size=512, age_hours=48, target=False):
+        directory = self.build / 'worktree-archive' / name / 'build' / 'impl-w1'
+        directory.mkdir(parents=True)
+        (directory / 'f.png').write_bytes(b'p' * size)
+        if target:
+            (directory.parent / 'target').mkdir()
+        old = time.time() - age_hours * 3600
+        for path in [self.build / 'worktree-archive' / name, *(self.build / 'worktree-archive' / name).rglob('*')]:
+            os.utime(path, (old, old), follow_symlinks=False)
+
+    def test_retired_entries_stage_largest_first_and_keep_a_link(self):
+        self.retired('small', 100)
+        self.retired('big', 5000)
+        self.retired('fresh', 9000, age_hours=1)
+        self.retired('built', 9000, target=True)
+        self.retired('live-branch', 9000)
+        with patch.object(store, 'live_worktree_names', lambda: {'live-branch'}), \
+                patch.object(store, 'open_handles', lambda path: None):
+            self.assertEqual(store.stage_retired(apply=False, idle_hours=6), ['big', 'small'])
+            self.assertFalse((self.build / 'worktree-archive' / 'big').is_symlink())
+            self.assertEqual(store.stage_retired(idle_hours=6), ['big', 'small'])
+        link = self.build / 'worktree-archive' / 'big'
+        self.assertTrue(link.is_symlink())
+        self.assertEqual((link / 'build' / 'impl-w1' / 'f.png').read_bytes(), b'p' * 5000)
+        self.assertTrue((self.artifacts / 'worktree-archive-big').is_dir())
+        for kept in ('fresh', 'built', 'live-branch'):
+            self.assertFalse((self.build / 'worktree-archive' / kept).is_symlink(), kept)
+
+    def test_retired_entry_with_a_lease_or_open_handle_stays(self):
+        self.retired('leased')
+        self.retired('held')
+        with patch.object(store, 'live_worktree_names', lambda: set()), \
+                patch.object(store, 'lease_conflict', lambda name, owner=None: 'slot:x' if name == 'leased' else None), \
+                patch.object(store, 'open_handles', lambda path: 'vim pid 1' if path.name == 'held' else None):
+            self.assertEqual(store.stage_retired(), [])
+
+    def test_tier_until_archives_staged_retired_entries(self):
+        self.retired('old-branch')
+        with self.small_plan(), patch.object(store, 'live_worktree_names', lambda: set()), \
+                patch.object(store, 'open_handles', lambda path: None):
+            planned = store.tier_until(2 ** 60, apply=False, tier_name='first', idle_hours=0, jobs=1, minutes=5)
+            self.assertEqual(planned['retired_entries'], 1)
+            done = store.tier_until(2 ** 60, apply=True, tier_name='first', idle_hours=0, jobs=1, minutes=5)
+        self.assertEqual((done['staged_retired'], done['archived']), (1, 1))
+        self.assertTrue((self.artifacts / 'worktree-archive-old-branch').is_symlink())
+        self.assertTrue((self.build / 'worktree-archive' / 'old-branch').is_symlink())
+
     def test_tier_until_archives_staged_worker_directories(self):
         self.worker('survey-131d-w22')
         with self.small_plan():

@@ -126,6 +126,10 @@ The sweep takes these steps in order and stops as soon as free space reaches the
 3. Artifact directories. This runs `artifact_store.tier_until`, which archives idle directories to the tier.
    It first moves worker directories (`build/<session>-wN` and `-rN`) idle for 24 hours to `artifacts/build-<actor>`.
    `build/<actor>` becomes a link to the new path, so cited paths still resolve. A directory with a Cargo target stays.
+   It then moves each `build/worktree-archive/<branch>` entry idle for `artifact_idle_hours`, largest first, to
+   `artifacts/worktree-archive-<branch>`, and leaves a link at the old path.
+   An entry with a Cargo target, a live worktree, a live lease, or an open handle stays.
+   Tiering then archives the moved entries to one `tar.zst` each, with a verified manifest and an index entry.
 4. Retirement of whole idle Cargo profiles.
 
 Step 3 comes before step 4 because tiering keeps every byte and costs no rebuild.

@@ -60,6 +60,7 @@ MIN_BYTES = 64 << 20
 WORKER_DIR = re.compile(r'^[a-z][a-z0-9-]*-[wr][0-9]+$')
 WORKER_PREFIX = 'build-'
 WORKER_IDLE_HOURS = 24
+RETIRED = 'worktree-archive'  # build/worktree-archive/<branch> holds the ignored files of retired worktrees
 
 
 def fail(message):
@@ -885,6 +886,66 @@ def stage_workers(*, apply=True, idle_hours=WORKER_IDLE_HOURS):
     return staged
 
 
+def live_worktree_names():
+    """Names a live worktree can have as an entry of build/worktree-archive: its branch with `/` as `_`, and its directory."""
+    result = subprocess.run(['git', '-C', str(build_storage.PRIMARY), 'worktree', 'list', '--porcelain'],
+                            capture_output=True, text=True)
+    names = set()
+    for line in result.stdout.splitlines():
+        if line.startswith('branch '):
+            names.add(line.split('/', 2)[2].replace('/', '_'))
+        elif line.startswith('worktree '):
+            names.add(Path(line[9:]).name)
+    return names
+
+
+def retired_blocked(path, idle_hours, live):
+    """Return None when a build/worktree-archive entry can move to artifacts, otherwise the reason it cannot."""
+    if path.is_symlink() or not path.is_dir() or path.name.startswith('.'):
+        return 'not a local directory'
+    if path.name in live:
+        return 'live worktree'
+    if (ARTIFACTS / f'{RETIRED}-{path.name}').exists():
+        return 'artifacts already has this name'
+    found = subprocess.run(['find', str(path), '-maxdepth', '4', '-name', 'target*', '-print', '-quit'],
+                           capture_output=True, text=True).stdout.strip()
+    if found:
+        return 'holds a Cargo target, which storage hygiene owns'
+    if newest_change(path, idle_hours):
+        return f'active within {idle_hours} h'
+    leased = lease_conflict(path.name)
+    if leased:
+        return f'live lease: {leased}'
+    holder = open_handles(path)
+    return f'open handles: {holder}' if holder else None
+
+
+def stage_retired(*, apply=True, idle_hours=IDLE_HOURS):
+    """Move idle build/worktree-archive/<branch> entries to artifacts/worktree-archive-<branch>, largest first.
+
+    Each old path becomes a link to the new one, so cited paths resolve. The tiering that follows archives
+    the moved directories like any other artifact. The result lists the entry names, the largest first.
+    """
+    root = BUILD / RETIRED
+    if not root.is_dir():
+        return []
+    live = live_worktree_names()
+    rows = []
+    for path in root.iterdir():
+        if retired_blocked(path, idle_hours, live):
+            continue
+        size = int(subprocess.run(['du', '-sk', str(path)], capture_output=True, text=True)
+                   .stdout.split()[0]) * 1024
+        rows.append((size, path))
+    rows.sort(key=lambda row: (-row[0], row[1].name))
+    if apply:
+        for _, path in rows:
+            destination = ARTIFACTS / f'{RETIRED}-{path.name}'
+            os.rename(path, destination)
+            os.symlink(os.path.relpath(destination, path.parent), path)
+    return [path.name for _, path in rows]
+
+
 def plan(min_bytes=MIN_BYTES, idle_hours=IDLE_HOURS):
     tracked = tracked_names()
     rows = []
@@ -954,6 +1015,7 @@ def tier_until(free_target_bytes, *, apply, tier_name, idle_hours, jobs, minutes
         return {'tier': tier_name, 'unavailable': reason, 'planned_bytes': 0}
     if not apply:
         workers = stage_workers(apply=False)
+        retired = stage_retired(apply=False, idle_hours=idle_hours)
         needed = max(0, free_target_bytes - shutil.disk_usage(ARTIFACTS).free)
         room, planned, names = shutil.disk_usage(tier['root']).free, 0, []
         for row in plan(idle_hours=idle_hours):
@@ -962,16 +1024,18 @@ def tier_until(free_target_bytes, *, apply, tier_name, idle_hours, jobs, minutes
             if not row['blocked'] and row['bytes'] * 1.05 <= room:
                 planned, room = planned + row['bytes'], room - row['bytes']
                 names.append(row['name'])
-        return {'tier': tier_name, 'planned_bytes': planned, 'directories': names, 'worker_directories': len(workers)}
+        return {'tier': tier_name, 'planned_bytes': planned, 'directories': names, 'worker_directories': len(workers),
+                'retired_entries': len(retired)}
     try:
         with store_lock():
             workers = stage_workers()
+            retired = stage_retired(idle_hours=idle_hours)
             outcomes = offload_until(free_target_bytes / 2 ** 30, tier_name, idle_hours, jobs, move=archive,
                                      deadline=time.monotonic() + minutes * 60, progress=False)
     except RuntimeError as error:
         return {'tier': tier_name, 'unavailable': str(error), 'planned_bytes': 0}
     done = [o for o in outcomes if 'offloaded' in o]
-    return {'tier': tier_name, 'staged_workers': len(workers), 'archived': len(done),
+    return {'tier': tier_name, 'staged_workers': len(workers), 'staged_retired': len(retired), 'archived': len(done),
             'archived_bytes': sum(o['offloaded'] for o in done),
             'failed': [{'name': o['name'], 'reason': o['failed']} for o in outcomes if 'failed' in o],
             'blocked': sum(1 for o in outcomes if 'skipped' in o)}
