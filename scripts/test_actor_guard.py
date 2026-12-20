@@ -10,10 +10,15 @@ class ActorGuard(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         root = Path(self.directory.name)
-        self.worktree, self.main = root / "tree", root / "main"
-        self.worktree.mkdir()
+        self.main = root / "main"
         (self.main / ".git").mkdir(parents=True)
-        (self.worktree / ".git").write_text("gitdir: elsewhere\n")
+        self.worktree = self.tree(".claude/worktrees/implement-3471-r12")
+
+    def tree(self, relative):
+        path = self.main / relative
+        path.mkdir(parents=True)
+        (path / ".git").write_text("gitdir: elsewhere\n")
+        return path
 
     def tearDown(self):
         self.directory.cleanup()
@@ -23,10 +28,15 @@ class ActorGuard(unittest.TestCase):
         return actor_guard.inherited_owner_problem(owner, environ, list(argv), str(cwd))
 
     def test_a_coordinator_actor_in_a_worktree_is_refused(self):
-        self.assertIn("-w<N>", self.problem("implement-3471", self.worktree))
+        self.assertIn("BEADS_ACTOR=implement-3471-r12", self.problem("implement-3471", self.worktree))
 
-    def test_a_worker_actor_the_main_checkout_and_no_owner_pass(self):
-        self.assertIsNone(self.problem("implement-3471-w12", self.worktree))
+    def test_a_submodule_or_a_harness_worktree_names_no_actor(self):
+        self.assertIsNone(self.problem("implement-3471", self.tree("reference/xi-on-anything")))
+        self.assertIsNone(self.problem("implement-3471", self.tree(".claude/worktrees/agent-a0091e6f")))
+        self.assertIsNone(self.problem("implement-3471", self.tree(".claude/worktrees/wf_f8fa035b-04f-2")))
+
+    def test_the_worktree_actor_the_main_checkout_and_no_owner_pass(self):
+        self.assertIsNone(self.problem("implement-3471-r12", self.worktree))
         self.assertIsNone(self.problem("implement-3471", self.main))
         self.assertIsNone(actor_guard.inherited_owner_problem("", {}, [], str(self.worktree)))
 
