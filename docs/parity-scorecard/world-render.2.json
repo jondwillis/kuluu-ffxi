@@ -9280,11 +9280,11 @@
    "identity": "november",
    "scenario": "Monster pursuit locomotion at 18 yalms (model 1012, ork family): draw and clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
    "status": "different",
-   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both mobs move after the player. Reference plays btl0 only (no wlk0 or run0), draws a large purple shape that fills the view at the chase frames, then idl0, ma10 and cor0 at death. Kuluu logs no clip transitions at all for the actor and draws nothing at the chase frames (w30 saw a red disc). Same model fault as w7r7.53.",
+   "evidence": "docs/synmob-retrial-implement-e757-w104-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref pin 4cb22de1, Kuluu build 1d9618828, implement-e757-w104 2026-12-20, scripts/pair_drive.py capture and scripts/motion_trace.py",
+   "reason": "Paired pursuit at 18 yalms (engage, then !pos -180 30 -296; mob crosses in about 7 s). Reference clip trace: btl0 only. Kuluu: btl0 at engage, idl0 from 2.5 s through arrival (about 8 s), btl0 at melee. Model 1012 draw matches (w7r7.53); the chase frames do not show the mob in either client. Follow-up w7r7.115.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.53"
+    "kuluu-next-w7r7.115"
    ]
   },
   {
@@ -9476,13 +9476,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster closer view: framing at zone-in zoom (mob 3 yalms ahead, 2 yalms off axis) (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
-   "status": "different",
-   "evidence": "docs/monster-family-closer-view-survey-8d0c-w51-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 launched with FFXI_MOTIONLOG, Kuluu build/survey-8d0c-w51/kuluu sha256 2a13d95b (copy of the w49 build) saved profile, survey-8d0c-w51 2026-12-08, frames scripts/pair_drive.py capture",
-   "reason": "Same view, same standoff, mob and player placed alike (!pos -178 30 -311). Reference player is about 173 px tall on a 720 px frame and the mob 150 px; Kuluu player about 243 px and mob 210 px, a ratio near 1.40, close to focal 350 over 242. With the reference zoom at its far limit (30 notches out on",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-ray3"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-retrial-implement-e757-w104-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref pin 4cb22de1, Kuluu build 1d9618828, implement-e757-w104 2026-12-20, scripts/pair_drive.py capture and scripts/motion_trace.py",
+   "reason": "Equal restored focal (reference focal_px 1061 at 720 high, Kuluu focal 572 = 1074 px) and chase distance 4.0 (reference eye 4.00 behind). Player from head top to boot soles is 56.7 percent of frame height in the reference and 57.5 percent in Kuluu. Kuluu at the default focal 350 is about 37 percent, as w93 measured; the difference was the saved zoom, now restored."
   },
   {
    "family": "world-render",
