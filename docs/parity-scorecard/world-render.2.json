@@ -8117,7 +8117,7 @@
    "reason": "Kuluu draws no body at any point of the death, as the reference. Kuluu keeps a 'Synmob' nameplate until the entity ends (about 19.3 s); the reference draws no plate for bodiless 1154 at any time, and its target arrow ends 0.7-1.1 s after setHP 0 when the entity reads hpp 0 (artifacts/implement-e757-w82/m1154/trace.json).",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.104"
+    "kuluu-next-mb1b"
    ]
   },
   {
