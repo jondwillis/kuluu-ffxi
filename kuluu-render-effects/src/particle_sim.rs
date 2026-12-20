@@ -364,6 +364,12 @@ impl ParticleSimulator {
         }
     }
 
+    /// Ends every routine generator `owner` started, as the reference does when the actor's
+    /// model is released. Finite elements play out; endless ones go with the model.
+    pub fn end_owner_routines(&mut self, owner: Entity) {
+        self.end_where(|o| o.owner == owner);
+    }
+
     /// Ends a cast routine that Kuluu tears down without a DAT stage (cast end or interrupt).
     /// Emission stops and finite elements play out. Elements without a life limit go with
     /// it, as they do at owner despawn, because no later stage of that routine can dampen them.
@@ -2720,6 +2726,17 @@ impl AutoRunSuspension<'_, '_> {
         hidden.then_some(AutoRunHold::Hidden)
     }
 
+    /// Whether the actor's despawn sequence no longer draws its body, as opposed to a routine
+    /// colour that hides it.
+    pub fn body_gone(&self, actor_root: Entity) -> bool {
+        let Some(owner) = self.q_parent.get(actor_root).ok().map(ChildOf::parent) else {
+            return false;
+        };
+        self.q_sequence
+            .get(owner)
+            .is_ok_and(|sequence| !sequence.phase.draws_body())
+    }
+
     /// Whether any hold keeps the actor's auto-run effects off.
     pub fn suspended(&self, actor_root: Entity) -> bool {
         self.hold(actor_root).is_some()
@@ -2832,6 +2849,9 @@ pub fn spawn_actor_auto_run_particles(
         // A hidden actor's routines can start an auto-run generator in any frame, so each
         // frame hides what the actor runs.
         if next == ActorAutoRunState::Hidden {
+            if state != Some(ActorAutoRunState::Hidden) && suspension.body_gone(actor_root) {
+                sim.end_owner_routines(owner);
+            }
             sim.hide_auto_run(owner, true);
         } else if state == Some(ActorAutoRunState::Hidden) {
             sim.hide_auto_run(owner, false);
@@ -13905,6 +13925,27 @@ mod tests {
         assert_eq!(hidden, vec![true, false, false]);
         sim.hide_auto_run(owner, false);
         assert!(sim.generators.iter().all(|g| !g.hidden && !g.stopped));
+    }
+
+    // A routine generator that the actor started before its body went (the moogle's `isi0`
+    // spark) ends with the owner's model, and another actor's generators stay.
+    #[test]
+    fn ending_an_owners_routines_stops_only_its_generators() {
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let other = Entity::from_raw_u32(8).unwrap();
+        for who in [owner, other] {
+            let mut g = live(def(100.0, 1.0, 1), 5.0);
+            g.origin_routine = Some(RoutineOrigin {
+                owner: who,
+                gen_id: *b"isi0",
+                routine: *b"init",
+            });
+            sim.generators.push(g);
+        }
+        sim.end_owner_routines(owner);
+        let stopped: Vec<_> = sim.generators.iter().map(|g| g.stopped).collect();
+        assert_eq!(stopped, vec![true, false]);
     }
 
     #[cfg(not(target_arch = "wasm32"))]
