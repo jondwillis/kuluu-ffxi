@@ -1,44 +1,242 @@
 {
-  "bead": "kuluu-next-zm81.11",
-  "actor": "implement-e757-r103",
+ "bead": "kuluu-next-zm81.11",
+ "actor": "implement-e757-r103",
+ "date": "2026-12-20",
+ "question": "After the killing s2c 0x028 of a solo kill, when does each client apply battle end (the state change that starts the sheathe and the music change), and which action holds the busy gate until then?",
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, /Volumes/Kuluu/src/xi-ref-audio (pin plus scripts/reference-patches silent-sound diagnostics), FFXI_SOUND_LOG=1, --silent-audio, baseline profile, frame-rate divisor 2 (30 FPS), 1280x720",
+  "kuluu": "build/implement-e757/kuluu-1d9618828/kuluu sha256 caebd7bfe1dc8187bbe0637fc23e9436589f953ef288aeb5da5bfa88181fdd17, run-client.py baseline minimal-ui 30 FPS, --mute, RUST_LOG=info,self_battle_status=debug,combat=debug",
+  "server": "shared trial server, zone lease zone:100 (West Ronfaure)",
+  "fixture": "pair sv5ref1114/sv5nat1114: Surveyfivr (reference) and Surveyfivn (Kuluu), WAR 10, unarmed (sheathe se006084). Forest Hare 17186911 respawned, NO_MOVE and unkillable, at setPos (135.7,-50,117.0); the attacker at (135.7,-50,115.4) rotation 192, the other character 32 yalms west. setUnkillable(false) after 8 s of melee."
+ },
+ "method": "Reference: a read-only Lua frame listener read the local player's actor record each frame (busy count int16 +0x11c, wire status +0x16c, applied status +0x170) and stamped s2c 0x028/0x029/0x037/0x058 in packet_in. Code signatures were checked first. Run R5 added scripts/reference_routine_trace.py. Kuluu: self_battle_status debug lines (busy count changes, applied status) and the map_client recv log. Each client is timed from its own killing 0x028 arrival.",
+ "rule_static": "The applied status copies the wire status only on a frame when the actor's busy count is 0 (copy at VA 0x1008EC42, gate VA 0x1008B460 via VA 0x10083320). The same frame starts the disengage and sheathe and the music selector asks for the zone track. Each action object raises the busy count of its caster and of each target when it starts (VA 0x100A4140) and lowers it when it ends (VA 0x100A4160). A 30 s safety timer clears a stuck count.",
+ "observations_seconds_after_killing_0x028": [
+  {
+   "run": "R1",
+   "client": "reference",
+   "swing_results": 2,
+   "busy_drops": [
+    0.694,
+    1.54
+   ],
+   "wire_idle_0x037": 0.311,
+   "wire_note": "wire = first frame the actor record shows the idle status",
+   "apply": 1.54,
+   "sheathe_se006084_play": 2.223,
+   "battle_track_fade_start": 1.689,
+   "music109_open": 2.938
+  },
+  {
+   "run": "R2",
+   "client": "reference",
+   "swing_results": 1,
+   "busy_drops": [
+    0.987
+   ],
+   "wire_idle_0x037": 0.003,
+   "apply": 0.987,
+   "sheathe_se006084_play": 1.646,
+   "battle_track_fade_start": 1.059,
+   "music109_open": 2.339
+  },
+  {
+   "run": "R3",
+   "client": "reference",
+   "swing_results": 1,
+   "busy_drops": [
+    0.594
+   ],
+   "wire_idle_0x037": 1.152,
+   "apply": 1.152,
+   "sheathe_se006084_play": 1.995,
+   "battle_track_fade_start": 1.245,
+   "music109_open": 2.502,
+   "note": "the idle 0x037 arrived after the busy count was 0, so the wire status set the apply time; the 0.594 drop may be the mob's own swing (an overlap), see limits"
+  },
+  {
+   "run": "R4",
+   "client": "reference",
+   "swing_results": 1,
+   "busy_drops": [
+    0.984
+   ],
+   "wire_idle_0x037": 0.401,
+   "apply": 0.984,
+   "sheathe_se006084_play": 1.668,
+   "battle_track_fade_start": 1.056,
+   "music109_open": 2.344
+  },
+  {
+   "run": "R5",
+   "client": "reference",
+   "swing_results": 1,
+   "busy_drops": [
+    0.985
+   ],
+   "wire_idle_0x037": 0.448,
+   "apply": 0.985,
+   "sheathe_se006084_play": 1.651,
+   "battle_track_fade_start": 1.08,
+   "music109_open": 2.333
+  },
+  {
+   "run": "K1",
+   "client": "kuluu",
+   "swing": "ati0",
+   "busy_drops": [
+    1.732
+   ],
+   "apply": 1.732,
+   "sheathe_se006084_request": 2.342,
+   "music_selection": "engage signal false on the apply frame (BGM muted, no track log)"
+  },
+  {
+   "run": "K2",
+   "client": "kuluu",
+   "swing": "ati0",
+   "busy_drops": [
+    1.719
+   ],
+   "apply": 1.719,
+   "sheathe_se006084_request": 2.33
+  },
+  {
+   "run": "K3",
+   "client": "kuluu",
+   "swing": "ati0",
+   "busy_drops": [
+    1.724
+   ],
+   "apply": 1.724,
+   "sheathe_se006084_request": 2.336
+  }
+ ],
+ "holder_observations": [
+  "Reference: the busy count rises on the packet frame, on the same frame as a new 'hwat' task from the 'acti' directory with the player as caster. Later the same action shows a 'dada' task (acti, damage callback) on the frame the swing reaches its hit.",
+  "Reference: the holder is not the swing routine. In R5 the one-swing killing round ran bti1 from +0.004 to +1.259, and the busy count fell at +0.985, 0.27 s before the swing ended and 0.40 s after the damage callback.",
+  "Reference: a two-swing round holds one action per swing result. Non-killing rounds raise, drop at +0.45 to +0.67, raise again at +0.48 to +0.85 and drop at +1.29 to +1.63. The two-swing killing round R1 raised both on the packet frame.",
+  "Reference: mob swings that name the player hold it from the packet frame for 0.52 to 0.63 s.",
+  "Kuluu: one busy holder per round, the attacker's swing routine (holds_busy until the routine finishes). A one-swing round (ati0) holds 1.69 to 1.73 s, killing or not. Two-swing rounds (ati1 first) hold 1.42 to 1.46 s."
+ ],
+ "result": {
+  "reference_apply_one_swing_kill": "0.984 to 0.987 s (R2, R4, R5); 1.54 s for a two-swing kill (R1); 1.152 s when the idle 0x037 came late (R3)",
+  "kuluu_apply_one_swing_kill": "1.719 to 1.732 s (K1 to K3)",
+  "difference": "Kuluu applies battle end about 0.74 s late in a one-swing kill (ratio about 0.57). The sheathe and music follow the apply frame in both clients: reference sheathe +0.66 to +0.68 s after apply (R3 +0.84), Kuluu +0.61 s.",
+  "reason_class": "needs-fix"
+ },
+ "limits": [
+  "One fixture: WAR 10 unarmed against a Forest Hare. w97 saw Kuluu 0.2 s early with an RDM sword fixture, so the holder length depends on the swing and is not a constant.",
+  "The end condition of the reference action object is not identified. It ends after the damage callback (by 0.14 to 0.47 s) and before the swing routine ends. A static read of the action object's end path (VA 0x100A9100 region) or more routine traces should name it.",
+  "R3's single drop at +0.594 is ambiguous: a mob swing overlapped, and its holder may be the one that ended there.",
+  "Kuluu ran muted, so Kuluu track start times were not logged. Music selection is taken from the engage-signal line on the apply frame."
+ ],
+ "artifacts": "artifacts/implement-e757-r103 (tap JSON, marks, timelines, R5 routine trace, Kuluu log, reference sound log, gate_tap.py, solo.py, an.py)",
+ "end_rule_followup": {
   "date": "2026-12-20",
-  "question": "After the killing s2c 0x028 of a solo kill, when does each client apply battle end (the state change that starts the sheathe and the music change), and which action holds the busy gate until then?",
-  "identity": {
-    "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, /Volumes/Kuluu/src/xi-ref-audio (pin plus scripts/reference-patches silent-sound diagnostics), FFXI_SOUND_LOG=1, --silent-audio, baseline profile, frame-rate divisor 2 (30 FPS), 1280x720",
-    "kuluu": "build/implement-e757/kuluu-1d9618828/kuluu sha256 caebd7bfe1dc8187bbe0637fc23e9436589f953ef288aeb5da5bfa88181fdd17, run-client.py baseline minimal-ui 30 FPS, --mute, RUST_LOG=info,self_battle_status=debug,combat=debug",
-    "server": "shared trial server, zone lease zone:100 (West Ronfaure)",
-    "fixture": "pair sv5ref1114/sv5nat1114: Surveyfivr (reference) and Surveyfivn (Kuluu), WAR 10, unarmed (sheathe se006084). Forest Hare 17186911 respawned, NO_MOVE and unkillable, at setPos (135.7,-50,117.0); the attacker at (135.7,-50,115.4) rotation 192, the other character 32 yalms west. setUnkillable(false) after 8 s of melee."
-  },
-  "method": "Reference: a read-only Lua frame listener read the local player's actor record each frame (busy count int16 +0x11c, wire status +0x16c, applied status +0x170) and stamped s2c 0x028/0x029/0x037/0x058 in packet_in. Code signatures were checked first. Run R5 added scripts/reference_routine_trace.py. Kuluu: self_battle_status debug lines (busy count changes, applied status) and the map_client recv log. Each client is timed from its own killing 0x028 arrival.",
-  "rule_static": "The applied status copies the wire status only on a frame when the actor's busy count is 0 (copy at VA 0x1008EC42, gate VA 0x1008B460 via VA 0x10083320). The same frame starts the disengage and sheathe and the music selector asks for the zone track. Each action object raises the busy count of its caster and of each target when it starts (VA 0x100A4140) and lowers it when it ends (VA 0x100A4160). A 30 s safety timer clears a stuck count.",
-  "observations_seconds_after_killing_0x028": [
-    {"run": "R1", "client": "reference", "swing_results": 2, "busy_drops": [0.694, 1.54], "wire_idle_0x037": 0.311, "wire_note": "wire = first frame the actor record shows the idle status", "apply": 1.54, "sheathe_se006084_play": 2.223, "battle_track_fade_start": 1.689, "music109_open": 2.938},
-    {"run": "R2", "client": "reference", "swing_results": 1, "busy_drops": [0.987], "wire_idle_0x037": 0.003, "apply": 0.987, "sheathe_se006084_play": 1.646, "battle_track_fade_start": 1.059, "music109_open": 2.339},
-    {"run": "R3", "client": "reference", "swing_results": 1, "busy_drops": [0.594], "wire_idle_0x037": 1.152, "apply": 1.152, "sheathe_se006084_play": 1.995, "battle_track_fade_start": 1.245, "music109_open": 2.502, "note": "the idle 0x037 arrived after the busy count was 0, so the wire status set the apply time; the 0.594 drop may be the mob's own swing (an overlap), see limits"},
-    {"run": "R4", "client": "reference", "swing_results": 1, "busy_drops": [0.984], "wire_idle_0x037": 0.401, "apply": 0.984, "sheathe_se006084_play": 1.668, "battle_track_fade_start": 1.056, "music109_open": 2.344},
-    {"run": "R5", "client": "reference", "swing_results": 1, "busy_drops": [0.985], "wire_idle_0x037": 0.448, "apply": 0.985, "sheathe_se006084_play": 1.651, "battle_track_fade_start": 1.08, "music109_open": 2.333},
-    {"run": "K1", "client": "kuluu", "swing": "ati0", "busy_drops": [1.732], "apply": 1.732, "sheathe_se006084_request": 2.342, "music_selection": "engage signal false on the apply frame (BGM muted, no track log)"},
-    {"run": "K2", "client": "kuluu", "swing": "ati0", "busy_drops": [1.719], "apply": 1.719, "sheathe_se006084_request": 2.33},
-    {"run": "K3", "client": "kuluu", "swing": "ati0", "busy_drops": [1.724], "apply": 1.724, "sheathe_se006084_request": 2.336}
+  "method": "Static read of the action object constructors (VA 0x100A8E30, VA 0x100A9230), their deferred callback (VA 0x100A8FB0) and the raise/lower sites, as evidence only. Then three reference solo kills (R5 to R7) with scripts/reference_routine_trace.py, scripts/motion_trace.py (player and mob) and the gate tap, and one Kuluu kill (K4) with the Kuluu motion trace. Same fixture and identities as above.",
+  "static": [
+   "Only two constructors raise the busy count (VA 0x100A8F2C/0x100A8F57 and VA 0x100A9351/0x100A937C). Both raise the caster and each target at once. Both lower the counts in one callback (VA 0x100A8FB0), on the first call, whether the action launches its routine or aborts.",
+   "The constructor files a deferred request that holds the callback. The request is attached to an actor named by the action record (VA 0x1003B7B0, VA 0x10085D50). So the hold ends when that actor signals the request, not when a scheduler task ends and not on a timer. The signal source inside the actor was not read."
   ],
-  "holder_observations": [
-    "Reference: the busy count rises on the packet frame, on the same frame as a new 'hwat' task from the 'acti' directory with the player as caster. Later the same action shows a 'dada' task (acti, damage callback) on the frame the swing reaches its hit.",
-    "Reference: the holder is not the swing routine. In R5 the one-swing killing round ran bti1 from +0.004 to +1.259, and the busy count fell at +0.985, 0.27 s before the swing ended and 0.40 s after the damage callback.",
-    "Reference: a two-swing round holds one action per swing result. Non-killing rounds raise, drop at +0.45 to +0.67, raise again at +0.48 to +0.85 and drop at +1.29 to +1.63. The two-swing killing round R1 raised both on the packet frame.",
-    "Reference: mob swings that name the player hold it from the packet frame for 0.52 to 0.63 s.",
-    "Kuluu: one busy holder per round, the attacker's swing routine (holds_busy until the routine finishes). A one-swing round (ati0) holds 1.69 to 1.73 s, killing or not. Two-swing rounds (ati1 first) hold 1.42 to 1.46 s."
+  "rejected_candidates": [
+   "Swing routine end: R5 drops came 0.03 to 0.60 s before the swing task reached its end; no traced task starts or ends on the drop frame.",
+   "A fixed time after the damage callback: 0.10 to 0.47 s, not constant.",
+   "Swing clip end: drops come well before the clip finishes (at40 drop at frame 28.5 of 43).",
+   "A fixed routine time scaled by tempo: fits one-swing kills but misses the multi-swing at40 drop by about 1.6 clip frames."
   ],
-  "result": {
-    "reference_apply_one_swing_kill": "0.984 to 0.987 s (R2, R4, R5); 1.54 s for a two-swing kill (R1); 1.152 s when the idle 0x037 came late (R3)",
-    "kuluu_apply_one_swing_kill": "1.719 to 1.732 s (K1 to K3)",
-    "difference": "Kuluu applies battle end about 0.74 s late in a one-swing kill (ratio about 0.57). The sheathe and music follow the apply frame in both clients: reference sheathe +0.66 to +0.68 s after apply (R3 +0.84), Kuluu +0.61 s.",
-    "reason_class": "needs-fix"
-  },
-  "limits": [
-    "One fixture: WAR 10 unarmed against a Forest Hare. w97 saw Kuluu 0.2 s early with an RDM sword fixture, so the holder length depends on the swing and is not a constant.",
-    "The end condition of the reference action object is not identified. It ends after the damage callback (by 0.14 to 0.47 s) and before the swing routine ends. A static read of the action object's end path (VA 0x100A9100 region) or more routine traces should name it.",
-    "R3's single drop at +0.594 is ambiguous: a mob swing overlapped, and its holder may be the one that ended there.",
-    "Kuluu ran muted, so Kuluu track start times were not logged. Music selection is taken from the engage-signal line on the apply frame."
+  "rule": "The hold of a melee swing ends on the frame the attacker's swing clip reaches a release frame that belongs to that clip. The frame is the same at both swing tempos (rate 1.0 and 1.4286) and repeats across runs. Draw (in00) and sheathe (ot00) holds end on the frame their clip finishes.",
+  "release_frames": [
+   {
+    "actor": "player Hume, unarmed",
+    "clip": "at40",
+    "extent": 43,
+    "release_frame": [
+     28.57,
+     28.5,
+     29.0
+    ],
+    "rates": [
+     1.4286,
+     1.0,
+     1.0
+    ],
+    "runs": "R6 multi, R6 kill, R7 kill"
+   },
+   {
+    "actor": "player Hume, unarmed",
+    "clip": "at10",
+    "extent": 42,
+    "release_frame": [
+     25.71
+    ],
+    "rates": [
+     1.4286
+    ],
+    "runs": "R6"
+   },
+   {
+    "actor": "player Hume, unarmed",
+    "clip": "at20",
+    "extent": 25,
+    "release_frame": [
+     20.0
+    ],
+    "rates": [
+     1.4286
+    ],
+    "runs": "R7"
+   },
+   {
+    "actor": "player Hume, unarmed",
+    "clip": "at30",
+    "extent": 46,
+    "release_frame": [
+     25.71
+    ],
+    "rates": [
+     1.4286
+    ],
+    "runs": "R7"
+   },
+   {
+    "actor": "Forest Hare",
+    "clip": "at00",
+    "extent": 37,
+    "release_frame": [
+     19.0,
+     19.0
+    ],
+    "rates": [
+     1.0,
+     1.0
+    ],
+    "runs": "R6, R7"
+   },
+   {
+    "actor": "Forest Hare",
+    "clip": "at10",
+    "extent": 40,
+    "release_frame": [
+     18.0,
+     18.0
+    ],
+    "rates": [
+     1.0,
+     1.0
+    ],
+    "runs": "R6, R7"
+   },
+   {
+    "actor": "player",
+    "clip": "in00 / ot00",
+    "extent": 18,
+    "release_frame": "clip finish (17.5)",
+    "runs": "R5 to R7"
+   }
   ],
-  "artifacts": "artifacts/implement-e757-r103 (tap JSON, marks, timelines, R5 routine trace, Kuluu log, reference sound log, gate_tap.py, solo.py, an.py)"
+  "explains_spread": "Hold time = (release frame - start frame) / (30 x clip rate) plus frame pacing. at40 in a one-swing round (rate 1.0): about 0.92 s nominal, 0.98 to 1.03 s observed. The same clip in a two-swing round (rate 1.4286): 0.65 to 0.69 s. The second swing starts on the frame after the first hold ends, so its hold ends 1.3 to 1.6 s into the round. Hare clips release at frames 18 to 19: 0.52 to 0.63 s. The time after the damage callback varies because the damage frame and the release frame differ per clip and per rate.",
+  "kuluu_k4": "Kuluu played at00 (not at40) for the one-swing killing round and otk0 (not ot00) for the sheathe. Its busy count fell 0.10 s after the whole at00 clip ended (1.149 to 2.759 s clip, drop 2.861 s): Kuluu holds for the whole swing routine.",
+  "open": "Where the release frame comes from in the clip or motion data was not read. Only one race and one weapon class (Hume unarmed) and one mob family were observed."
+ }
 }
