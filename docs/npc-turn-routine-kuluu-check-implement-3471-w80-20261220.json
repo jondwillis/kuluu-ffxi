@@ -1,0 +1,17 @@
+{
+ "bead": "kuluu-next-1wdz",
+ "session": "implement-3471-w80 2026-12-20",
+ "setup": "local server slot 0 (synthetic provider, --why inject; not LSB-produced behaviour), Kuluu target/debug/kuluu built from the branch commit, baseline menu profile, 30 fps (--timing), Bastok Markets, actor 17740776 model 2712, character Surveythrr",
+ "method": "motion_trace.py kuluu on id 17740776; !inject of spawn dir0, dir64, dir0, dir192, dir0, dir32 (turn-dir64 and turn-dir192 rendered from turnclip-0x00e-dir32 with --set 11:u8=N), 5 s apart",
+ "reference_half": "docs/motion-trace-paired-observations-20261204-w33.json stage_turn: wlk0 loop_limit 1, 0>64 second_half, 64>0 first_half, 0>192 first_half, 192>0 read as whole, 0>32 none; start to finish 0.445 s",
+ "kuluu_before": "idl0 only, 0 wlk0 starts",
+ "kuluu_after_wlk0_runs": [
+  {"inject": "dir0>dir64", "rule": "@tr0 second half", "frames": "8.0 to 13.5", "duration_s": 0.44, "loops_completed": 1, "loop_limit": 1, "finished": true},
+  {"inject": "dir64>dir0", "rule": "@tl0 first half", "frames": "0.5 to 6.0", "duration_s": 0.43, "loops_completed": 1, "loop_limit": 1, "finished": true},
+  {"inject": "dir0>dir192", "rule": "@tl0 first half", "frames": "0.75 to 6.0", "duration_s": 0.41, "loops_completed": 1, "loop_limit": 1, "finished": true},
+  {"inject": "dir192>dir0", "rule": "@tr0 second half", "frames": "8.0 to 13.5", "duration_s": 0.5, "loops_completed": 1, "loop_limit": 1, "finished": true},
+  {"inject": "dir0>dir32", "rule": "none", "note": "no wlk0 start"}
+ ],
+ "note": "The 192>0 turn plays the second half, as the recorded rule gives; w33 read it as whole (mode inference artifact). The motion_trace.py Kuluu reader labels every run whole, so the half is shown by the frame span.",
+ "not_modelled": "The actor-flag 0x200 and caller gates, and stopping the routine when the actor starts to move."
+}

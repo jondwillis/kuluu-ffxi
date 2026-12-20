@@ -60,10 +60,12 @@ use kuluu_render_actors::routine_colour;
 mod routine_colour_tests;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::routine_colour::{RoutineActorColour, RoutineColourSystems};
+mod npc_turn;
 pub mod routine_tree;
 mod screen_add_stage;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod screen_add_stage_tests;
+pub use npc_turn::{turn_routine_for, NpcTurnRoutinePlugin};
 mod server_routine;
 #[cfg(not(target_arch = "wasm32"))]
 pub use server_routine::dispatch_server_actor_routines;

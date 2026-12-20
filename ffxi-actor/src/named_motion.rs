@@ -73,6 +73,9 @@ pub struct NamedMotionRequest {
     pub outgoing_duration: f32,
     pub influence: f32,
     pub clock_limit: f32,
+    /// The part of each resolved clip to play. `Whole` leaves `start` and `clock_limit` alone;
+    /// a half replaces both with that half's key clocks, so the node finishes at the half's end.
+    pub clip_range: ffxi_dat::scheduler::MotionClipRange,
 }
 
 impl NamedMotionRequest {
@@ -87,6 +90,7 @@ impl NamedMotionRequest {
             outgoing_duration: 1.0,
             influence: 1.0,
             clock_limit: 0.0,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         }
     }
 }
@@ -257,16 +261,27 @@ fn admit(
     if !target.model_available() {
         return;
     }
+    let (start, clock_limit) =
+        match crate::animation::clip_range_bounds(&resource.clip, request.clip_range) {
+            Some((first, last)) => {
+                let key_duration = resource.clip.key_frame_duration;
+                (
+                    MotionStart::KeyClock(first * key_duration),
+                    last * key_duration,
+                )
+            }
+            None => (request.start, request.clock_limit),
+        };
     let resolved = MotionRequest {
         role,
         clip: Arc::clone(&resource.clip),
-        start: request.start,
+        start,
         loops: request.loops,
         speed: request.speed * if jump_run { 0.4 } else { 1.0 },
         incoming_duration: request.incoming_duration,
         outgoing_duration: request.outgoing_duration,
         influence: request.influence,
-        clock_limit: request.clock_limit,
+        clock_limit,
         ready: true,
     };
     match target.register(resolved) {

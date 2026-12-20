@@ -94,6 +94,7 @@ pub(super) fn selection_request(
     if let Some(action) = action {
         request.incoming_duration = action.transition_in.max(0.0);
         request.outgoing_duration = action.transition_out.max(0.0);
+        request.clip_range = action.clip_range;
         if let Some(rate) = action.authored_rate {
             request.speed = rate;
         }
