@@ -657,6 +657,8 @@ pub struct CutsceneCameraTasks {
     held: Option<CameraFrame>,
     /// Route stages of running routines that have not reached their fire frame.
     queued: Vec<QueuedCameraRoute>,
+    /// Counts the routes started, so a presentation pass can see a camera cut land.
+    route_serial: u32,
 }
 
 /// A camera route stage that fires later in its routine. Each stage starts at its own frame and
@@ -682,6 +684,17 @@ pub struct QueuedCameraRoute {
 impl CutsceneCameraTasks {
     pub fn start(&mut self, task: CutsceneCameraTask) {
         self.current = Some(task);
+        self.mark_route_started();
+    }
+
+    /// How many routes have started. It changes in the frame a camera cut begins.
+    pub fn route_serial(&self) -> u32 {
+        self.route_serial
+    }
+
+    /// Records that a route started.
+    pub fn mark_route_started(&mut self) {
+        self.route_serial = self.route_serial.wrapping_add(1);
     }
 
     /// Hold a route stage until its fire frame.
