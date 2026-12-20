@@ -10657,7 +10657,7 @@
   },
   {
    "family": "world-render",
-   "scenario": "West Ronfaure night brazier torches: palettized f_ro g_li/lt fire glow particle halo (stored palette alpha 0x80-0xFF) at matched camera, Vana 0:22",
+   "scenario": "West Ronfaure night brazier torches: fire glow particle halo (zone 100 fire/fir0-fir3 and mode/ligh/g_li ligh,lanp sheets, stored alpha at most 0x80) at matched camera, Vana 0:22",
    "status": "matched",
    "bead": "kuluu-next-y6mp.3",
    "evidence": "docs/world-render-palettized-fire-glow-night-implement-3471-w116-20261220.json; build/implement-3471-w116/f (k1..k8 pairs)",
@@ -10668,10 +10668,10 @@
    "family": "world-render",
    "scenario": "East Ronfaure [S] night brazier fire glow halo (zone 81 f_ro g_li lt sheets, stored alpha 0xFF) at matched camera, Vana about 2:00",
    "status": "different",
-   "bead": "kuluu-next-y6mp.3",
+   "bead": "kuluu-next-fk50.155",
    "evidence": "docs/world-render-palettized-listed-sheets-night-implement-3471-w116-20261220.json; build/implement-3471-w116/f p1..p8",
    "identity": "november",
-   "reason_class": "undecided",
+   "reason_class": "needs-fix",
    "reason": "implement-3471-w116 2026-12-20, local server slot 0 (synthetic), Kuluu debug build of main 933d36a33 (has f33905388). Same !pos, camera look-rot 128 pitch 0.15 distance 3, both clients. Mean of 8 pairs: near brazier flame halo p95 luma ratio Kuluu/ref 0.63 (71.5 vs 113.0), mean 0.90, area above luma 100 0.031 vs 0.060; far torch mean 0.84, area above luma 100 0.106 vs 0.182. Kuluu glow is smaller and dimmer. The lt sheets are stored 0xFF, so the f33905388 decode does not explain it; cause not isolated (flame sheet not identified)."
   },
   {
