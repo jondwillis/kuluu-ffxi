@@ -1,0 +1,797 @@
+{
+ "bead": "kuluu-next-w7r7",
+ "fixed_by": "kuluu-next-w7r7.12",
+ "actor": "implement-e757-w34",
+ "recorded": "2026-12-20",
+ "label": "synthetic provider via synmob (local slot 1 lazy, zone 270, not LSB-produced behaviour); Kuluu-only against the stored reference half of each row",
+ "identity": "Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), character Surveynat, 2026-12-20",
+ "method": "scripts/synmob_death_batch.py: !synmob <model>, !exec setHP(0), key-drive entities, model_draws (despawn phase) and, for effect rows, particle_census (live actor-bound generator elements) every 0.5 s. fade_start_s is the first sample in phase fade, removed_s the first in phase gone, both seconds after setHP 0. Body drawn state comes from the despawn phase, not from pixels. Real-mob rows are scored from the synmob stand-in because every body takes the same despawn path.",
+ "result": "All 45 models: fade starts 15.78-16.29 s, 1.0 s long, body removed 16.78-17.31 s; plate ends with the server end 18.78-19.29 s (0.5 s sampling). Actor-bound particles fall from 13-91 live elements to an ambient floor of 1-5 within the removal frame and stay there for the 22 s window.",
+ "rule": "matched: a 1 s fade and removal within about 1.5 s of the stored reference removal (offset error about 1 s plus sampling) and, for effect rows, no actor-bound particles after the corpse. Borderline 2.2 s (chapuli, green_mantid) and stored early or late removals (14 s, 0 to 2 s, 18.4 to 27 s) stay different.",
+ "scored": {
+  "matched": 49,
+  "different": 25
+ },
+ "follow_up": "kuluu-next-w7r7.89 (per-model reference removal time: ivyt, wind, snow, atmo, odin, gate, Bismarck early; wyvern, buta, skeleton 569, kiri, hydr, chim late; poroggo, opo_opo, toad about 14 s)",
+ "not_scored": "particle spikes at 19 to 22 s on ha*/ta*/ki01/spl* ids appear on every model, also those without effects; the purple glow of 2826/2827 (w7r7.26) and the cast pillar of the Tahrongi corse are not separable in that readback.",
+ "models": {
+  "29": {
+   "id": 17885185,
+   "verdict": "pass",
+   "fade_start_s": 15.89,
+   "removed_s": 16.9,
+   "fade_s": 1.01,
+   "plate_end_s": 18.93,
+   "server_end_s": 18.93
+  },
+  "298": {
+   "id": 17885186,
+   "verdict": "pass",
+   "fade_start_s": 15.89,
+   "removed_s": 16.9,
+   "fade_s": 1.01,
+   "plate_end_s": 18.93,
+   "server_end_s": 18.93
+  },
+  "316": {
+   "id": 17885187,
+   "verdict": "pass",
+   "fade_start_s": 15.89,
+   "removed_s": 16.9,
+   "fade_s": 1.01,
+   "plate_end_s": 18.93,
+   "server_end_s": 18.93
+  },
+  "317": {
+   "id": 17885188,
+   "verdict": "pass",
+   "fade_start_s": 15.85,
+   "removed_s": 16.86,
+   "fade_s": 1.01,
+   "plate_end_s": 18.9,
+   "server_end_s": 18.9
+  },
+  "319": {
+   "id": 17885189,
+   "verdict": "pass",
+   "fade_start_s": 15.85,
+   "removed_s": 16.86,
+   "fade_s": 1.01,
+   "plate_end_s": 18.9,
+   "server_end_s": 18.9
+  },
+  "569": {
+   "id": 17885190,
+   "verdict": "pass",
+   "fade_start_s": 15.85,
+   "removed_s": 16.86,
+   "fade_s": 1.01,
+   "plate_end_s": 18.9,
+   "server_end_s": 18.9
+  },
+  "769": {
+   "id": 17885191,
+   "verdict": "pass",
+   "fade_start_s": 15.82,
+   "removed_s": 16.83,
+   "fade_s": 1.01,
+   "plate_end_s": 18.86,
+   "server_end_s": 18.86
+  },
+  "1060": {
+   "id": 17885192,
+   "verdict": "pass",
+   "fade_start_s": 15.82,
+   "removed_s": 16.83,
+   "fade_s": 1.01,
+   "plate_end_s": 18.86,
+   "server_end_s": 18.86
+  },
+  "1062": {
+   "id": 17885193,
+   "verdict": "pass",
+   "fade_start_s": 15.82,
+   "removed_s": 16.83,
+   "fade_s": 1.01,
+   "plate_end_s": 18.86,
+   "server_end_s": 18.86
+  },
+  "1144": {
+   "id": 17885195,
+   "verdict": "pass",
+   "fade_start_s": 15.89,
+   "removed_s": 16.91,
+   "fade_s": 1.02,
+   "plate_end_s": 18.93,
+   "server_end_s": 18.93
+  },
+  "1241": {
+   "id": 17885196,
+   "verdict": "pass",
+   "fade_start_s": 15.89,
+   "removed_s": 16.91,
+   "fade_s": 1.02,
+   "plate_end_s": 18.93,
+   "server_end_s": 18.93
+  },
+  "1243": {
+   "id": 17885197,
+   "verdict": "pass",
+   "fade_start_s": 15.89,
+   "removed_s": 16.91,
+   "fade_s": 1.02,
+   "plate_end_s": 18.93,
+   "server_end_s": 18.93
+  },
+  "1247": {
+   "id": 17885198,
+   "verdict": "pass",
+   "fade_start_s": 15.86,
+   "removed_s": 16.87,
+   "fade_s": 1.01,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "1268": {
+   "id": 17885199,
+   "verdict": "pass",
+   "fade_start_s": 15.86,
+   "removed_s": 16.87,
+   "fade_s": 1.01,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "1357": {
+   "id": 17885200,
+   "verdict": "pass",
+   "fade_start_s": 15.86,
+   "removed_s": 16.87,
+   "fade_s": 1.01,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "1365": {
+   "id": 17885201,
+   "verdict": "pass",
+   "fade_start_s": 15.82,
+   "removed_s": 16.83,
+   "fade_s": 1.01,
+   "plate_end_s": 18.86,
+   "server_end_s": 18.86
+  },
+  "1387": {
+   "id": 17885202,
+   "verdict": "pass",
+   "fade_start_s": 15.82,
+   "removed_s": 16.83,
+   "fade_s": 1.01,
+   "plate_end_s": 18.86,
+   "server_end_s": 18.86
+  },
+  "1388": {
+   "id": 17885203,
+   "verdict": "pass",
+   "fade_start_s": 15.82,
+   "removed_s": 16.83,
+   "fade_s": 1.01,
+   "plate_end_s": 18.86,
+   "server_end_s": 18.86
+  },
+  "1525": {
+   "id": 17885205,
+   "verdict": "pass",
+   "fade_start_s": 15.88,
+   "removed_s": 16.9,
+   "fade_s": 1.02,
+   "plate_end_s": 18.92,
+   "server_end_s": 18.92
+  },
+  "1796": {
+   "id": 17885206,
+   "verdict": "pass",
+   "fade_start_s": 15.88,
+   "removed_s": 16.9,
+   "fade_s": 1.02,
+   "plate_end_s": 18.92,
+   "server_end_s": 18.92
+  },
+  "1805": {
+   "id": 17885207,
+   "verdict": "pass",
+   "fade_start_s": 15.88,
+   "removed_s": 16.9,
+   "fade_s": 1.02,
+   "plate_end_s": 18.92,
+   "server_end_s": 18.92
+  },
+  "1818": {
+   "id": 17885208,
+   "verdict": "pass",
+   "fade_start_s": 15.85,
+   "removed_s": 16.86,
+   "fade_s": 1.01,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "1829": {
+   "id": 17885209,
+   "verdict": "pass",
+   "fade_start_s": 15.85,
+   "removed_s": 16.86,
+   "fade_s": 1.01,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "2092": {
+   "id": 17885210,
+   "verdict": "pass",
+   "fade_start_s": 15.85,
+   "removed_s": 16.86,
+   "fade_s": 1.01,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "2310": {
+   "id": 17885211,
+   "verdict": "pass",
+   "fade_start_s": 15.81,
+   "removed_s": 16.82,
+   "fade_s": 1.01,
+   "plate_end_s": 18.86,
+   "server_end_s": 18.86
+  },
+  "2311": {
+   "id": 17885212,
+   "verdict": "pass",
+   "fade_start_s": 15.81,
+   "removed_s": 16.82,
+   "fade_s": 1.01,
+   "plate_end_s": 18.86,
+   "server_end_s": 18.86
+  },
+  "2313": {
+   "id": 17885213,
+   "verdict": "pass",
+   "fade_start_s": 15.81,
+   "removed_s": 16.82,
+   "fade_s": 1.01,
+   "plate_end_s": 18.86,
+   "server_end_s": 18.86
+  },
+  "2318": {
+   "id": 17885215,
+   "verdict": "pass",
+   "fade_start_s": 15.84,
+   "removed_s": 16.86,
+   "fade_s": 1.02,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "2342": {
+   "id": 17885216,
+   "verdict": "pass",
+   "fade_start_s": 15.84,
+   "removed_s": 16.86,
+   "fade_s": 1.02,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "2404": {
+   "id": 17885217,
+   "verdict": "pass",
+   "fade_start_s": 15.84,
+   "removed_s": 16.86,
+   "fade_s": 1.02,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "2410": {
+   "id": 17885218,
+   "verdict": "pass",
+   "fade_start_s": 15.81,
+   "removed_s": 16.83,
+   "fade_s": 1.02,
+   "plate_end_s": 18.84,
+   "server_end_s": 18.84
+  },
+  "2411": {
+   "id": 17885219,
+   "verdict": "pass",
+   "fade_start_s": 15.81,
+   "removed_s": 16.83,
+   "fade_s": 1.02,
+   "plate_end_s": 18.84,
+   "server_end_s": 18.84
+  },
+  "2412": {
+   "id": 17885220,
+   "verdict": "pass",
+   "fade_start_s": 15.81,
+   "removed_s": 16.83,
+   "fade_s": 1.02,
+   "plate_end_s": 18.84,
+   "server_end_s": 18.84
+  },
+  "2490": {
+   "id": 17885221,
+   "verdict": "body-only",
+   "fade_start_s": 15.78,
+   "removed_s": 16.78,
+   "fade_s": 1.0,
+   "plate_end_s": null,
+   "server_end_s": null
+  },
+  "2491": {
+   "id": 17885222,
+   "verdict": "body-only",
+   "fade_start_s": 15.78,
+   "removed_s": 16.78,
+   "fade_s": 1.0,
+   "plate_end_s": null,
+   "server_end_s": null
+  },
+  "2674": {
+   "id": 17885223,
+   "verdict": "pass",
+   "fade_start_s": 15.78,
+   "removed_s": 16.78,
+   "fade_s": 1.0,
+   "plate_end_s": 18.81,
+   "server_end_s": 18.81
+  },
+  "2814": {
+   "id": 17885225,
+   "verdict": "pass",
+   "fade_start_s": 15.8,
+   "removed_s": 16.81,
+   "fade_s": 1.01,
+   "plate_end_s": 18.83,
+   "server_end_s": 18.83
+  },
+  "2815": {
+   "id": 17885226,
+   "verdict": "pass",
+   "fade_start_s": 15.8,
+   "removed_s": 16.81,
+   "fade_s": 1.01,
+   "plate_end_s": 18.83,
+   "server_end_s": 18.83
+  },
+  "2826": {
+   "id": 17885227,
+   "verdict": "pass",
+   "fade_start_s": 15.8,
+   "removed_s": 16.81,
+   "fade_s": 1.01,
+   "plate_end_s": 18.83,
+   "server_end_s": 18.83
+  },
+  "2827": {
+   "id": 17885228,
+   "verdict": "pass",
+   "fade_start_s": 16.26,
+   "removed_s": 17.26,
+   "fade_s": 1.0,
+   "plate_end_s": 18.78,
+   "server_end_s": 19.29
+  },
+  "2879": {
+   "id": 17885229,
+   "verdict": "pass",
+   "fade_start_s": 16.26,
+   "removed_s": 17.26,
+   "fade_s": 1.0,
+   "plate_end_s": 18.78,
+   "server_end_s": 19.29
+  },
+  "1143": {
+   "id": 17885230,
+   "verdict": "pass",
+   "fade_start_s": 16.29,
+   "removed_s": 17.31,
+   "fade_s": 1.02,
+   "plate_end_s": 18.82,
+   "server_end_s": 18.82
+  },
+  "1508": {
+   "id": 17885231,
+   "verdict": "pass",
+   "fade_start_s": 16.29,
+   "removed_s": 17.31,
+   "fade_s": 1.02,
+   "plate_end_s": 18.82,
+   "server_end_s": 18.82
+  },
+  "2315": {
+   "id": 17885232,
+   "verdict": "pass",
+   "fade_start_s": 16.29,
+   "removed_s": 17.31,
+   "fade_s": 1.02,
+   "plate_end_s": 18.82,
+   "server_end_s": 18.82
+  },
+  "2804": {
+   "id": 17885233,
+   "verdict": "pass",
+   "fade_start_s": 16.26,
+   "removed_s": 17.27,
+   "fade_s": 1.01,
+   "plate_end_s": 18.79,
+   "server_end_s": 18.79
+  }
+ },
+ "traces": "artifacts/implement-e757-w34/body-timing.json and particles.json (publish: artifact store entry synmob-corpse-dissolve-e757-w34-20261220)",
+ "rows_changed": [
+  [
+   "Monster family orc: death reaction and despawn (setHP 0, den",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family skeleton: death reaction and despawn (setHP 0",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family bat (Acro Bat): death reaction and despawn (s",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family worm (Rock Eater): death reaction and despawn",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family bird (Akbaba): death reaction and despawn (se",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family olyphant (Olyphant Marid 17813776): death rea",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family diremite (Diremite 17813665): death reaction ",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family acrolith (Acrolith 17813813): death reaction ",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family gear (Sub-zero Gear 17813833): death reaction",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family golem (Golem 17813756): death reaction and co",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family gargouille (Gargouille 17813569): death react",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family indrik (Monoceros 17813923): death reaction a",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family khimaira (Khimaira 17813911): death reaction ",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family omega (Omega 17813910): death reaction and co",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family chapuli (Ceizak Battlegrounds Fernfelling_Cha",
+   "different",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family green_mantid (Ceizak Battlegrounds Frenzied_M",
+   "different",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family blue_velkk (Ceizak Battlegrounds Velkk_Tortur",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family elasmoth (Abyssea La Theine Hadhayosh 1731844",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family gigas (Abyssea La Theine Bathyal_Gigas 173180",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family gnole (Abyssea La Theine Luison 17318183): de",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family green_poroggo (Abyssea La Theine Poroggo_Sedu",
+   "different",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family opo_opo (Abyssea La Theine Brae_Opo-Opo 17318",
+   "different",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family toad (Abyssea La Theine Crapaudy 17318286): d",
+   "different",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family adamantoise (Abyssea - Tahrongi Thalassinon 1",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family black_wyrm (Abyssea - Tahrongi Naul 16961653)",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family corse (Abyssea - Tahrongi Wiederganger 169618",
+   "different",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family sandworm (Abyssea - Tahrongi Vermes_Carnium 1",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family weeper (Abyssea - Tahrongi Lamenter 16961607)",
+   "matched",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family qutrub (Abyssea - Tahrongi Manananggal 169619",
+   "different",
+   "stand-in despawn path"
+  ],
+  [
+   "Monster family yagudo_statue (Avatar_Icon model 1060): death",
+   "matched",
+   "model 1060"
+  ],
+  [
+   "Monster family goblin_statue (Goblin_Replica model 1062): de",
+   "different",
+   "model 1062"
+  ],
+  [
+   "Monster family whal Bismarck (model 2092) (group 484): death",
+   "different",
+   "model 2092"
+  ],
+  [
+   "Monster family gate (model 1818) (group 443): death reaction",
+   "different",
+   "model 1818"
+  ],
+  [
+   "Monster family odin (model 1829) (group 447): death reaction",
+   "different",
+   "model 1829"
+  ],
+  [
+   "Monster family atmo (model 29) (group 21): death reaction, b",
+   "different",
+   "model 29"
+  ],
+  [
+   "Monster family clea (model 298) (group 122): death reaction,",
+   "matched",
+   "model 298"
+  ],
+  [
+   "Monster family e_me (model 2674) (group 652): death reaction",
+   "matched",
+   "model 2674"
+  ],
+  [
+   "Monster family eass (model 1387) (group 353): death reaction",
+   "matched",
+   "model 1387"
+  ],
+  [
+   "Monster family earb (model 1388) (group 354): death reaction",
+   "matched",
+   "model 1388"
+  ],
+  [
+   "Monster family toum (group model 1508): death reaction, body",
+   "matched",
+   "model 1508"
+  ],
+  [
+   "Monster family toum (group model 1525): death reaction, body",
+   "matched",
+   "model 1525"
+  ],
+  [
+   "Monster family toum (group model 2315): death reaction, body",
+   "matched",
+   "model 2315"
+  ],
+  [
+   "Monster family toum (group model 2318): death reaction, body",
+   "matched",
+   "model 2318"
+  ],
+  [
+   "Monster family toum (group model 2342): death reaction, body",
+   "matched",
+   "model 2342"
+  ],
+  [
+   "Monster family toum (group model 2404): death reaction, body",
+   "matched",
+   "model 2404"
+  ],
+  [
+   "Monster family toum (group model 2410): death reaction, body",
+   "matched",
+   "model 2410"
+  ],
+  [
+   "Monster family toum (group model 2411): death reaction, body",
+   "matched",
+   "model 2411"
+  ],
+  [
+   "Monster family toum (group model 2412): death reaction, body",
+   "matched",
+   "model 2412"
+  ],
+  [
+   "Monster family toum (group model 2490): death reaction, body",
+   "matched",
+   "model 2490"
+  ],
+  [
+   "Monster family toum (group model 2491): death reaction, body",
+   "matched",
+   "model 2491"
+  ],
+  [
+   "Monster family ivyt (model 2804) (group 703): death reaction",
+   "different",
+   "model 2804"
+  ],
+  [
+   "Monster family wind (model 2814) (group 712): death reaction",
+   "different",
+   "model 2814"
+  ],
+  [
+   "Monster family snow (model 2815) (group 713): death reaction",
+   "different",
+   "model 2815"
+  ],
+  [
+   "Monster family win (model 769) (group 223): death reaction, ",
+   "matched",
+   "model 769"
+  ],
+  [
+   "Monster family tren (model 2879) (group 155): death reaction",
+   "matched",
+   "model 2879"
+  ],
+  [
+   "Monster family bas (model 1241) (group 312): death reaction,",
+   "matched",
+   "model 1241"
+  ],
+  [
+   "Monster family san (model 1243) (group 314): death reaction,",
+   "matched",
+   "model 1243"
+  ],
+  [
+   "Monster family bas (model 1268) (group 321): death reaction,",
+   "matched",
+   "model 1268"
+  ],
+  [
+   "Monster family win (model 1247) (group 317): death reaction,",
+   "matched",
+   "model 1247"
+  ],
+  [
+   "Monster family flag (model 2310) (group 543): death reaction",
+   "matched",
+   "model 2310"
+  ],
+  [
+   "Monster family flag (model 2311) (group 544): death reaction",
+   "matched",
+   "model 2311"
+  ],
+  [
+   "Monster family flag (model 2313) (group 545): death reaction",
+   "matched",
+   "model 2313"
+  ],
+  [
+   "Monster family warp (model 2826) (group 724): death reaction",
+   "different",
+   "model 2826"
+  ],
+  [
+   "Monster family warp (model 2827) (group 725): death reaction",
+   "different",
+   "model 2827"
+  ],
+  [
+   "Monster family utur (model 1144) (group 297): death reaction",
+   "matched",
+   "model 1144"
+  ],
+  [
+   "Monster family utur (model 1143) (group 296): death reaction",
+   "matched",
+   "model 1143"
+  ],
+  [
+   "Monster family wyve (model 316): death reaction, body remova",
+   "different",
+   "model 316"
+  ],
+  [
+   "Monster family wyve (model 317): death reaction, body remova",
+   "different",
+   "model 317"
+  ],
+  [
+   "Monster family wyve (model 319): death reaction, body remova",
+   "different",
+   "model 319"
+  ],
+  [
+   "Monster family buta (model 1357, group 347): death reaction,",
+   "different",
+   "model 1357"
+  ],
+  [
+   "Monster family skel (model 569, group 188): death reaction, ",
+   "different",
+   "model 569"
+  ],
+  [
+   "Monster family kiri (model 1365, group 351): death reaction,",
+   "different",
+   "model 1365"
+  ],
+  [
+   "Monster family hydr (model 1796, group 435): death reaction,",
+   "different",
+   "model 1796"
+  ],
+  [
+   "Monster family chim (model 1805, group 438): death reaction,",
+   "different",
+   "model 1805"
+  ]
+ ]
+}

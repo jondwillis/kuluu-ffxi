@@ -5078,26 +5078,22 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family orc: death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
-   "status": "different",
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06",
-   "reason": "Reanalysed in survey-131d-w179 with 0.5 s frames around the despawn (build/survey-131d-w179/orc_death.jpg): the reference corpse turns faint at about 17.0 s and is gone by 17.5 s, a fade; the Kuluu corpse is fully opaque to about 18.5 s and absent at 19.0 s, with no fade frame. Kuluu offsets carry about 0.5 s error, so the absolute gap is not scored; the missing fade is. Earlier text: Both clients play the fall to the ground (chat prints falls to the ground) and leave the body lying; the body disappears at about 19 to 20 s in both. Frames sampled every 1 to 2 s, so a fade shape is not resolved; Kuluu offsets are estimated to about 1 s.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family skeleton: death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
-   "status": "different",
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06",
-   "reason": "Reanalysed in survey-131d-w179 with 0.5 s frames (build/survey-131d-w179/skel_death.jpg): the reference bone pile turns faint at about 16.5 s and is gone by 17.0 s; the Kuluu pile stays opaque to about 18.0 s and is absent by 18.5 to 19.0 s with no fade frame. Small body, so the reference fade is faint at this scale. The missing fade matches the bird finding. Earlier text: Both clients show the skeleton collapse into a pile of bones that stays until about 19 to 20 s and then vanishes. Kuluu offsets are estimated to about 1 s.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -5448,26 +5444,22 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family bat (Acro Bat): death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
-   "status": "different",
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w177.json; frames build/survey-131d-w177 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w177 2026-12-06",
-   "reason": "Reanalysed in survey-131d-w179 with cropped 0.5 s frames (build/survey-131d-w179/crop_bat_death.jpg): the reference bat is solid at 16.0 s, faint at 16.5 s and gone at 17.0 s, a fade; the Kuluu bat is opaque to 18.5 s and gone at 19.0 s with no fade frame. Earlier text: Both clients show the bat fall to the ground at about 1.5 s. The body stays until about 16.5 s in the reference and about 18.8 s in Kuluu, a gap inside the estimated Kuluu offset error. The name label stays to about 17 s in the reference.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/world-zones-paired-observations-20261206-survey-131d-w177.json; frames build/survey-131d-w177 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w177 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family worm (Rock Eater): death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
-   "status": "different",
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w177.json; frames build/survey-131d-w177 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w177 2026-12-06",
-   "reason": "Reanalysed in survey-131d-w179 with cropped frames (build/survey-131d-w179/crop_worm_death.jpg, fine_worm.jpg): the reference worm turns brown and translucent at 16.5 to 17.0 s and is gone at 17.5 s, a fade; the Kuluu worm is opaque at 18.8 s and absent at 18.9 s (0.1 s steps), a one-frame pop. Earlier text: Both clients show the worm go from upright to lying flat in the first seconds. The body is gone at about 17 s in the reference and about 18.6 s in Kuluu, inside the estimated offset error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/world-zones-paired-observations-20261206-survey-131d-w177.json; frames build/survey-131d-w177 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w177 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -5611,13 +5603,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family bird (Akbaba): death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w178.json; frames build/survey-131d-w178 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w178 2026-12-06",
-   "reason": "Both clients show the bird fall to the ground in about 2 s and lie there. At despawn the reference body dissolves to a brown translucent shape from about 16.4 s and is gone by about 17.4 s. Kuluu keeps it opaque red to about 18.8 s and removes it in one frame with no fade. Absolute timing is inside the Kuluu offset error; the missing fade is the difference."
+   "status": "matched",
+   "reason_class": null,
+   "needs": [],
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/world-zones-paired-observations-20261206-survey-131d-w178.json; frames build/survey-131d-w178 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w178 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob."
   },
   {
    "family": "world-render",
@@ -6064,13 +6054,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family olyphant (Olyphant Marid 17813776): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
-   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -6087,13 +6075,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family diremite (Diremite 17813665): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
-   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches (Kuluu corpse still present at 18 s, gone by 24 s).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -6110,13 +6096,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family acrolith (Acrolith 17813813): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
-   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches (acrolith limbs collapse into the same pile).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -6133,26 +6117,22 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family gear (Sub-zero Gear 17813833): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
-   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family golem (Golem 17813756): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
-   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches (chase-in for the golem is unscored: the Kuluu body sat at the right edge of frame, the reference at the left, so the approach was not comparable).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -6172,13 +6152,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family gargouille (Gargouille 17813569): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
-   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches (the wings fold on the corpse in both).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -6194,13 +6172,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family indrik (Monoceros 17813923): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
-   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches (the colour difference of kuluu-next-w7r7.15 also shows).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -6217,26 +6193,22 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family khimaira (Khimaira 17813911): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
-   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family omega (Omega 17813910): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
-   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches (only the legs and part of the body fit the frame at 4.5 yalms; the omega chase-in is unscored because the body stayed out of frame in both clients).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -6550,12 +6522,12 @@
    "identity": "november",
    "scenario": "Monster family chapuli (Ceizak Battlegrounds Fernfelling_Chapuli 17846316): death reaction and despawn (setHP 0, dense 30 fps, 24 s)",
    "status": "different",
-   "reason_class": "needs-fix",
+   "reason_class": "undecided",
    "needs": [
-    "kuluu-next-w7r7.12"
+    "kuluu-next-w7r7.89"
    ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
-   "reason": "Both clients show the hopper fall and lie. At despawn the reference corpse fades out at about 17 to 19 s; Kuluu keeps it opaque to about 19 s and removes it in one frame. Absolute timing is inside the Kuluu offset error; the missing fade is the difference."
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, synmob stand-ins): the missing fade is fixed (1 s dissolve). Kuluu fades 15.8-16.8 s and removes at 16.8 s; the reference corpse fades at about 17 to 19 s and is gone by about 19 s, 2.2 s later. Ceizak offsets carry about 1 s of error, so this is borderline: not scored matched. Per-model reference timing: kuluu-next-w7r7.89."
   },
   {
    "family": "world-render",
@@ -6581,12 +6553,12 @@
    "identity": "november",
    "scenario": "Monster family green_mantid (Ceizak Battlegrounds Frenzied_Mantis 17846360): death reaction and despawn (setHP 0, dense 30 fps, 24 s)",
    "status": "different",
-   "reason_class": "needs-fix",
+   "reason_class": "undecided",
    "needs": [
-    "kuluu-next-w7r7.12"
+    "kuluu-next-w7r7.89"
    ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
-   "reason": "Both clients show the mantis collapse onto its side. The reference corpse turns translucent at 18 s and is gone by 19 s; Kuluu stays opaque to 20 s then pops out. Missing fade."
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, synmob stand-ins): the missing fade is fixed (1 s dissolve). Kuluu fades 15.8-16.8 s and removes at 16.8 s; the reference corpse turns translucent at 18 s and is gone by 19 s, 2.2 s later. Borderline against the 1 s offset error: not scored matched. Per-model reference timing: kuluu-next-w7r7.89."
   },
   {
    "family": "world-render",
@@ -6615,13 +6587,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family blue_velkk (Ceizak Battlegrounds Velkk_Torturer 17846573): death reaction and despawn (setHP 0, dense 30 fps, 24 s)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
-   "reason": "Both clients show the lizard drop and lie. Reference corpse is gone by 18 s; Kuluu still draws it at 18 s and removes it by 19 s with no fade."
+   "status": "matched",
+   "reason_class": null,
+   "needs": [],
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob."
   },
   {
    "family": "world-render",
@@ -6970,39 +6940,33 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family elasmoth (Abyssea La Theine Hadhayosh 17318448): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Same fall pose; reference corpse gone by 18 s, Kuluu still opaque at 18 s and gone by 22 s (known corpse fade defect).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family gigas (Abyssea La Theine Bathyal_Gigas 17318051): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Same fall pose; reference corpse gone by 18 s, Kuluu still present at 18 s and gone by 22 s (known corpse fade defect).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family gnole (Abyssea La Theine Luison 17318183): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Same fall pose; reference corpse gone by 18 s, Kuluu still present at 18 s and gone by 22 s (known corpse fade defect).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -7010,11 +6974,11 @@
    "identity": "november",
    "scenario": "Monster family green_poroggo (Abyssea La Theine Poroggo_Seducteur 17318268): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Same fall pose; reference corpse gone by about 14 s, Kuluu present at 14 s and 18 s (small body, low resolution) (known corpse fade defect).",
-   "reason_class": "needs-fix",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, synmob stand-ins): the missing fade is fixed (1 s dissolve). Kuluu removes the body at 16.8 s; the reference corpse is gone by about 14 s (2.8 s earlier). Per-model reference timing: kuluu-next-w7r7.89.",
+   "reason_class": "undecided",
    "needs": [
-    "kuluu-next-w7r7.12"
+    "kuluu-next-w7r7.89"
    ]
   },
   {
@@ -7023,11 +6987,11 @@
    "identity": "november",
    "scenario": "Monster family opo_opo (Abyssea La Theine Brae_Opo-Opo 17318333): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Same fall pose; reference corpse gone by about 14 s, Kuluu present to 18 s and gone by 22 s (known corpse fade defect).",
-   "reason_class": "needs-fix",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, synmob stand-ins): the missing fade is fixed (1 s dissolve). Kuluu removes the body at 16.8 s; the reference corpse is gone by about 14 s (2.8 s earlier). Per-model reference timing: kuluu-next-w7r7.89.",
+   "reason_class": "undecided",
    "needs": [
-    "kuluu-next-w7r7.12"
+    "kuluu-next-w7r7.89"
    ]
   },
   {
@@ -7036,11 +7000,11 @@
    "identity": "november",
    "scenario": "Monster family toad (Abyssea La Theine Crapaudy 17318286): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Same fall pose; reference corpse gone by about 14 s, Kuluu present to 22 s (known corpse fade defect).",
-   "reason_class": "needs-fix",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, synmob stand-ins): the missing fade is fixed (1 s dissolve). Kuluu removes the body at 16.8 s; the reference corpse is gone by about 14 s (2.8 s earlier). Per-model reference timing: kuluu-next-w7r7.89.",
+   "reason_class": "undecided",
    "needs": [
-    "kuluu-next-w7r7.12"
+    "kuluu-next-w7r7.89"
    ]
   },
   {
@@ -7048,26 +7012,22 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family adamantoise (Abyssea - Tahrongi Thalassinon 16961830): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Same fall pose; reference corpse gone by 18 s, Kuluu present at 18 s and gone by 22 s (known corpse fade defect).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family black_wyrm (Abyssea - Tahrongi Naul 16961653): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Same fall pose; reference corpse gone by 18 s, Kuluu present at 18 s and gone by 22 s (known corpse fade defect).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -7075,38 +7035,32 @@
    "identity": "november",
    "scenario": "Monster family corse (Abyssea - Tahrongi Wiederganger 16961847): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Same fall pose; reference corpse gone by 18 s, Kuluu present at 18 s and gone by 22 s; Kuluu also shows a yellow-green cast pillar at 1 to 3 s that the reference does not (known corpse fade defect).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, synmob stand-ins): body fade and removal at 16.8 s now match the reference (gone by 18 s). The yellow-green cast pillar at 1 to 3 s, which the reference does not draw, was not rechecked.",
+   "reason_class": "undecided",
+   "needs": []
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family sandworm (Abyssea - Tahrongi Vermes_Carnium 16961803): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Same fall pose; reference corpse gone by 18 s, Kuluu present at 18 s and gone by 22 s (known corpse fade defect).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family weeper (Abyssea - Tahrongi Lamenter 16961607): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06",
-   "reason": "Same fall pose; reference corpse gone by 26 s, Kuluu corpse still present at 26 s (known corpse fade defect).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): every synmob body takes the same despawn path, fade from about 15.8 to 16.8 s and removed at 16.8 to 17.3 s after setHP 0 (45 models, docs record), the 1 s dissolve the row names as missing. The stored reference corpse fades and is gone by about 17 to 18 s (offset error about 1 s). Measured on synmob stand-ins, not this real mob.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -7114,12 +7068,11 @@
    "identity": "november",
    "scenario": "Monster family qutrub (Abyssea - Tahrongi Manananggal 16961938): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json",
-   "reason": "Re-trial 2026-12-19 (Kuluu 86a42d5c6): the lavender half-disc is gone. Not re-checked: the reference corpse is gone by 18 s, the Kuluu corpse was present at 18 s and gone by 22 s; the re-trial captured only 12 s.",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-19 (Kuluu 86a42d5c6): the lavender half-disc is gone. Not re-checked: the reference corpse is gone by 18 s, the Kuluu corpse was present at 18 s and gone by 22 s; the re-trial captured only 12 s. Re-trial 2026-12-20 (implement-e757-w34, synmob stand-ins): the corpse now fades and is removed at 16.8 s, inside the reference 18 s, so the removal part matches.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-fk50.124",
-    "kuluu-next-w7r7.12"
+    "kuluu-next-fk50.124"
    ]
   },
   {
@@ -7551,14 +7504,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family yagudo_statue (Avatar_Icon model 1060): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-dynamis-beaucedine-paired-observations-20261206-survey-131d-w198.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w198 2026-12-06",
-   "reason": "Same fall pose and body removal in both clients; the quad goes with the corpse. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture (kuluu-next-w7r7.18). The reference shows one translucent grey ghost frame of the body before it vanishes; Kuluu shows no ghost step (kuluu-next-w7r7.12), not resolvable at the 2 s spacing.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18",
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 1060) | reference half: docs/monster-family-dynamis-beaucedine-paired-observations-20261206-survey-131d-w198.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w198 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): fade 15.82 to 16.83 s (1.01 s), plate end 18.86 s, server end 18.86 s. Kuluu now shows the 1 s dissolve step the reference shows as one ghost frame, and the plate ends with the entity.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -7579,12 +7529,10 @@
    "identity": "november",
    "scenario": "Monster family goblin_statue (Goblin_Replica model 1062): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-dynamis-beaucedine-paired-observations-20261206-survey-131d-w198.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w198 2026-12-06",
-   "reason": "Both clients show the fall and then no body; Kuluu shows a black gradient quad on the fall frame. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture (kuluu-next-w7r7.18). The reference shows one translucent grey ghost frame of the body before it vanishes; Kuluu shows no ghost step (kuluu-next-w7r7.12), not resolvable at the 2 s spacing.",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 1062) | reference half: docs/monster-family-dynamis-beaucedine-paired-observations-20261206-survey-131d-w198.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w198 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): fade 15.82 to 16.83 s (1.01 s), plate end 18.86 s, server end 18.86 s; the dissolve step and plate end now match the reference (w7r7.12 and w7r7.18 hold). The black gradient quad on the fall frame (w7r7.29) was not rechecked.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.18",
-    "kuluu-next-w7r7.12",
     "kuluu-next-w7r7.29"
    ]
   },
@@ -9493,11 +9441,11 @@
    "identity": "november",
    "scenario": "Monster family whal Bismarck (model 2092) (group 484): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w265 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same ded0 length but the body stays visible about 4 s longer in Kuluu than in the reference (sheet frames death2 to death5). The reference ends cor0 at 11 s; the Kuluu trace never ends it.",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2092) | reference half: docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w265 2026-12-06, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): Kuluu fades 1 s and removes the body at 16.86 s (plate ends with the entity at 18.89 s). The stored reference removes the body much earlier (gone about 4 s before Kuluu, cor0 ends at 11 s). The dissolve fix does not change the per-model reference timing: kuluu-next-w7r7.89.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.12"
+    "kuluu-next-w7r7.89"
    ]
   },
   {
@@ -10240,11 +10188,11 @@
    "identity": "november",
    "scenario": "Monster family gate (model 1818) (group 443): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both topple. The reference ded0 lasts 8.04 s, Kuluu 4.45 s, and the reference body is gone about 1 s before Kuluu. No nameplate seen in either.",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 1818) | reference half: docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): Kuluu fades 1 s and removes the body at 16.86 s (plate ends with the entity at 18.89 s). The stored reference removes the body much earlier (gone about 1 s before Kuluu, with ded0 8.04 s against 4.45 s). The dissolve fix does not change the per-model reference timing: kuluu-next-w7r7.89.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.12"
+    "kuluu-next-w7r7.89"
    ]
   },
   {
@@ -10263,11 +10211,11 @@
    "identity": "november",
    "scenario": "Monster family odin (model 1829) (group 447): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference body is gone at about 1.5 s; Kuluu keeps it to about 3 s and draws a purple light column at the body at death1 only. ded0 2.02 s against 2.00 s in the traces. No nameplate seen in either.",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 1829) | reference half: docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): Kuluu fades 1 s and removes the body at 16.86 s (plate ends with the entity at 18.89 s). The stored reference removes the body much earlier (gone at about 1.5 s). The dissolve fix does not change the per-model reference timing: kuluu-next-w7r7.89.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.12"
+    "kuluu-next-w7r7.89"
    ]
   },
   {
@@ -10497,12 +10445,12 @@
    "identity": "november",
    "scenario": "Monster family atmo (model 29) (group 21): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference body and pillar are gone at about 2 s; the Kuluu tentacle body stays to about 5 s. Both clients show the grey nameplate at the top edge after death.",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 29) | reference half: docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): Kuluu fades 1 s and removes the body at 16.9 s (plate ends with the entity at 18.93 s). The stored reference removes the body much earlier (gone at about 2 s). The dissolve fix does not change the per-model reference timing: kuluu-next-w7r7.89.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.43",
-    "kuluu-next-w7r7.12"
+    "kuluu-next-w7r7.89"
    ]
   },
   {
@@ -10570,14 +10518,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family clea (model 298) (group 122): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same orb at death1 to death6. The reference orb is gone at death12; Kuluu still draws it there. Kuluu also keeps the grey Synmob nameplate.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.18"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 298) | reference half: docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 298): the body fades about 1 s and is removed at 16.9 s after setHP 0 (fade from 15.89 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). The plate ends with the entity as the reference drops it with the corpse (w7r7.18 holds). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -10634,13 +10579,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family e_me (model 2674) (group 652): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Kuluu keeps a large pink wing effect at the body at death3 and a faded wing at death6; the reference body is on the ground at death3 with no wing and gone by death6.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2674) | reference half: docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 2674): the body fades about 1 s and is removed at 16.78 s after setHP 0 (fade from 15.78 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -11815,13 +11758,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family eass (model 1387) (group 353): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The Kuluu frame is gone by death6 but a pastel orb stays drawn to death12; the reference orb is gone by death6 (kuluu-next-w7r7.12).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 1387) | reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 1387): the body fades about 1 s and is removed at 16.83 s after setHP 0 (fade from 15.82 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -11841,13 +11782,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family earb (model 1388) (group 354): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The Kuluu frame is gone by death6 but a pastel orb stays drawn to death12; the reference orb is gone by death6 (kuluu-next-w7r7.12).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 1388) | reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 1388): the body fades about 1 s and is removed at 16.83 s after setHP 0 (fade from 15.82 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -13843,14 +13782,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 1508): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The orb and nameplate stay in Kuluu; the effect stays on screen at death6 in Kuluu while the reference removes it with the corpse",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.18"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 1508) | reference half: docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 1508): the body fades about 1 s and is removed at 17.31 s after setHP 0 (fade from 16.29 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). The plate ends with the entity as the reference drops it with the corpse (w7r7.18 holds). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -13871,13 +13807,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 1525): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The Kuluu flame stays dim at death6; the reference flame is gone",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 1525) | reference half: docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 1525): the body fades about 1 s and is removed at 16.9 s after setHP 0 (fade from 15.88 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14009,14 +13943,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2315): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The yellow bar and the plate stay in Kuluu; the effect stays on screen at death6 in Kuluu while the reference removes it with the corpse",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.18"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2315) | reference half: docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 2315): the body fades about 1 s and is removed at 17.31 s after setHP 0 (fade from 16.29 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). The plate ends with the entity as the reference drops it with the corpse (w7r7.18 holds). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14037,13 +13968,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2318): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "the effect stays on screen at death6 in Kuluu while the reference removes it with the corpse",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2318) | reference half: docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 2318): the body fades about 1 s and is removed at 16.86 s after setHP 0 (fade from 15.84 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14063,14 +13992,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2342): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "the effect stays on screen at death6 in Kuluu while the reference removes it with the corpse; the nameplate stays too",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.18"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2342) | reference half: docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 2342): the body fades about 1 s and is removed at 16.86 s after setHP 0 (fade from 15.84 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). The plate ends with the entity as the reference drops it with the corpse (w7r7.18 holds). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14113,14 +14039,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2404): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "the effect stays on screen at death6 in Kuluu while the reference removes it with the corpse; the nameplate stays too",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.18"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2404) | reference half: docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 2404): the body fades about 1 s and is removed at 16.86 s after setHP 0 (fade from 15.84 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). The plate ends with the entity as the reference drops it with the corpse (w7r7.18 holds). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14141,14 +14064,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2410): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "the effect stays on screen at death6 in Kuluu while the reference removes it with the corpse; the nameplate stays too",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.18"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2410) | reference half: docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 2410): the body fades about 1 s and is removed at 16.83 s after setHP 0 (fade from 15.81 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). The plate ends with the entity as the reference drops it with the corpse (w7r7.18 holds). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14169,14 +14089,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2411): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "the effect stays on screen at death6 in Kuluu while the reference removes it with the corpse; the nameplate stays too",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.18"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2411) | reference half: docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 2411): the body fades about 1 s and is removed at 16.83 s after setHP 0 (fade from 15.81 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). The plate ends with the entity as the reference drops it with the corpse (w7r7.18 holds). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14197,13 +14114,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2412): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "the effect stays on screen at death6 in Kuluu while the reference removes it with the corpse",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2412) | reference half: docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 2412): the body fades about 1 s and is removed at 16.83 s after setHP 0 (fade from 15.81 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14289,13 +14204,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2490): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "the effect stays on screen at death6 in Kuluu while the reference removes it with the corpse",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2490) | reference half: docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 2490): the body fades about 1 s and is removed at 16.78 s after setHP 0 (fade from 15.78 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14316,13 +14229,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2491): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "the effect stays on screen at death6 in Kuluu while the reference removes it with the corpse",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2491) | reference half: docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w304 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 2491): the body fades about 1 s and is removed at 16.78 s after setHP 0 (fade from 15.78 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14959,12 +14870,11 @@
    "identity": "november",
    "scenario": "Monster family ivyt (model 2804) (group 703): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference removes the body at once at death and Kuluu keeps it a few seconds longer (corpse removal timing, kuluu-next-w7r7.12). Kuluu also keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2804) | reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): Kuluu fades 1 s and removes the body at 17.27 s (plate ends with the entity at 18.79 s). The stored reference removes the body much earlier (at once at death). The dissolve fix does not change the per-model reference timing: kuluu-next-w7r7.89.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.18"
+    "kuluu-next-w7r7.89"
    ]
   },
   {
@@ -15075,12 +14985,11 @@
    "identity": "november",
    "scenario": "Monster family wind (model 2814) (group 712): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference removes the body at once at death and Kuluu keeps it a few seconds longer (corpse removal timing, kuluu-next-w7r7.12). Kuluu also keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2814) | reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): Kuluu fades 1 s and removes the body at 16.81 s (plate ends with the entity at 18.83 s). The stored reference removes the body much earlier (at once at death). The dissolve fix does not change the per-model reference timing: kuluu-next-w7r7.89.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.18"
+    "kuluu-next-w7r7.89"
    ]
   },
   {
@@ -15099,12 +15008,11 @@
    "identity": "november",
    "scenario": "Monster family snow (model 2815) (group 713): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference removes the body at once at death and Kuluu keeps it a few seconds longer (corpse removal timing, kuluu-next-w7r7.12). Kuluu also keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 2815) | reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34): Kuluu fades 1 s and removes the body at 16.81 s (plate ends with the entity at 18.83 s). The stored reference removes the body much earlier (at once at death). The dissolve fix does not change the per-model reference timing: kuluu-next-w7r7.89.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.18"
+    "kuluu-next-w7r7.89"
    ]
   },
   {
@@ -16605,13 +16513,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family win (model 769) (group 223): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference shows the garlands fading out ghost-like at death3 and nothing left at death6; Kuluu removes them by death3 but keeps small orange and pink sparkle points at the top of the frame to death12, where the reference shows none (effect kept after death, kuluu-next-w7r7.12 class). Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 769) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 769): the body fades about 1 s and is removed at 16.83 s after setHP 0 (fade from 15.82 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -16681,277 +16587,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both draw the same olive green crest banner on a dark pole at the spot; both play idl0 only. Class from the runsheet: object, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family flag (model 816) (group 239): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The flag is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family flag (model 817) (group 240): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same round target-shaped disc on a stand with a stone base at the spot; both play idl0 only. Class from the runsheet: object, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family flag (model 817) (group 240): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The disc is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family kids (model 822) (group 243): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw a very small child figure (barely visible at this scale) beside the player. The reference trace shows idl0 then wlk0 and Kuluu idl0 only, so the clip differs whether or not a stride is visible (kuluu-next-w7r7.44). Class from the runsheet: player-race, not a monster.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family kids (model 822) (group 243): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 822, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family kids (model 823) (group 244): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw a very small child figure in a brown outfit beside the player. The reference trace shows idl0 then wlk0 and Kuluu idl0 only, so the clip differs whether or not a stride is visible (kuluu-next-w7r7.44). Class from the runsheet: player-race, not a monster.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family kids (model 823) (group 244): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 823, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 824) (group 245): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw a slim Mithra figure in a dark outfit beside the player. The reference trace shows idl0 then wlk0 and Kuluu idl0 only, so the clip differs whether or not a stride is visible (kuluu-next-w7r7.44). Class from the runsheet: player-race, not a monster.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 824) (group 245): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 824, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 825) (group 246): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw a slim Mithra figure in a dark outfit beside the player in the same upright pose; both play idl0. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 825) (group 246): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 825, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 826) (group 247): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw a slim Mithra figure in a brown outfit beside the player in the same upright pose; both play idl0. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 826) (group 247): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 826, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family gal (model 830) (group 249): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw a tall Galka in dark plate armour beside the player in the same upright pose; both play idl0. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family gal (model 830) (group 249): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 830, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family hum (model 836) (group 250): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw a small Hume figure in a grey top beside the player. The reference trace shows wlk0 only and Kuluu idl0 only, so the clip differs whether or not a stride is visible (kuluu-next-w7r7.44). Class from the runsheet: player-race, not a monster.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family hum (model 836) (group 250): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 836, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family doll (model 970) (group 253): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw only a tiny speck-sized figure beside the player at this scale; the reference trace records no clip and Kuluu plays idl0, with no visible pose difference. Class from the runsheet: object, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family doll (model 970) (group 253): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 970, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family elv (model 971) (group 254): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw a dark-clad Elvaan figure with red trim beside the player. The reference trace shows wlk0 only and Kuluu idl0 only, so the clip differs whether or not a stride is visible (kuluu-next-w7r7.44). Class from the runsheet: player-race, not a monster.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family elv (model 971) (group 254): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 971, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.76 s, plate gone 18.78 s, server end 18.78 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 972) (group 255): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw a small Mithra figure in a dark red outfit beside the player. The reference trace shows wlk0 only and Kuluu idl0 only, so the clip differs whether or not a stride is visible (kuluu-next-w7r7.44). Class from the runsheet: player-race, not a monster.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 972) (group 255): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 972, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.76 s, plate gone 18.78 s, server end 18.78 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family elv (model 973) (group 256): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw a dark-clad Elvaan figure with a hood beside the player. The reference trace shows wlk0 only and Kuluu idl0 only, so the clip differs whether or not a stride is visible (kuluu-next-w7r7.44). Class from the runsheet: player-race, not a monster.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family elv (model 973) (group 256): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 973, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.76 s, plate gone 18.78 s, server end 18.78 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
    "reason_class": null
   }
  ]

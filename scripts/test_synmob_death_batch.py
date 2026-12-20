@@ -25,6 +25,23 @@ def trace(body_end, plate_end, server_end, until=26.0, step=0.5, gone_at=None):
 PRE = {'present': True, 'plate': True}
 
 
+class BodyTiming(unittest.TestCase):
+    def test_fade_start_and_removal_come_from_the_despawn_phase(self):
+        samples = [{'t': t, 'phase': p} for t, p in
+                   [(15.5, 'hold'), (16.0, 'fade'), (16.5, 'fade'), (17.0, 'gone'), (17.5, 'gone')]]
+        self.assertEqual(batch.body_timing(samples), {'fade_start_s': 16.0, 'removed_s': 17.0, 'fade_s': 1.0})
+
+    def test_no_phase_change_leaves_none(self):
+        got = batch.body_timing([{'t': 1.0, 'phase': 'hold'}])
+        self.assertEqual((got['fade_start_s'], got['removed_s'], got['fade_s']), (None, None, None))
+
+    def test_particle_count_tallies_live_actor_generators_only(self):
+        reply = {'generators': [{'kind': 'actor', 'id': 'a', 'live_particles': 3},
+                                {'kind': 'actor', 'id': 'b', 'live_particles': 0},
+                                {'kind': 'zone', 'id': 'z', 'live_particles': 9}]}
+        self.assertEqual(batch.particle_count(reply), {'actor_live': 3, 'by_id': {'a': 3}})
+
+
 class Judge(unittest.TestCase):
     def test_plate_ending_with_the_entity_after_the_body_passes(self):
         got = batch.judge(PRE, trace(16.5, 19.0, 19.0))
@@ -59,7 +76,9 @@ class Judge(unittest.TestCase):
         self.assertEqual(batch.judge(PRE, trace(None, 19.0, 19.0))['verdict'], 'fail')
 
     def test_missing_plate_or_mob_before_the_kill_is_void(self):
-        self.assertEqual(batch.judge({'present': True, 'plate': False}, trace(16.5, 19.0, 19.0))['verdict'], 'void')
+        got = batch.judge({'present': True, 'plate': False}, trace(16.5, 19.0, 19.0))
+        self.assertEqual(got['verdict'], 'body-only')
+        self.assertEqual(got['body_end_s'], 16.5)
         self.assertEqual(batch.judge(None, [])['verdict'], 'void')
 
     def test_a_plate_that_flickers_back_counts_from_its_last_end(self):

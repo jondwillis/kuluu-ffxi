@@ -67,16 +67,36 @@ def server_live(sample):
     return sample['present'] and sample.get('status') != STATUS_DISAPPEAR
 
 
+def body_timing(samples):
+    """Return the corpse dissolve times of one leg, seconds after the kill.
+
+    `fade_start_s` is the first sample in the despawn `fade` phase, `removed_s` the first in `gone`,
+    `fade_s` their gap (at the sample interval's resolution). A key is None when the phase never shows.
+    """
+    fade = next((s['t'] for s in samples if s.get('phase') == 'fade'), None)
+    gone = next((s['t'] for s in samples if s.get('phase') in ('gone', 'disappeared')), None)
+    return {
+        'fade_start_s': fade,
+        'removed_s': gone,
+        'fade_s': round(gone - fade, 2) if fade is not None and gone is not None else None,
+    }
+
+
 def judge(pre, samples):
-    """Decide one leg from its pre-kill sample and its post-kill samples (times in seconds after the kill)."""
+    """Decide one leg from its pre-kill sample and its post-kill samples (times in seconds after the kill).
+
+    A mob with no nameplate before the kill gets verdict `body-only`: its body timing is recorded and
+    the plate rule is not applied.
+    """
     if not pre or not pre.get('present'):
         return {'verdict': 'void', 'why': 'mob not found before the kill'}
     if not pre.get('plate'):
-        return {'verdict': 'void', 'why': 'no nameplate shown before the kill'}
+        return {**body_timing(samples), 'body_end_s': final_change(samples, body_drawn), 'verdict': 'body-only',
+                'why': 'no nameplate shown before the kill; body timing only'}
     body_end = final_change(samples, body_drawn)
     plate_end = final_change(samples, plate_shown)
     server_end = final_change(samples, server_live)
-    out = {'body_end_s': body_end, 'plate_end_s': plate_end, 'server_end_s': server_end}
+    out = {**body_timing(samples), 'body_end_s': body_end, 'plate_end_s': plate_end, 'server_end_s': server_end}
     if body_end is None:
         return {**out, 'verdict': 'fail', 'why': 'body still drawn at the end of the window'}
     if plate_end is None:
@@ -92,6 +112,19 @@ def judge(pre, samples):
     if plate_end > PLATE_DEADLINE:
         return {**out, 'verdict': 'fail', 'why': f'nameplate outlives {PLATE_DEADLINE} s after the kill'}
     return {**out, 'verdict': 'pass', 'why': 'body removed, then the plate ends with the entity'}
+
+
+def particle_count(reply):
+    """Return the live actor-bound particle generators in a `particle_census` reply.
+
+    Zone generators loop in the background and are left out. `actor_live` counts actor, routine and
+    unlabelled generators with live elements; `by_id` tallies them by generator id.
+    """
+    by_id = {}
+    for gen in reply.get('generators') or []:
+        if gen.get('kind') != 'zone' and gen.get('live_particles'):
+            by_id[gen.get('id')] = by_id.get(gen.get('id'), 0) + gen['live_particles']
+    return {'actor_live': sum(by_id.values()), 'by_id': by_id}
 
 
 def kill_lines(ids):
@@ -205,7 +238,7 @@ def pre_samples(client, ids):
     return pre
 
 
-def run_batch(client, zone, models, window, interval, gap):
+def run_batch(client, zone, models, window, interval, gap, particles=False):
     """Spawn, kill and sample one batch; return one record per model."""
     client.chat('!synmob off')
     time.sleep(gap)
@@ -223,6 +256,7 @@ def run_batch(client, zone, models, window, interval, gap):
     time.sleep(3.0)
     pre = pre_samples(client, ids)
     kills = {}
+    baseline = particle_count(client.query('particle_census')) if particles else None
     for n, line in enumerate(kill_lines(list(ids))):
         if n:
             time.sleep(gap)
@@ -233,9 +267,12 @@ def run_batch(client, zone, models, window, interval, gap):
                 kills[mob] = stamp
     start = min(kills.values())
     traces = {mob: [] for mob in ids}
-    while time.monotonic() - start < window:
+    effects = []
+    while time.monotonic() - max(kills.values()) < window:
         tick = time.monotonic()
         entities, draws = client.query('entities'), client.query('model_draws')
+        if particles:
+            effects.append({'t': round(tick - start, 2), **particle_count(client.query('particle_census'))})
         for mob in ids:
             sample = sample_of(mob, entities, draws)
             sample['t'] = round(tick - kills[mob], 2)
@@ -246,6 +283,9 @@ def run_batch(client, zone, models, window, interval, gap):
         if pre[mob].get('model') != model:
             result = {'verdict': 'void', 'why': f'model readback {pre[mob].get("model")!r}'}
         records[model].update(id=mob, pre=pre[mob], **result, trace=traces[mob])
+        if particles:
+            records[model]['effects'] = effects
+            records[model]['effects_before_kill'] = baseline
     client.chat('!synmob off')
     time.sleep(gap)
     return list(records.values())
@@ -269,6 +309,7 @@ def main(argv=None):
     parser.add_argument('--gap', type=float, default=2.0, help='seconds between GM lines')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--identity', default='', help='executable and server identity for the record')
+    parser.add_argument('--particles', action='store_true', help='also sample the live particle element count (use --batch 1)')
     parser.add_argument('--redo', action='store_true', help='rerun models already recorded')
     args = parser.parse_args(argv)
     if not (args.agent and args.key_drive):
@@ -279,13 +320,13 @@ def main(argv=None):
     out['rule'] = (f'pass: plate shown before the kill; body removed; plate gone within {PLATE_SERVER_LIMIT} s '
                    f'of the server end (status {STATUS_DISAPPEAR} or entity gone); body gone no later than the '
                    f'plate (+{BODY_AFTER_PLATE_SLACK} s); plate gone by {PLATE_DEADLINE} s after setHP 0')
-    done = {(r['zone'], r['model']) for r in out['records'] if r.get('verdict') in ('pass', 'fail')}
+    done = {(r['zone'], r['model']) for r in out['records'] if r.get('verdict') in ('pass', 'fail', 'body-only')}
     models = [int(m) for m in args.models.split(',') if m]
     todo = [m for m in dict.fromkeys(models) if args.redo or (args.zone, m) not in done]
     batch = max(1, min(args.batch, BATCH_LIMIT))
     for i in range(0, len(todo), batch):
         part = todo[i:i + batch]
-        records = run_batch(client, args.zone, part, args.window, args.interval, args.gap)
+        records = run_batch(client, args.zone, part, args.window, args.interval, args.gap, args.particles)
         keep = {(args.zone, m) for m in part}
         out['records'] = [r for r in out['records'] if (r['zone'], r['model']) not in keep] + records
         args.out.parent.mkdir(parents=True, exist_ok=True)
