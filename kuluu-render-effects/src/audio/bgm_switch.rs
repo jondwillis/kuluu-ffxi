@@ -56,9 +56,8 @@ pub(super) fn bgm_start_time(now: f32, fade_clear_at: f32) -> f32 {
     now.max(fade_clear_at)
 }
 
-/// Seconds Kuluu holds a battle start (engage ack, or a party-claimed mob crossing 45 yd)
-/// before it changes the music. The reference opens the new track 1.95 s after the engage ack
-/// (kuluu-next-f6s0.19.20) and 1.8-2.0 s after the crossing (kuluu-next-ch1f). The 1.2 s
+/// Seconds Kuluu holds the player's own engage before it changes the music. The reference
+/// opens the new track 1.95 s after the engage ack (kuluu-next-f6s0.19.20); the 1.2 s
 /// fade-out and gap plus about 0.15 s of frame and decode time make up the rest.
 pub const BATTLE_ON_LAG_SECS: f32 = 0.6;
 
@@ -72,7 +71,7 @@ pub const BATTLE_OFF_LAG_SECS: f32 = 0.4;
 pub enum BattleCause {
     /// The player engaged.
     SelfEngage,
-    /// A mob already party-claimed came inside the 45 yd radius (kuluu-next-ch1f).
+    /// A mob already party-claimed came inside the 45 yd radius.
     PartyCrossing,
     /// Another party member engaged a mob inside the radius.
     PartyEngage,
@@ -81,7 +80,11 @@ pub enum BattleCause {
 /// Seconds Kuluu holds a battle start for one cause.
 fn on_lag(cause: BattleCause) -> f32 {
     match cause {
-        BattleCause::SelfEngage | BattleCause::PartyCrossing => BATTLE_ON_LAG_SECS,
+        BattleCause::SelfEngage => BATTLE_ON_LAG_SECS,
+        // The reference selector asks for the change on the frame a party-claimed mob comes
+        // inside the radius. The 1.8-2.0 s once measured from the GM `!pos` send is that
+        // command's round trip plus the fade and gap (kuluu-next-ch1f).
+        BattleCause::PartyCrossing => 0.0,
         BattleCause::PartyEngage => PARTY_ENGAGE_LAG_SECS,
     }
 }
@@ -182,11 +185,10 @@ mod tests {
     }
 
     #[test]
-    fn a_party_claim_crossing_uses_the_short_hold() {
+    fn a_party_claim_crossing_switches_on_the_frame_it_happens() {
         let mut s = BattleSettle::default();
-        let c = Some(BattleCause::PartyCrossing);
-        assert!(!s.step(c, 0.0));
-        assert!(s.step(c, BATTLE_ON_LAG_SECS));
+        assert!(!s.step(None, 0.0));
+        assert!(s.step(Some(BattleCause::PartyCrossing), 0.5));
     }
 
     #[test]
