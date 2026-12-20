@@ -2445,8 +2445,13 @@ fn split_command_args(rest: &str) -> Vec<String> {
     let mut started = false;
     for ch in rest.chars() {
         match ch {
+            ARG_QUOTE if open => {
+                open = false;
+                args.push(std::mem::take(&mut current));
+                started = false;
+            }
             ARG_QUOTE => {
-                open = !open;
+                open = true;
                 started = true;
             }
             _ if ch.is_whitespace() && !open => {
@@ -7320,6 +7325,35 @@ pub(crate) mod tests {
             "/item \"Antidote\" <me> extra",
         ] {
             assert!(is_command_error(&parse_equipping(line), line));
+        }
+    }
+
+    /// Reference trial of /item: a whole name, ASCII case-folded, in quotes
+    /// when it holds a space; the closing quote ends the argument.
+    #[test]
+    fn named_item_accepts_the_reference_spellings() {
+        for line in [
+            "/item \"antidote\" <me>",
+            "/item \"ANTIDOTE\" <me>",
+            "/item Antidote <me>",
+            "/item antidote <me>",
+            "/item \"Antidote\"<me>",
+            "/item \"willow FISHING rod\" <me>",
+            "/item \"Willow Fish. Rod\" <me>",
+        ] {
+            let outcome = parse_equipping(line);
+            assert!(
+                matches!(outcome, SlashOutcome::Command(AgentCommand::UseItem { .. })),
+                "{line}"
+            );
+        }
+        for line in [
+            "/item \"Antid\" <me>",
+            "/item \"Antidote \" <me>",
+            "/item willow fishing rod <me>",
+            "/item \"Antidote\" extra <me>",
+        ] {
+            assert!(is_command_error(&parse_equipping(line), line), "{line}");
         }
     }
 
