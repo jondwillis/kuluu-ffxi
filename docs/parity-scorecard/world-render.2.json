@@ -10663,6 +10663,26 @@
    "evidence": "docs/world-render-palettized-fire-glow-night-implement-3471-w116-20261220.json; build/implement-3471-w116/f (k1..k8 pairs)",
    "identity": "november",
    "reason": "implement-3471-w116 2026-12-20, local server slot 0 (synthetic, --why time). Kuluu debug build of main 933d36a33 (has f33905388) vs reference, same !pos, camera look-rot 32 pitch 0.15 (reference closed loop with motionlog, Kuluu readback pitch -0.152 yaw -2.356), both Vana 0:22. Mean over 8 pairs, torch halo ROIs: mean luma ratio 1.024 and 1.031, p95 ratio 1.017 and 1.068, colour within 3 percent, area above luma 60 and 100 within 0.002 and 0.004 of the frame fraction. The torch fire glow here is the stored-alpha-high palettized sheet path; no pre-fix control frame was captured, so this shows the fixed build matches, not that the fix changed the picture."
+  },
+  {
+   "family": "world-render",
+   "scenario": "East Ronfaure [S] night brazier fire glow halo (zone 81 f_ro g_li lt sheets, stored alpha 0xFF) at matched camera, Vana about 2:00",
+   "status": "different",
+   "bead": "kuluu-next-y6mp.3",
+   "evidence": "docs/world-render-palettized-listed-sheets-night-implement-3471-w116-20261220.json; build/implement-3471-w116/f p1..p8",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "implement-3471-w116 2026-12-20, local server slot 0 (synthetic), Kuluu debug build of main 933d36a33 (has f33905388). Same !pos, camera look-rot 128 pitch 0.15 distance 3, both clients. Mean of 8 pairs: near brazier flame halo p95 luma ratio Kuluu/ref 0.63 (71.5 vs 113.0), mean 0.90, area above luma 100 0.031 vs 0.060; far torch mean 0.84, area above luma 100 0.106 vs 0.182. Kuluu glow is smaller and dimmer. The lt sheets are stored 0xFF, so the f33905388 decode does not explain it; cause not isolated (flame sheet not identified)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Riverne - Site #B01 (zone 29) night sky, weather sunshine, Vana 0:23: star points over the sky (d_ba weat fine/suny star/sta1, stored 0xFF)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.97",
+   "evidence": "docs/world-render-palettized-listed-sheets-night-implement-3471-w116-20261220.json; build/implement-3471-w116/f z29b_{ref,kuluu}.png and _sky3x",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "implement-3471-w116 2026-12-20: reference shows scattered star points across the upper sky, Kuluu shows none at the same camera and time (Vana 0:23), although Kuluu logs the star dome spawned and visible (night 1.0). sta1 is stored 0xFF, so the f33905388 alpha decode is not the cause. Same symptom as the Selbina row owned by kuluu-next-fk50.97."
   }
  ]
 }

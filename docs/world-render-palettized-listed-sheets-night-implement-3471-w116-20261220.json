@@ -1,0 +1,23 @@
+{
+  "bead": "kuluu-next-y6mp.3",
+  "actor": "implement-3471-w116",
+  "date": "2026-12-20",
+  "kuluu_build": "debug build of main 933d36a33 (has f33905388)",
+  "offline_findings": {
+    "west_ronfaure_brazier_sheets": "zone 100 f_ro effe fire/fir0-fir3 and mode/ligh/g_li/ligh,lanp have no stored alpha above 0x80 (only f_ro/effe/flag/ro_h and weat sheets sit at exactly 0x80). The matched West Ronfaure frames therefore do not cover the stored alpha above 0x7F clause.",
+    "listed_sheets_with_alpha_above_0x7f": ["zone 81 f_ro mode/ligh/g_li/lt and effe/ligh/g_li/lt, effe/ligh/a_li/lt (all 16384 texels 0xFF)", "zone 81 weat fine/suny comt (8192 texels 0xFF)", "zone 29 d_ba weat fine/suny star/sta1 (all 0xFF)"],
+    "ui_and_moon": "UI DATs 13, 39542, 39551, 39560 hold 0 palettized textures (all flag 0xa1 DXT). Moon sheets are DXT3 0xA1. The MODULATE2X change in ui_element_atlas therefore touches no shipped UI or moon texture; no UI or moon row needs a re-check."
+  },
+  "star_sky_riverne_b01": {
+    "scenario": "Riverne - Site #B01 (zone 29), !setweather 1, Vana 0:23, !pos 0 0 0 29, camera look-rot 0 (reference pitch 0.175 reached, Kuluu chase pitch -0.173 clamp)",
+    "frames": "build/implement-3471-w116/f/z29b_{ref,kuluu}.png and z29b_{ref,kuluu}_sky3x.png (outside Git)",
+    "result": "reference draws scattered star points over the whole upper sky; Kuluu draws none. Kuluu logs 'zone star dome spawned file_id=129/130' and 'zone stars visibility night=1.0 visible=true', so the dome exists and is visible. sta1 is stored 0xFF, so its alpha is the same before and after f33905388: the missing stars are not the palettized alpha decode. Owner: kuluu-next-fk50.97 (same symptom at Selbina)."
+  },
+  "east_ronfaure_s_brazier": {
+    "scenario": "East Ronfaure [S] (zone 81) !pos 315.98 -30.49 -115.97, Vana about 2:00, camera look-rot 128 pitch 0.15 distance 3 (reference motionlog standoff 3.0, closed loop pitch 0.156; Kuluu readback pitch -0.150 yaw 1.5708 distance 3.0)",
+    "frames": "build/implement-3471-w116/f/p1..p8_{ref,kuluu}.png, p4_halo.png (3x crop, ref left, Kuluu right)",
+    "near_brazier_roi_1130_50_1280_230": {"ref": {"mean_luma": 41.01, "p95": 112.98, "rgb": [49.1, 37.5, 37.6], "frac_gt_60": 0.112, "frac_gt_100": 0.060}, "kuluu": {"mean_luma": 36.94, "p95": 71.45, "rgb": [42.5, 33.9, 37.8], "frac_gt_60": 0.072, "frac_gt_100": 0.031}, "ratio_mean": 0.90, "ratio_p95": 0.63},
+    "far_torch_roi_240_290_350_390": {"ref": {"mean_luma": 61.11, "p95": 165.5, "frac_gt_100": 0.182}, "kuluu": {"mean_luma": 51.49, "p95": 164.8, "frac_gt_100": 0.106}, "ratio_mean": 0.84},
+    "result": "reference brazier flame glow is larger and brighter orange (halo area above luma 100 about 1.7 to 1.9 times Kuluu); Kuluu glow is smaller and dimmer. Cause not isolated: no pre-fix control and the draw was not matched to the lt sheet."
+  }
+}
