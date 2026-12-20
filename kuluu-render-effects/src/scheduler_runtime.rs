@@ -2657,6 +2657,25 @@ fn ext_scheduler_tries_owned_first(motion: Option<ExtSchedulerMotion>) -> bool {
     !matches!(motion, Some(ExtSchedulerMotion::Event(_)))
 }
 
+/// The routine lookup for a SCHEDULOR cue. The routine is in the actor's own tree first. A
+/// player-class actor 1 that lacks the key falls back to the global Scheduler tree
+/// (`FFXiMain.dll` 30261102_0, player routine start 0x100CEE40; other actors, 0x10084C30, do not;
+/// docs/home-point-bind-effect-research-20261202.md).
+#[cfg(not(target_arch = "wasm32"))]
+fn cutscene_motion_lookup<'a>(
+    own: Option<&'a HashMap<ffxi_dat::datid::DatId, Scheduler>>,
+    player_global: Option<&'a [Scheduler]>,
+) -> RoutineLookup<'a> {
+    let mut lookup = RoutineLookup::new();
+    if let Some(own) = own {
+        lookup = lookup.with_actor(own);
+    }
+    if let Some(global) = player_global {
+        lookup = lookup.with_dat(global);
+    }
+    lookup
+}
+
 // Cutscene motion cues (research/XiEvents/OpCodes/0x002C.md, 0x0045.md, 0x005B.md):
 // the event script's actor choreography. 0x2C names a routine in the actor's own model DAT,
 // so it plays straight off the render component; 0x45 (non-fade) and 0x5B/0x66 name a
@@ -2672,6 +2691,7 @@ pub fn dispatch_cutscene_motion(
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     mut cache: ResMut<ActionDatCache>,
+    global: Option<Res<GlobalEffectDir>>,
     mut q_scheds: Query<&mut ActiveSchedulers>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
@@ -2709,12 +2729,20 @@ pub fn dispatch_cutscene_motion(
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
                 };
-                let Some(routines) = actor_render_routines(actor_entity, &q_children, &q_render)
-                else {
+                let own = actor_render_routines(actor_entity, &q_children, &q_render);
+                let player_class = table
+                    .get(actor_id)
+                    .is_some_and(|r| r.entity.kind == kuluu_snapshot::EntityKind::Pc);
+                if own.is_none() && !player_class {
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
-                };
-                let lookup = RoutineLookup::new().with_actor(routines);
+                }
+                let lookup = cutscene_motion_lookup(
+                    own,
+                    player_class
+                        .then(|| global.as_deref().map(|g| g.schedulers.as_slice()))
+                        .flatten(),
+                );
                 let Some(mut active) = ActiveScheduler::from_routine(&lookup, &key) else {
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",
@@ -6426,8 +6454,10 @@ mod tests {
         );
     }
 
-    // 0x5F StopRoutine drops the named entry and only that one (xim EffectRoutineInstance.kt:
-    // 910-915 stops each matching sequence on the same actor).
+    // 0x5F StopRoutine drops the named entry on its own actor and only that one. The static
+    // reading (handler 0x10059B95, walker 0x10056EB0) predicted a stop on every actor, but the
+    // paired trial in docs/party-scheduler-timing-paired-observations-20261202.json case a shows
+    // a second actor's same routine outliving the first actor's stop in both clients.
     #[test]
     fn stop_routine_stage_removes_only_the_named_entry() {
         let mut app = App::new();
@@ -6458,6 +6488,35 @@ mod tests {
             scheds.routines[0].name, *b"ini1",
             "the stopper survives its own stage"
         );
+    }
+
+    // A player-class SCHEDULOR (0x100CEE40) falls back to the global Scheduler tree when the
+    // key is not in the player's own routines; the own tree wins a tie.
+    #[test]
+    fn cutscene_motion_lookup_falls_back_to_global_for_player() {
+        let own_sched = make_scheduler(*b"bind", vec![]);
+        let mut own = HashMap::new();
+        own.insert(ffxi_dat::datid::DatId::from_name(b"bind"), own_sched);
+        let global = vec![
+            make_scheduler(*b"wash", vec![]),
+            make_scheduler(
+                *b"bind",
+                vec![stage(1, StageKind::StopRoutine, 0x5F, *b"x000")],
+            ),
+        ];
+        let npc = cutscene_motion_lookup(Some(&own), None);
+        assert!(
+            npc.get(b"wash").is_none(),
+            "a non-player actor has no fallback"
+        );
+        let player = cutscene_motion_lookup(Some(&own), Some(&global));
+        assert!(player.get(b"wash").is_some(), "player falls back to global");
+        assert!(
+            player.get(b"bind").unwrap().stages.is_empty(),
+            "own tree wins a tie"
+        );
+        let bare = cutscene_motion_lookup(None, Some(&global));
+        assert!(bare.get(b"wash").is_some());
     }
 
     // The Amaranth (model 2825) starts `lop1` as a loop from `efon`. Its death `kil1` opens with a
