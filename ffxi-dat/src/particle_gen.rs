@@ -347,6 +347,12 @@ const RENDER_STATE_LIGHTING: u16 = 0x0001;
 // `drawPriorityOffset`), and the depth key plus 400 under 0x0800 (`lowPriorityDraw`), which is
 // tested last and so wins over the constant key.
 const RENDER_STATE_PINNED_DRAW: u16 = 0x0040;
+// The key a low-priority element adds to its depth key.
+const LOW_PRIORITY_KEY_STEP: f32 = 400.0;
+// The billboard-word bits that together select the flipped ordering key, and the smallest
+// sort offset magnitude that takes it.
+const BILLBOARD_FLIPPED_ORDER_KEY: u16 = 0x000C;
+const FLIPPED_ORDER_KEY_MIN_OFFSET: f32 = 0.03;
 const RENDER_STATE_LOW_PRIORITY_DRAW: u16 = 0x0800;
 // CMoElem.cpp CMoElem::PrepDX — `field_10C & 0x1000`, a billboard-word bit, turns
 // D3DRS_ZWRITEENABLE on for the element.
@@ -684,6 +690,30 @@ pub struct ParticleRateTrack {
     pub qualified: bool,
 }
 
+/// The sec3 0x5A updater payload: a base scale, a key threshold and a slope (five f32).
+/// FFXiMain.dll 30261102_0 element update, opcode 0x5A case (VA 0x1004AF16): read from
+/// generators grw1 (ROM9/2/98.DAT) and ggg1 (ROM9/2/95.DAT) and checked live against
+/// `reference_particle_census` (kuluu-next-w7r7.96).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct OrderKeyScale {
+    pub base: [f32; 3],
+    pub threshold: f32,
+    pub slope: f32,
+}
+
+impl OrderKeyScale {
+    /// The element scale for ordering key `key`: the base while the key is at or below the
+    /// threshold, then the base plus `slope` for each unit above it, on every axis.
+    pub fn scale(&self, key: f32) -> [f32; 3] {
+        let over = key - self.threshold;
+        if over <= 0.0 {
+            self.base
+        } else {
+            self.base.map(|b| b + over * self.slope)
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct ParticleGeneratorDef {
     pub frames_per_emission: f32,
@@ -866,6 +896,11 @@ pub struct ParticleGeneratorDef {
     pub projection_bias: Option<[f32; 2]>,
     // CMoElem.cpp CMoElem::PrepDX — D3DRS_ZWRITEENABLE for the element.
     pub depth_write: bool,
+    /// Set = the ordering key takes its flipped form (see [`Self::order_key`]): the billboard
+    /// word holds both 0x0004 and 0x0008.
+    pub flipped_order_key: bool,
+    /// sec3 0x5A: each frame the element scale follows the element's ordering key.
+    pub order_key_scale: Option<OrderKeyScale>,
 
     // Per-particle keyframe tracks referenced by DAT-id (resolved against the action's 0x19 chunks).
     // sec2 0x21/0x22/0x23 KeyFrameValueSetup: a keyframe track on the element's position
@@ -1535,6 +1570,7 @@ const SEC3_OPCODE_DAMPENING_FACTOR: u8 = 0x44;
 const SEC3_OPCODE_CHILD_GENERATOR_BILLBOARD: u8 = 0x46;
 const SEC3_OPCODE_CAMERA_SHAKE_UPDATER: u8 = 0x5F;
 const SEC3_OPCODE_SCREEN_FLASH: u8 = 0x60;
+const SEC3_OPCODE_ORDER_KEY_SCALE: u8 = 0x5A;
 const SEC4_OFFSET: usize = 0x7C;
 const SEC4_OPCODE_RELIFE: u8 = 0x05;
 const SEC4_OPCODE_EMIT_CHILD: u8 = 0x01;
@@ -1685,6 +1721,8 @@ pub(crate) struct GeneratorSections {
     pub(crate) velocity_dampener_curve: KeyFrameCurve,
     pub(crate) dampening_factor_applier: bool,
     pub(crate) velocity_dampener: Option<[f32; 2]>,
+    pub(crate) flipped_order_key: bool,
+    pub(crate) order_key_scale: Option<OrderKeyScale>,
     pub(crate) velocity_rotator: Option<[f32; 3]>,
     pub(crate) velocity_rotation_updater: bool,
     pub(crate) weather_weighted: bool,
@@ -1715,6 +1753,24 @@ pub(crate) struct GeneratorSections {
 }
 
 impl ParticleGeneratorDef {
+    /// The element's ordering-table key with the element `view_depth` yalms in front of the
+    /// camera. The key starts from `sort_offset` and grows with depth. A pinned element keeps
+    /// the offset alone, and a low-priority element adds 400 even when pinned. FFXiMain.dll
+    /// 30261102_0 element draw, VA 0x100450CF..0x10045170 (kuluu-next-fk50.152 notes).
+    pub fn order_key(&self, view_depth: f32) -> f32 {
+        let offset = self.sort_offset;
+        match self.draw_priority {
+            DrawPriority::Low => offset + view_depth + LOW_PRIORITY_KEY_STEP,
+            DrawPriority::Pinned => offset,
+            DrawPriority::Depth
+                if self.flipped_order_key && offset.abs() > FLIPPED_ORDER_KEY_MIN_OFFSET =>
+            {
+                1.0 - offset + view_depth
+            }
+            DrawPriority::Depth => offset + view_depth,
+        }
+    }
+
     /// Parses a generator that links a mesh. Zone, weather and celestial consumers use this
     /// form: it declines the resource-less ring (0x24) and null (0x57) kinds, which only a
     /// routine stage starts ([`Self::parse_detailed`] claims them).
@@ -1900,6 +1956,8 @@ impl ParticleGeneratorDef {
             velocity_dampener_curve: s.velocity_dampener_curve,
             dampening_factor_applier: s.dampening_factor_applier,
             velocity_dampener: s.velocity_dampener,
+            flipped_order_key: s.flipped_order_key,
+            order_key_scale: s.order_key_scale,
             velocity_rotator: s.velocity_rotator,
             velocity_rotation_updater: s.velocity_rotation_updater,
             weather_weighted: s.weather_weighted,
@@ -2051,6 +2109,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut fog_enabled = true;
     let mut lit = false;
     let mut draw_priority = DrawPriority::Depth;
+    let mut flipped_order_key = false;
     let mut sort_offset = 0.0;
     let mut projection_bias = None;
     let mut depth_write = false;
@@ -2134,6 +2193,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     DrawPriority::Depth
                 };
                 depth_write = bb & BILLBOARD_DEPTH_WRITE != 0;
+                flipped_order_key = bb & BILLBOARD_FLIPPED_ORDER_KEY == BILLBOARD_FLIPPED_ORDER_KEY;
                 follow_camera = bb & BILLBOARD_FOLLOW_CAMERA != 0;
                 element_projection = bb & BILLBOARD_ELEMENT_PROJECTION
                     == BILLBOARD_ELEMENT_PROJECTION
@@ -2749,6 +2809,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut point_list_updater = false;
     let mut rumble_falloff = None;
     let mut screen_flash = None;
+    let mut order_key_scale = None;
     let mut draw_distance_near = None;
     let mut draw_distance_far = None;
     let mut velocity_dampener = None;
@@ -3002,6 +3063,17 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 }
                 SEC3_OPCODE_SCREEN_FLASH if payload + SCREEN_FLASH_PAYLOAD_LEN <= body.len() => {
                     screen_flash = Some(ScreenFlash::read(&body[payload..]));
+                }
+                SEC3_OPCODE_ORDER_KEY_SCALE if payload + 20 <= body.len() => {
+                    order_key_scale = Some(OrderKeyScale {
+                        base: [
+                            f32_le(body, payload),
+                            f32_le(body, payload + 4),
+                            f32_le(body, payload + 8),
+                        ],
+                        threshold: f32_le(body, payload + 12),
+                        slope: f32_le(body, payload + 16),
+                    });
                 }
                 _ => decoded = false,
             }
@@ -3305,6 +3377,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             velocity_dampener_curve,
             dampening_factor_applier,
             velocity_dampener,
+            flipped_order_key,
+            order_key_scale,
             velocity_rotator,
             velocity_rotation_updater,
             weather_weighted,
@@ -7902,6 +7976,72 @@ mod tests {
         };
         assert_eq!(def.max_life_frames, -32748.0);
         assert_eq!(def.life_variance_frames, 0);
+    }
+
+    // The warp-crystal washes of models 2826 and 2823 (kuluu-next-w7r7.96): a 20-yalm quad at
+    // init scale 1 that the sec3 0x5A updater draws at 0.2 and 0.08 near the camera. The far
+    // reading is the reference's ggg1 scale 0.1339 with the element about 25 yalms away.
+    #[test]
+    fn real_dat_warp_crystal_washes_scale_from_the_order_key() {
+        let Some(grw1) = find_particle_generator("ROM9/2/98.DAT", b"grw1") else {
+            return;
+        };
+        assert_eq!(grw1.init_scale, [1.0; 3]);
+        assert_eq!(grw1.sort_offset, -2.0);
+        let k = grw1.order_key_scale.expect("grw1 carries sec3 0x5A");
+        assert!((k.base[0] - 0.2).abs() < 1e-6 && k.base[0] == k.base[2]);
+        assert_eq!(k.threshold, 5.0);
+        assert!((k.slope - 0.003).abs() < 1e-6);
+        let near = k.scale(grw1.order_key(4.0));
+        assert!(near.iter().all(|s| (s - 0.2).abs() < 1e-6), "{near:?}");
+
+        let Some(ggg1) = find_particle_generator("ROM9/2/95.DAT", b"ggg1") else {
+            return;
+        };
+        let k = ggg1.order_key_scale.expect("ggg1 carries sec3 0x5A");
+        let near = k.scale(ggg1.order_key(4.0));
+        assert!(near.iter().all(|s| (s - 0.08).abs() < 1e-6), "{near:?}");
+        let far = k.scale(ggg1.order_key(24.95))[0];
+        assert!((far - 0.1339).abs() < 1e-3, "{far}");
+    }
+
+    // The ordering key by draw priority: depth adds the offset, pinned keeps it, low priority
+    // adds 400, and the flipped form needs an offset above 0.03.
+    #[test]
+    fn order_key_follows_the_draw_priority() {
+        let mut def = ParticleGeneratorDef {
+            sort_offset: -2.0,
+            ..Default::default()
+        };
+        assert_eq!(def.order_key(10.0), 8.0);
+        def.flipped_order_key = true;
+        assert_eq!(def.order_key(10.0), 13.0);
+        def.sort_offset = 0.02;
+        assert_eq!(def.order_key(10.0), 10.02);
+        def.draw_priority = DrawPriority::Pinned;
+        assert_eq!(def.order_key(10.0), 0.02);
+        def.draw_priority = DrawPriority::Low;
+        assert_eq!(def.order_key(10.0), 410.02);
+    }
+
+    #[test]
+    fn sec3_0x5a_parses_base_threshold_and_slope() {
+        let def = parse_with_updaters(
+            &setup_with_link(LinkedDataKind::STATIC_MESH),
+            &op(
+                0x5A,
+                6,
+                &[0.08f32, 0.09, 0.1, 5.0, 0.003]
+                    .map(f32::to_le_bytes)
+                    .concat(),
+            ),
+        );
+        let k = def.order_key_scale.unwrap();
+        assert_eq!(k.base, [0.08, 0.09, 0.1]);
+        assert_eq!((k.threshold, k.slope), (5.0, 0.003));
+        assert_eq!(k.scale(5.0), k.base);
+        let grown = k.scale(15.0);
+        assert!((grown[0] - 0.11).abs() < 1e-6 && (grown[2] - 0.13).abs() < 1e-6);
     }
 
     #[test]
