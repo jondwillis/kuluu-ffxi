@@ -1746,12 +1746,11 @@
   {
    "family": "combat",
    "identity": "november",
-   "evidence": "docs/motion-trace-paired-observations-20261204-w22.json | local lock server slot 2 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu HEAD 6ca51eb2, survey-a0a0-w22 2026-12-04",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w22.json | local lock server slot 2 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu HEAD 6ca51eb2, survey-a0a0-w22 2026-12-04 | Kuluu: docs/npc-turn-routine-kuluu-check-implement-3471-w80-20261220.json",
    "scenario": "Motion stage clip mode and loop count: injected NPC walk clip on direction change (wlk0 second half, loop limit 1)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1wdz",
-   "reason_class": "needs-fix",
-   "reason": "Reference plays wlk0 with clip_mode second_half and loop limit 1 on each dir change; Kuluu plays idl0 only."
+   "notes": "Kuluu plays wlk0 loop limit 1 on each turn: 0>64 second half, 64>0 first half, 0>192 first half, 192>0 second half, 0>32 none (frame spans in the Kuluu check doc); duration 0.41-0.5 s against the reference 0.445 s."
   },
   {
    "family": "combat",
@@ -1803,12 +1802,11 @@
   {
    "family": "combat",
    "identity": "november",
-   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04 | Kuluu: docs/npc-turn-routine-kuluu-check-implement-3471-w80-20261220.json",
    "scenario": "Motion stage turn clips: 90 degree heading change on an injected NPC starts @tl0 (first half) or @tr0 (second half), loop limit 1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1wdz",
-   "reason_class": "needs-fix",
-   "reason": "Reference starts wlk0 with loop limit 1 on each 90 degree 0x00E heading change (second_half, first_half, first_half, then one read as whole) and Kuluu plays idl0 only (0 wlk0 starts in 4 turns)."
+   "notes": "Kuluu plays wlk0 loop limit 1 on each turn: 0>64 second half, 64>0 first half, 0>192 first half, 192>0 second half, 0>32 none (frame spans in the Kuluu check doc); duration 0.41-0.5 s against the reference 0.445 s."
   },
   {
    "family": "combat",
