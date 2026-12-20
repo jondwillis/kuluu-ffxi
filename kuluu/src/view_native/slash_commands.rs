@@ -322,9 +322,9 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
     Command {
         names: &["alliancecmd", "acmd"],
         set: CommandSet::Retail,
-        usage: "",
-        summary: "alliance command (no-argument form only)",
-        handler: bare_party_word,
+        usage: "add <name>",
+        summary: "invite a party leader into an alliance",
+        handler: parse_alliance_command,
     },
     Command {
         names: &["autogroup", "ag"],
@@ -339,6 +339,24 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
         usage: "",
         summary: "recruit command (no-argument form only)",
         handler: bare_party_word,
+    },
+    Command {
+        names: &["nominate", "propose"],
+        set: CommandSet::Retail,
+        usage: "[question and choices]",
+        summary: "open a poll, or close the active one",
+        handler: |c| {
+            SlashOutcome::Command(AgentCommand::PartyPollPropose {
+                text: c.rest.trim().to_owned(),
+            })
+        },
+    },
+    Command {
+        names: &["vote"],
+        set: CommandSet::Retail,
+        usage: "<choice>",
+        summary: "vote in the active poll",
+        handler: parse_vote_command,
     },
     Command {
         names: &["partyrequestcmd", "prcmd"],
@@ -357,6 +375,34 @@ fn bare_party_word(c: &SlashCtx) -> SlashOutcome {
         SILENT
     } else {
         unsupported(c)
+    }
+}
+
+/// `/acmd add <name>` sends the alliance invite (c2s 0x06E, kind 5). The
+/// bare form is silent. Other operations are unobserved: they stay
+/// unsupported and send nothing (kuluu-next-1yjl.12).
+fn parse_alliance_command(c: &SlashCtx) -> SlashOutcome {
+    let mut args = c.rest.split_whitespace();
+    match (args.next(), args.next(), args.next()) {
+        (Some(op), Some(name), None) if op.eq_ignore_ascii_case("add") => {
+            SlashOutcome::Command(AgentCommand::AllianceInvite { name: name.into() })
+        }
+        _ => bare_party_word(c),
+    }
+}
+
+/// `/vote` sends one request with the choice (0 when bare); the server
+/// answers. A literal `?` is a local command error on the reference.
+fn parse_vote_command(c: &SlashCtx) -> SlashOutcome {
+    match c.rest.trim() {
+        "" => SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 0 }),
+        "?" => SlashOutcome::Feedback(CommandFeedback::CommandError {
+            echo: c.line.to_owned(),
+        }),
+        word => match word.parse::<u8>() {
+            Ok(choice @ 1..=8) => SlashOutcome::Command(AgentCommand::PartyPollVote { choice }),
+            _ => unsupported(c),
+        },
     }
 }
 
@@ -4485,6 +4531,51 @@ pub(crate) mod tests {
                 SlashOutcome::Feedback(CommandFeedback::Silent)
             ));
         }
+    }
+
+    #[test]
+    fn alliance_add_sends_the_invite_and_other_forms_stay_unsupported() {
+        assert!(matches!(
+            parse_slash_t("/acmd add Other", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::AllianceInvite { name }) if name == "Other"
+        ));
+        assert!(matches!(
+            parse_slash_t("/alliancecmd ADD Other", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::AllianceInvite { .. })
+        ));
+        for input in ["/acmd breakup", "/acmd add", "/acmd add A B"] {
+            assert!(matches!(
+                parse_slash_t(input, &[], origin(), None, None),
+                SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
+            ));
+        }
+    }
+
+    #[test]
+    fn poll_commands_send_requests_and_vote_question_mark_is_local() {
+        for input in ["/nominate", "/propose"] {
+            assert!(matches!(
+                parse_slash_t(input, &[], origin(), None, None),
+                SlashOutcome::Command(AgentCommand::PartyPollPropose { text }) if text.is_empty()
+            ));
+        }
+        assert!(matches!(
+            parse_slash_t("/nominate \"Pick one\" Red Blue", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyPollPropose { text })
+                if text == "\"Pick one\" Red Blue"
+        ));
+        assert!(matches!(
+            parse_slash_t("/vote", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 0 })
+        ));
+        assert!(matches!(
+            parse_slash_t("/vote 2", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 2 })
+        ));
+        assert!(matches!(
+            parse_slash_t("/vote ?", &[], origin(), None, None),
+            SlashOutcome::Feedback(CommandFeedback::CommandError { echo }) if echo == "/vote ?"
+        ));
     }
 
     #[test]
