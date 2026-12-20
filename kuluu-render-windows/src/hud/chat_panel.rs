@@ -1413,7 +1413,10 @@ pub(crate) fn line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Str
 }
 
 fn unstamped_line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(String, Color)> {
-    let base = palette.map_or_else(|| channel_color(l.channel), |p| p.color(l.channel));
+    let base = lit_over_log(
+        l.channel,
+        palette.map_or_else(|| channel_color(l.channel), |p| p.color(l.channel)),
+    );
     if l.spans.is_empty() {
         let formatted = format_chat_line(l.channel, &l.sender, &l.text);
         if formatted.trim().is_empty() {
@@ -1506,6 +1509,35 @@ pub fn segment_chat_line(line: &str, base: Color) -> Vec<(String, Color)> {
         out.push((String::new(), base));
     }
     out
+}
+
+/// Median colour of the reference log window under its glyphs, measured over
+/// the outdoor scene (implement-3471-w93, Bead kuluu-next-0x8c.20).
+const REFERENCE_LOG_BACKDROP: [u8; 3] = [40, 39, 53];
+
+/// The colour the reference draws a Font Colors channel's glyph core in. The
+/// reference adds the glyph to the log background under it, so a core pixel is
+/// the channel colour plus the backdrop, clamped per channel. Other channels
+/// hold colours measured as drawn, so they pass through unchanged.
+///
+/// The simpler form of the two options: Bevy UI text has no additive blend, and
+/// Kuluu's own panel is darker than the reference's, so one resolved colour
+/// stands in for the blend.
+fn lit_over_log(channel: ChatChannel, color: Color) -> Color {
+    use ChatChannel::*;
+    if !matches!(
+        channel,
+        Say | Shout | Tell | Party | Linkshell | Linkshell2 | AssistJ | AssistE | Yell | Unity
+    ) {
+        return color;
+    }
+    let c = color.to_srgba();
+    let lit = |v: f32, bg: u8| ((v * 255.0).round() as u16 + u16::from(bg)).min(255) as u8;
+    Color::srgb_u8(
+        lit(c.red, REFERENCE_LOG_BACKDROP[0]),
+        lit(c.green, REFERENCE_LOG_BACKDROP[1]),
+        lit(c.blue, REFERENCE_LOG_BACKDROP[2]),
+    )
 }
 
 pub fn channel_color(c: ChatChannel) -> Color {
@@ -2290,6 +2322,40 @@ mod plugin_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn core(channel: ChatChannel) -> [u8; 3] {
+        let l = ChatLine {
+            channel,
+            sender: String::new(),
+            text: "x".into(),
+            ..Default::default()
+        };
+        let c = unstamped_line_runs(&l, None)[0].1.to_srgba();
+        [c.red, c.green, c.blue].map(|v| (v * 255.0).round() as u8)
+    }
+
+    #[test]
+    fn font_colour_channels_draw_their_core_over_the_reference_log_backdrop() {
+        // Brightest interior pixels measured in the reference (w93).
+        let table = [
+            (ChatChannel::Say, [255, 255, 255]),
+            (ChatChannel::Tell, [255, 169, 255]),
+            (ChatChannel::Party, [108, 255, 255]),
+            // w93 read B 255; the fitted rule gives 192 + 53 = 245.
+            (ChatChannel::Linkshell, [199, 255, 245]),
+            (ChatChannel::Shout, [255, 199, 181]),
+            (ChatChannel::Yell, [255, 167, 149]),
+        ];
+        for (channel, want) in table {
+            let got = core(channel);
+            for i in 0..3 {
+                assert!(
+                    got[i].abs_diff(want[i]) <= 5,
+                    "{channel:?} {got:?} {want:?}"
+                );
+            }
+        }
+    }
 
     #[test]
     fn party_invitation_line_draws_cream_white() {
@@ -3675,7 +3741,8 @@ mod tests {
         };
         let runs = unstamped_line_runs(&line, None);
         assert_eq!(runs[0].0, "{Daisy} ");
-        assert!(runs.iter().all(|(_, c)| *c == UNITY_TEXT_COLOR));
+        let want = lit_over_log(ChatChannel::Unity, UNITY_TEXT_COLOR);
+        assert!(runs.iter().all(|(_, c)| *c == want));
     }
 
     #[test]
