@@ -3232,6 +3232,11 @@ pub const JOB_RUN_DIM: u8 = 242;
 /// (docs/mog-house-visitor-signal-observations-20261215.json).
 pub const CHOICE_RUN_UNAVAILABLE: u8 = 243;
 
+/// The colour code of a key-item name inside a choice row. The session sets it
+/// for a row that substitutes a key item; the reference draws the name in the
+/// pale violet of its key-item log runs.
+pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
+
 impl MogHouseMenuLevel {
     pub const ALL: [Self; 17] = [
         Self::Root,
