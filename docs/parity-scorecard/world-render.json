@@ -4740,13 +4740,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family hound: Poison Breath (mobskill 466) body and purple cloud",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "needs": [
     "kuluu-next-w7r7.10"
    ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w168.json; frames build/survey-131d-w168 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w168 2026-12-06",
-   "reason": "Dense capture: reference shows the hound and a large purple cloud from about 4.8 s; Kuluu loses the hound after about 1.2 s and shows no cloud in the dense leg. Owned by kuluu-next-w7r7.10."
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w168.json; frames build/survey-131d-w168 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w168 2026-12-06; implement-e757-w9 2026-12-20 paired re-trial, main 3309eece3 build, local slot 0, synmob 364 zone 117 (frames build/implement-e757-w9/z, git-ignored)",
+   "reason": "Paired 2026-12-20: m:useMobAbility(466) on a synmob hound (model 364): both clients show the hound with 'readies Poison Breath', then a dark purple cloud with a red core and orange sparks on the player at the same step (Kuluu adds a drifting smoke puff one frame later). Death by setHP(0): both lay the hound on its side, then remove the body and plate between 10 and 15 s. Earlier dense-leg difference (hound lost at 1.2 s, no cloud) no longer reproduces."
   },
   {
    "family": "world-render",
