@@ -160,6 +160,10 @@ const MSG_USES_ABILITY_ON: u16 = 119;
 const MSG_USES_ABILITY: [u16; 3] = [100, 101, 116];
 /// "<caster> uses <skill>. No effect on <target>."
 const MSG_NO_EFFECT: u16 = 189;
+/// "No effect on <target>.", as a GM `!addeffect` of a held effect prints it.
+/// The reference logs it as mode 59 on the player and 69 on another
+/// (docs/config-client-local-paired-observations-20261201.json).
+const MSG_TARGET_NO_EFFECT: u16 = 283;
 /// "<target>'s <skill> skill rises 0.N points."
 const MSG_SKILL_RISES: u16 = 38;
 /// "<target>'s <skill> skill reaches level N."
@@ -359,7 +363,7 @@ pub(super) fn battle_log_mode(
         return None;
     }
     let on_self = target == self_id;
-    if message_num == MSG_NO_EFFECT {
+    if message_num == MSG_NO_EFFECT || message_num == MSG_TARGET_NO_EFFECT {
         return Some(if on_self {
             SELF_RESIST_MODE
         } else if party.contains(target) {
@@ -1189,6 +1193,14 @@ mod tests {
         assert_eq!(
             mode(MSG_NO_EFFECT, MOB, ME, ActorKinds::default()),
             Some(59)
+        );
+        assert_eq!(
+            mode(MSG_TARGET_NO_EFFECT, ME, ME, ActorKinds::default()),
+            Some(59)
+        );
+        assert_eq!(
+            mode(MSG_TARGET_NO_EFFECT, ALLY, ALLY, ActorKinds::default()),
+            Some(69)
         );
         assert_eq!(
             mode(MSG_NO_EFFECT, MOB, FRIEND, ActorKinds::default()),

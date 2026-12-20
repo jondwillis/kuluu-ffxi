@@ -259,6 +259,27 @@ fn left_and_right_switch_the_log_window_and_keep_the_row() {
 }
 
 #[test]
+fn the_chat_colour_list_shows_eleven_rows_and_scrolls_after_the_tenth_step() {
+    let values = ConfigFieldValues::default();
+    let list = ConfigListId::FontColors(RowGroup::Chat);
+    let mut cursors = ConfigListCursors::default();
+    press(&mut cursors, list, &values, &[PageKey::Down; 10]);
+    assert_eq!(
+        (cursors.colors.row, cursors.colors.top),
+        (10, 0),
+        "the 11th row is still in view"
+    );
+    press(&mut cursors, list, &values, &[PageKey::Down]);
+    assert_eq!((cursors.colors.row, cursors.colors.top), (11, 1));
+    press(&mut cursors, list, &values, &[PageKey::Down; 5]);
+    assert_eq!(
+        (cursors.colors.row, cursors.colors.top),
+        (12, 2),
+        "the last view runs Party to Yell"
+    );
+}
+
+#[test]
 fn the_rgb_editor_applies_on_ok_and_restores_on_cancel() {
     let values = ConfigFieldValues::default();
     let list = ConfigListId::FontColors(RowGroup::Chat);
@@ -266,7 +287,7 @@ fn the_rgb_editor_applies_on_ok_and_restores_on_cancel() {
     press(&mut cursors, list, &values, &[PageKey::Down; 12]);
     assert_eq!(
         (cursors.colors.row, cursors.colors.top),
-        (12, 3),
+        (12, 2),
         "Yell scrolls in"
     );
     cursors.press(list, &values, PageKey::Confirm);
