@@ -1,0 +1,11 @@
+{
+ "bead": "kuluu-next-fk50.124",
+ "actor": "implement-3471-w72",
+ "recorded": "2026-12-20",
+ "label": "shared trial server, Abyssea - Tahrongi (45), real Manananggal 16961938 staged with !spawnmob, pinned with NO_MOVE and setUnkillable, setPos (-18,44.46,-678); player Shadenative (charid 8) at (-24,44.46,-678); Kuluu-only against the stored reference half (not LSB-produced behaviour)",
+ "identity": "target/debug/kuluu built from main 4fa7209ce (no change), baseline profile, --timing --fps-cap 60, key-drive 63713, burst capture 30 fps",
+ "method": "setUnkillable(false), NO_DESPAWN 0, setHP 0 sent 3 s into a 29 s burst capture (870 frames, max gap 59 ms, burst verdict FAIL on the 50 ms gap limit only). Death start read from the first frame-to-frame body change at 3.3 s of capture; fade and removal read from the body-crop difference against the last frame.",
+ "result": "Kuluu body falls and lies flat for about 15 s, fades from 18.7 to 19.5 s of capture (about 15.4 s to 16.2 s after death start) and is gone. No half-disc at any time. The stored reference half (build/survey-67d9-p130/qutrub/death/ref, 16 s) shows the same collapsed purple body and the corpse gone by about 18 s; the two removal times differ by about 2 s, inside the 1.5 to 2.2 s window set by docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json for matched rows.",
+ "score": "matched",
+ "restore": "Shadenative restored by UPDATE to zone 31 prevzone 7 rot 127 pos (12.527,0.348,-539.602) as dumped before the run (build/implement-3471-w72/before-chars.tsv)"
+}
