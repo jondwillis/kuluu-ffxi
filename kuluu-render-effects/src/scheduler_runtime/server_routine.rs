@@ -73,6 +73,33 @@ fn server_routine_source(
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+/// The lookup an s2c 0x038 routine compiles against. The key resolves in the searched set
+/// (`searched`, then system DAT 0). Its sub-routine calls resolve as for any routine, in the actor's
+/// whole routine table (`all`): Galka `gur1` calls `sdam` and `vdam`, which sit in the face
+/// DAT and in no file the key search reaches.
+fn server_routine_lookup<'a>(
+    key: &[u8; 4],
+    searched: Option<&'a HashMap<ffxi_dat::datid::DatId, Scheduler>>,
+    all: Option<&'a HashMap<ffxi_dat::datid::DatId, Scheduler>>,
+    global: &'a [Scheduler],
+) -> RoutineLookup<'a> {
+    let key_id = ffxi_dat::datid::DatId::from_name(key);
+    let key_searched = searched.is_some_and(|r| r.contains_key(&key_id));
+    let mut lookup = RoutineLookup::new();
+    // A key found only in system DAT 0 must not resolve to a routine of the unsearched files.
+    if !key_searched {
+        lookup = lookup.with_dat(global);
+    }
+    for tier in [searched, all].into_iter().flatten() {
+        lookup = lookup.with_actor(tier);
+    }
+    if key_searched {
+        lookup = lookup.with_dat(global);
+    }
+    lookup
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 /// The effect DAT file id an s2c 0x03A packet of `kind` and `n` (fileNum) loads. `None`
 /// drops the packet: a type above 12 (the reference's limit), or type 7, which names no DAT (it looks up a routine
 /// in the caster's own model; Kuluu does not implement it).
@@ -259,13 +286,12 @@ pub fn dispatch_server_actor_routines(
         });
         match source {
             ServerRoutineSource::ActorOrGlobal => {
-                let mut lookup = RoutineLookup::new();
-                if let Some(r) = actor_routines {
-                    lookup = lookup.with_actor(r);
-                }
-                if let Some(g) = global.as_ref() {
-                    lookup = lookup.with_dat(&g.schedulers);
-                }
+                let lookup = server_routine_lookup(
+                    &key,
+                    actor_routines,
+                    actor_render_routines(actor_entity, &q_children, &q_render),
+                    global.as_ref().map_or(&[][..], |g| &g.schedulers[..]),
+                );
                 let Some(active) = ActiveScheduler::without_action_request(&lookup, &key) else {
                     continue;
                 };
@@ -567,6 +593,22 @@ mod server_routine_tests {
         );
         assert_eq!(source(None, b"glob"), ServerRoutineSource::ActorOrGlobal);
         assert_eq!(source(Some(&own), b"kan1"), ServerRoutineSource::Missing);
+    }
+
+    /// Galka `gur1` calls `sdam` and `vdam` from the face DAT. The key search reaches the skeleton
+    /// file only, but the calls resolve in the whole routine table, so they reach the compiled routine.
+    #[test]
+    fn s2c_038_sub_routines_resolve_beyond_the_searched_files() {
+        let searched = routines(&[b"gur1"]);
+        let all = routines(&[b"gur1", b"sdam", b"vdam", b"atb0"]);
+        let g = global(&[b"glob"]);
+        let lookup = server_routine_lookup(b"gur1", Some(&searched), Some(&all), &g);
+        assert!(lookup.get(b"sdam").is_some() && lookup.get(b"vdam").is_some());
+        assert!(lookup.get(b"gur1").is_some());
+        // A key that only system DAT 0 holds does not resolve to the unsearched file's routine.
+        let both = global(&[b"atb0"]);
+        let lookup = server_routine_lookup(b"atb0", Some(&searched), Some(&all), &both);
+        assert!(std::ptr::eq(lookup.get(b"atb0").unwrap(), &both[0]));
     }
 
     #[test]
