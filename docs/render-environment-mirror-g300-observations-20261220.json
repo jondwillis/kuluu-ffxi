@@ -1,0 +1,71 @@
+{
+  "title": "Game object render-environment mirror [0x10457AAC]+0x2FC..+0x318: writers, fields and consumers",
+  "beads": [
+    "kuluu-next-f6s0.18.96",
+    "kuluu-next-f6s0.18.89"
+  ],
+  "recorded_by": "implement-3471-w22",
+  "date": "2026-12-20",
+  "label": "Static trace of reference pin 4cb22de (generated/all, November FFXiMain image, read as evidence only) and game 30261102_0 DAT reads. Live values from the implement-3471-w20 probe (zone 31 !cs 15, baseline profile, logs clog.txt and clog2.txt in that worker's build directory).",
+  "object": "G = [0x10457AAC], the game object. Each field below has a one-line setter that loads G itself; no getter of these fields has a direct caller.",
+  "fields": [
+    {
+      "offset": "0x2FC",
+      "width": "f32 world units",
+      "meaning": "terrain fog start mirror (weather record offset 64)",
+      "setter": "0x10014E60",
+      "readers": "none found"
+    },
+    {
+      "offset": "0x300",
+      "width": "f32 world units",
+      "meaning": "terrain fog end mirror (weather record offset 60)",
+      "setter": "0x10014E80",
+      "readers": "none found: getter 0x10014E90 has no caller and no G-relative load of +0x300 exists outside the setter pair"
+    },
+    {
+      "offset": "0x304",
+      "width": "D3DCOLOR 0x00RRGGBB",
+      "meaning": "terrain fog colour mirror (weather record offsets 56..58)",
+      "setter": "0x10014E00 (R, G, B as separate arguments, low byte of each)",
+      "writer_note": "The zone-environment apply 0x1018C5E0 passes the raw bytes. The environment bind 0x10189690 passes trunc(byte x 255.0) (constant 0x1032AA20 = 255.0), so the setter keeps the low byte: 0xFF gives 0x01, which is the 0x00010101 read in scene 134.",
+      "readers": "none found: getter 0x10014E50 has no caller"
+    },
+    {
+      "offset": "0x308",
+      "width": "D3DCOLOR 0x80RRGGBB",
+      "meaning": "frame clear colour (weather record offsets 76..78, or the sky gradient colour when record byte 94 is above 2)",
+      "setter": "0x10014D90 / 0x10014DB0 (alpha forced to 0x80)",
+      "writers": "0x1018C5E0 (environment apply; 0x808080 with no record), sky passes 0x1003D9A0 and 0x1003DB60 (every frame while the sky is drawn)",
+      "readers": "frame clear 0x1000A390 (flags 3 = TARGET|ZBUFFER, z 1.0, stencil 0) at 0x1001162B, 0x100117BE, 0x10011B0E and 0x10011B55"
+    },
+    {
+      "offset": "0x314",
+      "width": "f32",
+      "meaning": "weather record offset 84 mirror",
+      "setter": "0x10014EB0, written by 0x10189690"
+    },
+    {
+      "offset": "0x318",
+      "width": "f32",
+      "meaning": "weather record offset 80 mirror (depth of the pass gated by record byte 92)",
+      "setter": "0x10014ED0, written by 0x10189690"
+    }
+  ],
+  "writers": {
+    "0x1018C5E0": "Environment apply. Copies the record into the global keyframe at 0x1065DC10 (0x1018BD30), writes +0x308, +0x304, +0x300 and +0x2FC from it, then calls 0x10189690 on each environment object. With no record it writes 0x80/0x80/0x80 colours and 128.0 for both distances. Callers: 0x1018CC70 (scene or zone resource change: first 0x2F record of the new resource, skipped when G byte +9 is non-zero) and scheduler stage 0x7E (0x10058469: the 0x2F record named by the stage's id word, record body at resource +0x30).",
+    "0x10189690": "Environment object bind (record null means the global keyframe 0x1065DC10). Writes +0x304 (byte x 255 wrap), +0x300, +0x2FC, +0x314 and +0x318.",
+    "scheduler_stage_0x7E": "Jump table 0x1005DC1C index 0x7C (opcode minus 2). Selects a named weather record. Kuluu has no handler (ffxi-dat/src/scheduler.rs, kuluu-render-effects/src/scheduler_runtime.rs). No DAT that cs 15 loads holds a 0x7E stage."
+  },
+  "zone31_cs15": {
+    "source": "Scene DAT ROM3/0/33 (scene 134) holds weat/fine, suny, mist and clod records keyed 0000, 0300, 0600, 1800, 2100. 0300..2100: indoors bit 1, fog colour FFFFFF, fog 0..104, clear colour FFFFFF, far 110, entity fog FFFFFF 0..104, byte 94 = 10, sky gradient FFFFFF, 80FFFF, FF80FF, FFFF80 repeated. 0000 uses C8D1C0 for fog and clear.",
+    "live": "From the scene 134 change to the next change (33.4 to 84.6 s in clog2; the white flashes at 14.5..18.3 s and 85.5..87 s in clog) the block holds +0x300 = 104.0, +0x304 = 0x00010101, +0x308 = 0x80FFFFFF, +0x318 = 0.0. Before: 1000.0, 0x00473C36, 0x80366DE0. After: 534.7, 0x00D7AA9F, 0x80000000.",
+    "frames": "The block is constant over the whole interval. Reference frames q02, q05 and q08 in that interval draw the hall under the white haze. Frames q03, q04, q06 and q07 draw only the actors (player nameplate visible) on a uniform white background (luma 248..253), with no floor under the actors. So the block supplies the white background and the white fog, but it does not select the white-void shots."
+  },
+  "kuluu": {
+    "clear_colour": "kuluu-render-gfx/src/weather.rs zone_clear_color: background_color (record 76..78) indoors. Scene 134 gives white, the same as +0x308.",
+    "fog": "kuluu-render-gfx/src/weather.rs apply_zone_weather and zone_distance_fog: 0..104 white for scene 134 (implement-ad37-w27 drawlog check, docs/weather-record-ambient-drawlog-observations-20261216.json).",
+    "mirror_0x300_0x304": "No counterpart needed: no reader. The byte x 255 wrap at +0x304 is not observable."
+  },
+  "open": "Why the reference draws no terrain in the white-void shots of cs 15 (camera and actor placement, or terrain chunk culling). Follow-up Bead under kuluu-next-f6s0.18."
+}
