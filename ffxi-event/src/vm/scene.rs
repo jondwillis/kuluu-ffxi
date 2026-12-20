@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use ffxi_dat::event_dat::{EventBlock, EventDat, ZONE_PLAYER_ACTOR};
 
-use crate::cue::{EventActorFlag, EventCue};
+use crate::cue::{EventActorFlag, EventCue, FourCc};
 use crate::opcode_meta::OP_REQRESET;
 
 use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT_UNITS_PER_SEC};
@@ -801,6 +801,7 @@ impl EventVm {
         let mut after = None;
         let mut surfaced = None;
         let mut root_message_ack = false;
+        let mut pass_action_starts: Vec<(ActorLookup, FourCc)> = Vec::new();
         loop {
             let next = scheduler.lock().unwrap().next_actor(after);
             let Some(next) = next else { break };
@@ -823,10 +824,18 @@ impl EventVm {
                 }
                 TaskBody::Vm(vm) => {
                     vm.action_holds = self.action_holds.clone();
+                    vm.pending_action_holds = self.pending_action_holds.clone();
+                    vm.sibling_action_starts = self
+                        .pending_action_starts
+                        .iter()
+                        .chain(&pass_action_starts)
+                        .cloned()
+                        .collect();
                     vm.move_holds = self.move_holds.clone();
                     vm.step_elapsed = elapsed;
                     let from = vm.exec_pointer;
                     let result = vm.step();
+                    pass_action_starts.extend(vm.pending_action_starts.iter().cloned());
                     tracing::trace!(
                         target: "event_trace",
                         actor = key.actor,
