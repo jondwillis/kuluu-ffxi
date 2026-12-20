@@ -104,11 +104,11 @@
   {
    "family": "chat",
    "scenario": "Chat log wrap, indent and line count during events",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.94",
    "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/chat-cf72-w9/ (c2b-*, binary 285bcb34) vs reference artifacts/chat-cf72-w6/ref-ev2-*.png and ref-ev2-times.json (Home Point message, zone 230). Owning Bead kuluu-next-zdd.43 closed.",
    "reason_class": "needs-fix",
-   "reason": "No continuation indent, the held two lines during the open event and the fade timing (two lines to +5.2 s, one to +10.2 s, hidden +11.2 s against 4.5, 9.5 and 10.5 s at 1 s capture resolution) match. Still different: Kuluu wraps one word later (after teleport to, text ends at x 1126 against 1092 of 1280). Tracked by kuluu-next-zdd.94. Home Point menu placement is tracked by kuluu-next-yxn4.55.",
+   "reason": "No continuation indent, the held two lines during the open event and the fade timing (two lines to +5.2 s, one to +10.2 s, hidden +11.2 s against 4.5, 9.5 and 10.5 s at 1 s capture resolution) match. Still different: Kuluu wraps one word later (after teleport to, text ends at x 1126 against 1092 of 1280). Tracked by kuluu-next-zdd.94. Home Point menu placement is tracked by kuluu-next-yxn4.55. Paired re-trial 2026-12-20 (implement-e757-w120, build 7dc715118, local server, 1280x720 reference and Kuluu minimal-ui): Home Point message, zone 230, both clients break after 'use a home point to' and wrap 'teleport to other home points.'; Kuluu first line ends near x 1030 against 1092 (7.8 vs 8.3 px glyph cell, font presentation, within tolerance). Frames build/implement-e757-w120/pp/c_ref_c.png and d_kuluu_c.png (git-ignored).",
    "identity": "november"
   },
   {
