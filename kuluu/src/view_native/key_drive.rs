@@ -45,12 +45,13 @@
 //!   {"query":"effect_draws"} list live effect elements: id, class (screen-copy or particle), screen rect, age
 //!   {"query":"sun_screen"} read the sun's screen position (physical pixels), direction and altitude from state
 //!   {"query":"model_draws"} list actors with meshes, how many are in the main view's visible list, and the
-//!     Character Models Displayed and Clipping Plane settings
+//!     Character Models Displayed and Clipping Plane settings, each nameplate's visibility and each dead mob's
+//!     despawn phase
 //!   {"query":"transport_pose"} list transport entities (kind 0x3E): id, index, name, rendered pose pos and yaw, host_s
 //!   {"query":"fog_range"} read the fog start and end applied per draw class (landscape per zone and area, entity), with the terrain lights
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
 //!   {"query":"unity_info"} read the Unity Information page: rows with values, setting orb and cursor
-//!   {"query":"entities"} read the snapshot entity table: id, name, model, pos and animation byte
+//!   {"query":"entities"} read the snapshot entity table: id, name, model, pos, animation byte and status
 //!   {"query":"chat_log","since":N,"limit":N} read chat lines as seq, retail log mode and text
 //!   {"query":"config"} read the current value of every Config option by name
 //!   {"query":"recasts"} read spell and ability recast timers (id, remaining seconds) from the published scene
