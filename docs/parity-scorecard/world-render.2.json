@@ -5133,11 +5133,11 @@
    "family": "world-render",
    "bead": "kuluu-next-45l.7",
    "identity": "november",
-   "scenario": "North San d'Oria lamp glass brightness when lit at 18:20 Vana: Kuluu 95th percentile 0.73 of the reference",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w334-20261208.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile sha 27c2a69e, survey-131d-w334 2026-12-08",
-   "reason": "Glass 95th percentile luma 86 to 109 in Kuluu against 87 to 150 in the reference; Kuluu lights only the centre pane. Part of the gap is the frame exposure offset (kuluu-next-fk50.131, 0.8 to 0.9); the rest is the lit-glass look."
+   "scenario": "North San d'Oria lamp glass brightness when lit at 18:20 Vana (all panes lit; Kuluu glass p95 0.94 to 1.04 of the reference)",
+   "status": "matched",
+   "reason_class": null,
+   "evidence": "build/implement-3471-w110/f/a_kuluu.png, b_kuluu.png, c_kuluu.png vs stored reference half docs/lock-bundle-8nbt-paired-observations-survey-131d-w334-20261208.json (glass p95 150 at 18:21, ref 4cb22de1 baseline game 30261102_0)",
+   "reason": "implement-3471-w110 2026-12-20, local slot 1, Kuluu main ee8ca5199 debug build, Surveynat !pos 152.1 -0.2 -12.9 231, camera pitch 0.15 look-rot 72 (readback -0.20), HUD 18:25, weather 1. Three frames: glass p95 luma 141, 156, 154 (stored box) against stored reference 150; mean 74 to 79 against 87 (0.85 to 0.91). All panes draw lit, not the centre pane only. The earlier gap was closed by lamp glass work (kuluu-next-fk50.98, kuluu-next-45l.7 dawn re-trial)."
   },
   {
    "family": "world-render",
