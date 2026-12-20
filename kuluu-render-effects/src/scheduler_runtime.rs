@@ -440,6 +440,23 @@ impl ActionDatCache {
         self.tasks.insert(file_id, task);
     }
 
+    /// Queues `routine` of `file_id` on the tracked actor `actor_id`, with the DAT's own
+    /// duration. A model that carries its routines in its own file, such as a ferry, starts
+    /// the particles and sounds of its sequence this way.
+    pub fn start_file_routine(&mut self, file_id: u32, actor_id: u32, routine: [u8; 4]) {
+        self.defer(
+            file_id,
+            PendingActionDispatch::Routine {
+                actor_id,
+                target_id: actor_id,
+                routine,
+                duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
+                cutscene_actor: None,
+                fit_motion: false,
+            },
+        );
+    }
+
     fn defer(&mut self, file_id: u32, dispatch: PendingActionDispatch) {
         self.request(file_id);
         if let PendingActionDispatch::TpcRoutine { b: Some(b), .. } = &dispatch {
@@ -10051,6 +10068,20 @@ mod tests {
             cache.lru.get_and_promote(FILE_ID).is_none(),
             "a parse from the previous root must not survive the swap"
         );
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_file_routine_request_defers_the_named_routine_on_the_actor() {
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut cache = ActionDatCache::default();
+        cache.start_file_routine(31_000, 0x0100_0001, *b"seq1");
+        assert!(matches!(
+            cache.pending.as_slice(),
+            [(31_000, PendingActionDispatch::Routine { actor_id: 0x0100_0001, routine, .. })]
+                if routine == b"seq1"
+        ));
+        assert!(cache.tasks.contains_key(&31_000));
     }
 
     /// `adopt_action_dat_root` and `poll_action_main_dll` only reach a real client through
