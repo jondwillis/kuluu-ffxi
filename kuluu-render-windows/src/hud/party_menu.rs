@@ -18,6 +18,8 @@ pub use kuluu_render_ui::menu_nav::{PartyIntent, PartyMemberPick, PartyPickActio
 /// Seek Party) and autogroup (raised by Autogroup).
 const SEEK_FLAG: u32 = 0x0000_0001;
 const AUTO_PARTY_FLAG: u32 = 0x0000_8000;
+/// Request acceptance mode (Party > Request).
+const REQUEST_FLAG: u32 = 0x2000_0000;
 
 /// Keeps an open Party submenu consistent with the party table.
 pub struct PartyMenuPlugin;
@@ -61,6 +63,10 @@ fn project_party_config_flags(
     }
     if dynamic.party_auto_party != auto_party {
         dynamic.party_auto_party = auto_party;
+    }
+    let request = word & REQUEST_FLAG != 0;
+    if dynamic.party_request != request {
+        dynamic.party_request = request;
     }
 }
 
@@ -166,7 +172,7 @@ pub trait PartyRoleRows: Sized {
     /// The label a row draws with the server's seek and autogroup bits. On a
     /// solo player the Seek Party row reads "Play Solo" while seek is raised,
     /// and the Autogroup row reads "Play Solo" while autogroup is raised.
-    fn label(self, index: usize, seek: bool, auto_party: bool) -> &'static str;
+    fn label(self, index: usize, seek: bool, auto_party: bool, request: bool) -> &'static str;
 }
 
 impl PartyRoleRows for PartyRole {
@@ -192,7 +198,14 @@ impl PartyRoleRows for PartyRole {
         self.rows().get(index)
     }
 
-    fn label(self, index: usize, seek: bool, auto_party: bool) -> &'static str {
+    fn label(self, index: usize, seek: bool, auto_party: bool, request: bool) -> &'static str {
+        if request
+            && self
+                .row(index)
+                .is_some_and(|row| row.intent == PartyIntent::Request)
+        {
+            return STOP_REQUEST_LABEL;
+        }
         match self {
             Self::Solo => solo_label(index, seek, auto_party),
             _ => self.labels().get(index).copied().unwrap_or(""),
@@ -268,7 +281,12 @@ const MEMBER_LIST: PartyRow = PartyRow {
     intent: PartyIntent::MemberList,
     ..row("Member List", "View party member details.")
 };
-const REQUEST: PartyRow = row("Request", "Enter request acceptance mode.");
+/// The Request row while request acceptance mode is on.
+const STOP_REQUEST_LABEL: &str = "Stop Request";
+const REQUEST: PartyRow = PartyRow {
+    intent: PartyIntent::Request,
+    ..row("Request", "Enter request acceptance mode.")
+};
 const VIEW_REQUEST: PartyRow = row(
     "View Request",
     "Display players currently requesting to join.",
@@ -755,16 +773,27 @@ mod tests {
     #[test]
     fn solo_seek_and_autogroup_labels_follow_the_config_word() {
         let role = PartyRole::Solo;
-        assert_eq!(role.label(0, false, false), "Seek Party");
-        assert_eq!(role.label(4, false, false), "Autogroup");
-        assert_eq!(role.label(0, true, false), "Play Solo");
-        assert_eq!(role.label(4, true, false), "Autogroup");
-        assert_eq!(role.label(0, false, true), "Seek Party");
-        assert_eq!(role.label(4, false, true), "Play Solo");
-        assert_eq!(role.label(0, true, true), "Play Solo");
-        assert_eq!(role.label(4, true, true), "Play Solo");
-        assert_eq!(role.label(1, true, true), "Find Member");
-        assert_eq!(role.label(6, true, true), "Alarm Type");
+        assert_eq!(role.label(0, false, false, false), "Seek Party");
+        assert_eq!(role.label(4, false, false, false), "Autogroup");
+        assert_eq!(role.label(0, true, false, false), "Play Solo");
+        assert_eq!(role.label(4, true, false, false), "Autogroup");
+        assert_eq!(role.label(0, false, true, false), "Seek Party");
+        assert_eq!(role.label(4, false, true, false), "Play Solo");
+        assert_eq!(role.label(0, true, true, false), "Play Solo");
+        assert_eq!(role.label(4, true, true, false), "Play Solo");
+        let request_row = (0..role.rows().len())
+            .find(|&i| role.row(i).unwrap().intent == PartyIntent::Request)
+            .expect("the Request row has its intent");
+        assert_eq!(role.label(request_row, false, false, false), "Request");
+        assert_eq!(role.label(request_row, false, false, true), "Stop Request");
+        for other in [PartyRole::Member, PartyRole::Leader, PartyRole::LeaderAlone] {
+            let row = (0..other.rows().len())
+                .find(|&i| other.row(i).unwrap().intent == PartyIntent::Request)
+                .expect("every role has a Request row");
+            assert_eq!(other.label(row, false, false, true), "Stop Request");
+        }
+        assert_eq!(role.label(1, true, true, false), "Find Member");
+        assert_eq!(role.label(6, true, true, false), "Alarm Type");
         assert_eq!(role.row(0).unwrap().intent, PartyIntent::SeekParty);
         assert_eq!(role.row(4).unwrap().intent, PartyIntent::AutoGroup);
     }

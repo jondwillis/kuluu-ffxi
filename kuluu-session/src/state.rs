@@ -4539,6 +4539,12 @@ pub enum AgentCommand {
         name: String,
     },
 
+    /// Ask a party leader to let you join (`/partyrequestcmd add <name>`,
+    /// c2s 0x11C kind 0). The name resolves like [`AgentCommand::PartyInvite`].
+    PartyRequest {
+        name: String,
+    },
+
     /// Answer the pending party invitation (c2s 0x074): `/join` or `/decline`.
     PartyRespond {
         accept: bool,
@@ -4930,6 +4936,8 @@ pub enum ConfigFlag {
     /// Raised while the player accepts automatic party formation (Autogroup).
     AutoParty,
     Mentor,
+    /// Raised while the player accepts party requests (Party > Request).
+    Request,
     /// Raised while `/displayhead` hides the headgear.
     HideHeadgear,
 }
@@ -4942,6 +4950,7 @@ impl ConfigFlag {
             ConfigFlag::Anonymous => 0x0000_0004,
             ConfigFlag::NoAutoTarget => 0x0000_4000,
             ConfigFlag::AutoParty => 0x0000_8000,
+            ConfigFlag::Request => 0x2000_0000,
             ConfigFlag::Mentor => 0x0200_0000,
             ConfigFlag::HideHeadgear => 0x0800_0000,
         }

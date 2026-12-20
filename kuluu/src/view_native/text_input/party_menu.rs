@@ -149,6 +149,14 @@ fn apply_party_request(
                 change: FlagChange::Toggle,
             });
         }
+        // The reference sent the same config-flag packet with bit 0x20000000
+        // (docs/party-request-packets-20261220.json).
+        PartyIntent::Request => {
+            let _ = send(AgentCommand::SetConfigFlag {
+                flag: ConfigFlag::Request,
+                change: FlagChange::Toggle,
+            });
+        }
     }
 }
 
@@ -516,6 +524,7 @@ mod tests {
         for (intent, flag) in [
             (PartyIntent::SeekParty, ConfigFlag::Seek),
             (PartyIntent::AutoGroup, ConfigFlag::AutoParty),
+            (PartyIntent::Request, ConfigFlag::Request),
         ] {
             let (tx, mut rx) = tokio::sync::mpsc::channel(4);
             let mut app = App::new();
