@@ -4122,11 +4122,10 @@
    "family": "npc",
    "identity": "november",
    "scenario": "Zone 31 !cs 15 scene 134 (Bahamut's hall): haze brightness and door tracery glow",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.89",
-   "evidence": "docs/monarch-linn-cs15-scene-134-lighting-20261216.json; docs/monarch-linn-cs15-scene-134-load-origin-20261216.json; Kuluu build/implement-ad37-w20/cap p09-p11 vs artifacts/zone31-cs15-scene-w16/cap p07-p09_ref (Kuluu-only check, implement-ad37 2026-12-16); docs/weather-record-ambient-drawlog-observations-20261216.json",
-   "reason": "Kuluu draws the scene 134 hall haze dimmer and the door tracery without its white glow. Lighting inputs (clock, weather records, terrain ambient 0x004F4B38, material, lights, fog) match in both clients (docs/weather-record-ambient-drawlog-observations-20261216.json); the w25 ambient-scale cause is refuted. Candidate: the reference's 8 screen-copy quad pairs after the actors, which Kuluu lacks."
+   "evidence": "docs/monarch-linn-cs15-scene-134-lighting-20261216.json; docs/monarch-linn-cs15-scene-134-load-origin-20261216.json; Kuluu build/implement-ad37-w20/cap p09-p11 vs artifacts/zone31-cs15-scene-w16/cap p07-p09_ref (Kuluu-only check, implement-ad37 2026-12-16); docs/weather-record-ambient-drawlog-observations-20261216.json | Kuluu 622c26381 (5052d0703) implement-3471-w82 run3/run4: hall median luma at 'We are alive!' +12..+20 s 130/144/150/149/157 vs reference 114-160 (w78 draw-log runs build/implement-3471-w78/run1..5; w71 frames); door tracery white in both",
+   "notes": "Reference brightness and tracery glow come from the gef2 g101 camera-space additive wash (w78); Kuluu draws it since 5052d0703."
   },
   {
    "family": "npc",
