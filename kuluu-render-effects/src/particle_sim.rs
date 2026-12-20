@@ -873,6 +873,9 @@ struct LiveGenerator {
     /// attach x view). One sync behind like `emit_culled`
     /// (research/xim ParticleGeneratorParser.kt SphericalPositionVarianceFull).
     cam_view: Quat,
+    /// The camera position and forward axis at the last sync, in Bevy world space. The sec3
+    /// 0x5A scale reads each element's depth along that axis; None before the first sync.
+    view_depth_axis: Option<(Vec3, Vec3)>,
     /// The mesh entity's world rotation — the actor root's for actor-local generators, whose
     /// local frame is the actor's FFXI frame; identity otherwise.
     actor_rot: Quat,
@@ -1167,6 +1170,7 @@ impl LiveGenerator {
             emit_rng: emit_seed(entity),
             elements_emitted: 0,
             cam_view: Quat::IDENTITY,
+            view_depth_axis: None,
             actor_rot: Quat::IDENTITY,
             frame_rot: Quat::IDENTITY,
             position_fit: Vec3::ONE,
@@ -5002,6 +5006,7 @@ pub fn sync_particle_meshes(
     if let Some(rings) = rings.as_mut() {
         rings.vertices.clear();
     }
+    let has_camera = !cam.is_empty();
     let cam_xf = cam.iter().next().map(|(xf, _)| *xf).unwrap_or_default();
     let frusta: Vec<&bevy::camera::primitives::Frustum> =
         cam.iter().filter_map(|(_, f)| f).collect();
@@ -5040,6 +5045,7 @@ pub fn sync_particle_meshes(
             cam_rot
         };
         g.entity_world = *entity_xf;
+        g.view_depth_axis = has_camera.then(|| (cam_pos, cam_rot * Vec3::NEG_Z));
         if g.actor_local {
             g.actor_rot = entity_xf.rotation();
         }
@@ -5195,6 +5201,8 @@ struct ParticleDraw {
     // The armed time-of-day z-scale track's value. It replaces the particle's z-scale wherever
     // the mesh keeps its depth axis (see `depth_scale`).
     tod_scale_z: Option<f32>,
+    // The sec3 0x5A z-scale, which replaces every other z-scale source.
+    order_scale_z: Option<f32>,
     // The life-progress z-scale track's value, seeded from the particle's spawn-time z-scale.
     track_scale_z: Option<f32>,
     // Stage 1's F argument (TEXTUREFACTOR): the generator colour after the time-of-day,
@@ -5213,6 +5221,14 @@ fn particle_progress(p: &Particle) -> f32 {
 fn particle_world(g: &LiveGenerator, p: &Particle) -> Vec3 {
     g.entity_world
         .transform_point(track_position(g, p, particle_progress(p)))
+}
+
+// How far in front of the camera the element sits, along the view axis. Zero before the first
+// sync, which keeps the ordering key at the sort offset.
+fn element_view_depth(g: &LiveGenerator, p: &Particle) -> f32 {
+    g.view_depth_axis.map_or(0.0, |(eye, forward)| {
+        (particle_world(g, p) - eye).dot(forward)
+    })
 }
 
 fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> ParticleDraw {
@@ -5249,6 +5265,12 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
         .map(|t| t.as_ref().map(|t| t.sample(clock.day_fraction)));
     let sx = tod_scale[0].unwrap_or(sx);
     let sy = tod_scale[1].unwrap_or(sy);
+    // sec3 0x5A replaces all three axes from the element's ordering key, after the tracks.
+    let order_scale = g
+        .def
+        .order_key_scale
+        .map(|k| k.scale(g.def.order_key(element_view_depth(g, p))));
+    let (sx, sy) = order_scale.map_or((sx, sy), |[x, y, _]| (x, y));
     // research/XIClient CMoElem.cpp VirtOt1: the element's draw colour is field_F8 (the 0x16
     // ColorSetup RGBA, CYyGenerator.cpp ElemGenerate) with alpha scaled by field_138 * field_134.
     // field_138 is set to 1.0 in ElemIdle and field_134 is initialised to 1.0 (CMoElem ctor)
@@ -5337,6 +5359,7 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
         scale: Vec2::new(sx, sy),
         scale_z: p.scale_z,
         tod_scale_z: tod_scale[2],
+        order_scale_z: order_scale.map(|[_, _, z]| z),
         track_scale_z: g
             .tracks
             .scale_z
@@ -5361,7 +5384,8 @@ fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
         || g.def.billboard == ParticleBillboard::Xz
         || g.def.mesh_kind == ParticleMeshKind::WeightedMesh
     {
-        draw.tod_scale_z
+        draw.order_scale_z
+            .or(draw.tod_scale_z)
             .or(draw.track_scale_z)
             .unwrap_or(draw.scale_z)
     } else {
@@ -5717,13 +5741,16 @@ fn movement_orientation(movement: Vec3) -> Quat {
 /// life-progress track, else the init z-scale carried through the x-axis growth.
 fn axial_depth_scale(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
     let [init_x, _, init_z] = g.def.init_scale;
-    draw.tod_scale_z.or(draw.track_scale_z).unwrap_or_else(|| {
-        if init_x > 0.0 {
-            draw.scale.x * init_z / init_x
-        } else {
-            init_z
-        }
-    })
+    draw.order_scale_z
+        .or(draw.tod_scale_z)
+        .or(draw.track_scale_z)
+        .unwrap_or_else(|| {
+            if init_x > 0.0 {
+                draw.scale.x * init_z / init_x
+            } else {
+                init_z
+            }
+        })
 }
 
 // How one element turns a mesh-local vector into its generator's frame: the orientation chain
@@ -6582,6 +6609,8 @@ mod tests {
             velocity_dampener_curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             dampening_factor_applier: false,
             velocity_dampener: None,
+            flipped_order_key: false,
+            order_key_scale: None,
             velocity_rotator: None,
             velocity_rotation_updater: false,
             weather_weighted: false,
@@ -6646,6 +6675,7 @@ mod tests {
             emit_rng: emit_seed(Entity::PLACEHOLDER),
             elements_emitted: 0,
             cam_view: Quat::IDENTITY,
+            view_depth_axis: None,
             actor_rot: Quat::IDENTITY,
             frame_rot: Quat::IDENTITY,
             position_fit: Vec3::ONE,
@@ -11545,6 +11575,37 @@ mod tests {
         assert!(
             dusk > dawn,
             "red channel must follow the day fraction: {dawn} -> {dusk}"
+        );
+    }
+
+    // sec3 0x5A replaces the element scale from its ordering key: grw1's wash (init scale 1,
+    // sort offset -2, [0.2, 0.2, 0.2, 5, 0.003]) draws at 0.2 near the camera and grows past
+    // a key of 5 (kuluu-next-fk50.152).
+    #[test]
+    fn order_key_scale_replaces_the_scale_by_camera_depth() {
+        let mut def = def(1.0, 1.0, 1);
+        def.sort_offset = -2.0;
+        def.order_key_scale = Some(ffxi_dat::particle_gen::OrderKeyScale {
+            base: [0.2; 3],
+            threshold: 5.0,
+            slope: 0.003,
+        });
+        let mut g = celestial(def);
+        let clock = CelestialClock::default();
+        let element = particle_world(&g, &g.particles[0]);
+        let at_depth = |g: &mut LiveGenerator, depth: f32| {
+            g.view_depth_axis = Some((element + Vec3::Z * depth, Vec3::NEG_Z));
+            let draw = particle_draw(g, &g.particles[0], &clock);
+            (draw.scale, draw.order_scale_z)
+        };
+        assert_eq!(at_depth(&mut g, 4.0), (Vec2::splat(0.2), Some(0.2)));
+        let (far, far_z) = at_depth(&mut g, 30.0);
+        assert!((far.x - 0.269).abs() < 1e-5 && far.x == far.y, "{far}");
+        assert_eq!(far_z, Some(far.x));
+        g.view_depth_axis = None;
+        assert_eq!(
+            particle_draw(&g, &g.particles[0], &clock).scale,
+            Vec2::splat(0.2)
         );
     }
 
