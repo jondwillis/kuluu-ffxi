@@ -20,6 +20,9 @@ had the wrong model, or showed no plate before the kill.
 
 Output: one JSON file (--out) with the run identity and one record per model; reruns skip models
 already recorded unless --redo.
+
+Player-race looks: `--races 1,2 --slot N [--gear WORDS]` seeds the zone's Synmob group with each race through
+`synthetic_provider.py local N synmob --race`, spawns it by a bare `!synmob` and judges it the same way.
 """
 import argparse
 import json
@@ -62,7 +65,10 @@ def colour_hidden(sample):
 
 
 def body_drawn(sample):
-    return sample['present'] and sample.get('phase') not in ('gone', 'disappeared') and not colour_hidden(sample)
+    """A body with no despawn phase, such as a player-race look, is gone once the server ended it and no mesh is inherited."""
+    ended_bare = sample.get('status') == STATUS_DISAPPEAR and sample.get('meshes_inherited') == 0
+    return (sample['present'] and sample.get('phase') not in ('gone', 'disappeared') and not colour_hidden(sample)
+            and not ended_bare)
 
 
 def plate_shown(sample):
@@ -255,21 +261,12 @@ def pre_samples(client, ids):
     return pre
 
 
-def run_batch(client, zone, models, window, interval, gap, particles=False):
-    """Spawn, kill and sample one batch; return one record per model."""
-    client.chat('!synmob off')
-    time.sleep(gap)
-    for model in models:
-        client.chat(f'!synmob {model}')
-        time.sleep(gap)
-    found = find_new_mobs(client, set(models), known=set())
-    records = {m: {'model': m, 'zone': zone} for m in models}
-    for model in models:
-        if model not in found:
-            records[model].update(verdict='void', why='no live Synmob entity with this model appeared')
-    ids = {mob: model for model, mob in found.items()}
-    if not ids:
-        return list(records.values())
+def kill_and_judge(client, ids, records, window, interval, gap, particles=False, expect=None):
+    """Kill each {mob id: record key}, sample the traces and update `records`.
+
+    `expect` maps a mob id to the model readback the entity must show; it defaults to the record key.
+    """
+    expect = expect or ids
     time.sleep(3.0)
     pre = pre_samples(client, ids)
     kills = {}
@@ -297,7 +294,7 @@ def run_batch(client, zone, models, window, interval, gap, particles=False):
         time.sleep(max(0.0, interval - (time.monotonic() - tick)))
     for mob, model in ids.items():
         result = judge(pre[mob], traces[mob])
-        if pre[mob].get('model') != model:
+        if pre[mob].get('model') != expect[mob]:
             result = {'verdict': 'void', 'why': f'model readback {pre[mob].get("model")!r}'}
         # The host clock of the kill, so a paired reference capture (capture_windows.py t_mono,
         # reference_packet_tap.py t) can be timed from the same setHP 0 line.
@@ -305,9 +302,72 @@ def run_batch(client, zone, models, window, interval, gap, particles=False):
         if particles:
             records[model]['effects'] = effects
             records[model]['effects_before_kill'] = baseline
+
+
+def run_batch(client, zone, models, window, interval, gap, particles=False):
+    """Spawn, kill and sample one batch; return one record per model."""
+    client.chat('!synmob off')
+    time.sleep(gap)
+    for model in models:
+        client.chat(f'!synmob {model}')
+        time.sleep(gap)
+    found = find_new_mobs(client, set(models), known=set())
+    records = {m: {'model': m, 'zone': zone} for m in models}
+    for model in models:
+        if model not in found:
+            records[model].update(verdict='void', why='no live Synmob entity with this model appeared')
+    ids = {mob: model for model, mob in found.items()}
+    if not ids:
+        return list(records.values())
+    kill_and_judge(client, ids, records, window, interval, gap, particles)
     client.chat('!synmob off')
     time.sleep(gap)
     return list(records.values())
+
+
+def find_race_mob(client, race, known, timeout=15.0):
+    """Wait for a live Synmob entity with a player-race look of `race`; return its id or None."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        dead = {d['id'] for d in client.query('model_draws').get('despawn') or []}
+        for entity in client.query('entities').get('entities', []):
+            model = entity.get('model')
+            if entity.get('name') == 'Synmob' and isinstance(model, dict) and model.get('race') == race \
+                    and entity['id'] not in dead | known and entity.get('status') != STATUS_DISAPPEAR:
+                return entity['id']
+        time.sleep(0.5)
+    return None
+
+
+def seed_race_command(slot, zone, race, gear=None):
+    """Return the synthetic_provider argv that seeds the zone's Synmob group with a player-race look."""
+    argv = [sys.executable, str(Path(__file__).with_name('synthetic_provider.py')), 'local', str(slot), 'synmob',
+            '--zone', str(zone), '--race', str(race), '--no-restart']
+    return argv + (['--gear', gear] if gear else [])
+
+
+def run_race(client, zone, label, race, slot, gear, window, interval, gap):
+    """Seed one race look, spawn it with a bare `!synmob`, kill and sample it; return one record."""
+    import subprocess
+    subprocess.run(seed_race_command(slot, zone, race, gear), check=True, capture_output=True)
+    client.chat('!synmob off')
+    time.sleep(gap)
+    client.chat('!synmob')
+    time.sleep(gap)
+    record = {'model': label, 'zone': zone, 'race': race, 'gear': gear}
+    mob = find_race_mob(client, race, known=set())
+    if mob is None:
+        record.update(verdict='void', why='no live Synmob entity with this race look appeared')
+        return record
+    kill_and_judge(client, {mob: label}, {label: record}, window, interval, gap, expect={mob: client_model(client, mob)})
+    client.chat('!synmob off')
+    time.sleep(gap)
+    return record
+
+
+def client_model(client, mob):
+    """The `model` field of an entity as the client reports it now."""
+    return next(e.get('model') for e in client.query('entities').get('entities', []) if e.get('id') == mob)
 
 
 def load_out(path):
@@ -321,7 +381,7 @@ def main(argv=None):
     parser.add_argument('--agent', default=os.environ.get('FFXI_AGENT_LISTEN'))
     parser.add_argument('--key-drive', default=os.environ.get('FFXI_KEY_DRIVE'))
     parser.add_argument('--zone', type=int, required=True, help='zone the Kuluu character stands in')
-    parser.add_argument('--models', required=True, help='comma separated model ids')
+    parser.add_argument('--models', default='', help='comma separated model ids')
     parser.add_argument('--batch', type=int, default=BATCH_LIMIT)
     parser.add_argument('--window', type=float, default=24.0, help='seconds sampled after the kill')
     parser.add_argument('--interval', type=float, default=0.5)
@@ -329,6 +389,9 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--identity', default='', help='executable and server identity for the record')
     parser.add_argument('--particles', action='store_true', help='also sample the live particle element count (use --batch 1)')
+    parser.add_argument('--races', help='comma separated player races 1..8 to seed with --slot and spawn by a bare !synmob; each race is one record keyed race<N>[+gear]')
+    parser.add_argument('--slot', type=int, help='local server slot, for --races')
+    parser.add_argument('--gear', help='slot words head..ranged for every --races look')
     parser.add_argument('--redo', action='store_true', help='rerun models already recorded')
     args = parser.parse_args(argv)
     if not (args.agent and args.key_drive):
@@ -340,6 +403,18 @@ def main(argv=None):
                    f'of the server end (status {STATUS_DISAPPEAR} or entity gone); body gone no later than the '
                    f'plate (+{BODY_AFTER_PLATE_SLACK} s); plate gone by {PLATE_DEADLINE} s after setHP 0')
     done = {(r['zone'], r['model']) for r in out['records'] if r.get('verdict') in ('pass', 'fail', 'body-only')}
+    if args.races:
+        if args.slot is None:
+            parser.error('--races needs --slot')
+        for race in (int(r) for r in args.races.split(',') if r):
+            label = f'race{race}' + ('+gear' if args.gear else '')
+            record = run_race(client, args.zone, label, race, args.slot, args.gear, args.window, args.interval, args.gap)
+            out['records'] = [r for r in out['records'] if (r['zone'], r['model']) != (args.zone, label)] + [record]
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps(out, indent=1) + '\n')
+            print(f"{label}:{record.get('verdict')}" + (f"({record.get('plate_end_s')}s)" if record.get('plate_end_s')
+                                                         else f"[{record.get('why')}]"), flush=True)
+        return 0
     models = [int(m) for m in args.models.split(',') if m]
     todo = [m for m in dict.fromkeys(models) if args.redo or (args.zone, m) not in done]
     batch = max(1, min(args.batch, BATCH_LIMIT))
