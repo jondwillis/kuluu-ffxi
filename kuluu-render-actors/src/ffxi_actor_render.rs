@@ -1982,6 +1982,10 @@ pub struct FfxiRenderActor {
     /// [`Self::corpse_hold`] as a dead one does. Cleared with the hold.
     routine_corpse: bool,
 
+    /// The actor is not a PC, so its stance can close the waist role of a routine's Motion stage
+    /// (see [`baseline_motion::waist_gated_selection`]). Set by the routine dispatcher.
+    routine_stance_gates_waist: bool,
+
     /// The server reports the actor dead but an action still plays, so the local death waits for
     /// the action to end (see [`actor_death_deferred`]). Set by the pose pass before selection.
     death_deferred: bool,
@@ -2503,6 +2507,12 @@ impl FfxiRenderActor {
         self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
         self.corpse_hold = Some(clip_id);
         self.routine_corpse = true;
+    }
+
+    /// Whether the actor's stance may close the waist role of routine Motion stages: true for
+    /// every actor kind but a PC, which keeps all three roles.
+    pub fn set_routine_stance_gates_waist(&mut self, gates: bool) {
+        self.routine_stance_gates_waist = gates;
     }
 
     /// Starts a Motion stage of a routine an event cue started. A loop count of 0 repeats the
@@ -3521,6 +3531,7 @@ pub fn make_render_actor(
         death_phase: actor_state::DeathPhase::Unobserved,
         corpse_hold: None,
         routine_corpse: false,
+        routine_stance_gates_waist: false,
         death_deferred: false,
         deferred_action_slot: None,
         dead_motion_by_mode: [None; 4],

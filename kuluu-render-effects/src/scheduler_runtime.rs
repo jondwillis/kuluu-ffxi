@@ -1566,6 +1566,7 @@ pub fn dispatch_motion_stages(
     q_assets: Query<&ActionAssets>,
     q_scheds: Query<&ActiveSchedulers>,
     global: Option<Res<GlobalEffectDir>>,
+    q_kind: Query<&kuluu_render_core::components::WorldEntity>,
     mut q_actors: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
 ) {
     for ev in events.read() {
@@ -1632,8 +1633,14 @@ pub fn dispatch_motion_stages(
         let Ok(children) = q_children.get(ev.actor) else {
             continue;
         };
+        // A non-PC actor with a non-zero spawn stance plays a routine's Motion stage without the
+        // waist role (docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json).
+        let stance_gates_waist = q_kind
+            .get(ev.actor)
+            .is_ok_and(|w| w.kind != kuluu_snapshot::EntityKind::Pc);
         for &child in children {
             if let Ok(mut actor) = q_actors.get_mut(child) {
+                actor.set_routine_stance_gates_waist(stance_gates_waist);
                 let motion = kuluu_render_actors::ffxi_actor_render::CompletionMotion {
                     local_clips,
                     duration_frames: stage.duration_u32() as f32,
