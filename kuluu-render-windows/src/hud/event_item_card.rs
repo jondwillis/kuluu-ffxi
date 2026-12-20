@@ -305,7 +305,7 @@ mod tests {
 
     #[test]
     fn the_card_fills_the_item_name_and_rows_from_the_dat() {
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
+        let Some(root) = ffxi_dat::archive::open_retail_test_install() else {
             return;
         };
         let mut app = app_with_card();
@@ -344,7 +344,7 @@ mod tests {
 
     #[test]
     fn the_charge_line_is_right_aligned_in_the_timer_colour() {
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
+        let Some(root) = ffxi_dat::archive::open_retail_test_install() else {
             return;
         };
         let mut app = app_with_card();
@@ -378,7 +378,7 @@ mod tests {
 
     #[test]
     fn the_furnishing_storage_line_is_right_aligned() {
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
+        let Some(root) = ffxi_dat::archive::open_retail_test_install() else {
             return;
         };
         let root = ItemDatRoot(Some(std::sync::Arc::new(root)));
