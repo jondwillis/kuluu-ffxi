@@ -741,7 +741,7 @@ pub fn apply_invis_flag_system(
     });
     let self_participant = event_pcs
         .as_deref()
-        .is_some_and(|hide| hide.self_participates());
+        .is_some_and(|hide| hide.self_participates(&table));
     for (bevy_entity, ent, orb_mat, sequence, aggroing, published) in &mut q_roots {
         let is_self = table.is_self(ent.id);
         let invis =
@@ -1956,6 +1956,13 @@ mod tests {
 
         app.insert_resource(EventOtherPcHide::with_mode(0));
         app.update();
+        assert_eq!(
+            decision(&app),
+            ActorVisibility::SelfTranslucent,
+            "event open, own actor not admitted"
+        );
+        app.insert_resource(EventOtherPcHide::with_mode(0).with_participant(3));
+        app.update();
         assert_eq!(decision(&app), ActorVisibility::SelfTranslucentNamed);
         assert!(!decision(&app).hides_nameplate() && decision(&app).translucent());
 
@@ -1963,7 +1970,7 @@ mod tests {
         app.update();
         assert_eq!(decision(&app), ActorVisibility::SelfTranslucent);
 
-        app.insert_resource(EventOtherPcHide::with_mode(0));
+        app.insert_resource(EventOtherPcHide::with_mode(0).with_participant(3));
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
