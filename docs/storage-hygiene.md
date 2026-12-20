@@ -50,6 +50,7 @@ The wrapper sets these values unless the environment already defines them:
 | `KACHE_AUTO_CLEAN_UNUSED_UNITS_DAYS`, `KACHE_AUTO_CLEAN_ORPHANED_TARGETS`, `KACHE_AUTO_CLEAN_IDLE_TARGETS_DAYS` | `0` | Target directories stay under this policy and the build leases. |
 | `KACHE_AUTO_RECOVER_TARGETS`, `KACHE_CLEAN_INCREMENTAL` | `false` | Same reason. |
 | `KACHE_SEPARATE_CHECK_TARGETS` | `0` | `check` and `clippy` keep the selected target directory. |
+| `KACHE_INCREMENTAL_CRATES` | `kuluu` | kuluu compiles incrementally from its first build in a target. Adaptive mode makes the second build a cold seed. A repeat compile took 7 to 21 s against 70 to 95 s. The state is about 1.1 GiB in `incremental.kache-auto`, under the 16 GiB incremental limit. A dev-profile kuluu unit then skips the artifact cache: it is not stored or restored. |
 
 kache starts a background daemon on first use. The daemon keeps the settings of the command that started it.
 After a settings change, run `KACHE_CACHE_DIR=<directory> kache daemon stop`; the next build starts a new one.
