@@ -20,6 +20,11 @@ opt-level = 3
 [profile.dev.package.ffxi-audio]
 opt-level = 3
 
+# The client crate compiles in about half the time at opt-level 0.
+# Render crates and dependencies keep their own levels, so the per-frame cost stays small.
+[profile.dev.package.kuluu]
+opt-level = 0
+
 [workspace.package]
 version = "0.8.0"
 edition = "2021"
