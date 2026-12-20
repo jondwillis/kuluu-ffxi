@@ -4674,7 +4674,7 @@ fn apply_event_follows_player_trade() {
     });
     assert_eq!(
         state.player_trade.last_close,
-        Some((party, TradeClose::Cancelled))
+        Some((party, TradeClose::Refused))
     );
     state.apply_event(&AgentEvent::TradeLeft);
     assert_eq!(
