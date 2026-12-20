@@ -19,9 +19,10 @@ const SAMPLE_HEIGHTS: [f32; 5] = [0.0, 0.5, 1.0, 1.5, 2.0];
 pub enum Candidates {
     /// NPCs, objects, mobs and gathering points: `/targetnpc`.
     NonPlayers,
-    /// [`Candidates::NonPlayers`] without gathering points: F8. In East Ronfaure the
-    /// reference F8 skipped a Logging Point 1.56 yalms ahead for a mob 25 yalms away,
-    /// while `/targetnpc` and Tab selected the point.
+    /// F8: a monster-only pass first, then [`Candidates::NonPlayers`] without
+    /// gathering points when no monster qualifies. In East Ronfaure the reference
+    /// took a mob 25 yalms away over a Logging Point 1.56 yalms ahead because of
+    /// the monster-first pass, while `/targetnpc` and Tab selected the point.
     F8,
     /// Every actor, PCs included: Enter with no target.
     Everyone,
@@ -49,23 +50,50 @@ pub fn nearest_target<F>(
 where
     F: Fn(Vec3) -> Option<Vec3>,
 {
+    let pick = |monsters_only: bool| {
+        nearest_matching(entities, viewer, &project, |e| match candidates {
+            Candidates::Everyone => true,
+            Candidates::Players => e.kind == EntityKind::Pc,
+            Candidates::NonPlayers => e.kind != EntityKind::Pc,
+            Candidates::F8 => {
+                let kind_ok = if monsters_only {
+                    e.kind == EntityKind::Mob
+                } else {
+                    e.kind != EntityKind::Pc
+                };
+                kind_ok && !e.is_gathering_point()
+            }
+        })
+    };
+    if candidates == Candidates::F8 {
+        pick(true).or_else(|| pick(false))
+    } else {
+        pick(false)
+    }
+}
+
+/// The nearest actor passing `kind_ok` that is in range, ahead of the player and drawn.
+fn nearest_matching<F>(
+    entities: &[Entity],
+    viewer: Viewer,
+    project: &F,
+    kind_ok: impl Fn(&Entity) -> bool,
+) -> Option<u32>
+where
+    F: Fn(Vec3) -> Option<Vec3>,
+{
     let origin = ffxi_to_bevy(viewer.pos);
     let forward = Quat::from_rotation_y(yaw_for_heading(viewer.heading)) * Vec3::NEG_Z;
     entities
         .iter()
         .filter(|e| Some(e.id) != viewer.self_id && e.is_cycle_candidate())
-        .filter(|e| match candidates {
-            Candidates::Everyone => true,
-            Candidates::Players => e.kind == EntityKind::Pc,
-            Candidates::NonPlayers | Candidates::F8 => e.kind != EntityKind::Pc,
-        })
-        .filter(|e| candidates != Candidates::F8 || !e.is_gathering_point())
+        .filter(|e| kind_ok(e))
         .filter_map(|e| {
             let feet = ffxi_to_bevy(e.pos);
             let offset = feet - origin;
             let dist_sq = offset.length_squared();
             let qualifies =
-                dist_sq < RANGE_SQ && offset.dot(forward) >= 0.0 && drawn(feet, &project);
+                dist_sq < RANGE_SQ && offset.dot(forward) >= 0.0 && drawn(feet, project);
             qualifies.then_some((e.id, dist_sq))
         })
         .min_by(|a, b| a.1.total_cmp(&b.1))
@@ -245,6 +273,51 @@ mod tests {
             nearest_target(&actors, viewer(232), Candidates::Everyone, everywhere),
             Some(7)
         );
+    }
+
+    #[test]
+    fn f8_prefers_a_mob_ahead_over_any_npc() {
+        // Ahead is (0.845, 0.5365) in LSB x/z at heading 232; left is its perpendicular.
+        let ahead = (0.845_f32, 0.5365_f32);
+        let left = (-0.5365_f32, 0.845_f32);
+        let at = |id: u32, kind: EntityKind, along: f32, side: f32| {
+            let mut e = npc(
+                id,
+                49.495 + ahead.0 * along + left.0 * side,
+                0.872,
+                -102.412 + ahead.1 * along + left.1 * side,
+            );
+            e.kind = kind;
+            e
+        };
+        // (mob along/side, npc along/side, expected id): mob 11, NPC 12.
+        let cases = [
+            ("equal", (6.84, 0.0), (6.84, 0.5), 11),
+            ("npc_nearer", (8.34, 0.0), (6.05, 0.5), 11),
+            ("mob_nearer", (6.05, 0.0), (8.34, 0.5), 11),
+            ("npc_2yd_mob_7yd", (6.88, 0.0), (2.0, 1.0), 11),
+            ("npc_front_mob_behind", (-1.79, 0.0), (4.79, 0.0), 12),
+            ("mob_front_npc_behind", (4.79, 0.0), (-1.79, 0.0), 11),
+        ];
+        for (name, mob, npc_pos, want) in cases {
+            let actors = [
+                at(11, EntityKind::Mob, mob.0, mob.1),
+                at(12, EntityKind::Npc, npc_pos.0, npc_pos.1),
+            ];
+            let pick = nearest_target(&actors, viewer(232), Candidates::F8, everywhere);
+            assert_eq!(pick, Some(want), "{name}: F8");
+            let single = nearest_target(&actors, viewer(232), Candidates::NonPlayers, everywhere);
+            let nearest = if mob.0 < 0.0 || (npc_pos.0 >= 0.0 && npc_pos.0 < mob.0) {
+                12
+            } else {
+                11
+            };
+            assert_eq!(
+                single,
+                Some(nearest),
+                "{name}: /targetnpc stays single-pass"
+            );
+        }
     }
 
     #[test]
