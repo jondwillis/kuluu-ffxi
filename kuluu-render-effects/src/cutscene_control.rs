@@ -300,17 +300,37 @@ impl ScreenFade {
 /// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json). Like
 /// [`ScreenFade`] it latches, so [`kuluu_render_world::cutscene::release_cutscene_control`] and every event exit
 /// clear it.
+///
+/// Each frame the reference resets the drawn colour to the stage 0x72 base, then sec3 0x60
+/// elements add to it with a saturating add per channel. The particle simulator sets that sum
+/// with [`Self::set_flash`] every frame, so it never latches.
 #[derive(Resource, Debug, Clone, Default)]
 pub struct ScreenAdd {
     color: [f32; 4],
     run: Option<FadeRun>,
+    flash: [f32; 3],
 }
 
 impl ScreenAdd {
     /// The RGB added to the scene now, 0.0 for none.
     pub fn color(&self) -> [f32; 3] {
+        let base = self.base();
+        std::array::from_fn(|i| (base[i] + self.flash[i]).min(1.0))
+    }
+
+    /// The stage 0x72 colour alone, without this frame's element flash.
+    fn base(&self) -> [f32; 3] {
         let [r, g, b, _] = self.run.as_ref().map_or(self.color, FadeRun::tint);
         [r, g, b]
+    }
+
+    /// Replaces this frame's sum of sec3 0x60 element colours.
+    pub fn set_flash(&mut self, rgb: [f32; 3]) {
+        self.flash = rgb;
+    }
+
+    pub fn flash(&self) -> [f32; 3] {
+        self.flash
     }
 
     pub fn is_clear(&self) -> bool {
@@ -321,7 +341,7 @@ impl ScreenAdd {
         if program.is_empty() {
             return;
         }
-        let [r, g, b] = self.color();
+        let [r, g, b] = self.base();
         self.run = Some(FadeRun {
             from: [r, g, b, 0.0],
             program: program.clone(),

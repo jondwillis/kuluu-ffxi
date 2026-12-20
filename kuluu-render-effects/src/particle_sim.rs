@@ -3,11 +3,13 @@ mod draw_filter;
 mod haze;
 mod ring;
 pub mod rumble_source;
+mod screen_flash;
 mod specular;
 mod weighted;
 
 pub use census::{CensusElement, ChunkLabel, GeneratorCensus, GeneratorKind};
 pub use haze::{project_zone_haze_fields, spawn_zone_haze_generator};
+pub use screen_flash::accumulate_screen_flash;
 pub(crate) use specular::is_specular_element;
 use specular::specular_layer;
 
@@ -5245,6 +5247,11 @@ fn expected_factor_alpha(raw: f32) -> f32 {
 }
 
 fn track_position(g: &LiveGenerator, p: &Particle, progress: f32) -> Vec3 {
+    particle_origin(g, p) + g.frame_rot * (track_local(g, p, progress) * g.position_fit)
+}
+
+/// The particle's position in its generator frame, before the attach frame places it.
+fn track_local(g: &LiveGenerator, p: &Particle, progress: f32) -> Vec3 {
     let mut local = p.pos;
     if let Some((path, track)) = &g.tracks.point_path {
         let t = if g.def.point_list_updater {
@@ -5270,7 +5277,7 @@ fn track_position(g: &LiveGenerator, p: &Particle, progress: f32) -> Vec3 {
             local[axis] = p.spawn_pos[axis] + g.vel_basis[axis] * offset;
         }
     }
-    particle_origin(g, p) + g.frame_rot * (local * g.position_fit)
+    local
 }
 
 // A Bevy-space rotation re-expressed in the DAT frame a `vel_basis` sign flip maps from.
@@ -6371,6 +6378,7 @@ mod tests {
             rumble_track: None,
             rumble_scale: None,
             rumble_falloff: None,
+            screen_flash: None,
             draw_distance_near: None,
             draw_distance_far: None,
             position_x_track: None,
