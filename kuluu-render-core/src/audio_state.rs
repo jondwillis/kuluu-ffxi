@@ -20,6 +20,9 @@ pub struct SfxEvent {
 
     /// Calc3D vertical weighting: 3x for attached emitters, 1x for zone-static.
     pub vertical_weight: f32,
+
+    /// The element's keep-audible flag: its start index is 1, not 0, when out of range.
+    pub keep_audible: bool,
 }
 
 impl SfxEvent {
@@ -30,6 +33,7 @@ impl SfxEvent {
             emitter: None,
             range: None,
             vertical_weight: UNATTACHED_VERTICAL_WEIGHT,
+            keep_audible: false,
         }
     }
 
