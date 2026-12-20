@@ -464,7 +464,7 @@
    "status": "matched",
    "bead": "kuluu-next-fk50.14",
    "evidence": "artifacts/parity-survey-e366/g22 (r1-/n1- cwl, csp, swl, ssp, wwl, wsp sheets; pair-sheepcharge.png; n1-wsp5-check.png; r1/effective-settings.json); artifacts/fk50.23-c7a1/n1-wsp-sheet.png, ref-r1-wsp-sheet.png",
-   "reason": "Re-trial 2026-11-22 after kuluu-next-fk50.14 and its chain (830a1ad4, 5c515928, 33eb7d4b, b0018ade): the one defect, Huge Wasp's Wasp Sting, now plays the reference sequence — white vertical streaks, cyan ring with a pink burst on the target, purple poison bubble rings, recovery (artifacts/fk50.23-c7a1/n1-wsp-sheet.png vs g22 r1-wsp-sheet.png). Crab and sheep families matched before (Sheep Charge dust judged inside tolerance).",
+   "reason": "Re-trial 2026-11-22 after kuluu-next-fk50.14 and its chain (830a1ad4, 5c515928, 33eb7d4b, b0018ade): the one defect, Huge Wasp's Wasp Sting, now plays the reference sequence \u2014 white vertical streaks, cyan ring with a pink burst on the target, purple poison bubble rings, recovery (artifacts/fk50.23-c7a1/n1-wsp-sheet.png vs g22 r1-wsp-sheet.png). Crab and sheep families matched before (Sheep Charge dust judged inside tolerance).",
    "identity": "november-instrumented-audio"
   },
   {
@@ -15702,13 +15702,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family joke (model 2094) (group 476): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w310.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w310 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same tall armoured chess-piece figure with a horned crest in both; at00, at10, at20, btl0, ded0 and cor0 start in both with similar lengths (ded0 4.54 s against 4.47 s, btl0 1.07 s against 0.97 s). Kuluu also draws a flat white oval beside the lower body where the reference draws none (flat opaque quad, kuluu-next-w7r7.39).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.39"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-retrial-implement-e757-w82-20261220.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/implement-e757/kuluu-5f8680017 (main 5f8680017) baseline profile --timing, implement-e757-w82 2026-12-20, paired pair_drive.py capture, frames artifacts/implement-e757-w82/m2094/ (idle0, idle1, death0, death6, death12; each holds pair_ref.png and pair_kuluu.png)",
+   "reason": "Paired live re-run in Cirdas Caverns (zone 270), NO_MOVE synmob about 3 yalms ahead and left of both players, same pose. Same tall armoured chess-piece figure with a horned crest and dark robe in both; Kuluu draws no flat white oval beside the lower body (the w7r7.39 fix holds). The body is present at idle0, idle1 and death0 in both, fallen or fading at death6, and gone at death12.",
+   "reason_class": null
   },
   {
    "family": "world-render",

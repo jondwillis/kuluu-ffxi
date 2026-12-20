@@ -4523,13 +4523,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family utur (model 1139) (group 297): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w322.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w322 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same tall dark stilted figure on long thin legs with a pale head glow at 12 yalms in Southern San d'Oria; btl0, cor0, ded0 start in both with similar lengths (ded0 4.41 s against 4.33 s). Kuluu also draws a pale flat wedge at the foot of the body, where the reference draws only dark leg tips (flat sub-mesh quad, kuluu-next-w7r7.39). The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.39"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-retrial-implement-e757-w82-20261220.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/implement-e757/kuluu-5f8680017 (main 5f8680017) baseline profile --timing, implement-e757-w82 2026-12-20, paired pair_drive.py capture, frames artifacts/implement-e757-w82/m1139/ (idle0, idle1, death0, death6, death12; each holds pair_ref.png and pair_kuluu.png)",
+   "reason": "Paired live re-run in Southern San d'Oria (zone 230), NO_MOVE synmob 6 yalms from both players, same pose. Same tall dark stilted figure on long thin legs with a pale head glow in both; Kuluu draws no pale flat wedge at the foot, only dark leg tips as the reference does (the w7r7.39 fix holds). The body is present at idle0, idle1 and death0 in both and gone by death6 in both; death12 empty in both.",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -4546,13 +4543,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family utur (model 1141) (group 296): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w322.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w322 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same small dark dome-shaped body behind the player marker at 12 yalms in Southern San d'Oria; cor0, ded0 start in both with similar lengths (ded0 2.80 s against 2.77 s). Kuluu also draws a pale wedge beside the base of the body, where the reference draws none (flat sub-mesh quad, kuluu-next-w7r7.39). The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.39"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-retrial-implement-e757-w82-20261220.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/implement-e757/kuluu-5f8680017 (main 5f8680017) baseline profile --timing, implement-e757-w82 2026-12-20, paired pair_drive.py capture, frames artifacts/implement-e757-w82/m1141/ (idle0, idle1, death0, death6, death12; each holds pair_ref.png and pair_kuluu.png)",
+   "reason": "Paired live re-run in Southern San d'Oria (zone 230), NO_MOVE synmob 6 yalms from both players, same pose. Same small dark dome-shaped body with a Synmob plate in both; Kuluu draws no pale wedge beside the base (the w7r7.39 fix holds). Body and plate are present at idle0, idle1 and death0 in both and gone by death6 in both.",
+   "reason_class": null
   },
   {
    "family": "world-render",
