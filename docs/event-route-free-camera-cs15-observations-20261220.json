@@ -84,5 +84,13 @@
     "The c033 eye 3.1 yalms from the look-at ('Paradise' line) is not reproduced by the zone 34 static clip.",
     "w26 t08 showed an eye 6 yalms from the player; w29 never left 100 yalms in 93 s without input. w26 used DirectInput Enter, which may reach the camera.",
     "The frame order (override copy before the player camera, then the view) is inferred from the rendered result and the samples, not stepped through."
-  ]
+  ],
+  "scene_640": {
+    "source": "implement-3471-w37 reference read 2026-12-20 (pin 4cb22de, baseline --timing, Shadecheck, zone 31 !cs 15; 10 Hz camera samples paired with 2 fps frames; trial data build/implement-3471-w37/ref640, not in Git)",
+    "free_camera_flag": "[0x10352220] read 1 in all 1687 samples through MAPLOAD 540 and scene 640; no 0x46 case 1 ran.",
+    "player": "The player stayed at native (12.527,-0.348,-539.602) through scene 640.",
+    "route_active": "Route eye (0,-36,-91..-113), target (0,-37,-119); final eye (2.0,-32.6,-165) drifting to (2.1,-33.6,-181), look-at (5.5,-20.2,-289) to (5.5,-21.2,-303.2): steady, 68 to 73 yalms behind the route eye. This is the free step of one baseline frame (2 ticks): look-at anchor + 0.5625*(target - anchor), eye excess over 100 quartered.",
+    "frames": "The close-ups of Nag'molada and the three robed figures are drawn from that pulled eye (frames at eye (2.1,-32.6,-164.9) and (2.0,-33.6,-180.9)). When the route flag clears, the eye goes to the 100-yalm chase (9.3..9.6,-13.3,-440.4), which draws black in scene 640.",
+    "rate": "The route eye changed in 62 of 63 consecutive 10 Hz samples; the eye showed no frame-to-frame jumps during the scene load."
+  }
 }
