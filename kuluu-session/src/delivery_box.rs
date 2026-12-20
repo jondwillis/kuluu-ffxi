@@ -103,6 +103,39 @@ pub struct DeliveryBoxSession {
     reopening: bool,
 }
 
+/// The typed facts behind the 0xB2 mode 1 poll. One provider composes them
+/// once per event update, before the event pass. The delivery-box session owns
+/// the service state; the menu, selection and entity owners supply the rest.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DeliveryReadinessFacts {
+    pub service_present: bool,
+    pub service_idle: bool,
+    pub no_blocking_menu: bool,
+    pub no_pending_selection: bool,
+    pub local_player_present: bool,
+    pub local_actor_allows_delivery: bool,
+}
+
+impl DeliveryReadinessFacts {
+    /// Three outcomes: no service, a service blocked by any fact, or ready.
+    pub fn readiness(self) -> ffxi_event::DeliveryReadiness {
+        use ffxi_event::DeliveryReadiness;
+        if !self.service_present {
+            return DeliveryReadiness::ServiceAbsent;
+        }
+        let ready = self.service_idle
+            && self.no_blocking_menu
+            && self.no_pending_selection
+            && self.local_player_present
+            && self.local_actor_allows_delivery;
+        if ready {
+            DeliveryReadiness::Ready
+        } else {
+            DeliveryReadiness::NotReady
+        }
+    }
+}
+
 impl DeliveryBoxSession {
     /// The open request for `box_no`. `menu_driven` flags flows started from
     /// the Mog Menu, which re-render a dialog menu on [`PbxOutcome::settled`].
@@ -138,6 +171,11 @@ impl DeliveryBoxSession {
     /// rather than left.
     pub fn reopening(&self) -> bool {
         self.reopening
+    }
+
+    /// No box is open and no open request is outstanding.
+    pub fn is_idle(&self) -> bool {
+        self.open.is_none() && !self.reopening
     }
 
     pub fn open(&self) -> Option<DeliveryBoxNo> {
@@ -531,6 +569,52 @@ impl RecipientLookup {
 mod tests {
     use super::*;
     use ffxi_proto::decode::PbxBoxState;
+
+    fn facts() -> DeliveryReadinessFacts {
+        DeliveryReadinessFacts {
+            service_present: true,
+            service_idle: true,
+            no_blocking_menu: true,
+            no_pending_selection: true,
+            local_player_present: true,
+            local_actor_allows_delivery: true,
+        }
+    }
+
+    #[test]
+    fn readiness_has_three_outcomes() {
+        use ffxi_event::DeliveryReadiness;
+        assert_eq!(facts().readiness(), DeliveryReadiness::Ready);
+        let absent = DeliveryReadinessFacts {
+            service_present: false,
+            ..facts()
+        };
+        assert_eq!(absent.readiness(), DeliveryReadiness::ServiceAbsent);
+        for blocked in [
+            DeliveryReadinessFacts {
+                service_idle: false,
+                ..facts()
+            },
+            DeliveryReadinessFacts {
+                no_blocking_menu: false,
+                ..facts()
+            },
+            DeliveryReadinessFacts {
+                no_pending_selection: false,
+                ..facts()
+            },
+            DeliveryReadinessFacts {
+                local_player_present: false,
+                ..facts()
+            },
+            DeliveryReadinessFacts {
+                local_actor_allows_delivery: false,
+                ..facts()
+            },
+        ] {
+            assert_eq!(blocked.readiness(), DeliveryReadiness::NotReady);
+        }
+    }
 
     fn result(command: u8, box_no: DeliveryBoxNo, result: u8) -> PbxResult {
         PbxResult {

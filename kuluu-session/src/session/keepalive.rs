@@ -659,6 +659,19 @@ impl<'a> Keepalive<'a> {
         // Carry a scene holding on a timed wait (0x1C/0x6F). Without
         // this the VM runs a ctx.cutscene to its end in the tick the player
         // answers, and every cue lands on one frame.
+        // The delivery-box session owns the service state. The menu stack and
+        // selection context have no surfaced owner here, so those two facts
+        // read as clear until their providers exist.
+        let delivery = crate::delivery_box::DeliveryReadinessFacts {
+            service_present: true,
+            service_idle: self.dbox.is_idle(),
+            no_blocking_menu: true,
+            no_pending_selection: true,
+            local_player_present: self.ctx.self_act_index.is_some(),
+            local_actor_allows_delivery: true,
+        }
+        .readiness();
+        self.dialog_session.set_delivery_readiness(delivery);
         drive_event_tick(
             self.map,
             &mut self.sub_seq,
