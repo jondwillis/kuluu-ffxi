@@ -20,6 +20,9 @@ A worker's bucket is the [light], [standard], [deep], or [frontier] tag that sta
 the .meta.json beside its transcript; other workers count as untagged. A worker landed when a `git commit` command
 returned no error and not "nothing to commit". It closed when `bd close` returned `Closed`. It was escalated when a
 later worker of the same session has a higher bucket and a Bead id in common (full id or short form such as f6s0.30).
+Workers of type reference-researcher and `no-build` workers are not expected to commit. They fill the `researcher` and
+`no-build` cells, not the bucket cells, so the bucket rates leave them out. Their cells add `noted`: a successful
+`bd update` with a notes flag. Days stored before this change still count them in the bucket cells.
 Each `--update` also times one bd read (20 s limit). The flags bd-latency (day median above 3 s) and bd-timeout
 (a timeout within 6 h) report a slow Dolt server.
 Flags also count the friction notes that sessions record with scripts/friction.py.
@@ -136,7 +139,12 @@ BUCKET_TAG = re.compile(r'^\s*\[(light|standard|deep|frontier)\]', re.IGNORECASE
 # A worker that must not compile: `no-build` follows the bucket tag. Its counts also fill the `no-build` cell.
 NO_BUILD = re.compile(r'^\s*\[\w+\]\s*no-build\b', re.IGNORECASE)
 NO_BUILD_CELL = 'no-build'
-BUCKET_COUNTS = ('workers', 'turns', 'wait_n', 'cost', 'landed', 'closed', 'either', 'escalated')
+# Agents that are not expected to commit. They fill their own cells, not the bucket cells, so the bucket rates stay honest.
+RESEARCHER_TYPE = 'reference-researcher'
+RESEARCHER_CELL = 'researcher'
+QUIET_CELLS = (RESEARCHER_CELL, NO_BUILD_CELL)
+NOTE = re.compile(r'\bbd update\b.*--(?:append-)?notes?\b', re.DOTALL)
+BUCKET_COUNTS = ('workers', 'turns', 'wait_n', 'cost', 'landed', 'closed', 'either', 'noted', 'escalated')
 # A Bead id in a worker description: the full id, or a short form that holds a dot suffix or a digit (fk50.61, f6s0).
 BEAD_ID = re.compile(r'\b(?:kuluu-next-)?([a-z0-9]{4}(?:\.\d+)*)\b')
 COMMIT = re.compile(r'\bgit commit\b')
@@ -403,7 +411,7 @@ class Sink:
             self.worker(session, stamp, 'big')
 
     def bucket(self, stamp, entry, key, amount=1):
-        names = (entry.get('bucket') or 'untagged', *((NO_BUILD_CELL,) if entry.get('nobuild') else ()))
+        names = quiet_cells(entry) or (entry.get('bucket') or 'untagged',)
         for name in names:
             cell = self.buckets.setdefault(local_day(stamp), {}).setdefault(name, {})
             cell[key] = cell.get(key, 0) + amount
@@ -413,7 +421,7 @@ class Sink:
         entry.setdefault('agent', f'{session}/{len(self.agents)}')
         self.agents[entry['agent']] = {
             'session': session, 'bucket': entry.get('bucket') or 'untagged', 'ids': entry.get('ids') or [],
-            'nobuild': bool(entry.get('nobuild')),
+            'nobuild': bool(entry.get('nobuild')), 'quiet': bool(quiet_cells(entry)),
             'at': datetime.fromisoformat(stamp.replace('Z', '+00:00')).timestamp(), 'day': local_day(stamp)}
 
     def outcome(self, stamp, entry, kind):
@@ -500,6 +508,8 @@ def parse_claude(lines, session, subagent, entry, sink):
                 if isinstance(command, str):
                     sink.command(session, stamp, command, subagent)
                     kinds = [kind for kind, found in (('landed', COMMIT), ('closed', CLOSE)) if found.search(command)]
+                    if quiet_cells(entry) and NOTE.search(command):
+                        kinds.append('noted')
                     if subagent and kinds and block.get('id'):
                         entry.setdefault('pending', {})[block['id']] = kinds
                 waits = block.get('name') in WAIT_TOOLS or (isinstance(command, str) and WAIT.search(command))
@@ -533,6 +543,12 @@ def worker_event(raw, session, sink):
         sink.worker(session, stamp, 'moved')
 
 
+def quiet_cells(entry):
+    """Return the cells of a worker that is not expected to commit: researcher, no-build, both, or none."""
+    return (*((RESEARCHER_CELL,) if entry.get('type') == RESEARCHER_TYPE else ()),
+            *((NO_BUILD_CELL,) if entry.get('nobuild') else ()))
+
+
 def result_text(block):
     content = block.get('content')
     if isinstance(content, list):
@@ -545,6 +561,7 @@ def worker_outcomes(raw, sink, entry):
 
     A commit lands when its result is not an error and does not say there was nothing to commit.
     A Bead closes when the result of `bd close` is not an error and prints `Closed`.
+    A researcher or no-build worker also records `noted` when `bd update` with a notes flag succeeds.
     """
     if not entry.get('pending') or b'"tool_result"' not in raw:
         return
@@ -563,6 +580,8 @@ def worker_outcomes(raw, sink, entry):
             sink.outcome(stamp, entry, 'landed')
         if 'closed' in kinds and CLOSED.search(text):
             sink.outcome(stamp, entry, 'closed')
+        if 'noted' in kinds:
+            sink.outcome(stamp, entry, 'noted')
 
 
 def worker_meta(path, entry):
@@ -587,7 +606,7 @@ def bucket_days(state):
     A worker is escalated when a later worker of the same session has a higher bucket and a Bead id in common.
     """
     days = {day: {name: dict(cell) for name, cell in cells.items()} for day, cells in (state.get('buckets') or {}).items()}
-    agents = list((state.get('agents') or {}).values())
+    agents = [worker for worker in (state.get('agents') or {}).values() if not worker.get('quiet')]
     for worker in agents:
         rank = BUCKETS.index(worker['bucket']) if worker['bucket'] in BUCKETS else None
         if rank is not None and any(
@@ -1519,12 +1538,17 @@ def summary_lines(report):
                      f"({'-' if day['wait_share'] is None else format(day['wait_share'], '.0%')} of worker cost), "
                      f"{count['moved']} commands moved to the background, {count['big']} of {count['workers']} workers over "
                      f"{BIG_CONTEXT // 1000}K context, {count['compact']} compactions")
-    if day.get('buckets'):
+    if any(cell['workers'] for name, cell in (day.get('buckets') or {}).items() if name not in QUIET_CELLS):
         lines.append('FLOW buckets today: ' + '; '.join(
             f"{name} {cell['workers']} workers {millions(cell['cost'])} weighted, "
             f"{cell['landed'] / cell['workers']:.0%} landed, {cell['closed'] / cell['workers']:.0%} closed, "
             f"{cell['none'] / cell['workers']:.0%} neither, {cell['escalated']} escalated"
-            for name, cell in day['buckets'].items() if cell['workers']))
+            for name, cell in day['buckets'].items() if cell['workers'] and name not in QUIET_CELLS))
+    if any((day.get('buckets') or {}).get(name, {}).get('workers') for name in QUIET_CELLS):
+        lines.append('FLOW not expected to commit today (outside the rates above): ' + '; '.join(
+            f"{name} {cell['workers']} workers {millions(cell['cost'])} weighted, {cell['noted']} noted a Bead, "
+            f"{cell['landed']} landed, {cell['closed']} closed"
+            for name, cell in day['buckets'].items() if cell['workers'] and name in QUIET_CELLS))
     if report.get('bd_probe'):
         lines.append('FLOW bd latency: ' + '; '.join(
             f"{name} last {'timeout' if stats['last']['seconds'] is None else format(stats['last']['seconds'], '.1f') + ' s'}, "
