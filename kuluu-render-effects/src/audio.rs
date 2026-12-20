@@ -13,6 +13,8 @@ use kuluu_snapshot::ViewerEvent;
 mod bgm_switch;
 pub mod footstep;
 pub mod se_mixer;
+pub mod start_gate;
+pub use start_gate::{loop_may_start, sfx_start_index};
 pub mod weapon_draw;
 pub mod zone_ambience;
 pub use bgm_switch::*;
@@ -1054,7 +1056,15 @@ pub fn play_sfx_system(
             .map(|(xf, projection)| SfxCameraEar::new(xf, projection)),
     };
     for ev in events.read() {
-        let mix = sfx_mix(ev, &listeners, mute.effects);
+        // A one-shot positional sound at start index 0 is destroyed: no voice, no log line.
+        if sfx_start_index(ev, &listeners) == Some(0) {
+            continue;
+        }
+        let mut mix = sfx_mix(ev, &listeners, mute.effects);
+        if ev.keep_audible && mix.index == 0 && mute.effects > 0.0 {
+            mix.index = 1;
+            mix.amplitude = se_mixer::index_amplitude(1, mix.pan);
+        }
         // Kuluu's master volume has no reference counterpart; it scales the reference level.
         let volume = mix.amplitude * mute.master;
         info!(
