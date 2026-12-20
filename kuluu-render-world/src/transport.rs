@@ -32,6 +32,7 @@ struct LoadingTransport {
 }
 #[derive(Component, Default)]
 struct TransportAsset {
+    file_id: u32,
     meshes: Vec<usize>,
     routines: Vec<Scheduler>,
     paths: HashMap<[u8; 4], Spline>,
@@ -40,6 +41,7 @@ struct TransportAsset {
 fn load_transport(root: &DatRoot, file_id: u32) -> Option<TransportAsset> {
     let bytes = std::fs::read(root.resolve(file_id).ok()?.path_under(root)).ok()?;
     let mut asset = TransportAsset {
+        file_id,
         meshes: Vec::new(),
         routines: Vec::new(),
         paths: HashMap::new(),
@@ -252,6 +254,8 @@ impl TransportPlayback {
 fn pose_transports(
     table: Res<EntityTable>,
     clock: Res<VanaClock>,
+    mut cache: Option<ResMut<kuluu_render_effects::scheduler_runtime::ActionDatCache>>,
+    mut started: Local<HashMap<u32, (u8, Option<u32>)>>,
     mut query: Query<(
         &WorldEntity,
         &TransportAsset,
@@ -278,6 +282,25 @@ fn pose_transports(
             continue;
         };
         let native = wire_native_position(wire.pos);
+        // The ship's own sequence routine also starts its wake particles; the pose
+        // below reads only its path stages.
+        if let Some(cache) = cache
+            .as_mut()
+            .filter(|_| started.get(&world.id) != Some(&(wire.animation, animation_start)))
+        {
+            started.insert(world.id, (wire.animation, animation_start));
+            if let Some(sequence) = wire
+                .animation
+                .checked_sub(FIRST_SHIP_ANIMATION)
+                .filter(|s| *s < SHIP_ANIMATION_COUNT)
+            {
+                cache.start_file_routine(
+                    asset.file_id,
+                    world.id,
+                    [b's', b'e', b'q', b'0' + sequence],
+                );
+            }
+        }
         let elapsed = animation_start.map(|start| {
             (clock.earth_unix_now()
                 - kuluu_render_core::vana_time::EARTH_EPOCH_UNIX as f64
