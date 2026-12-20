@@ -10,7 +10,7 @@ use ffxi_proto::decode::{CombineAnswer, CombineInfo};
 
 use super::treasure::{chat_lines, SysMesResolver};
 use crate::event_bus::EventSender;
-use crate::state::{AgentEvent, ChatChannel, ChatLine};
+use crate::state::{AgentEvent, ChatChannel, ChatLine, ChatSpan, ChatSpanKind};
 
 /// Server result codes (docs/synthesis-observations.md).
 pub(crate) mod result {
@@ -35,6 +35,8 @@ const OBTAINED: usize = 169;
 /// "obtained" and the product for a desynthesis.
 const OBSERVER_SYNTHESIZED: usize = 200;
 const OBSERVER_OBTAINED: usize = 205;
+/// System-message entry of the line a nearby player's lost material prints.
+const OBSERVER_LOST: usize = 204;
 /// The text parameter that carries the crafter's name in those entries.
 const OBSERVER_NAME_SLOT: usize = 2;
 /// System-message entry for one lost material.
@@ -122,6 +124,15 @@ impl SysMesResolver {
     /// The line another player's result prints: a success or a desynthesis
     /// success. A failure prints nothing, as in the reference.
     pub(super) fn observer_lines(&mut self, info: &CombineInfo) -> Vec<ChatLine> {
+        let name = Some(info.crafter_name.as_str());
+        if info.result == result::FAILED {
+            return info
+                .broken
+                .iter()
+                .filter(|&&item| item != 0)
+                .flat_map(|&item| self.named_product_line(OBSERVER_LOST, item, 1, name))
+                .collect();
+        }
         let entry = match info.result {
             result::SUCCESS => {
                 OBSERVER_SYNTHESIZED
@@ -130,7 +141,7 @@ impl SysMesResolver {
             result::SUCCESS_DESYNTHESIS => OBSERVER_OBTAINED,
             _ => return Vec::new(),
         };
-        self.named_product_line(entry, info.item_no, info.count, Some(&info.crafter_name))
+        self.named_product_line(entry, info.item_no, info.count, name)
     }
 
     fn product_line(&mut self, entry: usize, item_no: u16, count: u8) -> Vec<ChatLine> {
@@ -157,11 +168,43 @@ impl SysMesResolver {
             .and_then(|table| table.message(entry, &params))
             .map(|line| chat_lines(&line))
             .unwrap_or_default()
+            .into_iter()
+            .map(|line| crafter.map_or(line.clone(), |name| colour_name(line, name)))
+            .collect()
     }
 
     fn result_text(&mut self, entry: usize) -> Option<String> {
         XiStringTable::open(self.dat_root()?, SYNTHESIS_RESULT_FILE_ID)?.text(entry)
     }
+}
+
+/// Splits the crafter's name off the front of `line` as its own span, so the
+/// view draws it in the player-name colour.
+fn colour_name(mut line: ChatLine, name: &str) -> ChatLine {
+    let Some(first) = line.spans.first() else {
+        return line;
+    };
+    if name.is_empty() || first.kind != ChatSpanKind::Text {
+        return line;
+    }
+    let Some(rest) = first.text.strip_prefix(name) else {
+        return line;
+    };
+    let rest = rest.to_string();
+    line.spans[0] = ChatSpan {
+        text: name.to_string(),
+        kind: ChatSpanKind::PlayerName,
+    };
+    if !rest.is_empty() {
+        line.spans.insert(
+            1,
+            ChatSpan {
+                text: rest,
+                kind: ChatSpanKind::Text,
+            },
+        );
+    }
+    line
 }
 
 #[cfg(test)]
@@ -274,6 +317,7 @@ mod tests {
             grade,
             count: 1,
             item_no,
+            broken: [0; 8],
             crafter_id: 0x401,
             crafter_name: "Shadenative".into(),
         }
@@ -308,9 +352,43 @@ mod tests {
             texts(&sysmes.observer_lines(&info(result::SUCCESS_DESYNTHESIS, 0, 649))),
             ["Shadenative obtained a bronze ingot."]
         );
-        for code in [result::FAILED, result::INTERRUPTED, result::BAD_RECIPE] {
+        for code in [result::INTERRUPTED, result::BAD_RECIPE] {
             assert!(sysmes.observer_lines(&info(code, 0, 29695)).is_empty());
         }
+    }
+
+    #[test]
+    fn nearby_players_see_one_lost_line_for_each_broken_material() {
+        let Some(mut sysmes) = resolver() else {
+            return;
+        };
+        let mut broke = info(result::FAILED, 0, 0);
+        broke.broken[0] = 688;
+        broke.broken[3] = 705;
+        let lines = sysmes.observer_lines(&broke);
+        assert_eq!(
+            texts(&lines),
+            [
+                "Shadenative lost an arrowwood log.",
+                "Shadenative lost a piece of arrowwood lumber."
+            ]
+        );
+        assert_eq!(lines[0].spans[0].kind, ChatSpanKind::PlayerName);
+        assert_eq!(lines[0].spans[0].text, "Shadenative");
+        assert!(sysmes
+            .observer_lines(&info(result::FAILED, 0, 0))
+            .is_empty());
+    }
+
+    #[test]
+    fn the_crafter_name_is_its_own_span_in_a_success_line() {
+        let Some(mut sysmes) = resolver() else {
+            return;
+        };
+        let lines = sysmes.observer_lines(&info(result::SUCCESS, 0, 705));
+        assert_eq!(lines[0].spans[0].kind, ChatSpanKind::PlayerName);
+        assert_eq!(lines[0].spans[1].kind, ChatSpanKind::Text);
+        assert!(lines[0].spans[1].text.starts_with(" synthesized"));
     }
 
     #[test]

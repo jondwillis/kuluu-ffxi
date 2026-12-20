@@ -1468,12 +1468,16 @@ const ITEM_NAME_COLOR: Color = Color::srgb(0.65, 1.00, 0.15);
 /// pale violet name run, measured across several baseline-profile frames.
 const KEY_ITEM_NAME_COLOR: Color = Color::srgb_u8(158, 151, 255);
 
+/// Another player's name in a system line: the yellow the reference draws.
+const PLAYER_NAME_COLOR: Color = Color::srgb_u8(255, 255, 80);
+
 pub fn span_color(kind: ChatSpanKind, base: Color) -> Color {
     match kind {
         ChatSpanKind::Text => base,
         ChatSpanKind::Item => ITEM_NAME_COLOR,
         ChatSpanKind::KeyItem => KEY_ITEM_NAME_COLOR,
         ChatSpanKind::Highlight => theme::TEXT_HIGHLIGHT,
+        ChatSpanKind::PlayerName => PLAYER_NAME_COLOR,
     }
 }
 

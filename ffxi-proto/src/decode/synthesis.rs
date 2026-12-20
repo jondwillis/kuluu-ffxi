@@ -61,6 +61,8 @@ pub struct CombineInfo {
     pub grade: i8,
     pub count: u8,
     pub item_no: u16,
+    /// The item id of each material lost to a break, 0 elsewhere.
+    pub broken: [u16; SYNTHESIS_SLOTS],
     pub crafter_id: u16,
     pub crafter_name: String,
 }
@@ -70,6 +72,7 @@ impl CombineInfo {
     pub(crate) const GRADE_OFFSET: usize = 1;
     pub(crate) const COUNT_OFFSET: usize = 2;
     pub(crate) const ITEM_OFFSET: usize = 4;
+    pub(crate) const BREAK_OFFSET: usize = 6;
     pub(crate) const UNIQUE_OFFSET: usize = 22;
     pub(crate) const NAME_OFFSET: usize = 26;
     pub(crate) const NAME_LEN: usize = 16;
@@ -86,6 +89,10 @@ impl CombineInfo {
             grade: body[Self::GRADE_OFFSET] as i8,
             count: body[Self::COUNT_OFFSET],
             item_no: u16::from_le_bytes([body[Self::ITEM_OFFSET], body[Self::ITEM_OFFSET + 1]]),
+            broken: std::array::from_fn(|i| {
+                let at = Self::BREAK_OFFSET + 2 * i;
+                u16::from_le_bytes([body[at], body[at + 1]])
+            }),
             crafter_id: u16::from_le_bytes([
                 body[Self::UNIQUE_OFFSET],
                 body[Self::UNIQUE_OFFSET + 1],
