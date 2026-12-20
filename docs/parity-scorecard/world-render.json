@@ -11636,8 +11636,8 @@
    "identity": "november",
    "scenario": "Monster family bas (model 1287) (group 329): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json)",
-   "reason": "Re-trial 2026-12-20: Kuluu draws blue pillars and a hanging lantern block where the reference draws three red discs with blue flame (effect-only model).",
+   "evidence": "docs/monster-model-retrial-implement-e757-w90-20261220.json | Kuluu build/implement-e757/kuluu-d619b8488/kuluu (main d619b8488), local slot 2 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, character Surveyfoun, default camera 4 yalms, mob 2 yalms away, Kuluu-only re-trial kuluu-next-w7r7.95-.99 implement-e757-w90 2026-12-20; frames artifacts/implement-e757-w90/m<model>/idle0|idle1_kuluu.png; reference half: stored idle frames of the original survey (artifacts/build-survey-131d-w3xx/f)",
+   "reason": "Re-trial 2026-12-20 (main d619b8488): Kuluu still draws blue pillars and a hanging lantern block from the model mesh; the reference draws red discs with blue flame. Likely subsystem: mesh hide of non-effect parts plus the missing effect generator.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.95"
@@ -13988,8 +13988,8 @@
    "identity": "november",
    "scenario": "Monster family toum (group model 2410): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json)",
-   "reason": "Re-trial 2026-12-20: Kuluu still draws a large flat opaque blue striped quad with a white core where the reference draws a soft blue energy orb with a vertical beam; effect gone by death6.",
+   "evidence": "docs/monster-model-retrial-implement-e757-w90-20261220.json | Kuluu build/implement-e757/kuluu-d619b8488/kuluu (main d619b8488), local slot 2 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, character Surveyfoun, default camera 4 yalms, mob 2 yalms away, Kuluu-only re-trial kuluu-next-w7r7.95-.99 implement-e757-w90 2026-12-20; frames artifacts/implement-e757-w90/m<model>/idle0|idle1_kuluu.png; reference half: stored idle frames of the original survey (artifacts/build-survey-131d-w3xx/f)",
+   "reason": "Re-trial 2026-12-20 (main d619b8488): Kuluu still draws a large flat opaque blue striped quad (about 3 m square) with a white core and a green rim; the reference draws a soft blue orb with a vertical beam. Likely subsystem: texture or blend of the effect quad.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.97"
@@ -14992,13 +14992,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family comb (model 2823) (group 721): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json)",
-   "reason": "Re-trial 2026-12-20: post and red gem match, but Kuluu draws a red wash over the whole cave view where the reference draws no disc.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.96"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-model-retrial-implement-e757-w90-20261220.json | Kuluu build/implement-e757/kuluu-d619b8488/kuluu (main d619b8488), local slot 2 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, character Surveyfoun, default camera 4 yalms, mob 2 yalms away, Kuluu-only re-trial kuluu-next-w7r7.95-.99 implement-e757-w90 2026-12-20; frames artifacts/implement-e757-w90/m<model>/idle0|idle1_kuluu.png; reference half: stored idle frames of the original survey (artifacts/build-survey-131d-w3xx/f)",
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w90, main d619b8488): grey post in view, no red wash over the cave."
   },
   {
    "family": "world-render",

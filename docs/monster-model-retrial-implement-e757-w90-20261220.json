@@ -1,0 +1,21 @@
+{
+ "beads": ["kuluu-next-w7r7.95","kuluu-next-w7r7.96","kuluu-next-w7r7.97","kuluu-next-w7r7.98","kuluu-next-w7r7.99"],
+ "actor": "implement-e757-w90",
+ "date": "2026-12-20",
+ "host": "MacBookPro.lan",
+ "build": "build/implement-e757/kuluu-d619b8488/kuluu (main d619b8488)",
+ "server": "local slot 2 lazy, Cirdas Caverns 270, !synmob <model>, mob 2 yalms from the player, default camera (chase distance 4)",
+ "frames": "artifacts/implement-e757-w90/m<model>/idle0_kuluu.png and idle1_kuluu.png (not committed); m1268/nomob_kuluu.png shows the same view with the mob removed",
+ "reference_halves": {"1240":"artifacts/build-survey-131d-w316/f/bas1240","1268":"artifacts/build-survey-131d-w316/f/bas1268","2826":"artifacts/build-survey-131d-w320/f/warp2826","2827":"artifacts/build-survey-131d-w320/f/warp2827","2823":"artifacts/build-survey-131d-w306/f/comb2823","2410":"artifacts/build-survey-131d-w304/f/toum2410","1287":"artifacts/build-survey-131d-w288/f/bas1287","1132":"artifacts/build-survey-131d-w319/i_utur1132.jpg"},
+ "rows": [
+  {"model":1268,"verdict":"different","reason":"teal stone panels and green lanterns still drawn; removing the mob removes them (mesh of the model); reference orange glow burst"},
+  {"model":1287,"verdict":"different","reason":"blue pillars and hanging lantern block still drawn; reference red discs with blue flame"},
+  {"model":2826,"verdict":"matched","reason":"no purple wash over the cave"},
+  {"model":2827,"verdict":"matched","reason":"no purple wash over the cave"},
+  {"model":2823,"verdict":"matched","reason":"no red wash over the cave"},
+  {"model":2410,"verdict":"different","reason":"large flat opaque blue striped quad with white core and green rim; reference soft blue orb with vertical beam"},
+  {"model":1132,"verdict":"matched","reason":"only a faint pale-green wisp at the lower left of the body; reference shows faint white sparks there"},
+  {"model":1240,"verdict":"matched","reason":"no garland frame; small speck only"}
+ ],
+ "caveat": "Reference camera in the stored frames differs (looks up in 1268, wide in 2826); comparison is by what is drawn, not by pixel position. Crystal body of 2826 and 2827 is an opaque textured crystal in Kuluu versus a pink glowing crystal in the stored reference; not part of these rows' claims."
+}
