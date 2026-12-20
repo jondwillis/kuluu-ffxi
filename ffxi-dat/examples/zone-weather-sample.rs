@@ -115,9 +115,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                     if let Ok(Some(st)) = ParticleGeneratorDef::parse(c.chunk.data) {
                         extra.push_str(&format!(
-                            " init {:?} blend {:?} life {} auto {} follow {} attach {:?}",
+                            " init {:?} blend {:?} byte {:#x} life {} auto {} follow {} attach {:?}",
                             st.init_color,
                             st.blend,
+                            st.blend_byte,
                             st.max_life_frames,
                             st.auto_run,
                             st.follow_camera,
