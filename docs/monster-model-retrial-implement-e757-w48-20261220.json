@@ -1,0 +1,872 @@
+{
+ "bead": "kuluu-next-w7r7.92",
+ "actor": "implement-e757-w48",
+ "date": "2026-12-20",
+ "host": "MacBookPro.lan",
+ "build": {
+  "binary": "target/release/kuluu",
+  "sha256": "31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda",
+  "branch": "implement-e757-w48"
+ },
+ "server": {
+  "kind": "local",
+  "slot": 0,
+  "zone": 270,
+  "note": "Cirdas Caverns synmob group 990270, NO_MOVE mob about 2 yalms from the player, setHP 0 for death rows"
+ },
+ "caveats": [
+  "Stored reference frames for build-survey-8d0c-w10, w46, w48 are not in the shared index. Rows 2147, 1112 and 996 were scored from the reference description in the row reason.",
+  "Models 1139 and 1141 (zone 230 leg) and 2094 (pose differs, ref and Kuluu frames not comparable) were not scored and keep their needs.",
+  "Follow-up Beads: .94 persistent effect after death, .95 effect form 1268/1287, .96 scene wash 2826/2827/2823, .97 flat quad 2410, .98 glow patch 1132, .99 garland 1240."
+ ],
+ "rows": [
+  {
+   "model": 2093,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2093/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2093/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2093/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2093/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2093/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2093/mt_kul.json",
+   "verdict": "matched",
+   "reason": "idle and combat frames show the armoured figure with no flat white oval at the lower body",
+   "needs": null
+  },
+  {
+   "model": 1240,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1240/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1240/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1240/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1240/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1240/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1240/mt_kul.json",
+   "verdict": "different",
+   "reason": "the flat dark-blue tiled quad is gone, but Kuluu now draws a hanging garland frame at the top of the view where the reference draws a speck (prop model, scenery class)",
+   "needs": "kuluu-next-w7r7.34"
+  },
+  {
+   "model": 1268,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1268/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1268/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1268/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1268/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1268/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1268/mt_kul.json",
+   "verdict": "different",
+   "reason": "Kuluu still draws teal stone-framed panels in place of the reference orange and yellow glow burst with white flecks (effect-only model)",
+   "needs": "EFFECTFORM"
+  },
+  {
+   "model": 1121,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1121/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1121/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1121/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1121/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1121/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1121/mt_kul.json",
+   "verdict": "matched",
+   "reason": "violet specks in the netting as the reference; no white bubble",
+   "needs": null
+  },
+  {
+   "model": 1132,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1132/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1132/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1132/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1132/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1132/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1132/mt_kul.json",
+   "verdict": "different",
+   "reason": "Kuluu still draws a small bright white glow patch at the lower left of the body that the reference does not",
+   "needs": null
+  },
+  {
+   "model": 1111,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1111/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1111/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1111/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1111/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1111/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1111/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat black square or white starburst beside the body",
+   "needs": null
+  },
+  {
+   "model": 2061,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2061/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2061/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2061/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2061/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2061/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2061/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat white oval beside the player",
+   "needs": null
+  },
+  {
+   "model": 1122,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1122/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1122/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1122/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1122/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1122/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1122/mt_kul.json",
+   "verdict": "matched",
+   "reason": "small violet glow at the chest as the reference; no black square or white streak",
+   "needs": null
+  },
+  {
+   "model": 1122,
+   "kind": "death",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1122/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1122/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1122/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1122/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1122/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1122/mt_kul.json",
+   "verdict": "matched",
+   "reason": "body shown at death6 (before plate end), gone at death12; no flat corpse quad",
+   "needs": null
+  },
+  {
+   "model": 2062,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2062/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2062/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2062/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2062/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2062/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2062/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat white oval or sliver near the player",
+   "needs": null
+  },
+  {
+   "model": 1133,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1133/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1133/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1133/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1133/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1133/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1133/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no white speckle burst at the lower right of the body",
+   "needs": null
+  },
+  {
+   "model": 1133,
+   "kind": "death",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1133/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1133/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1133/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1133/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1133/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1133/mt_kul.json",
+   "verdict": "matched",
+   "reason": "body shown at death6 (before plate end), gone at death12; no flat corpse quad",
+   "needs": null
+  },
+  {
+   "model": 3615,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m3615/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m3615/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m3615/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m3615/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m3615/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m3615/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no dark curved flat sheet over the body",
+   "needs": null
+  },
+  {
+   "model": 3618,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m3618/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m3618/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m3618/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m3618/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m3618/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m3618/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat black square, starburst or pale sprite beside the body",
+   "needs": null
+  },
+  {
+   "model": 3625,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m3625/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m3625/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m3625/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m3625/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m3625/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m3625/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no black curved blade or violet spray; chest glow as the reference",
+   "needs": null
+  },
+  {
+   "model": 3625,
+   "kind": "death",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m3625/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m3625/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m3625/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m3625/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m3625/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m3625/mt_kul.json",
+   "verdict": "matched",
+   "reason": "body shown at death6 (before plate end), gone at death12; no flat corpse quad",
+   "needs": null
+  },
+  {
+   "model": 3626,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m3626/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m3626/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m3626/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m3626/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m3626/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m3626/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no rainbow-edged disc beside the body",
+   "needs": null
+  },
+  {
+   "model": 3627,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m3627/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m3627/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m3627/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m3627/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m3627/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m3627/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no white glowing wedge over the body",
+   "needs": null
+  },
+  {
+   "model": 3628,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m3628/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m3628/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m3628/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m3628/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m3628/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m3628/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat black square, cyan sprite or starburst beside the body",
+   "needs": null
+  },
+  {
+   "model": 3628,
+   "kind": "death",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m3628/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m3628/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m3628/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m3628/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m3628/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m3628/mt_kul.json",
+   "verdict": "matched",
+   "reason": "body shown at death6 (before plate end), gone at death12; no flat corpse quad",
+   "needs": null
+  },
+  {
+   "model": 2063,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2063/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2063/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2063/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2063/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2063/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2063/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat white oval at the player",
+   "needs": null
+  },
+  {
+   "model": 2102,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2102/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2102/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2102/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2102/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2102/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2102/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat white oval at the player",
+   "needs": null
+  },
+  {
+   "model": 2210,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2210/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2210/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2210/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2210/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2210/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2210/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat white oval at the player",
+   "needs": null
+  },
+  {
+   "model": 2211,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2211/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2211/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2211/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2211/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2211/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2211/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat white oval at the player",
+   "needs": null
+  },
+  {
+   "model": 2212,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2212/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2212/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2212/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2212/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2212/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2212/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat white oval at the player",
+   "needs": null
+  },
+  {
+   "model": 2213,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2213/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2213/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2213/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2213/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2213/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2213/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat white oval at the player",
+   "needs": null
+  },
+  {
+   "model": 2398,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2398/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2398/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2398/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2398/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2398/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2398/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat white oval at the player",
+   "needs": null
+  },
+  {
+   "model": 2399,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2399/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2399/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2399/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2399/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2399/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2399/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat white oval at the player",
+   "needs": null
+  },
+  {
+   "model": 2826,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2826/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2826/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2826/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2826/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2826/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2826/mt_kul.json",
+   "verdict": "different",
+   "reason": "Kuluu still draws a wide purple wash over the cave wall and floor around the crystal; the reference shows only a small ground glow",
+   "needs": "EFFECTWASH"
+  },
+  {
+   "model": 2827,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2827/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2827/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2827/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2827/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2827/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2827/mt_kul.json",
+   "verdict": "different",
+   "reason": "Kuluu still draws a wide purple wash over the cave wall and floor around the crystal; the reference shows only a small ground glow",
+   "needs": "EFFECTWASH"
+  },
+  {
+   "model": 1139,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1139/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1139/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1139/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1139/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1139/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1139/mt_kul.json",
+   "verdict": "not-scored",
+   "reason": "not captured in this run: live reference or stored-half pairing still needed",
+   "needs": null
+  },
+  {
+   "model": 1141,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1141/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1141/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1141/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1141/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1141/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1141/mt_kul.json",
+   "verdict": "not-scored",
+   "reason": "not captured in this run: live reference or stored-half pairing still needed",
+   "needs": null
+  },
+  {
+   "model": 2147,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2147/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2147/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2147/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2147/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2147/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2147/mt_kul.json",
+   "verdict": "matched",
+   "reason": "body only; no pink, white and blue starburst at idle or in the first death frames",
+   "needs": null
+  },
+  {
+   "model": 1112,
+   "kind": "death",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1112/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1112/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1112/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1112/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1112/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1112/mt_kul.json",
+   "verdict": "matched",
+   "reason": "body falls and lies as the reference; no flat black triangle quad beside the body at death6",
+   "needs": null
+  },
+  {
+   "model": 996,
+   "kind": "motion",
+   "shard": "world-render.2.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m996/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m996/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m996/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m996/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m996/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m996/mt_kul.json",
+   "verdict": "matched",
+   "reason": "purple and white sparkle cloud at the player as the reference text records; the grey-white plate shapes at the feet are gone (stored frames missing, scored from the recorded reference description)",
+   "needs": null
+  },
+  {
+   "model": 1287,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1287/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1287/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1287/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1287/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1287/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1287/mt_kul.json",
+   "verdict": "different",
+   "reason": "Kuluu draws blue pillars and a hanging lantern block where the reference draws three red discs with blue flame (effect-only model)",
+   "needs": "EFFECTFORM"
+  },
+  {
+   "model": 1287,
+   "kind": "death",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1287/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1287/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1287/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1287/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1287/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1287/mt_kul.json",
+   "verdict": "matched",
+   "reason": "both drawings are gone by death6",
+   "needs": null
+  },
+  {
+   "model": 1665,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1665/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1665/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1665/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1665/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1665/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1665/mt_kul.json",
+   "verdict": "matched",
+   "reason": "same mermaid body with the tail fin attached; no flat white crescent",
+   "needs": null
+  },
+  {
+   "model": 53,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m53/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m53/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m53/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m53/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m53/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m53/mt_kul.json",
+   "verdict": "matched",
+   "reason": "no flat black quad or magenta arc; nothing visible at idle or death as the reference speck",
+   "needs": null
+  },
+  {
+   "model": 1508,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1508/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1508/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1508/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1508/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1508/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1508/mt_kul.json",
+   "verdict": "different",
+   "reason": "idle orange orb now matches the reference, but the orb and grey Synmob plate are still drawn at death6 where the reference has them gone",
+   "needs": "EFFECTDEATH"
+  },
+  {
+   "model": 1525,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1525/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1525/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1525/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1525/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1525/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1525/mt_kul.json",
+   "verdict": "matched",
+   "reason": "purple flame at idle as the reference; no white flat quad; gone by death6",
+   "needs": null
+  },
+  {
+   "model": 1916,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m1916/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m1916/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m1916/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m1916/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m1916/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m1916/mt_kul.json",
+   "verdict": "matched",
+   "reason": "flame streaks at the same scale and brightness as the reference; body and plate gone by death6",
+   "needs": null
+  },
+  {
+   "model": 2318,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2318/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2318/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2318/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2318/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2318/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2318/mt_kul.json",
+   "verdict": "different",
+   "reason": "idle whirlwind and blue pool now match, but Kuluu still draws the whirl and grey Synmob plate at death6 where the reference has them gone",
+   "needs": "EFFECTDEATH"
+  },
+  {
+   "model": 2342,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2342/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2342/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2342/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2342/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2342/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2342/mt_kul.json",
+   "verdict": "different",
+   "reason": "idle sigil and ember orb now match, but Kuluu still draws the sigil, orb and plate at death6 where the reference has them gone",
+   "needs": "EFFECTDEATH"
+  },
+  {
+   "model": 2357,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2357/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2357/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2357/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2357/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2357/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2357/mt_kul.json",
+   "verdict": "matched",
+   "reason": "blue starburst with ring at the same scale and brightness as the reference; body gone and the plate ends with the corpse window as the reference",
+   "needs": null
+  },
+  {
+   "model": 2404,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2404/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2404/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2404/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2404/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2404/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2404/mt_kul.json",
+   "verdict": "different",
+   "reason": "idle sigil and green orb now match the reference colours, but Kuluu still draws the sigil, orb and plate at death6 where the reference has them gone",
+   "needs": "EFFECTDEATH"
+  },
+  {
+   "model": 2410,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2410/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2410/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2410/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2410/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2410/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2410/mt_kul.json",
+   "verdict": "different",
+   "reason": "Kuluu still draws a large flat opaque blue striped quad with a white core where the reference draws a soft blue energy orb with a vertical beam; effect gone by death6",
+   "needs": "FLATQUAD2410"
+  },
+  {
+   "model": 2411,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2411/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2411/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2411/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2411/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2411/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2411/mt_kul.json",
+   "verdict": "different",
+   "reason": "idle campfire with tripod poles, wood pile, flame and smoke now matches, but Kuluu still draws it at death6 where the reference has it gone",
+   "needs": "EFFECTDEATH"
+  },
+  {
+   "model": 2412,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2412/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2412/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2412/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2412/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2412/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2412/mt_kul.json",
+   "verdict": "different",
+   "reason": "idle standing torch with pole, tripod legs and flame now matches, but Kuluu still draws the flame at death6 and the pole at death12 where the reference has them gone",
+   "needs": "EFFECTDEATH"
+  },
+  {
+   "model": 2491,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2491/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2491/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2491/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2491/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2491/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2491/mt_kul.json",
+   "verdict": "different",
+   "reason": "idle glow now a white-orange starburst like the reference orb and the flat grey quad is gone, but the glow still shows at death6 where the reference has it gone",
+   "needs": "EFFECTDEATH"
+  },
+  {
+   "model": 2781,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2781/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2781/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2781/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2781/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2781/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2781/mt_kul.json",
+   "verdict": "matched",
+   "reason": "basket on stump as the reference; no flat opaque dark quad beside it",
+   "needs": null
+  },
+  {
+   "model": 2823,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2823/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2823/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2823/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2823/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2823/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2823/mt_kul.json",
+   "verdict": "different",
+   "reason": "post and red gem match, but Kuluu draws a red wash over the whole cave view where the reference draws no disc",
+   "needs": "EFFECTWASH"
+  },
+  {
+   "model": 2094,
+   "kind": "motion",
+   "shard": "world-render.json",
+   "frames": [
+    "artifacts/implement-e757-w48/m2094/idle0_kuluu.png",
+    "artifacts/implement-e757-w48/m2094/idle1_kuluu.png",
+    "artifacts/implement-e757-w48/m2094/death0_kuluu.png",
+    "artifacts/implement-e757-w48/m2094/death6_kuluu.png",
+    "artifacts/implement-e757-w48/m2094/death12_kuluu.png"
+   ],
+   "trace": "artifacts/implement-e757-w48/m2094/mt_kul.json",
+   "verdict": "not-scored",
+   "reason": "not captured in this run: live reference or stored-half pairing still needed",
+   "needs": null
+  }
+ ]
+}
