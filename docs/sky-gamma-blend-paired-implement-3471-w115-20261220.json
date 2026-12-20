@@ -1,0 +1,32 @@
+{
+ "bead": "kuluu-next-fk50.109",
+ "actor": "implement-3471-w115",
+ "date": "2026-12-20",
+ "build": "branch implement-3471-w115 at a720289c0 (alpha sky sheets blended in gamma against the dome), target/debug/kuluu, baseline profile",
+ "setup": "local slot 1 synthetic provider (--why weather --full), reference pin as checked out, game 30261102_0, 15 FPS, 1280x720 final frames, both clients paired live",
+ "selbina": {
+  "pose": "!pos 46 1.04 -47.5 248, !setweather 0, look-rot 0; reference pitch dragged to its 0.313 clamp, Kuluu -0.313",
+  "note": "w90 G7 stored halves use pitch 0.45, which neither client reaches now, so each hour was re-paired live",
+  "boxes": "sea line y 0.804; horU x 0.12-0.35 y 0.05-0.10 above the sea line (the reference chat window covers the lower hor rows); band y 0.10-0.40 above; Rec.709 luma of 8-bit values",
+  "hours": {
+   "03:00": {"ref": [84.2, 61.0], "kuluu": [82.5, 59.2], "ratio": [0.98, 0.97]},
+   "06:00": {"ref": [211.1, 166.3], "kuluu": [194.2, 150.4], "ratio": [0.92, 0.905], "note": "Kuluu clock read 5:59 against 6:00; dawn ramps fast"},
+   "13:00": {"ref_hor_full": 216.5, "kuluu_hor_full": 217.4, "ref_band": 176.9, "kuluu_band": 173.6, "source": "fk50.154 trial, same build"},
+   "15:00": {"ref": [177.7, 142.1], "kuluu": [178.3, 142.1], "ratio": [1.00, 1.00]},
+   "18:00": {"ref": [120.2, 94.9], "kuluu": [122.7, 96.6], "ratio": [1.02, 1.02]},
+   "22:00": {"ref": [68.7, 51.0], "kuluu": [63.6, 52.0], "ratio": [0.93, 1.02]}
+  }
+ },
+ "zhayolm": {
+  "pose": "!pos 682 -24 363 61 re-sent after each !addtime (time reaches the clients only on zone-in), !setweather 1; both cameras face east toward the ridge, reference pitch 0.247-0.262, Kuluu matched to readback",
+  "bands": "Rec.709 luma of full-width rows y 0-0.15 (sky only), 0.15-0.30, 0.30-0.45; top = mean RGB of y 0-0.15",
+  "hours": {
+   "23:35": {"ref": [32.3, 28.3, 16.3], "kuluu": [27.3, 26.0, 16.0], "note": "first pair before the re-zone fix; both clocks showed 23:35"},
+   "04:17": {"ref": [57.0, 51.2, 41.1], "kuluu": [61.7, 54.3, 42.5], "top_ref": [53.1, 58.5, 53.8], "top_kuluu": [58.1, 63.2, 57.0]},
+   "04:59": {"ref": [67.5, 60.4, 46.5], "kuluu": [77.5, 64.2, 47.1], "top_ref": [66.9, 69.0, 54.4], "top_kuluu": [76.6, 79.1, 64.5]},
+   "17:43": {"ref": [39.3, 43.0, 48.1], "kuluu": [44.9, 46.2, 48.6], "top_ref": [39.7, 39.3, 38.7], "top_kuluu": [46.8, 44.5, 43.8]},
+   "18:00": {"ref": [35.3, 40.0, 47.7], "kuluu": [36.8, 41.2, 46.0], "top_ref": [35.3, 35.0, 37.4], "top_kuluu": [39.4, 35.7, 39.6]}
+  },
+  "generator_sheets": "ring, wlt1, bkc1, bkc2 now use the premultiplied gamma blend. A gamma-space mix is never brighter than the linear mix, so the change cannot raise the top band; the 1.15 top-band excess at 04:59 and 17:43 comes from another cause. Kuluu still draws a dark curved smoke plume above the ridge that the reference lacks. At this view the reference top band is neutral grey at 17:43, and Kuluu is neutral too (no blue cast)."
+ }
+}
