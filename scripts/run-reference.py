@@ -784,7 +784,7 @@ def main():
               'python3 scripts/lease.py acquire reference-port:<port> and set XI_CONTROL_PORT.', file=sys.stderr)
         return 2
     # Wait until the server times out a stale session on the account, so the login does not meet FFXI-3201.
-    prepare_login(int(auth), credentials['user'])
+    prepare_login(int(auth), credentials['user'], character=args.character)
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
     admit('reference')
     if args.focus:

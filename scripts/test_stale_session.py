@@ -74,6 +74,27 @@ class PrepareLoginTest(unittest.TestCase):
         self.assertEqual(s.prepare_login(58431, "jwnat1102", {"KULUU_SESSION_CHECK": "off"}), "skipped")
 
 
+class UnloadedZoneTest(unittest.TestCase):
+    def local(self, outside):
+        def server(_server, statement):
+            return [list(row) for row in outside] if "zone_settings" in statement else []
+        return s.prepare_login(57441, "jwnat1102", ACTOR, character="Shadenative", sql=server,
+                               attached=lambda *_: [], stream=io.StringIO())
+
+    def test_a_character_saved_outside_the_zone_list_stops_the_launch(self):
+        with self.assertRaises(SystemExit) as stop:
+            self.local([("Shadenative", "234")])
+        self.assertEqual(stop.exception.code, s.EXIT_UNLOADED_ZONE)
+
+    def test_a_character_in_a_loaded_zone_logs_in(self):
+        self.assertEqual(self.local([]), "clear")
+
+    def test_the_shared_server_is_not_asked_for_zones(self):
+        server = FakeServer([])
+        prepare(server)
+        self.assertFalse(any("zone_settings" in statement for statement in server.statements))
+
+
 class ServerTest(unittest.TestCase):
     def test_local_slots_map_to_their_container(self):
         self.assertIn("xi-local-database-1", s.server_for(57431)["sql"])

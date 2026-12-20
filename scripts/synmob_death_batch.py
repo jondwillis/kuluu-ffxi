@@ -55,8 +55,14 @@ def final_change(samples, key):
     return end
 
 
+def colour_hidden(sample):
+    """A routine colour stage (opcode 0x29 or 0x2A) holds the body at alpha 0."""
+    alpha = sample.get('routine_alpha')
+    return alpha is not None and alpha <= 0.0
+
+
 def body_drawn(sample):
-    return sample['present'] and sample.get('phase') not in ('gone', 'disappeared')
+    return sample['present'] and sample.get('phase') not in ('gone', 'disappeared') and not colour_hidden(sample)
 
 
 def plate_shown(sample):
@@ -72,13 +78,23 @@ def body_timing(samples):
 
     `fade_start_s` is the first sample in the despawn `fade` phase, `removed_s` the first in `gone`,
     `fade_s` their gap (at the sample interval's resolution). A key is None when the phase never shows.
+    `colour_fade_s` is the first sample with a routine colour alpha below 1, `colour_hidden_s` the first
+    at alpha 0: a `dead` routine colour stage that removes the body before the despawn fade.
+    `body_gone_s` is the earlier of `removed_s` and `colour_hidden_s`.
     """
     fade = next((s['t'] for s in samples if s.get('phase') == 'fade'), None)
     gone = next((s['t'] for s in samples if s.get('phase') in ('gone', 'disappeared')), None)
+    colour_fade = next((s['t'] for s in samples if (s.get('routine_alpha') is not None
+                                                    and s['routine_alpha'] < 1.0)), None)
+    hidden = next((s['t'] for s in samples if colour_hidden(s)), None)
+    ends = [t for t in (gone, hidden) if t is not None]
     return {
         'fade_start_s': fade,
         'removed_s': gone,
         'fade_s': round(gone - fade, 2) if fade is not None and gone is not None else None,
+        'colour_fade_s': colour_fade,
+        'colour_hidden_s': hidden,
+        'body_gone_s': min(ends) if ends else None,
     }
 
 
@@ -157,6 +173,7 @@ def sample_of(mob_id, entities, draws):
         'status': entity.get('status') if entity else None,
         'model': entity.get('model') if entity else None,
         'phase': seq.get('phase') if seq else None,
+        'routine_alpha': seq.get('routine_alpha') if seq else None,
         'plate': bool(plate and plate.get('shown')),
         'plate_in_view': plate.get('in_view') if plate else None,
         'meshes_inherited': actor.get('inherited_meshes') if actor else None,
@@ -282,7 +299,9 @@ def run_batch(client, zone, models, window, interval, gap, particles=False):
         result = judge(pre[mob], traces[mob])
         if pre[mob].get('model') != model:
             result = {'verdict': 'void', 'why': f'model readback {pre[mob].get("model")!r}'}
-        records[model].update(id=mob, pre=pre[mob], **result, trace=traces[mob])
+        # The host clock of the kill, so a paired reference capture (capture_windows.py t_mono,
+        # reference_packet_tap.py t) can be timed from the same setHP 0 line.
+        records[model].update(id=mob, pre=pre[mob], **result, kill_mono=round(kills[mob], 3), trace=traces[mob])
         if particles:
             records[model]['effects'] = effects
             records[model]['effects_before_kill'] = baseline

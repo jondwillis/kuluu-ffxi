@@ -1,0 +1,16 @@
+{
+ "bead": "kuluu-next-w7r7.87",
+ "actor": "implement-e757-w43",
+ "recorded": "2026-12-19",
+ "identity": "Kuluu build/implement-e757-w43/kuluu (debug, native-window), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveysixn, zone 270; traces artifacts/implement-e757-w43",
+ "finding": "setHP(0) sends wire animation byte 3 (death) about 1.9 s after the line while status stays 1; hp_pct reads 0 later. The engaged check (animation == 1) went false at that byte, the engage machine sheathed, and the no-death-clip corpse hold took idl0. Rule: a drawn stance stays while the entity's wire animation is the death byte (engaged_through_death_byte).",
+ "results": {
+  "1151": "before (hebi_a_trace): btl0 then idl0 at the death byte. after (hebi_b_trace): btl0 to the end of the 19 s window, no idl0, no cor0. Matches the reference idle-moment kills.",
+  "1554": "control: btl0 held, no cor0, unchanged (m1554_trace)",
+  "1620": "unchanged: dd00 then cr00 (m1620_trace). Not fixed: the dead routine reaches dd0? for any mode other than 1, so the static reading cannot explain the reference empty layer list"
+ },
+ "open": [
+  "riz 1620: reference starts no clip and empties the layer list 0.9 s after setHP (w40 riz1/riz2). dead routine: mode==1 selects dd1?, else dd0?. Needs a reference routine trace (reference_routine_trace.py) to see whether `dead` runs and why dd0? does not play.",
+  "hebi at10-in-progress kills: reference plays cor0 once after the attack ends (2 of 5). Trigger not found; the routine's cor0 stage sits at frame 244 of 248, so it may be the routine finishing late after the attack queue."
+ ]
+}

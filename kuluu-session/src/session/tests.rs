@@ -8032,6 +8032,30 @@ fn party_invitation_text_follows_the_kind_byte() {
 }
 
 #[test]
+fn party_request_line_names_the_leader_as_the_reference_draws_it() {
+    let line = party_request_line("Surveyref");
+    assert_eq!(
+        line.text,
+        "You have made a request to join Surveyref's party."
+    );
+    assert!(matches!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(135)
+        }
+    ));
+}
+
+#[test]
+fn party_request_packet_carries_id_index_and_kind_zero() {
+    let packet = codec::build_subpacket_party_request(0x0211, 9, 0x0400);
+    assert_eq!(
+        packet,
+        vec![0x1c, 0x07, 0x11, 0x02, 9, 0, 0, 0, 0x00, 0x04, 0, 0]
+    );
+}
+
+#[test]
 fn party_invitation_line_uses_the_reference_log_mode() {
     let line = party_invitation_line(&party_invitation_body(), "Launchtwo");
     assert_eq!(
