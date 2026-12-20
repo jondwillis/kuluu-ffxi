@@ -908,9 +908,12 @@ FONT_COLOR_ROWS = ("Say", "Tell", "Party", "Linkshell", "Linkshell 2", "Assist J
 
 
 def font_color_row(row):
-    """The 0-based Font Colors list row for a label from FONT_COLOR_ROWS or a number."""
+    """The 0-based Font Colors list row for a label from FONT_COLOR_ROWS or a number.
+
+    A number also reaches rows of the For Self, For Others and System lists, which have no labels here.
+    """
     text = str(row).strip()
-    if text.isdigit() and int(text) < len(FONT_COLOR_ROWS):
+    if text.isdigit():
         return int(text)
     for index, name in enumerate(FONT_COLOR_ROWS):
         if name.lower() == text.lower():

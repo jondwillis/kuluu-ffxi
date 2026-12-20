@@ -407,6 +407,39 @@ fn a_message_row_routes_and_recolours_its_own_log_modes() {
 }
 
 #[test]
+fn effect_rows_recolour_their_own_log_modes_for_self_and_others() {
+    let game = |log_mode| ChatChannel::GameMessage {
+        log_mode: Some(log_mode),
+    };
+    let mut app = list_app(ConfigListId::FontColors(RowGroup::ForSelf), None);
+    let before = app.world().resource::<ChatPalette>().clone();
+    for (key, value) in [
+        ("font_color_self_beneficial_r", 63),
+        ("font_color_self_beneficial_g", 0),
+        ("font_color_self_beneficial_b", 0),
+        ("font_color_others_beneficial_r", 0),
+        ("font_color_others_beneficial_g", 0),
+        ("font_color_others_beneficial_b", 63),
+        ("font_color_self_resist_r", 0),
+    ] {
+        app.world_mut()
+            .resource_mut::<Messages<ConfigFieldEdited>>()
+            .write(ConfigFieldEdited {
+                key: ConfigKey::new(key),
+                value,
+            });
+    }
+    app.update();
+    app.update();
+    let palette = app.world().resource::<ChatPalette>().clone();
+    assert_eq!(palette.color(game(101)), Color::srgb_u8(255, 0, 0));
+    assert_eq!(palette.color(game(111)), Color::srgb_u8(0, 0, 255));
+    assert_ne!(palette.color(game(59)), before.color(game(59)));
+    assert_eq!(palette.color(game(69)), before.color(game(69)));
+    assert_eq!(palette.color(game(102)), before.color(game(102)));
+}
+
+#[test]
 fn log_rows_route_each_window() {
     let game = |log_mode| ChatChannel::GameMessage {
         log_mode: Some(log_mode),

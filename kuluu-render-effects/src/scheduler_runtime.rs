@@ -11358,6 +11358,26 @@ mod tests {
         assert!(app.world().resource::<CutsceneActorState>().is_empty());
     }
 
+    /// Blocks until every in-flight action DAT parse has finished. The camera-route tests count
+    /// frames until the route starts, so on a loaded host the async load must not race them.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn await_action_dat_loads(app: &App) {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        while !app
+            .world()
+            .resource::<ActionDatCache>()
+            .tasks
+            .values()
+            .all(bevy::tasks::Task::is_finished)
+        {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "action DAT loads did not finish within 30 s"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    }
+
     /// An app with the real cutscene dispatch, load and camera pipeline, a local player at
     /// `player_pos` with identity yaw, and an operator camera at (0, 0, 4).
     #[cfg(not(target_arch = "wasm32"))]
@@ -11510,6 +11530,7 @@ mod tests {
             if app.world().resource::<CutsceneCameraTasks>().is_active() {
                 break;
             }
+            await_action_dat_loads(&app);
         }
         assert!(app.world().resource::<CutsceneCameraTasks>().is_active());
         for _ in 0..30 {
@@ -11690,6 +11711,7 @@ mod tests {
             if app.world().resource::<CutsceneCameraTasks>().is_active() {
                 break;
             }
+            await_action_dat_loads(&app);
         }
         assert!(app.world().resource::<CutsceneCameraTasks>().is_active());
         let eye = app
@@ -11830,6 +11852,7 @@ mod tests {
                 if app.world().resource::<CutsceneCameraTasks>().is_active() {
                     break;
                 }
+                await_action_dat_loads(&app);
             }
             assert!(
                 app.world().resource::<CutsceneCameraTasks>().is_active(),
@@ -11927,6 +11950,7 @@ mod tests {
             if app.world().resource::<CutsceneCameraTasks>().is_active() {
                 break;
             }
+            await_action_dat_loads(&app);
         }
         assert!(app.world().resource::<CutsceneCameraTasks>().is_active());
         // The route waits 30 frames and then eases over 30; sample after both.

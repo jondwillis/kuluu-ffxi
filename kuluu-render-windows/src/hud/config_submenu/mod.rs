@@ -177,8 +177,10 @@ pub fn open_list(mode: &InputMode) -> Option<ConfigListId> {
     }
 }
 
-/// Rows the Font Colors list shows at once; a scroll bar marks the rest.
-pub const COLOR_LIST_ROWS: usize = 10;
+/// Rows the Font Colors list shows at once; a scroll bar marks the rest. The
+/// reference Chat list draws 11 rows and scrolls on the 11th Down press
+/// (docs/font-color-chat-list-rows-paired-observations-survey-67d9-p76-20261205.json).
+pub const COLOR_LIST_ROWS: usize = 11;
 
 /// The highest level of a colour channel: 63 presses take a bar from empty
 /// to full.
