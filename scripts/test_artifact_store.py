@@ -1,3 +1,4 @@
+import io
 import json
 import os
 from pathlib import Path
@@ -30,6 +31,7 @@ class ArtifactStore(unittest.TestCase):
             tiers.append({'name': name, 'mount': str(mount), 'root': str(mount / 'store')})
         self.tiers = tiers
         self.enterContext(patch.object(store, 'ARTIFACTS', self.artifacts))
+        self.enterContext(patch.object(store, 'WORKTREE_ARTIFACTS', self.artifacts))
         self.enterContext(patch.object(store, 'BUILD', self.build))
         self.enterContext(patch.object(store, 'DEFAULT_TIERS', tiers))
         self.enterContext(patch.object(store, 'mounted', lambda mount: self.volumes[Path(mount).name]))
@@ -360,6 +362,36 @@ class ArtifactStore(unittest.TestCase):
         self.assertIn('another artifact_store', result['unavailable'])
 
 
+class StoreLockWait(unittest.TestCase):
+    def test_lock_waits_for_a_holder_then_refuses_after_the_bound(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(store, 'ARTIFACTS', Path(temp)):
+                with store.store_lock():
+                    with patch.object(store.time, 'sleep'):
+                        with self.assertRaisesRegex(RuntimeError, 'waited 0.2 s'):
+                            with store.store_lock(0.2):
+                                pass
+                with store.store_lock(1):
+                    pass
+
+    def test_lock_acquires_once_the_holder_releases_inside_the_wait(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(store, 'ARTIFACTS', Path(temp)):
+                holder = store.store_lock()
+                holder.__enter__()
+                released = []
+
+                def release(_seconds):
+                    if not released:
+                        released.append(True)
+                        holder.__exit__(None, None, None)
+
+                with patch.object(store.time, 'sleep', release):
+                    with store.store_lock(30):
+                        pass
+                self.assertTrue(released)
+
+
 class SharedIndex(ArtifactStore):
     """Two hosts share the first tier; each has its own artifacts directory and local index."""
 
@@ -389,6 +421,25 @@ class SharedIndex(ArtifactStore):
         self.assertEqual(store.comparable(store.shared_manifest('case')), store.comparable(before))
         self.assertIsNone(store.load_entry('case'))
 
+    def test_publish_from_a_worktree_reads_the_worktree_artifacts(self):
+        worktree = Path(self.temp.name).resolve() / 'worktree-artifacts'
+        directory = worktree / 'case'
+        directory.mkdir(parents=True)
+        (directory / 'frame').write_bytes(b'x')
+        with patch.object(store, 'WORKTREE_ARTIFACTS', worktree):
+            entry = store.publish('case')
+        self.assertEqual(entry['files'], 1)
+        self.assertTrue(store.shared_has('case'))
+
+    def test_main_runs_publish_under_a_wait_and_prints_one_summary_line(self):
+        self.make()
+        out, err = io.StringIO(), io.StringIO()
+        with patch('sys.stdout', out), patch('sys.stderr', err):
+            code = store.main(['--wait', '3', 'publish', 'case'])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out.getvalue())[0]['name'], 'case')
+        self.assertRegex(err.getvalue().strip(), r'^published case: \d+ files, \d+ bytes to the first tier$')
+
     def test_publish_ignores_idle_age_and_size(self):
         directory = self.make()
         (directory / 'sub' / 'data').write_bytes(b'fresh')
@@ -416,7 +467,7 @@ class SharedIndex(ArtifactStore):
             store.publish('gone')
         stranded = self.artifacts.parent / '.claude/worktrees/w9/artifacts/kept'
         stranded.mkdir(parents=True)
-        with self.assertRaisesRegex(RuntimeError, f'no directory .*copy it from {stranded}'):
+        with self.assertRaisesRegex(RuntimeError, f'no directory .*found it in {stranded}'):
             store.publish('kept')
         self.assertFalse((self.root / 'network.tar.zst').exists())
 

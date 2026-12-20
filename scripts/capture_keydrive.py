@@ -113,6 +113,19 @@ def png_is_blank(path):
 MIN_FPS, MAX_GAP_S = 29.5, 0.050
 
 
+def frames_identical(files, out, read=None):
+    """True when the sampled frame files hold the same bytes. A static scene looks the same, so it only warns."""
+    def default(path):
+        with open(path, "rb") as fh:
+            return fh.read()
+    read = read or default
+    try:
+        digests = {hash(read(os.path.join(out, f))) for f in files}
+    except OSError:
+        return False
+    return len(files) >= 3 and len(digests) == 1
+
+
 def verdict(doc, out, min_fps=MIN_FPS, max_gap_s=MAX_GAP_S, check_all=False, is_blank=png_is_blank):
     """Judge a burst document: written == requested, fps, max gap, and non-blank frames.
 
@@ -155,12 +168,17 @@ def main():
         with hold(f"capture_keydrive --burst {os.environ.get('BEADS_ACTOR', '')}".strip()):
             doc = run_burst("127.0.0.1", a.port, a.out, a.fps, a.seconds)
         if doc is None:
-            print("capture_keydrive: no timestamps.json from the client (old build, occluded window, or no frames)", file=sys.stderr)
+            print("capture_keydrive: no timestamps.json from the client within the wait. Causes: old build, occluded or hidden "
+                  "window, no frames, or PNG encoding still running (check the file again in a minute).", file=sys.stderr)
             sys.exit(1)
         s = doc["summary"]
         print(f'complete={doc["complete"]} written={s["written"]}/{doc["requested_count"]} fps={s["achieved_fps"]:.1f} '
               f'max_gap={s["max_gap_s"]*1000:.0f}ms')
         ok, reasons = verdict(doc, a.out, a.min_fps, a.max_gap_ms / 1000, a.check_all)
+        names = [f["file"] for f in doc.get("frames", [])]
+        if ok and len(names) >= 3 and frames_identical([names[0], names[len(names) // 2], names[-1]], a.out):
+            print("WARNING first, middle and last frames are byte-identical: the window is not updating "
+                  "(occluded, hidden or frozen) or the scene is static. Compare with another source.", file=sys.stderr)
         print("verdict=" + ("PASS" if ok else "FAIL " + "; ".join(reasons)))
         sys.exit(0 if ok else (2 if s["written"] else 1))
     frames = run("127.0.0.1", a.port, a.out, a.fps, a.seconds)

@@ -104,7 +104,7 @@ Run it on an ephemeral local server.
 
 Kuluu clients, reference clients, and builds share each host's cores and memory. An overloaded host slows every client and spoils timing evidence.
 Launch clients through the gated runners. They wait for room and exit 75 when none appears; treat 75 as a queue, not a failure.
-Publish each `artifacts/<name>` that a Bead or runsheet cites when your run ends: `python3 scripts/artifact_store.py publish NAME`. Other hosts fetch it from the shared index ([storage hygiene](../../../docs/storage-hygiene.md#shared-index-and-publishing)). Never publish `artifacts/network`.
+Publish each `artifacts/<name>` that a Bead or runsheet cites when your run ends: `python3 scripts/artifact_store.py publish NAME`. Run it from your worktree. It waits up to 120 s for a busy store (`--wait`). Other hosts fetch it from the shared index ([storage hygiene](../../../docs/storage-hygiene.md#shared-index-and-publishing)). Never publish `artifacts/network`.
 Shut down each client when its checks finish. Record the host with every measurement, because hosts differ.
 Stage fixture changes only on leased accounts. Save the original state first, and verify restoration before you release the account.
 In a shared working tree, stage only your own files and never run repository-wide formatters. Other sessions' edits live there.
@@ -158,6 +158,9 @@ Launch it when the observation is missing, stale against the pin, or too thin to
 
 Merge worker branches as a batch. Each worker already ran its filtered test, so do not test after each merge.
 1. Merge every ready worker branch into `main` first.
+   Run `python3 scripts/check_protocol_version.py --branches main <branch>...` first. Exit 1 means two branches changed `kuluu-snapshot` `PROTOCOL_VERSION`, or one took a number `main` already has.
+   Merge those one at a time. Renumber each later one to the next free number: its `// vN:` line, the constant, and the pin test `VERSION`.
+   After the merges, `python3 scripts/check_protocol_version.py` confirms the three agree without a build.
 2. Then run `python3 scripts/ci_gate.py` and one `cargo.py test` pass for the batch, in the background.
    The gate runs the CI format, shape, Clippy, and wasm checks and stamps them, so `hub_push.py` does not repeat them.
    Test only the unit tests of the crates the batch changed. `python3 scripts/changed_crates.py` prints the arguments for `cargo.py test`.

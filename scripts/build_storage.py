@@ -29,7 +29,25 @@ def shared_root(workspace):
         capture_output=True, text=True, timeout=20,
     )
     common = Path(result.stdout.strip())
-    return common.parent if result.returncode == 0 and common.name == '.git' else workspace
+    if result.returncode == 0 and common.name == '.git':
+        return common.parent
+    return pointer_root(workspace) or workspace
+
+
+def pointer_root(workspace):
+    """Find the main checkout from a linked worktree's .git file when the git command is unavailable."""
+    try:
+        text = (Path(workspace) / '.git').read_text()
+    except OSError:
+        return None
+    match = re.match(r'gitdir:\s*(.+?)\s*$', text)
+    if not match:
+        return None
+    gitdir = Path(workspace) / match.group(1)  # an absolute pointer replaces the workspace prefix
+    # A linked worktree points at <main>/.git/worktrees/<name>.
+    if gitdir.parent.name == 'worktrees' and gitdir.parent.parent.name == '.git':
+        return gitdir.parent.parent.parent
+    return None
 
 
 PRIMARY = shared_root(ROOT)

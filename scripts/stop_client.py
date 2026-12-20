@@ -13,6 +13,7 @@ The request is sent once. `/shutdown` alone is not a reliable stop: Kuluu sends 
 and returns to the launcher without exiting, and the pinned reference can hang after its addons unload.
 So the tool waits `--wait` seconds (default 20), sends SIGTERM to that PID, waits 10 s, then sends SIGKILL.
 It signals only the given PID, and only when `ps` shows it as a Kuluu or reference client.
+A Kuluu copy under any name starting with "kuluu" counts when the PID owns the `--key-drive` port.
 
 A forced exit leaves a server session for about 65 s; `run-client.py` and `run-reference.py` wait for it.
 For a forced reference exit, also see `reference_stop.py reset-sql`.
@@ -68,6 +69,24 @@ def resolve(pid, port, listener=listener):
     return pid, None
 
 
+def executable(pid):
+    """The executable path of `pid` from `ps`, or an empty string."""
+    try:
+        return subprocess.run(["ps", "-o", "comm=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return ""
+
+
+def kuluu_by_port(pid, port, listener=listener, executable=executable):
+    """Whether `pid` owns the listening `port` and runs an executable whose name starts with "kuluu".
+
+    This covers a renamed copy that the launch-argument match misses. The port finds the PID; no command-line search does.
+    """
+    if port is None or listener(port) != pid:
+        return False
+    return os.path.basename(executable(pid)).startswith("kuluu")
+
+
 def request_kuluu(port):
     """Type `/shutdown` on the Kuluu chat line. A closed port or an unopened chat line is not an error."""
     try:
@@ -117,6 +136,8 @@ def main(argv=None, clients=host_capacity.running_clients, listener=listener):
         print(f"client pid {args.pid}: exited")
         return 0
     kind = clients().get(args.pid)
+    if kind is None and args.key_drive and kuluu_by_port(args.pid, args.key_drive, listener):
+        kind = "kuluu"
     if kind is None:
         print(f"stop_client: pid {args.pid} is not a Kuluu or reference client; nothing signalled", file=sys.stderr)
         return 2

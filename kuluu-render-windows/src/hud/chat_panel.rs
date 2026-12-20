@@ -673,7 +673,11 @@ pub struct HeldChatLine {
 
 impl HeldChatLine {
     fn matches(&self, line: &ChatLine) -> bool {
-        line.channel == ChatChannel::Say && line.sender == self.sender && line.text == self.text
+        matches!(
+            line.channel,
+            ChatChannel::Say | ChatChannel::GameMessage { .. }
+        ) && line.sender == self.sender
+            && line.text == self.text
     }
 }
 

@@ -9,7 +9,9 @@
       "Bash(python3 scripts/run-reference.py:*)",
       "Bash(BEADS_ACTOR=* python3 scripts/run-reference.py:*)",
       "Bash(python3 scripts/synthetic_provider.py:*)",
-      "Bash(BEADS_ACTOR=* python3 scripts/synthetic_provider.py:*)"
+      "Bash(BEADS_ACTOR=* python3 scripts/synthetic_provider.py:*)",
+      "Read(//Volumes/Kuluu/**)",
+      "Read(//Volumes/Sidecar/**)"
     ]
   },
   "hooks": {

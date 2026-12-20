@@ -43,6 +43,8 @@ from concurrent.futures import ThreadPoolExecutor
 import build_storage
 
 ARTIFACTS = build_storage.PRIMARY / 'artifacts'
+WORKTREE_ARTIFACTS = build_storage.ROOT / 'artifacts'  # equals ARTIFACTS in the main checkout
+LOCK_WAIT_SECONDS = 120
 BUILD = build_storage.PRIMARY / 'build'
 INDEX_NAME = '.index'
 MARKER = '.kuluu-tier-id'
@@ -93,13 +95,20 @@ def write_json(path, value):
 
 
 @contextlib.contextmanager
-def store_lock():
+def store_lock(wait_seconds=0):
+    """Hold the store lock. Poll for up to wait_seconds while another process holds it, then refuse."""
     index_dir().mkdir(exist_ok=True)
+    deadline = None
     with (index_dir() / 'store.lock').open('a') as handle:
-        try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            fail('another artifact_store process is running')
+        while True:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                deadline = deadline or time.monotonic() + wait_seconds
+                if time.monotonic() >= deadline:
+                    fail(f'another artifact_store process is running (waited {wait_seconds:g} s; raise --wait)')
+                time.sleep(0.5)
         yield
 
 
@@ -722,13 +731,16 @@ def publish(name, *, replace=False):
     if name in PUBLISH_REFUSED or name.startswith('.') or '/' in name:
         fail(f'{name}: not publishable (credentials or hidden)')
     source = ARTIFACTS / name
+    local = WORKTREE_ARTIFACTS / name
+    # A worker writes evidence under its own worktree, so that copy wins over one in the main checkout.
+    if local != source and local.is_dir() and not local.is_symlink():
+        source = local
     if source.is_symlink():
         fail(f'{name}: not a local directory (a link already points into a tier; run share-index)')
     if not source.is_dir():
-        # Workers write evidence in their worktree; publish reads only the main checkout.
         stranded = sorted(str(path) for path in (ARTIFACTS.parent / '.claude/worktrees').glob(f'*/artifacts/{name}')
                           if path.is_dir())
-        hint = f'; copy it from {stranded[0]} to {source}, then publish' if stranded else ''
+        hint = f'; found it in {stranded[0]}, run publish from that worktree' if stranded else ''
         fail(f'{name}: no directory {source}{hint}')
     private = sorted(str(path.relative_to(source)) for path in source.rglob('*') if CREDENTIAL_FILE.search(path.name))
     if private:
@@ -1078,19 +1090,21 @@ def main(argv=None):
     stager.add_argument('--dry-run', action='store_true')
     publisher = sub.add_parser('publish')
     publisher.add_argument('names', nargs='+')
+    parser.add_argument('--wait', type=float, default=LOCK_WAIT_SECONDS,
+                        help='seconds to wait for another artifact_store process before refusing (0 refuses at once)')
     publisher.add_argument('--replace', action='store_true', help='overwrite a name that is already published')
     sub.add_parser('fetch').add_argument('names', nargs='+')
     args = parser.parse_args(argv)
     if args.artifacts:
-        global ARTIFACTS
-        ARTIFACTS = args.artifacts.resolve()
+        global ARTIFACTS, WORKTREE_ARTIFACTS
+        ARTIFACTS = WORKTREE_ARTIFACTS = args.artifacts.resolve()
     try:
         if args.command == 'status':
             result = status()
         elif args.command == 'plan':
             result = plan(idle_hours=args.idle_hours)
         else:
-            with store_lock():
+            with store_lock(args.wait):
                 if args.command == 'init':
                     result = init_tier(args.tier)
                 elif args.command == 'relink':
@@ -1112,6 +1126,10 @@ def main(argv=None):
                 else:
                     result = [fetch(n) for n in args.names]
         print(json.dumps(result, indent=1))
+        if args.command == 'publish':
+            for entry in result:
+                print(f"published {entry['name']}: {entry['files']} files, {entry['archive_bytes']} bytes "
+                      f"to the {SHARED_TIER} tier", file=sys.stderr)
     except (RuntimeError, OSError, subprocess.SubprocessError) as error:
         print(f'artifact_store refused: {error}', file=sys.stderr)
         return 1

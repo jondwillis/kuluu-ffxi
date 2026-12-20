@@ -76,7 +76,8 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="mode", required=True)
     stop = sub.add_parser("stop", help="Stop the owned reference PID with a bounded wait.")
     stop.add_argument("--pid", type=int, required=True)
-    stop.add_argument("--port", type=int, default=int(os.environ.get("XI_CONTROL_PORT", "54300")))
+    stop.add_argument("--port", type=int, default=os.environ.get("XI_CONTROL_PORT"), required=not os.environ.get("XI_CONTROL_PORT"),
+                     help="reference control port [XI_CONTROL_PORT]; there is no default, since run-reference.py may pick another")
     stop.add_argument("--wait", type=float, default=DEFAULT_WAIT)
     sql = sub.add_parser("reset-sql", help="Print the disconnecting reset for one char id; connects to nothing.")
     sql.add_argument("--char-id", type=int, required=True)

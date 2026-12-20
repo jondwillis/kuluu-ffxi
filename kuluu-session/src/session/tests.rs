@@ -982,6 +982,35 @@ fn an_event_text_entry_prompt_is_not_logged_as_speech() {
 }
 
 #[test]
+fn event_speech_with_a_log_mode_logs_as_that_game_message() {
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let items = crate::event_dialog::ItemWording::default();
+    let mut dialog = crate::state::DialogState {
+        prompt: Some("Your  will be consumed.".into()),
+        npc_name: Some("Temenos Furnace".into()),
+        log_mode: std::num::NonZeroU8::new(123),
+        ..Default::default()
+    };
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+        panic!("the speech logs a chat line");
+    };
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(123)
+        }
+    );
+    assert_eq!(line.text, "Your  will be consumed.");
+    dialog.log_mode = None;
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+        panic!("the speech logs a chat line");
+    };
+    assert_eq!(line.channel, ChatChannel::Say);
+}
+
+#[test]
 fn event_speech_colours_the_item_it_names() {
     let text = "Oh, and take this. It's an adventurer coupon.\nArva should give you money for it.";
     let spans = event_speech_item_spans(
@@ -3715,6 +3744,56 @@ fn a_roe_start_message_names_the_objective_on_mode_121() {
             log_mode: Some(121)
         }
     );
+}
+
+/// One Records of Eminence BATTLE_MESSAGE2 body: `message` with `record` in
+/// the first parameter word.
+fn roe_message_lines(tables: &MesBasicTables, message: u16, record: u32) -> Vec<ChatLine> {
+    let mut data = vec![0u8; 24];
+    data[0..4].copy_from_slice(&23u32.to_le_bytes());
+    data[4..8].copy_from_slice(&23u32.to_le_bytes());
+    data[8..12].copy_from_slice(&record.to_le_bytes());
+    data[20..22].copy_from_slice(&message.to_le_bytes());
+    super::decode_battle_message(
+        &data,
+        &std::collections::HashMap::new(),
+        &std::collections::HashMap::new(),
+        true,
+        Some(tables),
+        23,
+        &super::PartyRoster::default(),
+    )
+}
+
+/// Messages 690 (record 1 and timed record 4017), 697 and 698 name the record
+/// through the install table and log on mode 127; an unknown record keeps the
+/// line without a raw placeholder. Self-skips without game files.
+#[test]
+fn roe_completion_and_record_lines_name_the_record_on_mode_127() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let lines = roe_message_lines(&tables, 690, 1);
+    assert_eq!(lines.len(), 1, "got: {lines:?}");
+    assert_eq!(
+        lines[0].text,
+        "You have completed the following Records of Eminence objective: First Step Forward."
+    );
+    let lines = roe_message_lines(&tables, 697, 1);
+    assert_eq!(lines[0].text, "Records of Eminence: First Step Forward.");
+    let lines = roe_message_lines(&tables, 690, 4017);
+    assert!(
+        lines[0].text.ends_with("objective: Vanquish Undead."),
+        "got: {lines:?}"
+    );
+    let lines = roe_message_lines(&tables, 690, 65000);
+    assert_eq!(lines.len(), 1, "an unknown record keeps its line");
+    assert!(!lines[0].text.contains('\u{1}'), "got: {lines:?}");
 }
 
 /// The speech the trust's own table gives a summon (entry 1) and a farewell
