@@ -1,0 +1,40 @@
+{
+ "actor": "implement-3471-w21 (collected by implement-3471-w5, -w12, -w19, -w20)",
+ "date": "2026-12-20",
+ "beads": [
+  "kuluu-next-f6s0.18.89",
+  "kuluu-next-f6s0.18.94",
+  "kuluu-next-f6s0.18.91"
+ ],
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de, baseline profile, 1280x720",
+  "game": "30261102_0",
+  "scenario": "zone 31 (Al'Taieu hall), GM !cs 15, scene 134; shared xi-trial server"
+ },
+ "sources": {
+  "draw_logs": "build/worktree-archive/implement-ad37-w27/build/implement-ad37-w27/dl_{s134,p7,p8,p9,p10}.txt (not tracked)",
+  "census": "build/implement-3471-w20/rgef2_q01..q12.json from scripts/reference_particle_census.py --id gef2 --elements (not tracked)",
+  "dat": "ROM3/7/41.DAT (file id 51244) directory gef2, generator gds0; started by event DAT ROM3/0/97 block 31 op 0x9F 'str0', ended by 'kill'"
+ },
+ "dat_gds0": {
+  "header": "flags 0x1000 (auto-run)",
+  "sec2": "0x01 billboard word 0x000D (bits 0x1, 0x4, 0x8), kind 0x22, base (0, 0.02, 0.12); 0x0F scale (0.036, 0.036, 1.0); 0x1F ring; 0x2D alpha track dsa0; 0x32 haze offset 0.02",
+  "emission": "period 9 frames, life 90 frames"
+ },
+ "observations": {
+  "element_count": "9-10 live gds0 elements on census pages q02..q08; 0 on q01 and after 'kill' (q09..q12). Draw logs: 10 screen-copy pairs in dl_s134/p7/p8, 9 in dl_p9, 0 in dl_p10.",
+  "placement": "every element in camera space at z 0.12 (0.11999..0.12000); x -0.111..0.118, y -0.053..0.061 (a ring around the base, wider in x than in y)",
+  "scale": "0.036 + 0.0004 per frame of age (0.0384 at age 6, 0.0712 at age 88)",
+  "alpha": "rises then falls over life (census colour alpha 0x02..0x47 on the 0x80 scale)",
+  "draw_matrix": "the element matrix is (x, y, -z) of the census position times about 1.67 on all axes (depth 0.20), so the projected position is the same; +y is above the screen centre",
+  "projection": "an element whose billboard word has 0x1, 0x4 and 0x8 and none of 0x1C0 draws with its own projection: P[5] = 350/192 = 1.8229, P[0] = 1.0814 (aspect from the camera), restored after the draw; the scene projection in the same frame has P[5] 2.0142",
+  "copy": "each element copies the screen bounding box of its 5 projected fan points (480..624 x 454..590 px) into a 256x256 target, then draws the fan blended SRCALPHA/INVSRCALPHA",
+  "haze_shift": "the fan centre minus the copy-rect centre over 20 fans in dl_p7/dl_p8 averages (+68, -70) px at 1280x720, which is the 0.02 haze offset at the draw-matrix depth 0.20 (69, 66 px), not at the census depth 0.12 (115, 109 px). Per fan the shift falls from about 110 px at the left edge to 25 px at the right edge (and likewise in y), so the copy rect spreads about 7% wider than the fan centres; that 7% is not explained."
+ },
+ "uncertainty": [
+  "The 1.67 factor between census and draw matrix is observed, not derived. It changes no projected position; the haze offset is added after it (see haze_shift).",
+  "The world-placed 0x22 generators in scene DAT ROM3/0/33 (moy1 bdis, adis; ai90) have billboard bit 0x1 only and are not on this path.",
+  "Copy-rect widths in dl_p7/dl_p8 are 482..624 px and rise then fall along the pair list, while the census scale grows monotonically to 0.0712 (about 820 px at depth 0.12). Kuluu draws 433..827 px. Not explained."
+ ],
+ "kuluu_check": "implement-3471-w21: run 1 (offset at census depth) ghost shift about 110 px; run 2 (offset at depth 0.20) about (+70, -70) px. Copies per frame 9-10 while gds0 runs, none after the second kill; all rects on screen."
+}

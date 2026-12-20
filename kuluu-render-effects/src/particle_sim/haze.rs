@@ -1,4 +1,5 @@
-//! Zone-static 0x22 `Distortion` generators: heat haze over bonfires and lamp fires.
+//! Emitting 0x22 `Distortion` generators: the zone heat haze over bonfires and lamp fires, and
+//! the camera-space haze that a scheduler starts (gef2 `gds0`).
 //!
 //! A zone haze generator is an ordinary [`LiveGenerator`] with no mesh. It emits, ages and
 //! expires its elements like any other zone generator, so the particle census counts them.
@@ -15,8 +16,9 @@ use bevy::prelude::*;
 use ffxi_dat::particle_gen::DistortionGeneratorDef;
 
 use super::{
-    empty_mesh, particle_draw, particle_world, ChunkLabel, D3mDrawPath, GeneratorTracks,
-    LiveGenerator, ParticleSimulator, SpriteTemplate, ZoneGeneratorOptions,
+    empty_mesh, particle_draw, particle_world, routine_emit_window, start_routine_auto_run,
+    ChunkLabel, D3mDrawPath, GeneratorTracks, LiveGenerator, ParticleSimulator, RoutineOrigin,
+    SpriteTemplate, ZoneGeneratorOptions,
 };
 use crate::scheduler_runtime::{ActionAssets, ROUTINE_FPS};
 use kuluu_render_core::components::InGameEntity;
@@ -86,6 +88,83 @@ fn haze_generator(
     }
 }
 
+/// Maps the DAT frame of a camera-space element to Bevy view space. The reference census puts
+/// `gds0` elements at +z 0.12 ahead of the eye with +y above the centre (`docs/camera-space-distortion-observations-20261220.json`), and Bevy's
+/// view looks down -z with +y up.
+const CAMERA_SPACE_BASIS: Vec3 = Vec3::new(1.0, 1.0, -1.0);
+
+/// The live generator for a scheduler-started 0x22 generator whose elements live in camera
+/// space (`ParticleGeneratorDef::element_projection`). It emits on its authored period, and
+/// each element keeps its base and 0x1F ring offset in view space while the camera moves.
+pub(super) fn camera_space_haze_generator(
+    dist: &DistortionGeneratorDef,
+    tracks: GeneratorTracks,
+    mesh: Handle<Mesh>,
+    entity: Entity,
+) -> LiveGenerator {
+    let def = dist.generator_view;
+    LiveGenerator {
+        camera_space: true,
+        vel_basis: CAMERA_SPACE_BASIS,
+        setup_position: Vec3::from_array(def.base_position),
+        haze_offset: Some(dist.haze_offset),
+        ..LiveGenerator::new(
+            def,
+            tracks,
+            empty_template(),
+            Vec::new(),
+            D3mDrawPath::Mmb,
+            mesh,
+            entity,
+            Vec3::ZERO,
+        )
+    }
+}
+
+/// The scheduler stage that starts a camera-space haze generator.
+#[derive(Clone, Copy)]
+pub(super) struct HazeStage {
+    /// The directory that holds the def.
+    pub directory: [u8; 4],
+    /// Names the generator as `(owner, gen_id)`, so the routine's stop and dampen stages reach it.
+    pub origin: RoutineOrigin,
+    pub duration: u16,
+    /// The starting message id.
+    pub message: usize,
+}
+
+/// Starts the camera-space haze generator that `stage` names.
+pub(super) fn start_camera_space_haze(
+    dist: &DistortionGeneratorDef,
+    tracks: GeneratorTracks,
+    stage: HazeStage,
+    meshes: &mut Assets<Mesh>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) {
+    let mesh = meshes.add(empty_mesh());
+    let entity = commands
+        .spawn((
+            InGameEntity,
+            Mesh3d(mesh.clone()),
+            Transform::IDENTITY,
+            Visibility::Hidden,
+        ))
+        .id();
+    let mut generator = LiveGenerator {
+        emit_window_frames: routine_emit_window(&dist.generator_view, stage.duration),
+        origin_routine: Some(stage.origin),
+        def_directory: stage.directory,
+        start_stage: Some(stage.message),
+        ..camera_space_haze_generator(dist, tracks, mesh, entity)
+    };
+    if dist.generator_view.auto_run {
+        let origin = stage.origin;
+        start_routine_auto_run(sim, &mut generator, origin.owner, origin.gen_id);
+    }
+    sim.generators.push(generator);
+}
+
 fn empty_template() -> SpriteTemplate {
     SpriteTemplate {
         positions: Vec::new(),
@@ -138,8 +217,13 @@ fn element_field(
         follow: None,
         owned_by: Some(EffectHandle {
             owner: g.entity,
-            generator: g.chunk_label.map_or([0; 4], |c| c.name),
+            generator: g
+                .chunk_label
+                .map(|c| c.name)
+                .or(g.origin_routine.map(|o| o.gen_id))
+                .unwrap_or([0; 4]),
         }),
+        camera_space: g.camera_space,
     })
 }
 
@@ -465,6 +549,185 @@ mod tests {
             "kota is 0 by day"
         );
         assert_eq!(noon.generator_census(Some(*b"dis1"))[0].live_particles, 1);
+    }
+
+    /// A gef2 `gds0`-shaped def: camera-space base (0, 0.02, 0.12), a stepped 0x1F ring, an
+    /// element every 9 frames that lives 90.
+    fn camera_haze_def() -> DistortionGeneratorDef {
+        let ring = ffxi_dat::particle_gen::SphericalPositionVarianceFull {
+            radius_variance: 0.0,
+            base_radius: 0.05,
+            axis_scale: [1.0, 1.0, 1.0],
+            // gds0's outer rotation, which turns the ring into the view plane.
+            rotation_z: std::f32::consts::FRAC_PI_2,
+            rotation_y: std::f32::consts::FRAC_PI_2,
+            tilt: 0.0,
+            tilt_variance: 0.0,
+            camera_oriented: false,
+            azimuth_steps: 6,
+        };
+        let view = ParticleGeneratorDef {
+            auto_run: true,
+            frames_per_emission: 9.0,
+            max_life_frames: 90.0,
+            init_scale: [0.036, 0.036, 1.0],
+            init_color: [0.502; 4],
+            base_position: [0.0, 0.02, 0.12],
+            spherical_full: Some(ring),
+            element_projection: true,
+            follow_camera: true,
+            ..Default::default()
+        };
+        DistortionGeneratorDef {
+            auto_run: true,
+            frames_per_emission: 9.0,
+            max_life_frames: 90.0,
+            haze_offset: 0.02,
+            generator_view: view,
+            ..Default::default()
+        }
+    }
+
+    fn camera_haze_sim(dist: &DistortionGeneratorDef) -> ParticleSimulator {
+        let mut world = World::new();
+        let mut queue = bevy::ecs::world::CommandQueue::default();
+        let mut meshes = Assets::<Mesh>::default();
+        let mut sim = ParticleSimulator::default();
+        let mut commands = Commands::new(&mut queue, &world);
+        start_camera_space_haze(
+            dist,
+            GeneratorTracks::default(),
+            HazeStage {
+                directory: *b"gef2",
+                origin: RoutineOrigin {
+                    owner: Entity::from_raw_u32(3).unwrap(),
+                    gen_id: *b"gds0",
+                    routine: *b"str0",
+                },
+                duration: 0,
+                message: 1,
+            },
+            &mut meshes,
+            &mut sim,
+            &mut commands,
+        );
+        queue.apply(&mut world);
+        sim
+    }
+
+    #[test]
+    fn camera_space_haze_keeps_about_ten_elements_then_empties_after_a_stop() {
+        let mut sim = camera_haze_sim(&camera_haze_def());
+        let mut counts = Vec::new();
+        for frame in 1..=300 {
+            step(&mut sim, 1.0);
+            if frame % 30 == 0 {
+                counts.push(sim.haze_fields(Instant::now()).len());
+            }
+        }
+        // One element every 9 frames, each living 90: ten alive once the first has expired.
+        assert!(counts[3..].iter().all(|&n| n == 10), "{counts:?}");
+        let fields = sim.haze_fields(Instant::now());
+        assert!(fields.iter().all(|f| f.camera_space && f.follow.is_none()));
+        assert!(fields.iter().all(|f| (f.haze_offset - 0.02).abs() < 1e-6));
+
+        // The scheduler's 'kill' stops the generator; live elements play out their 90 frames.
+        sim.stop_generator(Entity::from_raw_u32(3).unwrap(), *b"gds0");
+        step(&mut sim, 45.0);
+        assert!(!sim.haze_fields(Instant::now()).is_empty());
+        for _ in 0..50 {
+            step(&mut sim, 1.0);
+        }
+        assert!(sim.haze_fields(Instant::now()).is_empty());
+    }
+
+    #[test]
+    fn camera_space_haze_elements_sit_on_the_ring_at_one_view_depth() {
+        let mut sim = camera_haze_sim(&camera_haze_def());
+        for _ in 0..120 {
+            step(&mut sim, 1.0);
+        }
+        let fields = sim.haze_fields(Instant::now());
+        assert_eq!(fields.len(), 10);
+        let centre = Vec2::new(0.0, 0.02);
+        let mut seen = Vec::new();
+        for f in &fields {
+            assert!((f.center.z + 0.12).abs() < 1e-5, "depth {:?}", f.center);
+            let r = (f.center.truncate() - centre).length();
+            assert!((r - 0.05).abs() < 1e-4, "ring radius {r} at {:?}", f.center);
+            let angle = (f.center.y - centre.y).atan2(f.center.x);
+            if !seen.iter().any(|a: &f32| (a - angle).abs() < 1e-3) {
+                seen.push(angle);
+            }
+        }
+        assert_eq!(seen.len(), 6, "six stepped azimuths: {seen:?}");
+    }
+
+    /// Reads gef2 `gds0` from ROM3/7/41 (file id 51244), the haze event 15 of zone 31 starts.
+    fn gds0() -> Option<(DistortionGeneratorDef, ActionAssets)> {
+        let bytes = kuluu_render_core::test_support::zone_dat(51244)?;
+        let (_, assets, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
+        let def = *assets.distortion_defs.get(b"gds0").expect("gds0");
+        Some((def, assets))
+    }
+
+    /// Reference census (`docs/camera-space-distortion-observations-20261220.json`): 9-10 live elements, all at camera depth 0.12,
+    /// x -0.111..0.118, y -0.053..0.061, scale 0.036 + 0.0004 per frame of age.
+    #[test]
+    fn real_dat_gds0_matches_the_reference_census() {
+        let Some((dist, assets)) = gds0() else {
+            return;
+        };
+        assert!(dist.generator_view.element_projection);
+        let tracks = GeneratorTracks::resolve(&dist.generator_view, *b"gef2", &assets, None);
+        let mut sim = camera_haze_sim(&dist);
+        sim.generators[0].tracks = tracks;
+        let mut counts = Vec::new();
+        for frame in 1..=400 {
+            step(&mut sim, 1.0);
+            if frame >= 100 {
+                counts.push(sim.generators[0].particles.len());
+            }
+        }
+        assert!(counts.iter().all(|&n| (9..=11).contains(&n)), "{counts:?}");
+        let clock = sim.clock;
+        let g = &sim.generators[0];
+        for p in &g.particles {
+            let at = particle_world(g, p);
+            assert!((at.z + 0.12).abs() < 1e-4, "depth {at:?}");
+            assert!(at.x.abs() <= 0.13, "{at:?}");
+            assert!((-0.06..=0.07).contains(&at.y), "{at:?}");
+            let scale = particle_draw(g, p, &clock).scale.x;
+            let expected = 0.036 + 0.0004 * p.age_frames;
+            assert!(
+                (scale - expected).abs() < 0.002,
+                "{scale} at age {}",
+                p.age_frames
+            );
+        }
+        let fields = sim.haze_fields(Instant::now());
+        assert!(!fields.is_empty() && fields.iter().all(|f| f.camera_space));
+    }
+
+    /// Scene ROM3/0/33's world-placed 0x22 generators (moy1 `bdis`/`adis`, `ai90`) keep the
+    /// scene camera: their billboard word has bit 0x1 only.
+    #[test]
+    fn real_dat_scene_134_world_haze_keeps_the_scene_projection() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(root.root().join("ROM3/0/33.DAT")) else {
+            return;
+        };
+        let (_, assets, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
+        let mut named = 0;
+        for id in [*b"bdis", *b"adis", *b"ai90"] {
+            if let Some(def) = assets.distortion_defs.get(&id) {
+                named += 1;
+                assert!(!def.generator_view.element_projection, "{id:?}");
+            }
+        }
+        assert_eq!(named, 3, "{:?}", assets.distortion_defs.keys());
     }
 
     /// Reference draw-log frame (w50 `west_8`, 1280x720, projection 1.0814 / 1.8229): the copy
