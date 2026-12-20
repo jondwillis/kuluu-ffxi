@@ -7049,13 +7049,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family qutrub (Abyssea - Tahrongi Manananggal 16961938): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
-   "reason": "Re-trial 2026-12-19 (Kuluu 86a42d5c6): the lavender half-disc is gone. Not re-checked: the reference corpse is gone by 18 s, the Kuluu corpse was present at 18 s and gone by 22 s; the re-trial captured only 12 s. Re-trial 2026-12-20 (implement-e757-w34, synmob stand-ins): the corpse now fades and is removed at 16.8 s, inside the reference 18 s, so the removal part matches.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-fk50.124"
-   ]
+   "status": "matched",
+   "evidence": "docs/qutrub-corpse-fade-retrial-implement-3471-w72-20261220.json (real Manananggal 16961938, shared server zone 45) | reference half: build/survey-67d9-p130/qutrub/death/ref and docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | Kuluu target/debug/kuluu main 4fa7209ce, character Shadenative, 2026-12-20",
+   "reason": "Re-trial 2026-12-20 (implement-3471-w72, real mob, 29 s at 30 fps): same collapsed purple body as the stored reference, no half-disc; the corpse fades from 15.4 s and is gone at 16.2 s after death, the stored reference corpse is gone by about 18 s (about 2 s apart, inside the matched window).",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
