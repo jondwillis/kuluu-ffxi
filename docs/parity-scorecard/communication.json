@@ -469,12 +469,11 @@
   {
    "family": "communication",
    "scenario": "Polls: /nominate question lines, /vote tally, closing results and the no-poll refusal",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case polls; frames artifacts/survey-8409-e/cases/poll-r-nominate, poll-k-vote, poll-r-vote1, poll-r-nominate2 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "artifacts/implement-e757-w35 (paired-poll-chat.json, vote_ref.png, refused_ref.png); commit 02283906c; ref 4cb22de baseline, shared xi-trial, 2026-12-20",
    "identity": "november",
-   "reason": "Reference prints '[Ready?]', rows '1:'..'8:' and the proposal line in party chat; '/vote 1' prints the tally and 'Current poll results:'; a second /nominate prints 'Final poll results:'; '/vote' with no poll prints 'X has not proposed anything.'. Kuluu shows no proposal line and prints '/vote: not supported yet'.",
-   "reason_class": "needs-fix"
+   "reason": "Paired trial, both client roles: nominate with choices, /vote tally ' 1[0] 2[1] 3[0]' + Current poll results, already-voted refusal, Final poll results, 'has not proposed anything.', two-choice refusal. Visible text and order match; Kuluu prints one chat line per row where the reference keeps one entry (presentation, inside tolerance). The reference chat_log shows a leading '{' on mode 123 lines and TAB for the first name letter, but reference frames draw 'You have already voted on Surveynat's proposal.' and 'Surveynat's proposal - Current poll results:' correctly, so these are capture artifacts, not visible defects."
   },
   {
    "family": "communication",
