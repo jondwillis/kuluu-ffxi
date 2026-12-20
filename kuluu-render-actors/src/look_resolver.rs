@@ -305,6 +305,11 @@ pub fn standard_init_model(
     (face != 0).then_some(face)
 }
 
+/// Marks a wire entity whose server model id redirects to another drawn model. The reference
+/// reloads such an actor at the death update, so the rebuilt actor is dead from birth.
+#[derive(Component, Debug, Clone, Copy)]
+pub struct RedirectedModel;
+
 /// The model a standard look finally draws after its model's `init` or `spop` routine sets the model id.
 ///
 /// The reference rebuilds the actor as the target model and runs that model's own `init` again, so a chain of
@@ -518,9 +523,11 @@ pub fn dispatch_look_driven_models(
             })
         };
         let mut drawn_look = look.0;
+        let mut redirected = false;
         if let EntityLook::Standard { modelid } = drawn_look {
             let target = redirected_model(root, modelid, global_schedulers);
             if target != modelid {
+                redirected = true;
                 drawn_look = EntityLook::Standard { modelid: target };
             }
         }
@@ -617,6 +624,11 @@ pub fn dispatch_look_driven_models(
         );
         if let Some(&bevy_e) = tracked.by_id.get(&we.id) {
             commands.entity(bevy_e).try_insert(signature);
+            if redirected {
+                commands.entity(bevy_e).try_insert(RedirectedModel);
+            } else {
+                commands.entity(bevy_e).try_remove::<RedirectedModel>();
+            }
         }
 
         let _ = &load_mmb_tx;

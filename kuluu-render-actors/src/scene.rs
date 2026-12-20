@@ -712,6 +712,7 @@ pub fn apply_invis_flag_system(
         Option<&mut MeshMaterial3d<StandardMaterial>>,
         Option<&crate::despawn_sequence::ActorDespawnSequence>,
         Has<Aggroing>,
+        Has<crate::look_resolver::RedirectedModel>,
     )>,
     #[cfg(not(target_arch = "wasm32"))] model_roots: Query<
         &crate::ffxi_actor_render::FfxiRenderRoot,
@@ -721,7 +722,7 @@ pub fn apply_invis_flag_system(
     >,
     #[cfg(not(target_arch = "wasm32"))] mut other_vis: Query<&mut Visibility, Without<WorldEntity>>,
 ) {
-    for (_bevy_entity, ent, orb_mat, sequence, aggroing) in &mut q_roots {
+    for (_bevy_entity, ent, orb_mat, sequence, aggroing, redirected) in &mut q_roots {
         let invis = table.get(ent.id).is_some_and(|r| r.invis_flag());
         let event_hide = crate::event_other_pcs::event_withholds(event_pcs.as_deref(), &table, ent);
         // A dead mob whose body no longer draws also draws no placeholder orb
@@ -732,7 +733,10 @@ pub fn apply_invis_flag_system(
             .get(_bevy_entity)
             .ok()
             .and_then(|rr| render_actors.get(rr.0).ok())
-            .is_some_and(crate::ffxi_actor_render::FfxiRenderActor::bodiless_corpse);
+            .is_some_and(|actor| {
+                actor.bodiless_corpse()
+                    || (redirected && sequence.is_some() && actor.lacks_corpse_clip())
+            });
         #[cfg(target_arch = "wasm32")]
         let bodiless = false;
         let hide = invis || event_hide || corpse_gone || bodiless;

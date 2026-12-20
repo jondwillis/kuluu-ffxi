@@ -2338,6 +2338,25 @@ impl FfxiRenderActor {
         )
     }
 
+    /// Whether a corpse of this model has no `cor?` clip to hold, so a rebuild at death draws
+    /// no body.
+    pub fn lacks_corpse_clip(&self) -> bool {
+        let mut inputs = self.inputs;
+        inputs.dead = true;
+        inputs.owner_is_none = true;
+        inputs.corpse_hold = None;
+        inputs.ships_death_routine = true;
+        !actor_state::corpse_idle(&inputs)
+            .unwrap_or_default()
+            .iter()
+            .any(|id| {
+                self.animations
+                    .iter()
+                    .chain(self.battle_clips.iter())
+                    .any(|clip| clip.id.parameterized_match(id))
+            })
+    }
+
     /// Whether the actor was built dead and has no corpse clip to hold, so no body draws.
     pub fn bodiless_corpse(&self) -> bool {
         self.bodiless_corpse
