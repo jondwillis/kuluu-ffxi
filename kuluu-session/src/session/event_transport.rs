@@ -129,13 +129,6 @@ pub(super) fn server_ack_matches(
     use ffxi_event::PendingTag;
     use ffxi_proto::{decode, map};
     match sub.opcode {
-        map::s2c::PBX_RESULT => decode::PbxResult::decode(sub.data).is_ok_and(|result| {
-            matches!(
-                result.command,
-                map::pbx::command::DELI_OPEN | map::pbx::command::POST_OPEN
-            ) && result.result == map::pbx::result::OK
-                && dialog.pending_tag() == Some(PendingTag::DeliveryOpen)
-        }),
         map::s2c::REGISTRATION => decode::Registration::decode(sub.data).is_ok_and(|result| {
             if !matches!(dialog.pending_tag(), Some(PendingTag::Registration { .. }))
                 || !dialog
@@ -657,11 +650,6 @@ fn encode_pending_tag(
             [*x, *y, *z],
             *dir,
         ),
-        // 0xB2 case 1: the delivery-mode request is the 0x04D PBX open, not an
-        // event-end subpacket (vendor/server/src/map/packets/c2s/0x04d_pbx.cpp).
-        PendingTag::DeliveryOpen => {
-            super::build_subpacket_pbx(sequence, &crate::state::DeliveryBoxOp::DeliOpen)
-        }
         // 0xA6 case 0: the header-only 0x0EB sub-map request; the 0x10E s2c is
         // its answer (vendor/server/src/map/packets/c2s/0x0eb_reqsubmapnum.cpp).
         PendingTag::SubMapNum => super::build_subpacket_reqsubmapnum(sequence),

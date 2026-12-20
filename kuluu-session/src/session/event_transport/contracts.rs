@@ -686,7 +686,7 @@ async fn acknowledgement_contract() {
     }
 }
 async fn server_reply_contract() {
-    // research/XiEvents/OpCodes/0x00B2.md CodeREQPBX.
+    // docs/event-delivery-clock-readiness-providers-20261220.md, mode 1.
     const OP_DELIVERY: u8 = 0xB2;
     for show_message in [false, true] {
         let mut host = if show_message {
@@ -715,42 +715,49 @@ async fn server_reply_contract() {
             ));
             host
         };
-        assert_eq!(
-            host.dialog.pending_tag(),
-            Some(ffxi_event::PendingTag::DeliveryOpen)
-        );
-        // vendor/server/src/map/packets/s2c/0x04b_pbx_result.h GP_SERV_COMMAND_PBX_RESULT.
-        let mut body = [0u8; 16];
-        body[0] = map::pbx::command::DELI_OPEN;
-        body[8] = map::pbx::result::OK;
-        let packet = framing::SubPacket {
-            opcode: map::s2c::PBX_RESULT,
-            sequence: 0,
-            data: &body,
-        };
-        assert!(server_ack_matches(&mut host.dialog, &packet));
-        let step = host.step(Drive::ServerAck);
-        let emitted = packets(&step);
+        // B2 mode 1 only polls the service: no open request leaves and no
+        // server answer is awaited, so a not-ready service holds without a tag.
+        assert_eq!(host.dialog.pending_tag(), None);
+        for readiness in [
+            ffxi_event::DeliveryReadiness::ServiceAbsent,
+            ffxi_event::DeliveryReadiness::NotReady,
+        ] {
+            host.dialog.set_delivery_readiness(readiness);
+            for _ in 0..3 {
+                let step = host.step(Drive::Tick(TICK));
+                assert!(matches!(step.advance, Advance::Waiting));
+                assert!(packets(&step).is_empty(), "no delivery open request");
+            }
+        }
+        host.dialog
+            .set_delivery_readiness(ffxi_event::DeliveryReadiness::Ready);
         if show_message {
-            assert!(matches!(step.advance, Advance::Frame(_)));
-            assert!(emitted.is_empty());
+            let mut shown = false;
+            for _ in 0..3 {
+                let step = host.step(Drive::Tick(TICK));
+                assert!(packets(&step).is_empty());
+                shown |= matches!(step.advance, Advance::Frame(_));
+            }
+            assert!(shown, "a ready service releases the poll");
         } else {
-            assert!(matches!(step.advance, Advance::Waiting));
-            assert!(emitted.is_empty());
-            let step = host.step(Drive::Tick(0.0));
-            let emitted = packets(&step);
-            assert!(matches!(step.advance, Advance::Ended { .. }));
+            let mut ended = None;
+            for _ in 0..3 {
+                let step = host.step(Drive::Tick(TICK));
+                if matches!(step.advance, Advance::Ended { .. }) {
+                    ended = Some(step);
+                    break;
+                }
+            }
+            let step = ended.expect("a ready service releases the poll");
             assert_eq!(
-                emitted.iter().map(|p| p.opcode).collect::<Vec<_>>(),
+                packets(&step).iter().map(|p| p.opcode).collect::<Vec<_>>(),
                 [map::c2s::POS, map::c2s::EVENT_END]
             );
-            assert_eq!(step.datagram_id, emitted[1].sequence);
             step.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
                 .await
                 .unwrap();
             assert!(host.pending.is_empty());
         }
-        assert!(!server_ack_matches(&mut host.dialog, &packet));
     }
 }
 
