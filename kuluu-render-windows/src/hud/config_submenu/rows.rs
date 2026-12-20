@@ -314,7 +314,7 @@ log_rows!(
             "Beneficial effects you are granted",
             "Beneficial effects you are granted",
             "Player gains beneficial effect.",
-            &[],
+            &[game(101)],
             &[game(56), game(101)],
             [34, 34, 34]
         ),
@@ -332,9 +332,9 @@ log_rows!(
             "Effects you resist",
             "Effects you resist",
             "No effect on Player.",
-            &[],
             &[game(59)],
-            [34, 34, 24]
+            &[game(59)],
+            [34, 34, 34]
         ),
         (
             "self_evade",
@@ -378,7 +378,7 @@ log_rows!(
             "Beneficial effects others are granted",
             "Beneficial effects others are granted",
             "Ally gains beneficial effect.",
-            &[],
+            &[game(111)],
             &[game(64), game(111)],
             [34, 34, 34]
         ),
@@ -396,9 +396,9 @@ log_rows!(
             "Effects others resist",
             "Effects others resist",
             "No effect on Enemy.",
-            &[],
+            &[game(69)],
             &[game(63), game(69)],
-            [42, 34, 20]
+            [30, 30, 18]
         ),
         (
             "others_evade",

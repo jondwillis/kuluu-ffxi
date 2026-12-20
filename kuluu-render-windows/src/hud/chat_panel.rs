@@ -588,7 +588,10 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // (docs/slash-command-november-retrial-observations.json).
         // Status gain lines (101 self, 111 other) and status end lines (191)
         // read pure white (docs/status-message-observations.json).
-        None | Some(9 | 101 | 111 | 142 | 157 | 191) => Color::WHITE,
+        // The player's own resist line, "No effect on <player>." (59), reads
+        // white; another's (69) keeps the pale log yellow
+        // (docs/config-client-local-paired-observations-20261201.json).
+        None | Some(9 | 59 | 101 | 111 | 142 | 157 | 191) => Color::WHITE,
         Some(10) => Color::srgb_u8(255, 184, 201),
         // Skill-up lines (129) share the option-line cream; the reward and
         // experience lines (131) are a shade paler, as sampled from the paired kill frames.
@@ -4431,6 +4434,13 @@ mod tests {
             log_mode: Some(209),
         };
         assert_eq!(channel_color(greeting), Color::WHITE);
+        let resist = |mode| {
+            channel_color(ChatChannel::GameMessage {
+                log_mode: Some(mode),
+            })
+        };
+        assert_eq!(resist(59), Color::WHITE);
+        assert_eq!(resist(69), LOG_TEXT_COLOR);
         // The event overlap warning (mode 191) draws white like event dialogue.
         assert_eq!(
             channel_color(ChatChannel::GameMessage {
