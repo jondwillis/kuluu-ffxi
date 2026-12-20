@@ -10657,6 +10657,15 @@
    "evidence": "docs/opo-opo-crown-alpha-paired-implement-08ef-w23-20261219.json",
    "reason": "Equipped in game with !additem and /equip head, logged in again, /displayhead on in both clients: the crown draws with an opaque gold band and red cap in both, no cut-out texels. The earlier no-draw was the Display headgear off config, which makes the server send head 0.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Kazham sea surface sheets (t_ka effe/sea sea1 and sea2, generator op 0x91 word 0) take the weather entity light: element colour (TFACTOR) at Vana 15:58, weather suny",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.147",
+   "evidence": "docs/world-render-op0x91-kazham-sea-tfactor-implement-e757-w25-20261220.json; artifacts/implement-e757-w25 (ref_sea_draws.txt, term.txt, frames)",
+   "identity": "november",
+   "reason": "Reference drawlog TFACTOR of the sea sheets is (70,170,136) and (141,170,152); DAT colour times the Kuluu weather entity light term (1.411,1.331,1.194) gives (70,170,137) and (141,170,152), within one byte. Kuluu build holds f3a184e37 (sha256 f6a21aa75177). Light read from the Kuluu code path (EnvironmentLight::term), not from a GPU readback."
   }
  ]
 }
