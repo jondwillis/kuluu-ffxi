@@ -268,6 +268,9 @@ const ALLY_DAMAGE_TAKEN_MODE: u8 = 185;
 const ALLY_EVADE_MODE: u8 = 186;
 /// The player's own hits, and own spell and weapon-skill damage, on another.
 const OWN_HIT_MODE: u8 = 20;
+/// Another player's recovery line, observed on the reference for a character
+/// outside the party that casts Cure on itself (kuluu-next-vxne.14).
+const OTHER_RECOVER_MODE: u8 = 43;
 
 /// What the session knows of the kinds of a line's caster and target.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -470,6 +473,9 @@ pub(super) fn battle_log_mode(
         (MSG_MISS, true, _) => 29,
         (MSG_RECOVER_HP, true, _) => 31,
         (MSG_MAGIC_RECOVERS_HP, true, _) if caster == self_id => 31,
+        (MSG_RECOVER_HP | MSG_MAGIC_RECOVERS_HP, false, false) if caster != self_id => {
+            OTHER_RECOVER_MODE
+        }
         (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE, _, true) => OWN_HIT_MODE,
         (MSG_MISS, _, true) => 21,
         (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE, false, false) if caster_in_party => 25,
@@ -540,14 +546,22 @@ pub(super) fn classify(
 /// Joins the classified lines of the player's own spell or weapon-skill
 /// damage into one log entry, rows split by a line break. The reference
 /// stores "casts <spell>." or "uses <skill>." and the damage line under it as
-/// one mode-20 entry. Other two-row messages keep one line per row.
+/// one mode-20 entry. A spell that recovers HP joins the same way in mode 31
+/// (self) or 43 (another player). Other two-row messages keep one line per row.
 pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16) {
     let own_hit = ChatChannel::GameMessage {
         log_mode: Some(OWN_HIT_MODE),
     };
-    let joins = matches!(message_num, MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE)
-        && lines.len() > 1
-        && lines.iter().all(|line| line.channel == own_hit);
+    let recovery = |mode: u8| ChatChannel::GameMessage {
+        log_mode: Some(mode),
+    };
+    let joins = lines.len() > 1
+        && (matches!(message_num, MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE)
+            && lines.iter().all(|line| line.channel == own_hit)
+            || message_num == MSG_MAGIC_RECOVERS_HP
+                && [31, OTHER_RECOVER_MODE]
+                    .into_iter()
+                    .any(|mode| lines.iter().all(|line| line.channel == recovery(mode))));
     if !joins {
         return;
     }
@@ -732,7 +746,9 @@ mod tests {
             battle_log_mode(message, caster, target, ME, &PartyRoster::default(), None)
         };
         assert_eq!(mode(MSG_HIT, ALLY, MOB), None, "third parties");
-        assert_eq!(mode(MSG_RECOVER_HP, ME, ALLY), None, "recovery of others");
+        assert_eq!(mode(MSG_RECOVER_HP, ME, ALLY), None, "own cast on another");
+        assert_eq!(mode(MSG_MAGIC_RECOVERS_HP, ALLY, ALLY), Some(43));
+        assert_eq!(mode(MSG_RECOVER_HP, ALLY, ALLY), Some(43));
         assert_eq!(mode(99, ME, MOB), None, "another message");
         assert_eq!(mode(MSG_OBTAINS_GIL, ALLY, ALLY), None, "another's reward");
         assert_eq!(
@@ -1062,6 +1078,44 @@ mod tests {
         classify(&mut lines, MSG_SKILL_DAMAGE, MOB, ME, ME, &party, None);
         join_own_damage_entry(&mut lines, MSG_SKILL_DAMAGE);
         assert_eq!(lines.len(), 2);
+    }
+
+    #[test]
+    fn a_cure_joins_its_cast_and_recovery_lines_for_self_and_others() {
+        let party = PartyRoster::default();
+        for (caster, mode) in [(ME, 31), (ALLY, 43)] {
+            let row = |text: &str| ChatLine {
+                channel: ChatChannel::Battle,
+                sender: String::new(),
+                text: text.into(),
+                server_ts: 0,
+                spans: Vec::new(),
+                relation: None,
+                result: None,
+                battle: None,
+            };
+            let mut lines = vec![row("X casts Cure."), row("X recovers 32 HP.")];
+            classify(
+                &mut lines,
+                MSG_MAGIC_RECOVERS_HP,
+                caster,
+                caster,
+                ME,
+                &party,
+                None,
+            );
+            join_own_damage_entry(&mut lines, MSG_MAGIC_RECOVERS_HP);
+            let [entry] = lines.as_slice() else {
+                panic!("one entry: {lines:?}");
+            };
+            assert_eq!(entry.text, "X casts Cure.\nX recovers 32 HP.");
+            assert_eq!(
+                entry.channel,
+                ChatChannel::GameMessage {
+                    log_mode: Some(mode)
+                }
+            );
+        }
     }
 
     const FRIEND: u32 = 21;
