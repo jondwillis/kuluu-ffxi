@@ -590,9 +590,15 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         AgentEvent::MusicChanged { slot, track_id } => {
             Some(wire::ViewerEvent::MusicChanged { slot, track_id })
         }
-        AgentEvent::MusicVolumeChanged { slot, volume } => {
-            Some(wire::ViewerEvent::MusicVolumeChanged { slot, volume })
-        }
+        AgentEvent::MusicVolumeChanged {
+            slot,
+            volume,
+            fade_frames,
+        } => Some(wire::ViewerEvent::MusicVolumeChanged {
+            slot,
+            volume,
+            fade_frames,
+        }),
         AgentEvent::LevelUp { player_id } => Some(wire::ViewerEvent::LevelUp { player_id }),
         AgentEvent::SkillLevelUp { skill_id, level } => {
             Some(wire::ViewerEvent::SkillLevelUp { skill_id, level })

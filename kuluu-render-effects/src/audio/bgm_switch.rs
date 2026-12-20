@@ -31,6 +31,19 @@ pub fn db_linear_gain(t: f32) -> f32 {
     10f32.powf(-BGM_SWITCH_FADE_DB * t / 20.0)
 }
 
+/// Amplitude of a switch fade that starts at `from` at `t` (0..=1 of its duration). The fade
+/// ends at the level a unity start reaches, -[`BGM_SWITCH_FADE_DB`] dB, so a track ducked
+/// below that rises to it (reference `!cs 17`: -9896 to -4595 millibels in 1.02 s, kuluu-next-4srj).
+pub fn db_fade_level(from: f32, t: f32) -> f32 {
+    if t >= 1.0 {
+        return 0.0;
+    }
+    let end_db = -BGM_SWITCH_FADE_DB;
+    let from_db = (20.0 * from.max(1e-5).log10()).min(0.0);
+    let db = from_db + (end_db - from_db) * t.max(0.0);
+    10f32.powf(db / 20.0)
+}
+
 /// A track chosen by a switch whose start waits for the old track's fade-out.
 #[derive(Debug, Clone, Copy)]
 pub struct PendingBgm {
@@ -268,6 +281,22 @@ mod tests {
         assert!((near_end + BGM_SWITCH_FADE_DB * 0.99).abs() < 0.01);
         assert_eq!(db_linear_gain(1.0), 0.0);
         assert_eq!(BGM_SWITCH_FADE_OUT_SECS, 1.0);
+    }
+
+    #[test]
+    fn a_switch_fade_from_unity_matches_the_plain_curve() {
+        for t in [0.0, 0.25, 0.5, 0.9] {
+            assert!((db_fade_level(1.0, t) - db_linear_gain(t)).abs() < 1e-6);
+        }
+        assert_eq!(db_fade_level(1.0, 1.0), 0.0);
+    }
+
+    #[test]
+    fn a_ducked_track_rises_to_the_switch_fade_end_level() {
+        let end = db_fade_level(1e-5, 0.999);
+        let end_db = 20.0 * end.log10();
+        assert!((end_db + BGM_SWITCH_FADE_DB).abs() < 0.2, "{end_db}");
+        assert!(db_fade_level(0.0, 0.5) > db_fade_level(0.0, 0.0));
     }
 
     #[test]

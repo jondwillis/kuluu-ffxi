@@ -3536,6 +3536,9 @@ pub enum AgentEvent {
     MusicVolumeChanged {
         slot: u8,
         volume: u8,
+        /// 60 Hz frames an event script's 0x5D takes to reach `volume`; 0 applies it at once.
+        #[serde(default)]
+        fade_frames: u16,
     },
 
     /// Open a zone map. Older events and zone-only openers omit the submap.
