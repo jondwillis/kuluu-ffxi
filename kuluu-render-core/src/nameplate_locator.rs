@@ -32,6 +32,17 @@ fn nameplate_anchor_joint(id: &ffxi_dat::datid::DatId) -> Option<usize> {
         .find_map(|&(skeleton, joint)| (skeleton == name).then_some(joint))
 }
 
+/// A plate anchored at a joint-relative skeleton reference point.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PlateReferenceAnchor {
+    /// Joint whose animated matrix carries the point.
+    pub joint: usize,
+    /// The reference's local offset, in DAT axes before scale.
+    pub local: Vec3,
+    /// Current point relative to the actor root in render axes, refreshed from the pose.
+    pub offset: Vec3,
+}
+
 #[derive(Component, Clone, Copy, Debug)]
 pub struct NameplateLocator {
     pub offset: Option<Vec3>,
@@ -41,11 +52,40 @@ pub struct NameplateLocator {
     /// refreshes the offset from the pose, and the offset turns with the actor's heading. The
     /// above-head reference sits on the root axis and does not.
     pub anchor_joint: Option<usize>,
+    /// The skeleton reference the actor's plate id selects when that is not the above-head
+    /// reference. Only the plate text follows it; the target arrow and popups keep
+    /// [`offset`](Self::offset).
+    pub plate_reference: Option<PlateReferenceAnchor>,
     pub model_scale: f32,
 }
 
 impl NameplateLocator {
     pub fn from_skeleton(skeleton: &ffxi_dat::skel::Skeleton, model_scale: f32) -> Self {
+        Self::from_skeleton_with_plate_reference(
+            skeleton,
+            model_scale,
+            ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
+        )
+    }
+
+    /// The locator of an actor whose routine stage 0x9F set plate reference id `plate_reference`.
+    /// A joint in the table above keeps its recorded joint anchor.
+    pub fn from_skeleton_with_plate_reference(
+        skeleton: &ffxi_dat::skel::Skeleton,
+        model_scale: f32,
+        plate_reference: u8,
+    ) -> Self {
+        let mut locator = Self::from_skeleton_above_head(skeleton, model_scale);
+        if nameplate_anchor_joint(&skeleton.id).is_none()
+            && plate_reference != ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE
+        {
+            locator.plate_reference =
+                Self::reference_anchor(skeleton, model_scale, plate_reference);
+        }
+        locator
+    }
+
+    fn from_skeleton_above_head(skeleton: &ffxi_dat::skel::Skeleton, model_scale: f32) -> Self {
         let scale = Vec3::splat(model_scale);
         let anchor_joint = nameplate_anchor_joint(&skeleton.id);
         let joint_offset = anchor_joint.and_then(|joint| {
@@ -61,11 +101,48 @@ impl NameplateLocator {
         Self {
             offset,
             anchor_joint: joint_offset.and(anchor_joint),
+            plate_reference: None,
             root_attached: skeleton
                 .reference_at(ffxi_dat::skel::standard_position::ABOVE_HEAD)
                 .is_some_and(|r| r.index == 0),
             model_scale,
         }
+    }
+}
+
+impl NameplateLocator {
+    /// Skeleton reference `id` in the bind pose. `None` when the skeleton has no such reference.
+    fn reference_anchor(
+        skeleton: &ffxi_dat::skel::Skeleton,
+        model_scale: f32,
+        id: u8,
+    ) -> Option<PlateReferenceAnchor> {
+        let reference = skeleton.reference_at(usize::from(id))?;
+        let bind = ffxi_actor::skeleton_instance::nameplate_reference_offset(
+            skeleton,
+            usize::from(id),
+            Vec3::splat(model_scale),
+        )?;
+        Some(PlateReferenceAnchor {
+            joint: reference.index,
+            local: Vec3::from_array(reference.position_offset),
+            offset: Vec3::new(bind.x, -bind.y, -bind.z),
+        })
+    }
+}
+
+/// Where the plate text hangs: the actor's plate reference point when its routine set one, else
+/// [`nameplate_anchor`].
+pub fn plate_anchor(
+    model: &Transform,
+    locator: Option<&NameplateLocator>,
+    mounted: bool,
+) -> Option<Vec3> {
+    match locator?.plate_reference {
+        Some(reference) => {
+            Some(model.translation + model.rotation * (reference.offset * model.scale))
+        }
+        None => nameplate_anchor(model, locator, mounted),
     }
 }
 
@@ -124,6 +201,33 @@ pub fn model_suppresses_name(look: Option<&EntityLook>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn model_1154_reference_47_is_joint_1_plus_one_and_a_half_up() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(loc) = root.resolve(2454) else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(loc.path_under(&root)) else {
+            return;
+        };
+        let dir = ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes);
+        let Some(skeleton) = dir.collect_skeletons().into_iter().next() else {
+            return;
+        };
+        let r2 = skeleton.reference_at(2).expect("reference 2");
+        assert_eq!((r2.index, r2.position_offset), (0, [0.0; 3]));
+        let r47 = skeleton.reference_at(47).expect("reference 47");
+        assert_eq!((r47.index, r47.position_offset), (1, [0.0, -1.5, 0.0]));
+        let locator = NameplateLocator::from_skeleton_with_plate_reference(&skeleton, 1.0, 47);
+        let anchor = locator.plate_reference.expect("reference anchor");
+        assert_eq!((anchor.joint, anchor.local), (1, Vec3::new(0.0, -1.5, 0.0)));
+        let default = NameplateLocator::from_skeleton(&skeleton, 1.0);
+        assert_eq!(default.plate_reference, None);
+        assert_eq!(default.offset, locator.offset);
+    }
 
     #[test]
     fn omyovra_skeleton_anchors_its_plate_on_the_centre_tentacle() {

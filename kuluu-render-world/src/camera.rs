@@ -6,8 +6,8 @@ use kuluu_render_core::components::IsSelf;
 pub use kuluu_render_core::coords::{heading_for_yaw, yaw_for_heading};
 use kuluu_render_core::graphics_settings::GraphicsSettings;
 pub use kuluu_render_core::nameplate_locator::{
-    anchor_bias_y, nameplate_anchor, ANCHOR_MAX_SPAN, ANCHOR_SPAN_SCALE, FALLBACK_ACTOR_HEIGHT,
-    MOUNTED_ANCHOR_RISE,
+    anchor_bias_y, nameplate_anchor, plate_anchor, ANCHOR_MAX_SPAN, ANCHOR_SPAN_SCALE,
+    FALLBACK_ACTOR_HEIGHT, MOUNTED_ANCHOR_RISE,
 };
 pub use kuluu_render_core::view_camera::{
     in_game, reference_projection_aspect, self_body_fade_system, CameraMode, OperatorCamera,
@@ -1404,6 +1404,7 @@ mod tests {
             offset: Some(Vec3::new(0.0, 2.0, 1.0)),
             root_attached: false,
             anchor_joint: Some(41),
+            plate_reference: None,
             model_scale: 1.0,
         };
         let model = Transform {

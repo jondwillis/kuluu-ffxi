@@ -379,6 +379,10 @@ impl WeaponMeshSlots {
 pub struct LoadedActor {
     pub skeleton: Arc<Skeleton>,
 
+    /// The skeleton reference id the nameplate hangs on: the model's `init` routine sets it with a
+    /// [`ffxi_dat::scheduler::StageKind::PlateReference`] stage, else the above-head reference.
+    pub plate_reference: u8,
+
     pub skel_meshes: Vec<SkelMesh>,
 
     textures: Vec<NamedTexture>,
@@ -1056,6 +1060,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
         weapon_effects: Default::default(),
         ranged_info: None,
         weapon_mesh_slots: Default::default(),
+        plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
     })
 }
 
@@ -1611,6 +1616,7 @@ pub fn load_pc_with_sub_model(
             weapon_mesh_slots.assign([main_weapon, sub_weapon, None]);
             weapon_mesh_slots
         },
+        plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
     })
 }
 
@@ -3587,6 +3593,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         weapon_effects: Default::default(),
         ranged_info: None,
         weapon_mesh_slots: Default::default(),
+        plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
     }
 }
 
@@ -3668,7 +3675,11 @@ pub fn spawn_live_actor(
     scale: f32,
 ) -> Entity {
     commands.entity(wire_entity).insert((
-        crate::scene::NameplateLocator::from_skeleton(&prepared.loaded.skeleton, scale),
+        crate::scene::NameplateLocator::from_skeleton_with_plate_reference(
+            &prepared.loaded.skeleton,
+            scale,
+            prepared.loaded.plate_reference,
+        ),
         crate::scene::StandingCameraLocator::from_skeleton(&prepared.loaded.skeleton, scale),
         crate::scene::ContactSizeLocator::from_skeleton(&prepared.loaded.skeleton, scale),
     ));
@@ -3725,10 +3736,20 @@ pub fn track_joint_nameplate_offsets(
     actors: Query<&FfxiRenderActor>,
 ) {
     for (mut locator, root) in &mut locators {
-        let Some(joint) = locator.anchor_joint else {
+        let Ok(actor) = actors.get(root.0) else {
             continue;
         };
-        let Ok(actor) = actors.get(root.0) else {
+        if let Some(mut reference) = locator.plate_reference {
+            if let Some(pose) = actor.world_pose().get(reference.joint) {
+                let p = pose.transform_point3(reference.local);
+                let offset = Vec3::new(p.x, -p.y, -p.z);
+                if offset.is_finite() && reference.offset != offset {
+                    reference.offset = offset;
+                    locator.plate_reference = Some(reference);
+                }
+            }
+        }
+        let Some(joint) = locator.anchor_joint else {
             continue;
         };
         let Some(pose) = actor.world_pose().get(joint) else {
@@ -8709,6 +8730,7 @@ mod actor_texture_tests {
             weapon_effects: Default::default(),
             ranged_info: None,
             weapon_mesh_slots: Default::default(),
+            plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
         }
     }
 
@@ -9248,6 +9270,7 @@ mod mesh_dedup_tests {
             weapon_effects: Default::default(),
             ranged_info: None,
             weapon_mesh_slots: Default::default(),
+            plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
         };
         let skel_built = (0..n_parts)
             .map(|_| BuiltGroup {

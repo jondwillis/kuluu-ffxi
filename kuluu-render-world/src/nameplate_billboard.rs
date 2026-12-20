@@ -10,7 +10,7 @@ use bevy::light::{NotShadowCaster, NotShadowReceiver};
 use bevy::prelude::*;
 use kuluu_snapshot::EntityKind;
 
-use crate::camera::{nameplate_anchor, CameraMode, OperatorCamera};
+use crate::camera::{plate_anchor, CameraMode, OperatorCamera};
 use kuluu_render_actors::scene::{NameplateLocator, Target};
 use kuluu_render_core::components::{InGameEntity, Nameplate, WorldEntity};
 pub use kuluu_render_ui::entity_typography::BillboardFont;
@@ -625,7 +625,13 @@ pub fn update_nameplate_billboards_system(
     let mut sequence_ended = std::collections::HashSet::new();
     for (t, w, locator, visual, mounted, sequence) in &world_q {
         let placement = visual.map_or(*t, |position| position.transform(t));
-        pos_by_id.insert(w.id, nameplate_anchor(&placement, locator, mounted));
+        let anchor = plate_anchor(&placement, locator, mounted);
+        if let (Some(anchor), Some(_)) = (anchor, locator.and_then(|l| l.plate_reference)) {
+            tracing::trace!(target: "nameplate_anchor", id = w.id, root = ?placement.translation,
+                anchor = ?anchor, below_root = placement.translation.y - anchor.y,
+                "plate anchored at its reference point");
+        }
+        pos_by_id.insert(w.id, anchor);
         if sequence.is_some_and(|sequence| !sequence.phase.draws_nameplate()) {
             sequence_ended.insert(w.id);
         }
@@ -2243,6 +2249,7 @@ mod tests {
             offset: Some(Vec3::Y * 3.5),
             root_attached: true,
             anchor_joint: None,
+            plate_reference: None,
             model_scale: 1.0,
         });
         app.update();
@@ -2264,6 +2271,7 @@ mod tests {
             offset: Some(Vec3::Y * 2.6),
             root_attached: true,
             anchor_joint: None,
+            plate_reference: None,
             model_scale: 1.0,
         });
         app.update();
@@ -2354,6 +2362,7 @@ mod tests {
                 offset: Some(Vec3::ZERO),
                 root_attached: false,
                 anchor_joint: None,
+                plate_reference: None,
                 model_scale: 1.0,
             },
         ));
@@ -3309,6 +3318,7 @@ mod tests {
                     offset: Some(Vec3::ZERO),
                     root_attached: true,
                     anchor_joint: None,
+                    plate_reference: None,
                     model_scale: 1.0,
                 },
             ));

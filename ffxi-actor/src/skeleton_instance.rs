@@ -573,6 +573,22 @@ pub fn nameplate_joint_offset(
     p.is_finite().then_some(p)
 }
 
+/// Bind-pose position of standard reference `reference`, in DAT axes, scaled by `dat_axis_scale`:
+/// its joint's bind matrix applied to the reference's local offset.
+pub fn nameplate_reference_offset(
+    skeleton: &Skeleton,
+    reference: usize,
+    dat_axis_scale: Vec3,
+) -> Option<Vec3> {
+    let root = RootTransform {
+        scale: dat_axis_scale,
+        ..RootTransform::identity()
+    };
+    let world = pose_world(skeleton, |_| None, root, &[]);
+    let p = standard_joint_world_position(&world, skeleton, reference)?;
+    p.is_finite().then_some(p)
+}
+
 pub fn standard_joint_world_position(
     world: &[Mat4],
     skeleton: &Skeleton,
