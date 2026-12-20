@@ -2312,6 +2312,16 @@ impl FfxiRenderActor {
         &self.instance_slots
     }
 
+    /// The `lc??` or `ls??` routine an equipment-motion stage (opcode 0x76 or 0x77, selection
+    /// `mode`) names for this model's ranged Info byte, `None` when it names nothing.
+    pub fn equipment_motion_routine(&self, opcode: u8, mode: u32) -> Option<DatId> {
+        crate::ranged_motion::equipment_motion_routine(
+            opcode,
+            mode,
+            self.ranged_info.unwrap_or(ffxi_dat::cib::CIB_UNSET),
+        )
+    }
+
     // pub (not pub(crate)): the AnimationTest box reads an actor's own routine table to merge it
     // into its lookups.
     pub fn weapon_effects(&self) -> &crate::weapon_routines::WeaponEffects {

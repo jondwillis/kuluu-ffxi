@@ -118,6 +118,26 @@ impl ModelRoutineContext {
     }
 }
 
+/// How one running routine reads its condition fields.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ConditionReader {
+    no_action_request: bool,
+}
+
+impl ConditionReader {
+    /// The value condition field `selector` reads, `None` when Kuluu cannot answer it.
+    /// `context` answers the caster's own fields. FFXiMain.dll 30261102_0 reads the hit fields
+    /// from the routine's action request (VA 0x10062A57) and pushes 0 without one
+    /// (VA 0x10062CF6). A routine without a request reads every field `context` leaves open
+    /// as 0, the caster query 0x3B included: s2c 0x038 `dam0` then plays `damg`, as in the
+    /// reference (docs/scheduler-branches-survey-131d-w524-20261209.json).
+    pub fn condition_field(self, context: ModelRoutineContext, selector: u32) -> Option<u32> {
+        context
+            .field(selector)
+            .or_else(|| self.no_action_request.then_some(0))
+    }
+}
+
 /// Whether routine `name`, with its sub-routines resolved in the model's own `routines`, reaches
 /// an admitted Motion stage when the actor shows `mode`. A routine whose model-condition branches
 /// all fall away for that mode plays no clip.
@@ -268,6 +288,10 @@ pub struct ActiveScheduler {
     /// (VA 0x1005A6B6, 0x1005A706), and its pose player (VA 0x100CDD60) returns for level 0.
     flinch_suppressed: bool,
 
+    /// True when the routine runs with no action request: s2c 0x038 starts it with a null one.
+    /// Condition fields other than the caster's own then read 0 (see [`ConditionReader`]).
+    no_action_request: bool,
+
     /// The asset set of the effect DAT this routine came from. Stage consumers resolve against
     /// it before the entity's [`ActionAssets`], which keeps only its first writer: a Cure that
     /// starts while a Stone routine still runs must find its sounds in the Cure DAT.
@@ -324,6 +348,7 @@ impl ActiveScheduler {
             speed: 1.0,
             relation_exempt: false,
             flinch_suppressed: false,
+            no_action_request: false,
             assets: None,
             loop_start: None,
         }
@@ -338,6 +363,15 @@ impl ActiveScheduler {
 
     pub fn from_routine(lookup: &RoutineLookup, name: &[u8; 4]) -> Option<Self> {
         Self::flatten(lookup, name, MotionStages::Play, None)
+    }
+
+    /// [`Self::from_routine`] for a routine that runs with no action request, as s2c 0x038
+    /// starts one. Every condition then decides (see [`ConditionReader`]), so its calls into
+    /// switches such as `dada` -> `dam0` inline like any other call.
+    pub fn without_action_request(lookup: &RoutineLookup, name: &[u8; 4]) -> Option<Self> {
+        let mut active = Self::compile(lookup, name, MotionStages::Play, None, true)?;
+        active.no_action_request = true;
+        Some(active)
     }
 
     /// [`Self::from_routine`] for a file routine whose caster is known, with `caster` the
@@ -399,6 +433,7 @@ impl ActiveScheduler {
             speed: 1.0,
             relation_exempt: false,
             flinch_suppressed: false,
+            no_action_request: false,
             assets: None,
             loop_start: None,
         })
@@ -410,10 +445,29 @@ impl ActiveScheduler {
         motion: MotionStages,
         caster: Option<&RoutineLookup>,
     ) -> Option<Self> {
+        Self::compile(lookup, name, motion, caster, false)
+    }
+
+    fn compile(
+        lookup: &RoutineLookup,
+        name: &[u8; 4],
+        motion: MotionStages,
+        caster: Option<&RoutineLookup>,
+        inline_switches: bool,
+    ) -> Option<Self> {
         lookup.get(name)?;
         let mut branches = Branches::default();
         let mut compiled = Vec::new();
-        compile_root(lookup, caster, name, motion, &mut branches, &mut compiled);
+        RoutineCompiler {
+            lookup,
+            caster,
+            motion,
+            inline_switches,
+            path: Vec::new(),
+            branches: &mut branches,
+            out: &mut compiled,
+        }
+        .inline(name, 0, 0, &[]);
         compiled.sort_by_key(|(stage, _)| stage.frame);
         let (stages, guards) = compiled.into_iter().unzip();
         branches.stage_guards = guards;
@@ -433,6 +487,7 @@ impl ActiveScheduler {
             speed: 1.0,
             relation_exempt: false,
             flinch_suppressed: false,
+            no_action_request: false,
             assets: None,
             loop_start: None,
         })
@@ -501,6 +556,13 @@ impl ActiveScheduler {
     pub fn without_flinch(mut self) -> Self {
         self.flinch_suppressed = true;
         self
+    }
+
+    /// How this routine's condition fields read.
+    pub fn condition_reader(&self) -> ConditionReader {
+        ConditionReader {
+            no_action_request: self.no_action_request,
+        }
     }
 
     /// Runs the routine `speed` times faster than its authored clock, Motion clips included.
@@ -792,6 +854,13 @@ impl ActiveSchedulers {
         self.routines.is_empty()
     }
 
+    /// Whether routine instance `instance` runs with no action request.
+    pub fn routine_without_action_request(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.no_action_request)
+    }
+
     /// Whether routine instance `instance` plays no flinch clip.
     pub fn routine_flinch_suppressed(&self, instance: u64) -> bool {
         self.routines
@@ -989,8 +1058,11 @@ pub fn tick_active_schedulers(
             let dt = dt * sched.speed;
             sched.elapsed += dt;
             let frame_now = sched.current_frame();
+            let reader = sched.condition_reader();
             sched.branches.decide_with(frame_now, |test| {
-                context.field(test.field).map(|value| test.matches(value))
+                reader
+                    .condition_field(context, test.field)
+                    .map(|value| test.matches(value))
             });
 
             let scheduler_name = sched.name;
@@ -1009,7 +1081,9 @@ pub fn tick_active_schedulers(
             dispatch_due_stages(sched, entity, &mut writer);
             if sched.restart_if_ended() {
                 sched.branches.decide_with(sched.current_frame(), |test| {
-                    context.field(test.field).map(|value| test.matches(value))
+                    reader
+                        .condition_field(context, test.field)
+                        .map(|value| test.matches(value))
                 });
                 dispatch_due_stages(sched, entity, &mut writer);
             }
@@ -1255,6 +1329,7 @@ fn compile_root(
         lookup,
         caster,
         motion,
+        inline_switches: false,
         path: Vec::new(),
         branches,
         out,
@@ -1295,6 +1370,8 @@ struct RoutineCompiler<'a, 'd> {
     /// caller; when absent, the link inlines through `lookup` as every other link does.
     caster: Option<&'a RoutineLookup<'d>>,
     motion: MotionStages,
+    /// True when every condition decides without a hit result, so calls into switches inline.
+    inline_switches: bool,
     path: Vec<[u8; 4]>,
     branches: &'a mut Branches,
     out: &'a mut Vec<(TimedStage, Vec<Guard>)>,
@@ -1351,7 +1428,8 @@ impl RoutineCompiler<'_, '_> {
                     // A switch on caster fields alone, such as the `nrm0` ready sparks, is inlined.
                     match self.lookup.get(&timed.stage.id) {
                         Some(child)
-                            if child.has_control_flow()
+                            if !self.inline_switches
+                                && child.has_control_flow()
                                 && timed.stage.raw_type != START_SUBROUTINE_OPCODE
                                 && !ModelRoutineContext::decides(child) =>
                         {
