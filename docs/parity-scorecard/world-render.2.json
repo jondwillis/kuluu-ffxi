@@ -9274,13 +9274,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster pursuit locomotion at 18 yalms (model 1012, ork family): draw and clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
-   "status": "different",
-   "evidence": "docs/synmob-retrial-implement-e757-w104-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref pin 4cb22de1, Kuluu build 1d9618828, implement-e757-w104 2026-12-20, scripts/pair_drive.py capture and scripts/motion_trace.py",
-   "reason": "Paired pursuit at 18 yalms (engage, then !pos -180 30 -296; mob crosses in about 7 s). Reference clip trace: btl0 only. Kuluu: btl0 at engage, idl0 from 2.5 s through arrival (about 8 s), btl0 at melee. Model 1012 draw matches (w7r7.53); the chase frames do not show the mob in either client. Follow-up w7r7.115.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.115"
-   ]
+   "status": "matched",
+   "evidence": "build/implement-e757-w119/k_after.json (Kuluu 7dafe19b5, local slot 0 synmob zone 270) vs reference trace docs/synmob-retrial-implement-e757-w104-20261220.json (pin 4cb22de1), implement-e757-w119 2026-12-20",
+   "reason": "Same pose and engage. Kuluu now keeps btl0 for the whole pursuit and arrival (no idl0), as the reference does. A model with no gait clip keeps its engaged battle idle (motion_selection fallback_idle_id)."
   },
   {
    "family": "world-render",
