@@ -186,12 +186,11 @@
   {
    "family": "bazaar",
    "scenario": "Seller zoning out closes the buyer's open bazaar window silently",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.15",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case bazaar-removal-and-seller-zone; artifacts/survey-8409-k/cases/baz-zone-k, baz-zone-r, baz-zone-kbuy, baz-zone-kbuy2",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case bazaar-removal-and-seller-zone; artifacts/survey-8409-k/cases/baz-zone-k; build/implement-846d-w1 (local slot 0, seller Bazaarr zoned out during View Wares)",
    "identity": "november",
-   "reason": "Reference buyer's window closes without a line; Kuluu keeps the wares open and the purchase confirm does nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu check implement-846d-w1 2026-12-20, Kuluu d36d6142e (worktree target/debug/kuluu), local slot 0 viewer Surveyfoun: opened View Wares on seller Bazaarr and staged the purchase prompt \"Purchase 12 Fire Crystal for 600 gil?\"; seller sent !zone 230; viewer left bazaar for Check, dropped the prompt, and logged no line. Pre-fix launch kept the wares window open. Reference observation: seller zoning closes the buyer's wares window silently (case baz-zone-k)."
   },
   {
    "family": "bazaar",
