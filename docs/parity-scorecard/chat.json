@@ -1402,6 +1402,15 @@
    "bead": "kuluu-next-yxn4.80",
    "identity": "november",
    "evidence": "docs/text-expander-7f95-97-sysmes317-paired-observations-20261219.json; docs/trial-goldens/chat-sysmes-317-92-0a-0c-minutes.json; docs/trial-goldens/chat-sysmes-317-92-0a-0c-hour.json; docs/trial-goldens/chat-sysmes-317-92-0a-0c-empty-branch.json"
+  },
+  {
+   "family": "chat",
+   "scenario": "Kuluu agent-stream lines Now playing and Engaged by are not drawn in the chat window",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.17",
+   "evidence": "artifacts/implement-e757-w46/party-order-20261220 (published) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline --silent-audio FFXI_SOUND_LOG=1, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn WHM99 party, implement-e757-w46 2026-12-20",
+   "identity": "november-instrumented-audio",
+   "reason": "Frames from a Kuluu party battle show only game log lines in the chat window. Engaged by is a toast event in source and no toast drew in baseline frames, so the reference has no counterpart to compare. No difference."
   }
  ]
 }
