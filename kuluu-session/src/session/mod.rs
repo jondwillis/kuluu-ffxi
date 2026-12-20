@@ -2976,6 +2976,9 @@ fn event_speech_item_ranges(
                 ffxi_vocab::item_names::lookup(id).map(str::to_string),
                 ChatSpanKind::Item,
             ),
+            // The plural comes first: "Moglophones II" would otherwise match
+            // only its singular stem and leave the rest of the name plain.
+            (items.key_item_plural_text(id), ChatSpanKind::KeyItem),
             (items.key_item_name(id), ChatSpanKind::KeyItem),
         ];
         let hit = names.into_iter().find_map(|(name, kind)| {

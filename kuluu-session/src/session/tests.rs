@@ -10726,6 +10726,34 @@ fn event_speech_zero_params_colour_nothing() {
     );
 }
 
+/// The Pilgrim Moogle's Gaol line: the log colours the whole plural key-item
+/// name "Moglophones II", not its singular stem "Moglophone".
+#[test]
+fn event_speech_colours_the_whole_plural_key_item_name() {
+    let row = ffxi_dat::KeyItemText {
+        category: 1,
+        section: None,
+        name: "Moglophone".to_string(),
+        plural: "Moglophones II".to_string(),
+        description: Vec::new(),
+    };
+    let items = crate::event_dialog::ItemWording::with_key_items(
+        ffxi_dat::KeyItemTextTable::from_entries([(3234, row)].into_iter().collect()),
+    );
+    let text =
+        "Moglophones II are designed to withstand the nefarious energies of...you-know-where.";
+    let spans = event_speech_item_spans(text, &[3234], &items);
+    let coloured: Vec<(&str, crate::state::ChatSpanKind)> = spans
+        .iter()
+        .filter(|s| s.kind != crate::state::ChatSpanKind::Text)
+        .map(|s| (s.text.as_str(), s.kind))
+        .collect();
+    assert_eq!(
+        coloured,
+        [("Moglophones II", crate::state::ChatSpanKind::KeyItem)]
+    );
+}
+
 fn refusal_029(cas: u32, message_num: u16) -> Vec<u8> {
     let mut data = vec![0u8; 24];
     data[0..4].copy_from_slice(&cas.to_le_bytes());

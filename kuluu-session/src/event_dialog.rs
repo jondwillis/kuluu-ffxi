@@ -3602,7 +3602,7 @@ impl ItemWording {
 
     /// A wording with the key-item table given, for tests without an install.
     #[cfg(test)]
-    fn with_key_items(table: ffxi_dat::KeyItemTextTable) -> Self {
+    pub(crate) fn with_key_items(table: ffxi_dat::KeyItemTextTable) -> Self {
         let wording = Self::default();
         let _ = wording.key_items.set(table);
         wording
@@ -3622,14 +3622,19 @@ impl ItemWording {
         })
     }
 
+    /// A key item's plural name, or `None` when the install gives none. Unlike
+    /// [`Self::key_item_plural_name`] it logs nothing for a missing plural.
+    pub fn key_item_plural_text(&self, key_item_id: u16) -> Option<String> {
+        self.key_item_table()
+            .get(key_item_id)
+            .map(|row| row.plural.clone())
+            .filter(|name| !name.is_empty())
+    }
+
     /// A key item's plural name as the install writes it ("moglophones II").
     /// A row without one is logged and left unresolved, never printed empty.
     pub fn key_item_plural_name(&self, key_item_id: u16) -> Option<String> {
-        let plural = self
-            .key_item_table()
-            .get(key_item_id)
-            .map(|row| row.plural.clone())
-            .filter(|name| !name.is_empty());
+        let plural = self.key_item_plural_text(key_item_id);
         if plural.is_none() {
             tracing::warn!(
                 key_item_id,
