@@ -1,0 +1,88 @@
+{
+  "id": "event-route-free-camera-cs15-observations-20261220",
+  "bead": "kuluu-next-f6s0.18.97",
+  "author": "implement-3471-w33",
+  "date": "2026-12-20",
+  "evidence_identity": {
+    "reference": "reference/xi-on-anything pin 4cb22de, generated C of FFXiMain.dll read as evidence only (no code copied)",
+    "game": "build/game-installs/30261102_0",
+    "live_samples": ".claude/worktrees/implement-3471-w29/build/implement-3471-w29/s1.txt (10 Hz reads of [[0x10457AAC]+0x50] +0x44..+0xA0, +0x7C, +0x80, +0x88 word; Shadecheck, zone 31 !cs 15, baseline, about 30 fps) and the implement-3471-w26 paired samples recorded on the Bead",
+    "collision": "Static MZB collision triangles dumped with the existing ffxi-dat example collision-triangles for zones 31, 34 and 6 (read-only, not kept in Git)",
+    "coordinates": "Native zone coordinates (x, y down, z north). Kuluu Bevy space is (x, -y, -z)."
+  },
+  "summary": "Without a DEFCAMERA (0x46) case 1 lock, the reference player free camera keeps running during an event. A route stage only overrides its eye and look-at at the start of each frame. The free camera then eases the look-at toward the player, holds the eye in its distance band, and clips the eye against the active map collision. When the route ends nothing overrides the camera, and the free camera continues from where it is. Zone 31 event 15 has no 0x46, so its routes after MAPLOAD 34 are clipped by the scene map (file 134 = zone 34) collision, and the camera ends behind a wall south of the hall or 100 yalms north of the player. Both views look at an area with no scene geometry and draw white.",
+  "camera_object": {
+    "object": "[[0x10457AAC]+0x50] (getter 0x10015250)",
+    "fields": {
+      "+0x44": "eye (final)",
+      "+0x50": "look-at (final)",
+      "+0x8C/+0x88": "route eye and its pending flag",
+      "+0x98/+0x89": "route target and its pending flag",
+      "+0xA4/+0x8A": "route roll and its pending flag",
+      "+0xBC/+0xF0": "free camera trail of clear look points and its count"
+    }
+  },
+  "per_frame_contract": [
+    "Route task apply (0x1003C970 locked, 0x1003CC80 straight): while its route is valid it writes the route eye to +0x8C, the target to +0x98, the roll to +0xA4 and sets the three pending flags. The focal goes through 0x10015290. Without a valid route it writes the default chase frame from 0x10021280 instead.",
+    "Override copy (0x10021900 from 0x10015510): if a pending flag is set, copy the value into the final eye, look-at or roll and clear the flag. A flag that no task sets again leaves the final camera alone.",
+    "Player camera (0x100A5E10 -> 0x1001EE60, each frame while [0x10352220] is 1 and the player actor passes its kind checks): starts from the final eye and look-at, eases the look-at toward the player anchor, holds the eye in the distance band, clips it against collision ([0x106330DC], ray 0x10182B80) and rebuilds the view. The rendered view is this result; the w26 frames show white where the raw route would draw the hall.",
+    "DEFCAMERA 0x46 (dispatch table 0x100BC960 entry 0x46 -> 0x100B6440): case 1 clears [0x10352220], so the player camera does nothing and a route plays exactly (cs 205). Cases 0 and 3 set it again and re-seat the chase. Event 15 of zone 31 has no 0x46, so the flag stays 1."
+  ],
+  "free_camera_rates": {
+    "tick": "1/60 s; at the baseline 30 fps a frame runs 2 ticks",
+    "look_at": "Each tick the look-at moves 0.25 of the way to the player anchor. A route frame therefore shows look-at = anchor + 0.75^2 * (route target - anchor) = anchor + 0.5625 * (route target - anchor). Measured: c035 sample (-5.8,-1.0,-396.6) equals the prediction to 0.1.",
+    "eye_band": "Beyond 100 yalms from the look-at, half of the excess goes each tick. Within 3 yalms the eye is pushed out 0.125 of the shortfall each tick. A creep toward 6 yalms is present in the code but did not run in the w29 run: with the player still, the eye stayed at 100.00 yalms for 93 s.",
+    "collision": "Ray from the look-at to the eye against the active map collision. On a hit the eye moves to the hit point (observed 0.15 yalm short of it, toward the look-at). When a hit happens while the trail holds at least 4 points, the eye instead walks toward the oldest trail point at 0.05 per tick and the trail clears when that point is more than 10 yalms from the look-at.",
+    "map_load": "MAPLOAD re-seats the camera at eye (0,-1.7,0) and look-at (0,-1.7,1) (samples at +6.6 s and +46.3 s). The free camera then brings the look-at to the player and the eye to 100 yalms along that bearing in about 0.4 s, which is why the unlocked chase in this scene sits about 100 yalms north of the player."
+  },
+  "cs15_spans": {
+    "timeline": "Seconds after '!cs 15' in the w29 run. Stage lengths are the routine length at scheduler +0x1C, in 1/60 s ticks, from ROM3/4/31.",
+    "route_driven": [
+      "+9.7 s028 c028 (276 ticks, ended at +14.3 when s029 started)",
+      "+14.3 s029 c029 (459), +20.8 s030 c030 (307), +24.1 s103 c103 (193, static), about +25.2 s032 c032 (60)",
+      "+40.0 s102 c102 (60), started by the key after 'Enough, Bahamut!'",
+      "+43.1 s031 c031 (225), ended early by 0x52 before MAPLOAD 34",
+      "+48.5 s033 c033 (450, ended by 0x52 after WAIT 400 at +55.4)",
+      "+55.4 s034 c034 (364, ended by 0x52 after WAIT 300 at +60.6)",
+      "+60.6 s035 c035 (306)"
+    ],
+    "pending_flag_clear": [
+      "+26.3..+40.0: c032 reached its end; no 0x45 camera routine until s102 after the key on 'Enough, Bahamut!'",
+      "+41.1..+43.1: c102 reached its end; next camera routine is s031",
+      "+46.3..+48.5: s031 ended by 0x52, then MAPLOAD 34 re-seat; next camera routine is s033",
+      "from +66.1: c035 reached its end while the script waits on F0B2 (REQWAIT) and the 'Paradise' and 'But now' lines; the next camera routine s036 starts only after 'But now' is dismissed"
+    ],
+    "rule": "The pending flags clear on the frame after the route task stops writing: the route reached its last key (stage length) or a 0x52 ended its routine. A message wait, a stage duration alone, or a key does not clear them."
+  },
+  "void_line_samples": [
+    {
+      "line": "'The Paradise of Al'Taieu is no more...' (w26 t04, w29 +48.6..+54.9)",
+      "route": "c033 eye (-19.6,-10.5,-313.1), target (-19.9,-16.3..-4.7,-288.2)",
+      "reference": "eye (-6.2,-9.6..-4.5,-395.1), look-at (-5.7,-9.4..-4.2,-398.2)",
+      "model": "Look-at matches the 0.5625 rule. The eye sits 3.1 yalms from the look-at on the line to the route eye. The zone 34 static ray first hits at t 0.453 (-12.0,-9.9,-359.6), so the static clip alone does not explain it: uncertain (trail walk, inner push, or collision outside the static dump)."
+    },
+    {
+      "line": "'But now people will be set free...' while c034/c035 run (w26 t05/t07, w29 +56.0..+65.7)",
+      "route": "c035 eye (-20.1,-0.3,-288.8)->(-20.0,-1.0,-285.7), target (-20.0,-1.1,-285.3)",
+      "reference": "eye (-10.5..-11.1,-1.1..-2.5,-359.9), look-at (-5.8,-1.0..-1.9,-396.6)",
+      "model": "Zone 34 static ray from the look-at to the route eye hits at (-10.52,-0.97,-359.75) and (-11.12,-2.38,-359.75); zone 31 has no triangle there."
+    },
+    {
+      "line": "Gap after 'But now people will be set free...' (w26 t06, w29 from +66.1)",
+      "reference": "eye (-0.19,-1.31,-440.41), look-at (12.53,-0.85,-539.60) = player anchor, distance 100.00, reached in about 0.4 s from the clipped c035 eye",
+      "model": "No route: look-at to the anchor, eye kept on its bearing and pulled in to 100 yalms."
+    },
+    {
+      "line": "'Goodbye, Vana'diel.' (w26 t09)",
+      "route": "c037 eye (-20.1,-1.1,-285.5), target (-20.0,-1.9,-281.8); c038 follows",
+      "reference": "eye (-10,-2,-360), look-at (-6,-1,-396)",
+      "model": "Predicted look-at (-5.77,-1.44,-394.59) and clipped eye (-10.35,-1.33,-359.75) for c037; (-5.6,-1.38,-396.5) and (-9.41,-2.04,-359.75) for c038."
+    }
+  ],
+  "earlier_readings_superseded": "The w28 'pull toward the player with k 0.6..0.83, reset at each Enter' is the look-at easing plus the collision clip on each route restart. It is not a smoothing toward the route and not key input.",
+  "uncertain": [
+    "The c033 eye 3.1 yalms from the look-at ('Paradise' line) is not reproduced by the zone 34 static clip.",
+    "w26 t08 showed an eye 6 yalms from the player; w29 never left 100 yalms in 93 s without input. w26 used DirectInput Enter, which may reach the camera.",
+    "The frame order (override copy before the player camera, then the view) is inferred from the rendered result and the samples, not stepped through."
+  ]
+}
