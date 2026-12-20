@@ -8,7 +8,7 @@
  "rule": "pass: plate shown before the kill; body removed; plate gone within 1.0 s of the server end (status 2 or entity gone); body gone no later than the plate (+0.5 s); plate gone by 25.0 s after setHP 0",
  "method": "scripts/synmob_death_batch.py: !synmob <model> for up to ten models in the zone, !exec setHP(0) on their ids, then key-drive entities and model_draws every 0.5 s for 24 s. Times are seconds after the setHP(0) line.",
  "reference_half": "Recorded per row (the evidence named in each row): the reference drops the grey Synmob plate with the corpse. Reference plate end 18.0 to 19.4 s after setHP 0 in docs/despawn-retrial-survey-131d-w522-20261209.json.",
- "full_traces": "artifact store entry implement-e757-w21 (artifacts/implement-e757-w21/synmob-death-batch.json)",
+ "full_traces": "artifact store entry synmob-death-batch-e757-w21-20261219 (synmob-death-batch.json with every 0.5 s sample; verify3.json is the first three-model check). Fetch: python3 scripts/artifact_store.py fetch synmob-death-batch-e757-w21-20261219",
  "models": {
   "270:2775": {
    "id": 17885187,
@@ -3522,5 +3522,12 @@
    "plate_end_s": 18.83,
    "server_end_s": 18.83
   }
+ },
+ "summary": {
+  "models": 439,
+  "pass": 439,
+  "fail": 0,
+  "void": 0,
+  "not_run": "16 player-race look rows (synmob --race, gear words): need one seeded zone per look; the runner maps mobs by numeric model only"
  }
 }
