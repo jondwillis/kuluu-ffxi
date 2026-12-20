@@ -23,6 +23,11 @@
 //! [`ACTOR_TOP_MARGIN`], [`ACTOR_BOTTOM_MARGIN`] or [`ACTOR_LEFT_MARGIN`] outside
 //! those planes. Body meshes therefore skip Bevy frustum culling, and this pass
 //! leaves out the bodies that fail the reference test.
+//!
+//! A body whose base motion slot has never held a motion
+//! (`ffxi_actor_render::MotionSlot`) keeps its budget position but draws
+//! nothing: the reference still calls the model draw for it and that call submits no
+//! primitives (docs/monster-motionless-body-observations-20261220.json).
 
 use std::any::TypeId;
 use std::collections::{HashMap, HashSet};
@@ -35,7 +40,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 use crate::cutscene_actor_state::CutsceneActorState;
-use crate::ffxi_actor_render::FfxiActorMeshChild;
+use crate::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
 use kuluu_render_core::snapshot::EventLog;
 use kuluu_render_core::view_camera::{reference_projection_aspect, OperatorCamera};
@@ -276,6 +281,8 @@ struct BodyQueries<'w, 's> {
             Option<&'static GlobalTransform>,
         ),
     >,
+    roots: Query<'w, 's, &'static FfxiRenderRoot>,
+    render_actors: Query<'w, 's, &'static FfxiRenderActor>,
 }
 
 fn apply_actor_draw_budget(
@@ -303,6 +310,8 @@ fn apply_actor_draw_budget(
         parts,
         parents,
         owners,
+        roots,
+        render_actors,
     } = queries;
     if let Some(log) = log.as_deref() {
         let new = log
@@ -403,11 +412,19 @@ fn apply_actor_draw_budget(
         },
     );
 
+    let motionless = bodies.keys().copied().filter(|e| {
+        roots
+            .get(*e)
+            .and_then(|root| render_actors.get(root.0))
+            .is_ok_and(FfxiRenderActor::body_without_motion)
+    });
     let hidden_parts: HashSet<Entity> = culled
         .iter()
-        .chain(beyond.iter())
-        .chain(out_of_view.iter())
-        .flat_map(|e| bodies[e].parts.iter().copied())
+        .copied()
+        .chain(beyond.iter().copied())
+        .chain(out_of_view.iter().copied())
+        .chain(motionless)
+        .flat_map(|e| bodies[&e].parts.iter().copied())
         .collect();
     if !hidden_parts.is_empty() {
         view.get_mut(TypeId::of::<Mesh3d>())
@@ -530,6 +547,23 @@ mod tests {
             }
             last
         }
+    }
+
+    // A body with no motion yet draws nothing but keeps its place in the count, so the far bodies
+    // the limit leaves out are the same ones it leaves out without it.
+    #[test]
+    fn a_body_without_motion_is_left_out_and_still_counted() {
+        use crate::ffxi_actor_render::{render_actor_stub, MotionSlot};
+        let mut s = scene(26);
+        let mut render = render_actor_stub(1);
+        render.motion_slot = MotionSlot::Empty;
+        let root = s.app.world_mut().spawn(render).id();
+        s.app
+            .world_mut()
+            .entity_mut(s.actors[0])
+            .insert(FfxiRenderRoot(root));
+        s.limit(25);
+        assert_eq!(s.settle(), vec![0, 24, 25]);
     }
 
     #[test]

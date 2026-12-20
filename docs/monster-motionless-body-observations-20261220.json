@@ -1,0 +1,59 @@
+{
+  "id": "monster-motionless-body-observations-20261220",
+  "beads": [
+    "kuluu-next-w7r7.95",
+    "kuluu-next-w7r7.97"
+  ],
+  "author": "implement-e757-w92",
+  "date": "2026-12-20",
+  "identities": "Reference pin 4cb22de1, game 30261102_0, baseline profile, control-port Lua reads (xi.memory, read-only). Synthetic provider local slot 4 (not LSB-produced behaviour): Cirdas Caverns 270, synmob group 990270 from pool 2385, models set with '!synmob <model>'. Reference character Shadecheck.",
+  "rule": "The reference draws a model's skinned body only while the actor's base motion slot holds a motion. A motion request whose clip the model does not ship leaves the slot unchanged. A mob that spawns engaged requests the battle stance btl?; a model with no btl? clip never fills the slot, and its body submits no primitives while its effect generators still draw. After any clip has played (for example idl0 once the mob drops its target), the body draws and stays drawn when the mob engages again.",
+  "reads": {
+    "primitive_count": "actor+0x728 = model object (actor+0x674) +0xB4, written by the model render routine 0x1002B6E0 each call (0 when it submits nothing). The player read 1882.",
+    "motion_slot": "model resource *(actor+0x6B8) +0x28: pointer to the base motion; 0 for every zero-primitive actor. The pointed object holds the clip name at +0x30 ('btl0' on engaged 2094 and 2823)."
+  },
+  "engaged_spawn": {
+    "drawn": {
+      "2094": 4854,
+      "1139": 1996,
+      "500": 2452,
+      "2823": 708
+    },
+    "not_drawn": {
+      "2826": 0,
+      "1268": 0,
+      "1287": 0,
+      "2410": 0,
+      "1240": 0
+    },
+    "dat_motions": {
+      "2826": "aa00, idl0",
+      "1268": "'idl ' (all bone tracks empty)",
+      "1287": "idl0",
+      "2410": "idl0",
+      "1240": "idl0",
+      "2823": "ded0, idl0, cor0, btl0"
+    }
+  },
+  "transitions": [
+    "2826 spawned engaged: 0 primitives, slot empty. The visible violet crystal is the eff1 generator's d3m with texture mpor1effmwa1, not the hf_w mesh.",
+    "The same 2826 after '!exec GetMobByID(id):disengage()': 456 primitives; the opaque crystal, the stone rings and the slabs draw.",
+    "The same 2826 after '!exec GetMobByID(id):updateEnmity(player)', attacking the player: still 456 primitives; the body stays drawn."
+  ],
+  "ruled_out_by_static_reading": "No hide stage in 2826 init or pop0; mesh header, texture alpha (me_warp1 is DXT3 with uniform alpha), CIB, skeleton boxes and the 0x98 model redirect do not separate the drawn and undrawn models.",
+  "frames": "Untracked: artifacts/implement-e757-w92/live (r2826a_ref engaged, r2826_idle_ref and t_reengaged_ref drawn).",
+  "kuluu_check": {
+    "build": "Kuluu debug build of branch implement-e757-w92 (body-without-motion rule), build/implement-e757-w92/kuluu-fix sha256 bda586a2ec079440, baseline profile, character Shadenative; reference Shadecheck on the same local slot 4, captured in the same launch with scripts/pair_drive.py capture (artifacts/implement-e757-w92/m<model>/idle0, idle1; untracked).",
+    "before_fix": "Kuluu main 31f8eed6f (same slot): engaged 2826 drew the opaque crystal, rings and slabs (artifacts/implement-e757-w92/live/base2826_kuluu.png).",
+    "results": {
+      "2826": "matched: both draw only the translucent violet crystal with a small ground glow; no rings or slabs.",
+      "1268": "different: Kuluu no longer draws the teal panels, but it draws no orange glow burst; its lantern effects show high above the mob where the reference draws glowing white blocks at the mob.",
+      "1287": "different: Kuluu no longer draws the pillars and lantern block, but the red discs and blue flame do not show at the mob; a blue light shows high above it.",
+      "2410": "different: Kuluu still draws the large flat opaque blue striped quad with a white core and green rim; the reference draws a soft blue orb, a vertical beam and a ground ring.",
+      "1139": "control, matched: both draw the body.",
+      "2094": "control, matched: both draw the body."
+    },
+    "open_question": "With an empty motion slot the reference draws the 1268 and 1287 effects at the mob's feet. Kuluu poses the bones in the skeleton rest pose, which puts bone-attached effects high above the mob. Unverified lead: the reference attaches them to unposed (origin) bones. Next check: reference_particle_census.py positions for the 1287 fire generator against the actor position.",
+    "kuluu_side_issue": "Kuluu kept dynamic synmobs that the server had despawned with '!synmob off' (GetMobByID returned nil); they stayed until a zone reload. A violet crystal effect also stayed in view after the 2094 spawn."
+  }
+}

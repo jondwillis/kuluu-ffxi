@@ -73,6 +73,32 @@ fn idle_requests_one_looping_node_per_selection() {
     assert_no_native_layers(&actor);
 }
 
+// A mob that spawns engaged and ships no `btl?` clip has no motion, so its body is not drawn. Once
+// it has played `idl0`, a later engage leaves that clip in place and the body stays drawn.
+#[test]
+fn an_engaged_spawn_without_a_stance_clip_draws_no_body() {
+    let mut actor = baseline_actor(&["idl0"], &[]);
+    assert!(!actor.body_without_motion(), "no selection has run yet");
+    actor.inputs = inputs_for_pose(PoseState::Idle, true);
+    step(&mut actor, 1);
+    step(&mut actor, 2);
+    assert!(actor.body_without_motion());
+    actor.inputs = inputs_for_pose(PoseState::Idle, false);
+    step(&mut actor, 3);
+    assert!(!actor.body_without_motion());
+    actor.inputs = inputs_for_pose(PoseState::Idle, true);
+    step(&mut actor, 4);
+    assert!(!actor.body_without_motion());
+}
+
+#[test]
+fn an_engaged_spawn_with_a_stance_clip_draws_its_body() {
+    let mut actor = baseline_actor(&["idl0", "btl0"], &[]);
+    actor.inputs = inputs_for_pose(PoseState::Idle, true);
+    step(&mut actor, 1);
+    assert!(!actor.body_without_motion());
+}
+
 #[test]
 fn travel_appends_the_gait_and_a_stop_returns_to_idle() {
     let mut actor = baseline_actor(&["idl0", "run0", "wlk0"], &[]);
