@@ -1283,6 +1283,17 @@ struct MoveHold {
 /// 0x0031.md divides it by 60.0 for per-second motion.
 const WAIT_UNITS_PER_SEC: f32 = 60.0;
 
+/// The wait clock of one frame: the whole sixtieths of its time, at least one.
+/// A 34 ms frame is 2.04 sixtieths and counts 2, as the reference counter does.
+/// A frame with no time passed counts nothing.
+fn whole_wait_units(elapsed: f32) -> f32 {
+    if elapsed > 0.0 {
+        (elapsed * WAIT_UNITS_PER_SEC).floor().max(1.0)
+    } else {
+        0.0
+    }
+}
+
 /// Reference observation (docs/music-read-wait-load-hold-20261214.json): after
 /// a song change, the music server's loaded song caught up with the requested
 /// one 38 frames later at the 30 fps baseline, three times in Southern San
@@ -2338,7 +2349,7 @@ impl EventVm {
             } else {
                 1.0
             };
-            remaining -= elapsed * WAIT_UNITS_PER_SEC * deltas;
+            remaining -= whole_wait_units(elapsed) * deltas;
         }
         self.set_task_wait_remaining(remaining);
         self.update_yielded = true;
@@ -8167,11 +8178,11 @@ mod tests {
         assert_eq!(updates_to_finish(after_scheduler), 3, "arm, release, end");
     }
 
-    /// The event frame is 34 ms, so each tick spends 2.04 units: WAIT 100 ends
-    /// on the 51st update, one fewer after a 0x45, and a zero-length wait still
-    /// costs its ticks (`docs/original-capped-clock-observations.json` frame rule).
+    /// The event frame is 34 ms, which is 2.04 sixtieths and counts as 2: WAIT
+    /// 100 releases on the 51st update (the 50th after a 0x45) and the next
+    /// opcode runs one update later, as the reference counter does.
     #[test]
-    fn wait_100_at_the_34_ms_frame_ends_on_the_51st_update() {
+    fn wait_100_at_the_34_ms_frame_releases_on_the_51st_update() {
         const FRAME: f32 = 0.034;
         let updates_to_finish = |mut e: EventVm| {
             (1..=120)
@@ -8186,8 +8197,10 @@ mod tests {
         script.extend(fade_operands(*b"s220"));
         script.extend([OP_WAIT, 0x02, 0x80, OP_END]);
         let after_scheduler = vm(script, vec![200, 0, 100]);
-        assert_eq!(updates_to_finish(plain), 51);
-        assert_eq!(updates_to_finish(after_scheduler), 50);
+        assert_eq!(updates_to_finish(plain), 51 + 1);
+        assert_eq!(updates_to_finish(after_scheduler), 50 + 1);
+        let long = vm(vec![OP_WAIT, 0x00, 0x80, OP_END], vec![150]);
+        assert_eq!(updates_to_finish(long), 76 + 1, "a whole 2 units per frame");
     }
 
     /// 0xB2 mode 0 stays on wall-time sixtieths: a 34 ms frame takes 2.04

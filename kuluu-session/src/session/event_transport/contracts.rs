@@ -2458,7 +2458,7 @@ async fn initial_event_clock_reaches_the_selected_wait_before_its_first_tick() {
             0x80,
             OP_MESSAGE_WAIT,
         ],
-        vec![3, 99, 1],
+        vec![2, 99, 1],
     );
     actor.event_ids = vec![0, EVENT];
     actor.event_offsets = vec![0, 3];
