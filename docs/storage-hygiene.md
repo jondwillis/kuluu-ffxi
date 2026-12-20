@@ -4,7 +4,7 @@ Use the Cargo wrapper for local compilation:
 
 ```sh
 python3 scripts/cargo.py build --locked
-python3 scripts/cargo.py test -p kuluu-render --locked
+python3 scripts/cargo.py test -p kuluu-render-core --lib --locked
 ```
 
 Preserve the arguments and feature selection required by your task.

@@ -16,6 +16,8 @@ example a test module that composes plugins from several layers.
 After the split, `sources` lists the source directory of kuluu-render and of each
 layer crate, and a `kuluu_render_<layer>::<module>` path counts like `crate::<module>`.
 
+It also checks each layer crate's Cargo.toml: a dependency on another layer crate must be in that layer's `may_use`.
+
 `forbidden` must reach 0 before the crate can split. scripts/check-source-shape.py
 ratchets it, so it can only fall. The other two are estimates from names. They
 can rise when a module changes layer, so they are reported and not ratcheted;
@@ -28,6 +30,7 @@ import json
 import re
 import subprocess
 import sys
+import tomllib
 from collections import Counter
 from pathlib import Path
 
@@ -207,6 +210,26 @@ class Layers:
         out += [f"module {m} names unknown layer {layer}" for m, layer in sorted(self.modules.items()) if layer not in self.may_use and layer != TOP]
         for layer, uses in sorted(self.may_use.items()):
             out += [f"layer {layer} may use unknown layer {u}" for u in sorted(uses - set(self.may_use))]
+        return out + self.manifest_problems()
+
+    def manifest_problems(self):
+        """Return Cargo.toml edges between layer crates that the may_use table forbids.
+
+        A manifest that does not exist is skipped, so a tree before the split has no edges to check.
+        The check covers dependencies, dev-dependencies, and build-dependencies.
+        """
+        owner = {entry["package"]: name for name, entry in self.config["layers"].items()}
+        out = []
+        for layer, entry in sorted(self.config["layers"].items()):
+            manifest = self.root / entry["package"] / "Cargo.toml"
+            if not manifest.is_file():
+                continue
+            data = tomllib.loads(manifest.read_text())
+            for table in ("dependencies", "dev-dependencies", "build-dependencies"):
+                for package in sorted(data.get(table, {})):
+                    target = owner.get(package)
+                    if target and target != layer and target not in self.may_use[layer]:
+                        out.append(f"{entry['package']}/Cargo.toml [{table}] depends on {package}; layer {layer} may not use layer {target}")
         return out
 
     def sites(self):
