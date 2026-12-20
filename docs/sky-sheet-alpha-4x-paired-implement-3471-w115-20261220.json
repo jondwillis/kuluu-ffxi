@@ -1,0 +1,30 @@
+{
+ "bead": "kuluu-next-fk50.109",
+ "actor": "implement-3471-w115",
+ "date": "2026-12-20",
+ "build": "branch implement-3471-w115, sky sheet generator tss1 alpha MODULATE4X, target/debug/kuluu, baseline profile",
+ "setup": "local slot 0 synthetic provider (--why weather), reference /Volumes/Kuluu/src/xi-ref-fog at 1a0bd9a with FFXI_DRAWLOG, game 30261102_0, 15 FPS, 1280x720, both clients paired live; Surveyfour (reference) and Surveyfoun (Kuluu)",
+ "pose": "!pos 682 -24 363 61 re-sent after each !addtime, !setweather 1; both cameras face east toward the ridge, reference pitch about 0.24",
+ "bands": "Rec.709 luma of full-width rows y 0-0.15 (sky only, top), 0.15-0.30, 0.30-0.45",
+ "stage_log": "Reference ring, wlt1, bkc1 and bkc2 log tss0 c5(1,2) a5(0,2) and tss1 5(1,3) a6(1,3): stage 1 colour MODULATE2X(CURRENT, TFACTOR), alpha MODULATE4X(CURRENT, TFACTOR). Kuluu used MODULATE2X on stage 1 alpha.",
+ "per_layer_top_band": {
+  "note": "Reference: top band of the draw-log dump after each draw. Kuluu: top band with the layers after it hidden by KULUU_PARTICLE_DRAW_FILTER_FILE. Kuluu before the fix.",
+  "04:59": {"order": ["before", "ring", "wlt1", "bkc1", "bkc2", "final"],
+            "ref": [82.1, 82.1, 79.9, 68.2, null, 68.5],
+            "kuluu_2x": [80.0, 79.7, 78.5, 72.8, 72.7, 72.7],
+            "kuluu_4x": [79.7, 79.7, 76.9, 68.2, 67.9, 67.9],
+            "note": "bkc2 was not drawn in the reference dump frame; another frame logged it additive (blend 5/2)"},
+  "17:43": {"order": ["before", "ring", "wlt1", "bkc1", "bkc2", "final"],
+            "ref": [42.5, 42.5, 43.8, 43.6, 34.0, 39.9],
+            "kuluu_2x": [51.0, 51.7, 52.6, 51.3, 45.5, 45.5],
+            "kuluu_4x": [51.0, 51.7, 52.8, 49.6, 37.3, 37.3],
+            "note": "reference final is above the bkc2 dump because additive draws follow; Kuluu is 8.5 brighter before any sheet at 17:43"}
+ },
+ "after_fix_paired": {
+  "04:17": {"ref": [57.1, 52.1, 41.1], "kuluu": [60.5, 54.0, 42.6], "top_ratio": 1.06},
+  "04:59": {"ref": [67.5, 57.7, 46.0], "kuluu": [67.9, 58.8, 46.5], "top_ratio": 1.01, "top_ref": [67.0, 69.0, 54.3], "top_kuluu": [67.3, 69.3, 55.0]},
+  "17:43": {"ref": [39.9, 42.5, 48.1], "kuluu": [37.3, 39.6, 48.2], "top_ratio": 0.935, "top_ref": [40.2, 39.9, 39.1], "top_kuluu": [37.0, 37.4, 37.2]},
+  "18:00": {"ref": [35.7, 39.0, 47.8], "kuluu": [33.5, 39.0, 46.0], "top_ratio": 0.94, "top_ref": [35.8, 35.4, 37.6], "top_kuluu": [33.7, 33.2, 35.8]}
+ },
+ "plume": "The dark curved stroke above the ridge (screen x 480-600, y 100-180) is Kuluu-only. It stays with all particles hidden and with all four sky sheets hidden, so it is a zone mesh, not a particle or sky sheet. Zone placements drawn in that bearing include mag01_entotu03_h and mag01_entotu03c (chimney meshes) at (798, 23, -322), back_4_m and back_4b_m. Kuluu has no per-placement hide, so the exact mesh is not yet named."
+}

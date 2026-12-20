@@ -1113,6 +1113,21 @@ mod tests {
         assert_eq!(bias.clamp, 0.0);
     }
 
+    // The reference logs tss1 alpha MODULATE4X on Mount Zhayolm's ring, wlt1 and bkc1.
+    // With MODULATE2X there, bkc1 darkened the 04:59 top band by 5.7 levels against the
+    // reference's 11.7.
+    #[test]
+    fn sky_sheet_generator_alpha_takes_stage_one_modulate_4x() {
+        let src = include_str!("zone_ffxi.wesl");
+        let start = src
+            .find("@if(FFXI_SKY_SHEET_GENERATOR)\nfn sky_canopy_stages")
+            .expect("zone_ffxi.wesl no longer has the sky sheet generator stages");
+        let end = start + src[start..].find("\n}").expect("unterminated function");
+        let body = &src[start..end];
+        assert!(body.contains("D3D_MODULATE_2X * stage1.rgb"), "{body}");
+        assert!(body.contains("D3D_MODULATE_4X * stage1.a"), "{body}");
+    }
+
     // The lane crosses into WGSL, where no type holds the two sides together: if the
     // shader stops testing flags.z the emitters keep setting a flag nothing reads and
     // every sky layer silently goes back to being fogged flat.

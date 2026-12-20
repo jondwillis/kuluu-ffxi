@@ -2029,21 +2029,20 @@
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm sky brightness at dawn and dusk (weather 1)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.109",
-   "evidence": "docs/sky-gamma-blend-paired-implement-3471-w115-20261220.json | local slot 1 synthetic provider --full, game 30261102_0, paired live final frames, implement-3471-w115 2026-12-20",
+   "evidence": "docs/sky-sheet-alpha-4x-paired-implement-3471-w115-20261220.json | local slot 0 synthetic provider, reference xi-ref-fog 1a0bd9a draw log, game 30261102_0, paired live final frames, implement-3471-w115 2026-12-20",
    "identity": "november",
-   "reason": "implement-3471-w115 paired at the east ridge view (pitch 0.25): sky-only top band Kuluu/reference 1.08 at 04:17, 1.15 at 04:59, 1.14 at 17:43, 1.04 at 18:00; lower bands 0.96-1.07. The gamma blend can only darken, so the excess has another cause. Earlier w14 view: 0.91-1.06.",
-   "reason_class": "needs-fix"
+   "reason": "implement-3471-w115 2026-12-20: reference sky sheets log tss1 alpha MODULATE4X; Kuluu used 2X, so bkc1 and bkc2 darkened about half as much. After the fix, sky-only top band Kuluu/reference 1.06 at 04:17, 1.01 at 04:59, 0.935 at 17:43, 0.94 at 18:00; lower bands 0.93-1.04."
   },
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm dusk sky hue (weather 1)",
    "status": "different",
    "bead": "kuluu-next-fk50.109",
-   "evidence": "docs/sky-gamma-blend-paired-implement-3471-w115-20261220.json | local slot 1 synthetic provider --full, game 30261102_0, paired live final frames, implement-3471-w115 2026-12-20",
+   "evidence": "docs/sky-sheet-alpha-4x-paired-implement-3471-w115-20261220.json | local slot 0 synthetic provider, reference xi-ref-fog 1a0bd9a draw log, game 30261102_0, paired live final frames, implement-3471-w115 2026-12-20",
    "identity": "november",
-   "reason": "implement-3471-w115 at the east ridge view: top band RGB 17:43 reference (40,39,39), Kuluu (47,45,44); 18:00 reference (35,35,37), Kuluu (39,36,40). Both are neutral, so the blue cast is gone at this view, but Kuluu still draws a dark curved smoke plume above the ridge that the reference lacks. The w14 orange glow view was not re-measured.",
+   "reason": "implement-3471-w115 2026-12-20 at the east ridge view after the tss1 alpha fix: top RGB 17:43 reference (40,40,39), Kuluu (37,37,37); 04:59 reference (67,69,54), Kuluu (67,69,55). Hue now agrees here, but Kuluu draws a dark curved stroke above the ridge that the reference lacks. It is a zone mesh, not a particle or sky sheet. The w14 orange glow view was not re-measured.",
    "reason_class": "needs-fix"
   },
   {

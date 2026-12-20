@@ -6,6 +6,9 @@
 //! hides the named ones. An empty or missing file draws everything. The simulation never
 //! changes: only the draw submission is gated, as frustum culling gates it.
 //!
+//! The same file gates the camera-follow sky sheets that `zone_clouds` draws, by generator
+//! id, so one sky layer can be hidden at a time.
+//!
 //! Without the variable nothing is read and every generator draws, so the baseline and
 //! enhanced profiles are unaffected.
 
@@ -53,6 +56,12 @@ impl DrawFilter {
 
 /// True unless the diagnostic filter file hides `g`'s draw.
 pub(super) fn filter_draws(g: &LiveGenerator) -> bool {
+    let (_, directory, id) = super::census::label(g);
+    filter_allows(directory, id)
+}
+
+/// True unless the diagnostic filter file names `id` or `directory` for hiding.
+pub(crate) fn filter_allows(directory: [u8; 4], id: [u8; 4]) -> bool {
     static PATH: OnceLock<Option<std::path::PathBuf>> = OnceLock::new();
     static CURRENT: Mutex<Option<(Instant, DrawFilter)>> = Mutex::new(None);
     let Some(path) = PATH.get_or_init(|| std::env::var_os(FILE_ENV).map(Into::into)) else {
@@ -70,7 +79,6 @@ pub(super) fn filter_draws(g: &LiveGenerator) -> bool {
             .unwrap_or_default();
         *current = Some((Instant::now(), filter));
     }
-    let (_, directory, id) = super::census::label(g);
     current.as_ref().is_none_or(|(_, f)| f.draws(directory, id))
 }
 
