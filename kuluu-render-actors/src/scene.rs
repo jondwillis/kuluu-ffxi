@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use crate::actor_visibility::ActorVisibility;
 use bevy::ecs::system::SystemParam;
 use bevy::light::FogVolume;
 use bevy::picking::Pickable;
@@ -694,6 +695,11 @@ pub fn sync_entities_system(
 /// mouse-pickable. So this hides the actor root and blanks the placeholder orb instead;
 /// targeting is untouched.
 ///
+/// It also publishes each actor's [`ActorVisibility`], the one decision the model, composite
+/// colour and nameplate passes read. The own character under Invisible is
+/// [`ActorVisibility::SelfTranslucent`]: the body stays and draws translucent, the shadow stays
+/// and the plate goes. The own Invisible effect comes from the status list.
+///
 /// The same hide applies to another player character while the local player's event mode
 /// withholds it ([`crate::event_other_pcs::EventOtherPcHide`]).
 ///
@@ -703,7 +709,9 @@ pub fn sync_entities_system(
 /// clears the bit marks state dirty and resets it to the kind handle. The event hide ends
 /// without a snapshot change, so this pass restores the orb of every withheld kind itself.
 pub fn apply_invis_flag_system(
+    mut commands: Commands,
     table: Res<EntityTable>,
+    state: Option<Res<SceneState>>,
     materials: Res<EntityMaterials>,
     event_pcs: Option<Res<crate::event_other_pcs::EventOtherPcHide>>,
     mut q_roots: Query<(
@@ -712,6 +720,7 @@ pub fn apply_invis_flag_system(
         Option<&mut MeshMaterial3d<StandardMaterial>>,
         Option<&crate::despawn_sequence::ActorDespawnSequence>,
         Has<Aggroing>,
+        Option<&mut ActorVisibility>,
     )>,
     #[cfg(not(target_arch = "wasm32"))] redirected_models: Query<
         (),
@@ -725,17 +734,35 @@ pub fn apply_invis_flag_system(
     >,
     #[cfg(not(target_arch = "wasm32"))] mut other_vis: Query<&mut Visibility, Without<WorldEntity>>,
 ) {
-    for (_bevy_entity, ent, orb_mat, sequence, aggroing) in &mut q_roots {
-        let invis = table.get(ent.id).is_some_and(|r| r.invis_flag());
+    let self_invisible_effect = state.as_deref().is_some_and(|s| {
+        s.snapshot
+            .status_icons
+            .contains(&crate::actor_visibility::EFFECT_INVISIBLE)
+    });
+    for (bevy_entity, ent, orb_mat, sequence, aggroing, published) in &mut q_roots {
+        let is_self = table.is_self(ent.id);
+        let invis =
+            table.get(ent.id).is_some_and(|r| r.invis_flag()) || (is_self && self_invisible_effect);
         let event_hide = crate::event_other_pcs::event_withholds(event_pcs.as_deref(), &table, ent);
+        let decision = ActorVisibility::decide(is_self, invis, event_hide);
+        match published {
+            Some(mut current) => {
+                if *current != decision {
+                    *current = decision;
+                }
+            }
+            None => {
+                commands.entity(bevy_entity).try_insert(decision);
+            }
+        }
         // A dead mob whose body no longer draws also draws no placeholder orb
         // (kuluu-next-w7r7.18: an unresolved model left the orb after the corpse).
         let corpse_gone = sequence.is_some_and(|s| !s.phase.draws_body());
         #[cfg(not(target_arch = "wasm32"))]
-        let redirected = redirected_models.contains(_bevy_entity);
+        let redirected = redirected_models.contains(bevy_entity);
         #[cfg(not(target_arch = "wasm32"))]
         let bodiless = model_roots
-            .get(_bevy_entity)
+            .get(bevy_entity)
             .ok()
             .and_then(|rr| render_actors.get(rr.0).ok())
             .is_some_and(|actor| {
@@ -744,10 +771,10 @@ pub fn apply_invis_flag_system(
             });
         #[cfg(target_arch = "wasm32")]
         let bodiless = false;
-        let hide = invis || event_hide || corpse_gone || bodiless;
+        let hide = decision.hides_model() || corpse_gone || bodiless;
 
         #[cfg(not(target_arch = "wasm32"))]
-        if let Ok(rr) = model_roots.get(_bevy_entity) {
+        if let Ok(rr) = model_roots.get(bevy_entity) {
             if let Ok(mut v) = other_vis.get_mut(rr.0) {
                 let want = if hide {
                     Visibility::Hidden
@@ -763,7 +790,7 @@ pub fn apply_invis_flag_system(
         if let Some(mut mm) = orb_mat {
             if hide && mm.0 != materials.invis_orb {
                 mm.0 = materials.invis_orb.clone();
-            } else if !hide && !table.is_self(ent.id) && mm.0 == materials.invis_orb {
+            } else if !hide && !is_self && mm.0 == materials.invis_orb {
                 mm.0 = if aggroing {
                     materials.aggro.clone()
                 } else if ent.kind == EntityKind::Mob {
@@ -1799,6 +1826,90 @@ mod tests {
             Visibility::default(),
             "flag cleared: the actor root comes back"
         );
+    }
+
+    /// The own Invisible effect gives the own character the translucent decision, which keeps
+    /// its model drawn and withholds its plate; a peer's player-invisibility bit hides the peer.
+    /// Expiry, a despawn and a cleared bit restore the ordinary decision.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn visibility_decision_covers_self_translucent_peer_hidden_and_teardown() {
+        use crate::actor_visibility::{ActorVisibility, EFFECT_INVISIBLE};
+
+        let mut app = App::new();
+        app.init_resource::<EntityTable>()
+            .init_resource::<SceneState>();
+        app.insert_resource(Assets::<StandardMaterial>::default());
+        app.insert_resource(dummy_materials());
+        app.add_systems(Update, apply_invis_flag_system);
+
+        let spawn_actor = |app: &mut App, id: u32| {
+            let root = app
+                .world_mut()
+                .spawn((
+                    WorldEntity {
+                        id,
+                        act_index: 0,
+                        kind: EntityKind::Pc,
+                    },
+                    Visibility::default(),
+                ))
+                .id();
+            let model = app.world_mut().spawn(Visibility::default()).id();
+            app.world_mut()
+                .entity_mut(root)
+                .insert(crate::ffxi_actor_render::FfxiRenderRoot(model));
+            (root, model)
+        };
+        let (own, own_model) = spawn_actor(&mut app, 3);
+        let (peer, peer_model) = spawn_actor(&mut app, 7);
+        {
+            let mut table = app.world_mut().resource_mut::<EntityTable>();
+            table.upsert(&pc_entity(3, false));
+            table.upsert(&pc_entity(7, false));
+            table.set_self_id(Some(3));
+        }
+        let decision = |app: &App, e: Entity| *app.world().get::<ActorVisibility>(e).unwrap();
+        let model_visibility = |app: &App, e: Entity| *app.world().get::<Visibility>(e).unwrap();
+
+        app.update();
+        assert_eq!(decision(&app, own), ActorVisibility::Shown);
+        assert_eq!(decision(&app, peer), ActorVisibility::Shown);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .status_icons = vec![EFFECT_INVISIBLE];
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .upsert(&pc_entity(7, true));
+        app.update();
+        assert_eq!(decision(&app, own), ActorVisibility::SelfTranslucent);
+        assert_eq!(
+            model_visibility(&app, own_model),
+            Visibility::default(),
+            "the own body stays drawn, translucent"
+        );
+        assert_eq!(decision(&app, peer), ActorVisibility::Hidden);
+        assert_eq!(model_visibility(&app, peer_model), Visibility::Hidden);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .status_icons
+            .clear();
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .upsert(&pc_entity(7, false));
+        app.update();
+        assert_eq!(decision(&app, own), ActorVisibility::Shown, "expiry");
+        assert_eq!(decision(&app, peer), ActorVisibility::Shown);
+        assert_eq!(model_visibility(&app, peer_model), Visibility::default());
+
+        // Teardown: a despawned actor leaves no decision behind.
+        app.world_mut().despawn(peer);
+        app.update();
+        assert!(app.world().get::<ActorVisibility>(peer).is_none());
     }
 
     /// A dead mob whose despawn phase no longer draws its body also loses the placeholder orb
