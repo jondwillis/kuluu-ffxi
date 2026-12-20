@@ -23,6 +23,12 @@ pub struct ActorDespawnSequence {
     pub phase: DespawnPhase,
 }
 
+/// Marks a mob wire entity that the entity table has reported alive. A mob that the server first
+/// reports dead with `DISAPPEAR` (the placeholder state before a dynamic mob spawns) never
+/// gets it, so the end of its sequence does not end effects that its spawn routine starts.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SeenAlive;
+
 /// What a dead mob presents at one point of its despawn sequence.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DespawnPhase {

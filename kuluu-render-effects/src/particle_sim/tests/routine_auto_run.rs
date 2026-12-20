@@ -225,6 +225,9 @@ fn a_disappeared_mob_clears_its_routine_effects() {
     let mut app = auto_run_app();
     app.add_systems(Update, clear_routine_effects_of_disappeared_owners);
     let actor = glow_actor(&mut app, false);
+    app.world_mut()
+        .entity_mut(actor)
+        .insert(kuluu_render_actors::despawn_sequence::SeenAlive);
     write_stages(&mut app, actor, &[StageKind::Particle]);
     advance_all(&mut app, 2);
     let set_phase = |app: &mut App, phase| {
@@ -245,4 +248,29 @@ fn a_disappeared_mob_clears_its_routine_effects() {
     assert!(glows(&app)
         .iter()
         .all(|g| g.stopped && g.particles.is_empty()));
+}
+
+// The server reports a dynamic mob dead with `DISAPPEAR` for a moment before its real spawn. The
+// generators that its init routine started in that moment stay, as the reference keeps them.
+#[test]
+fn a_mob_born_disappeared_keeps_its_routine_effects() {
+    use kuluu_render_actors::corpse_fade::{ActorDespawnSequence, DespawnPhase};
+    let mut app = auto_run_app();
+    app.add_systems(Update, clear_routine_effects_of_disappeared_owners);
+    let actor = glow_actor(&mut app, false);
+    write_stages(&mut app, actor, &[StageKind::Particle]);
+    advance_all(&mut app, 2);
+    app.world_mut()
+        .entity_mut(actor)
+        .insert(ActorDespawnSequence {
+            elapsed: 0.0,
+            phase: DespawnPhase::Disappeared,
+        });
+    app.update();
+    assert!(
+        glows(&app)
+            .iter()
+            .any(|g| !g.stopped && !g.particles.is_empty()),
+        "the generators survive the placeholder state"
+    );
 }

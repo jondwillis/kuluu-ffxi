@@ -15,6 +15,9 @@ use ffxi_actor::named_motion::{
 pub(super) struct BaselineMotion {
     /// The selection the queue holds: its id and whether the battle set joined the lookup.
     requested: Option<(DatId, bool)>,
+    /// Whether that request left out the waist role. A selection that keeps its clip but loses
+    /// the gate asks again, so the waist takes the clip.
+    waist_gated: bool,
     /// The nodes the last request registered, one for each role it resolved.
     nodes: Vec<MotionNodeId>,
     /// Whether the held selection is an idle loop that a hit reaction may replace.
@@ -98,6 +101,23 @@ pub(super) fn selection_request(
     request
 }
 
+/// Whether a selection's request leaves out the waist role (role 2). The reference closes it for
+/// a routine's Motion stage on a non-PC actor whose spawn stance is non-zero, where stance is
+/// the 0x00E `animationsub` byte (0x2A) masked with 3. Paired runs flipped it both ways between
+/// raw 4 (open) and 5 (closed); the rule covers values 2 and 3 by inference, untested.
+/// Idle and hold selections keep every role.
+pub(super) fn waist_gated_selection(
+    selection: &MotionSelection,
+    action: Option<&ActionPlayback>,
+    stance_gates_waist: bool,
+    animationsub: u8,
+) -> bool {
+    stance_gates_waist
+        && animationsub & 3 != 0
+        && action.is_some()
+        && matches!(selection.tier, PoseTier::Action)
+}
+
 /// Steps the selection state and, on a selection change, routes the new pose into the prepared
 /// queue. Runs before the queue is prepared, so the request takes effect this frame.
 pub(super) fn request_baseline_motion(
@@ -118,11 +138,17 @@ pub(super) fn request_baseline_motion(
         .unwrap_or_else(|| selection_speed(&selection, &actor.inputs));
     let speed = selection_speed(&selection, &actor.inputs);
     let key = (selection.id, selection.use_battle);
+    let gated = waist_gated_selection(
+        &selection,
+        action,
+        actor.routine_stance_gates_waist,
+        actor.inputs.special.sub,
+    );
     let Some(prepared) = actor.prepared_motion.as_mut() else {
         return;
     };
     let state = &mut actor.baseline_motion;
-    if state.requested == Some(key) {
+    if state.requested == Some(key) && state.waist_gated == gated {
         for &node in &state.nodes {
             // A retired node has nothing left to pace.
             let _ = prepared.queue.set_speed(node, paced);
@@ -165,12 +191,11 @@ pub(super) fn request_baseline_motion(
         }),
         explicit: None,
     };
-    let outcome = route_named_motion(
-        &mut prepared.queue,
-        &request,
-        &sources,
-        NamedMotionPolicy::default(),
-    );
+    let policy = NamedMotionPolicy {
+        waist_allowed: !gated,
+        ..NamedMotionPolicy::default()
+    };
+    let outcome = route_named_motion(&mut prepared.queue, &request, &sources, policy);
     if !outcome.errors.is_empty() {
         tracing::warn!(
             world_id = actor.world_id,
@@ -184,6 +209,7 @@ pub(super) fn request_baseline_motion(
         return;
     }
     state.requested = Some(key);
+    state.waist_gated = gated;
     state.nodes = outcome.registered;
     state.idle = selection.is_idle && action.is_none();
     actor.current_clip = Some(key);
