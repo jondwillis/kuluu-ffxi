@@ -326,8 +326,8 @@ pub const PLURAL_MARKER_PREFIX: &str = "{Plural:";
 // for a key press, auto codes self-advance after their seconds parameter.
 const PROMPT_MANUAL: [u8; 4] = [0x31, 0x32, 0x33, 0x37];
 const PROMPT_AUTO: [u8; 3] = [0x34, 0x35, 0x36];
-/// `7F 38 NN NN` — prompt variant taking two parameter bytes; its timing is
-/// not documented, so it waits like a manual prompt.
+/// `7F 38 NN MM` — timed prompt whose two parameter bytes give raw sixtieths
+/// of a second, `NN + 256 * MM`.
 const PROMPT_VARIANT: u8 = 0x38;
 
 /// How the event-message box advances past an entry's text — the
@@ -360,6 +360,56 @@ impl DialogPrompt {
             Self::Manual => None,
         }
     }
+}
+
+/// How one prompt segment of an event message ends. A tick is 1/60 s
+/// (docs/event-prompt-codes-research-20261202.md).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SegmentWait {
+    /// `7F 31`, `7F 33`, `7F 37`: waits for a confirm; no timer.
+    Confirm,
+    /// `7F 32`, `7F 34 NN`, `7F 36 NN`, `7F 38 NN MM`: only the timer ends it.
+    /// A confirm does not skip it.
+    Ticks(u32),
+    /// `7F 35 NN`, or no prompt code (zero ticks): the timer or a confirm ends it.
+    TicksOrConfirm(u32),
+}
+
+impl SegmentWait {
+    /// Whether a confirm ends this segment.
+    pub fn accepts_confirm(self) -> bool {
+        !matches!(self, Self::Ticks(_))
+    }
+
+    /// The timer length in ticks, `None` when only a confirm ends the segment.
+    pub fn ticks(self) -> Option<u32> {
+        match self {
+            Self::Confirm => None,
+            Self::Ticks(t) | Self::TicksOrConfirm(t) => Some(t),
+        }
+    }
+
+    /// The coarse [`DialogPrompt`] a frame shows while this segment waits.
+    pub fn prompt(self) -> DialogPrompt {
+        match self {
+            Self::Confirm => DialogPrompt::Manual,
+            Self::TicksOrConfirm(0) => DialogPrompt::Unprompted,
+            Self::Ticks(t) | Self::TicksOrConfirm(t) => DialogPrompt::Auto {
+                seconds: t.div_ceil(60).min(u32::from(u8::MAX)) as u8,
+            },
+        }
+    }
+}
+
+/// One piece of an event message: the text up to a `7F` prompt code and the
+/// wait that code sets.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PromptSegment {
+    /// Decoded text of the piece; the prompt code itself is not in it.
+    pub text: String,
+    pub wait: SegmentWait,
+    /// The window clears its rows when this segment ends (`7F 32`, `7F 33`).
+    pub clear_after: bool,
 }
 
 /// The `{Name}` text the decoder emits for a plain control code — the single
@@ -847,34 +897,39 @@ impl StringDat {
         Some((prompt, options))
     }
 
-    /// The entry's continue-prompt: how the event-message box waits after
-    /// displaying the entry's text. The prompt code that ends the displayed
-    /// text (the first NUL-terminated sub-string) governs — `7F 31/32/33/37`
-    /// waits for a key press, `7F 34/35/36 NN` self-advances after `NN`
-    /// seconds (research/cexi-docs/dialog/format.md). A line whose last
-    /// segment carries no prompt of its own waits manually. An entry with no
-    /// prompt code at all is [`DialogPrompt::Unprompted`]. The zone-235 census,
-    /// taken before unprompted entries were separated: 14,614 manual-prompt
-    /// entries, 17 auto-prompt (the Bastok intro narration at 5–7 s, plus a
-    /// handful of quest lines), and zero of the 560 menus.
+    /// The entry's first continue-prompt: how the event-message box waits
+    /// after it shows the first segment (see [`Self::prompt_segments`]). An
+    /// entry with no prompt code at all is [`DialogPrompt::Unprompted`].
     pub fn prompt(&self, index: usize) -> Option<DialogPrompt> {
+        let segments = self.prompt_segments(index)?;
+        Some(
+            segments
+                .first()
+                .map_or(DialogPrompt::Unprompted, |segment| segment.wait.prompt()),
+        )
+    }
+
+    /// Cut entry `index` at every `7F` prompt code into the segments the
+    /// reference's splitter yields (docs/event-prompt-codes-research-20261202.md).
+    /// Text after the last code is a segment that waits no time. A trailing
+    /// segment with no visible text ends the message, so a bare `7F 31` after
+    /// a timed code adds nothing. The walk stops at the first NUL that is not
+    /// a code operand.
+    pub fn prompt_segments(&self, index: usize) -> Option<Vec<PromptSegment>> {
         let bytes = self.entries.get(index)?;
-        let mut prompt: Option<DialogPrompt> = None;
-        let mut text_since_prompt = false;
+        let mut segments: Vec<PromptSegment> = Vec::new();
+        let mut start = 0;
         let mut i = 0;
+        let mut end = bytes.len();
         while i < bytes.len() {
-            let b = bytes[i];
-            match b {
-                0x00 => break, // end of the displayed sub-string
-                CC_SET_X | CC_SET_Y => i += 3,
-                CC_NEWLINE | CC_SELECTION => i += 1, // layout, not visible text
-                CC_MESSAGE_CUE => i += 2,            // sound cue, not visible text
-                CC_PLAYER_NAME | CC_SPEAKER_NAME => {
-                    text_since_prompt = true;
-                    i += 1;
+            match bytes[i] {
+                0x00 => {
+                    end = i;
+                    break;
                 }
+                CC_SET_X | CC_SET_Y => i += 3,
+                CC_MESSAGE_CUE => i += 2,
                 CC_NUM | CC_CHOICE | CC_ITEM | CC_KEY_ITEM | CC_CHOCOBO_NAME | CC_SET_COLOR => {
-                    text_since_prompt = true;
                     i += 2;
                 }
                 CC_AUTO => {
@@ -882,60 +937,75 @@ impl StringDat {
                         i += 1;
                         continue;
                     };
-                    if PROMPT_MANUAL.contains(&kind) {
-                        prompt = Some(DialogPrompt::Manual);
-                        text_since_prompt = false;
-                        i += 2;
-                    } else if PROMPT_AUTO.contains(&kind) {
-                        let Some(&seconds) = bytes.get(i + 2) else {
-                            i += 2;
+                    let operand = |n: usize| bytes.get(i + 2 + n).copied();
+                    let (len, wait, clear_after) = match kind {
+                        0x31 | 0x37 => (2, SegmentWait::Confirm, false),
+                        0x32 => (2, SegmentWait::Ticks(0), true),
+                        0x33 => {
+                            let len = if operand(0) == Some(0x07) { 3 } else { 2 };
+                            (len, SegmentWait::Confirm, true)
+                        }
+                        0x34..=0x36 => {
+                            let Some(seconds) = operand(0) else {
+                                i += 2;
+                                continue;
+                            };
+                            let ticks = u32::from(seconds) * 60;
+                            let wait = if kind == 0x35 {
+                                SegmentWait::TicksOrConfirm(ticks)
+                            } else {
+                                SegmentWait::Ticks(ticks)
+                            };
+                            (3, wait, false)
+                        }
+                        PROMPT_VARIANT => {
+                            let (Some(lo), Some(hi)) = (operand(0), operand(1)) else {
+                                i += 2;
+                                continue;
+                            };
+                            let ticks = u32::from(lo) + 256 * u32::from(hi);
+                            (4, SegmentWait::Ticks(ticks), false)
+                        }
+                        _ if auto_code_has_operand(kind) => {
+                            i += 3;
                             continue;
-                        };
-                        prompt = Some(DialogPrompt::Auto { seconds });
-                        text_since_prompt = false;
-                        i += 3;
-                    } else if kind == PROMPT_VARIANT {
-                        prompt = Some(DialogPrompt::Manual);
-                        text_since_prompt = false;
-                        i += 4;
-                    } else if auto_code_has_operand(kind) {
-                        // The operand byte may be 0, which would end the walk.
-                        text_since_prompt |= kind != AUTO_CAPITALIZE;
-                        i += 3;
-                    } else {
-                        i += 2; // other 7F codes (emote slots, gender choice)
-                    }
+                        }
+                        _ => {
+                            i += 2; // other 7F codes (emote slots, gender choice)
+                            continue;
+                        }
+                    };
+                    segments.push(PromptSegment {
+                        text: decode_dialog_text(&bytes[start..i]),
+                        wait,
+                        clear_after,
+                    });
+                    i += len;
+                    start = i;
                 }
                 CC_INLINE_TAG if mission_name_tag(bytes, i).is_some() => {
-                    text_since_prompt = true;
                     i += mission_name_tag(bytes, i).map_or(1, |tag| tag.len);
                 }
                 CC_INLINE_TAG => {
-                    if let Some(tag) = parse_inline_tag(bytes, i) {
-                        if tag.marker.is_some() {
-                            text_since_prompt = true;
-                        }
-                        i += tag.len;
-                    } else {
-                        i += 1;
-                    }
+                    i += parse_inline_tag(bytes, i).map_or(1, |tag| tag.len);
                 }
-                b if PRINTABLE.contains(&b) => {
-                    text_since_prompt = true;
-                    i += 1;
-                }
-                b if is_sjis_lead(b) => {
-                    text_since_prompt = true;
-                    i += 2;
-                }
+                b if PRINTABLE.contains(&b) => i += 1,
+                b if is_sjis_lead(b) => i += 2,
                 _ => i += 1,
             }
         }
-        Some(match prompt {
-            None => DialogPrompt::Unprompted,
-            Some(_) if text_since_prompt => DialogPrompt::Manual,
-            Some(prompt) => prompt,
-        })
+        let tail = decode_dialog_text(&bytes[start.min(end)..end]);
+        if segments.is_empty() || !tail.trim().is_empty() {
+            segments.push(PromptSegment {
+                text: tail,
+                wait: SegmentWait::TicksOrConfirm(0),
+                clear_after: false,
+            });
+        }
+        while segments.len() > 1 && segments.last().is_some_and(|s| s.text.trim().is_empty()) {
+            segments.pop();
+        }
+        Some(segments)
     }
 }
 
@@ -1496,15 +1566,109 @@ mod tests {
         assert_eq!(dat.prompt(3), Some(DialogPrompt::Auto { seconds: 2 }));
     }
 
-    /// A line whose last segment carries no prompt of its own waits manually:
-    /// zone-235 entry 8756 is `Right, Uka? 7f 36 02 | Uka? 7f 36 02 | Leaping
-    /// lizards, where could she have run off to?` — the auto prompts pace the
-    /// middle segments, the un-prompted last one holds for a key press.
+    fn segments_of(entry: &[u8]) -> Vec<(String, SegmentWait, bool)> {
+        let dat = StringDat::parse(&synth(&[entry])).expect("parse");
+        dat.prompt_segments(0)
+            .expect("segments")
+            .into_iter()
+            .map(|s| (s.text, s.wait, s.clear_after))
+            .collect()
+    }
+
+    /// One entry per prompt code: the wait, the confirm rule and the clear flag.
     #[test]
-    fn text_after_the_last_prompt_waits_manually() {
+    fn each_prompt_code_sets_its_wait() {
+        let one = |entry: &[u8]| segments_of(entry)[0].clone();
+        let text = |wait, clear| ("Hi".to_string(), wait, clear);
+        assert_eq!(one(b"Hi\x7f\x31\x00"), text(SegmentWait::Confirm, false));
+        assert_eq!(one(b"Hi\x7f\x37\x00"), text(SegmentWait::Confirm, false));
+        assert_eq!(one(b"Hi\x7f\x33\x07\x00"), text(SegmentWait::Confirm, true));
+        assert_eq!(one(b"Hi\x7f\x32\x00"), text(SegmentWait::Ticks(0), true));
+        assert_eq!(
+            one(b"Hi\x7f\x34\x02\x00"),
+            text(SegmentWait::Ticks(120), false)
+        );
+        assert_eq!(
+            one(b"Hi\x7f\x36\x03\x00"),
+            text(SegmentWait::Ticks(180), false)
+        );
+        assert_eq!(
+            one(b"Hi\x7f\x35\x04\x00"),
+            text(SegmentWait::TicksOrConfirm(240), false)
+        );
+        // 7F 38 holds raw sixtieths: `C8 00` is 200, `94 02` is 660.
+        assert_eq!(
+            one(b"Hi\x7f\x38\xc8\x00\x00"),
+            text(SegmentWait::Ticks(200), false)
+        );
+        assert_eq!(
+            one(b"Hi\x7f\x38\x94\x02\x00"),
+            text(SegmentWait::Ticks(660), false)
+        );
+        // No prompt code: zero ticks, a confirm is accepted.
+        assert_eq!(one(b"Hi\x00"), text(SegmentWait::TicksOrConfirm(0), false));
+    }
+
+    /// A bare `7F 31` after a timed code is an empty remainder: the message
+    /// ends with the timer. `7F 34 00` consumes its NUL operand first.
+    #[test]
+    fn a_bare_confirm_after_a_timed_code_is_ignored() {
+        assert_eq!(
+            segments_of(b"Incoming ship!\x7f\x34\x01\x7f\x31\x00"),
+            [("Incoming ship!".to_string(), SegmentWait::Ticks(60), false)]
+        );
+        assert_eq!(
+            segments_of(b"Ah-choo!\x7f\x34\x00\x7f\x31\x00"),
+            [("Ah-choo!".to_string(), SegmentWait::Ticks(0), false)]
+        );
+        // A lone confirm code keeps its (empty) first segment.
+        assert_eq!(
+            segments_of(b"\x7f\x31\x00"),
+            [(String::new(), SegmentWait::Confirm, false)]
+        );
+    }
+
+    /// `A 7F 36 02 07 B 7F 31` shows A, waits two seconds, then adds B.
+    #[test]
+    fn a_mid_entry_timed_code_splits_the_entry() {
+        let segments = segments_of(b"A\x7f\x36\x02\x07B\x7f\x31\x00");
+        assert_eq!(
+            segments,
+            [
+                ("A".to_string(), SegmentWait::Ticks(120), false),
+                ("\nB".to_string(), SegmentWait::Confirm, false)
+            ]
+        );
+        assert_eq!(
+            StringDat::parse(&synth(&[b"A\x7f\x36\x02\x07B\x7f\x31\x00"]))
+                .unwrap()
+                .prompt(0),
+            Some(DialogPrompt::Auto { seconds: 2 })
+        );
+    }
+
+    /// Zone-235 entry 8756 is `Right, Uka? 7f 36 02 | Uka? 7f 36 02 | Leaping
+    /// lizards, where could she have run off to?`. The first prompt is the
+    /// timed code; the text after the last code is a segment that waits no time.
+    #[test]
+    fn text_after_the_last_prompt_waits_no_time() {
         let entry = b"Right, Uka?\x7f\x36\x02\x07Uka?\x7f\x36\x02\x07Leaping lizards?\x00\x07";
         let dat = StringDat::parse(&synth(&[entry])).expect("parse");
-        assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
+        assert_eq!(dat.prompt(0), Some(DialogPrompt::Auto { seconds: 2 }));
+        let waits: Vec<_> = dat
+            .prompt_segments(0)
+            .expect("segments")
+            .into_iter()
+            .map(|s| s.wait)
+            .collect();
+        assert_eq!(
+            waits,
+            [
+                SegmentWait::Ticks(120),
+                SegmentWait::Ticks(120),
+                SegmentWait::TicksOrConfirm(0)
+            ]
+        );
 
         // No prompt code at all: the line does not hold for input.
         let dat = StringDat::parse(&synth(&[b"Just a line\x00\x07"])).expect("parse");

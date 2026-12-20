@@ -190,6 +190,16 @@ fn text_input_prompt(window: i32) -> &'static str {
     }
 }
 
+/// Ticks of the reference's frame-delta clock in one second.
+const TICKS_PER_SECOND: f32 = 60.0;
+
+/// The message frame that is up and the ticks left on its current segment.
+struct SegmentClock {
+    frame: ffxi_event::DialogFrame,
+    /// `None` while only a confirm ends the segment.
+    ticks_left: Option<i64>,
+}
+
 pub struct DialogSession {
     /// Clearing or replacing an event invalidates every prepared batch from its previous generation.
     submission_scope: u64,
@@ -290,14 +300,13 @@ pub struct DialogSession {
     /// The runner holds an open text-input window; the next
     /// [`Drive::Text`](crate::session::event_transport::Drive::Text) answers it.
     text_input_open: bool,
-    /// Seconds left on the current frame's retail auto-advance clock — the
-    /// entry's `7F 34/35/36 NN` continue-prompt code
-    /// (research/cexi-docs/dialog/format.md). While a frame with an auto
-    /// prompt is up, [`tick`](Self::tick) counts this down and dismisses the
-    /// frame exactly like a key press at zero. `None` while the box waits on
-    /// the player (manual prompt), while no frame is up, or after the event
-    /// ends.
-    auto_advance_remaining: Option<f32>,
+    /// The segment of the message frame that is up and the ticks left on its
+    /// wait (docs/event-prompt-codes-research-20261202.md). While a timed
+    /// segment is up, [`tick`](Self::tick) subtracts the whole sixtieths of
+    /// each update and moves on at zero: the next segment, or the next script
+    /// step after the last one. `None` while no frame is up, and after the
+    /// event ends.
+    segment_clock: Option<SegmentClock>,
     pub(crate) walk_pacer: crate::session::event_transport::WalkPacer,
     /// Per-zone dialog-numbering skew between the server and this install,
     /// learned from the messages themselves.
@@ -358,7 +367,7 @@ impl DialogSession {
             pending_motion_holds: std::collections::HashMap::new(),
             frame_was_up: false,
             text_input_open: false,
-            auto_advance_remaining: None,
+            segment_clock: None,
             walk_pacer: Default::default(),
             skew: std::collections::HashMap::new(),
             liveness: None,
@@ -602,11 +611,10 @@ impl DialogSession {
         }
         // The initialization update dispatches nothing; the next session tick opens dispatch.
         let step = runner.advance(None, strings);
-        let auto = match &step {
-            DialogStep::Frame(frame) => frame.prompt.auto_seconds(),
+        self.arm_segment(match &step {
+            DialogStep::Frame(frame) => Some((**frame).clone()),
             _ => None,
-        };
-        self.arm_auto_advance(auto);
+        });
         self.scene_actions.extend(runner.take_scene_actions());
         self.cues.extend(participants);
         let raw_cues = runner.take_cues();
@@ -637,7 +645,7 @@ impl DialogSession {
             .extend(runner.take_frames().into_iter().map(|frame| {
                 frame_to_dialog(
                     &active,
-                    frame,
+                    frame.finished(),
                     &self.player,
                     &self.item_wording,
                     runner.cancel_armed(),
@@ -736,7 +744,10 @@ impl DialogSession {
                 Advance::Waiting
             }
             Drive::BackCancel | Drive::Cancel => self.cancel(),
-            Drive::Choice(choice) => self.advance(Some(choice)),
+            Drive::Choice(choice) => match self.confirm_segment() {
+                Some(advance) => advance,
+                None => self.advance(Some(choice)),
+            },
             Drive::Text(text) => self.submit_text(&text),
             Drive::Tick(seconds) => self.tick(seconds),
             Drive::ServerAck => self.ack_server(),
@@ -778,31 +789,75 @@ impl DialogSession {
         self.drive(|runner, strings| runner.cancel(strings))
     }
 
-    /// Arm or clear the auto-advance clock from a frame's retail continue
-    /// prompt: an auto-prompt frame (`7F 34/35/36 NN`) dismisses itself after
-    /// `NN` seconds, exactly like a key press; every other step (manual frame,
-    /// wait, tag, end) clears any running clock.
-    fn arm_auto_advance(&mut self, auto: Option<u8>) {
-        self.auto_advance_remaining = auto.map(f32::from);
+    /// Arm the segment clock from the frame that just came up, or clear it
+    /// for every other step (wait, tag, end).
+    fn arm_segment(&mut self, frame: Option<ffxi_event::DialogFrame>) {
+        self.segment_clock = frame.map(|frame| SegmentClock {
+            ticks_left: frame.wait().ticks().map(i64::from),
+            frame,
+        });
     }
 
+    /// A confirm while a message frame is up. A timed segment without skip
+    /// ignores it; a segment with a later segment shows that one. `None`
+    /// leaves the confirm to the script: the last segment, a menu, or no frame.
+    fn confirm_segment(&mut self) -> Option<Advance> {
+        let clock = self.segment_clock.as_ref()?;
+        if !clock.frame.choices.is_empty() {
+            return None;
+        }
+        if !clock.frame.wait().accepts_confirm() {
+            return Some(Advance::Waiting);
+        }
+        clock.frame.has_next_segment().then(|| self.next_segment())
+    }
+
+    /// Show the segment after the current one as a new frame. The caller
+    /// checked that one exists.
+    fn next_segment(&mut self) -> Advance {
+        let next = self
+            .segment_clock
+            .as_ref()
+            .and_then(|clock| clock.frame.at_segment(clock.frame.segment + 1));
+        let (Some(next), Some(active), Some(runner)) = (next, &self.active, &self.runner) else {
+            return Advance::Waiting;
+        };
+        let dialog = frame_to_dialog(
+            active,
+            next.clone(),
+            &self.player,
+            &self.item_wording,
+            runner.cancel_armed(),
+        );
+        self.arm_segment(Some(next));
+        Advance::Frame(Box::new(dialog))
+    }
+
+    /// One update. A timed segment loses the whole sixtieths of the frame
+    /// time, at least one, and ends at zero or below.
     fn tick(&mut self, dt_secs: f32) -> Advance {
         self.sweep_pending_motion_holds();
-        if let Some(remaining) = self.auto_advance_remaining {
-            let advance = self.drive(|runner, strings| runner.tick(dt_secs, strings));
-            if !matches!(advance, Advance::Waiting) {
-                return self.check_liveness(advance);
-            }
-            let next = remaining - dt_secs;
-            if next <= 0.0 {
-                self.auto_advance_remaining = None;
-                let advance = self.advance(None);
-                return self.check_liveness(advance);
-            }
-            self.auto_advance_remaining = Some(next);
+        let clock = self.segment_clock.take();
+        let advance = self.drive(|runner, strings| runner.tick(dt_secs, strings));
+        let Some(mut clock) = clock.filter(|_| matches!(advance, Advance::Waiting)) else {
+            return self.check_liveness(advance);
+        };
+        let Some(ticks_left) = clock.ticks_left else {
+            self.segment_clock = Some(clock);
+            return self.check_liveness(advance);
+        };
+        let elapsed = ((dt_secs * TICKS_PER_SECOND) as i64).max(1);
+        let left = ticks_left - elapsed;
+        if left > 0 {
+            clock.ticks_left = Some(left);
+            self.segment_clock = Some(clock);
             return Advance::Waiting;
         }
-        let advance = self.drive(|runner, strings| runner.tick(dt_secs, strings));
+        if clock.frame.has_next_segment() {
+            self.segment_clock = Some(clock);
+            return self.next_segment();
+        }
+        let advance = self.advance(None);
         self.check_liveness(advance)
     }
 
@@ -1148,7 +1203,7 @@ impl DialogSession {
             .extend(runner.take_frames().into_iter().map(|frame| {
                 frame_to_dialog(
                     active,
-                    frame,
+                    frame.finished(),
                     &self.player,
                     &self.item_wording,
                     runner.cancel_armed(),
@@ -1173,6 +1228,10 @@ impl DialogSession {
             .into_iter()
             .map(|c| resolve_cue(c, event_entity, zone, self.player_id))
             .collect();
+        let clock_frame = match &outcome {
+            DialogStep::Frame(frame) => Some((**frame).clone()),
+            _ => None,
+        };
         let advance = match outcome {
             DialogStep::Frame(frame) => Advance::Frame(Box::new(frame_to_dialog(
                 active,
@@ -1216,10 +1275,7 @@ impl DialogSession {
             }
             DialogStep::Waiting | DialogStep::AwaitServerAck(_) => Advance::Waiting,
         };
-        match &advance {
-            Advance::Frame(dialog) => self.arm_auto_advance(dialog.auto_advance),
-            _ => self.arm_auto_advance(None),
-        }
+        self.arm_segment(clock_frame);
         self.cues.extend(cues);
         if matches!(advance, Advance::Ended { .. }) {
             self.staged_end = Some(advance.clone());
@@ -1589,7 +1645,7 @@ impl DialogSession {
         self.active = None;
         self.frame_was_up = false;
         self.text_input_open = false;
-        self.auto_advance_remaining = None;
+        self.segment_clock = None;
         self.pending_motion_holds.clear();
         self.liveness = None;
         self.registration_result = None;
@@ -2900,6 +2956,9 @@ fn frame_to_dialog(
         choices,
         params,
         prompt,
+        segments: _,
+        segment: _,
+        appended_from,
         placement,
         default_choice,
         choice_ids: _,
@@ -2934,6 +2993,11 @@ fn frame_to_dialog(
     let choices_empty = choices.is_empty();
     let choice_item_tags = tagged_item_rows(&choices, &params);
     let prompt_item_tag = tagged_item(&text, &params);
+    // The segment just added starts after the substituted rows before it.
+    let appended_from = appended_from.map_or(0, |at| {
+        let rows = ffxi_event::split_color_runs(&substitute(text[..at].to_string())).0;
+        (rows.len() + 1) as u32
+    });
     let (prompt_text, prompt_runs) = ffxi_event::split_color_runs(&substitute(text));
     let prompt_colors = prompt_runs
         .into_iter()
@@ -2985,6 +3049,7 @@ fn frame_to_dialog(
         speaker_index,
         contains_item,
         auto_advance: prompt.auto_seconds(),
+        appended_from,
         placement: placement.map(|p| kuluu_snapshot::DialogPlacement { x: p.x, y: p.y }),
         default_choice: (!choices_empty).then_some(default_choice),
         query_serial,
@@ -5229,7 +5294,27 @@ pub(crate) mod tests {
                 session.registration_result = Some(17);
                 session.registration_update_acked = true;
                 session.frame_was_up = true;
-                session.auto_advance_remaining = Some(7.5);
+                session.segment_clock = Some(SegmentClock {
+                    frame: ffxi_event::DialogFrame {
+                        placement: None,
+                        speaker_index: None,
+                        text: String::new(),
+                        choices: Vec::new(),
+                        params: Vec::new(),
+                        prompt: ffxi_dat::dmsg::DialogPrompt::Auto { seconds: 8 },
+                        segments: Vec::new(),
+                        segment: 0,
+                        appended_from: None,
+                        default_choice: 0,
+                        choice_ids: Vec::new(),
+                        map_rows: Vec::new(),
+                        item_rows: Vec::new(),
+                        item_card: None,
+                        query_serial: 0,
+                        string_slots: Default::default(),
+                    },
+                    ticks_left: Some(450),
+                });
                 session.liveness = Some((
                     expected_park,
                     execution.0,
@@ -5275,7 +5360,10 @@ pub(crate) mod tests {
                 assert_eq!(session.registration_result, Some(17));
                 assert!(session.registration_update_acked);
                 assert!(session.frame_was_up);
-                assert_eq!(session.auto_advance_remaining, Some(7.5));
+                assert_eq!(
+                    session.segment_clock.as_ref().unwrap().ticks_left,
+                    Some(450)
+                );
                 assert_eq!(session.liveness, liveness);
                 session.clear();
                 assert!(session.begin_ready(trigger()).is_ok());
@@ -5597,6 +5685,136 @@ pub(crate) mod tests {
             panic!("the unprompted line must not hold for input");
         };
         assert_eq!(dialog.auto_advance, None, "the npc line is manual");
+    }
+
+    fn segment_session(entries: &[&[u8]]) -> (DialogSession, EventTrigger) {
+        use crate::test_support::{NPC, ZONE};
+        const EVENT: u16 = 503;
+        let block = ffxi_dat::event_dat::EventBlock {
+            actor: NPC,
+            event_ids: vec![EVENT],
+            event_offsets: vec![0],
+            references: vec![0, 1],
+            // Two chat lines, each gated on MESWAIT.
+            event_data: vec![0x1D, 0x00, 0x80, 0x23, 0x1D, 0x01, 0x80, 0x23, 0x21],
+        };
+        let mut session = DialogSession::new(None, "Test".into());
+        session.loaded_event_zone = Some(ZONE);
+        session.loaded_string_zone = Some(ZONE);
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![block],
+        }));
+        session.strings = Some(StringDat::parse(&synth_dat(entries)).unwrap());
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: ZONE,
+            text_zone: ZONE,
+            unique_no: NPC,
+            act_index: 54,
+            event_id: EVENT,
+            params: vec![],
+            npc_name: None,
+        };
+        (session, trigger)
+    }
+
+    /// A timed code in the middle of an entry shows part A, ignores a confirm,
+    /// then appends part B below it and waits for a confirm (docs/event-prompt-
+    /// codes-research-20261202.md). The chat log takes only the appended part.
+    #[test]
+    fn a_mid_entry_timed_code_appends_the_next_segment() {
+        let (mut session, trigger) = segment_session(&[
+            b"Part A\x7f\x36\x02\x07Part B\x7f\x31\x00",
+            b"npc line\x7f\x31\x00",
+        ]);
+        let Begin::Frame(dialog) = session.begin_ready(trigger).unwrap() else {
+            panic!("the entry should open on a frame");
+        };
+        assert_eq!(dialog.prompt.as_deref(), Some("Part A"));
+        assert_eq!(dialog.auto_advance, Some(2));
+        assert!(matches!(session.confirm_segment(), Some(Advance::Waiting)));
+        assert!(matches!(session.tick(1.0), Advance::Waiting));
+        let Advance::Frame(dialog) = session.tick(1.0) else {
+            panic!("the second segment should follow the timer");
+        };
+        assert_eq!(dialog.prompt.as_deref(), Some("Part A\nPart B"));
+        assert_eq!(
+            &dialog.prompt.as_deref().unwrap()[dialog.appended_from as usize..],
+            "Part B"
+        );
+        assert_eq!(dialog.auto_advance, None);
+        assert!(matches!(session.tick(100.0), Advance::Waiting));
+        assert!(
+            session.confirm_segment().is_none(),
+            "the last segment's confirm is the script's"
+        );
+    }
+
+    /// A bare `7F 31` after a timed code ends the message with the timer, and
+    /// a confirm cannot cut a `7F 34` or `7F 38` wait short.
+    #[test]
+    fn timed_segments_ignore_confirm_and_a_bare_confirm_code() {
+        let (mut session, trigger) = segment_session(&[
+            b"Incoming ship!\x7f\x34\x01\x7f\x31\x00",
+            b"npc line\x7f\x31\x00",
+        ]);
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Frame(_)
+        ));
+        assert!(matches!(session.confirm_segment(), Some(Advance::Waiting)));
+        assert!(matches!(session.tick(0.5), Advance::Waiting));
+        assert!(
+            matches!(session.tick(0.5), Advance::Waiting),
+            "the timer ends the line"
+        );
+        let Advance::Frame(dialog) = session.tick(0.0) else {
+            panic!("the next line should follow without a confirm");
+        };
+        assert_eq!(dialog.prompt.as_deref(), Some("npc line"));
+
+        // `7F 38 C8 00` is 200 ticks, not 200 seconds: 3 s is 180 ticks.
+        let (mut session, trigger) =
+            segment_session(&[b"Crystal line\x7f\x38\xc8\x00\x00", b"npc line\x7f\x31\x00"]);
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Frame(_)
+        ));
+        assert!(matches!(session.confirm_segment(), Some(Advance::Waiting)));
+        assert!(matches!(session.tick(3.0), Advance::Waiting));
+        assert!(
+            matches!(session.tick(0.3), Advance::Waiting),
+            "18 more ticks: 2 left"
+        );
+        assert!(
+            matches!(session.tick(0.04), Advance::Waiting),
+            "2 ticks end the wait"
+        );
+        assert!(matches!(session.tick(0.0), Advance::Frame(_)));
+    }
+
+    /// `7F 35 NN` accepts a confirm and a prompt-less line accepts one too.
+    #[test]
+    fn a_7f_35_segment_accepts_confirm() {
+        let (mut session, trigger) = segment_session(&[b"Hmm.\x7f\x35\x05\x00"]);
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Frame(_)
+        ));
+        assert!(session.confirm_segment().is_none());
+    }
+
+    /// Each update takes the whole sixtieths of its frame time, at least one.
+    #[test]
+    fn the_timer_takes_at_least_one_tick_per_update() {
+        let (mut session, trigger) =
+            segment_session(&[b"Zero\x7f\x34\x00\x00", b"npc line\x7f\x31\x00"]);
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Frame(_)
+        ));
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Frame(_)));
     }
 
     /// A manual frame's clock is never armed: ticking it for far longer than
@@ -6591,7 +6809,7 @@ pub(crate) mod tests {
             assert_eq!(policies, vec![false, true]);
             assert!(session.runner.as_ref().unwrap().cancel_armed());
             if auto {
-                assert!(session.auto_advance_remaining.unwrap() < 5.0);
+                assert!(session.segment_clock.as_ref().unwrap().ticks_left.unwrap() < 300);
             }
             session.clear();
             assert!(session.take_published_dialogs().is_empty());
@@ -7674,6 +7892,9 @@ pub(crate) mod tests {
             choices: vec!["Pay {Num:1}.".to_string(), "Decline.".to_string()],
             params: vec![0, 250],
             prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            segments: Vec::new(),
+            segment: 0,
+            appended_from: None,
             default_choice: 1,
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
@@ -7715,6 +7936,9 @@ pub(crate) mod tests {
             choices: Vec::new(),
             params: Vec::new(),
             prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            segments: Vec::new(),
+            segment: 0,
+            appended_from: None,
             default_choice: 0,
             choice_ids: Vec::new(),
             map_rows: Vec::new(),
@@ -7757,6 +7981,9 @@ pub(crate) mod tests {
             choices: Vec::new(),
             params: vec![10018, 10019, 10022],
             prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            segments: Vec::new(),
+            segment: 0,
+            appended_from: None,
             default_choice: 0,
             choice_ids: Vec::new(),
             map_rows: Vec::new(),
@@ -7793,6 +8020,9 @@ pub(crate) mod tests {
             choices: vec!["Nothing.".to_string(), "Potion: 30 silt.".to_string()],
             params: Vec::new(),
             prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            segments: Vec::new(),
+            segment: 0,
+            appended_from: None,
             default_choice: 0,
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
@@ -7849,6 +8079,9 @@ pub(crate) mod tests {
             ],
             params: vec![19333, 19334],
             prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            segments: Vec::new(),
+            segment: 0,
+            appended_from: None,
             default_choice: 0,
             choice_ids: vec![0, 1, 2],
             map_rows: Vec::new(),
@@ -7890,6 +8123,9 @@ pub(crate) mod tests {
             choices: vec!["{NamingWord:0}".to_string(), "{NamingWord:1}".to_string()],
             params: vec![12, 13],
             prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            segments: Vec::new(),
+            segment: 0,
+            appended_from: None,
             default_choice: 0,
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
@@ -8067,6 +8303,9 @@ pub(crate) mod tests {
             choices: Vec::new(),
             params,
             prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            segments: Vec::new(),
+            segment: 0,
+            appended_from: None,
             placement: None,
             default_choice: 0,
             choice_ids: Vec::new(),
@@ -8134,6 +8373,9 @@ pub(crate) mod tests {
             choices: vec!["None.".to_string(), "{Title:1}.".to_string()],
             params,
             prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            segments: Vec::new(),
+            segment: 0,
+            appended_from: None,
             default_choice: 0,
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),

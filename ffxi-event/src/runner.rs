@@ -4,8 +4,9 @@
 use std::time::Duration;
 
 use ffxi_dat::dmsg::{
-    plain_marker, DialogPrompt, StringDat, TextPlacement, AUTO_MARKER_PREFIX, CHOICE_MARKER_PREFIX,
-    MARKER_PLAYER_GENDER, MESSAGE_CUE_MARKER_PREFIX, PLURAL_MARKER_PREFIX, SET_COLOR_MARKER_PREFIX,
+    plain_marker, DialogPrompt, SegmentWait, StringDat, TextPlacement, AUTO_MARKER_PREFIX,
+    CHOICE_MARKER_PREFIX, MARKER_PLAYER_GENDER, MESSAGE_CUE_MARKER_PREFIX, PLURAL_MARKER_PREFIX,
+    SET_COLOR_MARKER_PREFIX,
 };
 use ffxi_dat::event_dat::EventBlock;
 
@@ -38,6 +39,15 @@ pub struct DialogFrame {
     /// is a branch the player must pick, and the zone-235 census found no
     /// auto-prompt menu among its 560.
     pub prompt: DialogPrompt,
+    /// The prompt segments of the entry, in order. Empty for a frame with no
+    /// entry text (a menu, or one built by hand). `text` and `prompt` describe
+    /// the segment at `segment`.
+    pub segments: Vec<FrameSegment>,
+    /// Index into `segments` of the segment this frame shows.
+    pub segment: usize,
+    /// Byte offset in `text` of the row break before the segment the frame
+    /// just appended; `None` when the frame shows its first rows.
+    pub appended_from: Option<usize>,
     /// Where the entry's `0x02`/`0x03` codes place the text; `None` for an
     /// entry without them and for choice frames.
     pub placement: Option<TextPlacement>,
@@ -65,6 +75,70 @@ pub struct DialogFrame {
     /// up to its first NUL. A `{ChocoboName:N}` marker (text code `<1c><N>`)
     /// prints slot N.
     pub string_slots: [String; 4],
+}
+
+/// One prompt segment of a message entry, cleaned for display
+/// (docs/event-prompt-codes-research-20261202.md).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FrameSegment {
+    pub text: String,
+    pub wait: SegmentWait,
+    pub clear_after: bool,
+}
+
+impl DialogFrame {
+    /// The wait that ends the segment this frame shows. A frame without
+    /// segments waits as its `prompt` says.
+    pub fn wait(&self) -> SegmentWait {
+        match self.segments.get(self.segment) {
+            Some(segment) => segment.wait,
+            None => match self.prompt {
+                DialogPrompt::Manual => SegmentWait::Confirm,
+                DialogPrompt::Unprompted => SegmentWait::TicksOrConfirm(0),
+                DialogPrompt::Auto { seconds } => SegmentWait::Ticks(u32::from(seconds) * 60),
+            },
+        }
+    }
+
+    /// Whether a segment follows the one this frame shows.
+    pub fn has_next_segment(&self) -> bool {
+        self.segment + 1 < self.segments.len()
+    }
+
+    /// The frame as it looks while segment `index` waits: the rows since the
+    /// last clear, each segment on its own row. `None` past the last segment.
+    pub fn at_segment(&self, index: usize) -> Option<DialogFrame> {
+        let shown = self.segments.get(index)?;
+        let first = self.segments[..index]
+            .iter()
+            .rposition(|segment| segment.clear_after)
+            .map_or(0, |cleared| cleared + 1);
+        let mut text = String::new();
+        let mut appended_from = None;
+        for segment in &self.segments[first..=index] {
+            if !text.is_empty() {
+                appended_from = Some(text.len());
+                text.push('\n');
+            }
+            text.push_str(&segment.text);
+        }
+        Some(DialogFrame {
+            text,
+            prompt: shown.wait.prompt(),
+            segment: index,
+            appended_from,
+            ..self.clone()
+        })
+    }
+
+    /// The frame with every segment shown: how a message the script ran past
+    /// reads in the log.
+    pub fn finished(self) -> DialogFrame {
+        match self.segments.len().checked_sub(1) {
+            Some(last) if last > 0 => self.at_segment(last).unwrap_or(self),
+            _ => self,
+        }
+    }
 }
 
 /// Result of advancing the dialog one step. Not `Eq`: [`PendingTag::SendXzy`]
@@ -651,13 +725,15 @@ impl DialogRunner {
             let published = !messages.is_empty();
             let string_slots = self.vm.event_strings().map(|slot| slot_text(&slot));
             self.published_frames.extend(messages.into_iter().map(|m| {
+                let (text, prompt, segments) = message_segments(strings, m.message_id, &m.params);
                 DialogFrame {
                     speaker_index: m.speaker_index,
-                    text: message_text(strings, m.message_id, &m.params),
+                    text,
                     choices: Vec::new(),
-                    prompt: strings
-                        .prompt(m.message_id as usize)
-                        .unwrap_or(DialogPrompt::Manual),
+                    prompt,
+                    segments,
+                    segment: 0,
+                    appended_from: None,
                     placement: strings.placement(m.message_id as usize),
                     params: m.params,
                     default_choice: 0,
@@ -683,14 +759,17 @@ impl DialogRunner {
             match result {
                 StepResult::AwaitMessage(m) => {
                     self.pending = Pending::Message;
+                    let (text, prompt, segments) =
+                        message_segments(strings, m.message_id, &m.params);
                     return DialogStep::Frame(Box::new(DialogFrame {
                         speaker_index: m.speaker_index,
-                        text: message_text(strings, m.message_id, &m.params),
+                        text,
                         choices: Vec::new(),
                         params: m.params,
-                        prompt: strings
-                            .prompt(m.message_id as usize)
-                            .unwrap_or(DialogPrompt::Manual),
+                        prompt,
+                        segments,
+                        segment: 0,
+                        appended_from: None,
                         placement: strings.placement(m.message_id as usize),
                         default_choice: 0,
                         choice_ids: Vec::new(),
@@ -755,6 +834,9 @@ impl DialogRunner {
                         choices,
                         params: c.params,
                         prompt: DialogPrompt::Manual,
+                        segments: Vec::new(),
+                        segment: 0,
+                        appended_from: None,
                         placement: None,
                         default_choice,
                         choice_ids,
@@ -802,6 +884,37 @@ impl DialogRunner {
 fn slot_text(slot: &[u8; 16]) -> String {
     let len = slot.iter().position(|&b| b == 0).unwrap_or(slot.len());
     String::from_utf8_lossy(&slot[..len]).into_owned()
+}
+
+/// The text, wait and segments a message frame opens with. A one-segment
+/// entry keeps the whole entry text; a longer one opens on its first segment.
+fn message_segments(
+    strings: &StringDat,
+    message_id: u32,
+    params: &[i32],
+) -> (String, DialogPrompt, Vec<FrameSegment>) {
+    let id = message_id as usize;
+    let cut = strings.prompt_segments(id).unwrap_or_default();
+    let mut segments: Vec<FrameSegment> = cut
+        .into_iter()
+        .map(|segment| FrameSegment {
+            text: clean_display_marked(&segment.text, params),
+            wait: segment.wait,
+            clear_after: segment.clear_after,
+        })
+        .collect();
+    let prompt = segments
+        .first()
+        .map_or(DialogPrompt::Manual, |segment| segment.wait.prompt());
+    if segments.len() > 1 {
+        let text = segments[0].text.clone();
+        return (text, prompt, segments);
+    }
+    let text = message_text(strings, message_id, params);
+    if let Some(only) = segments.first_mut() {
+        only.text = text.clone();
+    }
+    (text, prompt, segments)
 }
 
 fn message_text(strings: &StringDat, message_id: u32, params: &[i32]) -> String {
