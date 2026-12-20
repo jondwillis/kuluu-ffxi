@@ -1081,6 +1081,10 @@ pub struct EventVm {
     /// [`step`](Self::step) clear them, so an action whose DAT the host cannot
     /// read falls through instead of holding forever.
     pending_action_starts: Vec<(ActorLookup, FourCc)>,
+    /// Actions that the root or an earlier task started in the current scene
+    /// pass. The scene step copies them into a task VM so a WAIT* in a later
+    /// task holds on a motion a sibling started before the host armed it.
+    sibling_action_starts: Vec<(ActorLookup, FourCc)>,
     /// Moves this VM's own MOVE case 0 started within the current step, before
     /// the host has drained the cue and armed its hold. They bridge a MOVE case 0
     /// to its case 1 when both run in one pass, with the lifetime of
@@ -1492,6 +1496,7 @@ impl EventVm {
             entity_positions: std::collections::HashMap::new(),
             identity_provider_attached: false,
             pending_action_starts: Vec::new(),
+            sibling_action_starts: Vec::new(),
             pending_move_starts: Vec::new(),
             pending_action_holds: Vec::new(),
             parked_on_action_hold: false,
@@ -2267,6 +2272,7 @@ impl EventVm {
         }
         self.pending_action_starts
             .iter()
+            .chain(&self.sibling_action_starts)
             .any(|(a, k)| *a == actor && *k == key)
     }
 
@@ -6659,6 +6665,80 @@ mod tests {
         m.insert(actor, 2u8);
         m.insert(actor & LOOKUP_TARGET_INDEX_MASK, 2u8);
         m
+    }
+
+    /// The 0x5B and its 0x53 run in two request tasks of one block, so the
+    /// host arms the motion hold on the root VM only. The master must stay
+    /// parked on the 0x53 task until the renderer's release reaches the task.
+    #[test]
+    fn a_wait_in_a_request_task_holds_on_a_motion_another_task_started() {
+        const ACTOR: u32 = NPC_SERVER_ID;
+        let key: [u8; 4] = *b"sel3";
+        let mut loader = vec![OP_LOADEXTSCHEDULER];
+        loader.extend_from_slice(&REF0);
+        loader.extend_from_slice(&ACTOR.to_le_bytes());
+        loader.extend_from_slice(&0u32.to_le_bytes());
+        loader.extend_from_slice(&key);
+        loader.push(OP_END);
+        let mut waiter = vec![OP_WAITSCHEDULOR];
+        waiter.extend_from_slice(&ACTOR.to_le_bytes());
+        waiter.extend_from_slice(&0u32.to_le_bytes());
+        waiter.extend_from_slice(&key);
+        waiter.push(OP_END);
+        let mut npc = loader.clone();
+        npc.extend_from_slice(&waiter);
+        let mut master = vec![OP_REQSET_PRIORITY];
+        master.extend_from_slice(&reqset_operands(0, ACTOR, 1));
+        master.push(OP_REQSET_PRIORITY);
+        master.extend_from_slice(&reqset_operands(0, ACTOR, 2));
+        master.extend_from_slice(&[OP_EVENTHIDE, 1]);
+        master.extend_from_slice(&ACTOR.to_le_bytes());
+        master.push(OP_END);
+        let mut dat = ffxi_dat::event_dat::EventDat {
+            blocks: vec![block(master.clone(), vec![])],
+        };
+        dat.blocks.push(EventBlock {
+            actor: ACTOR,
+            event_ids: vec![7; 3],
+            event_offsets: vec![0, 0, loader.len() as u16],
+            references: vec![5],
+            event_data: npc,
+        });
+        let mut e = vm(master, vec![]);
+        e.attach_scene(
+            std::sync::Arc::new(dat),
+            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+            crate::vm::scene::EventPosition::default(),
+        );
+        e.set_actor_types(&bridge_types(ACTOR));
+        let drain = |e: &mut EventVm| {
+            let mut hide = false;
+            for cue in e.take_cues() {
+                match cue {
+                    EventCue::ExtScheduler { actor1, key, .. } => {
+                        e.hold_action_pending(actor1, key)
+                    }
+                    EventCue::ActorHide { .. } => hide = true,
+                    _ => {}
+                }
+            }
+            hide
+        };
+        let mut hidden = false;
+        for _ in 0..12 {
+            e.step();
+            hidden |= drain(&mut e);
+        }
+        assert!(
+            !hidden,
+            "the master ran on while the motion was still playing"
+        );
+        e.release_action_hold(ActorLookup(ACTOR), key);
+        for _ in 0..12 {
+            e.step();
+            hidden |= drain(&mut e);
+        }
+        assert!(hidden, "the master resumes once the motion releases");
     }
 
     #[test]
