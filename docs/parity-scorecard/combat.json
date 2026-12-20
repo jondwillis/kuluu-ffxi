@@ -1674,7 +1674,7 @@
    "family": "combat",
    "scenario": "Bard song: instrument shown in hand during the song (0x75 duration-0 show slot 2, Cornette)",
    "status": "different",
-   "bead": "kuluu-next-dwfc.4.13",
+   "bead": "kuluu-next-dwfc.4.39",
    "evidence": "docs/solo-field-render-paired-observations-20261202.json case E_weapon_part_hide_0x75 (survey-485f-w51, 2026-12-02); docs/combat-weapon-hide-kuluu-check-w54-20261220.json bard_instrument",
    "reason_class": "needs-fix",
    "reason": "Reference draws the Cornette raised to the mouth during Valor Minuet. 2026-12-20 recheck (implement-3471-w54, docs/combat-weapon-hide-kuluu-check-w54-20261220.json bard_instrument): with a Cornette equipped in the range slot, sheathed, Kuluu plays the song arms with no instrument drawn. Cause unproven: no part drawn for a range-slot instrument, or the 0x75 slot 2 show does not reach it.",
@@ -1701,11 +1701,12 @@
   {
    "family": "combat",
    "scenario": "COR Light Shot while engaged: main and sub weapons hidden during the action (0x75 duration-0 hide, return timing)",
-   "status": "matched",
-   "bead": "kuluu-next-dwfc.4.13",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.38",
    "evidence": "docs/combat-weapon-hide-kuluu-check-w54-20261220.json light_shot_engaged (implement-3471-w54, 2026-12-20) against docs/combat-weapon-hide-paired-observations-20261203.json case_B_engaged",
    "identity": "november",
-   "reason": "Kuluu-only check against the stored reference half: Kuluu hides the drawn sword at the action start and returns it at the idle restart after the shot, 3.17 s (25 fps capture); reference 3.54 s (22 fps, +/-0.2 s). Open: gun hide to sword return gap of 0.7 s in Kuluu."
+   "reason": "Kuluu-only check against the stored reference half: Kuluu hides the drawn sword at the action start and returns it at the idle restart after the shot, 3.17 s (25 fps capture); reference 3.54 s (22 fps, +/-0.2 s). Open: gun hide to sword return gap of 0.7 s in Kuluu. Coordinator implement-3471 2026-12-20: not matched — hide->return 3.17 s vs reference 3.54 s is 10.5% off (outside the 0.9 tolerance and the stored +-0.2 s), and Kuluu shows ~0.7 s with neither gun nor sword; owned by kuluu-next-dwfc.4.38.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "combat",
