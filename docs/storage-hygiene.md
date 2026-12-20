@@ -236,13 +236,15 @@ Each host reads it through the mount. The Mac mini reads it as a local path.
 The per-host `artifacts/.index` stays as a local record of directories this host replaced with links.
 
 ```sh
-python3 scripts/artifact_store.py publish NAME [--replace]   # archive now; keep the local copy
-python3 scripts/artifact_store.py fetch NAME                 # on any host without NAME
-python3 scripts/artifact_store.py share-index                # copy existing local entries to the shared index
+python3 scripts/artifact_store.py [--wait SECONDS] publish NAME [--replace]   # archive now; keep the local copy
+python3 scripts/artifact_store.py fetch NAME                                  # on any host without NAME
+python3 scripts/artifact_store.py share-index                                 # copy existing local entries to the shared index
 ```
 
 - `publish` ignores idle age and size. It refuses a name that a live lease mentions, a link, a hidden name, and `artifacts/network`, which holds `login.cert`.
   It records `origin_host` and `published` in the entry. A name that is already published needs `--replace`.
+- Run `publish` from a worker worktree. It reads that worktree's `artifacts/NAME` first, then the main checkout's. The index, tier ids and store lock stay in the main checkout.
+- A busy store lock makes any locking command wait up to `--wait` seconds (default 120). `--wait 0` refuses at once. Stdout stays JSON. `publish` also prints one `published NAME: ...` line to stderr.
 - The archive is verified against the manifest before its rename. The tool refuses a directory that changes while it is packed, so publish after the run ends.
 - `fetch NAME` with no local `artifacts/NAME` unpacks from the shared index. It checks the archive SHA-256 and then the manifest, and restores modes. It refuses an existing local name.
 - `archive --tier kuluu` also lists its result in the shared index. `share-index` covers entries made before this existed.
