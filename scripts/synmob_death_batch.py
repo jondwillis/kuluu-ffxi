@@ -99,7 +99,9 @@ def kill_lines(ids):
     lines, group = [], []
 
     def line(ids_):
-        return '!exec for _,i in ipairs({%s}) do GetMobByID(i):setHP(0) end' % ','.join(map(str, ids_))
+        # A nil mob (a despawned id) must not end the loop before the other ids.
+        return ('!exec for _,i in ipairs({%s}) do local m=GetMobByID(i) if m then m:setHP(0) end end'
+                % ','.join(map(str, ids_)))
 
     for mob in ids:
         if group and len(line(group + [mob]).encode()) > MAX_LINE_BYTES:
@@ -143,6 +145,12 @@ class Client:
             s.sendall((json.dumps({'cmd': 'chat', 'kind': 0, 'text': line}) + '\n').encode())
             time.sleep(0.05)
 
+    def camera_yaw(self, yaw):
+        """Set the chase camera yaw (radians) through key-drive."""
+        with socket.create_connection(('127.0.0.1', self.key_port), timeout=self.timeout) as s:
+            s.sendall((json.dumps({'camera': {'yaw': yaw}}) + '\n').encode())
+            time.sleep(0.5)
+
     def query(self, name):
         with socket.create_connection(('127.0.0.1', self.key_port), timeout=self.timeout) as s:
             s.sendall((json.dumps({'query': name}) + '\n').encode())
@@ -171,13 +179,30 @@ def find_new_mobs(client, models, known, timeout=15.0):
         draws = client.query('model_draws')
         dead = {d['id'] for d in draws.get('despawn') or []}
         for entity in client.query('entities').get('entities', []):
-            if entity.get('name') != 'Synmob' or entity.get('id') in dead or entity.get('id') in known:
+            if entity.get('name') != 'Synmob' or entity.get('id') in dead or entity.get('id') in known \
+                    or entity.get('status') == STATUS_DISAPPEAR:
                 continue
             model = entity.get('model')
             if model in models and model not in found and entity['id'] not in found.values():
                 found[model] = entity['id']
         time.sleep(0.5)
     return found
+
+
+def pre_samples(client, ids):
+    """Sample each mob before the kill. A plate the view-depth gate hides (a mob behind the camera, seen
+    in Throne Room and Empyreal Paradox) gets the camera turned a quarter at a time, up to a full turn."""
+    for turn in range(4):
+        entities, draws = client.query('entities'), client.query('model_draws')
+        pre = {mob: sample_of(mob, entities, draws) for mob in ids}
+        if all(sample['plate'] for sample in pre.values() if sample['present']):
+            break
+        yaw = client.query('world_input').get('camera', {}).get('chase_yaw')
+        if yaw is None:
+            break
+        client.camera_yaw(yaw + 1.5708)
+        time.sleep(1.0)
+    return pre
 
 
 def run_batch(client, zone, models, window, interval, gap):
@@ -196,8 +221,7 @@ def run_batch(client, zone, models, window, interval, gap):
     if not ids:
         return list(records.values())
     time.sleep(3.0)
-    entities, draws = client.query('entities'), client.query('model_draws')
-    pre = {mob: sample_of(mob, entities, draws) for mob in ids}
+    pre = pre_samples(client, ids)
     kills = {}
     for n, line in enumerate(kill_lines(list(ids))):
         if n:

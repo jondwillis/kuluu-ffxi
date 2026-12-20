@@ -3329,6 +3329,198 @@
    "body_end_s": 17.29,
    "plate_end_s": 19.32,
    "server_end_s": 19.32
+  },
+  "18:1106": {
+   "id": 16852992,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 16.81,
+   "plate_end_s": 18.84,
+   "server_end_s": 18.84
+  },
+  "79:1640": {
+   "id": 17102848,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 16.86,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "79:1972": {
+   "id": 17102849,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 16.86,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "79:998": {
+   "id": 17102850,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 16.86,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "79:2662": {
+   "id": 17102851,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 16.86,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "79:2670": {
+   "id": 17102852,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 16.86,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "79:2671": {
+   "id": 17102853,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 16.86,
+   "plate_end_s": 18.89,
+   "server_end_s": 18.89
+  },
+  "79:2732": {
+   "id": 17102854,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.33,
+   "plate_end_s": 19.37,
+   "server_end_s": 19.37
+  },
+  "134:17": {
+   "id": 17328128,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.3,
+   "plate_end_s": 19.32,
+   "server_end_s": 19.32
+  },
+  "134:1056": {
+   "id": 17328129,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.3,
+   "plate_end_s": 19.32,
+   "server_end_s": 19.32
+  },
+  "32:1182": {
+   "id": 16910336,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.29,
+   "plate_end_s": 18.81,
+   "server_end_s": 19.32
+  },
+  "32:775": {
+   "id": 16910337,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.29,
+   "plate_end_s": 18.81,
+   "server_end_s": 19.32
+  },
+  "36:1073": {
+   "id": 16926722,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 16.78,
+   "plate_end_s": 18.81,
+   "server_end_s": 18.81
+  },
+  "267:2600": {
+   "id": 17872896,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 16.79,
+   "plate_end_s": 18.8,
+   "server_end_s": 18.8
+  },
+  "179:3010": {
+   "id": 17512448,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.31,
+   "plate_end_s": 18.83,
+   "server_end_s": 19.34
+  },
+  "179:3017": {
+   "id": 17512449,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.31,
+   "plate_end_s": 18.83,
+   "server_end_s": 19.34
+  },
+  "179:3011": {
+   "id": 17512450,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.31,
+   "plate_end_s": 18.83,
+   "server_end_s": 19.34
+  },
+  "179:3034": {
+   "id": 17512451,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.31,
+   "plate_end_s": 18.83,
+   "server_end_s": 19.34
+  },
+  "179:32": {
+   "id": 17512452,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.31,
+   "plate_end_s": 18.83,
+   "server_end_s": 19.34
+  },
+  "266:2071": {
+   "id": 17868800,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.3,
+   "plate_end_s": 19.31,
+   "server_end_s": 19.31
+  },
+  "165:146": {
+   "id": 17455109,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 16.77,
+   "plate_end_s": 18.8,
+   "server_end_s": 18.8
+  },
+  "165:772": {
+   "id": 17455110,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 16.77,
+   "plate_end_s": 18.8,
+   "server_end_s": 18.8
+  },
+  "36:779": {
+   "id": 16926723,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.3,
+   "plate_end_s": 18.83,
+   "server_end_s": 18.83
+  },
+  "36:1309": {
+   "id": 16926724,
+   "verdict": "pass",
+   "why": "body removed, then the plate ends with the entity",
+   "body_end_s": 17.3,
+   "plate_end_s": 18.83,
+   "server_end_s": 18.83
   }
  }
 }
