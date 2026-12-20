@@ -622,12 +622,11 @@
   {
    "family": "transport",
    "scenario": "Silver Sea ferry departure cutscene from Whitegate",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.11",
-   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/06-departure",
+   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/06-departure; artifacts/implement-e757-w54/fa_dep_sheet.png (Kuluu, 2026-12-20)",
    "identity": "november",
-   "reason": "Kuluu draws the player nameplate and a foreground NPC, has no wake and no fade, and uses different shots. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays.",
-   "reason_class": "needs-fix"
+   "reason": "Matched 2026-12-20 (implement-e757-w54, local --why transport, Lobbykone, KI 760): shot order, timing, fade to black before the cabin, no own nameplate, no foreground NPC and the white wake behind the moving ship now match the reference sheet. Residuals within tolerance: the NPC nameplate Galzweesh floats over the quay shot, the wake trail is thinner in the passing shots, and one dark-sea frame shows after the black."
   },
   {
    "family": "transport",
@@ -671,9 +670,9 @@
    "scenario": "Manaclipper departure cutscene from Sunset Docks",
    "status": "different",
    "bead": "kuluu-next-yxn4.11",
-   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-purgonorgo; artifacts/survey-8409-f/cases/mc/10-depart-1730",
+   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-purgonorgo; artifacts/survey-8409-f/cases/mc/10-depart-1730; artifacts/implement-e757-w54/mc_dep_sheet.png, mc_dep_start.png (Kuluu, 2026-12-20)",
    "identity": "november",
-   "reason": "Reference: deck shot and ship leaving past a foreground palm tree; Kuluu: fixed shots over very bright water, no palm-tree shots. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays.",
+   "reason": "Rechecked 2026-12-20 (implement-e757-w54): water is now dark like the reference and the deck and ship-leaving shots play, but the foreground palm-tree shots are missing and the cutscene runs about 34 s to black against about 25 s in the reference. Child Bead tracks it.",
    "reason_class": "needs-fix"
   },
   {
