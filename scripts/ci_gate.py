@@ -4,6 +4,7 @@
 usage: ci_gate.py [--commit REV] [--full]
        ci_gate.py --stage NAME
        ci_gate.py --list
+       ci_gate.py --for-diff [BASE]
 
 CI calls each stage with --stage, so this file is the one definition of the commands that CI runs.
 
@@ -11,6 +12,7 @@ CI calls each stage with --stage, so this file is the one definition of the comm
   --full        also run the CI test stages; the batch test pass uses this
   --stage NAME  run one stage in this worktree, as CI does; no stamp
   --list        print each stage, whether the gate runs it, and its commands
+  --for-diff    print the stages that the diff BASE...HEAD (default origin/kuluu-main) needs, with commands
 
 A stamp records the inputs of a stage that passed. A later check whose stage inputs are the same,
 such as a push after a merge that brought only docs/ or .beads/ changes, skips that stage.
@@ -24,6 +26,7 @@ import argparse
 import fcntl
 import functools
 import hashlib
+import json
 import os
 from pathlib import Path
 import posixpath
@@ -64,6 +67,7 @@ def stages(root):
         ("shape", True, True, [[sys.executable, "scripts/check-source-shape.py"]]),
         ("blocking", True, True, [[sys.executable, "scripts/check-blocking-policy.py"]]),
         ("render-layers", True, True, [[sys.executable, "scripts/render_layers.py", "--zero"]]),
+        ("protocol", True, True, [[sys.executable, "scripts/check_protocol_version.py"]]),
         ("clippy", True, False, [cargo("clippy", "--workspace", "--all-targets", "--locked", *FEATURES, *CLIPPY_ARGS)]),
         ("wasm", True, False, [cargo("check", "-p", "kuluu-viewer-wasm", "--locked", "--target", "wasm32-unknown-unknown")]),
         ("enhanced-clippy", True, False,
@@ -72,6 +76,69 @@ def stages(root):
         ("test", False, True, [cargo("test", "--workspace", "--locked", *FEATURES)]),
         ("enhanced-test", False, True, [cargo("test", "--workspace", "--locked", *enhanced)]),
     ]
+
+
+WASM_PACKAGE = "kuluu-viewer-wasm"
+WASM_TARGET = "wasm32-unknown-unknown"
+DEFAULT_BASE = "origin/kuluu-main"
+
+
+def wasm_closure(root):
+    """Return the workspace packages that the wasm viewer build depends on, itself included.
+
+    Cargo metadata resolves the graph for the wasm target, so a cfg-gated dependency is counted right.
+    """
+    out = subprocess.run(["cargo", "metadata", "--format-version", "1", "--locked", "--offline",
+                          "--filter-platform", WASM_TARGET], cwd=root, text=True, capture_output=True)
+    if out.returncode:
+        raise SystemExit(f"ci_gate: cargo metadata failed:\n{out.stderr.strip()}")
+    meta = json.loads(out.stdout)
+    nodes = {n["id"]: [d["pkg"] for d in n["deps"]] for n in meta["resolve"]["nodes"]}
+    names = {p["id"]: p["name"] for p in meta["packages"]}
+    start = next(i for i, n in names.items() if n == WASM_PACKAGE)
+    seen, todo = set(), [start]
+    while todo:
+        node = todo.pop()
+        if node not in seen:
+            seen.add(node)
+            todo.extend(nodes.get(node, []))
+    return {names[i] for i in seen}
+
+
+def stages_for_diff(files, crates, closure):
+    """Return the names of the stages that the changed `files` need, given the workspace `crates`.
+
+    `closure` is the wasm viewer's dependency closure. A manifest, lock file or vendored change
+    counts as a change of every crate.
+    """
+    import changed_crates
+    names = ["protocol"] if any(f.startswith("kuluu-snapshot/") or f.startswith("scripts/") for f in files) else []
+    wide = any(f in changed_crates.WORKSPACE_FILES or f.startswith("vendor/") for f in files)
+    touched = set(crates) if wide else {f.split("/", 1)[0] for f in files if "/" in f} & set(crates)
+    rust = wide or any(f.endswith((".rs", ".toml")) and f.split("/", 1)[0] in crates for f in files)
+    out = []
+    if any(f.endswith(".rs") for f in files):
+        out.append("fmt")
+    if rust:
+        out.append("clippy")
+    if touched & closure:
+        out.append("wasm")
+    return out + names
+
+
+def for_diff(base, root=ROOT):
+    sys.path.insert(0, str(root / "scripts"))
+    import changed_crates
+    files = changed_crates.changed_files(base, root)
+    crates = set(changed_crates.members(root))
+    needed = stages_for_diff(files, crates, wasm_closure(root))
+    table = {n: c for n, _, _, c in stages(root)}
+    print(f"ci_gate: {len(files)} files changed against {base}")
+    if not needed:
+        print("ci_gate: no gate stage is needed")
+    for name in needed:
+        print(f"{name}: " + " && ".join(" ".join(["python3", *c[1:]] if c[0] == sys.executable else c) for c in table[name]))
+    return 0
 
 
 def git(*args, cwd=None, check=True):
@@ -201,6 +268,8 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--stage", metavar="NAME", help="Run one stage in this worktree, as CI does.")
     mode.add_argument("--list", action="store_true", help="Print the stages and their commands.")
+    mode.add_argument("--for-diff", nargs="?", const=DEFAULT_BASE, metavar="BASE",
+                      help="Print the stages the diff BASE...HEAD needs (default origin/kuluu-main).")
     parser.add_argument("--commit", default="HEAD", metavar="REV", help="The commit to check (default HEAD).")
     parser.add_argument("--full", action="store_true", help="Also run the CI test stages.")
     args = parser.parse_args(argv)
@@ -211,6 +280,8 @@ def main(argv=None):
             for command in commands:
                 print("  " + " ".join(command))
         return 0
+    if args.for_diff:
+        return for_diff(args.for_diff)
     if args.stage:
         found = [c for n, _, _, c in table if n == args.stage]
         if not found:

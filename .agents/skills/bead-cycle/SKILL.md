@@ -158,6 +158,9 @@ Launch it when the observation is missing, stale against the pin, or too thin to
 
 Merge worker branches as a batch. Each worker already ran its filtered test, so do not test after each merge.
 1. Merge every ready worker branch into `main` first.
+   Run `python3 scripts/check_protocol_version.py --branches main <branch>...` first. Exit 1 means two branches changed `kuluu-snapshot` `PROTOCOL_VERSION`, or one took a number `main` already has.
+   Merge those one at a time. Renumber each later one to the next free number: its `// vN:` line, the constant, and the pin test `VERSION`.
+   After the merges, `python3 scripts/check_protocol_version.py` confirms the three agree without a build.
 2. Then run `python3 scripts/ci_gate.py` and one `cargo.py test` pass for the batch, in the background.
    The gate runs the CI format, shape, Clippy, and wasm checks and stamps them, so `hub_push.py` does not repeat them.
    Test only the unit tests of the crates the batch changed. `python3 scripts/changed_crates.py` prints the arguments for `cargo.py test`.

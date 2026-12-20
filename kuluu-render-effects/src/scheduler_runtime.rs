@@ -11945,14 +11945,17 @@ mod tests {
                 duration: 0,
             },
         );
-        for _ in 0..120 {
+        // The DAT loads run on the task pool, so the step count to the route start varies with
+        // host load. Wait on the route itself, bounded by wall-clock time.
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        while !app.world().resource::<CutsceneCameraTasks>().is_active() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "the head route did not start within 60 s"
+            );
             step(&mut app);
-            if app.world().resource::<CutsceneCameraTasks>().is_active() {
-                break;
-            }
             await_action_dat_loads(&app);
         }
-        assert!(app.world().resource::<CutsceneCameraTasks>().is_active());
         // The route waits 30 frames and then eases over 30; sample after both.
         for _ in 0..90 {
             step(&mut app);
