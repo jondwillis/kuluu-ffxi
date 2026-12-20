@@ -33,7 +33,13 @@ pub const SKY_SORT_DEPTH_CLOUDS: f32 = SKY_SORT_DEPTH_STARS + SKY_LAYER_SORT_STE
 /// A fogged canopy layer draws before the unfogged one over it.
 pub const SKY_SORT_DEPTH_FOGGED_CLOUDS: f32 = SKY_SORT_DEPTH_CLOUDS - SKY_LAYER_SORT_STEP / 2.0;
 
-const SKY_LAYER_SORT_STEP: f32 = 1.0;
+/// An additive canopy sheet draws a quarter step before the alpha-blended sheet of its
+/// fog class, so the blended sheet darkens what the additive one added.
+pub const SKY_SORT_ADDITIVE_OFFSET: f32 = -SKY_LAYER_SORT_STEP / 4.0;
+
+/// The step must outweigh the spread of canopy AABB centres (the sheets sit at different
+/// heights), since the centre rank adds to the bias; a one-unit step lost to it.
+const SKY_LAYER_SORT_STEP: f32 = 1000.0;
 
 /// Camera far plane.
 ///
@@ -143,6 +149,7 @@ mod frustum_shell_tests {
             );
         }
         const { assert!(SKY_SORT_DEPTH_STARS < SKY_SORT_DEPTH_CLOUDS) };
+        const { assert!(SKY_SORT_DEPTH_STARS < SKY_SORT_DEPTH_FOGGED_CLOUDS + SKY_SORT_ADDITIVE_OFFSET) };
     }
 }
 
