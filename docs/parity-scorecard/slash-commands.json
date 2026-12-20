@@ -38,21 +38,19 @@
   {
    "family": "slash-commands",
    "scenario": "/nominate with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "From idle, the bare command opened an empty proposal through 0x0A0 and displayed the /vote instruction. Kuluu reported that the command was unsupported.",
+   "evidence": "artifacts/implement-e757-w35 (paired-poll-chat.json, vote_ref.png, refused_ref.png); commit 02283906c; ref 4cb22de baseline, shared xi-trial, 2026-12-20",
+   "reason": "Bare /nominate from idle: both clients print the empty line and the proposal header in mode 9; a second bare /nominate closes with final results.",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/vote with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference submitted one 0x0A1. With no poll it reported no proposal. During an empty poll it refused the choice. Kuluu reported that the command was unsupported.",
+   "evidence": "artifacts/implement-e757-w35 (paired-poll-chat.json, vote_ref.png, refused_ref.png); commit 02283906c; ref 4cb22de baseline, shared xi-trial, 2026-12-20",
+   "reason": "Bare /vote with no poll: both print ' has not proposed anything.' (mode 123); with a poll open by Surveynat both print 'Surveynat has not proposed anything.'.",
    "identity": "november"
   },
   {
@@ -1920,11 +1918,10 @@
   {
    "family": "slash-commands",
    "scenario": "/propose, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The bare alias shares the proposal request. From idle it opens a poll. During the empty poll it closed voting and reported eight zero counts. Kuluu reported that /nominate was unsupported.",
+   "evidence": "artifacts/implement-e757-w35 (paired-poll-chat.json, vote_ref.png, refused_ref.png); commit 02283906c; ref 4cb22de baseline, shared xi-trial, 2026-12-20",
+   "reason": "Bare /propose with an open empty poll: both print the eight-count final line '1[0] ... 8[0] ' and 'Final poll results:'; Kuluu received only the final the server sent it.",
    "identity": "november"
   },
   {

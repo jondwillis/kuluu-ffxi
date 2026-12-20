@@ -27,7 +27,7 @@ def bundled(ref, entries=None):
 class ControllerSeedTests(unittest.TestCase):
     def launch(self, root, credentials, *args):
         main = REFERENCE['main']
-        with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+        with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'control_port_free': lambda port: True}), \
                 patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), *args]), \
                 patch('os.chdir'), patch('os.execv') as execute, contextlib.redirect_stderr(io.StringIO()):
             main()
@@ -98,7 +98,7 @@ class ControllerSeedTests(unittest.TestCase):
             ref, _, credentials = FIXTURE_MODULE['ReferenceProfileTests']().launcher_fixture(root)
             bundled(ref, ''.join(f'"{k}"="{v}"\n' for k, v in VALUES.items()).replace('1,1,0,0,0,1', '1,1,0,0,0,0'))
             for extra in ([], ['--controller-trial-seed']):
-                with patch.dict(REFERENCE['main'].__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                with patch.dict(REFERENCE['main'].__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'control_port_free': lambda port: True}), \
                         patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--padmode-force-feedback', '0', *extra]), \
                         patch('os.execv') as execute, contextlib.redirect_stderr(io.StringIO()):
                     with self.assertRaises(SystemExit):
@@ -117,7 +117,7 @@ class ControllerSeedTests(unittest.TestCase):
                 elif variant is not None:
                     bundled(ref, variant)
                 main = REFERENCE['main']
-                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'control_port_free': lambda port: True}), \
                         patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--controller-trial-seed']), \
                         patch('os.execv') as execute, contextlib.redirect_stderr(io.StringIO()):
                     with self.assertRaises(SystemExit):

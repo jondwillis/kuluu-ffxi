@@ -122,6 +122,7 @@ fn step_selection_state(
         current_clip,
         death_phase,
         corpse_hold,
+        dead_motion_by_mode,
         engage,
         action,
         action_clips,
@@ -133,10 +134,20 @@ fn step_selection_state(
     let animations: &[SkeletonAnimation] = animations;
     let battle_clips: &[SkeletonAnimation] = battle_clips;
 
-    // A model without a `dead` routine has nothing to replace its pose at death, so it keeps
-    // the idle of its last living frame (actor_state::corpse_idle). The update that reports the
-    // death can also drop the engage state, so the hold is taken before that update applies.
-    inputs.ships_death_routine = routines.contains_key(&actor_state::death_routine_id());
+    // A model whose `dead` routine plays no clip has nothing to replace its pose at death, so it
+    // keeps the idle of its last living frame (actor_state::corpse_idle). That covers a model
+    // with no `dead` routine and one whose branches fall away for its mode (hebi 1151, hen- 1554).
+    // The update that reports the death can also drop the engage state, so the hold is taken
+    // before that update applies.
+    let mode = usize::from(inputs.special.sub & 3);
+    inputs.ships_death_routine = *dead_motion_by_mode[mode].get_or_insert_with(|| {
+        routines.contains_key(&actor_state::death_routine_id())
+            && crate::routine_timeline::routine_plays_motion(
+                routines,
+                &actor_state::death_routine_id().0,
+                mode as u8,
+            )
+    });
     if !inputs.ships_death_routine && !inputs.dead {
         *corpse_hold = actor_state::idle_animation_id(inputs).first().copied();
     }

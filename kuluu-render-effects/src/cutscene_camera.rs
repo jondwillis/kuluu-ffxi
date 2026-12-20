@@ -603,11 +603,56 @@ pub struct CutsceneCameraTasks {
     /// kills all tasks and re-seats the chase at the player), so this frame is re-applied over
     /// resolve_camera's chase writes until the lock releases.
     held: Option<CameraFrame>,
+    /// Route stages of running routines that have not reached their fire frame.
+    queued: Vec<QueuedCameraRoute>,
+}
+
+/// A camera route stage that fires later in its routine. Each stage starts at its own frame and
+/// replaces the running route. Ferry event 200 of zone 249 plays routine `s010` of DAT 30853:
+/// `c101` at frame 0, `c103` at 1260 and `c104` at 1920.
+#[derive(Debug, Clone)]
+pub struct QueuedCameraRoute {
+    /// Seconds on the routine clock until the stage fires.
+    pub wait_secs: f32,
+    /// The routine that owns the stage, for logs.
+    pub routine: [u8; 4],
+    /// The kind 0x06 chunk the stage names, for logs.
+    pub id: [u8; 4],
+    pub camera: CameraResource,
+    /// The stage duration in routine frames, already scaled by the cue's duration operand.
+    pub total_frames: f32,
+    /// The cue's actor, which a route attaches to as the caster.
+    pub actor: Entity,
+    /// The cue's partner, which a route attaches to as the target.
+    pub target: Option<Entity>,
 }
 
 impl CutsceneCameraTasks {
     pub fn start(&mut self, task: CutsceneCameraTask) {
         self.current = Some(task);
+    }
+
+    /// Hold a route stage until its fire frame.
+    pub fn queue(&mut self, route: QueuedCameraRoute) {
+        self.queued.push(route);
+    }
+
+    pub fn has_queued(&self) -> bool {
+        !self.queued.is_empty()
+    }
+
+    /// Advance the queued stages by `dt_secs` and take the ones whose fire frame has come, in
+    /// fire order.
+    pub fn take_due(&mut self, dt_secs: f32) -> Vec<QueuedCameraRoute> {
+        for route in &mut self.queued {
+            route.wait_secs -= dt_secs;
+        }
+        let (mut due, waiting): (Vec<_>, Vec<_>) = std::mem::take(&mut self.queued)
+            .into_iter()
+            .partition(|route| route.wait_secs <= 0.0);
+        self.queued = waiting;
+        due.sort_by(|a, b| a.wait_secs.total_cmp(&b.wait_secs));
+        due
     }
 
     pub fn is_active(&self) -> bool {
@@ -665,10 +710,12 @@ impl CutsceneCameraTasks {
         frame
     }
 
-    /// The session ended or the lock released: drop route and hold so the chase camera resumes on the next frame.
+    /// The session ended or the lock released: drop route, queued stages and hold so the chase
+    /// camera resumes on the next frame.
     pub fn clear(&mut self) {
         self.current = None;
         self.held = None;
+        self.queued.clear();
     }
 }
 

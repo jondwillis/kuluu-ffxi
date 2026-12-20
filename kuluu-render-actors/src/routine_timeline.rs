@@ -103,6 +103,34 @@ impl ModelRoutineContext {
     }
 }
 
+/// Whether routine `name`, with its sub-routines resolved in the model's own `routines`, reaches
+/// an admitted Motion stage when the actor shows `mode`. A routine whose model-condition branches
+/// all fall away for that mode plays no clip.
+pub fn routine_plays_motion(
+    routines: &HashMap<ffxi_dat::datid::DatId, Scheduler>,
+    name: &[u8; 4],
+    mode: u8,
+) -> bool {
+    let lookup = RoutineLookup::new().with_actor(routines);
+    let Some(mut routine) = ActiveScheduler::from_routine(&lookup, name) else {
+        return false;
+    };
+    let context = ModelRoutineContext {
+        displayed_mode: mode,
+        previous_mode: None,
+        act_index: None,
+    };
+    for frame in 0..=routine.end_frame() {
+        routine.branches.decide_with(frame, |test| {
+            context.field(test.field).map(|value| test.matches(value))
+        });
+    }
+    routine.stages.iter().enumerate().any(|(index, timed)| {
+        timed.stage.kind == StageKind::Motion
+            && routine.branches.stage_admitted(index) == Some(true)
+    })
+}
+
 pub const POST_FINISH_TTL_SECS: f32 = 2.0;
 
 // The entity the running routines are aimed at. A single entity-level component (first writer

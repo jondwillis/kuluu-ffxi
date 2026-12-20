@@ -6,6 +6,7 @@ import json
 import os
 import re
 from pathlib import Path
+import socket
 import stat
 import subprocess
 import sys
@@ -497,6 +498,17 @@ def coverage_setup(root, baseline, actor, now=None):
     return tree, {'XI_COV_OUT': str(out_dir / f'{trial}.txt'), 'XI_COV_BUILD': build_id}
 
 
+def control_port_free(port):
+    """True when nothing accepts connections on the local reference control port.
+
+    A second reference on a busy port fails to bind, and a driver that then calls the port reaches the
+    other session's client.
+    """
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(0.5)
+        return probe.connect_ex(('127.0.0.1', port)) != 0
+
+
 def parse_ports(parser, text):
     ports = text.split(',')
     if len(ports) != 3 or not all(port.isdigit() and 0 < int(port) < 65536 for port in ports):
@@ -766,6 +778,11 @@ def main():
         # A harness sandbox cannot be detected before launch without causing the abort itself.
         print('run-reference: this launch needs host WindowServer access. An abort in RegisterApplication '
               'means a restricted context; rerun with host permission.', file=sys.stderr)
+    control_port = int(os.environ['FFXI_CONTROL'])
+    if not control_port_free(control_port):
+        print(f'run-reference: control port {control_port} is in use by another reference. Lease a free port with '
+              'python3 scripts/lease.py acquire reference-port:<port> and set XI_CONTROL_PORT.', file=sys.stderr)
+        return 2
     # Wait until the server times out a stale session on the account, so the login does not meet FFXI-3201.
     prepare_login(int(auth), credentials['user'])
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).

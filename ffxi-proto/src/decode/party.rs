@@ -359,6 +359,88 @@ impl GroupCheckId {
     }
 }
 
+/// NUL-terminated text starting at `offset`, ending at `end` at the latest.
+fn poll_text(body: &[u8], offset: usize, end: usize) -> String {
+    let raw = body.get(offset..end.min(body.len())).unwrap_or_default();
+    let len = raw.iter().position(|b| *b == 0).unwrap_or(raw.len());
+    String::from_utf8_lossy(&raw[..len]).into_owned()
+}
+
+/// s2c 0x078: a player started a poll. Body offsets from the reference
+/// capture (docs/party-poll-packets-20261219.json): proposer id u32 at 0,
+/// a constant u32 at 4, target index u16 at 8, proposer name at 10 (15
+/// bytes), kind byte at 25, then the server-formatted question and choices
+/// to the end of the packet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PollStart {
+    pub proposer_id: u32,
+    pub proposer_index: u16,
+    pub proposer: String,
+    /// Question and choices, one line per `\n`; empty for a bare `/nominate`.
+    pub text: String,
+}
+
+impl PollStart {
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        const FIXED: usize = 26;
+        if body.len() < FIXED {
+            return Err(DecodeError::Truncated(FIXED, body.len()));
+        }
+        Ok(Self {
+            proposer_id: u32::from_le_bytes(body[0..4].try_into().unwrap()),
+            proposer_index: u16::from_le_bytes(body[8..10].try_into().unwrap()),
+            proposer: poll_text(body, 10, 25),
+            text: poll_text(body, FIXED, body.len()),
+        })
+    }
+}
+
+/// Whether an s2c 0x079 reports the running poll or its end.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PollPhase {
+    Current,
+    Final,
+    Unknown(u8),
+}
+
+/// s2c 0x079: poll results. Body offsets: a constant u32 at 0, nine u16
+/// counts at 4 (index n is choice n), kind byte at 22, phase at 23 (0
+/// current, 2 final), choice count plus one at 24, proposer name at 25 (15
+/// bytes), and for the final phase the server-formatted result text at 40.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PollResults {
+    pub counts: [u16; 9],
+    pub phase: PollPhase,
+    /// Number of choices plus one, as sent.
+    pub choices_plus_one: u8,
+    pub proposer: String,
+    pub text: String,
+}
+
+impl PollResults {
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        const FIXED: usize = 40;
+        if body.len() < FIXED {
+            return Err(DecodeError::Truncated(FIXED, body.len()));
+        }
+        let mut counts = [0u16; 9];
+        for (i, count) in counts.iter_mut().enumerate() {
+            *count = u16::from_le_bytes(body[4 + 2 * i..6 + 2 * i].try_into().unwrap());
+        }
+        Ok(Self {
+            counts,
+            phase: match body[23] {
+                0 => PollPhase::Current,
+                2 => PollPhase::Final,
+                other => PollPhase::Unknown(other),
+            },
+            choices_plus_one: body[24],
+            proposer: poll_text(body, 25, 40),
+            text: poll_text(body, FIXED, body.len()),
+        })
+    }
+}
+
 /// s2c 0x0CC: the message of a linkshell. The server sends it after c2s 0x0E1
 /// and 0x0E2, and the reference prints it at zone-in and for `/lsmes`
 /// (reference capture, pin 4cb22de, game 30261102_0). Body layout from that
@@ -620,5 +702,69 @@ mod group_check_id_tests {
         let decoded = GroupCheckId::decode(&[0x0f, 0, 0, 0]).unwrap();
         assert_eq!(decoded.group_id, 15);
         assert!(GroupCheckId::decode(&[0x0f, 0]).is_err());
+    }
+}
+
+#[cfg(test)]
+mod poll_tests {
+    use super::*;
+
+    fn name15(name: &str) -> Vec<u8> {
+        let mut v = name.as_bytes().to_vec();
+        v.resize(15, 0);
+        v
+    }
+
+    /// Body of the w01 capture: header `78 20 e4 00`, then these bytes.
+    #[test]
+    fn poll_start_reads_proposer_and_text() {
+        let mut body = vec![0x0d, 0, 0, 0, 0, 0x02, 0, 0, 0x00, 0x04];
+        body.extend(name15("Surveythrr"));
+        body.push(5);
+        body.extend(b"[Pick one]\n1:Red\n2:Blue\n3:Green\0\0\0");
+        let start = PollStart::decode(&body).unwrap();
+        assert_eq!(start.proposer_id, 13);
+        assert_eq!(start.proposer_index, 0x0400);
+        assert_eq!(start.proposer, "Surveythrr");
+        assert_eq!(start.text, "[Pick one]\n1:Red\n2:Blue\n3:Green");
+        assert!(PollStart::decode(&body[..20]).is_err());
+    }
+
+    #[test]
+    fn bare_poll_start_has_no_text() {
+        let mut body = vec![0x0d, 0, 0, 0, 0, 0x02, 0, 0, 0x00, 0x04];
+        body.extend(name15("Surveythrr"));
+        body.extend([5, 0, 0]);
+        assert_eq!(PollStart::decode(&body).unwrap().text, "");
+    }
+
+    fn results_body(phase: u8, text: &str) -> Vec<u8> {
+        let mut body = vec![0, 0x02, 0, 0, 0, 0, 1, 0, 1, 0];
+        body.resize(22, 0);
+        body.extend([5, phase, 4]);
+        body.extend(name15("Surveythrr"));
+        body.extend(text.as_bytes());
+        body.resize(body.len().div_ceil(4) * 4 + 4, 0);
+        body
+    }
+
+    /// The w03 current-results capture: counts 1 and 1 for choices 1 and 2.
+    #[test]
+    fn poll_results_read_counts_and_phase() {
+        let current = PollResults::decode(&results_body(0, "")).unwrap();
+        assert_eq!(current.phase, PollPhase::Current);
+        assert_eq!(current.counts, [0, 1, 1, 0, 0, 0, 0, 0, 0]);
+        assert_eq!(current.choices_plus_one, 4);
+        assert_eq!(current.proposer, "Surveythrr");
+        assert_eq!(current.text, "");
+    }
+
+    #[test]
+    fn final_poll_results_carry_the_server_text() {
+        let text = "[Pick one]\n1[1]:Red\n2[1]:Blue\n3[0]:Green";
+        let done = PollResults::decode(&results_body(2, text)).unwrap();
+        assert_eq!(done.phase, PollPhase::Final);
+        assert_eq!(done.text, text);
+        assert!(PollResults::decode(&[0; 30]).is_err());
     }
 }
