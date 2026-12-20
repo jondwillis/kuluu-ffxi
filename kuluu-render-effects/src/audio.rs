@@ -405,6 +405,8 @@ pub fn derive_bgm_playback_state(
     mut prev_claimed: Local<Vec<u32>>,
     mut state: ResMut<BgmPlaybackState>,
     mut last_engage_log: Local<Option<(bool, u32, u8, bool, bool, bool)>>,
+    battle_status: Option<Res<kuluu_render_actors::self_battle_status::SelfBattleStatus>>,
+    mut status_confirmed: Local<bool>,
 ) {
     let snap = &scene.snapshot;
     let self_id = snap.self_char_id;
@@ -415,7 +417,11 @@ pub fn derive_bgm_playback_state(
         snap.current_goal,
         Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
     );
-    let engaged = self_engaged(snap);
+    let engaged = self_battle(
+        self_engaged(snap),
+        battle_status.as_deref().map(|b| b.engaged()),
+        &mut status_confirmed,
+    );
     let (claimed, claimed_near) = party_claims(snap);
     let party_claim_near = !claimed_near.is_empty();
     let party_cause = if claimed_near.iter().any(|id| !prev_claimed.contains(id)) {
@@ -1335,7 +1341,8 @@ impl Plugin for AudioPlugin {
                 Update,
                 (AudioSet::Music, AudioSet::Produce, AudioSet::Play)
                     .chain()
-                    .after(kuluu_render_gfx::weather::WeatherSampleSet),
+                    .after(kuluu_render_gfx::weather::WeatherSampleSet)
+                    .after(kuluu_render_actors::self_battle_status::SelfBattleStatusSet),
             )
             .add_systems(
                 Update,

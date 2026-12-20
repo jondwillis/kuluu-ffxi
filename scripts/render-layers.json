@@ -154,6 +154,7 @@
   "scheduler_runtime": "effects",
   "screen_add_view": "world",
   "search_nav": "ui",
+  "self_battle_status": "actors",
   "shot_dissolve": "world",
   "skeleton_authority": "actors",
   "skeleton_instance": "gfx",

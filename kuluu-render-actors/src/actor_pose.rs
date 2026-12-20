@@ -170,6 +170,8 @@ pub struct ActorPoseContext<'w> {
     pose_gate: Option<Res<'w, crate::pose_update_gate::PoseUpdateGate>>,
     pub(crate) departures: Option<Res<'w, crate::mount_departure::MountDepartures>>,
     pub(crate) fishing: Option<Res<'w, crate::fishing_rod::FishingAnglers>>,
+    /// The player's applied battle status. Without it the self stance follows the wire status.
+    pub(crate) battle_status: Option<Res<'w, crate::self_battle_status::SelfBattleStatus>>,
 }
 
 impl ActorPoseContext<'_> {

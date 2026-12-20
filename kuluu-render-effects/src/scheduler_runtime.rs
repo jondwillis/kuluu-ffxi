@@ -615,7 +615,8 @@ fn apply_action_dispatch(
         actor_entity,
         active
             .with_target(target_entity)
-            .with_assets(Arc::clone(&parsed.assets)),
+            .with_assets(Arc::clone(&parsed.assets))
+            .holding_busy(),
     );
     commands
         .entity(actor_entity)
@@ -3897,7 +3898,11 @@ pub fn dispatch_melee_action_started(
         };
         let armed_by = active.name();
         let victim = target_id.and_then(|id| tracked.by_id.get(&id).copied());
-        enqueue_routine(&mut commands, actor_entity, active.with_target(victim));
+        enqueue_routine(
+            &mut commands,
+            actor_entity,
+            active.with_target(victim).holding_busy(),
+        );
         let mut entity = commands.entity(actor_entity);
         entity.try_insert(ActionTarget(victim));
         match resolution {
@@ -4684,6 +4689,13 @@ impl Plugin for SchedulerRuntimePlugin {
                     // before tick_active_schedulers, which keeps a routine's frame-0 stages
                     // firing on the frame it is inserted.
                     .before(tick_active_schedulers),
+            );
+            // The applied battle status counts the routines this frame's actions queued.
+            app.configure_sets(
+                Update,
+                kuluu_render_actors::self_battle_status::SelfBattleStatusSet
+                    .after(dispatch_action_started)
+                    .after(dispatch_melee_action_started),
             );
             app.add_systems(
                 Update,

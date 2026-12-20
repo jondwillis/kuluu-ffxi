@@ -7498,12 +7498,28 @@ pub fn tick_live_ffxi_actors(
     // — the server's HasPreventActionEffect set, status_effect_container.cpp):
     // such a character is frozen mid-swing, so the weapon stays drawn until the
     // effect lapses and the lock clears, then sheathes on the next frame.
+    // With the battle status resource, the byte is the applied status
+    // (crate::self_battle_status): an idle status waits until no action routine
+    // names self. The engage machine does not step while such a routine runs, so
+    // the weapon stays drawn after a killing blow drops the target, and the
+    // sheathe starts on the frame the music selector sees the battle end.
     let self_animation_locked = has_animation_lock_effect(&state.snapshot.status_icons);
-    let self_server_engaged = weapon_drawn(
-        state.snapshot.self_server_status,
-        target.id.is_some(),
-        self_animation_locked,
-    );
+    let self_server_engaged = match context.battle_status.as_deref() {
+        Some(battle) => weapon_drawn(
+            if battle.engaged() {
+                ffxi_proto::decode::animation::ATTACK
+            } else {
+                ffxi_proto::decode::animation::NONE
+            },
+            target.id.is_some() || battle.busy(),
+            self_animation_locked,
+        ),
+        None => weapon_drawn(
+            state.snapshot.self_server_status,
+            target.id.is_some(),
+            self_animation_locked,
+        ),
+    };
     log_self_server_status_change(state.snapshot.self_server_status, self_server_engaged);
     let self_reactor_driven = self_pose_follows_reactor(state.snapshot.current_goal.as_ref());
 
@@ -7698,7 +7714,8 @@ pub fn tick_live_ffxi_actors(
 
             let engage_state = {
                 let actor: &mut FfxiRenderActor = &mut actor;
-                advance_engage(
+                let was_sheathing = matches!(actor.engage, EngageMachine::Sheathing { .. });
+                let state = advance_engage(
                     &mut actor.engage,
                     engaged,
                     actor.engage_routines,
@@ -7706,7 +7723,15 @@ pub fn tick_live_ffxi_actors(
                     &actor.battle_clips,
                     &actor.animations,
                     elapsed_frames,
-                )
+                );
+                // Timing evidence: the sheathe starts on the frame the applied battle status falls.
+                if is_self
+                    && !was_sheathing
+                    && matches!(actor.engage, EngageMachine::Sheathing { .. })
+                {
+                    tracing::info!(target: "self_battle_status", world_id, "self sheathe started");
+                }
+                state
             };
 
             let moving_flag = if drives_from_self_input && !self_reactor_driven {

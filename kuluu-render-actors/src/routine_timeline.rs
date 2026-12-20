@@ -276,6 +276,10 @@ pub struct ActiveScheduler {
     /// The first frame of a looping routine (see [`Self::looping`]), copied back in when a
     /// pass ends. `None` for a routine that runs once.
     loop_start: Option<Box<ActiveScheduler>>,
+
+    /// True for a routine that an s2c 0x028 action started. While it runs it keeps its caster
+    /// and its target busy, which holds the player's battle status ([`crate::self_battle_status`]).
+    busy_holder: bool,
 }
 
 impl ActiveScheduler {
@@ -326,6 +330,7 @@ impl ActiveScheduler {
             flinch_suppressed: false,
             assets: None,
             loop_start: None,
+            busy_holder: false,
         }
     }
 
@@ -401,6 +406,7 @@ impl ActiveScheduler {
             flinch_suppressed: false,
             assets: None,
             loop_start: None,
+            busy_holder: false,
         })
     }
 
@@ -435,6 +441,7 @@ impl ActiveScheduler {
             flinch_suppressed: false,
             assets: None,
             loop_start: None,
+            busy_holder: false,
         })
     }
 
@@ -495,6 +502,19 @@ impl ActiveScheduler {
     pub fn relation_exempt(mut self, exempt: bool) -> Self {
         self.relation_exempt = exempt;
         self
+    }
+
+    /// Marks the routine as one that an s2c 0x028 action started (see `busy_holder`).
+    pub fn holding_busy(mut self) -> Self {
+        self.busy_holder = true;
+        self
+    }
+
+    /// Whether this routine keeps its caster and target busy now: it is a `busy_holder` whose
+    /// stages have not all ended. The time a finished routine lingers for its post-finish TTL
+    /// does not count.
+    pub fn holds_busy(&self) -> bool {
+        self.busy_holder && (!self.finished() || self.current_frame() < self.end_frame())
     }
 
     /// Marks the routine as one whose flinch stages play no clip (see `flinch_suppressed`).
