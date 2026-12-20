@@ -4232,6 +4232,42 @@
    "evidence": "docs/event-overlap-live-observations-20261220.json warning_presentation",
    "reason": "Kuluu check by implement-3471-w59 2026-12-20 (dc386bf7a, local slot, injected 0x034 for Home Point #1, Bastok Markets zone 235 event 8700, while its dialogue was parked): key-drive chat_log mode 191, text 'Another event was called while current event was running.', text pixels (255,255,255); the reference prints the same line in mode 191 white (docs/event-overlap-live-observations-20261220.json).",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event SMOVE budget runs out before arrival: Jugner Forest event 14 idx 616 tag 4 stops short with no snap",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.11.8.4",
+   "evidence": "docs/event-smove-budget-paired-w117-20261220.json; reference run-reference.py baseline, game 30261102_0, --timing; Kuluu branch implement-e757-w117 commit 4aae5e226 (target/debug/kuluu, native-window), --timing; local server slot 2 (synthetic provider, not LSB-produced behaviour); actor_pos sampled at 4 Hz on both; no Kuluu-only golden (pair_drive golden cannot check walks over time); implement-e757-w117, 2026-12-20",
+   "reason": "Paired live trial: idx 616 walks 6.50 yalm (reference) and 6.53 yalm (Kuluu) for about 5.1 s and stops about 2.5 yalm short of (-485.652, 316.131) on both; stop points differ by 0.026 yalm. Neither side snaps to the goal.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event SMOVE arrives before its budget: Jugner Forest event 14 player tag 18",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.11.8.4",
+   "evidence": "docs/event-smove-budget-paired-w117-20261220.json; reference run-reference.py baseline, game 30261102_0, --timing; Kuluu branch implement-e757-w117 commit 4aae5e226 (target/debug/kuluu, native-window), --timing; local server slot 2 (synthetic provider, not LSB-produced behaviour); actor_pos sampled at 4 Hz on both; no Kuluu-only golden (pair_drive golden cannot check walks over time); implement-e757-w117, 2026-12-20",
+   "reason": "Paired live trial: the player walks from the tag 17 placement to (-483.602, 318.320) in about 1.3 s and stops exactly at the goal on both sides.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event SMOVE budget then MOVE to the same goal: Northern San d'Oria event 49 idx 177 tags 17-19",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.11.8.4",
+   "evidence": "docs/event-smove-budget-paired-w117-20261220.json; reference run-reference.py baseline, game 30261102_0, --timing; Kuluu branch implement-e757-w117 commit 4aae5e226 (target/debug/kuluu, native-window), --timing; local server slot 2 (synthetic provider, not LSB-produced behaviour); actor_pos sampled at 4 Hz on both; no Kuluu-only golden (pair_drive golden cannot check walks over time); implement-e757-w117, 2026-12-20",
+   "reason": "Paired live trial: the budget-60 SMOVE stops 1.300 yalm (reference) and 1.296 yalm (Kuluu) into the walk; the MOVE then reaches (102.776, 94.95) on both. The budget-16 SMOVE stops 0.80 and 0.81 yalm out; the MOVE then reaches (104.087, 96.119) on both.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event NPC SMOVE with a large budget releases at arrival: Jugner Forest [S] event 200 idx 852-854",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.11.8.4",
+   "evidence": "docs/event-smove-budget-paired-w117-20261220.json; reference run-reference.py baseline, game 30261102_0, --timing; Kuluu branch implement-e757-w117 commit 4aae5e226 (target/debug/kuluu, native-window), --timing; local server slot 2 (synthetic provider, not LSB-produced behaviour); actor_pos sampled at 4 Hz on both; no Kuluu-only golden (pair_drive golden cannot check walks over time); implement-e757-w117, 2026-12-20",
+   "reason": "Paired live trial: idx 852 walks to (75.455, 284.009) in about 4.2 s (reference) and 4.6 s (Kuluu); after the idx 853 and 854 walks the root continues about 3 s later on both, not after the 31-44 s budget.",
+   "identity": "november"
   }
  ]
 }
