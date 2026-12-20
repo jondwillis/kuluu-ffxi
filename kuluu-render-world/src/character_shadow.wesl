@@ -9,6 +9,7 @@ import bevy_pbr::render::view_transformations::position_world_to_clip;
 struct ShadowParams {
     // x = 1 reads coverage from alpha (the silhouette target), 0 reads the blob's red.
     // y = gain on the darkening.
+    // z = gain on the silhouette alpha before it is read as coverage; 0 reads as 1.
     params: vec4<f32>,
 };
 
@@ -47,7 +48,8 @@ fn vertex(v: Vertex) -> VertexOutput {
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let texel = textureSample(shadow_tex, shadow_samp, in.uv);
-    let coverage = mix(texel.r, texel.a, shadow.params.x);
+    let alpha_gain = select(shadow.params.z, 1.0, shadow.params.z <= 0.0);
+    let coverage = mix(texel.r, saturate(texel.a * alpha_gain), shadow.params.x);
     let keep = 1.0 - saturate(coverage * in.gray * shadow.params.y);
     return vec4<f32>(vec3<f32>(pow(keep, GAMMA)), 1.0);
 }
