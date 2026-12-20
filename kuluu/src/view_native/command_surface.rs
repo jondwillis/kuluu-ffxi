@@ -410,6 +410,11 @@ impl CommandSurface {
             .unwrap_or(word)
     }
 
+    /// Every name of the install's table in row order, as `/?` lists them.
+    pub fn command_names(&self) -> impl Iterator<Item = &str> {
+        self.table.entries().iter().map(|c| c.name.as_str())
+    }
+
     /// Every name this client accepts for one command, long form first.
     pub fn names_for(&self, id: u16) -> impl Iterator<Item = &str> {
         self.table.names_for(id)
@@ -597,6 +602,8 @@ pub enum CommandFeedback {
     /// A fixed line the reference printed in one chat mode, with no install
     /// table entry known to supply it.
     ModeLine { log_mode: u8, text: String },
+    /// Fixed lines the reference printed in one chat mode, in order.
+    ModeLines { log_mode: u8, lines: Vec<String> },
     /// A command Kuluu has not built, or builds in part, whose reference
     /// output is unknown. The player sees nothing; the log names `feature`
     /// once.

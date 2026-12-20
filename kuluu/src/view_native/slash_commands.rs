@@ -1574,26 +1574,15 @@ fn unsupported(c: &SlashCtx) -> SlashOutcome {
 const COMMANDS: &[(&str, &[Command])] = &[
     (
         "Help",
-        &[
-            Command {
-                names: &["?"],
-                set: CommandSet::Retail,
-                usage: "",
-                summary: "list the retail commands this client answers",
-                handler: |c| {
-                    extension_text(render_help_with(c.surface, c.registry, Surface::Retail))
-                },
+        &[Command {
+            names: EXTENSION_HELP_NAMES,
+            set: CommandSet::Core,
+            usage: "",
+            summary: "list Kuluu's own commands",
+            handler: |c| {
+                extension_text(render_help_with(c.surface, c.registry, Surface::Extension))
             },
-            Command {
-                names: EXTENSION_HELP_NAMES,
-                set: CommandSet::Core,
-                usage: "",
-                summary: "list Kuluu's own commands",
-                handler: |c| {
-                    extension_text(render_help_with(c.surface, c.registry, Surface::Extension))
-                },
-            },
-        ],
+        }],
     ),
     (
         "Session",
@@ -7630,16 +7619,41 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn help_command_returns_multiline_listing() {
-        let slash = "/?";
-        let out = parse_slash_t(slash, &empty_entities(), origin(), None, None);
+    fn question_mark_lists_the_install_table_in_order_in_mode_157() {
+        let surface = test_surface();
+        let out = parse_slash_t("/?", &empty_entities(), origin(), None, None);
+        let SlashOutcome::Feedback(CommandFeedback::ModeLines { log_mode, lines }) = out else {
+            panic!("expected mode lines from /?, got {out:?}");
+        };
+        assert_eq!(log_mode, 157);
+        let want: Vec<String> = std::iter::once("/?".to_owned())
+            .chain(surface.command_names().map(|n| format!("/{n}")))
+            .collect();
+        assert_eq!(lines, want);
+        assert_eq!(&lines[..3], ["/?", "/say", "/s"]);
+        assert!(lines.iter().all(|l| !l.contains(" -- ")));
+    }
+
+    #[test]
+    fn question_mark_without_an_install_table_keeps_the_grouped_listing() {
+        let out = parse_slash(
+            "/?",
+            &CommandSurface::default(),
+            &empty_entities(),
+            origin(),
+            None,
+            None,
+            None,
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+        );
         match out {
             SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
-                assert!(s.starts_with("=== Retail commands"), "{slash}: {s}");
-                assert!(s.contains("/follow"), "{slash} missing /follow");
-                assert!(s.contains("/help"), "{slash} missing /help self-reference");
+                assert!(s.starts_with("=== Retail commands"), "{s}");
             }
-            other => panic!("expected SystemMessage from {slash}, got {other:?}"),
+            other => panic!("expected the grouped listing, got {other:?}"),
         }
     }
 
@@ -8030,7 +8044,6 @@ pub(crate) mod tests {
     /// Retail commands whose own lines are the subject of other open work.
     /// Remove a name when its command prints only what the reference prints.
     const NATIVE_TEXT_EXEMPTIONS: &[(&str, &str)] = &[
-        ("?", "kuluu-next-1yjl.2"),
         ("logout", "kuluu-next-vtci: logout prompt and status lines"),
         ("shutdown", "kuluu-next-vtci"),
     ];
