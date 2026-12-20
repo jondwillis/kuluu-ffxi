@@ -30,6 +30,34 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(len(features), len(set(features)))
 
 
+class ForDiffTest(unittest.TestCase):
+    CRATES = {"kuluu-snapshot", "kuluu-render-effects", "kuluu-viewer-wasm", "ffxi-dat"}
+    CLOSURE = {"kuluu-snapshot", "kuluu-viewer-wasm", "ffxi-dat"}
+
+    def needed(self, *files):
+        return ci_gate.stages_for_diff(list(files), self.CRATES, self.CLOSURE)
+
+    def test_a_crate_in_the_wasm_closure_needs_the_wasm_stage(self):
+        self.assertIn("wasm", self.needed("ffxi-dat/src/lib.rs"))
+
+    def test_a_crate_outside_the_closure_skips_it(self):
+        self.assertEqual(self.needed("kuluu-render-effects/src/a.rs"), ["fmt", "clippy"])
+
+    def test_a_lock_file_change_needs_the_wasm_stage(self):
+        self.assertEqual(self.needed("Cargo.lock"), ["clippy", "wasm"])
+
+    def test_docs_need_no_stage(self):
+        self.assertEqual(self.needed("docs/a.md", ".beads/issues.jsonl"), [])
+
+    def test_a_snapshot_change_needs_the_protocol_check(self):
+        self.assertIn("protocol", self.needed("kuluu-snapshot/src/lib.rs"))
+
+    def test_the_real_closure_holds_the_viewer_and_its_snapshot(self):
+        closure = ci_gate.wasm_closure(ci_gate.ROOT)
+        self.assertLessEqual({"kuluu-viewer-wasm", "kuluu-snapshot"}, closure)
+        self.assertNotIn("kuluu", closure)
+
+
 class StageKeyTest(unittest.TestCase):
     def setUp(self):
         self.repo = Path(tempfile.mkdtemp())
