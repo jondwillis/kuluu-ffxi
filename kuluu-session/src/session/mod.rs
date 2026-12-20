@@ -3543,11 +3543,15 @@ pub const SESSION_TICK_PERIOD: std::time::Duration = std::time::Duration::from_m
 /// 34 ms, not 33.33 ms.
 pub(crate) const EVENT_TICK_PERIOD: std::time::Duration = std::time::Duration::from_millis(34);
 
-/// Delay of the first participant request after the trigger, and the step
-/// until the session sets the send interval. The reference sent one request
-/// per periodic datagram, a 0.41 s median on a lightly loaded server
-/// (docs/event-gate-request-pacing-survey-131d-w481-20261208.json).
-const EVENT_ACTOR_STEP_PERIOD: std::time::Duration = std::time::Duration::from_millis(410);
+/// Step between participant requests until the session sets the send
+/// interval. The reference sends one request per periodic datagram, 12 event
+/// frames apart (docs/event-gate-request-pacing-survey-131d-w481-20261208.json).
+const EVENT_ACTOR_STEP_PERIOD: std::time::Duration = send_cadence::SEND_BASE_INTERVAL;
+
+/// Event frames between the last participant's arrival and the start. The
+/// arrival frame builds the model and the next one runs the init update; the
+/// existing readiness handoff dispatches on the frame after.
+const EVENT_LAST_ARRIVAL_TICKS: u32 = 2;
 
 /// Cost of one present participant the walk passes between two requests.
 /// Mog Garden event 2047 has 51 present participants between the player and
@@ -3613,8 +3617,9 @@ struct EventActorLoad {
     /// DAT position after the last requested participant. The walk resumes
     /// there, and each present participant it passes delays the next request.
     cursor: usize,
-    /// When the start pass ends, if every participant was present at the
-    /// trigger. The load is not ready before then.
+    /// When the start pass ends: set at the trigger when every participant
+    /// was present, else when the last one arrives. The load is not ready
+    /// before then.
     start_at: Option<std::time::Instant>,
     /// Spacing of requests: the interval of the periodic datagram, which
     /// each request takes the place of.
@@ -3632,8 +3637,7 @@ impl EventActorLoad {
         Self {
             trigger,
             participants,
-            // The reference sent its first request 0.41 s after the trigger
-            // (docs/event-gate-request-pacing-retrial-survey-131d-w483-20261208.json).
+            // The caller moves this to the next periodic send.
             next_at: now + EVENT_ACTOR_STEP_PERIOD,
             cursor: 0,
             start_at: None,
@@ -3651,6 +3655,11 @@ impl EventActorLoad {
         }
         self.server_cancel = Some(incoming_key);
         true
+    }
+
+    /// Sets when the first request may go out: the next periodic send.
+    fn set_first_request_at(&mut self, at: std::time::Instant) {
+        self.next_at = at;
     }
 
     fn set_step_period(&mut self, period: std::time::Duration) {
@@ -3698,9 +3707,13 @@ impl EventActorLoad {
             .iter()
             .position(|participant| !present(participant.unwrap_or(own)))
         else {
-            return match self.start_at {
-                Some(start_at) if now < start_at => EventLoadStep::Waiting,
-                _ => EventLoadStep::Ready,
+            let start_at = *self
+                .start_at
+                .get_or_insert(now + EVENT_TICK_PERIOD * EVENT_LAST_ARRIVAL_TICKS);
+            return if now < start_at {
+                EventLoadStep::Waiting
+            } else {
+                EventLoadStep::Ready
             };
         };
         let index = self.participants[position].unwrap_or(own);
