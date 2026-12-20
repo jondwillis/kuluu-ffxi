@@ -188,6 +188,9 @@ const LOOK_MODEL_ID_MASK: u32 = 0x0FFF;
 // sets. Only the 0x05 Motion handler reads it, for the wildcard ids `ded?` and `cor?`; see
 // `StageKind::DeathMotionScope`.
 const DEATH_MOTION_SCOPE_OPCODE: u8 = 0xBE;
+// FFXiMain.dll 4cb22de1 recomp: case 0x9F (jump table 0x1005DC1C index 0x9D, handler 0x1005C739) stores the +8 byte as
+// the actor's nameplate reference id; see `StageKind::PlateReference`.
+const PLATE_REFERENCE_OPCODE: u8 = 0x9F;
 
 // research/xim EffectRoutineParser.kt — parseSection2 reads delay(+4) and duration(+6)
 // for EVERY opcode before dispatching, so the shortest stage the encoding admits is 8 bytes.
@@ -508,6 +511,8 @@ pub enum LookStage {
     Race(u8),
     /// `slot` 0 face, 1 head .. 8 ranged; `model_id` is that slot's bare 12-bit model id.
     Slot { slot: u8, model_id: u16 },
+    /// A [`StageKind::PlateReference`] stage: the skeleton reference point id the nameplate hangs on.
+    PlateReference(u8),
 }
 
 /// The [`SchedulerStage::look`] and [`SchedulerStage::death_motion_file_scope`] of a stage whose opcode is
@@ -536,6 +541,7 @@ fn look_payload(
             None,
         ),
         StageKind::DeathMotionScope => (None, Some(value != 0)),
+        StageKind::PlateReference => (Some(LookStage::PlateReference(value as u8)), None),
         _ => (None, None),
     }
 }
@@ -572,6 +578,23 @@ pub fn routine_model_redirect<'a>(
         .last()
 }
 
+/// The nameplate reference id the last [`StageKind::PlateReference`] stage of a routine sets, in timeline order.
+/// An actor starts with [`DEFAULT_PLATE_REFERENCE`] until such a stage runs.
+pub fn routine_plate_reference<'a>(
+    stages: impl IntoIterator<Item = &'a SchedulerStage>,
+) -> Option<u8> {
+    stages
+        .into_iter()
+        .filter_map(|stage| match stage.look {
+            Some(LookStage::PlateReference(id)) => Some(id),
+            _ => None,
+        })
+        .last()
+}
+
+/// The nameplate reference id an actor holds at creation: the above-head reference.
+pub const DEFAULT_PLATE_REFERENCE: u8 = 2;
+
 /// The PC-style look a routine builds with [`LookStage`] stages, folded in timeline order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RoutineLook {
@@ -594,7 +617,7 @@ impl RoutineLook {
             match stage.look {
                 Some(LookStage::Race(value)) => race = Some(value),
                 Some(LookStage::Slot { slot, model_id }) => slots[usize::from(slot)] = model_id,
-                None => {}
+                Some(LookStage::PlateReference(_)) | None => {}
             }
             if let Some(value) = stage.death_motion_file_scope {
                 death_motion_file_scope = value;
@@ -1075,6 +1098,11 @@ pub enum StageKind {
     /// It does not affect drawing.
     DeathMotionScope,
 
+    /// 0x9F - set the actor's nameplate reference id from the +8 byte ([`LookStage::PlateReference`]). The plate
+    /// is drawn at that skeleton reference point plus the actor's height add; actors start at
+    /// [`DEFAULT_PLATE_REFERENCE`]. Model 1154 sets 47, a point under its ground.
+    PlateReference,
+
     /// 0x75 - SetModelVisibility: show or hide one model slot of the actor for the stage's
     /// duration (research/xim EffectRoutineParser.kt parseSection2 SetModelVisibilityRoutine);
     /// the payload is [`SchedulerStage::model_visibility`].
@@ -1412,6 +1440,7 @@ impl StageKind {
             LOOK_FIRST_SLOT_OPCODE..=LOOK_LAST_SLOT_OPCODE => Self::LookSlot,
             MODEL_REDIRECT_OPCODE => Self::ModelRedirect,
             DEATH_MOTION_SCOPE_OPCODE => Self::DeathMotionScope,
+            PLATE_REFERENCE_OPCODE => Self::PlateReference,
             _ => Self::Unknown,
         }
     }
@@ -4219,6 +4248,22 @@ mod vehicle_contract_tests {
             body.extend_from_slice(&value.to_le_bytes());
         }
         body
+    }
+
+    #[test]
+    fn stage_0x9f_sets_the_plate_reference_id() {
+        let body = look_body(&[
+            (PLATE_REFERENCE_OPCODE, 47),
+            (PLATE_REFERENCE_OPCODE, 0x1_0005),
+        ]);
+        let s = Scheduler::parse(*b"init", &body).unwrap();
+        let stages: Vec<_> = s.stages.iter().map(|t| t.stage).collect();
+        assert_eq!(stages[0].kind, StageKind::PlateReference);
+        assert_eq!(stages[0].look, Some(LookStage::PlateReference(47)));
+        assert_eq!(stages[0].id, NO_STAGE_ID);
+        assert_eq!(routine_plate_reference(&stages[..1]), Some(47));
+        assert_eq!(routine_plate_reference(&stages), Some(5));
+        assert_eq!(routine_plate_reference(&stages[..0]), None);
     }
 
     // The slot comes from the opcode and the value keeps its low 12 bits, so a high nibble in the dword

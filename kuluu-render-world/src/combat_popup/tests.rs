@@ -572,6 +572,7 @@ fn a_popup_draws_in_the_name_pass_behind_the_name_at_its_depth() {
             offset: Some(Vec3::Y * 1.7),
             root_attached: false,
             anchor_joint: None,
+            plate_reference: None,
             model_scale: 1.0,
         },
     ));

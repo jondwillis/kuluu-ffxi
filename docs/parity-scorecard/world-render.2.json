@@ -8180,13 +8180,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family ei (model 1154) (group 302): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py | Kuluu worktree implement-e757-w73 commit 61b88dfe8 target/debug/kuluu, local slot 1 synmob (not LSB-produced), artifacts/implement-e757-w73/, implement-e757-w73 2026-12-20, compared with the stored reference half",
-   "reason": "Both clients draw no body and the mob attacks. Kuluu draws a 'Synmob' nameplate over the bodiless mob (artifacts/implement-e757-w73/k1154_melee1_kuluu.png); the reference draws no plate text at any time, alive or dead, only the target arrow while targeted (artifacts/implement-e757-w82/m1154/ref_*.png, trace.json). Corrects the earlier matched score, which read the plate as present in both.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.104"
-   ]
+   "reason": "Both clients draw no body and no visible plate text while alive; the target arrow shows while targeted and the target drops at hpp 0. Kuluu anchors the plate at skeleton reference 47 from stage 0x9F (commit a75296dc4), 1.30 yd under the mob root, so terrain hides it as in the reference (r85). Kuluu evidence: .claude/worktrees/implement-e757-w89/artifacts/implement-e757-w89/m1154_c_kuluu.png; reference artifacts/implement-e757-w82/m1154/, artifacts/implement-e757-r85/.",
+   "needs": []
   },
   {
    "family": "world-render",

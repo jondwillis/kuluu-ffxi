@@ -534,6 +534,7 @@ mod tests {
                     offset: Some(Vec3::ZERO),
                     root_attached: false,
                     anchor_joint: None,
+                    plate_reference: None,
                     model_scale: 1.0,
                 },
             ))
@@ -696,6 +697,7 @@ mod tests {
                     offset: Some(Vec3::ZERO),
                     root_attached: false,
                     anchor_joint: None,
+                    plate_reference: None,
                     model_scale: 1.0,
                 },
             ))

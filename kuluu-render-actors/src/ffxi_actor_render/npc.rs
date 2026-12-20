@@ -30,12 +30,17 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
     let mut textures = Vec::new();
     collect_textures(&tree, &mut textures);
 
-    let (_schedulers, mut action_assets, _cameras) =
+    let (schedulers, mut action_assets, _cameras) =
         kuluu_render_gfx::action_assets::parse_action_bytes(bytes);
     action_assets.apply_d3m_load_context(MODEL_DAT_LOAD);
 
     let (animations, battle_clips, routines, rejected_clips, rejected_routines) =
         derive_animation_sets(std::slice::from_ref(dir), &[]);
+    let plate_reference = init_timeline(&schedulers, &[])
+        .and_then(|init| {
+            ffxi_dat::scheduler::routine_plate_reference(init.stages.iter().map(|t| &t.stage))
+        })
+        .unwrap_or(ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE);
     Ok(LoadedActor {
         skeleton: Arc::new(skeleton),
         skel_meshes,
@@ -56,6 +61,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         ranged_info: None,
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
+        plate_reference,
     })
 }
 
@@ -357,6 +363,7 @@ fn compose_npc(
         ranged_info: None,
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
+        plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
     })
 }
 
@@ -929,6 +936,25 @@ mod tests {
                 .iter()
                 .any(|key| engaged.contains_key(&DatId::from_name(key))),
             "the battle set joins while engaged"
+        );
+    }
+}
+
+#[cfg(test)]
+mod plate_reference_tests {
+    use super::*;
+
+    #[test]
+    fn init_stage_sets_the_plate_reference_of_model_1154_and_not_funguar() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let ei = load_npc(&root, crate::look_resolver::npc_dat_id(1154)).unwrap();
+        assert_eq!(ei.plate_reference, 47);
+        let funguar = load_npc(&root, crate::look_resolver::npc_dat_id(2775)).unwrap();
+        assert_eq!(
+            funguar.plate_reference,
+            ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE
         );
     }
 }
