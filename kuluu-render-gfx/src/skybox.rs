@@ -322,3 +322,66 @@ mod dome_colour_tests {
         assert_eq!(colors[7], Vec4::new(0.1, 0.2, 0.3, 1.0));
     }
 }
+
+// sky_backdrop.wesl `sky_layer_blend` evaluated on the CPU for one grey channel. The
+// premultiplied output then meets Bevy's One/OneMinusSrcAlpha blend over `dst`.
+#[cfg(test)]
+mod sky_blend_space_tests {
+    fn decode(g: f32) -> f32 {
+        if g <= 0.04045 {
+            g / 12.92
+        } else {
+            ((g + 0.055) / 1.055).powf(2.4)
+        }
+    }
+
+    fn decode_slope(g: f32) -> f32 {
+        if g <= 0.04045 {
+            1.0 / 12.92
+        } else {
+            2.4 / 1.055 * ((g + 0.055) / 1.055).powf(1.4)
+        }
+    }
+
+    fn blended(behind_g: f32, sheet_g: f32, alpha: f32, dst: f32) -> f32 {
+        let mixed = behind_g + (sheet_g - behind_g) * alpha;
+        let keep = (decode_slope(mixed) * (1.0 - alpha) / decode_slope(behind_g)).clamp(0.0, 1.0);
+        let (rgb, out_alpha) = (decode(mixed) - keep * decode(behind_g), 1.0 - keep);
+        rgb + (1.0 - out_alpha) * dst
+    }
+
+    #[test]
+    fn a_half_alpha_sheet_over_mid_grey_mixes_gamma_values() {
+        let (backdrop, sheet) = (0.5, 1.0);
+        let out = blended(backdrop, sheet, 0.5, decode(backdrop));
+        assert!(
+            (out - decode(0.75)).abs() < 1e-6,
+            "{out} vs {}",
+            decode(0.75)
+        );
+        let linear_mix = 0.5 * decode(sheet) + 0.5 * decode(backdrop);
+        assert!(linear_mix - out > 0.05);
+    }
+
+    // An additive layer drawn before the sheet lifts the backdrop off the dome.
+    #[test]
+    fn a_lifted_backdrop_stays_near_the_gamma_mix() {
+        let (dome, lifted, sheet, alpha) = (0.806, 0.9125, 0.711, 0.35);
+        let out = blended(dome, sheet, alpha, decode(lifted));
+        let gamma_mix = decode(lifted + (sheet - lifted) * alpha);
+        let linear_mix = alpha * decode(sheet) + (1.0 - alpha) * decode(lifted);
+        assert!((out - gamma_mix).abs() < (linear_mix - gamma_mix).abs() / 4.0);
+    }
+
+    #[test]
+    fn the_shader_forms_the_premultiplied_gamma_mix() {
+        let src = include_str!("sky_backdrop.wesl");
+        for line in [
+            "let mixed = mix(behind, gamma_rgb, alpha);",
+            "let slopes = decode_slope(mixed) * (1.0 - alpha) / decode_slope(behind);",
+            "return vec4<f32>(decode(mixed) - keep * decode(behind), 1.0 - keep);",
+        ] {
+            assert!(src.contains(line), "sky_backdrop.wesl lost `{line}`");
+        }
+    }
+}
