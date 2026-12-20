@@ -2229,12 +2229,11 @@
   {
    "family": "slash-commands",
    "scenario": "/item \"Scroll of Cure IV\" <me> uses the scroll by name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.47",
    "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h23-item-name",
    "identity": "november",
-   "reason": "/item \"Scroll of Cure IV\" <me>: reference uses the scroll; Kuluu prints '...A command error occurred.' Numeric /item works.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial implement-846d 2026-12-20, Kuluu main 03e865d97 (build/implement-846d/target/debug/kuluu), Surveyfoun RNG50 West Ronfaure: /item \"Scroll of Cure IV\" <me> sent the item use and logged the server reply \"You already know Cure IV.\"; reference uses the scroll and logs the server refusal (docs/job-solo-gm-paired-observations-20261128.json h23-item-name). Name spellings match the 1yjl.47 reference observation. Refusal chat mode is tracked separately."
   },
   {
    "family": "slash-commands",
