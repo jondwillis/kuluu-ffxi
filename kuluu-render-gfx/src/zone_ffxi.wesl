@@ -6,7 +6,7 @@ import bevy_pbr::render::{
 };
 import kuluu_render_gfx::directional_shadow::directional_shadow_factor;
 import kuluu_render_gfx::point_shadow::point_shadow_factor;
-import kuluu_render_gfx::sky_backdrop::{SkyBackdrop, sky_layer_add};
+import kuluu_render_gfx::sky_backdrop::{SkyBackdrop, sky_layer_add, sky_layer_blend};
 @if(DISTANCE_FOG)
 import bevy_pbr::render::fog as fog_fns;
 import kuluu_render_gfx::stored_fog::{fog_with_range, linear_rgba, stored_fog_params, stored_rgba};
@@ -258,7 +258,13 @@ fn canopy_output(c: vec4<f32>, world_position: vec3<f32>) -> vec4<f32> {
     let ray = normalize(world_position - view_bindings::view.world_position);
     return sky_layer_add(sky, ray, encode_srgb(c.rgb), c.a);
 }
-@if(!FFXI_SKY_CANOPY_ADD)
+// An alpha-blended sky sheet mixes in gamma with the sky behind it, premultiplied.
+@if(FFXI_SKY_CANOPY_CHAIN && !FFXI_SKY_CANOPY_ADD)
+fn canopy_output(c: vec4<f32>, world_position: vec3<f32>) -> vec4<f32> {
+    let ray = normalize(world_position - view_bindings::view.world_position);
+    return sky_layer_blend(sky, ray, encode_srgb(c.rgb), c.a);
+}
+@if(!FFXI_SKY_CANOPY_CHAIN)
 fn canopy_output(c: vec4<f32>, world_position: vec3<f32>) -> vec4<f32> {
     return c;
 }
