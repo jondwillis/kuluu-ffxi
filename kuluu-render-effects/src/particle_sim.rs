@@ -5410,9 +5410,9 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     }
 }
 
-// The depth-axis scale rebuild_mesh applies. Billboard sprites are flat (z unused) and keep
-// 1.0. A 3-D particle mesh keeps its DAT depth axis: a fixed-orientation one, or an axial
-// camera billboard, which stays a world-oriented solid. Its scale is the armed time-of-day
+// The depth-axis scale rebuild_mesh applies. A flat sprite quad has z = 0, so its depth scale
+// has no effect. A 3-D particle mesh keeps its DAT depth axis: a fixed-orientation one, a
+// screen (Xyz) billboard, or an axial camera billboard, which stays a world-oriented solid. Its scale is the armed time-of-day
 // z track when present, else the life-progress z track, else the init z-scale. FFXiMain.dll
 // (reference-november) writes the sampled z track into the element's scale z each frame, as
 // it does for x and y. The cast-finish column `ge30` grows its height from that track.
@@ -5420,7 +5420,10 @@ fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
     if axial {
         axial_depth_scale(g, draw)
     } else if g.orientation.is_some()
-        || g.def.billboard == ParticleBillboard::Xz
+        || matches!(
+            g.def.billboard,
+            ParticleBillboard::Xz | ParticleBillboard::Xyz
+        )
         || g.def.mesh_kind == ParticleMeshKind::WeightedMesh
     {
         draw.order_scale_z
@@ -11970,6 +11973,52 @@ mod tests {
         for p in &positions {
             let depth = (*p - centre).dot(forward);
             assert!(depth.abs() < 1e-4, "the ring plane faces the eye: {depth}");
+        }
+    }
+
+    // Bind's target ring (stop/mbs0, ROM/12/3.DAT) is a screen billboard of a 12-bar mesh whose
+    // bars run 4.0 long on mesh Z. The reference scales all three axes, so the 0.11 depth scale
+    // makes each bar about 0.44 yalm long instead of the full 4.0.
+    #[test]
+    fn real_dat_bind_ring_bars_scale_with_the_depth_axis() {
+        const BIND_FILE_ID: u32 = 3058;
+        const DIR: [u8; 4] = *b"stop";
+        let Some(bytes) = zone_bytes(BIND_FILE_ID) else {
+            return;
+        };
+        let assets = crate::scheduler_runtime::parse_action_bytes(&bytes).1;
+        let Some(def) = assets.particle_defs_by_dir.get(&(DIR, *b"mbs0")).copied() else {
+            eprintln!("skipping: this install has no stop/mbs0");
+            return;
+        };
+        let d3m = assets
+            .d3ms_by_dir
+            .get(&(DIR, def.mesh_id))
+            .expect("the bar mesh ships beside its generator");
+        let mut g = live_scheduled(def, def.max_life_frames, &assets);
+        g.tracks = GeneratorTracks::resolve(&def, DIR, &assets, None);
+        g.template = sprite_template(d3m).expect("bar mesh");
+        emit(&mut g, def.max_life_frames);
+        let clock = ParticleSimulator::default().clock;
+        advance(&mut g, def.max_life_frames * 0.5);
+        let mut p = g.particles[0].clone();
+        p.age_frames = def.max_life_frames * 0.5;
+        let z = depth_scale(&g, false, &particle_draw(&g, &p, &clock));
+        assert!((z - def.init_scale[2]).abs() < 1e-4, "depth scale {z}");
+        let cam = view(Quat::from_rotation_y(1.1) * Quat::from_rotation_x(-0.35));
+        let mut mesh = empty_mesh();
+        rebuild_mesh(&g, cam, &clock, &mut mesh);
+        let positions: Vec<Vec3> = mesh
+            .attribute(Mesh::ATTRIBUTE_POSITION)
+            .and_then(|v| v.as_float3())
+            .expect("positions")
+            .iter()
+            .map(|p| Vec3::from_array(*p))
+            .collect();
+        assert_eq!(positions.len(), 12 * 6, "twelve bar quads");
+        for bar in positions.chunks(6) {
+            let len = bar[0].distance(bar[2]);
+            assert!((0.3..0.6).contains(&len), "bar length {len}");
         }
     }
 
