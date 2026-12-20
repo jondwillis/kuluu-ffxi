@@ -64,6 +64,16 @@ impl SendCadence {
             .is_none_or(|last| now + TICK_SLACK >= last + self.interval)
     }
 
+    /// Takes the items held for the periodic send when it is due. An item
+    /// requested between sends waits 0 to one interval for it.
+    pub(super) fn take_held<T>(&self, held: &mut Vec<T>, now: Instant) -> Vec<T> {
+        if self.due(now) {
+            std::mem::take(held)
+        } else {
+            Vec::new()
+        }
+    }
+
     /// Records a sent datagram. `unacked` counts the sent datagrams that the
     /// server has not acknowledged, this one included.
     pub(super) fn sent(&mut self, now: Instant, unacked: usize) {
@@ -132,5 +142,34 @@ mod tests {
         cadence.sent(start, 0);
         cadence.sent(start, 0);
         assert_eq!(cadence.interval(), SEND_BASE_INTERVAL);
+    }
+
+    #[test]
+    fn held_chat_leaves_on_the_next_periodic_send() {
+        let start = Instant::now();
+        let mut cadence = SendCadence::default();
+        cadence.sent(start, 1);
+        // Ticks run on a 100 ms grid. A request at any offset leaves at the
+        // first tick that finds the send due: a delay of 0 to one interval.
+        for request in [0u64, 50, 150, 399] {
+            let mut held = vec!["!cs"];
+            let mut tick = 0;
+            let released = loop {
+                let now = start + ms(tick);
+                if tick >= request {
+                    let out = cadence.take_held(&mut held, now);
+                    if !out.is_empty() {
+                        break tick;
+                    }
+                }
+                tick += 100;
+            };
+            assert!(released >= request, "request {request}");
+            assert!(released - request <= 400, "request {request}");
+            assert_eq!(released, 400, "request {request}");
+        }
+        let mut held = vec!["!cs"];
+        assert!(cadence.take_held(&mut held, start + ms(100)).is_empty());
+        assert_eq!(held.len(), 1);
     }
 }

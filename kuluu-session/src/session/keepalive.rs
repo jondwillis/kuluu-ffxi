@@ -90,6 +90,8 @@ struct Keepalive<'a> {
     last_keepalive_pos: Vec3,
     last_move_emission: Option<std::time::Instant>,
     send_cadence: send_cadence::SendCadence,
+    /// Chat lines (kind, text) that wait for the next periodic send.
+    queued_chat: Vec<(u8, String)>,
     trailing_own_request: trailing_request::TrailingOwnRequest,
     last_emitted_pos: Vec3,
     cursor_target_index: u16,
@@ -375,6 +377,7 @@ impl<'a> Keepalive<'a> {
             last_keepalive_pos,
             last_move_emission,
             send_cadence,
+            queued_chat: Vec::new(),
             trailing_own_request,
             last_emitted_pos,
             cursor_target_index,
@@ -695,6 +698,7 @@ impl<'a> Keepalive<'a> {
         self.tick_event_end(&mut payload, release);
         let key_item_updates = self.tick_position(&mut payload);
         self.tick_trailing_own_request(&mut payload);
+        self.tick_queued_chat(&mut payload);
         self.send_tick_payload(payload, resrdy_in_payload, key_item_updates)
             .await;
         Ok(Flow::Next)
@@ -999,6 +1003,31 @@ impl<'a> Keepalive<'a> {
         {
             tracing::debug!(index = own, "trailing player actor request");
             payload.extend(build_subpacket_actor_request(self.sub_seq, own));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+        }
+    }
+
+    /// Adds queued chat to the periodic datagram. The reference holds an
+    /// outgoing chat packet until its next periodic send, 0 to 0.41 s after
+    /// the request. A participant load replaces the periodic datagram, so
+    /// chat waits for the load to end.
+    fn tick_queued_chat(&mut self, payload: &mut Vec<u8>) {
+        if self.queued_chat.is_empty() || self.event_actor_load.is_some() {
+            return;
+        }
+        let due = self
+            .send_cadence
+            .take_held(&mut self.queued_chat, std::time::Instant::now());
+        for (kind, text) in due {
+            let packet = build_subpacket_chat(self.sub_seq, kind, &text);
+            tracing::info!(
+                kind,
+                len = text.len(),
+                self.sub_seq,
+                payload_bytes = packet.len(),
+                "chat send (0x0B5)"
+            );
+            payload.extend(packet);
             self.sub_seq = self.sub_seq.wrapping_add(1);
         }
     }
