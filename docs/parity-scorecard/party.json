@@ -4,11 +4,11 @@
    "family": "party",
    "scenario": "Level Sync restriction and wear-off line colors",
    "status": "different",
-   "bead": "kuluu-next-iaz9",
+   "bead": "kuluu-next-0x8c.19",
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/wr01.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Same text; reference draws the restriction lines yellow and the wear-off line white, Kuluu the reverse. The deactivation warning remains yellow in both."
+   "reason": "Same text; reference draws the restriction lines yellow and the wear-off line white, Kuluu the reverse. The deactivation warning remains yellow in both. Re-trial 2026-12-20: not reproduced live. The shared server has no !setplayerlevel and no addStatusEffectEx, and the Level Sync lines are not in the session log-mode table (battle_log_mode.rs maps only 314, 107, 477, 371); the live leg needs a party Level Sync."
   },
   {
    "family": "party",

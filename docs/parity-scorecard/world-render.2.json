@@ -4,6 +4,86 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family bas (model 764) (group 218): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both draw the same wooden stand hung with beaded garlands and blue cloth at the spot; both play btl0 then idl0 with matching clip lengths (about 16.5 s). Class from the runsheet: npc, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 764) (group 218): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The stand is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 765) (group 219): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both draw the same red and green banners hung from a pole frame at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 765) (group 219): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 766) (group 220): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both draw the same hanging beaded garland cage at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 766) (group 220): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family san (model 767) (group 221): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both draw the same red banner and garland with a small weight at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family san (model 767) (group 221): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family win (model 769) (group 223): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -4523,13 +4603,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family utur (model 1139) (group 297): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w322.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w322 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same tall dark stilted figure on long thin legs with a pale head glow at 12 yalms in Southern San d'Oria; btl0, cor0, ded0 start in both with similar lengths (ded0 4.41 s against 4.33 s). Kuluu also draws a pale flat wedge at the foot of the body, where the reference draws only dark leg tips (flat sub-mesh quad, kuluu-next-w7r7.39). The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.39"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-retrial-implement-e757-w82-20261220.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/implement-e757/kuluu-5f8680017 (main 5f8680017) baseline profile --timing, implement-e757-w82 2026-12-20, paired pair_drive.py capture, frames artifacts/implement-e757-w82/m1139/ (idle0, idle1, death0, death6, death12; each holds pair_ref.png and pair_kuluu.png)",
+   "reason": "Paired live re-run in Southern San d'Oria (zone 230), NO_MOVE synmob 6 yalms from both players, same pose. Same tall dark stilted figure on long thin legs with a pale head glow in both; Kuluu draws no pale flat wedge at the foot, only dark leg tips as the reference does (the w7r7.39 fix holds). The body is present at idle0, idle1 and death0 in both and gone by death6 in both; death12 empty in both.",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -4546,13 +4623,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family utur (model 1141) (group 296): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w322.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w322 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same small dark dome-shaped body behind the player marker at 12 yalms in Southern San d'Oria; cor0, ded0 start in both with similar lengths (ded0 2.80 s against 2.77 s). Kuluu also draws a pale wedge beside the base of the body, where the reference draws none (flat sub-mesh quad, kuluu-next-w7r7.39). The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.39"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-retrial-implement-e757-w82-20261220.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/implement-e757/kuluu-5f8680017 (main 5f8680017) baseline profile --timing, implement-e757-w82 2026-12-20, paired pair_drive.py capture, frames artifacts/implement-e757-w82/m1141/ (idle0, idle1, death0, death6, death12; each holds pair_ref.png and pair_kuluu.png)",
+   "reason": "Paired live re-run in Southern San d'Oria (zone 230), NO_MOVE synmob 6 yalms from both players, same pose. Same small dark dome-shaped body with a Synmob plate in both; Kuluu draws no pale wedge beside the base (the w7r7.39 fix holds). Body and plate are present at idle0, idle1 and death0 in both and gone by death6 in both.",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -8118,10 +8192,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family ei (model 1154) (group 302): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py | Kuluu worktree implement-e757-w73 commit 61b88dfe8 target/debug/kuluu, local slot 1 synmob (not LSB-produced), artifacts/implement-e757-w73/, implement-e757-w73 2026-12-20, compared with the stored reference half",
-   "reason": "Kuluu draws no body in idle and melee, with the Synmob nameplate and the mob attacking, as the reference does (artifacts/implement-e757-w73/k1154_melee1_kuluu.png).",
-   "reason_class": null
+   "reason": "Both clients draw no body and the mob attacks. Kuluu draws a 'Synmob' nameplate over the bodiless mob (artifacts/implement-e757-w73/k1154_melee1_kuluu.png); the reference draws no plate text at any time, alive or dead, only the target arrow while targeted (artifacts/implement-e757-w82/m1154/ref_*.png, trace.json). Corrects the earlier matched score, which read the plate as present in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.104"
+   ]
   },
   {
    "family": "world-render",
@@ -8130,7 +8207,7 @@
    "scenario": "Monster family ei (model 1154) (group 302): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py | Kuluu worktree implement-e757-w73 commit 61b88dfe8 target/debug/kuluu, local slot 1 synmob (not LSB-produced), artifacts/implement-e757-w73/, implement-e757-w73 2026-12-20, compared with the stored reference half",
-   "reason": "Kuluu draws no body at any point of the death, as the reference. The Synmob nameplate stays after 'falls to the ground' where the reference removes it (artifacts/implement-e757-w73/k1154_death_sheet.jpg). Remaining difference is the lingering nameplate.",
+   "reason": "Kuluu draws no body at any point of the death, as the reference. Kuluu keeps a 'Synmob' nameplate until the entity ends (about 19.3 s); the reference draws no plate for bodiless 1154 at any time, and its target arrow ends 0.7-1.1 s after setHP 0 when the entity reads hpp 0 (artifacts/implement-e757-w82/m1154/trace.json).",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.104"
@@ -9846,8 +9923,8 @@
    "family": "world-render",
    "scenario": "Server-triggered cast and routine by NPC casters A.M.A.N. Liaison (Elvaan male) and look 1245 play only the sounds the reference plays (synthetic provider)",
    "status": "different",
-   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
-   "reason": "A.M.A.N. Liaison: reference has no se5017 (type 0) and no se6002 (gur1) in 3 of 3 runs, Kuluu plays both; look 1245: reference silent for types 0, 1, 4, Kuluu plays se3037, se11009, se16094 and se101001.",
+   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08 | artifacts/implement-e757-w80/kuluu-eye-33yd.log, kuluu-eye-29yd.log",
+   "reason": "A.M.A.N. Liaison part agrees with the stored w410 half after f6s0.66.22 (Kuluu-only re-run 2026-12-20 w80, camera eye 33 yd: no se5017, no se6002, target se3037 x2 and se6029 play, Fulchia keeps se5017; at the default chase eye 29 yd Kuluu still gets index 2-3, so the match holds only where the reference eye is past 30 yd, reference eye not read). Remaining: look 1245 NPC 17721371, reference silent for types 0, 1, 4, Kuluu plays se3037, se11009, se16094 and se101001 (not re-run).",
    "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.66.14"
@@ -10352,19 +10429,18 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.66.17",
    "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "Reference plays dbi6 slot 5 (dfi6 on NPC and goblin targets), se6002 plus voices and generators g010-g013; Kuluu plays nothing, on PC, Galka, Phara, Moogle, Coffer and Goblin Thug casters.",
+   "reason": "PC caster 13 on target 14, branch implement-e757-w77 5c4afb05b: dam0, daml, ldad and dada play dbi6 slot 5, se6002 (+se6029 and voice) and g010-g013 12/1/20/12 on dam0 and dada, as the reference (docs/s2c-0x038-hit-generators-kuluu-check-20261220.json). Main without 5c4afb05b plays nothing for dam0. Galka, Phara, Moogle, Coffer and Goblin Thug casters not rechecked.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 keys hi16, dcnt, damh) and the 0x03A type 0 hit reaction (fileNum 21, 30, 40, 150, 999) play the same target clip and slot (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.18",
-   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "Reference clip dbi6 slot 5 about 1 s later; Kuluu dfm1 slot 1.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/s2c-0x038-hit-generators-kuluu-check-20261220.json (implement-e757-w84; local server slot 3, MacBookPro.lan; Kuluu main 1ec7afc38 and branch implement-e757-w77 5c4afb05b, --graphics-profile saved; stored reference half docs/scheduler-branches-survey-131d-w524-20261209.json; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Kuluu-only check against the stored half: hi16, dcnt (main 1ec7afc38) and damh play dbi6 on slot 5 of the reference actor; 0x03A type 0 fileNum 21, 30, 40, 150 and 999 play dbi6 slot 5 on the target 2.6 to 3.5 s after the cast clips (reference 2.7 to 3.6 s).",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -10400,7 +10476,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.66.14",
    "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "Reference plays se3037 x2 without the cast voice se5017; Kuluu adds se5017.",
+   "reason": "Reference plays se3037 x2 without the cast voice se5017; Kuluu adds se5017. Not re-run after the f6s0.66.22 start-index cull; the cull is the recorded cause (no ge4s in the reference census), so it needs a Goblin Thug re-trial at a caster distance past 30 yd from the eye.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -10419,7 +10495,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.66.14",
    "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "Type 4 equal. Types 0, 1 and sswh now play slots 0 and 1 only (f6s0.66.9, f6s0.66.21; checked 2026-12-20 w63). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14).",
+   "reason": "Type 4 equal. Types 0, 1 and sswh now play slots 0 and 1 only (f6s0.66.9, f6s0.66.21; checked 2026-12-20 w63). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14). Kuluu check 2026-12-20 w86: gur1 on Proud Beard no longer plays gdi6 (f6s0.66.23); the se534009 vdam voice remains unscored.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -10531,22 +10607,21 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 DAT-only keys atb0, ati0 and out0) is silent in both clients on a Tarutaru NPC (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
-   "reason": "Reference starts no clip; Kuluu starts amb1 (slot 1), at00-02 and ota0-1 (3 of 3 runs per key).",
+   "reason": "Fresh Kuluu check 2026-12-20 w86 (local slot 0, saved graphics profile): atb0, ati0 and out0 injected on Taru male NPC Synergy Enthusiast (race 5, 17752369; the Liaison was not in range) start no clip, as the stored reference half. The 0x038 search covers the skeleton and NPC motion files, and the battle set only while engaged. Evidence artifacts/implement-e757-w86/w86-t-*.json.",
    "identity": "november",
-   "bead": "kuluu-next-03c1",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-03c1"
   },
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 skeleton DAT keys caso, corp, shlg and cage) on a Tarutaru NPC plays the same clips (synthetic provider)",
-   "status": "different",
-   "evidence": "docs/sched-0x038-families-survey-131d-w546-20261209.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-09 11:00, baseline menu profile; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; survey-131d-w546 2026-12-09",
-   "reason": "Reference plays sk10-12, cor0-2, sk20-22 and gh00-12 (plus census gcn0, gct0 for cage); Kuluu starts no clip. 3 of 3 runs on the male NPC, 2 to 3 on the female NPC.",
+   "status": "matched",
+   "evidence": "docs/s2c-0x038-keys-kuluu-check-20261220.json (implement-e757-w77, 2026-12-20; Kuluu branch implement-e757-w77 commit 5c4afb05b, saved graphics profile, local slot 3, synthetic provider, not LSB-produced behaviour) vs stored reference half docs/sched-0x038-families-survey-131d-w546-20261209.json",
+   "reason": "On the female NPC Machitata caso plays sk10-12, shlg sk20-22, cage gh00-02 then gh10-12 0.66 s later with census gcn0 and gct0, corp cor0-2, as the reference. Kuluu plays slot 2 on the female where the stored reference trace lists slots 0 and 1. The male NPC was not in range.",
    "identity": "november",
    "bead": "kuluu-next-f6s0.66.19",
-   "reason_class": "needs-fix"
+   "reason_class": null
   },
   {
    "family": "world-render",

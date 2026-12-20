@@ -2637,6 +2637,22 @@ fn actor_render_routines<'a>(
         .map(|actor| actor.routines())
 }
 
+/// The routines an s2c 0x038 key searches on the actor: its skeleton and motion files, plus the battle
+/// files while engaged.
+#[cfg(not(target_arch = "wasm32"))]
+fn actor_server_routines<'a>(
+    entity: Entity,
+    q_children: &'a Query<&Children>,
+    q_render: &'a Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+) -> Option<&'a HashMap<ffxi_dat::datid::DatId, Scheduler>> {
+    q_children
+        .get(entity)
+        .ok()?
+        .iter()
+        .find_map(|child| q_render.get(child).ok())
+        .map(|actor| actor.server_routines())
+}
+
 /// The server id a cutscene cue's actor operand names: the local player resolves
 /// against the entity table's self id (None until it is known), everything else
 /// is already a literal.

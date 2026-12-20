@@ -1195,7 +1195,7 @@ impl EventVm {
     pub(crate) fn resolve_member_lookup(&self, lookup: ActorLookup) -> ActorLookup {
         MemberSelector::from_lookup(lookup.0)
             .and_then(|selector| self.member_actor(selector))
-            .map_or(lookup, ActorLookup)
+            .map_or(lookup, ActorLookup::member)
     }
 
     /// A member resolves only while the entity table holds its full identity at

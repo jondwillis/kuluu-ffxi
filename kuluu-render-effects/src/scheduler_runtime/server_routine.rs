@@ -24,9 +24,12 @@ impl Plugin for ServerActorRoutinePlugin {
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             Update,
-            dispatch_server_actor_routines
-                .after(dispatch_level_up)
-                .before(dispatch_cutscene_motion),
+            (
+                dispatch_server_actor_routines
+                    .after(dispatch_level_up)
+                    .before(dispatch_cutscene_motion),
+                dispatch_equipment_motion_stages.after(dispatch_target_routine_stages),
+            ),
         );
         #[cfg(target_arch = "wasm32")]
         let _ = app;
@@ -246,7 +249,7 @@ pub fn dispatch_server_actor_routines(
         else {
             continue;
         };
-        let actor_routines = actor_render_routines(actor_entity, &q_children, &q_render);
+        let actor_routines = actor_server_routines(actor_entity, &q_children, &q_render);
         let global_routines = global.as_ref().map_or(&[][..], |g| &g.schedulers[..]);
         let source = server_routine_source(zone_dat, actor_routines, global_routines, &key, || {
             cache
@@ -263,7 +266,7 @@ pub fn dispatch_server_actor_routines(
                 if let Some(g) = global.as_ref() {
                     lookup = lookup.with_dat(&g.schedulers);
                 }
-                let Some(active) = ActiveScheduler::from_routine(&lookup, &key) else {
+                let Some(active) = ActiveScheduler::without_action_request(&lookup, &key) else {
                     continue;
                 };
                 if queue_active_scheduler(
@@ -302,6 +305,60 @@ pub fn dispatch_server_actor_routines(
         }
     }
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// Starts the `lc??` or `ls??` routine an equipment-motion stage (0x76 charge, 0x77 release)
+/// names, on the same actor and target. The name comes from the stage mode and the actor's
+/// ranged Info byte (docs/ranged-attack-motion-observations.json). The Tarutaru skeleton keys
+/// `caso` (mode 1), `cage` (mode 2) and `shlg` (mode 0) reach `lc00`, `lc10` and `ls00` on an
+/// NPC whose byte is 0, and the reference plays their clips
+/// (docs/sched-0x038-families-survey-131d-w546-20261209.json). Only routines with no action
+/// request run here: the ranged and song actions play these stages through the pose selector.
+pub fn dispatch_equipment_motion_stages(
+    mut events: MessageReader<SchedulerStageEvent>,
+    q_children: Query<&Children>,
+    q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    mut q_active: Query<&mut ActiveSchedulers>,
+    mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
+    global: Option<Res<GlobalEffectDir>>,
+    mut commands: Commands,
+) {
+    use ffxi_dat::scheduler::{EQUIPMENT_CHARGE_OPCODE, EQUIPMENT_RELEASE_OPCODE};
+    for ev in events.read() {
+        let stage = &ev.stage.stage;
+        if !matches!(
+            stage.raw_type,
+            EQUIPMENT_CHARGE_OPCODE | EQUIPMENT_RELEASE_OPCODE
+        ) || !q_active
+            .get(ev.actor)
+            .is_ok_and(|s| s.routine_without_action_request(ev.identity.routine_instance))
+        {
+            continue;
+        }
+        let Some(name) = q_children
+            .get(ev.actor)
+            .ok()
+            .and_then(|children| children.iter().find_map(|child| q_render.get(child).ok()))
+            .and_then(|actor| {
+                actor.equipment_motion_routine(stage.raw_type, u32::from_le_bytes(stage.id))
+            })
+        else {
+            continue;
+        };
+        run_routine_on(
+            ev.actor,
+            &name.0,
+            ev.target,
+            &q_children,
+            &q_render,
+            &mut q_active,
+            &mut pending_inserts,
+            global.as_deref(),
+            &mut commands,
+        );
+    }
+    flush_active_scheduler_inserts(&mut pending_inserts, &mut q_active, &mut commands);
 }
 
 #[cfg(all(test, not(target_arch = "wasm32")))]

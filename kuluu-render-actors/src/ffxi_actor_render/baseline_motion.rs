@@ -224,6 +224,7 @@ impl FfxiRenderActor {
     /// See docs/melee-reaction-motion-20261217.json.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn request_reaction(&mut self, rear: bool, guard: bool, loops: u16, duration: f32) -> bool {
+        let battle_open = !(self.server_search.npc_default_motion && !self.weapons_drawn());
         let Some(prepared) = self.prepared_motion.as_mut() else {
             return false;
         };
@@ -244,9 +245,13 @@ impl FfxiRenderActor {
         let state = &mut self.baseline_motion;
         ResourceSet::refresh(&mut state.own, &self.animations);
         ResourceSet::refresh(&mut state.battle, &self.battle_clips);
-        let directories = [&state.battle, &state.own].map(|set| MotionDirectory {
-            resources: set.as_ref().map_or(&[][..], |set| &set.resources[..]),
-        });
+        let directories =
+            [(&state.battle, battle_open), (&state.own, true)].map(|(set, open)| MotionDirectory {
+                resources: set
+                    .as_ref()
+                    .filter(|_| open)
+                    .map_or(&[][..], |set| &set.resources[..]),
+            });
         let sources = NamedMotionSources {
             primary: None,
             locals: &[],

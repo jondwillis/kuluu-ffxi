@@ -354,3 +354,78 @@ fn installed_1154_spawns_with_slot_3_hidden() {
     routine.fold_visibility_state_at(u32::MAX, false, 1.0, &mut state);
     assert_eq!(state[3], Some(true), "{state:?}");
 }
+
+// The installed `dada` -> `dam0` shape: a 0x03 call into a switch on hit field 0x28 that sends
+// a hit (0) to `damg` on the target and a miss (1) to `sway`.
+fn hit_switch_routines() -> Vec<Scheduler> {
+    vec![
+        RoutineBytes::new().named(0x03, b"dam0").parse(b"dada"),
+        RoutineBytes::new()
+            .record(0x69, 0, &[])
+            .if_equal(HIT_RESOLUTION_FIELD, 0)
+            .named(0x09, b"damg")
+            .close()
+            .else_open()
+            .if_equal(HIT_RESOLUTION_FIELD, 1)
+            .named(0x09, b"sway")
+            .close()
+            .close()
+            .close()
+            .parse(b"dam0"),
+    ]
+}
+
+const HIT_RESOLUTION_FIELD: u32 = 0x28;
+
+fn decide_with_reader(routine: &mut ActiveScheduler) {
+    let reader = routine.condition_reader();
+    let last = routine.stages.last().map_or(0, |stage| stage.frame);
+    routine.branches.decide_with(last, |test| {
+        reader
+            .condition_field(NO_HISTORY, test.field)
+            .map(|value| test.matches(value))
+    });
+}
+
+#[test]
+fn a_routine_without_an_action_request_reads_hit_fields_as_zero() {
+    let schedulers = hit_switch_routines();
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let mut server =
+        ActiveScheduler::without_action_request(&lookup, b"dada").expect("dada flattens");
+    decide_with_reader(&mut server);
+    assert!(!server.branches.pending(), "every branch is decided");
+    assert_eq!(
+        admitted(&server),
+        vec![(StageKind::SubRoutineOnTarget, *b"damg")],
+        "the hit arm runs"
+    );
+
+    // Under an action request the switch waits for the hit result, so the call stays a marker
+    // and no arm runs from this timeline.
+    let mut requested = ActiveScheduler::from_routine(&lookup, b"dada").expect("dada flattens");
+    decide_with_reader(&mut requested);
+    assert_eq!(
+        admitted(&requested),
+        vec![(StageKind::SubRoutine, *b"dam0")]
+    );
+}
+
+#[test]
+fn a_missing_action_request_leaves_the_caster_fields_to_the_caster() {
+    let server = ConditionReader {
+        no_action_request: true,
+    };
+    assert_eq!(
+        server.condition_field(NO_HISTORY, HIT_RESOLUTION_FIELD),
+        Some(0)
+    );
+    assert_eq!(
+        server.condition_field(NO_HISTORY, MODEL_FIELD_PREVIOUS_MODE),
+        Some(MODEL_NO_PREVIOUS_MODE)
+    );
+    assert_eq!(
+        ConditionReader::default().condition_field(NO_HISTORY, HIT_RESOLUTION_FIELD),
+        None
+    );
+}
