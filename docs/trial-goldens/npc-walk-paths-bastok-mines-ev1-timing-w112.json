@@ -1,0 +1,229 @@
+{
+ "name": "npc-walk-paths-bastok-mines-ev1-timing-w112",
+ "bead": "kuluu-next-f6s0.18.11.8.2.1",
+ "scenario": "Bastok Mines (234), both idle, GM line '!exec player:startEvent(1)'; reference first, Kuluu 2.7 s later; local LSB slot 2; Kuluu build dd59d23ef (adaptive send cadence); actor_pos sampled at about 4 Hz per side",
+ "measure": "seconds from each side's own command; walk = samples with planar speed under 8 yalm/s; positions drawn, height up",
+ "tolerance": {
+  "walk_start_s": 12.6,
+  "path_dev_yalm": 2.5,
+  "end_position_yalm": 0.5
+ },
+ "actors": {
+  "6": {
+   "name": "idx6",
+   "ref": {
+    "walk_start_s": 32.7,
+    "walk_end_s": 55.6,
+    "path_yalm": 29.5,
+    "end": [
+     -1.65,
+     -116.42,
+     1.0
+    ]
+   },
+   "kuluu": {
+    "walk_start_s": 32.1,
+    "walk_end_s": 55.2,
+    "path_yalm": 29.5,
+    "end": [
+     -1.65,
+     -116.42,
+     1.0
+    ]
+   }
+  },
+  "8": {
+   "name": "idx8",
+   "ref": {
+    "walk_start_s": 47.1,
+    "walk_end_s": 73.9,
+    "path_yalm": 34.4,
+    "end": [
+     -105.94,
+     -20.54,
+     0.0
+    ]
+   },
+   "kuluu": {
+    "walk_start_s": 46.2,
+    "walk_end_s": 72.7,
+    "path_yalm": 34.4,
+    "end": [
+     -105.94,
+     -20.54,
+     0.0
+    ]
+   }
+  },
+  "9": {
+   "name": "Wyvern Tail",
+   "ref": {
+    "walk_start_s": 46.6,
+    "walk_end_s": 74.4,
+    "path_yalm": 35.8,
+    "end": [
+     -43.25,
+     -4.38,
+     0.0
+    ]
+   },
+   "kuluu": {
+    "walk_start_s": 45.7,
+    "walk_end_s": 73.7,
+    "path_yalm": 35.8,
+    "end": [
+     -43.25,
+     -4.38,
+     0.0
+    ]
+   }
+  },
+  "11": {
+   "name": "idx11",
+   "ref": {
+    "walk_start_s": 9.9,
+    "walk_end_s": 40.0,
+    "path_yalm": 38.8,
+    "end": [
+     -28.71,
+     -120.0,
+     1.0
+    ]
+   },
+   "kuluu": {
+    "walk_start_s": 9.5,
+    "walk_end_s": 40.1,
+    "path_yalm": 39.2,
+    "end": [
+     -28.71,
+     -120.0,
+     1.0
+    ]
+   }
+  },
+  "12": {
+   "name": "idx12",
+   "ref": {
+    "walk_start_s": 50.0,
+    "walk_end_s": 76.6,
+    "path_yalm": 33.4,
+    "end": [
+     -194.81,
+     -22.67,
+     8.49
+    ]
+   },
+   "kuluu": {
+    "walk_start_s": 49.3,
+    "walk_end_s": 75.6,
+    "path_yalm": 33.6,
+    "end": [
+     -194.81,
+     -22.67,
+     8.49
+    ]
+   }
+  },
+  "13": {
+   "name": "idx13",
+   "ref": {
+    "walk_start_s": 47.9,
+    "walk_end_s": 106.1,
+    "path_yalm": 73.6,
+    "end": [
+     -186.32,
+     -16.9,
+     8.68
+    ]
+   },
+   "kuluu": {
+    "walk_start_s": 47.3,
+    "walk_end_s": 104.8,
+    "path_yalm": 73.8,
+    "end": [
+     -186.32,
+     -16.9,
+     8.68
+    ]
+   }
+  },
+  "18": {
+   "name": "Amar",
+   "ref": {
+    "walk_start_s": 9.9,
+    "walk_end_s": 42.9,
+    "path_yalm": 42.2,
+    "end": [
+     -35.76,
+     -82.0,
+     0.0
+    ]
+   },
+   "kuluu": {
+    "walk_start_s": 9.5,
+    "walk_end_s": 42.4,
+    "path_yalm": 42.6,
+    "end": [
+     -35.76,
+     -82.0,
+     0.0
+    ]
+   }
+  },
+  "19": {
+   "name": "idx19",
+   "ref": {
+    "walk_start_s": 19.7,
+    "walk_end_s": 41.1,
+    "path_yalm": 27.4,
+    "end": [
+     -8.35,
+     -51.23,
+     3.0
+    ]
+   },
+   "kuluu": {
+    "walk_start_s": 19.5,
+    "walk_end_s": 41.1,
+    "path_yalm": 27.4,
+    "end": [
+     -8.35,
+     -51.23,
+     3.0
+    ]
+   }
+  },
+  "22": {
+   "name": "Detzo",
+   "ref": {
+    "walk_start_s": 46.6,
+    "walk_end_s": 51.2,
+    "path_yalm": 21.0,
+    "end": [
+     -68.09,
+     10.38,
+     0.0
+    ]
+   },
+   "kuluu": {
+    "walk_start_s": 45.7,
+    "walk_end_s": 50.6,
+    "path_yalm": 24.5,
+    "end": [
+     -68.09,
+     10.38,
+     0.0
+    ]
+   }
+  }
+ },
+ "result": {
+  "player_path_max_dev_yalm": 0.78,
+  "walker_max_dev_yalm": 2.02,
+  "kuluu_max_step_speed_yalm_s": "1.5 (Detzo 5.3, loop actor 4.8); no teleport",
+  "placement_s": {
+   "ref": 9.5,
+   "kuluu": 9.3
+  }
+ }
+}
