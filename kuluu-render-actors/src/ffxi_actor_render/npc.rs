@@ -168,7 +168,11 @@ fn select_base(routine: &Scheduler) -> Result<u16, NpcInitError> {
                 if timed.frame != 0 || stage.delay_frames != 1 || stage.duration_frames != 0 {
                     return Err(NpcInitError::UnsupportedTiming);
                 }
-                let model = u32::from_le_bytes(stage.id) as u16;
+                // The parser carries a 0x98 value as a look payload, not as a DatId.
+                let model = match stage.look {
+                    Some(ffxi_dat::scheduler::LookStage::Slot { model_id, .. }) => model_id,
+                    _ => 0,
+                };
                 selection = Some(model);
             }
             opcode => return Err(NpcInitError::UnsupportedStage(opcode)),
