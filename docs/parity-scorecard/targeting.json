@@ -761,8 +761,7 @@
    "scenario": "Nameplate text by distance and occlusion: funguar 2775 alive and at hp 0, model 1154 at hp 0, and town NPCs at 4 to 15 yd in open ground; mob behind a cave wall",
    "status": "matched",
    "evidence": "artifacts/implement-e757-r101/A2775_alive_sheet1.png, A2775_alive_sheet2.png, A2775_dead_sheet1.png, A2775_dead_sheet2.png, A2775_dead15_sheet.png, C1154_sheet.png, B2775_wall3_sheet.png, B2775_walldead_sheet.png | zone 230 player -120,1,-37.2 heading 0, mob on a 25 degree bearing; zone 270 player -180.5,30,-318.5, mob -171,30,-323 behind the rock face | MacBookPro.lan local slot 4 (synthetic provider synmob, not LSB-produced behaviour), ref baseline pin via run-reference.py, Kuluu build/implement-e757/kuluu-1d9618828/kuluu (main 1d9618828, includes a75296dc4) saved profile, menu baseline, implement-e757-r101 2026-12-20",
-   "reason": "Both clients draw plate text for an alive or dead funguar at 4, 6, 8, 10, 12 and 15 yd, for dead 1154 at 6 and 10 yd, and for town NPC names at about 25 yd; no distance cutoff in either. Both hide the text of a mob behind the cave wall, alive and dead, and keep its target arrow while targeted. Text size shrinks with distance in both; Kuluu keeps a 0.45 size floor (within tolerance at 15 yd). Arrow shape is scored in the overhead target arrow row.",
-   "needs": []
+   "reason": "Both clients draw plate text for an alive or dead funguar at 4, 6, 8, 10, 12 and 15 yd, for dead 1154 at 6 and 10 yd, and for town NPC names at about 25 yd; no distance cutoff in either. Both hide the text of a mob behind the cave wall, alive and dead, and keep its target arrow while targeted. Text size shrinks with distance in both; Kuluu keeps a 0.45 size floor (within tolerance at 15 yd). Arrow shape is scored in the overhead target arrow row."
   }
  ]
 }
