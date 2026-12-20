@@ -2379,10 +2379,20 @@ fn resolve_actor(lookup: ActorLookup, event_entity: u32) -> CutsceneActor {
     if lookup.is_local_player() {
         return CutsceneActor::LocalPlayer;
     }
+    // A member selector that reaches here missed the group roster or the entity table.
+    // It names no actor, so it must not fall back to the owner.
+    if lookup.is_member_selector() {
+        return CutsceneActor::Entity {
+            server_id: NO_ACTOR_SERVER_ID,
+        };
+    }
     CutsceneActor::Entity {
         server_id: lookup.server_id().unwrap_or(event_entity),
     }
 }
+
+/// Server id of the actor that a missed member selector names. No entity has it.
+const NO_ACTOR_SERVER_ID: u32 = 0;
 
 /// First block actor of the alias range. Ids from here up name the player or
 /// a party-style lookup, never a zone entity.
@@ -9741,6 +9751,26 @@ pub(crate) mod tests {
             };
             assert_eq!(label, expected);
         }
+    }
+
+    /// A member selector that missed the roster names no actor; it never becomes the owner.
+    #[test]
+    fn a_missed_member_selector_resolves_to_no_actor_not_the_owner() {
+        const OWNER: u32 = 0x0100_0001;
+        for selector in [0x7FFF_FFC1, 0x7FFF_FFD1, 0x7FFF_FFF1, 0x7FFF_FFF5] {
+            assert_eq!(
+                resolve_actor(ActorLookup(selector), OWNER),
+                CutsceneActor::Entity {
+                    server_id: NO_ACTOR_SERVER_ID
+                }
+            );
+        }
+        assert_eq!(
+            resolve_actor(ActorLookup(0x0100_0005), OWNER),
+            CutsceneActor::Entity {
+                server_id: 0x0100_0005
+            }
+        );
     }
 
     /// 0x20 carries no actor: the flag write crosses the boundary as-is.

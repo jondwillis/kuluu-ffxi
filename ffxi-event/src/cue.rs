@@ -59,6 +59,11 @@ impl ActorLookup {
             || (!LOOKUP_RESERVED.contains(&self.0) && self.0 & LOOKUP_SERVER_ID_MASK == 0)
     }
 
+    /// True for the party and alliance member selectors, which resolve through the group roster.
+    pub fn is_member_selector(self) -> bool {
+        crate::vm::scene::MemberSelector::from_lookup(self.0).is_some()
+    }
+
     /// The literal entity server id this lookup names, if it is one.
     pub fn server_id(self) -> Option<u32> {
         (!LOOKUP_RESERVED.contains(&self.0) && self.0 & LOOKUP_SERVER_ID_MASK != 0)
@@ -659,13 +664,17 @@ pub enum EventCue {
 
 impl EventCue {
     pub(crate) fn resolve_event_actor(self, actor: ActorLookup) -> Self {
-        let resolve = |target: ActorLookup| {
+        self.map_actors(|target| {
             if target.is_event_entity() {
                 actor
             } else {
                 target
             }
-        };
+        })
+    }
+
+    /// Rewrite every actor lookup this cue carries through `resolve`.
+    pub(crate) fn map_actors(self, resolve: impl Fn(ActorLookup) -> ActorLookup) -> Self {
         match self {
             Self::ActorRetention { actor, change } => Self::ActorRetention {
                 actor: resolve(actor),

@@ -9,7 +9,7 @@ use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT
 
 mod group;
 mod scheduler;
-use group::MemberSelector;
+pub(crate) use group::MemberSelector;
 pub use group::{GroupMember, GroupRoster};
 pub use scheduler::ActorDispatch;
 pub(super) use scheduler::RequestPhase;
@@ -1189,9 +1189,18 @@ impl EventVm {
         }
     }
 
+    /// A cue's member selector, replaced by the identity it names through the
+    /// same roster path as request admission. A miss keeps the selector, which
+    /// the host reads as no actor; it never becomes the owner.
+    pub(crate) fn resolve_member_lookup(&self, lookup: ActorLookup) -> ActorLookup {
+        MemberSelector::from_lookup(lookup.0)
+            .and_then(|selector| self.member_actor(selector))
+            .map_or(lookup, ActorLookup)
+    }
+
     /// A member resolves only while the entity table holds its full identity at
     /// the roster's table position. A missing or replaced entity yields no actor.
-    fn member_actor(&self, selector: MemberSelector) -> Option<u32> {
+    pub(crate) fn member_actor(&self, selector: MemberSelector) -> Option<u32> {
         let scheduler = self.scene.as_ref()?.scheduler.get()?;
         let scheduler = scheduler.lock().unwrap();
         let zone = u16::try_from(self.current_zone).ok()?;
