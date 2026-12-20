@@ -3190,6 +3190,8 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::Move { .. } => (),
         AgentCommand::PartyInvite { .. } => (),
         AgentCommand::AllianceInvite { .. } => (),
+        AgentCommand::PartyPollPropose { .. } => (),
+        AgentCommand::PartyPollVote { .. } => (),
         AgentCommand::SubmitSearchComment { .. } => (),
         AgentCommand::PartyRespond { .. } => (),
         AgentCommand::PartyLeave { .. } => (),

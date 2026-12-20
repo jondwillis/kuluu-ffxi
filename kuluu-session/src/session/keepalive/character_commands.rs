@@ -174,7 +174,9 @@ impl Keepalive<'_> {
             | AgentCommand::PartyBreakup
             | AgentCommand::PartyKick { .. }
             | AgentCommand::PartyLeader { .. }
-            | AgentCommand::PartyMemberList) => {
+            | AgentCommand::PartyMemberList
+            | AgentCommand::PartyPollPropose { .. }
+            | AgentCommand::PartyPollVote { .. }) => {
                 // Party commands (kuluu-next-5te). The wire layouts and the
                 // silent unknown-name case follow the reference capture.
                 let payload = match &command {
@@ -220,6 +222,12 @@ impl Keepalive<'_> {
                     }
                     AgentCommand::PartyMemberList => {
                         Some(build_subpacket_group_checkid(self.sub_seq))
+                    }
+                    AgentCommand::PartyPollPropose { text } => {
+                        Some(build_subpacket_poll_propose(self.sub_seq, text))
+                    }
+                    AgentCommand::PartyPollVote { choice } => {
+                        Some(build_subpacket_poll_vote(self.sub_seq, *choice, ""))
                     }
                     _ => Some(build_subpacket_group_breakup(self.sub_seq)),
                 };

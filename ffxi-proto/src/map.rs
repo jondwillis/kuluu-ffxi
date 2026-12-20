@@ -334,6 +334,14 @@ pub mod c2s {
     // GP_CLI_COMMAND_GROUP_CHECKID: header only (reference capture `78 02 52 37`).
     // Asks for the party id; the server answers with s2c GROUP_CHECKID (0x0E1).
     pub const GROUP_CHECKID: u16 = 0x078;
+
+    // /nominate and /propose: u8 5, then the argument text verbatim, NUL
+    // padded to 4 bytes (reference capture, kuluu-next-1yjl.12).
+    pub const POLL_PROPOSE: u16 = 0x0A0;
+
+    // /vote: u8 choice (0 for none), then the remembered proposer name NUL
+    // terminated and padded to 4 bytes (reference capture, kuluu-next-1yjl.12).
+    pub const POLL_VOTE: u16 = 0x0A1;
 }
 
 /// Search comment categories and subtypes shown by the Search > Edit Comment

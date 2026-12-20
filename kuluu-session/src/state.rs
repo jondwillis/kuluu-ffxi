@@ -4557,6 +4557,20 @@ pub enum AgentCommand {
         name: String,
     },
 
+    /// `/nominate` and `/propose`: open a poll with the argument text, or
+    /// close the active one when the text is empty (c2s 0x0A0). The server
+    /// decides which; the client does not parse the text.
+    PartyPollPropose {
+        text: String,
+    },
+
+    /// `/vote [n]`: cast choice `n` (0 asks for the current poll) (c2s 0x0A1).
+    /// The proposer name the reference remembers is not tracked yet, so the
+    /// request carries an empty name.
+    PartyPollVote {
+        choice: u8,
+    },
+
     /// Party > Member List: ask the map server for the party id (c2s 0x078).
     /// The s2c 0x0E1 answer starts the search-server party-list query, whose
     /// rows land in [`SessionState::party_member_list`].
