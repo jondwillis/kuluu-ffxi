@@ -318,6 +318,11 @@ mod overlay_install_tests {
         let Some(root) = crate::archive::open_test_install() else {
             return;
         };
+        // Entry 7259 holds the Gaol amplifier line only in the retail-* install profiles;
+        // the HorizonXI 2023 install's table 68536 lacks it.
+        if !crate::archive::is_retail_test_install(&root) {
+            return;
+        }
         let id = overlay_string_dat_file_id(1025).unwrap();
         let Ok(loc) = root.resolve(id) else {
             eprintln!("overlay table {id} absent in this install");
