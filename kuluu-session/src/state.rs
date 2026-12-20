@@ -4570,8 +4570,7 @@ pub enum AgentCommand {
     },
 
     /// `/vote [n]`: cast choice `n` (0 asks for the current poll) (c2s 0x0A1).
-    /// The proposer name the reference remembers is not tracked yet, so the
-    /// request carries an empty name.
+    /// The request names the proposer of the last s2c 0x078 received.
     PartyPollVote {
         choice: u8,
     },
