@@ -3,7 +3,8 @@
 use super::{
     chat_log, chat_sources_response, clock_hold, config, distortion_draws, effect_draws, entities,
     event_state, fog_range, menu_stack, model_draws, particle_census, recasts, routine_clock,
-    sun_screen, transport_pose, unity_info, world_input_response, zone_lod, StateQuery,
+    screen_colour, sun_screen, transport_pose, unity_info, world_input_response, zone_lod,
+    StateQuery,
 };
 
 pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
@@ -22,6 +23,7 @@ pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
         StateQuery::ModelDraws => model_draws::unavailable(),
         StateQuery::TransportPose => transport_pose::unavailable(),
         StateQuery::FogRange => fog_range::unavailable(),
+        StateQuery::ScreenColour => screen_colour::unavailable(),
         StateQuery::MenuStack => menu_stack::response(None, None, false, None, None),
         StateQuery::UnityInfo => unity_info::response(None, None, None),
         StateQuery::Recasts => recasts::response(None, 0),
