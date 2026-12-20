@@ -1701,12 +1701,11 @@
   {
    "family": "combat",
    "scenario": "COR Light Shot while engaged: main and sub weapons hidden during the action (0x75 duration-0 hide, return timing)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.38",
    "evidence": "docs/combat-weapon-hide-kuluu-check-w54-20261220.json light_shot_engaged (implement-3471-w54, 2026-12-20) against docs/combat-weapon-hide-paired-observations-20261203.json case_B_engaged",
    "identity": "november",
-   "reason": "Kuluu-only check against the stored reference half: Kuluu hides the drawn sword at the action start and returns it at the idle restart after the shot, 3.17 s (25 fps capture); reference 3.54 s (22 fps, +/-0.2 s). Open: gun hide to sword return gap of 0.7 s in Kuluu. Coordinator implement-3471 2026-12-20: not matched — hide->return 3.17 s vs reference 3.54 s is 10.5% off (outside the 0.9 tolerance and the stored +-0.2 s), and Kuluu shows ~0.7 s with neither gun nor sword; owned by kuluu-next-dwfc.4.38.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu-only check (w54, main e160b6f21, 25 fps) against the stored reference capture artifacts/.store/survey-19ec-cor1/capB3/ref re-read by implement-3471-w57 2026-12-20: reference swords hide f91 and return f158 (3.08-3.13 s; DAT: Light Shot 0x75 slot-2 hide and battle-idle restart at routine frame 184 = 3.07 s); Kuluu returns at 3.13-3.21 s. The earlier 3.54 s reference value was the chat line, not the return. Both clients show a span with neither gun nor sword (the gu21 clip shrinks the gun before the return); the Kuluu run was Mithra vs Hume male reference, so the gap length is tracked in kuluu-next-dwfc.4.40."
   },
   {
    "family": "combat",
