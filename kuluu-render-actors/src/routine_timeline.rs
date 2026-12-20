@@ -146,6 +146,25 @@ pub fn routine_plays_motion(
     name: &[u8; 4],
     mode: u8,
 ) -> bool {
+    routine_reaches_stage(routines, name, mode, StageKind::Motion)
+}
+
+/// Whether routine `name` reaches an admitted SpellEffect stage for `mode`. The clips of such a
+/// routine come from the spell-effect DAT, not from a Motion stage of the model.
+pub fn routine_plays_spell_effect(
+    routines: &HashMap<ffxi_dat::datid::DatId, Scheduler>,
+    name: &[u8; 4],
+    mode: u8,
+) -> bool {
+    routine_reaches_stage(routines, name, mode, StageKind::SpellEffect)
+}
+
+fn routine_reaches_stage(
+    routines: &HashMap<ffxi_dat::datid::DatId, Scheduler>,
+    name: &[u8; 4],
+    mode: u8,
+    kind: StageKind,
+) -> bool {
     let lookup = RoutineLookup::new().with_actor(routines);
     let Some(mut routine) = ActiveScheduler::from_routine(&lookup, name) else {
         return false;
@@ -161,8 +180,7 @@ pub fn routine_plays_motion(
         });
     }
     routine.stages.iter().enumerate().any(|(index, timed)| {
-        timed.stage.kind == StageKind::Motion
-            && routine.branches.stage_admitted(index) == Some(true)
+        timed.stage.kind == kind && routine.branches.stage_admitted(index) == Some(true)
     })
 }
 
