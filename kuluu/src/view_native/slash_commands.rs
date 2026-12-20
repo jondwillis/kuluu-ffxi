@@ -2244,7 +2244,6 @@ fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Slas
 /// command gains a handler.
 const BARE_COMMAND_ERRORS: &[&str] = &[
     "volunteer",
-    "translate",
     "befriend",
     "mailbox",
     "layout",
@@ -4921,6 +4920,36 @@ pub(crate) mod tests {
                     ));
                 }
             }
+        }
+    }
+
+    #[test]
+    fn translate_takes_one_term_and_at_most_one_language() {
+        use ffxi_proto::translate::TermLanguage;
+        for (line, from) in [
+            ("/translate Cure", TermLanguage::English),
+            ("/translate cure en", TermLanguage::English),
+            ("/translate cure english", TermLanguage::English),
+            ("/translate cure ja", TermLanguage::Japanese),
+            ("/translate cure Japanese", TermLanguage::Japanese),
+        ] {
+            let outcome = parse_slash_t(line, &[], origin(), None, None);
+            assert!(
+                matches!(&outcome, SlashOutcome::Command(AgentCommand::Translate { term, from: f })
+                    if term.eq_ignore_ascii_case("cure") && *f == from),
+                "{line}: {outcome:?}"
+            );
+        }
+        for line in [
+            "/translate",
+            "/translate cure en ja",
+            "/translate cure japanese english",
+            "/translate cure e",
+        ] {
+            assert!(
+                is_command_error(&parse_slash_t(line, &[], origin(), None, None), line),
+                "{line}"
+            );
         }
     }
 

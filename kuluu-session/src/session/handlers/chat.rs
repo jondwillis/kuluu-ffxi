@@ -8,6 +8,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::EMOTE_LIST,
     s2c::MESSAGE,
     s2c::CHAT,
+    ffxi_proto::translate::S2C_REPLY,
     0x012,
     0x014,
     0x016,
@@ -88,6 +89,19 @@ pub(super) fn handle(
                     message = ?std_message_number(sub.data),
                     "s2c 0x009 message without an installed entry"
                 );
+            }
+        }
+        ffxi_proto::translate::S2C_REPLY => {
+            if let Some(reply) = ffxi_proto::translate::TranslateReply::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::ChatLine {
+                    line: ChatLine::plain(
+                        ChatChannel::GameMessage {
+                            log_mode: Some(121),
+                        },
+                        "",
+                        reply.line(),
+                    ),
+                });
             }
         }
         s2c::CHAT => {

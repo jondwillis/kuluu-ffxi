@@ -5190,6 +5190,18 @@ fn hex_bytes(hex: &str) -> Vec<u8> {
         .collect()
 }
 
+/// The refusal of `/unity` outside Unity chat reaches the client as the
+/// eight-byte s2c 0x009 body `00 00 00 00 00 00 1e 01` (docs/command-sweep-20261111-b.json,
+/// kuluu-next-1yjl.18). It carries message 286, which the system-message
+/// table resolves, so no path may print the body as text.
+#[test]
+fn unity_refusal_body_is_message_286() {
+    let data = hex_bytes("0000000000001e01");
+    assert_eq!(std_message_number(&data), Some(286));
+    assert_eq!(std_message_text_params(&data), StdMessageParams::default());
+    assert_eq!(std_message_party_text(&data), None);
+}
+
 #[test]
 fn std_message_reads_its_string_parameters() {
     let data = hex_bytes(DICE_REPLY_BODY);

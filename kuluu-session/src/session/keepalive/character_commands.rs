@@ -258,6 +258,7 @@ impl Keepalive<'_> {
             command @ (AgentCommand::LinkshellName { .. }
             | AgentCommand::LinkshellEquip { .. }
             | AgentCommand::LinkshellUnequip { .. }
+            | AgentCommand::Translate { .. }
             | AgentCommand::LinkshellCreatePearl { .. }
             | AgentCommand::LinkshellMessage { .. }
             | AgentCommand::LinkshellSetMessage { .. }

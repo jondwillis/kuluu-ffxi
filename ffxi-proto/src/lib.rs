@@ -24,4 +24,5 @@ pub mod map_marker_masks;
 pub mod monstrosity;
 pub mod progression;
 pub mod self_blue_magic;
+pub mod translate;
 pub mod unity_info;

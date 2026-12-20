@@ -507,6 +507,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::LinkshellEquip { .. }
             | AgentCommand::LinkshellUnequip { .. }
             | AgentCommand::LinkshellCreatePearl { .. }
+            | AgentCommand::Translate { .. }
             | AgentCommand::LinkshellMessage { .. }
             | AgentCommand::LinkshellSetMessage { .. }
             | AgentCommand::LinkshellSetRank { .. }
