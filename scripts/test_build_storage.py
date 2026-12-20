@@ -929,5 +929,18 @@ class CargoRebuild(unittest.TestCase):
                 self.assertEqual('Compiling' in rebuilt.stderr, expected)
 
 
+class LinkedWorktreePointer(unittest.TestCase):
+    def test_pointer_root_finds_the_main_checkout_without_git(self):
+        with tempfile.TemporaryDirectory() as temp:
+            main = Path(temp).resolve() / 'main'
+            work = Path(temp).resolve() / 'work'
+            work.mkdir()
+            (work / '.git').write_text(f'gitdir: {main}/.git/worktrees/work\n')
+            self.assertEqual(storage.pointer_root(work), main)
+            (work / '.git').write_text('gitdir: /elsewhere/modules/x\n')
+            self.assertIsNone(storage.pointer_root(work))
+            self.assertIsNone(storage.pointer_root(main))
+
+
 if __name__ == '__main__':
     unittest.main()
