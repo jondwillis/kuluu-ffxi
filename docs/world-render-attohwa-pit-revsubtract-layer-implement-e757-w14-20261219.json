@@ -1,0 +1,56 @@
+{
+  "actor": "implement-e757-w14",
+  "bead": "kuluu-next-utjo",
+  "date": "2026-12-19",
+  "status": "cause found; no Kuluu change; no row moved",
+  "scenario": "Attohwa Chasm zone 7, !pos -449 -3.4 133 7, camera west (look-rot 128), pitch about -0.6 (cap1, cap2) and about 0 (cap3), open loop; Vana 11:53 (clock set by !exec SetTimeOffset(2380), offset unit is Earth seconds); weather fine; local server slot 1 --why time (lazy); character Surveythrr",
+  "reference": {
+    "build": "/Volumes/Kuluu/src/xi-ref-fog build/host64 2026-12-19 18:53: pin 4cb22de + c99668e fog-light drawlog + ec89020 material drawlog + uncommitted cap_draw additions (tf, zbias, tss1, cull, world and view matrices)",
+    "profile": "baseline (every FFXI_FX_* 0)",
+    "method": "FFXI_DRAWLOG with <path>.at: the scene render target read back after chosen draw indices, then compared draw by draw. Each capture logs and dumps the same frame.",
+    "captures": {
+      "cap1": "frame 6570 (887 draws) log only; frame 7200 (690 draws) dumps after 7,29,34,70,90,150,250,350,450,520,546",
+      "cap2": "frame 8310 (692 draws) dumps after 450..567",
+      "cap3": "frame at pitch 0 (760 draws) dumps after 0,7,549..633"
+    }
+  },
+  "terrain_lighting_state": {
+    "pit_block_draw": "cap1 #70 world t (-460,-4,140), 4661 tris, 1024x512 DXT3, FVF XYZ|NORMAL|DIFFUSE|TEX1 stride 36, lit 1, COLORVERTEX 1 diffuse and ambient from COLOR1, emissive material (0), tss0 MODULATE2X(TEXTURE, DIFFUSE), tss1 DISABLE, ambient 0x00495762, sun (1.987,1.660,1.208) dir (0.066,0.998,0), moon (0.347,0.339,0.385) opposite, fog table linear 2.26..450.5 colour 0x798798, world matrix unit scale with z mirrored, vcolor 26..128",
+    "host_vertex_rule": "The host emits standard fixed-function lighting: o.d = saturate(emissive + C1 * (D3DRS_AMBIENT + sum light ambient) + C1 * sum(light diffuse * max(N.L, 0))), L toward the light (negated direction), C1 the vertex colour as stored byte/255. It is the same rule as Kuluu scene_irradiance * in.color, then the same 2 x texel x o.d stage.",
+    "o_d_example": "A pit-wall vertex with C1 = 77/255 = 0.302 and N.L(sun) = 0.6, N.L(moon) = 0, at the cap1 state: reference o.d = 0.302 x ((0.286,0.341,0.384) + 0.6 x (1.987,1.660,1.208)) = (0.446, 0.404, 0.335). Kuluu at its 11:34 uniform: 0.302 x ((0.284,0.336,0.375) + 0.6 x 1.957 x (1,0.833,0.601)) = (0.440, 0.397, 0.326). The same vertex in shadow (N.L 0) with C1 26/255: reference (0.029,0.035,0.039), Kuluu (0.029,0.034,0.038). Computed from the logged state and the host's shader rule; per-vertex varyings were not read from the GPU.",
+    "terms_checked": {
+      "light_direction_sign_or_space": "same: the host negates the directional direction and lights in view space; Kuluu negates in world space. Equal for unit-scale world matrices.",
+      "ambient_source": "same: ambient term is C1 x D3DRS_AMBIENT (AMBIENTMATERIALSOURCE COLOR1); the 0.7 material ambient is not used.",
+      "vertex_colour_role": "same: C1 is the diffuse and ambient material, a multiplier on the light sum, byte/255.",
+      "modulate2x_gain": "same: 2 x texel x o.d with saturate."
+    },
+    "render_target_after_terrain": "cap2 after #513 (terrain, characters, sky; before the layer below): sample (320,0) (117,80,55), (704,8) (78,53,38). Region means: upper-left wall (155,112,77) luma 119; centre wall (150,109,75) luma 115; floor (222,166,109) luma 174; whole frame luma 154; no pixel below luma 3."
+  },
+  "darkening_layer": {
+    "draws": "cap2 #515..#544 (30 draws), cap3 #570..#599 (30 draws), cap1 frame 6570 #514..#544",
+    "geometry": "24-triangle 2.64 x 2.64 quads (FVF stride 36, vertex colour 128 128 128, vertex alpha 0..128) placed in view space: view matrix identity, world matrix carries the camera-relative offset (within about 5 units of the eye) and a scale of about 1.5 to 1.6",
+    "state": "texture 128x128 DXT (same handle in all 30), tss0 colour MODULATE2X(CURRENT=diffuse, TEXTURE), alpha MODULATE2X(DIFFUSE, TEXTURE); tss1 colour MODULATE2X(CURRENT, TFACTOR), alpha MODULATE4X(CURRENT, TFACTOR); TFACTOR rgb (0x61,0x5f,0x57) with alpha 0x00..0x51 per quad; ALPHABLENDENABLE 1, SRCBLEND SRCALPHA, DESTBLEND ONE, BLENDOP 3 REVSUBTRACT; z test on, z write off; table fog on (start 6.82, end 450.5, colour 0x778392); unlit",
+    "effect": "result = dest - src.rgb * src.a, per channel, clamped at 0. It removes more blue and green than red, so the frame becomes darker and redder.",
+    "measured_change_cap2": {
+      "upper_left_wall": {"before": [155.3, 112.4, 77.3], "after": [91.7, 52.6, 25.9], "luma": [119.0, 59.0], "pixels_below_luma_3": [0.0, 0.041]},
+      "centre_wall": {"before": [149.6, 108.6, 74.8], "after": [104.4, 65.0, 36.1], "luma": [114.9, 71.3]},
+      "floor_mid": {"before": [222.4, 166.4, 108.5], "after": [89.3, 41.8, 11.0], "luma": [174.1, 49.7], "pixels_below_luma_3": [0.0, 0.051]},
+      "right_slope": {"before": [200.0, 145.7, 97.5], "after": [132.4, 80.7, 39.7], "luma": [153.7, 88.7]},
+      "full_frame": {"before": [195.5, 147.8, 98.4], "after": [122.6, 78.4, 38.8], "luma": [154.4, 84.9], "pixels_below_luma_3": [0.0, 0.038]}
+    },
+    "frame_variance": "The quads move each frame. In cap1 frame 7200 three wall samples went from (97,68,48) to (0,0,0). This explains the 0 to 5 wall luma that w12 and w17 recorded.",
+    "after_layer": "The following DESTCOLOR/SRCALPHA quads with the same texture (cap2 #546 #549 #552), the lens-flare and UI quads, and the composite to the back buffer (MODULATE2X with vertex colour 0x80808080, blend off, an identity copy) leave the sample pixels unchanged."
+  },
+  "sky": {
+    "reference_arithmetic": [
+      "Backdrop dome: draws #0..#7, FVF XYZ|DIFFUSE (0x42), radius about 52000, tss0 SELECTARG1(DIFFUSE) on colour and alpha (the bound 1024x2048 texture is not sampled), blend off, unlit, fog off. The sky is the vertex colour gradient. cap3 after #7: sky band (700..950, 40..200) (59.5,71.1,153.1); top band (53.1,61.6,145.0).",
+      "Cloud dome #564/#565 (256x128 texture, MODULATE(TEXTURE,TFACTOR), SRCALPHA/ONE then SRCALPHA/INVSRCALPHA): no change at the samples.",
+      "Untextured halo #566/#567 in view space toward the sun (world t (-9.9,998.8,47.2)): MODULATE2X(diffuse 0.5, TFACTOR (0x5c,0x57,0x57)) with alpha from TFACTOR 0x80, SRCALPHA/ONE additive. Sky band becomes (79.8,90.3,172.3).",
+      "REVSUBTRACT layer: sky band becomes (62.8,73.7,157.4); top band (42.1,49.9,137.5)."
+    ],
+    "kuluu_reported": "w12 diag1140: sky about (121,125,139), close to the fog colour 0x798899, not the deep-blue gradient. Kuluu's dome shader (sky_backdrop.wesl) samples ring colours; at this pose its output is far from the reference backdrop (59,71,153) before any layer.",
+    "open": "Which Kuluu sky path drew (121,125,139): dome ring colours, ClearColor, or fog. Read Kuluu's SkyBackdrop ring colours at 11:40 and compare with the reference backdrop vertex colours (not logged: FVF 0x42 has stride 16, the vcolor line covers only stride 36)."
+  },
+  "finding": "The pit-wall difference is not in the lit diffuse. Every lighting term (direction, ambient source, vertex colour role, MODULATE2X gain) has the same rule in both clients, and the reference render target after the terrain pass has wall luma near Kuluu's. The reference then draws a view-space layer of about 30 particle quads with BLENDOP REVSUBTRACT that subtracts up to (97,95,87) x 2 x texel x alpha from the scene. It removes about 45 percent of frame luma and drives parts of the walls to 0. Kuluu does not draw this layer at this pose.",
+  "next_check": "Identify the generator that emits the REVSUBTRACT quads (128x128 texture, TFACTOR rgb 0x615f57, view-space emitter, 30 live particles): zone 7 scheduler or effect generators, or a weather element; then read Kuluu's effect_draws at the same pose to see whether it is loaded and why it does not draw."
+}
