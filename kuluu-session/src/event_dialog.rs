@@ -2091,6 +2091,7 @@ fn snapshot_motion(motion: ffxi_event::ExtSchedulerMotion) -> kuluu_snapshot::Ex
 /// research/XiEvents/OpCodes/0x002D.md
 pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) -> ResolvedCue {
     let actor = |lookup| resolve_actor(lookup, event_entity);
+    tracing::trace!(target: "event_cue_actor", ?cue, "cue");
     if let Some(op) = map_op(&cue) {
         return ResolvedCue::Map(op);
     }
@@ -2376,6 +2377,18 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
 /// The event-entity selector and the default handler's fallback both mean "the
 /// entity this event belongs to"; only a literal server id names another.
 fn resolve_actor(lookup: ActorLookup, event_entity: u32) -> CutsceneActor {
+    let resolved = resolve_actor_inner(lookup, event_entity);
+    tracing::trace!(
+        target: "event_cue_actor",
+        selector = format_args!("{:#x}", lookup.0),
+        event_entity,
+        ?resolved,
+        "cue actor resolved"
+    );
+    resolved
+}
+
+fn resolve_actor_inner(lookup: ActorLookup, event_entity: u32) -> CutsceneActor {
     if lookup.is_local_player() {
         return CutsceneActor::LocalPlayer;
     }
