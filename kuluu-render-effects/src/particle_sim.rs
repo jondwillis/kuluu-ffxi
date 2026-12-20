@@ -5830,6 +5830,7 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
         let sz = depth_scale(g, axial, &draw);
         let orient_map = element_orient(g, p, &draw, cam, eye, xz_basis, axial);
         let orient = |v: Vec3| orient_map.apply(v);
+        let frame = particle_frame(g, p);
         // A batched element draws one quad per sub-particle, all sharing its frame and colour.
         let cloud_centres;
         let centres: &[Vec3] = if p.cloud.is_empty() {
