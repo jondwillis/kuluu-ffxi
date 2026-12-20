@@ -2250,12 +2250,10 @@
   {
    "family": "npc",
    "scenario": "Event message ending 7F 38 NN MM (crystal line): closes after its raw-tick timer and ignores Enter",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.56",
    "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Event 30035 crystal line: the reference closes it about 3.5 to 3.7 s after it opens, with or without Enter at 1.4 to 2.6 s. Kuluu holds the dialog open for 22 s with no input (auto_advance null). Kuluu Enter handling on this line was not run."
+   "identity": "november"
   },
   {
    "family": "npc",
