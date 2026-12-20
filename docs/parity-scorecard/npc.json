@@ -4277,6 +4277,24 @@
    "evidence": "docs/event-smove-budget-paired-w117-20261220.json; reference run-reference.py baseline, game 30261102_0, --timing; Kuluu branch implement-e757-w117 commit 4aae5e226 (target/debug/kuluu, native-window), --timing; local server slot 2 (synthetic provider, not LSB-produced behaviour); actor_pos sampled at 4 Hz on both; no Kuluu-only golden (pair_drive golden cannot check walks over time); implement-e757-w117, 2026-12-20",
    "reason": "Paired live trial: idx 852 walks to (75.455, 284.009) in about 4.2 s (reference) and 4.6 s (Kuluu); after the idx 853 and 854 walks the root continues about 3 s later on both, not after the 31-44 s budget.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event priority task changes actor speed mid-walk: Jugner Forest [S] event 200 idx 853 and 854 walk at about 3.9 yalm/s, then about 1.3 yalm/s, then arrive",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.11.8.3",
+   "evidence": "docs/event-dialog-and-speed-preemption-paired-w124-20261220.json; reference run-reference.py baseline, game 30261102_0, --timing; Kuluu w117 build (branch implement-e757-w117 commit 4aae5e226), --timing; local server slot 0 (synthetic provider, not LSB-produced behaviour); idx 853 and 854 sampled at about 4.8 Hz on both; no Kuluu-only golden (pair_drive golden cannot check walks over time); implement-e757-w124, 2026-12-20",
+   "reason": "Paired live trial: speed drops from about 3.9 to about 1.3 yalm/s at 6.62 s (reference) and 6.64 s (Kuluu) after walk start for idx 853, and at 6.20 and 6.02 s for idx 854. Arrival times differ by 0.01 and 0.02 s. Slow-phase means 1.30/1.27 and 1.24/1.24 yalm/s.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message paging: Jugner Forest event 14 shows 34 one-page messages in the same order and timing in both clients",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.128",
+   "evidence": "docs/event-dialog-and-speed-preemption-paired-w124-20261220.json; reference run-reference.py baseline, game 30261102_0, --timing; Kuluu w117 build (branch implement-e757-w117 commit 4aae5e226), --timing; local server slot 0 (synthetic provider, not LSB-produced behaviour); idx 853 and 854 sampled at about 4.8 Hz on both; no Kuluu-only golden (pair_drive golden cannot check walks over time); implement-e757-w124, 2026-12-20",
+   "reason": "Paired live trial: 34 messages, one page each, no extra windows; last message at 143.0 s (reference) and 144.1 s (Kuluu). The earlier 30-press gap came from the driver: the reference key call is slower, so equal-time Enter loops sent fewer presses (96 at 1.5 s against 111 at 1.3 s).",
+   "identity": "november"
   }
  ]
 }
