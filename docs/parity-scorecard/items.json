@@ -801,13 +801,13 @@
   },
   {
    "family": "items",
-   "scenario": "Item burst on a remote player as seen by the reference observer (Surveynat uses Potion or Apple Pie)",
+   "scenario": "Item burst on a remote player as seen by a reference observer outside the user's party (Surveynat uses Potion or Apple Pie)",
    "status": "different",
-   "reason_class": "undecided",
-   "bead": "kuluu-next-f6s0.38.8",
-   "evidence": "artifacts/item-remote-e684w15",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.38.9",
+   "evidence": "artifacts/implement-e757-w10",
    "identity": "november",
-   "reason": "Six paired runs (A2, A9, P3, A10, A11 and Potion at 4.4 and 9 yalms): the reference shows the use animation of the remote player but no burst, rings or star, even with that player targeted. The same reference shows the burst when its own character uses the item (B1 to B4), and Kuluu shows the burst on the remote player. This contradicts the recorded remote-potion observation. Cause is not found; kuluu-next-f6s0.38.8 holds the next check."
+   "reason": "Cause found (kuluu-next-f6s0.38.8): the observer's party. Same place (La Theine, 5 yalms), same baseline flags, identical 0x28 start and finish packets. With Surveyref and Surveynat not in a party, the reference draws no burst on Surveynat (runs T7, T8 with target, T10 after breakup). After Surveyref invited Surveynat and Surveynat joined, the same Potion drew the full violet burst and rings (T9). The old remote-potion capture probably had the pair in a party (not recorded). Kuluu draws the burst on any remote player, so it differs for a non-party observer. Not tested: alliance members, and a Config option that gates it. Fix Bead kuluu-next-f6s0.38.9."
   }
  ]
 }

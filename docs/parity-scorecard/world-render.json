@@ -13479,8 +13479,8 @@
    "identity": "november",
    "scenario": "Attohwa Chasm (zone 7) pit walls, floor and actor lighting by daylight beside the mm05 pit",
    "status": "different",
-   "evidence": "docs/world-render-attohwa-pit-lighting-and-melee-hit-observations-survey-131d-w303-20261207.json (attohwa_pit_lighting)",
-   "reason": "Same pose (-449,133,-3.4) facing west, matched camera pitch -1.1, clear day Vana'diel 11:40 on both HUDs: reference pit walls and floor are near black on one side and dark red-brown elsewhere, characters darkly lit, deeper blue sky; Kuluu draws the same geometry evenly mid brown with bright characters and a paler sky. (private local copy, local slot 1, survey-131d-w303)",
+   "evidence": "docs/world-render-attohwa-pit-lighting-and-melee-hit-observations-survey-131d-w303-20261207.json (attohwa_pit_lighting); artifacts/implement-e757-w12/pit_ref_baseline_1132.png (docs/world-render-attohwa-pit-lighting-inputs-implement-e757-w2-20261219.json)",
+   "reason": "Same pose (-449,133,-3.4) facing west, matched camera pitch -1.1, clear day Vana'diel 11:40 on both HUDs: reference pit walls and floor are near black on one side and dark red-brown elsewhere, characters darkly lit, deeper blue sky; Kuluu draws the same geometry evenly mid brown with bright characters and a paler sky. (private local copy, local slot 1, survey-131d-w303) implement-e757-w12 2026-12-19: fresh baseline reference (launch baseline-ameluobh, all FFXI_FX_* 0, live /fx set echoed 0 for every effect incl. light, sun, ao, grade, contrast, scene_shadows) at the same pose, Vana 11:32, clear: the pit walls are near black in the true baseline too (right wall luma 4.9/255, dark band 0.0, sunlit left slope 17; sky RGB about (0,0,44)). The stored reference half is valid and not an effect artefact. The gap is in Kuluu's lit-diffuse arithmetic (Kuluu walls luma 65 to 80). Next check: lit diffuse of drawlog draw #85. Frames artifacts/implement-e757-w12/.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-utjo"
@@ -18268,16 +18268,6 @@
    "reason_class": null,
    "reason": "Two kills: both clients drop the flying body to the ground, hold it lying flat and fade it; Kuluu does not return to the hover pose.",
    "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family wyve (model 319) (group 129): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Body lies down and goes in both and is gone by death6. The Synmob label sits behind the player name in the frame in both clients at 0 yalms, so no separate nameplate verdict is recorded for this model.",
-   "reason_class": null
   }
  ]
 }

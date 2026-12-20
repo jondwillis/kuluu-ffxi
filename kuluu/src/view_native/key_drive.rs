@@ -47,7 +47,7 @@
 //!   {"query":"model_draws"} list actors with meshes, how many are in the main view's visible list, and the
 //!     Character Models Displayed and Clipping Plane settings
 //!   {"query":"transport_pose"} list transport entities (kind 0x3E): id, index, name, rendered pose pos and yaw, host_s
-//!   {"query":"fog_range"} read the fog start and end applied per draw class (landscape per zone and area, entity)
+//!   {"query":"fog_range"} read the fog start and end applied per draw class (landscape per zone and area, entity), with the terrain lights
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
 //!   {"query":"unity_info"} read the Unity Information page: rows with values, setting orb and cursor
 //!   {"query":"entities"} read the snapshot entity table: id, name, model, pos and animation byte
