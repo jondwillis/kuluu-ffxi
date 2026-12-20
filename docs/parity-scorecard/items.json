@@ -801,21 +801,30 @@
   },
   {
    "family": "items",
-   "scenario": "Item burst on a remote player as seen by a reference observer outside the user's party (Surveynat uses Potion or Apple Pie)",
+   "scenario": "Item burst on a remote player as seen by an observer with Config > Effects 'Non-party PC to non-party PC' ON, user solo or in an alliance outside the observer's party (reference observer option word 0x14400; Kuluu observer row ON)",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.38.9",
-   "evidence": "artifacts/implement-e757-w10 (reference observer solo and in party); artifacts/implement-e757-w13 (Kuluu observer solo and in party)",
+   "bead": "kuluu-next-f6s0.38.11",
+   "evidence": "artifacts/implement-e757-w22 (reference: solob3-sheet.png, allib-sheet.png, allic-sheet2.png; Kuluu: krowsolo-sheet.png)",
    "identity": "november",
-   "reason": "Kuluu as observer, reference user Surveyfour, 5 yalms apart in La Theine, Potion at 300 HP. Fix commit in kuluu-render-effects gates the remote item burst on the observer's party. Solo: the use animation plays and no burst, rings or star is drawn (kuluu-observer-solo-sheet.png), as in the reference. Alliance members and a Config gate were not tested."
+   "reason": "Fixture: La Theine, user 5 yalms away, Potion at 300 HP. Reference observer Surveyref carries a stored 0x14400 word; solo user and alliance-member user show the use animation and no burst. Kuluu observer with the Effects row ON (set through the Kuluu Config menu, local ConfigStore, default OFF) and a solo user: use animation only, no burst, rings or star in 30 frames at about 0.35 s. Earlier 'party only' result (w10, w13) was this stored Config word, not a party gate. Alliance case not run on the Kuluu side; Kuluu has no party gate, only the relation row, which counts an alliance member as non-party."
   },
   {
    "family": "items",
-   "scenario": "Item burst on a remote player as seen by a Kuluu observer inside the user's party (reference user uses Potion)",
+   "scenario": "Item burst on a remote player as seen by an observer in the user's party, with Config > Effects 'Non-party PC to non-party PC' ON (reference option word 0x14400; Kuluu row ON)",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.38.9",
-   "evidence": "artifacts/implement-e757-w13",
+   "bead": "kuluu-next-f6s0.38.11",
+   "evidence": "artifacts/implement-e757-w22 (reference: partyc-sheet2.png; Kuluu: kparty-sheet.png)",
    "identity": "november",
-   "reason": "Same fixture after the reference user invited the Kuluu observer and the observer joined: the full violet burst and rings draw on the remote player (kuluu-observer-party-sheet.png), as the reference observer drew it in party (implement-e757-w10, T9). After breakup the observer showed Solo. Not tested: alliance members, Config gate."
+   "reason": "Same fixture, user in the observer's party. Reference observer C draws the full violet burst and rings. Kuluu observer with the row still ON (party formed by reference /pcmd add and Kuluu /join, Party panel showed both): arm raise, then violet star, swirl ring and sparkles for about 15 frames. Matches. The party relation is not removed by this row."
+  },
+  {
+   "family": "items",
+   "scenario": "Item burst on a remote player as seen by an observer with default Config > Effects (all relation rows OFF, reference option word 0), user solo (reference user uses Potion)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.11",
+   "evidence": "artifacts/implement-e757-w22 (reference: lv0b-sheet2.png; Kuluu: kdef2-sheet.png)",
+   "identity": "november",
+   "reason": "Same fixture. Reference observer with 0x92 = 0 draws the full burst and rings for a solo user. Kuluu observer with every effect_* row at 0 (read with the config query before the run) draws the same: use animation, then violet star, rings and sparkles in 30 frames. Matches."
   }
  ]
 }
