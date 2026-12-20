@@ -259,6 +259,8 @@ pub enum ChatSpanKind {
     /// A keyword run an event string set with `{SetColor:5}`, drawn in the
     /// reference highlight colour.
     Highlight,
+    /// Another player's name in a system line, drawn yellow.
+    PlayerName,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]

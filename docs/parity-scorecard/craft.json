@@ -1072,32 +1072,29 @@
   {
    "family": "craft",
    "scenario": "Another player's synthesis success line (s2c 0x070 result 0): crafter name and item (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.2",
-   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
-   "reason": "Text and mode 121 match. The reference draws the crafter name yellow; Kuluu draws it white.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240; Kuluu recheck 2026-12-20 implement-e757-w69, build target/debug/kuluu on branch implement-e757-w69, local slot 0, golden check text and mode, frame build/implement-e757-w69/cap/break.png",
+   "reason": "Text, mode 121 and name colour match: Kuluu draws the crafter name in a yellow PlayerName span; golden check differs only by the reference's leading 0x79 mode byte 'y'.",
+   "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Another player's desynthesis line (s2c 0x070 result 0x0C): 'obtained' with item (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.2",
-   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
-   "reason": "Text matches; crafter name colour differs (yellow vs white). 0x0C is a desynthesis success, not an interruption.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240; Kuluu recheck 2026-12-20 implement-e757-w69, build target/debug/kuluu on branch implement-e757-w69, local slot 0, golden check text and mode, frame build/implement-e757-w69/cap/break.png",
+   "reason": "Same as success for the 'obtained' line.",
+   "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Another player's synthesis break (s2c 0x070 result 1): one lost-material line per item (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.2",
-   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
-   "reason": "Reference prints one line per lost item; Kuluu prints nothing.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240; Kuluu recheck 2026-12-20 implement-e757-w69, build target/debug/kuluu on branch implement-e757-w69, local slot 0, golden check text and mode, frame build/implement-e757-w69/cap/break.png",
+   "reason": "Kuluu prints one 'lost a <item>.' line per BreakNo (fire crystal, copper ore, tin ore), mode 121, yellow name, as the observation records.",
+   "identity": "november"
   },
   {
    "family": "craft",

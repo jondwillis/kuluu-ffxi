@@ -247,7 +247,8 @@ pub use self_chat::*;
 // v152: SceneSnapshot.own_search_comment - the character's own search comment lines.
 // v153: CharStats title, rank points and home point; SceneSnapshot.mastery_rank.
 // v154: NetStats.send_health and recv_health are optional; null means no sample yet.
-pub const PROTOCOL_VERSION: u32 = 154;
+// v155: ChatSpanKind::PlayerName - the crafter name in an s2c 0x070 line.
+pub const PROTOCOL_VERSION: u32 = 155;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -990,6 +991,8 @@ pub enum ChatSpanKind {
     /// A keyword run an event string set with `{SetColor:5}`, drawn in the
     /// reference highlight colour.
     Highlight,
+    /// Another player's name in a system line, drawn yellow.
+    PlayerName,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
@@ -5433,7 +5436,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 154;
+        const VERSION: u32 = 155;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
