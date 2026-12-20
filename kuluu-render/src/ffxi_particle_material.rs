@@ -328,7 +328,7 @@ impl FfxiParticleMaterial {
     /// These keep their own analytic additive form: sky layers, the projected class, the
     /// enhanced soft lamp glow, and untextured tables. `PATH_MMB_UNTEXTURED_ADD` is exact
     /// over black, as matched on the dn00 hearth glow.
-    pub(crate) fn byte_space_eligible(&self) -> bool {
+    pub fn byte_space_eligible(&self) -> bool {
         match self.alpha_mode {
             AlphaMode::Blend => !self.dest_color,
             AlphaMode::Add => {

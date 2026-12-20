@@ -193,13 +193,7 @@ impl FfxiRenderActor {
     /// Reaction nodes retire on their own roles while the body selection continues.
     /// See docs/melee-reaction-motion-20261217.json.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn request_reaction(
-        &mut self,
-        rear: bool,
-        guard: bool,
-        loops: u16,
-        duration: f32,
-    ) -> bool {
+    pub fn request_reaction(&mut self, rear: bool, guard: bool, loops: u16, duration: f32) -> bool {
         let Some(prepared) = self.prepared_motion.as_mut() else {
             return false;
         };

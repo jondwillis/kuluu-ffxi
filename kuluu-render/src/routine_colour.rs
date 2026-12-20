@@ -49,7 +49,7 @@ pub struct RoutineActorColour {
 }
 
 impl RoutineActorColour {
-    pub(crate) fn starting(from: [f32; 4], to: [u8; 4], frames: u16, set_while_dead: bool) -> Self {
+    pub fn starting(from: [f32; 4], to: [u8; 4], frames: u16, set_while_dead: bool) -> Self {
         Self {
             from,
             to,

@@ -676,10 +676,7 @@ impl SceneLight {
 /// the zone's sun and moon model light. A zero indoor direction means that the record
 /// gives no direction.
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn area_toward_light(
-    record: &ffxi_dat::weather::WeatherRecord,
-    model_direction: Vec3,
-) -> Vec3 {
+pub fn area_toward_light(record: &ffxi_dat::weather::WeatherRecord, model_direction: Vec3) -> Vec3 {
     if record.indoors {
         ffxi_dir_to_bevy(record.indoor_light_dir_entity)
     } else {
