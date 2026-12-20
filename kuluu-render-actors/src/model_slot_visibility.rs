@@ -30,11 +30,14 @@ pub(crate) struct ActorModelSlot(pub u8);
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct ModelSlotToggles {
     pub slots: [Option<bool>; VISIBILITY_SLOTS],
+    /// The 0xA3 slot-hide flag, separate from `slots`: a 0x75 show leaves it in place.
+    pub slot_hides: [Option<bool>; VISIBILITY_SLOTS],
     /// The locomotion start count the restore last ran for.
     seen_locomotion_starts: u32,
     /// What the live routines folded to last frame. A slot takes the fold only when it changes,
     /// so a stage that stays in a running routine does not undo a later restore.
     last_fold: [Option<bool>; VISIBILITY_SLOTS],
+    last_hide_fold: [Option<bool>; VISIBILITY_SLOTS],
 }
 
 impl ModelSlotToggles {
@@ -46,6 +49,24 @@ impl ModelSlotToggles {
             }
         }
         self.last_fold = fold;
+    }
+
+    /// Takes the 0xA3 slots the live routines changed since the last fold.
+    fn take_hide_fold(&mut self, fold: [Option<bool>; VISIBILITY_SLOTS]) {
+        for (slot, (new, old)) in fold.iter().zip(self.last_hide_fold).enumerate() {
+            if new.is_some() && *new != old {
+                self.slot_hides[slot] = *new;
+            }
+        }
+        self.last_hide_fold = fold;
+    }
+
+    /// Whether the prop of `slot` is hidden by either flag.
+    fn slot_hidden(&self, slot: u8) -> bool {
+        let get = |flags: &[Option<bool>; VISIBILITY_SLOTS]| {
+            flags.get(slot as usize).copied().flatten().unwrap_or(false)
+        };
+        get(&self.slots) || get(&self.slot_hides)
     }
 }
 
@@ -86,6 +107,9 @@ fn record_slot_toggles(
         let mut fold = [None; VISIBILITY_SLOTS];
         scheds.fold_slot_toggles(engaged, &mut fold);
         next.take_fold(fold);
+        let mut hide_fold = [None; VISIBILITY_SLOTS];
+        scheds.fold_slot_hides(&mut hide_fold);
+        next.take_hide_fold(hide_fold);
         if let Some(render) = render {
             if render.locomotion_starts != next.seen_locomotion_starts {
                 next.seen_locomotion_starts = render.locomotion_starts;
@@ -109,9 +133,7 @@ fn apply_slot_toggles(
         let owner = parents
             .iter_ancestors(entity)
             .find_map(|ancestor| toggles.get(ancestor).ok());
-        let hidden = owner
-            .and_then(|t| t.slots.get(slot.0 as usize).copied().flatten())
-            .unwrap_or(false);
+        let hidden = owner.is_some_and(|t| t.slot_hidden(slot.0));
         let want = if hidden {
             Visibility::Hidden
         } else {
@@ -178,6 +200,29 @@ mod tests {
         app.update();
         assert_eq!(vis(&app, gun), Visibility::Inherited);
         assert_eq!(vis(&app, main), Visibility::Hidden);
+    }
+
+    // The 0xA3 flag is separate from 0x75: a 0x75 show leaves an 0xA3 hide in place, and a 0xA3
+    // show leaves a 0x75 hide.
+    #[test]
+    fn a_0x75_show_leaves_a_0xa3_hide() {
+        let mut t = ModelSlotToggles::default();
+        let mut hide = [None; VISIBILITY_SLOTS];
+        hide[3] = Some(true);
+        t.take_hide_fold(hide);
+        assert!(t.slot_hidden(3));
+        let mut show = [None; VISIBILITY_SLOTS];
+        show[3] = Some(false);
+        t.take_fold(show);
+        assert_eq!(t.slots[3], Some(false));
+        assert!(t.slot_hidden(3));
+        hide[3] = Some(false);
+        t.take_hide_fold(hide);
+        assert!(!t.slot_hidden(3));
+        let mut hidden75 = [None; VISIBILITY_SLOTS];
+        hidden75[4] = Some(true);
+        t.take_fold(hidden75);
+        assert!(t.slot_hidden(4));
     }
 
     #[test]

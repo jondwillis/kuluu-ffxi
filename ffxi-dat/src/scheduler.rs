@@ -118,6 +118,9 @@ const TURN_TOWARD_STEP_OFFSET: usize = ID_OFFSET;
 // stage, no DatId.
 const SET_MODEL_VISIBILITY_OPCODE: u8 = 0x75;
 const SET_MODEL_VISIBILITY_PAYLOAD_LEN: usize = 16;
+// Handler 0x1005BEF4 (pin 4cb22de): the stage reads a u32 at +8 and an s16 slot at +0xC and
+// sets a hide flag on every mesh of that slot; it carries no engaged gate and no duration.
+const SET_MODEL_SLOT_HIDE_OPCODE: u8 = 0xA3;
 // research/xim EffectRoutineParser.kt parseSection2 0x22 JointSnapshotEffect: the u32 after
 // delay/duration is consumed and unused; the handler only sets the context's joint-snapshot
 // flag (EffectRoutineInstance.kt handleJointSnapshotEffect applyJointSnapshot(true)).
@@ -480,7 +483,10 @@ pub struct ModelVisibility {
 
 /// The [`ModelVisibility`] of a [`StageKind::SetModelVisibility`] stage `record`.
 fn model_visibility_payload(kind: StageKind, record: &[u8]) -> Option<ModelVisibility> {
-    if kind != StageKind::SetModelVisibility {
+    if !matches!(
+        kind,
+        StageKind::SetModelVisibility | StageKind::SetModelSlotHide
+    ) {
         return None;
     }
     // research/xim EffectRoutineParser.kt parseSection2 0x75 - the payload is
@@ -489,7 +495,9 @@ fn model_visibility_payload(kind: StageKind, record: &[u8]) -> Option<ModelVisib
     Some(ModelVisibility {
         hidden: u32::from_le_bytes([payload[0], payload[1], payload[2], payload[3]]) != 0,
         slot: u16::from_le_bytes([payload[4], payload[5]]),
-        if_engaged: u16::from_le_bytes([payload[6], payload[7]]) != 0,
+        // 0xA3 has no engaged gate: the word at +0xE is not read.
+        if_engaged: kind == StageKind::SetModelVisibility
+            && u16::from_le_bytes([payload[6], payload[7]]) != 0,
     })
 }
 
@@ -1072,6 +1080,11 @@ pub enum StageKind {
     /// the payload is [`SchedulerStage::model_visibility`].
     SetModelVisibility,
 
+    /// 0xA3 - set the second per-slot hide flag of the actor's `wep<slot>` meshes: a nonzero value hides
+    /// them, zero shows them. It acts at once, persists, and is separate from the 0x75 flag, so a 0x75 show
+    /// does not undo it. The payload is [`SchedulerStage::model_visibility`] with `if_engaged` false.
+    SetModelSlotHide,
+
     /// 0x9B - the hand in [`SchedulerStage::hand`] holds its weapon for `duration_frames`, whatever the actor's
     /// engaged state says (see `WEAPON_HOLD_FOR_OPCODE`).
     WeaponHoldFor,
@@ -1320,6 +1333,9 @@ impl StageKind {
             // hidden u32, slot u16, ifEngaged u16 after delay/duration; no DatId.
             SET_MODEL_VISIBILITY_OPCODE if length_words * 4 >= SET_MODEL_VISIBILITY_PAYLOAD_LEN => {
                 Self::SetModelVisibility
+            }
+            SET_MODEL_SLOT_HIDE_OPCODE if length_words * 4 >= SET_MODEL_VISIBILITY_PAYLOAD_LEN => {
+                Self::SetModelSlotHide
             }
             // research/xim EffectRoutineParser.kt parseSection2 - ActorPositionSnapshotEffect,
             // argument-less.
@@ -3279,6 +3295,28 @@ mod tests {
                 hidden: true,
                 slot: 2,
                 if_engaged: true
+            })
+        );
+        assert_eq!(stage.id, NO_STAGE_ID);
+    }
+
+    // Handler 0x1005BEF4: u32 at +8 and s16 slot at +0xC; the word at +0xE is ignored.
+    #[test]
+    fn set_model_slot_hide_decodes_value_and_slot() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(SET_MODEL_SLOT_HIDE_OPCODE, 4, 0, 0));
+        body.extend_from_slice(&1u32.to_le_bytes());
+        body.extend_from_slice(&3u16.to_le_bytes());
+        body.extend_from_slice(&1u16.to_le_bytes());
+        let s = Scheduler::parse(*b"splg", &body).unwrap();
+        let stage = &s.stages[0].stage;
+        assert_eq!(stage.kind, StageKind::SetModelSlotHide);
+        assert_eq!(
+            stage.model_visibility,
+            Some(ModelVisibility {
+                hidden: true,
+                slot: 3,
+                if_engaged: false
             })
         );
         assert_eq!(stage.id, NO_STAGE_ID);
