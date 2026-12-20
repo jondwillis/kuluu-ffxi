@@ -2,8 +2,9 @@
 //! operator camera along (research/XIClient source/World/Camera/CameraTask.cpp and
 //! SplinePath.cpp). A routine's stage 0x04 names one of these by four-char id and plays it for
 //! the stage's scaled duration. While [`CutsceneMode::camera_locked`] holds, this module owns the
-//! operator camera's transform and projection focal length. Without the lock a route frame only
-//! seeds the player free camera through [`CutsceneCameraOverride`]
+//! operator camera's transform and projection focal length. Without the lock a route frame goes
+//! to the player free camera through [`CutsceneCameraOverride`]: it is the drawn view while it is
+//! pending and the seed of the free step that is drawn after it
 //! (docs/event-route-free-camera-cs15-observations-20261220.json).
 
 use bevy::prelude::*;
@@ -598,12 +599,44 @@ fn locator_height_fraction(locator: u32) -> Option<f32> {
 ///
 /// Reference observation (docs/event-route-free-camera-cs15-observations-20261220.json): without a
 /// DEFCAMERA 0x46 case 1 lock, the reference free camera keeps running during an event. A route
-/// frame only overrides its eye and look-at at the start of the frame. The free camera then eases
-/// the look-at toward the player, holds the eye in its distance band and clips it against the
-/// active map collision. A MAPLOAD re-seats it the same way. The free camera reads this resource
-/// and runs its normal step from it. When the route ends, nothing holds its last frame.
+/// frame overrides its eye and look-at at the start of the frame. The free camera then eases the
+/// look-at toward the player, holds the eye in its distance band and clips it against the active
+/// map collision. A MAPLOAD re-seats it the same way. The free camera reads this resource and runs
+/// its normal step from it.
+///
+/// While a route frame is pending, the reference draws that frame, not the free step: the view
+/// matrix eye is the route eye and it looks at the route target. The free camera that reads this
+/// resource is the single writer of the drawn view. It draws a route frame as is and draws its
+/// own step when the resource is None. When the route ends, nothing holds its last frame. A
+/// MAPLOAD seat only re-seats the free step, which is drawn.
 #[derive(Resource, Default, Debug, Clone, Copy)]
-pub struct CutsceneCameraOverride(pub Option<CameraFrame>);
+pub struct CutsceneCameraOverride(pub Option<FreeCameraSeed>);
+
+/// Where an unlocked event re-seats the free camera this frame.
+#[derive(Debug, Clone, Copy)]
+pub enum FreeCameraSeed {
+    /// A pending route frame: the drawn view, and the start of the free step under it.
+    Route(CameraFrame),
+    /// A MAPLOAD seat: the start of the free step, which is drawn.
+    Seat(CameraFrame),
+}
+
+impl FreeCameraSeed {
+    /// The frame the free step starts from.
+    pub fn frame(self) -> CameraFrame {
+        match self {
+            Self::Route(frame) | Self::Seat(frame) => frame,
+        }
+    }
+
+    /// The frame drawn in place of the free step, if any.
+    pub fn drawn(self) -> Option<CameraFrame> {
+        match self {
+            Self::Route(frame) => Some(frame),
+            Self::Seat(_) => None,
+        }
+    }
+}
 
 /// Reference observation (docs/event-route-free-camera-cs15-observations-20261220.json, samples at
 /// +6.6 s and +46.3 s): an unlocked MAPLOAD re-seats the free camera at native eye (0, -1.7, 0)
@@ -793,8 +826,8 @@ pub fn capture_current_camera(cam_t: &Transform, proj: &Projection) -> Option<Cu
 /// its MESWAITs. A lock with no route yet captures the operator state once and freezes it.
 ///
 /// Without the lock the frame goes to [`CutsceneCameraOverride`] and the transform is left to
-/// resolve_camera, which runs after this system and starts its free step from that frame. The
-/// projection focal length is still written here. Nothing is held when the route ends.
+/// resolve_camera, which runs after this system. It draws that frame and starts its free step from
+/// it. The projection focal length is still written here. Nothing is held when the route ends.
 /// An unlocked MAPLOAD re-seats the free camera through the same override.
 /// An app without the override resource, or a first-person view, has no free camera to seed,
 /// so the route writes the transform itself.
@@ -862,12 +895,12 @@ pub fn advance_cutscene_camera_task(
                         .map_or(ffxi_dat::camera::DEFAULT_FOCAL_LENGTH_THIRD_PERSON, |c| {
                             c.focal_length
                         });
-                    seed.0 = Some(CameraFrame {
+                    seed.0 = Some(FreeCameraSeed::Seat(CameraFrame {
                         eye: MAPLOAD_SEAT_EYE,
                         target: MAPLOAD_SEAT_TARGET,
                         roll: 0.0,
                         focal_length,
-                    });
+                    }));
                 }
             }
             _ => {}
@@ -919,7 +952,7 @@ pub fn advance_cutscene_camera_task(
     }
     match seed {
         Some(seed) => {
-            seed.0 = Some(frame);
+            seed.0 = Some(FreeCameraSeed::Route(frame));
             for (_cam_t, mut proj) in q_cam.iter_mut() {
                 frame.apply_focal(&mut proj);
             }
@@ -1763,7 +1796,8 @@ mod tests {
             .world()
             .resource::<CutsceneCameraOverride>()
             .0
-            .expect("a running unlocked route seeds the free camera");
+            .and_then(FreeCameraSeed::drawn)
+            .expect("a running unlocked route is the drawn frame");
         assert!(
             (seed.eye - Vec3::new(2.0, 0.0, 0.0)).length() < 0.2,
             "seed is not the route frame: {:?}",
@@ -1833,6 +1867,8 @@ mod tests {
             .resource::<CutsceneCameraOverride>()
             .0
             .expect("map load re-seat");
+        assert!(seed.drawn().is_none(), "a map load seat is drawn as is");
+        let seed = seed.frame();
         assert_eq!(seed.eye, MAPLOAD_SEAT_EYE);
         assert_eq!(seed.target, MAPLOAD_SEAT_TARGET);
         hold_step(&mut app, 1);
