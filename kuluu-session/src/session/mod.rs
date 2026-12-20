@@ -3538,9 +3538,10 @@ fn face_target_for(target_index: u16, self_act_index: Option<u16>) -> u16 {
 pub const SESSION_TICK_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
 
 /// Period of the event VM clock. A timed wait ends on a tick: at the session
-/// period each 0.5 s narration wait took 0.7 s.
-pub(crate) const EVENT_TICK_PERIOD: std::time::Duration =
-    std::time::Duration::from_nanos(33_333_333);
+/// period each 0.5 s narration wait took 0.7 s. The original frame loop sleeps
+/// whole milliseconds until 0.06 x ms reaches the 2-unit divisor, so a frame is
+/// 34 ms, not 33.33 ms.
+pub(crate) const EVENT_TICK_PERIOD: std::time::Duration = std::time::Duration::from_millis(34);
 
 /// Delay of the first participant request after the trigger, and the step
 /// until the session sets the send interval. The reference sent one request
@@ -3556,7 +3557,7 @@ const EVENT_ACTOR_STEP_PERIOD: std::time::Duration = std::time::Duration::from_m
 /// frame each. Three-participant passes there cost 0 and 12 frames, so the
 /// cost is not uniform; this fits the one long pass.
 const EVENT_PRESENT_PASS_COST: std::time::Duration =
-    std::time::Duration::from_nanos(33_333_333 * 3 / 5);
+    std::time::Duration::from_micros(34_000 * 3 / 5);
 
 /// Update flags an entity must have received since it appeared to count as
 /// loaded: position, status and general (HP) data. The reference's exact
