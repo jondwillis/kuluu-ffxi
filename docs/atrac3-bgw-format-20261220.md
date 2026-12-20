@@ -60,6 +60,21 @@ word[n] of each frame ^= k[n]
 
 The key generator makes 100 words. A 384-byte frame uses the first 96.
 
+Exception found in the data: the last 3 frames of `music069`, `music071` and `music900` are stored unscrambled.
+These are the only three tracks with no loop point (`0x1C` = -1).
+Their raw units start with id `0x28`, and the descrambled units do not.
+The decoder uses the raw frame when that is the case.
+
+## Kuluu live check (2026-12-20)
+
+Kuluu at commit `e139f1280` on the shared server, with `--sound` and master volume 0, logged:
+
+- `!zone 48`: `audio: bgm 178 started (12026880 frames @ 44100Hz 2ch, loop_frame=Some(1663))`
+- `!exec player:changeMusic(0,142)`: `audio: bgm 142 started (3630080 frames ..., loop_frame=Some(215960))`
+- `!exec player:changeMusic(0,143)`: `audio: bgm 143 started (5852160 frames ..., loop_frame=Some(140028))`
+
+No `decode failed` line was logged. Track 143 started 0.49 s after the 1 s fade-out of the old track ended (debug build).
+
 ## Loop and seek
 
 The loop start counts samples on the continuous decoder output timeline.
