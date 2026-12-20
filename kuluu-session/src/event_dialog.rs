@@ -198,6 +198,9 @@ struct SegmentClock {
     frame: ffxi_event::DialogFrame,
     /// `None` while only a confirm ends the segment.
     ticks_left: Option<i64>,
+    /// The part of a tick that earlier updates did not take. The session
+    /// period of 33.3 ms is 1.99999998 ticks, which would otherwise count as 1.
+    tick_carry: f64,
 }
 
 pub struct DialogSession {
@@ -800,6 +803,7 @@ impl DialogSession {
     fn arm_segment(&mut self, frame: Option<ffxi_event::DialogFrame>) {
         self.segment_clock = frame.map(|frame| SegmentClock {
             ticks_left: frame.wait().ticks().map(i64::from),
+            tick_carry: 0.0,
             frame,
         });
     }
@@ -868,7 +872,10 @@ impl DialogSession {
             self.segment_clock = Some(clock);
             return self.check_liveness(advance);
         };
-        let elapsed = ((dt_secs * TICKS_PER_SECOND) as i64).max(1);
+        clock.tick_carry += f64::from(dt_secs) * f64::from(TICKS_PER_SECOND);
+        let whole = clock.tick_carry.floor();
+        clock.tick_carry -= whole;
+        let elapsed = (whole as i64).max(1);
         let left = ticks_left - elapsed;
         if left > 0 {
             clock.ticks_left = Some(left);
@@ -5337,6 +5344,7 @@ pub(crate) mod tests {
                 session.registration_update_acked = true;
                 session.frame_was_up = true;
                 session.segment_clock = Some(SegmentClock {
+                    tick_carry: 0.0,
                     frame: ffxi_event::DialogFrame {
                         placement: None,
                         speaker_index: None,
@@ -5882,6 +5890,26 @@ pub(crate) mod tests {
         session.take_auto_confirm(vec![EventCue::AutoConfirm { on: true }]);
         session.finish();
         assert!(!session.auto_confirm, "the event end clears the flag");
+    }
+
+    /// The session period of 33.3 ms is two ticks of the sixty-per-second
+    /// clock, not one: 200 ticks end after 100 updates.
+    #[test]
+    fn the_session_period_takes_two_ticks_per_update() {
+        let (mut session, trigger) =
+            segment_session(&[b"Crystal line\x7f\x38\xc8\x00\x00", b"npc line\x7f\x31\x00"]);
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Frame(_)
+        ));
+        let period = crate::session::EVENT_TICK_PERIOD.as_secs_f32();
+        for _ in 0..100 {
+            assert!(matches!(session.tick(period), Advance::Waiting));
+        }
+        // The f32 period is 1.2e-7 short of two ticks, so the end can land
+        // one update later; a one-tick-per-update clock needs 200.
+        let more = (0..2).find(|_| matches!(session.tick(period), Advance::Frame(_)));
+        assert!(more.is_some(), "the 200 ticks must end within 102 updates");
     }
 
     /// Each update takes the whole sixtieths of its frame time, at least one.
