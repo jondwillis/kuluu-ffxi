@@ -226,9 +226,11 @@ impl Keepalive<'_> {
                     AgentCommand::PartyPollPropose { text } => {
                         Some(build_subpacket_poll_propose(self.sub_seq, text))
                     }
-                    AgentCommand::PartyPollVote { choice } => {
-                        Some(build_subpacket_poll_vote(self.sub_seq, *choice, ""))
-                    }
+                    AgentCommand::PartyPollVote { choice } => Some(build_subpacket_poll_vote(
+                        self.sub_seq,
+                        *choice,
+                        self.ctx.party_poll.proposer(),
+                    )),
                     _ => Some(build_subpacket_group_breakup(self.sub_seq)),
                 };
                 if let Some(payload) = payload {

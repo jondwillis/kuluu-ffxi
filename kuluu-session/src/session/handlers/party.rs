@@ -15,6 +15,8 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::BALLISTA,
     s2c::GROUP_LIST,
     s2c::GROUP_ATTR,
+    s2c::POLL_START,
+    s2c::POLL_RESULTS,
 ];
 
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
@@ -32,6 +34,7 @@ pub(super) fn handle(
         self_pos_seeded,
         npc_name_resolver,
         sysmes_resolver: sysmes,
+        party_poll,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -170,6 +173,24 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
                     member: party_member_from_attrs(&attrs, None),
                 });
+            }
+        }
+        s2c::POLL_START => {
+            if let Ok(start) =
+                decode::PollStart::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                for line in party_poll.start(&start) {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
+            }
+        }
+        s2c::POLL_RESULTS => {
+            if let Ok(results) = decode::PollResults::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                for line in super::super::party_poll::results_lines(&results) {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
             }
         }
         _ => return false,

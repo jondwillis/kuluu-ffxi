@@ -1024,6 +1024,13 @@ pub mod s2c {
 
     pub const GROUP_LIST: u16 = 0x0DD;
 
+    // A poll started by /nominate or /propose, [`crate::decode::PollStart`]
+    // (docs/party-poll-packets-20261219.json).
+    pub const POLL_START: u16 = 0x078;
+
+    // Poll results, current or final, [`crate::decode::PollResults`].
+    pub const POLL_RESULTS: u16 = 0x079;
+
     // GP_SERV_COMMAND_GROUP_CHECKID: the party id, [`crate::decode::GroupCheckId`].
     pub const GROUP_CHECKID: u16 = 0x0E1;
 
