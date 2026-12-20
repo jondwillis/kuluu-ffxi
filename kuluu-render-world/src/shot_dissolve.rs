@@ -21,12 +21,17 @@
 //! Events and launcher scenes select their own camera and clock. The pass holds frames
 //! only for the selected camera while one of those owners is active.
 
+use std::collections::HashMap;
+
 use bevy::prelude::*;
 
 use crate::cutscene::{CutsceneMode, CutsceneSet};
-use ffxi_dat::scheduler::StageKind;
+use ffxi_dat::scheduler::{Scheduler, StageKind};
+use ffxi_event::{FourCc, SCHEDULER_FADE_DAT_ID};
+use kuluu_render_core::snapshot::EventLog;
 use kuluu_render_effects::cutscene_camera::CutsceneCameraTasks;
 use kuluu_render_effects::scheduler_runtime::{SchedulerStageEvent, ROUTINE_FPS};
+use kuluu_snapshot::{CutsceneCue, ViewerEvent};
 
 /// A scene camera supplies dissolve progress from its scheduler clock.
 #[derive(Resource, Debug, Clone, Copy, PartialEq)]
@@ -146,6 +151,87 @@ fn freeze_on_camera_cut(
     }
 }
 
+/// The `ShotDissolve` stage of each routine of the event scheduler DAT (`SCHEDULER_FADE_DAT_ID`).
+/// The routine `ovl1` of the cs 15 close is one: an event starts it by a 0x45 cue, which names no
+/// camera route, so no stage event comes from a running scheduler.
+#[derive(Resource, Debug, Default)]
+pub struct ShotDissolvePrograms {
+    by_tag: HashMap<FourCc, (u32, u16)>,
+}
+
+impl ShotDissolvePrograms {
+    /// The start frame and duration in frames of the routine's dissolve.
+    pub fn get(&self, tag: FourCc) -> Option<(u32, u16)> {
+        self.by_tag.get(&tag).copied()
+    }
+}
+
+/// Every routine of an already-read event scheduler DAT body that stages a shot dissolve.
+pub fn shot_dissolves_in(dat: &[u8]) -> Vec<(FourCc, (u32, u16))> {
+    ffxi_dat::walk(dat)
+        .flatten()
+        .filter(|chunk| chunk.kind == ffxi_dat::kind::ChunkKind::Scheduler as u8)
+        .filter_map(|chunk| {
+            let routine = Scheduler::parse(chunk.name, chunk.data).ok()?;
+            let timed = routine
+                .stages
+                .iter()
+                .find(|t| t.stage.kind == StageKind::ShotDissolve)?;
+            Some((chunk.name, (timed.frame, timed.stage.duration_u16())))
+        })
+        .collect()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn load_shot_dissolve_programs(
+    root: Res<kuluu_render_effects::cutscene_control::CutsceneFadeDatRoot>,
+    mut programs: ResMut<ShotDissolvePrograms>,
+) {
+    *programs = ShotDissolvePrograms::default();
+    let Some(root) = root.0.as_ref() else {
+        return;
+    };
+    let bytes = root
+        .resolve(SCHEDULER_FADE_DAT_ID)
+        .ok()
+        .and_then(|location| std::fs::read(location.path_under(root)).ok());
+    let Some(bytes) = bytes else {
+        warn!("shot dissolve: event scheduler DAT {SCHEDULER_FADE_DAT_ID} is unreadable");
+        return;
+    };
+    programs.by_tag.extend(shot_dissolves_in(&bytes));
+}
+
+/// Starts the dissolve of an event cue that names a routine of the event scheduler DAT. A
+/// dissolve at frame 0 starts with the cue; the cs 15 close cues `ovl1` in the pass that cues
+/// the camera route of its next shot.
+fn start_cued_shot_dissolves(
+    events: Res<EventLog>,
+    mut cursor: Local<u64>,
+    programs: Res<ShotDissolvePrograms>,
+    mode: Option<Res<CutsceneMode>>,
+    mut dissolve: ResMut<ShotDissolve>,
+) {
+    let total = events.pushed_total;
+    let first = total.saturating_sub(events.recent.len() as u64);
+    let active = mode.is_some_and(|mode| mode.active);
+    for g in (*cursor).max(first)..total {
+        let ViewerEvent::Cutscene {
+            cue: CutsceneCue::Scheduler { dat_id, tag, .. },
+        } = events.recent[(g - first) as usize]
+        else {
+            continue;
+        };
+        if dat_id != SCHEDULER_FADE_DAT_ID || !active {
+            continue;
+        }
+        if let Some((0, frames)) = programs.get(tag) {
+            dissolve.start(frames);
+        }
+    }
+    *cursor = total;
+}
+
 fn start_shot_dissolves(
     mut stages: MessageReader<SchedulerStageEvent>,
     mode: Option<Res<CutsceneMode>>,
@@ -175,16 +261,31 @@ pub struct ShotDissolvePlugin;
 impl Plugin for ShotDissolvePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ShotDissolve>()
+            .init_resource::<ShotDissolvePrograms>()
             .add_message::<SchedulerStageEvent>()
             .add_systems(
                 Update,
-                (tick_shot_dissolve, start_shot_dissolves)
+                (
+                    tick_shot_dissolve,
+                    start_shot_dissolves,
+                    start_cued_shot_dissolves.run_if(resource_exists::<EventLog>),
+                )
                     .chain()
                     .in_set(CutsceneSet::Presentation),
             )
             .add_systems(Last, freeze_on_camera_cut);
         #[cfg(not(target_arch = "wasm32"))]
-        render::build(app);
+        {
+            app.add_systems(
+                Update,
+                load_shot_dissolve_programs.run_if(
+                    resource_exists_and_changed::<
+                        kuluu_render_effects::cutscene_control::CutsceneFadeDatRoot,
+                    >,
+                ),
+            );
+            render::build(app);
+        }
     }
 }
 
@@ -728,5 +829,69 @@ mod tests {
             .mark_route_started();
         step(&mut app, 0.016);
         assert!(!frozen(&app));
+    }
+    fn scheduler_cue(dat_id: u32, tag: FourCc) -> ViewerEvent {
+        ViewerEvent::Cutscene {
+            cue: CutsceneCue::Scheduler {
+                dat_id,
+                actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                partner: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                tag,
+                duration: 0,
+            },
+        }
+    }
+
+    fn cue_app(active: bool) -> App {
+        let mut app = app(active);
+        app.init_resource::<EventLog>();
+        app.world_mut()
+            .resource_mut::<ShotDissolvePrograms>()
+            .by_tag
+            .insert(*b"ovl1", (0, 60));
+        app
+    }
+
+    /// cs 15 'Goodbye': the 0x45 cue of `ovl1` names the event scheduler DAT, so no scheduler
+    /// runs and no stage event arrives. The cue itself starts the dissolve.
+    #[test]
+    fn an_event_dat_cue_starts_the_dissolve_of_its_routine() {
+        let mut app = cue_app(true);
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(scheduler_cue(SCHEDULER_FADE_DAT_ID, *b"ovl1"));
+        step(&mut app, 0.0);
+        assert_eq!(alpha(&app), 1.0);
+        step(&mut app, 1.0);
+        assert!(alpha(&app) < 0.05, "the held frame is gone after 1.0 s");
+    }
+
+    #[test]
+    fn a_cue_of_another_dat_or_outside_an_event_starts_nothing() {
+        let mut app = cue_app(true);
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(scheduler_cue(SCHEDULER_FADE_DAT_ID + 1, *b"ovl1"));
+        step(&mut app, 0.0);
+        assert!(!app.world().resource::<ShotDissolve>().is_running());
+        let mut app = cue_app(false);
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(scheduler_cue(SCHEDULER_FADE_DAT_ID, *b"ovl1"));
+        step(&mut app, 0.0);
+        assert!(!app.world().resource::<ShotDissolve>().is_running());
+    }
+
+    /// The event scheduler DAT 30904 routine `ovl1` carries one 60 frame dissolve at frame 0.
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with event DAT 30904"]
+    fn event_dat_30904_ovl1_is_a_sixty_frame_dissolve() {
+        let root =
+            ffxi_dat::DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+                .expect("open DAT root");
+        let location = root.resolve(SCHEDULER_FADE_DAT_ID).expect("resolve 30904");
+        let bytes = std::fs::read(location.path_under(&root)).expect("read 30904");
+        let programs: HashMap<FourCc, (u32, u16)> = shot_dissolves_in(&bytes).into_iter().collect();
+        assert_eq!(programs.get(b"ovl1"), Some(&(0, 60)));
     }
 }
