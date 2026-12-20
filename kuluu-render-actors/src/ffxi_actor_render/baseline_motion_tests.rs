@@ -424,69 +424,11 @@ fn roles_playing(actor: &FfxiRenderActor, clip: &str) -> Vec<usize> {
 }
 
 #[test]
-fn a_routine_motion_on_a_gated_npc_leaves_the_waist_role_on_idle() {
-    let own = ["idl0", "idl1", "idl2", "mw10", "mw11", "mw12"];
-    for (gated, expected) in [(false, vec![0, 1, 2]), (true, vec![0, 1])] {
-        let mut actor = baseline_actor(&own, &[]);
-        actor.set_routine_waist_gated(gated);
-        step(&mut actor, 1);
-        actor.action = Some(cast_action("mw1?"));
-        step(&mut actor, 2);
-        let played: Vec<usize> = (0..3)
-            .filter(|&index| {
-                actor
-                    .prepared_motions()
-                    .unwrap()
-                    .nodes(role(index))
-                    .any(|node| node.clip.as_str().starts_with("mw1"))
-            })
-            .collect();
-        assert_eq!(played, expected, "gated={gated}");
-        if gated {
-            assert_eq!(roles_playing(&actor, "idl2"), [2], "the waist keeps idl2");
-        }
-    }
-}
-
-#[test]
-fn the_waist_gate_applies_to_routine_motion_and_not_to_idle() {
-    let selection = |tier| MotionSelection {
-        id: DatId::from_str("mw1?"),
-        is_idle: false,
-        tier,
-        use_battle: false,
-        action_just_ended: false,
-        travel: actor_state::Direction::Forward,
-        special_clip_id: None,
-        engage_overlay: Vec::new(),
-        one_shot_rest: false,
-        fishing: None,
-    };
-    let action = cast_action("mw1?");
-    assert!(baseline_motion::waist_gated_selection(
-        &selection(PoseTier::Action),
-        Some(&action),
-        true
-    ));
-    assert!(!baseline_motion::waist_gated_selection(
-        &selection(PoseTier::Action),
-        Some(&action),
-        false
-    ));
-    assert!(!baseline_motion::waist_gated_selection(
-        &selection(PoseTier::Locomotion),
-        None,
-        true
-    ));
-}
-
-#[test]
 fn a_dead_routine_on_a_living_actor_ends_in_the_held_corpse_pose() {
     let own = [
         "idl0", "idl1", "idl2", "ded0", "ded1", "ded2", "cor0", "cor1", "cor2",
     ];
     let mut actor = baseline_actor(&own, &[]);
-    actor.set_routine_waist_gated(true);
     step(&mut actor, 1);
     actor.action = Some(cast_action("cor0"));
     actor.corpse_hold = Some(DatId::from_str("cor0"));

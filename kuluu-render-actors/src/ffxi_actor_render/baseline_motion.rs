@@ -15,9 +15,6 @@ use ffxi_actor::named_motion::{
 pub(super) struct BaselineMotion {
     /// The selection the queue holds: its id and whether the battle set joined the lookup.
     requested: Option<(DatId, bool)>,
-    /// Whether that request left out the waist role. A selection that keeps its clip but loses
-    /// the gate asks again, so the waist takes the clip.
-    waist_gated: bool,
     /// The nodes the last request registered, one for each role it resolved.
     nodes: Vec<MotionNodeId>,
     /// Whether the held selection is an idle loop that a hit reaction may replace.
@@ -101,16 +98,6 @@ pub(super) fn selection_request(
     request
 }
 
-/// Whether a selection's request leaves out the waist role. The reference's waist gate applies
-/// to a routine's Motion stage on an NPC actor; idle and hold selections keep every role.
-pub(super) fn waist_gated_selection(
-    selection: &MotionSelection,
-    action: Option<&ActionPlayback>,
-    gated_actor: bool,
-) -> bool {
-    gated_actor && action.is_some() && matches!(selection.tier, PoseTier::Action)
-}
-
 /// Steps the selection state and, on a selection change, routes the new pose into the prepared
 /// queue. Runs before the queue is prepared, so the request takes effect this frame.
 pub(super) fn request_baseline_motion(
@@ -131,12 +118,11 @@ pub(super) fn request_baseline_motion(
         .unwrap_or_else(|| selection_speed(&selection, &actor.inputs));
     let speed = selection_speed(&selection, &actor.inputs);
     let key = (selection.id, selection.use_battle);
-    let gated = waist_gated_selection(&selection, action, actor.routine_waist_gated);
     let Some(prepared) = actor.prepared_motion.as_mut() else {
         return;
     };
     let state = &mut actor.baseline_motion;
-    if state.requested == Some(key) && state.waist_gated == gated {
+    if state.requested == Some(key) {
         for &node in &state.nodes {
             // A retired node has nothing left to pace.
             let _ = prepared.queue.set_speed(node, paced);
@@ -179,11 +165,12 @@ pub(super) fn request_baseline_motion(
         }),
         explicit: None,
     };
-    let policy = NamedMotionPolicy {
-        waist_allowed: !gated,
-        ..NamedMotionPolicy::default()
-    };
-    let outcome = route_named_motion(&mut prepared.queue, &request, &sources, policy);
+    let outcome = route_named_motion(
+        &mut prepared.queue,
+        &request,
+        &sources,
+        NamedMotionPolicy::default(),
+    );
     if !outcome.errors.is_empty() {
         tracing::warn!(
             world_id = actor.world_id,
@@ -197,7 +184,6 @@ pub(super) fn request_baseline_motion(
         return;
     }
     state.requested = Some(key);
-    state.waist_gated = gated;
     state.nodes = outcome.registered;
     state.idle = selection.is_idle && action.is_none();
     actor.current_clip = Some(key);
