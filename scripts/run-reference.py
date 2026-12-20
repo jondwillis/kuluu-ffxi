@@ -509,6 +509,41 @@ def control_port_free(port):
         return probe.connect_ex(('127.0.0.1', port)) != 0
 
 
+DEFAULT_CONTROL_PORT = 54300
+CONTROL_PORT_SPAN = 100
+
+
+def leased_control_ports(actor):
+    """Return (own, others): reference control ports leased by `actor` and by anyone else. Empty when unreadable."""
+    try:
+        import lease
+        with lease.locked_state(lease.lease_dir(), write=False) as state:
+            held = [(lease.port_of(name), entry.get('owner')) for name, entry in state.items()
+                    if name.startswith('reference-port:')]
+    except Exception:  # A lease store failure must not block a launch; the listener probe still runs.
+        return set(), set()
+    return ({port for port, owner in held if actor and owner == actor},
+            {port for port, owner in held if not actor or owner != actor})
+
+
+def choose_control_port(environ, free=None, leased=None):
+    """Return (port, error). An XI_CONTROL_PORT value is used as given; the launch check then refuses a busy port.
+
+    Without it, take the actor's own leased port, else the first port from 54300 that nothing listens on
+    and no other actor leases. Two launches then get distinct ports instead of sharing the default.
+    """
+    free, leased = free or control_port_free, leased or leased_control_ports
+    given = environ.get('XI_CONTROL_PORT')
+    if given:
+        return (int(given), None) if given.isdigit() and 0 < int(given) < 65536 else (None, f'XI_CONTROL_PORT {given!r} is not a port')
+    own, others = leased(environ.get('BEADS_ACTOR', ''))
+    for port in sorted(own) + list(range(DEFAULT_CONTROL_PORT, DEFAULT_CONTROL_PORT + CONTROL_PORT_SPAN)):
+        if (port in own or port not in others) and free(port):
+            return port, None
+    return None, (f'no free control port in {DEFAULT_CONTROL_PORT}..{DEFAULT_CONTROL_PORT + CONTROL_PORT_SPAN - 1}; '
+                  'end your own stale reference or lease one with python3 scripts/lease.py acquire reference-port:<port>')
+
+
 def parse_ports(parser, text):
     ports = text.split(',')
     if len(ports) != 3 or not all(port.isdigit() and 0 < int(port) < 65536 for port in ports):
@@ -700,9 +735,16 @@ def main():
         os.environ['SDL_AUDIODRIVER'] = 'dummy'
         null_audio = '1' if audio_mode == 'silent-working-sink' else '0'
         ffxi_audio = '0'
+    control_port, port_error = choose_control_port(os.environ)
+    if port_error:
+        print(f'run-reference: {port_error}', file=sys.stderr)
+        return 2
+    if not os.environ.get('XI_CONTROL_PORT'):
+        print(f'run-reference: control port {control_port} chosen. Drive this reference with '
+              f'XI_CONTROL_PORT={control_port}.', file=sys.stderr)
     os.environ.update(FFXI_PASSWORD=credentials['password'], FFXI_DISCORD='0',
                       FFXI_AUDIO=ffxi_audio, FFXI_NULL_AUDIO=null_audio,
-                      FFXI_CONTROL=os.environ.get('XI_CONTROL_PORT', '54300'),
+                      FFXI_CONTROL=str(control_port),
                       FFXI_ACCEPT_AGREEMENT='1' if args.accept_agreement else '0',
                       FFXI_CHARACTER=args.character or '', FFXI_CACHE_DIR=str(data / 'cache'))
     # Ignore inherited gamepad controls; only an explicit, marker-checked request enables them.

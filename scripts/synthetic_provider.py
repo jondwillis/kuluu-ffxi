@@ -58,6 +58,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fishing_fixture  # noqa: E402
+from actor_guard import inherited_owner_problem  # noqa: E402
 from checkout_root import link_beads, resolve  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1210,6 +1211,9 @@ def prepare_clean_state():
 
 def lock_acquire(args):
     owner = args.owner
+    problem = inherited_owner_problem(owner)
+    if problem:
+        raise LockError(problem)
     # A second acquire by the holder would reset its own live trial. Extend with lease.py renew.
     if lock_holder() == owner:
         raise LockError(f'{owner} already holds {LOCK_RESOURCE}; extend it with '
@@ -1603,6 +1607,9 @@ def ensure_meshes(shared=False):
 
 def local_acquire(args):
     owner = args.owner
+    problem = inherited_owner_problem(owner)
+    if problem:
+        raise LockError(problem)
     if lock_holder() == owner:
         # Exit as a held slot, so `local any` moves on to the next slot.
         print(f'{owner} already holds {LOCK_RESOURCE}; extend it with '

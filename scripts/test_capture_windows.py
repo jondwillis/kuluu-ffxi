@@ -87,5 +87,29 @@ class KeyDriveCaptureTest(unittest.TestCase):
         self.assertEqual(k.summarize([])["written"], 0)
 
 
+
+class UnchangedAndWarningsTest(unittest.TestCase):
+    def test_identical_frames_are_reported_and_varied_ones_are_not(self):
+        with tempfile.TemporaryDirectory() as d:
+            same = []
+            for i in range(5):
+                p = os.path.join(d, f"s{i}.jpg")
+                open(p, "wb").write(b"frame")
+                same.append(p)
+            self.assertEqual(capture_windows.unchanged_report(same), {"hashed": 5, "unique": 1, "unchanged": True})
+            open(same[2], "wb").write(b"other")
+            self.assertFalse(capture_windows.unchanged_report(same)["unchanged"])
+            self.assertFalse(capture_windows.unchanged_report(same[:2])["unchanged"])
+            self.assertEqual(capture_windows.unchanged_report([os.path.join(d, "none.jpg")])["hashed"], 0)
+
+    def test_warnings_name_the_cause(self):
+        win = {"id": 7, "onscreen": False}
+        ok = {"hashed": 9, "unique": 9, "unchanged": False}
+        text = " ".join(capture_windows.capture_warnings("k", win, 0, {"sampled": 8, "blank": 8}, {"hashed": 8, "unique": 1, "unchanged": True}))
+        for cause in ("not on screen", "no frames", "8/8 sampled frames are blank", "byte-identical"):
+            self.assertIn(cause, text)
+        self.assertEqual(capture_windows.capture_warnings("k", {"id": 7, "onscreen": True}, 30, {"sampled": 8, "blank": 0}, ok), [])
+
+
 if __name__ == "__main__":
     unittest.main()
