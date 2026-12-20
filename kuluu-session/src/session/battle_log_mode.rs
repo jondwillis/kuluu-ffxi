@@ -191,6 +191,14 @@ const TOO_FAR_AWAY_MODE: u8 = 122;
 /// The reference logged the Records of Eminence set line as mode 121
 /// (docs/roe-observations.json).
 const ROE_START_MODE: u8 = 121;
+/// The Records of Eminence completion, reward, record and progress lines
+/// (messageBasic 690 to 699, 706, 707, 709 and 710). The paired First Step
+/// Forward trial logged them as mode 127 (kuluu-next-0x8c.5).
+const ROE_LINE_MODE: u8 = 127;
+const MSG_ROE_TIMED: u16 = 705;
+const MSG_ROE_LINES: [u16; 14] = [
+    690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 706, 707, 709, 710,
+];
 
 /// Moves each "was defeated by" message of one datagram ahead of the nearest
 /// action packet before it, so its log line precedes the killing hit's line.
@@ -351,8 +359,11 @@ pub(super) fn battle_log_mode(
     if super::is_check_message(message_num) {
         return Some(CHECK_LOG_MODE);
     }
-    if message_num == MSG_ROE_START {
+    if message_num == MSG_ROE_START || message_num == MSG_ROE_TIMED {
         return Some(ROE_START_MODE);
+    }
+    if MSG_ROE_LINES.contains(&message_num) {
+        return Some(ROE_LINE_MODE);
     }
     match message_num {
         MSG_LIMIT_POINTS => return Some(LIMIT_POINTS_MODE),
@@ -611,6 +622,22 @@ mod tests {
         for m in [314, 107, 477] {
             assert_eq!(mode(m), Some(123));
         }
+    }
+
+    #[test]
+    fn roe_completion_reward_and_progress_lines_log_on_mode_127() {
+        let party = PartyRoster::default();
+        for m in MSG_ROE_LINES {
+            assert_eq!(
+                battle_log_mode(m, ME, ME, ME, &party, None),
+                Some(127),
+                "{m}"
+            );
+        }
+        assert_eq!(
+            battle_log_mode(MSG_ROE_TIMED, 0, 0, ME, &party, None),
+            Some(121)
+        );
     }
 
     #[test]
