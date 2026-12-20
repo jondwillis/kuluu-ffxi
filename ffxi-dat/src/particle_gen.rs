@@ -417,7 +417,17 @@ pub enum ParticleBillboard {
 }
 
 impl ParticleBillboard {
-    fn from_flags(bb: u16) -> Self {
+    // A non-batched word with 0x0001 set faces the screen even when 0x4000 is also set: the
+    // reference draw-log world matrices for 0x4001 quads (Attohwa dark smoke) show full camera
+    // facing. Batched 0x4001 and 0x4000 alone are undecided and keep the Xz reading.
+    fn from_flags(bb: u16, batched: bool) -> Self {
+        if !batched
+            && bb & BILLBOARD_CAMERA_MASK != BILLBOARD_CAMERA_MASK
+            && bb & (BILLBOARD_MOVEMENT_MASK | BILLBOARD_MOVEMENT_HORIZONTAL | BILLBOARD_MOVEMENT)
+                == BILLBOARD_XYZ
+        {
+            return Self::Xyz;
+        }
         if bb & BILLBOARD_CAMERA_MASK == BILLBOARD_CAMERA_MASK {
             Self::Camera
         } else if bb & BILLBOARD_MOVEMENT_MASK == BILLBOARD_MOVEMENT_MASK {
@@ -2109,7 +2119,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
         match opcode {
             0x01 if payload + 32 <= body.len() => {
                 let bb = u16_le(body, payload);
-                billboard = ParticleBillboard::from_flags(bb);
+                billboard = ParticleBillboard::from_flags(bb, batched);
                 camera_billboard =
                     bb & BILLBOARD_XYZ != 0 || bb & BILLBOARD_CAMERA_MASK == BILLBOARD_CAMERA_MASK;
                 let render_state = u16_le(body, payload + 2);
@@ -7366,6 +7376,34 @@ mod tests {
         assert!(found, "DAT {LA_THEINE_ZONE_DAT} defines weat/rain/~1ra");
     }
 
+    // Attohwa Chasm's dark smoke (`bm01`) authors setup word 0x4001. A non-batched one faces the
+    // screen as the reference draw-log world matrices show.
+    #[test]
+    fn real_dat_attohwa_dark_smoke_setup_word_faces_the_screen() {
+        let Some(bytes) = real_zone_dat(ATTOHWA_ZONE_DAT) else {
+            return;
+        };
+        let mut seen = 0;
+        for c in crate::chunk::walk(&bytes).flatten() {
+            if c.name != *b"bm01"
+                || crate::kind::ChunkKind::from_u8(c.kind)
+                    != Some(crate::kind::ChunkKind::Generator)
+            {
+                continue;
+            }
+            let def = ParticleGeneratorDef::parse(c.data).unwrap().unwrap();
+            eprintln!("bm01 batched={} bb={:?}", def.batched, def.billboard);
+            if !def.batched {
+                assert_eq!(def.billboard, ParticleBillboard::Xyz);
+                assert!(def.camera_billboard);
+                seen += 1;
+            }
+        }
+        assert!(seen > 0, "DAT {ATTOHWA_ZONE_DAT} has a non-batched bm01");
+    }
+
+    const ATTOHWA_ZONE_DAT: u32 = 107;
+
     // The 0x07 form scales the offset per axis; La Theine's ground-splash rings zero the Y scale
     // so the spread is a flat ellipse on the ground rather than a ball around the emitter.
     #[test]
@@ -8059,13 +8097,16 @@ mod tests {
             (0x0040, Movement),
             (0x4000, Xz),
             (0x0001, Xyz),
+            (0x4001, Xyz),
         ] {
             assert_eq!(
-                ParticleBillboard::from_flags(flags),
+                ParticleBillboard::from_flags(flags, false),
                 want,
                 "flags 0x{flags:04X}",
             );
         }
+        // Batched 0x4001 stays undecided and keeps the Xz reading.
+        assert_eq!(ParticleBillboard::from_flags(0x4001, true), Xz);
     }
 
     // The two modes must not re-collapse into one bool: `sun0`/`kasa` are BillBoardType::Camera,
