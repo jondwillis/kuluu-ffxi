@@ -664,14 +664,15 @@ def apply(plan, run_cargo=True):
     update_workspace(root, layer_packages)
     update_path_files(root, plan)
     update_tools(root, plan)
+    # main() starts from a clean tree, so every change in it is the split's own.
+    git("add", "-A", cwd=root)
     if run_cargo:
         fmt = [str(root / p) for p in git("diff", "--cached", "--name-only", "--diff-filter=AMR", cwd=root).split()
                if p.endswith(".rs")]
         subprocess.run([sys.executable, str(root / "scripts/rust_format.py"), "--fix", *fmt], cwd=root, check=True)
         subprocess.run([sys.executable, str(root / "scripts/cargo.py"), "metadata", "--format-version", "1",
                         "--offline"], cwd=root, check=True, stdout=subprocess.DEVNULL)
-    staged = ["Cargo.toml", "Cargo.lock", "scripts", OLD, *layer_packages, *LIVE_DIRS, *LIVE_TEXT]
-    git("add", "-A", "--", *[p for p in staged if (root / p).exists()], cwd=root)
+    git("add", "-A", cwd=root)
 
 
 def update_workspace(root, packages):
@@ -803,8 +804,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     root = args.root.resolve()
     try:
-        if git("status", "--porcelain", "--untracked-files=no", cwd=root).strip():
-            raise SplitError("the tree has uncommitted changes")
+        if git("status", "--porcelain", cwd=root).strip():
+            raise SplitError("the tree has uncommitted changes or untracked files")
         plan = Plan(root)
         for layer, count in sorted(plan.summary().items(), key=lambda item: plan.layers.index(item[0])):
             print(f"{package_of(layer)}: {count} files")
