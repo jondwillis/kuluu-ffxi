@@ -334,6 +334,11 @@ fn apply_core_outcome(
         SlashOutcome::SetTarget(id) => {
             target.id = id;
         }
+        SlashOutcome::TradeRequest { target_id } => {
+            if let Some(requests) = slash_writers.trade_requests.as_deref_mut() {
+                requests.write(kuluu_render::hud::trade::TradeRequest::Typed { target_id });
+            }
+        }
         // No target stays silent and leaves the lock alone; unlike the H key it never rests.
         SlashOutcome::ToggleLockOn => {
             slash_writers.lock_on.toggle(target.id);

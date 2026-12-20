@@ -3999,6 +3999,10 @@ fn apply_trade_result(trade: &mut kuluu_snapshot::PlayerTrade, id: u32, act_inde
         }
         // MakeCancell: LSB never sends it.
         3 => return,
+        // ErrNowReq prints no line.
+        6 => TradeClose::Silent,
+        // ErrEtc, ErrNoSearchYou, ErrYouTrade and ErrLogout are refusals.
+        4 | 5 | 7 | 8 => TradeClose::Refused,
         9 => TradeClose::Completed,
         _ => TradeClose::Cancelled,
     };

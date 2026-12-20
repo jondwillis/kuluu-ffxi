@@ -12,7 +12,9 @@ use crate::hud::menu_cell_art::{
 };
 use crate::hud::stack_count::{self, StackCount, StackCountPart};
 use crate::hud::style::{self, theme};
+use crate::hud::world_commands::{command_rows, WorldCommand};
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_ui::commands_context::CommandsContext;
 
 pub const ITEM_FLAG_RARE: u16 = 0x8000;
 
@@ -72,6 +74,10 @@ pub struct TradeState {
     /// Trade; `None` when it came from the target command list.
     pub return_root_cursor: Option<usize>,
 
+    /// The targeted quick Commands context to reopen with Trade selected when
+    /// the player trade started from that list.
+    pub return_commands: Option<CommandsContext>,
+
     /// Inventory list cursor while an item is being chosen for the focused slot.
     pub picker: Option<usize>,
 
@@ -116,6 +122,7 @@ impl TradeState {
             selector: None,
             quantity: None,
             return_root_cursor: None,
+            return_commands: None,
             picker: None,
             list: Default::default(),
             remembered_row: None,
@@ -126,11 +133,17 @@ impl TradeState {
     }
 
     /// The player pane, opened when the server starts the trade. It closes to
-    /// the root on Trade, as the reference does on both sides.
-    pub fn open_player(partner_id: u32, return_root_cursor: usize) -> Self {
+    /// the origin menu, as the reference does on both sides.
+    pub fn open_player(partner_id: u32, origin: PlayerTradeOrigin) -> Self {
+        let (return_root_cursor, return_commands) = match origin {
+            PlayerTradeOrigin::World => (None, None),
+            PlayerTradeOrigin::Root { cursor } => (Some(cursor), None),
+            PlayerTradeOrigin::Commands(context) => (None, Some(context)),
+        };
         Self {
             player: true,
-            return_root_cursor: Some(return_root_cursor),
+            return_root_cursor,
+            return_commands,
             ..Self::open(partner_id)
         }
     }
@@ -191,15 +204,28 @@ fn cell_count(item_no: u16, count: u32) -> String {
     }
 }
 
-/// A request to start a Trade. The main menu and the quick Commands list
-/// write it; `TradeUiPlugin` answers with the range check, target selection,
-/// or the pane.
+/// Where a player trade returns when its pane closes.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum PlayerTradeOrigin {
+    /// No menu to restore; the pane closes to the world.
+    World,
+    /// Root Command menu on the Trade row.
+    Root { cursor: usize },
+    /// The targeted quick Commands list on its Trade row.
+    Commands(CommandsContext),
+}
+
+/// A request to start a Trade. The main menu, the quick Commands list and the
+/// typed `/trade` command write it; `TradeUiPlugin` answers with the range
+/// check, target selection, or the pane.
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TradeRequest {
     /// Root Command menu Trade, returning to `return_root_cursor`.
     Root { return_root_cursor: usize },
     /// The quick Commands list's Trade row on `target_id`.
     Commands { target_id: u32 },
+    /// A bare `/trade` line on the selected player `target_id`.
+    Typed { target_id: u32 },
 }
 
 /// The Trade pane's state and drawing. `spawn_schedule` is where the HUD spawns
@@ -502,12 +528,25 @@ pub fn within_trade_range(me: kuluu_snapshot::Vec3, other: kuluu_snapshot::Vec3)
     dx * dx + dy * dy + dz * dz <= r * r
 }
 
-/// Closes the pane and returns the mode to restore: the root on Trade when the
-/// pane came from root Trade, otherwise the world.
+/// Closes the pane and returns the mode to restore: the targeted Commands list
+/// on Trade when the pane came from it, else the root on Trade when it came
+/// from root Trade, otherwise the world.
 pub fn close_to_return_mode(state: &mut TradeState) -> kuluu_render_ui::input_mode::InputMode {
     use kuluu_render_ui::input_mode::{InputMode, MenuStack};
     let root_cursor = state.return_root_cursor;
+    let commands = state.return_commands;
     state.reset();
+    if let Some(context) = commands {
+        let mut stack = MenuStack::commands(context);
+        let row = command_rows(&context)
+            .iter()
+            .position(|row| row.command == WorldCommand::Trade)
+            .unwrap_or(0);
+        if let Some(level) = stack.current_mut() {
+            level.cursor = row;
+        }
+        return InputMode::Menu(stack);
+    }
     match root_cursor {
         Some(cursor) => {
             let mut stack = MenuStack::root();
@@ -537,14 +576,9 @@ pub fn close_trade_on_lifecycle_loss(
         return;
     }
     // A player trade stays open while the partner is out of view; the server
-    // closes it when they log out. Zoning still drops it.
+    // closes it when they log out. The client's trade owner handles its zone
+    // change with the refusal line and the origin menu.
     if trade.player {
-        if zoned {
-            trade.reset();
-            if matches!(*mode, kuluu_render_ui::input_mode::InputMode::Trade) {
-                *mode = kuluu_render_ui::input_mode::InputMode::World;
-            }
-        }
         return;
     }
     let target = state

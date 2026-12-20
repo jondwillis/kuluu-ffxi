@@ -249,7 +249,8 @@ pub use self_chat::*;
 // v154: NetStats.send_health and recv_health are optional; null means no sample yet.
 // v155: ChatSpanKind::PlayerName - the crafter name in an s2c 0x070 line.
 // v156: ViewerEvent::MusicVolumeChanged.fade_frames - the 0x5D ramp length.
-pub const PROTOCOL_VERSION: u32 = 156;
+// v157: TradeClose::Refused and Silent - the 0x022 refusal and no-line results.
+pub const PROTOCOL_VERSION: u32 = 157;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2234,9 +2235,13 @@ pub const PLAYER_TRADE_SLOTS: usize = 9;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TradeClose {
-    /// Either side cancelled, the partner left, or the server refused.
+    /// Either side cancelled or the partner left.
     Cancelled,
     Completed,
+    /// The server refused or cancelled the offer (s2c 0x022 kinds 4, 5, 7 and 8).
+    Refused,
+    /// The server answered with kind 6, which prints no line.
+    Silent,
 }
 
 /// Player-to-player trade from s2c 0x021 (request), 0x022 (state), 0x023
@@ -5446,7 +5451,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 156;
+        const VERSION: u32 = 157;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
