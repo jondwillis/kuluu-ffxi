@@ -1609,11 +1609,10 @@
   {
    "family": "combat",
    "scenario": "Melee critical hit flash on the target (hi14 g140): crossed hoops, streaks and star core",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.9",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.A_melee_crit_flash_hi14_g140; artifacts/survey-485f/w50/small/r_c2_crit.png, artifacts/survey-485f/w50/small/k_m5_crit.png, artifacts/survey-485f/w50/small/k_crit_full.png",
-   "reason_class": "needs-fix",
-   "reason": "Hoop shape, white streaks, motion and one-frame lifetime match. Kuluu lacks the bright blue-white star core, and its contact dots are pink where the reference dots are yellow.",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.A_melee_crit_flash_hi14_g140; artifacts/survey-485f/w50/small/r_c2_crit.png, artifacts/survey-485f/w50/small/k_m5_crit.png, artifacts/survey-485f/w50/small/k_crit_full.png; docs/effects-particle-retrial-implement-e757-w56-20261220.json; artifacts/implement-e757-w56/crit_sheet.png",
+   "reason": "Fresh Kuluu melee crits on a Forest Funguar (CRITHITRATE +100): small cyan hoops, then large crossed cyan hoops with white streaks and a bright blue-white star core for one frame, orange-yellow contact sparks. Matches the stored reference observation (star core, yellow dots); the pink dots are gone.",
    "identity": "november"
   },
   {
