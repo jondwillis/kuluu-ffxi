@@ -189,7 +189,7 @@ def main():
     ap.add_argument("--quality", type=float, default=0.6, help="JPEG quality 0-1")
     ap.add_argument("--scale", type=float, default=1.0)
     ap.add_argument("--fail-on-blank", action="store_true",
-                    help="exit 4 when a capture has no frames, only blank frames, or only identical frames")
+                    help="exit 4 on any capture warning: window off screen, no timestamps or frames, blank or identical frames")
     ap.add_argument("--lock-timeout", type=float, default=60, help="seconds to wait for another helper to finish")
     a = ap.parse_args()
     if a.list:
