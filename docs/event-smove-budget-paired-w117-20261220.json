@@ -1,0 +1,49 @@
+{
+  "schema": "paired-observation/1",
+  "survey": "SMOVE 0x31 task time budget, player and event NPCs (live paired trial)",
+  "date": "2026-12-20",
+  "beads": ["kuluu-next-f6s0.18.11.8.4"],
+  "reference": "run-reference.py baseline, default build/reference-november root, game 30261102_0, --timing, XI_CONTROL_PORT 54317",
+  "kuluu": "branch implement-e757-w117 commit 4aae5e226, target/debug/kuluu (--features native-window), run-client.py baseline, --timing",
+  "server": "local server slot 2 (synthetic provider, lazy, --why other); not LSB-produced behaviour",
+  "method": "scripts pair_state actor_pos for every actor on both clients at about 4 Hz (w112 sampler). Both clients got the same GM lines; Enter was sent to both sides together to advance dialog.",
+  "units": "positions in yalms (x, north); times in seconds from the startEvent line of each run; the Kuluu line was sent about 0.5 s after the reference line",
+  "cases": {
+    "C1_npc_exhaustion": {
+      "scenario": "Jugner Forest !zone 104, !exec player:startEvent(14); idx 616 tag 4 speed 13 SMOVE from (-479.563, 309.529) to (-485.652, 316.131), budget 300",
+      "reference": {"walk_start_s": 92.6, "stop_s": 97.8, "stop": [-483.971, 314.308], "walked": 6.50, "short_of_goal": 2.48},
+      "kuluu": {"walk_start_s": 92.9, "stop_s": 98.2, "stop": [-483.986, 314.329], "walked": 6.53, "short_of_goal": 2.45},
+      "finding": "Both stop about 2.5 yalm short after about 5.1 s (300 sixtieths) with no snap to the goal. Stop points differ by 0.026 yalm. The earlier tag 2 MOVE to (-479.563, 309.529) also matches."
+    },
+    "C2_player_arrival": {
+      "scenario": "same event; player tag 17 PLACE (-488.406, 320.765), tag 18 speed 40 SMOVE to (-483.602, 318.320), budget 120",
+      "reference": {"walk_s": [178.25, 179.52], "stop": [-483.602, 318.32]},
+      "kuluu": {"walk_s": [178.90, 180.16], "stop": [-483.602, 318.32]},
+      "finding": "Both arrive exactly at the goal in about 1.3 s (5.39 yalm at 4 yalm/s), before the 2 s budget ends."
+    },
+    "C3_double_exhaustion_and_regoal": {
+      "scenario": "Northern San d'Oria !zone 231, !pos 97 0 88 231, !exec player:startEvent(49); idx 177 tags 17-19",
+      "tag17_smove_budget60": {
+        "reference": {"from": [97.278, 89.885], "stop": [98.234, 90.766], "walked": 1.300, "walk_s": 1.0},
+        "kuluu": {"from": [97.278, 89.885], "stop": [98.238, 90.756], "walked": 1.296, "walk_s": 1.0}
+      },
+      "tag18_move_same_goal": {
+        "reference": {"arrive": [102.776, 94.95]},
+        "kuluu": {"arrive": [102.776, 94.95]}
+      },
+      "tag19_smove_budget16_then_move": {
+        "reference": {"smove_stop_from_place": 0.80, "arrive": [104.087, 96.119]},
+        "kuluu": {"smove_stop_from_place": 0.81, "arrive": [104.087, 96.119]}
+      },
+      "finding": "Both stop the budget-60 SMOVE 1.30 yalm into the walk, then finish the walk with the MOVE to the same goal. The budget-16 SMOVE stops 0.80 yalm out on both, then the MOVE ends at the goal. The return walk to (101.184, 93.137) also matches."
+    },
+    "C4_npc_arrival_large_budget": {
+      "scenario": "Jugner Forest [S] !zone 82, !pos 78 0 278 82, !exec player:startEvent(200); idx 852 tag 10, idx 853 tag 8, idx 854 tag 7",
+      "reference": {"852_walk": "(75.394, 266.739) to (75.455, 284.009) in about 4.2 s", "853_next_place_after_walk_start_s": 2.9},
+      "kuluu": {"852_walk": "(75.393, 266.607) to (75.455, 284.009) in about 4.6 s", "853_next_place_after_walk_start_s": 3.1},
+      "finding": "Each NPC walks to its goal and the root continues to the next placement about 3 s later on both sides, not after the 31-44 s budget. The reference sampler fell to about 1 Hz in this case, so the speed preemption at about 180/210 f is not resolved by these samples."
+    }
+  },
+  "golden_gap": "pair_drive.py golden records state paths at one moment and cannot check a per-actor walk over time, so no Kuluu-only golden covers these cases (friction already recorded).",
+  "artifacts": "build/implement-e757-w117/ev14.jsonl, ev49.jsonl, ev200.jsonl (raw samples, not committed; artifact_store.py fetch build-implement-e757-w117)"
+}

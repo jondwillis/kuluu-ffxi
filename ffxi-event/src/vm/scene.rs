@@ -9,6 +9,7 @@ use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT
 
 mod group;
 mod scheduler;
+mod smove;
 pub(crate) use group::MemberSelector;
 pub use group::{GroupMember, GroupRoster};
 pub use scheduler::ActorDispatch;
@@ -175,6 +176,9 @@ pub(super) struct Scene {
     motion: Option<EventPosition>,
     /// Opcode 0x5A advances height with the planar travel; 0x1F snaps it.
     motion_spatial: bool,
+    /// The SMOVE time budget of this task's walk, in frame-delay units. None
+    /// for a MOVE walk, which waits only for arrival.
+    smove_budget: Option<i16>,
     pending_position: bool,
     pending_event: bool,
     controls_position: bool,
@@ -205,10 +209,13 @@ impl Scene {
             planar
         };
         let travel_per_sec = speed as f32 * EVENT_SPEED_SCALE * EVENT_COORD_UNITS;
+        let budget = self
+            .smove_budget
+            .map_or(f32::INFINITY, |b| f32::from(b.max(0)));
         if travel_per_sec <= 0.0 {
-            return 0.0;
+            return if budget.is_finite() { budget } else { 0.0 };
         }
-        distance / travel_per_sec * WAIT_UNITS_PER_SEC
+        (distance / travel_per_sec * WAIT_UNITS_PER_SEC).min(budget)
     }
 }
 
@@ -480,6 +487,7 @@ impl EventVm {
             actor,
             motion: None,
             motion_spatial: false,
+            smove_budget: None,
             pending_position: false,
             pending_event: false,
             controls_position: false,
@@ -939,6 +947,9 @@ impl EventVm {
     /// host clock. The caller runs this only for the actor's selected record,
     /// so a suspended goal does not move the actor.
     ///
+    /// An SMOVE walk moves only while its budget is positive. Each movement
+    /// step spends one frame delay of the budget, so a suspended task keeps it.
+    ///
     /// Each step writes the shared actor work position. The player publishes
     /// it as a scene action. Another actor publishes it as
     /// [`EventCue::ActorTransform`], the only transform source for its walk.
@@ -948,11 +959,21 @@ impl EventVm {
             return;
         }
         let Some(goal) = scene.motion else { return };
+        if scene.smove_budget.is_some_and(|budget| budget <= 0) {
+            return;
+        }
+        // Each selected movement poll spends the SMOVE budget, arrival included.
+        if let Some(budget) = scene.smove_budget {
+            scene.smove_budget = Some(smove::budget_after_delay(
+                budget,
+                super::whole_wait_units(dt),
+            ));
+        }
         let player = scene.actor == ZONE_PLAYER_ACTOR;
         let position = {
             let mut actor = self.actor_state.lock().unwrap();
             let speed = actor.movement.speed;
-            if !player && speed <= 0 {
+            if !player && speed <= 0 && scene.smove_budget.is_none() {
                 // A zero-speed walk never arrives. Abandon it so the poll
                 // falls through instead of stalling the event.
                 scene.motion = None;
@@ -1698,34 +1719,7 @@ impl EventVm {
                     return Some(StepResult::Unimplemented(op));
                 }
             }
-            // 0x31 SMOVE on the player: the same scene-latched walk as 0x1F —
-            // case 0 latches the goal into the session's position lerp, case 1
-            // holds until the walk lands. The MoveTime operand is a budget the
-            // DAT sets to the walk's own duration (this CS: 90 frames against a
-            // 4.4-yalm walk at 2.7 yalms/s), so the arrival hold is the
-            // faithful wait; a budget-capped hold lets the next beat race ahead
-            // of the body (research/XiEvents/OpCodes/0x0031.md: SMOVE is 0x1F
-            // with the MoveTime control). The non-player path keeps the default
-            // arm's ActorMove cue.
-            OP_SMOVE if self.scene.as_ref().unwrap().actor == ZONE_PLAYER_ACTOR => {
-                if self.byte_at(1) == 0 {
-                    let goal = self.position_operands(2, false);
-                    let scene = self.scene.as_mut().unwrap();
-                    scene.motion = Some(goal);
-                    scene.motion_spatial = false;
-                    scene.controls_position = true;
-                    self.exec_pointer += 10;
-                } else if self.byte_at(1) == 1 {
-                    if self.scene.as_ref().unwrap().motion.is_some() {
-                        self.scene.as_mut().unwrap().held = true;
-                        return Some(StepResult::Waiting);
-                    }
-                    self.scene.as_mut().unwrap().held = false;
-                    self.exec_pointer += 2;
-                } else {
-                    return Some(StepResult::Unimplemented(op));
-                }
-            }
+            OP_SMOVE => return self.smove_opcode(op),
             // `OP_SET_EVENT_POS` on a non-player actor: set the event entity's
             // position (research/XiEvents/OpCodes/0x0037.md).
             // The actor work position takes the placement too, so a later MOVE
@@ -2481,3 +2475,6 @@ mod request_slot_tests;
 
 #[cfg(test)]
 mod map_load_tests;
+
+#[cfg(test)]
+mod smove_budget_tests;
