@@ -1775,7 +1775,7 @@
    "scenario": "Motion stage loop count: idle clip loops without limit (idl0 period about 2 s)",
    "status": "matched",
    "bead": "kuluu-next-4kep",
-   "notes": "Both clients loop idl0 with no limit about every 2 s (reference 1.95 s, Kuluu 2.0 s); frame units differ (24 vs 60 extent) but the period agrees. 2026-12-15 kuluu-next-2z6w.9.17 (Kuluu 0ddccd145): default native producer still loops idl0 about every 1.86 s; baseline producer (KULUU_MOTION_PRODUCER=baseline) has the reference extent 14 but wraps every 2.05-2.23 s, follow-up kuluu-next-2z6w.9.19."
+   "notes": "Both clients loop idl0 with no limit about every 2 s (reference 1.95 s, Kuluu 2.0 s); frame units differ (24 vs 60 extent) but the period agrees. 2026-12-15 kuluu-next-2z6w.9.17 (Kuluu 0ddccd145): default native producer still loops idl0 about every 1.86 s; baseline producer (KULUU_MOTION_PRODUCER=baseline) has the reference extent 14 but wraps every 2.05-2.23 s, follow-up kuluu-next-2z6w.9.19. 2026-12-19 kuluu-next-2z6w.9 (Kuluu main 3309eece3, local slot 1, baseline producer): baseline idl0 wraps 1.883-1.948 s (mean 1.917) vs fresh reference player idl0 1.917 s (2z6w.9.19); run0 0.669-0.703 s (mean 0.679) vs reference 0.686 s. Still matched; baseline becomes the baseline-profile default."
   },
   {
    "family": "combat",
