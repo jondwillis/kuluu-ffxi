@@ -83,6 +83,9 @@ const ELEMENT_COLOUR_SCALE: f32 = 255.0 / 128.0;
 const PREMULTIPLY_NONE: f32 = 0.0;
 const PREMULTIPLY_ADD: f32 = 1.0;
 const PREMULTIPLY_MULTIPLY: f32 = 2.0;
+// Blend byte 0x42: the blend state is ONE / ONE with BLENDOP REVSUBTRACT, so the fragment
+// premultiplies like an additive element and the destination loses rgb * a.
+const PREMULTIPLY_REVERSE_SUBTRACT: f32 = 3.0;
 
 const FOG_OFF: f32 = 0.0;
 const FOG_ZONE: f32 = 1.0;
@@ -379,11 +382,12 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // byte_space_particles.rs draws source-alpha and textured additive elements into an
     // 8-bit UNORM copy of the scene, where the fixed-function blend mixes stored bytes as the
     // reference does. The colour above is linear, so it is encoded once. Alpha carries
-    // coverage. An additive element premultiplies for its ONE / ONE colour blend.
+    // coverage. Additive and reverse-subtract elements premultiply for their ONE / ONE colour
+    // blend.
     @if(BYTE_SPACE_TARGET)
     {
         let stored = encode_srgb(clamp(color.rgb, vec3<f32>(0.0), vec3<f32>(1.0)));
-        if data.params.x == PREMULTIPLY_ADD {
+        if data.params.x == PREMULTIPLY_ADD || data.params.x == PREMULTIPLY_REVERSE_SUBTRACT {
             return vec4<f32>(stored * color.a, color.a);
         }
         return vec4<f32>(stored, color.a);
@@ -405,7 +409,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         @if(!SOFT_LAMP_GLOW)
         return vec4<f32>(color.rgb * color.a, 0.0);
     }
-    if data.params.x == PREMULTIPLY_MULTIPLY {
+    if data.params.x == PREMULTIPLY_MULTIPLY || data.params.x == PREMULTIPLY_REVERSE_SUBTRACT {
         return vec4<f32>(color.rgb * color.a, color.a);
     }
     return color;
