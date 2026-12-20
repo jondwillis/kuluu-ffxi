@@ -2018,12 +2018,10 @@
   {
    "family": "npc",
    "scenario": "Event message with 7F 35 NN then 7F 31: auto-close timer",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.18.56",
-   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference closes after NN seconds without input; Kuluu waits for Enter indefinitely."
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json; docs/solo-event-scene-paired-observations-20261202.json; implement-3471-w27 Kuluu launch at cbd85e4f5 (zone 234 events 6002, 6013, 32761; zone 230 event 75; w15 events 70, 597)",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -2036,22 +2034,18 @@
   {
    "family": "npc",
    "scenario": "Event message with 7F 36 NN mid-entry: segment split and timed append",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.18.56",
-   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows part A, appends part B after NN seconds; Kuluu shows both parts at once."
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json; docs/solo-event-scene-paired-observations-20261202.json; implement-3471-w27 Kuluu launch at cbd85e4f5 (zone 234 events 6002, 6013, 32761; zone 230 event 75; w15 events 70, 597)",
+   "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Enter during a 7F 36 timer",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.18.57",
-   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference ignores confirm during the timer; Kuluu has no timer, so confirm dismisses the whole entry (observed 0.03 s dismiss on stale dialog)."
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json; docs/solo-event-scene-paired-observations-20261202.json; implement-3471-w27 Kuluu launch at cbd85e4f5 (zone 234 events 6002, 6013, 32761; zone 230 event 75; w15 events 70, 597)",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -2230,22 +2224,18 @@
   {
    "family": "npc",
    "scenario": "Event message 7F 34 00 then bare 7F 31: the line ends without input",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.18.56",
-   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Zone 234 event 32761 home point line: the reference ends the line and event with no input; Kuluu keeps the dialog open for the whole 14 s watch (auto_advance null)."
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json; docs/solo-event-scene-paired-observations-20261202.json; implement-3471-w27 Kuluu launch at cbd85e4f5 (zone 234 events 6002, 6013, 32761; zone 230 event 75; w15 events 70, 597)",
+   "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Event message 7F 34 01 then bare 7F 31: the line ends after one second without input",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.18.56",
-   "evidence": "docs/solo-event-scene-paired-observations-20261202.json#trials 7F34-NN-bare31",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Zone 236 event 70 'Incoming ship!': the reference closes the line about 0.9 s after it opens with no input; Kuluu keeps the dialog about 3.0 s until the scene ends. Zone 230 event 75 'Hmm.': the reference closes it after about 1 s; Kuluu keeps 'Enter to continue' open for over 50 s with no input."
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json; docs/solo-event-scene-paired-observations-20261202.json; implement-3471-w27 Kuluu launch at cbd85e4f5 (zone 234 events 6002, 6013, 32761; zone 230 event 75; w15 events 70, 597)",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -2268,12 +2258,10 @@
   {
    "family": "npc",
    "scenario": "Event dialogue chat log: each 7F 36 segment is logged when it appears",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.18.56",
-   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Event 6013: the reference logs part A at 0.95 s and appends part B at 2.99 s as its own segment; Kuluu logs both parts in one chat line at 1.27 s."
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json; docs/solo-event-scene-paired-observations-20261202.json; implement-3471-w27 Kuluu launch at cbd85e4f5 (zone 234 events 6002, 6013, 32761; zone 230 event 75; w15 events 70, 597)",
+   "identity": "november"
   },
   {
    "family": "npc",

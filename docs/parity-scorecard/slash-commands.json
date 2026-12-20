@@ -1156,21 +1156,17 @@
   {
    "family": "slash-commands",
    "scenario": "/guide with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.9",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens the Adventuring Primer topic list (guide00). Kuluu opens no window and reports /guide as unsupported.",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-command-november-retrial-observations.json; implement-3471-w27 Kuluu launch (commit cbd85e4f5) vs artifacts/parity-survey-20261111/ref-a1 a137/a138",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/primer with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.9",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens the Adventuring Primer topic list (guide00). Kuluu opens no window and reports /primer as unsupported.",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-command-november-retrial-observations.json; implement-3471-w27 Kuluu launch (commit cbd85e4f5) vs artifacts/parity-survey-20261111/ref-a1 a137/a138",
    "identity": "november"
   },
   {
