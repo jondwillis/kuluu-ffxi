@@ -441,6 +441,86 @@ pub struct LoadedActor {
 
     /// Which equipped weapon each mesh draws, for the 0x75 part visibility ([`crate::model_slot_visibility`]).
     pub weapon_mesh_slots: WeaponMeshSlots,
+
+    /// The routines and clips an s2c 0x038 name resolves against ([`ServerSearch`]).
+    pub server_search: ServerSearch,
+}
+
+/// What an s2c 0x038 scheduler key searches on one actor. The reference reads the actor's motion-file part
+/// list, then its skeleton DAT, then system DAT 0. Equipment and fishing DATs are never searched, and the battle
+/// DATs sit in the part list only while the actor is engaged. `None` keeps the actor's merged routine table.
+#[derive(Clone, Default)]
+pub struct ServerSearch {
+    /// Skeleton and idle motion routines.
+    pub idle: Option<Arc<HashMap<DatId, Scheduler>>>,
+    /// `idle` plus the battle DAT routines.
+    pub engaged: Option<Arc<HashMap<DatId, Scheduler>>>,
+    /// A kind-1 NPC with a player-race look loads the NPC default motion files. They hold no guard or
+    /// damage clips, so the reaction clips of the battle set stay out of reach until the NPC engages.
+    pub npc_default_motion: bool,
+    /// The clips of the PC idle and upper-body motion files. A kind-1 NPC does not load them.
+    pc_motion_clips: Vec<DatId>,
+}
+
+/// The routines of `dirs` under the first-writer-wins rule of [`derive_animation_sets`].
+fn routines_of(dirs: &[&ResourceDir]) -> HashMap<DatId, Scheduler> {
+    let mut routines = HashMap::new();
+    for dir in dirs {
+        for sched in dir.collect_schedulers() {
+            routines
+                .entry(DatId::from_name(&sched.name))
+                .or_insert(sched);
+        }
+    }
+    routines
+}
+
+impl ServerSearch {
+    /// Swaps the idle motion files for the NPC default pair; the battle DATs keep their routines.
+    fn with_npc_motion(self, skeleton: &ResourceDir, motion: &[ResourceDir]) -> Self {
+        let battle_only = match (&self.idle, &self.engaged) {
+            (Some(idle), Some(engaged)) => engaged
+                .iter()
+                .filter(|(id, _)| !idle.contains_key(id))
+                .map(|(id, sched)| (*id, sched.clone()))
+                .collect(),
+            _ => HashMap::new(),
+        };
+        let idle = routines_of(&motion.iter().chain([skeleton]).collect::<Vec<_>>());
+        let mut engaged = battle_only;
+        for (id, sched) in &idle {
+            engaged.entry(*id).or_insert_with(|| sched.clone());
+        }
+        Self {
+            idle: Some(Arc::new(idle)),
+            engaged: Some(Arc::new(engaged)),
+            npc_default_motion: true,
+            pc_motion_clips: self.pc_motion_clips,
+        }
+    }
+
+    /// The search sets of an actor whose part list holds `motion` after its `skeleton` DAT, with `battle` DATs
+    /// joining while engaged.
+    fn new(
+        skeleton: &ResourceDir,
+        motion: &[&ResourceDir],
+        battle: &[ResourceDir],
+        npc: bool,
+    ) -> Self {
+        let mut parts: Vec<&ResourceDir> = motion.to_vec();
+        parts.push(skeleton);
+        let idle = routines_of(&parts);
+        let mut with_battle = routines_of(&battle.iter().collect::<Vec<_>>());
+        for (id, sched) in &idle {
+            with_battle.entry(*id).or_insert_with(|| sched.clone());
+        }
+        Self {
+            idle: Some(Arc::new(idle)),
+            engaged: Some(Arc::new(with_battle)),
+            npc_default_motion: npc,
+            pc_motion_clips: motion.iter().flat_map(|dir| dir.animation_ids()).collect(),
+        }
+    }
 }
 
 /// A parsed motion chunk the pose pass can actually play: at least one key frame set and at
@@ -1055,6 +1135,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
         ranged_info: None,
+        server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
     })
 }
@@ -1396,11 +1477,13 @@ pub fn load_pc_with_sub_model(
     let body_waist = cib_byte(body, |c| c.body_armour_waist);
     let waist_type = body_waist.max(WAIST_TYPE_MIN);
 
+    let mut motion_dirs = Vec::new();
     for offset in [
         u32::from(is_shield) + UPPER_BODY_MOTION_OFFSET,
         u32::from(waist_type) + WAIST_MOTION_OFFSET,
     ] {
         if let Some(bytes) = read_dat(root, skel_file_id + offset) {
+            motion_dirs.push(ResourceDir::from_bytes(bytes.clone()));
             anim_dirs.push(ResourceDir::from_bytes(bytes));
         }
     }
@@ -1611,6 +1694,12 @@ pub fn load_pc_with_sub_model(
             weapon_mesh_slots.assign([main_weapon, sub_weapon, None]);
             weapon_mesh_slots
         },
+        server_search: ServerSearch::new(
+            &ResourceDir::from_bytes(skel_bytes),
+            &motion_dirs.iter().collect::<Vec<_>>(),
+            &battle_dirs,
+            false,
+        ),
     })
 }
 
@@ -1660,14 +1749,22 @@ pub fn load_pc_with_motion_family(
     }
     let mut motions = dedup_clips(dirs.iter());
     let overrides: std::collections::HashSet<_> = motions.iter().map(|clip| clip.id).collect();
+    let pc_only = &loaded.server_search.pc_motion_clips;
     motions.extend(
         loaded
             .animations
             .iter()
-            .filter(|clip| !overrides.contains(&clip.id))
+            .filter(|clip| !overrides.contains(&clip.id) && !pc_only.contains(&clip.id))
             .cloned(),
     );
     loaded.animations = Arc::new(motions);
+    let dll = main_dll_for_root(root.root());
+    if let Some(skeleton) = skeleton_file_id_for_race(dll.as_deref(), race)
+        .and_then(|file| read_dat(root, file))
+        .map(ResourceDir::from_bytes)
+    {
+        loaded.server_search = loaded.server_search.with_npc_motion(&skeleton, &dirs);
+    }
     Ok(loaded)
 }
 
@@ -1913,6 +2010,7 @@ pub struct FfxiRenderActor {
     battle_clips: Arc<Vec<SkeletonAnimation>>,
 
     routines: Arc<HashMap<DatId, Scheduler>>,
+    server_search: ServerSearch,
     action_assets: Arc<kuluu_render_gfx::action_assets::ActionAssets>,
     rejected_clips: Vec<DatId>,
     rejected_routines: Vec<ffxi_dat::resource_dir::RejectedRoutine>,
@@ -2334,6 +2432,28 @@ impl FfxiRenderActor {
         &self.routines
     }
 
+    /// The routines an s2c 0x038 key searches: the skeleton and motion files, plus the battle files
+    /// while the actor is engaged ([`ServerSearch`]).
+    pub fn server_routines(&self) -> &HashMap<DatId, Scheduler> {
+        let search = &self.server_search;
+        let set = if self.weapons_drawn() {
+            &search.engaged
+        } else {
+            &search.idle
+        };
+        set.as_deref().unwrap_or(&self.routines)
+    }
+
+    /// The battle clips a reaction (guard, flinch) resolves against. A kind-1 NPC with a player-race
+    /// look has none of them until it engages.
+    fn reaction_battle_clips(&self) -> &[SkeletonAnimation] {
+        if self.server_search.npc_default_motion && !self.weapons_drawn() {
+            &[]
+        } else {
+            &self.battle_clips
+        }
+    }
+
     // The SEP/generator tier a sound stage resolves against when the running routine's own DAT
     // does not hold it: a PC's grunt SEPs ship in the FACE model DAT and the weapon's swing
     // whoosh in the equipped weapon's DAT (research/xim EffectRoutineInstance.kt searchAssociatedDir
@@ -2487,7 +2607,7 @@ impl FfxiRenderActor {
         let ships = |prefix: &str| {
             self.animations
                 .iter()
-                .chain(self.battle_clips.iter())
+                .chain(self.reaction_battle_clips().iter())
                 .any(|a| a.id.starts_with(prefix))
         };
         order
@@ -3494,6 +3614,7 @@ pub fn make_render_actor(
         animations: loaded.all_animations(),
         battle_clips: loaded.all_battle_clips(),
         routines: loaded.all_routines(),
+        server_search: loaded.server_search.clone(),
         action_assets: Arc::clone(&loaded.action_assets),
         rejected_clips: loaded.rejected_clips.clone(),
         rejected_routines: loaded.rejected_routines.clone(),
@@ -3586,6 +3707,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
         ranged_info: None,
+        server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
     }
 }
@@ -8708,6 +8830,7 @@ mod actor_texture_tests {
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
             ranged_info: None,
+            server_search: ServerSearch::default(),
             weapon_mesh_slots: Default::default(),
         }
     }
@@ -9247,6 +9370,7 @@ mod mesh_dedup_tests {
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
             ranged_info: None,
+            server_search: ServerSearch::default(),
             weapon_mesh_slots: Default::default(),
         };
         let skel_built = (0..n_parts)

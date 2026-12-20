@@ -10419,7 +10419,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.66.14",
    "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "Type 4 equal. Types 0, 1 and sswh now play slots 0 and 1 only (f6s0.66.9, f6s0.66.21; checked 2026-12-20 w63). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14).",
+   "reason": "Type 4 equal. Types 0, 1 and sswh now play slots 0 and 1 only (f6s0.66.9, f6s0.66.21; checked 2026-12-20 w63). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14). Kuluu check 2026-12-20 w86: gur1 on Proud Beard no longer plays gdi6 (f6s0.66.23); the se534009 vdam voice remains unscored.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -10531,12 +10531,11 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 DAT-only keys atb0, ati0 and out0) is silent in both clients on a Tarutaru NPC (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
-   "reason": "Reference starts no clip; Kuluu starts amb1 (slot 1), at00-02 and ota0-1 (3 of 3 runs per key).",
+   "reason": "Fresh Kuluu check 2026-12-20 w86 (local slot 0, saved graphics profile): atb0, ati0 and out0 injected on Taru male NPC Synergy Enthusiast (race 5, 17752369; the Liaison was not in range) start no clip, as the stored reference half. The 0x038 search covers the skeleton and NPC motion files, and the battle set only while engaged. Evidence artifacts/implement-e757-w86/w86-t-*.json.",
    "identity": "november",
-   "bead": "kuluu-next-03c1",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-03c1"
   },
   {
    "family": "world-render",
