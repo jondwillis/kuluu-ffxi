@@ -21,9 +21,10 @@ Line counts come from `python3 scripts/render_layers.py` and change with each co
 
 `kuluu-render-windows` and the world-side crates (gfx, actors, effects, world) never depend on each other.
 They meet through contracts in `core` and system ordering in `kuluu-render`.
+This keeps a HUD edit from rebuilding the world, and a world edit from rebuilding the HUD.
+
 `forbidden_closure` in `scripts/render-layers.json` also bars `ffxi-event` from the normal dependency closure of `kuluu-render-windows`.
 `render_layers.py` fails on it. Share such a type through `ffxi-vocab`, as `CastingTimeReadout` is. Add later pairs to that list.
-This keeps a HUD edit from rebuilding the world, and a world edit from rebuilding the HUD.
 
 ## Fix a wrong-way reference
 
