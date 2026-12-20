@@ -426,6 +426,7 @@ pub(super) fn select_motion(
         side_step_latch,
         rejected_clips,
         model_dat,
+        motion_slot,
         ..
     } = actor;
     let sets = ClipSets {
@@ -519,6 +520,9 @@ pub(super) fn select_motion(
                 .and_then(|id| try_tier(id, true, PoseTier::Locomotion))
                 .or_else(|| try_tier(s.id, s.idle, PoseTier::Locomotion))
         });
+
+    // The body draws once any tier has resolved; the terminal fallback below does not count.
+    *motion_slot = motion_slot.after_selection(chosen.is_some());
 
     // Terminal fallback: even the lowest tier resolved to nothing, so fall back to the idle family
     // (ffxi-actor/src/actor_state.rs idle_animation_id; retail's behavior). If that too is empty

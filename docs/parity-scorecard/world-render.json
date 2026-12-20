@@ -11636,8 +11636,8 @@
    "identity": "november",
    "scenario": "Monster family bas (model 1287) (group 329): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json)",
-   "reason": "Re-trial 2026-12-20: Kuluu draws blue pillars and a hanging lantern block where the reference draws three red discs with blue flame (effect-only model).",
+   "evidence": "docs/monster-motionless-body-observations-20261220.json | Kuluu build/implement-e757-w92/kuluu-fix sha256 bda586a2ec079440 (branch implement-e757-w92), live reference pin 4cb22de1 game 30261102_0 in the same launch, local slot 4 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns 270, characters Shadecheck and Shadenative, 2026-12-20",
+   "reason": "Paired re-trial 2026-12-20 (implement-e757-w92): Kuluu no longer draws the pillars and lantern block (body without motion), but the reference red discs and blue flame at the mob do not show; a blue light shows high above the mob instead.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.95"
@@ -13980,8 +13980,8 @@
    "identity": "november",
    "scenario": "Monster family toum (group model 2410): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json)",
-   "reason": "Re-trial 2026-12-20: Kuluu still draws a large flat opaque blue striped quad with a white core where the reference draws a soft blue energy orb with a vertical beam; effect gone by death6.",
+   "evidence": "docs/monster-motionless-body-observations-20261220.json | Kuluu build/implement-e757-w92/kuluu-fix sha256 bda586a2ec079440 (branch implement-e757-w92), live reference pin 4cb22de1 game 30261102_0 in the same launch, local slot 4 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns 270, characters Shadecheck and Shadenative, 2026-12-20",
+   "reason": "Paired re-trial 2026-12-20 (implement-e757-w92): unchanged by the body-without-motion fix: Kuluu draws a large flat opaque blue striped quad with a white core and green rim; the reference draws a soft blue orb, a vertical beam and a ground ring. The quad is an effect, not the hf_t body.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.97"
@@ -16319,6 +16319,16 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "The poles and banner are gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 764) (group 218): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both draw the same wooden stand hung with beaded garlands and blue cloth at the spot; both play btl0 then idl0 with matching clip lengths (about 16.5 s). Class from the runsheet: npc, not a monster.",
    "reason_class": null
   }
  ]

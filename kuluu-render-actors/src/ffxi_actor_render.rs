@@ -2001,6 +2001,32 @@ fn is_blank_texture(name: &str) -> bool {
     name.trim_matches(['\0', ' ']).is_empty()
 }
 
+/// The actor's base motion slot as the reference keeps it. The reference draws a model's body
+/// only while that slot holds a motion. A request whose clip the model lacks leaves the slot as
+/// it was, so a body that has played any clip stays drawn. A mob that spawns engaged and ships no
+/// `btl?` clip never fills the slot, and only its effects show
+/// (docs/monster-motionless-body-observations-20261220.json).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) enum MotionSlot {
+    /// No selection has run yet.
+    #[default]
+    Unrequested,
+    /// Every selection so far named a clip the model lacks.
+    Empty,
+    /// A selection has resolved to a clip.
+    Filled,
+}
+
+impl MotionSlot {
+    /// The slot after one selection that did or did not resolve to a clip.
+    pub(crate) fn after_selection(self, resolved: bool) -> Self {
+        match (self, resolved) {
+            (_, true) | (Self::Filled, false) => Self::Filled,
+            _ => Self::Empty,
+        }
+    }
+}
+
 #[derive(Component)]
 pub struct FfxiRenderActor {
     pub skeleton: Arc<Skeleton>,
@@ -2051,6 +2077,10 @@ pub struct FfxiRenderActor {
     body_armour_waist: u8,
 
     current_clip: Option<(DatId, bool)>,
+
+    /// The base motion slot since the model loaded. The body is drawn only once a selection has
+    /// resolved to a clip ([`MotionSlot`]).
+    pub(crate) motion_slot: MotionSlot,
 
     /// Counts the locomotion (idle, walk, run) motion starts. The weapon slot restore reads it
     /// ([`crate::model_slot_visibility`]).
@@ -2428,6 +2458,11 @@ impl FfxiRenderActor {
     // into its lookups.
     pub fn weapon_effects(&self) -> &crate::weapon_routines::WeaponEffects {
         &self.weapon_effects
+    }
+
+    /// Whether the body is left undrawn because no motion has played on it yet.
+    pub(crate) fn body_without_motion(&self) -> bool {
+        self.motion_slot == MotionSlot::Empty
     }
 
     /// Whether the weapons are out: from the draw's first frame until the sheathe begins.
@@ -3655,6 +3690,7 @@ pub fn make_render_actor(
             .or(loaded.cib.map(|c| c.body_armour_waist))
             .unwrap_or(0),
         current_clip: None,
+        motion_slot: MotionSlot::Unrequested,
         locomotion_starts: 0,
         registered_slots: [None; 8],
         pending_idle_registrations: [None; 8],
