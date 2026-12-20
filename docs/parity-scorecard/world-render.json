@@ -424,12 +424,12 @@
   {
    "family": "world-render",
    "scenario": "Spell casting animation and aura: white magic (Cure)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.37",
-   "evidence": "docs/effects-particle-wata-census-implement-ad37-w75-20261217.json legs.W2_cure_kr10; docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure.png, artifacts/survey-485f/w50/pairs/E_cure_osc.png ; build/implement-3471-w42 (cure3, fl, turn bursts; Kuluu debug build at main 149ef5c94 + merge, shared server, zone 102 (395,41,272), Surveynat, agent cast_magic, 15-20 fps)",
+   "evidence": "docs/effects-particle-wata-census-implement-ad37-w75-20261217.json legs.W2_cure_kr10; docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure.png, artifacts/survey-485f/w50/pairs/E_cure_osc.png ; build/implement-3471-w42 (cure3, fl, turn bursts; Kuluu debug build at main 149ef5c94 + merge, shared server, zone 102 (395,41,272), Surveynat, agent cast_magic, 15-20 fps) ; Kuluu check implement-3471-w60 (kuluu-next-dwfc.4.37, commit 821b41d67): artifacts/dwfc437-cure-haze-w60/k_2.8..k_4.4.png (Surveyfivn RDM99 at La Theine 383,41.7,272, shared server, --timing 30 fps) beside artifacts/dwfc437-cure-haze-w58/ref_4.8/5.4/6.0.png: soft violet disc about 2 m across around the caster, additive over the body, gone about 1.2 s after the peak. Kuluu timeline starts about 1.7 s earlier from the chat send than the reference probe.",
    "identity": "november",
-   "reason": "Re-checked after the sway fix (d34785419): Kuluu bubbles and small sparkles stay above the right shoulder; the reference arcs around the body from hand height with large stars. Re-trial requested by the earlier row. Cure bubbles orbit at a smaller radius near hand height with small dim sparkles; the reference arcs wide and rises above the head with large stars. The violet haze is faint grey in Kuluu. Earlier: matched (kuluu-next-ptu4). Re-trial implement-3471-w42 2026-12-20 after 149ef5c94: bubble arcs, heights and sparkles now match; the violet haze after the pillar stage (reference f030-f036) is still absent in Kuluu, so the row stays different (haze colour/emphasis, dwfc.4.7 row).",
-   "reason_class": "needs-fix"
+   "reason": "Matched 2026-12-20 implement-3471-w60 after 821b41d67: plain ring elements (care prn0/prn1) now draw their ring geometry through the untextured stage table; the violet haze appears around the caster and fades as in the reference. Re-checked after the sway fix (d34785419): Kuluu bubbles and small sparkles stay above the right shoulder; the reference arcs around the body from hand height with large stars. Re-trial requested by the earlier row. Cure bubbles orbit at a smaller radius near hand height with small dim sparkles; the reference arcs wide and rises above the head with large stars. The violet haze is faint grey in Kuluu. Earlier: matched (kuluu-next-ptu4). Re-trial implement-3471-w42 2026-12-20 after 149ef5c94: bubble arcs, heights and sparkles now match; the violet haze after the pillar stage (reference f030-f036) is still absent in Kuluu, so the row stays different (haze colour/emphasis, dwfc.4.7 row).",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -1122,11 +1122,11 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Cure violet haze colour and emphasis",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.37",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_cure_violet_haze; artifacts/survey-485f/w50/pairs/E_cure.png ; build/implement-3471-w42 (cure3, fl, turn bursts; Kuluu debug build at main 149ef5c94 + merge, shared server, zone 102 (395,41,272), Surveynat, agent cast_magic, 15-20 fps)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a strong violet haze with large stars; Kuluu draws a faint grey haze. The generator op that owns the colour is not attributed yet. Re-trial implement-3471-w42 2026-12-20 on the merged build: still no violet haze behind the caster in Kuluu after the pillar stage, only a blue streak phase and sparkles; row stays different.",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_cure_violet_haze; artifacts/survey-485f/w50/pairs/E_cure.png ; build/implement-3471-w42 (cure3, fl, turn bursts; Kuluu debug build at main 149ef5c94 + merge, shared server, zone 102 (395,41,272), Surveynat, agent cast_magic, 15-20 fps) ; Kuluu check implement-3471-w60 (kuluu-next-dwfc.4.37, commit 821b41d67): artifacts/dwfc437-cure-haze-w60/k_2.8..k_4.4.png (Surveyfivn RDM99 at La Theine 383,41.7,272, shared server, --timing 30 fps) beside artifacts/dwfc437-cure-haze-w58/ref_4.8/5.4/6.0.png: soft violet disc about 2 m across around the caster, additive over the body, gone about 1.2 s after the peak. Kuluu timeline starts about 1.7 s earlier from the chat send than the reference probe.",
+   "reason_class": null,
+   "reason": "Matched 2026-12-20 implement-3471-w60 after 821b41d67: plain ring elements (care prn0/prn1) now draw their ring geometry through the untextured stage table; the violet haze appears around the caster and fades as in the reference. Reference draws a strong violet haze with large stars; Kuluu draws a faint grey haze. The generator op that owns the colour is not attributed yet. Re-trial implement-3471-w42 2026-12-20 on the merged build: still no violet haze behind the caster in Kuluu after the pillar stage, only a blue streak phase and sparkles; row stays different.",
    "identity": "november"
   },
   {
