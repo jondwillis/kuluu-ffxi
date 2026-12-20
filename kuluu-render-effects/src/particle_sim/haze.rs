@@ -121,6 +121,39 @@ pub(super) fn camera_space_haze_generator(
     }
 }
 
+/// The view depth at which the reference draws every camera-space element. The census depth
+/// (gds0 0.12, g101 0.11) is only the element's own position: the draw matrix lands at 0.20 with
+/// x, y and scale grown by the same ratio (`docs/camera-space-distortion-observations-20261220.json`).
+const CAMERA_SPACE_DRAW_DEPTH: f32 = 0.20;
+
+/// Makes `g` a camera-space mesh generator: its elements keep their base and ring offset in view
+/// space (`ParticleGeneratorDef::element_projection`), and the attach frame places nothing.
+pub(super) fn place_in_camera_space(g: &mut LiveGenerator) {
+    g.camera_space = true;
+    g.vel_basis = CAMERA_SPACE_BASIS;
+    g.origin = Vec3::ZERO;
+    g.actor_local = false;
+}
+
+/// The factor that stretches a camera-space mesh element's x and y so the scene projection puts
+/// it where the element projection (cot 350/192) would. `None` keeps the element projection.
+pub(super) fn mesh_view_scale(scene_cot: Option<f32>) -> f32 {
+    scene_cot.map_or(1.0, |cot| {
+        kuluu_render_gfx::distortion_pass::ELEMENT_PROJECTION_COT_HALF_FOV / cot
+    })
+}
+
+/// Where a camera-space mesh vertex draws: its view point with x and y re-projected for the scene
+/// camera, then moved to the draw depth. `element_z` is the element's own view z.
+pub(super) fn mesh_view_point(element_z: f32, view: Vec3, xy_scale: f32) -> Vec3 {
+    let grow = if element_z.abs() > 1e-4 {
+        CAMERA_SPACE_DRAW_DEPTH / element_z.abs()
+    } else {
+        1.0
+    };
+    Vec3::new(view.x * xy_scale, view.y * xy_scale, view.z) * grow
+}
+
 /// The scheduler stage that starts a camera-space haze generator.
 #[derive(Clone, Copy)]
 pub(super) struct HazeStage {

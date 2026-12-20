@@ -852,6 +852,9 @@ struct LiveGenerator {
     // Elements live in view space and draw with the element projection
     // (`ParticleGeneratorDef::element_projection`); the camera never moves or culls them.
     camera_space: bool,
+    // How far a camera-space mesh element's x and y stretch so the scene projection lands them
+    // where the element projection would (`haze::mesh_view_scale`). Set by `sync_particle_meshes`.
+    element_xy_scale: f32,
     // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::Idle case 0x0A —
     // outside the generator's authored camera-distance band the frame's emission is skipped.
     // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick.
@@ -1164,6 +1167,7 @@ impl LiveGenerator {
             hidden: false,
             camera_relative: false,
             camera_space: false,
+            element_xy_scale: 1.0,
             emit_culled: false,
             environment_light: None,
             weather_container: false,
@@ -2635,7 +2639,11 @@ pub fn spawn_particle_generators(
                 origin,
             )
         };
-        generator.place_in(&frame);
+        if def.element_projection {
+            haze::place_in_camera_space(&mut generator);
+        } else {
+            generator.place_in(&frame);
+        }
         if let Some(emissions) = hand_off_emissions {
             generator.emission = EmissionClock::Legacy;
             generator.hand_off_emissions = emissions;
@@ -4994,10 +5002,15 @@ pub struct RebuildTrace {
 /// has reached.
 pub fn sync_particle_meshes(
     cam: Query<
-        (&GlobalTransform, Option<&bevy::camera::primitives::Frustum>),
+        (
+            &GlobalTransform,
+            Option<&bevy::camera::primitives::Frustum>,
+            Option<&Projection>,
+        ),
         With<ZoneViewCamera>,
     >,
     q_mesh_xf: Query<&GlobalTransform, With<Mesh3d>>,
+    mut q_local_xf: Query<&mut Transform, With<Mesh3d>>,
     mut q_vis: Query<(&mut Visibility, Option<&HaloSuppressed>), With<Mesh3d>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut sim: ResMut<ParticleSimulator>,
@@ -5012,9 +5025,13 @@ pub fn sync_particle_meshes(
         rings.vertices.clear();
     }
     let has_camera = !cam.is_empty();
-    let cam_xf = cam.iter().next().map(|(xf, _)| *xf).unwrap_or_default();
+    let cam_xf = cam.iter().next().map(|(xf, ..)| *xf).unwrap_or_default();
     let frusta: Vec<&bevy::camera::primitives::Frustum> =
-        cam.iter().filter_map(|(_, f)| f).collect();
+        cam.iter().filter_map(|(_, f, _)| f).collect();
+    let scene_cot = cam.iter().find_map(|(_, _, p)| match p {
+        Some(Projection::Perspective(p)) => Some(1.0 / (p.fov * 0.5).tan()),
+        _ => None,
+    });
     let (cam_rot, cam_pos) = (cam_xf.rotation(), cam_xf.translation());
     sim.camera_pos = Some(cam_pos);
     sim.camera_rot = Some(cam_rot);
@@ -5050,6 +5067,14 @@ pub fn sync_particle_meshes(
             cam_rot
         };
         g.entity_world = *entity_xf;
+        if g.camera_space && g.haze_offset.is_none() {
+            // A camera-space mesh element is built in view space, so its entity rides the camera.
+            g.entity_world = cam_xf;
+            if let Ok(mut local) = q_local_xf.get_mut(g.entity) {
+                local.set_if_neq(cam_xf.compute_transform());
+            }
+            g.element_xy_scale = haze::mesh_view_scale(scene_cot);
+        }
         g.view_depth_axis = has_camera.then(|| (cam_pos, cam_rot * Vec3::NEG_Z));
         if g.actor_local {
             g.actor_rot = entity_xf.rotation();
@@ -5116,7 +5141,15 @@ pub fn sync_particle_meshes(
         // its children and timing stay intact. The reference draws a ring of this class only
         // through a screen-space pass (kuluu_render_gfx::distortion_ring), so its triangles go there. The
         // mesh class has no Kuluu pass yet; its Heat Wave draw logs show no draw for it at all.
-        let view = CameraView { rot, pos: cam_pos };
+        // A camera-space mesh is built in view space: the camera turn and position drop out.
+        let view = if g.camera_space {
+            CameraView {
+                rot: Quat::IDENTITY,
+                pos: Vec3::ZERO,
+            }
+        } else {
+            CameraView { rot, pos: cam_pos }
+        };
         if let Some(rings) = rings.as_mut().filter(|_| {
             g.def.distortion_model
                 && g.def.mesh_kind == ParticleMeshKind::RingMesh
@@ -5129,6 +5162,7 @@ pub fn sync_particle_meshes(
             && g.haze_offset.is_none()
             && draw_filter::filter_draws(g)
             && (g.camera_relative
+                || g.camera_space
                 || frusta.is_empty()
                 || generator_bounds(g, &clock).is_some_and(|b| {
                     frusta
@@ -5927,7 +5961,12 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                 let local = Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz)
                     * frame.model_fit;
                 let oriented = orient(local);
-                positions.push((centre + oriented).to_array());
+                let point = if g.camera_space {
+                    haze::mesh_view_point(centre.z, centre + oriented, g.element_xy_scale)
+                } else {
+                    centre + oriented
+                };
+                positions.push(point.to_array());
                 uvs.push([uv[0] + p.uv.x, uv[1] + p.uv.y]);
                 if let Some(normals) = normals.as_mut() {
                     normals.push(normal.map_or(Vec3::ZERO, &orient).to_array());
@@ -6417,6 +6456,7 @@ mod tests {
     use std::time::Duration;
 
     mod birth_frame;
+    mod camera_space_mesh;
     mod census;
     mod cleanup_capture;
     #[cfg(not(target_arch = "wasm32"))]
@@ -6674,6 +6714,7 @@ mod tests {
             hidden: false,
             camera_relative: false,
             camera_space: false,
+            element_xy_scale: 1.0,
             emit_culled: false,
             environment_light: None,
             weather_container: false,
