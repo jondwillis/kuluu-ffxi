@@ -318,6 +318,7 @@ pub(super) fn receive(
     match sub.opcode {
         map::s2c::LOGIN => {
             dialog.reset_cancel_enable();
+            dialog.drop_event_motions();
             if let Ok(login) = decode::ServerLogin::decode(sub.data) {
                 if let Some(game_time) = login.game_time {
                     dialog.sync_game_clock(ffxi_event::vm::ClientGameClock::synced(
