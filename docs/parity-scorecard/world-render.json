@@ -13466,13 +13466,13 @@
    "bead": "kuluu-next-utjo",
    "identity": "november",
    "scenario": "Attohwa Chasm (zone 7) pit walls, floor and actor lighting by daylight beside the mm05 pit",
-   "status": "different",
-   "evidence": "docs/world-render-attohwa-pit-lighting-and-melee-hit-observations-survey-131d-w303-20261207.json (attohwa_pit_lighting); artifacts/implement-e757-w12/pit_ref_baseline_1132.png (docs/world-render-attohwa-pit-lighting-inputs-implement-e757-w2-20261219.json)",
-   "reason": "Same pose (-449,133,-3.4) facing west, matched camera pitch -1.1, clear day Vana'diel 11:40 on both HUDs: reference pit walls and floor are near black on one side and dark red-brown elsewhere, characters darkly lit, deeper blue sky; Kuluu draws the same geometry evenly mid brown with bright characters and a paler sky. (private local copy, local slot 1, survey-131d-w303) implement-e757-w12 2026-12-19: fresh baseline reference (launch baseline-ameluobh, all FFXI_FX_* 0, live /fx set echoed 0 for every effect incl. light, sun, ao, grade, contrast, scene_shadows) at the same pose, Vana 11:32, clear: the pit walls are near black in the true baseline too (right wall luma 4.9/255, dark band 0.0, sunlit left slope 17; sky RGB about (0,0,44)). The stored reference half is valid and not an effect artefact. The gap is in Kuluu's lit-diffuse arithmetic (Kuluu walls luma 65 to 80). Next check: lit diffuse of drawlog draw #85. Frames artifacts/implement-e757-w12/.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/world-render-attohwa-pit-revsubtract-layer-implement-e757-w14-20261219.json (darkening_layer); reference artifacts/implement-e757-w12/pit_ref_baseline_1132.png, pit_ref_baseline_1205.png, artifacts/implement-e757-w14/cap2_after_revsub_546.png; Kuluu artifacts/implement-e757-w18/pit_kuluu_g1..g5.png (front), pit_kuluu_h1..h5.png (back), particle_census_dark_1142.json",
+   "reason": "implement-e757-w18 2026-12-20, Kuluu f3a184e37 (debug, native-window), local slot 1, zone 7 (-449,-3.4,133), fine, Vana 11:42-11:46. The difference was the effe/dark/bm01..bm20 smoke (blend byte 0x42, dkrs, 128x128): the reference subtracts it with BLENDOP REVSUBTRACT and TFACTOR 0x615f57; Kuluu drew a multiply with 0x464646. Now reverse-subtract on stored bytes, TFACTOR (97,95,86), 28 live elements, alpha to 0x51. Front view, 5 Kuluu frames vs reference 11:32/12:05 (region luma): left wall 18-70 mean 37 vs 19-22, centre wall 23-26 vs 23-24, right wall 4-54 mean 20 vs 2-9, floor left 70-184 mean 124 vs 84-125, floor right 25-149 mean 83 vs 71-91; before the fix Kuluu walls were 37-78. Back view vs w14 cap2 after the layer: frame luma 71-107 mean 88 vs 80, upper-left wall mean 61 vs 58, floor 57-105 mean 90 vs 61. The layer moves per frame in both clients, as w14 recorded. Within the 0.9 tolerance for walls, floor and actor lighting. The sky stays brighter blue in Kuluu ((11,35,118)-(46,80,161) vs (0,0,40)-(0,1,87)); tracked separately.",
    "needs": [
     "kuluu-next-utjo"
-   ]
+   ],
+   "reason_class": null
   },
   {
    "family": "world-render",
