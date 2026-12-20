@@ -4,7 +4,7 @@
 use std::time::Duration;
 
 use ffxi_dat::dmsg::{
-    plain_marker, DialogPrompt, StringDat, AUTO_MARKER_PREFIX, CHOICE_MARKER_PREFIX,
+    plain_marker, DialogPrompt, StringDat, TextPlacement, AUTO_MARKER_PREFIX, CHOICE_MARKER_PREFIX,
     MARKER_PLAYER_GENDER, MESSAGE_CUE_MARKER_PREFIX, PLURAL_MARKER_PREFIX, SET_COLOR_MARKER_PREFIX,
 };
 use ffxi_dat::event_dat::EventBlock;
@@ -38,6 +38,9 @@ pub struct DialogFrame {
     /// is a branch the player must pick, and the zone-235 census found no
     /// auto-prompt menu among its 560.
     pub prompt: DialogPrompt,
+    /// Where the entry's `0x02`/`0x03` codes place the text; `None` for an
+    /// entry without them and for choice frames.
+    pub placement: Option<TextPlacement>,
     /// Row the selection opens on: the QUERY instruction's authored default
     /// when that option is shown, else the first row. Zero for a frame with
     /// no choices.
@@ -655,6 +658,7 @@ impl DialogRunner {
                     prompt: strings
                         .prompt(m.message_id as usize)
                         .unwrap_or(DialogPrompt::Manual),
+                    placement: strings.placement(m.message_id as usize),
                     params: m.params,
                     default_choice: 0,
                     choice_ids: Vec::new(),
@@ -687,6 +691,7 @@ impl DialogRunner {
                         prompt: strings
                             .prompt(m.message_id as usize)
                             .unwrap_or(DialogPrompt::Manual),
+                        placement: strings.placement(m.message_id as usize),
                         default_choice: 0,
                         choice_ids: Vec::new(),
                         map_rows: Vec::new(),
@@ -750,6 +755,7 @@ impl DialogRunner {
                         choices,
                         params: c.params,
                         prompt: DialogPrompt::Manual,
+                        placement: None,
                         default_choice,
                         choice_ids,
                         map_rows,
@@ -1250,7 +1256,7 @@ mod tests {
     fn message_frames_carry_the_entry_prompt() {
         let strings = strings_with(&[
             b"The year is 1156.\x7f\x34\x05\x00",
-            b"Will you come with me?\x7f\x31\x00",
+            b"\x02\x50\x00\x03\x54\x01Will you come with me?\x7f\x31\x00",
             b"no prompt code at all\x00",
         ]);
         let data = vec![
@@ -1263,10 +1269,12 @@ mod tests {
             panic!("the auto-prompt line should be a frame");
         };
         assert_eq!(frame.prompt, DialogPrompt::Auto { seconds: 5 });
+        assert_eq!(frame.placement, None);
         let DialogStep::Frame(frame) = r.advance(None, &strings) else {
             panic!("the manual line should be a frame");
         };
         assert_eq!(frame.prompt, DialogPrompt::Manual);
+        assert_eq!(frame.placement, Some(TextPlacement { x: 80, y: 340 }));
         let DialogStep::Frame(frame) = r.advance(None, &strings) else {
             panic!("the prompt-less line should be a frame");
         };
