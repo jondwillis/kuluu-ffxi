@@ -497,12 +497,11 @@
   {
    "family": "audio",
    "scenario": "Solo battle music switch timing: engage, defeat and disengage",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.19.20",
-   "evidence": "artifacts/implement-e757-w46",
+   "evidence": "artifacts/implement-e757-w53/kuluu-music-marks.txt; artifacts/implement-e757-w46",
    "identity": "november-instrumented-audio",
-   "reason": "West Ronfaure, local slot 3. Reference fades the zone track and opens music101 1.5-1.9 s after the engage ack, opens 109 1.9 s after defeat, and 4.7 s after the /attack off ack. Aggro without engage keeps 109. Kuluu switches 0.02 s after the status packet, returns before the defeat message, and returns 0.37 s before the disengage ack. Tracks match."
+   "reason": "Fresh Kuluu launch 2026-12-20 (implement-e757-w53, local slot 4, West Ronfaure, baseline 30 FPS): engage ack to music101 open 1.97 s (reference 1.95 s); defeat ack to 109 open 1.90 and 1.93 s (reference 1.87 s); /attack off with the mob attacking: ack to 109 open 5.08 s (reference 4.7 s, claim-driven hold). Rule: selector hold, 1.0 s dB-linear fade-out, 0.2 s gap, then full-level start."
   },
   {
    "family": "audio",
