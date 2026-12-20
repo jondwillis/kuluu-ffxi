@@ -459,12 +459,12 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: continuation lines of synergy event text are not indented",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.98",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png artifacts/parity-survey-61fc/w16/pairs/so2.png artifacts/parity-survey-61fc/w16/pairs/sv1-crop.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu indents second lines ('  Objective:', '  Cost:', '  Impurity ratio:'); the reference does not. Re-trial 2026-11-30 (cf72-w18): the indent fix landed (kuluu-next-zdd.43) and Home Point event text matches, but no Kuluu Synergy frame exists; capture tracked by kuluu-next-zdd.98."
+   "reason": "Re-trial 2026-12-20 (implement-e757-w120): Kuluu on a local synergy-enable-settings server, event 4521 (Synergy rank/Objective/Difficulty) in Bastok Markets: lines 2 and 3 start flush left, as the reference sy2-crop.png does (log mode 9 event text). Kuluu frame build/implement-e757-w120/hp/syn_crop.png (git-ignored). Earlier indent fixed by kuluu-next-zdd.43."
   },
   {
    "family": "content",
