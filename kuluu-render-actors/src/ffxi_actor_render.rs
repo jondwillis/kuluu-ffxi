@@ -1867,6 +1867,10 @@ pub struct FfxiRenderActor {
     /// keeps the last one.
     corpse_hold: Option<DatId>,
 
+    /// Whether the `dead` routine reaches a Motion stage in each displayed mode, filled when
+    /// first asked ([`crate::routine_timeline::routine_plays_motion`]).
+    dead_motion_by_mode: [Option<bool>; 4],
+
     engage: EngageMachine,
 
     knockback: Option<KnockbackPlayback>,
@@ -3383,6 +3387,7 @@ pub fn make_render_actor(
         rest_phase: RestPlayback::Inactive,
         death_phase: actor_state::DeathPhase::Unobserved,
         corpse_hold: None,
+        dead_motion_by_mode: [None; 4],
         engage: EngageMachine::NotEngaged,
         knockback: None,
         action: None,
@@ -13510,6 +13515,54 @@ mod pose_resolution_tests {
                 .is_some_and(|c| c.parameterized_match(&DatId::from_str("idl?"))),
             "revival releases the held pose"
         );
+    }
+
+    // Hebi 1151 and hen- 1554 ship a `dead` routine whose branches select a clip only in modes 2
+    // and 3 (hebi) or call a routine no DAT defines (hen-). In mode 0 it plays nothing, and the
+    // reference kept both in `btl0` through the death window
+    // (docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json). Riz 1620 and the iron
+    // giants 2138 / 2395 reach a Motion stage in mode 0 or 1, so their corpse pose still applies.
+    #[test]
+    fn a_dead_routine_that_plays_no_clip_keeps_the_battle_pose_at_death() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dead = actor_state::death_routine_id();
+        let plays = |model: u16, mode: u8| {
+            let loaded =
+                load_npc(&root, crate::look_resolver::npc_dat_id(model)).expect("model dat");
+            let routines = loaded.all_routines();
+            assert!(routines.contains_key(&dead), "model {model} ships `dead`");
+            crate::routine_timeline::routine_plays_motion(&routines, &dead.0, mode)
+        };
+        assert!(!plays(1151, 0));
+        assert!(plays(1151, 2));
+        assert!(!plays(1554, 0));
+        assert!(plays(1620, 0));
+        assert!(plays(2138, 0));
+        assert!(plays(2138, 1));
+
+        let battle = DatId::from_str("btl?");
+        for model in [1151u16, 1554] {
+            let loaded =
+                load_npc(&root, crate::look_resolver::npc_dat_id(model)).expect("model dat");
+            let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+            actor.inputs = inputs_for_pose(PoseState::Idle, true);
+            for _ in 0..10 {
+                advance_actor_pose_standalone(&mut actor, 1.0, None);
+            }
+            actor.inputs = inputs_for_pose(PoseState::Dead, false);
+            for frame in 0..600 {
+                advance_actor_pose_standalone(&mut actor, 1.0, None);
+                assert!(
+                    actor
+                        .last_clip
+                        .is_some_and(|c| c.parameterized_match(&battle)),
+                    "model {model} frame {frame}: holds btl?, got {:?}",
+                    actor.last_clip.map(|c| c.as_str())
+                );
+            }
+        }
     }
 
     /// A Raise is a 0 -> >0 transition of that entity's hp_pct on the snapshot: the wire owns

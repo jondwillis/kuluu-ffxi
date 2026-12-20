@@ -1,0 +1,16 @@
+{
+ "bead": "kuluu-next-w7r7.87",
+ "actor": "implement-e757-w32",
+ "recorded": "2026-12-19",
+ "identity": "Kuluu build/implement-e757-w32/kuluu sha256 6b63e731853e4982, local slot 2 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, zone 270",
+ "rule": "A model's `dead` routine, flattened with its sub-routines and evaluated for the actor's displayed mode (condition field 0x3a), either reaches a Motion stage or does not. When it does not, the actor keeps the idle of its last living frame and never takes the generic cor? corpse pose. Models with no `dead` routine (corp 1732, plated troll 1680) were already covered. Hebi 1151 branches on mode 2/3 only; hen- 1554/1555 call a routine no DAT defines.",
+ "controls": "riz 1620 (mode 0 reaches dd0?), iron giant 2138 (mode 0 1cr?, mode 1 ded?/cor?): unit test a_dead_routine_that_plays_no_clip_keeps_the_battle_pose_at_death",
+ "results": {
+  "1554": "btl0 only, no cor0 (trace1)",
+  "1555": "btl0 only, no cor0 (trace2)",
+  "1732": "btl0 only through the death status, no cor0 (trace4)",
+  "1151": "no cor0, no death clip; pose is idl0 not btl0 because the synthetic setHP(0) drops the engaged pose about 3.5 s before the wire death (trace1, trace3)",
+  "1620": "dd00 then cr00 unchanged: the model's own dead routine selects dd00 in mode 0; the stored reference trace ends at 16.5 s, before Kuluu's death at 18.0 s, so its 'no death clip' reading is not established"
+ },
+ "traces": "artifacts/implement-e757-w32/trace1..4.json"
+}
