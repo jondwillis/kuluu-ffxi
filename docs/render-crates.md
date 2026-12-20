@@ -82,6 +82,8 @@ Dated research notes keep their old paths. Read them with this map.
 
 `python3 scripts/build_cascades.py` reports which lowest workspace crate starts each compile cascade.
 It reads the compiler-cache event log and groups compiles (`miss` and `passthrough`) by cache session.
-It prints, per lowest crate by dependency depth: sessions, workspace compile hours, and the hours in `kuluu` and `kuluu-render-windows`.
+The lowest crate of a session is the compiled crate whose workspace dependents hold the most compile hours, not the crate of least depth.
+It prints, per lowest crate: sessions, multi-root sessions, workspace compile hours, other hours, and the hours in `kuluu` and `kuluu-render-windows`.
+A multi-root session is a cold build or separate edits, not one cascade. Other hours are compiles outside the lowest crate's dependents.
 Options: `--since`, `--until` (default the last 24 hours), `--json`, and `--worktrees-only`.
 One session can span several Cargo runs, so treat the attribution as an upper bound.

@@ -8,10 +8,16 @@ Only compiles that ran count: results `miss` and `passthrough` of a workspace cr
 `elapsed_ms` as the time spent. A hit restores output, so its `compile_time_ms` (time saved) is
 ignored. Events of other crates, such as dependencies and build scripts, are not counted.
 
-Events group by `session_id`. The lowest crate of a session is the compiled workspace crate with
-the least dependency depth. Depth is 0 for a crate without workspace dependencies, else one more
-than its deepest workspace dependency. The graph comes from `cargo metadata --no-deps` path
-dependencies, excluding dev-dependencies. Ties go to the first name in sort order.
+Events group by `session_id`. The lowest crate of a session is the compiled workspace crate whose
+transitive workspace dependents, with itself, hold the most compile hours of that session. A depth
+alone is not enough: a crate with no workspace dependencies, such as one only `kuluu` uses, cannot
+start a cascade in `kuluu-render-windows`. Ties go to the least dependency depth, then the first
+name in sort order. Depth is 0 for a crate without workspace dependencies, else one more than its
+deepest workspace dependency. The graph comes from `cargo metadata --no-deps` path dependencies,
+excluding dev-dependencies. `other` hours are compiles in the session that the lowest crate's
+dependents do not hold. `multi-root` counts sessions with two or more compiled crates that have no
+compiled workspace dependency. These are cold builds, such as a new worktree, or separate edits.
+They are not one cascade, so read their row as a build total, not a cascade cost.
 
 Known limit: one session can span several Cargo runs, so a cascade from an earlier run can be
 attributed to a lower crate that a later run compiled.
@@ -37,14 +43,38 @@ def parse_time(text):
     return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
 
 
-def workspace_depths(metadata):
-    """Map each workspace package name to its dependency depth among workspace packages."""
+def workspace_edges(metadata):
+    """Map each workspace package name to its sorted workspace dependencies, without dev-dependencies."""
     members = {package["name"]: package for package in metadata["packages"]}
-    edges = {
+    return {
         name: sorted({dep["name"] for dep in package["dependencies"]
                       if dep.get("path") and dep["name"] in members and dep.get("kind") != "dev"} - {name})
         for name, package in members.items()
     }
+
+
+def workspace_dependents(metadata):
+    """Map each workspace package name to the set of workspace packages that depend on it transitively."""
+    edges = workspace_edges(metadata)
+    direct = defaultdict(set)
+    for name, deps in edges.items():
+        for dep in deps:
+            direct[dep].add(name)
+    out = {}
+    for name in edges:
+        seen, todo = set(), list(direct[name])
+        while todo:
+            user = todo.pop()
+            if user not in seen:
+                seen.add(user)
+                todo.extend(direct[user])
+        out[name] = seen - {name}
+    return out
+
+
+def workspace_depths(metadata):
+    """Map each workspace package name to its dependency depth among workspace packages."""
+    edges = workspace_edges(metadata)
     depths, active = {}, set()
 
     def depth(name):
@@ -92,7 +122,14 @@ def read_events(cache, since, until):
                 yield event
 
 
-def summarize(events, depths, worktrees_only=False):
+def lowest_crate(crates, depths, dependents):
+    """Return the crate of `crates` (name to hours) whose dependents and itself hold the most hours."""
+    def held(name):
+        return sum(hours for other, hours in crates.items() if other == name or other in dependents[name])
+    return min(crates, key=lambda name: (-held(name), depths[name], name))
+
+
+def summarize(events, depths, dependents, worktrees_only=False):
     """Return the per-lowest-crate rows and the totals, in hours."""
     sessions = defaultdict(lambda: defaultdict(float))
     for event in events:
@@ -102,16 +139,22 @@ def summarize(events, depths, worktrees_only=False):
         if worktrees_only and "/.claude/worktrees/" not in str(event.get("root", "")) + "/":
             continue
         sessions[event["session_id"]][crate] += event.get("elapsed_ms", 0) / 3_600_000
-    rows = defaultdict(lambda: {"sessions": 0, "hours": 0.0, **{name: 0.0 for name in REPORTED}})
+    rows = defaultdict(lambda: {"sessions": 0, "multi_root": 0, "hours": 0.0, "other": 0.0,
+                                **{name: 0.0 for name in REPORTED}})
     for crates in sessions.values():
-        lowest = min(crates, key=lambda name: (depths[name], name))
+        lowest = lowest_crate(crates, depths, dependents)
+        roots = [name for name in crates if not any(name in dependents[other] for other in crates)]
         row = rows[lowest]
         row["sessions"] += 1
+        row["multi_root"] += len(roots) > 1
         row["hours"] += sum(crates.values())
+        row["other"] += sum(hours for name, hours in crates.items() if name != lowest and name not in dependents[lowest])
         for name in REPORTED:
             row[name] += crates.get(name, 0.0)
     total = {"sessions": sum(row["sessions"] for row in rows.values()),
+             "multi_root": sum(row["multi_root"] for row in rows.values()),
              "hours": sum(row["hours"] for row in rows.values()),
+             "other": sum(row["other"] for row in rows.values()),
              **{name: sum(row[name] for row in rows.values()) for name in REPORTED}}
     ordered = sorted(rows.items(), key=lambda item: -item[1]["hours"])
     return [{"lowest_crate": name, "depth": depths[name], **row} for name, row in ordered], total
@@ -122,14 +165,14 @@ def share(part, whole):
 
 
 def render(rows, total):
-    head = ["lowest crate", "depth", "sessions", "ws hours", "kuluu h", "render-windows h", "share"]
+    head = ["lowest crate", "depth", "sessions", "multi-root", "ws hours", "other h", "kuluu h", "render-windows h", "share"]
     table = [head]
     for row in rows:
-        table.append([row["lowest_crate"], str(row["depth"]), str(row["sessions"]), f"{row['hours']:.2f}",
-                      f"{row['kuluu']:.2f}", f"{row['kuluu-render-windows']:.2f}", share(row["hours"], total["hours"])])
-    table.append(["total", "", str(total["sessions"]), f"{total['hours']:.2f}", f"{total['kuluu']:.2f}",
+        table.append([row["lowest_crate"], str(row["depth"]), str(row["sessions"]), str(row["multi_root"]),
+                      f"{row['hours']:.2f}", f"{row['other']:.2f}", f"{row['kuluu']:.2f}", f"{row['kuluu-render-windows']:.2f}", share(row["hours"], total["hours"])])
+    table.append(["total", "", str(total["sessions"]), str(total["multi_root"]), f"{total['hours']:.2f}", f"{total['other']:.2f}", f"{total['kuluu']:.2f}",
                   f"{total['kuluu-render-windows']:.2f}", "100.0%" if total["hours"] else "-"])
-    table.append(["share of total", "", "", "", share(total["kuluu"], total["hours"]),
+    table.append(["share of total", "", "", "", "", share(total["other"], total["hours"]), share(total["kuluu"], total["hours"]),
                   share(total["kuluu-render-windows"], total["hours"]), ""])
     widths = [max(len(line[i]) for line in table) for i in range(len(head))]
     return "\n".join("  ".join(cell.ljust(widths[i]) if i == 0 else cell.rjust(widths[i])
@@ -153,8 +196,9 @@ def main(argv=None):
     until = parse_time(args.until) if args.until else datetime.now(timezone.utc)
     since = parse_time(args.since) if args.since else until - timedelta(hours=24)
     cache = args.cache_dir or cache_directory({})
-    depths = workspace_depths(load_metadata())
-    rows, total = summarize(read_events(cache, since, until), depths, args.worktrees_only)
+    metadata = load_metadata()
+    depths, dependents = workspace_depths(metadata), workspace_dependents(metadata)
+    rows, total = summarize(read_events(cache, since, until), depths, dependents, args.worktrees_only)
     if args.json:
         print(json.dumps({"since": since.isoformat(), "until": until.isoformat(), "counted_results": COUNTED,
                           "rows": rows, "total": total}, indent=2))
