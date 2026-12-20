@@ -198,6 +198,29 @@ fn step_selection_state(
     let action_id = match action.as_mut() {
         Some(act) => {
             act.remaining -= elapsed_frames;
+            act.elapsed += elapsed_frames;
+            // A swing routine that authors several Motion stages plays each in turn, once.
+            if let Some(next) = act.chain[0].filter(|c| act.elapsed >= c.start) {
+                act.clip_id = next.clip;
+                act.chain = [act.chain[1], None];
+                match fitted_clip_rate(
+                    battle_clips,
+                    animations,
+                    next.clip,
+                    next.duration * next.speed,
+                ) {
+                    Some(rate) => {
+                        act.authored_rate = Some(rate * next.speed);
+                        act.remaining = (next.duration * 0.5).max(1.0);
+                    }
+                    None => {
+                        act.authored_rate = None;
+                        act.remaining = rest_clip_len_frames(battle_clips, next.clip)
+                            .max(rest_clip_len_frames(animations, next.clip))
+                            .max(1.0);
+                    }
+                }
+            }
             // While an AnimationLock is held (StageKind::AnimationLock, ffxi-dat/src/scheduler.rs),
             // the routine's Motion stage owns the clip: keep it selected past its own length
             // instead of releasing to idle. One-shots pin their end frame in the coordinator
