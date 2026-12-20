@@ -60,6 +60,31 @@ fn a_captured_element_survives_a_turn_and_a_move_of_the_generator() {
     assert!(moved.distance(Vec3::new(20.0, 0.0, 5.0) + heading(-1.5) * Vec3::X) < 1e-4);
 }
 
+// Every sun glow and moon halo in the zone weather sets carries the birth-frame flag
+// (Selbina, Attohwa Chasm, Bibiki Bay). The sky moves on, so the element follows the live
+// celestial origin and keeps only its birth rotation (kuluu-next-fk50.146).
+#[test]
+fn a_celestial_element_follows_the_live_origin_with_its_birth_rotation() {
+    let def = ParticleGeneratorDef {
+        birth_frame: true,
+        attach_type: ffxi_dat::particle_gen::AttachType::Sun,
+        init_velocity: [0.0, 0.0, 0.0],
+        base_position: [1.0, 0.0, 0.0],
+        ..Default::default()
+    };
+    let mut g = framed(def);
+    g.origin = Vec3::new(0.0, 1000.0, 0.0);
+    g.frame_rot = heading(0.5);
+    emit(&mut g, 30.0);
+    g.origin = Vec3::new(200.0, 980.0, 0.0);
+    g.frame_rot = heading(-1.5);
+    let at = track_position(&g, &g.particles[0], 0.0);
+    assert!(
+        at.distance(g.origin + heading(0.5) * Vec3::X) < 1e-3,
+        "{at}"
+    );
+}
+
 #[test]
 fn an_element_without_the_flag_follows_the_live_frame() {
     let def = ParticleGeneratorDef {

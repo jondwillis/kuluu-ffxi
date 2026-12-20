@@ -5521,8 +5521,15 @@ fn particle_frame(g: &LiveGenerator, p: &Particle) -> BirthFrame {
     p.birth.unwrap_or_else(|| BirthFrame::of(g))
 }
 
+// A Sun- or Moon-attached element keeps its birth rotation but sits at the live celestial origin.
+// Reference drawlog, Attohwa Chasm fine `sun1` (birth-frame flag set): about 0.8 Vana hours
+// after emission the glow is 1000.0 units from the camera along the current sun direction,
+// while its mesh axis stays within about 2 degrees of the anti-sun direction at emission.
 fn particle_origin(g: &LiveGenerator, p: &Particle) -> Vec3 {
-    if let Some(birth) = &p.birth {
+    use ffxi_dat::particle_gen::AttachType;
+    if matches!(g.def.attach_type, AttachType::Sun | AttachType::Moon) {
+        g.origin
+    } else if let Some(birth) = &p.birth {
         birth.origin
     } else if g.def.camera_attached_base {
         p.spawn_origin
