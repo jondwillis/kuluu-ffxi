@@ -7,8 +7,9 @@
 use bevy::prelude::*;
 
 use super::{
-    depth_scale, draw_distance_alpha, draw_distance_radius, is_axial_camera_billboard,
-    particle_draw, particle_world, CelestialClock, LiveGenerator, ParticleSimulator,
+    depth_scale, draw_distance_alpha, draw_distance_radius, element_orient,
+    is_axial_camera_billboard, particle_draw, particle_world, xz_billboard_basis, CameraView,
+    CelestialClock, LiveGenerator, ParticleBillboard, ParticleSimulator,
 };
 
 /// How a generator was started. The census groups generators of different kinds separately.
@@ -101,6 +102,14 @@ pub struct CensusElement {
     pub parent_scale: Vec3,
     /// The texture-factor colour and alpha the element draws with, before lighting.
     pub factor: Vec4,
+    /// The columns of the element's final world matrix in the FFXI frame: the mesh-local x, y and
+    /// z axes after scale, the billboard or spin rotation and the parent transform. A mesh-local
+    /// axis is a DAT-frame template axis, like a reference draw-log world matrix column. The
+    /// Bevy to FFXI map is `(x, -y, -z)`, a rotation, so it never flips handedness.
+    pub world_axes: [Vec3; 3],
+    /// The same axes in the camera view basis (x right, y up, z behind the view direction, the
+    /// reference view-space convention). `None` before the first draw frame has given a camera.
+    pub view_axes: Option<[Vec3; 3]>,
 }
 
 /// The fade fields of one element, from the same computation the mesh rebuild uses.
@@ -205,7 +214,31 @@ impl ParticleSimulator {
                     let (distance_alpha, fade_radius) =
                         distance_fade(g, &self.clock, p, self.camera_pos);
                     let draw = particle_draw(g, p, &self.clock);
-                    let z = depth_scale(g, is_axial_camera_billboard(g), &draw);
+                    let axial = is_axial_camera_billboard(g);
+                    let z = depth_scale(g, axial, &draw);
+                    let scale = draw.scale.extend(z) * g.model_fit;
+                    let cam_rot = self.camera_rot.unwrap_or(Quat::IDENTITY);
+                    let cam = CameraView {
+                        rot: cam_rot,
+                        pos: self.camera_pos.unwrap_or(Vec3::ZERO),
+                    };
+                    let eye = if g.actor_local {
+                        g.entity_world.affine().inverse().transform_point3(cam.pos)
+                    } else {
+                        cam.pos
+                    };
+                    let xz_basis = (g.def.billboard == ParticleBillboard::Xz)
+                        .then(|| xz_billboard_basis(cam.rot, g.vel_basis));
+                    let orient = element_orient(g, p, &draw, cam, eye, xz_basis, axial);
+                    let bevy_axes =
+                        [Vec3::X * scale.x, Vec3::Y * scale.y, Vec3::Z * scale.z].map(|local| {
+                            g.entity_world
+                                .affine()
+                                .transform_vector3(orient.apply(local))
+                        });
+                    let view_axes = self
+                        .camera_rot
+                        .map(|rot| bevy_axes.map(|a| rot.inverse() * a));
                     CensusElement {
                         instance,
                         index,
@@ -218,9 +251,11 @@ impl ParticleSimulator {
                         fade_near_far: g.def.draw_distance_near.zip(g.def.draw_distance_far),
                         fade_radius,
                         uv: p.uv,
-                        scale: draw.scale.extend(z) * g.model_fit,
+                        scale,
                         parent_scale: g.entity_world.scale(),
                         factor: draw.factor_rgb.extend(draw.factor_alpha),
+                        world_axes: bevy_axes.map(ffxi_frame),
+                        view_axes,
                     }
                 }));
         }

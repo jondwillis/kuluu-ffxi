@@ -59,6 +59,8 @@ fn row_json(row: &GeneratorCensus, elements: bool) -> serde_json::Value {
                     "scale": e.scale.to_array(),
                     "parent_scale": e.parent_scale.to_array(),
                     "factor": e.factor.to_array(),
+                    "world_axes": e.world_axes.map(|a| a.to_array()),
+                    "view_axes": e.view_axes.map(|v| v.map(|a| a.to_array())),
                 })
             })
             .collect();
@@ -68,6 +70,12 @@ fn row_json(row: &GeneratorCensus, elements: bool) -> serde_json::Value {
 
 /// `first_particle_*` is the newest element. With `elements`, each row also lists every live element
 /// newest first. Positions are in the FFXI frame. Ages are simulator frames, not wall time.
+///
+/// Each element also carries `world_axes` and `view_axes`: three vectors `[x, y, z]`, the columns
+/// of its final world matrix with scale and billboard rotation included. `world_axes` are in the
+/// FFXI frame (Bevy `x`, `-y`, `-z`, a rotation, so no handedness flip). `view_axes` are the same
+/// in the camera view basis (x right, y up, z behind), `null` before the first draw frame. Both
+/// match the reference census `--elements` axes and the draw-log `wm` columns.
 pub(super) fn response(
     sim: Option<&ParticleSimulator>,
     frame: Option<u32>,

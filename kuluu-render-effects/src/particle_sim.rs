@@ -58,6 +58,8 @@ pub struct ParticleSimulator {
     // The zone-view camera eye `sync_particle_meshes` last drew with. The harness census reads
     // it so its distance fade matches the draw; `None` until the first sync.
     camera_pos: Option<Vec3>,
+    // The rotation of that same camera, for the census view-space axes.
+    camera_rot: Option<Quat>,
 }
 
 // The Vana'diel clock inputs the celestial particle opcodes read. research/xim
@@ -4954,6 +4956,7 @@ pub fn sync_particle_meshes(
         cam.iter().filter_map(|(_, f)| f).collect();
     let (cam_rot, cam_pos) = (cam_xf.rotation(), cam_xf.translation());
     sim.camera_pos = Some(cam_pos);
+    sim.camera_rot = Some(cam_rot);
     // XiZone.cpp XiZone::GetDrawDistance: the band a 0x0A block with no authored maximum
     // falls back to.
     let zone_draw = draw
@@ -5653,6 +5656,109 @@ fn axial_depth_scale(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
     })
 }
 
+// How one element turns a mesh-local vector into its generator's frame: the orientation chain
+// `rebuild_mesh` applies to every template vertex. The census applies it to the unit axes.
+struct ElementOrient {
+    xz_rot: Option<Mat3>,
+    screen_basis: bool,
+    rot: Quat,
+    world_basis: bool,
+    vel_basis: Vec3,
+    frame_rot: Option<Quat>,
+}
+
+impl ElementOrient {
+    fn apply(&self, v: Vec3) -> Vec3 {
+        if let Some(m) = self.xz_rot {
+            return m * v;
+        }
+        let v = if self.screen_basis {
+            v * self.vel_basis
+        } else {
+            v
+        };
+        let v = self.rot * v;
+        let v = if self.world_basis {
+            v * self.vel_basis
+        } else {
+            v
+        };
+        match self.frame_rot {
+            Some(frame) => frame * v,
+            None => v,
+        }
+    }
+}
+
+fn element_orient(
+    g: &LiveGenerator,
+    p: &Particle,
+    draw: &ParticleDraw,
+    cam: CameraView,
+    eye: Vec3,
+    xz_basis: Option<Mat3>,
+    axial: bool,
+) -> ElementOrient {
+    // research/xim Particle.kt applyMovementOrientation — a Movement billboard keeps its world
+    // orientation (identity while the element stands still) and carries the full per-particle
+    // Euler; hi14's g140 authors a ±π x-variance, so its burst fans out into retail's crit flash.
+    let movement_bb = matches!(
+        g.def.billboard,
+        ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
+    );
+    let rot = if axial {
+        axial_camera_rotation(draw.world, eye, g.vel_basis)
+            * particle_rotation(p, g.def.moon_phase_sprite)
+    } else if g.orientation.is_some() {
+        particle_rotation(p, g.def.moon_phase_sprite)
+    } else if movement_bb {
+        let mut velocity = g.frame_rot * p.vel;
+        if g.def.point_list_updater && g.tracks.point_path.is_some() {
+            let previous = ((p.age_frames - 1.0) / p.life_frames).max(0.0);
+            velocity += draw.world - track_position(g, p, previous);
+        }
+        let mut vel_dat = velocity * g.vel_basis;
+        if g.def.billboard == ParticleBillboard::MovementHorizontal {
+            vel_dat.y = 0.0;
+        }
+        movement_orientation(vel_dat) * particle_rotation(p, g.def.moon_phase_sprite)
+    } else {
+        // A screen billboard re-faces the camera every frame and keeps the element's full Euler in
+        // the view basis (research/xim GLDrawer.kt drawXimParticle XYZ branch). hit1's g010 authors
+        // a ±π z-variance, so its burst fans out into retail's starburst; without it every particle
+        // of a burst lies along the same line.
+        cam.rot * particle_rotation(p, g.def.moon_phase_sprite)
+    };
+    // Fixed-orientation zone sheets carry raw FFXI-frame geometry; apply the
+    // generator's FFXI->Bevy basis (the same flip on origin/velocity, matching
+    // dat_mzb.rs to_bevy) so a falling water sheet hangs down into the basin
+    // instead of standing up above the emitter. Actor-local generators integrate in the
+    // actor frame, whose parent transform already carries the dat_mzb.rs to_bevy basis.
+    let world_basis = (g.orientation.is_some() || axial || movement_bb) && !g.actor_local;
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
+    // Element placement and billboard: only a non-billboard element takes the frame's
+    // rotation; a screen billboard reads the frame through its world point alone.
+    // An actor-local generator's frame rotation is identity unless `place_actor_auto_run`
+    // set it in the root's frame, so it applies on both paths.
+    let turned_by_frame = g.orientation.is_some();
+    // A screen billboard's template is DAT-frame geometry too (Y down: the campfire flame
+    // `hi12` rises toward negative y). An actor-local generator inherits the FFXI->Bevy basis
+    // from its parent transform; a world-space one folds it into the template before the
+    // view rotation, or the flame hangs below its wick (the same flip dat_mzb.rs to_bevy
+    // applies to zone origins).
+    let screen_basis = g.orientation.is_none() && !axial && !movement_bb && !g.actor_local;
+    let xz_rot =
+        xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p, g.def.moon_phase_sprite)));
+    ElementOrient {
+        xz_rot,
+        screen_basis,
+        rot,
+        world_basis,
+        vel_basis: g.vel_basis,
+        frame_rot: turned_by_frame.then_some(g.frame_rot),
+    }
+}
+
 fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh: &mut Mesh) {
     let verts_per = g.template.positions.len();
     let n = g.particles.len();
@@ -5688,70 +5794,9 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
         let weights = weighted::weights(g, particle_progress(p), clock.day_fraction);
         let tpl = flipbook_template(g, draw.flipbook_frame);
 
-        // research/xim Particle.kt applyMovementOrientation — a Movement billboard keeps its world
-        // orientation (identity while the element stands still) and carries the full per-particle
-        // Euler; hi14's g140 authors a ±π x-variance, so its burst fans out into retail's crit flash.
-        let movement_bb = matches!(
-            g.def.billboard,
-            ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
-        );
-        let rot = if axial {
-            axial_camera_rotation(draw.world, eye, g.vel_basis)
-                * particle_rotation(p, g.def.moon_phase_sprite)
-        } else if g.orientation.is_some() {
-            particle_rotation(p, g.def.moon_phase_sprite)
-        } else if movement_bb {
-            let mut velocity = g.frame_rot * p.vel;
-            if g.def.point_list_updater && g.tracks.point_path.is_some() {
-                let previous = ((p.age_frames - 1.0) / p.life_frames).max(0.0);
-                velocity += draw.world - track_position(g, p, previous);
-            }
-            let mut vel_dat = velocity * g.vel_basis;
-            if g.def.billboard == ParticleBillboard::MovementHorizontal {
-                vel_dat.y = 0.0;
-            }
-            movement_orientation(vel_dat) * particle_rotation(p, g.def.moon_phase_sprite)
-        } else {
-            // A screen billboard re-faces the camera every frame and keeps the element's full Euler in
-            // the view basis (research/xim GLDrawer.kt drawXimParticle XYZ branch). hit1's g010 authors
-            // a ±π z-variance, so its burst fans out into retail's starburst; without it every particle
-            // of a burst lies along the same line.
-            cam.rot * particle_rotation(p, g.def.moon_phase_sprite)
-        };
         let sz = depth_scale(g, axial, &draw);
-        // Fixed-orientation zone sheets carry raw FFXI-frame geometry; apply the
-        // generator's FFXI->Bevy basis (the same flip on origin/velocity, matching
-        // dat_mzb.rs to_bevy) so a falling water sheet hangs down into the basin
-        // instead of standing up above the emitter. Actor-local generators integrate in the
-        // actor frame, whose parent transform already carries the dat_mzb.rs to_bevy basis.
-        let world_basis = (g.orientation.is_some() || axial || movement_bb) && !g.actor_local;
-        // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
-        // Element placement and billboard: only a non-billboard element takes the frame's
-        // rotation; a screen billboard reads the frame through its world point alone.
-        // An actor-local generator's frame rotation is identity unless `place_actor_auto_run`
-        // set it in the root's frame, so it applies on both paths.
-        let turned_by_frame = g.orientation.is_some();
-        // A screen billboard's template is DAT-frame geometry too (Y down: the campfire flame
-        // `hi12` rises toward negative y). An actor-local generator inherits the FFXI->Bevy basis
-        // from its parent transform; a world-space one folds it into the template before the
-        // view rotation, or the flame hangs below its wick (the same flip dat_mzb.rs to_bevy
-        // applies to zone origins).
-        let screen_basis = g.orientation.is_none() && !axial && !movement_bb && !g.actor_local;
-        let xz_rot =
-            xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p, g.def.moon_phase_sprite)));
-        let orient = |v: Vec3| {
-            if let Some(m) = xz_rot {
-                return m * v;
-            }
-            let v = if screen_basis { v * g.vel_basis } else { v };
-            let v = rot * v;
-            let v = if world_basis { v * g.vel_basis } else { v };
-            if turned_by_frame {
-                g.frame_rot * v
-            } else {
-                v
-            }
-        };
+        let orient_map = element_orient(g, p, &draw, cam, eye, xz_basis, axial);
+        let orient = |v: Vec3| orient_map.apply(v);
         // A batched element draws one quad per sub-particle, all sharing its frame and colour.
         let cloud_centres;
         let centres: &[Vec3] = if p.cloud.is_empty() {
@@ -6629,6 +6674,7 @@ mod tests {
             generators: vec![live(def(60.0, 1.0, 1), 60.0)],
             clock: CelestialClock::default(),
             camera_pos: None,
+            camera_rot: None,
         };
         sim.generators[0].origin_routine = Some(RoutineOrigin {
             owner,
@@ -15938,6 +15984,7 @@ mod tests {
             generators: vec![parent, child, unrelated],
             clock: CelestialClock::default(),
             camera_pos: None,
+            camera_rot: None,
         };
         advance(&mut sim.generators[0], 1.0);
         let clock = CelestialClock::default();
@@ -15976,6 +16023,7 @@ mod tests {
             generators: vec![parent, weighted_child, plain_child],
             clock: CelestialClock::default(),
             camera_pos: None,
+            camera_rot: None,
         };
         sim.set_generator_weather_weight(root, 0.25);
         let scales: Vec<f32> = sim.generators.iter().map(|g| g.alpha_scale).collect();
