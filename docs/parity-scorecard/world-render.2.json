@@ -10352,19 +10352,18 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.66.17",
    "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "Reference plays dbi6 slot 5 (dfi6 on NPC and goblin targets), se6002 plus voices and generators g010-g013; Kuluu plays nothing, on PC, Galka, Phara, Moogle, Coffer and Goblin Thug casters.",
+   "reason": "PC caster 13 on target 14, branch implement-e757-w77 5c4afb05b: dam0, daml, ldad and dada play dbi6 slot 5, se6002 (+se6029 and voice) and g010-g013 12/1/20/12 on dam0 and dada, as the reference (docs/s2c-0x038-hit-generators-kuluu-check-20261220.json). Main without 5c4afb05b plays nothing for dam0. Galka, Phara, Moogle, Coffer and Goblin Thug casters not rechecked.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 keys hi16, dcnt, damh) and the 0x03A type 0 hit reaction (fileNum 21, 30, 40, 150, 999) play the same target clip and slot (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.18",
-   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "Reference clip dbi6 slot 5 about 1 s later; Kuluu dfm1 slot 1.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/s2c-0x038-hit-generators-kuluu-check-20261220.json (implement-e757-w84; local server slot 3, MacBookPro.lan; Kuluu main 1ec7afc38 and branch implement-e757-w77 5c4afb05b, --graphics-profile saved; stored reference half docs/scheduler-branches-survey-131d-w524-20261209.json; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Kuluu-only check against the stored half: hi16, dcnt (main 1ec7afc38) and damh play dbi6 on slot 5 of the reference actor; 0x03A type 0 fileNum 21, 30, 40, 150 and 999 play dbi6 slot 5 on the target 2.6 to 3.5 s after the cast clips (reference 2.7 to 3.6 s).",
+   "identity": "november"
   },
   {
    "family": "world-render",
