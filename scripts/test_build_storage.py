@@ -937,6 +937,8 @@ class LinkedWorktreePointer(unittest.TestCase):
             work.mkdir()
             (work / '.git').write_text(f'gitdir: {main}/.git/worktrees/work\n')
             self.assertEqual(storage.pointer_root(work), main)
+            (work / '.git').write_text('gitdir: ../main/.git/worktrees/work\n')
+            self.assertEqual(storage.pointer_root(work).resolve(), main)
             (work / '.git').write_text('gitdir: /elsewhere/modules/x\n')
             self.assertIsNone(storage.pointer_root(work))
             self.assertIsNone(storage.pointer_root(main))

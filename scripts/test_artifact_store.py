@@ -31,6 +31,7 @@ class ArtifactStore(unittest.TestCase):
             tiers.append({'name': name, 'mount': str(mount), 'root': str(mount / 'store')})
         self.tiers = tiers
         self.enterContext(patch.object(store, 'ARTIFACTS', self.artifacts))
+        self.enterContext(patch.object(store, 'WORKTREE_ARTIFACTS', self.artifacts))
         self.enterContext(patch.object(store, 'BUILD', self.build))
         self.enterContext(patch.object(store, 'DEFAULT_TIERS', tiers))
         self.enterContext(patch.object(store, 'mounted', lambda mount: self.volumes[Path(mount).name]))

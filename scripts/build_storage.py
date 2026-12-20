@@ -43,7 +43,7 @@ def pointer_root(workspace):
     match = re.match(r'gitdir:\s*(.+?)\s*$', text)
     if not match:
         return None
-    gitdir = Path(match.group(1))
+    gitdir = Path(workspace) / match.group(1)  # an absolute pointer replaces the workspace prefix
     # A linked worktree points at <main>/.git/worktrees/<name>.
     if gitdir.parent.name == 'worktrees' and gitdir.parent.parent.name == '.git':
         return gitdir.parent.parent.parent

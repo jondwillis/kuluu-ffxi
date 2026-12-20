@@ -237,8 +237,8 @@ The per-host `artifacts/.index` stays as a local record of directories this host
 
 ```sh
 python3 scripts/artifact_store.py [--wait SECONDS] publish NAME [--replace]   # archive now; keep the local copy
-python3 scripts/artifact_store.py fetch NAME                 # on any host without NAME
-python3 scripts/artifact_store.py share-index                # copy existing local entries to the shared index
+python3 scripts/artifact_store.py fetch NAME                                  # on any host without NAME
+python3 scripts/artifact_store.py share-index                                 # copy existing local entries to the shared index
 ```
 
 - `publish` ignores idle age and size. It refuses a name that a live lease mentions, a link, a hidden name, and `artifacts/network`, which holds `login.cert`.

@@ -96,7 +96,7 @@ def write_json(path, value):
 
 @contextlib.contextmanager
 def store_lock(wait_seconds=0):
-    """Hold the store lock, polling for up to WAIT_SECONDS while another process holds it."""
+    """Hold the store lock. Poll for up to wait_seconds while another process holds it, then refuse."""
     index_dir().mkdir(exist_ok=True)
     deadline = None
     with (index_dir() / 'store.lock').open('a') as handle:
@@ -732,7 +732,7 @@ def publish(name, *, replace=False):
         fail(f'{name}: not publishable (credentials or hidden)')
     source = ARTIFACTS / name
     local = WORKTREE_ARTIFACTS / name
-    # A worker writes evidence under its own worktree. Use that directory first, as the main checkout would.
+    # A worker writes evidence under its own worktree, so that copy wins over one in the main checkout.
     if local != source and local.is_dir() and not local.is_symlink():
         source = local
     if source.is_symlink():
@@ -1096,8 +1096,8 @@ def main(argv=None):
     sub.add_parser('fetch').add_argument('names', nargs='+')
     args = parser.parse_args(argv)
     if args.artifacts:
-        global ARTIFACTS
-        ARTIFACTS = args.artifacts.resolve()
+        global ARTIFACTS, WORKTREE_ARTIFACTS
+        ARTIFACTS = WORKTREE_ARTIFACTS = args.artifacts.resolve()
     try:
         if args.command == 'status':
             result = status()
