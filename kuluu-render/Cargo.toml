@@ -20,7 +20,8 @@ enhanced-neural-uplift = ["dlss", "dep:kuluu-dlss-nr"]
 # each buff's name. Retail has no such tooltip; the info comes from the scraped
 # status-effect name table.
 enhanced-buff-tooltips = []
-# Exports the render-actor test constructors in `ffxi_actor_render::test_support`.
+# Exports the test fixtures that tests in other modules share, such as the
+# render-actor constructors in `ffxi_actor_render::test_support`.
 test-support = []
 
 # Optional countdown formatter and wider status-chip layout.

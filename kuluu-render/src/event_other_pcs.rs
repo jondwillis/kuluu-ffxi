@@ -61,8 +61,8 @@ pub struct EventOtherPcHide {
 
 impl EventOtherPcHide {
     /// The state inside an event that set `mode`, for tests of the readers.
-    #[cfg(test)]
-    pub(crate) fn with_mode(mode: u16) -> Self {
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn with_mode(mode: u16) -> Self {
         Self {
             in_event: true,
             mode,

@@ -48,7 +48,7 @@ impl Plugin for PartyMenuPlugin {
 /// menu model. The rows read them to choose between "Seek Party" and
 /// "Play Solo" and between "Autogroup" and "Play Solo".
 fn project_party_config_flags(
-    scene: Option<Res<crate::SceneState>>,
+    scene: Option<Res<crate::snapshot::SceneState>>,
     mut dynamic: ResMut<super::menu::DynamicMenu>,
 ) {
     let word = scene
@@ -69,7 +69,7 @@ fn project_party_config_flags(
 /// A change between the two leader roles keeps the menu open on the same row:
 /// the reference leader who removed the last member kept the Party rows.
 fn close_party_menu_on_role_change(
-    scene: Option<Res<crate::SceneState>>,
+    scene: Option<Res<crate::snapshot::SceneState>>,
     mode: Option<ResMut<InputMode>>,
 ) {
     let (Some(scene), Some(mut mode)) = (scene, mode) else {
@@ -473,7 +473,7 @@ mod tests {
         use crate::input_mode::MenuStack;
         let mut app = App::new();
         app.add_plugins(PartyMenuPlugin);
-        let mut scene = crate::SceneState::default();
+        let mut scene = crate::snapshot::SceneState::default();
         scene.snapshot.self_char_id = Some(2);
         scene.snapshot.party = vec![member(1, true), member(2, false)];
         app.insert_resource(scene);
@@ -481,7 +481,9 @@ mod tests {
         stack.push(MenuKind::Party(PartyRole::Member));
         stack.party_pick = Some(PartyMemberPick::open(
             PartyPickAction::RemoveMember,
-            &app.world().resource::<crate::SceneState>().snapshot,
+            &app.world()
+                .resource::<crate::snapshot::SceneState>()
+                .snapshot,
         ));
         app.insert_resource(InputMode::Menu(stack));
 
@@ -493,7 +495,7 @@ mod tests {
         assert_eq!(top(&app), MenuKind::Party(PartyRole::Member));
 
         app.world_mut()
-            .resource_mut::<crate::SceneState>()
+            .resource_mut::<crate::snapshot::SceneState>()
             .snapshot
             .party
             .truncate(1);
@@ -585,7 +587,7 @@ mod tests {
     fn menu_app(self_id: u32, party: Vec<PartyMember>) -> App {
         let mut app = App::new();
         app.add_plugins(PartyMenuPlugin);
-        let mut scene = crate::SceneState::default();
+        let mut scene = crate::snapshot::SceneState::default();
         scene.snapshot.self_char_id = Some(self_id);
         scene.snapshot.party = party;
         app.insert_resource(scene);
@@ -615,7 +617,7 @@ mod tests {
         menu(&mut app).current_mut().unwrap().cursor = 8;
         app.update();
         app.world_mut()
-            .resource_mut::<crate::SceneState>()
+            .resource_mut::<crate::snapshot::SceneState>()
             .snapshot
             .party
             .truncate(1);
@@ -627,7 +629,7 @@ mod tests {
 
         // A member who joins again restores the full leader rows.
         app.world_mut()
-            .resource_mut::<crate::SceneState>()
+            .resource_mut::<crate::snapshot::SceneState>()
             .snapshot
             .party
             .push(member(3, false));
@@ -784,7 +786,7 @@ mod tests {
     fn the_config_word_projects_the_party_flags() {
         let mut app = App::new();
         app.add_plugins(PartyMenuPlugin);
-        let mut scene = crate::SceneState::default();
+        let mut scene = crate::snapshot::SceneState::default();
         scene.snapshot.config_word = Some(0x0800_0001);
         app.insert_resource(scene);
         app.update();
@@ -793,7 +795,7 @@ mod tests {
         assert!(!dynamic.party_auto_party);
 
         app.world_mut()
-            .resource_mut::<crate::SceneState>()
+            .resource_mut::<crate::snapshot::SceneState>()
             .snapshot
             .config_word = Some(0x0000_8000);
         app.update();

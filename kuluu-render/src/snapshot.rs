@@ -455,7 +455,7 @@ impl EventLog {
         self.receipt_context
     }
 
-    pub(crate) fn set_receipt_context(&mut self, context: Option<(u64, u64)>) {
+    pub fn set_receipt_context(&mut self, context: Option<(u64, u64)>) {
         if self.receipt_context != context {
             self.retire_receipt_facts();
             if self.receipt_scope.map(|scope| scope.source_id) != context.map(|(source, _)| source)
@@ -486,7 +486,7 @@ impl EventLog {
     /// as an event scene map load, can let the session queue more cues than that, and a
     /// lost show cue leaves an event actor hidden. The rest wait for the next frames, in
     /// their order.
-    pub(crate) fn admit_source_updates(&mut self, updates: Vec<SourceEventUpdate>) {
+    pub fn admit_source_updates(&mut self, updates: Vec<SourceEventUpdate>) {
         self.pending.extend(updates);
         let mut admitted = 0;
         while let Some(update) = self.pending.pop_front() {

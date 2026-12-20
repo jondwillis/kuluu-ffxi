@@ -34,7 +34,7 @@ use super::menu_navigation::{
 use super::style::{self, space, text_size, theme, Length};
 use super::vanabout_detail::VanaboutDetailView;
 use super::{chrome, item_screen::CoversCompassClock};
-use crate::{InputMode, MenuKind};
+use crate::input_mode::{InputMode, MenuKind};
 
 /// The page of the Quests route that this plugin draws.
 pub const VANABOUT_PAGE: MenuPageId = MenuPageId(4);
@@ -641,7 +641,7 @@ mod tests {
         MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuProviders,
         MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
     };
-    use crate::MenuStack;
+    use crate::input_mode::MenuStack;
 
     fn view_row(
         slot: u8,

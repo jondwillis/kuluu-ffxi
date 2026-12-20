@@ -489,7 +489,7 @@ pub fn click_to_target_system(
             );
             // The Commands session closes a list that has no rows.
             if let Some(context) = context {
-                *input_mode = InputMode::Menu(crate::MenuStack::commands(context));
+                *input_mode = InputMode::Menu(crate::input_mode::MenuStack::commands(context));
             }
         }
     }

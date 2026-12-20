@@ -20,7 +20,7 @@ pub struct ReceiptScope {
 }
 
 impl ReceiptScope {
-    pub(crate) fn same_identity(&self, other: &Self) -> bool {
+    pub fn same_identity(&self, other: &Self) -> bool {
         self.source_id == other.source_id
             && self.generation == other.generation
             && self.self_id == other.self_id

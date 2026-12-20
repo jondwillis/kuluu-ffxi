@@ -209,7 +209,7 @@ impl Plugin for CameraShakePlugin {
             (
                 camera_shake_advance_system.before(crate::rumble::update_rumble_system),
                 camera_shake_system
-                    .after(crate::ActorPresentationSet::Camera)
+                    .after(crate::schedule_sets::ActorPresentationSet::Camera)
                     .after(crate::rumble::update_rumble_system),
             ),
         );

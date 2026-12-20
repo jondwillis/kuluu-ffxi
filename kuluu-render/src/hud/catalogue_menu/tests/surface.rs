@@ -77,7 +77,7 @@ fn category_rows_keep_provider_identity_focus_and_source_lifetime() {
                     },
                 ),
             })
-            .insert_resource(InputMode::Menu(crate::MenuStack::direct(
+            .insert_resource(InputMode::Menu(crate::input_mode::MenuStack::direct(
                 MenuKind::Provided {
                     route,
                     page: MenuPageId::ROOT,
@@ -273,7 +273,7 @@ fn prepared_rows_track_real_hover_updates_without_activation_and_keep_selection_
         .unwrap();
     let mut app = App::new();
     app.insert_resource(providers)
-        .insert_resource(InputMode::Menu(crate::MenuStack::direct(
+        .insert_resource(InputMode::Menu(crate::input_mode::MenuStack::direct(
             MenuKind::Provided { route, page },
         )))
         .init_resource::<HoverMap>()
@@ -432,7 +432,7 @@ fn options_press_emits_one_qualified_request_and_inactive_list_press_is_inert() 
         )
         .unwrap();
     let mut app = App::new();
-    app.insert_resource(InputMode::Menu(crate::MenuStack::direct(
+    app.insert_resource(InputMode::Menu(crate::input_mode::MenuStack::direct(
         MenuKind::Provided {
             route: MenuRoute::Magic,
             page: MagicCategory::White.page(),
@@ -574,7 +574,7 @@ fn empty_surface_tracks_completed_anchor_and_self_panel_without_reserving_chat()
                 },
             ),
         })
-        .insert_resource(InputMode::Menu(crate::MenuStack::direct(
+        .insert_resource(InputMode::Menu(crate::input_mode::MenuStack::direct(
             MenuKind::Provided {
                 route: MenuRoute::Magic,
                 page: MagicCategory::White.page(),
@@ -932,7 +932,7 @@ fn world_category_page_selects_the_world_options() {
         page: AbilityCategory::Weapon.page(),
     };
     let opened_under = |page| {
-        let mut stack = crate::MenuStack::direct(MenuKind::Provided {
+        let mut stack = crate::input_mode::MenuStack::direct(MenuKind::Provided {
             route: MenuRoute::Abilities,
             page,
         });

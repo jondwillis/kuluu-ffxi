@@ -8,7 +8,7 @@ use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuProviders, MenuRoute};
 use super::style::{self, space, text_size};
 use super::typography::CatalogueItalic;
-use crate::{InputMode, MenuKind};
+use crate::input_mode::{InputMode, MenuKind};
 
 pub const ROOT_HELP: &str = "Set up and equip linkshell items.";
 pub const EMPTY_HELP: &str = "Select a linkshell item.";

@@ -17,8 +17,8 @@ use bevy::window::PrimaryWindow;
 use ffxi_dat::DatRoot;
 
 use crate::components::InGameEntity;
+use crate::input_mode::{InputMode, MenuKind};
 use crate::ui_element_atlas::UiElementDatRoot;
-use crate::{InputMode, MenuKind};
 
 use super::conquest_cursor::{MapView, MAP_SIDE};
 use super::conquest_map::{load_map_image, ConquestMapLocations};

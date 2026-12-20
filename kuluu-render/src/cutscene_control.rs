@@ -634,7 +634,7 @@ pub fn screen_add_programs_in(dat: &[u8]) -> Vec<(FourCc, FadeProgram)> {
 }
 
 /// Synthetic fade and flash routines that the cutscene tests share.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub mod test_support {
     use ffxi_dat::scheduler::{
         Scheduler, SchedulerStage, ScreenColor, StageKind, TimedStage, SCREEN_COLOR_UNIT,

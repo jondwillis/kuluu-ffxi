@@ -731,7 +731,7 @@ impl ActiveSchedulers {
     }
 
     /// Drop every routine an event cue started and report whether none remain.
-    pub(crate) fn drop_event_routines(&mut self) -> bool {
+    pub fn drop_event_routines(&mut self) -> bool {
         self.routines.retain(|r| r.cutscene_motion_actor.is_none());
         self.routines.is_empty()
     }

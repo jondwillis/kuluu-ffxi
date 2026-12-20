@@ -68,7 +68,7 @@ pub fn picked_name(mode: &InputMode, snap: &kuluu_snapshot::SceneSnapshot) -> Op
 
 fn update_party_pick_label(
     mode: Option<Res<InputMode>>,
-    scene: Option<Res<crate::SceneState>>,
+    scene: Option<Res<crate::snapshot::SceneState>>,
     mut texts: Query<(&mut Text, &ChildOf), With<PartyPickLabelText>>,
     mut nodes: Query<&mut Node>,
 ) {
@@ -173,7 +173,7 @@ mod tests {
     fn the_label_shows_and_hides_with_the_picker() {
         let mut app = App::new();
         app.add_plugins(PartyPickLabelPlugin);
-        let mut scene = crate::SceneState::default();
+        let mut scene = crate::snapshot::SceneState::default();
         scene.snapshot.self_char_id = Some(1);
         scene.snapshot.zone_id = Some(230);
         scene.snapshot.party = vec![member(1, "One", 230), member(2, "Two", 0)];

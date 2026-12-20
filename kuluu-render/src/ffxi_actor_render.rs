@@ -2180,12 +2180,12 @@ impl FfxiRenderActor {
 
     // pub (not pub(crate)): the AnimationTest box reads an actor's own routine table to merge it
     // into its lookups.
-    pub(crate) fn weapon_effects(&self) -> &crate::weapon_routines::WeaponEffects {
+    pub fn weapon_effects(&self) -> &crate::weapon_routines::WeaponEffects {
         &self.weapon_effects
     }
 
     /// Whether the weapons are out: from the draw's first frame until the sheathe begins.
-    pub(crate) fn weapons_drawn(&self) -> bool {
+    pub fn weapons_drawn(&self) -> bool {
         matches!(
             self.engage,
             EngageMachine::Drawing { .. } | EngageMachine::Engaged
@@ -2200,21 +2200,21 @@ impl FfxiRenderActor {
     // does not hold it: a PC's grunt SEPs ship in the FACE model DAT and the weapon's swing
     // whoosh in the equipped weapon's DAT (research/xim EffectRoutineInstance.kt searchAssociatedDir
     // searchAssociatedDir over `actor.getAllAnimationDirectories()`).
-    pub(crate) fn action_assets(&self) -> &crate::action_assets::ActionAssets {
+    pub fn action_assets(&self) -> &crate::action_assets::ActionAssets {
         &self.action_assets
     }
 
     /// The draw and sheathe sound stages this actor's engage machine reached since the last call.
-    pub(crate) fn take_due_engage_sounds(&mut self) -> Vec<ffxi_dat::scheduler::TimedStage> {
+    pub fn take_due_engage_sounds(&mut self) -> Vec<ffxi_dat::scheduler::TimedStage> {
         self.weapon_holds.take_due_sounds()
     }
 
     /// Whether [`Self::take_due_engage_sounds`] has anything to return.
-    pub(crate) fn has_due_engage_sounds(&self) -> bool {
+    pub fn has_due_engage_sounds(&self) -> bool {
         !self.weapon_holds.sounds_due.is_empty()
     }
 
-    pub(crate) fn cast_posing(&self) -> bool {
+    pub fn cast_posing(&self) -> bool {
         self.action.is_some_and(|a| a.cast_pose)
     }
 
@@ -3153,7 +3153,7 @@ fn has_auto_run_effects(assets: &crate::action_assets::ActionAssets) -> bool {
 pub struct FfxiActorMeshChild;
 
 #[derive(Component)]
-pub(crate) struct ActorMeshJointBounds {
+pub struct ActorMeshJointBounds {
     skin_slot: u32,
     joint_aabbs: Arc<[JointLocalAabb]>,
 }
@@ -3279,7 +3279,7 @@ fn shadow_cast_wanted(cast_enabled: bool, currently_blocked: bool, dist_to_camer
 
 // Runs every frame: the camera moves, so an actor's cast/no-cast state can flip
 // without any settings change. Commands are only issued on state flips.
-pub(crate) fn apply_character_shadow_cast(
+pub fn apply_character_shadow_cast(
     levers: crate::graphics::enhanced::GraphicsLevers,
     mut commands: Commands,
     q_cam: Query<&GlobalTransform, With<crate::view_camera::OperatorCamera>>,
@@ -3309,7 +3309,7 @@ pub(crate) fn apply_character_shadow_cast(
 // (update_skinned_mesh_bounds), which cannot see the MeshTag/storage-buffer
 // skinning path; registered in VisibilitySystems::CalculateBounds so
 // CheckVisibility frustum-culls posed actors instead of drawing every submesh.
-pub(crate) fn update_actor_mesh_aabbs(
+pub fn update_actor_mesh_aabbs(
     registry: Res<FfxiSkinRegistry>,
     mut q: Query<(&mut Aabb, &ActorMeshJointBounds)>,
 ) {
@@ -3906,7 +3906,7 @@ fn death_collapse_clip(routines: &HashMap<DatId, Scheduler>) -> Option<(DatId, f
     ))
 }
 
-pub(crate) use ffxi_vocab::magic::CATEGORY_MAGIC_START as MAGIC_START_CATEGORY;
+pub use ffxi_vocab::magic::CATEGORY_MAGIC_START as MAGIC_START_CATEGORY;
 
 // The routine a ranged finish runs. It names the weapon's `ls??` shot through its
 // equipment-motion stage (crate::ranged_motion).
@@ -7740,7 +7740,7 @@ pub struct SpellSuffixCache {
 }
 
 impl SpellSuffixCache {
-    pub(crate) fn suffix(&mut self, root: Option<&DatRoot>, spell_id: u32) -> Option<&'static str> {
+    pub fn suffix(&mut self, root: Option<&DatRoot>, spell_id: u32) -> Option<&'static str> {
         if !self.loaded {
             self.loaded = true;
             self.table = root.map(ffxi_dat::spell_info::SpellTable::open_from_root);

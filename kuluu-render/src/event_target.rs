@@ -28,16 +28,16 @@ impl Plugin for EventTargetPlugin {
 ///
 /// It draws no Target panel and no target cursor from the Buy/Sell menu on,
 /// or in the Deliveries window, and reports no target after they close.
-fn mode_holds_no_target(mode: Option<&crate::InputMode>) -> bool {
+fn mode_holds_no_target(mode: Option<&crate::input_mode::InputMode>) -> bool {
     matches!(
         mode,
-        Some(crate::InputMode::Shop | crate::InputMode::DeliveryBox)
+        Some(crate::input_mode::InputMode::Shop | crate::input_mode::InputMode::DeliveryBox)
     )
 }
 
 /// Holds no target while a window of [`mode_holds_no_target`] has the input.
 pub fn clear_modal_target_system(
-    mode: Option<Res<crate::InputMode>>,
+    mode: Option<Res<crate::input_mode::InputMode>>,
     mut target: ResMut<Target>,
     mut lock_on: ResMut<crate::lock_on::LockOn>,
 ) {
@@ -143,12 +143,15 @@ mod tests {
         let mut app = App::new();
         app.insert_resource(Target { id: Some(7) })
             .insert_resource(crate::lock_on::LockOn { target_id: Some(7) })
-            .insert_resource(crate::InputMode::World)
+            .insert_resource(crate::input_mode::InputMode::World)
             .add_systems(Update, clear_modal_target_system);
         app.update();
         assert_eq!(app.world().resource::<Target>().id, Some(7));
 
-        for mode in [crate::InputMode::Shop, crate::InputMode::DeliveryBox] {
+        for mode in [
+            crate::input_mode::InputMode::Shop,
+            crate::input_mode::InputMode::DeliveryBox,
+        ] {
             app.insert_resource(Target { id: Some(7) })
                 .insert_resource(crate::lock_on::LockOn { target_id: Some(7) })
                 .insert_resource(mode);
@@ -167,7 +170,7 @@ mod tests {
             .init_resource::<SceneState>()
             .init_resource::<Target>()
             .init_resource::<crate::lock_on::LockOn>()
-            .init_resource::<crate::InputMode>()
+            .init_resource::<crate::input_mode::InputMode>()
             .add_plugins(EventTargetPlugin);
         assert!(app.world().contains_resource::<LastTalkTarget>());
         app

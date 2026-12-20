@@ -23,8 +23,8 @@ use super::menu_navigation::{
 use super::style::{space, text_size, theme, Length};
 use super::HudCursorArt;
 use super::{chrome, list_view, style};
+use crate::input_mode::{InputMode, MenuKind};
 use crate::ui_element_atlas::spawn_element_quads;
-use crate::{InputMode, MenuKind};
 
 /// The text color of the cursor row in the lists, sampled from the reference
 /// (artifacts/parity-survey-20261111/ref-r1/r08r.png).
@@ -608,7 +608,7 @@ mod tests {
         ]))
         .insert_resource(pages)
         .init_resource::<ListWindow>()
-        .insert_resource(InputMode::Menu(crate::MenuStack::direct(kind)))
+        .insert_resource(InputMode::Menu(crate::input_mode::MenuStack::direct(kind)))
         .insert_resource(DynamicMenu {
             provider: providers.projection(MenuRoute::HelpDesk, PAGE).cloned(),
             ..Default::default()

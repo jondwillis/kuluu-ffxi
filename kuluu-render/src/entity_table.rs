@@ -77,7 +77,7 @@ impl EntityRecord {
     /// The event shows the second Moogle and the reference draws it; after the
     /// event it is gone, though no status change arrives. The other three are
     /// never shown and never drawn (docs/event-mog-house-first-talk-observations.json).
-    pub(crate) fn is_revealed(&self) -> bool {
+    pub fn is_revealed(&self) -> bool {
         self.cutscene_shown
             .unwrap_or(!self.event_scene && self.revealed && !self.is_disappeared_npc())
     }

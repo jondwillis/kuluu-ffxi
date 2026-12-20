@@ -57,8 +57,8 @@ impl Plugin for NpcPresentationAdapterPlugin {
                     .after(crate::cutscene_actor_state::release_cutscene_actors)
                     .before(track_entity_motion_system)
                     .before(tick_live_ffxi_actors)
-                    .before(crate::ActorPresentationSet::Camera)
-                    .before(crate::ActorPresentationSet::Attachments),
+                    .before(crate::schedule_sets::ActorPresentationSet::Camera)
+                    .before(crate::schedule_sets::ActorPresentationSet::Attachments),
             )
             .add_systems(
                 Update,

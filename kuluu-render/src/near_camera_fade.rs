@@ -105,7 +105,7 @@ impl Plugin for NearCameraFadePlugin {
             Update,
             near_camera_fade_system
                 .in_set(NearCameraFadeSet)
-                .after(crate::ActorPresentationSet::Camera),
+                .after(crate::schedule_sets::ActorPresentationSet::Camera),
         );
     }
 }

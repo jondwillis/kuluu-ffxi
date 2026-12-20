@@ -22,7 +22,7 @@ use super::catalogue_menu::Row;
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, NoteIcon};
 use super::menu_navigation::MenuRowSelection;
 use super::style;
-use crate::InputMode;
+use crate::input_mode::InputMode;
 
 /// A parent list and one child list.
 pub(super) const PANES: usize = 2;
@@ -230,7 +230,7 @@ mod tests {
     };
     use crate::hud::style::theme;
     use crate::hud::world_commands::{command_rows, DismountAnswer, DISMOUNT_CONFIRM};
-    use crate::{MenuKind, MenuStack};
+    use crate::input_mode::{MenuKind, MenuStack};
 
     const OWNER: MenuProviderId = MenuProviderId("fixture-commands");
 

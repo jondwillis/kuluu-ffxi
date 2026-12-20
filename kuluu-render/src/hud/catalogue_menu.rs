@@ -27,10 +27,10 @@ use crate::catalogue_panel_gate::{
     CataloguePanelGateAvailable, CataloguePanelImageDependencies, CataloguePanelRequest,
 };
 use crate::hud::style::pt;
+use crate::input_mode::{InputMode, MenuKind};
 use crate::ui_element_atlas::{
     spawn_element_quads, UiElementAtlas, UiElementDatRoot, UiElementQuad,
 };
-use crate::{InputMode, MenuKind};
 use bevy::ecs::change_detection::Tick;
 use bevy::ecs::system::{SystemChangeTick, SystemParam};
 use bevy::picking::{events::PointerPress, hover::Hovered};
@@ -786,7 +786,7 @@ fn self_window_top(
 
 /// Whether the world-command category page, not the Commands menu, opened
 /// the current list.
-fn opened_from_world_categories(stack: &crate::MenuStack, route: MenuRoute) -> bool {
+fn opened_from_world_categories(stack: &crate::input_mode::MenuStack, route: MenuRoute) -> bool {
     let page = match route {
         MenuRoute::Abilities => super::world_commands::ABILITY_CATEGORIES,
         _ => super::world_commands::MAGIC_CATEGORIES,

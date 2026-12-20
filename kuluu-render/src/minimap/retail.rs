@@ -263,7 +263,7 @@ impl Plugin for RetailBackendPlugin {
                 Update,
                 update_current_map_cell
                     .in_set(CurrentMapCellSet)
-                    .after(crate::ActorPresentationSet::Camera)
+                    .after(crate::schedule_sets::ActorPresentationSet::Camera)
                     .after(SelfFloorMapNumberSet),
             )
             .add_systems(

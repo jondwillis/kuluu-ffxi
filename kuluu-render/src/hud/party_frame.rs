@@ -362,7 +362,7 @@ fn update_party_row_pointer_system(
     mut commands: Commands,
     sources: owned_art::PartyArtSources,
     target: Res<Target>,
-    mode: Option<Res<crate::InputMode>>,
+    mode: Option<Res<crate::input_mode::InputMode>>,
     time: Res<Time>,
     mut pointers: Query<(
         Entity,
@@ -398,10 +398,10 @@ fn update_party_row_pointer_system(
         _ => None,
     };
     let marked = match mode.as_deref() {
-        Some(crate::InputMode::Menu(stack)) if stack.party_pick.is_some() => {
+        Some(crate::input_mode::InputMode::Menu(stack)) if stack.party_pick.is_some() => {
             stack.party_pick.as_ref().and_then(|pick| pick.member())
         }
-        Some(crate::InputMode::SubTarget(st)) if st.typed_spell => st.candidate,
+        Some(crate::input_mode::InputMode::SubTarget(st)) if st.typed_spell => st.candidate,
         _ => target.id,
     };
     for (entity, pointer, provider, image, mut visibility) in &mut pointers {

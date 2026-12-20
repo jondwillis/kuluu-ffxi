@@ -400,7 +400,7 @@ mod tests {
             route: MenuRoute::WorldCommands,
             page,
         };
-        let mut stack = crate::MenuStack::direct(kind(MenuPageId::ROOT));
+        let mut stack = crate::input_mode::MenuStack::direct(kind(MenuPageId::ROOT));
         if let Some(page) = page {
             stack.push(kind(page));
             stack.current_mut().unwrap().cursor = cursor;

@@ -156,7 +156,7 @@ fn ordinary_rows_replace_only_their_text_and_share_the_existing_surface_gate() {
                 },
             ),
         })
-        .insert_resource(InputMode::Menu(crate::MenuStack::direct(
+        .insert_resource(InputMode::Menu(crate::input_mode::MenuStack::direct(
             MenuKind::Provided {
                 route: MenuRoute::Magic,
                 page: MagicCategory::White.page(),
@@ -680,7 +680,7 @@ fn canonical_cursor_completed_ui_vertices_match_list_anchors() {
                 .insert(AbilityCategory::Traits.page(), page);
         }
         for (categories, selected) in [(false, 0), (false, 1), (false, 10)] {
-            let mut stack = crate::MenuStack::direct(MenuKind::Provided {
+            let mut stack = crate::input_mode::MenuStack::direct(MenuKind::Provided {
                 route: if categories {
                     MenuRoute::Magic
                 } else {
@@ -869,7 +869,7 @@ fn rendered_row_icons_are_neutral_ordered_gated_and_separate_from_text_status() 
                 },
             ),
         })
-        .insert_resource(InputMode::Menu(crate::MenuStack::direct(
+        .insert_resource(InputMode::Menu(crate::input_mode::MenuStack::direct(
             MenuKind::Provided {
                 route: MenuRoute::Magic,
                 page: MagicCategory::White.page(),

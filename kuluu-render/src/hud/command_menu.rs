@@ -197,7 +197,7 @@ pub struct CommandMenuContextSet;
 pub struct MogHouseMenuAvailable;
 
 fn project_root_context(
-    scene: Option<Res<crate::SceneState>>,
+    scene: Option<Res<crate::snapshot::SceneState>>,
     house_menu: Option<Res<MogHouseMenuAvailable>>,
     mut dynamic: ResMut<DynamicMenu>,
 ) {
@@ -367,10 +367,10 @@ mod tests {
     fn house_context_projects_one_stable_row_and_requires_its_provider() {
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
             let mut app = App::new();
-            app.init_resource::<crate::SceneState>()
+            app.init_resource::<crate::snapshot::SceneState>()
                 .add_plugins(CommandMenuModelPlugin { profile });
             app.world_mut()
-                .resource_mut::<crate::SceneState>()
+                .resource_mut::<crate::snapshot::SceneState>()
                 .snapshot
                 .myroom = Some(kuluu_snapshot::MyRoom {
                 model: 1,
@@ -389,7 +389,7 @@ mod tests {
             assert_eq!(&dynamic.root.entries()[..11], &ROOT_ENTRIES[..11]);
             assert_eq!(&dynamic.root.entries()[12..24], &ROOT_ENTRIES[12..24]);
             app.world_mut()
-                .resource_mut::<crate::SceneState>()
+                .resource_mut::<crate::snapshot::SceneState>()
                 .snapshot
                 .myroom = None;
             app.update();

@@ -13,6 +13,9 @@ example a test module that composes plugins from several layers.
   restricted  a reference across layers to a `pub(crate)` or `pub(super)` name
   test_only   a reference across layers to a `#[cfg(test)]` item or test module
 
+After the split, `sources` lists the source directory of kuluu-render and of each
+layer crate, and a `kuluu_render_<layer>::<module>` path counts like `crate::<module>`.
+
 `forbidden` must reach 0 before the crate can split. scripts/check-source-shape.py
 ratchets it, so it can only fall. The other two are estimates from names. They
 can rise when a module changes layer, so they are reported and not ratcheted;
@@ -45,7 +48,7 @@ TEST_ITEM_RE = re.compile(
 )
 ROOT_USE_RE = re.compile(r"(?m)^(?:pub(?:\s*\([^)]*\))?\s+)?use\s+(?=[\w{])")
 ROOT_ITEM_RE = re.compile(r"(?m)^(?:pub(?:\s*\([^)]*\))?\s+)?(?!mod\b)" + ITEM)
-ROOT_RE = re.compile(r"(?<![\w:])(crate|(?:super\s*::\s*)*super)\s*::\s*(?=[\w{*])")
+ROOT_RE = re.compile(r"(?<![\w:])(crate|kuluu_render_\w+|(?:super\s*::\s*)*super)\s*::\s*(?=[\w{*])")
 TEST_NAME_RE = re.compile(r"(?:^test_|_for_tests?$|^tests?$|^test_support$)")
 
 
@@ -117,6 +120,8 @@ class Layers:
         self.root = Path(root)
         self.config = config or json.loads((self.root / LAYER_MAP).read_text())
         self.source = self.config["source"].rstrip("/") + "/"
+        self.sources = [s.rstrip("/") + "/" for s in self.config.get("sources", [self.source])]
+        self.crates = {entry["package"].replace("-", "_") for entry in self.config["layers"].values()}
         self.modules = dict(self.config["modules"])
         self.may_use = {name: set(entry["may_use"]) for name, entry in self.config["layers"].items()}
         self.refs = {}
@@ -132,9 +137,10 @@ class Layers:
 
     def module_path(self, path):
         """Return the module path of a source file, or None when it is the crate root."""
-        if not path.startswith(self.source):
+        source = next((s for s in self.sources if path.startswith(s)), None)
+        if source is None:
             return None
-        parts = path[len(self.source):][:-3].split("/")
+        parts = path[len(source):][:-3].split("/")
         if parts[-1] == "mod":
             parts.pop()
         if parts in (["lib"], ["main"]) or parts[0] == "bin":
@@ -158,6 +164,8 @@ class Layers:
             self.feed_root(masked)
         found = []
         for m in ROOT_RE.finditer(masked):
+            if m.group(1).startswith("kuluu_render_") and m.group(1) not in self.crates:
+                continue
             supers = m.group(1).count("super")
             if supers and supers != len(parts):
                 continue
@@ -234,7 +242,8 @@ def analyze(root):
     layers = Layers(root)
     mask = load_mask()
     listed = subprocess.run(
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", layers.source + "*.rs"],
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
+         *(source + "*.rs" for source in layers.sources)],
         cwd=root, check=True, capture_output=True, text=True,
     ).stdout
     for path in sorted(set(filter(None, listed.split("\0")))):

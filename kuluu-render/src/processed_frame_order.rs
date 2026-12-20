@@ -125,7 +125,19 @@ mod tests {
     fn no_pass_takes_the_slot_outside_the_chain() {
         const SLOT: &str = concat!(".after(Core3dSystems::", "PostProcess)");
         const ALLOWED: [&str; 2] = ["processed_frame_order.rs", "byte_space_ui.rs"];
-        let mut stack = vec![std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")];
+        // Every crate of the kuluu-render family, so the scan survives a layer split.
+        let workspace = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut stack: Vec<_> = std::fs::read_dir(&workspace)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|dir| {
+                dir.file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| name.starts_with("kuluu-render"))
+            })
+            .map(|dir| dir.join("src"))
+            .filter(|dir| dir.is_dir())
+            .collect();
         let mut offenders = Vec::new();
         let mut checked = 0;
         while let Some(dir) = stack.pop() {

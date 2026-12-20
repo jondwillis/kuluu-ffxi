@@ -3731,7 +3731,7 @@ mod placement_transform_tests {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub mod ground_tests {
     use super::*;
 
@@ -3750,7 +3750,7 @@ pub mod ground_tests {
     /// `facings` is the authored normal per slab; `Vec3::Y` is a floor,
     /// `Vec3::NEG_Y` a ceiling. MZB winding does not imply facing, so these are
     /// independent of the vertex order in [`floor_at`].
-    pub(crate) fn slab_block(slabs: &[(f32, Vec3)]) -> MzbCollisionBlock {
+    pub fn slab_block(slabs: &[(f32, Vec3)]) -> MzbCollisionBlock {
         let mut positions = Vec::new();
         let mut indices = Vec::new();
         let mut tri_normals = Vec::new();
@@ -3888,6 +3888,7 @@ pub mod ground_tests {
         assert!(!geom.place_code_at(Vec3::Y * -16.0), "past the up reach");
     }
 
+    #[cfg(test)]
     fn slabs(slabs: &[(f32, Vec3)]) -> MzbCollisionGeometry {
         MzbCollisionGeometry::from_block(slab_block(slabs))
     }
@@ -3903,6 +3904,7 @@ pub mod ground_tests {
         block
     }
 
+    #[cfg(test)]
     fn two_floors(low: f32, high: f32) -> MzbCollisionGeometry {
         slabs(&[(low, Vec3::Y), (high, Vec3::Y)])
     }
@@ -4189,6 +4191,7 @@ pub mod ground_tests {
     }
 
     /// The column ray starts high, so hit heights carry about 1e-4 yalm of noise.
+    #[cfg(test)]
     fn remote_floor(geom: &MzbCollisionGeometry, window: RemoteGroundWindow) -> Option<f32> {
         geom.ground_remote(Vec2::ZERO, 0.0, window)
             .map(|y| (y * 1000.0).round() / 1000.0)
@@ -4522,11 +4525,16 @@ pub mod ground_tests {
     /// one-yalm columns per interior are floored by the parent block and not by
     /// the interior, and those columns are the doorway approach. Replacing the
     /// block instead of folding the two would drop the player through it.
+    #[cfg(test)]
     const DOORWAY_COLUMN: Vec2 = Vec2::new(0.0, 0.0);
+    #[cfg(test)]
     const INTERIOR_COLUMN: Vec2 = Vec2::new(40.0, 0.0);
+    #[cfg(test)]
     const PARENT_FLOOR_Y: f32 = 1.0;
+    #[cfg(test)]
     const INTERIOR_FLOOR_Y: f32 = 3.0;
 
+    #[cfg(test)]
     fn town_and_interior() -> MzbCollisionGeometry {
         let mut geom =
             MzbCollisionGeometry::from_block(slab_block_at(DOORWAY_COLUMN, PARENT_FLOOR_Y));

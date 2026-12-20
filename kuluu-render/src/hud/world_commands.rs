@@ -7,7 +7,7 @@ use super::menu_list::NoteIcon;
 use super::menu_navigation::*;
 use super::quick_commands::{PaneView, ProviderHit, RowView, PANES, PANE_ROWS};
 use crate::catalogue_text::WorldCommandsHelp;
-use crate::{InputMode, MenuKind};
+use crate::input_mode::{InputMode, MenuKind};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
@@ -834,7 +834,7 @@ mod tests {
     }
 
     fn stack(children: &[(MenuKind, usize)], root_cursor: usize) -> InputMode {
-        let mut stack = crate::MenuStack::direct(ROOT);
+        let mut stack = crate::input_mode::MenuStack::direct(ROOT);
         stack.current_mut().unwrap().cursor = root_cursor;
         for (kind, cursor) in children {
             stack.push(*kind);

@@ -7,6 +7,6 @@
 use std::sync::OnceLock;
 
 /// Any value enables, unset disables; the answer is memoized in `cell`.
-pub(crate) fn env_flag(cell: &'static OnceLock<bool>, name: &str) -> bool {
+pub fn env_flag(cell: &'static OnceLock<bool>, name: &str) -> bool {
     *cell.get_or_init(|| std::env::var_os(name).is_some())
 }
