@@ -118,7 +118,7 @@ const PET_TARGET_TOKEN: &str = "<pet>";
 
 /// Retail target tokens Kuluu parses but has no state to answer with yet, kept
 /// apart from a typo so the two report differently.
-const UNRESOLVED_TARGET_TOKENS: &[&str] = &["<ht>", "<r>", "<scan>", "<lastst>"];
+const UNRESOLVED_TARGET_TOKENS: &[&str] = &["<ht>", "<r>", "<scan>"];
 
 struct SlashCtx<'a> {
     /// The submitted line, which a command error echoes as typed.
@@ -156,6 +156,8 @@ pub struct SlashFacts<'a> {
     /// The entity picked for a held line's `<st>`. A check's sub-target
     /// token resolves to it; without it the check holds for a pick.
     pub sub_target_pick: Option<u32>,
+    /// The last confirmed sub-target pick in this zone (`<lastst>`).
+    pub last_sub_target: Option<u32>,
     /// The player's job and pet abilities. `None` until the server's lists
     /// arrive; `/pet` and `/bstpet` then name nothing.
     pub abilities: Option<AbilityFacts<'a>>,
@@ -2530,6 +2532,17 @@ fn resolve_target_token(token: &str, ctx: &SlashCtx) -> Result<(u32, u16), Strin
                 .find(|e| e.act_index == targid)
                 .map(|e| (e.id, e.act_index))
                 .ok_or_else(|| format!("{token}: pet not in view"))
+        }
+        "<lastst>" => {
+            let id = ctx
+                .facts
+                .last_sub_target
+                .ok_or_else(|| format!("{token}: no sub-target pick"))?;
+            ctx.entities
+                .iter()
+                .find(|e| e.id == id)
+                .map(|e| (e.id, e.act_index))
+                .ok_or_else(|| format!("{token}: last sub-target not in view"))
         }
         "<ft>" | "<focust>" => {
             let id = ctx
@@ -7028,6 +7041,38 @@ pub(crate) mod tests {
             ),
             "{picked:?}"
         );
+    }
+
+    #[test]
+    fn check_with_the_last_sub_target_examines_it() {
+        let entities = vec![ent(9, "Pugil", EntityKind::Mob, 3.0, 0.0)];
+        let parse = |last_sub_target| {
+            parse_slash_with(
+                "/check <lastst>",
+                &all_plugin_commands(),
+                &test_surface(),
+                &entities,
+                origin(),
+                None,
+                None,
+                None,
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    last_sub_target,
+                    ..Default::default()
+                },
+            )
+        };
+        assert!(matches!(
+            parse(Some(9)),
+            SlashOutcome::Command(AgentCommand::CheckTarget { target_id: 9, .. })
+        ));
+        for outcome in [parse(None), parse(Some(10))] {
+            assert!(is_command_error(&outcome, "/check <lastst>"));
+        }
     }
 
     #[test]

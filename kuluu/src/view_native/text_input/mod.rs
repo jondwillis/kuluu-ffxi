@@ -1045,6 +1045,13 @@ fn resolve_line_tokens(
                 .focus_target
                 .as_deref()
                 .and_then(|f| f.name().map(str::to_owned)),
+        )
+        .with_battle_and_last_pick(
+            &scene_state.snapshot,
+            slash_writers
+                .text_tokens
+                .as_deref()
+                .and_then(|t| t.last_sub_target(scene_state.snapshot.zone_id)),
         );
         let missing = text_tokens::expand_outcome(outcome, &values);
         if let Some(messages) = slash_writers.unresolved_tokens.as_deref_mut() {
@@ -1413,6 +1420,10 @@ fn apply_chat_action_in(
                             .text_tokens
                             .as_deref()
                             .and_then(text_tokens::TextTokens::pick),
+                        last_sub_target: slash_writers
+                            .text_tokens
+                            .as_deref()
+                            .and_then(|t| t.last_sub_target(scene_state.snapshot.zone_id)),
                         abilities: scene_state.snapshot.command_data_received.then_some(
                             crate::view_native::slash_commands::AbilityFacts {
                                 job: &scene_state.snapshot.job_abilities_known,
