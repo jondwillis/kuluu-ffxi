@@ -69,10 +69,7 @@ pub fn decoded_sky_texture_to_image(t: &ffxi_dat::texture::DecodedTexture) -> Im
 fn convert(t: &ffxi_dat::texture::DecodedTexture, undither: bool) -> Image {
     use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
     use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-    let mut rgba = t.rgba.clone();
-    for px in rgba.as_chunks_mut::<4>().0 {
-        px[3] = t.stored_alpha(px[3]);
-    }
+    let mut rgba = t.stored_rgba();
     if undither {
         ffxi_dat::texture::resolve_dxt3_alpha_dither(&mut rgba, t.width, t.height);
     }
@@ -164,34 +161,30 @@ mod tests {
         );
     }
 
-    /// The particle converter keeps the stored alpha of DXT3 texels and halves the doubled
-    /// alpha of palettized decodes back to the stored scale.
+    /// The particle converter keeps the stored alpha of DXT3 and palettized texels, above
+    /// 0x7F too. The reference uploads both unchanged (kuluu-next-y6mp.2).
     #[test]
     fn particle_textures_keep_the_stored_alpha() {
         use ffxi_dat::texture::{AlphaScale, DecodedTexture, TexFormat};
-        let texture = |alpha_scale, alpha| DecodedTexture {
-            width: 1,
+        let stored = [0x08, 0x30, 0x80, 0xC0, 0xFF];
+        let rgba: Vec<u8> = stored.iter().flat_map(|&a| [10, 20, 30, a]).collect();
+        let dxt3 = DecodedTexture {
+            width: stored.len() as u32,
             height: 1,
             format_tag: TexFormat::Dxt3,
-            alpha_scale,
-            rgba: vec![10, 20, 30, alpha],
+            alpha_scale: AlphaScale::Stored,
+            rgba: rgba.clone(),
         };
-        let alpha = |img: Image| img.data.expect("converted image carries its texels")[3];
-        assert_eq!(
-            alpha(decoded_texture_to_image(&texture(AlphaScale::Stored, 0x88))),
-            0x88
-        );
-        assert_eq!(
-            alpha(decoded_texture_to_image(&texture(AlphaScale::Stored, 0x08))),
-            0x08
-        );
-        assert_eq!(
-            alpha(decoded_texture_to_image(&texture(
-                AlphaScale::Doubled,
-                0x60
-            ))),
-            0x30
-        );
+        let palettized = DecodedTexture::palettized(stored.len() as u32, 1, rgba);
+        let alpha = |img: Image| -> Vec<u8> {
+            img.data.expect("converted image carries its texels")[3..]
+                .iter()
+                .step_by(4)
+                .copied()
+                .collect()
+        };
+        assert_eq!(alpha(decoded_texture_to_image(&dxt3)), stored);
+        assert_eq!(alpha(decoded_texture_to_image(&palettized)), stored);
     }
 
     /// A DXT3 alpha plane holds nibble multiples only, so an authored half-opaque 0x80 ships

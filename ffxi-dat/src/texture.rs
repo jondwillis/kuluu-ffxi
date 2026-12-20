@@ -24,13 +24,14 @@ impl TexFormat {
 }
 
 /// Scale of [`DecodedTexture::rgba`] alpha relative to the alpha stored in the DAT.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AlphaScale {
     /// Alpha is the stored value, so opaque texels usually read 0x80.
     Stored,
-    /// Alpha is the stored value doubled and saturated at 0xFF. Stored values
-    /// above 0x7F therefore cannot be recovered exactly.
-    Doubled,
+    /// Alpha is the stored value doubled and saturated at 0xFF. `stored` keeps the
+    /// stored alpha of each texel in texel order, because the doubling loses stored
+    /// values above 0x7F. The reference uploads those values unchanged.
+    Doubled { stored: Vec<u8> },
 }
 
 #[derive(Debug, Clone)]
@@ -39,30 +40,63 @@ pub struct DecodedTexture {
     pub height: u32,
     pub format_tag: TexFormat,
     /// Palettized decodes double their alpha. DXT and raw 32-bit decodes keep the
-    /// stored alpha. Consumers that need the stored scale use [`Self::stored_alpha`].
+    /// stored alpha. Consumers that need the stored scale use [`Self::stored_rgba`].
     pub alpha_scale: AlphaScale,
     pub rgba: Vec<u8>,
 }
 
 impl DecodedTexture {
-    /// Converts one decoded alpha value back to the stored scale.
-    ///
-    /// For [`AlphaScale::Doubled`], stored values above 0x7F saturated during
-    /// decode and return 0x7F.
-    #[inline]
-    pub fn stored_alpha(&self, decoded: u8) -> u8 {
-        match self.alpha_scale {
-            AlphaScale::Stored => decoded,
-            AlphaScale::Doubled => decoded / 2,
+    /// Builds a palettized decode from texels at the stored DAT scale. [`Self::rgba`]
+    /// gets the doubled alpha, saturated at 0xFF, and the stored alpha is kept.
+    pub fn palettized(width: u32, height: u32, mut rgba: Vec<u8>) -> Self {
+        let stored = rgba.as_chunks::<4>().0.iter().map(|px| px[3]).collect();
+        for px in rgba.as_chunks_mut::<4>().0 {
+            px[3] = px[3].saturating_mul(2);
         }
+        Self {
+            width,
+            height,
+            format_tag: TexFormat::Bgra32,
+            alpha_scale: AlphaScale::Doubled { stored },
+            rgba,
+        }
+    }
+
+    /// Alpha of each texel at the stored DAT scale, in texel order.
+    pub fn stored_alphas(&self) -> impl Iterator<Item = u8> + '_ {
+        self.rgba
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .enumerate()
+            .map(|(texel, px)| match &self.alpha_scale {
+                AlphaScale::Stored => px[3],
+                AlphaScale::Doubled { stored } => stored[texel],
+            })
+    }
+
+    /// This decode with [`Self::rgba`] alpha at the stored scale.
+    pub fn into_stored(mut self) -> Self {
+        if let AlphaScale::Doubled { stored } = &self.alpha_scale {
+            for (px, &alpha) in self.rgba.as_chunks_mut::<4>().0.iter_mut().zip(stored) {
+                px[3] = alpha;
+            }
+            self.alpha_scale = AlphaScale::Stored;
+        }
+        self
     }
 
     /// Copy of [`Self::rgba`] with every alpha at the stored scale, so palettized and
     /// DXT textures with the same stored alpha give the same texel.
     pub fn stored_rgba(&self) -> Vec<u8> {
         let mut rgba = self.rgba.clone();
-        for px in rgba.as_chunks_mut::<4>().0 {
-            px[3] = self.stored_alpha(px[3]);
+        for (px, alpha) in rgba
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .zip(self.stored_alphas())
+        {
+            px[3] = alpha;
         }
         rgba
     }
@@ -405,9 +439,7 @@ fn decode_palettized(
         let b = palette_bytes[o];
         let g = palette_bytes[o + 1];
         let r = palette_bytes[o + 2];
-        let a_raw = palette_bytes[o + 3];
-        let a = ((a_raw as u16).saturating_mul(2)).min(255) as u8;
-        *entry = [r, g, b, a];
+        *entry = [r, g, b, palette_bytes[o + 3]];
     }
 
     let n_pixels = (width as usize)
@@ -428,13 +460,7 @@ fn decode_palettized(
             rgba.extend_from_slice(&palette[idx as usize]);
         }
     }
-    Ok(DecodedTexture {
-        width,
-        height,
-        format_tag: TexFormat::Bgra32,
-        alpha_scale: AlphaScale::Doubled,
-        rgba,
-    })
+    Ok(DecodedTexture::palettized(width, height, rgba))
 }
 
 const RGB565_5BIT_MASK: u16 = 0x1F;
@@ -783,7 +809,10 @@ pub(crate) mod tests {
                 decoded.rgba,
                 [33, 23, 13, 0, 34, 24, 14, 0, 31, 21, 11, 0, 32, 22, 12, 0]
             );
-            assert_eq!(decoded.alpha_scale, AlphaScale::Doubled);
+            assert_eq!(
+                decoded.alpha_scale,
+                AlphaScale::Doubled { stored: vec![0; 4] }
+            );
         }
     }
 
@@ -798,9 +827,31 @@ pub(crate) mod tests {
         body[imginfo::PIXELS_OFF..].copy_from_slice(&[0, 1]);
         let decoded = decode_texture(&body).expect("indexed texture");
         assert_eq!((decoded.rgba[3], decoded.rgba[7]), (0xE2, 0xFF));
-        assert_eq!(decoded.stored_alpha(decoded.rgba[3]), 0x71);
-        // Stored values above 0x7F saturate during decode.
-        assert_eq!(decoded.stored_alpha(decoded.rgba[7]), 0x7F);
+        let stored = decoded.stored_rgba();
+        assert_eq!((stored[3], stored[7]), (0x71, 0x90));
+    }
+
+    /// The reference uploads palette alpha unchanged (kuluu-next-y6mp.2), so stored
+    /// alpha above 0x7F survives the doubled decode.
+    #[test]
+    fn palettized_stored_alpha_above_0x7f_survives_decode() {
+        let stored = [0x80, 0xC0, 0xFF];
+        let mut body = vec![0; imginfo::PIXELS_OFF + stored.len()];
+        body[0] = imginfo::FLG_PALETTE;
+        body[imginfo::WIDTH_OFF..imginfo::HEIGHT_OFF].copy_from_slice(&3i32.to_le_bytes());
+        body[imginfo::HEIGHT_OFF..imginfo::DIMS_END].copy_from_slice(&1i32.to_le_bytes());
+        for (index, alpha) in stored.iter().enumerate() {
+            body[imginfo::PALETTE_OFF + index * 4 + 3] = *alpha;
+        }
+        body[imginfo::PIXELS_OFF..].copy_from_slice(&[0, 1, 2]);
+        let decoded = decode_texture(&body).expect("indexed texture");
+        assert_eq!(decoded.stored_alphas().collect::<Vec<_>>(), stored);
+        assert!(decoded
+            .rgba
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .all(|px| px[3] == 0xFF));
     }
 
     // Emitter/consumer coupling guard: zone_texture, moon_material and the particle texture

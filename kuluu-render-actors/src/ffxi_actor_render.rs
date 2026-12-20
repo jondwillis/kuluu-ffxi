@@ -9065,19 +9065,19 @@ mod actor_texture_tests {
 
     #[test]
     fn actor_palettized_and_dxt3_texels_share_one_alpha_at_equal_stored_alpha() {
-        let texel = |scale, alpha| DecodedTexture {
-            width: 1,
-            height: 1,
-            format_tag: TexFormat::Bgra32,
-            alpha_scale: scale,
-            rgba: vec![1, 2, 3, alpha],
-        };
         let q = kuluu_render_gfx::zone_texture::TextureQuality::default();
         let alpha = |t| decoded_texture_to_image(t, q).data.expect("texels")[3];
-        assert_eq!(
-            alpha(texel(ffxi_dat::texture::AlphaScale::Stored, 0x40)),
-            alpha(texel(ffxi_dat::texture::AlphaScale::Doubled, 0x80)),
-        );
+        for stored in [0x40, 0x80, 0xC0, 0xFF] {
+            let dxt3 = DecodedTexture {
+                width: 1,
+                height: 1,
+                format_tag: TexFormat::Dxt3,
+                alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
+                rgba: vec![1, 2, 3, stored],
+            };
+            let palettized = DecodedTexture::palettized(1, 1, vec![1, 2, 3, stored]);
+            assert_eq!(alpha(dxt3), alpha(palettized), "stored alpha {stored:#04x}");
+        }
     }
 
     #[test]

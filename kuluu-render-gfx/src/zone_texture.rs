@@ -15,11 +15,7 @@ const MASK_THRESHOLD_U8: u8 = 128;
 /// punchthrough cutouts whose "transparent" texels are authored as black RGB;
 /// such submeshes must alpha-test (Mask) or that black renders opaque.
 pub fn has_cutout_alpha(t: &DecodedTexture) -> bool {
-    t.rgba
-        .as_chunks::<4>()
-        .0
-        .iter()
-        .any(|p| t.stored_alpha(p[3]) < CUTOUT_ALPHA_RAW)
+    t.stored_alphas().any(|alpha| alpha < CUTOUT_ALPHA_RAW)
 }
 
 pub use kuluu_render_core::graphics_settings::TextureQuality;
@@ -54,7 +50,7 @@ pub fn decoded_sky_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Im
 /// and its cutout floor would apply twice.
 ///
 /// DXT3 canopies already decode at the stored scale. Palettized canopies decode with
-/// doubled alpha, so this converter halves it back ([`DecodedTexture::stored_alpha`]).
+/// doubled alpha, so this converter reads the stored alpha ([`DecodedTexture::stored_rgba`]).
 pub fn decoded_canopy_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Image {
     convert(t, q, true, false)
 }
@@ -312,14 +308,7 @@ mod tests {
 
     #[test]
     fn canopy_receives_stored_alpha_from_a_palettized_texture() {
-        let doubled: Vec<u8> = STORED_ALPHA.iter().map(|&a| a * 2).collect();
-        let t = DecodedTexture {
-            width: 2,
-            height: 2,
-            format_tag: TexFormat::Bgra32,
-            alpha_scale: AlphaScale::Doubled,
-            rgba: rgba_with_alpha(&doubled),
-        };
+        let t = DecodedTexture::palettized(2, 2, rgba_with_alpha(&STORED_ALPHA));
         let img = decoded_canopy_texture_to_image(&t, TextureQuality::default());
         assert_eq!(image_alpha(&img), STORED_ALPHA);
     }
@@ -337,33 +326,26 @@ mod tests {
         assert_eq!(image_alpha(&img), STORED_ALPHA);
     }
 
+    /// Stored alpha with no 4-bit nibble steps, from low through above 0x7F.
+    const ZONE_STORED_ALPHA: [u8; 4] = [0x23, 0x50, 0xC1, 0xFE];
+
     #[test]
     fn zone_remap_gives_palettized_and_dxt3_the_same_alpha_at_equal_stored_alpha() {
         let dxt3 = DecodedTexture {
-            width: 1,
-            height: 1,
+            width: 2,
+            height: 2,
             format_tag: TexFormat::Dxt3,
             alpha_scale: AlphaScale::Stored,
-            rgba: rgba_with_alpha(&[0x50]),
+            rgba: rgba_with_alpha(&ZONE_STORED_ALPHA),
         };
-        let pal = DecodedTexture {
-            width: 1,
-            height: 1,
-            format_tag: TexFormat::Bgra32,
-            alpha_scale: AlphaScale::Doubled,
-            rgba: rgba_with_alpha(&[0xA0]),
-        };
+        let pal = DecodedTexture::palettized(2, 2, rgba_with_alpha(&ZONE_STORED_ALPHA));
         let q = TextureQuality::default();
         let a = image_alpha(&decoded_texture_to_image(&dxt3, q));
         let b = image_alpha(&decoded_texture_to_image(&pal, q));
         assert_eq!(a, b);
-        assert_eq!(a, [0xA0], "stored 0x50 remaps once to 0xA0, not opaque");
+        assert_eq!(a[1], 0xA0, "stored 0x50 remaps once to 0xA0, not opaque");
         assert!(!has_cutout_alpha(&pal));
-        let low = DecodedTexture {
-            alpha_scale: AlphaScale::Doubled,
-            rgba: rgba_with_alpha(&[0x1E]),
-            ..pal
-        };
+        let low = DecodedTexture::palettized(1, 1, rgba_with_alpha(&[0x0F]));
         assert!(
             has_cutout_alpha(&low),
             "stored 0x0F is a cutout, as for DXT"

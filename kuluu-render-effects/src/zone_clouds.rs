@@ -1230,7 +1230,10 @@ mod tests {
         };
 
         let (suny, suny_texels) = canopy(*b"suny", "suny_a01");
-        assert_eq!(suny.alpha_scale, ffxi_dat::texture::AlphaScale::Doubled);
+        assert!(matches!(
+            suny.alpha_scale,
+            ffxi_dat::texture::AlphaScale::Doubled { .. }
+        ));
         let peak = suny_texels.as_chunks::<4>().0.iter().map(|p| p[3]).max();
         assert_eq!(peak, Some(0x71));
 
