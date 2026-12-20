@@ -22,13 +22,22 @@
 //!   clears the state.
 //! - A ramp toward a target whose blue and red bytes differ starts in the reference from a
 //!   swapped red/blue offset. Kuluu ramps from the current colour.
+//!
+//! Stages reach the drive by two routes. A routine on an actor sends each stage as a
+//! [`SchedulerStageEvent`]. A cue that names the event fade DAT 30904, which holds `blon` and
+//! `blof`, plays in the cutscene module instead, so [`AfterimagePrograms`] keeps that DAT's
+//! stages and [`AfterimageCues`] fires them on the routine clock.
+
+use std::collections::HashMap;
 
 use bevy::prelude::*;
 
-use ffxi_dat::scheduler::{Afterimage, StageKind};
+use ffxi_dat::scheduler::{Afterimage, Scheduler, StageKind};
+use ffxi_event::{FourCc, SCHEDULER_FADE_DAT_ID};
 use kuluu_render_core::snapshot::EventLog;
+use kuluu_render_effects::cutscene_control::scheduler_speed_ratio;
 use kuluu_render_effects::scheduler_runtime::{SchedulerStageEvent, ROUTINE_FPS};
-use kuluu_snapshot::ViewerEvent;
+use kuluu_snapshot::{CutsceneCue, ViewerEvent};
 
 /// The reference renders, and so feeds the history back, at this rate.
 const REFERENCE_FEEDBACK_HZ: f32 = 30.0;
@@ -187,9 +196,211 @@ fn start_afterimage_drives(
         let Some(target) = stage.afterimage else {
             continue;
         };
+        info!(
+            target: "kuluu_render::afterimage",
+            routine = %String::from_utf8_lossy(&event.scheduler),
+            bgra = ?target.bgra,
+            zoom = target.zoom,
+            duration_frames = stage.duration_frames,
+            "afterimage drive starts"
+        );
         // The record's duration word is signed.
         state.start(target, stage.duration_frames);
     }
+}
+
+/// One afterimage stage of a routine: its fire frame and its drive.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct AfterimageStep {
+    frame: f32,
+    target: Afterimage,
+    duration_frames: i16,
+}
+
+/// The afterimage stages of one routine, in fire order.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct AfterimageProgram {
+    steps: Vec<AfterimageStep>,
+    end_frame: u32,
+}
+
+impl AfterimageProgram {
+    pub fn from_scheduler(routine: &Scheduler) -> Self {
+        let mut steps: Vec<AfterimageStep> = routine
+            .stages
+            .iter()
+            .filter(|timed| timed.stage.kind == StageKind::AfterimageDrive)
+            .filter_map(|timed| {
+                Some(AfterimageStep {
+                    frame: timed.frame as f32,
+                    target: timed.stage.afterimage?,
+                    duration_frames: timed.stage.duration_frames,
+                })
+            })
+            .collect();
+        steps.sort_by(|a, b| a.frame.total_cmp(&b.frame));
+        Self {
+            steps,
+            end_frame: routine.end_frame(),
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.steps.is_empty()
+    }
+
+    /// The steps with fire frames and durations scaled by the cue's duration operand, the
+    /// same ratio that scales the routine's fade and dissolve stages.
+    fn scaled(&self, duration_override: u16) -> impl Iterator<Item = AfterimageStep> + '_ {
+        let ratio = scheduler_speed_ratio(duration_override, self.end_frame);
+        self.steps.iter().map(move |step| AfterimageStep {
+            frame: step.frame * ratio,
+            duration_frames: (f32::from(step.duration_frames) * ratio)
+                .round()
+                .clamp(0.0, f32::from(i16::MAX)) as i16,
+            ..*step
+        })
+    }
+}
+
+/// The afterimage routines of the event fade DAT, keyed by scheduler tag. Process-wide like
+/// [`kuluu_render_effects::cutscene_control::FadePrograms`], which reads the same DAT.
+#[derive(Resource, Default)]
+pub struct AfterimagePrograms {
+    by_tag: HashMap<FourCc, AfterimageProgram>,
+}
+
+impl AfterimagePrograms {
+    pub fn get(&self, tag: FourCc) -> Option<&AfterimageProgram> {
+        self.by_tag.get(&tag)
+    }
+
+    pub fn insert(&mut self, tag: FourCc, program: AfterimageProgram) {
+        self.by_tag.insert(tag, program);
+    }
+}
+
+/// Every routine of an already-read scheduler DAT body that stages an afterimage.
+pub fn afterimage_programs_in(dat: &[u8]) -> Vec<(FourCc, AfterimageProgram)> {
+    ffxi_dat::walk(dat)
+        .flatten()
+        .filter(|chunk| chunk.kind == ffxi_dat::kind::ChunkKind::Scheduler as u8)
+        .filter_map(|chunk| {
+            let routine = Scheduler::parse(chunk.name, chunk.data).ok()?;
+            let program = AfterimageProgram::from_scheduler(&routine);
+            (!program.is_empty()).then_some((chunk.name, program))
+        })
+        .collect()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn load_afterimage_programs(
+    root: Res<kuluu_render_effects::cutscene_control::CutsceneFadeDatRoot>,
+    mut programs: ResMut<AfterimagePrograms>,
+) {
+    *programs = AfterimagePrograms::default();
+    let Some(root) = root.0.as_ref() else {
+        return;
+    };
+    let bytes = root
+        .resolve(SCHEDULER_FADE_DAT_ID)
+        .ok()
+        .and_then(|location| std::fs::read(location.path_under(root)).ok());
+    let Some(bytes) = bytes else {
+        warn!("afterimage: event scheduler DAT {SCHEDULER_FADE_DAT_ID} is unreadable");
+        return;
+    };
+    for (tag, program) in afterimage_programs_in(&bytes) {
+        programs.insert(tag, program);
+    }
+}
+
+/// The stages of cued fade-DAT routines that have not fired yet, on the routine clock.
+#[derive(Resource, Debug, Default)]
+pub struct AfterimageCues {
+    elapsed_frames: f32,
+    /// Each step's frame is on the `elapsed_frames` clock.
+    pending: Vec<AfterimageStep>,
+}
+
+impl AfterimageCues {
+    pub fn clear(&mut self) {
+        self.pending.clear();
+        self.elapsed_frames = 0.0;
+    }
+}
+
+fn queue_afterimage_cues(
+    events: Res<EventLog>,
+    mut cursor: Local<u64>,
+    programs: Res<AfterimagePrograms>,
+    mut cues: ResMut<AfterimageCues>,
+) {
+    let total = events.pushed_total;
+    let first = total.saturating_sub(events.recent.len() as u64);
+    for g in (*cursor).max(first)..total {
+        let ViewerEvent::Cutscene {
+            cue:
+                CutsceneCue::Scheduler {
+                    dat_id,
+                    tag,
+                    duration,
+                    ..
+                },
+        } = events.recent[(g - first) as usize]
+        else {
+            continue;
+        };
+        if dat_id != SCHEDULER_FADE_DAT_ID {
+            continue;
+        }
+        let Some(program) = programs.get(tag) else {
+            continue;
+        };
+        let now = cues.elapsed_frames;
+        let queued: Vec<AfterimageStep> = program
+            .scaled(duration)
+            .map(|step| AfterimageStep {
+                frame: now + step.frame,
+                ..step
+            })
+            .collect();
+        cues.pending.extend(queued);
+    }
+    *cursor = total;
+}
+
+/// Fires each due step in frame order, then moves the clock on by this frame.
+fn fire_afterimage_cues(
+    time: Res<Time>,
+    mut cues: ResMut<AfterimageCues>,
+    mut state: ResMut<AfterimageState>,
+) {
+    if cues.pending.is_empty() {
+        cues.elapsed_frames = 0.0;
+        return;
+    }
+    let now = cues.elapsed_frames;
+    let mut due: Vec<AfterimageStep> = Vec::new();
+    cues.pending.retain(|step| {
+        let fire = step.frame <= now;
+        if fire {
+            due.push(*step);
+        }
+        !fire
+    });
+    due.sort_by(|a, b| a.frame.total_cmp(&b.frame));
+    for step in due {
+        info!(
+            target: "kuluu_render::afterimage",
+            bgra = ?step.target.bgra,
+            zoom = step.target.zoom,
+            duration_frames = step.duration_frames,
+            "afterimage drive starts from an event fade DAT cue"
+        );
+        state.start(step.target, step.duration_frames);
+    }
+    cues.elapsed_frames += time.delta_secs() * ROUTINE_FPS;
 }
 
 /// The state outlives its routine and event. A zone change or disconnect is the reset until
@@ -198,6 +409,7 @@ fn clear_afterimage_on_zone_exit(
     events: Option<Res<EventLog>>,
     mut cursor: Local<u64>,
     mut state: ResMut<AfterimageState>,
+    mut cues: ResMut<AfterimageCues>,
 ) {
     let Some(events) = events else {
         return;
@@ -213,6 +425,7 @@ fn clear_afterimage_on_zone_exit(
     *cursor = total;
     if exit {
         state.clear();
+        cues.clear();
     }
 }
 
@@ -223,6 +436,8 @@ pub struct AfterimagePlugin;
 impl Plugin for AfterimagePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<AfterimageState>()
+            .init_resource::<AfterimagePrograms>()
+            .init_resource::<AfterimageCues>()
             .add_message::<SchedulerStageEvent>()
             .add_systems(
                 Update,
@@ -230,11 +445,23 @@ impl Plugin for AfterimagePlugin {
                     clear_afterimage_on_zone_exit,
                     advance_afterimage,
                     start_afterimage_drives,
+                    queue_afterimage_cues.run_if(resource_exists::<EventLog>),
+                    fire_afterimage_cues,
                 )
                     .chain(),
             );
         #[cfg(not(target_arch = "wasm32"))]
-        render::build(app);
+        {
+            app.add_systems(
+                Update,
+                load_afterimage_programs.run_if(
+                    resource_exists_and_changed::<
+                        kuluu_render_effects::cutscene_control::CutsceneFadeDatRoot,
+                    >,
+                ),
+            );
+            render::build(app);
+        }
     }
 }
 
@@ -697,6 +924,147 @@ mod tests {
         )
         .unwrap();
         assert_eq!(blend.tint, [1.5, 1.0, 0.5]);
+    }
+
+    fn blon_routine(frame: u32) -> Scheduler {
+        let mut routine =
+            kuluu_render_effects::cutscene_control::test_support::screen_color_routine(
+                *b"blon", [0; 4],
+            );
+        let timed = &mut routine.stages[0];
+        timed.frame = frame;
+        timed.stage.kind = StageKind::AfterimageDrive;
+        timed.stage.raw_type = 0x0E;
+        timed.stage.screen_color = None;
+        timed.stage.afterimage = Some(BLON);
+        timed.stage.delay_frames = BLON_FRAMES;
+        timed.stage.duration_frames = BLON_FRAMES;
+        routine
+    }
+
+    fn afterimage_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<EventLog>()
+            .add_plugins(AfterimagePlugin);
+        app
+    }
+
+    fn push(app: &mut App, event: ViewerEvent) {
+        app.world_mut().resource_mut::<EventLog>().push(event);
+    }
+
+    fn scheduler_cue(dat_id: u32, tag: FourCc, duration: u16) -> ViewerEvent {
+        ViewerEvent::Cutscene {
+            cue: CutsceneCue::Scheduler {
+                dat_id,
+                actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                partner: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                tag,
+                duration,
+            },
+        }
+    }
+
+    /// The fade DAT's routines never reach the actor routine path, so the cue itself starts
+    /// the drive. The zone 234 event 176 trail is `blon` from DAT 30904.
+    #[test]
+    fn a_fade_dat_cue_starts_its_afterimage_drive() {
+        let mut app = afterimage_app();
+        app.world_mut().resource_mut::<AfterimagePrograms>().insert(
+            *b"blon",
+            AfterimageProgram::from_scheduler(&blon_routine(0)),
+        );
+        app.update();
+
+        push(
+            &mut app,
+            scheduler_cue(SCHEDULER_FADE_DAT_ID + 1, *b"blon", 0),
+        );
+        app.update();
+        assert!(
+            !app.world().resource::<AfterimageState>().is_driving(),
+            "a cue on another DAT plays as an actor routine instead"
+        );
+
+        push(&mut app, scheduler_cue(SCHEDULER_FADE_DAT_ID, *b"blon", 0));
+        app.update();
+        let state = app.world().resource::<AfterimageState>();
+        assert!(state.is_driving());
+        assert_eq!(state.generation(), 1);
+        assert_eq!(state.drive.map(|d| d.target), Some(BLON));
+    }
+
+    #[test]
+    fn a_cued_step_waits_for_its_frame() {
+        let program = AfterimageProgram::from_scheduler(&blon_routine(30));
+        let step = program.scaled(0).next().unwrap();
+        assert_eq!(step.frame, 30.0);
+        assert_eq!(step.duration_frames, BLON_FRAMES);
+
+        let mut app = afterimage_app();
+        app.world_mut()
+            .resource_mut::<AfterimagePrograms>()
+            .insert(*b"blon", program);
+        app.update();
+        push(&mut app, scheduler_cue(SCHEDULER_FADE_DAT_ID, *b"blon", 0));
+        app.update();
+        assert!(!app.world().resource::<AfterimageState>().is_driving());
+        assert_eq!(app.world().resource::<AfterimageCues>().pending.len(), 1);
+    }
+
+    /// The 0x45 duration operand scales the fire frame and the drive length by
+    /// operand / end frame, as it scales the routine's other timed stages.
+    #[test]
+    fn the_duration_operand_scales_the_steps() {
+        let program = AfterimageProgram::from_scheduler(&blon_routine(10));
+        let end = program.end_frame;
+        assert_eq!(end, 10 + BLON_FRAMES as u32);
+        let step = program.scaled((end * 2) as u16).next().unwrap();
+        assert_eq!(step.frame, 20.0);
+        assert_eq!(step.duration_frames, BLON_FRAMES * 2);
+        assert_eq!(step.target, BLON);
+    }
+
+    #[test]
+    fn a_zone_change_drops_the_cued_steps() {
+        let mut app = afterimage_app();
+        app.world_mut().resource_mut::<AfterimagePrograms>().insert(
+            *b"blon",
+            AfterimageProgram::from_scheduler(&blon_routine(30)),
+        );
+        app.update();
+        push(&mut app, scheduler_cue(SCHEDULER_FADE_DAT_ID, *b"blon", 0));
+        app.update();
+        assert_eq!(app.world().resource::<AfterimageCues>().pending.len(), 1);
+        push(
+            &mut app,
+            ViewerEvent::ZoneChanged {
+                from: Some(234),
+                to: 235,
+            },
+        );
+        app.update();
+        assert!(app.world().resource::<AfterimageCues>().pending.is_empty());
+    }
+
+    /// Event DAT 30904 holds the `blon` and `blof` pair that zone 234 event 176 cues.
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with event DAT 30904"]
+    fn event_dat_30904_holds_blon_and_blof() {
+        let root =
+            ffxi_dat::DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+                .expect("open DAT root");
+        let location = root.resolve(SCHEDULER_FADE_DAT_ID).expect("resolve 30904");
+        let bytes = std::fs::read(location.path_under(&root)).expect("read 30904");
+        let programs: HashMap<FourCc, AfterimageProgram> =
+            afterimage_programs_in(&bytes).into_iter().collect();
+        let blon = programs.get(b"blon").expect("blon stages an afterimage");
+        assert_eq!(blon.steps.len(), 1);
+        assert_eq!(blon.steps[0].target, BLON);
+        assert_eq!(blon.steps[0].duration_frames, BLON_FRAMES);
+        let blof = programs.get(b"blof").expect("blof stages an afterimage");
+        assert_eq!(blof.steps[0].target.strength(), 0);
     }
 
     #[test]
