@@ -70,6 +70,14 @@ class BranchTest(unittest.TestCase):
         self.branch("c", None)
         self.assertEqual(cpv.bumpers("main", ["a", "c"], self.repo), {"a": 5})
 
+    def test_a_bump_the_base_already_made_is_a_collision(self):
+        self.branch("a", 5)
+        self.commit(5, "base bump")
+        found = cpv.bumpers("main", ["a"], self.repo)
+        self.assertEqual(cpv.behind_base("main", found, self.repo), ["a"])
+        self.branch("b", 6)
+        self.assertEqual(cpv.behind_base("main", cpv.bumpers("main", ["b"], self.repo), self.repo), [])
+
 
 if __name__ == "__main__":
     unittest.main()

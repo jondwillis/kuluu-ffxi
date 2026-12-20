@@ -2,7 +2,7 @@
 """Check the kuluu-snapshot PROTOCOL_VERSION bookkeeping without a build.
 
 usage: check_protocol_version.py                       check the working tree
-       check_protocol_version.py --branches BASE TIP... report tips that each changed the version
+       check_protocol_version.py --branches BASE TIP... report tips that each changed the version, or reuse BASE's
 
 The tree check needs three agreeing facts in kuluu-snapshot/src/lib.rs:
 exactly one `// vN:` history comment names PROTOCOL_VERSION, none is higher,
@@ -73,6 +73,17 @@ def bumpers(base, tips, root=ROOT):
     return out
 
 
+def behind_base(base, changed, root=ROOT):
+    """Return the tips in `changed` whose new version is not above the version `base` has now.
+
+    Such a tip forked before the base's own bump, so it collides with the base, not with another tip.
+    """
+    current = version_of(git_text(base, root))
+    if current is None:
+        return []
+    return [tip for tip, number in changed.items() if number is not None and number <= current]
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "--branches":
@@ -84,6 +95,11 @@ def main(argv=None):
             print(f"{tip}: PROTOCOL_VERSION {number}")
         if len(changed) > 1:
             print("protocol collision: merge these tips one at a time and renumber each later one", file=sys.stderr)
+            return 1
+        stale = behind_base(argv[1], changed)
+        if stale:
+            print(f"protocol collision: {', '.join(stale)} bumped to a number that {argv[1]} already uses; "
+                  "renumber after the merge", file=sys.stderr)
             return 1
         return 0
     found = problems((ROOT / SOURCE).read_text())

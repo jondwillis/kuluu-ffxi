@@ -137,7 +137,7 @@ def for_diff(base, root=ROOT):
     if not needed:
         print("ci_gate: no gate stage is needed")
     for name in needed:
-        print(f"{name}: " + " && ".join(" ".join(c[1:] if c[0] == sys.executable else c) for c in table[name]))
+        print(f"{name}: " + " && ".join(" ".join(["python3", *c[1:]] if c[0] == sys.executable else c) for c in table[name]))
     return 0
 
 
