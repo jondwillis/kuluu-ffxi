@@ -32,6 +32,10 @@ SETTINGS = {
     "KACHE_AUTO_RECOVER_TARGETS": "false",
     "KACHE_CLEAN_INCREMENTAL": "false",
     "KACHE_SEPARATE_CHECK_TARGETS": "0",
+    # Adaptive mode compiles the second build of an edited unit from empty incremental state, so a
+    # worker's repeat kuluu compile ran cold. Force-listing keeps kuluu's state from its first compile.
+    # A repeat then took 7-21 s against 70-95 s, for about 1.1 GiB of state per worktree.
+    "KACHE_INCREMENTAL_CRATES": "kuluu",
 }
 
 

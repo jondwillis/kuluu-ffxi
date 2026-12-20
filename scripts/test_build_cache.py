@@ -19,6 +19,7 @@ class BuildCache(unittest.TestCase):
             self.assertEqual(child[key], "0")
         self.assertEqual(child["KACHE_AUTO_RECOVER_TARGETS"], "false")
         self.assertEqual(child["KACHE_CLEAN_INCREMENTAL"], "false")
+        self.assertEqual(child["KACHE_INCREMENTAL_CRATES"], "kuluu")
 
     def test_cache_directory_follows_the_platform(self):
         self.assertEqual(str(cache.cache_directory({"HOME": "/home/agent"}, "darwin")),
