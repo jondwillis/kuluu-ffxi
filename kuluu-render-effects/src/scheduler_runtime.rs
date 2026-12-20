@@ -11965,6 +11965,7 @@ mod tests {
                         owner,
                         generator: gen,
                     }),
+                    camera_space: false,
                 });
             }
         }

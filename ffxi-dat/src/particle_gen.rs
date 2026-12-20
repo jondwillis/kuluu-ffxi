@@ -383,6 +383,10 @@ const RENDER_STATE_ZONE_PROJECTED: u16 = 0x0020;
 // in the same word. The weat/ precipitation curtains ride it (La Theine's `~1ra` is cfg 0x0004:
 // camera-following and NOT billboarded).
 const BILLBOARD_FOLLOW_CAMERA: u16 = 0x0004;
+// An element whose billboard word holds all of these bits and none of the excluded ones draws in
+// camera space with its own projection (docs/camera-space-distortion-observations-20261220.json).
+const BILLBOARD_ELEMENT_PROJECTION: u16 = 0x000D;
+const BILLBOARD_ELEMENT_PROJECTION_EXCLUDED: u16 = 0x01C0;
 
 // research/xim ParticleInitializers.kt read — the billboard-type ladder over the same word,
 // tested in this order. Retail keeps the modes distinct: a `Camera` particle keeps a world
@@ -695,6 +699,10 @@ pub struct ParticleGeneratorDef {
     pub camera_relative: bool,
     pub follow_camera: bool,
     pub camera_attached_base: bool,
+    /// The element lives in camera space and draws with its own fixed projection, not the scene
+    /// camera's: the billboard word has 0x1, 0x4 and 0x8 set and none of 0x1C0. Reference
+    /// observation on gef2 `gds0`: `docs/camera-space-distortion-observations-20261220.json`.
+    pub element_projection: bool,
     // The spawn spread applied to every emitted particle; None puts them all on one point.
     pub position_variance: Option<PositionVariance>,
 
@@ -1527,6 +1535,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) camera_relative: bool,
     pub(crate) follow_camera: bool,
     pub(crate) camera_attached_base: bool,
+    pub(crate) element_projection: bool,
     pub(crate) position_variance: Option<PositionVariance>,
     pub(crate) spherical_full: Option<SphericalPositionVarianceFull>,
     pub(crate) continuous: bool,
@@ -1739,6 +1748,7 @@ impl ParticleGeneratorDef {
             camera_relative: s.camera_relative,
             follow_camera: s.follow_camera,
             camera_attached_base: s.camera_attached_base,
+            element_projection: s.element_projection,
             position_variance: s.position_variance,
             spherical_full: s.spherical_full,
             continuous: s.continuous,
@@ -1958,6 +1968,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut billboard = ParticleBillboard::None;
     let mut follow_camera = false;
     let mut camera_attached_base = false;
+    let mut element_projection = false;
     let mut position_variance = None;
     let mut spherical_full = None;
     let mut kind_byte = 0u8;
@@ -2096,6 +2107,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 };
                 depth_write = bb & BILLBOARD_DEPTH_WRITE != 0;
                 follow_camera = bb & BILLBOARD_FOLLOW_CAMERA != 0;
+                element_projection = bb & BILLBOARD_ELEMENT_PROJECTION
+                    == BILLBOARD_ELEMENT_PROJECTION
+                    && bb & BILLBOARD_ELEMENT_PROJECTION_EXCLUDED == 0;
                 camera_attached_base = render_state & RENDER_STATE_CAMERA_ATTACHED_BASE != 0;
                 specular_element = render_state & RENDER_STATE_SPECULAR_ELEMENT != 0;
                 distortion_model_flag = render_state & RENDER_STATE_DISTORTION_MODEL != 0;
@@ -3124,6 +3138,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             camera_relative: follow_camera || camera_attached_base,
             follow_camera,
             camera_attached_base,
+            element_projection,
             position_variance,
             spherical_full,
             continuous,

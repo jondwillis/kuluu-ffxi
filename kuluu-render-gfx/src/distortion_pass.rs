@@ -117,6 +117,35 @@ pub struct LiveField {
     /// it force-expires that generator's live particles. See [`EffectHandle`] and
     /// [`ActiveDistortion::dampen_owned_by`].
     pub owned_by: Option<EffectHandle>,
+    /// `center` is in view space (x right, y up, -z forward) and the fan draws with
+    /// [`element_clip`], not the scene camera. See [`field_projection`].
+    pub camera_space: bool,
+}
+
+/// The cotangent of half the vertical field of view a camera-space element draws with: 350 / 192.
+/// The pinned reference uses it for elements with billboard bits 0x1, 0x4 and 0x8 and none of
+/// 0x1C0, whatever the scene camera's field of view: live fans show `P[5]` 1.8229 while the scene
+/// shows 2.0142 (`docs/camera-space-distortion-observations-20261220.json`).
+pub const ELEMENT_PROJECTION_COT_HALF_FOV: f32 = 350.0 / 192.0;
+
+/// The scene projection with its focal terms replaced by the element projection's. The aspect
+/// ratio and every depth term stay the scene camera's.
+pub fn element_clip(scene_clip: Mat4) -> Mat4 {
+    let mut clip = scene_clip;
+    let k = ELEMENT_PROJECTION_COT_HALF_FOV / scene_clip.y_axis.y;
+    clip.x_axis.x *= k;
+    clip.y_axis.y *= k;
+    clip
+}
+
+/// The view and projection pair a field's fan is built with: the scene's for a world field, and
+/// the identity view with [`element_clip`] for a camera-space field.
+pub fn field_projection(field: &LiveField, world_from_view: Mat4, clip: Mat4) -> (Mat4, Mat4) {
+    if field.camera_space {
+        (Mat4::IDENTITY, element_clip(clip))
+    } else {
+        (world_from_view, clip)
+    }
 }
 
 impl LiveField {
@@ -842,7 +871,8 @@ fn draw_distortion_fields(
     let mut verts: Vec<u8> = Vec::new();
     let mut records = Vec::with_capacity(data.fields.len());
     for field in data.fields.iter() {
-        let fan = build_fan(world_from_view, clip, field, now, viewport_px);
+        let (view, projection) = field_projection(field, world_from_view, clip);
+        let fan = build_fan(view, projection, field, now, viewport_px);
         records.push(field_draw_record(field, now, fan.as_deref(), viewport_px));
         for v in fan.iter().flatten() {
             fan_vertex_bytes(v, &mut verts);
@@ -963,6 +993,7 @@ mod tests {
             envelope: None,
             follow: None,
             owned_by: None,
+            camera_space: false,
         }
     }
 
@@ -971,6 +1002,42 @@ mod tests {
     /// on Z looks back along the origin, while one at −3 has the origin behind it.
     fn eye_ahead_of_origin() -> Mat4 {
         Mat4::from_translation(Vec3::new(0.0, 0.0, 3.0))
+    }
+
+    /// A camera-space field ignores where the scene camera stands and its field of view: it projects
+    /// from the eye with `P[5]` 350/192 and the scene's aspect.
+    #[test]
+    fn camera_space_field_projects_with_the_element_projection() {
+        let aspect = 1280.0 / 720.0;
+        let scene =
+            bevy::math::proj::perspective(2.0 * (1.0_f32 / 2.0142).atan(), aspect, 0.1, 500.0);
+        let viewport = Vec2::new(1280.0, 720.0);
+        let f = LiveField {
+            center: Vec3::new(0.06, 0.02, -0.12),
+            camera_space: true,
+            ..field(Vec2::splat(0.04), 0.0)
+        };
+        let moved = Mat4::from_rotation_translation(
+            Quat::from_rotation_y(1.0),
+            Vec3::new(50.0, 3.0, -20.0),
+        );
+        let (view, clip) = field_projection(&f, moved, scene);
+        let fan = build_fan(view, clip, &f, f.started_at, viewport).expect("in front of the eye");
+        let p5 = ELEMENT_PROJECTION_COT_HALF_FOV;
+        let p0 = p5 / aspect;
+        let centre = fan[0].sample_ndc;
+        assert!((centre.x - p0 * 0.06 / 0.12).abs() < 1e-4, "{centre:?}");
+        assert!((centre.y - p5 * 0.02 / 0.12).abs() < 1e-4, "{centre:?}");
+        let record = field_draw_record(&f, f.started_at, Some(&fan), viewport);
+        let width = 2.0 * p0 * 0.04 / 0.12 * 640.0;
+        assert!((record.footprint_px.x - width).abs() < 0.5, "{record:?}");
+
+        // A world field keeps the scene pair.
+        let world = LiveField {
+            camera_space: false,
+            ..f.clone()
+        };
+        assert_eq!(field_projection(&world, moved, scene), (moved, scene));
     }
 
     /// The fan is four triangles over the built-in footprint — twelve vertices, and every one of them
