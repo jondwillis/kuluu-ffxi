@@ -394,3 +394,63 @@ fn reaction_overlay_keeps_the_body_and_retires_on_its_own_role() {
         assert_eq!(actor.prepared_motions().unwrap().nodes(role(slot)).len(), 0);
     }
 }
+
+fn cast_action(clip: &str) -> ActionPlayback {
+    ActionPlayback {
+        clip_id: DatId::from_str(clip),
+        looping: false,
+        remaining: 30.0,
+        num_loops: Some(1),
+        transition_in: 2.0,
+        transition_out: 3.0,
+        cast_pose: false,
+        settle: None,
+        authored_rate: None,
+        item_preparation: false,
+        clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+    }
+}
+
+fn roles_playing(actor: &FfxiRenderActor, clip: &str) -> Vec<usize> {
+    (0..3)
+        .filter(|&index| {
+            actor
+                .prepared_motions()
+                .unwrap()
+                .nodes(role(index))
+                .any(|node| node.clip.as_str() == clip)
+        })
+        .collect()
+}
+
+#[test]
+fn a_dead_routine_on_a_living_actor_ends_in_the_held_corpse_pose() {
+    let own = [
+        "idl0", "idl1", "idl2", "ded0", "ded1", "ded2", "cor0", "cor1", "cor2",
+    ];
+    let mut actor = baseline_actor(&own, &[]);
+    step(&mut actor, 1);
+    actor.action = Some(cast_action("cor0"));
+    actor.corpse_hold = Some(DatId::from_str("cor0"));
+    actor.routine_corpse = true;
+    step(&mut actor, 2);
+    assert_eq!(roles_playing(&actor, "cor0"), [0]);
+    for sequence in 3..=60 {
+        step(&mut actor, sequence);
+    }
+    assert!(actor.action.is_none(), "the corpse stage has ended");
+    for index in 0..3 {
+        assert!(
+            actor
+                .prepared_motions()
+                .unwrap()
+                .nodes(role(index))
+                .any(|node| node.clip.as_str() == format!("cor{index}")),
+            "role {index} holds its corpse clip"
+        );
+    }
+    assert!(
+        roles_playing(&actor, "idl0").is_empty(),
+        "idle does not return"
+    );
+}

@@ -1978,6 +1978,10 @@ pub struct FfxiRenderActor {
     /// keeps the last one.
     corpse_hold: Option<DatId>,
 
+    /// The `dead` routine's final Motion stage has played on a living actor, so the actor keeps
+    /// [`Self::corpse_hold`] as a dead one does. Cleared with the hold.
+    routine_corpse: bool,
+
     /// The server reports the actor dead but an action still plays, so the local death waits for
     /// the action to end (see [`actor_death_deferred`]). Set by the pose pass before selection.
     death_deferred: bool,
@@ -2210,6 +2214,7 @@ impl FfxiRenderActor {
         self.rest_phase = RestPlayback::Inactive;
         self.death_phase = actor_state::DeathPhase::Unobserved;
         self.corpse_hold = None;
+        self.routine_corpse = false;
         self.death_deferred = false;
         self.deferred_action_slot = None;
         self.engage = EngageMachine::NotEngaged;
@@ -2497,6 +2502,7 @@ impl FfxiRenderActor {
     pub fn begin_corpse_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
         self.corpse_hold = Some(clip_id);
+        self.routine_corpse = true;
     }
 
     /// Starts a Motion stage of a routine an event cue started. A loop count of 0 repeats the
@@ -2574,6 +2580,7 @@ impl FfxiRenderActor {
     ) {
         // A new motion replaces whatever the `dead` routine left on the actor.
         self.corpse_hold = None;
+        self.routine_corpse = false;
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance animationDirs — a skill's body motion is
         // resolved against `listOf(localDir) + actor.getAllAnimationDirectories()`: the
         // skill DAT's own clips first, then the caster's. Stash the matching local clips so
@@ -3513,6 +3520,7 @@ pub fn make_render_actor(
         rest_phase: RestPlayback::Inactive,
         death_phase: actor_state::DeathPhase::Unobserved,
         corpse_hold: None,
+        routine_corpse: false,
         death_deferred: false,
         deferred_action_slot: None,
         dead_motion_by_mode: [None; 4],
@@ -4380,6 +4388,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     );
     actor.death_phase = actor_state::DeathPhase::Unobserved;
     actor.corpse_hold = None;
+    actor.routine_corpse = false;
     actor.death_deferred = false;
     actor.deferred_action_slot = None;
 }
