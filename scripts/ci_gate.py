@@ -63,6 +63,7 @@ def stages(root):
         ("fmt", True, False, [["cargo", "fmt", "--all", "--check"]]),
         ("shape", True, True, [[sys.executable, "scripts/check-source-shape.py"]]),
         ("blocking", True, True, [[sys.executable, "scripts/check-blocking-policy.py"]]),
+        ("render-layers", True, True, [[sys.executable, "scripts/render_layers.py", "--zero"]]),
         ("clippy", True, False, [cargo("clippy", "--workspace", "--all-targets", "--locked", *FEATURES, *CLIPPY_ARGS)]),
         ("wasm", True, False, [cargo("check", "-p", "kuluu-viewer-wasm", "--locked", "--target", "wasm32-unknown-unknown")]),
         ("enhanced-clippy", True, False,

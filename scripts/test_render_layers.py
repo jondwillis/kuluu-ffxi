@@ -199,5 +199,31 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(render_layers.main(["--root", str(self.root)]), 2)
 
 
+class Manifests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+
+    def write(self, package, table):
+        (self.root / package).mkdir(exist_ok=True)
+        (self.root / package / "Cargo.toml").write_text(f"[package]\nname = \"{package}\"\n{table}\n")
+
+    def problems(self):
+        return render_layers.Layers(self.root, json.loads(json.dumps(CONFIG))).manifest_problems()
+
+    def test_an_allowed_edge_and_a_missing_manifest_pass(self):
+        self.write("kuluu-render-world", '[dependencies]\nkuluu-render-ui = { path = "../kuluu-render-ui" }\n')
+        self.assertEqual(self.problems(), [])
+
+    def test_a_forbidden_edge_is_named_in_every_dependency_table(self):
+        self.write("kuluu-render-ui", '[dev-dependencies]\nkuluu-render-world = { path = "../kuluu-render-world" }\n')
+        self.write("kuluu-render-core", '[dependencies]\nkuluu-render-ui = { path = "../kuluu-render-ui" }\n')
+        found = self.problems()
+        self.assertEqual(len(found), 2)
+        self.assertTrue(any("kuluu-render-ui/Cargo.toml [dev-dependencies]" in p for p in found))
+        self.assertTrue(any("kuluu-render-core/Cargo.toml [dependencies]" in p for p in found))
+
+
 if __name__ == "__main__":
     unittest.main()
