@@ -621,6 +621,17 @@ impl DialogRunner {
         self.vm.set_delivery_readiness(readiness);
     }
 
+    /// Supply this update's motion residency; see [`EventVm::set_motion_residency`].
+    pub fn set_motion_residency(&mut self, residency: crate::vm::MotionResidency) {
+        self.vm.set_motion_residency(residency);
+    }
+
+    /// Drain the loads that found their motion not resident; see
+    /// [`EventVm::take_motion_requests`].
+    pub fn take_motion_requests(&mut self) -> Vec<crate::ExtSchedulerMotion> {
+        self.vm.take_motion_requests()
+    }
+
     /// Why the VM is not advancing right now, for the host's liveness check;
     /// see [`EventVm::park`].
     pub fn park(&self) -> crate::vm::Park {

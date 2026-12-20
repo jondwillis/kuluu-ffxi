@@ -253,7 +253,7 @@ const TPC_PACKAGE_B_CLEAR_BASE_4: u32 = 0x18FEB;
 
 /// The container file ids a Tpc LOADEXTSCHEDULER package names: A is
 /// attached with resource tag 1, B with tag 2.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TpcMotionPackages {
     pub a: u32,
     pub b_set: u32,
@@ -319,7 +319,7 @@ pub fn tpc_motion_packages(param: i32) -> Option<TpcMotionPackages> {
 
 /// The motion resource a LOADEXTSCHEDULER cue loads before playing its key
 /// (research/XiEvents/OpCodes/0x005B.md, 0x0066.md).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ExtSchedulerMotion {
     /// LOADEXTSCHEDULER: the event motion resource a single DAT file id names.
     Event(u32),

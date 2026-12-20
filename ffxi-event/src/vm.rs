@@ -9,6 +9,8 @@ mod world_pass;
 pub use world_pass::{WorldPassReply, WorldPassRequest};
 mod ranking;
 pub use ranking::{RankingEntry, RankingReply, RankingRequest, RankingView};
+mod motion_load;
+pub use motion_load::MotionResidency;
 
 pub mod scene;
 
@@ -1147,6 +1149,10 @@ struct EventSignals {
     delivery_clock: DeliveryClockTicks,
     /// The delivery-service readiness one update published.
     delivery_readiness: DeliveryReadiness,
+    /// The host loader's motion residency for this update.
+    motion_residency: MotionResidency,
+    /// Motion resources a 0x5B or 0x66 found not resident, for the host loader.
+    motion_requests: Vec<ExtSchedulerMotion>,
     message_open: u8,
     send_tag_pending: bool,
     /// One enable state for all actor tasks. Kuluu completes setup when the VM starts.
@@ -1216,6 +1222,8 @@ impl Default for EventSignals {
             completion: EventCompletion::default(),
             delivery_clock: DeliveryClockTicks::default(),
             delivery_readiness: DeliveryReadiness::default(),
+            motion_residency: MotionResidency::default(),
+            motion_requests: Vec::new(),
             message_open: 0,
             send_tag_pending: false,
             cancel_enable: CancelEnable::started(),
@@ -3369,16 +3377,16 @@ impl EventVm {
                 }
                 // XiEvent LOADEXTSCHEDULER (research/XiEvents/OpCodes/0x005B.md,
                 // 0x0066.md): load an event motion resource into actor1, then
-                // SetAction(actor1, key, actor2) unless the key is empty. Retail
-                // yields until the resource read completes; that is load latency
-                // the host handles asynchronously, so the cue carries the request.
+                // SetAction(actor1, key, actor2) unless the key is empty.
                 // 0x66 is the Tpc form: the package number names two containers
                 // (A + a CIB-waist-selected B) instead of one banded file id, and
                 // an out-of-range package loads nothing. Each load is additionally
                 // gated on actor1's entity Type byte (0x5B: {1,2,7,8}, 0x66:
-                // {0,1,6}); a refused load arms nothing. A ready or refused load
-                // still ends the frame after the op: event 821 stopped one frame
-                // after each 0x5B and 0x66
+                // {0,1,6}); a refused load arms nothing. An accepted load holds
+                // at the op until the host loader reports its motion resident,
+                // and the cue leaves when the op advances (see `motion_load`).
+                // A ready or refused load still ends the frame after the op:
+                // event 821 stopped one frame after each 0x5B and 0x66
                 // (docs/event-start-pass-model-wait-20261215.json).
                 OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2 => {
                     let tpc = op == OP_LOADEXTSCHEDULER2;
@@ -3395,6 +3403,12 @@ impl EventVm {
                     } else {
                         matches!(self.actor_type(actor1), 1 | 2 | 7 | 8)
                     };
+                    if let Some(motion) = motion.filter(|_| accepted) {
+                        if !self.motion_load_ready(motion) {
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                    }
                     if accepted && key != [0; 4] && key != NO_ACTION_KEY {
                         self.pending_action_starts
                             .push((self.resolve_hold_actor(actor1), key));
@@ -6009,6 +6023,38 @@ mod tests {
             !wait_after_loader_parks(OP_LOADEXTSCHEDULER, &o, &types(0)),
             "a refused load must arm no hold"
         );
+    }
+
+    /// A load whose motion the host reports not resident holds at the op,
+    /// asks the host for the motion, and sends no cue until it advances.
+    #[test]
+    fn loadextscheduler_holds_until_the_host_reports_the_motion_resident() {
+        const FILE_OPERAND: u32 = 5;
+        let motion = ExtSchedulerMotion::Event(event_motion_dat_id(FILE_OPERAND as i32));
+        let mut data = vec![OP_LOADEXTSCHEDULER];
+        data.extend_from_slice(&REF0);
+        data.extend_from_slice(&LOOKUP_EVENT_ENTITY.to_le_bytes());
+        data.extend_from_slice(&LOOKUP_EVENT_ENTITY.to_le_bytes());
+        data.extend_from_slice(b"abcd");
+        data.push(OP_END);
+        let mut e = vm(data, vec![FILE_OPERAND]);
+        e.set_actor_types(&std::collections::HashMap::from([(5u32, 2u8)]));
+        e.set_motion_residency(MotionResidency::Resident(Default::default()));
+        for _ in 0..2 {
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert_eq!(e.exec_pointer(), 0, "the load holds at the op");
+            assert_eq!(e.park(), Park::Yield);
+            assert_eq!(e.take_motion_requests(), [motion]);
+            assert!(
+                e.take_cues().is_empty(),
+                "no action before the motion is resident"
+            );
+        }
+        e.set_motion_residency(MotionResidency::Resident([motion].into()));
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 15);
+        assert!(e.take_motion_requests().is_empty());
+        assert!(matches!(e.take_cues()[..], [EventCue::ExtScheduler { .. }]));
     }
 
     /// The `OP_LOADEXTSCHEDULER2` gate: ReadTpcEventMotionRes loads only for

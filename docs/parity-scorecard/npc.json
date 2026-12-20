@@ -4031,11 +4031,10 @@
   {
    "family": "npc",
    "scenario": "Event 821 cold talk: first message 117 frames after ep 47640 (cold 0x5B, 0x66 and 0x55 load holds)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.11.14",
-   "reason_class": "needs-fix",
-   "evidence": "docs/event-wait-arm-after-scheduler-20261215.json cold_talk.after_start",
-   "reason": "Paired 2026-12-15 on local slot 1 (reference pin 4cb22de1, game 30261102_0; Kuluu branch implement-e684-w26, debug native-window, baseline menu profile, 30 FPS). Reference cold holds 0x5B at 47699 3 frames, 0x66 at 47956 4 frames, 0x55 at 47640 31 frames (1, 1, 30 warm). Kuluu holds 1, 1, 30 cold or warm: ep 47640 to ep 47978 110 to 111 frames against 117, first cold message about 0.2 s early.",
+   "evidence": "docs/event-wait-arm-after-scheduler-20261215.json cold_talk.loader_wait; Bead kuluu-next-f6s0.18.11.14 notes (implement-3471-w122)",
+   "reason": "Kuluu checked 2026-12-20 on shared xi-trial (Mac mini; branch implement-3471-w122, debug native-window, baseline menu profile, 30 FPS --timing; Shadenative) against the recorded reference (4cb22de1 / 30261102_0). Rezone-cold talks (3): ep 47640 to the first message 116 updates; 0x5B at 47699 holds 3, 0x66 at 47956 holds 4, as the reference. Warm talks (2): 110 updates, 0x5B 0, 0x66 1, as the reference. Reference cold 117 (118 at 30 fps on the mini), warm 111. The 1-frame residual is the 0x55 at 47640 (Kuluu 30, reference 31), outside this fix and also present warm. Within tolerance.",
    "identity": "november"
   },
   {

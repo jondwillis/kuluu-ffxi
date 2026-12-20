@@ -345,6 +345,9 @@ pub struct DialogSession {
     segment_clock: Option<SegmentClock>,
     /// The integer delivery clock for 0xB2 mode 0 and the readiness for mode 1.
     delivery: DeliveryFeed,
+    /// Event motion residency for the 0x5B and 0x66 loads. It outlives each
+    /// event and drops at zone change and login.
+    motion_loader: crate::event_motion_loader::EventMotionLoader,
     /// The 0xB4 case 5 auto-confirm flag. While set, each update confirms the
     /// message frame that is up, through the same gate as a player confirm.
     /// Cleared when the event ends.
@@ -411,6 +414,7 @@ impl DialogSession {
             text_input_open: false,
             segment_clock: None,
             delivery: DeliveryFeed::default(),
+            motion_loader: Default::default(),
             auto_confirm: false,
             walk_pacer: Default::default(),
             skew: std::collections::HashMap::new(),
@@ -626,6 +630,7 @@ impl DialogSession {
                     runner.set_game_clock(clock);
                 }
                 runner.set_casting_time_readout(self.casting_time.clone());
+                runner.set_motion_residency(self.motion_loader.residency());
                 if let Some(strings) = &start_strings {
                     runner.apply_pending_str(strings);
                 }
@@ -655,6 +660,7 @@ impl DialogSession {
         }
         // The initialization update dispatches nothing; the next session tick opens dispatch.
         let step = runner.advance(None, strings);
+        self.motion_loader.request(runner.take_motion_requests());
         self.arm_segment(match &step {
             DialogStep::Frame(frame) => Some((**frame).clone()),
             _ => None,
@@ -898,10 +904,18 @@ impl DialogSession {
         self.delivery.readiness = readiness;
     }
 
+    /// A zone change or login drops the event motion files.
+    pub fn drop_event_motions(&mut self) {
+        self.motion_loader.drop_all();
+    }
+
     /// One update: the event pass reads the delivery inputs published earlier,
     /// then the integer delivery clock for the next pass is published from the
     /// wall time this update took.
     fn tick(&mut self, dt_secs: f32) -> Advance {
+        // Each update is one motion loader update; a file that is not resident
+        // when one update requests it is ready three updates later.
+        self.motion_loader.begin_update();
         if let Some(runner) = self.runner.as_mut() {
             runner.set_delivery_readiness(self.delivery.readiness);
             runner.set_delivery_clock(ffxi_event::DeliveryClockTicks(self.delivery.ticks));
@@ -1265,8 +1279,10 @@ impl DialogSession {
         runner.set_actor_types(&types);
         runner.set_dat_root(self.dat_root.clone());
         runner.set_entity_positions(&self.entity_positions);
+        runner.set_motion_residency(self.motion_loader.residency());
         let previous_policy = runner.cancel_armed();
         let outcome = step(runner, strings);
+        self.motion_loader.request(runner.take_motion_requests());
         if !runner.frame_displayed()
             || matches!(
                 outcome,
@@ -6355,6 +6371,13 @@ pub(crate) mod tests {
             session.begin_ready(trigger).unwrap(),
             Begin::Waiting
         ));
+        // The cold motion file is ready three loader updates after the
+        // request; the cue leaves when the load advances.
+        for _ in 0..2 {
+            assert!(matches!(session.tick(0.5), Advance::Waiting));
+            assert!(take_scene_cues(&mut session).is_empty());
+        }
+        assert!(matches!(session.tick(0.5), Advance::Waiting));
         let cues = take_scene_cues(&mut session);
         let [ResolvedCue::Scene(CutsceneCue::ExtScheduler {
             motion, actor, key, ..

@@ -16,6 +16,7 @@ pub mod debug_control;
 pub mod delivery_box;
 pub mod event_bus;
 pub mod event_dialog;
+mod event_motion_loader;
 pub mod fish_ranking;
 pub mod fishing;
 pub mod furnishing;
