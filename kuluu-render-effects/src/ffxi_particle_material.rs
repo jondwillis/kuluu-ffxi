@@ -324,18 +324,31 @@ impl FfxiParticleMaterial {
     ///   wider. The Lower Jeuno street-lamp halo `sw09` measured about 1.7x the reference.
     ///   It was 66.8/51.3/21.1 over the scene against the reference 39.2/29.7/13.6.
     ///   docs/impl-lamp-w79-trial-observations-20261206.json has the crops.
+    /// - An untextured SRCALPHA / ONE element. Its linear sum is exact over black, as
+    ///   matched on the dn00 hearth glow, but too dark over lit stone. The West Ronfaure
+    ///   gate wash `gin2` left pillar M at red 74 against the reference 96
+    ///   (kuluu-next-45l.4, artifacts/45l-r18).
     ///
-    /// These keep their own analytic additive form: sky layers, the projected class, the
-    /// enhanced soft lamp glow, and untextured tables. `PATH_MMB_UNTEXTURED_ADD` is exact
-    /// over black, as matched on the dn00 hearth glow.
+    /// These keep their own analytic additive form: sky layers, the projected class, and
+    /// the enhanced soft lamp glow.
     pub fn byte_space_eligible(&self) -> bool {
         match self.alpha_mode {
             AlphaMode::Blend => !self.dest_color,
             AlphaMode::Add => {
-                self.textured_path() && !self.sky_layer && !self.zone_projected && !self.soft_glow
+                (self.textured_path() || self.untextured_path())
+                    && !self.sky_layer
+                    && !self.zone_projected
+                    && !self.soft_glow
             }
             _ => false,
         }
+    }
+
+    fn untextured_path(&self) -> bool {
+        let path = self.data.params.w;
+        path == PATH_MMB_UNTEXTURED_ADD
+            || path == PATH_D3M_UNTEXTURED
+            || path == PATH_D3M_UNTEXTURED_ALPHA_2X
     }
 
     fn textured_path(&self) -> bool {

@@ -59,9 +59,9 @@
    "scenario": "Night street lamps and distance haze in Northern San d'Oria",
    "status": "different",
    "bead": "kuluu-next-45l.4",
-   "evidence": "Paired re-trial implement-6500-r18, 2026-11-29: reference 4cb22de1 baseline, Kuluu 8cda1958 (e1aa237f), plaza pose at Vana 20:00-20:03, weather 1 in both (artifacts/45l-r18/pairs/p-seq-02.png, measure-out.json; comment on kuluu-next-45l). Earlier: survey trials ref-sh2 and nat-sh2, 2026-11-12.",
+   "evidence": "Kuluu re-trial against the stored r18 reference half (artifacts/45l-r18 ref-r18/p-seq-*.png): Kuluu target/debug/kuluu (implement-e757-w11 branch on main 0a678693d) baseline minimal-ui 30 FPS 1280x720, local slot 0 --zones 100,231 (synthetic provider, not LSB-produced behaviour), Surveynat, weather 1, implement-e757-w11 2026-12-20; !pos 3.3 0.5 51.2 231 heading 64, Vana 20:02-20:05; frames build/implement-e757-w11/p0 (main) and p1 (branch). Earlier: implement-6500-r18 2026-11-29.",
    "reason_class": "needs-fix",
-   "reason": "Lamp halos are now close to the reference size and the near ground matches. Distant plaza walls keep a warm cast in Kuluu (red +13%, mean +7-10%), and the right lamp glow reaches about 8 px further over sky (follow-up kuluu-next-45l.4).",
+   "reason": "Distant upper-left wall median red 55-58 against 53 (+4 to +6 percent; r18 Kuluu was +13.5), upper right 57-63 against 57-58, near ground 55-56 against 54. The local server now shows Starlight seasonal decorations (sparkles, lit trees) that r18 lacked; they cover the lamp boxes and add noise to the far-wall boxes. Re-score without the seasonal event.",
    "identity": "november"
   },
   {
@@ -69,9 +69,9 @@
    "scenario": "Night gate tunnel lamps: glow size, lamp glass and wall light pool",
    "status": "different",
    "bead": "kuluu-next-45l.4",
-   "evidence": "Paired re-trial implement-6500-r18, 2026-11-29: reference 4cb22de1 baseline, Kuluu 8cda1958 (e1aa237f), tunnel pose at Vana 20:08-20:12, weather 1 in both (artifacts/45l-r18/pairs/t-seq-02.png, t-lamps-crop.png, measure-out.json; comment on kuluu-next-45l). Earlier: survey trials ref-sh4 and nat-sh4, 2026-11-12.",
+   "evidence": "Kuluu re-trial against the stored r18 reference half (artifacts/45l-r18 ref-r18/t-seq-02.png, boxes.json): Kuluu target/debug/kuluu (implement-e757-w11 branch on main 0a678693d) baseline minimal-ui 30 FPS 1280x720, local slot 0 --zones 100,231 (synthetic provider, not LSB-produced behaviour), Surveynat, weather 1, implement-e757-w11 2026-12-20; !pos -126 -62 273 100, heading 0, Vana 20:12; frames build/implement-e757-w11/t0 (main) and t1 (branch). Earlier: implement-6500-r18 2026-11-29.",
    "reason_class": "needs-fix",
-   "reason": "The halo discs are gone and the lantern pane layout matches. Pillar light pools are 13-23% dimmer, cut glow sprites show straight-edged wedges, the lantern body tapers with a black housing, the glass is 12-30% dimmer and its flicker is about half the reference amplitude (follow-ups kuluu-next-45l.4 and kuluu-next-45l.5).",
+   "reason": "With untextured additive washes (gin2) added on stored bytes, pillar M is red 87.5 against 97.5 (-10.3 percent; main build 59.5), pillar L 73 against 82, wall beside lamp R 127/112 against 139/125, glass 173 against 180, far corridor 64 against 64. The floor stays lighter and blue (82,69,84 against 72,59,54): the zone ambient and moon term, owned by kuluu-next-f6s0.18.89 and kuluu-next-utjo.",
    "identity": "november"
   },
   {
@@ -2089,12 +2089,11 @@
   {
    "family": "world-render",
    "scenario": "North San d'Oria lamp at 05:20-06:00 Vana: glass panes and wall glow",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-45l.7",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g8-nsandoria-lamp; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "evidence": "Fresh Kuluu frames against the stored w90 reference half (artifacts/survey-f8a8-w90/g8-dawn ref): Kuluu target/debug/kuluu (implement-e757-w11 branch on main 0a678693d) baseline minimal-ui 30 FPS 1280x720, local slot 0 --zones 100,231 (synthetic provider, not LSB-produced behaviour), Surveynat, weather 1, implement-e757-w11 2026-12-20; !pos 152.1 -0.2 -12.9 231, camera_view pitch 0.15 look-rot 72 (readback -0.20); frames build/implement-e757-w11/dawn0 (main build) and dawn1 (branch build), crops dawn0-cmp.png and dawn1-cmp.png. Notes on kuluu-next-45l.7.",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Reference glass panes are lit yellow with a small wall glow; Kuluu panes are dark with a large orange wall light pool, then lit from 06:00 while the pool fades by 06:30.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu now draws lit warm glass and a small wall glow at 05:24-06:18; the large orange pool is gone. Glass box luma Kuluu/reference mean 0.91-1.00, p95 0.91-0.99; wall beside the lamp 0.93-0.97; far wall 1.03-1.04."
   },
   {
    "family": "world-render",

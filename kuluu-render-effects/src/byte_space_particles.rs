@@ -1,4 +1,4 @@
-//! Byte-space compositing for source-alpha and textured additive particle elements.
+//! Byte-space compositing for source-alpha and additive particle elements.
 //!
 //! The reference draws into an 8-bit, non-sRGB target, so its fixed-function blend mixes
 //! stored bytes: `dst' = src * a + dst * (1 - a)` per byte, or `dst' = src * a + dst` for
@@ -625,7 +625,7 @@ mod tests {
     }
 
     #[test]
-    fn source_alpha_and_textured_additive_elements_take_the_byte_space_target() {
+    fn source_alpha_and_additive_elements_take_the_byte_space_target() {
         use crate::ffxi_particle_material::ParticleFog;
         use crate::particle_sim::D3mDrawPath;
         use kuluu_render_gfx::dat_d3m::D3mBlendMode;
@@ -700,7 +700,7 @@ mod tests {
             .collect();
         assert_eq!(
             flags,
-            [true, false, false, false, true, true, false, false, false],
+            [true, true, false, false, true, true, false, false, false],
             "blended, untextured additive, subtractive, DESTCOLOR, additive D3m sheet, \
              additive MMB, textured subtractive, sky layer, projected"
         );
@@ -754,6 +754,11 @@ mod tests {
     /// The same sheet staged on the linear texel and added in linear light, then encoded:
     /// `encode(0.3 * decode(200/255) + decode(40/255))`.
     const LINEAR_ADDITIVE_SHEET: f32 = 122.0;
+    /// The untextured additive sheet's stored colour, 2 * D * F with D = 0.5.
+    const UNTEXTURED_ADDITIVE_RGB: u8 = 200;
+    /// The untextured additive sheet over the backdrop when the blend adds stored bytes:
+    /// DoD3mDraw's table gives rgb 200/255 at alpha 4 * Da * Fa = 0.3, so `40 + 200 * 0.3`.
+    const BYTE_SPACE_UNTEXTURED_ADDITIVE_SHEET: f32 = 100.0;
 
     #[derive(Clone, Copy)]
     enum Sheet {
@@ -761,6 +766,8 @@ mod tests {
         Blended,
         /// A textured D3m sheet with SRCALPHA / ONE, as a lamp halo draws.
         AdditiveTextured,
+        /// DoD3mDraw's untextured table with SRCALPHA / ONE, as a gate wash volume draws.
+        AdditiveUntextured,
     }
 
     /// Renders one sheet over a flat backdrop through the production particle material and
@@ -878,6 +885,19 @@ mod tests {
                     );
                     ([0.5, 0.5, 0.5, 0.075f32], material)
                 }
+                Sheet::AdditiveUntextured => {
+                    let rgb = f32::from(UNTEXTURED_ADDITIVE_RGB) / 255.0;
+                    let material = FfxiParticleMaterial::new(
+                        D3mBlendMode::Additive,
+                        None,
+                        ParticleFog::Off,
+                        0.0,
+                        false,
+                        D3mDrawPath::MmbUntextured,
+                        false,
+                    );
+                    ([rgb, rgb, rgb, 0.15f32], material)
+                }
             };
             mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, vec![factor; 4]);
             mesh.insert_indices(Indices::U32(vec![0, 1, 2, 0, 2, 3]));
@@ -974,6 +994,14 @@ mod tests {
     fn a_textured_additive_sheet_adds_stored_bytes_with_the_plugin() {
         let (centre, corner) = capture_sheet(true, Sheet::AdditiveTextured);
         assert_grey(centre, BYTE_SPACE_ADDITIVE_SHEET, "sheet centre");
+        assert_grey(corner, f32::from(BACKDROP), "untouched corner");
+    }
+
+    #[test]
+    #[ignore = "requires a graphics adapter"]
+    fn an_untextured_additive_sheet_adds_stored_bytes_with_the_plugin() {
+        let (centre, corner) = capture_sheet(true, Sheet::AdditiveUntextured);
+        assert_grey(centre, BYTE_SPACE_UNTEXTURED_ADDITIVE_SHEET, "sheet centre");
         assert_grey(corner, f32::from(BACKDROP), "untouched corner");
     }
 
