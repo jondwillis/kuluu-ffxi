@@ -285,11 +285,11 @@
   {
    "family": "items",
    "scenario": "Items window outdoors: bag tab strip (Inv | Satchel)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.59",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t4.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws one list and no bag strip; Kuluu draws an Inv | Satchel strip, which must move to an optional plugin outside the baseline.",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t4.png; re-trial 2026-12-20 Kuluu b8f4091cf (ItemBagTabsPlugin gated by enhanced-item-bag-tabs, off in baseline), baseline menu profile, Southern San d'Oria outdoors (zone 230), Lobbykone: Items title with count, then one list, no strip, as ref t1.png: build/implement-e757-w127/items_kuluu.png (artifacts/zdd.59-e757/items-baseline.png)",
+   "reason_class": null,
+   "reason": "Baseline Items window draws one list and no bag strip; the strip is the optional ItemBagTabsPlugin (kuluu-next-zdd.59).",
    "identity": "november"
   },
   {
