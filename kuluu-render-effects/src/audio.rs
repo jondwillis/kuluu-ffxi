@@ -508,7 +508,11 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
     let start = (slots.event_cursor as u64).max(first_global);
     for g in start..total {
         match &events.recent[(g - first_global) as usize] {
-            ViewerEvent::ZoneChanged { .. } => {
+            // The zone-out half (to ZONE_UNKNOWN) leaves the old track playing through the
+            // reconnect and the load. The arrival clears the slots in the same drain that the
+            // new zone's 0x00A MusicNum refills them, so a changed track fades only then and
+            // an unchanged one never restarts (reference zone change, kuluu-next-zm81.41).
+            ViewerEvent::ZoneChanged { to, .. } if *to != kuluu_snapshot::ZONE_UNKNOWN => {
                 slots.tracks = [None; SLOT_COUNT];
             }
             ViewerEvent::MusicChanged { slot, track_id } => {
@@ -2027,6 +2031,44 @@ mod tests {
             app.world().resource::<BgmSlots>().slot_gain,
             [UNITY_SLOT_GAIN; SLOT_COUNT]
         );
+    }
+
+    #[test]
+    fn zone_out_keeps_the_old_track_until_the_arrival() {
+        let mut app = App::new();
+        app.init_resource::<EventLog>()
+            .init_resource::<BgmSlots>()
+            .add_systems(Update, drain_music_events_system);
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::MusicChanged {
+                slot: 0,
+                track_id: 107,
+            });
+        app.update();
+
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::ZoneChanged {
+                from: None,
+                to: kuluu_snapshot::ZONE_UNKNOWN,
+            });
+        app.update();
+        assert_eq!(app.world().resource::<BgmSlots>().tracks[0], Some(107));
+
+        {
+            let mut events = app.world_mut().resource_mut::<EventLog>();
+            events.push(ViewerEvent::ZoneChanged {
+                from: None,
+                to: 100,
+            });
+            events.push(ViewerEvent::MusicChanged {
+                slot: 0,
+                track_id: 109,
+            });
+        }
+        app.update();
+        assert_eq!(app.world().resource::<BgmSlots>().tracks[0], Some(109));
     }
 
     #[test]
