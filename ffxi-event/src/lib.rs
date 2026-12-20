@@ -45,7 +45,8 @@ pub use runner::{
 };
 pub use server_cancel::{EventControl, SERVER_CANCEL_CASE};
 pub use vm::{
-    EventChoice, EventMessage, EventTextInput, EventTextInputKind, EventVm, MapMarkerRef, Park,
-    PendingTag, RankingEntry, RankingReply, RankingRequest, RankingView, RecipeReply,
-    RecipeRequest, StepResult, WorldPassReply, WorldPassRequest, OPCODE_BUDGET_PER_STEP,
+    DeliveryClockTicks, DeliveryReadiness, EventChoice, EventMessage, EventTextInput,
+    EventTextInputKind, EventVm, MapMarkerRef, Park, PendingTag, RankingEntry, RankingReply,
+    RankingRequest, RankingView, RecipeReply, RecipeRequest, StepResult, WorldPassReply,
+    WorldPassRequest, OPCODE_BUDGET_PER_STEP,
 };

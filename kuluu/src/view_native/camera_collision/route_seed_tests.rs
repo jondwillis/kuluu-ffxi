@@ -49,7 +49,7 @@ fn route_app_at(triangles: Vec<[Vec3; 3]>, player: Vec3, frame_secs: f64) -> (Ap
 }
 
 fn frame(app: &mut App, seed: Option<CameraFrame>) {
-    app.world_mut().resource_mut::<CutsceneCameraOverride>().0 = seed;
+    app.world_mut().resource_mut::<CutsceneCameraOverride>().0 = seed.map(FreeCameraSeed::Route);
     app.update();
 }
 
@@ -84,33 +84,61 @@ fn wall_at_z(z: f32) -> Vec<[Vec3; 3]> {
     ]
 }
 
-/// A route frame seeds the look point, which then takes two 0.25 ticks toward the player anchor:
-/// it shows anchor + 0.5625 * (route target - anchor). The route eye behind a wall is clipped to
-/// the hit on the ray from that look point, as the reference's c035 eye at the zone 34 wall.
+/// While a route is pending the drawn view is the route frame itself, with its roll: the reference
+/// draws the route eye toward the route target (cam +0x8C toward +0x98, implement-3471-w71 view
+/// matrix reads), not the eased and clipped free camera (+0x44/+0x50).
 #[test]
-fn an_unlocked_route_frame_eases_the_look_point_and_clips_the_eye() {
+fn a_pending_route_draws_exactly_the_route_frame() {
+    let (mut app, cam) = route_app(wall_at_z(30.0), Vec3::ZERO);
+    let mut seed = route(Vec3::new(4.0, 2.0, 60.0), Vec3::new(2.0, 3.0, 10.0));
+    seed.roll = 0.3;
+    for index in 0..4 {
+        frame(&mut app, Some(seed));
+        let cam_t = *app.world().get::<Transform>(cam).unwrap();
+        assert!(
+            cam_t.translation.distance(seed.eye) < 1e-4,
+            "frame {index}: drawn eye {} is not the route eye",
+            cam_t.translation
+        );
+        let dir = (seed.target - seed.eye).normalize();
+        assert!(
+            cam_t.forward().dot(dir) > 0.999_999,
+            "frame {index}: drawn direction {} is not toward the route target",
+            cam_t.forward()
+        );
+        let up = Quat::from_axis_angle(dir, seed.roll) * Vec3::Y;
+        let level_right = dir.cross(Vec3::Y).normalize();
+        let rolled_right = dir.cross(up).normalize();
+        assert!(
+            cam_t.right().dot(rolled_right) > 0.9999 && cam_t.right().dot(level_right) < 0.99,
+            "frame {index}: drawn roll is not the route roll"
+        );
+    }
+}
+
+/// Under a pending route the free camera still runs from each route frame: the look point takes
+/// two 0.25 ticks toward the player anchor (anchor + 0.5625 * (route target - anchor)) and the eye
+/// is clipped on the ray from it, as the reference's c035 free eye at the zone 34 wall. That state
+/// is drawn from the first frame without a route, which takes two more ticks.
+#[test]
+fn an_unlocked_route_frame_eases_the_free_look_point_and_clips_the_eye() {
     let player = Vec3::ZERO;
     let anchor = player + Vec3::Y * third_person_anchor_y(None);
     let (mut app, cam) = route_app(wall_at_z(30.0), player);
     let seed = route(Vec3::new(4.0, 2.0, 60.0), Vec3::new(2.0, 2.0, 10.0));
-    let focus = anchor + (seed.target - anchor) * 0.5625;
-    for index in 0..8 {
+    for _ in 0..8 {
         frame(&mut app, Some(seed));
-        let cam_t = *app.world().get::<Transform>(cam).unwrap();
-        let off = off_view_ray(&cam_t, focus);
-        assert!(off < 0.05, "frame {index}: look point {off} off {focus}");
-        let eye = cam_t.translation;
-        assert!(
-            eye.z < 30.0 && 30.0 - eye.z < 0.5,
-            "frame {index}: eye {eye} not on the wall at z 30"
-        );
-        let along = (seed.eye - focus).normalize();
-        let on_line = (eye - focus) - along * (eye - focus).dot(along);
-        assert!(
-            on_line.length() < 0.25,
-            "frame {index}: eye {eye} left the line to the route eye"
-        );
     }
+    frame(&mut app, None);
+    let focus = anchor + (seed.target - anchor) * 0.5625 * 0.5625;
+    let cam_t = *app.world().get::<Transform>(cam).unwrap();
+    let off = off_view_ray(&cam_t, focus);
+    assert!(off < 0.05, "look point {off} off {focus}");
+    let eye = cam_t.translation;
+    assert!(
+        eye.z < 30.0 && 30.0 - eye.z < 0.5,
+        "eye {eye} not on the wall at z 30"
+    );
 }
 
 /// When the route ends nothing holds its frame: the look point reaches the player within 0.4 s and
@@ -169,11 +197,12 @@ fn outside_an_event_the_outer_pull_still_runs() {
     );
 }
 
-/// A seeded route frame of any length shows one baseline frame's step: the reference
-/// eye held 68 to 73 yalms behind the zone 31 event 15 scene 640 route eye
-/// (docs/event-route-free-camera-cs15-observations-20261220.json, scene_640).
+/// A seeded route frame of any length leaves one baseline frame's free step: the reference
+/// free eye held 68 to 73 yalms behind the zone 31 event 15 scene 640 route eye
+/// (docs/event-route-free-camera-cs15-observations-20261220.json, scene_640). The first baseline
+/// frame after the route draws that state one step further on, still far behind the route eye.
 #[test]
-fn a_slow_seeded_frame_shows_the_baseline_frame_step() {
+fn a_slow_seeded_frame_leaves_the_baseline_free_step() {
     let player = Vec3::new(13.0, 0.0, 540.0);
     let seed = route(Vec3::new(0.0, 36.0, 113.0), Vec3::new(0.0, 37.0, 119.0));
     let view = |frame_secs: f64| {
@@ -181,6 +210,10 @@ fn a_slow_seeded_frame_shows_the_baseline_frame_step() {
         for _ in 0..3 {
             frame(&mut app, Some(seed));
         }
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            std::time::Duration::from_secs_f64(FRAME_SECS),
+        ));
+        frame(&mut app, None);
         *app.world().get::<Transform>(cam).unwrap()
     };
     let baseline = view(FRAME_SECS);
@@ -195,7 +228,7 @@ fn a_slow_seeded_frame_shows_the_baseline_frame_step() {
     }
     let behind = baseline.translation.distance(seed.eye);
     assert!(
-        (60.0..80.0).contains(&behind),
+        behind > 60.0,
         "baseline eye {behind} yalms behind the route eye"
     );
 }

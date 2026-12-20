@@ -31,7 +31,7 @@ pub struct GroupRoster {
 
 /// A member selector and the roster query that it names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum MemberSelector {
+pub(crate) enum MemberSelector {
     /// `…C1`–`…D1`: the first record whose member number equals the value.
     Mapped(u8),
     /// `…F1`–`…F5`: the n-th own-party record, counting the local player as zero.
@@ -39,7 +39,7 @@ pub(super) enum MemberSelector {
 }
 
 impl MemberSelector {
-    pub(super) fn from_lookup(lookup: u32) -> Option<Self> {
+    pub(crate) fn from_lookup(lookup: u32) -> Option<Self> {
         Some(match lookup {
             0x7FFF_FFC1..=0x7FFF_FFC5 => Self::Mapped((lookup - 0x7FFF_FFC0) as u8),
             0x7FFF_FFC6..=0x7FFF_FFCB => Self::Mapped((lookup - 0x7FFF_FFBC) as u8),

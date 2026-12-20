@@ -193,6 +193,39 @@ fn text_input_prompt(window: i32) -> &'static str {
 /// Ticks of the reference's frame-delta clock in one second.
 const TICKS_PER_SECOND: f32 = 60.0;
 
+/// The delivery inputs of one event update. The clock is whole sixtieths of
+/// measured wall time with the fraction carried; it is distinct from the
+/// fractional elapsed time WAIT consumes, and it is never floored or capped.
+#[derive(Debug, Default)]
+struct DeliveryFeed {
+    readiness: ffxi_event::DeliveryReadiness,
+    /// The budget the next event pass reads.
+    ticks: u32,
+    carry: f64,
+    last_publish: Option<std::time::Instant>,
+}
+
+impl DeliveryFeed {
+    /// Whole sixtieths in `elapsed_secs` plus the carry; the remainder stays carried.
+    fn publish(&mut self, elapsed_secs: f64) -> u32 {
+        let total = self.carry + elapsed_secs.max(0.0) * f64::from(TICKS_PER_SECOND);
+        let whole = total.floor();
+        self.carry = total - whole;
+        self.ticks = whole as u32;
+        self.ticks
+    }
+
+    /// Publish after the pass, from the wall time since the previous publication.
+    /// The first update has no earlier mark and uses the nominal period.
+    fn publish_after_pass(&mut self, now: std::time::Instant, nominal_secs: f32) {
+        let elapsed = self.last_publish.map_or(f64::from(nominal_secs), |last| {
+            now.saturating_duration_since(last).as_secs_f64()
+        });
+        self.last_publish = Some(now);
+        self.publish(elapsed);
+    }
+}
+
 /// The message frame that is up and the ticks left on its current segment.
 struct SegmentClock {
     frame: ffxi_event::DialogFrame,
@@ -310,6 +343,8 @@ pub struct DialogSession {
     /// step after the last one. `None` while no frame is up, and after the
     /// event ends.
     segment_clock: Option<SegmentClock>,
+    /// The integer delivery clock for 0xB2 mode 0 and the readiness for mode 1.
+    delivery: DeliveryFeed,
     /// The 0xB4 case 5 auto-confirm flag. While set, each update confirms the
     /// message frame that is up, through the same gate as a player confirm.
     /// Cleared when the event ends.
@@ -375,6 +410,7 @@ impl DialogSession {
             frame_was_up: false,
             text_input_open: false,
             segment_clock: None,
+            delivery: DeliveryFeed::default(),
             auto_confirm: false,
             walk_pacer: Default::default(),
             skew: std::collections::HashMap::new(),
@@ -856,9 +892,29 @@ impl DialogSession {
         Advance::Frame(Box::new(dialog))
     }
 
-    /// One update. A timed segment loses the whole sixtieths of the frame
-    /// time, at least one, and ends at zero or below.
+    /// Supply the delivery readiness the next event pass reads. The provider
+    /// calls this once per update, before the pass.
+    pub fn set_delivery_readiness(&mut self, readiness: ffxi_event::DeliveryReadiness) {
+        self.delivery.readiness = readiness;
+    }
+
+    /// One update: the event pass reads the delivery inputs published earlier,
+    /// then the integer delivery clock for the next pass is published from the
+    /// wall time this update took.
     fn tick(&mut self, dt_secs: f32) -> Advance {
+        if let Some(runner) = self.runner.as_mut() {
+            runner.set_delivery_readiness(self.delivery.readiness);
+            runner.set_delivery_clock(ffxi_event::DeliveryClockTicks(self.delivery.ticks));
+        }
+        let advance = self.tick_pass(dt_secs);
+        self.delivery
+            .publish_after_pass(std::time::Instant::now(), dt_secs);
+        advance
+    }
+
+    /// The event pass of one update. A timed segment loses the whole sixtieths
+    /// of the frame time, at least one, and ends at zero or below.
+    fn tick_pass(&mut self, dt_secs: f32) -> Advance {
         if let Some(advance) = self.auto_confirm_frame() {
             return advance;
         }
@@ -2323,10 +2379,20 @@ fn resolve_actor(lookup: ActorLookup, event_entity: u32) -> CutsceneActor {
     if lookup.is_local_player() {
         return CutsceneActor::LocalPlayer;
     }
+    // A member selector that reaches here missed the group roster or the entity table.
+    // It names no actor, so it must not fall back to the owner.
+    if lookup.is_member_selector() {
+        return CutsceneActor::Entity {
+            server_id: NO_ACTOR_SERVER_ID,
+        };
+    }
     CutsceneActor::Entity {
         server_id: lookup.server_id().unwrap_or(event_entity),
     }
 }
+
+/// Server id of the actor that a missed member selector names. No entity has it.
+const NO_ACTOR_SERVER_ID: u32 = 0;
 
 /// First block actor of the alias range. Ids from here up name the player or
 /// a party-style lookup, never a zone entity.
@@ -9695,6 +9761,26 @@ pub(crate) mod tests {
         }
     }
 
+    /// A member selector that missed the roster names no actor; it never becomes the owner.
+    #[test]
+    fn a_missed_member_selector_resolves_to_no_actor_not_the_owner() {
+        const OWNER: u32 = 0x0100_0001;
+        for selector in [0x7FFF_FFC1, 0x7FFF_FFD1, 0x7FFF_FFF1, 0x7FFF_FFF5] {
+            assert_eq!(
+                resolve_actor(ActorLookup(selector), OWNER),
+                CutsceneActor::Entity {
+                    server_id: NO_ACTOR_SERVER_ID
+                }
+            );
+        }
+        assert_eq!(
+            resolve_actor(ActorLookup(0x0100_0005), OWNER),
+            CutsceneActor::Entity {
+                server_id: 0x0100_0005
+            }
+        );
+    }
+
     /// 0x20 carries no actor: the flag write crosses the boundary as-is.
     /// research/XiEvents/OpCodes/0x0020.md
     #[test]
@@ -10129,6 +10215,45 @@ mod home_point_menu_tests {
         let (question, rows, _) = settings.last().unwrap();
         assert_eq!(question, "Which setting would you like?");
         assert_eq!(rows, &["Select by region.", "Select by expansion."]);
+    }
+}
+
+#[cfg(test)]
+mod delivery_feed_tests {
+    use super::*;
+
+    /// The clock is whole sixtieths with the remainder carried; zero is valid.
+    #[test]
+    fn publishes_whole_sixtieths_and_carries_the_fraction() {
+        let mut feed = DeliveryFeed::default();
+        assert_eq!(feed.publish(0.0), 0, "no time publishes zero, not one");
+        let published: Vec<u32> = (0..25).map(|_| feed.publish(0.034)).collect();
+        assert!(published.iter().all(|&ticks| ticks == 2 || ticks == 3));
+        assert_eq!(
+            published.iter().sum::<u32>(),
+            51,
+            "25 frames of 2.04 carry to 51"
+        );
+    }
+
+    /// A long stall publishes every elapsed sixtieth; no 20-unit cap applies.
+    #[test]
+    fn a_stall_publishes_without_a_cap() {
+        let mut feed = DeliveryFeed::default();
+        assert_eq!(feed.publish(0.8), 48);
+    }
+
+    /// The first publication uses the nominal period; later ones measure wall time.
+    #[test]
+    fn measured_wall_time_drives_later_publications() {
+        let mut feed = DeliveryFeed::default();
+        let start = std::time::Instant::now();
+        feed.publish_after_pass(start, 0.5);
+        assert_eq!(feed.ticks, 30);
+        feed.publish_after_pass(start + std::time::Duration::from_millis(100), 0.5);
+        assert_eq!(feed.ticks, 6);
+        feed.publish_after_pass(start + std::time::Duration::from_millis(100), 0.5);
+        assert_eq!(feed.ticks, 0, "no wall time passed");
     }
 }
 

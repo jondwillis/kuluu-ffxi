@@ -153,11 +153,6 @@ pub enum PendingTag {
         dir: u8,
         end_para: u32,
     },
-    /// `CTkDelivery_RequestEnterDeliveryMode`: the 0x04D PBX open request the
-    /// 0xB2 case 1 sends, acked by the 0x04B DELI_OPEN/POST_OPEN result
-    /// (research/XiEvents/OpCodes/0x00B2.md;
-    /// vendor/server/src/map/packets/c2s/0x04d_pbx.cpp).
-    DeliveryOpen,
     // vendor/server/src/map/packets/s2c/0x0bf_registration.h GP_SERV_COMMAND_REGISTRATION.
     Registration {
         end_para: u32,
@@ -1030,7 +1025,7 @@ pub struct EventVm {
     /// Kuluu's bounded-read policy.
     /// `Cell` because reads happen through `&self` accessors.
     oob_reads: std::cell::Cell<u32>,
-    /// Wait liveness and legacy host delays; canonical scene records own WAIT/SLEEP time.
+    /// Wait liveness; canonical scene records own WAIT/SLEEP and 0xB2 mode 0 time.
     wait: Option<Wait>,
     initial_tag: u8,
     /// The startup clock sample shared by all participants before ordinary dispatch.
@@ -1146,6 +1141,10 @@ pub struct EventVm {
 
 struct EventSignals {
     completion: EventCompletion,
+    /// The integer delivery clock one update published; every task reads the same value.
+    delivery_clock: DeliveryClockTicks,
+    /// The delivery-service readiness one update published.
+    delivery_readiness: DeliveryReadiness,
     message_open: u8,
     send_tag_pending: bool,
     forecast: ForecastResource,
@@ -1214,6 +1213,8 @@ impl Default for EventSignals {
     fn default() -> Self {
         Self {
             completion: EventCompletion::default(),
+            delivery_clock: DeliveryClockTicks::default(),
+            delivery_readiness: DeliveryReadiness::default(),
             message_open: 0,
             send_tag_pending: false,
             forecast: ForecastResource::default(),
@@ -1250,10 +1251,26 @@ enum ForecastResource {
     Unavailable,
 }
 
+/// Whole sixtieths of a second the host published for the last update, with its
+/// fractional carry already folded in. Zero is a valid value; it is never floored or capped.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct DeliveryClockTicks(pub u32);
+
+/// What the delivery service answers a 0xB2 mode 1 poll.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum DeliveryReadiness {
+    /// No delivery service exists; the poll holds.
+    #[default]
+    ServiceAbsent,
+    /// The service exists but is busy or its other facts block; the poll holds.
+    NotReady,
+    /// The poll releases.
+    Ready,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Wait {
     remaining_units: f32,
-    host_advance: Option<usize>,
 }
 
 /// A running action the host told the VM about, so the WAIT* family can hold
@@ -1788,6 +1805,7 @@ impl EventVm {
         if let Some(scene) = &self.scene {
             cues.into_iter()
                 .map(|cue| cue.resolve_event_actor(ActorLookup(scene.actor)))
+                .map(|cue| cue.map_actors(|target| self.resolve_member_lookup(target)))
                 .collect()
         } else {
             cues
@@ -2359,7 +2377,6 @@ impl EventVm {
         } else {
             self.wait = Some(Wait {
                 remaining_units: remaining,
-                host_advance: None,
             });
         }
         StepResult::Waiting
@@ -2375,13 +2392,47 @@ impl EventVm {
         signals.music_track = Some(track);
     }
 
-    /// Preserve legacy host-delay callers until their record-clock contracts are qualified.
-    fn arm_host_wait(&mut self, units: f32, advance: usize) -> StepResult {
-        self.wait = Some(Wait {
-            remaining_units: units,
-            host_advance: Some(advance),
-        });
+    /// 0xB2 mode 0: the record timer shared with WAIT/SLEEP counts down the integer
+    /// delivery clock. It reloads only while negative, releases below zero (exact
+    /// zero holds) and yields on every execution. No `wait` is armed, so the host
+    /// liveness check sees a plain yield rather than a stalled timed wait.
+    fn step_delivery_timer(&mut self) -> StepResult {
+        let mut remaining = self.task_wait_remaining();
+        if remaining < 0.0 {
+            remaining = self.getworkofs(1, 0) as f32;
+        }
+        let ticks = self.event_signals.lock().unwrap().delivery_clock.0;
+        remaining -= ticks as f32;
+        self.set_task_wait_remaining(remaining);
+        self.update_yielded = true;
+        self.wait = None;
+        if remaining < 0.0 {
+            self.exec_pointer += 4;
+        }
         StepResult::Waiting
+    }
+
+    /// 0xB2 mode 1: poll the delivery service readiness. Only `Ready` advances;
+    /// the opcode never opens a delivery box and always yields.
+    fn step_delivery_poll(&mut self) -> StepResult {
+        let readiness = self.event_signals.lock().unwrap().delivery_readiness;
+        self.update_yielded = true;
+        if readiness == DeliveryReadiness::Ready {
+            self.exec_pointer += 2;
+        }
+        StepResult::Waiting
+    }
+
+    /// Publish the integer delivery clock every 0xB2 mode 0 execution reads.
+    /// The host sets it once per update, after the event pass.
+    pub fn set_delivery_clock(&mut self, ticks: DeliveryClockTicks) {
+        self.event_signals.lock().unwrap().delivery_clock = ticks;
+    }
+
+    /// Publish the delivery-service readiness every 0xB2 mode 1 execution reads.
+    /// The host sets it once per update, before the event pass.
+    pub fn set_delivery_readiness(&mut self, readiness: DeliveryReadiness) {
+        self.event_signals.lock().unwrap().delivery_readiness = readiness;
     }
 
     /// Move each 0x73 cast whose start delay has run out into `cues`, in issue order.
@@ -2423,19 +2474,6 @@ impl EventVm {
             hold.remaining_units -= hold_dt;
         }
         self.move_holds.retain(|h| h.remaining_units > 0.0);
-        if selected {
-            if let Some(wait) = self
-                .wait
-                .as_mut()
-                .filter(|wait| wait.host_advance.is_some())
-            {
-                wait.remaining_units -= hold_dt;
-                if wait.remaining_units < 0.0 {
-                    self.exec_pointer += wait.host_advance.unwrap();
-                    self.wait = None;
-                }
-            }
-        }
         if self.scene.is_none() {
             self.step_elapsed = Some(self.step_elapsed.unwrap_or_default() + dt_secs);
         } else {
@@ -2862,13 +2900,6 @@ impl EventVm {
         {
             return StepResult::Waiting;
         }
-        if self
-            .wait
-            .as_ref()
-            .is_some_and(|wait| wait.host_advance.is_some())
-        {
-            return StepResult::Waiting;
-        }
         self.resume_scene();
         let mut budget = OPCODE_BUDGET_PER_STEP;
         loop {
@@ -3151,24 +3182,14 @@ impl EventVm {
                     }
                     _ => self.exec_pointer += 2,
                 },
-                // 0xB2: mode 0 counts down WaitTime — the u16 at +1, which
-                // spans the mode byte and the first operand byte, so authors
-                // steer it to work_zone[0] with a 0x10 first byte — by frame
-                // delay and steps +4 on expiry. Mode 1 requests delivery mode:
-                // it arms the 0x04D PBX open request and holds until the 0x04B
-                // DELI_OPEN/POST_OPEN ack, then +2. Retail spins on any other
-                // mode byte, so authored data cannot hold one
-                // (research/XiEvents/OpCodes/0x00B2.md).
+                // 0xB2: mode 0 counts the shared record timer down by the integer
+                // delivery clock; mode 1 polls the delivery service. Other modes
+                // keep the PC and the yield flag, so the per-step budget ends them
+                // (docs/event-delivery-clock-readiness-providers-20261220.md).
                 OP_B2_DELIVERY => match self.byte_at(1) {
-                    0 => return self.arm_host_wait(self.getworkofs(1, 0) as f32, 4),
-                    1 => {
-                        if self.pending_ack.is_none() {
-                            self.arm_pending_tag(PendingTag::DeliveryOpen);
-                        }
-                        let tag = self.pending_ack.clone().expect("armed above");
-                        return StepResult::AwaitServerAck(tag);
-                    }
-                    _ => self.exec_pointer += 2,
+                    0 => return self.step_delivery_timer(),
+                    1 => return self.step_delivery_poll(),
+                    _ => {}
                 },
                 OP_RECIPE => return self.step_recipe(),
                 OP_FRIENDPASS_87 | OP_FRIENDPASS_88 => return self.step_world_pass(op),
@@ -8203,24 +8224,6 @@ mod tests {
         assert_eq!(updates_to_finish(long), 76 + 1, "a whole 2 units per frame");
     }
 
-    /// 0xB2 mode 0 stays on wall-time sixtieths: a 34 ms frame takes 2.04
-    /// units, so 100 units end on the 50th tick, carrying the fraction.
-    #[test]
-    fn b2_mode0_counts_wall_time_sixtieths_at_the_34_ms_frame() {
-        let mut data = vec![OP_GET_STORE, DST[0], DST[1], SRC[0], SRC[1]];
-        data.extend_from_slice(&[OP_B2_DELIVERY, 0x00, 0x10, 0x00, OP_END]);
-        let mut e = vm(data, vec![0, 100]);
-        assert_eq!(e.step(), StepResult::Waiting);
-        for _ in 0..48 {
-            e.tick(0.034);
-            assert_eq!(e.step(), StepResult::Waiting);
-        }
-        e.tick(0.034);
-        assert_eq!(e.step(), StepResult::Waiting, "49 ticks spend 99.96 units");
-        e.tick(0.034);
-        assert_eq!(e.step(), StepResult::Done, "50 ticks spend 102 units");
-    }
-
     /// Guard for the emitter/matcher contract: 0x45's tag operand is four raw
     /// ASCII bytes in file order, and the fade pair the host matches on is
     /// exactly what the VM emits from that bytecode.
@@ -10412,44 +10415,125 @@ mod tests {
         assert_eq!(e.work_zone(0), 0, "no answer means the zero MapNum");
     }
 
-    /// 0xB2 mode 0 counts down WaitTime by frame delay and steps its 4-byte
-    /// width on expiry. Retail reads WaitTime as the u16 at +1, which spans
-    /// the mode byte and the first operand byte, so the authored events steer
-    /// that read to work_zone[0] with a 0x10 first byte; the program seeds
-    /// work_zone[0] from refs[1] (60 units = one second)
-    /// (research/XiEvents/OpCodes/0x00B2.md).
-    #[test]
-    fn b2_mode0_waits_then_advances() {
+    /// A program that seeds work_zone[0] from refs[1], then runs 0xB2 mode 0.
+    /// The mode byte and first operand byte form the u16 operand, so the
+    /// authored 0x10 steers it to work_zone[0].
+    fn b2_timer_vm(operand: u32) -> EventVm {
         let mut data = vec![OP_GET_STORE, DST[0], DST[1], SRC[0], SRC[1]];
         data.extend_from_slice(&[OP_B2_DELIVERY, 0x00, 0x10, 0x00, OP_END]);
-        let mut e = vm(data, vec![0, 60]);
-        assert_eq!(e.step(), StepResult::Waiting);
-        e.tick(0.5);
-        assert_eq!(e.step(), StepResult::Waiting, "halfway through the wait");
-        e.tick(0.51);
-        assert_eq!(e.step(), StepResult::Done);
-        assert_eq!(e.exec_pointer(), 9, "mode 0 advances its 4-byte width");
+        vm(data, vec![0, operand])
     }
 
-    /// 0xB2 mode 1 arms the 0x04D PBX open request and holds until the server
-    /// acks it, then steps its 2-byte width
-    /// (research/XiEvents/OpCodes/0x00B2.md).
+    fn step_with_clock(e: &mut EventVm, ticks: u32) -> StepResult {
+        e.set_delivery_clock(DeliveryClockTicks(ticks));
+        e.step()
+    }
+
+    /// Mode 0 loads the operand while the record timer is negative, subtracts
+    /// the integer clock, holds at exact zero and releases below it. Every
+    /// execution yields, including the releasing one.
     #[test]
-    fn b2_mode1_holds_until_the_delivery_ack() {
-        let data = vec![OP_B2_DELIVERY, 0x01, OP_END];
-        let mut e = vm(data, vec![]);
-        assert_eq!(
-            e.step(),
-            StepResult::AwaitServerAck(PendingTag::DeliveryOpen)
+    fn b2_mode0_loads_subtracts_and_releases_below_zero() {
+        let mut e = b2_timer_vm(10);
+        assert_eq!(step_with_clock(&mut e, 4), StepResult::Waiting);
+        assert_eq!(e.task_wait_remaining(), 6.0, "loaded 10, spent 4");
+        assert!(e.update_yielded);
+        assert_eq!(e.exec_pointer(), 5, "held on the opcode");
+        assert_eq!(step_with_clock(&mut e, 6), StepResult::Waiting);
+        assert_eq!(e.task_wait_remaining(), 0.0);
+        assert_eq!(e.exec_pointer(), 5, "exact zero keeps waiting");
+        assert_eq!(step_with_clock(&mut e, 1), StepResult::Waiting);
+        assert!(e.update_yielded, "the release also yields");
+        assert_eq!(e.exec_pointer(), 9, "mode 0 advances its 4-byte width");
+        assert!(
+            e.task_wait_remaining() < 0.0,
+            "a release leaves a negative timer"
         );
-        assert_eq!(
-            e.step(),
-            StepResult::AwaitServerAck(PendingTag::DeliveryOpen),
-            "a second step must not resend"
-        );
-        e.ack_server();
         assert_eq!(e.step(), StepResult::Done);
+    }
+
+    /// An integer clock of zero spends nothing and never advances; no floor of one applies.
+    #[test]
+    fn b2_mode0_clock_zero_spends_nothing() {
+        let mut e = b2_timer_vm(2);
+        for _ in 0..5 {
+            assert_eq!(step_with_clock(&mut e, 0), StepResult::Waiting);
+            assert_eq!(e.task_wait_remaining(), 2.0);
+            assert_eq!(e.exec_pointer(), 5);
+        }
+        assert_eq!(step_with_clock(&mut e, 3), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 9, "a clock above the timer releases");
+    }
+
+    /// A zero operand holds on its first execution (0 - 0 is not below zero)
+    /// and no 20-unit cap limits a large clock.
+    #[test]
+    fn b2_mode0_zero_operand_holds_and_large_clock_is_uncapped() {
+        let mut e = b2_timer_vm(0);
+        assert_eq!(step_with_clock(&mut e, 0), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 5, "exactly zero holds");
+        let mut e = b2_timer_vm(1000);
+        assert_eq!(step_with_clock(&mut e, 999), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 5);
+        assert_eq!(step_with_clock(&mut e, 2), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 9);
+    }
+
+    /// The timer is the storage WAIT/SLEEP use: an active timer is not reloaded
+    /// from the operand, whatever the operand now says.
+    #[test]
+    fn b2_mode0_shares_the_wait_timer_and_never_reloads_while_active() {
+        let mut e = b2_timer_vm(100);
+        e.set_task_wait_remaining(7.0);
+        assert_eq!(step_with_clock(&mut e, 3), StepResult::Waiting);
+        assert_eq!(
+            e.task_wait_remaining(),
+            4.0,
+            "WAIT's timer, not the 100 operand"
+        );
+        assert_eq!(e.exec_pointer(), 5);
+    }
+
+    /// Mode 0 arms no timed-wait state, so the host liveness check sees a yield
+    /// and no five-second stall applies to a held record.
+    #[test]
+    fn b2_mode0_hold_is_a_yield_not_a_timed_wait() {
+        let mut e = b2_timer_vm(50);
+        assert_eq!(step_with_clock(&mut e, 0), StepResult::Waiting);
+        assert_eq!(e.park(), Park::Yield);
+    }
+
+    /// Mode 1 holds with the service absent or not ready and advances 2 when
+    /// ready. It yields every time and sends no request.
+    #[test]
+    fn b2_mode1_follows_the_delivery_readiness() {
+        let mut e = vm(vec![OP_B2_DELIVERY, 0x01, OP_END], vec![]);
+        for readiness in [
+            DeliveryReadiness::ServiceAbsent,
+            DeliveryReadiness::NotReady,
+        ] {
+            e.set_delivery_readiness(readiness);
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert!(e.update_yielded);
+            assert_eq!(e.exec_pointer(), 0, "{readiness:?} holds");
+            assert_eq!(e.pending_tag(), None, "no delivery open request");
+        }
+        e.set_delivery_readiness(DeliveryReadiness::Ready);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert!(e.update_yielded, "the release yields");
         assert_eq!(e.exec_pointer(), 2, "mode 1 advances its 2-byte width");
+        assert_eq!(e.pending_tag(), None);
+        assert_eq!(e.step(), StepResult::Done);
+    }
+
+    /// An unknown mode neither advances nor yields; the per-step budget ends it.
+    #[test]
+    fn b2_unknown_modes_hold_without_a_yield() {
+        let mut e = vm(vec![OP_B2_DELIVERY, 0x02, OP_END], vec![]);
+        e.set_delivery_readiness(DeliveryReadiness::Ready);
+        let _ = e.step();
+        assert_eq!(e.exec_pointer(), 0, "the PC never moves");
+        assert!(!e.update_yielded, "the yield flag stays unset");
     }
 
     /// The position-tag pair: case 0 scales its work-slot raw values into the

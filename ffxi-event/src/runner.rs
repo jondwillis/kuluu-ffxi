@@ -606,6 +606,18 @@ impl DialogRunner {
         self.vm.progress_stamp()
     }
 
+    /// Publish the integer delivery clock for the next event pass; see
+    /// [`EventVm::set_delivery_clock`].
+    pub fn set_delivery_clock(&mut self, ticks: crate::vm::DeliveryClockTicks) {
+        self.vm.set_delivery_clock(ticks);
+    }
+
+    /// Publish the delivery readiness for the next event pass; see
+    /// [`EventVm::set_delivery_readiness`].
+    pub fn set_delivery_readiness(&mut self, readiness: crate::vm::DeliveryReadiness) {
+        self.vm.set_delivery_readiness(readiness);
+    }
+
     /// Why the VM is not advancing right now, for the host's liveness check;
     /// see [`EventVm::park`].
     pub fn park(&self) -> crate::vm::Park {

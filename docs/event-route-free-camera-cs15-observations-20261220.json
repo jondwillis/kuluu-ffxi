@@ -10,7 +10,7 @@
     "collision": "Static MZB collision triangles dumped with the existing ffxi-dat example collision-triangles for zones 31, 34 and 6 (read-only, not kept in Git)",
     "coordinates": "Native zone coordinates (x, y down, z north). Kuluu Bevy space is (x, -y, -z)."
   },
-  "summary": "Without a DEFCAMERA (0x46) case 1 lock, the reference player free camera keeps running during an event. A route stage only overrides its eye and look-at at the start of each frame. The free camera then eases the look-at toward the player, holds the eye in its distance band, and clips the eye against the active map collision. When the route ends nothing overrides the camera, and the free camera continues from where it is. Zone 31 event 15 has no 0x46, so its routes after MAPLOAD 34 are clipped by the scene map (file 134 = zone 34) collision, and the camera ends behind a wall south of the hall or 100 yalms north of the player. Both views look at an area with no scene geometry and draw white.",
+  "summary": "Without a DEFCAMERA (0x46) case 1 lock, the reference player free camera keeps running during an event. While a route is pending (flags +0x88..+0x8A set) the drawn view is the route eye +0x8C looking at the route target +0x98, with no ease or clip (drawn_view, implement-3471-w71). Under it the free camera (+0x44/+0x50) starts each frame from the route frame, eases the look-at toward the player, holds the eye in its distance band and clips it against the active map collision. That free state is not drawn while the route is pending. When the route ends nothing overrides the camera, and the free camera is drawn from where it is: behind a wall south of the hall or 100 yalms north of the player in zone 31 event 15, which draws white or black. Correction: the earlier summary read +0x44 as the drawn eye during routes; the w71 view matrix reads show it is not.",
   "camera_object": {
     "object": "[[0x10457AAC]+0x50] (getter 0x10015250)",
     "fields": {
@@ -25,7 +25,7 @@
   "per_frame_contract": [
     "Route task apply (0x1003C970 locked, 0x1003CC80 straight): while its route is valid it writes the route eye to +0x8C, the target to +0x98, the roll to +0xA4 and sets the three pending flags. The focal goes through 0x10015290. Without a valid route it writes the default chase frame from 0x10021280 instead.",
     "Override copy (0x10021900 from 0x10015510): if a pending flag is set, copy the value into the final eye, look-at or roll and clear the flag. A flag that no task sets again leaves the final camera alone.",
-    "Player camera (0x100A5E10 -> 0x1001EE60, each frame while [0x10352220] is 1 and the player actor passes its kind checks): starts from the final eye and look-at, eases the look-at toward the player anchor, holds the eye in the distance band, clips it against collision ([0x106330DC], ray 0x10182B80) and rebuilds the view. The rendered view is this result; the w26 frames show white where the raw route would draw the hall.",
+    "Player camera (0x100A5E10 -> 0x1001EE60, each frame while [0x10352220] is 1 and the player actor passes its kind checks): starts from the final eye and look-at, eases the look-at toward the player anchor, holds the eye in the distance band and clips it against collision ([0x106330DC], ray 0x10182B80). The result is drawn only while no route is pending. While a route is pending the drawn view is the route eye and target (drawn_view). Correction: the earlier reading that the w26 frames showed this clipped result was wrong; it came from +0x44, not the view matrix.",
     "DEFCAMERA 0x46 (dispatch table 0x100BC960 entry 0x46 -> 0x100B6440): case 1 clears [0x10352220], so the player camera does nothing and a route plays exactly (cs 205). Cases 0 and 3 set it again and re-seat the chase. Event 15 of zone 31 has no 0x46, so the flag stays 1."
   ],
   "free_camera_rates": {
@@ -89,8 +89,23 @@
     "source": "implement-3471-w37 reference read 2026-12-20 (pin 4cb22de, baseline --timing, Shadecheck, zone 31 !cs 15; 10 Hz camera samples paired with 2 fps frames; trial data build/implement-3471-w37/ref640, not in Git)",
     "free_camera_flag": "[0x10352220] read 1 in all 1687 samples through MAPLOAD 540 and scene 640; no 0x46 case 1 ran.",
     "player": "The player stayed at native (12.527,-0.348,-539.602) through scene 640.",
-    "route_active": "Route eye (0,-36,-91..-113), target (0,-37,-119); final eye (2.0,-32.6,-165) drifting to (2.1,-33.6,-181), look-at (5.5,-20.2,-289) to (5.5,-21.2,-303.2): steady, 68 to 73 yalms behind the route eye. This is the free step of one baseline frame (2 ticks): look-at anchor + 0.5625*(target - anchor), eye excess over 100 quartered.",
-    "frames": "The close-ups of Nag'molada and the three robed figures are drawn from that pulled eye (frames at eye (2.1,-32.6,-164.9) and (2.0,-33.6,-180.9)). When the route flag clears, the eye goes to the 100-yalm chase (9.3..9.6,-13.3,-440.4), which draws black in scene 640.",
+    "route_active": "Route eye (0,-36,-91..-113), target (0,-37,-119); free eye +0x44 (2.0,-32.6,-165) drifting to (2.1,-33.6,-181), look-at (5.5,-20.2,-289) to (5.5,-21.2,-303.2): steady, 68 to 73 yalms behind the route eye. +0x44 is the free step of one baseline frame (2 ticks): look-at anchor + 0.5625*(target - anchor), eye excess over 100 quartered.",
+    "frames": "Correction (drawn_view, implement-3471-w71): the close-ups of Nag'molada and the robed figures are drawn from the route eye, not from the pulled +0x44 eye; the earlier pairing of frames with +0x44 samples was a time match, not a view-matrix read. When the route flag clears, the drawn eye goes to the 100-yalm chase (9.3..9.6,-13.3,-440.4), which draws black in scene 640.",
     "rate": "The route eye changed in 62 of 63 consecutive 10 Hz samples; the eye showed no frame-to-frame jumps during the scene load."
-  }
+  },
+  "drawn_view": {
+    "source": "implement-3471-w71 2026-12-20, paired zone 31 !cs 15, debug Kuluu main 4fa7209ce against the reference (pin 4cb22de, baseline). Data .claude/worktrees/implement-3471-w71/build/implement-3471-w71/run1 (refsamp.jsonl 2 Hz, frames 4 fps) and scan3/scan.jsonl (1 Hz, 60+ samples); not in Git. Recorded on kuluu-next-f6s0.18.100.",
+    "read": "Rendered view matrix [0x1047CD64]+0x10 (row-vector D3D). In normal play its eye equals camera +0x44 and its column 2 equals -(look-eye)/|look-eye|, which checks the reading.",
+    "rule": "Whenever route flags +0x88/+0x89/+0x8A are 1, the view eye equals the route eye +0x8C within 0.1 yalm and the view direction equals normalize(+0x98 - +0x8C) with dot 1.0000. Camera +0x60 always holds the drawn eye. +0x44/+0x50 agree with the drawn view only when no route is pending.",
+    "samples": [
+      "'What has become of Bahamut?' (scene 640): drawn eye (0.1,-36.5,-110.7), direction (0.001,-0.058,-0.998); +0x44 (2.07,-33.61,-180.4), +0x50 (5.5,-21.2,-303.2), 69 yalms behind. The drawn view shows the two flankers 5.6 yalms ahead and Nag'molada between them (run1/frames/ref/f000446.jpg).",
+      "Scene 134 hall ('We are alive!' +9..+50 s): route eye (-20,-1..-11,-286..-313); +0x44 (-6..-11,-360..-395), 70 to 80 yalms further back. With white fog 0..104 the drawn hall has median luma 114-160; the +0x44 view would be full fog.",
+      "Snow shot near 'We are alive!': route eye (-64..-80,-134..-145,-3..-16); +0x44 (-52..-60,-113..-115,-112..-114)."
+    ],
+    "kuluu": "kuluu-render-effects cutscene_camera.rs hands a pending route frame to the free camera as FreeCameraSeed::Route; resolve_camera draws it as is and runs its free step under it. A MAPLOAD seat (FreeCameraSeed::Seat) only re-seats the free step. kuluu-next-f6s0.18.107."
+  },
+  "void_line_samples_note": "The 'reference' eyes and look-ats in void_line_samples are +0x44/+0x50 readings. During a pending route (the 'Paradise', 'But now' and 'Goodbye' lines) the drawn view is the route eye toward the route target, per drawn_view. Only the gap after 'But now' (no route) is drawn from +0x44.",
+  "corrections": [
+    "2026-12-20 implement-3471-w74 (kuluu-next-f6s0.18.107): summary, per_frame_contract[2] and scene_640.frames corrected after the implement-3471-w71 view matrix reads (drawn_view). The +0x44 readings stand as free camera state."
+  ]
 }
