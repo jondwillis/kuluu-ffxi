@@ -1,0 +1,25 @@
+{
+ "bead": "kuluu-next-w7r7.42",
+ "actor": "implement-e757-w87",
+ "date": "2026-12-20",
+ "scenario": "synmob model 314 (bit surveyor) in Cirdas Caverns 270, melee, Kuluu-only against the recorded reference half",
+ "reference_half": "docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json (mt_ref.json, mob 17885199)",
+ "rule": "The model's swing routine (atf0, same as ati0) has three Motion stages: atf? at routine frame 0 (dur 16), ats? at 16 (dur 22), atb? at 38 (dur 24), plus AnimationLock dur 50. The reference plays each once, fitted to its stage duration; Kuluu now chains all Motion stages of a basic-attack routine at their stage frames (60 per second) at the fitted rate.",
+ "reference_offsets_s": {
+  "atf0_start": 0.0,
+  "ats0_start": 0.207,
+  "atb0_start": 0.548,
+  "btl0_return": 1.025,
+  "round_period": 4.0
+ },
+ "kuluu_offsets_s": {
+  "atf0_start": 0.0,
+  "ats0_start": 0.24,
+  "atb0_start": 0.61,
+  "btl0_return": 1.02,
+  "round_period": 4.0
+ },
+ "before": "atf0 only, looped 3 to 4 times per round (0.87 to 0.9 s)",
+ "note": "The Kuluu trace repeats a start event for the outgoing clip on each handoff (atf0 at the ats0 start); the reference trace shows none. No clip loops.",
+ "build": "kuluu-next worktree implement-e757-w87 target/debug/kuluu, baseline profile, 30 FPS --timing"
+}

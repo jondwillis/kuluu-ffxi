@@ -79,6 +79,7 @@ pub(super) fn dispatch_death_transitions(
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     mut q_active: Query<&mut ActiveSchedulers>,
+    q_redirected: Query<(), With<kuluu_render_actors::look_resolver::RedirectedModel>>,
     mut cache: ResMut<super::ActionDatCache>,
     global: Option<Res<GlobalEffectDir>>,
     mut transitions: Local<DeathTransitions>,
@@ -180,6 +181,11 @@ pub(super) fn dispatch_death_transitions(
         }
         // Retain the request while loading; an available model without `dead` uses its existing pose fallback.
         life.pending = false;
+        // A redirected model reloads at the death update, so its new actor is dead from birth
+        // and starts no `dead` routine.
+        if q_redirected.contains(entity) {
+            continue;
+        }
         if combat_log_enabled() {
             tracing::debug!(target: "combat", "COMBAT_DEAD target={} snapshot={:?}", world.id, dead);
         }
@@ -632,6 +638,28 @@ mod tests {
                 step(&mut app, STEP_SECS);
             }
             assert!(voices_heard(&app).is_empty(), "despawn={despawn}");
+        }
+    }
+
+    /// A model with a 0x98 redirect reloads at the death update, so the new actor is dead from
+    /// birth and no `dead` routine starts on it.
+    #[test]
+    fn a_redirected_model_starts_no_dead_routine_at_death() {
+        for redirected in [false, true] {
+            let (mut app, wire) = self_death_app();
+            if redirected {
+                app.world_mut()
+                    .entity_mut(wire)
+                    .insert(kuluu_render_actors::look_resolver::RedirectedModel);
+            }
+            publish_ko(&mut app, true);
+            step(&mut app, 0.0);
+            let started = app
+                .world()
+                .get::<super::super::ActiveSchedulers>(wire)
+                .and_then(|s| s.remaining_frames_named(b"dead"))
+                .is_some();
+            assert_eq!(started, !redirected, "redirected={redirected}");
         }
     }
 }
