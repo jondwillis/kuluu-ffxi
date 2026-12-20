@@ -10,10 +10,12 @@ use bevy::reflect::TypePath;
 use ffxi_audio::{decode_file, find_audio, AudioKind, DecodedAudio};
 use kuluu_snapshot::ViewerEvent;
 
+mod bgm_switch;
 pub mod footstep;
 pub mod se_mixer;
 pub mod weapon_draw;
 pub mod zone_ambience;
+pub use bgm_switch::*;
 
 pub use kuluu_render_core::audio_state::{
     AudioMuteState, SfxEvent, SystemSfxTable, ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT,
@@ -383,6 +385,8 @@ pub fn derive_bgm_playback_state(
     clock: Res<kuluu_render_core::vana_time::VanaClock>,
     time: Res<Time>,
     mut dead_since: Local<Option<f32>>,
+    mut settle: Local<BattleSettle>,
+    mut last_zone: Local<u64>,
     mut state: ResMut<BgmPlaybackState>,
     mut last_engage_log: Local<Option<(bool, u32, u8, bool, bool, bool)>>,
 ) {
@@ -397,7 +401,11 @@ pub fn derive_bgm_playback_state(
     );
     let engaged = self_engaged(snap);
     let party_claim_near = party_claim_in_music_range(snap);
-    let battle = engaged || party_claim_near;
+    if *last_zone != snap.zone_generation {
+        *last_zone = snap.zone_generation;
+        settle.reset();
+    }
+    let battle = settle.step(engaged || party_claim_near, time.elapsed_secs());
     let in_party = snap.party.len() > 1;
 
     // snapshot.myroom is atomic with the MH 0x00A zone-in; the party-attr
@@ -529,11 +537,14 @@ pub fn apply_bgm_system(
     mut slots: ResMut<BgmSlots>,
     state: Res<BgmPlaybackState>,
     mute: Res<AudioMuteState>,
+    time: Res<Time>,
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     mut pcm_assets: ResMut<Assets<PcmAudio>>,
     mut toasts: MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
     mut warned: Local<bool>,
+    mut pending: Local<Option<PendingBgm>>,
+    mut fade_clear_at: Local<f32>,
 ) {
     let Some(install) = slots.install_root.clone() else {
         if !*warned {
@@ -547,36 +558,45 @@ pub fn apply_bgm_system(
         return;
     };
 
+    let now = time.elapsed_secs();
     let resolved = if mute.bgm {
         None
     } else {
         resolve_audible_slot(&slots, &state)
     };
 
-    if !bgm_swap_needed(slots.active, resolved) {
-        slots.active = resolved;
-        return;
-    }
+    if bgm_swap_needed(slots.active, resolved) {
+        info!(
+            target: "audio::bgm",
+            "transition: {:?} → {:?} | slots={:?} state={:?}",
+            slots.active, resolved, slots.tracks, *state
+        );
 
-    info!(
-        target: "audio::bgm",
-        "transition: {:?} → {:?} | slots={:?} state={:?}",
-        slots.active, resolved, slots.tracks, *state
-    );
-
-    if let Some(e) = slots.active_entity.take() {
-        if let Ok(mut ent) = commands.get_entity(e) {
-            ent.insert(AudioFade::fade_out(BGM_FADE_SECS));
+        if let Some(e) = slots.active_entity.take() {
+            if let Ok(mut ent) = commands.get_entity(e) {
+                ent.insert(AudioFade::db_fade_out(BGM_SWITCH_FADE_OUT_SECS));
+            }
+            *fade_clear_at = now + BGM_SWITCH_FADE_OUT_SECS + BGM_SWITCH_GAP_SECS;
         }
+        let ramp_in = is_return_to_field(slots.active, resolved);
+        slots.active = resolved;
+        slots.bgm_loop_counter = None;
+        slots.bgm_loops_reported = 0;
+        *pending = resolved.map(|(slot, track_id)| PendingBgm {
+            start_at: bgm_start_time(now, *fade_clear_at),
+            slot,
+            track_id,
+            ramp_in,
+        });
+    } else {
+        slots.active = resolved;
     }
-    slots.active = resolved;
 
-    slots.bgm_loop_counter = None;
-    slots.bgm_loops_reported = 0;
-
-    let Some((slot, track_id)) = resolved else {
+    let Some(due) = pending.filter(|p| now >= p.start_at) else {
         return;
     };
+    *pending = None;
+    let (slot, track_id) = (due.slot, due.track_id);
     let Some(path) = find_audio(&install, AudioKind::Bgm, track_id as u32) else {
         warn!(
             "audio: bgm {track_id} not found under {}",
@@ -610,10 +630,18 @@ pub fn apply_bgm_system(
         .spawn((
             InGameEntity,
             AudioPlayer(handle),
-            PlaybackSettings::ONCE.with_volume(bevy::audio::Volume::Linear(0.0)),
-            AudioFade::fade_in(BGM_FADE_SECS),
+            PlaybackSettings::ONCE.with_volume(bevy::audio::Volume::Linear(if due.ramp_in {
+                0.0
+            } else {
+                mute.bgm_gain()
+            })),
         ))
         .id();
+    if due.ramp_in {
+        commands
+            .entity(entity)
+            .insert(AudioFade::fade_in(BGM_RETURN_FADE_IN_SECS));
+    }
     slots.active_entity = Some(entity);
     info!(
         "audio: bgm {track_id} started ({} frames @ {:.0}Hz {}ch, loop_frame={:?})",
@@ -1125,9 +1153,17 @@ pub struct AudioFade {
     pub despawn_on_end: bool,
     /// The fade scales with the effects gain, not the music gain.
     pub effect: bool,
+    /// The fade-out falls linearly in decibels ([`db_linear_gain`]) instead of in amplitude.
+    pub db_linear: bool,
 }
 
 impl AudioFade {
+    fn db_fade_out(duration: f32) -> Self {
+        Self {
+            db_linear: true,
+            ..Self::fade_out(duration)
+        }
+    }
     fn fade_in(duration: f32) -> Self {
         Self {
             from: 0.0,
@@ -1136,6 +1172,7 @@ impl AudioFade {
             duration,
             despawn_on_end: false,
             effect: false,
+            db_linear: false,
         }
     }
     fn fade_out(duration: f32) -> Self {
@@ -1146,6 +1183,7 @@ impl AudioFade {
             duration,
             despawn_on_end: true,
             effect: false,
+            db_linear: false,
         }
     }
     fn on_effects(self) -> Self {
@@ -1173,7 +1211,12 @@ pub fn tick_audio_fades(
         } else {
             mute.bgm_gain()
         };
-        let vol = (fade.from + (fade.to - fade.from) * t) * gain;
+        let level = if fade.db_linear {
+            fade.from * db_linear_gain(t)
+        } else {
+            fade.from + (fade.to - fade.from) * t
+        };
+        let vol = level * gain;
         if let Some(mut s) = sink {
             s.set_volume(bevy::audio::Volume::Linear(vol));
         }
@@ -1782,6 +1825,14 @@ mod tests {
         app.world_mut()
             .resource_mut::<kuluu_render_core::snapshot::SceneState>()
             .snapshot = snapshot_with(mob_at(MATE_ID, 1.0), vec![mate(SELF_ID), mate(MATE_ID)]);
+        app.update();
+        assert!(
+            !app.world().resource::<BgmPlaybackState>().engaged_party,
+            "the crossing waits the reference selector lag"
+        );
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(BATTLE_ON_LAG_SECS));
         app.update();
 
         let state = *app.world().resource::<BgmPlaybackState>();
