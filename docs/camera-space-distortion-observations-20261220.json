@@ -1,7 +1,11 @@
 {
  "actor": "implement-3471-w21 (collected by implement-3471-w5, -w12, -w19, -w20)",
  "date": "2026-12-20",
- "beads": ["kuluu-next-f6s0.18.89", "kuluu-next-f6s0.18.94", "kuluu-next-f6s0.18.91"],
+ "beads": [
+  "kuluu-next-f6s0.18.89",
+  "kuluu-next-f6s0.18.94",
+  "kuluu-next-f6s0.18.91"
+ ],
  "identity": {
   "reference": "xi-on-anything pin 4cb22de, baseline profile, 1280x720",
   "game": "30261102_0",
@@ -24,10 +28,12 @@
   "alpha": "rises then falls over life (census colour alpha 0x02..0x47 on the 0x80 scale)",
   "draw_matrix": "the element matrix is (x, y, -z) of the census position times about 1.67 on all axes (depth 0.20), so the projected position is the same; +y is above the screen centre",
   "projection": "an element whose billboard word has 0x1, 0x4 and 0x8 and none of 0x1C0 draws with its own projection: P[5] = 350/192 = 1.8229, P[0] = 1.0814 (aspect from the camera), restored after the draw; the scene projection in the same frame has P[5] 2.0142",
-  "copy": "each element copies the screen bounding box of its 5 projected fan points (480..624 x 454..590 px) into a 256x256 target, then draws the fan blended SRCALPHA/INVSRCALPHA"
+  "copy": "each element copies the screen bounding box of its 5 projected fan points (480..624 x 454..590 px) into a 256x256 target, then draws the fan blended SRCALPHA/INVSRCALPHA",
+  "haze_shift": "the fan centre minus the copy-rect centre over 20 fans in dl_p7/dl_p8 averages (+68, -70) px at 1280x720, which is the 0.02 haze offset at the draw-matrix depth 0.20 (69, 66 px), not at the census depth 0.12 (115, 109 px). Per fan the shift falls from about 110 px at the left edge to 25 px at the right edge (and likewise in y), so the copy rect spreads about 7% wider than the fan centres; that 7% is not explained."
  },
  "uncertainty": [
-  "The 1.67 factor between census and draw matrix is observed, not derived. It changes no projected position; whether the haze offset is applied before or after it is not known.",
+  "The 1.67 factor between census and draw matrix is observed, not derived. It changes no projected position; the haze offset is added after it (see haze_shift).",
   "The world-placed 0x22 generators in scene DAT ROM3/0/33 (moy1 bdis, adis; ai90) have billboard bit 0x1 only and are not on this path."
- ]
+ ],
+ "kuluu_check": "implement-3471-w21 first launch (haze at census depth): 10 gds0 copies per frame on q02..q07, 9 on q08, draw_seq stops after the kill; ghost shift about 110 px, larger than the reference."
 }

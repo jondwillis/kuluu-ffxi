@@ -128,6 +128,13 @@ pub struct LiveField {
 /// shows 2.0142 (`docs/camera-space-distortion-observations-20261220.json`).
 pub const ELEMENT_PROJECTION_COT_HALF_FOV: f32 = 350.0 / 192.0;
 
+/// How much larger a camera-space element's draw matrix is than its view position. The reference
+/// census puts gef2 `gds0` elements at depth 0.12 while their draw matrices sit at depth 0.20 with
+/// x, y and scale grown by the same ratio, so the projected footprint is unchanged. The haze offset
+/// is added to that matrix: across 20 draw-log fans the drawn shift averages 0.02 at depth 0.20.
+/// The ratio is observed, not derived (`docs/camera-space-distortion-observations-20261220.json`).
+pub const CAMERA_SPACE_DRAW_SCALE: f32 = 0.20 / 0.12;
+
 /// The scene projection with its focal terms replaced by the element projection's. The aspect
 /// ratio and every depth term stay the scene camera's.
 pub fn element_clip(scene_clip: Mat4) -> Mat4 {
@@ -473,8 +480,13 @@ pub fn build_fan(
     }
     // The reference adds the haze offset to the element matrix translation after the scale, so the
     // fan moves the same world distance whatever the footprint size. Both draw axes take it;
-    // sampling must not.
-    let haze = Vec2::splat(field.haze_offset);
+    // sampling must not. A camera-space element's draw matrix is its view position scaled by
+    // CAMERA_SPACE_DRAW_SCALE, and the offset is added in that matrix, so in view units it is smaller.
+    let haze = Vec2::splat(if field.camera_space {
+        field.haze_offset / CAMERA_SPACE_DRAW_SCALE
+    } else {
+        field.haze_offset
+    });
 
     let mut shifted = [Vec2::ZERO; 5];
     let mut unshifted = [Vec2::ZERO; 5];
@@ -1031,6 +1043,23 @@ mod tests {
         let record = field_draw_record(&f, f.started_at, Some(&fan), viewport);
         let width = 2.0 * p0 * 0.04 / 0.12 * 640.0;
         assert!((record.footprint_px.x - width).abs() < 0.5, "{record:?}");
+
+        // The haze offset 0.02 lands at the draw-matrix depth 0.20. At 1280x720 the reference
+        // P[0] 1.0814 makes that 69 px right and 66 px up; a 16:9 aspect gives 66 px on both.
+        let hazy = LiveField {
+            haze_offset: 0.02,
+            ..f.clone()
+        };
+        let fan = build_fan(view, clip, &hazy, hazy.started_at, viewport).expect("fan");
+        let shift = (fan[0].pos_shifted - fan[0].sample_ndc) * viewport * 0.5;
+        assert!(
+            (shift.x - p0 * 0.02 / 0.20 * 640.0).abs() < 0.5,
+            "{shift:?}"
+        );
+        assert!(
+            (shift.y - p5 * 0.02 / 0.20 * 360.0).abs() < 0.5,
+            "{shift:?}"
+        );
 
         // A world field keeps the scene pair.
         let world = LiveField {
