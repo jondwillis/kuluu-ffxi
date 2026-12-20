@@ -88,7 +88,7 @@ pub fn load_npc_init_look(
 }
 
 /// The model id the monster model `file_id` redirects to, from the stages of its `init` and `spop` routines that set
-/// the model id (look slot 0, [`ffxi_dat::scheduler::SchedulerStage::model_redirect`]). The reference rebuilds the
+/// the model id (see [`ffxi_dat::scheduler::routine_model_redirect`]; a slot-0 stage next to a race stage is a PC face, not a redirect). The reference rebuilds the
 /// actor as that model. The last stage wins. `None` when no such stage sets a model id or the DAT cannot be read.
 pub fn load_npc_model_redirect(root: &DatRoot, file_id: u32, global: &[Scheduler]) -> Option<u16> {
     let schedulers = ResourceDir::from_bytes(read_dat(root, file_id)?).collect_schedulers();
@@ -99,8 +99,9 @@ pub fn load_npc_model_redirect(root: &DatRoot, file_id: u32, global: &[Scheduler
         .into_iter()
         .filter(|name| schedulers.iter().any(|s| s.name == **name))
         .filter_map(|name| crate::routine_timeline::ActiveScheduler::from_routine(&lookup, name))
-        .flat_map(|routine| routine.stages)
-        .filter_map(|timed| timed.stage.model_redirect())
+        .filter_map(|routine| {
+            ffxi_dat::scheduler::routine_model_redirect(routine.stages.iter().map(|t| &t.stage))
+        })
         .next_back()
 }
 

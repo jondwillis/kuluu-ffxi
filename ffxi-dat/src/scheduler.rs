@@ -533,8 +533,9 @@ fn look_payload(
 }
 
 impl SchedulerStage {
-    /// The monster model id this stage sets: a [`StageKind::ModelRedirect`] stage, or a [`StageKind::LookSlot`] stage
-    /// on slot 0. `None` for any other stage and for a zero id.
+    /// The model id this stage sets: a [`StageKind::ModelRedirect`] stage, or a [`StageKind::LookSlot`] stage on
+    /// slot 0. `None` for any other stage and for a zero id. A slot-0 stage in a routine that sets a race is a PC
+    /// face; use [`routine_model_redirect`] to tell the two apart.
     pub fn model_redirect(&self) -> Option<u16> {
         match (self.kind, self.look) {
             (StageKind::ModelRedirect, Some(LookStage::Slot { model_id, .. }))
@@ -544,6 +545,23 @@ impl SchedulerStage {
             _ => None,
         }
     }
+}
+
+/// The monster model id one routine's stages set: the last [`StageKind::ModelRedirect`] stage, or the last slot-0
+/// [`StageKind::LookSlot`] stage when the routine sets no race. With a race stage, slot 0 is the face of a PC look,
+/// not a model redirect, so only 0x98 stages count.
+pub fn routine_model_redirect<'a>(
+    stages: impl IntoIterator<Item = &'a SchedulerStage> + Clone,
+) -> Option<u16> {
+    let sets_race = stages
+        .clone()
+        .into_iter()
+        .any(|stage| stage.kind == StageKind::LookRace);
+    stages
+        .into_iter()
+        .filter(|stage| !sets_race || stage.kind == StageKind::ModelRedirect)
+        .filter_map(SchedulerStage::model_redirect)
+        .last()
 }
 
 /// The PC-style look a routine builds with [`LookStage`] stages, folded in timeline order.
@@ -4207,6 +4225,24 @@ mod vehicle_contract_tests {
             None,
             "slots without a race are not a whole look"
         );
+    }
+
+    #[test]
+    fn a_race_stage_makes_slot_zero_a_face_not_a_redirect() {
+        let stages = |ops: &[(u8, u32)]| -> Vec<SchedulerStage> {
+            let s = Scheduler::parse(*b"init", &look_body(ops)).unwrap();
+            s.stages.iter().map(|t| t.stage).collect()
+        };
+        let face = stages(&[(LOOK_RACE_OPCODE, 1), (LOOK_FIRST_SLOT_OPCODE, 29)]);
+        assert_eq!(routine_model_redirect(&face), None);
+        let both = stages(&[
+            (LOOK_RACE_OPCODE, 1),
+            (LOOK_FIRST_SLOT_OPCODE, 29),
+            (MODEL_REDIRECT_OPCODE, 1600),
+        ]);
+        assert_eq!(routine_model_redirect(&both), Some(1600));
+        let monster = stages(&[(LOOK_FIRST_SLOT_OPCODE, 1554)]);
+        assert_eq!(routine_model_redirect(&monster), Some(1554));
     }
 
     #[test]

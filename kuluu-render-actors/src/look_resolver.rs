@@ -1010,13 +1010,19 @@ mod tests {
     }
 
     /// A monster model whose `init` or `spop` sets the model id draws as the target model; a model with no such
-    /// stage draws as itself.
+    /// stage, or whose slot-0 face belongs to a PC look (1012), draws as itself.
     #[test]
     fn monster_model_redirects_follow_the_dat_stage() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        for (model, target) in [(1620, 1600), (1615, 1601), (1564, 1554), (1600, 1600)] {
+        for (model, target) in [
+            (1620, 1600),
+            (1615, 1601),
+            (1564, 1554),
+            (1600, 1600),
+            (1012, 1012),
+        ] {
             assert_eq!(redirected_model(&root, model, &[]), target, "model {model}");
         }
     }
