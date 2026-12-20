@@ -753,6 +753,15 @@
    "evidence": "artifacts/implement-e757-w62 (r1-r3 samples, f0 frames) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn party, Wild Sheep held with setUnkillable, implement-e757-w62 2026-12-20",
    "identity": "november-instrumented-audio",
    "reason": "Both clients draw the arrow only for the member's own target (reference frame r1/b_ref_target_only_ref.png; the other member's Kuluu frame shows none). Reference arrow is a small tan two-part kite with a gap above the nameplate; Kuluu draws a larger flat saturated yellow block arrow with navy outline that overlaps the nameplate and stars (f0/arrow_cmp.png). Arrow height is about 4% of frame height in both."
+  },
+  {
+   "family": "targeting",
+   "scenario": "F8 with a monster and an NPC ahead picks the monster whatever the distances; with the monster behind it picks the NPC",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.13.8",
+   "identity": "november",
+   "evidence": "Bead kuluu-next-7m8.13.8 notes: reference column of six poses (implement-e757-r107) against fresh Kuluu readbacks (implement-e757-w108)",
+   "reason": "Six poses in zone 230 (synmob 2775 and Endracion): Kuluu selected the same target as the reference in all six, repeated for three of them."
   }
  ]
 }
