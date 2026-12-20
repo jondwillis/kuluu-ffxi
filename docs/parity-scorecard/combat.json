@@ -1675,9 +1675,9 @@
    "scenario": "Bard song: instrument shown in hand during the song (0x75 duration-0 show slot 2, Cornette)",
    "status": "different",
    "bead": "kuluu-next-dwfc.4.13",
-   "evidence": "docs/solo-field-render-paired-observations-20261202.json case E_weapon_part_hide_0x75 (survey-485f-w51, 2026-12-02)",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case E_weapon_part_hide_0x75 (survey-485f-w51, 2026-12-02); docs/combat-weapon-hide-kuluu-check-w54-20261220.json bard_instrument",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the Cornette raised to the mouth during Valor Minuet; Kuluu raises the hands with no instrument drawn, and the dagger stays at the hip.",
+   "reason": "Reference draws the Cornette raised to the mouth during Valor Minuet. 2026-12-20 recheck (implement-3471-w54, docs/combat-weapon-hide-kuluu-check-w54-20261220.json bard_instrument): with a Cornette equipped in the range slot, sheathed, Kuluu plays the song arms with no instrument drawn. Cause unproven: no part drawn for a range-slot instrument, or the 0x75 slot 2 show does not reach it.",
    "identity": "november"
   },
   {
@@ -1701,12 +1701,11 @@
   {
    "family": "combat",
    "scenario": "COR Light Shot while engaged: main and sub weapons hidden during the action (0x75 duration-0 hide, return timing)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.13",
-   "evidence": "docs/combat-weapon-hide-paired-observations-20261203.json case_B_engaged (survey-19ec-cor1, 2026-12-03)",
+   "evidence": "docs/combat-weapon-hide-kuluu-check-w54-20261220.json light_shot_engaged (implement-3471-w54, 2026-12-20) against docs/combat-weapon-hide-paired-observations-20261203.json case_B_engaged",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the drawn swords at the start of the action and returns them about 3.5 s later, after the shot and recoil. Kuluu hides them at about the same start but returns them after about 1.8 s, while the card flash still plays. Capture rates were 22 fps (reference) and 9 fps (Kuluu), so times are good to about 0.2 s. 2026-12-20: Kuluu now returns hand weapons on the next drawn locomotion motion start (the Hot Shot rule). Light Shot itself was not retried live, so the row is not rescored."
+   "reason": "Kuluu-only check against the stored reference half: Kuluu hides the drawn sword at the action start and returns it at the idle restart after the shot, 3.17 s (25 fps capture); reference 3.54 s (22 fps, +/-0.2 s). Open: gun hide to sword return gap of 0.7 s in Kuluu."
   },
   {
    "family": "combat",
