@@ -37,7 +37,9 @@ pub const SKY_SORT_DEPTH_FOGGED_CLOUDS: f32 = SKY_SORT_DEPTH_CLOUDS - SKY_LAYER_
 /// fog class, so the blended sheet darkens what the additive one added.
 pub const SKY_SORT_ADDITIVE_OFFSET: f32 = -SKY_LAYER_SORT_STEP / 4.0;
 
-const SKY_LAYER_SORT_STEP: f32 = 1.0;
+/// The step must outweigh the spread of canopy AABB centres (the sheets sit at different
+/// heights), since the centre rank adds to the bias; a one-unit step lost to it.
+const SKY_LAYER_SORT_STEP: f32 = 1000.0;
 
 /// Camera far plane.
 ///
