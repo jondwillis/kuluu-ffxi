@@ -1,0 +1,45 @@
+{
+  "actor": "implement-e757-w2",
+  "bead": "kuluu-next-utjo",
+  "date": "2026-12-19",
+  "status": "cause-only; no row moved; Kuluu lighting inputs match the reference draw log",
+  "scenario": "Attohwa Chasm zone 7 (DAT 107), (-449,-3.4,133) LSB order x,y,z, camera west, weather fine/suny",
+  "kuluu": {
+    "build": "main 3309eece3 plus the fog_range lighting readout (this branch)",
+    "server": "local slot 2 (--why time), !addtime then zone hop",
+    "frames": "build/implement-e757-w2/cap/base1_kuluu.png (11:57), diag1140_kuluu.png (11:34), git-ignored",
+    "uniform_11_34": {
+      "ambient": [0.2838, 0.3358, 0.3754],
+      "dir0_dir_bevy": [-0.1029, -0.9947, 0.0],
+      "dir0_color_x_gain": [1.0, 0.8326, 0.6011, 1.9567],
+      "dir1_dir_bevy": [0.1029, 0.9947, 0.0],
+      "dir1_color_x_gain": [0.9031, 0.883, 1.0, 0.3669],
+      "fog": [0.0, 444.96]
+    },
+    "uniform_16_45": {
+      "ambient": [0.2625, 0.3014, 0.3599],
+      "dir0_dir_bevy": [0.9424, -0.3345, 0.0],
+      "dir0_color_x_gain": [1.0, 0.8945, 0.5976, 1.7208]
+    },
+    "pit_blocks": "el_air_b4_m (-460,-4,140), el_air_b2b_m, el_air_b2_m etc.: area 0 (zone lighting), high LOD drawn (zone_lod readout), no authored light binding (DAT 107 binds 22 lights to 115 chunks; none within 45 yalms of the pit)",
+    "pit_mesh_data": "el_air_b4_h m0: vertex colours 128/102/77/26 (26 on 228 verts), texture h_eli_wf DXT3 1024x512 mean rgba (128,101,82,54); steep faces carry vertex normals tilted up (vn.y in FFXI axes mostly -1..-0.2)"
+  },
+  "reference_draw_log": {
+    "source": "implement-08ef-w17 dl2.txt (mini build/worktree-archive/implement-08ef-w17), 13:34, 818 draws",
+    "pit_block_draw": "#85 world t (-460,-4,140): 4661 tris, tex 1024x512 DXT3, tss0 MODULATE2X(TEXTURE,DIFFUSE), lit 1, ambient 0x00475460, 2 directional lights (1.909,1.630,1.154) dir (0.3887,0.9214,0) and (0.241,0.236,0.274) opposite, material COLORVERTEX diffuse+ambient from COLOR1, vcolor min 26 max 128",
+    "match": "Same ambient, light colours, vertex colours, texture size and format, stage op and fog as Kuluu at the same clock. The 11:40 DAT record gives ambient (0.285,0.337,0.377) and sun (1.964,1.636,1.183)."
+  },
+  "frame_comparison_w17_13_34": {
+    "pair": "w17 r/pit_ref.png and r/pit_kuluu.png, same pose and clock",
+    "region_mean_rgb": {
+      "left_wall": {"ref": [0.3, 0.1, 0.1], "kuluu": [48.2, 37.7, 28.8]},
+      "right_wall": {"ref": [0.5, 0.5, 0.2], "kuluu": [37.8, 29.3, 21.4]},
+      "center_floor": {"ref": [112.7, 61.6, 24.0], "kuluu": [150.1, 110.2, 71.5]},
+      "sunlit_block_top": {"ref": [251.3, 235.0, 163.9], "kuluu": [172.4, 138.7, 92.5]},
+      "mid_ledge": {"ref": [44.5, 13.3, 2.2], "kuluu": [147.6, 107.3, 71.5]},
+      "sky": {"ref": [27.4, 36.2, 110.9], "kuluu": [122.6, 126.8, 162.8]}
+    }
+  },
+  "finding": "Every logged lighting input is equal, so the difference is not zone ambient, directional light, fog, per-area light or vertex colour. With those inputs the fixed-function result has a floor of vertex colour x ambient (2 x tex x 0.1 x 0.28 for the darkest vertices, about 4 to 10 of 255). The reference walls read 0 to 0.5 of 255 over large areas, and sunlit tops read brighter than saturation of the mean texel predicts. The reference frame is darker and more saturated than its own logged lighting can produce, so the darkening comes after or outside the logged fixed-function state.",
+  "next_question": "In a baseline reference launch at this pose, does the pit wall stay at 0 when every FFXI_FX_* key in reference-profile.json is 0 and pixel lighting is off? Read the effective GfxFxSettings (sun, shadow, scene_shadows, ao, light, contrast, grade) live, then read one pit-wall pixel."
+}
