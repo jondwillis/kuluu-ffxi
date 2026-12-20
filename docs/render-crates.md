@@ -77,3 +77,11 @@ Dated research notes keep their old paths. Read them with this map.
 - Run `python3 scripts/cargo.py check -p kuluu-render-<layer>` while you edit.
 - `python3 scripts/changed_crates.py` names the changed layer crates, the layers that use them, and `kuluu-render`.
 - `python3 scripts/ci_gate.py --stage render-layers` runs the layer check that CI runs.
+
+## Measuring cascades
+
+`python3 scripts/build_cascades.py` reports which lowest workspace crate starts each compile cascade.
+It reads the compiler-cache event log and groups compiles (`miss` and `passthrough`) by cache session.
+It prints, per lowest crate by dependency depth: sessions, workspace compile hours, and the hours in `kuluu` and `kuluu-render-windows`.
+Options: `--since`, `--until` (default the last 24 hours), `--json`, and `--worktrees-only`.
+One session can span several Cargo runs, so treat the attribution as an upper bound.
