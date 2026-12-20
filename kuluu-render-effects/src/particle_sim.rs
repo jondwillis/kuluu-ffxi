@@ -24,6 +24,7 @@ use ffxi_dat::particle_gen::{
     KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, TransformSlot,
 };
 use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
+use ffxi_dat::ChunkKind;
 
 use crate::ffxi_particle_material::FfxiParticleMaterial;
 use crate::scheduler_runtime::{
@@ -6157,17 +6158,14 @@ fn resolve_mesh(
     // binds asi1, which exists only under syst/effe of 0.DAT.
     let tiers = [Some(assets), global];
     if def.mesh_kind == ParticleMeshKind::WeightedMesh {
-        if let Some(mesh) = tiers
-            .into_iter()
-            .flatten()
-            .find_map(|a| a.weighted_meshes.get(&(local_dir, def.mesh_id)))
-        {
+        if let Some((owner, mesh)) = tiers.into_iter().flatten().find_map(|a| {
+            a.weighted_meshes
+                .get(&(local_dir, def.mesh_id))
+                .map(|mesh| (a, mesh))
+        }) {
             let frames = weighted::templates(mesh);
-            let texture = tiers.into_iter().flatten().find_map(|a| {
-                a.images_by_qualified_name
-                    .get(&mesh.texture)
-                    .or_else(|| a.images_by_name.get(&mesh.texture.1))
-            });
+            let texture =
+                owner.mesh_texture(global, ChunkKind::WeightedMesh, local_dir, def.mesh_id);
             return Some((
                 frames.first()?.clone(),
                 frames,
@@ -6196,49 +6194,27 @@ fn resolve_mesh(
             None,
         )),
         ParticleMeshKind::StaticMesh | ParticleMeshKind::WeightedMesh => {
-            let d3m = tiers
+            let (owner, d3m) = tiers
                 .into_iter()
                 .flatten()
-                .find_map(|a| a.d3m(local_dir, &def.mesh_id))?;
+                .find_map(|a| a.d3m(local_dir, &def.mesh_id).map(|d3m| (a, d3m)))?;
             let template = sprite_template(d3m)?;
-            let (namespace, local) = d3m.texture_name_tokens();
-            // research/xim DatResource.kt getTextureResourceByNameAs — qualified (namespace, local) match, then
-            // local-only. The truncated DatId stays as a last tier: a few meshes name a
-            // texture whose local token outruns the Img chunk id (`kumori` vs `kumo`) and
-            // resolve only that way.
-            let tex = tiers
-                .into_iter()
-                .flatten()
-                .find_map(|a| {
-                    let by_name = (!local.is_empty()).then(|| {
-                        a.images_by_qualified_name
-                            .get(&(namespace.clone(), local.clone()))
-                            .or_else(|| a.images_by_name.get(&local))
-                    });
-                    by_name
-                        .flatten()
-                        .or_else(|| a.images.get(&d3m.texture_dat_id()))
-                })
+            // The owner's own texture link, by the reference name resolver, never another
+            // tier's same-named Img (docs/particle-texture-link-name-resolution-20261220.md).
+            let tex = owner
+                .mesh_texture(global, ChunkKind::D3m, local_dir, def.mesh_id)
                 .map(|t| images.add(to_image(t, undither)));
             Some((template, Vec::new(), tex))
         }
         ParticleMeshKind::SpriteSheet => {
-            let ss = tiers
+            let (owner, ss) = tiers
                 .into_iter()
                 .flatten()
-                .find_map(|a| a.sprite_sheet(local_dir, &def.mesh_id))?;
+                .find_map(|a| a.sprite_sheet(local_dir, &def.mesh_id).map(|ss| (a, ss)))?;
             let frames = sprite_sheet_templates(ss);
             let first = frames.first().cloned()?;
-            // research/xim DatResource.kt getTextureResourceByNameAs — try the qualified (namespace, local) pair
-            // first, then fall back to a local-name-only match.
-            let tex = tiers
-                .into_iter()
-                .flatten()
-                .find_map(|a| {
-                    a.images_by_qualified_name
-                        .get(&(ss.category.clone(), ss.id.clone()))
-                        .or_else(|| a.images_by_name.get(&ss.id))
-                })
+            let tex = owner
+                .mesh_texture(global, ChunkKind::SpriteSheet, local_dir, def.mesh_id)
                 .map(|t| images.add(to_image(t, undither)));
             Some((first, frames, tex))
         }
@@ -12378,6 +12354,8 @@ mod tests {
         use super::*;
         use ffxi_dat::sprite_sheet::{ParticleSpriteSheet, SpriteFrame};
         use ffxi_dat::texture::{DecodedTexture, TexFormat};
+        use kuluu_render_gfx::action_assets::TextureLink;
+        use std::sync::Arc;
 
         const SHEET_ID: [u8; 4] = *b"fir ";
         const CATEGORY: &str = "venom1";
@@ -12393,7 +12371,10 @@ mod tests {
             }
         }
 
-        fn sheet_assets(qualified: bool, local: bool, namespace_only: bool) -> ActionAssets {
+        /// A sheet whose link names `venom1  fir     `. `tier1` binds it in its own folder,
+        /// `zone_half` gives it a same-DAT Img with the same local half, and `effect_folder`
+        /// puts such an Img under `syst/effe`.
+        fn sheet_assets(tier1: bool, zone_half: bool, effect_folder: bool) -> ActionAssets {
             let mut assets = ActionAssets::default();
             assets.sprite_sheets.insert(
                 SHEET_ID,
@@ -12407,18 +12388,20 @@ mod tests {
                     id: LOCAL.to_string(),
                 },
             );
-            if qualified {
+            let name = *b"venom1  fir     ";
+            assets.texture_links.flat.insert(
+                (ChunkKind::SpriteSheet as u8, SHEET_ID),
+                TextureLink {
+                    name,
+                    tier1: tier1.then(|| Arc::new(one_pixel())),
+                    zone_local_half: zone_half.then(|| Arc::new(one_pixel())),
+                },
+            );
+            if effect_folder {
                 assets
-                    .images_by_qualified_name
-                    .insert((CATEGORY.to_string(), LOCAL.to_string()), one_pixel());
-            }
-            if local {
-                assets.images_by_name.insert(LOCAL.to_string(), one_pixel());
-            }
-            if namespace_only {
-                assets
-                    .images_by_name
-                    .insert(CATEGORY.to_string(), one_pixel());
+                    .texture_links
+                    .effect_folder
+                    .push((*b"fir     ", Arc::new(one_pixel())));
             }
             assets
         }
@@ -12437,22 +12420,30 @@ mod tests {
                 .2
         }
 
-        // research/xim DatResource.kt getTextureResourceByNameAs — qualified (namespace, local) match first.
         #[test]
-        fn sprite_sheet_texture_resolves_by_qualified_name() {
+        fn sprite_sheet_texture_resolves_by_the_tier_1_link() {
             assert!(resolved_texture(&sheet_assets(true, false, false)).is_some());
         }
 
+        // Tier 2: the local half against DAT 0 `syst/effe`.
         #[test]
-        fn sprite_sheet_texture_falls_back_to_local_name() {
-            assert!(resolved_texture(&sheet_assets(false, true, false)).is_some());
+        fn sprite_sheet_texture_falls_back_to_the_effect_folder_local_half() {
+            assert!(resolved_texture(&sheet_assets(false, false, true)).is_some());
         }
 
-        // The kuluu-7jpq regression: the Img was only ever looked up under the sheet's
-        // NAMESPACE token, which is not how any tier resolves, so the cloud drew untextured.
+        // Tier 2 reaches the sheet's own DAT only while that DAT loads as part of a zone load.
         #[test]
-        fn sprite_sheet_texture_does_not_resolve_by_namespace_alone() {
-            assert!(resolved_texture(&sheet_assets(false, false, true)).is_none());
+        fn sprite_sheet_texture_uses_its_own_dat_local_half_only_in_a_zone_load() {
+            let mut assets = sheet_assets(false, true, false);
+            assert!(resolved_texture(&assets).is_none());
+            assets.texture_links.zone_load = true;
+            assert!(resolved_texture(&assets).is_some());
+        }
+
+        // The kuluu-7jpq regression: a namespace token alone is not a name in any tier.
+        #[test]
+        fn sprite_sheet_texture_does_not_resolve_without_a_link_match() {
+            assert!(resolved_texture(&sheet_assets(false, false, false)).is_none());
         }
 
         // ROM/0/28.DAT (file 100) carries 25 Imgs and every one of them is type byte 0x81; its
@@ -12609,6 +12600,8 @@ mod tests {
     mod static_mesh_texture {
         use super::*;
         use ffxi_dat::texture::{DecodedTexture, TexFormat};
+        use kuluu_render_gfx::action_assets::TextureLink;
+        use std::sync::Arc;
 
         const MESH_ID: [u8; 4] = *b"pou1";
         // ROM/97/59.DAT (`ele_ice`): the d3m names texture `pou`, whose backing Img chunk id is
@@ -12616,7 +12609,6 @@ mod tests {
         const QUALIFIED: &[u8; 16] = b"ele_ice pou     ";
         const NAMESPACE: &str = "ele_ice";
         const LOCAL: &str = "pou";
-        const IMG_DAT_ID: [u8; 4] = *b"pou1";
 
         fn one_pixel() -> DecodedTexture {
             DecodedTexture {
@@ -12628,7 +12620,7 @@ mod tests {
             }
         }
 
-        fn mesh_assets(qualified: bool, local: bool, dat_id: bool) -> ActionAssets {
+        fn mesh_assets(tier1: bool, zone_half: bool, effect_folder: bool) -> ActionAssets {
             let mut assets = ActionAssets::default();
             let mut texture_name = [0u8; 16];
             texture_name.copy_from_slice(QUALIFIED);
@@ -12649,16 +12641,19 @@ mod tests {
                     ],
                 },
             );
-            if qualified {
+            assets.texture_links.flat.insert(
+                (ChunkKind::D3m as u8, MESH_ID),
+                TextureLink {
+                    name: texture_name,
+                    tier1: tier1.then(|| Arc::new(one_pixel())),
+                    zone_local_half: zone_half.then(|| Arc::new(one_pixel())),
+                },
+            );
+            if effect_folder {
                 assets
-                    .images_by_qualified_name
-                    .insert((NAMESPACE.to_string(), LOCAL.to_string()), one_pixel());
-            }
-            if local {
-                assets.images_by_name.insert(LOCAL.to_string(), one_pixel());
-            }
-            if dat_id {
-                assets.images.insert(IMG_DAT_ID, one_pixel());
+                    .texture_links
+                    .effect_folder
+                    .push((*b"pou     ", Arc::new(one_pixel())));
             }
             assets
         }
@@ -12677,34 +12672,42 @@ mod tests {
                 .2
         }
 
-        // research/xim DatResource.kt getTextureResourceByNameAs — qualified (namespace, local) match first.
         #[test]
-        fn static_mesh_texture_resolves_by_qualified_name() {
+        fn static_mesh_texture_resolves_by_the_tier_1_link() {
             assert!(resolved_texture(&mesh_assets(true, false, false)).is_some());
         }
 
+        // Tier 2 binds DAT 0 `syst/effe` even when the mesh's own DAT holds an Img with the same
+        // local half.
         #[test]
-        fn static_mesh_texture_falls_back_to_local_name() {
-            assert!(resolved_texture(&mesh_assets(false, true, false)).is_some());
+        fn static_mesh_texture_prefers_the_effect_folder_over_its_own_dat_in_tier_2() {
+            let mut assets = mesh_assets(false, true, true);
+            assets.texture_links.zone_load = true;
+            let effect_only = mesh_assets(false, false, true);
+            let mut images = Assets::<Image>::default();
+            let (_, _, tex) = resolve_mesh(
+                &assets,
+                Some(&effect_only),
+                NO_LOCAL_DIR,
+                &mesh_def(),
+                &mut images,
+                false,
+            )
+            .expect("static mesh resolves");
+            assert!(tex.is_some());
+            assert!(resolved_texture(&mesh_assets(false, false, true)).is_some());
         }
 
-        // The bug: `pou` truncated to the 4-byte key `pou ` never matched the `pou1` chunk id,
-        // so the ice mesh drew untextured even though its Img was loaded.
+        // The kumori case: a local half that matches no Img binds nothing. The chunk id of an Img
+        // is not a tier.
         #[test]
-        fn static_mesh_texture_does_not_need_the_name_to_equal_the_chunk_dat_id() {
-            assert!(resolved_texture(&mesh_assets(false, false, true)).is_none());
-            assert!(resolved_texture(&mesh_assets(true, false, true)).is_some());
-        }
-
-        // ROM file 173 (`cld1`/`clo1`, `kumori`) only ever resolves through the truncated id.
-        #[test]
-        fn static_mesh_texture_keeps_the_dat_id_as_a_last_tier() {
+        fn static_mesh_texture_has_no_chunk_id_tier() {
             let mut assets = mesh_assets(false, false, false);
             let mut texture_name = [0u8; 16];
             texture_name.copy_from_slice(b"cld1    kumori  ");
             assets.d3ms.get_mut(&MESH_ID).unwrap().texture_name = texture_name;
             assets.images.insert(*b"kumo", one_pixel());
-            assert!(resolved_texture(&assets).is_some());
+            assert!(resolved_texture(&assets).is_none());
         }
 
         #[test]
@@ -12732,21 +12735,6 @@ mod tests {
             };
             assert!(!template.positions.is_empty());
             assert!(tex.is_some());
-        }
-
-        // A mesh that names no texture must not claim the blank key: 44 d3ms in this install
-        // carry an all-blank qualified name, and a single blank-keyed Img would give every one
-        // of them the same wrong texture.
-        #[test]
-        fn static_mesh_texture_ignores_the_name_tiers_when_the_name_is_blank() {
-            let mut assets = mesh_assets(false, false, false);
-            assets.d3ms.get_mut(&MESH_ID).unwrap().texture_name = [b' '; 16];
-            assets
-                .images_by_qualified_name
-                .insert((String::new(), String::new()), one_pixel());
-            assets.images_by_name.insert(String::new(), one_pixel());
-
-            assert!(resolved_texture(&assets).is_none());
         }
 
         fn texture_for(assets: &ActionAssets, def: &ParticleGeneratorDef) -> Option<Handle<Image>> {

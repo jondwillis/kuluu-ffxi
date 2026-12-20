@@ -62,6 +62,13 @@ struct TextureIndex {
     by_name: HashMap<String, Vec<u32>>,
 }
 
+/// Every Img of a tree by the raw bytes the reference resolver compares, in file order.
+#[derive(Default)]
+struct RawNameIndex {
+    by_name: HashMap<[u8; 16], Vec<u32>>,
+    by_local_half: HashMap<[u8; 8], Vec<u32>>,
+}
+
 /// One DAT's chunks in file order, indexed so that a name search in one folder subtree costs
 /// a binary search.
 ///
@@ -74,6 +81,8 @@ pub struct DatResourceTree {
     by_offset: HashMap<usize, u32>,
     /// Built on the first texture search outside an asset tier.
     textures: OnceLock<TextureIndex>,
+    /// Built on the first mesh texture link.
+    raw_names: OnceLock<RawNameIndex>,
     /// The first MMB of each model name, built on the first MMB fallback.
     mmb_models: OnceLock<HashMap<[u8; MODEL_NAME_LEN], u32>>,
 }
@@ -138,6 +147,7 @@ impl DatResourceTree {
             by_kind_name,
             by_offset,
             textures: OnceLock::new(),
+            raw_names: OnceLock::new(),
             mmb_models: OnceLock::new(),
         }
     }
@@ -281,6 +291,70 @@ impl DatResourceTree {
             TextureKey::ChunkName(name) => self.by_kind_name.get(&(ChunkKind::Img as u8, name))?,
         };
         self.widen(from, ids)
+    }
+
+    fn raw_name_index(&self) -> &RawNameIndex {
+        self.raw_names.get_or_init(|| {
+            let mut index = RawNameIndex::default();
+            for (id, node) in self.nodes.iter().enumerate() {
+                if node.kind != ChunkKind::Img as u8 {
+                    continue;
+                }
+                if let Some(name) = ffxi_dat::texture::img_raw_name(&self.bytes[node.body.clone()])
+                {
+                    index.by_name.entry(name).or_default().push(id as u32);
+                    index
+                        .by_local_half
+                        .entry(ffxi_dat::texture::local_half(&name))
+                        .or_default()
+                        .push(id as u32);
+                }
+            }
+            index
+        })
+    }
+
+    /// Tier 1 of the texture name resolver: the first Img, in file order, in the subtree of
+    /// the folder that encloses `from` whose raw name equals `name`. A chunk outside every
+    /// folder searches the whole DAT. The search never widens.
+    pub fn find_texture_in_enclosing_folder(
+        &self,
+        from: ResourceNodeId,
+        name: &[u8; 16],
+    ) -> Option<ResourceNodeId> {
+        let ids = self.raw_name_index().by_name.get(name)?;
+        let range = match self.node(from.0).parent {
+            Some(folder) => self.subtree(folder),
+            None => 0..self.nodes.len() as u32,
+        };
+        first_in(ids, range)
+            .filter(|_| name.iter().all(u8::is_ascii))
+            .map(ResourceNodeId)
+    }
+
+    /// The first Img, in file order, whose local half equals `half`. `effect_folder_only`
+    /// keeps Imgs that sit directly in a folder `effe` inside a top folder `syst`.
+    pub fn find_texture_by_local_half(
+        &self,
+        half: &[u8; 8],
+        effect_folder_only: bool,
+    ) -> Option<ResourceNodeId> {
+        let is_effect_child = |id: u32| {
+            let folder = self.node(id).parent.map(|p| self.node(p));
+            folder.is_some_and(|folder| {
+                folder.name == *b"effe"
+                    && folder
+                        .parent
+                        .is_some_and(|top| self.node(top).name == GLOBAL_TOP_FOLDER)
+            })
+        };
+        self.raw_name_index()
+            .by_local_half
+            .get(half)?
+            .iter()
+            .copied()
+            .find(|&id| !effect_folder_only || is_effect_child(id))
+            .map(ResourceNodeId)
     }
 
     pub fn decode_texture(&self, id: ResourceNodeId) -> Option<DecodedTexture> {
@@ -462,6 +536,38 @@ impl TextureTiers<'_> {
     }
 }
 
+/// The texture a mesh, sprite sheet or weighted mesh chunk binds for its raw 16-byte `name`
+/// (docs/particle-texture-link-name-resolution-20261220.md).
+///
+/// Tier 1 searches the subtree of the chunk's enclosing folder. Tier 2 compares the local
+/// half against the Imgs the reference registers globally: the direct children of DAT 0
+/// `syst/effe` first, then the Imgs of the zone DAT. `scopes.local` is the zone DAT for every
+/// caller, and the other DATs of a zone load are not available here. A miss binds nothing.
+fn link_texture(
+    scopes: &ResourceScopes<'_>,
+    found: FoundResource,
+    name: Option<[u8; 16]>,
+) -> Option<DecodedTexture> {
+    let name = name?;
+    let tree = scopes.tree(found.tier)?;
+    if let Some(id) = tree.find_texture_in_enclosing_folder(found.node, &name) {
+        return tree.decode_texture(id);
+    }
+    let half = ffxi_dat::texture::local_half(&name);
+    let in_global = scopes.global.and_then(|global| {
+        global
+            .find_texture_by_local_half(&half, true)
+            .map(|id| (global, id))
+    });
+    let (owner, id) = in_global.or_else(|| {
+        scopes
+            .local
+            .find_texture_by_local_half(&half, false)
+            .map(|id| (scopes.local, id))
+    })?;
+    owner.decode_texture(id)
+}
+
 impl ZoneMeshLookup {
     /// The bound resource in one line, for diagnostics.
     pub fn describe(&self) -> String {
@@ -525,12 +631,8 @@ pub fn link_zone_mesh(
         ParticleMeshKind::StaticMesh => {
             return link_static_mesh(scopes, from, def.mesh_id, assets, global_assets)
         }
-        ParticleMeshKind::SpriteSheet => {
-            link_sprite_sheet(scopes, from, def.mesh_id, assets, global_assets)
-        }
-        ParticleMeshKind::WeightedMesh => {
-            return link_weighted_mesh(scopes, from, def.mesh_id, assets, global_assets)
-        }
+        ParticleMeshKind::SpriteSheet => link_sprite_sheet(scopes, from, def.mesh_id),
+        ParticleMeshKind::WeightedMesh => return link_weighted_mesh(scopes, from, def.mesh_id),
         // Ring and null links name no resource.
         ParticleMeshKind::RingMesh | ParticleMeshKind::Null => return ZoneMeshLookup::NotCovered,
     };
@@ -581,7 +683,7 @@ fn link_static_mesh(
                 return ZoneMeshLookup::Unresolved;
             };
             match D3m::parse(tree.name(found.node), tree.data(found.node)) {
-                Ok(d3m) => return linked(link_d3m(scopes, found, d3m, assets, global_assets)),
+                Ok(d3m) => return linked(link_d3m(scopes, found, d3m)),
                 // Kuluu decodes only D3m vertex-array markers 5 and 6. Some zone D3ms use
                 // marker 3, such as the Port Bastok lamp meshes `effe/ligh/lita` (DAT 336),
                 // which also ship an MMB of the same name. Until Kuluu decodes marker 3, draw
@@ -607,39 +709,13 @@ fn link_static_mesh(
         .map_or_else(|| undecodable(scopes.local.path(upload)), linked)
 }
 
-fn link_d3m(
-    scopes: &ResourceScopes<'_>,
-    found: FoundResource,
-    mut d3m: D3m,
-    assets: &ActionAssets,
-    global_assets: Option<&ActionAssets>,
-) -> ZoneMeshLink {
+fn link_d3m(scopes: &ResourceScopes<'_>, found: FoundResource, mut d3m: D3m) -> ZoneMeshLink {
     if found.tier == ResourceTier::Global {
         // DAT 0 loads outside the zone load, so its vertex colours keep the raw scale
         // (`EffectFileLoad::OutsideZoneLoad`).
         d3m.keep_raw_vertex_colors();
     }
-    let (namespace, local) = d3m.texture_name_tokens();
-    let chunk_name = d3m.texture_dat_id();
-    let mut keys = Vec::new();
-    if !local.is_empty() {
-        keys.push(TextureKey::Qualified(&namespace, &local));
-        keys.push(TextureKey::Name(&local));
-    }
-    keys.push(TextureKey::ChunkName(chunk_name));
-    let texture = texture_tiers(scopes, found, assets, global_assets).find(
-        |a| {
-            let by_name = (!local.is_empty())
-                .then(|| {
-                    a.images_by_qualified_name
-                        .get(&(namespace.clone(), local.clone()))
-                        .or_else(|| a.images_by_name.get(&local))
-                })
-                .flatten();
-            by_name.or_else(|| a.images.get(&chunk_name)).cloned()
-        },
-        &keys,
-    );
+    let texture = link_texture(scopes, found, Some(d3m.texture_name));
     let (source, source_offset) = match scopes.tree(found.tier) {
         Some(tree) => (tree.path(found.node), tree.offset(found.node)),
         None => (String::new(), 0),
@@ -690,8 +766,6 @@ fn link_weighted_mesh(
     scopes: &ResourceScopes<'_>,
     from: ResourceNodeId,
     name: [u8; 4],
-    assets: &ActionAssets,
-    global_assets: Option<&ActionAssets>,
 ) -> ZoneMeshLookup {
     let Some(found) = scopes.find(from, ChunkKind::WeightedMesh as u8, name) else {
         return ZoneMeshLookup::Unresolved;
@@ -707,20 +781,10 @@ fn link_weighted_mesh(
         );
         return ZoneMeshLookup::NotCovered;
     };
-    let (namespace, local) = &mesh.texture;
-    let mut keys = Vec::new();
-    if !local.is_empty() {
-        keys.push(TextureKey::Qualified(namespace, local));
-        keys.push(TextureKey::Name(local));
-    }
-    let texture = texture_tiers(scopes, found, assets, global_assets).find(
-        |a| {
-            a.images_by_qualified_name
-                .get(&(namespace.clone(), local.clone()))
-                .or_else(|| a.images_by_name.get(local))
-                .cloned()
-        },
-        &keys,
+    let texture = link_texture(
+        scopes,
+        found,
+        ffxi_dat::weighted_mesh::raw_texture_name(tree.data(found.node)),
     );
     ZoneMeshLookup::Linked(Box::new(ZoneMeshLink {
         source: tree.path(found.node),
@@ -735,24 +799,14 @@ fn link_sprite_sheet(
     scopes: &ResourceScopes<'_>,
     from: ResourceNodeId,
     name: [u8; 4],
-    assets: &ActionAssets,
-    global_assets: Option<&ActionAssets>,
 ) -> Option<ZoneMeshLink> {
     let found = scopes.find(from, ChunkKind::SpriteSheet as u8, name)?;
     let tree = scopes.tree(found.tier)?;
     let sheet = ParticleSpriteSheet::parse(tree.data(found.node))?;
-    let keys = [
-        TextureKey::Qualified(&sheet.category, &sheet.id),
-        TextureKey::Name(&sheet.id),
-    ];
-    let texture = texture_tiers(scopes, found, assets, global_assets).find(
-        |a| {
-            a.images_by_qualified_name
-                .get(&(sheet.category.clone(), sheet.id.clone()))
-                .or_else(|| a.images_by_name.get(&sheet.id))
-                .cloned()
-        },
-        &keys,
+    let texture = link_texture(
+        scopes,
+        found,
+        ffxi_dat::sprite_sheet::raw_texture_name(tree.data(found.node)),
     );
     Some(ZoneMeshLink {
         source: tree.path(found.node),
@@ -1212,5 +1266,141 @@ mod tests {
             checked += 1;
         }
         assert!(checked > 100, "{checked} MMBs");
+    }
+
+    fn img_body(name: &[u8; 16]) -> Vec<u8> {
+        let mut body = vec![0xA1];
+        body.extend_from_slice(name);
+        body
+    }
+
+    #[test]
+    fn tier_1_texture_search_stays_in_the_first_enclosing_folder_subtree() {
+        const NAME: &[u8; 16] = b"eff     aur1    ";
+        let mut b = Vec::new();
+        chunk(&mut b, b"mt_e", FOLDER, &[]);
+        chunk(&mut b, b"war0", FOLDER, &[]);
+        chunk(&mut b, b"fir2", D3M, &[]);
+        chunk(&mut b, b"aur1", IMG, &img_body(NAME));
+        chunk(&mut b, b"aur2", IMG, &img_body(NAME));
+        end(&mut b);
+        chunk(&mut b, b"mnk0", FOLDER, &[]);
+        chunk(&mut b, b"aur1", IMG, &img_body(NAME));
+        end(&mut b);
+        chunk(&mut b, b"aur0", IMG, &img_body(b"eff     only    "));
+        end(&mut b);
+        let tree = DatResourceTree::new(b);
+        let from = node_at(&tree, "mt_e/war0/fir2", D3M);
+        let found = tree
+            .find_texture_in_enclosing_folder(from, NAME)
+            .expect("bound");
+        assert_eq!(tree.path(found), "mt_e/war0/aur1");
+        assert_eq!(
+            tree.find_texture_in_enclosing_folder(from, b"eff     only    "),
+            None,
+            "an Img in a parent folder is out of scope"
+        );
+        let high = b"eff     \x83\x8c      ";
+        let mut c = Vec::new();
+        chunk(&mut c, b"fold", FOLDER, &[]);
+        chunk(&mut c, b"mesh", D3M, &[]);
+        chunk(&mut c, b"img1", IMG, &img_body(high));
+        end(&mut c);
+        let tree = DatResourceTree::new(c);
+        let from = node_at(&tree, "fold/mesh", D3M);
+        assert_eq!(tree.find_texture_in_enclosing_folder(from, high), None);
+        assert!(tree
+            .find_texture_by_local_half(&high[8..].try_into().unwrap(), false)
+            .is_some());
+    }
+
+    fn install_dat(path: &str) -> Option<Vec<u8>> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        std::fs::read(root.root().join(path)).ok()
+    }
+
+    fn mesh_chunk_at(tree: &DatResourceTree, path: &str) -> (ResourceNodeId, [u8; 16]) {
+        let id = (0..tree.nodes.len() as u32)
+            .map(ResourceNodeId)
+            .find(|&id| tree.path(id) == path && matches!(tree.kind(id), 0x1F | 0x21 | 0x25))
+            .unwrap_or_else(|| panic!("{path} is a mesh chunk"));
+        let name = match tree.kind(id) {
+            0x1F => ffxi_dat::d3m::raw_texture_name(tree.data(id)),
+            0x21 => ffxi_dat::sprite_sheet::raw_texture_name(tree.data(id)),
+            _ => ffxi_dat::weighted_mesh::raw_texture_name(tree.data(id)),
+        };
+        (id, name.expect("a texture name"))
+    }
+
+    // docs/particle-texture-link-name-resolution-20261220.md, Examples.
+    #[test]
+    fn real_dat_war0_aura_binds_the_nearest_folder_img() {
+        let Some(bytes) = install_dat("ROM/259/100.DAT") else {
+            return;
+        };
+        let tree = DatResourceTree::new(bytes.clone());
+        let (from, name) = mesh_chunk_at(&tree, "mt_e/war0/fir2");
+        assert_eq!(&name, b"eff     aur1    ");
+        let bound = tree
+            .find_texture_in_enclosing_folder(from, &name)
+            .expect("tier 1");
+        assert_eq!(tree.path(bound), "mt_e/war0/aur1");
+        let (_, assets, _) = parse_action_bytes(&bytes);
+        let link = assets
+            .texture_links
+            .get(ChunkKind::SpriteSheet, *b"war0", *b"fir2")
+            .or_else(|| assets.texture_links.get(ChunkKind::D3m, *b"war0", *b"fir2"))
+            .expect("link");
+        let expected = tree.decode_texture(bound).expect("decodes");
+        assert_eq!(link.tier1.as_ref().expect("tier 1").rgba, expected.rgba);
+    }
+
+    #[test]
+    fn real_dat_rifu_binds_syst_effe_and_clouds_follow_the_zone_load_rule() {
+        let (Some(global), Some(rifu), Some(zone26), Some(zone29)) = (
+            install_dat("ROM/0/0.DAT"),
+            install_dat("ROM/350/34.DAT"),
+            install_dat("ROM4/0/26.DAT"),
+            install_dat("ROM4/0/29.DAT"),
+        ) else {
+            return;
+        };
+        let global = DatResourceTree::new(global);
+        let bound = |local: &DatResourceTree, path: &str| {
+            let scopes = ResourceScopes {
+                local,
+                global: Some(&global),
+            };
+            let (from, name) = mesh_chunk_at(local, path);
+            let found = FoundResource {
+                tier: ResourceTier::Local,
+                node: from,
+            };
+            let texture = link_texture(&scopes, found, Some(name));
+            let tier2 = global
+                .find_texture_by_local_half(&ffxi_dat::texture::local_half(&name), true)
+                .map(|id| global.path(id));
+            (texture.is_some(), tier2, name)
+        };
+        let rifu = DatResourceTree::new(rifu);
+        let (textured, tier2, name) = bound(&rifu, "eis_/rifu");
+        assert_eq!(&name, b"eisyou3 ei31    ");
+        assert!(textured);
+        assert_eq!(tier2.as_deref(), Some("syst/effe/ei31"));
+
+        let zone26 = DatResourceTree::new(zone26);
+        let (textured, tier2, name) = bound(&zone26, "d_at/weat/clod/cld1");
+        assert_eq!(&name, b"clo1    kumori  ");
+        assert!(!textured, "no Img carries `kumori`, and no chunk id tier");
+        assert_eq!(tier2, None);
+
+        let zone29 = DatResourceTree::new(zone29);
+        let (textured, _, _) = bound(&zone29, "d_at/weat/clod/cld1");
+        assert!(textured);
+        let half = ffxi_dat::texture::local_half(b"clo1    kumori  ");
+        let first = zone29
+            .find_texture_by_local_half(&half, false)
+            .expect("zone Img");
+        assert_eq!(zone29.path(first), "d_at/weat/thdr/kumo");
     }
 }

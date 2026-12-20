@@ -107,15 +107,15 @@ Kuluu paths:
 | Rule | Reference | Kuluu | Class |
 | --- | --- | --- | --- |
 | Resolution time | DAT load, pass 2 | generator start or zone link build | matches (same outcome while tiers agree) |
-| Tier 1 scope | enclosing folder subtree | whole DAT (flat map), then DAT 0 | needs-fix: kuluu-next-dwfc.4.35 |
-| Tier 1 tie-break | first in file order | last inserted | needs-fix: kuluu-next-dwfc.4.35 |
+| Tier 1 scope | enclosing folder subtree | whole DAT (flat map), then DAT 0 | fixed in Kuluu: kuluu-next-dwfc.4.35 |
+| Tier 1 tie-break | first in file order | last inserted | fixed in Kuluu: kuluu-next-dwfc.4.35 |
 | Tier 1 compare | raw 16 bytes, case-sensitive | trimmed ASCII tokens, case-sensitive | matches for printable space-padded names; the high-byte case is below |
-| Tier 2 candidates | DAT 0 `syst/effe` direct Imgs, and zone-load textures | own DAT by local, then DAT 0 by pair and by local | needs-fix: kuluu-next-dwfc.4.36 |
-| Tier 2 compare | 8 local bytes, first registered | trimmed local token, last inserted | needs-fix: kuluu-next-dwfc.4.36 |
-| Truncated chunk-id tier | none | D3m only, last tier | needs-fix: kuluu-next-dwfc.4.36 |
+| Tier 2 candidates | DAT 0 `syst/effe` direct Imgs, and zone-load textures | own DAT by local, then DAT 0 by pair and by local | fixed in Kuluu: kuluu-next-dwfc.4.36 |
+| Tier 2 compare | 8 local bytes, first registered | trimmed local token, last inserted | fixed in Kuluu: kuluu-next-dwfc.4.36 |
+| Truncated chunk-id tier | none | D3m only, last tier | fixed in Kuluu: kuluu-next-dwfc.4.36 |
 | Miss | no texture | no texture (untextured draw path) | matches |
 | Blank name | compared, never matches in shipped data | skipped | matches |
-| High-byte names in tier 1 | never match (sign quirk) | bound through K3 | undecided: faithful quirk or `reference-defect` |
+| High-byte names in tier 1 | never match (sign quirk) | never match, the quirk is matched (coordinator decision, kuluu-next-dwfc.4.35) | matches |
 | D3m materials 2..n | each resolved | ignored | undecided: the per-material draw contract is not recorded |
 
 ## Uncertain
@@ -124,3 +124,9 @@ Kuluu paths:
   A live probe can read entry +0x34 over the registry list at [0x1047CB20]+8.
 - The 16 R2z links in non-zone-style DATs (for example `ROM/185/5.DAT dm2_/pp`, `ROM/224/27.DAT ybm_/km`) bind in the reference only if their DAT loads during the zone load.
 - The use of the lens-flare sheet name copy at node +0x44 is not traced.
+
+## Kuluu implementation
+
+- `ffxi-dat/src/texture.rs` `img_raw_name`, `link_name_matches_img` and `local_half` hold the compares.
+- Zone links: `kuluu-render-gfx/src/mesh_link.rs` `link_texture`. It treats the zone DAT as the only zone-load DAT.
+- Action DATs: `kuluu-render-gfx/src/action_assets/texture_links.rs`. Tier 1 resolves at parse time. `ActionAssets::mesh_texture` applies tier 2.
