@@ -1,0 +1,50 @@
+{
+  "bead": "kuluu-next-w7r7.87",
+  "actor": "implement-e757-w51",
+  "recorded": "2026-12-20",
+  "host": "MacBookPro.lan",
+  "identity": "reference baseline profile, pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, --timing (30 FPS); local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveythrr, Cirdas Caverns 270; kill = `!synmob` then `!exec GetMobByID(<id>):setHP(0)`",
+  "method": "Per kill, three read-only frame listeners on the reference: scripts/reference_routine_trace.py install --wall (routine tasks, xi.clock per frame), scripts/motion_trace.py reference (mob clip layers), and an entity-field change log (Status, StatusServer, HPPercent, ActorPointer, Render.Flags, Look.Hair). riz4 adds scripts/reference_packet_tap.py on 0x00E/0x028/0x029 with payload. Times are seconds after the setHP chat_send (xi.clock).",
+  "traces": "artifact store entry implement-e757-w51: riz1..riz4 and hebi1, hebi2 (<tag>_routine.jsonl, <tag>_motion.json, <tag>_flags.json, <tag>_meta.json, riz4_tap.json, shots), driver scripts kill.py, flaglog.py, merge.py, detail.py",
+  "riz_1620": {
+    "kills": {
+      "riz1": "at20 in progress at death; at20 ends 1.98 s, then the layer list is empty; kesu routine 15.90-17.44 s; actor gone 18.78 s",
+      "riz2": "idle moment; last btl0 ends 0.82 s, then empty; kesu 16.06-17.59 s; actor gone 18.92 s",
+      "riz3": "StatusServer and Status 1->3 at 0.959 s; ActorPointer replaced at 1.028 s; layers empty from 0.959 s; kesu 16.29-17.83 s; actor gone 19.65 s",
+      "riz4": "StatusServer 1->3 at 0.648 s; local Status 1->3 at 1.538 s; ActorPointer replaced at 1.605 s; kesu routine; actor gone 19.13 s"
+    },
+    "dead_routine": "Never starts. In four kills no routine task named `dead` appears for the mob (hebi 1151 shows one in the same tool), so no dd0?/dd1? Motion stage is ever reached.",
+    "mechanism": "At the local death status change the reference replaces the mob's actor object (new ActorPointer, one or two frames later). The replacement has no motion layers and draws no body for the rest of the corpse life. The nameplate stays, greyed, until the entity ends.",
+    "look_rewrite": "The server sends model 1620 in every 0x00E (riz4 tap, payload bytes 0x54 0x06). The reference's Look.Hair reads 1620 for about two frames after each 0x00E and 1600 (family base, group 411) otherwise. Each 0x00E also toggles Render.Flags1 2048/128 and empties then restarts btl0: this is the 'btl0 restarts about every 0.4 s' seen in w40 (0x00E arrive about 0.41 s apart). After the replacement Look.Hair stays 1600. Riz 1600 itself plays dd00 and lies collapsed (docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json), so the empty, bodiless replacement is specific to the 1620 stand-in.",
+    "frames": {
+      "riz4_shot_1.2s.png": "alive pose, body drawn (before local Status change at 1.538 s)",
+      "riz4_shot_2s.png": "no body drawn, grey Synmob plate (after actor replacement at 1.605 s)",
+      "riz1_shot_3s.png / riz1_shot_8s.png": "no body drawn, grey plate"
+    },
+    "answer": "The empty layer list draws nothing: no bind pose and no last btl0 pose."
+  },
+  "hebi_1151": {
+    "hebi1_at10_kill": {
+      "StatusServer_1_to_3": 0.715,
+      "ati1_attack_routine_last_step": 3.445,
+      "local_Status_1_to_3_and_dead_routine_start": 3.480,
+      "dead_routine_end": 3.514,
+      "at10_last_frame_83.25": 3.649,
+      "at10_marked_finished": 3.684,
+      "cor0_start_frame_0": 3.720,
+      "at10_blended_out": 4.093,
+      "actor_gone": 18.963
+    },
+    "hebi2_overlay_kill": "An at45 layer played over a running btl0. Status and dead routine 0.921 s (after atk0 and ati2 ended); dead ends 0.955 s with no clip. at45 finished 1.057 s and left at 1.467 s; btl0 kept playing; no cor0. Actor gone 19.41 s.",
+    "answer": "cor0 is not a dead-routine stage. The dead routine runs one frame with no Motion stage. cor0 starts one frame after the attack clip at10 finishes, as the motion system's end-of-clip replacement for an actor whose local status is dead and that has no other base clip."
+  },
+  "rules": [
+    "The local death status (and the dead routine start) waits until the actor's in-progress attack routine ends: hebi1 server status at 0.715 s, local status at 3.480 s, one frame after ati1 ended.",
+    "When a one-shot clip that replaced the base clip finishes on a locally dead actor, the next base clip is cor? held at frame 0. A base clip still playing under the finished clip (btl0 under at45) is kept; no cor? starts.",
+    "Riz 1620 stand-in: at the local death status change the body is no longer drawn and no clip plays; the grey plate stays until the entity ends (about 19 s)."
+  ],
+  "uncertain": [
+    "Why the reference writes Look.Hair 1600 for model 1620, and why its replacement actor has no layers and no body. Not read from code.",
+    "Which other model ids show the same look rewrite and bodiless death. Only 1620 was logged; hebi 1151 kept its actor at death."
+  ]
+}
