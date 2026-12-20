@@ -7576,13 +7576,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family humes (Ealdnarche_Apoc_Nigh model 779): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
-   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Kuluu still draws a pink and purple aura with radial rays around the robed mob; the reference draws none.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.110"
-   ]
+   "reason": "Paired re-trial 2026-12-20 (implement-e757-w114, kuluu-next-w7r7.110, build kuluu-dd59d23ef, local slot 1, both characters on the same floor, mob in frame): the reference also draws the faint purple wisps and radial rays around the robed mob (artifacts/implement-e757-w114/m779_refcrop.png); w106 census showed identical generators (gr50, or00, or01, sz00). The earlier \"reference draws none\" came from a reference character on a lower floor with the mob off-screen."
   },
   {
    "family": "world-render",
@@ -8585,13 +8581,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family knuk (Bastion Gate model 1869): model, idle and death (Al Zahbi, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-al-zahbi-paired-observations-20261206-survey-131d-w205.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w205 2026-12-06",
-   "reason": "Kuluu removes the gate panel by 2.1 s after setHP 0 and draws no dust burst in the later frames; the reference keeps the panel and draws a brown dust burst. White-out flash is no longer drawn.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.109"
-   ]
+   "reason": "Paired re-trial 2026-12-20 (implement-e757-w114, kuluu-next-w7r7.109, build kuluu-dd59d23ef, local slot 1): reference census with --routines every 0.6 s: dead routine and dust generators km00, ht00, pp00, ht01 at death +0.3 s, p100, p200, p201, c000, c001 by +1.0 s, all ended by +1.6 s, kesu removal routine at about +16.2 s (artifacts/implement-e757-w114/gate1869_ref_dead.jsonl). Kuluu (w106 dense capture, same generator set): dust +0.6 to 1.7 s, panel removed about 16.3 s. Both clients show the panel gone afterwards."
   },
   {
    "family": "world-render",
@@ -16241,16 +16233,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "The stand is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bas (model 765) (group 219): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same red and green banners hung from a pole frame at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
    "reason_class": null
   }
  ]
