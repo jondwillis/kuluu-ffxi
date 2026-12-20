@@ -4200,12 +4200,10 @@
   {
    "family": "npc",
    "scenario": "Nation opening narration (Windurst, zone 238 event 531): placed lines at non-default X,Y",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.92",
-   "evidence": "No reference frame yet; placements from the static DAT scan in kuluu-next-f6s0.18.74 notes",
-   "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Kuluu places the lines since f009347fa, but no reference frame exists for a non-default placement; the paired check in kuluu-next-f6s0.18.92 decides the row."
+   "evidence": "Paired trial 2026-12-20 implement-3471-w13, local server, Kuluu main b9dbfc33a (f009347fa) vs reference, baseline, 1280x720, !zone 238 then !exec player:startEvent(531). Glyph left/top (px, ref vs Kuluu): 'The Federation of Windurst...' placement (86,80): 91,85 vs 92,83; 'There is a legend' placement (100,340): 105,337/345 vs 105,337/343; 'And now, a new star of hope' placement (140,185): 140,185 vs 141,183. Wrap and line breaks equal. All within 0.9 tolerance. Frames: build/implement-3471-w13/cap9, cap2, cap (host-local, Mac mini).",
+   "identity": "november"
   }
  ]
 }
