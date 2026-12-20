@@ -13722,13 +13722,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 1508): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json)",
-   "reason": "Re-trial 2026-12-20: idle orange orb now matches the reference, but the orb and grey Synmob plate are still drawn at death6 where the reference has them gone.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.94"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json) | death window: docs/effect-only-death-window-retrial-implement-e757-w81-20261220.json, Kuluu-only re-trial implement-e757-w81 2026-12-20, local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 1b9b2047e4455f29 (main 1ec7afc38), baseline menu saved graphics --timing, frames artifacts/implement-e757-w81/m1508/; reference half: stored frames artifacts/build-survey-131d-w304/f/toum1508/",
+   "reason": "Re-trial 2026-12-20 (implement-e757-w81, Kuluu-only against the stored w304 reference half): idle orange orb now matches the reference. At death the orange orb drawn at d16 (16.0 s), gone at d18 (18.1 s); plate dim at d18, gone at d20; the reference also draws the effect and plate through the corpse window and drops them with the corpse (death5 about 17-19 s drawn, death6 about 19-22 s gone). The w48 difference came from a build before cce806a61 and from frame-index pairing. Residual: Kuluu drops the effect 1-2 s before the reference, inside the 3-4 s frame spacing of the stored half.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -13898,13 +13896,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2318): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json)",
-   "reason": "Re-trial 2026-12-20: idle whirlwind and blue pool now match, but Kuluu still draws the whirl and grey Synmob plate at death6 where the reference has them gone.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.94"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json) | death window: docs/effect-only-death-window-retrial-implement-e757-w81-20261220.json, Kuluu-only re-trial implement-e757-w81 2026-12-20, local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 1b9b2047e4455f29 (main 1ec7afc38), baseline menu saved graphics --timing, frames artifacts/implement-e757-w81/m2318/; reference half: stored frames artifacts/build-survey-131d-w304/f/toum2318/",
+   "reason": "Re-trial 2026-12-20 (implement-e757-w81, Kuluu-only against the stored w304 reference half): idle whirlwind and blue pool now match. At death the blue whirl drawn at d16 (16.4 s), gone at d18 (18.2 s); gone at d20 to d40; the reference also draws the effect and plate through the corpse window and drops them with the corpse (death5 about 17-19 s drawn, death6 about 19-22 s gone). The w48 difference came from a build before cce806a61 and from frame-index pairing. Residual: Kuluu drops the effect 1-2 s before the reference, inside the 3-4 s frame spacing of the stored half.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -13922,13 +13918,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2342): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json)",
-   "reason": "Re-trial 2026-12-20: idle sigil and ember orb now match, but Kuluu still draws the sigil, orb and plate at death6 where the reference has them gone.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.94"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json) | death window: docs/effect-only-death-window-retrial-implement-e757-w81-20261220.json, Kuluu-only re-trial implement-e757-w81 2026-12-20, local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 1b9b2047e4455f29 (main 1ec7afc38), baseline menu saved graphics --timing, frames artifacts/implement-e757-w81/m2342/; reference half: stored frames artifacts/build-survey-131d-w304/f/toum2342/",
+   "reason": "Re-trial 2026-12-20 (implement-e757-w81, Kuluu-only against the stored w304 reference half): idle sigil and ember orb now match. At death the red sigil fading at d16 (16.6 s), gone at d18 (18.3 s); plate at d18, gone at d20; the reference also draws the effect and plate through the corpse window and drops them with the corpse (death5 about 17-19 s drawn, death6 about 19-22 s gone). The w48 difference came from a build before cce806a61 and from frame-index pairing. Residual: Kuluu drops the effect 1-2 s before the reference, inside the 3-4 s frame spacing of the stored half.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -13965,13 +13959,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2404): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json)",
-   "reason": "Re-trial 2026-12-20: idle sigil and green orb now match the reference colours, but Kuluu still draws the sigil, orb and plate at death6 where the reference has them gone.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.94"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json) | death window: docs/effect-only-death-window-retrial-implement-e757-w81-20261220.json, Kuluu-only re-trial implement-e757-w81 2026-12-20, local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 1b9b2047e4455f29 (main 1ec7afc38), baseline menu saved graphics --timing, frames artifacts/implement-e757-w81/m2404/; reference half: stored frames artifacts/build-survey-131d-w304/f/toum2404/",
+   "reason": "Re-trial 2026-12-20 (implement-e757-w81, Kuluu-only against the stored w304 reference half): idle sigil and green orb now match the reference colours. At death the sigil and green orb drawn at d16 (15.9 s), gone at d18 (18.0 s); plate at d18, gone at d20; the reference also draws the effect and plate through the corpse window and drops them with the corpse (death5 about 17-19 s drawn, death6 about 19-22 s gone). The w48 difference came from a build before cce806a61 and from frame-index pairing. Residual: Kuluu drops the effect 1-2 s before the reference, inside the 3-4 s frame spacing of the stored half.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14013,13 +14005,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2411): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json)",
-   "reason": "Re-trial 2026-12-20: idle campfire with tripod poles, wood pile, flame and smoke now matches, but Kuluu still draws it at death6 where the reference has it gone.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.94"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json) | death window: docs/effect-only-death-window-retrial-implement-e757-w81-20261220.json, Kuluu-only re-trial implement-e757-w81 2026-12-20, local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 1b9b2047e4455f29 (main 1ec7afc38), baseline menu saved graphics --timing, frames artifacts/implement-e757-w81/m2411/; reference half: stored frames artifacts/build-survey-131d-w304/f/toum2411/",
+   "reason": "Re-trial 2026-12-20 (implement-e757-w81, Kuluu-only against the stored w304 reference half): idle campfire with tripod poles, wood pile, flame and smoke now matches. At death the campfire, poles and smoke drawn at d16 (16.2 s), gone at d18 (18.1 s); plate at d18, gone at d20; the reference also draws the effect and plate through the corpse window and drops them with the corpse (death5 about 17-19 s drawn, death6 about 19-22 s gone). The w48 difference came from a build before cce806a61 and from frame-index pairing. Residual: Kuluu drops the effect 1-2 s before the reference, inside the 3-4 s frame spacing of the stored half.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14037,13 +14027,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2412): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json)",
-   "reason": "Re-trial 2026-12-20: idle standing torch with pole, tripod legs and flame now matches, but Kuluu still draws the flame at death6 and the pole at death12 where the reference has them gone.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.94"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json) | death window: docs/effect-only-death-window-retrial-implement-e757-w81-20261220.json, Kuluu-only re-trial implement-e757-w81 2026-12-20, local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 1b9b2047e4455f29 (main 1ec7afc38), baseline menu saved graphics --timing, frames artifacts/implement-e757-w81/m2412/; reference half: stored frames artifacts/build-survey-131d-w304/f/toum2412/",
+   "reason": "Re-trial 2026-12-20 (implement-e757-w81, Kuluu-only against the stored w304 reference half): idle standing torch with pole, tripod legs and flame now matches. At death the torch flame and pole drawn at d16 (15.9 s), gone at d18 (18.0 s); plate at d18, gone at d20; no pole at d40; the reference also draws the effect and plate through the corpse window and drops them with the corpse (death5 about 17-19 s drawn, death6 about 19-22 s gone). The w48 difference came from a build before cce806a61 and from frame-index pairing. Residual: Kuluu drops the effect 1-2 s before the reference, inside the 3-4 s frame spacing of the stored half.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -14151,13 +14139,11 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family toum (group model 2491): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json)",
-   "reason": "Re-trial 2026-12-20: idle glow now a white-orange starburst like the reference orb and the flat grey quad is gone, but the glow still shows at death6 where the reference has it gone.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.94"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-model-retrial-implement-e757-w48-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 31454bc9dc9a271399f2ac79e2b39f0c16d64560dd4d92ce5284f2c6e849cfda baseline-menu saved-graphics profile, host MacBookPro.lan, re-trial kuluu-next-w7r7.92 2026-12-20; reference half: stored frames and clip traces of the original survey (docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json) | death window: docs/effect-only-death-window-retrial-implement-e757-w81-20261220.json, Kuluu-only re-trial implement-e757-w81 2026-12-20, local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/release/kuluu sha256 1b9b2047e4455f29 (main 1ec7afc38), baseline menu saved graphics --timing, frames artifacts/implement-e757-w81/m2491/; reference half: stored frames artifacts/build-survey-131d-w304/f/toum2491/",
+   "reason": "Re-trial 2026-12-20 (implement-e757-w81, Kuluu-only against the stored w304 reference half): idle glow now a white-orange starburst like the reference orb and the flat grey quad is gone. At death the starburst glow drawn at d16 (16.0 s), gone at d18 (18.0 s) to d40 (plate off screen in this framing); the reference also draws the effect and plate through the corpse window and drops them with the corpse (death5 about 17-19 s drawn, death6 about 19-22 s gone). The w48 difference came from a build before cce806a61 and from frame-index pairing. Residual: Kuluu drops the effect 1-2 s before the reference, inside the 3-4 s frame spacing of the stored half.",
+   "reason_class": null,
+   "needs": []
   },
   {
    "family": "world-render",
@@ -16348,76 +16334,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both draw the same wooden stand hung with beaded garlands and blue cloth at the spot; both play btl0 then idl0 with matching clip lengths (about 16.5 s). Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bas (model 764) (group 218): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The stand is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bas (model 765) (group 219): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same red and green banners hung from a pole frame at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bas (model 765) (group 219): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bas (model 766) (group 220): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same hanging beaded garland cage at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bas (model 766) (group 220): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family san (model 767) (group 221): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same red banner and garland with a small weight at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family san (model 767) (group 221): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
    "reason_class": null
   }
  ]
