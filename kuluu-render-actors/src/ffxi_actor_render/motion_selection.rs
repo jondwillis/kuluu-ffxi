@@ -610,6 +610,7 @@ pub(super) fn select_motion(
     let (id, is_idle, tier) = match chosen {
         Some(c) => c,
         None => {
+            let fallback = fallback_idle_id(inputs, |id| usable(&resolve(id)));
             clip_warn_once(
                 actor.world_id,
                 name.unwrap_or("-"),
@@ -617,7 +618,7 @@ pub(super) fn select_motion(
                 &DatId::from_str("idl?"),
                 "not_found",
             );
-            (DatId::from_str("idl?"), true, PoseTier::Locomotion)
+            (fallback, true, PoseTier::Locomotion)
         }
     };
     MotionSelection {
@@ -632,6 +633,19 @@ pub(super) fn select_motion(
         one_shot_rest,
         fishing,
     }
+}
+
+/// The clip an actor keeps when its chosen locomotion clip is missing: the first idle of its
+/// current state that the model ships (`btl?` while engaged), else the plain `idl?`. A model with
+/// no gait clips (mob model 1012 pursuing at 18 yalms) keeps its battle idle in the reference.
+fn fallback_idle_id(
+    inputs: &actor_state::ActorAnimInputs,
+    usable: impl Fn(DatId) -> bool,
+) -> DatId {
+    actor_state::idle_animation_id(inputs)
+        .into_iter()
+        .find(|&id| usable(id))
+        .unwrap_or_else(|| DatId::from_str("idl?"))
 }
 
 /// Starts or advances the weapon-hold routines. The engage machine stepped before this pass: a
@@ -662,5 +676,24 @@ pub(super) fn step_weapon_holds(actor: &mut FfxiRenderActor, elapsed_frames: f32
         );
     } else {
         weapon_holds.advance(elapsed_frames);
+    }
+}
+
+#[cfg(test)]
+mod fallback_idle_tests {
+    use super::*;
+
+    #[test]
+    fn engaged_mover_without_gait_clips_keeps_battle_idle() {
+        let inputs = actor_state::ActorAnimInputs {
+            moving: true,
+            engage_state: actor_state::EngageAnimationState::Engaged,
+            ..Default::default()
+        };
+        let btl = DatId::from_str("btl?");
+        let id = fallback_idle_id(&inputs, |id| id == btl);
+        assert_eq!(id, btl);
+        let id = fallback_idle_id(&inputs, |_| false);
+        assert_eq!(id, DatId::from_str("idl?"));
     }
 }
