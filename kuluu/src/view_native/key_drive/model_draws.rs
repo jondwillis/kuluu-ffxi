@@ -11,7 +11,8 @@
 //!
 //! `plates` lists each overhead nameplate billboard by entity id with its `Visibility` and
 //! `ViewVisibility`. `despawn` lists each dead mob's despawn phase and seconds since its death
-//! latch. A death batch check reads body removal and plate removal from these two lists.
+//! latch, and `routine_alpha`, the opacity a routine colour stage gives the body (null with no
+//! such stage). A death batch check reads body removal and plate removal from these two lists.
 
 use std::any::TypeId;
 use std::collections::BTreeMap;
@@ -27,6 +28,7 @@ use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::nameplate_billboard::NameplateBillboard;
 use kuluu_render::pose_update_gate::PoseUpdateGate;
+use kuluu_render::routine_colour::RoutineActorColour;
 use kuluu_render::{OperatorCamera, WorldEntity};
 
 const CHARACTER_MODELS: ConfigKey = ConfigKey::new("character_models");
@@ -63,7 +65,15 @@ pub struct Scene<'w, 's> {
             Option<&'static ViewVisibility>,
         ),
     >,
-    sequences: Query<'w, 's, (&'static WorldEntity, &'static ActorDespawnSequence)>,
+    sequences: Query<
+        'w,
+        's,
+        (
+            &'static WorldEntity,
+            &'static ActorDespawnSequence,
+            Option<&'static RoutineActorColour>,
+        ),
+    >,
 }
 
 /// Mesh counts of one actor, keyed by its world entity id.
@@ -178,7 +188,7 @@ fn despawn_json(scene: &Scene) -> serde_json::Value {
     let mut rows: Vec<_> = scene
         .sequences
         .iter()
-        .map(|(owner, sequence)| {
+        .map(|(owner, sequence, colour)| {
             (
                 owner.id,
                 serde_json::json!({
@@ -187,6 +197,7 @@ fn despawn_json(scene: &Scene) -> serde_json::Value {
                     "elapsed": sequence.elapsed,
                     "draws_body": sequence.phase.draws_body(),
                     "draws_nameplate": sequence.phase.draws_nameplate(),
+                    "routine_alpha": colour.map(RoutineActorColour::alpha),
                 }),
             )
         })
@@ -342,6 +353,18 @@ mod tests {
                 phase: DespawnPhase::Disappeared,
             },
         ));
+        world.spawn((
+            WorldEntity {
+                id: 0x0111_0003,
+                act_index: 3,
+                kind: EntityKind::Mob,
+            },
+            ActorDespawnSequence {
+                elapsed: 2.0,
+                phase: DespawnPhase::Hold,
+            },
+            RoutineActorColour::starting([128.0; 4], [128, 128, 128, 0], 0, true),
+        ));
 
         let out = read(&mut world);
         let plates = out["plates"].as_array().unwrap();
@@ -350,10 +373,13 @@ mod tests {
         assert_eq!(plates[1]["shown"], false);
         assert_eq!(plates[1]["in_view"], false);
         let despawn = out["despawn"].as_array().unwrap();
-        assert_eq!(despawn.len(), 1);
+        assert_eq!(despawn.len(), 2);
         assert_eq!(despawn[0]["phase"], "disappeared");
         assert_eq!(despawn[0]["draws_body"], false);
         assert_eq!(despawn[0]["draws_nameplate"], false);
+        assert!(despawn[0]["routine_alpha"].is_null());
+        assert_eq!(despawn[1]["phase"], "hold");
+        assert_eq!(despawn[1]["routine_alpha"], 0.0);
     }
 
     #[test]

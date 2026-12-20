@@ -29,7 +29,18 @@ class BodyTiming(unittest.TestCase):
     def test_fade_start_and_removal_come_from_the_despawn_phase(self):
         samples = [{'t': t, 'phase': p} for t, p in
                    [(15.5, 'hold'), (16.0, 'fade'), (16.5, 'fade'), (17.0, 'gone'), (17.5, 'gone')]]
-        self.assertEqual(batch.body_timing(samples), {'fade_start_s': 16.0, 'removed_s': 17.0, 'fade_s': 1.0})
+        self.assertEqual(batch.body_timing(samples), {'fade_start_s': 16.0, 'removed_s': 17.0, 'fade_s': 1.0,
+                                                      'colour_fade_s': None, 'colour_hidden_s': None,
+                                                      'body_gone_s': 17.0})
+
+    def test_a_routine_colour_stage_removes_the_body_before_the_despawn_fade(self):
+        samples = [{'t': 0.5, 'phase': 'hold', 'present': True, 'routine_alpha': None},
+                   {'t': 1.0, 'phase': 'hold', 'present': True, 'routine_alpha': 0.4},
+                   {'t': 1.5, 'phase': 'hold', 'present': True, 'routine_alpha': 0.0},
+                   {'t': 17.0, 'phase': 'gone', 'present': True, 'routine_alpha': 0.0}]
+        got = batch.body_timing(samples)
+        self.assertEqual((got['colour_fade_s'], got['colour_hidden_s'], got['body_gone_s']), (1.0, 1.5, 1.5))
+        self.assertEqual(batch.final_change(samples, batch.body_drawn), 1.5)
 
     def test_no_phase_change_leaves_none(self):
         got = batch.body_timing([{'t': 1.0, 'phase': 'hold'}])
