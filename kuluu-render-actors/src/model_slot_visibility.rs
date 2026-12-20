@@ -32,6 +32,21 @@ pub(crate) struct ModelSlotToggles {
     pub slots: [Option<bool>; VISIBILITY_SLOTS],
     /// The locomotion start count the restore last ran for.
     seen_locomotion_starts: u32,
+    /// What the live routines folded to last frame. A slot takes the fold only when it changes,
+    /// so a stage that stays in a running routine does not undo a later restore.
+    last_fold: [Option<bool>; VISIBILITY_SLOTS],
+}
+
+impl ModelSlotToggles {
+    /// Takes the slots the live routines changed since the last fold.
+    fn take_fold(&mut self, fold: [Option<bool>; VISIBILITY_SLOTS]) {
+        for (slot, (new, old)) in fold.iter().zip(self.last_fold).enumerate() {
+            if new.is_some() && *new != old {
+                self.slots[slot] = *new;
+            }
+        }
+        self.last_fold = fold;
+    }
 }
 
 /// A locomotion motion start of a drawn actor shows the two hand weapons and hides the ranged
@@ -68,7 +83,9 @@ fn record_slot_toggles(
         let mut next = current.copied().unwrap_or_default();
         let render = root.and_then(|root| render_actors.get(root.0).ok());
         let engaged = render.is_some_and(FfxiRenderActor::weapons_drawn);
-        scheds.fold_slot_toggles(engaged, &mut next.slots);
+        let mut fold = [None; VISIBILITY_SLOTS];
+        scheds.fold_slot_toggles(engaged, &mut fold);
+        next.take_fold(fold);
         if let Some(render) = render {
             if render.locomotion_starts != next.seen_locomotion_starts {
                 next.seen_locomotion_starts = render.locomotion_starts;
@@ -186,5 +203,21 @@ mod tests {
         assert_eq!(slots[1], Some(false));
         assert_eq!(slots[2], Some(true));
         assert_eq!(slots[4], Some(true));
+    }
+
+    #[test]
+    fn weapon_fold_does_not_undo_a_restore_while_the_routine_lives() {
+        let mut t = ModelSlotToggles::default();
+        let mut fold = [None; VISIBILITY_SLOTS];
+        fold[0] = Some(true);
+        t.take_fold(fold);
+        assert_eq!(t.slots[0], Some(true));
+        restore_drawn_stance(&mut t.slots);
+        t.take_fold(fold);
+        assert_eq!(t.slots[0], Some(false));
+        t.take_fold([None; VISIBILITY_SLOTS]);
+        assert_eq!(t.slots[0], Some(false));
+        t.take_fold(fold);
+        assert_eq!(t.slots[0], Some(true));
     }
 }
