@@ -4,16 +4,19 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 use ffxi_dat::chunk::ChunkNode;
-use ffxi_dat::particle_gen::{AttachType, ParticleGeneratorDef};
+use ffxi_dat::particle_gen::{AttachType, ParticleGeneratorDef, ParticleMeshKind};
 use ffxi_dat::weather::{WeatSet, WeatherTypeId};
 use ffxi_dat::ChunkKind;
 
 use crate::particle_sim::{
-    spawn_zone_particle_generator, CelestialClock, ParticleSimulator, ZoneGeneratorOptions,
+    spawn_bound_zone_particle_generator, spawn_zone_particle_generator, CelestialClock,
+    ParticleSimulator, ZoneGeneratorOptions,
 };
 use crate::scheduler_runtime::{parse_action_bytes, parse_action_tree, ActionAssets};
 use ffxi_dat::weather::find_weat_set;
 use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
+use kuluu_render_gfx::action_assets::GlobalEffectDir;
+use kuluu_render_gfx::mesh_link::{link_zone_mesh_at, DatResourceTree, ResourceScopes};
 use kuluu_render_gfx::sun_moon::{
     moon_phase_frame, vana_day_index, DatCelestials, VanaSky, ZoneCelestial,
 };
@@ -68,10 +71,25 @@ impl CelestialParticles {
 // Collect every Sun/Moon-attached generator under weat/<weather>/, at any depth: retail nests
 // the moon's own set one level further (weat/<weather>/moon/{moon,kasa}) than the sun's
 // (weat/<weather>/sun1).
+#[cfg(test)]
 pub(crate) fn collect_celestial_defs(
     weather_dir: &ffxi_dat::chunk::ChunkNode<'_>,
 ) -> Vec<([u8; 4], ParticleGeneratorDef)> {
-    fn walk(node: &ffxi_dat::chunk::ChunkNode<'_>, out: &mut Vec<([u8; 4], ParticleGeneratorDef)>) {
+    collect_celestial_defs_at(weather_dir)
+        .into_iter()
+        .map(|(name, def, _)| (name, def))
+        .collect()
+}
+
+/// [`collect_celestial_defs`] with each generator chunk's DAT offset, where its resource links
+/// start their search (`kuluu_render_gfx::mesh_link`).
+fn collect_celestial_defs_at(
+    weather_dir: &ffxi_dat::chunk::ChunkNode<'_>,
+) -> Vec<([u8; 4], ParticleGeneratorDef, usize)> {
+    fn walk(
+        node: &ffxi_dat::chunk::ChunkNode<'_>,
+        out: &mut Vec<([u8; 4], ParticleGeneratorDef, usize)>,
+    ) {
         for child in &node.children {
             let c = &child.chunk;
             if !child.children.is_empty() || c.kind == ChunkKind::Rmp as u8 {
@@ -88,7 +106,7 @@ pub(crate) fn collect_celestial_defs(
             // owned by lens_flare.rs, not by this world-space path.
             if let Ok(Some(def)) = ParticleGeneratorDef::parse(c.data) {
                 if matches!(def.attach_type, AttachType::Sun | AttachType::Moon) {
-                    out.push((c.name, def));
+                    out.push((c.name, def, c.offset));
                 }
             }
         }
@@ -101,8 +119,8 @@ pub(crate) fn collect_celestial_defs(
 
 // Keyframe, mesh and texture names repeat across weat/<weather> subtrees (Selbina's fine and
 // mist both author `ksr1`). Keyframes and generators resolve in the set's own subtree first.
-// Meshes, sprite sheets and textures resolve by name across the whole `weat` container, first
-// match in file order (WeatSet): Selbina's fine `sun1` draws `suny/suns`, not `fine/suns`.
+// Sprite sheets and textures resolve by name across the whole `weat` container, first match in
+// file order (WeatSet). Static-mesh links bind by the DAT-tree rule instead (spawn_celestial_set).
 // Links the container does not carry fall back to the whole file.
 pub(crate) fn celestial_assets(set: WeatSet<'_>, bytes: &[u8]) -> ActionAssets {
     let (_schedulers, mut assets, _cameras) = parse_action_tree(set.dir);
@@ -142,9 +160,17 @@ fn celestial_generator_options() -> ZoneGeneratorOptions {
     }
 }
 
+// A static-mesh link binds the MMB that the DAT-tree rule picks (`kuluu_render_gfx::mesh_link`
+// step 5): the first MMB in the zone DAT with the found mesh's model name. Every weather's
+// `suns` and `sun2` is model `sunsphere`, so one zone draws a single sun glow mesh in every
+// weather. The reference drawlog shows Attohwa Chasm (DAT 107) drawing `clod/sun2` for the
+// `fine` and `dust` suns and Selbina (DAT 348) drawing `suny/suns` for `fine`.
+// The other link kinds keep the name-keyed lookup of `celestial_assets`.
 fn spawn_celestial_set(
     assets: &ActionAssets,
-    defs: &[([u8; 4], ParticleGeneratorDef)],
+    defs: &[([u8; 4], ParticleGeneratorDef, usize)],
+    scopes: Option<&ResourceScopes<'_>>,
+    global: Option<&ActionAssets>,
     meshes: &mut Assets<Mesh>,
     mats: &mut Assets<crate::ffxi_particle_material::FfxiParticleMaterial>,
     images: &mut Assets<Image>,
@@ -152,21 +178,36 @@ fn spawn_celestial_set(
     commands: &mut Commands,
 ) -> Vec<Entity> {
     defs.iter()
-        .filter_map(|(name, def)| {
-            let entity = spawn_zone_particle_generator(
-                *def,
-                assets,
-                None,
-                // Placeholder: track_celestial_bodies rewrites this from the camera before
-                // the first mesh rebuild.
-                Vec3::ZERO,
-                celestial_generator_options(),
-                meshes,
-                mats,
-                images,
-                sim,
-                commands,
-            );
+        .filter_map(|(name, def, offset)| {
+            // Placeholder origin: track_celestial_bodies rewrites it from the camera before
+            // the first mesh rebuild.
+            let entity = match scopes.filter(|_| def.mesh_kind == ParticleMeshKind::StaticMesh) {
+                Some(scopes) => spawn_bound_zone_particle_generator(
+                    *def,
+                    &link_zone_mesh_at(scopes, *offset, def, assets, global),
+                    assets,
+                    None,
+                    Vec3::ZERO,
+                    celestial_generator_options(),
+                    meshes,
+                    mats,
+                    images,
+                    sim,
+                    commands,
+                ),
+                None => spawn_zone_particle_generator(
+                    *def,
+                    assets,
+                    None,
+                    Vec3::ZERO,
+                    celestial_generator_options(),
+                    meshes,
+                    mats,
+                    images,
+                    sim,
+                    commands,
+                ),
+            };
             if entity.is_none() {
                 debug!(
                     "celestial: {} has no resolvable mesh {}",
@@ -191,6 +232,7 @@ fn sync_celestial_particles(
     mut sim: ResMut<ParticleSimulator>,
     mut commands: Commands,
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    global: Option<Res<GlobalEffectDir>>,
 ) {
     let Some(root) = dat_root.get() else {
         return;
@@ -223,10 +265,15 @@ fn sync_celestial_particles(
                 .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
         });
         let tree = bytes.as_deref().map(ffxi_dat::chunk::walk_tree);
+        let resources = bytes.as_ref().map(|b| DatResourceTree::new(b.clone()));
+        let scopes = resources.as_ref().map(|local| ResourceScopes {
+            local,
+            global: global.as_ref().and_then(|g| g.resource_tree.as_deref()),
+        });
         for weather in missing {
             let weat_set = tree.as_ref().and_then(|t| find_weat_set(t, weather));
             let defs = weat_set
-                .map(|found| collect_celestial_defs(found.dir))
+                .map(|found| collect_celestial_defs_at(found.dir))
                 .unwrap_or_default();
             let (Some(weat_set), Some(bytes)) =
                 (weat_set.filter(|_| !defs.is_empty()), bytes.as_deref())
@@ -247,6 +294,8 @@ fn sync_celestial_particles(
             let entities = spawn_celestial_set(
                 &assets,
                 &defs,
+                scopes.as_ref(),
+                global.as_ref().map(|g| &g.assets),
                 &mut meshes,
                 &mut mats,
                 &mut images,
@@ -492,38 +541,79 @@ mod tests {
         assert!(!collect_celestial_defs(fine).is_empty());
     }
 
-    // Selbina ships `suns` under suny, dryw, dust and fine. The fine glow dome binds the first
-    // in file order, suny's, whose rings differ from fine's own.
-    #[test]
-    fn real_dat_selbina_fine_sun_mesh_resolves_first_in_the_weat_container() {
-        const SELBINA: u16 = 248;
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
-            return;
+    // The glow dome mesh a weather's sun generator binds, as decoded vertex positions.
+    fn bound_sun_positions(bytes: &[u8], weather: [u8; 4], generator: [u8; 4]) -> Vec<[f32; 3]> {
+        let tree = ffxi_dat::chunk::walk_tree(bytes);
+        let set = find_weat_set(&tree, weather)
+            .filter(|s| s.dir.chunk.name == weather)
+            .expect("the zone ships this weather");
+        let (_, def, offset) = collect_celestial_defs_at(set.dir)
+            .into_iter()
+            .find(|(name, ..)| *name == generator)
+            .expect("the weather ships this sun generator");
+        let resources = DatResourceTree::new(bytes.to_vec());
+        let scopes = ResourceScopes {
+            local: &resources,
+            global: None,
         };
-        let Some(bytes) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(SELBINA), None)
-            .and_then(|id| root.resolve(id).ok())
-            .and_then(|loc| std::fs::read(loc.path_under(&root)).ok())
-        else {
-            return;
-        };
-        let tree = ffxi_dat::chunk::walk_tree(&bytes);
-        let Some(set) = find_weat_set(&tree, *b"fine").filter(|s| s.dir.chunk.name == *b"fine")
-        else {
-            return;
-        };
-        let suny = set
+        let assets = celestial_assets(set, bytes);
+        match link_zone_mesh_at(&scopes, offset, &def, &assets, None) {
+            kuluu_render_gfx::mesh_link::ZoneMeshLookup::Linked(link) => match link.mesh {
+                kuluu_render_gfx::mesh_link::LinkedMesh::Mmb(mesh) => mesh.positions,
+                other => panic!("sun glow bound a non-MMB mesh: {other:?}"),
+            },
+            other => panic!("sun glow did not bind: {}", other.describe()),
+        }
+    }
+
+    // The positions of the MMB `weat/<weather>/<name>`.
+    fn weat_mmb_positions(bytes: &[u8], weather: [u8; 4], name: [u8; 4]) -> Vec<[f32; 3]> {
+        let tree = ffxi_dat::chunk::walk_tree(bytes);
+        let set = find_weat_set(&tree, weather).expect("the zone ships this weather");
+        let dir = set
             .weat
             .children
             .iter()
-            .find(|c| c.chunk.name == *b"suny")
-            .expect("Selbina ships weat/suny");
-        let suns = |assets: &ActionAssets| assets.mmbs.get(b"suns").map(|m| m.positions.clone());
-        let (_s, suny_own, _c) = parse_action_tree(suny);
-        let (_s, fine_own, _c) = parse_action_tree(set.dir);
-        let bound = suns(&celestial_assets(set, &bytes));
-        assert!(bound.is_some());
-        assert_eq!(bound, suns(&suny_own));
-        assert_ne!(bound, suns(&fine_own), "fine/suns would prove nothing");
+            .find(|c| c.chunk.name == weather)
+            .expect("the weat container holds the weather");
+        let chunk = dir
+            .children
+            .iter()
+            .find(|c| c.chunk.name == name && c.chunk.kind == ChunkKind::Mmb as u8)
+            .expect("the weather holds the MMB");
+        kuluu_render_gfx::action_assets::mmb_sprite_mesh(chunk.chunk.data)
+            .expect("the MMB decodes")
+            .positions
+    }
+
+    fn zone_dat(root: &ffxi_dat::DatRoot, zone: u16) -> Option<Vec<u8>> {
+        ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(zone), None)
+            .and_then(|id| root.resolve(id).ok())
+            .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
+    }
+
+    // Every weather's `suns` and `sun2` is MMB model `sunsphere`, and a sun glow draws the
+    // first `sunsphere` in the zone DAT. Reference drawlog boxes (kuluu-next-fk50.146): Attohwa
+    // Chasm's fine `sun1` and dust `sun0` draw `clod/sun2` (x 0..11.35), not `fine/suns` or
+    // `dust/suns` (x 0..16.35). Selbina's fine `sun1` draws `suny/suns` (x 0..16.35).
+    #[test]
+    fn real_dat_sun_glow_binds_the_first_mmb_with_its_model_name() {
+        const SELBINA: u16 = 248;
+        const ATTOHWA_CHASM: u16 = 7;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        if let Some(bytes) = zone_dat(&root, SELBINA) {
+            let bound = bound_sun_positions(&bytes, *b"fine", *b"sun1");
+            assert_eq!(bound, weat_mmb_positions(&bytes, *b"suny", *b"suns"));
+            assert_ne!(bound, weat_mmb_positions(&bytes, *b"fine", *b"suns"));
+        }
+        if let Some(bytes) = zone_dat(&root, ATTOHWA_CHASM) {
+            let clod = weat_mmb_positions(&bytes, *b"clod", *b"sun2");
+            assert_eq!(bound_sun_positions(&bytes, *b"fine", *b"sun1"), clod);
+            assert_eq!(bound_sun_positions(&bytes, *b"dust", *b"sun0"), clod);
+            assert_ne!(clod, weat_mmb_positions(&bytes, *b"dust", *b"suns"));
+        }
     }
 
     // research/xim EnvironmentManager.kt getMoonPosition — the moon rides the sun's circle offset by
@@ -651,7 +741,9 @@ mod tests {
             let mut commands = world.commands();
             spawn_celestial_set(
                 &assets,
-                &[(MESH_ID, def)],
+                &[(MESH_ID, def, 0)],
+                None,
+                None,
                 &mut meshes,
                 &mut mats,
                 &mut images,
