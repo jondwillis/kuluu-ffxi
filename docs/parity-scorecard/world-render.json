@@ -7016,9 +7016,11 @@
    "scenario": "Monster family corse (Abyssea - Tahrongi Wiederganger 16961847): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
-   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, synmob stand-ins): body fade and removal at 16.8 s now match the reference (gone by 18 s). The yellow-green cast pillar at 1 to 3 s, which the reference does not draw, was not rechecked.",
-   "reason_class": "undecided",
-   "needs": []
+   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, synmob stand-ins): body fade and removal at 16.8 s now match the reference (gone by 18 s). The yellow-green cast pillar at 1 to 3 s, which the reference does not draw, was not rechecked. implement-e757 2026-12-20: the pillar is needs-fix until a Kuluu re-capture shows it gone (kuluu-next-w7r7.100).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.100"
+   ]
   },
   {
    "family": "world-render",
