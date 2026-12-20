@@ -1,0 +1,5 @@
+{"bead":"kuluu-next-w7r7.106","actor":"implement-e757-w104","date":"2026-12-20","build":"build/implement-e757/kuluu-1d9618828/kuluu",
+"rows":[
+{"scenario":"Monster pursuit locomotion at 18 yalms (model 1012, ork family): draw and clips","verdict":"different","follow_up":"kuluu-next-w7r7.115","observation":"Reference clip trace btl0 only; Kuluu btl0, then idl0 from 2.5 s to arrival (about 8 s), then btl0. Mob crosses 18 yalms in about 7 s on both. Chase frames do not show the mob.","frames":"artifacts/implement-e757-w104/g63_ref.json, g63_k.json, p1_*.png"},
+{"scenario":"Monster closer view: framing at zone-in zoom","verdict":"matched","observation":"Reference focal_px 1061 at 720 high; Kuluu focal 572 (1074 px); chase distance 4.0 both. Player 56.7 percent of frame height reference, 57.5 percent Kuluu.","frames":"artifacts/implement-e757-w104/b_ref.png, b_kuluu.png"}],
+"goldens":"none: the reference exposes no camera focal or clip state path to pair_drive golden"}

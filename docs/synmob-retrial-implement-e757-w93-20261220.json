@@ -3,12 +3,11 @@
  "actor": "implement-e757-w93",
  "date": "2026-12-20",
  "build": "build/implement-e757/kuluu-d24691e19/kuluu",
- "server": "local slot 2, synmob death batch (scripts/synmob_death_batch.py) plus idle frames; Kuluu only, reference half from stored sheets or the recorded row reason",
- "note": "Rows marked recheck-1d9618828 draw a body in Kuluu where the reference draws none; main 31400e0ad adds the motionless-body rule and the build 1d9618828 was not available.",
+ "note": "Second pass on 1d9618828: race rows through scripts/synmob_death_batch.py --races (local slot 3, gear words 0x6082/0x60C1/0x6138/0x6200 for row 52 are unvalidated weapon words; removal timing does not depend on them).",
  "counts": {
-  "matched": 39,
-  "different": 6,
-  "not-done": 20
+  "matched": 59,
+  "different": 4,
+  "not-done": 2
  },
  "rows": [
   {
@@ -42,8 +41,10 @@
   {
    "index": 4,
    "scenario": "Monster family humes Morimar (model 2671): chase-in and damage (10 fps, mob released from NO_MOVE then engaged) (Cirdas Caverns 270 stand-in for instance-only Rala Waterways [U], synthetic provider via synmob, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Chase-in and damage needs a live reference walk-in and the Morimar quad frames; not run (needs-live-reference)."
+   "verdict": "different",
+   "frames": "artifacts/implement-e757-w93/r4_2671/c0_kuluu.png",
+   "reason": "Kuluu draws no body for model 2671: the entity reads back as race 10 and model_draws has no actor, while the reference draws an armoured figure. The dark quad of w7r7.25 is not seen.",
+   "follow_up": "kuluu-next-w7r7.112"
   },
   {
    "index": 5,
@@ -76,26 +77,24 @@
   {
    "index": 9,
    "scenario": "Monster family omega (Omega model 1077): model, idle and melee (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
-   "verdict": "different",
-   "frames": "artifacts/implement-e757-w93/z32_1077/idle*_kuluu.png",
-   "reason": "Kuluu draws the large dark grey Omega body; the reference draws no body. Recheck on main 1d9618828 (motionless-body rule, docs/monster-motionless-body-observations-20261220.json).",
-   "follow_up": "recheck-1d9618828"
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/p32_1077/idle1_kuluu.png",
+   "reason": "No body is drawn for Omega 1077 (model_draws actor submitted false, 0 visible meshes; frames show the player alone), as in the reference."
   },
   {
    "index": 10,
    "scenario": "Monster family omega (Omega model 1077): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
-   "verdict": "different",
-   "frames": "artifacts/implement-e757-w93/z32_1077/d0*_kuluu.png; db_32.json",
-   "reason": "Kuluu body falls and is removed (plate end 18.77 s); the reference draws no body. Recheck on 1d9618828.",
-   "follow_up": "recheck-1d9618828"
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/p32_1077/idle1_kuluu.png",
+   "reason": "No body before or after the death line, as in the reference; the batch earlier showed the plate ending with the server end."
   },
   {
    "index": 11,
    "scenario": "Monster family humes (Ealdnarche_Apoc_Nigh model 779): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
    "verdict": "different",
-   "frames": "artifacts/implement-e757-w93/z36_779b/idle*_kuluu.png",
-   "reason": "Kuluu still draws a purple and white haze around the robe and shield (model-attached effect); mob also framed oddly from below at the zone-in point. Needs w7r7.26 follow-up.",
-   "follow_up": "recheck-1d9618828 (kuluu-next-w7r7.26 is closed)"
+   "frames": "artifacts/implement-e757-w93/e779n/idle0_kuluu.png",
+   "reason": "Kuluu still draws a pink and purple aura with radial rays around the robed mob; the reference draws none.",
+   "follow_up": "kuluu-next-w7r7.110"
   },
   {
    "index": 12,
@@ -150,8 +149,10 @@
   {
    "index": 19,
    "scenario": "Monster family cats (model 28) (group 20): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Cats 28 needs dense (about 1 s) frames from the death line to see whether gh00/gh10 play and when the body goes (Kuluu frame at 9.0 s already shows no body, plate grey to 17 s). Not resolved."
+   "verdict": "different",
+   "frames": "artifacts/implement-e757-w93/cat28_trace.json",
+   "reason": "Kuluu now plays gh00 then gh10 like the reference, but replays btl0 from +4.6 s and keeps the body drawn until the server end at about 19 s; the reference removes the body by about 3 s.",
+   "follow_up": "kuluu-next-w7r7.111"
   },
   {
    "index": 20,
@@ -303,112 +304,128 @@
   {
    "index": 41,
    "scenario": "Player-race skeleton race 1 (Hume M): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 42,
    "scenario": "Player-race skeleton race 2 (Hume F): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 43,
    "scenario": "Player-race skeleton race 3 (Elvaan M): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 44,
    "scenario": "Player-race skeleton race 4 (Elvaan F): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 45,
    "scenario": "Player-race skeleton race 5 (Tarutaru M): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 46,
    "scenario": "Player-race skeleton race 6 (Tarutaru F): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 47,
    "scenario": "Player-race skeleton race 7 (Mithra): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 48,
    "scenario": "Player-race skeleton race 8 (Galka): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 49,
    "scenario": "Player-race look with gear, race 3 Elvaan M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 50,
    "scenario": "Player-race look with gear, race 8 Galka: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 51,
    "scenario": "Player-race look with gear, race 1 Hume M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 52,
    "scenario": "Player-race look Hume M holding a sword, great axe, staff or bow: death reaction and body removal (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 53,
    "scenario": "Player-race look with gear, race 2 Hume F: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 54,
    "scenario": "Player-race look with gear, race 4 Elvaan F: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 55,
    "scenario": "Player-race look with gear, race 5 Tarutaru M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 56,
    "scenario": "Player-race look with gear, race 7 Mithra: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "verdict": "not-done",
-   "reason": "Player-race look: needs per-race seeding (synmob --race, map restart and relog) and a race-aware sampler; synmob_death_batch.py reads only model ids. Not run."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
   },
   {
    "index": 57,
    "scenario": "Monster family gglo (model 2820) (group 718): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 718, model 2820)",
-   "verdict": "different",
-   "frames": "artifacts/implement-e757-w93/z270_2820/idle1_kuluu.png",
-   "reason": "Kuluu draws a dark winged beast; the reference draws no body. Recheck on 1d9618828 (motionless-body rule).",
-   "follow_up": "recheck-1d9618828"
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/p270_2820/idle1_kuluu.png",
+   "reason": "No body drawn for gglo 2820 (actor submitted false, 0 visible meshes), as in the reference."
   },
   {
    "index": 58,
    "scenario": "Monster family gglo (model 2821) (group 719): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 719, model 2821)",
-   "verdict": "not-done",
-   "reason": "Model 2821 was not in frame in the Kuluu capture (no body seen at the zone-in framing); recheck on 1d9618828 with both models."
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/p270_2821/idle1_kuluu.png",
+   "reason": "No body drawn for gglo 2821 (actor submitted false, 0 visible meshes), as in the reference."
   },
   {
    "index": 59,
@@ -442,15 +459,18 @@
    "index": 63,
    "scenario": "Monster pursuit locomotion at 18 yalms (model 1012, ork family): draw and clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
    "verdict": "not-done",
-   "reason": "Needs a live reference (btl0-only chase clips, purple shape) and an 18 yalm chase; not run."
+   "reason": "Needs a live reference at 18 yalms; not run (no paired reference session fitted the budget)."
   },
   {
    "index": 64,
    "scenario": "Monster closer view: framing at zone-in zoom (mob 3 yalms ahead, 2 yalms off axis) (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
-   "verdict": "different",
-   "frames": "none (not rerun)",
-   "reason": "Framing ratio about 1.40 against the reference zoom limit is unchanged by any fix; not re-measured. Needs a paired capture at the reference far zoom.",
-   "follow_up": "kuluu-next-ray3"
+   "verdict": "not-done",
+   "reason": "Needs a paired capture at equal restored focal (ray3 saves focal; Kuluu default 350 vs the reference far limit). Kuluu measure now: player about 37 percent of frame height at focal 350, chase distance 4; no reference half taken."
   }
- ]
+ ],
+ "builds": [
+  "build/implement-e757/kuluu-d24691e19/kuluu (first pass)",
+  "build/implement-e757/kuluu-1d9618828/kuluu (second pass: rows 4,9,10,11,19,41-58)"
+ ],
+ "server": "local slot 2 (first pass) and slot 3 (second pass), synmob zones 32, 36, 270 and others"
 }

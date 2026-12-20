@@ -175,26 +175,7 @@ impl Keepalive<'_> {
                     return Ok(Flow::Continue);
                 }
                 report_chat_truncation(&text, &self.event_tx);
-                let payload = build_subpacket_chat(self.sub_seq, kind, &text);
-                tracing::info!(
-                    kind,
-                    len = text.len(),
-                    self.sub_seq,
-                    payload_bytes = payload.len(),
-                    "chat send (0x0B5)"
-                );
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
-                {
-                    tracing::warn!(error = %e, "chat send failed");
-                }
+                self.queued_chat.push((kind, text));
             }
             AgentCommand::Tell { to, text } => {
                 report_chat_truncation(&text, &self.event_tx);

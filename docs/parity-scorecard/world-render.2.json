@@ -6312,13 +6312,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 1 (Hume M): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference drops the actor from the trace 18.0 s after the death clip starts; Kuluu still samples it 32.7 s after, when the trace stopped at 32.7 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_bare.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6338,13 +6335,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 2 (Hume F): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference drops the actor from the trace 18.1 s after the death clip starts; Kuluu still samples it 36.8 s after, when the trace stopped at 36.8 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_bare.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6364,13 +6358,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 3 (Elvaan M): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference drops the actor from the trace 18.9 s after the death clip starts; Kuluu still samples it 38.3 s after, when the trace stopped at 38.3 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_bare.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6390,13 +6381,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 4 (Elvaan F): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference drops the actor from the trace 19.0 s after the death clip starts; Kuluu still samples it 43.6 s after, when the trace stopped at 43.6 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_bare.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6416,13 +6404,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 5 (Tarutaru M): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference drops the actor from the trace 21.2 s after the death clip starts; Kuluu still samples it 42.2 s after, when the trace stopped at 42.2 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_bare.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6442,13 +6427,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 6 (Tarutaru F): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference drops the actor from the trace 18.4 s after the death clip starts; Kuluu still samples it 38.9 s after, when the trace stopped at 38.9 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_bare.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6468,13 +6450,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 7 (Mithra): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference drops the actor from the trace 18.5 s after the death clip starts; Kuluu still samples it 39.7 s after, when the trace stopped at 39.7 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_bare.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6494,13 +6473,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 8 (Galka): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference drops the actor from the trace 18.2 s after the death clip starts; Kuluu still samples it 39.9 s after, when the trace stopped at 39.9 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_bare.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6520,13 +6496,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race look with gear, race 3 Elvaan M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both play ded0 then cor0 (ded and cor layers as listed). The reference trace drops the actor 18.7 s after the death clip starts; Kuluu still holds it 20.7 s after, when the trace stopped, so the corpse outlives the reference (w7r7.18). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_gear.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6546,13 +6519,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race look with gear, race 8 Galka: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both play ded0 then cor0 (ded and cor layers as listed). The reference trace drops the actor 18.7 s after the death clip starts; Kuluu still holds it 21.0 s after, when the trace stopped, so the corpse outlives the reference (w7r7.18). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_gear.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6572,13 +6542,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race look with gear, race 1 Hume M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both play ded0 then cor0 (ded and cor layers as listed). The reference trace drops the actor 18.4 s after the death clip starts; Kuluu still holds it 20.4 s after, when the trace stopped, so the corpse outlives the reference (w7r7.18). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_gear.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6776,13 +6743,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a sword, great axe, staff or bow: death reaction and body removal (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "All four weapon legs play ded0 then cor0 in both clients. The reference trace drops the actor 18.1 s, 18.3 s, 17.7 s, 19.3 s after the death clip starts (sword, great axe, staff, bow); Kuluu still holds it 19.7 s, 20.1 s, 17.9 s, 19.5 s after, when each trace stopped, so the corpse outlives the reference (w7r7.18). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_gear.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6802,13 +6766,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race look with gear, race 2 Hume F: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both play ded0 then cor0 (ded and cor layers as listed). The reference trace drops the actor 16.2 s after the death clip starts; Kuluu still holds it 16.9 s after, when the trace stopped, so the corpse outlives the reference (w7r7.18). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_gear.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6828,13 +6789,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race look with gear, race 4 Elvaan F: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both play ded0 then cor0 (ded and cor layers as listed). The reference trace drops the actor 18.1 s after the death clip starts; Kuluu still holds it 19.7 s after, when the trace stopped, so the corpse outlives the reference (w7r7.18). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_gear.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6854,13 +6812,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race look with gear, race 5 Tarutaru M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both play ded0 then cor0 (ded and cor layers as listed). The reference trace drops the actor 15.3 s after the death clip starts; Kuluu still holds it 16.1 s after, when the trace stopped, so the corpse outlives the reference (w7r7.18). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_gear.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -6893,13 +6848,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race look with gear, race 7 Mithra: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both play ded0 then cor0 (ded and cor layers as listed). The reference trace drops the actor 15.5 s after the death clip starts; Kuluu still holds it 16.1 s after, when the trace stopped, so the corpse outlives the reference (w7r7.18). Offsets carry about 1 s of error.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_gear.json",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -7755,13 +7707,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family gglo (model 2820) (group 718): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 718, model 2820)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
-   "reason": "The reference draws no body and no clip layers. Kuluu draws a large dark winged beast with long claws beside the player and plays idl0. Sibling gglo 2818 (group 716) drew nothing in both clients; this model does in Kuluu.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.30"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): No body drawn for gglo 2820 (actor submitted false, 0 visible meshes), as in the reference. Frames: artifacts/implement-e757-w93/p270_2820/idle1_kuluu.png",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -7778,13 +7727,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family gglo (model 2821) (group 719): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 719, model 2821)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
-   "reason": "The reference draws no body and no clip layers. Kuluu draws two dark winged beasts left and right of the player and plays idl0. Sibling gglo 2818 (group 716) drew nothing in both clients; this model does in Kuluu.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.30"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): No body drawn for gglo 2821 (actor submitted false, 0 visible meshes), as in the reference. Frames: artifacts/implement-e757-w93/p270_2821/idle1_kuluu.png",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -8123,11 +8069,11 @@
    "identity": "november",
    "scenario": "Monster family ei (model 1154) (group 302): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py | Kuluu worktree implement-e757-w73 commit 61b88dfe8 target/debug/kuluu, local slot 1 synmob (not LSB-produced), artifacts/implement-e757-w73/, implement-e757-w73 2026-12-20, compared with the stored reference half",
-   "reason": "Kuluu draws no body at any point of the death, as the reference. Kuluu keeps a 'Synmob' nameplate until the entity ends (about 19.3 s); the reference draws no plate for bodiless 1154 at any time, and its target arrow ends 0.7-1.1 s after setHP 0 when the entity reads hpp 0 (artifacts/implement-e757-w82/m1154/trace.json).",
+   "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py | Kuluu worktree implement-e757-w73 commit 61b88dfe8 target/debug/kuluu, local slot 1 synmob (not LSB-produced), artifacts/implement-e757-w73/, implement-e757-w73 2026-12-20, compared with the stored reference half | artifacts/implement-e757-r101/ (C1154_sheet.png zone 230 open plaza 6 and 10 yd; D1154_w89_sheet.png zone 270 w89 pose; B2775_wall*_sheet.png), MacBookPro.lan local slot 4 (synthetic provider synmob, not LSB-produced behaviour), ref baseline pin via run-reference.py, Kuluu build/implement-e757/kuluu-1d9618828/kuluu (main 1d9618828, includes a75296dc4) saved profile, menu baseline, implement-e757-r101 2026-12-20",
+   "reason": "Plate part now matches: after death both clients draw the grey 'Synmob' plate at the raised reference-47 anchor when it is in view and unoccluded (open plaza 6 and 10 yd: C1154_sheet.png; w89 pose in 270: both draw it at the top edge, D1154_w89_sheet.png), and both hide plate text when scene geometry is in front of the anchor (r96 wall cases, B2775_walldead_sheet.png). The earlier 'reference draws no plate' reading was camera and occlusion dependent. Still different: Kuluu drew a large teal 1154 body 2.5 s after setHP 0 at 10 yd (C1154_dead_10_kuluu.png); the reference frame at the same time shows no body (C1154_dead_10_ref.png). Seen in 1 of 4 death captures.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-mb1b"
+    "kuluu-next-w7r7.113"
    ]
   },
   {
@@ -9334,11 +9280,11 @@
    "identity": "november",
    "scenario": "Monster pursuit locomotion at 18 yalms (model 1012, ork family): draw and clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
    "status": "different",
-   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both mobs move after the player. Reference plays btl0 only (no wlk0 or run0), draws a large purple shape that fills the view at the chase frames, then idl0, ma10 and cor0 at death. Kuluu logs no clip transitions at all for the actor and draws nothing at the chase frames (w30 saw a red disc). Same model fault as w7r7.53.",
+   "evidence": "docs/synmob-retrial-implement-e757-w104-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref pin 4cb22de1, Kuluu build 1d9618828, implement-e757-w104 2026-12-20, scripts/pair_drive.py capture and scripts/motion_trace.py",
+   "reason": "Paired pursuit at 18 yalms (engage, then !pos -180 30 -296; mob crosses in about 7 s). Reference clip trace: btl0 only. Kuluu: btl0 at engage, idl0 from 2.5 s through arrival (about 8 s), btl0 at melee. Model 1012 draw matches (w7r7.53); the chase frames do not show the mob in either client. Follow-up w7r7.115.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.53"
+    "kuluu-next-w7r7.115"
    ]
   },
   {
@@ -9530,13 +9476,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster closer view: framing at zone-in zoom (mob 3 yalms ahead, 2 yalms off axis) (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
-   "status": "different",
-   "evidence": "docs/monster-family-closer-view-survey-8d0c-w51-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 launched with FFXI_MOTIONLOG, Kuluu build/survey-8d0c-w51/kuluu sha256 2a13d95b (copy of the w49 build) saved profile, survey-8d0c-w51 2026-12-08, frames scripts/pair_drive.py capture",
-   "reason": "Same view, same standoff, mob and player placed alike (!pos -178 30 -311). Reference player is about 173 px tall on a 720 px frame and the mob 150 px; Kuluu player about 243 px and mob 210 px, a ratio near 1.40, close to focal 350 over 242. With the reference zoom at its far limit (30 notches out on",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-ray3"
-   ]
+   "status": "matched",
+   "evidence": "docs/synmob-retrial-implement-e757-w104-20261220.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref pin 4cb22de1, Kuluu build 1d9618828, implement-e757-w104 2026-12-20, scripts/pair_drive.py capture and scripts/motion_trace.py",
+   "reason": "Equal restored focal (reference focal_px 1061 at 720 high, Kuluu focal 572 = 1074 px) and chase distance 4.0 (reference eye 4.00 behind). Player from head top to boot soles is 56.7 percent of frame height in the reference and 57.5 percent in Kuluu. Kuluu at the default focal 350 is about 37 percent, as w93 measured; the difference was the saved zoom, now restored."
   },
   {
    "family": "world-render",

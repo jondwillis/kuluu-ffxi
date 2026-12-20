@@ -7344,9 +7344,9 @@
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/monster-family-rala-waterways-u-paired-observations-20261206-survey-67d9-p136.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p136 2026-12-06",
    "reason_class": "needs-fix",
-   "reason": "Same armoured figure walking in and fighting, but Kuluu draws a dark gradient quad behind it (white in one damage frame) where the reference draws none; reproduces kuluu-next-w7r7.25.",
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Kuluu draws no body for model 2671: the entity reads back as race 10 and model_draws has no actor, while the reference draws an armoured figure. The dark quad of w7r7.25 is not seen.",
    "needs": [
-    "kuluu-next-w7r7.25"
+    "kuluu-next-w7r7.112"
    ],
    "identity": "november"
   },
@@ -7516,26 +7516,20 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family omega (Omega model 1077): model, idle and melee (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-sealions-den-paired-observations-20261206-survey-131d-w200.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w200 2026-12-06",
-   "reason": "Kuluu draws the large dark grey Omega body with arms swinging beside the player; the reference draws no body at all in a 30 s capture, only the combat log lines, the same no-body result as kuluu-next-w7r7.30 on the synmob path; synmob spawns the mob 2 to 4 yalms away already attacking, so chase-in is not separately observed.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.30"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): No body is drawn for Omega 1077 (model_draws actor submitted false, 0 visible meshes; frames show the player alone), as in the reference. Frames: artifacts/implement-e757-w93/p32_1077/idle1_kuluu.png",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family omega (Omega model 1077): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/monster-family-sealions-den-paired-observations-20261206-survey-131d-w200.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w200 2026-12-06",
-   "reason": "Kuluu shows the body falling and removed; the reference shows no body before or after the death line.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.30"
-   ]
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): No body before or after the death line, as in the reference; the batch earlier showed the plate ending with the server end. Frames: artifacts/implement-e757-w93/p32_1077/idle1_kuluu.png",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -7584,10 +7578,10 @@
    "scenario": "Monster family humes (Ealdnarche_Apoc_Nigh model 779): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
-   "reason": "Kuluu still draws a purple and white haze around the robe and shield (model-attached effect); mob also framed oddly from below at the zone-in point. Needs w7r7.26 follow-up.",
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Kuluu still draws a pink and purple aura with radial rays around the robed mob; the reference draws none.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.26"
+    "kuluu-next-w7r7.110"
    ]
   },
   {
@@ -10790,11 +10784,10 @@
    "scenario": "Monster family cats (model 28) (group 20): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference plays gh00 (2.8 s) then gh10 and the body is gone by about 3 s; Kuluu plays no death clip (cor0 only), the same missing-death-clip pattern as car 16. Kuluu also keeps the grey Synmob nameplate to death12.",
+   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Kuluu now plays gh00 then gh10 like the reference, but replays btl0 from +4.6 s and keeps the body drawn until the server end at about 19 s; the reference removes the body by about 3 s.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.45",
-    "kuluu-next-w7r7.18"
+    "kuluu-next-w7r7.111"
    ]
   },
   {
