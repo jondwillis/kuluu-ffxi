@@ -8167,6 +8167,47 @@ mod tests {
         assert_eq!(updates_to_finish(after_scheduler), 3, "arm, release, end");
     }
 
+    /// The event frame is 34 ms, so each tick spends 2.04 units: WAIT 100 ends
+    /// on the 51st update, one fewer after a 0x45, and a zero-length wait still
+    /// costs its ticks (`docs/original-capped-clock-observations.json` frame rule).
+    #[test]
+    fn wait_100_at_the_34_ms_frame_ends_on_the_51st_update() {
+        const FRAME: f32 = 0.034;
+        let updates_to_finish = |mut e: EventVm| {
+            (1..=120)
+                .find(|_| {
+                    e.tick(FRAME);
+                    e.step() == StepResult::Done
+                })
+                .expect("the wait ends")
+        };
+        let plain = vm(vec![OP_WAIT, 0x00, 0x80, OP_END], vec![100]);
+        let mut script = vec![OP_LOADEVENTSCHEDULER2];
+        script.extend(fade_operands(*b"s220"));
+        script.extend([OP_WAIT, 0x02, 0x80, OP_END]);
+        let after_scheduler = vm(script, vec![200, 0, 100]);
+        assert_eq!(updates_to_finish(plain), 51);
+        assert_eq!(updates_to_finish(after_scheduler), 50);
+    }
+
+    /// 0xB2 mode 0 stays on wall-time sixtieths: a 34 ms frame takes 2.04
+    /// units, so 100 units end on the 50th tick, carrying the fraction.
+    #[test]
+    fn b2_mode0_counts_wall_time_sixtieths_at_the_34_ms_frame() {
+        let mut data = vec![OP_GET_STORE, DST[0], DST[1], SRC[0], SRC[1]];
+        data.extend_from_slice(&[OP_B2_DELIVERY, 0x00, 0x10, 0x00, OP_END]);
+        let mut e = vm(data, vec![0, 100]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        for _ in 0..48 {
+            e.tick(0.034);
+            assert_eq!(e.step(), StepResult::Waiting);
+        }
+        e.tick(0.034);
+        assert_eq!(e.step(), StepResult::Waiting, "49 ticks spend 99.96 units");
+        e.tick(0.034);
+        assert_eq!(e.step(), StepResult::Done, "50 ticks spend 102 units");
+    }
+
     /// Guard for the emitter/matcher contract: 0x45's tag operand is four raw
     /// ASCII bytes in file order, and the fade pair the host matches on is
     /// exactly what the VM emits from that bytecode.
