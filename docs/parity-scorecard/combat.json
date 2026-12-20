@@ -1802,11 +1802,11 @@
   {
    "family": "combat",
    "identity": "november",
-   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04 | Kuluu: docs/npc-turn-routine-kuluu-check-implement-3471-w80-20261220.json",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04 | Kuluu: docs/npc-turn-routine-kuluu-check-implement-3471-w80-20261220.json | artifacts/implement-846d-w7 (turn128/, turn192/, turn64/, map2/, turn0_poll.json) | shared server zone 100, ref xi-on-anything baseline --timing 30 fps, Kuluu build implement-846d target/debug/kuluu 03e865d97 --timing, Wild Sheep 17187012 held NO_MOVE+setUnkillable, setPos(-208.5,-29.3,-29.75,rot), implement-846d-w7 2026-12-20",
    "scenario": "Motion stage turn clips: 90 degree heading change on an injected NPC starts @tl0 (first half) or @tr0 (second half), loop limit 1",
    "status": "matched",
    "bead": "kuluu-next-1wdz",
-   "notes": "Kuluu plays wlk0 loop limit 1 on each turn: 0>64 second half, 64>0 first half, 0>192 first half, 192>0 second half, 0>32 none (frame spans in the Kuluu check doc); duration 0.41-0.5 s against the reference 0.445 s."
+   "notes": "Kuluu plays wlk0 loop limit 1 on each turn: 0>64 second half, 64>0 first half, 0>192 first half, 192>0 second half, 0>32 none (frame spans in the Kuluu check doc); duration 0.41-0.5 s against the reference 0.445 s. Live paired check implement-846d-w7 (2026-12-20): 0>64 and 0>192 animate about 0.45-0.50 s with the recorded half; 64>192 (also delta 128) reference plays @tl0 via heading 0. At delta 128 the reference plays @tl0 (turns left) where the recorded recomp rule and Kuluu play @tr0; see the 180 degree row and kuluu-next-4fpc."
   },
   {
    "family": "combat",
@@ -1816,6 +1816,16 @@
    "status": "matched",
    "bead": "kuluu-next-4kep",
    "notes": "Reference starts no wlk0 for dir0 to dir32; Kuluu starts none either. Kuluu starts none at any angle, so this row does not show the threshold."
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "artifacts/implement-846d-w7 (turn128/, turn192/, turn64/, map2/, turn0_poll.json) | shared server zone 100, ref xi-on-anything baseline --timing 30 fps, Kuluu build implement-846d target/debug/kuluu 03e865d97 --timing, Wild Sheep 17187012 held NO_MOVE+setUnkillable, setPos(-208.5,-29.3,-29.75,rot), implement-846d-w7 2026-12-20",
+   "scenario": "Motion stage turn clips: 180 degree heading change (heading 0 to 128) on an injected NPC starts @tl0 (first half), turning left through heading 192",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-4fpc",
+   "reason": "Reference turns left through heading 192 (@tl0 first half); Kuluu turns right through heading 64 (@tr0 second half). Both end facing camera at heading 128, about 0.45-0.50 s. 64 to 192 in the reference also turns left (via heading 0). Kuluu turn_routine_for maps wrapping_sub 128 to @tr0 and combat_stance yaw smoothing keeps +PI. Child Bead kuluu-next-4fpc."
   },
   {
    "family": "combat",
@@ -2275,6 +2285,15 @@
   },
   {
    "family": "combat",
+   "identity": "november",
+   "evidence": "artifacts/implement-846d-w7/claim (pre_*, claimed_*, kdia_*, rdia_*, k_on_refclaim_kuluu.png) | shared server zone 100, ref xi-on-anything baseline, Kuluu build implement-846d target/debug/kuluu 03e865d97, Surveyfivr/Surveyfivn not partied, Wild Sheep 17187012 (Kuluu claim) and 17187010 (ref claim) held NO_MOVE+setUnkillable, implement-846d-w7 2026-12-20",
+   "scenario": "Casting Dia on a mob claimed by another non-party player: refusal lines and claim colour",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "reason": "Kuluu member claimed Wild Sheep 17187012 by Dia; reference member /ma \"Dia\" <t> on it printed Cannot attack. / Your target is already claimed. in yellow and cast nothing; nameplate and Target box stayed magenta-pink (other claim). Symmetric: reference member claimed 17187010 by melee; Kuluu /ma \"Dia\" <t> printed the same two yellow lines and cast nothing; Kuluu showed that sheep magenta-pink (other claim) and its own sheep red (own claim). Reference log has one entry (mode 122) with an embedded newline; Kuluu log has two entries with a null readback mode. Party-member claim Dia is row 251."
+  },
+  {
+   "family": "combat",
    "scenario": "Party enmity: reference member melee and Dia on a mob the Kuluu member claimed first; the mob keeps hitting the first member",
    "status": "matched",
    "bead": "kuluu-next-f6s0.19",
@@ -2289,7 +2308,7 @@
    "bead": "kuluu-next-f6s0.19",
    "evidence": "artifacts/implement-e757-w62 (r1-r3 samples, f0 frames) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn party, Wild Sheep held with setUnkillable, implement-e757-w62 2026-12-20",
    "identity": "november-instrumented-audio",
-   "reason": "Heading sampled every 0.15 s for 100 s in both clients (reference entity Heading, Kuluu entities heading). Both read 90 deg until first aggro then 218 deg, and neither changed after the mob switched to the reference member (Sheep Charge); the server sent no heading change, so no turn delay or rate exists to compare. Rendered turn animation of a server heading jump is unsampled."
+   "reason": "Heading sampled every 0.15 s for 100 s in both clients (reference entity Heading, Kuluu entities heading). Both read 90 deg until first aggro then 218 deg, and neither changed after the mob switched to the reference member (Sheep Charge); the server sent no heading change, so no turn delay or rate exists to compare. Rendered turn of a server heading jump sampled in implement-846d-w7 (2026-12-20): entity heading byte snaps instantly in both clients; steady-state rendered facing agrees at headings 0, 64, 128, 192, 224; 90 degree jumps animate about 0.45-0.50 s with the same clip half; a 180 degree jump (delta 128) turns opposite ways (reference @tl0 left via heading 192, Kuluu @tr0 right via heading 64), child Bead kuluu-next-4fpc."
   }
  ]
 }
