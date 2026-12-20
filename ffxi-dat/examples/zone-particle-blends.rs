@@ -3,7 +3,8 @@
 //! install.
 //!
 //! Usage: `zone-particle-blends FILE_ID [FILE_ID ...]`, or `zone-particle-blends zone ZONE_ID`
-//! for the zone's MZB file. `ONLY=subtract` keeps only the reverse-subtract generators.
+//! for the zone's MZB file. `ONLY=subtract` keeps only the reverse-subtract generators, and
+//! `OPS=NAME` also prints the opcode blocks of the generators named NAME (`*` for all).
 //!
 //! Generator lines: `#GEN path blend byte mesh camera_relative follow_camera attach colour
 //! scale life particles_per_emission fog`.
@@ -25,6 +26,19 @@ fn walk(node: &ChunkNode<'_>, path: &str, only_subtract: bool) {
         match ChunkKind::from_u8(c.kind) {
             Some(ChunkKind::Generator) => {
                 if let Ok(Some(def)) = ParticleGeneratorDef::parse(c.data) {
+                    if std::env::var("OPS").is_ok_and(|v| v == "*" || v == name(&c.name)) {
+                        let _ = ParticleGeneratorDef::parse_detailed(
+                            c.data,
+                            &mut |section, opcode, _words, args, _| {
+                                let hex: Vec<String> =
+                                    args.iter().map(|b| format!("{b:02x}")).collect();
+                                println!(
+                                    "#OP\t{here}\t{section:?}\t{opcode:#04x}\t{}",
+                                    hex.join("")
+                                );
+                            },
+                        );
+                    }
                     if !only_subtract || def.blend == ParticleBlend::Subtract {
                         println!(
                             "#GEN\t{here}\t{:?}\t{:#04x}\t{}\tcamrel {}\tfollow {}\tattach {:?}\tcolour {:?}\tscale {:?}\tlife {}\tper {}\tfog {}",

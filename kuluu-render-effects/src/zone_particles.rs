@@ -465,7 +465,8 @@ mod tests {
     /// Attohwa Chasm's dark smoke over the pits, `effe/dark/bm01..bm20`, is the layer the
     /// reference draws with BLENDOP REVSUBTRACT (docs/world-render-attohwa-pit-revsubtract-
     /// layer-implement-e757-w14-20261219.json): blend byte 0x42 on the D3m `dkrs`, whose
-    /// texture is 128x128. Kuluu starts all twenty and draws them reverse-subtracting.
+    /// texture is 128x128. Kuluu starts all twenty, lights their colour by the weather's entity
+    /// light (op 0x91), and draws them reverse-subtracting.
     #[test]
     fn real_dat_attohwa_dark_smoke_reverse_subtracts() {
         const ATTOHWA_CHASM_DAT: u32 = 107;
@@ -492,6 +493,10 @@ mod tests {
             assert_eq!(d.def.blend_byte, 0x42);
             assert!(d.def.fog_enabled);
             assert!(!d.def.depth_write);
+            assert!(
+                d.def.environment_lit,
+                "op 0x91 word 0 lights the smoke colour"
+            );
             assert!(crate::ffxi_particle_material::d3m_reverse_subtract_blend(
                 &d.def,
                 crate::particle_sim::D3mDrawPath::D3m
