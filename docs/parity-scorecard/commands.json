@@ -11,12 +11,11 @@
   {
    "family": "commands",
    "scenario": "/acmd add <name> from Kuluu",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md and pairs/c-al13n.png",
+   "evidence": "artifacts/implement-e757-w38/k_acmd2; paired launch 2026-12-20 implement-e757-w38 (Kuluu Surveynat leads Surveynat+Surveyref, reference Shadecheck leads alone)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu cannot send /acmd add and reports '/alliancecmd: not supported yet'. In the separate reciprocal path the reference sent an invitation and Kuluu joined it; inbound acceptance is not the missing operation."
+   "reason": "Kuluu '/acmd add Shadecheck' sends c2s 0x06E kind 5; the reference leader got 'Surveynat invites you to form an alliance with their party.' and after '/join' Kuluu drew Shadecheck in the alliance party list. The reference sender line for its own /acmd add was not captured."
   },
   {
    "family": "commands",

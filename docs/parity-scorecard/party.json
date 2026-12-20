@@ -369,12 +369,11 @@
   {
    "family": "party",
    "scenario": "Party > Request enters request acceptance mode and /partyrequestcmd add sends a request",
-   "status": "missing",
-   "evidence": "docs/two-client-social-paired-observations-20261201.json case party_request; artifacts/survey-c8a2/wg ref/p4, ref/q2r, kuluu/q1, kuluu/q5 (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01, survey-c8a2-wg)",
-   "reason": "Reference toggles the row to Stop Request ('Enter request acceptance mode.'), shows the request icon by the nameplate and prints 'You have made a request to join X's party.' Kuluu's row is inert and the command reports not supported. Kuluu does draw another player's request icon.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/implement-e757-w38 (k_req_line.png, k_menu2, k_acmd2); docs/party-request-packets-20261220.json; paired launch 2026-12-20 implement-e757-w38, reference 4cb22de baseline, Kuluu from commit 04932302b",
+   "reason": "Kuluu Party > Request sends the 0x0DC bit 0x20000000 and the row reads 'Stop Request' with help 'Enter request acceptance mode.'. '/partyrequestcmd add Shadecheck' sends c2s 0x11C (id, index, kind 0); the reference receiver got s2c 0x11D and the line 'You have received a request to join your party from urveynat'. Kuluu prints the sender line 'You have made a request to join hadechecks party.' like the reference (both drop the first letter).",
    "identity": "november",
-   "bead": "kuluu-next-1yjl.12"
+   "bead": "kuluu-next-1yjl.12.2"
   },
   {
    "family": "party",
@@ -453,10 +452,10 @@
    "family": "party",
    "scenario": "Party Request sender line, View Request options (Tell, Send Message, Clear History) and /recruitlist",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.12",
+   "bead": "kuluu-next-1yjl.12.2",
    "evidence": "artifacts/survey-e1c4-xh/ (summary.json); 2026-12-01 survey-e1c4-xh pair sv2, reference pin 4cb22de, game 30261102_0, baseline, xi-trial. ref/b1-b11.png, kul/k7-k12.png",
    "reason_class": "needs-fix",
-   "reason": "Reference: '/partyrequestcmd add X' prints 'You have made a request to join X's party.' (mode 135). View Request > Enter opens Options: Tell, Clear History, Delete Request, Send Message, Invite. Tell prefills '/tell X '. Send Message asks 'Friend's Name:X', then prints red 'Failed to send. (19)' on this server. Clear History asks 'Really reset request history?' (default No); Yes prints 'All requests to join have been deleted.' /recruitlist then shows 'Search Results [0]', '0 people found in all known areas.' Kuluu prints 'not supported yet' for /partyrequestcmd and /recruitlist and has no options menu. Needs-fix: reference feature absent.",
+   "reason": "Sender line now matches (artifacts/implement-e757-w38/k_req_line.png). Still missing: the View Request options (Tell, Send Message, Clear History, Delete Request, Invite; needs received request entries, bead 1yjl.12.1) and /recruitlist 'Search Results [0]' (search server query, no map packet; reference showed 'Search result: Only one person found in the entire world.' with a seeker). ",
    "identity": "november"
   },
   {
