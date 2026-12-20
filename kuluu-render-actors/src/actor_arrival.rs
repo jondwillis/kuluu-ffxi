@@ -1095,6 +1095,77 @@ mod tests {
         assert_opaque(&mut app, &parts);
     }
 
+    /// Invisible reaching the own actor at any frame of the arrival, the zone loading hold or
+    /// before its parts exist ends with the body at the translucent opacity.
+    #[test]
+    fn a_translucent_visibility_set_at_any_arrival_frame_settles_translucent() {
+        use crate::actor_visibility::{ActorVisibility, SELF_TRANSLUCENT_OPACITY};
+        use kuluu_render_core::zone_arrival::{
+            ZoneArrivalPhase, ZoneArrivalState, SELF_ARRIVAL_DELAY,
+        };
+
+        for with_zone in [false, true] {
+            for before_parts in [false, true] {
+                for at in 0..45u32 {
+                    let mut app = arrival_app(ActorArrivalPlugins, false);
+                    app.init_resource::<ZoneArrivalState>();
+                    if with_zone {
+                        app.world_mut()
+                            .resource_mut::<ZoneArrivalState>()
+                            .publish(ZoneArrivalPhase::Loading);
+                    }
+                    let wire = app.world_mut().spawn((IsSelf, ActorVisibility::Shown)).id();
+                    let (root, mut parts) = spawn_actor(&mut app);
+                    parts.sort();
+                    app.world_mut()
+                        .entity_mut(wire)
+                        .insert(FfxiRenderRoot(root));
+                    let step = |app: &mut App, frame: u32| {
+                        if with_zone {
+                            let mut state = app.world_mut().resource_mut::<ZoneArrivalState>();
+                            match frame {
+                                8 => state.publish(ZoneArrivalPhase::Streaming),
+                                12 => state.advance_streaming(SELF_ARRIVAL_DELAY),
+                                14 => state.publish(ZoneArrivalPhase::Ready),
+                                _ => {}
+                            }
+                        }
+                        if frame == at {
+                            app.world_mut()
+                                .entity_mut(wire)
+                                .insert(ActorVisibility::SelfTranslucent);
+                        }
+                        next_frame(app);
+                    };
+                    let mut frame = 0;
+                    if before_parts {
+                        // The decision lands before the look publishes.
+                        app.world_mut()
+                            .entity_mut(wire)
+                            .insert(ActorVisibility::SelfTranslucent);
+                    }
+                    app.world_mut().write_message(ActorLookPublished {
+                        wire_entity: wire,
+                        actor_root: root,
+                        seat_change_only: false,
+                    });
+                    while frame < 90 {
+                        step(&mut app, frame);
+                        frame += 1;
+                    }
+                    for &(part, slot) in &parts {
+                        assert_eq!(
+                            gain(&mut app, slot),
+                            SELF_TRANSLUCENT_OPACITY,
+                            "zone {with_zone} before {before_parts} at {at}"
+                        );
+                        assert!(blended(&app, part));
+                    }
+                }
+            }
+        }
+    }
+
     fn fade_kind(app: &App, wire: Entity) -> Option<WholeActorFadeKind> {
         app.world()
             .get::<WholeActorFade>(wire)
