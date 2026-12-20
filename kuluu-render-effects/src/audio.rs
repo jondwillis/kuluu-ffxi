@@ -1247,6 +1247,16 @@ pub fn tick_audio_fades(
             fade.from + (fade.to - fade.from) * t
         };
         let vol = level * gain;
+        if fade.db_linear {
+            // Millibels (hundredths of a decibel, floor -10000) are the unit of the
+            // reference's sound-volume log, so the two fades compare step by step.
+            let millibel = if vol > 0.0 {
+                (2000.0 * vol.log10()).round().max(-10_000.0) as i32
+            } else {
+                -10_000
+            };
+            info!(target: "audio::fade", ?entity, t = fade.t, millibel, "db-linear fade step");
+        }
         if let Some(mut s) = sink {
             s.set_volume(bevy::audio::Volume::Linear(vol));
         }
