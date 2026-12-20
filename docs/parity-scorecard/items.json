@@ -804,7 +804,7 @@
    "scenario": "Item burst on a remote player as seen by a reference observer outside the user's party (Surveynat uses Potion or Apple Pie)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.38.9",
-   "evidence": "artifacts/implement-e757-w13",
+   "evidence": "artifacts/implement-e757-w10 (reference observer solo and in party); artifacts/implement-e757-w13 (Kuluu observer solo and in party)",
    "identity": "november",
    "reason": "Kuluu as observer, reference user Surveyfour, 5 yalms apart in La Theine, Potion at 300 HP. Fix commit in kuluu-render-effects gates the remote item burst on the observer's party. Solo: the use animation plays and no burst, rings or star is drawn (kuluu-observer-solo-sheet.png), as in the reference. Alliance members and a Config gate were not tested."
   },
