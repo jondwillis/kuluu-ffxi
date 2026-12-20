@@ -1,0 +1,25 @@
+{
+  "beads": ["kuluu-next-f6s0.66.17", "kuluu-next-f6s0.66.18", "kuluu-next-f6s0.66.19"],
+  "actor": "implement-e757-w77",
+  "date": "2026-12-20",
+  "label": "synthetic provider (not LSB-produced behaviour); s2c 0x038 injected with !inject from fixture sched-0x038-routine",
+  "identity": "Kuluu target/debug/kuluu built from branch implement-e757-w77 commit 5c4afb05b, run-client.py --menu-profile baseline --graphics-profile saved --sound --timing; local server slot 3; game 30261102_0. Stored reference half: docs/scheduler-branches-survey-131d-w524-20261209.json and docs/sched-0x038-families-survey-131d-w546-20261209.json (ref pin 4cb22de1). No live reference run.",
+  "method": "motion_trace on the caster and target ids (start before each inject, read after 5 s), the Kuluu 'sfx requested' log lines, and agent particle_census polled with a generator id during the inject. A --graphics-profile minimal-ui launch plays no 0x038 routine at all, so use saved.",
+  "valkurm_dunes_103_caster13_idx1025_target14_idx1024": {
+    "dam0": {"clips": "14 slot 5 dbi6 (dfi6 on one run: both PCs stand on one point, so rear versus front is a coin toss)", "sounds": "se6002 se6029 (+ se5010xx voice)", "census": "none; reference g010-g013"},
+    "daml": {"clips": "14 slot 5 dbi6", "sounds": "se6002 + voice", "census": "none; reference none"},
+    "ldad": {"clips": "14 slot 5 dbi6", "sounds": "se6002 + voice", "census": "none; reference none"},
+    "dada": {"clips": "14 slot 5 dbi6", "sounds": "se6002 se6029 + voice", "census": "none; reference g010-g013"},
+    "dcnt": {"clips": "14 slot 5 dbi6", "sounds": "se6002 se6029 + voice", "census": "none; reference g010-g013"},
+    "damh": {"clips": "13 slot 5 dbi6", "sounds": "se6002", "census": "none; reference none"},
+    "hi16": {"clips": "14 slot 5 dbi6", "sounds": "se5019", "census": "none; reference g160-g163 g16s"}
+  },
+  "generator_gap": "g010-g013 (dam0, dada, dcnt) and g160-g163 (hi16) never appear in the census, 280+ polls over 8 s per key. The main-checkout binary (no 5c4afb05b) also shows none for dcnt, so the gap is not from this change. The 2026-12-09 Kuluu build showed g010-g013 for dcnt and g160-g163 for hi16.",
+  "windurst_waters_238_target13_idx1024_caster_Machitata_17752214_idx150": {
+    "caso": "slots 0,1,2 sk10 sk11 sk12 (reference sk10 sk11 sk12)",
+    "shlg": "slots 0,1,2 sk20 sk21 sk22 (reference sk20 sk21 sk22)",
+    "cage": "gh00 gh01 gh02, then gh10 gh11 gh12 0.66 s later (reference about 1 s later); census gcn0 6 and gct0 7 present a few seconds in (reference gcn0 gct0)",
+    "corp": "cor0 cor1 cor2 (reference cor0 cor1 cor2)",
+    "notes": "The male NPC Synergy Enthusiast 17752369 was not in the entity list in range, so only the female caster ran. The stored reference female trace lists slots 0 and 1 only; Kuluu plays slot 2 as well (sk12, gh02, cor2). Poses persist after each key, so the next run's trace shows the previous pose looping before its own start."
+  }
+}
