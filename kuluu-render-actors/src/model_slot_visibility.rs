@@ -8,7 +8,8 @@
 
 use bevy::prelude::*;
 
-use crate::routine_timeline::ActiveSchedulers;
+use crate::ffxi_actor_render::FfxiRenderActor;
+use crate::routine_timeline::{ActiveSchedulers, VISIBILITY_SLOTS};
 use kuluu_render_core::components::WorldEntity;
 
 /// The slot a skeletal mesh named `wep<digit>` belongs to. Slot 2 is excluded: its default
@@ -16,7 +17,7 @@ use kuluu_render_core::components::WorldEntity;
 pub(crate) fn prop_slot_of_mesh_name(name: &str) -> Option<u8> {
     let digit = name.trim_end_matches(['\0', ' ']).strip_prefix("wep")?;
     match digit.parse::<u8>().ok()? {
-        slot @ (0 | 1 | 3 | 4) => Some(slot),
+        slot @ (0 | 1 | 3..=9) => Some(slot),
         _ => None,
     }
 }
@@ -27,7 +28,7 @@ pub(crate) struct ActorModelSlot(pub u8);
 
 /// The slot states the actor's routines last set; `None` leaves the prop drawn.
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub(crate) struct ModelSlotToggles(pub [Option<bool>; 5]);
+pub(crate) struct ModelSlotToggles(pub [Option<bool>; VISIBILITY_SLOTS]);
 
 pub struct ModelSlotVisibilityPlugin;
 
@@ -39,11 +40,20 @@ impl Plugin for ModelSlotVisibilityPlugin {
 
 fn record_slot_toggles(
     mut commands: Commands,
-    actors: Query<(Entity, &ActiveSchedulers, Option<&ModelSlotToggles>), With<WorldEntity>>,
+    actors: Query<
+        (
+            Entity,
+            &ActiveSchedulers,
+            Option<&ModelSlotToggles>,
+            Option<&FfxiRenderActor>,
+        ),
+        With<WorldEntity>,
+    >,
 ) {
-    for (entity, scheds, current) in &actors {
+    for (entity, scheds, current, actor) in &actors {
         let mut next = current.copied().unwrap_or_default();
-        scheds.fold_slot_toggles(&mut next.0);
+        let engaged = actor.is_some_and(FfxiRenderActor::weapons_drawn);
+        scheds.fold_slot_toggles(engaged, &mut next.0);
         if current != Some(&next) {
             commands.entity(entity).insert(next);
         }
@@ -81,6 +91,7 @@ mod tests {
     fn wep_meshes_name_their_prop_slot() {
         assert_eq!(prop_slot_of_mesh_name("wep4"), Some(4));
         assert_eq!(prop_slot_of_mesh_name("wep4\0\0"), Some(4));
+        assert_eq!(prop_slot_of_mesh_name("wep9"), Some(9));
         assert_eq!(prop_slot_of_mesh_name("wep2"), None);
         assert_eq!(prop_slot_of_mesh_name("hh_b"), None);
         assert_eq!(prop_slot_of_mesh_name("wepx"), None);
