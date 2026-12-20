@@ -10666,7 +10666,7 @@
   },
   {
    "family": "world-render",
-   "scenario": "East Ronfaure [S] night brazier fire glow halo (zone 81 f_ro g_li lt sheets, stored alpha 0xFF) at matched camera, Vana about 2:00",
+   "scenario": "East Ronfaure [S] night brazier fire glow halo (zone 81 f_ro/effe lig2 and fire DXT3 sprite-sheet generators hh20/hi20, hh21/hi21) at matched camera, Vana about 2:00",
    "status": "different",
    "bead": "kuluu-next-fk50.155",
    "evidence": "docs/world-render-palettized-listed-sheets-night-implement-3471-w116-20261220.json; build/implement-3471-w116/f p1..p8",
