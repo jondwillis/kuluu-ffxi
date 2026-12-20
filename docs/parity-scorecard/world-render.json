@@ -2020,30 +2020,30 @@
   {
    "family": "world-render",
    "scenario": "Selbina sky band near the horizon is brighter in Kuluu at most Vana hours",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.109",
-   "evidence": "docs/zhayolm-sky-sheet-stage-table-paired-implement-08ef-w14-20261219.json | local slot 1 synthetic provider, pin 4cb22de1 game 30261102_0, reference pitch 0.24-0.25, Kuluu pitch -0.236, implement-08ef-w14 2026-12-19",
+   "evidence": "docs/sky-gamma-blend-paired-implement-3471-w115-20261220.json | local slot 1 synthetic provider --full, game 30261102_0, paired live final frames, implement-3471-w115 2026-12-20",
    "identity": "november",
-   "reason": "implement-08ef-w14 2026-12-19 at 12:58, reference pitch capped at 0.238 so the box sits nearer the sea line: sky 0.98, mid 1.04, horizon box x 0.66-0.88 y 0.55-0.70 1.15 (195.5 vs 225.7). Kuluu haze is whiter; the reference shows a darker translucent plane across the right of the horizon. Earlier: implement-08ef-w7 1.06-1.09 at pitch 0.313; survey-f8a8-w90 1.11-1.27.",
-   "reason_class": "needs-fix"
+   "reason": "implement-3471-w115 paired after the gamma-space blend of alpha sky sheets (a720289c0), pitch 0.313: near-horizon box Kuluu/reference 0.98 at 03:00, 0.92 at 06:00, 1.00 at 13:00, 1.00 at 15:00, 1.02 at 18:00, 0.93 at 22:00, 0.99 at 00:00; band 0.905-1.02."
   },
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm sky brightness at dawn and dusk (weather 1)",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-fk50.109",
-   "evidence": "docs/zhayolm-sky-sheet-stage-table-paired-implement-08ef-w14-20261219.json | local slot 1 synthetic provider, pin 4cb22de1 game 30261102_0, reference pitch 0.24-0.25, Kuluu pitch -0.234, implement-08ef-w14 2026-12-19",
+   "evidence": "docs/sky-gamma-blend-paired-implement-3471-w115-20261220.json | local slot 1 synthetic provider --full, game 30261102_0, paired live final frames, implement-3471-w115 2026-12-20",
    "identity": "november",
-   "reason": "implement-08ef-w14 paired after the ring time-of-day Y scale and the generator stage table for non-canopy sky sheets: sky band luma Kuluu/reference 0.94-1.02 at 23:13, 0.97-1.01 at 02:05, 1.03-1.06 at 04:59, 1.04-1.05 at 17:43, 0.91-1.03 at 18:00. The dusk hue residual is its own row."
+   "reason": "implement-3471-w115 paired at the east ridge view (pitch 0.25): sky-only top band Kuluu/reference 1.08 at 04:17, 1.15 at 04:59, 1.14 at 17:43, 1.04 at 18:00; lower bands 0.96-1.07. The gamma blend can only darken, so the excess has another cause. Earlier w14 view: 0.91-1.06.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm dusk sky hue (weather 1)",
    "status": "different",
    "bead": "kuluu-next-fk50.109",
-   "evidence": "docs/zhayolm-sky-sheet-stage-table-paired-implement-08ef-w14-20261219.json | local slot 1 synthetic provider, pin 4cb22de1 game 30261102_0, reference pitch 0.24-0.25, Kuluu pitch -0.234, implement-08ef-w14 2026-12-19",
+   "evidence": "docs/sky-gamma-blend-paired-implement-3471-w115-20261220.json | local slot 1 synthetic provider --full, game 30261102_0, paired live final frames, implement-3471-w115 2026-12-20",
    "identity": "november",
-   "reason": "At 17:43 the top band is reference RGB (51,44,35) and Kuluu (51,46,45): red matches, blue is about 10 levels high (1.29). The reference shows an orange glow above the ridge that Kuluu lacks, and Kuluu draws a dark smoke plume the reference does not. Sheet TEXTUREFACTORs match the reference; draw order (reference ring, wlt1, bkc1, bkc2) and the tss1 alpha op are unverified.",
+   "reason": "implement-3471-w115 at the east ridge view: top band RGB 17:43 reference (40,39,39), Kuluu (47,45,44); 18:00 reference (35,35,37), Kuluu (39,36,40). Both are neutral, so the blue cast is gone at this view, but Kuluu still draws a dark curved smoke plume above the ridge that the reference lacks. The w14 orange glow view was not re-measured.",
    "reason_class": "needs-fix"
   },
   {
