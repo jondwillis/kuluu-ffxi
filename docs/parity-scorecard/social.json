@@ -13,11 +13,11 @@
    "family": "social",
    "scenario": "Unity: directly replayed join dialogue and confirmation menu",
    "status": "different",
-   "bead": "kuluu-next-yxn4.54",
+   "bead": "kuluu-next-yxn4.130",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/uj2.png uj16.png uj19.png uj21.png uj37.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "In the directly invoked join event, menus, rows and line order match; Kuluu drops the highlighted names 'All for One', 'a concordoll', 'Concordolls'. Ordinary affiliation mutation was not tested."
+   "reason": "In the directly invoked join event, menus, rows and line order match; Kuluu drops the highlighted names 'All for One', 'a concordoll', 'Concordolls'. Ordinary affiliation mutation was not tested. Re-trial 2026-12-20 (w130, Kuluu only vs stored reference): still drops 'All for One' ('is that  you have set there?', double space); evidence artifacts/retrial-w130/u3_kuluu.png. Fix tracked in kuluu-next-yxn4.130 (kuluu-session/src/event_dialog.rs)."
   },
   {
    "family": "social",
