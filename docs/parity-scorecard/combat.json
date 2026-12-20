@@ -2259,6 +2259,24 @@
    "evidence": "artifacts/implement-e757-w46",
    "identity": "november-instrumented-audio",
    "reason": "Two-member party, Forest Hare, reference member first, Kuluu member second. Mob kept attacking the first attacker for 25 s of second-member melee and 20 s after the first disengaged, in both clients, with the same log lines. After GM updateEnmity on the second member it switched, and both clients printed the same hit lines. Kuluu-first order, casts, target arrow and mob facing unsampled."
+  },
+  {
+   "family": "combat",
+   "scenario": "Party enmity: Kuluu member attacks first, claim and chat lines seen by the reference member",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/implement-e757-w46/party-order-20261220 (published) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline --silent-audio FFXI_SOUND_LOG=1, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn WHM99 party, implement-e757-w46 2026-12-20",
+   "identity": "november-instrumented-audio",
+   "reason": "Forest Hare, no GM enmity. Kuluu member engaged first. Hare attacked the Kuluu member; both clients printed the same hit and miss lines for it (Kuluu modes 20/29, reference modes 25/33 from the other-member view). The hare died to the Kuluu member before the reference member joined, so the join and switch phase is unsampled."
+  },
+  {
+   "family": "combat",
+   "scenario": "Party member casts Dia on an unclaimed mob: lines, order and colours",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/implement-e757-w46/party-order-20261220 (published) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline --silent-audio FFXI_SOUND_LOG=1, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn WHM99 party, implement-e757-w46 2026-12-20",
+   "identity": "november-instrumented-audio",
+   "reason": "Kuluu member cast Dia on a Carrion Worm. Both clients show starts casting Dia (yellow), worm starts casting Stone, casts Dia, takes 3 points, worm casts Stone, Surveysixn takes 0 points, in the same order and colours. The worm answered the caster. Mode numbers differ with viewpoint (own 50/20, other 51/25). Reference-member Dia and a claimed mob were not reached: Tab targeting kept picking other mobs."
   }
  ]
 }

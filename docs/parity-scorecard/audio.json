@@ -503,6 +503,16 @@
    "evidence": "artifacts/implement-e757-w46",
    "identity": "november-instrumented-audio",
    "reason": "West Ronfaure, local slot 3. Reference fades the zone track and opens music101 1.5-1.9 s after the engage ack, opens 109 1.9 s after defeat, and 4.7 s after the /attack off ack. Aggro without engage keeps 109. Kuluu switches 0.02 s after the status packet, returns before the defeat message, and returns 0.37 s before the disengage ack. Tracks match."
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music start when a party member (not the observer) engages",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.19.20",
+   "evidence": "artifacts/implement-e757-w46/party-order-20261220 (published) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline --silent-audio FFXI_SOUND_LOG=1, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn WHM99 party, implement-e757-w46 2026-12-20",
+   "identity": "november-instrumented-audio",
+   "reason": "Kuluu member engaged first. Reference opened battle track 103 about 4.7 s later while its own member stayed idle, and returned to zone track 109 about 1.1 s after the defeat. Kuluu switched to 103 within 0.3 s of the engage command. Same direction as the solo latency difference in f6s0.19.20; timing only. Track number matches.",
+   "reason_class": "needs-fix"
   }
  ]
 }
