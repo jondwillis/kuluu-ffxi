@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "session": "implement-e757-r132 (2026-12-20), reference observation",
+  "beads": ["kuluu-next-zdd.105", "kuluu-next-zdd.106"],
+  "identities": {
+    "host": "MacBookPro.lan (macOS, Metal)",
+    "game": "30261102_0",
+    "reference": {"pin": "4cb22de", "profile": "baseline (scripts/run-reference.py --reference-profile baseline --accept-agreement)", "window": "1280x720", "extra_env": "FFXI_NET_TRACE=1 (log only)", "account": "jwref1102 / Shadecheck (charid 7)", "control_port": 54362, "server": "xi-trial"},
+    "fixture": "chars.settings set to 134217728 (0x08000000, New Adventurer flag, mentor bit 0x01000000 clear) by UPDATE before login; West Ronfaure. Restored to 0 (original value) after the client exited."
+  },
+  "frames": "artifacts/survey-implement-e757-r132 (published with scripts/artifact_store.py publish); a01 help desk menu, b01-b07 primer, c01-c06 mentor config",
+  "observations": {
+    "help_desk_menu": "Chat /helpdesk opens menu faqsub. Cursor starts on Q&A (dim, 'Please enter a keyword.'), then Adventuring Primer, Mentor Search, Help Desk, Config, Back (a01). The cursor is remembered across re-entry: after leaving Config, the cursor stays on Config and the help bar reads 'Transferring to the Config Menu.' (c06).",
+    "primer_title_arrows": {
+      "case": "Primer, Basics entry list (guide01), inputs Right, Right, Left, Left, Left, Right.",
+      "result": "Growing Your Character, Story Content, Growing Your Character, Basics, Advanced Content (wrap from Basics going Left), Basics (wrap from Advanced going Right). One topic per key press. Frames b06-0..5 and b06-sheet.png.",
+      "confirms": "Earlier survey (docs/help-desk-paired-observations-20261201.json) step and wrap."
+    },
+    "primer_page_viewer": "Topics (guide00) Enter, entries (guide01) Enter, page (menu mapframe). Enter on the page keeps mapframe (b03, b04). Escape returns to guide01 and again to guide00. A second page open and Enter presses sent no network traffic: FFXI_NET_TRACE=1 showed no TCP connect or non-map UDP during page open. Page data is local.",
+    "primer_entry_scroll": "Pressed Down 12 times in the Basics list (frames b07-down7 to b07-down12). Not reviewed frame by frame in this session; earlier survey recorded scroll holds the cursor on the bottom row with no clipping.",
+    "mentor_config": {
+      "fixture": "settings 0x08000000, mentor bit clear",
+      "rows": "Config title; 'Enable Mentor Status.' and 'Disable Mentor Status.' both dim (c02, c03); 'Cancel New Adventurer Status.' active. Help bar follows the cursor row text. Notice text begins 'Please note that registering and serving as a mentor...' in a scrolling panel. No packet or state change was needed to render the rows.",
+      "cancel_confirm": "Enter on Cancel New Adventurer Status opens menu comyn at lower left: 'Once New Adventurer Status has been canceled, it cannot be reinstated. Are you sure you want to cancel?' with Yes and No buttons (c04). Enter on the default choice (No) returns to Config (faqsub); chars.settings is still 134217728 and mentor 0 (SQL read after). The xi.packets.last snapshots are pk-c-before-cancel.json, pk-d-confirm-open.json, pk-e-after-no.json.",
+      "net_packets": "Map UDP traffic is encrypted. Only outbound 0x015 position updates were checked in the xi.packets snapshots."
+    },
+    "primer_page_dat_search": {
+      "result": "Not found.",
+      "tried": [
+        "Scan of all ROM*/ DATs under 8 MB for the page text (ASCII, UTF-16LE, XOR 0x80 and rotate-by-3 forms of 'No player restrictions', 'Analog Controller', 'How to Get Started'): no hit. Only 'Forming a Party' hit, in ROM/332/48.DAT (entry labels).",
+        "ROM/332/105.DAT and 106.DAT (dialog tables, 7755 entries): no primer page text.",
+        "lsof polling of the client process during page open: no DAT is held open.",
+        "Net trace: no download on page open.",
+        "FTABLE: entry ids 0xf630 and up (63024...) resolve to 48-byte placeholder DATs under ROM/74/41.DAT, so entry ids are not file ids."
+      ],
+      "inference": "Page text and screenshots are probably baked into image data. FFXI_DATS_TRACE logs overlay hits only and the baseline launcher forces an empty overlay, so no built-in file-open log covers base DATs.",
+      "resume": "Launch with a --dats overlay that symlinks ROM*/ (directly, not through run-reference.py, which creates the empty overlay inside the launch dir), set FFXI_DATS_TRACE=1, and open a primer page. Each '[dats]' line names a file the page read. Or run fs_usage under sudo."
+    }
+  },
+  "not_observed": [
+    "Mentor Search (kuluu-next-zdd.106 case 1): frames and search-server traffic. A FFXI_NET_TRACE=1 run connects to 127.0.0.1:58001 (view server) only at login; the Search window was not opened this session.",
+    "Mentor rows with bit 0x01000000 set and any packet on Enable or Disable.",
+    "Cancel New Adventurer Yes branch: c2s bytes, reply and resulting state.",
+    "Communication and Synergy title slot choice (needs a frame of those entry rows plus the three decoded slots).",
+    "Primer scroll frames b07-* not reviewed."
+  ],
+  "unresolved_for_kuluu": ["Primer page art provenance remains open for implementation."]
+}
