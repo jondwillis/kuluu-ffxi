@@ -2272,6 +2272,7 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         prompt_item_tag: None,
         choice_colors: Vec::new(),
         prompt_colors: Vec::new(),
+        log_mode: None,
         query_serial: 0,
     })
 }
@@ -2336,6 +2337,7 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         prompt_item_tag: None,
         choice_colors: Vec::new(),
         prompt_colors: Vec::new(),
+        log_mode: None,
         query_serial: 0,
     })
 }
@@ -2389,6 +2391,7 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         prompt_item_tag: None,
         choice_colors: Vec::new(),
         prompt_colors: Vec::new(),
+        log_mode: None,
         query_serial: 0,
     })
 }
@@ -2893,7 +2896,7 @@ fn emit_event_speech_to_chat(
     let _ = event_tx.send(AgentEvent::ChatLine {
         line: ChatLine {
             spans,
-            channel: ChatChannel::Say,
+            channel: event_speech_channel(dialog.log_mode.map(std::num::NonZeroU8::get)),
             sender: dialog.npc_name.clone().unwrap_or_default(),
             text: text.to_string(),
             server_ts: 0,
@@ -2902,6 +2905,16 @@ fn emit_event_speech_to_chat(
             battle: None,
         },
     });
+}
+
+/// The channel event speech logs on. An event string with a chat-log message
+/// type logs under it, so the line takes that type's colour and, like every
+/// game-table line, prints with no speaker prefix. Other speech is a Say line.
+fn event_speech_channel(log_mode: Option<u8>) -> ChatChannel {
+    match log_mode {
+        Some(_) => ChatChannel::GameMessage { log_mode },
+        None => ChatChannel::Say,
+    }
 }
 
 /// Split event speech around every coloured run it carries: an item or key

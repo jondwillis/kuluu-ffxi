@@ -982,6 +982,35 @@ fn an_event_text_entry_prompt_is_not_logged_as_speech() {
 }
 
 #[test]
+fn event_speech_with_a_log_mode_logs_as_that_game_message() {
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let items = crate::event_dialog::ItemWording::default();
+    let mut dialog = crate::state::DialogState {
+        prompt: Some("Your  will be consumed.".into()),
+        npc_name: Some("Temenos Furnace".into()),
+        log_mode: std::num::NonZeroU8::new(123),
+        ..Default::default()
+    };
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+        panic!("the speech logs a chat line");
+    };
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(123)
+        }
+    );
+    assert_eq!(line.text, "Your  will be consumed.");
+    dialog.log_mode = None;
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+        panic!("the speech logs a chat line");
+    };
+    assert_eq!(line.channel, ChatChannel::Say);
+}
+
+#[test]
 fn event_speech_colours_the_item_it_names() {
     let text = "Oh, and take this. It's an adventurer coupon.\nArva should give you money for it.";
     let spans = event_speech_item_spans(

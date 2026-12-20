@@ -3103,6 +3103,7 @@ fn frame_to_dialog(
         item_card,
         query_serial,
         string_slots,
+        log_mode,
     } = frame;
     let substitute = |text: String| {
         let text = substitute_nums(
@@ -3206,6 +3207,7 @@ fn frame_to_dialog(
         prompt_item_tag,
         choice_colors,
         prompt_colors,
+        log_mode: log_mode.and_then(std::num::NonZeroU8::new),
     }
 }
 
@@ -5484,6 +5486,7 @@ pub(crate) mod tests {
                         item_card: None,
                         query_serial: 0,
                         string_slots: Default::default(),
+                        log_mode: None,
                     },
                     ticks_left: Some(450),
                 });
@@ -8107,6 +8110,44 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn frame_log_mode_reaches_the_dialog() {
+        let active = ActiveEvent {
+            unique_no: 1,
+            act_index: 1,
+            event_id: 1038,
+            agent_event_id: 1,
+            npc_name: None,
+        };
+        let frame = ffxi_event::DialogFrame {
+            placement: None,
+            speaker_index: None,
+            text: "Your  will be consumed.".to_string(),
+            choices: Vec::new(),
+            params: Vec::new(),
+            prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            segments: Vec::new(),
+            segment: 0,
+            appended_from: None,
+            default_choice: 0,
+            choice_ids: Vec::new(),
+            map_rows: Vec::new(),
+            item_rows: Vec::new(),
+            item_card: None,
+            query_serial: 0,
+            string_slots: Default::default(),
+            log_mode: Some(123),
+        };
+        let dialog = frame_to_dialog(
+            &active,
+            frame,
+            &DialogPlayer::named("Zeid"),
+            &ItemWording::default(),
+            false,
+        );
+        assert_eq!(dialog.log_mode, std::num::NonZeroU8::new(123));
+    }
+
+    #[test]
     fn frame_params_reach_dialog_nums_and_text() {
         let active = ActiveEvent {
             unique_no: 0x0102,
@@ -8132,6 +8173,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
+            log_mode: None,
         };
         let dialog = frame_to_dialog(
             &active,
@@ -8176,6 +8218,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
+            log_mode: None,
         };
         let dialog = frame_to_dialog(
             &active,
@@ -8221,6 +8264,7 @@ pub(crate) mod tests {
             item_card: Some(10022),
             query_serial: 0,
             string_slots: Default::default(),
+            log_mode: None,
         };
         let dialog = frame_to_dialog(
             &active,
@@ -8260,6 +8304,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
+            log_mode: None,
         };
         let dialog = frame_to_dialog(
             &active,
@@ -8319,6 +8364,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
+            log_mode: None,
         };
         let dialog = frame_to_dialog(
             &active,
@@ -8368,6 +8414,7 @@ pub(crate) mod tests {
                 String::new(),
                 String::new(),
             ],
+            log_mode: None,
         };
         let dialog = frame_to_dialog(
             &active,
@@ -8561,6 +8608,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
+            log_mode: None,
         };
         let wording = chocobo_license_wording();
         let license = frame(
@@ -8630,6 +8678,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
+            log_mode: None,
         };
         let dialog = frame_to_dialog(
             &active,

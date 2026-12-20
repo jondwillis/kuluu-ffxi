@@ -75,6 +75,9 @@ pub struct DialogFrame {
     /// up to its first NUL. A `{ChocoboName:N}` marker (text code `<1c><N>`)
     /// prints slot N.
     pub string_slots: [String; 4],
+    /// The chat-log message type (`0x1F <mode>`) of the entry the frame shows.
+    /// `None` for an entry without one and for choice frames.
+    pub log_mode: Option<u8>,
 }
 
 /// One prompt segment of a message entry, cleaned for display
@@ -755,6 +758,7 @@ impl DialogRunner {
                     item_card: self.vm.item_card(),
                     query_serial: 0,
                     string_slots: string_slots.clone(),
+                    log_mode: strings.log_mode(m.message_id as usize),
                 }
             }));
             if published {
@@ -790,6 +794,7 @@ impl DialogRunner {
                         item_card: self.vm.item_card(),
                         query_serial: 0,
                         string_slots,
+                        log_mode: strings.log_mode(m.message_id as usize),
                     }));
                 }
                 StepResult::AwaitMessageAck
@@ -857,6 +862,7 @@ impl DialogRunner {
                         item_card: self.vm.item_card(),
                         query_serial,
                         string_slots,
+                        log_mode: None,
                     };
                     self.shown_choice = Some(frame.clone());
                     return DialogStep::Frame(Box::new(frame));
