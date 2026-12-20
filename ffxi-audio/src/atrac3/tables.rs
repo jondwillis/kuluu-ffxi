@@ -1,7 +1,9 @@
-//! Constant tables of the public ATRAC3 codec description.
+//! Constant tables of the ATRAC3 codec.
 //!
-//! `docs/atrac3-bgw-format-20261220.md` records which of them were also
-//! checked against the pinned game binary.
+//! These tables follow FFmpeg's ATRAC3 decoder (`libavcodec/atrac3data.h`,
+//! LGPL-2.1-or-later), recalled rather than copied from its source.
+//! `docs/atrac3-bgw-format-20261220.md` records the attribution and which
+//! tables were also checked against the pinned game binary.
 
 /// Spectral subband boundaries over the 1024 coefficients of one frame.
 pub(super) const SUBBAND_BOUNDS: [usize; 33] = [

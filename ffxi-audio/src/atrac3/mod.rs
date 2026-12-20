@@ -1,6 +1,7 @@
 //! ATRAC3 decoding for format-3 BGW music streams.
 //!
-//! Written from the public ATRAC3 codec description. The container layout,
+//! The codec structure follows FFmpeg's ATRAC3 decoder (LGPL-2.1-or-later),
+//! recalled rather than copied; see the attribution in the format note. The container layout,
 //! codec modes, and frame descrambling are recorded in
 //! `docs/atrac3-bgw-format-20261220.md`.
 

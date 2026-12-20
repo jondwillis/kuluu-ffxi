@@ -83,7 +83,7 @@ Kuluu decodes the whole track once and loops the decoded PCM at the loop start s
 
 ## Codec tables checked in the binary
 
-The ATRAC3 decoder follows the public codec description: four QMF bands, gain control, tonal and non-tonal spectral coding, and a 512-point IMDCT per band.
+The ATRAC3 decoder follows the codec structure described under Provenance: four QMF bands, gain control, tonal and non-tonal spectral coding, and a 512-point IMDCT per band.
 These tables in the binary match that description:
 
 - Subband boundaries 0, 8, 16, ... 896, 1024 (33 entries).
@@ -100,3 +100,18 @@ Identified binary: the pinned `FFXiMain.dll` recompilation in `reference/xi-on-a
 - Codec configuration tables at `0x10343850` to `0x10343950` (frame bytes, bit rate, joint-stereo flag).
 - ATRAC3 library entry points from `0x102CA000` (create `0x102CA130`, decode `0x102CA1F0`).
 - QMF coefficients in `.rdata` at `0x10343AD0`.
+
+### ATRAC3 decoder attribution
+
+No ATRAC3 specification document or decoder source file was opened during this work (2026-12-20).
+The decoder was written from the implementer's recalled knowledge of ATRAC3.
+That knowledge of the bitstream detail comes from FFmpeg's ATRAC3 decoder (`libavcodec/atrac3.c`, `atrac.c`, `atrac3data.h`), LGPL-2.1-or-later.
+Treat these parts as following FFmpeg: the unit syntax (gain control, tonal components, spectrum),
+the Huffman code lengths and pair tables, `CLC_BITS`, `INV_MAX_QUANT`, the scale-factor formula,
+the IMDCT window, gain compensation, and the QMF band tree.
+LGPL-2.1-or-later code may be relicensed under GPL-3.0-or-later, the licence of this repository.
+
+Only these were checked against the binary: subband boundaries, QMF coefficients, gain levels and output clipping (above).
+The Huffman tables, `CLC_BITS`, `INV_MAX_QUANT` and the pair tables were not found in the binary.
+The data supports them only indirectly: all 81 ATRAC3 tracks decode with no bitstream error and the expected sample count.
+A wrong code table would desynchronise the unit parse.
