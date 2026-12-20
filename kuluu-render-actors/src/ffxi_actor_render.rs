@@ -1919,6 +1919,10 @@ pub struct FfxiRenderActor {
 
     current_clip: Option<(DatId, bool)>,
 
+    /// Counts the locomotion (idle, walk, run) motion starts. The weapon slot restore reads it
+    /// ([`crate::model_slot_visibility`]).
+    pub(crate) locomotion_starts: u32,
+
     /// The registered clip per slot, `(id, battle set)`: when the selection key changes, only
     /// slots whose clip actually changed re-register; an unchanged slot keeps its frame, the
     /// same-clip re-request no-op of research/xim SkeletonAnimator.kt setNextAnimation.
@@ -3454,6 +3458,7 @@ pub fn make_render_actor(
             .unwrap_or(MovementType::Unset),
         body_armour_waist: loaded.cib.map(|c| c.body_armour_waist).unwrap_or(0),
         current_clip: None,
+        locomotion_starts: 0,
         registered_slots: [None; 8],
         pending_idle_registrations: [None; 8],
         rest_phase: RestPlayback::Inactive,
@@ -4386,6 +4391,7 @@ fn advance_native_layers(
         inputs,
         presentation_playback,
         current_clip,
+        locomotion_starts,
         registered_slots,
         pending_idle_registrations,
         engage,
@@ -4501,6 +4507,9 @@ fn advance_native_layers(
             );
         }
         *current_clip = Some((selected_id, use_battle));
+        if matches!(selected_tier, PoseTier::Locomotion) {
+            *locomotion_starts = locomotion_starts.wrapping_add(1);
+        }
         // Any outstanding low-priority request belongs to the selection that made it.
         for pending in pending_idle_registrations.iter_mut() {
             *pending = None;

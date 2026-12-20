@@ -28,7 +28,20 @@ pub(crate) struct ActorModelSlot(pub u8);
 
 /// The slot states the actor's routines last set; `None` leaves the prop drawn.
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub(crate) struct ModelSlotToggles(pub [Option<bool>; VISIBILITY_SLOTS]);
+pub(crate) struct ModelSlotToggles {
+    pub slots: [Option<bool>; VISIBILITY_SLOTS],
+    /// The locomotion start count the restore last ran for.
+    seen_locomotion_starts: u32,
+}
+
+/// A locomotion motion start of a drawn actor shows the two hand weapons and hides the ranged
+/// one, over any 0x75 toggle (reference 0x100C83C0). This is what returns the swords after a
+/// weapon skill: its duration 0 hides never revert by themselves.
+fn restore_drawn_stance(slots: &mut [Option<bool>; VISIBILITY_SLOTS]) {
+    slots[0] = Some(false);
+    slots[1] = Some(false);
+    slots[2] = Some(true);
+}
 
 pub struct ModelSlotVisibilityPlugin;
 
@@ -53,10 +66,17 @@ fn record_slot_toggles(
 ) {
     for (entity, scheds, current, root) in &actors {
         let mut next = current.copied().unwrap_or_default();
-        let engaged = root
-            .and_then(|root| render_actors.get(root.0).ok())
-            .is_some_and(FfxiRenderActor::weapons_drawn);
-        scheds.fold_slot_toggles(engaged, &mut next.0);
+        let render = root.and_then(|root| render_actors.get(root.0).ok());
+        let engaged = render.is_some_and(FfxiRenderActor::weapons_drawn);
+        scheds.fold_slot_toggles(engaged, &mut next.slots);
+        if let Some(render) = render {
+            if render.locomotion_starts != next.seen_locomotion_starts {
+                next.seen_locomotion_starts = render.locomotion_starts;
+                if engaged {
+                    restore_drawn_stance(&mut next.slots);
+                }
+            }
+        }
         if current != Some(&next) {
             commands.entity(entity).insert(next);
         }
@@ -73,7 +93,7 @@ fn apply_slot_toggles(
             .iter_ancestors(entity)
             .find_map(|ancestor| toggles.get(ancestor).ok());
         let hidden = owner
-            .and_then(|t| t.0.get(slot.0 as usize).copied().flatten())
+            .and_then(|t| t.slots.get(slot.0 as usize).copied().flatten())
             .unwrap_or(false);
         let want = if hidden {
             Visibility::Hidden
@@ -111,7 +131,13 @@ mod tests {
         let mut state = [None; VISIBILITY_SLOTS];
         state[0] = Some(true);
         state[2] = Some(true);
-        let actor = app.world_mut().spawn(ModelSlotToggles(state)).id();
+        let actor = app
+            .world_mut()
+            .spawn(ModelSlotToggles {
+                slots: state,
+                ..Default::default()
+            })
+            .id();
         let part = |app: &mut App, slot: u8| {
             app.world_mut()
                 .spawn((ActorModelSlot(slot), Visibility::Inherited, ChildOf(actor)))
@@ -128,9 +154,10 @@ mod tests {
 
         let mut restored = state;
         restored[2] = Some(false);
-        app.world_mut()
-            .entity_mut(actor)
-            .insert(ModelSlotToggles(restored));
+        app.world_mut().entity_mut(actor).insert(ModelSlotToggles {
+            slots: restored,
+            ..Default::default()
+        });
         app.update();
         assert_eq!(vis(&app, gun), Visibility::Inherited);
         assert_eq!(vis(&app, main), Visibility::Hidden);
@@ -144,5 +171,20 @@ mod tests {
         assert_eq!(prop_slot_of_mesh_name("wep2"), None);
         assert_eq!(prop_slot_of_mesh_name("hh_b"), None);
         assert_eq!(prop_slot_of_mesh_name("wepx"), None);
+    }
+
+    // Duration 0 hides persist until a locomotion start of a drawn actor shows the hand weapons.
+    #[test]
+    fn weapon_restore_on_a_drawn_locomotion_start() {
+        let mut slots = [None; VISIBILITY_SLOTS];
+        slots[0] = Some(true);
+        slots[1] = Some(true);
+        slots[2] = Some(false);
+        slots[4] = Some(true);
+        restore_drawn_stance(&mut slots);
+        assert_eq!(slots[0], Some(false));
+        assert_eq!(slots[1], Some(false));
+        assert_eq!(slots[2], Some(true));
+        assert_eq!(slots[4], Some(true));
     }
 }
