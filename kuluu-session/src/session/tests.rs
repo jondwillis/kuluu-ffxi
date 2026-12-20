@@ -9656,6 +9656,12 @@ fn event_load_start_pass_runs_when_all_present() {
     assert_eq!(start_tick(&mut load, start), 2);
 }
 
+/// The original frame loop waits whole milliseconds until 0.06 x ms reaches 2.
+#[test]
+fn event_tick_period_is_the_34_ms_reference_frame() {
+    assert_eq!(EVENT_TICK_PERIOD, std::time::Duration::from_millis(34));
+}
+
 /// Returns the first session tick on which `load` reports `Ready`.
 fn start_tick(load: &mut EventActorLoad, start: std::time::Instant) -> u32 {
     let present = |_| true;
