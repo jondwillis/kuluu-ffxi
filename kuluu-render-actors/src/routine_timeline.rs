@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use bevy::prelude::*;
-use ffxi_dat::scheduler::{Scheduler, StageKind, TimedStage};
+use ffxi_dat::scheduler::{BusyHold, Scheduler, StageKind, TimedStage};
 
 use kuluu_render_core::frame_clock::{RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_core::lcg::lcg_next;
@@ -301,9 +301,9 @@ pub struct ActiveScheduler {
     /// pass ends. `None` for a routine that runs once.
     loop_start: Option<Box<ActiveScheduler>>,
 
-    /// True for a routine that an s2c 0x028 action started. While it runs it keeps its caster
-    /// and its target busy, which holds the player's battle status ([`crate::self_battle_status`]).
-    busy_holder: bool,
+    /// How this routine holds its caster and target busy, which holds the player's battle status
+    /// ([`crate::self_battle_status`]).
+    busy: RoutineBusy,
 }
 
 impl ActiveScheduler {
@@ -355,7 +355,7 @@ impl ActiveScheduler {
             no_action_request: false,
             assets: None,
             loop_start: None,
-            busy_holder: false,
+            busy: RoutineBusy::None,
         }
     }
 
@@ -441,7 +441,7 @@ impl ActiveScheduler {
             no_action_request: false,
             assets: None,
             loop_start: None,
-            busy_holder: false,
+            busy: RoutineBusy::None,
         })
     }
 
@@ -496,7 +496,7 @@ impl ActiveScheduler {
             no_action_request: false,
             assets: None,
             loop_start: None,
-            busy_holder: false,
+            busy: RoutineBusy::None,
         })
     }
 
@@ -559,17 +559,52 @@ impl ActiveScheduler {
         self
     }
 
-    /// Marks the routine as one that an s2c 0x028 action started (see `busy_holder`).
+    /// Marks the routine as one that an s2c 0x028 action started and that holds its caster and
+    /// target busy until it ends ([`RoutineBusy::WholeRoutine`]).
     pub fn holding_busy(mut self) -> Self {
-        self.busy_holder = true;
+        self.busy = RoutineBusy::WholeRoutine;
         self
     }
 
-    /// Whether this routine keeps its caster and target busy now: it is a `busy_holder` whose
-    /// stages have not all ended. The time a finished routine lingers for its post-finish TTL
-    /// does not count.
-    pub fn holds_busy(&self) -> bool {
-        self.busy_holder && (!self.finished() || self.current_frame() < self.end_frame())
+    /// Marks the routine as a melee swing whose busy stages hold its caster and target
+    /// ([`RoutineBusy::Stages`]).
+    pub fn holding_busy_by_stages(mut self) -> Self {
+        self.busy = RoutineBusy::Stages;
+        self
+    }
+
+    /// Whether this routine keeps `who` busy now. The time a finished routine lingers for its
+    /// post-finish TTL does not count.
+    pub fn holds_busy(&self, who: BusyHold) -> bool {
+        match self.busy {
+            RoutineBusy::None => false,
+            RoutineBusy::WholeRoutine => {
+                !self.finished() || self.current_frame() < self.end_frame()
+            }
+            RoutineBusy::Stages => {
+                let frame = self.current_frame();
+                self.stages.iter().enumerate().any(|(index, t)| {
+                    self.branches.stage_admitted(index) == Some(true)
+                        && t.stage.busy_hold() == Some(who)
+                        && t.frame <= frame
+                        && frame < t.frame + t.stage.duration_u32()
+                })
+            }
+        }
+    }
+
+    /// The routine frame on which the busy stages that hold `who` have all ended, or None when
+    /// none holds `who`. Logged so a trial can tell which stage ends a melee swing's hold.
+    pub fn busy_end_frame(&self, who: BusyHold) -> Option<u32> {
+        self.stages
+            .iter()
+            .enumerate()
+            .filter(|(index, t)| {
+                self.branches.stage_admitted(*index) != Some(false)
+                    && t.stage.busy_hold() == Some(who)
+            })
+            .map(|(_, t)| t.frame + t.stage.duration_u32())
+            .max()
     }
 
     /// Marks the routine as one whose flinch stages play no clip (see `flinch_suppressed`).
@@ -806,6 +841,22 @@ impl ActiveScheduler {
             .unwrap_or(0)
             .max(self.branches.last_decision_frame())
     }
+}
+
+/// How a routine holds the busy count of its caster and target.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum RoutineBusy {
+    /// It holds nobody.
+    #[default]
+    None,
+    /// It holds both from its start until its stages have all ended. Spell, ability and item
+    /// routines that an s2c 0x028 action started keep this until an observation of their own
+    /// busy stages replaces it.
+    WholeRoutine,
+    /// Each busy stage holds its actor while its interval covers the routine's current frame
+    /// ([`ffxi_dat::scheduler::SchedulerStage::busy_hold`]). Stage times are on the routine
+    /// clock, so the hold ends on the same clip frame at any swing tempo.
+    Stages,
 }
 
 /// The routines an entity is running right now - one entry per routine. Retail's

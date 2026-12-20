@@ -161,6 +161,10 @@ const HAND_ROUTINE_HAND_OFFSET: usize = ID_OFFSET + 2;
 // 0x83320). The handler reads nothing past delay/duration; Hume M's draw and sheathe routines (ROM/32/13 `in 0`,
 // `in 1`, `out0`, `out1`) carry the stage as three dwords, the third zero.
 const BUSY_FOR_OPCODE: u8 = 0x1F;
+// FFXiMain.dll 30261102_0 jump-table cell for 0x20 (table VA 0x1005DC1C, handler VA 0x1005A367): the 0x1F task
+// (constructor VA 0x100601F0) built on the routine's target (VA 0x100627D0) instead of its actor. It raises the
+// target's busy count for the stage's duration.
+const TARGET_BUSY_FOR_OPCODE: u8 = 0x20;
 // FFXiMain.dll 30261102_0 jump-table cell for 0x80 (table VA 0x1005DC1C, handler VA 0x1005BAA0): start the action's
 // additional-effect effect when the action's first result carries a non-zero add-effect kind. No installed DAT
 // authors this byte. The client writes it over the first stage of the global `proc` routine at startup
@@ -935,6 +939,33 @@ impl SchedulerStage {
     pub fn duration_u16(self) -> u16 {
         self.duration_frames.max(0) as u16
     }
+
+    /// The actor whose busy count this stage holds up for its `duration_frames`, if any.
+    ///
+    /// FFXiMain.dll 30261102_0: three stage tasks raise an actor's busy count (+0x11C, through VA 0x10083300) when
+    /// they are built and lower it when they end (VA 0x10083310). The 0x59 lock (constructor VA 0x10062650) and the
+    /// 0x1F busy stage hold the routine's actor; the 0x20 busy stage holds its target. The 0x07 lock (constructor
+    /// VA 0x100607E0) locks the actor but leaves the count alone. The client applies a status change only while
+    /// the count is zero, so these stages decide when a melee swing stops holding battle end
+    /// (docs/battle-end-swing-busy-stages-20261220-w110.json).
+    pub fn busy_hold(self) -> Option<BusyHold> {
+        match (self.kind, self.raw_type) {
+            (StageKind::BusyFor, _) | (StageKind::AnimationLock, ANIMATION_LOCK_MAGIC_OPCODE) => {
+                Some(BusyHold::Actor)
+            }
+            (StageKind::TargetBusyFor, _) => Some(BusyHold::Target),
+            _ => None,
+        }
+    }
+}
+
+/// The actor a busy stage holds ([`SchedulerStage::busy_hold`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BusyHold {
+    /// The actor that runs the routine.
+    Actor,
+    /// The routine's target.
+    Target,
 }
 
 // ROM/0/0.DAT dam0 switch-test word ops (LE u32s of the byte runs `1C 00 03 00` / `1C 00 01 00`).
@@ -1128,6 +1159,10 @@ pub enum StageKind {
     /// 0x1F - the routine's actor is busy for `duration_frames` (see `BUSY_FOR_OPCODE`). The engage machine does not
     /// step while any of these runs, so a draw raises the engaged flag only as its own busy stages end.
     BusyFor,
+
+    /// 0x20 - the routine's target is busy for `duration_frames` (see `TARGET_BUSY_FOR_OPCODE`): the 0x1F hold on the
+    /// target instead of the actor.
+    TargetBusyFor,
 
     /// 0x15 - ActorPositionSnapshot: argument-less. From this stage on, the routine's effect
     /// context freezes the actor's position and joints at their current values, so effects
@@ -1431,6 +1466,7 @@ impl StageKind {
             WEAPON_RELEASE_OPCODE => Self::WeaponRelease,
             HAND_ROUTINE_OPCODE => Self::HandRoutine,
             BUSY_FOR_OPCODE => Self::BusyFor,
+            TARGET_BUSY_FOR_OPCODE => Self::TargetBusyFor,
             ACTOR_ROTATION_OPCODE | ACTOR_ROTATION_ALT_OPCODE
                 if length_words * 4 >= ACTOR_ROTATION_PAYLOAD_LEN =>
             {
@@ -4237,6 +4273,33 @@ mod vehicle_contract_tests {
                 busy.stage.id
             ),
             (0, StageKind::BusyFor, 72, NO_STAGE_ID)
+        );
+    }
+
+    /// Hume M's unarmed `bti1` holds its actor through the 0x59 lock and its target through the 0x20 stage. The
+    /// 0x07 lock holds no busy count.
+    #[test]
+    fn busy_stages_name_the_actor_they_hold() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(three_word_stage(TARGET_BUSY_FOR_OPCODE, 0, 44, [0; 4]));
+        body.extend(three_word_stage(ANIMATION_LOCK_MAGIC_OPCODE, 0, 56, [0; 4]));
+        body.extend(three_word_stage(ANIMATION_LOCK_OPCODE, 0, 30, [0; 4]));
+        body.extend(three_word_stage(BUSY_FOR_OPCODE, 0, 20, [0; 4]));
+
+        let s = Scheduler::parse(*b"bti1", &body).unwrap();
+        let holds: Vec<_> = s
+            .stages
+            .iter()
+            .map(|t| (t.stage.busy_hold(), t.stage.duration_frames))
+            .collect();
+        assert_eq!(
+            holds,
+            [
+                (Some(BusyHold::Target), 44),
+                (Some(BusyHold::Actor), 56),
+                (None, 30),
+                (Some(BusyHold::Actor), 20)
+            ]
         );
     }
 
