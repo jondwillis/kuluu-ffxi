@@ -2003,21 +2003,19 @@
   {
    "family": "slash-commands",
    "scenario": "/sh hello, outdoors, no party or linkshell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.20",
-   "evidence": "docs/slash-command-november-gate4-observations.json; live re-trial 2026-12-20 implement-3471-w91: reference /Volumes/Kuluu/src/kuluu/build/implement-3471-w91/ref_shout_fontdefault_ref.png (255,189,188), Kuluu /Volumes/Kuluu/src/kuluu/.claude/worktrees/implement-3471-w89/build/implement-3471-w89/a_kuluu.png (248,160,128)",
-   "reason_class": "needs-fix",
-   "reason": "Live reference (pin 4cb22de, baseline, Surveysixr, Mhaura, solo, no linkshell) 2026-12-20 by implement-3471-w91, after Config > Font Colors > Default > Yes: the shout line median bright glyph colour is (255,189,188), pale pink, frame /Volumes/Kuluu/src/kuluu/build/implement-3471-w91/ref_shout_fontdefault_ref.png (before the reset: (255,199,195), ref_shout_ref.png). Kuluu draws (248,160,128), frame /Volumes/Kuluu/src/kuluu/.claude/worktrees/implement-3471-w89/build/implement-3471-w89/a_kuluu.png. The hue differs (blue 188 against 128), so the edited-profile theory is ruled out; the reference does not draw the w49 default (255,160,128) for /sh and /shout. Kuluu Shout should draw about (255,189,188). Uncertain: glyph shading makes the sampled colour approximate, and the Shout row editor was not read back.",
+   "evidence": "docs/slash-command-november-gate4-observations.json; reference core (255,200,185) by implement-3471-w93 (build/implement-3471-w93/ch_sh.png, pin 4cb22de); Kuluu core (255,199,181) live by implement-3471-w94, /Volumes/Kuluu/src/kuluu/.claude/worktrees/implement-3471-w94/build/o/k_kuluu.png",
+   "reason": "The reference adds each glyph to the log background, so a Shout core is 8 x level + background, (255,200,185). Kuluu now resolves the same sum (kuluu-render-windows lit_over_log, commit d8fb2faf3) and draws core (255,199,181) in a fresh paired-by-record check, inside the 0.9 tolerance. Kuluu's log background is (35,32,70) against the reference (40,39,53); a presentation difference inside the tolerance.",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/shout hello, outdoors, no party or linkshell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.20",
-   "evidence": "docs/slash-command-november-gate4-observations.json; live re-trial 2026-12-20 implement-3471-w91: reference /Volumes/Kuluu/src/kuluu/build/implement-3471-w91/ref_shout_fontdefault_ref.png (255,189,188), Kuluu /Volumes/Kuluu/src/kuluu/.claude/worktrees/implement-3471-w89/build/implement-3471-w89/a_kuluu.png (248,160,128)",
-   "reason_class": "needs-fix",
-   "reason": "Live reference (pin 4cb22de, baseline, Surveysixr, Mhaura, solo, no linkshell) 2026-12-20 by implement-3471-w91, after Config > Font Colors > Default > Yes: the shout line median bright glyph colour is (255,189,188), pale pink, frame /Volumes/Kuluu/src/kuluu/build/implement-3471-w91/ref_shout_fontdefault_ref.png (before the reset: (255,199,195), ref_shout_ref.png). Kuluu draws (248,160,128), frame /Volumes/Kuluu/src/kuluu/.claude/worktrees/implement-3471-w89/build/implement-3471-w89/a_kuluu.png. The hue differs (blue 188 against 128), so the edited-profile theory is ruled out; the reference does not draw the w49 default (255,160,128) for /sh and /shout. Kuluu Shout should draw about (255,189,188). Uncertain: glyph shading makes the sampled colour approximate, and the Shout row editor was not read back.",
+   "evidence": "docs/slash-command-november-gate4-observations.json; reference core (255,200,185) by implement-3471-w93 (build/implement-3471-w93/ch_sh.png, pin 4cb22de); Kuluu core (255,199,181) live by implement-3471-w94, /Volumes/Kuluu/src/kuluu/.claude/worktrees/implement-3471-w94/build/o/k_kuluu.png",
+   "reason": "The reference adds each glyph to the log background, so a Shout core is 8 x level + background, (255,200,185). Kuluu now resolves the same sum (kuluu-render-windows lit_over_log, commit d8fb2faf3) and draws core (255,199,181) in a fresh paired-by-record check, inside the 0.9 tolerance. Kuluu's log background is (35,32,70) against the reference (40,39,53); a presentation difference inside the tolerance.",
    "identity": "november"
   },
   {
