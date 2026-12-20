@@ -9645,12 +9645,11 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A types 0, 1, 2) on an NPC caster plays the same motion layers (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
-   "reason": "Reference plays slots 0 and 1 only and keeps slot 2 on idl2; Kuluu also plays slot 2 (mw12/mw22, mi22/mi32, cm02). Fresh check 2026-12-20 w63: Kuluu plays slot 2 (waist role) for this NPC; the per-kind gate was removed because the reference gate input is unknown (kuluu-next-f6s0.66.21).",
+   "reason": "Slots 0 and 1 only: mw10/11 then mw20/21; mi20/21 then mi30/31; cm00/cm01. Kuluu fresh check 2026-12-20 w63 (baseline, local slot 0): routine Motion stages close role 2 for a non-PC actor whose 0x00E byte 0x2A has a non-zero low two bits (reference experiment on kuluu-next-f6s0.66.21); slot 2 stays idl2 on Fulchia (zone 230), Galka Proud Beard (234) and Zelala (238); Liaison plays three slots.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "bead": "kuluu-next-f6s0.66.21"
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -9664,12 +9663,11 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 key sswh) on an NPC plays the same motion layers (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
-   "reason": "Reference plays mw10/mw11 then mw20/mw21 (slots 0, 1); Kuluu adds slot 2 mw12/mw22. Fresh check 2026-12-20 w63: Kuluu plays slot 2 (waist role) for this NPC; the per-kind gate was removed because the reference gate input is unknown (kuluu-next-f6s0.66.21).",
+   "reason": "mw10/mw11 then mw20/mw21, slot 2 stays idl2. Kuluu fresh check 2026-12-20 w63 (baseline, local slot 0): routine Motion stages close role 2 for a non-PC actor whose 0x00E byte 0x2A has a non-zero low two bits (reference experiment on kuluu-next-f6s0.66.21); slot 2 stays idl2 on Fulchia (zone 230), Galka Proud Beard (234) and Zelala (238); Liaison plays three slots.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "bead": "kuluu-next-f6s0.66.21"
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -10422,9 +10420,9 @@
    "family": "world-render",
    "scenario": "Server-triggered casts and routines by a Galka NPC caster (Proud Beard) play the same motion layers and sounds (synthetic provider)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.66.21",
+   "bead": "kuluu-next-f6s0.66.14",
    "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "Type 4 equal. Types 0, 1 and sswh: Kuluu also plays the third layer slot 2 (f6s0.66.9). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14). Fresh check 2026-12-20 w63: Kuluu plays slot 2 (waist role) for this NPC; the per-kind gate was removed because the reference gate input is unknown (kuluu-next-f6s0.66.21).",
+   "reason": "Type 4 equal. Types 0, 1 and sswh now play slots 0 and 1 only (f6s0.66.9, f6s0.66.21; checked 2026-12-20 w63). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14).",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -10477,22 +10475,20 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A types 0, 1) on a Tarutaru female NPC caster plays the same motion layers (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
-   "reason": "Reference plays slots 0 and 1 only (mw10/11, mw20/21; mi20/21, mi30/31); Kuluu also plays slot 2. Fresh check 2026-12-20 w63: Kuluu plays slot 2 (waist role) for this NPC; the per-kind gate was removed because the reference gate input is unknown (kuluu-next-f6s0.66.21).",
+   "reason": "mw10/11, mw20/21; mi20/21, mi30/31 (slots 0 and 1). Kuluu fresh check 2026-12-20 w63 (baseline, local slot 0): routine Motion stages close role 2 for a non-PC actor whose 0x00E byte 0x2A has a non-zero low two bits (reference experiment on kuluu-next-f6s0.66.21); slot 2 stays idl2 on Fulchia (zone 230), Galka Proud Beard (234) and Zelala (238); Liaison plays three slots.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "bead": "kuluu-next-f6s0.66.21"
+   "reason_class": null
   },
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 key sswh) on a Tarutaru female NPC plays the same motion layers (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
-   "reason": "Reference plays mw10/11 then mw20/21; Kuluu also plays slot 2 (mw12/mw22). Fresh check 2026-12-20 w63: Kuluu plays slot 2 (waist role) for this NPC; the per-kind gate was removed because the reference gate input is unknown (kuluu-next-f6s0.66.21).",
+   "reason": "mw10/11 then mw20/21; slot 2 stays idl2. Kuluu fresh check 2026-12-20 w63 (baseline, local slot 0): routine Motion stages close role 2 for a non-PC actor whose 0x00E byte 0x2A has a non-zero low two bits (reference experiment on kuluu-next-f6s0.66.21); slot 2 stays idl2 on Fulchia (zone 230), Galka Proud Beard (234) and Zelala (238); Liaison plays three slots.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "bead": "kuluu-next-f6s0.66.21"
+   "reason_class": null
   },
   {
    "family": "world-render",
