@@ -174,6 +174,9 @@ pub const ADDITIONAL_EFFECT_ROUTINE: [u8; 4] = *b"proc";
 const LOOK_RACE_OPCODE: u8 = 0x8D;
 const LOOK_FIRST_SLOT_OPCODE: u8 = 0x8E;
 const LOOK_LAST_SLOT_OPCODE: u8 = 0x96;
+// FFXiMain.dll 4cb22de1 recomp: case 0x98 (jump table 0x1005DC1C, handler 0x1005C43B) reaches the same slot-0 setter as
+// 0x8E through the actor's vtable. A monster's slot 0 is its model id, so the stage turns the actor into that model.
+const MODEL_REDIRECT_OPCODE: u8 = 0x98;
 /// The face, head, body, hands, legs, feet, main, sub and ranged look slots, in opcode order.
 pub const LOOK_SLOT_COUNT: usize = (LOOK_LAST_SLOT_OPCODE - LOOK_FIRST_SLOT_OPCODE + 1) as usize;
 // The slot setter keeps a bare 12-bit model id; the slot comes from the opcode, not from a high nibble.
@@ -517,9 +520,48 @@ fn look_payload(
             let model_id = (value & LOOK_MODEL_ID_MASK) as u16;
             (Some(LookStage::Slot { slot, model_id }), None)
         }
+        StageKind::ModelRedirect => (
+            Some(LookStage::Slot {
+                slot: 0,
+                model_id: (value & LOOK_MODEL_ID_MASK) as u16,
+            }),
+            None,
+        ),
         StageKind::DeathMotionScope => (None, Some(value != 0)),
         _ => (None, None),
     }
+}
+
+impl SchedulerStage {
+    /// The model id this stage sets: a [`StageKind::ModelRedirect`] stage, or a [`StageKind::LookSlot`] stage on
+    /// slot 0. `None` for any other stage and for a zero id. A slot-0 stage in a routine that sets a race is a PC
+    /// face; use [`routine_model_redirect`] to tell the two apart.
+    pub fn model_redirect(&self) -> Option<u16> {
+        match (self.kind, self.look) {
+            (StageKind::ModelRedirect, Some(LookStage::Slot { model_id, .. }))
+            | (StageKind::LookSlot, Some(LookStage::Slot { slot: 0, model_id })) => {
+                (model_id != 0).then_some(model_id)
+            }
+            _ => None,
+        }
+    }
+}
+
+/// The monster model id one routine's stages set: the last [`StageKind::ModelRedirect`] stage, or the last slot-0
+/// [`StageKind::LookSlot`] stage when the routine sets no race. With a race stage, slot 0 is the face of a PC look,
+/// not a model redirect, so only 0x98 stages count.
+pub fn routine_model_redirect<'a>(
+    stages: impl IntoIterator<Item = &'a SchedulerStage> + Clone,
+) -> Option<u16> {
+    let sets_race = stages
+        .clone()
+        .into_iter()
+        .any(|stage| stage.kind == StageKind::LookRace);
+    stages
+        .into_iter()
+        .filter(|stage| !sets_race || stage.kind == StageKind::ModelRedirect)
+        .filter_map(SchedulerStage::model_redirect)
+        .last()
 }
 
 /// The PC-style look a routine builds with [`LookStage`] stages, folded in timeline order.
@@ -786,7 +828,8 @@ pub struct SchedulerStage {
     // EffectRoutineParser.kt parseSection2); `id` is `NO_STAGE_ID` there.
     pub model_visibility: Option<ModelVisibility>,
 
-    /// `Some` exactly for [`StageKind::LookRace`] and [`StageKind::LookSlot`]: the +8 dword is a race or a
+    /// `Some` exactly for [`StageKind::LookRace`], [`StageKind::LookSlot`] and [`StageKind::ModelRedirect`]: the +8
+    /// dword is a race or a
     /// model id, not a DatId.
     pub look: Option<LookStage>,
 
@@ -1013,6 +1056,10 @@ pub enum StageKind {
     /// 0x8E..0x96 - set one PC look slot to a model id ([`SchedulerStage::look`]). A changed slot rebuilds
     /// that part.
     LookSlot,
+
+    /// 0x98 - set the monster model id (look slot 0) to the stage value; the actor is rebuilt as that model. The
+    /// value is [`SchedulerStage::model_redirect`]. A `LookSlot` stage with slot 0 sets the same word.
+    ModelRedirect,
 
     /// 0xBE - set or clear the actor flag [`SchedulerStage::death_motion_file_scope`]. While it is set, a
     /// Motion stage with wildcard id `ded?` or `cor?` takes the clip from the routine's own file; while it
@@ -1347,6 +1394,7 @@ impl StageKind {
             }
             LOOK_RACE_OPCODE => Self::LookRace,
             LOOK_FIRST_SLOT_OPCODE..=LOOK_LAST_SLOT_OPCODE => Self::LookSlot,
+            MODEL_REDIRECT_OPCODE => Self::ModelRedirect,
             DEATH_MOTION_SCOPE_OPCODE => Self::DeathMotionScope,
             _ => Self::Unknown,
         }
@@ -4177,6 +4225,60 @@ mod vehicle_contract_tests {
             None,
             "slots without a race are not a whole look"
         );
+    }
+
+    #[test]
+    fn a_race_stage_makes_slot_zero_a_face_not_a_redirect() {
+        let stages = |ops: &[(u8, u32)]| -> Vec<SchedulerStage> {
+            let s = Scheduler::parse(*b"init", &look_body(ops)).unwrap();
+            s.stages.iter().map(|t| t.stage).collect()
+        };
+        let face = stages(&[(LOOK_RACE_OPCODE, 1), (LOOK_FIRST_SLOT_OPCODE, 29)]);
+        assert_eq!(routine_model_redirect(&face), None);
+        let both = stages(&[
+            (LOOK_RACE_OPCODE, 1),
+            (LOOK_FIRST_SLOT_OPCODE, 29),
+            (MODEL_REDIRECT_OPCODE, 1600),
+        ]);
+        assert_eq!(routine_model_redirect(&both), Some(1600));
+        let monster = stages(&[(LOOK_FIRST_SLOT_OPCODE, 1554)]);
+        assert_eq!(routine_model_redirect(&monster), Some(1554));
+    }
+
+    #[test]
+    fn model_redirect_stage_and_look_slot_zero_set_the_model_id() {
+        let body = look_body(&[
+            (MODEL_REDIRECT_OPCODE, 1600),
+            (LOOK_FIRST_SLOT_OPCODE, 1554),
+            (LOOK_FIRST_SLOT_OPCODE + 1, 7),
+            (MODEL_REDIRECT_OPCODE, 0),
+        ]);
+        let s = Scheduler::parse(*b"init", &body).unwrap();
+        let redirects: Vec<_> = s.stages.iter().map(|t| t.stage.model_redirect()).collect();
+        assert_eq!(s.stages[0].stage.kind, StageKind::ModelRedirect);
+        assert_eq!(redirects, [Some(1600), Some(1554), None, None]);
+    }
+
+    // Retail-byte guard (skips without an install). Model ids 1500..3000 live in file `model + 50295`
+    // (`look_resolver::npc_dat_id`). Each model's init or spop routine redirects to its base model.
+    #[test]
+    fn retail_monster_models_redirect_in_init() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        for (model, target) in [(1620u32, 1600u16), (1615, 1601), (1564, 1554)] {
+            let loc = root.resolve(model + 50295).expect("file resolves");
+            let bytes = std::fs::read(loc.path_under(&root)).expect("file reads");
+            let schedulers =
+                crate::resource_dir::ResourceDir::from_bytes(bytes).collect_schedulers();
+            let redirect = schedulers
+                .iter()
+                .filter(|s| s.name == *b"init" || s.name == *b"spop")
+                .flat_map(|s| s.stages.iter())
+                .filter_map(|t| t.stage.model_redirect())
+                .next_back();
+            assert_eq!(redirect, Some(target), "model {model}");
+        }
     }
 
     // Retail-byte guard (skips without an install). Model 1012 (file 2312) has no skeleton; its `init` clears the

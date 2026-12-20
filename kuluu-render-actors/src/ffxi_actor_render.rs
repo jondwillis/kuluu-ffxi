@@ -1,7 +1,7 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 mod npc;
-pub use npc::{load_initialized_npc, load_npc, load_npc_init_look};
+pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
 
 use std::collections::HashMap;
 use std::fs;
