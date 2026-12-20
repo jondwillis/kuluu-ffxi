@@ -268,7 +268,7 @@ def main():
     record_pacing(env, launch_fps)
     if args.credentials:
         # Wait until the server times out a stale session on the account, so the login does not meet FFXI-3201.
-        prepare_login(int(auth), credentials_user(args.credentials))
+        prepare_login(int(auth), credentials_user(args.credentials), character=args.character)
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
     admit('kuluu')
     if args.focus:
