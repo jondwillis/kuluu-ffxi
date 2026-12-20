@@ -3,14 +3,16 @@
 //!
 //! FFXiMain.dll 30261102_0 keeps two copies of an actor's status. The wire copy takes each
 //! 0x037 at once. The applied copy takes the wire copy only while the actor's busy count is zero
-//! (copy at VA 0x1008EC42, gated by VA 0x1008B460). Each action routine raises the count of its
-//! caster and of each target when it starts and lowers it when it ends. A 30 s safety timer,
-//! restarted by each raise and lower, clears a count that never returns to zero.
+//! (copy at VA 0x1008EC42, gated by VA 0x1008B460). Routine stages raise the count of the actor
+//! they hold and lower it when they end ([`ffxi_dat::scheduler::SchedulerStage::busy_hold`]). A
+//! 30 s safety timer, restarted by each raise and lower, clears a count that never returns to zero.
 //!
 //! The engage machine and the music selector both read the applied copy. On the frame it leaves
 //! the engaged status, the disengage motion and the sheathe start, and the selector asks for the
-//! zone track. So after a kill both wait for the end of the killing blow's routine, not for the
-//! defeat line or a timer. [`SelfBattleStatus`] is that applied copy for the local player. The
+//! zone track. So after a kill both wait for the killing swing's busy stages to end, not for the
+//! defeat line or a timer. A melee swing counts by its busy stages
+//! ([`crate::routine_timeline::RoutineBusy::Stages`]); other action routines still count until
+//! they end. [`SelfBattleStatus`] is that applied copy for the local player. The
 //! sheathe in [`crate::ffxi_actor_render`] and the battle music read it, so they change together.
 
 use bevy::prelude::*;
@@ -100,11 +102,12 @@ impl Plugin for SelfBattleStatusPlugin {
     }
 }
 
-/// The running action routines that name `self_entity`, as caster or as target.
+/// The running routines that hold `self_entity` busy now, as caster or as target.
 pub fn busy_count_for<'a>(
     self_entity: Entity,
     running: impl IntoIterator<Item = (Entity, &'a crate::routine_timeline::ActiveSchedulers)>,
 ) -> usize {
+    use ffxi_dat::scheduler::BusyHold;
     running
         .into_iter()
         .map(|(entity, scheds)| {
@@ -112,7 +115,8 @@ pub fn busy_count_for<'a>(
                 .routines
                 .iter()
                 .filter(|r| {
-                    r.holds_busy() && (entity == self_entity || r.target == Some(self_entity))
+                    (entity == self_entity && r.holds_busy(BusyHold::Actor))
+                        || (r.target == Some(self_entity) && r.holds_busy(BusyHold::Target))
                 })
                 .count()
         })
@@ -224,16 +228,39 @@ mod tests {
     }
 
     fn routine_ending_at(frame: u32) -> crate::routine_timeline::ActiveScheduler {
-        use ffxi_dat::scheduler::{SchedulerStage, StageKind, TimedStage};
-        let stage = TimedStage {
+        routine_of(&[(frame, ffxi_dat::scheduler::StageKind::SubRoutine, 0x03, 0)])
+    }
+
+    /// A routine of `(frame, kind, opcode, duration)` stages.
+    fn routine_of(
+        stages: &[(u32, ffxi_dat::scheduler::StageKind, u8, i16)],
+    ) -> crate::routine_timeline::ActiveScheduler {
+        let stages = stages
+            .iter()
+            .map(|&(frame, kind, raw_type, duration)| stage(frame, kind, raw_type, duration))
+            .collect();
+        crate::routine_timeline::ActiveScheduler::from_scheduler(&ffxi_dat::scheduler::Scheduler {
+            name: *b"ati0",
+            stages,
+        })
+    }
+
+    fn stage(
+        frame: u32,
+        kind: ffxi_dat::scheduler::StageKind,
+        raw_type: u8,
+        duration_frames: i16,
+    ) -> ffxi_dat::scheduler::TimedStage {
+        use ffxi_dat::scheduler::{SchedulerStage, TimedStage};
+        TimedStage {
             frame,
             stage: SchedulerStage {
                 hand_off_to: None,
-                kind: StageKind::SubRoutine,
-                raw_type: 0x03,
+                kind,
+                raw_type,
                 stage_words: 4,
-                delay_frames: frame as i16,
-                duration_frames: 0,
+                delay_frames: 0,
+                duration_frames,
                 id: *b"test",
                 max_loops: 0,
                 transition_in: 0,
@@ -261,11 +288,50 @@ mod tests {
                 motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 random_gate_bit: None,
             },
+        }
+    }
+
+    /// Hume M's unarmed `bti1`: the 0x59 lock holds the swinging player for 56 routine frames and
+    /// the 0x20 stage holds the mob for 44. The 0x07 lock and the routine's later stages hold
+    /// nobody, so the player's hold ends at frame 56 at either swing tempo.
+    #[test]
+    fn a_melee_swing_holds_each_actor_through_its_own_busy_stages() {
+        use crate::routine_timeline::ActiveSchedulers;
+        use ffxi_dat::scheduler::StageKind;
+        let player = Entity::from_bits(1 << 32 | 1);
+        let mob = Entity::from_bits(1 << 32 | 2);
+        let swing_at = |speed: f32, frame: f32| {
+            let mut swing = routine_of(&[
+                (0, StageKind::TargetBusyFor, 0x20, 44),
+                (0, StageKind::AnimationLock, 0x59, 56),
+                (0, StageKind::AnimationLock, 0x07, 80),
+                (40, StageKind::SubRoutine, 0x03, 0),
+                (86, StageKind::SubRoutine, 0x00, 0),
+            ])
+            .with_target(Some(mob))
+            .at_speed(speed)
+            .holding_busy_by_stages();
+            swing.elapsed = frame / kuluu_render_core::frame_clock::ROUTINE_FPS;
+            ActiveSchedulers::one(swing)
         };
-        crate::routine_timeline::ActiveScheduler::from_scheduler(&ffxi_dat::scheduler::Scheduler {
-            name: *b"ati0",
-            stages: vec![stage],
-        })
+        for speed in [1.0, 1.0 / 0.7] {
+            let swing = swing_at(speed, 43.0);
+            assert_eq!(busy_count_for(player, [(player, &swing)]), 1);
+            assert_eq!(busy_count_for(mob, [(player, &swing)]), 1);
+            let swing = swing_at(speed, 50.0);
+            assert_eq!(busy_count_for(player, [(player, &swing)]), 1);
+            assert_eq!(
+                busy_count_for(mob, [(player, &swing)]),
+                0,
+                "the target's hold ends at frame 44"
+            );
+            let swing = swing_at(speed, 56.5);
+            assert_eq!(
+                busy_count_for(player, [(player, &swing)]),
+                0,
+                "the caster's hold ends at frame 56, before the swing routine ends"
+            );
+        }
     }
 
     #[test]
