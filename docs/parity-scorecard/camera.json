@@ -195,6 +195,16 @@
    "evidence": "docs/camera-reeds-zeruhn-paired-implement-6f5f-w61-20261214.json case \"Reeds, bank 0.75 behind\" (implement-6f5f-w61, 2026-12-14, MacBookPro local slot 0; reference pin 4cb22de baseline; game 30261102_0; Kuluu sha256 95e16703 baseline menu profile)",
    "reason_class": "needs-fix",
    "reason": "Both eyes are 0.47 behind (fade factor about 0.89). The reference draws only the near surface of the back. Kuluu shows the far-side chest, arms and belt through it, a ghosted double body."
+  },
+  {
+   "family": "camera",
+   "scenario": "Chase camera holds pitch while the player stands with no input (La Theine Plateau !pos 135.7 -50 115.4 100 and 103.7 -50 115.4 100, 60 s)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.153",
+   "evidence": "Bead kuluu-next-fk50.153 notes: implement-3471-w108 reference series R1/R2 (eye and feet y constant, feet -49.985, 150 ms stalls cause no dip) vs implement-3471-w114 Kuluu series, build ef3a3cb06, 2026-12-20 Mac mini, shared server, account svnat1111; samples in build/implement-3471-w114/s1.txt, s3.txt",
+   "reason_class": null,
+   "reason": "60 s with no input after !pos: at 135.7 chase pitch 0.35876 +-0.000002 and feet y -49.98316 constant (before the fix pitch rose 0.57 to 0.91 and feet cycled); at 103.7 pitch 0.35874 and feet y -50.2008 constant. Same pitch as the reference zone-in look (0.359).",
+   "identity": "november"
   }
  ]
 }
