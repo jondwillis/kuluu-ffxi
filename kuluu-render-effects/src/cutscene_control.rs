@@ -297,11 +297,26 @@ impl ScreenFade {
 /// Each frame the reference resets the drawn colour to the stage 0x72 base, then sec3 0x60
 /// elements add to it with a saturating add per channel. The particle simulator sets that sum
 /// with [`Self::set_flash`] every frame, so it never latches.
-#[derive(Resource, Debug, Clone, Default)]
+#[derive(Resource, Debug, Clone)]
 pub struct ScreenAdd {
+    /// The stage 0x72 registers: RGB, then alpha. The reference steps them separately and
+    /// draws their product, so a ramp of both peaks above a ramp of the product.
     color: [f32; 4],
     run: Option<FadeRun>,
     flash: [f32; 3],
+}
+
+/// The alpha register at rest: the reference holds it at full once the colour is back to none.
+const SCREEN_ADD_ALPHA_REST: f32 = 1.0;
+
+impl Default for ScreenAdd {
+    fn default() -> Self {
+        Self {
+            color: [0.0, 0.0, 0.0, SCREEN_ADD_ALPHA_REST],
+            run: None,
+            flash: [0.0; 3],
+        }
+    }
 }
 
 impl ScreenAdd {
@@ -313,8 +328,8 @@ impl ScreenAdd {
 
     /// The stage 0x72 colour alone, without this frame's element flash.
     pub fn base(&self) -> [f32; 3] {
-        let [r, g, b, _] = self.run.as_ref().map_or(self.color, FadeRun::tint);
-        [r, g, b]
+        let [r, g, b, alpha] = self.run.as_ref().map_or(self.color, FadeRun::tint);
+        [r * alpha, g * alpha, b * alpha]
     }
 
     /// Replaces this frame's sum of sec3 0x60 element colours.
@@ -335,17 +350,18 @@ impl ScreenAdd {
         self.run.is_some()
     }
 
-    /// Ramps the base colour linearly from where it is now to `dest` over `duration_secs`, then
-    /// latches it there. A stage ramps from its fire frame: `whi1` (delay 60, duration 60) began
+    /// Ramps the RGB and alpha registers linearly, each on its own, from where they are now to
+    /// `dest_rgb` and `dest_alpha` over `duration_secs`, then latches them there. The drawn base
+    /// is their product. A stage ramps from its fire frame: `whi1` (delay 60, duration 60) began
     /// to fade at its cue in the reference
     /// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json, flash_fit).
-    pub fn drive(&mut self, dest: [f32; 3], duration_secs: f32) {
-        let [r, g, b] = dest;
+    pub fn drive(&mut self, dest_rgb: [f32; 3], dest_alpha: f32, duration_secs: f32) {
+        let [r, g, b] = dest_rgb;
         self.start(&FadeProgram {
             steps: vec![FadeStep {
                 start_secs: 0.0,
                 duration_secs,
-                dest: [r, g, b, 0.0],
+                dest: [r, g, b, dest_alpha],
             }],
         });
     }
@@ -354,9 +370,9 @@ impl ScreenAdd {
         if program.is_empty() {
             return;
         }
-        let [r, g, b] = self.base();
+        let from = self.run.as_ref().map_or(self.color, FadeRun::tint);
         self.run = Some(FadeRun {
-            from: [r, g, b, 0.0],
+            from,
             program: program.clone(),
             elapsed: 0.0,
         });
@@ -386,8 +402,15 @@ pub struct ScreenAddStage {
     /// The name of the routine that fired the stage.
     pub routine: FourCc,
 
-    /// The added RGB the stage ramps to; see [`ScreenColor::added`].
+    /// The added RGB the stage ramps to; see [`ScreenColor::added`]. It is the product of
+    /// [`Self::dest_rgb`] and [`Self::dest_alpha`].
     pub dest: [f32; 3],
+
+    /// The RGB register the stage ramps to: each DAT byte over 255.
+    pub dest_rgb: [f32; 3],
+
+    /// The alpha register the stage ramps to. The reference holds twice the DAT byte.
+    pub dest_alpha: f32,
 
     /// The ramp length, after the cue's duration operand has scaled it.
     pub duration_secs: f32,
@@ -403,6 +426,8 @@ impl ScreenAddStage {
         Some(Self {
             routine,
             dest: color.added(),
+            dest_rgb: [0, 1, 2].map(|i| f32::from(color.rgba[i]) / f32::from(u8::MAX)),
+            dest_alpha: f32::from(color.rgba[3]) * 2.0 / f32::from(u8::MAX),
             duration_secs: timed.stage.duration_u32() as f32 / ROUTINE_FPS,
         })
     }
@@ -582,7 +607,7 @@ pub fn apply_screen_add_stages(
             duration_secs = stage.duration_secs,
             "cutscene: additive screen colour stage"
         );
-        add.drive(stage.dest, stage.duration_secs);
+        add.drive(stage.dest_rgb, stage.dest_alpha, stage.duration_secs);
         log.mark_applied(stage.routine);
         log.push(
             now,
@@ -965,15 +990,45 @@ mod tests {
     #[test]
     fn a_stage_ramps_from_the_current_base_and_latches() {
         let mut add = ScreenAdd::default();
-        add.drive([1.0; 3], 1.0);
+        add.drive([1.0; 3], 1.0, 1.0);
         add.tick(0.5);
         assert_eq!(add.color(), [0.5; 3]);
         add.tick(0.5);
         assert_eq!(add.color(), [1.0; 3]);
         assert!(!add.is_running());
-        add.drive([0.0; 3], 2.0);
+        add.drive([0.0; 3], 1.0, 2.0);
         add.tick(0.5);
         assert_eq!(add.color(), [0.75; 3]);
+    }
+
+    /// Zone 31 cs 15 W2 (`sn01`): the reference steps alpha 0xfe to 0x28 and rgb 0x01 to 0x80
+    /// separately, so the drawn product peaks near 0.13 mid-ramp and ends at 0.078.
+    #[test]
+    fn separate_alpha_and_rgb_ramps_peak_above_the_end_value() {
+        let mut add = ScreenAdd::default();
+        let rgb = |c: u8| [f32::from(c) / 255.0; 3];
+        add.drive(rgb(0x01), f32::from(0xfe_u8) / 255.0, 0.01);
+        add.tick(0.01);
+        assert!((add.base()[0] - 0.004).abs() < 1e-3);
+        let stage = ScreenAddStage {
+            routine: *b"sn01",
+            dest: [0.0; 3],
+            dest_rgb: rgb(0x80),
+            dest_alpha: f32::from(0x28_u8) / 255.0,
+            duration_secs: 1.0,
+        };
+        add.drive(stage.dest_rgb, stage.dest_alpha, stage.duration_secs);
+        let mut peak = 0.0_f32;
+        for _ in 0..100 {
+            add.tick(0.01);
+            peak = peak.max(add.base()[0]);
+        }
+        assert!((0.11..0.16).contains(&peak), "peak {peak}");
+        assert!(
+            (add.base()[0] - 0.0788).abs() < 1e-3,
+            "end {}",
+            add.base()[0]
+        );
     }
 
     /// The cue log marks the newest unapplied cue of a routine once its stage drives the
