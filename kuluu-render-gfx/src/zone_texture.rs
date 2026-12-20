@@ -19,7 +19,7 @@ pub fn has_cutout_alpha(t: &DecodedTexture) -> bool {
         .as_chunks::<4>()
         .0
         .iter()
-        .any(|p| p[3] < CUTOUT_ALPHA_RAW)
+        .any(|p| t.stored_alpha(p[3]) < CUTOUT_ALPHA_RAW)
 }
 
 pub use kuluu_render_core::graphics_settings::TextureQuality;
@@ -64,15 +64,10 @@ fn convert(t: &DecodedTexture, q: TextureQuality, undither: bool, remap_alpha: b
     let h = t.height.max(1);
     let expected = (w as usize) * (h as usize) * 4;
 
-    let mut rgba = t.rgba.clone();
+    let mut rgba = t.stored_rgba();
     // A malformed/short buffer would break the box filter's indexing; fall back
     // to a tightly-sized buffer so downstream assumptions hold.
     rgba.resize(expected, 0);
-    if !remap_alpha {
-        for px in rgba.as_chunks_mut::<4>().0 {
-            px[3] = t.stored_alpha(px[3]);
-        }
-    }
     // Before the remap, which doubles whatever it is handed — see the note on
     // `resolve_dxt3_alpha_dither`.
     if undither {
@@ -340,6 +335,39 @@ mod tests {
         };
         let img = decoded_canopy_texture_to_image(&t, TextureQuality::default());
         assert_eq!(image_alpha(&img), STORED_ALPHA);
+    }
+
+    #[test]
+    fn zone_remap_gives_palettized_and_dxt3_the_same_alpha_at_equal_stored_alpha() {
+        let dxt3 = DecodedTexture {
+            width: 1,
+            height: 1,
+            format_tag: TexFormat::Dxt3,
+            alpha_scale: AlphaScale::Stored,
+            rgba: rgba_with_alpha(&[0x50]),
+        };
+        let pal = DecodedTexture {
+            width: 1,
+            height: 1,
+            format_tag: TexFormat::Bgra32,
+            alpha_scale: AlphaScale::Doubled,
+            rgba: rgba_with_alpha(&[0xA0]),
+        };
+        let q = TextureQuality::default();
+        let a = image_alpha(&decoded_texture_to_image(&dxt3, q));
+        let b = image_alpha(&decoded_texture_to_image(&pal, q));
+        assert_eq!(a, b);
+        assert_eq!(a, [0xA0], "stored 0x50 remaps once to 0xA0, not opaque");
+        assert!(!has_cutout_alpha(&pal));
+        let low = DecodedTexture {
+            alpha_scale: AlphaScale::Doubled,
+            rgba: rgba_with_alpha(&[0x1E]),
+            ..pal
+        };
+        assert!(
+            has_cutout_alpha(&low),
+            "stored 0x0F is a cutout, as for DXT"
+        );
     }
 
     #[test]

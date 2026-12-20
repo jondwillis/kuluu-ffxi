@@ -56,6 +56,16 @@ impl DecodedTexture {
             AlphaScale::Doubled => decoded / 2,
         }
     }
+
+    /// Copy of [`Self::rgba`] with every alpha at the stored scale, so palettized and
+    /// DXT textures with the same stored alpha give the same texel.
+    pub fn stored_rgba(&self) -> Vec<u8> {
+        let mut rgba = self.rgba.clone();
+        for px in rgba.as_chunks_mut::<4>().0 {
+            px[3] = self.stored_alpha(px[3]);
+        }
+        rgba
+    }
 }
 
 /// Raw decoded alpha below this remaps to fully transparent, so

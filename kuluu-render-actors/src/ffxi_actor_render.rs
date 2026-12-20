@@ -3590,8 +3590,8 @@ pub fn track_joint_nameplate_offsets(
 }
 
 /// Rebuilds an actor texture through the zone path's mip/anisotropic builder. Alpha is left
-/// exactly as the decoder produced it (the zone alpha remap does not apply to actors), so only
-/// filtering changes, following the GUI Texture Filtering setting like the zone/MMB paths.
+/// at the stored DAT scale (the zone alpha remap does not apply to actors; the skinned shader
+/// applies the stage gains), so only filtering changes, following the GUI Texture Filtering setting like the zone/MMB paths.
 /// Nothing reads actor texels back on the CPU, and a Texture Filtering change reloads the look
 /// through `ActorPrepKey` rather than patching the asset, so the main-world copy is dropped at
 /// upload (`RenderAssetUsages::RENDER_WORLD`).
@@ -3600,8 +3600,13 @@ fn decoded_texture_to_image(
     q: kuluu_render_gfx::zone_texture::TextureQuality,
 ) -> Image {
     let cutout = kuluu_render_gfx::zone_texture::has_cutout_alpha(&t);
-    let mut img =
-        kuluu_render_gfx::zone_texture::image_with_mips(t.rgba, t.width, t.height, q, cutout);
+    let mut img = kuluu_render_gfx::zone_texture::image_with_mips(
+        t.stored_rgba(),
+        t.width,
+        t.height,
+        q,
+        cutout,
+    );
     img.asset_usage = RenderAssetUsages::RENDER_WORLD;
     img
 }
@@ -8518,6 +8523,23 @@ mod actor_texture_tests {
              must be dropped at upload"
         );
         assert_eq!(img.data.as_ref().expect("texels").len(), 16);
+    }
+
+    #[test]
+    fn actor_palettized_and_dxt3_texels_share_one_alpha_at_equal_stored_alpha() {
+        let texel = |scale, alpha| DecodedTexture {
+            width: 1,
+            height: 1,
+            format_tag: TexFormat::Bgra32,
+            alpha_scale: scale,
+            rgba: vec![1, 2, 3, alpha],
+        };
+        let q = kuluu_render_gfx::zone_texture::TextureQuality::default();
+        let alpha = |t| decoded_texture_to_image(t, q).data.expect("texels")[3];
+        assert_eq!(
+            alpha(texel(ffxi_dat::texture::AlphaScale::Stored, 0x40)),
+            alpha(texel(ffxi_dat::texture::AlphaScale::Doubled, 0x80)),
+        );
     }
 
     #[test]
