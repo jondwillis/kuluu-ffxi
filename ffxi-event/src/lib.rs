@@ -41,7 +41,7 @@ pub use cue::{
 };
 pub use runner::{
     clean_display, resolve_gender_brackets, split_color_runs, ColorRun, DialogFrame, DialogRunner,
-    DialogStep, EVENT_CANCELLED_END_PARA,
+    DialogStep, FrameSegment, EVENT_CANCELLED_END_PARA,
 };
 pub use server_cancel::{EventControl, SERVER_CANCEL_CASE};
 pub use vm::{

@@ -38,6 +38,37 @@ pub(super) fn publish_contextual_ability_categories(
     );
 }
 
+/// The reference reconciles its retained list only when an Abilities window
+/// consults it, so a job change made while the menu is closed leaves survivors
+/// in place (docs/ability-list-order-aix-dat-20261219.md).
+fn abilities_consulted(mode: Option<&InputMode>) -> bool {
+    matches!(
+        mode,
+        Some(InputMode::Menu(stack)) if stack.current().is_some_and(|level| matches!(
+            level.kind,
+            MenuKind::Provided { route: MenuRoute::Abilities, .. }
+        ))
+    )
+}
+
+/// The ids of one page in display order. The retained list changes only when consulted.
+fn ordered_ids(
+    orders: &mut std::collections::BTreeMap<MenuPageId, Vec<u16>>,
+    page: MenuPageId,
+    known: &[u16],
+    consulted: bool,
+) -> Vec<u16> {
+    if consulted {
+        let retained = orders.entry(page).or_default();
+        reconcile_order(retained, known);
+        retained.clone()
+    } else {
+        let mut preview = orders.get(&page).cloned().unwrap_or_default();
+        reconcile_order(&mut preview, known);
+        preview
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 /// The ability numbers the player may list under `category`, before ordering.
 pub(super) fn category_ids(
@@ -152,15 +183,14 @@ pub(super) fn publish_abilities(
             &[],
         );
     let now = kuluu_snapshot::recast_now_unix();
+    let consulted = abilities_consulted(mode.as_deref());
     let mut pages = Vec::new();
     for category in AbilityCategory::ALL {
         if category == AbilityCategory::Ranged {
             continue;
         }
         let ids = category_ids(snapshot, &art, category);
-        let retained = state.order.entry(category.page()).or_default();
-        reconcile_order(retained, &ids);
-        let ids = retained.clone();
+        let ids = ordered_ids(&mut state.order, category.page(), &ids, consulted);
         let built = if category == AbilityCategory::Mount {
             let owned: Vec<u8> = ids.iter().filter_map(|&id| u8::try_from(id).ok()).collect();
             Some(mount_rows(
