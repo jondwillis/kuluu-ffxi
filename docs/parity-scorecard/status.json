@@ -375,11 +375,9 @@
   {
    "family": "status",
    "scenario": "Invisible: own character translucent, own nameplate hidden",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
-   "reason_class": "needs-fix",
-   "reason": "With Invisible the reference draws the own character translucent and hides the own nameplate; Kuluu draws the character opaque with its nameplate.",
+   "evidence": "2026-12-20 implement-3471-w103 paired re-trial, Southern San d'Oria, Shadecheck (reference) and Shadenative (Kuluu) 2 yalms apart, Invisible power 1 duration 60 on both, Kuluu a debug build of main 503298158 with ActorVisibility (2be58ab0c, 05ca411b3), game 30261102_0 baseline; frames build/implement-3471-w103/shots/{n3,during,after}/pair_{ref,kuluu}.png. During: own body translucent with terrain visible and own shadow kept in both clients, own nameplate hidden, peer model and nameplate hidden; after expiry opaque body, nameplate and peer return. Kuluu body reads somewhat fainter than the reference in the crops, within tolerance.",
    "identity": "november"
   },
   {
