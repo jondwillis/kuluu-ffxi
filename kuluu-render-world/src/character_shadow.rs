@@ -30,6 +30,7 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderRef;
 
+use kuluu_render_actors::actor_visibility::ActorVisibility;
 use kuluu_render_actors::ffxi_actor_render::FfxiActorMeshChild;
 use kuluu_render_actors::scene::BakedActor;
 use kuluu_render_core::components::{IsSelf, WorldEntity};
@@ -125,6 +126,7 @@ pub struct CharacterShadowMaterial {
     pub texture: Handle<Image>,
     /// x = 1 to read coverage from alpha (the silhouette), 0 to read the blob's red.
     /// y = gain on the darkening.
+    /// z = gain on the silhouette alpha before it is read as coverage; 0 reads as 1.
     #[uniform(2)]
     pub params: Vec4,
 }
@@ -186,6 +188,7 @@ struct ShadowEntities {
     blob: Entity,
     silhouette_mesh: Handle<Mesh>,
     silhouette: Entity,
+    silhouette_material: Handle<CharacterShadowMaterial>,
     camera: Entity,
 }
 
@@ -451,6 +454,7 @@ fn load_shadow_assets(
     let kage = images.add(kage);
     let target = images.add(silhouette_target());
 
+    let mut silhouette_material = None;
     let mut spawn_mesh = |texture: Handle<Image>, coverage_from_alpha: f32| {
         let mesh = meshes.add(shadow_mesh());
         let material = materials.add(CharacterShadowMaterial {
@@ -466,6 +470,9 @@ fn load_shadow_assets(
                 0.0,
             ),
         });
+        if coverage_from_alpha > 0.5 {
+            silhouette_material = Some(material.clone());
+        }
         let entity = commands
             .spawn((
                 Mesh3d(mesh.clone()),
@@ -511,6 +518,7 @@ fn load_shadow_assets(
         blob,
         silhouette_mesh,
         silhouette,
+        silhouette_material: silhouette_material.unwrap_or_default(),
         camera,
     });
 }
@@ -628,6 +636,7 @@ fn update_character_shadows(
             Has<IsSelf>,
             Option<&RosterShadow>,
             Option<&mut ShadowLight>,
+            Option<&ActorVisibility>,
         ),
         Or<(With<BakedActor>, With<RosterShadow>)>,
     >,
@@ -639,7 +648,10 @@ fn update_character_shadows(
     self_worlds: Query<&WorldEntity, (With<BakedActor>, With<IsSelf>)>,
     mounts: Query<(Entity, &WorldEntity), (With<BakedActor>, Without<IsSelf>)>,
     mut visibility: Query<&mut Visibility>,
-    mut cameras: Query<(&mut Camera, &mut Transform)>,
+    (mut cameras, mut shadow_materials): (
+        Query<(&mut Camera, &mut Transform)>,
+        ResMut<Assets<CharacterShadowMaterial>>,
+    ),
 ) {
     let Some(entities) = state.ready.as_ref() else {
         return;
@@ -701,7 +713,8 @@ fn update_character_shadows(
     let mut blob = ShadowMeshData::default();
     let mut silhouette = ShadowMeshData::default();
     let mut silhouette_view = None;
-    for (entity, transform, shown, is_self, roster, shadow_light) in &mut actors {
+    let mut coverage_gain = 1.0;
+    for (entity, transform, shown, is_self, roster, shadow_light, visibility) in &mut actors {
         let Some(&(mut min, mut max)) = bounds.get(&entity) else {
             continue;
         };
@@ -751,6 +764,9 @@ fn update_character_shadows(
                 |rel: Vec3| Vec2::new(0.5 + rel.dot(right) / span, 0.5 - rel.dot(away) / span);
             push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut silhouette);
             silhouette_view = Some(camera);
+            if is_self {
+                coverage_gain = silhouette_coverage_gain(visibility.copied());
+            }
         } else {
             let span = BLOB_SPAN_PER_MSS * extent * NON_SILHOUETTE_MSS;
             if feet.distance(eye) >= FLAT_QUAD_DISTANCE {
@@ -762,6 +778,14 @@ fn update_character_shadows(
         }
     }
 
+    // The body draws translucent under Invisible, but its shadow keeps full coverage.
+    if let Some(material) = shadow_materials.get(&entities.silhouette_material) {
+        if material.params.z != coverage_gain {
+            if let Some(mut material) = shadow_materials.get_mut(&entities.silhouette_material) {
+                material.params.z = coverage_gain;
+            }
+        }
+    }
     let blob_shown = write_shown_once(blob, &mut meshes, &entities.blob_mesh);
     let silhouette_shown = write_shown_once(silhouette, &mut meshes, &entities.silhouette_mesh);
     set_shown(&mut visibility, entities, blob_shown, silhouette_shown);
@@ -773,6 +797,13 @@ fn update_character_shadows(
             transform.set_if_neq(view);
         }
     }
+}
+
+/// The gain that restores full silhouette coverage from a body drawn at the decision's opacity.
+fn silhouette_coverage_gain(visibility: Option<ActorVisibility>) -> f32 {
+    visibility
+        .filter(|v| v.translucent())
+        .map_or(1.0, |v| 1.0 / v.body_opacity())
 }
 
 fn set_shown(
@@ -795,6 +826,22 @@ fn set_shown(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_translucent_body_keeps_its_shadow_at_full_coverage() {
+        let body = ActorVisibility::SelfTranslucent.body_opacity();
+        assert!(
+            (body * silhouette_coverage_gain(Some(ActorVisibility::SelfTranslucent)) - 1.0).abs()
+                < 1e-6
+        );
+        assert!(
+            (body * silhouette_coverage_gain(Some(ActorVisibility::SelfTranslucentNamed)) - 1.0)
+                .abs()
+                < 1e-6
+        );
+        assert_eq!(silhouette_coverage_gain(Some(ActorVisibility::Shown)), 1.0);
+        assert_eq!(silhouette_coverage_gain(None), 1.0);
+    }
 
     #[test]
     fn an_unchanged_shadow_is_not_written_again() {
@@ -915,12 +962,14 @@ mod tests {
         let blob = world.spawn(Visibility::Inherited).id();
         let silhouette = world.spawn(Visibility::Inherited).id();
         let camera = world.spawn((Camera::default(), Transform::default())).id();
+        world.init_resource::<Assets<CharacterShadowMaterial>>();
         world.insert_resource(CharacterShadowAssets {
             ready: Some(ShadowEntities {
                 blob_mesh: Handle::default(),
                 blob,
                 silhouette_mesh: Handle::default(),
                 silhouette,
+                silhouette_material: Handle::default(),
                 camera,
             }),
             tried: true,
