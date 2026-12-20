@@ -5130,7 +5130,7 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-45l.7",
+   "bead": "kuluu-next-45l.5",
    "identity": "november",
    "scenario": "North San d'Oria lamp glass brightness when lit at 18:20 Vana (all panes lit; Kuluu glass p95 0.94 to 1.04 of the reference)",
    "status": "matched",
@@ -10310,7 +10310,7 @@
    "family": "world-render",
    "scenario": "Server-triggered cast by mob caster Goblin Thug (0x03A type 0) plays only the sounds the reference plays (synthetic provider)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.66.14",
+   "bead": "kuluu-next-f6s0.66.26",
    "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
    "reason": "w95 2026-12-20: not paired. The local database has no mob rows in La Theine Plateau (no Goblin Thug, no Rock Eater). A synmob stand-in (model 1383, id 17721344 index 2048) plays se5017 + se3037 x2 in Kuluu at 9 yd, but the reference plays nothing at all for it, not even se3037, at 9 or 30 yd: the reference drops the routine for a dynamic synthetic mob (caster gate), so the stand-in cannot score the distance rule. The same cull code is matched for the NPC row. Next check: a real Goblin Thug on a server that has the row, injected with !inject there.",
    "identity": "november",

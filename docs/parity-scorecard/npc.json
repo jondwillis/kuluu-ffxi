@@ -2776,7 +2776,8 @@
    "evidence": "implement-e757-w116 paired trial 2026-12-20: build/implement-e757-w116/a2_ref.png vs a2_kuluu.png",
    "reason_class": "needs-fix",
    "reason": "Reference colours 'moglophone' in the choice row (blue); Kuluu draws the row plain.",
-   "identity": "november"
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.129"
   },
   {
    "family": "npc",
