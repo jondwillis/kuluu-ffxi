@@ -290,3 +290,37 @@ fn a_departed_blockless_member_stops_resolving() {
     assert_eq!(vm.reqset_actor(ActorLookup(0x7FFF_FFC2)), None);
     assert_eq!(vm.reqset_actor(ActorLookup(0x7FFF_FFF1)), None);
 }
+
+fn cue_actor(vm: &mut EventVm, selector: u32) -> ActorLookup {
+    vm.cues.push(EventCue::ActorHide {
+        target: ActorLookup(selector),
+        hide: true,
+    });
+    let Some(EventCue::ActorHide { target, .. }) = vm.take_cues().pop() else {
+        panic!("one hide cue");
+    };
+    target
+}
+
+#[test]
+fn a_cue_member_selector_resolves_to_the_roster_member() {
+    let mut vm = member_controller(OP_REQSET, 0x7FFF_FFC1, roster(1, 0, ZONE));
+    assert_eq!(cue_actor(&mut vm, 0x7FFF_FFC1), ActorLookup(MEMBER));
+}
+
+#[test]
+fn a_cue_member_miss_keeps_the_selector_and_never_becomes_the_owner() {
+    let mut vm = member_controller(OP_REQSET, 0x7FFF_FFC1, roster(1, 0, ZONE));
+    for selector in [0x7FFF_FFC2, 0x7FFF_FFF2] {
+        let target = cue_actor(&mut vm, selector);
+        assert_eq!(target, ActorLookup(selector));
+        assert!(target.is_member_selector());
+    }
+}
+
+#[test]
+fn a_cue_member_with_a_replaced_entity_is_a_miss() {
+    let mut vm = member_controller(OP_REQSET, 0x7FFF_FFC1, roster(1, 0, ZONE));
+    vm.set_actor_presence(MEMBER, Some(MEMBER_POSITION + 1));
+    assert_eq!(cue_actor(&mut vm, 0x7FFF_FFC1), ActorLookup(0x7FFF_FFC1));
+}

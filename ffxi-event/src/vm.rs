@@ -1805,6 +1805,7 @@ impl EventVm {
         if let Some(scene) = &self.scene {
             cues.into_iter()
                 .map(|cue| cue.resolve_event_actor(ActorLookup(scene.actor)))
+                .map(|cue| cue.map_actors(|target| self.resolve_member_lookup(target)))
                 .collect()
         } else {
             cues
