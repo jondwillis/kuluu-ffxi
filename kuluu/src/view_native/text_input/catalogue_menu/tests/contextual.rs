@@ -1222,22 +1222,131 @@ pub(super) fn capabilities_and_retained_membership_do_not_synthesize_readiness()
     reconcile_order(&mut order, &[1, 3]);
     assert_eq!(order, [1, 3]);
 }
-/// Abilities learned after the Job Abil. list was built take the place a
-/// fresh build gives them, and a manual move stays (kuluu-next-zdd.97).
+/// The retained list appends newly known ids last and closes gaps, so the
+/// history C -> A -> WAR99/WHM37 -> B reproduces the four recorded lists
+/// (kuluu-next-f6s0.90, docs/ability-list-order-aix-dat-20261219.md).
 #[test]
-pub(super) fn late_learned_job_abilities_keep_ability_id_order() {
-    let fresh = |ids: &[u16]| {
-        let mut order = Vec::new();
-        reconcile_id_order(&mut order, ids);
-        order
-    };
-    assert_eq!(fresh(&[270, 215, 123, 97]), [97, 123, 215, 270]);
-    let mut order = fresh(&[97, 270]);
-    reconcile_id_order(&mut order, &[97, 270, 217, 215, 218, 216]);
-    assert_eq!(order, fresh(&[97, 270, 217, 215, 218, 216]));
-    let mut moved = vec![270, 97];
-    reconcile_id_order(&mut moved, &[97, 270, 215, 50]);
-    assert_eq!(moved, [50, 270, 97, 215]);
+pub(super) fn job_ability_order_follows_learn_history() {
+    const MIGHTY_STRIKES: u16 = 16;
+    const BENEDICTION: u16 = 18;
+    const BERSERK: u16 = 31;
+    const WARCRY: u16 = 32;
+    const DEFENDER: u16 = 33;
+    const AGGRESSOR: u16 = 34;
+    const PROVOKE: u16 = 35;
+    const DIVINE_SEAL: u16 = 74;
+    const RETALIATION: u16 = 226;
+    const SOLACE: u16 = 245;
+    const RESTRAINT: u16 = 252;
+    const BLOOD_RAGE: u16 = 267;
+    const MISERY: u16 = 246;
+    const DIVINE_CARESS: u16 = 270;
+    const SACROSANCTITY: u16 = 271;
+    const BRAZEN_RUSH: u16 = 323;
+    const ASYLUM: u16 = 325;
+    let mut order = Vec::new();
+    // C: WHM99/WHM49 from an empty list.
+    reconcile_order(
+        &mut order,
+        &[
+            ASYLUM,
+            SACROSANCTITY,
+            DIVINE_CARESS,
+            MISERY,
+            SOLACE,
+            DIVINE_SEAL,
+            BENEDICTION,
+        ],
+    );
+    assert_eq!(
+        order,
+        [
+            BENEDICTION,
+            DIVINE_SEAL,
+            SOLACE,
+            MISERY,
+            DIVINE_CARESS,
+            SACROSANCTITY,
+            ASYLUM
+        ]
+    );
+    // A: WAR99/NIN37 removes every WHM entry and appends the WAR set by id.
+    let war = [
+        BRAZEN_RUSH,
+        BLOOD_RAGE,
+        RESTRAINT,
+        RETALIATION,
+        PROVOKE,
+        AGGRESSOR,
+        DEFENDER,
+        WARCRY,
+        BERSERK,
+        MIGHTY_STRIKES,
+    ];
+    reconcile_order(&mut order, &war);
+    assert_eq!(
+        order,
+        [
+            MIGHTY_STRIKES,
+            BERSERK,
+            WARCRY,
+            DEFENDER,
+            AGGRESSOR,
+            PROVOKE,
+            RETALIATION,
+            RESTRAINT,
+            BLOOD_RAGE,
+            BRAZEN_RUSH
+        ]
+    );
+    // WAR99/WHM37: Divine Seal is appended last.
+    let mut with_seal = war.to_vec();
+    with_seal.push(DIVINE_SEAL);
+    reconcile_order(&mut order, &with_seal);
+    assert_eq!(order.last(), Some(&DIVINE_SEAL));
+    assert_eq!(order.len(), 11);
+    // B: WHM99/WAR49 drops the high WAR set, keeps Berserk..Provoke and
+    // Divine Seal, then appends the rest of the WHM set by id.
+    reconcile_order(
+        &mut order,
+        &[
+            BERSERK,
+            WARCRY,
+            DEFENDER,
+            AGGRESSOR,
+            PROVOKE,
+            DIVINE_SEAL,
+            BENEDICTION,
+            SOLACE,
+            MISERY,
+            DIVINE_CARESS,
+            SACROSANCTITY,
+            ASYLUM,
+        ],
+    );
+    assert_eq!(
+        order,
+        [
+            BERSERK,
+            WARCRY,
+            DEFENDER,
+            AGGRESSOR,
+            PROVOKE,
+            DIVINE_SEAL,
+            BENEDICTION,
+            SOLACE,
+            MISERY,
+            DIVINE_CARESS,
+            SACROSANCTITY,
+            ASYLUM
+        ]
+    );
+    // A manual move survives a reconcile with the same known set.
+    order.swap(0, 11);
+    let before = order.clone();
+    let known = before.clone();
+    reconcile_order(&mut order, &known);
+    assert_eq!(order, before);
 }
 #[test]
 pub(super) fn current_cost_uses_recorded_order_rounding_and_full_effect_ids() {

@@ -9,6 +9,8 @@ pub mod secret_store;
 pub mod steam_shortcut;
 
 #[cfg(feature = "native-window")]
+pub mod ability_order_store;
+#[cfg(feature = "native-window")]
 pub mod audio_store;
 #[cfg(feature = "native-window")]
 pub mod config_store;
@@ -16,7 +18,6 @@ pub mod config_store;
 pub mod equip_set_store;
 #[cfg(feature = "native-window")]
 pub mod graphics_store;
-#[cfg(feature = "native-window")]
 pub mod item_order_store;
 pub mod keybinds_store;
 #[cfg(feature = "native-window")]
