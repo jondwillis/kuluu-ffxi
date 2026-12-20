@@ -7952,9 +7952,9 @@
    "scenario": "Monster family provenance_watcher (Provenance Provenance_Watcher 17686529, synmob model 2058, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-w7r7.34",
-   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
+   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06 | Kuluu worktree implement-e757-w73 commit 61b88dfe8 target/debug/kuluu, local slot 1 synmob (not LSB-produced), artifacts/implement-e757-w73/, implement-e757-w73 2026-12-20, compared with the stored reference half",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws a very large ice-crystal body that fills the crop at 9 yalms in idle, chase and melee. The reference draws no body in any phase, only a purple flash and light tint at death. The reference may need Provenance zone data for this model; the next trial seeds synmob in zone 222.",
+   "reason": "Kuluu now draws no body in melee (commit 61b88dfe8, 0xA3 slot hide), as the reference draws none. A magenta particle cloud and orange sparks surround the player in Kuluu during melee; the reference shows none before death. Body difference fixed, cloud remains.",
    "identity": "november"
   },
   {
