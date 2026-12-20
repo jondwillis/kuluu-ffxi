@@ -225,5 +225,26 @@ class Manifests(unittest.TestCase):
         self.assertTrue(any("kuluu-render-core/Cargo.toml [dependencies]" in p for p in found))
 
 
+class Closure(Manifests):
+    def layers(self, forbids=("ffxi-event",)):
+        config = json.loads(json.dumps(CONFIG))
+        config["forbidden_closure"] = [{"package": "kuluu-render-windows", "forbids": list(forbids), "reason": "test"}]
+        return render_layers.Layers(self.root, config)
+
+    def test_a_transitive_normal_dependency_is_found(self):
+        self.write("kuluu-render-windows", '[dependencies]\nmid = { path = "../mid" }\n')
+        self.write("mid", '[target.\'cfg(unix)\'.dependencies]\nffxi-event = { path = "../ffxi-event" }\n')
+        self.write("ffxi-event", "")
+        found = self.layers().closure_problems()
+        self.assertEqual(len(found), 1)
+        self.assertIn("ffxi-event", found[0])
+
+    def test_a_dev_dependency_and_a_clean_closure_pass(self):
+        self.write("kuluu-render-windows", '[dependencies]\nmid = { path = "../mid" }\n[dev-dependencies]\nffxi-event = { path = "../ffxi-event" }\n')
+        self.write("mid", '[dependencies]\nffxi-vocab = { path = "../ffxi-vocab" }\n')
+        self.write("ffxi-vocab", "")
+        self.assertEqual(self.layers().closure_problems(), [])
+
+
 if __name__ == "__main__":
     unittest.main()

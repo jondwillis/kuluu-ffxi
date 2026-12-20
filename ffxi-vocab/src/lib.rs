@@ -7,6 +7,7 @@ pub mod ability_names;
 pub mod action_anim;
 pub mod augments;
 pub mod cast_time;
+pub mod casting_time_readout;
 pub mod emote_anim;
 pub mod emote_names;
 pub mod equip_info;

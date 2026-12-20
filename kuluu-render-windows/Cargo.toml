@@ -74,7 +74,6 @@ web-time = "1"
 bevy = { workspace = true, features = ["serialize", "bevy_audio"] }
 kuluu-snapshot = { path = "../kuluu-snapshot" }
 ffxi-dat = { path = "../ffxi-dat" }
-ffxi-event = { path = "../ffxi-event" }
 ffxi-proto = { path = "../ffxi-proto" }
 ffxi-vocab = { path = "../ffxi-vocab" }
 serde = { workspace = true }

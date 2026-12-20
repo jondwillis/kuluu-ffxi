@@ -4548,7 +4548,6 @@ dependencies = [
  "bevy",
  "chrono",
  "ffxi-dat",
- "ffxi-event",
  "ffxi-proto",
  "ffxi-vocab",
  "kuluu-render-core",
