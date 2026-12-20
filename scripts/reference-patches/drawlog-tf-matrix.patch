@@ -1,0 +1,37 @@
+From 1a0bd9af3b95ceb4a30ac2df143cd7fd58cf2d2f Mon Sep 17 00:00:00 2001
+From: jw <906671+jondwillis@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 19:08:09 -0800
+Subject: [PATCH] Log TEXTUREFACTOR, tss1 ops, cull and the world and view
+ matrices of each captured draw
+
+---
+ runtime/portable/d3d8.c | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/runtime/portable/d3d8.c b/runtime/portable/d3d8.c
+index 7bfef61..3017f32 100644
+--- a/runtime/portable/d3d8.c
++++ b/runtime/portable/d3d8.c
+@@ -3184,6 +3184,19 @@ static void cap_draw(GfxDraw* d, uint32_t prim, uint32_t count, uint32_t first,
+     g_cap_inset = 0;
+     fprintf(f, " z %u/%u func %u fog %u/%u lit %u caster %u water %u", d->depth.zenable, d->depth.zwrite, d->depth.zfunc, d->fs.fog,
+         d->vs.fog_vertex, d->vs.lighting, d->caster, d->water);
++    fprintf(f, " tf %08x zbias %u tss1 %u(%x,%x) a%u(%x,%x) cull %u", crs[60], crs[47], g_dev.cur.tss[1][1], g_dev.cur.tss[1][2],
++        g_dev.cur.tss[1][3], g_dev.cur.tss[1][4], g_dev.cur.tss[1][5], g_dev.cur.tss[1][6], crs[22]);
++    if (!d->vs.rhw)
++    {
++        const float* Wm = g_dev.cur.xf[24];
++        const float* Vm = g_dev.cur.xf[2];
++        fprintf(f, " wm");
++        for (int k = 0; k < 16; ++k)
++            fprintf(f, " %.3f", Wm[k]);
++        fprintf(f, " vm");
++        for (int k = 0; k < 16; ++k)
++            fprintf(f, " %.3f", Vm[k]);
++    }
+     /* the fog render states as the game set them: FOGENABLE, FOGTABLEMODE, FOGVERTEXMODE, RANGEFOGENABLE,
+      * FOGSTART, FOGEND, FOGDENSITY, FOGCOLOR; then the enabled lights (type 1 point, 2 spot, 3
+      * directional) with their diffuse colour and their direction as set, in the world */
+-- 
+2.54.0 (Apple Git-157)
+

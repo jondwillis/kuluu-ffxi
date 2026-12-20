@@ -115,8 +115,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                     if let Ok(Some(st)) = ParticleGeneratorDef::parse(c.chunk.data) {
                         extra.push_str(&format!(
-                            " init {:?} blend {:?} byte {:#x} life {} auto {} follow {} attach {:?}",
+                            " init {:?} rot {:?} spin {:?} blend {:?} byte {:#x} life {} auto {} follow {} attach {:?}",
                             st.init_color,
+                            st.init_rotation,
+                            st.rotation_velocity,
                             st.blend,
                             st.blend_byte,
                             st.max_life_frames,
@@ -124,6 +126,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             st.follow_camera,
                             st.attach_type
                         ));
+                    }
+                }
+                if c.chunk.kind == ChunkKind::Mmb as u8 {
+                    if let Ok(plain) = ffxi_dat::mmb::decrypt(c.chunk.data) {
+                        let mut lo = [255u8; 4];
+                        let mut hi = [0u8; 4];
+                        for m in ffxi_dat::mmb::parse_models(&plain) {
+                            for v in &m.vertices {
+                                for k in 0..4 {
+                                    lo[k] = lo[k].min(v.rgba[k]);
+                                    hi[k] = hi[k].max(v.rgba[k]);
+                                }
+                            }
+                        }
+                        extra = format!(" vertex rgba {lo:?}..{hi:?}");
                     }
                 }
                 if c.chunk.kind == ChunkKind::KeyFrame as u8 && std::env::var("TRACKS").is_ok() {

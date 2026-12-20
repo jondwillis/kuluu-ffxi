@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "origin": "implement-e757-w8, 2026-12-19, Beads kuluu-next-fk50.109 and kuluu-next-y6mp",
+  "reference": "xi-ref-fog commit 1a0bd9a (pin 4cb22de plus fog-light, material and tf-matrix draw-log patches), game 30261102_0, baseline profile, 15 FPS, local server slot 1",
+  "kuluu_side": "ffxi-dat example zone-weather-sample on the same install (FFXI_DAT_PATH=build/game-installs/30261102_0); the values Kuluu's zone_clouds and celestial_particles read",
+  "captures": {
+    "selbina": "zone 248, weather 0 (fine), Vana 13:09, pos 46 1.04 -47.5; build/implement-e757-w8/dl/sel_a..sel_f3",
+    "bibiki": "zone 4, weather 2 (clod), Vana about 14:20, pos 636.755 -19.638 868.74; build/implement-e757-w8/dl/sel_bib1"
+  },
+  "draws": [
+    {"zone": 248, "draw": "#217 (w4 #293)", "generator": "fine/cld2, mesh cld_", "blend": "SRCALPHA/ONE", "tss0": "c MODULATE(TEX,TF) a MODULATE2X(TEX,TF)", "tss1": "c MODULATE4X(CURRENT,DIFFUSE) a MODULATE4X(CURRENT,DIFFUSE)", "vertex_bgra": "178 178 178 128", "tf_reference": "3a403e3d", "tf_kuluu": "A 0.2275 (58) init; RGB kcr1/kcg1/kcb1 at 13:09 = 65/63/62", "dat": "blend byte 0x48 Additive; rot y -0.698; no spin; vertex rgba 178,178,178,128"},
+    {"zone": 248, "draw": "#218 (w4 #294)", "generator": "fine/cld1, mesh cld_", "blend": "SRCALPHA/INVSRCALPHA", "tss0": "as cld2", "tss1": "as cld2", "vertex_bgra": "178 178 178 128", "tf_reference": "44403e3d", "tf_kuluu": "A 0.2667 (68) init; RGB as cld2", "dat": "blend byte 0x44 Blend; rot 0; spin y 0.00017453 rad per 60 Hz frame"},
+    {"zone": 248, "draw": "#219 (w4 #295)", "generator": "fine/sun1 glow dome, mesh suns, attach Sun, scale 80", "blend": "SRCALPHA/ONE", "tss0": "c MODULATE2X(DIFFUSE,TF) a MODULATE4X(DIFFUSE,TF)", "tss1": "DISABLE", "vertex_bgra": "128 128 128 0..128", "tf_reference": "805c5858", "tf_kuluu": "A 0.502 init; RGB ksr1/ksg1/ksb1 at 13:09 = 93/89/89", "note": "1000 units from the camera toward the sun; not a sky sheet"},
+    {"zone": 4, "draw": "#174, #175", "generator": "clod/cld1, mesh clod (209 + 973 strip)", "blend": "SRCALPHA/INVSRCALPHA", "tss0": "c MODULATE(TEX,TF) a MODULATE2X(TEX,TF)", "tss1": "c MODULATE4X(CURRENT,DIFFUSE) a MODULATE4X(CURRENT,DIFFUSE)", "vertex_bgra": "#174 128 128 128 128; #175 128 128 128 0..128", "tf_reference": "30717373", "tf_kuluu": "A 0.188 (48) init; RGB kcr1/kcg1/kcb1 at 14:19 = 115/118/118", "dat": "blend byte 0x44; vertex rgba 128,128,128,0..128"},
+    {"zone": 4, "draw": "#176, #177", "generator": "clod/sun1 glow dome, mesh sun2, attach Sun, scale 81", "blend": "SRCALPHA/ONE", "tss0": "c MODULATE2X(DIFFUSE,TF) a MODULATE4X(DIFFUSE,TF)", "tss1": "DISABLE", "vertex_bgra": "128 128 128 0..128", "tf_reference": "6c373636", "tf_kuluu": "A 0.4235 (108) init; RGB ksr1 at 14:19 = 56"}
+  ],
+  "findings": [
+    "Every canopy TEXTUREFACTOR equals the DAT colour track times 255 within 3 levels (sample-time offset) and the generator initial alpha exactly.",
+    "The tss1 alpha op is MODULATE4X(CURRENT, DIFFUSE) on both zones, the op Kuluu's sky_canopy_stages assumes.",
+    "Selbina cld2 is additive in the DAT (blend byte 0x48); Kuluu already draws it with SkyCanopyChain::Add.",
+    "The textureless additive draw after the canopies is the sun1 glow dome, owned by celestial_particles, not a missing sheet.",
+    "The sky pass sets an identity view matrix and puts the camera rotation into the world matrix. The apparent canopy tilt (162, 200.6 and 240 degrees about X) follows camera pitch; the canopy is level in the world.",
+    "Measured cld1 spin: 7.3 degrees per 12 s of earth time (client at 15 FPS) = 0.01064 rad/s = 0.000175 rad per 60 Hz frame, the DAT spin. Kuluu applies neither the cld1 spin nor the cld2 initial yaw of -40 degrees, so cloud pattern azimuths differ between the clients."
+  ]
+}

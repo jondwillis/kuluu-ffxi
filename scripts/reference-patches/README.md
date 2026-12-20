@@ -161,6 +161,17 @@ It applies on top of `fog-light-drawlog.patch`. It is commit `ec89020` on branch
 Each draw gains a `mat` line: the material diffuse, ambient and emissive, and render states 141, 145, 147 and 148.
 Draws with vertex shader handle 0x152 and a 36-byte stride also gain a `vcolor` line with the byte range of the vertex diffuse colour.
 
+## TEXTUREFACTOR and matrix draw log
+
+`drawlog-tf-matrix.patch` (sha256 `952e85e0...1d5a7d12d`, Beads `kuluu-next-fk50.109` and `kuluu-next-y6mp`) changes only `cap_draw` in `runtime/portable/d3d8.c`.
+It applies on top of `drawlog-material.patch`. It is commit `1a0bd9a` on branch `kuluu/drawlog-tf-tss1-20261219` in `/Volumes/Kuluu/src/xi-ref-fog`.
+
+- Each draw line gains `tf <TFACTOR> zbias <rs47> tss1 <op>(<arg1>,<arg2>) a<op>(<arg1>,<arg2>) cull <rs22>`, as `drawlog-frames.patch` gives.
+- A non-`rhw` draw also gains `wm` and `vm`: the 16 world and view matrix floats, row by row.
+- For the weather sky pass the view matrix is identity. `wm` then holds the camera rotation, so it changes with camera pitch and yaw.
+
+Relink after a host change with `python3 scripts/reference_host_relink.py <clone>`. It skips the translator, which the clone's venv cannot run on the SMB volume.
+
 ## Model draws
 
 `model-draws.patch` (sha256 `b4c1483e...2a664b`, see `model-draws.json` and Bead `kuluu-next-vxne.15`) records which actor models the reference calls in each frame.
