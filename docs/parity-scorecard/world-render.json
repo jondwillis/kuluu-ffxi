@@ -11015,22 +11015,20 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A type 6, fileNum 1) plays the same caster clips (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.6",
-   "evidence": "docs/s2c-03a-paired-retrial-survey-131d-w287-20261207.json; ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-06 22:18 (after 5ac66c204), --menu-profile baseline; local server slot 3 (synthetic provider, not LSB-produced behaviour); chars Surveythrr id 13 / Surveythrn id 14 in zone 103; motion_trace ids 13,14; survey-131d-w287 2026-12-07",
-   "reason": "Reference caster plays b000/b001/b002 then b020/b021/b022; Kuluu plays pp30 then pp40.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/s2c-03a-kuluu-check-implement-e757-w64-20261220.json; Kuluu branch implement-e757-w64 target/debug/kuluu, --menu-profile baseline, --timing; local server slot 3 (synthetic provider, not LSB-produced behaviour); Surveythrr id 13 (headless partner) / Surveythrn id 14 in zone 103; compared with the stored reference halves; implement-e757-w64 2026-12-20",
+   "reason": "Both play b000/b001/b002 then b020/b021/b022 about 0.55 s later (Kuluu 2 of 2).",
+   "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A type 9, fileNum 1) plays no target clip (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.6",
-   "evidence": "docs/s2c-03a-paired-retrial-survey-131d-w287-20261207.json; ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-06 22:18 (after 5ac66c204), --menu-profile baseline; local server slot 3 (synthetic provider, not LSB-produced behaviour); chars Surveythrr id 13 / Surveythrn id 14 in zone 103; motion_trace ids 13,14; survey-131d-w287 2026-12-07",
-   "reason": "Both play wz20 on the caster; Kuluu also plays dfm1 on the target, the reference does not.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/s2c-03a-kuluu-check-implement-e757-w64-20261220.json; Kuluu branch implement-e757-w64 target/debug/kuluu, --menu-profile baseline, --timing; local server slot 3 (synthetic provider, not LSB-produced behaviour); Surveythrr id 13 (headless partner) / Surveythrn id 14 in zone 103; compared with the stored reference halves; implement-e757-w64 2026-12-20",
+   "reason": "Both play wz20 on the caster and no clip on the target (Kuluu 2 of 2).",
+   "identity": "november"
   },
   {
    "family": "world-render",

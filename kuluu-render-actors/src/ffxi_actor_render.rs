@@ -415,6 +415,12 @@ pub struct LoadedActor {
     /// resource/InfoSection.kt readMountDefinition).
     cib: Option<Cib>,
 
+    /// The waist byte of the body slot's CIB for an equipped look, before the motion-DAT floor.
+    /// FFXiMain.dll 30261102_0 keeps the body CIB byte at model +0x881 (VA 0x100D0C48), and
+    /// the weapon-skill and Tpc second-file choices read it there. `None` for other looks,
+    /// which keep the primary DAT's own CIB byte.
+    body_waist: Option<u8>,
+
     /// The fixed-ambient rule of the primary model DAT's kind 0x5E chunk
     /// ([`ffxi_dat::fixed_light`]). `None` keeps the area lighting.
     fixed_light: Option<FixedLight>,
@@ -1043,6 +1049,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
         // research/xim resource/InfoSection.kt readMountDefinition); parsing it with the info
         // layout would misread poseType as a scale byte, so mounts carry no CIB.
         cib: None,
+        body_waist: None,
         fixed_light: None,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
@@ -1386,7 +1393,8 @@ pub fn load_pc_with_sub_model(
             .unwrap_or(0)
     };
     let is_shield = cib_byte(sub_weapon, |c| c.is_shield);
-    let waist_type = cib_byte(body, |c| c.body_armour_waist).max(WAIST_TYPE_MIN);
+    let body_waist = cib_byte(body, |c| c.body_armour_waist);
+    let waist_type = body_waist.max(WAIST_TYPE_MIN);
 
     for offset in [
         u32::from(is_shield) + UPPER_BODY_MOTION_OFFSET,
@@ -1593,6 +1601,7 @@ pub fn load_pc_with_sub_model(
         rejected_routines,
         model_dat: model_dat_label(root, skel_file_id),
         cib: race_cib,
+        body_waist: Some(body_waist),
         fixed_light: None,
         weapon_handles,
         engage_routines,
@@ -2264,8 +2273,9 @@ impl FfxiRenderActor {
         self.movement_type
     }
 
-    /// The Cib Info waist byte this model was loaded with (0 when the DAT carries no CIB):
-    /// which of a Tpc motion package's two tag-2 containers the renderer loads.
+    /// The Cib Info waist byte this model was loaded with: the body slot's for an equipped
+    /// look, else the primary DAT's (0 when it carries no CIB). It picks which of a Tpc motion
+    /// package's two tag-2 containers, or of a weapon skill's two second files, loads.
     pub fn body_armour_waist(&self) -> u8 {
         self.body_armour_waist
     }
@@ -3492,7 +3502,10 @@ pub fn make_render_actor(
             .cib
             .map(|c| c.movement_type)
             .unwrap_or(MovementType::Unset),
-        body_armour_waist: loaded.cib.map(|c| c.body_armour_waist).unwrap_or(0),
+        body_armour_waist: loaded
+            .body_waist
+            .or(loaded.cib.map(|c| c.body_armour_waist))
+            .unwrap_or(0),
         current_clip: None,
         locomotion_starts: 0,
         registered_slots: [None; 8],
@@ -3548,6 +3561,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         rejected_routines: Vec::new(),
         model_dat: String::new(),
         cib,
+        body_waist: None,
         fixed_light: None,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
@@ -8643,6 +8657,7 @@ mod actor_texture_tests {
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
             cib: None,
+            body_waist: None,
             fixed_light: None,
             weapon_handles: Vec::new(),
             engage_routines: EngageRoutines::default(),
@@ -9182,6 +9197,7 @@ mod mesh_dedup_tests {
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
             cib: None,
+            body_waist: None,
             fixed_light: None,
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),

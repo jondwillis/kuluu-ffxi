@@ -97,6 +97,52 @@ fn magic_schedulor_file_id(kind: u8, n: u16) -> Option<u32> {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+/// The files an s2c 0x03A cast loads: `a` holds the `main` routine, and `b`, when present,
+/// adds the clips of the caster's slot 2.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct MagicSchedulorFiles {
+    a: u32,
+    b: Option<u32>,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// The files an s2c 0x03A packet of `kind` and `n` loads for a caster with skeleton race byte
+/// `race` (see `skeleton_race_byte`) and body CIB waist byte `waist`.
+///
+/// Type 6 is a weapon-skill request. On a skeleton caster FFXiMain.dll 30261102_0 loads the
+/// per-race weapon-skill file and a second file chosen by the waist byte, and never file
+/// 0xD48 + n (VA 0x100A938C tests the caster class, VA 0x100D25E0 picks the files).
+/// A race past the table loads nothing. Without FFXiMain.dll the skeleton case resolves
+/// nothing. Every other caster and type uses `magic_schedulor_file_id`.
+fn magic_schedulor_files(
+    kind: u8,
+    n: u16,
+    race: Option<u8>,
+    waist: u8,
+    main_dll: Option<&ffxi_dat::main_dll::MainDll>,
+) -> Option<MagicSchedulorFiles> {
+    const WEAPON_SKILL_TYPE: u8 = 6;
+    const HIGH_TABLE_FIRST: u16 = 0x100;
+    let Some(race) = race.filter(|_| kind == WEAPON_SKILL_TYPE) else {
+        return magic_schedulor_file_id(kind, n).map(|a| MagicSchedulorFiles { a, b: None });
+    };
+    if race >= WEAPON_SKILL_RACE_ROWS {
+        return None;
+    }
+    let main_dll = main_dll?;
+    let a = weapon_skill_file_id(n, race, main_dll)?;
+    let (pair, offset) = match n.checked_sub(HIGH_TABLE_FIRST) {
+        Some(high) => (main_dll.high_weapon_skill_second_file_bases(race), high),
+        None => (main_dll.weapon_skill_second_file_bases(race), n),
+    };
+    let b = pair.and_then(|(set, clear)| {
+        let offset = u32::from(offset);
+        ffxi_event::tpc_b_for_waist(u32::from(set) + offset, u32::from(clear) + offset, waist)
+    });
+    Some(MagicSchedulorFiles { a, b })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 /// Starts each server-named routine on its actor, aimed at its target. The reference drops
 /// the packet unless both actors exist, so an untracked actor or target starts nothing.
 /// The actor state-bit and global-flag gates, including the 0x039 bit 30 gate, are not
@@ -105,6 +151,8 @@ pub fn dispatch_server_actor_routines(
     events: Res<kuluu_render_core::snapshot::EventLog>,
     table: Res<kuluu_render_core::entity_table::EntityTable>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
+    q_look: Query<&kuluu_render_core::components::LookComp>,
+    dll: Option<Res<ActionMainDll>>,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     global: Option<Res<GlobalEffectDir>>,
@@ -131,21 +179,49 @@ pub fn dispatch_server_actor_routines(
             // The reference drops the packet unless both actors exist, then starts `main`
             // of the loaded DAT, or nothing when the DAT has none. Its actor index, server
             // id, and state-bit gates are not implemented.
-            if let Some(file_id) = magic_schedulor_file_id(kind, file_num).filter(|_| {
-                tracked.by_id.contains_key(&actor_id) && tracked.by_id.contains_key(&target_id)
-            }) {
-                cache.defer(
-                    file_id,
-                    PendingActionDispatch::Routine {
-                        actor_id,
-                        target_id,
-                        routine: *b"main",
-                        duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
-                        cutscene_actor: None,
-                        fit_motion: false,
-                    },
-                );
-            }
+            let (Some(&actor_entity), true) = (
+                tracked.by_id.get(&actor_id),
+                tracked.by_id.contains_key(&target_id),
+            ) else {
+                continue;
+            };
+            let race = q_look
+                .get(actor_entity)
+                .ok()
+                .and_then(|l| skeleton_race_byte(&l.0));
+            let waist = actor_waist_byte(actor_entity, &q_children, &q_render);
+            let Some(files) = magic_schedulor_files(
+                kind,
+                file_num,
+                race,
+                waist,
+                dll.as_ref().and_then(|d| d.0.as_deref()),
+            ) else {
+                continue;
+            };
+            // Types 6 and 9 start under an action request with no result. Its reaction
+            // level is 0, so their flinch stages play no clip.
+            let dispatch = if matches!(kind, 6 | 9) {
+                PendingActionDispatch::TpcRoutine {
+                    actor_id,
+                    target_id,
+                    b: files.b,
+                    routine: *b"main",
+                    duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
+                    cutscene_actor: None,
+                    flinch: false,
+                }
+            } else {
+                PendingActionDispatch::Routine {
+                    actor_id,
+                    target_id,
+                    routine: *b"main",
+                    duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
+                    cutscene_actor: None,
+                    fit_motion: false,
+                }
+            };
+            cache.defer(files.a, dispatch);
             continue;
         }
         let (actor_id, target_id, key, zone_id, zone_dat) = match *ev {
@@ -332,6 +408,94 @@ mod server_routine_tests {
             [(2801, PendingActionDispatch::Routine { actor_id: 17, target_id: 18, routine, .. })]
                 if routine == b"main"
         ));
+        // Type 9 runs `main` with its flinch stages off. A caster with no look is no skeleton
+        // actor, so type 6 keeps the shared base.
+        for kind in [9, 6] {
+            app.world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+                .push(cast(17, 18, kind));
+            app.update();
+        }
+        let cache = app.world().resource::<ActionDatCache>();
+        assert!(matches!(
+            &cache.pending[1..],
+            [
+                (
+                    3901,
+                    PendingActionDispatch::TpcRoutine {
+                        b: None,
+                        flinch: false,
+                        ..
+                    }
+                ),
+                (
+                    3401,
+                    PendingActionDispatch::TpcRoutine {
+                        b: None,
+                        flinch: false,
+                        ..
+                    }
+                ),
+            ]
+        ));
+    }
+
+    #[test]
+    fn s2c_03a_files_keep_the_type_base_off_the_weapon_skill_path() {
+        let files = |kind, race| magic_schedulor_files(kind, 1, race, 1, None);
+        assert_eq!(
+            files(0, Some(1)),
+            Some(MagicSchedulorFiles { a: 2801, b: None }),
+            "a skeleton race changes only type 6"
+        );
+        assert_eq!(
+            files(6, None),
+            Some(MagicSchedulorFiles { a: 3401, b: None }),
+            "a non-skeleton caster loads 0xD48 + n"
+        );
+        assert_eq!(
+            files(6, Some(9)),
+            None,
+            "a race past the table loads nothing"
+        );
+        assert_eq!(files(6, Some(1)), None, "the race table needs FFXiMain.dll");
+        assert_eq!(files(7, None), None);
+    }
+
+    // A Hume male type 6 cast of n = 1 loads the weapon-skill file 33228 (b000, b001, b020,
+    // b021 and `main`) and the slot-2 file the waist byte picks (b002, b012, b022).
+    #[test]
+    fn installed_s2c_03a_type_6_loads_the_weapon_skill_pair_for_a_skeleton_caster() {
+        const HUME_M: u8 = 1;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(dll) = ffxi_dat::main_dll::MainDll::load(root.root()) else {
+            return;
+        };
+        let files = |n, waist| magic_schedulor_files(6, n, Some(HUME_M), waist, Some(&dll));
+        assert_eq!(files(1, 0), Some(MagicSchedulorFiles { a: 33228, b: None }));
+        assert_eq!(
+            files(1, 1),
+            Some(MagicSchedulorFiles {
+                a: 33228,
+                b: Some(33484)
+            })
+        );
+        assert_eq!(
+            files(1, 2),
+            Some(MagicSchedulorFiles {
+                a: 33228,
+                b: Some(33740)
+            })
+        );
+        assert_eq!(
+            files(0x101, 2),
+            Some(MagicSchedulorFiles {
+                a: 61452,
+                b: Some(61484)
+            })
+        );
     }
 
     #[test]
