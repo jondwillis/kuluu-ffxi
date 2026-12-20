@@ -1031,10 +1031,21 @@ pub fn play_sfx_system(
     if events.is_empty() {
         return;
     }
+    let listeners = SfxListeners {
+        player: listener_player.iter().next().map(|xf| xf.translation),
+        camera: listener_camera
+            .iter()
+            .next()
+            .map(|(xf, projection)| SfxCameraEar::new(xf, projection)),
+    };
     // A muted run still records each request, so a silent verification run keeps its cue log.
     if mute.sfx {
         for ev in events.read() {
-            info!(target: "audio::sfx", se_id = ev.se_id, muted = true, "sfx requested");
+            let start_index = sfx_start_index(ev, &listeners);
+            if start_index == Some(0) {
+                continue;
+            }
+            info!(target: "audio::sfx", se_id = ev.se_id, muted = true, ?start_index, "sfx requested");
         }
         return;
     }
@@ -1047,13 +1058,6 @@ pub fn play_sfx_system(
             *warned = true;
         }
         return;
-    };
-    let listeners = SfxListeners {
-        player: listener_player.iter().next().map(|xf| xf.translation),
-        camera: listener_camera
-            .iter()
-            .next()
-            .map(|(xf, projection)| SfxCameraEar::new(xf, projection)),
     };
     for ev in events.read() {
         // A one-shot positional sound at start index 0 is destroyed: no voice, no log line.
