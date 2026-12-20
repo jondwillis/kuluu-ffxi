@@ -177,6 +177,10 @@ const MSG_TOO_FAR_AWAY: u16 = 78;
 /// "You cannot call for help at this time.", the refusal to `/help`
 /// (docs/help-call-for-help-observations-20261214.md, reference mode 122).
 const MSG_CANNOT_CALL_FOR_HELP: u16 = 22;
+/// "Level Sync will be deactivated in 30 seconds." and the leader line under
+/// it, one battle packet with two rows. The reference logs both rows as mode
+/// 122 (paired Level Sync trial, kuluu-next-0x8c.19).
+const MSG_LEVEL_SYNC_DEACTIVATION: u16 = 553;
 const LIMIT_POINTS_MODE: u8 = 131;
 const RESTRICTION_MODE: u8 = 123;
 const TOO_FAR_AWAY_MODE: u8 = 122;
@@ -345,7 +349,9 @@ pub(super) fn battle_log_mode(
     }
     match message_num {
         MSG_LIMIT_POINTS => return Some(LIMIT_POINTS_MODE),
-        MSG_TOO_FAR_AWAY | MSG_CANNOT_CALL_FOR_HELP => return Some(TOO_FAR_AWAY_MODE),
+        MSG_TOO_FAR_AWAY | MSG_CANNOT_CALL_FOR_HELP | MSG_LEVEL_SYNC_DEACTIVATION => {
+            return Some(TOO_FAR_AWAY_MODE)
+        }
         n if MSG_LEVEL_RESTRICTION.contains(&n) => return Some(RESTRICTION_MODE),
         _ => {}
     }
@@ -701,6 +707,19 @@ mod tests {
             // The issuer of a GM effect receives the ending with itself as caster.
             assert_eq!(mode(end, ME, ALLY), Some(191));
         }
+    }
+
+    #[test]
+    fn level_sync_deactivation_rows_are_mode_122() {
+        let mode = battle_log_mode(
+            MSG_LEVEL_SYNC_DEACTIVATION,
+            ME,
+            ME,
+            ME,
+            &PartyRoster::default(),
+            None,
+        );
+        assert_eq!(mode, Some(122));
     }
 
     #[test]

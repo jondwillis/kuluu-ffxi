@@ -81,6 +81,15 @@ pub(super) fn handle(
                 };
                 sysmes.system_message_with_strings(&message, self_char_name, &params.strings)
             }) {
+                tracing::debug!(
+                    target: "kuluu_session::battle_message",
+                    message = ?std_message_number(sub.data),
+                    modes = ?lines.iter().map(|l| match l.channel {
+                        ChatChannel::GameMessage { log_mode } => log_mode,
+                        _ => None,
+                    }).collect::<Vec<_>>(),
+                    "s2c 0x009 system message"
+                );
                 for line in lines {
                     let _ = event_tx.send(AgentEvent::ChatLine { line });
                 }
