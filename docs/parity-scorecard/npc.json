@@ -4203,7 +4203,9 @@
    "status": "missing",
    "bead": "kuluu-next-f6s0.18.92",
    "evidence": "No reference frame yet; placements from the static DAT scan in kuluu-next-f6s0.18.74 notes",
-   "identity": "november"
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Kuluu places the lines since f009347fa, but no reference frame exists for a non-default placement; the paired check in kuluu-next-f6s0.18.92 decides the row."
   }
  ]
 }
