@@ -84,12 +84,32 @@ Kuluu decodes the whole track once and loops the decoded PCM at the loop start s
 ## Codec tables checked in the binary
 
 The ATRAC3 decoder follows the codec structure described under Provenance: four QMF bands, gain control, tonal and non-tonal spectral coding, and a 512-point IMDCT per band.
-These tables in the binary match that description:
+Addresses are virtual addresses in the pinned `FFXiMain.dll` (image base `0x10000000`). Kuluu names are in `ffxi-audio/src/atrac3/`.
 
-- Subband boundaries 0, 8, 16, ... 896, 1024 (33 entries).
-- The 24 half-window QMF coefficients; their ratios match the public coefficients to 1e-7.
-- Gain levels `2^(4 - i)` and the per-sample interpolation step `2^(-n/8)`.
-- 16-bit output clipping at +-32767.
+| Table | Binary address | Result |
+| --- | --- | --- |
+| Subband boundaries (33 entries) | `0x10344A30` | matches `SUBBAND_BOUNDS` |
+| QMF half window (24 taps) | `0x10343AD0` | ratios match `QMF_HALF` to 1e-7 |
+| Gain levels `2^(4 - i)`, 16 entries | `0x103444E8` | matches |
+| Gain interpolation step `2^(-n/8)`, 8 entries | `0x10344528` | matches |
+| Scale factors `2^((i - 15) / 3)`, 64 f32 | `0x103CC308`; read at `0x102CF40C`, `0x102CF75B`, `0x102D1CC4` | matches `scale_factor` to 2e-8 |
+| Codebook descriptors (VLC, CLC), 64 bytes each | `0x10344370` (VLC), `0x103443B0` (CLC); selected at `0x102CF37C`, `0x102CF6E1` | 7 length-table pointers, 7 lookup pointers, 7 shift bytes |
+| Spectral VLC code lengths, selectors 1 to 7 | `0x10343E70`, `0x10343E7C`, `0x10343E84`, `0x10343E8C`, `0x10343E98`, `0x10343EA8`, `0x10343EC8` | every code length and code word matches `HUFFMAN_LENGTHS` (canonical codes) |
+| Spectral VLC lookup (code to symbol) | `0x10343F08`, `0x10343F28`, `0x10343F30`, `0x10343F40`, `0x10343F60`, `0x10343FA0`, `0x10344020` | peek widths 5, 3, 4, 5, 6, 7, 8 bits |
+| Mantissa values per symbol, pre-scaled by `4882.5 * INV_MAX_QUANT` | `0x10344120` (selector 1 pairs, read as `T[s], T[s+1]` at `0x102CF53C`); selectors 2 to 7 by pointer table `0x10344350` (`0x10344148`, `0x1034415C`, `0x10344178`, `0x1034419C`, `0x103441D8`, `0x10344258`) | every code maps to the same value as Kuluu (`PAIR_VLC`, sign-alternating symbols) |
+| `INV_MAX_QUANT` | not stored; the value tables above hold `mantissa * 4882.5 / m`, `m` = 1.5, 2.5, 3.5, 4.5, 7.5, 15.5, 31.5 | matches |
+| `CLC_BITS` | shift bytes at `0x103443E8` (`32 - 4` for selector 1, `16 - n` otherwise); lookups `0x10343D90` to `0x10343DF0` | matches 4, 3, 3, 4, 4, 5, 6 |
+| Constant-length values (`PAIR_CLC`, signed codes) | same lookups; code `0xFF` raises error flag 2 at `0x102CF6BB` | valid codes match; out-of-range codes are errors (fixed in Kuluu: `MAX_MANTISSA`, pair half `0b10`) |
+| IMDCT post-twiddle `2cos((2k+1)pi/512)` | column 3 of the 128 x 16-byte table `0x103CB6D0` | matches |
+| IMDCT synthesis window | not found as a table in the file; not established | see below |
+| Output clipping | `0x10343994` (-32767), `0x10343998` (32767) | matches |
+
+The window search covered every f32 run in the file, forward, reversed and at strides 1 to 8.
+It looked for the Kuluu window `a / (a^2 + b^2)`, the analysis window `a`, and two sine windows.
+None was found. The x87 IMDCT (`0x102CDC10`; SSE variant `0x102CD650`, selected at `0x102CD45E`) multiplies by all four columns of `0x103CB6D0`.
+Columns 1 and 2 hold values near 1e-13 in the file, so that table is probably filled at run time.
+The window is then folded into it. No writer was found in the ATRAC3 code range.
+Next check: read `0x103CB6D0` to `0x103CBED0` from a running reference after ATRAC3 playback starts, and compare with the Kuluu window and twiddles.
 
 ## Provenance
 
@@ -111,7 +131,7 @@ the Huffman code lengths and pair tables, `CLC_BITS`, `INV_MAX_QUANT`, the scale
 the IMDCT window, gain compensation, and the QMF band tree.
 LGPL-2.1-or-later code may be relicensed under GPL-3.0-or-later, the licence of this repository.
 
-Only these were checked against the binary: subband boundaries, QMF coefficients, gain levels and output clipping (above).
-The Huffman tables, `CLC_BITS`, `INV_MAX_QUANT` and the pair tables were not found in the binary.
-The data supports them only indirectly: all 81 ATRAC3 tracks decode with no bitstream error and the expected sample count.
-A wrong code table would desynchronise the unit parse.
+The tables were then checked against the binary (table above). All match except two points.
+Constant-length codes outside the mantissa range are errors in the binary; Kuluu now rejects them too.
+The IMDCT window is not established from the binary.
+The FFmpeg attribution stays for the unit syntax, gain compensation, IMDCT structure and the QMF tree.

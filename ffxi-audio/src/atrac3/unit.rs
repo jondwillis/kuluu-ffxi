@@ -5,7 +5,8 @@
 
 use super::bits::{BitReader, Huffman};
 use super::tables::{
-    scale_factor, CLC_BITS, HUFFMAN_LENGTHS, INV_MAX_QUANT, PAIR_CLC, PAIR_VLC, SUBBAND_BOUNDS,
+    scale_factor, CLC_BITS, HUFFMAN_LENGTHS, INV_MAX_QUANT, MAX_MANTISSA, PAIR_CLC, PAIR_VLC,
+    SUBBAND_BOUNDS,
 };
 use super::{UnitError, BANDS, FRAME_LINES};
 
@@ -196,7 +197,10 @@ fn read_mantissas(
         for pair in out.as_chunks_mut::<2>().0 {
             let (a, b) = if constant_length {
                 let code = r.read(4)? as usize;
-                (PAIR_CLC[code >> 2], PAIR_CLC[code & 3])
+                match (PAIR_CLC[code >> 2], PAIR_CLC[code & 3]) {
+                    (Some(a), Some(b)) => (a, b),
+                    _ => return Err(UnitError("invalid constant-length pair code")),
+                }
             } else {
                 PAIR_VLC[book.decode(r)?]
             };
@@ -206,7 +210,11 @@ fn read_mantissas(
     }
     for value in out.iter_mut() {
         *value = if constant_length {
-            r.read_signed(CLC_BITS[selector])?
+            let value = r.read_signed(CLC_BITS[selector])?;
+            if value.abs() > MAX_MANTISSA[selector] {
+                return Err(UnitError("constant-length mantissa out of range"));
+            }
+            value
         } else {
             let symbol = book.decode(r)? as i32 + 1;
             let magnitude = symbol >> 1;
@@ -240,6 +248,21 @@ mod tests {
         let mut unit = Unit::new();
         let books = Codebooks::new();
         assert!(unit.parse(&[0u8; 192], &books).is_err());
+    }
+
+    #[test]
+    fn rejects_out_of_range_constant_length_codes() {
+        let books = Codebooks::new();
+        let mut out = [0i32; 2];
+        // Selector 2 reads 3-bit codes; 0b100 is -4, outside +-2.
+        let mut r = BitReader::new(&[0b1000_0000]);
+        assert!(read_mantissas(&mut r, 2, true, &mut out[..1], &books).is_err());
+        // Selector 1 pair code 0b0110 has the invalid half 0b10.
+        let mut r = BitReader::new(&[0b0110_0000]);
+        assert!(read_mantissas(&mut r, 1, true, &mut out, &books).is_err());
+        let mut r = BitReader::new(&[0b0111_0000]);
+        read_mantissas(&mut r, 1, true, &mut out, &books).unwrap();
+        assert_eq!(out, [1, -1]);
     }
 
     #[test]

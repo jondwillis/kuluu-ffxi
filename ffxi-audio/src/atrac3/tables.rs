@@ -1,9 +1,9 @@
 //! Constant tables of the ATRAC3 codec.
 //!
-//! These tables follow FFmpeg's ATRAC3 decoder (`libavcodec/atrac3data.h`,
-//! LGPL-2.1-or-later), recalled rather than copied from its source.
-//! `docs/atrac3-bgw-format-20261220.md` records the attribution and which
-//! tables were also checked against the pinned game binary.
+//! These tables were first recalled from FFmpeg's ATRAC3 decoder
+//! (`libavcodec/atrac3data.h`, LGPL-2.1-or-later), not copied from its source.
+//! Each table here was then checked against the pinned game binary.
+//! `docs/atrac3-bgw-format-20261220.md` lists the binary address of each one.
 
 /// Spectral subband boundaries over the 1024 coefficients of one frame.
 pub(super) const SUBBAND_BOUNDS: [usize; 33] = [
@@ -11,7 +11,7 @@ pub(super) const SUBBAND_BOUNDS: [usize; 33] = [
     352, 384, 416, 448, 480, 512, 576, 640, 704, 768, 896, 1024,
 ];
 
-/// Reciprocal of the largest mantissa for each quantiser selector.
+/// Quantiser step for each selector: `1 / (MAX_MANTISSA + 0.5)`.
 pub(super) const INV_MAX_QUANT: [f32; 8] = [
     0.0,
     1.0 / 1.5,
@@ -27,8 +27,13 @@ pub(super) const INV_MAX_QUANT: [f32; 8] = [
 /// Selector 1 reads one 4-bit code per pair instead.
 pub(super) const CLC_BITS: [u32; 8] = [0, 4, 3, 3, 4, 4, 5, 6];
 
-/// Pair values of the 2-bit halves of a selector-1 constant-length code.
-pub(super) const PAIR_CLC: [i32; 4] = [0, 1, -2, -1];
+/// Largest mantissa magnitude for each quantiser selector.
+/// A constant-length code outside this range is a bitstream error.
+pub(super) const MAX_MANTISSA: [i32; 8] = [0, 1, 2, 3, 4, 7, 15, 31];
+
+/// Value of each 2-bit half of a selector-1 constant-length code.
+/// The half `0b10` is not a valid value.
+pub(super) const PAIR_CLC: [Option<i32>; 4] = [Some(0), Some(1), None, Some(-1)];
 
 /// Pair values of the selector-1 Huffman symbols.
 pub(super) const PAIR_VLC: [(i32, i32); 9] = [
