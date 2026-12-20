@@ -920,13 +920,20 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             .after(kuluu_render::cutscene_self_placement::hold_cutscene_self_placement)
             .before(kuluu_render::nameplate_billboard::update_nameplate_billboards_system)
             .before(kuluu_render::near_camera_fade::NearCameraFadeSet)
+            // Scene map framing and the Mog views replace the free camera's pose.
+            .before(kuluu_render::scene_map_camera::frame_scene_map_camera)
+            .before(kuluu_render::mog_layout_view::MogLayoutCameraSet)
             .run_if(in_state(AppPhase::InGame)),
     );
 
+    // The route runs first: a locked route writes the camera and resolve_camera stays off it, and
+    // an unlocked route only seeds resolve_camera's free step through CutsceneCameraOverride.
     app.add_systems(
         Update,
         kuluu_render::cutscene_camera::advance_cutscene_camera_task
-            .after(camera_collision::resolve_camera)
+            .before(camera_collision::resolve_camera)
+            .after(kuluu_render::camera::camera_transition_system)
+            .after(kuluu_render::cutscene_self_placement::hold_cutscene_self_placement)
             .before(kuluu_render::near_camera_fade::NearCameraFadeSet)
             .run_if(in_state(AppPhase::InGame)),
     );

@@ -1,8 +1,10 @@
 //! Cutscene camera routes: the kind 0x06 camera resources a scheduler routine drives the
 //! operator camera along (research/XIClient source/World/Camera/CameraTask.cpp and
 //! SplinePath.cpp). A routine's stage 0x04 names one of these by four-char id and plays it for
-//! the stage's scaled duration; while a task is live and [`CutsceneMode::camera_locked`] holds,
-//! this module owns the operator camera's transform and projection focal length.
+//! the stage's scaled duration. While [`CutsceneMode::camera_locked`] holds, this module owns the
+//! operator camera's transform and projection focal length. Without the lock a route frame only
+//! seeds the player free camera through [`CutsceneCameraOverride`]
+//! (docs/event-route-free-camera-cs15-observations-20261220.json).
 
 use bevy::prelude::*;
 
@@ -592,6 +594,23 @@ fn locator_height_fraction(locator: u32) -> Option<f32> {
     })
 }
 
+/// The frame an unlocked event hands the player free camera this frame, or None.
+///
+/// Reference observation (docs/event-route-free-camera-cs15-observations-20261220.json): without a
+/// DEFCAMERA 0x46 case 1 lock, the reference free camera keeps running during an event. A route
+/// frame only overrides its eye and look-at at the start of the frame. The free camera then eases
+/// the look-at toward the player, holds the eye in its distance band and clips it against the
+/// active map collision. A MAPLOAD re-seats it the same way. The free camera reads this resource
+/// and runs its normal step from it. When the route ends, nothing holds its last frame.
+#[derive(Resource, Default, Debug, Clone, Copy)]
+pub struct CutsceneCameraOverride(pub Option<CameraFrame>);
+
+/// Reference observation (docs/event-route-free-camera-cs15-observations-20261220.json, samples at
+/// +6.6 s and +46.3 s): an unlocked MAPLOAD re-seats the free camera at native eye (0, -1.7, 0)
+/// looking at (0, -1.7, 1). Bevy space is (x, -y, -z).
+const MAPLOAD_SEAT_EYE: Vec3 = Vec3::new(0.0, 1.7, 0.0);
+const MAPLOAD_SEAT_TARGET: Vec3 = Vec3::new(0.0, 1.7, -1.0);
+
 /// The running camera route, singular: retail's CameraManager::CurrentCameraTask is one task,
 /// and CreateCameraTask deletes the prior one before installing the new.
 #[derive(Resource, Default)]
@@ -665,6 +684,11 @@ impl CutsceneCameraTasks {
         frame
     }
 
+    /// Forget the held frame and keep any running route: an unlocked camera holds nothing.
+    pub fn release_hold(&mut self) {
+        self.held = None;
+    }
+
     /// The session ended or the lock released: drop route and hold so the chase camera resumes on the next frame.
     pub fn clear(&mut self) {
         self.current = None;
@@ -714,21 +738,31 @@ pub fn capture_current_camera(cam_t: &Transform, proj: &Projection) -> Option<Cu
 }
 
 /// The camera route a cutscene scheduler routine started (research/XiEvents/OpCodes/0x0045.md):
-/// advance it while the scene holds the camera and write its output onto the operator camera's
-/// transform and projection. While the lock outlives the route, the last applied frame is held
-/// over resolve_camera's chase writes (this system runs after it); released at CutsceneEnded or
-/// DEFCAMERA case 0 like the fade, when the chase camera resumes on the frame after. With no
-/// route running, the hold parks on the finished route's final frame, retail-style (event 503
-/// holds its camera from +037F7 to +04683 across all its MESWAITs); a lock with no route yet
-/// captures the operator state once and freezes it.
+/// advance it and hand its frame to whoever owns the operator camera this frame.
+///
+/// While [`CutsceneMode::camera_locked`] holds, the route writes the operator camera's transform
+/// and projection itself, and its last frame is held over resolve_camera's chase writes until
+/// CutsceneEnded or DEFCAMERA case 0. Event 503 holds its camera from +037F7 to +04683 across all
+/// its MESWAITs. A lock with no route yet captures the operator state once and freezes it.
+///
+/// Without the lock the frame goes to [`CutsceneCameraOverride`] and the transform is left to
+/// resolve_camera, which runs after this system and starts its free step from that frame. The
+/// projection focal length is still written here. Nothing is held when the route ends.
+/// An unlocked MAPLOAD re-seats the free camera through the same override.
+/// An app without the override resource, or a first-person view, has no free camera to seed,
+/// so the route writes the transform itself.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn advance_cutscene_camera_task(
     time: Res<Time>,
     routine_clock: Option<Res<crate::scheduler_runtime::RoutineClock>>,
-    mode: Res<CutsceneMode>,
+    (mode, camera_mode): (
+        Res<CutsceneMode>,
+        Option<Res<kuluu_render_core::view_camera::CameraMode>>,
+    ),
     settings: Res<GraphicsSettings>,
     events: Res<EventLog>,
     mut tasks: ResMut<CutsceneCameraTasks>,
+    mut free_seed: Option<ResMut<CutsceneCameraOverride>>,
     mut cursor: Local<u64>,
     mut logged_start: Local<bool>,
     mut q_cam: Query<(&mut Transform, &mut Projection), With<OperatorCamera>>,
@@ -742,6 +776,14 @@ pub fn advance_cutscene_camera_task(
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
 ) {
+    let free_camera = !mode.camera_locked
+        && camera_mode
+            .as_deref()
+            .is_none_or(|m| matches!(m, kuluu_render_core::view_camera::CameraMode::Chase));
+    if let Some(free) = free_seed.as_deref_mut() {
+        free.0 = None;
+    }
+    let mut seed = free_seed.as_deref_mut().filter(|_| free_camera);
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
     for g in (*cursor).max(first_global)..total {
@@ -756,18 +798,42 @@ pub fn advance_cutscene_camera_task(
                 cue: kuluu_snapshot::CutsceneCue::CameraLock { lock: false },
             } => {
                 tasks.clear();
+                if let Some(seed) = seed.as_deref_mut() {
+                    seed.0 = None;
+                }
                 *logged_start = false;
                 restore_projection(&settings, &mut q_cam);
+            }
+            kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::SceneMapLoad { .. },
+            } => {
+                if let Some(seed) = seed.as_deref_mut() {
+                    let focal_length = q_cam
+                        .iter()
+                        .next()
+                        .and_then(|(cam_t, proj)| capture_current_camera(cam_t, proj))
+                        .map_or(ffxi_dat::camera::DEFAULT_FOCAL_LENGTH_THIRD_PERSON, |c| {
+                            c.focal_length
+                        });
+                    seed.0 = Some(CameraFrame {
+                        eye: MAPLOAD_SEAT_EYE,
+                        target: MAPLOAD_SEAT_TARGET,
+                        roll: 0.0,
+                        focal_length,
+                    });
+                }
             }
             _ => {}
         }
     }
     *cursor = total;
+    if !mode.camera_locked {
+        tasks.release_hold();
+    }
 
-    // A route drives the camera without a DEFCAMERA lock: Monarch Linn event 15 runs
-    // its scene shots with no 0x46, and the reference draws them
-    // (docs/monarch-linn-cs15-scene-camera-20261215.json). Only the lock freezes a
-    // camera that no route moved.
+    // A route drives the camera without a DEFCAMERA lock too: Monarch Linn event 15 runs its
+    // scene shots with no 0x46 (docs/monarch-linn-cs15-scene-camera-20261215.json). Only the
+    // lock freezes a camera that no route moved.
     let live = tasks.live_attach_matrix(&q_attach, &q_children, &q_render);
     let dt = crate::scheduler_runtime::routine_delta_secs(&time, routine_clock.as_deref());
     let Some(frame) = tasks.advance(dt, live) else {
@@ -799,12 +865,25 @@ pub fn advance_cutscene_camera_task(
             target = ?frame.target,
             focal_length = frame.focal_length,
             roll = frame.roll,
+            locked = mode.camera_locked,
             "cutscene camera route first frame"
         );
         *logged_start = true;
     }
-    tasks.set_held(frame);
-    apply_frame(&frame, &mut q_cam);
+    match seed {
+        Some(seed) => {
+            seed.0 = Some(frame);
+            for (_cam_t, mut proj) in q_cam.iter_mut() {
+                frame.apply_focal(&mut proj);
+            }
+        }
+        None => {
+            if mode.camera_locked {
+                tasks.set_held(frame);
+            }
+            apply_frame(&frame, &mut q_cam);
+        }
+    }
 }
 
 /// One route frame onto the operator camera: eye and look-at with roll as an up-axis twist,
@@ -826,6 +905,11 @@ impl CameraFrame {
         let up = Quat::from_axis_angle(dir, self.roll) * Vec3::Y;
         cam_t.translation = self.eye;
         cam_t.look_at(self.target, up);
+        self.apply_focal(proj);
+    }
+
+    /// The frame's focal length inverted into the projection with retail's fixed half-height.
+    pub fn apply_focal(&self, proj: &mut Projection) {
         if let Projection::Perspective(p) = proj {
             p.fov = 2.0 * (RETAIL_PROJECTION_HALF_HEIGHT / self.focal_length).atan();
         }
@@ -1598,20 +1682,8 @@ mod tests {
         );
     }
 
-    /// Monarch Linn event 15 runs its route shots with no DEFCAMERA: the route takes the
-    /// camera from the chase and holds its last frame, and an unlocked camera that no
-    /// route moved stays with the chase.
-    #[test]
-    fn a_route_drives_the_camera_without_a_lock() {
-        let mut app = hold_app();
-        app.world_mut().resource_mut::<CutsceneMode>().camera_locked = false;
-        hold_step(&mut app, 2);
-        let (chase_eye, _) = hold_cam(&mut app);
-        assert!(
-            (chase_eye - Vec3::new(99.0, 50.0, -99.0)).length() < 1e-4,
-            "unlocked camera with no route left the chase: {chase_eye:?}"
-        );
-        let task = CutsceneCameraTask::start(
+    fn two_point_route() -> CutsceneCameraTask {
+        CutsceneCameraTask::start(
             &resource(
                 CameraSmoothType::Linear,
                 0,
@@ -1624,17 +1696,100 @@ mod tests {
             current_state(),
             default_chase(),
             None,
-        );
+        )
+    }
+
+    /// Zone 31 event 15 runs its route shots with no DEFCAMERA
+    /// (docs/event-route-free-camera-cs15-observations-20261220.json): each route frame goes to
+    /// the free camera's override and the route writes no transform. When the route ends nothing
+    /// holds its frame, and the free camera runs on from where it is.
+    #[test]
+    fn an_unlocked_route_seeds_the_free_camera_and_holds_nothing() {
+        let mut app = hold_app();
+        app.init_resource::<CutsceneCameraOverride>();
+        app.world_mut().resource_mut::<CutsceneMode>().camera_locked = false;
         app.world_mut()
             .resource_mut::<CutsceneCameraTasks>()
-            .start(task);
-        hold_step(&mut app, 60);
+            .start(two_point_route());
         hold_step(&mut app, 30);
-        let (held_eye, _) = hold_cam(&mut app);
+        let seed = app
+            .world()
+            .resource::<CutsceneCameraOverride>()
+            .0
+            .expect("a running unlocked route seeds the free camera");
         assert!(
-            (held_eye - Vec3::new(4.0, 0.0, 0.0)).length() < 1e-3,
-            "route lost to the chase without a lock: {held_eye:?}"
+            (seed.eye - Vec3::new(2.0, 0.0, 0.0)).length() < 0.2,
+            "seed is not the route frame: {:?}",
+            seed.eye
         );
+        let (eye, fov) = hold_cam(&mut app);
+        assert!(
+            (eye - Vec3::new(99.0, 50.0, -99.0)).length() < 1e-4,
+            "the unlocked route wrote the transform: {eye:?}"
+        );
+        let route_fov = 2.0 * (RETAIL_PROJECTION_HALF_HEIGHT / seed.focal_length).atan();
+        assert!((fov - route_fov).abs() < 1e-5, "focal not applied: {fov}");
+
+        hold_step(&mut app, 60);
+        let tasks = app.world().resource::<CutsceneCameraTasks>();
+        assert!(
+            !tasks.is_active() && tasks.held().is_none(),
+            "the unlocked route left a hold"
+        );
+        assert!(
+            app.world().resource::<CutsceneCameraOverride>().0.is_none(),
+            "the ended route still seeds the free camera"
+        );
+        let (eye, _) = hold_cam(&mut app);
+        assert!(
+            (eye - Vec3::new(99.0, 50.0, -99.0)).length() < 1e-4,
+            "the free camera lost the view after the route: {eye:?}"
+        );
+    }
+
+    /// With DEFCAMERA case 1 the route plays exactly and holds after its end, override or not
+    /// (cs 205, docs/event-camera-cs205-readback-implement-0012-w6-20261211.json).
+    #[test]
+    fn a_locked_route_writes_the_camera_and_leaves_the_override_empty() {
+        let mut app = hold_app();
+        app.init_resource::<CutsceneCameraOverride>();
+        app.world_mut()
+            .resource_mut::<CutsceneCameraTasks>()
+            .start(two_point_route());
+        hold_step(&mut app, 60);
+        let (eye, _) = hold_cam(&mut app);
+        assert!(
+            (eye - Vec3::new(4.0, 0.0, 0.0)).length() < 1e-3,
+            "locked route end: {eye:?}"
+        );
+        hold_step(&mut app, 30);
+        let (held, _) = hold_cam(&mut app);
+        assert!((held - eye).length() < 1e-4, "hold lost: {held:?}");
+        assert!(app.world().resource::<CutsceneCameraOverride>().0.is_none());
+    }
+
+    /// An unlocked MAPLOAD re-seats the free camera at the scene origin looking north
+    /// (docs/event-route-free-camera-cs15-observations-20261220.json, +6.6 s and +46.3 s).
+    #[test]
+    fn an_unlocked_map_load_reseats_the_free_camera() {
+        let mut app = hold_app();
+        app.init_resource::<CutsceneCameraOverride>();
+        app.world_mut().resource_mut::<CutsceneMode>().camera_locked = false;
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::SceneMapLoad { map: 34 },
+            });
+        hold_step(&mut app, 1);
+        let seed = app
+            .world()
+            .resource::<CutsceneCameraOverride>()
+            .0
+            .expect("map load re-seat");
+        assert_eq!(seed.eye, MAPLOAD_SEAT_EYE);
+        assert_eq!(seed.target, MAPLOAD_SEAT_TARGET);
+        hold_step(&mut app, 1);
+        assert!(app.world().resource::<CutsceneCameraOverride>().0.is_none());
     }
 
     /// A lock with no route yet (event 503's first MESWAIT at +03846 precedes its camera

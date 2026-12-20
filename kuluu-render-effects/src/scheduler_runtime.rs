@@ -4456,10 +4456,11 @@ impl Plugin for SchedulerRuntimePlugin {
             app.init_resource::<kuluu_render_gfx::distortion_pass::ActiveDistortion>();
             app.init_resource::<ActionDatCache>();
             app.init_resource::<VfxTrace>();
-            // The running cutscene camera route; the advance system
-            // (advance_cutscene_camera_task) registers in the client's view module
-            // after resolve_camera.
+            // The running cutscene camera route and the frame it hands the free camera; the
+            // advance system (advance_cutscene_camera_task) registers in the client's view
+            // module before resolve_camera.
             app.init_resource::<CutsceneCameraTasks>();
+            app.init_resource::<crate::cutscene_camera::CutsceneCameraOverride>();
             app.init_resource::<ActionDatRoot>();
             app.init_resource::<PendingKnockbacks>();
             app.init_resource::<MeleeTravel>();
