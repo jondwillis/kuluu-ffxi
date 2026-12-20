@@ -166,26 +166,7 @@ fn step_selection_state(
                 mode as u8,
             )
     });
-    // An actor built while its status is dead has no alive-to-dead transition. It starts no
-    // `dead` routine and holds only the base `cor?` clip; a family without that clip has no
-    // motion layer and draws no body.
-    if !inputs.dead {
-        *seen_alive = true;
-    }
-    let built_dead = inputs.dead && !*seen_alive && inputs.owner_is_none;
-    if built_dead {
-        inputs.ships_death_routine = true;
-        *corpse_hold = None;
-    }
-    *bodiless_corpse = built_dead && {
-        let corpse = actor_state::corpse_idle(inputs).unwrap_or_default();
-        !corpse.iter().any(|id| {
-            animations
-                .iter()
-                .chain(battle_clips)
-                .any(|clip| clip.id.parameterized_match(id))
-        })
-    };
+    *bodiless_corpse = apply_built_dead(inputs, seen_alive, corpse_hold, animations, battle_clips);
     if !inputs.ships_death_routine && !inputs.dead && !*routine_corpse {
         *corpse_hold = actor_state::idle_animation_id(inputs).first().copied();
     }
@@ -221,28 +202,7 @@ fn step_selection_state(
         Some(act) => {
             act.remaining -= elapsed_frames;
             act.elapsed += elapsed_frames;
-            // A swing routine that authors several Motion stages plays each in turn, once.
-            if let Some(next) = act.chain[0].filter(|c| act.elapsed >= c.start) {
-                act.clip_id = next.clip;
-                act.chain = [act.chain[1], None];
-                match fitted_clip_rate(
-                    battle_clips,
-                    animations,
-                    next.clip,
-                    next.duration * next.speed,
-                ) {
-                    Some(rate) => {
-                        act.authored_rate = Some(rate * next.speed);
-                        act.remaining = (next.duration * 0.5).max(1.0);
-                    }
-                    None => {
-                        act.authored_rate = None;
-                        act.remaining = rest_clip_len_frames(battle_clips, next.clip)
-                            .max(rest_clip_len_frames(animations, next.clip))
-                            .max(1.0);
-                    }
-                }
-            }
+            advance_swing_chain(act, battle_clips, animations);
             // While an AnimationLock is held (StageKind::AnimationLock, ffxi-dat/src/scheduler.rs),
             // the routine's Motion stage owns the clip: keep it selected past its own length
             // instead of releasing to idle. One-shots pin their end frame in the coordinator
@@ -437,6 +397,66 @@ fn step_selection_state(
         special_clip_id,
         dead,
         collapse_id,
+    }
+}
+
+/// A swing routine that authors several Motion stages plays each in turn, once: the next stage
+/// takes the clip when the action's elapsed frames reach its start, fitted to its duration.
+fn advance_swing_chain(
+    act: &mut ActionPlayback,
+    battle_clips: &[SkeletonAnimation],
+    animations: &[SkeletonAnimation],
+) {
+    let Some(next) = act.chain[0].filter(|c| act.elapsed >= c.start) else {
+        return;
+    };
+    act.clip_id = next.clip;
+    act.chain = [act.chain[1], None];
+    match fitted_clip_rate(
+        battle_clips,
+        animations,
+        next.clip,
+        next.duration * next.speed,
+    ) {
+        Some(rate) => {
+            act.authored_rate = Some(rate * next.speed);
+            act.remaining = (next.duration * 0.5).max(1.0);
+        }
+        None => {
+            act.authored_rate = None;
+            act.remaining = rest_clip_len_frames(battle_clips, next.clip)
+                .max(rest_clip_len_frames(animations, next.clip))
+                .max(1.0);
+        }
+    }
+}
+
+/// An actor built while its status is dead has no alive-to-dead transition. It starts no `dead`
+/// routine and holds only the base `cor?` clip. Returns whether its family lacks that clip, so it
+/// has no motion layer and draws no body.
+fn apply_built_dead(
+    inputs: &mut ActorAnimInputs,
+    seen_alive: &mut bool,
+    corpse_hold: &mut Option<DatId>,
+    animations: &[SkeletonAnimation],
+    battle_clips: &[SkeletonAnimation],
+) -> bool {
+    if !inputs.dead {
+        *seen_alive = true;
+    }
+    let built_dead = inputs.dead && !*seen_alive && inputs.owner_is_none;
+    if built_dead {
+        inputs.ships_death_routine = true;
+        *corpse_hold = None;
+    }
+    built_dead && {
+        let corpse = actor_state::corpse_idle(inputs).unwrap_or_default();
+        !corpse.iter().any(|id| {
+            animations
+                .iter()
+                .chain(battle_clips)
+                .any(|clip| clip.id.parameterized_match(id))
+        })
     }
 }
 
