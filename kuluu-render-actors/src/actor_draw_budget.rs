@@ -64,6 +64,11 @@ pub const ACTOR_BOTTOM_MARGIN: f32 = 1.4;
 /// Bodies far outside the right edge are still called, so there is no right plane.
 pub const ACTOR_LEFT_MARGIN: f32 = 0.85;
 
+/// Half-diagonal, in yalms, up to which the view test treats a body as the
+/// measured player-sized sphere. A larger body (Promathia legs show while the
+/// middle sits far above the view) widens the margins by the excess.
+pub const ACTOR_BODY_RADIUS: f32 = 1.4;
+
 /// Orders the budget pass after Bevy classifies camera visibility.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ActorDrawBudgetSet;
@@ -192,7 +197,9 @@ impl ViewTest {
     fn admits(&self, min: Vec3, max: Vec3) -> bool {
         let rel = (min + max) * 0.5 - self.eye;
         let depth = rel.dot(self.forward);
-        if depth < 0.0 {
+        // A body larger than the measured ones reaches farther from its middle.
+        let reach = ((max - min).length() * 0.5 - ACTOR_BODY_RADIUS).max(0.0);
+        if depth + reach < 0.0 {
             return false;
         }
         let Some(t) = self.half_tan else {
@@ -205,7 +212,7 @@ impl ViewTest {
         let left = self.half_tan_x.is_none_or(|tx| {
             (tx * depth + rel.dot(self.right)) / (1.0 + tx * tx).sqrt() >= -ACTOR_LEFT_MARGIN
         });
-        top >= -ACTOR_TOP_MARGIN && bottom >= -ACTOR_BOTTOM_MARGIN && left
+        top >= -(ACTOR_TOP_MARGIN + reach) && bottom >= -(ACTOR_BOTTOM_MARGIN + reach) && left
     }
 }
 
@@ -634,6 +641,14 @@ mod tests {
         assert!(!at(-(bottom + 0.1)));
         let behind = Vec3::new(0.0, 0.0, 0.2);
         assert!(!test.admits(behind - Vec3::splat(0.1), behind + Vec3::splat(0.1)));
+    }
+
+    #[test]
+    fn a_giant_body_with_its_middle_above_the_view_still_draws() {
+        let test = unit_view();
+        let c = Vec3::new(0.0, 14.0, -10.0);
+        assert!(!test.admits(c - Vec3::splat(0.5), c + Vec3::splat(0.5)));
+        assert!(test.admits(c - Vec3::new(2.0, 8.0, 2.0), c + Vec3::new(2.0, 8.0, 2.0)));
     }
 
     #[test]
