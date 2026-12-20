@@ -253,6 +253,23 @@ fn viewer_presentation_for(
     }
 }
 
+/// Chooses the actor motion producer. The baseline profile composes frames through the prepared
+/// queue; the enhanced profile keeps the native chooser. `KULUU_MOTION_PRODUCER` overrides either.
+fn select_motion_producer(
+    over: Option<&str>,
+    profile: kuluu_render::hud::command_menu::CommandMenuProfile,
+) -> Result<kuluu_render::actor_pose::MotionProducer, String> {
+    use kuluu_render::actor_pose::MotionProducer;
+    use kuluu_render::hud::command_menu::CommandMenuProfile;
+    match over {
+        Some(value) => value.parse(),
+        None => Ok(match profile {
+            CommandMenuProfile::Baseline => MotionProducer::Baseline,
+            CommandMenuProfile::Enhanced => MotionProducer::Native,
+        }),
+    }
+}
+
 /// Builds and runs the native app.
 ///
 /// The DLSS project-id resource is inserted before DefaultPlugins: Bevy's
@@ -287,13 +304,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             anyhow::bail!("KULUU_GRAPHICS_PLUGINS must be enhanced or reference, not {other:?}")
         }
     };
-    // KULUU_MOTION_PRODUCER=native|baseline selects the actor motion producer (default native).
-    let motion_producer = match std::env::var("KULUU_MOTION_PRODUCER") {
-        Ok(value) => value
-            .parse::<kuluu_render::actor_pose::MotionProducer>()
-            .map_err(anyhow::Error::msg)?,
-        Err(_) => kuluu_render::actor_pose::MotionProducer::Native,
-    };
+    let motion_producer = select_motion_producer(
+        std::env::var("KULUU_MOTION_PRODUCER").ok().as_deref(),
+        menu_profile,
+    )
+    .map_err(anyhow::Error::msg)?;
     // Comparison selection: KULUU_HUD_ART=client-dat draws supported chrome from client art.
     let client_dat_art = match std::env::var("KULUU_HUD_ART").as_deref() {
         Err(_) | Ok("owned") => false,
@@ -1197,6 +1212,23 @@ mod dat_root_wiring_tests {
         let enhanced = super::viewer_presentation_for(viewer(), CommandMenuProfile::Enhanced);
         assert!(enhanced.enabled::<TargetRingPlugin>());
         assert!(enhanced.enabled::<TargetHighlightPlugin>());
+    }
+
+    #[test]
+    fn profile_selects_the_motion_producer_and_the_override_wins() {
+        use kuluu_render::actor_pose::MotionProducer::{Baseline, Native};
+        use kuluu_render::hud::command_menu::CommandMenuProfile::{Baseline as Base, Enhanced};
+        assert_eq!(super::select_motion_producer(None, Base), Ok(Baseline));
+        assert_eq!(super::select_motion_producer(None, Enhanced), Ok(Native));
+        assert_eq!(
+            super::select_motion_producer(Some("native"), Base),
+            Ok(Native)
+        );
+        assert_eq!(
+            super::select_motion_producer(Some("baseline"), Enhanced),
+            Ok(Baseline)
+        );
+        assert!(super::select_motion_producer(Some("x"), Base).is_err());
     }
 
     #[test]

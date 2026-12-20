@@ -172,7 +172,7 @@ def main():
     parser.add_argument('--sound', action='store_true', help='Enable game audio; muted by default.')
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
     parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'baseline'), help='Command menu composition; enhanced adds native Graphics/Debug access. Set KULUU_MENU_PROFILE=enhanced for play.')
-    parser.add_argument('--motion-producer', choices=['native', 'baseline'], default=os.environ.get('KULUU_MOTION_PRODUCER', 'native'), help='Actor motion producer: native clip chooser, or the baseline seven-role queue (default: KULUU_MOTION_PRODUCER or native).')
+    parser.add_argument('--motion-producer', choices=['native', 'baseline'], default=os.environ.get('KULUU_MOTION_PRODUCER'), help='Actor motion producer: native clip chooser, or the baseline seven-role queue (default: KULUU_MOTION_PRODUCER, else baseline for the baseline menu profile and native for enhanced).')
     parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Reference Minimum graphics at 15 FPS (30 with --timing); saved retains caller settings for matched graphics/timing tests.')
     parser.add_argument('--show-agreement', action='store_true', help='Show the user agreement after sign-in, as the reference does. Kuluu skips it by default.')
     parser.add_argument('--focus', action='store_true', default=os.environ.get('KULUU_LAUNCH_FOCUS') == '1', help='Let the window take keyboard focus at launch (default: KULUU_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
@@ -230,7 +230,10 @@ def main():
         parser.error('Game install not found; supply --game with your local FFXI directory.')
     env = os.environ.copy()
     env['KULUU_MENU_PROFILE'] = args.menu_profile
-    env['KULUU_MOTION_PRODUCER'] = args.motion_producer
+    if args.motion_producer:
+        env['KULUU_MOTION_PRODUCER'] = args.motion_producer
+    else:
+        env.pop('KULUU_MOTION_PRODUCER', None)
     if args.show_agreement:
         env['KULUU_SHOW_AGREEMENT'] = '1'
     else:
@@ -260,7 +263,7 @@ def main():
         print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     # Paired captures must state this: the enhanced profile adds Kuluu-only presentation, such as the target highlight pulse.
     print(f'[run-client] menu profile: {args.menu_profile}' + ('' if args.menu_profile == 'baseline' else '; not for paired trials'), flush=True)
-    print(f'[run-client] motion producer: {args.motion_producer}', flush=True)
+    print(f'[run-client] motion producer: {args.motion_producer or "profile default"}', flush=True)
     default_sockets(env)
     record_pacing(env, launch_fps)
     if args.credentials:
