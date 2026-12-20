@@ -4,6 +4,16 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family bas (model 765) (group 219): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family bas (model 766) (group 220): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -10425,9 +10435,9 @@
    "scenario": "Spell cast hit phase on the target: Bind",
    "status": "different",
    "bead": "kuluu-next-fk50.114",
-   "evidence": "docs/spell-cast-residual-survey-131d-w547-20261209.json case bind; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 3d9825f2 (built 2026-12-09 15:10) baseline menus, --fps-cap 60, camera yaw -0.9 pitch 0.3 on the target; chars Surveyref/Surveynat RDM99/WHM49, West Ronfaure 100, ephemeral local slot 2, unkillable synmob 2 yalms away, 2026-12-09; aligned bursts from scripts/cast_capture.py under build/survey-131d-w547/",
+   "evidence": "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json for the earlier state; re-trial 2026-12-20 implement-3471-w97 on main 9cf08fcb4: ref 4cb22de1 baseline, Kuluu target/debug/kuluu (main 9cf08fcb4) baseline menus --fps-cap 60, both BLM99 Bind (spell 258) via scripts/cast_capture.py aligned 20 fps bursts, chars Surveysixr/Surveysixn, West Ronfaure 100, ephemeral local slot 0, held unkillable Forest Hares 4 yalms ahead (one per client), camera behind the caster; frames build/implement-3471-w97/bind4 (cast_capture.json, offsets +0.0 to +6.5 s from cast start)",
    "reason_class": "needs-fix",
-   "reason": "Reference: pastel radial starburst around the target at +3.5 to +5.0 s. Kuluu: cyan diagonal streaks. Same as the w37 observation.",
+   "reason": "Reference: pastel radial ring burst around the target at +3.5 to +6.5 s with a gold core, thin red-pink rays. Kuluu: the ring and core now draw, but long parallel cyan diagonal streaks (same orientation for every streak, 3 to 4 yalms) overlay the target and the red-pink rays are missing.",
    "identity": "november"
   },
   {
