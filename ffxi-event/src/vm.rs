@@ -735,6 +735,10 @@ const WORK_ZONE_LEN: usize = 96;
 const WORK_ZONE_BASE: u32 = 4096;
 /// [`OP_WINDOW`] case 9: read the Casting Time pane's remaining units.
 const CASTING_TIME_READ: u8 = 0x09;
+
+/// [`OP_WINDOW`] case 5 `<p>`: parameter 0 turns on the message windows'
+/// auto-confirm flag and parameter 1 clears it.
+const AUTO_CONFIRM: u8 = 0x05;
 /// Message parameters 8..39 live in their own work range. Event bytecode
 /// fills them before a query whose rows need more than the eight packet
 /// parameters (docs/event-map-query-observations.md).
@@ -4483,6 +4487,13 @@ impl EventVm {
                                 .and_then(crate::CastingTimeReadout::remaining)
                                 .unwrap_or(0);
                             self.setworkofs(2, i32::try_from(units).unwrap_or(i32::MAX), 0);
+                        }
+                        (OP_WINDOW, AUTO_CONFIRM) => {
+                            match self.event_data.get(self.exec_pointer + 2) {
+                                Some(0) => self.cues.push(EventCue::AutoConfirm { on: true }),
+                                Some(1) => self.cues.push(EventCue::AutoConfirm { on: false }),
+                                _ => {}
+                            }
                         }
                         (OP_WINDOW, EVENT_STRING_WRITE) => {
                             let slot = usize::try_from(self.getworkofs(4, 0))
@@ -11258,6 +11269,21 @@ mod tests {
                 },
             ]
         );
+    }
+
+    /// 0xB4 case 5 parameter 0 turns auto-confirm on, parameter 1 clears it,
+    /// and other parameters change nothing (docs/event-prompt-codes-research-20261202.md).
+    #[test]
+    fn window_case_five_toggles_auto_confirm() {
+        assert_eq!(
+            cues_of(OP_WINDOW, &[0x05, 0x00], vec![]),
+            [EventCue::AutoConfirm { on: true }]
+        );
+        assert_eq!(
+            cues_of(OP_WINDOW, &[0x05, 0x01], vec![]),
+            [EventCue::AutoConfirm { on: false }]
+        );
+        assert_eq!(cues_of(OP_WINDOW, &[0x05, 0x02], vec![]), []);
     }
 
     /// 0xB4 case 0: the inline 16-byte literal at +4 fills the work string the

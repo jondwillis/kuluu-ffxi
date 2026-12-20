@@ -198,6 +198,9 @@ struct SegmentClock {
     frame: ffxi_event::DialogFrame,
     /// `None` while only a confirm ends the segment.
     ticks_left: Option<i64>,
+    /// The part of a tick that earlier updates did not take. The session
+    /// period of 33.3 ms is 1.99999998 ticks, which would otherwise count as 1.
+    tick_carry: f64,
 }
 
 pub struct DialogSession {
@@ -307,6 +310,10 @@ pub struct DialogSession {
     /// step after the last one. `None` while no frame is up, and after the
     /// event ends.
     segment_clock: Option<SegmentClock>,
+    /// The 0xB4 case 5 auto-confirm flag. While set, each update confirms the
+    /// message frame that is up, through the same gate as a player confirm.
+    /// Cleared when the event ends.
+    auto_confirm: bool,
     pub(crate) walk_pacer: crate::session::event_transport::WalkPacer,
     /// Per-zone dialog-numbering skew between the server and this install,
     /// learned from the messages themselves.
@@ -368,6 +375,7 @@ impl DialogSession {
             frame_was_up: false,
             text_input_open: false,
             segment_clock: None,
+            auto_confirm: false,
             walk_pacer: Default::default(),
             skew: std::collections::HashMap::new(),
             liveness: None,
@@ -620,6 +628,7 @@ impl DialogSession {
         let raw_cues = runner.take_cues();
         self.cancel_enable = runner.cancel_enable();
         note_local_mode(&mut self.secondary_flags, &raw_cues);
+        let raw_cues = self.take_auto_confirm(raw_cues);
         arm_motion_holds(
             &mut runner,
             &raw_cues,
@@ -794,6 +803,7 @@ impl DialogSession {
     fn arm_segment(&mut self, frame: Option<ffxi_event::DialogFrame>) {
         self.segment_clock = frame.map(|frame| SegmentClock {
             ticks_left: frame.wait().ticks().map(i64::from),
+            tick_carry: 0.0,
             frame,
         });
     }
@@ -810,6 +820,19 @@ impl DialogSession {
             return Some(Advance::Waiting);
         }
         clock.frame.has_next_segment().then(|| self.next_segment())
+    }
+
+    /// The 0xB4 case 5 key press: one confirm per update while the flag is
+    /// set and a message frame without choices is up. A timed segment without
+    /// skip ignores it, as a player confirm is. `None` when nothing advanced
+    /// and the update runs as usual.
+    fn auto_confirm_frame(&mut self) -> Option<Advance> {
+        let clock = self.segment_clock.as_ref().filter(|_| self.auto_confirm)?;
+        if !clock.frame.choices.is_empty() || !clock.frame.wait().accepts_confirm() {
+            return None;
+        }
+        let advance = self.confirm_segment().unwrap_or_else(|| self.advance(None));
+        (!matches!(advance, Advance::Waiting)).then_some(advance)
     }
 
     /// Show the segment after the current one as a new frame. The caller
@@ -836,6 +859,9 @@ impl DialogSession {
     /// One update. A timed segment loses the whole sixtieths of the frame
     /// time, at least one, and ends at zero or below.
     fn tick(&mut self, dt_secs: f32) -> Advance {
+        if let Some(advance) = self.auto_confirm_frame() {
+            return advance;
+        }
         self.sweep_pending_motion_holds();
         let clock = self.segment_clock.take();
         let advance = self.drive(|runner, strings| runner.tick(dt_secs, strings));
@@ -846,7 +872,10 @@ impl DialogSession {
             self.segment_clock = Some(clock);
             return self.check_liveness(advance);
         };
-        let elapsed = ((dt_secs * TICKS_PER_SECOND) as i64).max(1);
+        clock.tick_carry += f64::from(dt_secs) * f64::from(TICKS_PER_SECOND);
+        let whole = clock.tick_carry.floor();
+        clock.tick_carry -= whole;
+        let elapsed = (whole as i64).max(1);
         let left = ticks_left - elapsed;
         if left > 0 {
             clock.ticks_left = Some(left);
@@ -1646,6 +1675,7 @@ impl DialogSession {
         self.frame_was_up = false;
         self.text_input_open = false;
         self.segment_clock = None;
+        self.auto_confirm = false;
         self.pending_motion_holds.clear();
         self.liveness = None;
         self.registration_result = None;
@@ -1865,6 +1895,22 @@ impl DialogSession {
 }
 
 /// Keep the flags a 0x38 local-mode write sets, for the idle release gate.
+impl DialogSession {
+    /// Apply the auto-confirm cues to the flag and drop them: they have no
+    /// wire form.
+    fn take_auto_confirm(&mut self, cues: Vec<EventCue>) -> Vec<EventCue> {
+        cues.into_iter()
+            .filter(|cue| match cue {
+                EventCue::AutoConfirm { on } => {
+                    self.auto_confirm = *on;
+                    false
+                }
+                _ => true,
+            })
+            .collect()
+    }
+}
+
 fn note_local_mode(flags: &mut u32, cues: &[EventCue]) {
     for cue in cues {
         if let EventCue::LocalMode { mode } = cue {
@@ -2240,6 +2286,9 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
                 volume,
                 fade_frames,
             }
+        }
+        EventCue::AutoConfirm { .. } => {
+            unreachable!("auto-confirm cues are consumed before resolution")
         }
         EventCue::MapOpen { .. }
         | EventCue::MapMarker { .. }
@@ -5295,6 +5344,7 @@ pub(crate) mod tests {
                 session.registration_update_acked = true;
                 session.frame_was_up = true;
                 session.segment_clock = Some(SegmentClock {
+                    tick_carry: 0.0,
                     frame: ffxi_event::DialogFrame {
                         placement: None,
                         speaker_index: None,
@@ -5802,6 +5852,64 @@ pub(crate) mod tests {
             Begin::Frame(_)
         ));
         assert!(session.confirm_segment().is_none());
+    }
+
+    /// With the 0xB4 case 5 flag on, each update confirms the frame that is
+    /// up, but a timed segment without skip still ignores it, and the event's
+    /// end clears the flag.
+    #[test]
+    fn auto_confirm_confirms_each_update_through_the_gate() {
+        let (mut session, trigger) = segment_session(&[
+            b"Part A\x7f\x36\x02\x07Part B\x7f\x31\x00",
+            b"npc line\x7f\x31\x00",
+        ]);
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Frame(_)
+        ));
+        let kept = session.take_auto_confirm(vec![
+            EventCue::AutoConfirm { on: true },
+            EventCue::LocalMode { mode: 1 },
+        ]);
+        assert_eq!(kept, [EventCue::LocalMode { mode: 1 }]);
+        assert!(session.auto_confirm);
+        assert!(
+            matches!(session.tick(0.5), Advance::Waiting),
+            "the timed segment ignores the flag"
+        );
+        let Advance::Frame(dialog) = session.tick(2.0) else {
+            panic!("the timer shows the second segment");
+        };
+        assert_eq!(dialog.prompt.as_deref(), Some("Part A\nPart B"));
+        assert!(
+            matches!(session.tick(0.0), Advance::Waiting | Advance::Frame(_)),
+            "the last segment's confirm reaches the script"
+        );
+        session.take_auto_confirm(vec![EventCue::AutoConfirm { on: false }]);
+        assert!(!session.auto_confirm);
+        session.take_auto_confirm(vec![EventCue::AutoConfirm { on: true }]);
+        session.finish();
+        assert!(!session.auto_confirm, "the event end clears the flag");
+    }
+
+    /// The session period of 33.3 ms is two ticks of the sixty-per-second
+    /// clock, not one: 200 ticks end after 100 updates.
+    #[test]
+    fn the_session_period_takes_two_ticks_per_update() {
+        let (mut session, trigger) =
+            segment_session(&[b"Crystal line\x7f\x38\xc8\x00\x00", b"npc line\x7f\x31\x00"]);
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Frame(_)
+        ));
+        let period = crate::session::EVENT_TICK_PERIOD.as_secs_f32();
+        for _ in 0..100 {
+            assert!(matches!(session.tick(period), Advance::Waiting));
+        }
+        // The f32 period is 1.2e-7 short of two ticks, so the end can land
+        // one update later; a one-tick-per-update clock needs 200.
+        let more = (0..2).find(|_| matches!(session.tick(period), Advance::Frame(_)));
+        assert!(more.is_some(), "the 200 ticks must end within 102 updates");
     }
 
     /// Each update takes the whole sixtieths of its frame time, at least one.
