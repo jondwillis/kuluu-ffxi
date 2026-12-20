@@ -87,6 +87,52 @@ fn apply_slot_toggles(
 mod tests {
     use super::*;
 
+    // The equipment list drops slot identity: two identical swords are two entries of one file,
+    // claimed main then sub, and the ranged file is the third weapon.
+    #[test]
+    fn weapon_meshes_are_named_by_equipment_order() {
+        use crate::ffxi_actor_render::WeaponMeshSlots;
+        let mut slots = WeaponMeshSlots::default();
+        slots.files = vec![(10, 0..2), (500, 2..3), (500, 3..4), (900, 4..5)];
+        slots.assign([Some(500), Some(500), Some(900)]);
+        let named: Vec<_> = (0..5).map(|i| slots.slot_of(i)).collect();
+        assert_eq!(named, [None, None, Some(0), Some(1), Some(2)]);
+    }
+
+    // The consumer hides a PC's weapon part while its slot state is hidden, and the ranged gun
+    // (slot 2) is drawn again once the timed stage restores it.
+    #[test]
+    fn weapon_parts_follow_the_slot_state() {
+        let mut app = App::new();
+        app.add_systems(Update, apply_slot_toggles);
+        let mut state = [None; VISIBILITY_SLOTS];
+        state[0] = Some(true);
+        state[2] = Some(true);
+        let actor = app.world_mut().spawn(ModelSlotToggles(state)).id();
+        let part = |app: &mut App, slot: u8| {
+            app.world_mut()
+                .spawn((ActorModelSlot(slot), Visibility::Inherited, ChildOf(actor)))
+                .id()
+        };
+        let main = part(&mut app, 0);
+        let sub = part(&mut app, 1);
+        let gun = part(&mut app, 2);
+        app.update();
+        let vis = |app: &App, e| *app.world().get::<Visibility>(e).unwrap();
+        assert_eq!(vis(&app, main), Visibility::Hidden);
+        assert_eq!(vis(&app, sub), Visibility::Inherited);
+        assert_eq!(vis(&app, gun), Visibility::Hidden);
+
+        let mut restored = state;
+        restored[2] = Some(false);
+        app.world_mut()
+            .entity_mut(actor)
+            .insert(ModelSlotToggles(restored));
+        app.update();
+        assert_eq!(vis(&app, gun), Visibility::Inherited);
+        assert_eq!(vis(&app, main), Visibility::Hidden);
+    }
+
     #[test]
     fn wep_meshes_name_their_prop_slot() {
         assert_eq!(prop_slot_of_mesh_name("wep4"), Some(4));
