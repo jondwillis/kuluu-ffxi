@@ -169,7 +169,7 @@ fn outside_an_event_the_outer_pull_still_runs() {
     );
 }
 
-/// A route frame that a scene load slowed still shows one baseline frame's step: the reference
+/// A seeded route frame of any length shows one baseline frame's step: the reference
 /// eye held 68 to 73 yalms behind the zone 31 event 15 scene 640 route eye
 /// (docs/event-route-free-camera-cs15-observations-20261220.json, scene_640).
 #[test]
@@ -184,13 +184,15 @@ fn a_slow_seeded_frame_shows_the_baseline_frame_step() {
         *app.world().get::<Transform>(cam).unwrap()
     };
     let baseline = view(FRAME_SECS);
-    let slow = view(FRAME_SECS * 3.0);
-    assert!(
-        baseline.translation.distance(slow.translation) < 0.01,
-        "slow frame eye {} against {}",
-        slow.translation,
-        baseline.translation
-    );
+    for frame_secs in [FRAME_SECS * 0.5, FRAME_SECS * 3.0] {
+        let other = view(frame_secs);
+        assert!(
+            baseline.translation.distance(other.translation) < 0.01,
+            "{frame_secs} s frame eye {} against {}",
+            other.translation,
+            baseline.translation
+        );
+    }
     let behind = baseline.translation.distance(seed.eye);
     assert!(
         (60.0..80.0).contains(&behind),

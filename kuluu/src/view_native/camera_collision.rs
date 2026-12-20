@@ -725,9 +725,9 @@ pub fn resolve_camera(
         // A seeded frame starts again from the route, so its view is one frame's step. Reference
         // observation (docs/event-route-free-camera-cs15-observations-20261220.json, scene_640): the
         // reference eye holds 68 to 73 yalms behind the route eye, the two-tick step of a baseline
-        // 30 FPS frame. A frame that a scene load slowed is capped at those ticks, so the view does
-        // not jump toward the player.
-        dt = dt.min(REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC);
+        // 30 FPS frame. Every seeded frame runs exactly those ticks: a frame that a scene load
+        // slowed would pull the view toward the player, and a short frame would leave it on the route.
+        dt = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
     }
     let outer_pull = !cutscene.holds_player();
 
