@@ -28,6 +28,10 @@ use kuluu_render_core::frame_clock::ROUTINE_FPS;
 /// The channel value that leaves an actor's colour unchanged.
 const NEUTRAL_CHANNEL: f32 = 128.0;
 
+/// The colour an actor has before any stage ran. Its alpha is 255, above the 128 the draw
+/// clamps at, so a fade to 0 stays opaque until its value falls below 128: the first half.
+const INITIAL_COLOUR: [f32; 4] = [NEUTRAL_CHANNEL, NEUTRAL_CHANNEL, NEUTRAL_CHANNEL, 255.0];
+
 /// Orders the colour systems: stage consumption, then the colour update.
 /// The actor fade composition runs after this set in the same frame.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
@@ -110,7 +114,7 @@ pub fn dispatch_routine_colour_stages(
             .get(&owner)
             .copied()
             .or_else(|| current.get(owner).ok().copied())
-            .map_or([NEUTRAL_CHANNEL; 4], |task| task.current());
+            .map_or(INITIAL_COLOUR, |task| task.current());
         let dead = is_dead(table.as_deref(), world, root, &latched);
         started.insert(
             owner,
@@ -168,5 +172,21 @@ pub fn clear_revived_routine_colour(
         if task.set_while_dead && !is_dead(table.as_deref(), world, root, &latched) {
             commands.entity(wire).remove::<RoutineActorColour>();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fade_to_zero_from_the_initial_colour_stays_opaque_for_its_first_half() {
+        let mut task = RoutineActorColour::starting(INITIAL_COLOUR, [128, 128, 128, 0], 100, true);
+        task.elapsed_frames = 49.0;
+        assert_eq!(task.alpha(), 1.0);
+        task.elapsed_frames = 75.0;
+        assert!((task.alpha() - 0.5).abs() < 0.01, "{}", task.alpha());
+        task.elapsed_frames = 100.0;
+        assert!(task.hides_body());
     }
 }

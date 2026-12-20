@@ -1,0 +1,31 @@
+{
+ "beads": ["kuluu-next-w7r7.90", "kuluu-next-w7r7.91"],
+ "actor": "implement-e757-w45",
+ "recorded": "2026-12-20",
+ "label": "synthetic provider via synmob (local slot 2 lazy, zone 270 Cirdas Caverns, not LSB-produced behaviour); paired: one kill seen by both clients",
+ "identity": "Kuluu build target/debug/kuluu from branch implement-e757-w45 (implement-e757-w41 plus the routine colour initial alpha 255); reference build/reference-november pin 4cb22de1 game 30261102_0 baseline --timing --focus, control port 54450, character Surveyfivr; Kuluu character Surveyfivn, key-drive 54460; MacBookPro; host load about 30 on 10 CPUs",
+ "method": "scripts/synmob_death_batch.py --batch 1 --window 25..30 per model on the Kuluu side (kill_mono = host clock of the setHP 0 line, routine_alpha every 0.5 s). Reference: scripts/capture_windows.py at about 6 fps, same host clock; mean absolute grey difference inside a crop around the mob against the mean of frames 27-29.5 s after the kill (build/implement-e757-w45/diff.py, git-ignored). The reference character logs in to zone 270 directly; a !pos zone change to 270 made the reference time out (FFXI-4001) in two attempts.",
+ "model_ids": {
+  "17318268 Poroggo_Seducteur": 2238,
+  "17318333 Brae_Opo-Opo": 416,
+  "17318286 Crapaudy": 2239,
+  "how": "Kuluu key-drive entities query after !spawnmob <actor id> and a !exec setPos beside the player in Abyssea La Theine (132) on the local server. The model indices were also in docs/monster-animation-resource-inventory-20261127.json as members of the skeleton group lists."
+ },
+ "fade_shape": {
+  "change": "RoutineActorColour starts from alpha 255 when the actor has no earlier colour task (INITIAL_COLOUR in kuluu-render-actors routine_colour.rs). The drawn alpha stays clamped at 128 (opaque), so a fade to 0 is opaque for its first half.",
+  "2804": "Kuluu opaque to 1.07 s, 0.41 at 1.58, 0 at 2.09. Reference (w41 dense run): opaque to 1.22, fades 1.4-1.9, gone 2.1. Before the change Kuluu read 0.87 at 0.55 s and 0.53 at 1.05 s.",
+  "2092": "Kuluu opaque to 7.14 s, 0.91 at 7.64, 0.41 at 8.14, 0 at 8.65. Reference this run: opaque to about 7.0, fades 7.2-8.8, gone 8.8 (w41: opaque to 7.4, gone 8.9). Before the change Kuluu faded 6.3-8.6."
+ },
+ "abyssea_rows": {
+  "2238 green_poroggo": "Reference fade 16.0-17.3, gone 17.3 (plate to 18.6). Kuluu run 1 gone 17.8 s, run 2 17.7 s.",
+  "416 opo_opo": "Reference fade 16.1-17.1, gone 17.1. Kuluu gone 17.2 s.",
+  "2239 toad": "Reference gone 17.1-17.4 in two runs (fade from 16.0). Kuluu gone 18.2 s in run 1 and 16.8 s in run 2: Kuluu frame time under load of 30 spreads the corpse timer by about plus or minus 0.7 s; the reference spread was 0.3 s.",
+  "server": "Every kill ended with 0x00E DISAPPEAR 18.4-20.2 s, as in w41."
+ },
+ "orb_298": {
+  "reference": "A glass sphere with a bright floor glow, drawn at constant brightness from the kill to 18.7 s with no fade (crop difference 37.6 to 38.3 until 18.77 s, then 0.1). It ends with the plate at the server DISAPPEAR.",
+  "kuluu": "The live 298 mob has no entry in the model_draws actors list and no visible body in a Kuluu screenshot beside its nameplate before and after the kill. The 17.25 s removal in the death trace is the despawn phase of an actor that draws nothing. So the difference is a missing orb, not a removal time.",
+  "next": "Find why model 298 submits no mesh (DAT mesh or effect-only model), then give it the reference fade rule: no corpse fade, ends at DISAPPEAR."
+ },
+ "artifacts": "artifacts/implement-e757-w45"
+}
