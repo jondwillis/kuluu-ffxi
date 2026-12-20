@@ -2136,6 +2136,10 @@ pub struct FfxiRenderActor {
     /// actor reads dead ([`step_selection_state`]).
     deferred_action_slot: Option<usize>,
 
+    /// Whether the `dead` routine reaches a SpellEffect stage in each displayed mode, filled when
+    /// first asked ([`crate::routine_timeline::routine_plays_spell_effect`]).
+    dead_effect_by_mode: [Option<bool>; 4],
+
     /// Whether the `dead` routine reaches a Motion stage in each displayed mode, filled when
     /// first asked ([`crate::routine_timeline::routine_plays_motion`]).
     dead_motion_by_mode: [Option<bool>; 4],
@@ -3825,6 +3829,7 @@ pub fn make_render_actor(
         death_deferred: false,
         deferred_action_slot: None,
         dead_motion_by_mode: [None; 4],
+        dead_effect_by_mode: [None; 4],
         engage: EngageMachine::NotEngaged,
         knockback: None,
         action: None,
@@ -13999,6 +14004,33 @@ mod pose_resolution_tests {
                     .is_some_and(|c| c.parameterized_match(&mode_corpse)),
                 "frame {frame}: the corpse holds 1cr?, got {:?}",
                 actor.last_clip.map(|c| c.as_str())
+            );
+        }
+    }
+
+    // Cats model 28 plays its death clips from a spell-effect DAT, so its `dead` routine has no
+    // Motion stage. The battle idle must not come back after those clips (kuluu-next-w7r7.111).
+    #[test]
+    fn a_spell_effect_death_routine_does_not_hold_the_battle_idle() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(28)).expect("model 28");
+        let battle = DatId::from_str("btl?");
+
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.inputs = inputs_for_pose(PoseState::Idle, true);
+        for _ in 0..10 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        actor.inputs = inputs_for_pose(PoseState::Dead, false);
+        for frame in 0..600 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            assert!(
+                !actor
+                    .last_clip
+                    .is_some_and(|c| c.parameterized_match(&battle)),
+                "frame {frame}: the cat replays btl?"
             );
         }
     }
