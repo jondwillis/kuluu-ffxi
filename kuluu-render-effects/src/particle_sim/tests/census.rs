@@ -238,3 +238,43 @@ fn census_element_scale_includes_model_fit_and_reports_parent_scale() {
     assert!((e.parent_scale - Vec3::splat(3.0)).length() < 1e-5);
     assert_eq!(e.factor, factor);
 }
+
+/// A screen billboard keeps the DAT-frame template axes in the view basis at every camera pitch,
+/// like the reference draw-log matrices: view x right, y down, z toward the viewer.
+#[test]
+fn census_axes_of_a_screen_billboard_follow_the_camera() {
+    let mut g = live(def(400.0, 4.0, 1), 1.0e9);
+    g.vel_basis = Vec3::new(1.0, -1.0, -1.0);
+    for _ in 0..10 {
+        advance(&mut g, 1.0);
+    }
+    let mut sim = ParticleSimulator {
+        generators: vec![g],
+        ..Default::default()
+    };
+    let element = |sim: &ParticleSimulator| sim.generator_census(None)[0].elements[0].clone();
+    assert_eq!(element(&sim).view_axes, None);
+
+    for pitch in [0.0f32, -0.31] {
+        let cam_rot = Quat::from_euler(EulerRot::YXZ, 0.7, pitch, 0.0);
+        sim.camera_pos = Some(Vec3::new(5.0, 2.0, 9.0));
+        sim.camera_rot = Some(cam_rot);
+        let e = element(&sim);
+        let view = e.view_axes.expect("a camera is set");
+        let expected = [
+            Vec3::new(e.scale.x, 0.0, 0.0),
+            Vec3::new(0.0, -e.scale.y, 0.0),
+            Vec3::new(0.0, 0.0, -e.scale.z),
+        ];
+        for (got, want) in view.iter().zip(expected) {
+            assert!(got.distance(want) < 1e-4, "pitch {pitch}: {got} vs {want}");
+        }
+        for ((world, view), want) in e.world_axes.iter().zip(view).zip(expected) {
+            let bevy = cam_rot * view;
+            assert!(
+                world.distance(Vec3::new(bevy.x, -bevy.y, -bevy.z)) < 1e-4,
+                "pitch {pitch}: {world} for {want}"
+            );
+        }
+    }
+}
