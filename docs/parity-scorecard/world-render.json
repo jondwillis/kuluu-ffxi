@@ -3809,11 +3809,11 @@
   {
    "family": "world-render",
    "bead": "kuluu-next-fk50.114",
-   "evidence": "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu target/debug/kuluu repo e51bc8c0 saved profile; local slot 1; Surveythrr/Surveythrn, West Ronfaure held Funguar 4 yalms ahead, 2026-12-05 survey-131d-w37",
+   "evidence": "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json for the earlier state; re-trial 2026-12-20 implement-3471-w97 on main 9cf08fcb4: ref 4cb22de1 baseline, Kuluu target/debug/kuluu (main 9cf08fcb4) baseline menus --fps-cap 60, both BLM99 Bind (spell 258) via scripts/cast_capture.py aligned 20 fps bursts, chars Surveysixr/Surveysixn, West Ronfaure 100, ephemeral local slot 0, held unkillable Forest Hares 4 yalms ahead (one per client), camera behind the caster; frames build/implement-3471-w97/bind4 (cast_capture.json, offsets +0.0 to +6.5 s from cast start)",
    "identity": "november",
    "scenario": "Bind cast on a held mob: pillar colour and target burst shape",
    "status": "different",
-   "reason": "Reference: yellow-green pillar with ground disc, then purple-blue radial burst. Kuluu: gold pillar, then long blue diagonal streaks.",
+   "reason": "Pillar and ground disc now match: both draw a yellow-green translucent cylinder over a pale ground disc, +3.0 to +4.0 s (the 2026-12-05 gold pillar is fixed). Target burst still differs: the reference draws a ring of short lilac and cyan radial ticks with a gold core and a few thin red-pink horizontal rays, about 1.5 yalms radius, +3.5 to +6.5 s. Kuluu draws the same ring and gold core, but adds several long (3 to 4 yalms) parallel cyan diagonal streaks across the target and lacks the red-pink rays.",
    "reason_class": "needs-fix"
   },
   {
@@ -16258,16 +16258,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both draw the same red and green banners hung from a pole frame at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bas (model 765) (group 219): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
    "reason_class": null
   }
  ]
