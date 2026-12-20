@@ -90,6 +90,8 @@ pub enum BattleCause {
     PartyCrossing,
     /// Another party member engaged a mob inside the radius.
     PartyEngage,
+    /// A mob returned to the entity list already party-claimed, after the server had dropped it.
+    PartyReturn,
 }
 
 /// Seconds Kuluu holds a battle start for one cause.
@@ -101,8 +103,14 @@ fn on_lag(cause: BattleCause) -> f32 {
         // command's round trip plus the fade and gap (kuluu-next-ch1f).
         BattleCause::PartyCrossing => 0.0,
         BattleCause::PartyEngage => PARTY_ENGAGE_LAG_SECS,
+        BattleCause::PartyReturn => PARTY_RETURN_LAG_SECS,
     }
 }
+
+/// Seconds Kuluu holds a battle start when a claimed mob returns to the entity list. The
+/// reference waits for the mob model to be built again: it switches 1.8-2.0 s after the
+/// observer's move, against 1.34-1.37 s for a mob that never left (kuluu-next-ch1f).
+pub const PARTY_RETURN_LAG_SECS: f32 = 0.45;
 
 /// Seconds Kuluu holds a battle start when another party member engages. The reference opens
 /// the party battle track about 4.7 s after that member's engage (kuluu-next-f6s0.19.20); the
@@ -219,6 +227,15 @@ mod tests {
         let mut s = BattleSettle::default();
         assert!(!s.step(None, 0.0));
         assert!(s.step(Some(BattleCause::PartyCrossing), 0.5));
+    }
+
+    #[test]
+    fn a_claimed_mob_returning_to_view_waits_for_its_model() {
+        let mut s = BattleSettle::default();
+        let back = Some(BattleCause::PartyReturn);
+        assert!(!s.step(back, 0.0));
+        assert!(!s.step(back, PARTY_RETURN_LAG_SECS - 0.05));
+        assert!(s.step(back, PARTY_RETURN_LAG_SECS));
     }
 
     #[test]

@@ -97,7 +97,7 @@
    "bead": "kuluu-next-zm81.11",
    "evidence": "artifacts/parity-survey-e366/g5/notes.md; artifacts/parity-survey-e366/g5/r1/client.log (snd2.py) and artifacts/parity-survey-e366/g5/n1/client.log (nlog.py), marks-ref.txt/marks-nat.txt; ref pin 4cb22de+null-audio log patch, game 30261102_0, baseline; Kuluu fb8477ec sha256 ef934db5133b5609; artifacts/zm81.8-c7a1/t1/client.log and identity.json (Kuluu 9693884403729e2e)",
    "identity": "november-instrumented-audio",
-   "reason": "Re-trial 2026-12-20 (implement-e757-w91, build kuluu-d24691e19): order matches (idle, defeat line, music request, sheathe sound, zone music). Kuluu is late: from the killing 0x028 the sheathe sound plays at +2.31/+2.35 s (ref +1.87/+1.92), the zone track starts +3.16/+3.18 (ref open +2.55/+2.64); ratios 0.82. Kuluu releases the battle status at the end of the last killing-blow routine (+1.70/+1.75); the reference request implies about +1.3 s, near the first routine end in K2 (+1.26). Timelines in the Bead notes.",
+   "reason": "Re-trial 2026-12-20 (implement-e757-w97, build 37916cc08 gate unchanged, two solo kills): from the killing 0x028 Kuluu applies the battle end at +1.06 s, sheathe se006084 at 1.68-1.69 s, zone music start at 2.50-2.51 s, against the reference sheathe 1.87/1.92 and music 2.55/2.64 (ratios 0.88-0.90 and 0.95-0.99); order identical. The earlier 0.5 s lateness (w91) came from a second routine naming the player (a mob swing overlapping the kill); with one routine the whole-routine hold already matches. Row stays different: sheathe sits at the 0.9 edge, request about 0.25 s earlier than the inferred reference 1.3 s. Re-trial 2026-12-20 (implement-e757-w91, build kuluu-d24691e19): order matches (idle, defeat line, music request, sheathe sound, zone music). Kuluu is late: from the killing 0x028 the sheathe sound plays at +2.31/+2.35 s (ref +1.87/+1.92), the zone track starts +3.16/+3.18 (ref open +2.55/+2.64); ratios 0.82. Kuluu releases the battle status at the end of the last killing-blow routine (+1.70/+1.75); the reference request implies about +1.3 s, near the first routine end in K2 (+1.26). Timelines in the Bead notes.",
    "reason_class": "needs-fix"
   },
   {
@@ -363,11 +363,10 @@
   {
    "family": "audio",
    "scenario": "Party battle music switch latency after the observer crosses 45 yd",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ch1f",
-   "evidence": "docs/party-music-chat-filters-paired-observations-20261204-survey-0a90-w17.json | local lock server slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref xi-ref-audio pin 4cb22de1 baseline game 30261102_0 --silent-audio FFXI_SOUND_LOG=1, Kuluu target/debug/kuluu --sound master 0.0 audio::bgm transitions, survey-0a90-w17 2026-12-04",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-20 (implement-e757-w91): anchored on the applied 0x05b position packet, 3 repeats each way at 47 yd, ref and Kuluu match: out ref 1.33-1.36 s vs Kuluu 1.47-1.51 s, in ref 1.34-1.37 s vs Kuluu 1.34-1.36 s. Still different when the observer goes beyond about 50 yd: the mob entity drops, and on return Kuluu treats the already claimed mob as a new party engage (3.35 s hold): 4.8 s from the packet, ref 1.8-2.0 s. Fix: classify a claimed mob that arrives already claimed as PartyCrossing (audio.rs derive_bgm_playback_state). Timelines in the Bead notes.",
+   "evidence": "docs/party-music-chat-filters-paired-observations-20261204-survey-0a90-w17.json | local lock server slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref xi-ref-audio pin 4cb22de1 baseline game 30261102_0 --silent-audio FFXI_SOUND_LOG=1, Kuluu target/debug/kuluu --sound master 0.0 audio::bgm transitions, survey-0a90-w17 2026-12-04 | artifacts/implement-e757-w97/ch-summary.txt",
+   "reason": "Re-trial 2026-12-20 (implement-e757-w97, build after e4a106090, local slot 2, West Ronfaure, ref mate engages held Synmob, Kuluu observer !pos'd 57 yd out and back x3): from the applied 0x05b packet to the new track start, in after the mob entity dropped: Kuluu 1.85/1.90/1.93 s vs reference 1.98/1.81/1.79 s (ratio 0.96); out at 57 yd 1.45/1.48/1.49 s vs reference 1.32-1.34 s (ratio 0.90); 47 yd rows matched earlier (w91). Fix: a claimed mob that arrives with no unclaimed sighting is PartyReturn (0.45 s model wait), not PartyEngage (3.35 s). Earlier reason: ",
    "identity": "november-instrumented-audio"
   },
   {

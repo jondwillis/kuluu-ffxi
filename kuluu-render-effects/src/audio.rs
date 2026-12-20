@@ -13,6 +13,7 @@ use kuluu_snapshot::ViewerEvent;
 mod bgm_switch;
 mod fade;
 pub mod footstep;
+mod party_cause;
 pub mod se_mixer;
 mod slot_ramp;
 pub mod start_gate;
@@ -416,6 +417,7 @@ pub fn derive_bgm_playback_state(
     mut settle: Local<BattleSettle>,
     mut last_zone: Local<u64>,
     mut prev_claimed: Local<Vec<u32>>,
+    mut prev_unclaimed: Local<Vec<u32>>,
     mut state: ResMut<BgmPlaybackState>,
     mut last_engage_log: Local<Option<(bool, u32, u8, bool, bool, bool)>>,
     battle_status: Option<Res<kuluu_render_actors::self_battle_status::SelfBattleStatus>>,
@@ -437,11 +439,13 @@ pub fn derive_bgm_playback_state(
     );
     let (claimed, claimed_near) = party_claims(snap);
     let party_claim_near = !claimed_near.is_empty();
-    let party_cause = if claimed_near.iter().any(|id| !prev_claimed.contains(id)) {
-        BattleCause::PartyEngage
-    } else {
-        BattleCause::PartyCrossing
-    };
+    let party_cause = party_cause::cause_for(&claimed_near, &prev_claimed, &prev_unclaimed);
+    *prev_unclaimed = snap
+        .entities
+        .iter()
+        .map(|e| e.id)
+        .filter(|id| !claimed.contains(id))
+        .collect();
     *prev_claimed = claimed;
     if *last_zone != snap.zone_generation {
         *last_zone = snap.zone_generation;
