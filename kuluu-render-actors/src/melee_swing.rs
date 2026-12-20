@@ -59,11 +59,9 @@ pub fn moving_swing_routine(
 /// sounds over another swing's animation, so the standing draw is keyed to `seed` — the swing's position in the
 /// event log, which each consumer derives identically from its own drain cursor.
 ///
-/// Standing swings vary across the limb's authored variants: research/xim Actor.kt onAttackMainHand takes
-/// `getMainAttackIds(...)?.randomOrNull() ?: DatId("ati0")`, so a round may draw any authored `ati?` while kuluu
-/// has always drawn `ati0`. Whether retail randomises is unread — [I] sticks to xim, not the DLL. Only variants
-/// this model actually carries are candidates (`carried`), preserving what a model with no off-hand routines got:
-/// the limb routine, then `ati0`, rather than nothing.
+/// Standing swings draw across the limb's carried variants and depend on the actor's previous swing of any limb
+/// (`last_swing`), as the reference's pick does. Only variants this model carries are candidates (`carried`), so a
+/// model with no off-hand routines still gets the limb routine, then `ati0`, rather than nothing.
 pub fn swing_routine_for(
     animation: ffxi_proto::melee::AttackAnimation,
     travel: actor_state::Direction,
@@ -105,12 +103,13 @@ fn standing_swing_routine(
     if variants.len() == 1 {
         return Some(first);
     }
-    // The reference draws over one fewer routine once the actor has swung, then steps past the previous swing:
-    // two routines alternate strictly and three never repeat.
-    let span = variants.len() - usize::from(last_swing.is_some());
+    // An actor with no previous swing draws over all but the last variant, so its first swing of two variants is
+    // always the first. A draw that lands on the previous swing takes the next variant, or the first past the end
+    // (docs/melee-swing-selection-rule-implement-ad37-w28-20261216.json).
+    let span = variants.len() - usize::from(last_swing.is_none());
     let idx = (swing_draw(seed) % span as u64) as usize;
     if Some(variants[idx]) == last_swing {
-        return Some(variants[(idx + 1) % variants.len()]);
+        return Some(variants.get(idx + 1).copied().unwrap_or(first));
     }
     Some(variants[idx])
 }
@@ -492,6 +491,36 @@ mod tests {
             }
             assert_eq!(seen.len(), carried.len(), "{carried:?} drew {seen:?}");
         }
+    }
+
+    /// The reference pick (docs/melee-swing-selection-rule-implement-ad37-w28-20261216.json): with no previous
+    /// swing the last variant is never drawn, so of two variants the first always opens; a previous swing of
+    /// another limb leaves every variant drawable; after `ati0` of three, `ati1` and `ati2` both follow.
+    #[test]
+    fn the_previous_swing_shapes_the_draw_as_the_reference_does() {
+        use ffxi_actor::actor_state::Direction;
+        use ffxi_proto::melee::AttackAnimation;
+
+        let picks = |carried: &[[u8; 4]], last: Option<[u8; 4]>| {
+            let has = holds(carried);
+            let animation = if carried[0][0] == b'b' {
+                AttackAnimation::LeftAttack
+            } else {
+                AttackAnimation::RightAttack
+            };
+            (0..64)
+                .map(|seed| swing_routine_for(animation, Direction::None, seed, last, &has))
+                .collect::<std::collections::BTreeSet<_>>()
+        };
+        let two = [*b"bti0", *b"bti1"];
+        let three = [*b"ati0", *b"ati1", *b"ati2"];
+        assert_eq!(picks(&two, None), [*b"bti0"].into());
+        assert_eq!(picks(&three, None), [*b"ati0", *b"ati1"].into());
+        assert_eq!(picks(&two, Some(*b"ati0")), two.into());
+        assert_eq!(picks(&two, Some(*b"bti0")), [*b"bti1"].into());
+        assert_eq!(picks(&two, Some(*b"bti1")), [*b"bti0"].into());
+        assert_eq!(picks(&three, Some(*b"ati0")), [*b"ati1", *b"ati2"].into());
+        assert_eq!(picks(&three, Some(*b"ati2")), [*b"ati0", *b"ati1"].into());
     }
 
     /// Per-actor last swing, and one pick per melee start shared by both consumers.
