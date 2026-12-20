@@ -18,8 +18,8 @@ use ffxi_dat::{ChunkKind, DatRoot};
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_gfx::ffxi_zone_material::{zone_fog_flag, FfxiZoneMaterial, SkyCanopyChain};
 use kuluu_render_gfx::weather_transition::{WeatherTransition, WeatherTransitionSet};
-// research/xim ParticleUpdaters.kt: TextureCoordinateUpdater velocities are per rendered frame.
-use crate::scheduler_runtime::RETAIL_FPS;
+// The reference adds the UV velocity once per 1/60 s of frame time (docs/cloud-uv-scroll-time-base-research-20261203.md).
+use crate::scheduler_runtime::ROUTINE_FPS;
 use kuluu_render_gfx::zone_texture::{
     decoded_canopy_texture_to_image, decoded_sky_texture_to_image, TextureQuality,
 };
@@ -105,7 +105,37 @@ struct CloudLayer {
     tfactor_alpha: f32,
     // research/xim TextureCoordinateUpdater: per-frame UV-translate wind velocity.
     uv_scroll: Vec2,
+    /// The generator's 0x09 yaw and 0x0B yaw spin (radians per 60 Hz frame).
+    yaw: CanopyYaw,
+    /// `Time::elapsed_secs` when the layer spawned; the spin phase starts there.
+    spawned_at: f32,
     tracks: CloudColorTracks,
+}
+
+/// A canopy generator's rotation about the vertical axis: the DAT start yaw and its
+/// per-frame spin. The reference spins `cld1` and starts `cld2` at a fixed yaw.
+#[derive(Clone, Copy, Default)]
+struct CanopyYaw {
+    start: f32,
+    per_frame: f32,
+}
+
+impl CanopyYaw {
+    fn from_stages(stages: &ParticleGeneratorDef) -> Self {
+        Self {
+            start: stages.init_rotation[1],
+            per_frame: stages.spin().map_or(0.0, |spin| spin[1]),
+        }
+    }
+
+    /// The yaw `secs` after the layer spawned.
+    fn at(self, secs: f32) -> f32 {
+        self.start + self.per_frame * secs * ROUTINE_FPS
+    }
+
+    fn rotation(self, secs: f32) -> Quat {
+        ffxi_to_bevy_basis() * Quat::from_rotation_y(self.at(secs))
+    }
 }
 
 // Mesh + material handles + placement extracted for one weat/<type>/ cloud or sun
@@ -118,6 +148,7 @@ struct CloudLayerBuild {
     placement: CloudPlacement,
     tfactor_alpha: f32,
     uv_scroll: Vec2,
+    yaw: CanopyYaw,
     tracks: CloudColorTracks,
 }
 
@@ -353,6 +384,7 @@ fn build_cloud_layers(
             placement,
             tfactor_alpha: stages.init_color[3],
             uv_scroll: Vec2::from_array(def.uv_scroll),
+            yaw: CanopyYaw::from_stages(&stages),
             tracks: resolve_color_tracks(parent, &def, stages.init_color),
         });
     }
@@ -465,6 +497,7 @@ fn read_zone_dat(root: &DatRoot, file_id: u32) -> Option<Vec<u8>> {
 
 #[allow(clippy::too_many_arguments)]
 fn rebuild_zone_clouds(
+    time: Res<Time>,
     scene_state: Res<kuluu_render_core::snapshot::SceneState>,
     transition: Res<WeatherTransition>,
     mut state: ResMut<ZoneCloudState>,
@@ -539,7 +572,8 @@ fn rebuild_zone_clouds(
                         &mut images,
                         &mut materials,
                     );
-                    let entities = spawn_cloud_layers(&mut commands, set, layers);
+                    let entities =
+                        spawn_cloud_layers(&mut commands, set, layers, time.elapsed_secs());
                     info!(
                         file_id,
                         type_ = id_str(weather),
@@ -575,6 +609,7 @@ fn spawn_cloud_layers(
     commands: &mut Commands,
     set: WeatherTypeId,
     layers: Vec<CloudLayerBuild>,
+    now_secs: f32,
 ) -> Vec<Entity> {
     layers
         .into_iter()
@@ -589,11 +624,13 @@ fn spawn_cloud_layers(
                         placement: layer.placement,
                         tfactor_alpha: layer.tfactor_alpha,
                         uv_scroll: layer.uv_scroll,
+                        yaw: layer.yaw,
+                        spawned_at: now_secs,
                         tracks: layer.tracks,
                     },
                     Mesh3d(layer.mesh),
                     MeshMaterial3d(layer.material),
-                    Transform::from_rotation(ffxi_to_bevy_basis()).with_scale(scale),
+                    Transform::from_rotation(layer.yaw.rotation(0.0)).with_scale(scale),
                     Visibility::Inherited,
                     bevy::light::NotShadowCaster,
                     bevy::light::NotShadowReceiver,
@@ -638,12 +675,13 @@ fn drive_zone_clouds(
     let basis = ffxi_to_bevy_basis();
     let day_fraction =
         kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_secs_now());
-    let frames = time.elapsed_secs() * RETAIL_FPS;
+    let now = time.elapsed_secs();
+    let frames = now * ROUTINE_FPS;
     let weights = state.set_weights(&transition);
 
     for (mut xf, layer, mat) in &mut clouds {
         let (scale, base_position) = layer.placement.at(day_fraction);
-        xf.rotation = basis;
+        xf.rotation = layer.yaw.rotation(now - layer.spawned_at);
         xf.scale = scale;
         xf.translation = cam_pos + basis * base_position;
 
@@ -1241,6 +1279,8 @@ mod tests {
             },
             tfactor_alpha: TFACTOR_ALPHA,
             uv_scroll: Vec2::ZERO,
+            yaw: CanopyYaw::default(),
+            spawned_at: 0.0,
             tracks: CloudColorTracks::default(),
         };
         let tint = cloud_tint(&layer, 0.5, weights[&clod]);
@@ -1264,5 +1304,27 @@ mod tests {
         let weights = state.set_weights(&transition(fine, suny, 10.0));
         assert_eq!(weights.len(), 1);
         assert!((weights[&clod] - 1.0).abs() < 1e-6);
+    }
+
+    // Selbina (248) `fine`: cld1 spins 0.00017453 rad per 60 Hz frame from yaw 0, and
+    // cld2 starts at yaw -0.698 with no spin (docs/sky-canopy-tfactor-drawlog-implement-e757-w8-20261219.json).
+    #[test]
+    fn canopy_yaw_starts_at_the_dat_yaw_and_spins_per_60hz_frame() {
+        let cld1 = CanopyYaw {
+            start: 0.0,
+            per_frame: 0.000_174_53,
+        };
+        let cld2 = CanopyYaw {
+            start: -0.698,
+            per_frame: 0.0,
+        };
+        assert_eq!(cld1.at(0.0), 0.0);
+        assert!((cld1.at(1.0) - 0.010_472).abs() < 1e-5);
+        assert!((cld1.at(10.0) - 0.1047).abs() < 1e-4);
+        assert_eq!(cld2.at(0.0), -0.698);
+        assert_eq!(cld2.at(10.0), -0.698);
+        let turned = cld2.rotation(0.0) * Vec3::X;
+        let expected = ffxi_to_bevy_basis() * Quat::from_rotation_y(-0.698) * Vec3::X;
+        assert!(turned.abs_diff_eq(expected, 1e-6));
     }
 }
