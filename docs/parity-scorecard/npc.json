@@ -4230,11 +4230,10 @@
   {
    "family": "npc",
    "scenario": "Event overlap warning line colour and chat mode: reference mode 191 in white like event lines; Kuluu draws it grey-blue (theme FAINT) and reports chat_log mode null",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.104",
    "evidence": "docs/event-overlap-live-observations-20261220.json warning_presentation",
-   "reason_class": "needs-fix",
-   "reason": "Sampled warning text: reference (255,255,255), Kuluu (112,122,148). Text, count and placement match. Fix in kuluu-next-f6s0.18.104.",
+   "reason": "Kuluu check by implement-3471-w59 2026-12-20 (dc386bf7a, local slot, injected 0x034 for Home Point #1, Bastok Markets zone 235 event 8700, while its dialogue was parked): key-drive chat_log mode 191, text 'Another event was called while current event was running.', text pixels (255,255,255); the reference prints the same line in mode 191 white (docs/event-overlap-live-observations-20261220.json).",
    "identity": "november"
   }
  ]

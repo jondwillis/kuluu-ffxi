@@ -8966,19 +8966,33 @@ pub(crate) mod tests {
         let mut ended = None;
         let mut advance = session.tick(0.5);
         for _ in 0..400 {
-            transforms.extend(session.take_cues().into_iter().filter_map(|cue| match cue {
-                ResolvedCue::Scene(crate::state::CutsceneCue::ActorTransform {
-                    actor:
-                        crate::state::CutsceneActor::Entity {
-                            server_id: 17097391,
-                        },
-                    x,
-                    y,
-                    z,
-                    ..
-                }) => Some((x, y, z)),
-                _ => None,
-            }));
+            // Stand in for the renderer: every started motion finishes at once.
+            for cue in session.take_cues() {
+                let ResolvedCue::Scene(cue) = cue else {
+                    continue;
+                };
+                match cue {
+                    crate::state::CutsceneCue::Scheduler { actor, tag, .. } => {
+                        session.motion_done(actor, tag);
+                    }
+                    crate::state::CutsceneCue::ExtScheduler { actor, key, .. }
+                    | crate::state::CutsceneCue::ZoneScheduler { actor, key, .. }
+                    | crate::state::CutsceneCue::ActorMotion { actor, key, .. } => {
+                        session.motion_done(actor, key);
+                    }
+                    crate::state::CutsceneCue::ActorTransform {
+                        actor:
+                            crate::state::CutsceneActor::Entity {
+                                server_id: 17097391,
+                            },
+                        x,
+                        y,
+                        z,
+                        ..
+                    } => transforms.push((x, y, z)),
+                    _ => {}
+                }
+            }
             match advance {
                 Advance::Frame(frame) => {
                     let prompt = frame.prompt.clone().unwrap_or_default();
