@@ -17,6 +17,10 @@ use ffxi_dat::sep::Sep;
 
 pub mod routine_tree;
 pub use routine_tree::RoutineTree;
+#[cfg(not(target_arch = "wasm32"))]
+mod texture_links;
+#[cfg(not(target_arch = "wasm32"))]
+pub use texture_links::{TextureLink, TextureLinks};
 
 // research/xim poc/MainTool.kt resourceDependenciesLoaded systemEffects — ROM/0/0.DAT is loaded as XIM's `GlobalDirectory`, the
 // system-effect resource dir every routine falls back to (the cast aura `ner1` and its `stbk`
@@ -96,6 +100,10 @@ pub struct ActionAssets {
     // 0x21 sprite sheet's own 16-byte name field resolves against.
     #[cfg(not(target_arch = "wasm32"))]
     pub images_by_qualified_name: HashMap<(String, String), ffxi_dat::texture::DecodedTexture>,
+    /// The texture each mesh, sprite-sheet and weighted-mesh chunk binds, by the reference
+    /// name resolver. [`ActionAssets::mesh_texture`] reads it.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub texture_links: TextureLinks,
     pub emitters: HashMap<[u8; 4], ffxi_dat::generator::ParticleEmitter>,
     pub particle_defs: HashMap<[u8; 4], ffxi_dat::particle_gen::ParticleGeneratorDef>,
     /// Generators whose setup links a Sep instead of a mesh (the Home Point's `snd0` ambient
@@ -164,6 +172,7 @@ impl ActionAssets {
     /// once, on the assets of one freshly parsed file, before it merges into another tier.
     pub fn apply_d3m_load_context(&mut self, load: EffectFileLoad) {
         if load == EffectFileLoad::ZoneLoad {
+            self.texture_links.zone_load = true;
             return;
         }
         for d3m in self.d3ms.values_mut().chain(self.d3ms_by_dir.values_mut()) {
@@ -207,6 +216,21 @@ impl ActionAssets {
         merge_map!(keyframes);
         merge_map!(keyframes_by_dir);
         self.sph_names.extend(lower.sph_names.iter().copied());
+        for (k, v) in &lower.texture_links.by_dir {
+            self.texture_links
+                .by_dir
+                .entry(*k)
+                .or_insert_with(|| v.clone());
+        }
+        for (k, v) in &lower.texture_links.flat {
+            self.texture_links
+                .flat
+                .entry(*k)
+                .or_insert_with(|| v.clone());
+        }
+        self.texture_links
+            .effect_folder
+            .extend(lower.texture_links.effect_folder.iter().cloned());
     }
 }
 
@@ -648,6 +672,10 @@ pub fn parse_action_tree_reporting(
             _ => {}
         }
     });
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        assets.texture_links = TextureLinks::resolve(node);
+    }
     (schedulers, assets, report, cameras)
 }
 

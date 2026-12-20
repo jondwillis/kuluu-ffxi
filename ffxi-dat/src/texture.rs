@@ -127,6 +127,26 @@ pub fn split_qualified_name(raw16: &[u8]) -> (String, String) {
     )
 }
 
+/// The 16 raw bytes at Img payload +1, the name a mesh link compares. Unlike
+/// [`extract_texture_tokens`] this reads every Img whatever its type byte.
+pub fn img_raw_name(body: &[u8]) -> Option<[u8; 16]> {
+    body.get(1..imginfo::NAME_END)?.try_into().ok()
+}
+
+/// Tier 1 of the reference name resolver: the 16 link bytes equal the Img name bytes.
+///
+/// The reference compares each link byte sign-extended with the Img byte zero-extended, so a
+/// link byte of 0x80 or above never matches (docs/particle-texture-link-name-resolution-
+/// 20261220.md, Tier 1).
+pub fn link_name_matches_img(link: &[u8; 16], img: &[u8; 16]) -> bool {
+    link == img && link.iter().all(u8::is_ascii)
+}
+
+/// Tier 2 of the reference name resolver: the local halves, bytes 8..16, are equal.
+pub fn local_half(name: &[u8; 16]) -> [u8; 8] {
+    name[NAMESPACE_LEN..].try_into().expect("16 - 8 bytes")
+}
+
 pub fn extract_texture_tokens(body: &[u8]) -> Option<(String, String)> {
     if body.len() < imginfo::NAME_END || !imginfo::NAMED_HEADER_FLAGS.contains(&body[0]) {
         return None;
