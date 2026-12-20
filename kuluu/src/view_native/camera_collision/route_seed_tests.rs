@@ -8,10 +8,15 @@ const FRAME_SECS: f64 = 2.0 / 60.0;
 
 /// An unlocked event that holds the player, the free camera alone, and `triangles` as the zone.
 fn route_app(triangles: Vec<[Vec3; 3]>, player: Vec3) -> (App, Entity) {
+    route_app_at(triangles, player, FRAME_SECS)
+}
+
+/// [`route_app`] with frames of `frame_secs`.
+fn route_app_at(triangles: Vec<[Vec3; 3]>, player: Vec3, frame_secs: f64) -> (App, Entity) {
     let mut app = App::new();
     app.add_plugins(MinimalPlugins)
         .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
-            std::time::Duration::from_secs_f64(FRAME_SECS),
+            std::time::Duration::from_secs_f64(frame_secs),
         ))
         .insert_resource(CameraMode::Chase)
         .insert_resource(kuluu_render::GraphicsSettings {
@@ -161,5 +166,34 @@ fn outside_an_event_the_outer_pull_still_runs() {
     assert!(
         eye.distance(anchor) < 10.0,
         "outer pull did not run: eye {eye}"
+    );
+}
+
+/// A route frame that a scene load slowed still shows one baseline frame's step: the reference
+/// eye held 68 to 73 yalms behind the zone 31 event 15 scene 640 route eye
+/// (docs/event-route-free-camera-cs15-observations-20261220.json, scene_640).
+#[test]
+fn a_slow_seeded_frame_shows_the_baseline_frame_step() {
+    let player = Vec3::new(13.0, 0.0, 540.0);
+    let seed = route(Vec3::new(0.0, 36.0, 113.0), Vec3::new(0.0, 37.0, 119.0));
+    let view = |frame_secs: f64| {
+        let (mut app, cam) = route_app_at(Vec::new(), player, frame_secs);
+        for _ in 0..3 {
+            frame(&mut app, Some(seed));
+        }
+        *app.world().get::<Transform>(cam).unwrap()
+    };
+    let baseline = view(FRAME_SECS);
+    let slow = view(FRAME_SECS * 3.0);
+    assert!(
+        baseline.translation.distance(slow.translation) < 0.01,
+        "slow frame eye {} against {}",
+        slow.translation,
+        baseline.translation
+    );
+    let behind = baseline.translation.distance(seed.eye);
+    assert!(
+        (60.0..80.0).contains(&behind),
+        "baseline eye {behind} yalms behind the route eye"
     );
 }

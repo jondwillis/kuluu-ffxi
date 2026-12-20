@@ -687,7 +687,7 @@ pub fn resolve_camera(
     let anchor_y = Vec3::Y * (anchor_rise - step.offset);
     let player_anchor = player_pos + anchor_y;
     let pivot_xz = Vec2::new(player_pos.x, player_pos.z);
-    let dt = time.delta_secs().max(1e-4);
+    let mut dt = time.delta_secs().max(1e-4);
 
     // The return from first person hands the free camera that view: the eye stays where first
     // person put it, and the focus restarts from the first-person look point. The eye then holds
@@ -722,6 +722,12 @@ pub fn resolve_camera(
             player_anchor,
             anchor_rise,
         );
+        // A seeded frame starts again from the route, so its view is one frame's step. Reference
+        // observation (docs/event-route-free-camera-cs15-observations-20261220.json, scene_640): the
+        // reference eye holds 68 to 73 yalms behind the route eye, the two-tick step of a baseline
+        // 30 FPS frame. A frame that a scene load slowed is capped at those ticks, so the view does
+        // not jump toward the player.
+        dt = dt.min(REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC);
     }
     let outer_pull = !cutscene.holds_player();
 
@@ -1176,7 +1182,7 @@ pub fn resolve_camera(
 /// point at the route target, and the lead focus on the player anchor. The chase yaw and pitch are
 /// recorded from that pair, so the next step does not read the seed as a turn, a tilt or a zoom,
 /// and the player's position as of now, so a scripted walk does not start a Chase Cam swing.
-/// The trail and the band's tick carry are camera state the override does not touch.
+/// The trail is camera state the override does not touch. The band's tick carry restarts.
 fn seed_route_frame(
     state: &mut LeashState,
     chase: &mut ChaseCamera,
@@ -1205,7 +1211,6 @@ fn seed_route_frame(
         pitch: Some(chase.pitch),
         look: Some(frame.target),
         trail: state.trail,
-        band_carry: state.band_carry,
         player: Some(Vec2::new(anchor.x, anchor.z)),
         feet: state.feet,
         ..Default::default()
