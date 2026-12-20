@@ -93,12 +93,11 @@
   {
    "family": "audio",
    "scenario": "Battle-end sword sheathe and zone-music ordering",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.11",
-   "evidence": "artifacts/parity-survey-e366/g5/notes.md; artifacts/parity-survey-e366/g5/r1/client.log (snd2.py) and artifacts/parity-survey-e366/g5/n1/client.log (nlog.py), marks-ref.txt/marks-nat.txt; ref pin 4cb22de+null-audio log patch, game 30261102_0, baseline; Kuluu fb8477ec sha256 ef934db5133b5609; artifacts/zm81.8-c7a1/t1/client.log and identity.json (Kuluu 9693884403729e2e); docs/battle-end-swing-busy-stages-20261220-w110.json",
+   "evidence": "artifacts/parity-survey-e366/g5/notes.md; artifacts/parity-survey-e366/g5/r1/client.log (snd2.py) and artifacts/parity-survey-e366/g5/n1/client.log (nlog.py), marks-ref.txt/marks-nat.txt; ref pin 4cb22de+null-audio log patch, game 30261102_0, baseline; Kuluu fb8477ec sha256 ef934db5133b5609; artifacts/zm81.8-c7a1/t1/client.log and identity.json (Kuluu 9693884403729e2e); docs/battle-end-swing-busy-stages-20261220-w110.json; docs/battle-end-busy-gate-solo-kill-paired-observations-20261220-r103.json (reference half R2/R4/R5); docs/melee-swing-variant-kills-20261220-w123.json (Kuluu half, kuluu-next-rg3c)",
    "identity": "november-instrumented-audio",
-   "reason": "Re-trial 2026-12-20 (implement-e757-w110, branch implement-e757-w110, r103 fixture WAR 10 unarmed vs Forest Hare, stored reference half r103): melee busy holds now end on the swing's 0x59/0x1F (caster) and 0x20 (target) stages (docs/battle-end-swing-busy-stages-20261220-w110.json). One-swing kills K3/K4 (Kuluu ati1): apply +1.075/+1.071 s vs ref +0.984-1.029; sheathe request +1.675 vs ref play +1.646-1.668; music transition on the apply frame (+1.071) vs ref fade +1.056-1.080; bgm 109 started +2.542 vs ref open +2.333-2.344. Hare swings release the player at clip frames 18.66/16.94 vs ref 19.0/18.0. Still different: Kuluu loads swing block 9682 where the reference plays 9674 (kuluu-next-zm81.43), so a Kuluu ati0 kill holds 76 frames (+1.29 s) against the reference bti1 56; the two-swing kill was not measured.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-20 (implement-e757-w123, branch implement-e757-w123 base 965934519 plus the swing-variant fix, Kuluu sha256 057a5b519da8eafd, shared server zone 100, sv5nat1114 WAR 11 unarmed main 21, Forest Hare 17186911 killed by one swing after 8 s of unkillable melee as in r103; stored reference half r103 R2/R4/R5, one-swing bti1 kills). Seconds after the killing 0x028, Kuluu bti1 kills H2/H3/H4: battle end applied 0.946/0.989/0.986 (ref 0.984-0.987); sheathe se006084 requested 1.559/1.606/1.606 (ref play 1.646-1.668); bgm 109 started 2.388/2.430/2.445 (ref open 2.333-2.344); zone track selected on the apply frame in both. A bti0 kill (H1) applies at 0.709, the shorter bti0 hold; compare like variants. Unarmed fixture; the sword cue id match is from zm81.8."
   },
   {
    "family": "audio",
