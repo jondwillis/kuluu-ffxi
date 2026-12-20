@@ -585,6 +585,21 @@ impl<'a> Keepalive<'a> {
                 } else {
                     EventLoadStep::Waiting
                 };
+            let own_present = self
+                .ctx
+                .self_act_index
+                .is_some_and(|own| entity_present(&self.ctx.kind_cache, own));
+            if load.take_own_admission(own_present, step == EventLoadStep::Ready) {
+                tracing::debug!(own_present, "own actor admitted to the event");
+                self.ctx.cutscene.push(
+                    crate::event_dialog::ResolvedCue::Scene(
+                        crate::state::CutsceneCue::EventParticipant {
+                            server_id: self.self_char_id,
+                        },
+                    ),
+                    &self.event_tx,
+                );
+            }
             match step {
                 EventLoadStep::Request(index) => {
                     tracing::debug!(index, zone_in = ?load.zone_in, "event participant request");

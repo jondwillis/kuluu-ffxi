@@ -70,9 +70,26 @@ impl EventOtherPcHide {
         }
     }
 
+    /// Adds a participant, for tests of the readers.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn with_participant(mut self, id: u32) -> Self {
+        self.participants.insert(id);
+        self
+    }
+
     /// True while the running event's mode word withholds any actor.
     pub fn active(&self) -> bool {
         self.mode & (MODE_HIDES_OTHER_PCS | MODE_HIDES_NON_PARTICIPANTS) != 0
+    }
+
+    /// Whether the own player takes part in the running event. The session reports the own
+    /// id as a participant in the step the own actor is admitted, which the reference marks
+    /// by setting the own-actor participant flag.
+    pub fn self_participates(&self, table: &EntityTable) -> bool {
+        self.in_event
+            && table
+                .self_id()
+                .is_some_and(|id| self.participants.contains(&id))
     }
 
     /// Ends the hide. Event end, zone change, disconnect and the session
@@ -210,6 +227,47 @@ mod tests {
             },
         );
         app.update();
+    }
+
+    #[test]
+    fn the_own_player_participates_from_its_admission_cue_until_the_span_clears() {
+        let mut app = app();
+        let part = |app: &App| {
+            let table = app.world().resource::<EntityTable>();
+            app.world()
+                .resource::<EventOtherPcHide>()
+                .self_participates(table)
+        };
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 300 });
+        app.update();
+        assert!(!part(&app), "event started, own actor not admitted");
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::EventParticipant { server_id: SELF_ID },
+            },
+        );
+        app.update();
+        assert!(part(&app), "own admission");
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        app.update();
+        assert!(!part(&app), "event end");
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 300 });
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::EventParticipant { server_id: SELF_ID },
+            },
+        );
+        push(
+            &mut app,
+            ViewerEvent::ZoneChanged {
+                from: Some(230),
+                to: 31,
+            },
+        );
+        app.update();
+        assert!(!part(&app), "zone change");
     }
 
     #[test]

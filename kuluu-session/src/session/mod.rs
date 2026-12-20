@@ -3630,6 +3630,8 @@ struct EventActorLoad {
     /// The zone the 0x00A zone-in event arrived in, for the zone-in load. It also waits
     /// for the viewer's arrival report.
     zone_in: Option<u16>,
+    /// The own-actor admission was reported to the render side.
+    own_admitted: bool,
 }
 
 impl EventActorLoad {
@@ -3644,7 +3646,19 @@ impl EventActorLoad {
             period: EVENT_ACTOR_STEP_PERIOD,
             server_cancel: None,
             zone_in: None,
+            own_admitted: false,
         }
+    }
+
+    /// True once, on the first step the own actor is present or the load is ready. The
+    /// reference sets the own-actor participant flag in the frame the own 0x00D arrives
+    /// during admission, and the nameplate under Invisible follows it.
+    fn take_own_admission(&mut self, own_present: bool, ready: bool) -> bool {
+        if self.own_admitted || !(own_present || ready) {
+            return false;
+        }
+        self.own_admitted = true;
+        true
     }
 
     /// Incoming 0x52 case 2 during the load: admit only the loading event's key.

@@ -27,6 +27,10 @@ pub enum ActorVisibility {
     Shown,
     /// The own character under Invisible: translucent body and shadow kept, no nameplate.
     SelfTranslucent,
+    /// The own character under Invisible while it takes part in a running event: the same
+    /// translucent body, and the nameplate shows (the reference sets the own-actor participant
+    /// flag when the event admits the player, and that flag lifts the plate hide).
+    SelfTranslucentNamed,
     /// Not drawn and no nameplate. Targeting is untouched.
     Hidden,
 }
@@ -36,9 +40,17 @@ impl ActorVisibility {
     ///
     /// `invisible` is the player-invisibility bit of the entity or, for the own character, an
     /// Invisible status effect. `event_hide` is the running event withholding this character.
-    pub fn decide(is_self: bool, invisible: bool, event_hide: bool) -> Self {
+    /// `self_participant` is the own character taking part in the running event.
+    pub fn decide(
+        is_self: bool,
+        invisible: bool,
+        event_hide: bool,
+        self_participant: bool,
+    ) -> Self {
         if is_self {
-            if invisible {
+            if invisible && self_participant {
+                Self::SelfTranslucentNamed
+            } else if invisible {
                 Self::SelfTranslucent
             } else {
                 Self::Shown
@@ -53,19 +65,19 @@ impl ActorVisibility {
     /// The body opacity this decision gives, multiplied into the actor's composite gain.
     pub fn body_opacity(self) -> f32 {
         match self {
-            Self::SelfTranslucent => SELF_TRANSLUCENT_OPACITY,
+            Self::SelfTranslucent | Self::SelfTranslucentNamed => SELF_TRANSLUCENT_OPACITY,
             Self::Shown | Self::Hidden => 1.0,
         }
     }
 
     /// Whether the decision changes how the body draws, so the actor needs a composite draw.
     pub fn translucent(self) -> bool {
-        self == Self::SelfTranslucent
+        matches!(self, Self::SelfTranslucent | Self::SelfTranslucentNamed)
     }
 
     /// Whether the nameplate is withheld.
     pub fn hides_nameplate(self) -> bool {
-        self != Self::Shown
+        matches!(self, Self::SelfTranslucent | Self::Hidden)
     }
 
     /// Whether the model root is hidden.
@@ -81,19 +93,35 @@ mod tests {
     #[test]
     fn three_states() {
         assert_eq!(
-            ActorVisibility::decide(true, false, false),
+            ActorVisibility::decide(true, false, false, false),
             ActorVisibility::Shown
         );
         assert_eq!(
-            ActorVisibility::decide(true, true, false),
+            ActorVisibility::decide(true, true, false, false),
             ActorVisibility::SelfTranslucent
         );
         assert_eq!(
-            ActorVisibility::decide(false, true, false),
+            ActorVisibility::decide(false, true, false, false),
             ActorVisibility::Hidden
         );
         assert_eq!(
-            ActorVisibility::decide(false, false, true),
+            ActorVisibility::decide(false, false, true, false),
+            ActorVisibility::Hidden
+        );
+    }
+
+    #[test]
+    fn own_participant_under_invisible_shows_the_plate_on_a_translucent_body() {
+        let n = ActorVisibility::decide(true, true, false, true);
+        assert_eq!(n, ActorVisibility::SelfTranslucentNamed);
+        assert!(!n.hides_nameplate() && !n.hides_model() && n.translucent());
+        assert_eq!(n.body_opacity(), SELF_TRANSLUCENT_OPACITY);
+        assert_eq!(
+            ActorVisibility::decide(true, false, false, true),
+            ActorVisibility::Shown
+        );
+        assert_eq!(
+            ActorVisibility::decide(false, true, false, true),
             ActorVisibility::Hidden
         );
     }

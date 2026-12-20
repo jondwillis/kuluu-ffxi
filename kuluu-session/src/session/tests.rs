@@ -9711,6 +9711,16 @@ fn event_tick_period_is_the_34_ms_reference_frame() {
 }
 
 /// Returns the first session tick on which `load` reports `Ready`.
+#[test]
+fn own_admission_reports_once_when_the_own_actor_arrives_or_the_load_is_ready() {
+    let mut load = EventActorLoad::new(load_trigger(), vec![None], std::time::Instant::now());
+    assert!(!load.take_own_admission(false, false), "own actor absent");
+    assert!(load.take_own_admission(true, false), "own 0x00D arrived");
+    assert!(!load.take_own_admission(true, true), "reported once");
+    let mut ready = EventActorLoad::new(load_trigger(), vec![Some(5)], std::time::Instant::now());
+    assert!(ready.take_own_admission(false, true), "ready without own");
+}
+
 fn start_tick(load: &mut EventActorLoad, start: std::time::Instant) -> u32 {
     let present = |_| true;
     (0..32)

@@ -739,12 +739,15 @@ pub fn apply_invis_flag_system(
             .status_icons
             .contains(&crate::actor_visibility::EFFECT_INVISIBLE)
     });
+    let self_participant = event_pcs
+        .as_deref()
+        .is_some_and(|hide| hide.self_participates(&table));
     for (bevy_entity, ent, orb_mat, sequence, aggroing, published) in &mut q_roots {
         let is_self = table.is_self(ent.id);
         let invis =
             table.get(ent.id).is_some_and(|r| r.invis_flag()) || (is_self && self_invisible_effect);
         let event_hide = crate::event_other_pcs::event_withholds(event_pcs.as_deref(), &table, ent);
-        let decision = ActorVisibility::decide(is_self, invis, event_hide);
+        let decision = ActorVisibility::decide(is_self, invis, event_hide, self_participant);
         match published {
             Some(mut current) => {
                 if *current != decision {
@@ -1910,6 +1913,71 @@ mod tests {
         app.world_mut().despawn(peer);
         app.update();
         assert!(app.world().get::<ActorVisibility>(peer).is_none());
+    }
+
+    /// Under Invisible the own character keeps the translucent body, and its plate shows while
+    /// the own player takes part in a running event. The event end restores the hidden plate.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn own_invisible_plate_shows_during_an_event_and_hides_after() {
+        use crate::actor_visibility::{ActorVisibility, EFFECT_INVISIBLE};
+        use crate::event_other_pcs::EventOtherPcHide;
+
+        let mut app = App::new();
+        app.init_resource::<EntityTable>()
+            .init_resource::<SceneState>();
+        app.insert_resource(Assets::<StandardMaterial>::default());
+        app.insert_resource(dummy_materials());
+        app.add_systems(Update, apply_invis_flag_system);
+        let own = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 3,
+                    act_index: 0,
+                    kind: EntityKind::Pc,
+                },
+                Visibility::default(),
+            ))
+            .id();
+        {
+            let mut table = app.world_mut().resource_mut::<EntityTable>();
+            table.upsert(&pc_entity(3, false));
+            table.set_self_id(Some(3));
+        }
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .status_icons = vec![EFFECT_INVISIBLE];
+        let decision = |app: &App| *app.world().get::<ActorVisibility>(own).unwrap();
+
+        app.update();
+        assert_eq!(decision(&app), ActorVisibility::SelfTranslucent);
+
+        app.insert_resource(EventOtherPcHide::with_mode(0));
+        app.update();
+        assert_eq!(
+            decision(&app),
+            ActorVisibility::SelfTranslucent,
+            "event open, own actor not admitted"
+        );
+        app.insert_resource(EventOtherPcHide::with_mode(0).with_participant(3));
+        app.update();
+        assert_eq!(decision(&app), ActorVisibility::SelfTranslucentNamed);
+        assert!(!decision(&app).hides_nameplate() && decision(&app).translucent());
+
+        app.world_mut().resource_mut::<EventOtherPcHide>().clear();
+        app.update();
+        assert_eq!(decision(&app), ActorVisibility::SelfTranslucent);
+
+        app.insert_resource(EventOtherPcHide::with_mode(0).with_participant(3));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .status_icons
+            .clear();
+        app.update();
+        assert_eq!(decision(&app), ActorVisibility::Shown);
     }
 
     /// A dead mob whose despawn phase no longer draws its body also loses the placeholder orb
