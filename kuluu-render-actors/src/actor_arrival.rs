@@ -766,6 +766,9 @@ mod tests {
         }
     }
 
+    #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+    struct CameraFadeProbe;
+
     fn arrival_app<M>(plugins: impl bevy::app::Plugins<M>, enhanced: bool) -> App {
         arrival_app_from(App::new(), plugins, enhanced)
     }
@@ -1158,6 +1161,59 @@ mod tests {
                             gain(&mut app, slot),
                             SELF_TRANSLUCENT_OPACITY,
                             "zone {with_zone} before {before_parts} at {at}"
+                        );
+                        assert!(blended(&app, part));
+                    }
+                }
+            }
+        }
+    }
+
+    /// The camera self fade dropping below 1 and returning around Invisible, in either system
+    /// order, leaves the body at the translucent opacity and blended.
+    #[test]
+    fn the_camera_self_fade_ending_around_invisible_keeps_the_body_translucent() {
+        use crate::actor_visibility::{ActorVisibility, SELF_TRANSLUCENT_OPACITY};
+        use crate::ffxi_actor_render::apply_self_body_fade;
+        use kuluu_render_core::view_camera::SelfBodyFade;
+
+        for camera_first in [false, true] {
+            for invisible_at in 0..22u32 {
+                for fade_from in 0..22u32 {
+                    let mut app = arrival_app(ActorArrivalPlugins, false);
+                    app.init_resource::<SelfBodyFade>();
+                    if camera_first {
+                        app.configure_sets(Update, ActorArrivalSystems.after(CameraFadeProbe));
+                        app.add_systems(Update, apply_self_body_fade.in_set(CameraFadeProbe));
+                    } else {
+                        app.add_systems(Update, apply_self_body_fade.after(ActorArrivalSystems));
+                    }
+                    let wire = app.world_mut().spawn((IsSelf, ActorVisibility::Shown)).id();
+                    let (root, mut parts) = spawn_actor(&mut app);
+                    parts.sort();
+                    app.world_mut()
+                        .entity_mut(wire)
+                        .insert(FfxiRenderRoot(root));
+                    publish(&mut app, wire, root);
+                    for frame in 0..80u32 {
+                        if frame == invisible_at {
+                            app.world_mut()
+                                .entity_mut(wire)
+                                .insert(ActorVisibility::SelfTranslucent);
+                        }
+                        let opacity = if (fade_from..fade_from + 5).contains(&frame) {
+                            0.5
+                        } else {
+                            1.0
+                        };
+                        app.world_mut().resource_mut::<SelfBodyFade>().opacity = opacity;
+                        next_frame(&mut app);
+                    }
+                    for &(part, slot) in &parts {
+                        assert_eq!(
+                            gain(&mut app, slot),
+                            SELF_TRANSLUCENT_OPACITY,
+                            "camera first {camera_first} invisible {invisible_at} fade {fade_from}"
                         );
                         assert!(blended(&app, part));
                     }
