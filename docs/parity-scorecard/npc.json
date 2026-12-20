@@ -4190,6 +4190,52 @@
    "bead": "kuluu-next-f6s0.18.92",
    "evidence": "Paired trial 2026-12-20 implement-3471-w13, local server, Kuluu main b9dbfc33a (f009347fa) vs reference, baseline, 1280x720, !zone 238 then !exec player:startEvent(531). Glyph left/top (px, ref vs Kuluu): 'The Federation of Windurst...' placement (86,80): 91,85 vs 92,83; 'There is a legend' placement (100,340): 105,337/345 vs 105,337/343; 'And now, a new star of hope' placement (140,185): 140,185 vs 141,183. Wrap and line breaks equal. All within 0.9 tolerance. Frames: build/implement-3471-w13/cap9, cap2, cap (host-local, Mac mini).",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event overlap guard while dialogue is parked (Port Bastok Home Point #1 event 8700): injected same 0x034, different 0x032, different 0x034 and same 0x032 each print one overlap warning; the line, event and completion stay unchanged",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.10.2",
+   "evidence": "docs/event-overlap-live-observations-20261220.json case a-dialogue",
+   "reason": "Paired 2026-12-20 on local slot 1 (pin 4cb22de, game 30261102_0; Kuluu 5d0d9ac49). Both clients print one warning per receipt and keep the parked line; Escape later sends one completion for event 8700.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event overlap guard while an update acknowledgement is pending: a different or same trigger delivered ahead of the 0x05C/0x052 reply is refused with one warning and the event continues to its menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.10.2",
+   "evidence": "docs/event-overlap-live-observations-20261220.json cases c-ack-pending-different and c-ack-pending-same",
+   "reason": "Paired 2026-12-20. Server-side wrapper injected the trigger before the update reply in one datagram. Both clients print the warning before the next line, open the same menu, and send one finish.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event overlap guard during a timed camera script (Port Bastok !exec player:startEvent(73)): two injected triggers each print one warning; the script ends on its own with one completion about 10 s after 0x032",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.10.2",
+   "evidence": "docs/event-overlap-live-observations-20261220.json case b-timed",
+   "reason": "Paired 2026-12-20. Reference 0x032 to 0x05B 304 to 314 frames at 30 FPS; Kuluu closed the event 10.1 s after it opened; one 0x052 release each.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Queued server event that arrives with the previous event's 0x052 release (0x032 ahead of 0x052 in one datagram, after the final 0x05B) is admitted without a warning and runs normally",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.10.2",
+   "evidence": "docs/event-overlap-live-observations-20261220.json case release-outstanding",
+   "reason": "Paired 2026-12-20: reference twice, Kuluu once. Both admit event 8700 with no warning, then run its update, line and menu.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event overlap warning line colour and chat mode: reference mode 191 in white like event lines; Kuluu draws it grey-blue (theme FAINT) and reports chat_log mode null",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.104",
+   "evidence": "docs/event-overlap-live-observations-20261220.json warning_presentation",
+   "reason_class": "needs-fix",
+   "reason": "Sampled warning text: reference (255,255,255), Kuluu (112,122,148). Text, count and placement match. Fix in kuluu-next-f6s0.18.104.",
+   "identity": "november"
   }
  ]
 }
