@@ -583,6 +583,10 @@ def apply(plan, run_cargo=True):
     for old, new in sorted(plan.moved.items()):
         (root / new).parent.mkdir(parents=True, exist_ok=True)
         git("mv", old, new, cwd=root)
+    # git mv leaves the emptied module directories behind on disk.
+    for directory in sorted((root / plan.source).rglob("*"), reverse=True):
+        if directory.is_dir() and not any(directory.iterdir()):
+            directory.rmdir()
 
     shader_names = set(plan.shader_owners)
     for old, new in sorted(plan.moved.items()):
