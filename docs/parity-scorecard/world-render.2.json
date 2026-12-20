@@ -9637,12 +9637,11 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A types 0, 1, 2) on an NPC caster plays the same motion layers (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
-   "reason": "Reference plays slots 0 and 1 only and keeps slot 2 on idl2; Kuluu also plays slot 2 (mw12/mw22, mi22/mi32, cm02).",
+   "reason": "Slots 0 and 1 only, slot 2 stays idl2: mw10/11 then mw20/21; mi20/21 then mi30/31; cm00/cm01. PC still plays all three slots. Kuluu fresh check 2026-12-20 w63: target/debug/kuluu --menu-profile baseline, local server slot 0, Galka NPC 17735795 zone 234, motion_trace.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "bead": "kuluu-next-f6s0.66.9"
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -9656,12 +9655,11 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 key sswh) on an NPC plays the same motion layers (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
-   "reason": "Reference plays mw10/mw11 then mw20/mw21 (slots 0, 1); Kuluu adds slot 2 mw12/mw22.",
+   "reason": "mw10/mw11 then mw20/mw21, slot 2 stays idl2; PC sswh still plays mw10-12 then mw20-22. Kuluu fresh check 2026-12-20 w63: target/debug/kuluu --menu-profile baseline, local server slot 0, Galka NPC 17735795 zone 234, motion_trace.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "bead": "kuluu-next-f6s0.66.9"
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -9675,12 +9673,11 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 key dead) ends in the held corpse pose (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
-   "reason": "Reference plays ded then cor and holds cor until a zone change; Kuluu plays ded then returns to idl.",
+   "reason": "ded0/ded1 (NPC) or ded0-2 (PC), then cor0-2 about 1.9 s later, held at frame 0. Kuluu fresh check 2026-12-20 w63: target/debug/kuluu --menu-profile baseline, local server slot 0, Galka NPC 17735795 zone 234, motion_trace.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "bead": "kuluu-next-f6s0.66.10"
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -10416,9 +10413,9 @@
    "family": "world-render",
    "scenario": "Server-triggered casts and routines by a Galka NPC caster (Proud Beard) play the same motion layers and sounds (synthetic provider)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.66.9",
+   "bead": "kuluu-next-f6s0.66.14",
    "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "Type 4 equal. Types 0, 1 and sswh: Kuluu also plays the third layer slot 2 (f6s0.66.9). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14).",
+   "reason": "Type 4 equal. Types 0, 1 and sswh now play slots 0 and 1 only (f6s0.66.9 fixed, checked 2026-12-20 w63). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14).",
    "identity": "november",
    "reason_class": "needs-fix"
   },

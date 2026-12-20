@@ -135,6 +135,7 @@ fn step_selection_state(
         death_phase,
         coordinator,
         corpse_hold,
+        routine_corpse,
         death_deferred,
         deferred_action_slot,
         dead_motion_by_mode,
@@ -163,7 +164,7 @@ fn step_selection_state(
                 mode as u8,
             )
     });
-    if !inputs.ships_death_routine && !inputs.dead {
+    if !inputs.ships_death_routine && !inputs.dead && !*routine_corpse {
         *corpse_hold = actor_state::idle_animation_id(inputs).first().copied();
     }
     // A one-shot that replaced the base clip, ended on an actor whose death waited for it, and
@@ -183,6 +184,7 @@ fn step_selection_state(
         *deferred_action_slot = None;
     }
     inputs.corpse_hold = *corpse_hold;
+    inputs.routine_corpse = *routine_corpse;
 
     let action_pre = action.is_some();
     // Moving ends an item preparation at once, before the server's interruption arrives. The
@@ -364,7 +366,7 @@ fn step_selection_state(
     // filtered to what this model ships: a dead actor without `ded?` settles straight to the
     // held `cor?`.
     let dead = actor_state::corpse_pose_selected(inputs);
-    let collapse = dead
+    let collapse = (dead && inputs.dead)
         .then(|| death_collapse_clip(routines))
         .flatten()
         .filter(|(id, _)| {

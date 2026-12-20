@@ -1559,6 +1559,7 @@ pub fn dispatch_motion_stages(
     q_assets: Query<&ActionAssets>,
     q_scheds: Query<&ActiveSchedulers>,
     global: Option<Res<GlobalEffectDir>>,
+    q_kind: Query<&kuluu_render_core::components::WorldEntity>,
     mut q_actors: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
 ) {
     for ev in events.read() {
@@ -1625,8 +1626,14 @@ pub fn dispatch_motion_stages(
         let Ok(children) = q_children.get(ev.actor) else {
             continue;
         };
+        // The reference's waist gate is off for NPC actors, so a routine's clips play roles 0
+        // and 1 there and role 2 keeps its idle (docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json).
+        let waist_gated = q_kind
+            .get(ev.actor)
+            .is_ok_and(|w| w.kind == kuluu_snapshot::EntityKind::Npc);
         for &child in children {
             if let Ok(mut actor) = q_actors.get_mut(child) {
+                actor.set_routine_waist_gated(waist_gated);
                 let motion = kuluu_render_actors::ffxi_actor_render::CompletionMotion {
                     local_clips,
                     duration_frames: stage.duration_u32() as f32,
