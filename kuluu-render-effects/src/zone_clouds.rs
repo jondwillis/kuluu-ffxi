@@ -451,7 +451,8 @@ fn id_str(id: [u8; 4]) -> String {
 
 // The canopy runs unlit through the MMB stage table with the ToD tint as its
 // TEXTUREFACTOR, blended as its generator says. An alpha-blended sheet that is not a
-// named canopy takes the generator stage table instead. The reference draws the fogged
+// named canopy takes the generator stage table instead. Alpha-blended sheets emit their
+// gamma-space mix premultiplied (sky_backdrop.wesl sky_layer_blend). The reference draws the fogged
 // layer before the unfogged one, so the fogged layer sorts a half step farther, and the
 // additive sheet before the alpha-blended one of its fog class.
 fn cloud_material(
@@ -464,10 +465,10 @@ fn cloud_material(
     let (alpha_mode, sky_canopy) = match blend {
         ParticleBlend::Additive => (AlphaMode::Add, SkyCanopyChain::Add),
         ParticleBlend::Blend | ParticleBlend::Subtract if named_canopy => {
-            (AlphaMode::Blend, SkyCanopyChain::Blend)
+            (AlphaMode::Premultiplied, SkyCanopyChain::Blend)
         }
         ParticleBlend::Blend | ParticleBlend::Subtract => {
-            (AlphaMode::Blend, SkyCanopyChain::BlendGenerator)
+            (AlphaMode::Premultiplied, SkyCanopyChain::BlendGenerator)
         }
     };
     let base_depth = if fog_enabled {
@@ -994,10 +995,11 @@ mod tests {
         assert_eq!(add.alpha_mode(), AlphaMode::Add);
         assert_eq!(add.render_key.sky_canopy, SkyCanopyChain::Add);
         let blend = cloud_material(None, false, ParticleBlend::Blend, true);
-        assert_eq!(blend.alpha_mode(), AlphaMode::Blend);
+        assert_eq!(blend.alpha_mode(), AlphaMode::Premultiplied);
         assert_eq!(blend.render_key.sky_canopy, SkyCanopyChain::Blend);
         let sheet = cloud_material(None, false, ParticleBlend::Blend, false);
         assert_eq!(sheet.render_key.sky_canopy, SkyCanopyChain::BlendGenerator);
+        assert_eq!(sheet.alpha_mode(), AlphaMode::Premultiplied);
         assert!(!blend.render_key.generator_stage_chain);
     }
 

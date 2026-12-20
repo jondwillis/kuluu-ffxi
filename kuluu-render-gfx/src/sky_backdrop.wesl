@@ -40,3 +40,25 @@ fn sky_layer_add(sky: SkyBackdrop, ray: vec3<f32>, gamma_rgb: vec3<f32>, alpha: 
     let added = gamma_rgb * alpha;
     return vec4<f32>(decode(min(behind + added, vec3<f32>(1.0))) - decode(behind), 0.0);
 }
+
+// d decode / d g: how far one gamma step moves the linear value at `g`.
+fn decode_slope(g: vec3<f32>) -> vec3<f32> {
+    return select(2.4 / 1.055 * pow((g + 0.055) / 1.055, vec3<f32>(1.4)), vec3<f32>(1.0 / 12.92), g <= vec3<f32>(0.04045));
+}
+
+// Rec.709 luma weights.
+const LUMA_WEIGHTS: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
+
+// A sky-pass layer blending SRCALPHA/INVSRCALPHA into the reference's non-sRGB target mixes
+// gamma values; a mix of linear values lifts the sky where the layer darkens it. The mix is
+// formed against the dome behind the fragment and returned premultiplied, for a One /
+// OneMinusSrcAlpha blend. Over the bare dome the result is exact. A backdrop lifted by an
+// earlier additive layer passes through on the mix's tangent, one factor for all channels
+// (Rec.709 luma weights). `gamma_rgb` is the stage output as retail stores it.
+fn sky_layer_blend(sky: SkyBackdrop, ray: vec3<f32>, gamma_rgb: vec3<f32>, alpha: f32) -> vec4<f32> {
+    let behind = sky_backdrop(sky, ray);
+    let mixed = mix(behind, gamma_rgb, alpha);
+    let slopes = decode_slope(mixed) * (1.0 - alpha) / decode_slope(behind);
+    let keep = clamp(dot(slopes, LUMA_WEIGHTS), 0.0, 1.0);
+    return vec4<f32>(decode(mixed) - keep * decode(behind), 1.0 - keep);
+}
