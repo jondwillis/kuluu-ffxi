@@ -6215,6 +6215,8 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod routine_auto_run;
     #[cfg(not(target_arch = "wasm32"))]
+    mod sandoria_lamp_tracks;
+    #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod wall_wash_capture;
     use ffxi_dat::particle_gen::{ParticleGeneratorDef, RandomVelocity};
