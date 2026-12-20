@@ -55,7 +55,8 @@ use kuluu_snapshot::{status_type, EntityKind};
 use crate::actor_arrival::{ActorArrivalSystems, WholeActorFade, WholeActorFadeKind};
 use crate::defeat_latch::DeadFromAction;
 pub use crate::despawn_sequence::{
-    ActorDespawnSequence, DespawnPhase, DespawnSequenceSystems, CORPSE_FADE_SECS, CORPSE_HOLD_SECS,
+    ActorDespawnSequence, DespawnPhase, DespawnSequenceSystems, SeenAlive, CORPSE_FADE_SECS,
+    CORPSE_HOLD_SECS,
 };
 use crate::ffxi_actor_render::FfxiRenderRoot;
 use kuluu_render_core::components::WorldEntity;
@@ -111,6 +112,7 @@ fn tick_despawn_sequence(
     mut commands: Commands,
     mut wires: Query<WireActor>,
     dead: Query<(), With<DeadFromAction>>,
+    seen_alive: Query<(), With<SeenAlive>>,
 ) {
     for (wire, world, root, sequence, fade) in &mut wires {
         if world.kind != EntityKind::Mob {
@@ -121,6 +123,13 @@ fn tick_despawn_sequence(
         let death = wire_death(table.as_deref(), world.id);
         let departure = fade.filter(|fade| fade.kind == WholeActorFadeKind::Departure);
         let Some(mut sequence) = sequence else {
+            if !death.dead
+                && !latched
+                && table.as_deref().is_some_and(|t| t.get(world.id).is_some())
+                && !seen_alive.contains(wire)
+            {
+                commands.entity(wire).insert(SeenAlive);
+            }
             if latched || death.disappeared {
                 let phase = if death.disappeared {
                     DespawnPhase::Disappeared
@@ -372,6 +381,20 @@ mod tests {
 
     fn phase(app: &App, wire: Entity) -> Option<DespawnPhase> {
         sequence(app, wire).map(|s| s.phase)
+    }
+
+    /// The table reports a dynamic mob dead with `DISAPPEAR` before its real spawn. Only an
+    /// alive report marks the mob, so effects of its spawn routine outlive the placeholder.
+    #[test]
+    fn only_an_alive_report_marks_a_mob_seen_alive() {
+        let mut app = app();
+        let (wire, _root, _slot) = spawn_actor(&mut app, EntityKind::Mob);
+        mob_in_table(&mut app, 1, Some(0), status_type::DISAPPEAR);
+        advance(&mut app, 0.5);
+        assert!(app.world().get::<SeenAlive>(wire).is_none());
+        mob_in_table(&mut app, 1, Some(100), 0);
+        advance(&mut app, 0.5);
+        assert!(app.world().get::<SeenAlive>(wire).is_some());
     }
 
     /// A dynamic mob's kill: no despawn follows, but about 19 s after the death the server

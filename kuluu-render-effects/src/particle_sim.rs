@@ -3308,14 +3308,19 @@ fn next_unit(state: &mut u64) -> f32 {
 
 /// Clears the routine effects of a dead mob whose status the server set to `DISAPPEAR`. An
 /// effect-only model, such as the glass sphere of model 298, has no body to hide and no
-/// auto-run state, so its routine generators would draw after the entity ended.
+/// auto-run state, so its routine generators would draw after the entity ended. A mob that the
+/// server first reports as `DISAPPEAR` and then spawns for real keeps the generators that its
+/// init routine starts, so only a mob the table reported alive is cleared.
 pub fn clear_routine_effects_of_disappeared_owners(
     q_sequence: Query<
         (
             Entity,
             &kuluu_render_actors::corpse_fade::ActorDespawnSequence,
         ),
-        Changed<kuluu_render_actors::corpse_fade::ActorDespawnSequence>,
+        (
+            Changed<kuluu_render_actors::corpse_fade::ActorDespawnSequence>,
+            With<kuluu_render_actors::despawn_sequence::SeenAlive>,
+        ),
     >,
     mut sim: ResMut<ParticleSimulator>,
 ) {
