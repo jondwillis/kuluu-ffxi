@@ -469,6 +469,10 @@ pub enum EventCue {
     /// Bit 0x02 hides other player characters, and 0x8000 returns moved actors
     /// at the event's end. Kuluu gives the other bits no policy yet.
     LocalMode { mode: u16 },
+    /// 0xB4 case 5: turn the message windows' auto-confirm flag on (parameter
+    /// 0) or off (parameter 1). While on, each window confirms every frame
+    /// (docs/event-prompt-codes-research-20261202.md).
+    AutoConfirm { on: bool },
     /// 0x20: write retail's `CliEventUcFlag`; while it holds, the player's
     /// `CanIMove` is false (research/XiEvents/OpCodes/0x0020.md,
     /// research/XIClient ActorTelemetry::CanIMove).

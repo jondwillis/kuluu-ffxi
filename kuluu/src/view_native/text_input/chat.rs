@@ -947,6 +947,7 @@ mod plugin_tests {
                 'h' => KeyCode::KeyH,
                 'l' => KeyCode::KeyL,
                 'u' => KeyCode::KeyU,
+                'g' => KeyCode::KeyG,
                 _ => panic!("test command key not specified: {c}"),
             };
             map_key(app, code, Key::Character(c.to_string().into()));
@@ -1028,6 +1029,68 @@ mod plugin_tests {
                 "{word}"
             );
             assert!(sent(&mut rx).is_empty(), "{word}");
+        }
+    }
+
+    #[test]
+    fn guide_and_primer_open_the_primer_directly_and_escape_to_world() {
+        use ffxi_dat::primer::{PrimerEntry, PrimerTables, PrimerTopic};
+        use kuluu_render::hud::menu_navigation::MenuRoute;
+        for word in ["guide", "primer"] {
+            let (mut app, mut rx) = help_desk_app();
+            let entry = PrimerEntry {
+                id: 1,
+                label: "Movement".into(),
+                description: String::new(),
+            };
+            let topic = PrimerTopic {
+                label: "Basics".into(),
+                description: String::new(),
+                entries: vec![1],
+            };
+            let mut data = super::super::help_desk_pages::HelpDeskData::default();
+            data.primer = Some(PrimerTables::from_parts(vec![topic], vec![entry]));
+            app.add_plugins(super::super::help_desk_pages::HelpDeskPagesPlugin);
+            // The plugin's first frame reloads the data from the absent install.
+            app.update();
+            app.insert_resource(data);
+            let entries = [word]
+                .into_iter()
+                .map(|name| ffxi_dat::main_dll::ClientCommand {
+                    name: name.into(),
+                    id: 43,
+                    flags: 0,
+                })
+                .collect();
+            app.insert_resource(crate::view_native::command_surface::CommandSurface::new(
+                ffxi_dat::main_dll::CommandTable::from_entries(entries),
+            ));
+            app.update();
+            app.update();
+            assert!(app
+                .world()
+                .resource::<kuluu_render::hud::menu_navigation::MenuProviders>()
+                .projection(
+                    MenuRoute::HelpDesk,
+                    super::super::help_desk_pages::PRIMER_TOPICS
+                )
+                .is_some());
+            type_menu_command(&mut app, word);
+            assert_eq!(
+                menu_kinds(&app),
+                [MenuKind::Provided {
+                    route: MenuRoute::HelpDesk,
+                    page: super::super::help_desk_pages::PRIMER_TOPICS
+                }],
+                "{word}"
+            );
+            map_key(&mut app, KeyCode::Escape, Key::Escape);
+            assert!(
+                matches!(app.world().resource::<InputMode>(), InputMode::World),
+                "{word}"
+            );
+            assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+            assert!(sent(&mut rx).is_empty());
         }
     }
 

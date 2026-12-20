@@ -835,6 +835,9 @@ struct LiveGenerator {
     hidden: bool,
     // `origin` is rewritten from the camera each frame rather than fixed at spawn.
     camera_relative: bool,
+    // Elements live in view space and draw with the element projection
+    // (`ParticleGeneratorDef::element_projection`); the camera never moves or culls them.
+    camera_space: bool,
     // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::Idle case 0x0A —
     // outside the generator's authored camera-distance band the frame's emission is skipped.
     // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick.
@@ -1140,6 +1143,7 @@ impl LiveGenerator {
             stopped: false,
             hidden: false,
             camera_relative: false,
+            camera_space: false,
             emit_culled: false,
             environment_light: None,
             weather_container: false,
@@ -2005,6 +2009,7 @@ fn push_distortion_field(
         envelope,
         follow: follow.map(kuluu_render_gfx::distortion_pass::FieldFollow::new),
         owned_by,
+        camera_space: false,
     });
     true
 }
@@ -2270,6 +2275,40 @@ pub fn spawn_particle_generators(
                 .flatten()
                 .find_map(|a| a.distortion_defs.get(&gen_id).map(|d| (a, d)));
                 if let Some((dist_assets, dist)) = dist_pair {
+                    // A camera-space haze emits elements on its own period, one field each.
+                    if dist.generator_view.element_projection {
+                        haze::start_camera_space_haze(
+                            dist,
+                            GeneratorTracks::resolve(
+                                &dist.generator_view,
+                                local_dir,
+                                dist_assets,
+                                global.as_ref().map(|g| &g.assets),
+                            ),
+                            haze::HazeStage {
+                                directory: local_dir,
+                                origin: RoutineOrigin {
+                                    owner: ev.actor,
+                                    gen_id,
+                                    routine: ev.scheduler,
+                                },
+                                duration: ev.stage.stage.duration_u16(),
+                                message: message.id,
+                            },
+                            &mut meshes,
+                            &mut sim,
+                            &mut commands,
+                        );
+                        if tracing {
+                            info!(
+                                "animationtest trace: particle stage {} [{}] — camera-space DISTORTION generator haze={:.3}",
+                                String::from_utf8_lossy(&gen_id),
+                                String::from_utf8_lossy(&local_dir),
+                                dist.haze_offset,
+                            );
+                        }
+                        continue;
+                    }
                     // sec2 0x2D strength/alpha envelope: resolve the track against the owning
                     // tier + global and PS2-rescale its points (authored at half scale).
                     let Ok(envelope) = authored_envelope(
@@ -3675,6 +3714,7 @@ fn instantiate_child_generators(
                                     generator: o.gen_id,
                                 }
                             }),
+                            camera_space: false,
                         });
                         true
                     }
@@ -4926,12 +4966,21 @@ pub fn sync_particle_meshes(
         // The 0x1F camera-oriented ring resolves against the camera and the actor's world
         // rotation; sync runs after tick, so both reach emit() one frame behind like
         // `emit_culled` (research/xim ParticleGeneratorParser.kt SphericalPositionVarianceFull).
-        g.cam_view = cam_rot;
+        // A camera-space generator's frame is already the view, so its ring takes no camera turn.
+        g.cam_view = if g.camera_space {
+            Quat::IDENTITY
+        } else {
+            cam_rot
+        };
         g.entity_world = *entity_xf;
         if g.actor_local {
             g.actor_rot = entity_xf.rotation();
         }
-        if let Some(cull) = g.def.emit_cull.filter(|_| !g.camera_relative) {
+        if let Some(cull) = g
+            .def
+            .emit_cull
+            .filter(|_| !g.camera_relative && !g.camera_space)
+        {
             let emitter = if g.actor_local {
                 entity_xf.transform_point(g.origin)
             } else {
@@ -6300,6 +6349,7 @@ mod tests {
             camera_relative: false,
             follow_camera: false,
             camera_attached_base: false,
+            element_projection: false,
             position_variance: None,
             spherical_full: None,
             continuous: false,
@@ -6478,6 +6528,7 @@ mod tests {
             stopped: false,
             hidden: false,
             camera_relative: false,
+            camera_space: false,
             emit_culled: false,
             environment_light: None,
             weather_container: false,

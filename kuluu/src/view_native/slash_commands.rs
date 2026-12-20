@@ -1431,6 +1431,19 @@ pub(crate) const HELP_DESK_COMMANDS: &[Command] = &[Command {
     },
 }];
 
+/// `/guide` and `/primer`, registered by `HelpDeskPagesPlugin`. They open the
+/// Primer topic list directly, so the final close returns to the world.
+pub(crate) const PRIMER_COMMANDS: &[Command] = &[Command {
+    names: &["guide", "primer"],
+    set: CommandSet::Retail,
+    usage: "",
+    summary: "open the Adventuring Primer",
+    handler: |_| SlashOutcome::OpenProviderDirect {
+        route: kuluu_render::hud::menu_navigation::MenuRoute::HelpDesk,
+        page: crate::view_native::text_input::help_desk_pages::PRIMER_TOPICS,
+    },
+}];
+
 /// `/fish`, registered by `FishingInputPlugin`. Omitting that plugin leaves
 /// the word unclaimed.
 pub(crate) const FISHING_COMMANDS: &[Command] = &[Command {
@@ -2244,7 +2257,6 @@ fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Slas
 /// command gains a handler.
 const BARE_COMMAND_ERRORS: &[&str] = &[
     "volunteer",
-    "translate",
     "befriend",
     "mailbox",
     "layout",
@@ -4921,6 +4933,36 @@ pub(crate) mod tests {
                     ));
                 }
             }
+        }
+    }
+
+    #[test]
+    fn translate_takes_one_term_and_at_most_one_language() {
+        use ffxi_proto::translate::TermLanguage;
+        for (line, from) in [
+            ("/translate Cure", TermLanguage::English),
+            ("/translate cure en", TermLanguage::English),
+            ("/translate cure english", TermLanguage::English),
+            ("/translate cure ja", TermLanguage::Japanese),
+            ("/translate cure Japanese", TermLanguage::Japanese),
+        ] {
+            let outcome = parse_slash_t(line, &[], origin(), None, None);
+            assert!(
+                matches!(&outcome, SlashOutcome::Command(AgentCommand::Translate { term, from: f })
+                    if term.eq_ignore_ascii_case("cure") && *f == from),
+                "{line}: {outcome:?}"
+            );
+        }
+        for line in [
+            "/translate",
+            "/translate cure en ja",
+            "/translate cure japanese english",
+            "/translate cure e",
+        ] {
+            assert!(
+                is_command_error(&parse_slash_t(line, &[], origin(), None, None), line),
+                "{line}"
+            );
         }
     }
 

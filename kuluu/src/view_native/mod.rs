@@ -1389,6 +1389,7 @@ mod zone_teardown_tests {
             envelope: None,
             follow: None,
             owned_by: None,
+            camera_space: false,
         }
     }
 

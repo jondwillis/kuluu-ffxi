@@ -4805,6 +4805,13 @@ pub enum AgentCommand {
         second: bool,
     },
 
+    /// Ask the server to add the Auto-Translate term `term` to the dictionary
+    /// (c2s 0x02B). The reply prints as a chat line.
+    Translate {
+        term: String,
+        from: ffxi_proto::translate::TermLanguage,
+    },
+
     /// Store `text` as the message of the shell at inventory `index`,
     /// equipped as No.1 (c2s 0x0E2). The reply prints as the `/lsmes` lines.
     LinkshellSetMessage {

@@ -1515,6 +1515,9 @@ pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16
         AgentCommand::LinkshellCreatePearl { second } => {
             vec![build_subpacket_linkshell_create_pearl(sync, *second)]
         }
+        AgentCommand::Translate { term, from } => {
+            vec![build_subpacket_translate(sync, term, *from)]
+        }
         AgentCommand::LinkshellMessage { index, second } => {
             vec![build_subpacket_linkshell_slot_request(
                 sync, *index, *second,
@@ -1529,6 +1532,22 @@ pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16
         AgentCommand::LinkshellKick { name } => vec![build_subpacket_linkshell_kick(sync, name)],
         _ => Vec::new(),
     }
+}
+
+/// c2s 0x02B, 72 bytes: the language bytes and the 64-byte term.
+pub(crate) fn build_subpacket_translate(
+    sync: u16,
+    term: &str,
+    from: ffxi_proto::translate::TermLanguage,
+) -> Vec<u8> {
+    let mut buf = vec![0u8; 4];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::translate::C2S_REQUEST,
+        18,
+        sync,
+    ));
+    buf.extend_from_slice(&ffxi_proto::translate::encode_request_body(term, from));
+    buf
 }
 
 /// c2s 0x0C3, 8 bytes. Body byte 1 is the slot number of the equipped shell.
@@ -2439,6 +2458,22 @@ mod tests {
         assert_eq!(&set[0][..8], &[0xe2, 0x48, 0xf7, 0x02, 0x40, 0, 0, 9]);
         assert_eq!(&set[0][16..27], b"second text");
         assert!(set[0][27..].iter().all(|b| *b == 0));
+    }
+
+    /// The capture of `/translate Cure` (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json).
+    #[test]
+    fn translate_request_matches_the_reference_capture() {
+        use crate::state::AgentCommand;
+        let sent = linkshell_requests(
+            &AgentCommand::Translate {
+                term: "Cure".into(),
+                from: ffxi_proto::translate::TermLanguage::English,
+            },
+            0x011e,
+        );
+        let mut want = hex("2b241e010101000043757265");
+        want.resize(72, 0);
+        assert_eq!(sent, vec![want]);
     }
 
     #[test]

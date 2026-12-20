@@ -23,6 +23,7 @@ use kuluu_render::hud::menu_navigation::{
     MenuVerticalPolicy,
 };
 
+use crate::view_native::slash_commands::{SlashCommandRegistry, PRIMER_COMMANDS};
 use crate::view_native::{AppPhase, DatRootRes};
 
 const OWNER: MenuProviderId = MenuProviderId("native-help-desk");
@@ -82,6 +83,7 @@ impl Plugin for HelpDeskPagesPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<HelpDeskData>()
             .init_resource::<HelpDeskListPages>()
+            .init_resource::<SlashCommandRegistry>()
             .add_systems(
                 Update,
                 (reload_data, publish_pages.after(super::help_desk::publish))
@@ -90,6 +92,10 @@ impl Plugin for HelpDeskPagesPlugin {
                     .run_if(in_state(AppPhase::InGame)),
             )
             .add_systems(OnExit(AppPhase::InGame), reset);
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Adventuring Primer", PRIMER_COMMANDS)
+            .expect("Adventuring Primer requires one slash command owner");
     }
 }
 
