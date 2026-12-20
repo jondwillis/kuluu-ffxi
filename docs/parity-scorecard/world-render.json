@@ -425,7 +425,7 @@
    "family": "world-render",
    "scenario": "Spell casting animation and aura: white magic (Cure)",
    "status": "different",
-   "bead": "kuluu-next-dwfc.4.22",
+   "bead": "kuluu-next-dwfc.4.37",
    "evidence": "docs/effects-particle-wata-census-implement-ad37-w75-20261217.json legs.W2_cure_kr10; docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure.png, artifacts/survey-485f/w50/pairs/E_cure_osc.png ; build/implement-3471-w42 (cure3, fl, turn bursts; Kuluu debug build at main 149ef5c94 + merge, shared server, zone 102 (395,41,272), Surveynat, agent cast_magic, 15-20 fps)",
    "identity": "november",
    "reason": "Re-checked after the sway fix (d34785419): Kuluu bubbles and small sparkles stay above the right shoulder; the reference arcs around the body from hand height with large stars. Re-trial requested by the earlier row. Cure bubbles orbit at a smaller radius near hand height with small dim sparkles; the reference arcs wide and rises above the head with large stars. The violet haze is faint grey in Kuluu. Earlier: matched (kuluu-next-ptu4). Re-trial implement-3471-w42 2026-12-20 after 149ef5c94: bubble arcs, heights and sparkles now match; the violet haze after the pillar stage (reference f030-f036) is still absent in Kuluu, so the row stays different (haze colour/emphasis, dwfc.4.7 row).",
@@ -1123,7 +1123,7 @@
    "family": "world-render",
    "scenario": "Spell effect particles: Cure violet haze colour and emphasis",
    "status": "different",
-   "bead": "kuluu-next-dwfc.4.7",
+   "bead": "kuluu-next-dwfc.4.37",
    "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_cure_violet_haze; artifacts/survey-485f/w50/pairs/E_cure.png ; build/implement-3471-w42 (cure3, fl, turn bursts; Kuluu debug build at main 149ef5c94 + merge, shared server, zone 102 (395,41,272), Surveynat, agent cast_magic, 15-20 fps)",
    "reason_class": "needs-fix",
    "reason": "Reference draws a strong violet haze with large stars; Kuluu draws a faint grey haze. The generator op that owns the colour is not attributed yet. Re-trial implement-3471-w42 2026-12-20 on the merged build: still no violet haze behind the caster in Kuluu after the pillar stage, only a blue streak phase and sparkles; row stays different.",
@@ -16567,26 +16567,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both draw the same dark blue crest banner on a dark pole at the spot; both play idl0 only. Class from the runsheet: object, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family flag (model 815) (group 238): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The flag is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family flag (model 816) (group 239): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same olive green crest banner on a dark pole at the spot; both play idl0 only. Class from the runsheet: object, not a monster.",
    "reason_class": null
   }
  ]
