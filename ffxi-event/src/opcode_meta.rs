@@ -1647,9 +1647,9 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
             0x04 => Some(12),
             _ => Some(6),
         },
-        // 0x0031.md SMOVE: case 0 stores the goal and moves (10); case 1
-        // re-runs each frame while the entity walks and advances 2 on arrival,
-        // the same poll shape as 0x1F/0x5A case 1.
+        // 0x0031.md SMOVE: case 0 stores the goal and time budget (10); case 1
+        // re-runs each frame while the entity walks and advances 2 on arrival
+        // or when the budget runs out, the poll shape of 0x1F/0x5A case 1.
         OP_SMOVE => match sub {
             0 => Some(10),
             1 => Some(2),
