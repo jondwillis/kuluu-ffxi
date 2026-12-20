@@ -135,9 +135,10 @@ fn take_weat_resources(assets: &mut ActionAssets, first_in_file: ActionAssets) {
 // SUN_DISTANCE and MOON_DISTANCE around the camera) and their sheets are 4-bit-alpha DXT3
 // (`dat-sky-alpha-histogram` on zone files 210/331), so they take the undithering converter the
 // cloud canopy, star dome and moon material already use (kuluu-u5mm, kuluu-d9wv).
-fn celestial_generator_options() -> ZoneGeneratorOptions {
+fn celestial_generator_options(name: [u8; 4]) -> ZoneGeneratorOptions {
     ZoneGeneratorOptions {
         resolve_alpha_dither: true,
+        name: Some(name),
         ..Default::default()
     }
 }
@@ -160,7 +161,7 @@ fn spawn_celestial_set(
                 // Placeholder: track_celestial_bodies rewrites this from the camera before
                 // the first mesh rebuild.
                 Vec3::ZERO,
-                celestial_generator_options(),
+                celestial_generator_options(*name),
                 meshes,
                 mats,
                 images,
@@ -420,6 +421,12 @@ impl Plugin for CelestialParticlesPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The census labels a sun or moon generator by its chunk id, not four NUL bytes.
+    #[test]
+    fn celestial_generators_carry_their_chunk_id_for_the_census() {
+        assert_eq!(celestial_generator_options(*b"sun1").name, Some(*b"sun1"));
+    }
 
     // Retail-byte guard (skips without an install): zoning into Reisenjima sets its tilt, and
     // the next zone without `@ini` sun stages resets it.
