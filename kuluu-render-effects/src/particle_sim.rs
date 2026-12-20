@@ -6250,13 +6250,14 @@ fn resolve_mesh(
         }
     }
     match def.mesh_kind {
-        // A distortion-model ring carries its ring geometry for the screen-space ring pass.
-        ParticleMeshKind::RingMesh if def.distortion_model && def.ring.is_some() => Some((
+        // A ring element carries its ring geometry. A distortion-model ring sends it to the
+        // screen-space ring pass; any other ring draws it as an untextured surface.
+        ParticleMeshKind::RingMesh if def.ring.is_some() => Some((
             ring::ring_template(def.ring.as_ref().expect("guarded above")),
             Vec::new(),
             None,
         )),
-        // Any other ring and a null element draw no plain mesh. They start, emit on their own
+        // A ring without a setup and a null element draw no mesh. They start, emit on their own
         // clock and expire like any generator, so they carry an empty template.
         ParticleMeshKind::RingMesh | ParticleMeshKind::Null => Some((
             SpriteTemplate {
