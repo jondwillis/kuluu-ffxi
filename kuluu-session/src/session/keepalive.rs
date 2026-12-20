@@ -501,6 +501,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::PartyKick { .. }
             | AgentCommand::PartyLeader { .. }
             | AgentCommand::PartyMemberList
+            | AgentCommand::PartyPollPropose { .. }
+            | AgentCommand::PartyPollVote { .. }
             | AgentCommand::LinkshellName { .. }
             | AgentCommand::LinkshellEquip { .. }
             | AgentCommand::LinkshellUnequip { .. }

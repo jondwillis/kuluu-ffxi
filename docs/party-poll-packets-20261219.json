@@ -1,0 +1,75 @@
+{
+  "title": "Party poll (/nominate, /propose, /vote) server-to-client packets and chat lines",
+  "bead": "kuluu-next-1yjl.12",
+  "observer": "implement-e757-w30",
+  "date": "2026-12-19",
+  "evidence_identity": {
+    "reference": "xi-on-anything pin 4cb22de (build/reference-november), game 30261102_0, baseline profile",
+    "server": "shared trial server xi-trial (LSB)",
+    "host": "MacBookPro.lan",
+    "clients": "two reference clients: A = Surveythrr (charid 13, target index 0x0400) on control port 54340; B = Surveythrn (charid 14, index 0x0401) on 54342",
+    "fixture": "both in Monarch Linn (zone 31) at the same spot, A leader of a two-member party; later both moved to zone 230",
+    "method": "scripts/reference_packet_tap.py s2c tap with --payload on ids 0x001-0x1ff except 0x00d,0x00e,0x037,0x01b,0x0dd,0x0df,0x0e0,0x063,0x05b,0x08d; one command per window, 10 s settle, both taps cleared before each send",
+    "artifacts": "artifacts/implement-e757-w30 (published), one JSON per window w01..w25b with packets and chat lines of both clients"
+  },
+  "provenance": "Byte layouts below are an interoperability contract read from captured packets only. Header u16 = id | (size/4) << 9, then u16 sequence. Offsets are from the packet start.",
+  "packets": {
+    "s2c_0x078_poll_start": {
+      "sent_to": "every client in the proposer's zone that the server reaches, party membership not required (w19: no party; w22: a client in another zone got nothing)",
+      "size": "30 + text length + NUL, padded to 4 (32 empty, 52 for '[Go now?]\\n1:Yes\\n2:No', 64 for three choices)",
+      "fields": {
+        "+4 u32": "proposer character id (13, 14)",
+        "+8 u32": "0x00000200 in every capture; meaning unknown",
+        "+12 u16": "proposer target index (0x0400, 0x0401)",
+        "+14 char[15]": "proposer name, NUL padded",
+        "+29 u8": "5, the kind byte that the c2s 0x0A0 request carries",
+        "+30 text": "server-formatted question and choices, NUL terminated: '[Pick one]\\n1:Red\\n2:Blue\\n3:Green'; empty for a bare /nominate or /propose"
+      },
+      "example_w01": "7820e400 0d000000 00020000 0004 'Surveythrr' 00.. 05 '[Pick one]\\n1:Red\\n2:Blue\\n3:Green' 000000",
+      "chat": ["mode 9: the text verbatim ('' when empty)", "mode 9: '<TAB>urveythrrs proposal to all (cast vote with command: \"/vote ?\"): '"]
+    },
+    "s2c_0x079_poll_results": {
+      "sent_to": "current results: the voter and the proposer only (w03: proposer voting on own poll, only the proposer got it). Final results: every client in the zone that received the start",
+      "size": "48 for current results (no text); 44 + text length + NUL padded to 4 for final results (76, 88)",
+      "fields": {
+        "+4 u32": "0x00000200, as 0x078 +8",
+        "+8 u16[9]": "vote counts; index n is choice n, index 0 unused and 0 in every capture",
+        "+26 u8": "5, the kind byte",
+        "+27 u8": "0 = current results, 2 = final results",
+        "+28 u8": "number of choices + 1 (4 for three choices, 3 for two, 9 for an empty poll that offers eight)",
+        "+29 char[15]": "proposer name",
+        "+44 text": "final only: server-formatted results, '[Pick one]\\n1[1]:Red\\n2[1]:Blue\\n3[0]:Green', or '1[1] 2[0] 3[0] 4[0] 5[0] 6[0] 7[0] 8[0] ' for an empty poll"
+      },
+      "example_w03_current": "79188501 00020000 0000 0100 0100 0000.. 05 00 04 'Surveythrr'",
+      "example_w06_final": "792c3902 00020000 0000 0100 0100 0000.. 05 02 04 'Surveythrr' 00.. '[Pick one]\\n1[1]:Red\\n2[1]:Blue\\n3[0]:Green'",
+      "chat_current": ["mode 9: ' 1[1] 2[0] 3[0]' built by the client from the counts, one ' n[c]' entry for each choice 1..(+28 - 1)", "mode 9: '<TAB>urveythrrs proposal - Current poll results:'"],
+      "chat_final": ["mode 9: the +44 text verbatim", "mode 9: '<TAB>urveythrrs proposal - Final poll results:'"]
+    },
+    "s2c_0x009_poll_refusals": {
+      "layout": "standard message packet: +10 u16 message id, +13 optional parameter string; mode 123 in the chat log",
+      "0x008e": "size 16, no parameter: '{You cannot use that command at the moment.\\nPlease try again later.' (w17: /nominate about 10 s after the same player closed a poll)",
+      "0x008f": "size 24 or 36, parameter 'string2 <proposer>': '{<proposer> has not proposed anything.' The name is empty when the client remembers no proposer (w24)",
+      "0x0090": "size 28, parameter 'Para0 <choice count> ': '{You can only choose from the  choices given.' The count is sent but not printed (two spaces). Sent for /vote 4 on a two-choice poll and for bare /vote by a non-voter (w08, w12)",
+      "0x0091": "size 36, parameter 'string2 <proposer>': \"{You have already voted on Surveythrr's proposal.\" (w04 bare /vote after voting, w05 /vote 3 after voting)"
+    }
+  },
+  "behavior": {
+    "per_proposer_polls": "Each player owns at most one poll. A bare /nominate or /propose while another player's poll is active opens the caller's own empty poll (w13); while the caller's own poll is active it closes it with final results (w06, w15, w16).",
+    "vote_target": "/vote sends the proposer name of the last 0x078 the client received. With two polls open, B's /vote 1 went to A's newer poll (w14).",
+    "vote_once": "A second vote by the same player is refused with 0x0091; the count does not change (w05).",
+    "local_errors": "/vote 0 and /vote 9 print mode 157 '>> /vote N' and '...A command error occurred.' with no s2c reply (w09, w10). /vote 4 on a two-choice poll goes to the server and returns 0x0090.",
+    "party_breakup": "Polls do not depend on the party. A poll opened with no party reached the other client and accepted its vote (w19, w20).",
+    "zone_change": "When the proposer changes zone, the server sends final results 0x079 to the proposer and to the clients in the old zone before the zone change (w21). A voter's zone change clears its remembered proposer: /vote 1 then printed '{ has not proposed anything.' (w24).",
+    "disconnect": "The proposer's poll does not survive a disconnect: after relogin a bare /nominate opened a new empty poll (w23b). A same-zone client received no 0x079 within 90 s of the proposer's disconnect (w25, w25b).",
+    "cooldown": "A new /nominate about 10 s after the same player closed a poll was refused with 0x008e (w17); the same command 30 s later succeeded (w19)."
+  },
+  "suspected_reference_defects": [
+    "Poll lines print the proposer name with its first letter replaced by a TAB (0x09) and without the apostrophe: '<TAB>urveythrrs proposal'. The 0x0091 message prints \"Surveythrr's proposal\" correctly.",
+    "0x0090 prints 'from the  choices given.' with the choice count missing, although the packet carries it."
+  ],
+  "open": [
+    "Meaning of the constant 0x00000200 in 0x078 +8 and 0x079 +4.",
+    "Whether start reach is zone-wide or range-limited inside one zone; both clients stood at the same spot.",
+    "Whether a poll survives a party breakup when it was opened inside the party (the in-party attempt hit the cooldown)."
+  ]
+}

@@ -468,6 +468,21 @@ pub fn open_test_install() -> Option<DatRoot> {
     }
 }
 
+/// [`open_test_install`] for tests that assert content recorded only on retail.
+/// `None` with a printed reason when the install that resolves is not retail.
+#[doc(hidden)]
+pub fn open_retail_test_install() -> Option<DatRoot> {
+    let root = open_test_install()?;
+    if is_retail_test_install(&root) {
+        return Some(root);
+    }
+    eprintln!(
+        "SKIP (real-DAT guard): {} is not a retail install",
+        root.profile()
+    );
+    None
+}
+
 /// True when `root` is one of the retail installs. Tests that assert content
 /// recorded only on retail (a newer patch than the HorizonXI install) return
 /// early when this is false.

@@ -478,7 +478,7 @@ mod tests {
 
     #[test]
     fn the_charge_line_sits_in_the_right_aligned_timer_footer() {
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
+        let Some(root) = ffxi_dat::archive::open_retail_test_install() else {
             return;
         };
         fn spawn(mut commands: Commands, mut images: ResMut<Assets<Image>>) {

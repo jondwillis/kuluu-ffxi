@@ -346,11 +346,6 @@ impl BattleMessageFilter {
         self.own_party_no.is_none_or(|own| no == own)
     }
 
-    /// Whether `id` is the local player or a member of the local player's own party.
-    pub fn is_self_or_party(&self, id: u32) -> bool {
-        self.self_id == Some(id) || self.is_party(id)
-    }
-
     fn is_ally(&self, id: u32) -> bool {
         self.party_no_of(id).is_some() && !self.is_party(id)
     }

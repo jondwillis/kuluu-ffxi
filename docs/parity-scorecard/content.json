@@ -1154,12 +1154,10 @@
   {
    "family": "content",
    "scenario": "Einherjar event 19 (director 17097390 or qm2): cutscene advances past 8117 to the 'What do you know?' menu and ends after 8135/8136 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.85",
-   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario probe-event19-director (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference advances 8117 to 8118 on one Enter and reaches the menu. Kuluu streams unbounded ActorTransform cues for actor 17097391 after the first Enter and never shows 8118; Enter and Escape do nothing; only a restart clears it (3 of 3 runs)."
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenarios probe-event19-director and probe-qm2-presets-8-9 (stored reference half, pin 4cb22de1, game 30261102_0); Kuluu re-trial implement-e757-w26 2026-12-19, build main 8b60adb29, local slot 2 (synthetic provider, not LSB-produced behaviour): qm2 preset 8 Talk reached 8118-8123 after one Enter, the menu, the Rishfee path, Hraaah!/Hm!? lines and event end; no stuck transform stream. Director 17097390 not Tab-targetable in Kuluu, so only the qm2 route was run",
+   "identity": "november"
   },
   {
    "family": "content",

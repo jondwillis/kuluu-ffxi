@@ -1124,8 +1124,9 @@ pub struct ParticleGeneratorDef {
     /// sec2 0x3A: the radii, colours and segment count of a ring mesh (link kind 0x24).
     pub ring: Option<RingSetup>,
 
-    /// sec2 0x90, no payload: when the element is created its colour is multiplied by the
-    /// zone weather's entity light (`ffxi_dat::weather::EnvironmentLight::term`)
+    /// sec2 0x90, no payload, or sec2 0x91 with the word 0: when the element is created its
+    /// colour is multiplied by the zone weather's entity light
+    /// (`ffxi_dat::weather::EnvironmentLight::term`)
     /// (docs/particle-environment-light-op90-observations-20261129.json).
     pub environment_lit: bool,
 
@@ -1404,6 +1405,13 @@ const SEC2_OPCODE_COLOR_B_TRACK: u8 = 0x2C;
 const SEC2_OPCODE_HAZE_OFFSET: u8 = 0x32;
 const SEC2_OPCODE_RING_SETUP: u8 = 0x3A;
 const SEC2_OPCODE_ENVIRONMENT_LIGHT: u8 = 0x90;
+// sec2 0x91 carries one word. With the word 0 it lights the element as 0x90 does: the Attohwa
+// Chasm dark smoke `effe/dark/bm*` authors colour 0x46464600 and 0x91 0, and the reference drew
+// it with TEXTUREFACTOR 0x615f57 at Vana 11:53. That is 0x46 times the 0x90 term of the zone's
+// fine record at 11:53, (1.393, 1.369, 1.248), truncated per channel
+// (docs/world-render-attohwa-pit-revsubtract-layer-implement-e757-w14-20261219.json,
+// darkening_layer). Other words have not been observed.
+const SEC2_OPCODE_ENVIRONMENT_LIGHT_WORD: u8 = 0x91;
 // research/xim ParticleGeneratorParser.kt sec2Handler — Weight Mesh[0..4] KeyFrameValueSetup,
 // read back by the section-3 ProgressValueUpdater 0x1E..0x22.
 const SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST: u8 = 0x33;
@@ -2325,6 +2333,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 ));
             }
             SEC2_OPCODE_ENVIRONMENT_LIGHT => environment_lit = true,
+            SEC2_OPCODE_ENVIRONMENT_LIGHT_WORD
+                if payload + 4 <= body.len() && u32_le(body, payload) == 0 =>
+            {
+                environment_lit = true;
+            }
             // research/xim ParticleGeneratorParser.kt sec2Handler — Weight Mesh[0..4].
             SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST..=SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_LAST
                 if payload + 8 <= body.len() =>
@@ -5290,6 +5303,22 @@ mod tests {
             .unwrap()
             .unwrap();
         assert!(!plain.environment_lit);
+    }
+
+    #[test]
+    fn op_0x91_with_word_zero_marks_the_generator_environment_lit() {
+        let lit = |word: u32| {
+            let mut sec2 = setup_with_link(LinkedDataKind::STATIC_MESH);
+            sec2.extend(op(0x16, 2, &[0x46, 0x46, 0x46, 0x00]));
+            sec2.extend(op(0x91, 2, &word.to_le_bytes()));
+            sec2.extend(op(OPCODE_END, 0, &[]));
+            ParticleGeneratorDef::parse(&build(&sec2, 1, 1))
+                .unwrap()
+                .unwrap()
+                .environment_lit
+        };
+        assert!(lit(0));
+        assert!(!lit(1));
     }
 
     #[test]

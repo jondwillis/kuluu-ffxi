@@ -2364,21 +2364,10 @@ fn look_race(look: &kuluu_snapshot::EntityLook) -> Option<u8> {
     }
 }
 
-/// Whether the item-use burst of `actor_id` is drawn. The reference draws it for the own
-/// character and for members of the own party, and hides it on any other player
-/// (implement-e757-w10 paired trial, Potion at 5 yalms).
-#[cfg(not(target_arch = "wasm32"))]
-fn item_effect_visible(actor_id: u32, snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
-    snapshot.self_char_id.is_none_or(|id| id == 0)
-        || kuluu_render_core::chat_filter::BattleMessageFilter::from_snapshot(None, snapshot)
-            .is_self_or_party(actor_id)
-}
-
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_action_started(
     events: Res<kuluu_render_core::snapshot::EventLog>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
-    scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
     q_look: Query<&kuluu_render_core::components::LookComp>,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
@@ -2431,13 +2420,6 @@ pub fn dispatch_action_started(
         let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
             continue;
         };
-        if action_kind == ffxi_proto::melee::CATEGORY_ITEM_FINISH
-            && scene
-                .as_ref()
-                .is_some_and(|s| !item_effect_visible(actor_id, &s.snapshot))
-        {
-            continue;
-        }
         let target_entity = target_id.and_then(|id| tracked.by_id.get(&id).copied());
         let race = q_look
             .get(actor_entity)
@@ -5213,47 +5195,18 @@ mod tests {
         assert!(!app.world().entity(actor).contains::<ActiveSchedulers>());
     }
 
-    fn party_member(id: u32, party_no: u8) -> kuluu_snapshot::PartyMember {
-        kuluu_snapshot::PartyMember {
-            id,
-            act_index: 0,
-            name: None,
-            hp: 0,
-            mp: 0,
-            tp: 0,
-            hp_pct: 0,
-            mp_pct: 0,
-            zone_no: 0,
-            main_job: 0,
-            main_job_lv: 0,
-            sub_job: 0,
-            sub_job_lv: 0,
-            is_party_leader: false,
-            is_alliance_leader: false,
-            party_no,
-            in_mog_house: false,
-        }
-    }
-
-    fn item_finish_files(self_id: u32, party: Vec<kuluu_snapshot::PartyMember>) -> usize {
+    // The Config > Effects relation rows decide at particle spawn whether a remote item
+    // burst draws (docs/config-effects-toggles-research-20261202.md), so dispatch admits
+    // it for every observer.
+    #[test]
+    fn item_burst_on_a_remote_actor_is_dispatched_for_a_solo_observer() {
         let (mut app, _) = item_dispatch_app();
         let mut state = kuluu_render_core::snapshot::SceneState::default();
-        state.snapshot.self_char_id = Some(self_id);
-        state.snapshot.party = party;
+        state.snapshot.self_char_id = Some(1);
         app.insert_resource(state);
         push_item_action(&mut app, 5, 4112, 30);
         app.update();
-        app.world().resource::<ActionDatCache>().pending.len()
-    }
-
-    #[test]
-    fn item_burst_on_a_remote_actor_needs_the_observers_party() {
-        let solo = vec![party_member(1, 0)];
-        assert_eq!(item_finish_files(1, solo), 0);
-        let in_party = vec![party_member(1, 0), party_member(ITEM_USER, 0)];
-        assert_eq!(item_finish_files(1, in_party), 1);
-        let own = vec![party_member(ITEM_USER, 0)];
-        assert_eq!(item_finish_files(ITEM_USER, own), 1);
+        assert_eq!(app.world().resource::<ActionDatCache>().pending.len(), 1);
     }
 
     #[test]

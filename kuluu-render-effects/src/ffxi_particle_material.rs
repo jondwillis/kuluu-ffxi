@@ -23,6 +23,37 @@ use kuluu_render_gfx::dat_d3m::D3mBlendMode;
 const PREMULTIPLY_NONE: f32 = 0.0;
 const PREMULTIPLY_ADD: f32 = 1.0;
 const PREMULTIPLY_MULTIPLY: f32 = 2.0;
+const PREMULTIPLY_REVERSE_SUBTRACT: f32 = 3.0;
+
+// A textured D3m at blend byte 0x42 draws SRCALPHA / ONE with BLENDOP REVSUBTRACT: the stored
+// destination loses `src.rgb * src.a` per channel and clamps at zero. The Attohwa Chasm dark
+// smoke `effe/dark/bm01..bm20` (mesh `dkrs`, texture `dkrsmk`) is this element
+// (docs/world-render-attohwa-pit-revsubtract-layer-implement-e757-w14-20261219.json,
+// darkening_layer). The other subtract bytes keep the multiply approximation; no reference
+// draw covers them yet.
+const D3M_BLEND_BYTE_42: u8 = 0x42;
+
+/// Whether an element subtracts from the destination as blend byte 0x42 does.
+pub(crate) fn d3m_reverse_subtract_blend(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
+    path == D3mDrawPath::D3m
+        && def.blend == ParticleBlend::Subtract
+        && def.blend_byte == D3M_BLEND_BYTE_42
+}
+
+/// The reverse-subtract colour blend: `dst - src`, with the fragment premultiplying `rgb * a`.
+/// The colour attachment's alpha is kept.
+const REVERSE_SUBTRACT_BLEND: BlendState = BlendState {
+    color: BlendComponent {
+        src_factor: BlendFactor::One,
+        dst_factor: BlendFactor::One,
+        operation: BlendOperation::ReverseSubtract,
+    },
+    alpha: BlendComponent {
+        src_factor: BlendFactor::Zero,
+        dst_factor: BlendFactor::One,
+        operation: BlendOperation::Add,
+    },
+};
 
 /// `ffxi_particle.wesl`'s `FOG_*`: params.y selects the element's distance fog.
 const FOG_OFF: f32 = 0.0;
@@ -173,6 +204,8 @@ pub struct FfxiParticleMaterial {
     sky_layer: bool,
     // Blend byte 0x49 on a textured D3m: the fragment returns a multiplier for the destination.
     dest_color: bool,
+    // Blend byte 0x42 on a textured D3m: the blend subtracts the premultiplied source.
+    reverse_subtract: bool,
     // Set only by byte_space_particles.rs while its runner is installed.
     byte_space_target: bool,
     // An additive element of the projected class (`ParticleGeneratorDef::zone_projected`).
@@ -185,6 +218,7 @@ pub struct FfxiParticleMaterialKey {
     soft_glow: bool,
     sky_layer: bool,
     dest_color: bool,
+    reverse_subtract: bool,
     byte_space_target: bool,
     zone_projected: bool,
 }
@@ -196,6 +230,7 @@ impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
             soft_glow: m.soft_glow,
             sky_layer: m.sky_layer,
             dest_color: m.dest_color,
+            reverse_subtract: m.reverse_subtract,
             byte_space_target: m.byte_space_target,
             zone_projected: m.zone_projected,
         }
@@ -241,6 +276,10 @@ impl FfxiParticleMaterial {
             material.data.params.w = PATH_D3M_TEXTURED_DEST_COLOR;
             material.dest_color = true;
         }
+        if d3m_reverse_subtract_blend(def, path) {
+            material.data.params.x = PREMULTIPLY_REVERSE_SUBTRACT;
+            material.reverse_subtract = true;
+        }
         material.lamp_glow = crate::particle_sim::is_lamp_glow_def(def);
         // The reference adds the projected element to the zone with the same SRCALPHA / ONE
         // blend. No projected element with another blend has been observed.
@@ -281,6 +320,7 @@ impl FfxiParticleMaterial {
             soft_glow: false,
             sky_layer: false,
             dest_color: false,
+            reverse_subtract: false,
             byte_space_target: false,
             zone_projected: false,
             sky: default(),
@@ -329,9 +369,16 @@ impl FfxiParticleMaterial {
     ///   gate wash `gin2` left pillar M at red 74 against the reference 96
     ///   (kuluu-next-45l.4, artifacts/45l-r18).
     ///
+    /// - A textured reverse-subtract element. The reference subtracts stored bytes, so a dark
+    ///   wall loses the same amount as a bright floor and can reach zero. In linear light
+    ///   the same subtraction removes much less from the dark wall.
+    ///
     /// These keep their own analytic additive form: sky layers, the projected class, and
     /// the enhanced soft lamp glow.
     pub fn byte_space_eligible(&self) -> bool {
+        if self.reverse_subtract {
+            return self.textured_path();
+        }
         match self.alpha_mode {
             AlphaMode::Blend => !self.dest_color,
             AlphaMode::Add => {
@@ -425,6 +472,15 @@ impl Material for FfxiParticleMaterial {
                         operation: BlendOperation::Add,
                     },
                 });
+            }
+        }
+        if key.bind_group_data.reverse_subtract {
+            for target in descriptor
+                .fragment
+                .iter_mut()
+                .flat_map(|fragment| fragment.targets.iter_mut().flatten())
+            {
+                target.blend = Some(REVERSE_SUBTRACT_BLEND);
             }
         }
         if key.bind_group_data.soft_glow {
@@ -775,6 +831,32 @@ mod tests {
         let plain = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
         assert_eq!(plain.data.params.w, PATH_D3M_TEXTURED);
         assert!(!FfxiParticleMaterialKey::from(&plain).dest_color);
+    }
+
+    #[test]
+    fn textured_d3m_at_blend_42_reverse_subtracts_the_premultiplied_source() {
+        let mut def = ParticleGeneratorDef {
+            blend: ParticleBlend::Subtract,
+            blend_byte: 0x42,
+            fog_enabled: true,
+            ..Default::default()
+        };
+        let m = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
+        assert!(FfxiParticleMaterialKey::from(&m).reverse_subtract);
+        assert_eq!(m.data.params.x, PREMULTIPLY_REVERSE_SUBTRACT);
+        assert_eq!(m.data.params.w, PATH_D3M_TEXTURED);
+        assert_eq!(m.data.params.y, FOG_ZONE);
+        assert_eq!(
+            REVERSE_SUBTRACT_BLEND.color.operation,
+            BlendOperation::ReverseSubtract
+        );
+        let mmb = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::Mmb);
+        assert!(!FfxiParticleMaterialKey::from(&mmb).reverse_subtract);
+        assert_eq!(mmb.data.params.x, PREMULTIPLY_MULTIPLY);
+        def.blend_byte = 0x41;
+        let other = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
+        assert!(!FfxiParticleMaterialKey::from(&other).reverse_subtract);
+        assert_eq!(other.data.params.x, PREMULTIPLY_MULTIPLY);
     }
 
     #[test]

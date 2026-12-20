@@ -462,6 +462,48 @@ mod tests {
         assert!(assets.mmbs.contains_key(b"ligh"));
     }
 
+    /// Attohwa Chasm's dark smoke over the pits, `effe/dark/bm01..bm20`, is the layer the
+    /// reference draws with BLENDOP REVSUBTRACT (docs/world-render-attohwa-pit-revsubtract-
+    /// layer-implement-e757-w14-20261219.json): blend byte 0x42 on the D3m `dkrs`, whose
+    /// texture is 128x128. Kuluu starts all twenty, lights their colour by the weather's entity
+    /// light (op 0x91), and draws them reverse-subtracting.
+    #[test]
+    fn real_dat_attohwa_dark_smoke_reverse_subtracts() {
+        const ATTOHWA_CHASM_DAT: u32 = 107;
+        let Some(bytes) = zone_dat(ATTOHWA_CHASM_DAT) else {
+            return;
+        };
+        let defs = zone_static_defs(&bytes);
+        let smoke: Vec<_> = defs
+            .iter()
+            .filter(|d| d.directory == *b"dark" && d.name.starts_with(b"bm"))
+            .collect();
+        assert_eq!(smoke.len(), 20, "{:?}", names(&defs));
+        let (_, assets, _) = parse_action_bytes(&bytes);
+        let mesh = assets.d3ms.get(b"dkrs").expect("dkrs mesh");
+        let (namespace, local) = mesh.texture_name_tokens();
+        let texture = assets
+            .images_by_qualified_name
+            .get(&(namespace, local.clone()))
+            .or_else(|| assets.images_by_name.get(&local))
+            .expect("dkrs texture");
+        assert_eq!((texture.width, texture.height), (128, 128));
+        for d in smoke {
+            assert_eq!(d.def.mesh_id, *b"dkrs");
+            assert_eq!(d.def.blend_byte, 0x42);
+            assert!(d.def.fog_enabled);
+            assert!(!d.def.depth_write);
+            assert!(
+                d.def.environment_lit,
+                "op 0x91 word 0 lights the smoke colour"
+            );
+            assert!(crate::ffxi_particle_material::d3m_reverse_subtract_blend(
+                &d.def,
+                crate::particle_sim::D3mDrawPath::D3m
+            ));
+        }
+    }
+
     /// The campfire flame sheet hi12 ships only in the global effect dir
     /// (syst/effe/hi12): the zone-local assets alone cannot spawn fir1, which
     /// is how a Selbina session logged "0 zone-static particle generator(s)"

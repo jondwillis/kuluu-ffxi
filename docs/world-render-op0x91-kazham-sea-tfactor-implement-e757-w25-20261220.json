@@ -1,0 +1,11 @@
+{
+ "bead": "kuluu-next-fk50.147",
+ "actor": "implement-e757-w25",
+ "question": "Does a non-Attohwa generator with op 0x91 word 0 take the weather entity light in the reference, as Kuluu f3a184e37 does?",
+ "generator": "Kazham (zone 250) t_ka/effe/sea sea1 (blend 0x44, DAT colour 50,128,115) and sea2 (100,128,128); both author sec2 op 0x91 word 0. Op 0x91 is absent from zones 100-113 and 126, 230-242, 244-246, 248-249, 252.",
+ "setup": "local slot 1 (synthetic provider), Surveyfoun (Kuluu) and Surveyfour (reference), !zone 250 at (-4,14,-2.5), !addtime 2130, !setweather 1 (suny), Vana 15:58 to 16:24",
+ "reference": {"build": "xi-ref-fog drawlog clone, baseline, game 30261102_0", "draws": "#1688/#1689 sea2 tex 128x256 tf 418daa98 = (141,170,152); #1690/#1691/#1694/#1695 sea1 tf 4046aa88 and 3f46aa88 = (70,170,136); alpha 0x3f-0x41, blend SRCALPHA/INVSRCALPHA, z write off", "file": "artifacts/implement-e757-w25/ref_sea_draws.txt"},
+ "kuluu": {"build": "build of f3a184e37 on an earlier main, sha256 f6a21aa7517776cf", "light": "ffxi_dat EnvironmentLight::term for Kazham weat/suny at minute 958 = (1.411,1.331,1.194); fine = (1.413,1.252,1.104), clod = (1.279,1.235,1.206)", "tfactor": "sea1 (70,170,137), sea2 (141,170,152)", "file": "artifacts/implement-e757-w25/term.txt", "limit": "Value computed from the same term the op 0x90 and 0x91 path multiplies, not read back from the GPU; Kuluu frame shows the lit teal sea (c_kuluu.png)."},
+ "result": "match within one byte per channel; without the light the tint would be the raw DAT colour (50,128,115), far below the reference",
+ "notes": "The Kuluu client keeps its login clock until the next zone-in; !addtime shows on the HUD only after a re-zone (observed: HUD 23:36 at server 12:46)."
+}

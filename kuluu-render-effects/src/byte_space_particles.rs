@@ -1,11 +1,13 @@
-//! Byte-space compositing for source-alpha and additive particle elements.
+//! Byte-space compositing for source-alpha, additive and textured reverse-subtract particle
+//! elements.
 //!
 //! The reference draws into an 8-bit, non-sRGB target, so its fixed-function blend mixes
-//! stored bytes: `dst' = src * a + dst * (1 - a)` per byte, or `dst' = src * a + dst` for
-//! SRCALPHA / ONE. Kuluu's operator camera renders into an HDR linear target, where the same
-//! blend mixes linear light. A light veil over a dark object then lifts it much more than the
-//! reference does: the Beaucedine Blizzards sheet fitted 1.4-1.8x the reference alpha for the
-//! same authored alpha (kuluu-next-fk50.72). An additive halo over a dark wall also reads
+//! stored bytes: `dst' = src * a + dst * (1 - a)` per byte, `dst' = src * a + dst` for
+//! SRCALPHA / ONE, or `dst' = dst - src * a` with BLENDOP REVSUBTRACT. Kuluu's operator
+//! camera renders into an HDR linear target, where the same blend mixes linear light. A
+//! light veil over a dark object then lifts it much more than the reference does: the
+//! Beaucedine Blizzards sheet fitted 1.4-1.8x the reference alpha for the same authored
+//! alpha (kuluu-next-fk50.72). An additive halo over a dark wall also reads
 //! brighter and wider (kuluu-next-fk50.98).
 //!
 //! Owner and contract:
@@ -676,6 +678,18 @@ mod tests {
             0,
             D3mDrawPath::D3m,
         );
+        let reverse_subtract = |blend_byte, texture| {
+            FfxiParticleMaterial::for_def(
+                &ffxi_dat::particle_gen::ParticleGeneratorDef {
+                    blend: ffxi_dat::particle_gen::ParticleBlend::Subtract,
+                    blend_byte,
+                    ..Default::default()
+                },
+                texture,
+                0,
+                D3mDrawPath::D3m,
+            )
+        };
         let handles = {
             let mut materials = app
                 .world_mut()
@@ -690,6 +704,9 @@ mod tests {
                 materials.add(textured(D3mBlendMode::Subtractive, D3mDrawPath::D3m)),
                 materials.add(sky),
                 materials.add(projected),
+                materials.add(reverse_subtract(0x42, Some(Handle::default()))),
+                materials.add(reverse_subtract(0x42, None)),
+                materials.add(reverse_subtract(0x41, Some(Handle::default()))),
             ]
         };
         app.update();
@@ -700,9 +717,10 @@ mod tests {
             .collect();
         assert_eq!(
             flags,
-            [true, true, false, false, true, true, false, false, false],
+            [true, true, false, false, true, true, false, false, false, true, false, false],
             "blended, untextured additive, subtractive, DESTCOLOR, additive D3m sheet, \
-             additive MMB, textured subtractive, sky layer, projected"
+             additive MMB, textured subtractive, sky layer, projected, reverse-subtract D3m \
+             sheet, untextured reverse subtract, subtract byte 0x41"
         );
     }
 
@@ -759,6 +777,11 @@ mod tests {
     /// The untextured additive sheet over the backdrop when the blend adds stored bytes:
     /// DoD3mDraw's table gives rgb 200/255 at alpha 4 * Da * Fa = 0.3, so `40 + 200 * 0.3`.
     const BYTE_SPACE_UNTEXTURED_ADDITIVE_SHEET: f32 = 100.0;
+    /// The stored texel of the reverse-subtract test sheet.
+    const REVERSE_SUBTRACT_TEXEL: u8 = 100;
+    /// Byte value of the reverse-subtract sheet over the backdrop when the blend subtracts
+    /// stored bytes: rgb 100/255 at alpha 0.3, so `40 - 100 * 0.3`.
+    const BYTE_SPACE_REVERSE_SUBTRACT_SHEET: f32 = 10.0;
 
     #[derive(Clone, Copy)]
     enum Sheet {
@@ -768,6 +791,8 @@ mod tests {
         AdditiveTextured,
         /// DoD3mDraw's untextured table with SRCALPHA / ONE, as a gate wash volume draws.
         AdditiveUntextured,
+        /// A textured D3m sheet at blend byte 0x42: SRCALPHA / ONE with BLENDOP REVSUBTRACT.
+        ReverseSubtractTextured,
     }
 
     /// Renders one sheet over a flat backdrop through the production particle material and
@@ -862,7 +887,11 @@ mod tests {
                     ([grey, grey, grey, 0.15f32], material)
                 }
                 // NonZeroTwoTSS: rgb 2 * (2 * D * T) * F = T, alpha 4 * (2 * Da * Ta) * Fa = 0.3.
-                Sheet::AdditiveTextured => {
+                Sheet::AdditiveTextured | Sheet::ReverseSubtractTextured => {
+                    let stored = match kind.0 {
+                        Sheet::AdditiveTextured => ADDITIVE_TEXEL,
+                        _ => REVERSE_SUBTRACT_TEXEL,
+                    };
                     let texel = images.add(Image::new_fill(
                         Extent3d {
                             width: 1,
@@ -870,19 +899,32 @@ mod tests {
                             depth_or_array_layers: 1,
                         },
                         TextureDimension::D2,
-                        &[ADDITIVE_TEXEL, ADDITIVE_TEXEL, ADDITIVE_TEXEL, 255],
+                        &[stored, stored, stored, 255],
                         TextureFormat::Rgba8UnormSrgb,
                         RenderAssetUsages::default(),
                     ));
-                    let material = FfxiParticleMaterial::new(
-                        D3mBlendMode::Additive,
-                        Some(texel),
-                        ParticleFog::Off,
-                        0.0,
-                        false,
-                        D3mDrawPath::D3m,
-                        false,
-                    );
+                    let material = match kind.0 {
+                        Sheet::AdditiveTextured => FfxiParticleMaterial::new(
+                            D3mBlendMode::Additive,
+                            Some(texel),
+                            ParticleFog::Off,
+                            0.0,
+                            false,
+                            D3mDrawPath::D3m,
+                            false,
+                        ),
+                        _ => FfxiParticleMaterial::for_def(
+                            &ffxi_dat::particle_gen::ParticleGeneratorDef {
+                                blend: ffxi_dat::particle_gen::ParticleBlend::Subtract,
+                                blend_byte: 0x42,
+                                fog_enabled: false,
+                                ..Default::default()
+                            },
+                            Some(texel),
+                            0,
+                            D3mDrawPath::D3m,
+                        ),
+                    };
                     ([0.5, 0.5, 0.5, 0.075f32], material)
                 }
                 Sheet::AdditiveUntextured => {
@@ -1011,6 +1053,45 @@ mod tests {
         let (centre, corner) = capture_sheet(false, Sheet::AdditiveTextured);
         assert_grey(centre, LINEAR_ADDITIVE_SHEET, "sheet centre");
         assert_grey(corner, f32::from(BACKDROP), "untouched corner");
+    }
+
+    #[test]
+    #[ignore = "requires a graphics adapter"]
+    fn a_textured_reverse_subtract_sheet_subtracts_stored_bytes_with_the_plugin() {
+        let (centre, corner) = capture_sheet(true, Sheet::ReverseSubtractTextured);
+        assert_grey(centre, BYTE_SPACE_REVERSE_SUBTRACT_SHEET, "sheet centre");
+        assert_grey(corner, f32::from(BACKDROP), "untouched corner");
+    }
+
+    // In linear light the sheet removes more than the dark backdrop holds:
+    // decode(40/255) - 0.3 * decode(100/255) is below zero, so the blend clamps it to black.
+    #[test]
+    #[ignore = "requires a graphics adapter"]
+    fn a_textured_reverse_subtract_sheet_clamps_at_black_without_the_plugin() {
+        let (centre, corner) = capture_sheet(false, Sheet::ReverseSubtractTextured);
+        assert_grey(centre, 0.0, "sheet centre");
+        assert_grey(corner, f32::from(BACKDROP), "untouched corner");
+    }
+
+    #[test]
+    fn a_reverse_subtract_pipeline_keeps_its_colour_blend_on_the_scratch() {
+        let reverse_subtract = BlendState {
+            color: BlendComponent {
+                src_factor: BlendFactor::One,
+                dst_factor: BlendFactor::One,
+                operation: BlendOperation::ReverseSubtract,
+            },
+            alpha: BlendComponent::REPLACE,
+        };
+        let mut descriptor = hdr_descriptor(Some(reverse_subtract));
+        let multiply = single_sample() | MeshPipelineKey::BLEND_MULTIPLY;
+        assert!(retarget_to_byte_space(&mut descriptor, multiply));
+        let target = descriptor.fragment.as_ref().unwrap().targets[0]
+            .as_ref()
+            .unwrap();
+        let blend = target.blend.unwrap();
+        assert_eq!(blend.color, reverse_subtract.color);
+        assert_eq!(blend.alpha, COVERAGE_ALPHA);
     }
 
     fn test_view() -> ExtractedView {

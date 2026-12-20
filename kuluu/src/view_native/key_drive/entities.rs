@@ -3,7 +3,8 @@
 //! Each entry carries the entity id, name, model, position, base animation byte and heading byte.
 //! `model` is the model id for a standard look and `{race, look}` for an equipped look, where `look` lists head,
 //! body, hands, legs, feet, main, sub and ranged. A look with no model id (door, transport) reads
-//! null. `anim` is `Entity.animation`.
+//! null. `anim` is `Entity.animation`. `status` is the wire status byte (`Entity.status`): a dead dynamic
+//! mob reads DISAPPEAR (2) once the server ends it without a despawn.
 
 use kuluu_snapshot::{Entity, EntityLook, SceneSnapshot};
 
@@ -43,6 +44,7 @@ fn entity_json(entity: &Entity) -> serde_json::Value {
         "heading": entity.heading,
         "act_index": entity.act_index,
         "claim_id": entity.claim_id,
+        "status": entity.status,
     })
 }
 
@@ -147,6 +149,7 @@ mod tests {
         );
         assert_eq!(list[0]["anim"], 33);
         assert_eq!(list[0]["heading"], 0);
+        assert_eq!(list[0]["status"], 0);
         assert_eq!(
             list[1]["model"],
             serde_json::json!({"race": 3, "look": [10, 11, 12, 13, 14, 15, 16, 17]})

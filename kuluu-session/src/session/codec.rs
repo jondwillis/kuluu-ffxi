@@ -1648,6 +1648,36 @@ pub(crate) fn build_subpacket_group_checkid(sync: u16) -> Vec<u8> {
     build_subpacket_header(ffxi_proto::map::c2s::GROUP_CHECKID, 1, sync).to_vec()
 }
 
+/// Pad `body` after the 4-byte header to a multiple of 4 bytes, keeping at
+/// least one NUL after the text.
+fn build_poll_packet(opcode: u16, sync: u16, first: u8, text: &[u8]) -> Vec<u8> {
+    let len = (5 + text.len() + 1).div_ceil(4) * 4;
+    let mut buf = vec![0u8; len];
+    buf[0..4].copy_from_slice(&build_subpacket_header(opcode, (len / 4) as u16, sync));
+    buf[4] = first;
+    buf[5..5 + text.len()].copy_from_slice(text);
+    buf
+}
+
+/// c2s 0x0A0 for `/nominate` and `/propose`: kind byte 5, then the argument
+/// text unparsed. Bare, it is 8 bytes (reference capture, kuluu-next-1yjl.12).
+pub(crate) fn build_subpacket_poll_propose(sync: u16, text: &str) -> Vec<u8> {
+    let bytes = text.as_bytes();
+    let bytes = &bytes[..bytes.len().min(400)];
+    build_poll_packet(ffxi_proto::map::c2s::POLL_PROPOSE, sync, 5, bytes)
+}
+
+/// c2s 0x0A1 for `/vote`: the choice byte, then the remembered proposer name.
+/// With no name it is 8 bytes (reference capture, kuluu-next-1yjl.12).
+pub(crate) fn build_subpacket_poll_vote(sync: u16, choice: u8, proposer: &str) -> Vec<u8> {
+    build_poll_packet(
+        ffxi_proto::map::c2s::POLL_VOTE,
+        sync,
+        choice,
+        proposer.as_bytes(),
+    )
+}
+
 pub(crate) fn build_subpacket_zone_transition(sync: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(
@@ -2496,6 +2526,28 @@ mod tests {
         // The party commands keep the party kind byte.
         assert_eq!(build_subpacket_group_kick(0x073d, "Surveyfivr")[10], 0);
         assert_eq!(build_subpacket_group_leader(1, "Surveyfivr")[20..], [0; 4]);
+    }
+
+    #[test]
+    fn poll_requests_match_the_reference_capture() {
+        assert_eq!(
+            build_subpacket_poll_propose(0x00f2, ""),
+            [0xa0, 0x04, 0xf2, 0x00, 5, 0, 0, 0]
+        );
+        let text = "\"Pick one\" Red Blue Green";
+        let request = build_subpacket_poll_propose(0x012e, text);
+        assert_eq!(request.len(), 32);
+        assert_eq!(request[..2], [0xa0, 0x10]);
+        assert_eq!(request[4], 5);
+        assert_eq!(&request[5..5 + text.len()], text.as_bytes());
+        assert_eq!(
+            build_subpacket_poll_vote(0x00f2, 0, ""),
+            [0xa1, 0x04, 0xf2, 0x00, 0, 0, 0, 0]
+        );
+        let vote = build_subpacket_poll_vote(0x012e, 1, "Shadecheck");
+        assert_eq!(vote.len(), 16);
+        assert_eq!(vote[..5], [0xa1, 0x08, 0x2e, 0x01, 1]);
+        assert_eq!(&vote[5..15], b"Shadecheck");
     }
 
     #[test]
