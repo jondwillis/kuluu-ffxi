@@ -4526,6 +4526,7 @@ class SynmobDynamicMob(unittest.TestCase):
             "local out={} xi={objType={MOB=0}} "
             "local function mk() local m={} "
             "for _,n in ipairs({'setSpawn','setDropID','spawn'}) do m[n]=function() out[#out+1]=n end end "
+            "m.setModelId=function(_,id) out[#out+1]='model '..id end "
             "m.addEnmity=function(_,p,a,b) out[#out+1]='enmity '..a..' '..b end "
             "m.getID=function() return 900002 end return m end "
             "function DespawnMob(id) out[#out+1]='despawn '..id end "
@@ -4550,7 +4551,14 @@ class SynmobDynamicMob(unittest.TestCase):
         self.assertIn('despawn 900002', out)
         self.assertEqual(out[-1], 'Despawned 1 mobs.')
         self.assertTrue(any('returned nil' in line for line in self.run_synmob([''], insert_nil=True)))
-        self.assertEqual('|'.join(self.run_synmob(['bogus'])), '!synmob [off]')
+        self.assertEqual('|'.join(self.run_synmob(['bogus'])), '!synmob [off|<model>]')
+
+    def test_numeric_argument_sets_the_model_before_the_spawn(self):
+        out = self.run_synmob(['368'])
+        self.assertLess(out.index('model 368'), out.index('spawn'))
+        self.assertEqual(out[-1], 'Spawned model 368; mobs: 1.')
+        self.assertNotIn('model', '|'.join(self.run_synmob([''])).replace('Spawned mobs', ''))
+        self.assertIn('0..65535', self.run_synmob(['70000'])[-1])
 
     def test_lua_syntax(self):
         luac = shutil.which('luac')
