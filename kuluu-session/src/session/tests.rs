@@ -9581,6 +9581,54 @@ fn run_load_to_ready(
     panic!("the load never became ready");
 }
 
+/// 15 absent participants, the player first: request k leaves at the first
+/// periodic send plus 12 event ticks per step.
+#[test]
+fn participant_requests_follow_twelve_event_ticks() {
+    let start = std::time::Instant::now();
+    let participants: Vec<Option<u16>> = std::iter::once(None).chain((1..=14).map(Some)).collect();
+    let mut load = EventActorLoad::new(load_trigger(), participants, start);
+    let first_flush = 11;
+    load.set_first_request_at(start + EVENT_TICK_PERIOD * first_flush);
+    load.set_step_period(send_cadence::SEND_BASE_INTERVAL);
+    let mut present = std::collections::HashSet::new();
+    let mut requests = Vec::new();
+    for tick in 0..400u32 {
+        let now = start + EVENT_TICK_PERIOD * tick;
+        if let EventLoadStep::Request(index) = load.step(now, 0x400, |i| present.contains(&i)) {
+            requests.push((tick, index));
+            present.insert(index);
+        }
+    }
+    assert_eq!(requests.len(), 15);
+    assert_eq!(requests[0], (11, 0x400));
+    for (k, (tick, _)) in requests.iter().enumerate() {
+        assert_eq!(*tick, first_flush + 12 * k as u32);
+    }
+}
+
+/// The last participant arrives on tick R: the event begins on R+2 and its
+/// first dispatch follows on R+3 through the readiness handoff.
+#[test]
+fn event_begins_three_ticks_after_last_participant() {
+    let start = std::time::Instant::now();
+    let mut load = EventActorLoad::new(load_trigger(), vec![Some(5), Some(6)], start);
+    let at = |tick: u32| start + EVENT_TICK_PERIOD * tick;
+    let present_5 = |index: u16| index == 5;
+    assert!(matches!(
+        load.step(at(0), 0x400, present_5),
+        EventLoadStep::Waiting | EventLoadStep::Request(6)
+    ));
+    let all = |_| true;
+    let arrival = 20;
+    assert_eq!(load.step(at(arrival), 0x400, all), EventLoadStep::Waiting);
+    assert_eq!(
+        load.step(at(arrival + 1), 0x400, all),
+        EventLoadStep::Waiting
+    );
+    assert_eq!(load.step(at(arrival + 2), 0x400, all), EventLoadStep::Ready);
+}
+
 /// The walk requests absent participants one at a time in DAT order, the
 /// player included, and skips the present ones (Bastok Mines event 1).
 #[test]
@@ -9709,15 +9757,15 @@ fn event_load_rerequests_an_absent_participant_at_the_next_step() {
     let ms = std::time::Duration::from_millis;
     assert_eq!(load.step(start, 0x400, none), EventLoadStep::Waiting);
     assert_eq!(
-        load.step(start + ms(410), 0x400, none),
+        load.step(start + ms(408), 0x400, none),
         EventLoadStep::Request(5)
     );
     assert_eq!(
-        load.step(start + ms(819), 0x400, none),
+        load.step(start + ms(815), 0x400, none),
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + ms(820), 0x400, none),
+        load.step(start + ms(816), 0x400, none),
         EventLoadStep::Request(5)
     );
     assert_eq!(
@@ -9736,15 +9784,15 @@ fn event_load_step_follows_the_send_interval() {
     let ms = std::time::Duration::from_millis;
     load.set_step_period(ms(650));
     assert_eq!(
-        load.step(start + ms(410), 0x400, none),
+        load.step(start + ms(408), 0x400, none),
         EventLoadStep::Request(5)
     );
     assert_eq!(
-        load.step(start + ms(1059), 0x400, none),
+        load.step(start + ms(1057), 0x400, none),
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + ms(1060), 0x400, none),
+        load.step(start + ms(1058), 0x400, none),
         EventLoadStep::Request(5)
     );
 }
@@ -9757,7 +9805,7 @@ fn event_load_holds_the_next_request_until_the_step_elapses() {
     let mut load = EventActorLoad::new(load_trigger(), vec![Some(5), Some(6)], start);
     let ms = std::time::Duration::from_millis;
     assert_eq!(
-        load.step(start + ms(410), 0x400, |_| false),
+        load.step(start + ms(408), 0x400, |_| false),
         EventLoadStep::Request(5)
     );
     let answered = |index: u16| index == 5;
@@ -9766,17 +9814,17 @@ fn event_load_holds_the_next_request_until_the_step_elapses() {
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + ms(819), 0x400, answered),
+        load.step(start + ms(815), 0x400, answered),
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + ms(820), 0x400, answered),
+        load.step(start + ms(816), 0x400, answered),
         EventLoadStep::Request(6)
     );
 }
 
 /// Against the 100 ms session tick the median request spacing stays at the
-/// 0.41 s step, within 0.05 s.
+/// 0.408 s step, within 0.05 s.
 #[test]
 fn event_load_median_step_is_the_reference_step() {
     let start = std::time::Instant::now();
@@ -9794,12 +9842,12 @@ fn event_load_median_step_is_the_reference_step() {
         .collect();
     gaps.sort_by(f64::total_cmp);
     let median = gaps[gaps.len() / 2];
-    assert!((median - 0.41).abs() <= 0.05, "median {median}");
-    // On exact time the step is 0.41 s.
+    assert!((median - 0.408).abs() <= 0.05, "median {median}");
+    // On exact time the step is 0.408 s.
     let mut exact = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
-    let first = start + std::time::Duration::from_millis(410);
+    let first = start + std::time::Duration::from_millis(408);
     exact.step(first, 0x400, |_| false);
-    assert_eq!(exact.next_at - first, std::time::Duration::from_millis(410));
+    assert_eq!(exact.next_at - first, std::time::Duration::from_millis(408));
 }
 
 /// The first request goes out one step after the trigger, not at once.
@@ -9810,22 +9858,22 @@ fn event_load_first_request_waits_one_step() {
     let ms = std::time::Duration::from_millis;
     assert_eq!(load.step(start, 0x400, |_| false), EventLoadStep::Waiting);
     assert_eq!(
-        load.step(start + ms(409), 0x400, |_| false),
+        load.step(start + ms(407), 0x400, |_| false),
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + ms(410), 0x400, |_| false),
+        load.step(start + ms(408), 0x400, |_| false),
         EventLoadStep::Request(0x400)
     );
 }
 
 /// The present participants the walk passes delay the request that follows
 /// them, not the one before. Event 2047 passes 51 between the player and
-/// index 9: the reference took 1.2 to 1.65 s there, not 0.41 s.
+/// index 9: the reference took 1.2 to 1.65 s there, not 0.408 s.
 #[test]
 fn event_load_present_participants_delay_the_next_request() {
     let start = std::time::Instant::now();
-    let step = std::time::Duration::from_millis(410);
+    let step = std::time::Duration::from_millis(408);
     let mut participants = vec![None];
     participants.extend((100..151).map(Some));
     participants.push(Some(9));
@@ -9863,14 +9911,14 @@ fn event_load_starts_with_nothing_requested() {
     let start = std::time::Instant::now();
     let mut first = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
     assert_eq!(
-        first.step(start + std::time::Duration::from_millis(410), 0x400, |_| {
+        first.step(start + std::time::Duration::from_millis(408), 0x400, |_| {
             false
         }),
         EventLoadStep::Request(5)
     );
     let mut second = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
     assert_eq!(
-        second.step(start + std::time::Duration::from_millis(410), 0x400, |_| {
+        second.step(start + std::time::Duration::from_millis(408), 0x400, |_| {
             false
         }),
         EventLoadStep::Request(5)
