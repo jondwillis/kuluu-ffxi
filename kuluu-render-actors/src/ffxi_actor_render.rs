@@ -143,6 +143,24 @@ pub const LOCOMOTION_XFADE_IN: f32 = RETAIL_LOCOMOTION_XFADE_IN / 2.0;
 
 pub const LOCOMOTION_XFADE_OUT: f32 = 7.5;
 
+/// The death animation byte drops the engaged byte before `hp_pct` reads 0. The reference held
+/// `btl0` through that gap on hebi 1151 (docs/synmob-death-clip-implement-e757-w43-20261219.json),
+/// so a drawn stance stays until the entity reads dead.
+fn engaged_through_death_byte(
+    engaged: bool,
+    is_self: bool,
+    wire_animation: Option<u8>,
+    machine: &EngageMachine,
+) -> bool {
+    engaged
+        || (!is_self
+            && wire_animation == Some(ffxi_proto::decode::animation::DEATH)
+            && matches!(
+                machine,
+                EngageMachine::Engaged | EngageMachine::Drawing { .. }
+            ))
+}
+
 /// Whether an entity's wire `hp_pct` marks it dead. The self entity never receives its own 0x00D,
 /// so its `hp_pct` keeps the login value after a Raise; its death comes from
 /// [`kuluu_render_core::snapshot::self_knocked_out`] instead.
@@ -7462,6 +7480,12 @@ pub fn tick_live_ffxi_actors(
             } else {
                 snap.map(|s| s.engaged).unwrap_or(false)
             };
+            let engaged = engaged_through_death_byte(
+                engaged,
+                is_self,
+                snap.map(|s| s.animation),
+                &actor.engage,
+            );
             // A Defeated result latches the death path on this frame (.agents/skills/retail-observe/references/2026-09-09-wormwatch-runtime.md "First non-burrow routines"); the 0x0E hp_pct
             // takes over from there. While the `dead` routine is queued but its
             // fall-over has not started, hold idle instead of flashing cor? for the gap frame;
@@ -13515,6 +13539,35 @@ mod pose_resolution_tests {
                 .is_some_and(|c| c.parameterized_match(&DatId::from_str("idl?"))),
             "revival releases the held pose"
         );
+    }
+
+    #[test]
+    fn a_drawn_stance_survives_the_death_animation_byte() {
+        let death = Some(ffxi_proto::decode::animation::DEATH);
+        assert!(engaged_through_death_byte(
+            false,
+            false,
+            death,
+            &EngageMachine::Engaged
+        ));
+        assert!(!engaged_through_death_byte(
+            false,
+            false,
+            death,
+            &EngageMachine::NotEngaged
+        ));
+        assert!(!engaged_through_death_byte(
+            false,
+            false,
+            Some(0),
+            &EngageMachine::Engaged
+        ));
+        assert!(!engaged_through_death_byte(
+            false,
+            true,
+            death,
+            &EngageMachine::Engaged
+        ));
     }
 
     // Hebi 1151 and hen- 1554 ship a `dead` routine whose branches select a clip only in modes 2
