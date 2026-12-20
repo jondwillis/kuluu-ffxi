@@ -2252,6 +2252,15 @@
    "scenario": "Dual wield: swing routine and engaged idle with an empty Sub slot (WAR99/NIN49)",
    "status": "matched",
    "reason": "Reference uses ati? only (0 bti), clips at00/at10/at20; Kuluu plays the same set. Engaged idle btl0 on both. Compared by clip names, not frames."
+  },
+  {
+   "family": "combat",
+   "scenario": "Party enmity: first attacker keeps the mob; GM enmity move switches it",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/implement-e757-w46",
+   "identity": "november-instrumented-audio",
+   "reason": "Two-member party, Forest Hare, reference member first, Kuluu member second. Mob kept attacking the first attacker for 25 s of second-member melee and 20 s after the first disengaged, in both clients, with the same log lines. After GM updateEnmity on the second member it switched, and both clients printed the same hit lines. Kuluu-first order, casts, target arrow and mob facing unsampled."
   }
  ]
 }

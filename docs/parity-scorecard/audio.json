@@ -493,6 +493,16 @@
    "identity": "november-instrumented-audio",
    "reason": "Both clients select an in-range chest and use Enter. Reference plays sound 9 before 8245 and 16037. Kuluu starts neither a sound 9 sink nor another confirmation cue.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "Solo battle music switch timing: engage, defeat and disengage",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.19.20",
+   "evidence": "artifacts/implement-e757-w46",
+   "identity": "november-instrumented-audio",
+   "reason": "West Ronfaure, local slot 3. Reference fades the zone track and opens music101 1.5-1.9 s after the engage ack, opens 109 1.9 s after defeat, and 4.7 s after the /attack off ack. Aggro without engage keeps 109. Kuluu switches 0.02 s after the status packet, returns before the defeat message, and returns 0.37 s before the disengage ack. Tracks match."
   }
  ]
 }
