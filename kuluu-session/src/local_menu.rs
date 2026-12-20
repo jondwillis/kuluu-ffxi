@@ -1150,6 +1150,7 @@ fn frame(menu: &Menu) -> DialogState {
         prompt_item_tag: None,
         choice_colors: menu.view.colors.clone(),
         prompt_colors: Vec::new(),
+        log_mode: None,
         query_serial: 0,
     }
 }
@@ -1424,6 +1425,7 @@ fn recipient_entry_frame() -> DialogState {
         prompt_item_tag: None,
         choice_colors: Vec::new(),
         prompt_colors: Vec::new(),
+        log_mode: None,
         query_serial: 0,
     }
 }

@@ -1564,6 +1564,10 @@ pub struct DialogState {
     /// carries no coloured run.
     #[serde(default)]
     pub prompt_colors: Vec<kuluu_snapshot::ChoiceColorRun>,
+    /// The chat-log message type of the event string, which colours the line
+    /// the speech logs as. `None` when the entry carries none.
+    #[serde(default)]
+    pub log_mode: Option<std::num::NonZeroU8>,
     /// Counts the selections the event script has opened. A script can open
     /// the same question again, and the viewer then starts on the authored
     /// row. Zero for frames no event script authored.
@@ -2792,6 +2796,9 @@ pub struct AdditionalEffect {
     pub kind: u8,
 }
 
+// `EventDialog` holds the dialog inline: boxing it changes every producer and
+// consumer of the most frequent event, for no gain on the hot path.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {

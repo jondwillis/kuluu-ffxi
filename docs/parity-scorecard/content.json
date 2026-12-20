@@ -1543,6 +1543,15 @@
   },
   {
    "family": "content",
+   "scenario": "Temenos Furnace event 1038 'Your  will be consumed.' line colour",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.127",
+   "evidence": "Reference half: stored survey-f8a8-w53 ref/lf6-e1-r.png (ref 4cb22de1 baseline; not re-captured). Kuluu: implement-e757-w129 build from branch implement-e757-w129 (debug target/debug/kuluu), --menu-profile baseline, local synthetic provider slot 0, zone 37, char Surveyfivn, limbus-furnace-temenos-1033-1039 default Talk cycle to event 1038; frames build/implement-e757-w129/t1038_1.png (git-ignored).",
+   "identity": "november",
+   "reason": "The zone text entry carries log mode 123 (0x1F 0x7B). The event runner now keeps the entry's log mode and the speech logs as that game message, so the line draws in the reference pink and, as in the reference, with no speaker prefix; the preceding 'Carrying over attributes' line stays white. (synthetic provider (not LSB-produced behaviour), implement-e757-w129)"
+  },
+  {
+   "family": "content",
    "scenario": "Temenos Furnace event 1039 'Enter number:' numeric prompt",
    "status": "matched",
    "bead": "kuluu-next-yxn4.7",
