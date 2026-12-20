@@ -28,12 +28,23 @@ BASELINE = Path(__file__).resolve().parent / "source-shape-baseline.json"
 
 FN_LINE_LIMIT = 300
 FILE_LINE_LIMIT = 3000
-LINT_CRATES = ("kuluu", "kuluu-render", "kuluu-session")
+LINT_CRATES = (
+    "kuluu",
+    "kuluu-render",
+    "kuluu-render-actors",
+    "kuluu-render-core",
+    "kuluu-render-effects",
+    "kuluu-render-gfx",
+    "kuluu-render-ui",
+    "kuluu-render-windows",
+    "kuluu-render-world",
+    "kuluu-session",
+)
 LINTS = ("too_many_arguments", "too_many_lines", "type_complexity")
 REGISTRATION_FILES = (
     "kuluu/src/view_native/mod.rs",
     "kuluu/src/view_native/text_input/mod.rs",
-    "kuluu-render/src/hud/mod.rs",
+    "kuluu-render-windows/src/hud/mod.rs",
     "kuluu-render/src/lib.rs",
 )
 REGISTRATION_RE = re.compile(

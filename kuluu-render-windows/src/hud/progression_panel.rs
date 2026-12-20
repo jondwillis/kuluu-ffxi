@@ -1,0 +1,519 @@
+//! The readout panel under the Merit Points and Job Points lists: counters
+//! with their values, and a description box. The progression owner fills
+//! [`ProgressionPanelView`]; this plugin draws it and removes it when the
+//! owner clears it. The reference pages are described in
+//! docs/merit-job-master-level-register-20261213.md.
+
+use bevy::prelude::*;
+
+use super::menu::DynamicMenu;
+use super::menu_navigation::{MenuPageId, MenuProjectionKey, MenuRoute};
+use super::style::{self, space, text_size, theme, Length};
+use super::{chrome, item_screen::CoversCompassClock};
+use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+
+const ROW_HEIGHT: Length = Length::points(16.0);
+const PADDING: Length = Length::points(8.0);
+const LIST_WIDTH: Length = Length::points(366.0);
+/// Rows the reference list window shows at once (Categories: HP/MP to Red Mage).
+const LIST_ROWS: usize = 11;
+const LIST_PADDING: Length = Length::points(4.0);
+const DESCRIPTION_WIDTH: Length = Length::points(330.0);
+const SCROLLBAR_WIDTH: Length = Length::points(6.0);
+/// The cursor row text, sampled from the reference Categories list.
+const CURSOR_ROW: Color = Color::Srgba(Srgba::new(1.0, 0.44, 0.69, 1.0));
+const DIM_ROW: Color = Color::Srgba(Srgba::new(0.62, 0.62, 0.70, 1.0));
+const TRACK: Color = Color::Srgba(Srgba::new(0.47, 0.50, 0.70, 1.0));
+const THUMB: Color = Color::Srgba(Srgba::new(1.0, 0.88, 0.89, 1.0));
+
+/// What the panel shows. An empty view draws nothing.
+#[derive(Resource, Default, Debug, Clone, PartialEq, Eq)]
+pub struct ProgressionPanelView {
+    /// Label and value, one per row.
+    pub counters: Vec<(String, String)>,
+    /// A title line, then the description lines.
+    pub description: Vec<String>,
+    /// The page is a list the panel draws in the large left window, with the
+    /// counters and description in boxes under it, instead of the sidebar.
+    pub list: bool,
+    /// A value drawn at the right end of each list row.
+    pub values: Vec<String>,
+    /// The values drawn dim, by row. The row label keeps its color.
+    pub dim_values: Vec<bool>,
+    /// The rows of the menu the list opened from, drawn at the top right
+    /// while the list is open, and the row the list came from.
+    pub menu: Vec<String>,
+    pub menu_cursor: usize,
+    /// The menu levels open above the list, such as Raise/Lower and its
+    /// questions. The list stays drawn under them.
+    pub levels_above: usize,
+    /// The list rows when levels are open above it. Only the top page has a
+    /// provider projection, so the page supplies the rows it keeps drawn.
+    pub rows: Vec<String>,
+}
+
+impl ProgressionPanelView {
+    pub fn is_empty(&self) -> bool {
+        self.counters.is_empty() && self.description.is_empty()
+    }
+}
+
+#[derive(Component)]
+struct Surface(ProgressionPanelView);
+
+pub struct ProgressionPresentationPlugin;
+
+impl Plugin for ProgressionPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ProgressionPanelView>().add_systems(
+            Update,
+            (update_surface, update_list).before(chrome::apply_panel_chrome),
+        );
+    }
+}
+
+fn update_surface(
+    mut commands: Commands,
+    view: Res<ProgressionPanelView>,
+    surfaces: Query<(Entity, &Surface)>,
+    sidebars: Query<Entity, With<super::status_sidebar::StatusSidebar>>,
+) {
+    let wanted = (!view.is_empty() && !view.list).then(|| view.clone());
+    if surfaces
+        .iter()
+        .any(|(_, surface)| Some(&surface.0) == wanted.as_ref())
+        && surfaces.iter().count() == 1
+    {
+        return;
+    }
+    for (entity, _) in &surfaces {
+        commands.entity(entity).despawn();
+    }
+    let Some(view) = wanted else {
+        return;
+    };
+    let Ok(sidebar) = sidebars.single() else {
+        return;
+    };
+    let (mut node, background, border) = chrome::menu_frame();
+    node.width = space::PANEL_WIDTH.val();
+    node.flex_direction = FlexDirection::Column;
+    node.padding = UiRect::all(PADDING.val());
+    // The reference stacks the readouts under the Status identity panel.
+    commands
+        .spawn((
+            Surface(view.clone()),
+            CoversCompassClock,
+            node,
+            background,
+            border,
+        ))
+        .insert(ChildOf(sidebar))
+        .with_children(|panel| {
+            spawn_counters(panel, &view.counters, true);
+            for line in &view.description {
+                panel.spawn((
+                    Text::new(line.clone()),
+                    style::text_font(text_size::BODY),
+                    style::text_outline(),
+                    TextColor(theme::TEXT),
+                    Node {
+                        min_height: ROW_HEIGHT.val(),
+                        ..default()
+                    },
+                ));
+            }
+        });
+}
+
+/// Counters under the Status identity panel stack the label over the value,
+/// as the reference Mode Switch page does. The list footer keeps each counter
+/// on one line.
+fn spawn_counters(panel: &mut ChildSpawnerCommands, counters: &[(String, String)], stacked: bool) {
+    for (label, value) in counters {
+        let node = if stacked {
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexEnd,
+                min_height: ROW_HEIGHT.times(2.0).val(),
+                ..default()
+            }
+        } else {
+            Node {
+                flex_direction: FlexDirection::Row,
+                justify_content: JustifyContent::SpaceBetween,
+                column_gap: space::GUTTER.val(),
+                min_height: ROW_HEIGHT.val(),
+                ..default()
+            }
+        };
+        panel.spawn(node).with_children(|row| {
+            for (index, text) in [label, value].into_iter().enumerate() {
+                row.spawn((
+                    Text::new(text.clone()),
+                    style::text_font(text_size::BODY),
+                    style::text_outline(),
+                    TextColor(theme::TEXT),
+                    Node {
+                        align_self: if stacked && index == 0 {
+                            AlignSelf::FlexStart
+                        } else {
+                            AlignSelf::Auto
+                        },
+                        ..default()
+                    },
+                ));
+            }
+        });
+    }
+}
+
+#[derive(Component)]
+struct ListSurface {
+    view: ProgressionPanelView,
+    key: ListKey,
+}
+
+#[derive(Clone, PartialEq, Eq)]
+struct ListKey {
+    projection: Option<MenuProjectionKey>,
+    cursor: usize,
+    start: usize,
+}
+
+/// The first row in view; it follows the cursor and resets with the page.
+#[derive(Default)]
+struct ListWindow {
+    page: Option<MenuPageId>,
+    start: usize,
+}
+
+fn update_list(
+    mut commands: Commands,
+    view: Res<ProgressionPanelView>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    surfaces: Query<(Entity, &ListSurface)>,
+    mut window: Local<ListWindow>,
+) {
+    let open = (view.list && !view.is_empty())
+        .then(|| {
+            let InputMode::Menu(stack) = mode.as_deref()? else {
+                return None;
+            };
+            let depth = stack.levels.len().checked_sub(1 + view.levels_above)?;
+            let level = stack.levels.get(depth)?;
+            let MenuKind::Provided {
+                route: MenuRoute::Progression,
+                page,
+            } = level.kind
+            else {
+                return None;
+            };
+            let (rows, key): (Vec<(String, bool)>, _) = if view.levels_above > 0 {
+                (
+                    view.rows.iter().map(|row| (row.clone(), true)).collect(),
+                    None,
+                )
+            } else {
+                let projection = dynamic.as_deref()?.provider_projection(level.kind)?;
+                let rows = projection
+                    .rows
+                    .iter()
+                    .map(|row| (row.label.clone(), row.enabled));
+                (rows.collect(), Some(projection.key))
+            };
+            Some((page, level.cursor, rows, key))
+        })
+        .flatten();
+    let Some((page, cursor, rows, projection_key)) = open else {
+        for (entity, _) in &surfaces {
+            commands.entity(entity).despawn();
+        }
+        return;
+    };
+    let total = rows.len();
+    let cursor = cursor.min(total.saturating_sub(1));
+    if window.page != Some(page) {
+        window.page = Some(page);
+        window.start = 0;
+    }
+    if cursor < window.start {
+        window.start = cursor;
+    } else if cursor >= window.start + LIST_ROWS {
+        window.start = cursor + 1 - LIST_ROWS;
+    }
+    window.start = window.start.min(total.saturating_sub(LIST_ROWS));
+    let key = ListKey {
+        projection: projection_key,
+        cursor,
+        start: window.start,
+    };
+    if surfaces
+        .iter()
+        .any(|(_, surface)| surface.key == key && surface.view == *view)
+    {
+        return;
+    }
+    for (entity, _) in &surfaces {
+        commands.entity(entity).despawn();
+    }
+    let end = (key.start + LIST_ROWS).min(total);
+    let (mut list_node, list_background, list_border) = chrome::menu_frame();
+    list_node.width = LIST_WIDTH.val();
+    list_node.height = ROW_HEIGHT
+        .times(LIST_ROWS as f32)
+        .plus(LIST_PADDING.times(2.0))
+        .val();
+    list_node.flex_direction = FlexDirection::Column;
+    list_node.row_gap = Val::ZERO;
+    list_node.padding = UiRect::all(LIST_PADDING.val());
+    list_node.overflow = Overflow::clip();
+    let (mut counter_node, counter_background, counter_border) = chrome::menu_frame();
+    counter_node.min_width = space::PANEL_WIDTH.val();
+    counter_node.flex_shrink = 0.0;
+    counter_node.flex_direction = FlexDirection::Column;
+    counter_node.padding = UiRect::all(LIST_PADDING.val());
+    let (mut description_node, description_background, description_border) = chrome::menu_frame();
+    description_node.width = DESCRIPTION_WIDTH.val();
+    description_node.min_height = ROW_HEIGHT.times(3.0).plus(LIST_PADDING.times(2.0)).val();
+    description_node.flex_direction = FlexDirection::Column;
+    description_node.padding = UiRect::all(LIST_PADDING.val());
+    let view = view.clone();
+    commands
+        .spawn((
+            ListSurface {
+                view: view.clone(),
+                key: key.clone(),
+            },
+            CoversCompassClock,
+            Node {
+                position_type: PositionType::Absolute,
+                left: space::MARGIN.val(),
+                right: space::MARGIN.val(),
+                top: space::BELOW_TOP_ROW.val(),
+                flex_direction: FlexDirection::Row,
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::FlexStart,
+                ..default()
+            },
+            GlobalZIndex(style::WINDOW_Z),
+            kuluu_render_core::components::InGameEntity,
+        ))
+        .with_children(|root| {
+            root.spawn(Node {
+                min_width: LIST_WIDTH.val(),
+                flex_direction: FlexDirection::Column,
+                row_gap: space::GUTTER.val(),
+                ..default()
+            })
+            .with_children(|root| {
+                root.spawn((list_node, list_background, list_border))
+                    .with_children(|list| {
+                        for (index, (row, enabled)) in
+                            rows.iter().enumerate().take(end).skip(key.start)
+                        {
+                            let value = view.values.get(index);
+                            let color = if index == key.cursor {
+                                CURSOR_ROW
+                            } else if !enabled {
+                                DIM_ROW
+                            } else {
+                                theme::TEXT
+                            };
+                            let value_color = if view.dim_values.get(index) == Some(&true) {
+                                DIM_ROW
+                            } else {
+                                theme::TEXT
+                            };
+                            list.spawn(Node {
+                                height: ROW_HEIGHT.val(),
+                                flex_shrink: 0.0,
+                                justify_content: JustifyContent::SpaceBetween,
+                                column_gap: space::GUTTER.val(),
+                                ..default()
+                            })
+                            .with_children(|line| {
+                                line.spawn((
+                                    Text::new(row.clone()),
+                                    style::text_font(text_size::BODY),
+                                    style::text_outline(),
+                                    TextColor(color),
+                                ));
+                                if let Some(value) = value {
+                                    line.spawn((
+                                        Text::new(value.clone()),
+                                        style::text_font(text_size::SMALL),
+                                        TextColor(value_color),
+                                    ));
+                                }
+                            });
+                        }
+                        if total > LIST_ROWS {
+                            spawn_scrollbar(list, key.start, end, total);
+                        }
+                    });
+                root.spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    column_gap: space::GUTTER.val(),
+                    ..default()
+                })
+                .with_children(|footer| {
+                    footer
+                        .spawn((counter_node, counter_background, counter_border))
+                        .with_children(|panel| spawn_counters(panel, &view.counters, false));
+                    footer
+                        .spawn((description_node, description_background, description_border))
+                        .with_children(|panel| {
+                            for line in &view.description {
+                                panel.spawn((
+                                    Text::new(line.clone()),
+                                    style::text_font(text_size::BODY),
+                                    style::text_outline(),
+                                    TextColor(theme::TEXT),
+                                    Node {
+                                        min_height: ROW_HEIGHT.val(),
+                                        ..default()
+                                    },
+                                ));
+                            }
+                        });
+                });
+            });
+            if !view.menu.is_empty() {
+                spawn_menu(root, &view.menu, view.menu_cursor);
+            }
+        });
+}
+
+/// The menu the lists were opened from, drawn at the top right.
+fn spawn_menu(root: &mut ChildSpawnerCommands, rows: &[String], cursor: usize) {
+    let (mut node, background, border) = chrome::menu_frame();
+    node.padding = UiRect::all(LIST_PADDING.val());
+    root.spawn((node, background, border))
+        .with_children(|menu| {
+            for (index, label) in rows.iter().enumerate() {
+                let color = if index == cursor {
+                    CURSOR_ROW
+                } else {
+                    theme::TEXT
+                };
+                menu.spawn((
+                    Text::new(label.clone()),
+                    style::text_font(text_size::BODY),
+                    style::text_outline(),
+                    TextColor(color),
+                    Node {
+                        height: ROW_HEIGHT.val(),
+                        ..default()
+                    },
+                ));
+            }
+        });
+}
+
+fn spawn_scrollbar(list: &mut ChildSpawnerCommands, start: usize, end: usize, total: usize) {
+    list.spawn((
+        Node {
+            position_type: PositionType::Absolute,
+            right: Length::points(2.0).val(),
+            top: Length::points(2.0).val(),
+            bottom: Length::points(2.0).val(),
+            width: SCROLLBAR_WIDTH.val(),
+            ..default()
+        },
+        BackgroundColor(TRACK),
+    ))
+    .with_children(|track| {
+        let count = total.max(1) as f32;
+        track.spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                top: Val::Percent(start as f32 / count * 100.0),
+                height: Val::Percent((end - start) as f32 / count * 100.0),
+                ..default()
+            },
+            BackgroundColor(THUMB),
+        ));
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn texts(app: &mut App) -> Vec<String> {
+        app.world_mut()
+            .query::<&Text>()
+            .iter(app.world())
+            .map(|text| text.0.clone())
+            .collect()
+    }
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.init_resource::<ProgressionPanelView>()
+            .add_systems(Update, update_surface);
+        app.world_mut()
+            .spawn(super::super::status_sidebar::StatusSidebar);
+        app
+    }
+
+    #[test]
+    fn the_panel_draws_counters_then_description() {
+        let mut app = app();
+        *app.world_mut().resource_mut::<ProgressionPanelView>() = ProgressionPanelView {
+            counters: vec![("Merit Points".into(), "30 P".into())],
+            description: vec!["HP/MP".into()],
+            ..default()
+        };
+        app.update();
+        assert_eq!(texts(&mut app), ["Merit Points", "30 P", "HP/MP"]);
+    }
+
+    #[test]
+    fn clearing_the_view_removes_the_panel_and_a_change_redraws_it() {
+        let mut app = app();
+        app.world_mut()
+            .resource_mut::<ProgressionPanelView>()
+            .counters = vec![("A".into(), "1".into())];
+        app.update();
+        app.world_mut()
+            .resource_mut::<ProgressionPanelView>()
+            .counters = vec![("A".into(), "2".into())];
+        app.update();
+        assert_eq!(texts(&mut app), ["A", "2"]);
+        *app.world_mut().resource_mut::<ProgressionPanelView>() = default();
+        app.update();
+        assert!(texts(&mut app).is_empty());
+    }
+
+    fn counter_direction(stacked: bool) -> FlexDirection {
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|panel| {
+                spawn_counters(panel, &[("Merit Points".into(), "30 P".into())], stacked);
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        world
+            .query::<(&Node, &Children)>()
+            .iter(world)
+            .find(|(_, children)| children.len() == 2)
+            .map(|(node, _)| node.flex_direction)
+            .unwrap()
+    }
+
+    #[test]
+    fn list_counters_share_one_row_and_the_sidebar_stacks() {
+        assert_eq!(counter_direction(false), FlexDirection::Row);
+        assert_eq!(counter_direction(true), FlexDirection::Column);
+    }
+
+    #[test]
+    fn the_list_window_shows_the_reference_row_count() {
+        assert_eq!(LIST_ROWS, 11);
+    }
+}

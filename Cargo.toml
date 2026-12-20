@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["ffxi-actor", "ffxi-audio", "ffxi-dat", "ffxi-event", "ffxi-install", "ffxi-nav-recast", "ffxi-pol", "ffxi-proto", "ffxi-vocab", "ffxi-zone", "kuluu", "kuluu-dlss-nr", "kuluu-nav", "kuluu-render", "kuluu-session", "kuluu-snapshot", "kuluu-viewer-wasm", "lsb-scrape"]
+members = ["ffxi-actor", "ffxi-audio", "ffxi-dat", "ffxi-event", "ffxi-install", "ffxi-nav-recast", "ffxi-pol", "ffxi-proto", "ffxi-vocab", "ffxi-zone", "kuluu", "kuluu-dlss-nr", "kuluu-nav", "kuluu-render", "kuluu-render-actors", "kuluu-render-core", "kuluu-render-effects", "kuluu-render-gfx", "kuluu-render-ui", "kuluu-render-windows", "kuluu-render-world", "kuluu-session", "kuluu-snapshot", "kuluu-viewer-wasm", "lsb-scrape"]
 default-members = ["kuluu"]
 
 [patch.crates-io]

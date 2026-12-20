@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 M = runpy.run_path(str(Path(__file__).with_name("wall_contact_check.py")))
 Frame, evaluate, parse_trace = M["Frame"], M["evaluate"], M["parse_trace"]
-FIXTURES = json.loads((ROOT / "kuluu-render/src/testdata/motion_facing_wall_contact.json").read_text())
+FIXTURES = json.loads((ROOT / "kuluu-render-actors/src/testdata/motion_facing_wall_contact.json").read_text())
 
 
 def frames_from(samples, start=0, end=None):

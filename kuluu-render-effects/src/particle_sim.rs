@@ -1,0 +1,16073 @@
+mod census;
+mod draw_filter;
+mod haze;
+mod ring;
+pub mod rumble_source;
+mod specular;
+mod weighted;
+
+pub use census::{CensusElement, ChunkLabel, GeneratorCensus, GeneratorKind};
+pub use haze::{project_zone_haze_fields, spawn_zone_haze_generator};
+pub(crate) use specular::is_specular_element;
+use specular::specular_layer;
+
+use bevy::platform::time::Instant;
+use std::sync::OnceLock;
+
+use bevy::asset::RenderAssetUsages;
+use bevy::mesh::{Indices, PrimitiveTopology};
+use bevy::prelude::*;
+
+use ffxi_dat::particle_gen::{
+    KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, TransformSlot,
+};
+use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
+
+use crate::ffxi_particle_material::FfxiParticleMaterial;
+use crate::scheduler_runtime::{
+    assets_holding, ActionAssets, GlobalEffectDir, MmbSpriteMesh, SchedulerStageEvent, ROUTINE_FPS,
+};
+use ffxi_dat::scheduler::{StageKind, NO_LOCAL_DIR};
+use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
+use kuluu_render_core::components::InGameEntity;
+use kuluu_render_core::env_flags::env_flag;
+#[cfg(test)]
+use kuluu_render_core::view_camera::OperatorCamera;
+use kuluu_render_core::view_camera::ZoneViewCamera;
+pub use kuluu_render_gfx::action_assets::ActorAutoRunEffects;
+use kuluu_render_gfx::dat_d3m::{decoded_sky_texture_to_image, decoded_texture_to_image};
+use kuluu_render_gfx::mesh_link::{LinkedMesh, ZoneMeshLink, ZoneMeshLookup};
+
+// The per-particle TEXTUREFACTOR (F) rides the TANGENT slot: Bevy's material pipeline only
+// exposes standard attributes at fixed shader locations (bevy_pbr render/mesh.rs
+// MeshPipeline::specialize — position 0, normal 1, uv 2, uv_b 3, tangent 4, color 5), and a
+// custom attribute id never reaches the vertex buffer layout. TANGENT is the one standard
+// vec4 slot these meshes do not otherwise use; ffxi_particle.wesl reads it at location 4.
+
+// CPU particle simulation. research/xim ParticleGenerator + Particle: a Particle stage (0x02)
+// spawns a `LiveGenerator` that streams billboard particles over its window, each integrating
+// velocity and following per-particle keyframe tracks (scale/alpha) by life progress. One retained
+// mesh entity per generator is rebuilt each frame from its live particles — not an entity per
+// particle.
+#[derive(Resource, Default)]
+pub struct ParticleSimulator {
+    generators: Vec<LiveGenerator>,
+    clock: CelestialClock,
+    // The zone-view camera eye `sync_particle_meshes` last drew with. The harness census reads
+    // it so its distance fade matches the draw; `None` until the first sync.
+    camera_pos: Option<Vec3>,
+}
+
+// The Vana'diel clock inputs the celestial particle opcodes read. research/xim
+// ParticleUpdaters.kt: ClockValueUpdater samples its keyframe curve at
+// EnvironmentManager.getFullDayInterpolation() (the fraction of the Vana'diel day, NOT the
+// particle's life progress); DayOfWeekColorUpdater / MoonPhaseColorUpdater /
+// MoonPhaseSpriteSheetUpdater index their tables by the elemental weekday and moon phase.
+#[derive(Clone, Copy, Debug)]
+pub struct CelestialClock {
+    pub day_fraction: f32,
+    pub day_of_week: usize,
+    pub moon_phase: usize,
+    pub lamp_halos_lift: f32,
+    pub wash_alpha_lift: f32,
+    /// What a lit element (`ParticleGeneratorDef::lit`) is shaded by this frame.
+    pub element_light: ElementLight,
+    /// What a new element of an `environment_lit` generator multiplies its colour by.
+    pub environment_light: Option<Vec3>,
+}
+
+impl Default for CelestialClock {
+    fn default() -> Self {
+        Self {
+            day_fraction: 0.0,
+            day_of_week: 0,
+            moon_phase: 0,
+            lamp_halos_lift: LAMP_ALPHA_LIFT_DEFAULT,
+            wash_alpha_lift: WASH_ALPHA_LIFT_DEFAULT,
+            element_light: ElementLight::default(),
+            environment_light: None,
+        }
+    }
+}
+
+/// The fixed-function lighting a lit element draws under (CMoElem.cpp CMoElem::PrepDX). The
+/// element takes the landscape set of its area: the landscape ambient as D3DRS_AMBIENT plus
+/// the sun and moon diffuse lights. The default leaves the vertex colour unchanged, for zones
+/// without weather records.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ElementLight {
+    pub ambient: Vec3,
+    /// Each light as a unit vector toward it and its diffuse colour.
+    pub lights: [(Vec3, Vec3); 2],
+}
+
+impl Default for ElementLight {
+    fn default() -> Self {
+        Self {
+            ambient: Vec3::ONE,
+            lights: [(Vec3::Y, Vec3::ZERO); 2],
+        }
+    }
+}
+
+impl ElementLight {
+    pub fn from_zone(zone: &kuluu_render_gfx::weather::ZoneDirectionalLighting) -> Self {
+        if !zone.valid {
+            return Self::default();
+        }
+        let light = |to: Vec3, color: Vec3, k: f32| {
+            let toward = to.normalize_or_zero();
+            if toward == Vec3::ZERO {
+                (Vec3::Y, Vec3::ZERO)
+            } else {
+                (toward, color * k.max(0.0))
+            }
+        };
+        Self {
+            ambient: zone.ambient_landscape,
+            lights: [
+                light(zone.sun_dir, zone.sun_color, zone.sun_k),
+                light(zone.moon_dir, zone.moon_color, zone.moon_k),
+            ],
+        }
+    }
+
+    /// Direct3D8Manager sets both material sources to D3DMCS_COLOR1, so the vertex colour
+    /// is the ambient and diffuse material and its alpha passes through. The material is
+    /// the uploaded byte, so a doubled zone-load D3m colour (byte/128) saturates at 1.0
+    /// before the lights scale it.
+    fn shade(&self, vertex: Vec4, normal: Vec3) -> Vec4 {
+        let material = vertex.truncate().min(Vec3::ONE);
+        let light = self
+            .lights
+            .iter()
+            .fold(self.ambient, |sum, (toward, diffuse)| {
+                sum + *diffuse * normal.dot(*toward).max(0.0)
+            });
+        (material * light).min(Vec3::ONE).extend(vertex.w)
+    }
+
+    fn key(&self) -> [i32; 15] {
+        let q = |v: Vec3| v.to_array().map(|c| quantized(c, MESH_KEY_COLOR_QUANTUM));
+        let [(t0, d0), (t1, d1)] = self.lights;
+        [self.ambient, t0, d0, t1, d1]
+            .map(q)
+            .concat()
+            .try_into()
+            .expect("five vectors of three")
+    }
+}
+
+impl ParticleSimulator {
+    pub fn drain_entities(&mut self) -> Vec<Entity> {
+        self.generators.drain(..).map(|g| g.entity).collect()
+    }
+
+    /// Sets the final-alpha multiplier of the generator spawned as `entity` and of its
+    /// child generators. The weather transition fades whole celestial sets this way. The
+    /// baked mesh rebuilds when the scaled alpha moves by one colour step.
+    pub fn set_generator_alpha_scale(&mut self, entity: Entity, scale: f32) {
+        for i in self.owned_generators(entity) {
+            self.generators[i].alpha_scale = scale;
+        }
+    }
+
+    /// Applies a weather's transition weight to the generator spawned as `entity` and its
+    /// children. Only generators that author the weather-weight updater (sec3 0x50) fade;
+    /// the rest keep full alpha
+    /// (docs/weather-generator-transition-observations-20261129.json).
+    pub fn set_generator_weather_weight(&mut self, entity: Entity, weight: f32) {
+        for i in self.owned_generators(entity) {
+            if self.generators[i].def.weather_weighted {
+                self.generators[i].alpha_scale = weight;
+            }
+        }
+    }
+
+    /// The indices of the generator spawned as `entity` and of every generator it spawned.
+    fn owned_generators(&self, entity: Entity) -> Vec<usize> {
+        let mut owned: Vec<usize> = Vec::new();
+        loop {
+            let before = owned.len();
+            for (i, g) in self.generators.iter().enumerate() {
+                let is_owned = g.entity == entity
+                    || g.parent.is_some_and(|(parent, _)| owned.contains(&parent));
+                if is_owned && !owned.contains(&i) {
+                    owned.push(i);
+                }
+            }
+            if owned.len() == before {
+                break;
+            }
+        }
+        owned
+    }
+
+    pub fn set_celestial_clock(&mut self, mut clock: CelestialClock) {
+        clock.lamp_halos_lift = self.clock.lamp_halos_lift;
+        clock.wash_alpha_lift = self.clock.wash_alpha_lift;
+        clock.environment_light = self.clock.environment_light;
+        self.clock = clock;
+    }
+
+    pub fn set_environment_light(&mut self, light: Option<Vec3>) {
+        self.clock.environment_light = light;
+    }
+
+    pub fn set_lamp_halos_lift(&mut self, lift: f32) {
+        self.clock.lamp_halos_lift = lift.clamp(0.0, 1.0);
+    }
+
+    /// Wall-wash brightness knob: multiplier on the ghu*/li* volumes' authored alpha
+    /// (1.0 = exactly as authored).
+    pub fn set_wash_alpha_lift(&mut self, lift: f32) {
+        self.clock.wash_alpha_lift = lift.clamp(0.0, WASH_ALPHA_LIFT_MAX);
+    }
+
+    // The animation-room sliders read and reset these through the simulator; the
+    // room's teardown restores the shipped defaults so a tester visit cannot leak a
+    // lighting change into a session.
+    pub fn reset_test_lighting(&mut self) {
+        self.clock.lamp_halos_lift = LAMP_ALPHA_LIFT_DEFAULT;
+        self.clock.wash_alpha_lift = WASH_ALPHA_LIFT_DEFAULT;
+    }
+
+    pub fn lamp_halos_lift(&self) -> f32 {
+        self.clock.lamp_halos_lift
+    }
+
+    pub fn wash_alpha_lift(&self) -> f32 {
+        self.clock.wash_alpha_lift
+    }
+
+    /// The Vana'diel day fraction the time-of-day tracks sample at (the zone lighting's clock —
+    /// the ambient mixer multiplies its ToD volume track by this, as retail's ClockValueUpdater does).
+    pub fn clock(&self) -> CelestialClock {
+        self.clock
+    }
+
+    /// Re-anchors camera-relative generators to the camera. A camera-attached base (render
+    /// state 0x0400) is `(bx, by, -bz)` in view axes (FFXiMain.dll 30261102_0 ElemGenerate VA
+    /// 0x100513FD: the inverse view matrix transforms it). The reference view is right-handed
+    /// with -Z forward, as Bevy's camera is, so `(0, 0, 10)` sits 10 units ahead. An element
+    /// reads this origin once, at spawn (see `Particle::spawn_origin`).
+    pub fn set_camera_relative_origins(&mut self, cam_pos: Vec3, cam_rot: Quat) {
+        for g in &mut self.generators {
+            if !g.camera_relative {
+                continue;
+            }
+            let bp = g.def.base_position;
+            g.origin = if g.def.camera_attached_base {
+                cam_pos + cam_rot * Vec3::new(bp[0], bp[1], -bp[2])
+            } else {
+                cam_pos + Vec3::from_array(bp) * g.vel_basis
+            };
+        }
+    }
+
+    // research/xim ParticleGeneratorAttachment / research/xi-model-viewer/ui/js/particle/runtime.js updateAssociatedPosition —
+    // a Sun/Moon-attached generator's associated position is the celestial body's position
+    // offset by the camera, refreshed every frame so the sky rides with the viewer.
+    pub fn set_celestial_origins(&mut self, sun: Vec3, moon: Vec3) {
+        use ffxi_dat::particle_gen::AttachType;
+        for g in &mut self.generators {
+            g.origin = match g.def.attach_type {
+                AttachType::Sun => sun,
+                AttachType::Moon => moon,
+                _ => continue,
+            };
+        }
+    }
+
+    // research/xim EffectRoutineParser.kt parseSection2 StopParticleGeneratorRoutine — emission ceases
+    // but the already-live particles play out their lifetime.
+    pub fn stop_generator(&mut self, owner: Entity, gen_id: [u8; 4]) {
+        self.stop_generator_before(owner, gen_id, usize::MAX);
+    }
+
+    /// [`Self::stop_generator`] for the stop stage with message id `stage`: generators that a
+    /// later stage of the same update started keep running.
+    ///
+    /// An element with life 0 has no lifetime to play out, so the stop ends it.
+    /// No reference observation covers a stop on such an element yet; ending it keeps a
+    /// dur=0 cast aura from standing after its `stbk` stop.
+    pub fn stop_generator_before(&mut self, owner: Entity, gen_id: [u8; 4], stage: usize) {
+        for g in &mut self.generators {
+            if g.addressed_by(owner, gen_id) && g.started_before(stage) {
+                g.stopped = true;
+                g.drop_endless_elements(false);
+            }
+        }
+    }
+
+    // research/xim EffectRoutineInstance.kt handleParticleEffectDampen — 0x1E ParticleDampen:
+    // unlike StopParticle the already-live particles are force-expired at once (their audio
+    // fades out there; this engine's particle generators carry no audio).
+    pub fn dampen_generator(&mut self, owner: Entity, gen_id: [u8; 4]) {
+        self.dampen_generator_before(owner, gen_id, usize::MAX);
+    }
+
+    /// [`Self::dampen_generator`] for the dampen stage with message id `stage`. A routine that
+    /// dampens a generator's leftovers and then restarts it in the same frame keeps the new
+    /// instance.
+    pub fn dampen_generator_before(&mut self, owner: Entity, gen_id: [u8; 4], stage: usize) {
+        for g in &mut self.generators {
+            if g.addressed_by(owner, gen_id) && g.started_before(stage) {
+                g.stopped = true;
+                g.particles.clear();
+            }
+        }
+    }
+
+    /// Whether the generator whose mesh entity is `entity` holds a live particle.
+    pub fn generator_drawn_by_has_particles(&self, entity: Entity) -> bool {
+        self.generators
+            .iter()
+            .any(|g| g.entity == entity && !g.particles.is_empty())
+    }
+
+    /// Stops emission of the generator whose mesh entity is `entity`. Its live particles
+    /// play out, and the generator is reaped once they have expired.
+    pub fn stop_generator_drawn_by(&mut self, entity: Entity) {
+        for g in &mut self.generators {
+            if g.entity == entity {
+                g.stopped = true;
+            }
+        }
+    }
+
+    /// Stops every auto-run generator `owner` runs and clears its live particles, as the
+    /// reference does when it suspends a gated actor.
+    pub fn suspend_auto_run(&mut self, owner: Entity) {
+        for g in &mut self.generators {
+            if g.auto_owner.is_some_and(|(o, _)| o == owner) {
+                g.stopped = true;
+                g.particles.clear();
+            }
+        }
+    }
+
+    /// Hides or shows the auto-run generators of `owner`: those its model DAT started and
+    /// those its routines started. Hiding clears their live elements. Unlike
+    /// [`Self::suspend_auto_run`] it does not stop them, so a later stop stage still ends them
+    /// and showing them again resumes only the ones that no stage ended.
+    pub fn hide_auto_run(&mut self, owner: Entity, hidden: bool) {
+        for g in &mut self.generators {
+            let owned = g.auto_owner.is_some_and(|(o, _)| o == owner)
+                || (g.auto_run && g.origin_routine.is_some_and(|o| o.owner == owner));
+            if owned {
+                g.hidden = hidden;
+                if hidden {
+                    g.particles.clear();
+                }
+            }
+        }
+    }
+
+    /// Ends a cast routine that Kuluu tears down without a DAT stage (cast end or interrupt).
+    /// Emission stops and finite elements play out. Elements without a life limit go with
+    /// it, as they do at owner despawn, because no later stage of that routine can dampen them.
+    pub fn stop_routine(&mut self, owner: Entity, routine: [u8; 4]) {
+        self.end_where(|o| o.owner == owner && o.routine == routine);
+    }
+
+    // A caster that despawns mid-cast (zone-out, death, out of range) never ends its cast pose,
+    // so the aura's authored emit window would keep emitting at its last position without this.
+    // Elements without a life limit (a stage 0x3F replacement with life 0) would never expire,
+    // so they go with their owner.
+    pub fn stop_generators_of_dead_owners(&mut self, alive: impl Fn(Entity) -> bool) {
+        self.end_where(|o| !alive(o.owner));
+    }
+
+    /// Stops every routine generator `pred` selects and drops its elements that would never
+    /// expire on their own, relife elements included. Without that an endless child would
+    /// outlive the owner as a drawn quad.
+    fn end_where(&mut self, pred: impl Fn(&RoutineOrigin) -> bool) {
+        self.stop_where(&pred);
+        for g in &mut self.generators {
+            if g.origin_routine.is_some_and(|o| pred(&o)) {
+                g.drop_endless_elements(true);
+            }
+        }
+    }
+
+    /// Stage 0x3F: deletes every live instance of generator `gen_id` that a routine on `owner`
+    /// started, with its elements, and returns how many elements they held. `None` when no
+    /// such instance exists, so no replacement appears
+    /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 1).
+    fn take_hand_off_elements(&mut self, owner: Entity, gen_id: [u8; 4]) -> Option<u32> {
+        let mut elements = None;
+        for g in &mut self.generators {
+            if !g.addressed_by(owner, gen_id)
+                || (g.stopped && g.particles.is_empty() && g.hand_off_emissions == 0)
+            {
+                continue;
+            }
+            // A replacement that has not run its first update yet still owes its emissions.
+            *elements.get_or_insert(0) += g.particles.len() as u32 + g.hand_off_emissions;
+            g.stopped = true;
+            g.hand_off_emissions = 0;
+            g.particles.clear();
+        }
+        elements
+    }
+
+    fn stop_where(&mut self, pred: impl Fn(&RoutineOrigin) -> bool) {
+        for g in &mut self.generators {
+            if g.origin_routine.is_some_and(|o| pred(&o)) {
+                g.stopped = true;
+            }
+        }
+    }
+}
+
+// Routine-spawned generators are addressable so a later StopParticle stage (or an interrupted
+// cast) can end them: `owner` is the tracked entity the routine ran on, `gen_id` the generator
+// chunk id, `routine` the top-level routine the stage was flattened from.
+#[derive(Clone, Copy)]
+struct RoutineOrigin {
+    owner: Entity,
+    gen_id: [u8; 4],
+    routine: [u8; 4],
+}
+
+#[derive(Clone)]
+struct SpriteTemplate {
+    positions: Vec<Vec3>,
+    uvs: Vec<[f32; 2]>,
+    indices: Vec<u32>,
+    // Stage 0's D argument, one entry per `positions` entry. A particle mesh authors its
+    // silhouette and its tint in this gradient rather than in the texture — the home point's
+    // `sil` curtain (ROM/3/25.DAT) runs white -> purple (0x433F7D) -> black up each strip, and
+    // the black end is what makes an additive plume fade out instead of ending on a lit quad
+    // edge. Taking one vertex's colour for the whole mesh flattens all of that.
+    colors: Vec<Vec4>,
+    // Per `positions` entry; only lit elements read them. D3m, MMB and weighted meshes carry
+    // vertex normals; sprite sheets carry none and stay unlit.
+    normals: Vec<Vec3>,
+}
+
+// The fixed-function colour tables live in ffxi_particle.wesl (per stage, with D3D8 saturation
+// after every op): CMoD3m.cpp's TSS blocks for the D3m path (NonZeroTwoTSS textured default,
+// NonZeroOneTSS when renderStateFlags 0x1000 drops the texture alpha, ZeroOneTSS untextured) and
+// ZoneRenderer.cpp DoD3mDraw supplies the MMB tables.
+// D3m templates use byte/128; SpriteSheet and MMB templates use byte/255.
+// The factor attribute carries the particle's TEXTUREFACTOR.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum D3mDrawPath {
+    // CMoD3m.cpp NonZeroTwoTSS / NonZeroOneTSS (the ignore flag picks between them).
+    D3m,
+    // ZoneRenderer.cpp DoD3mDraw textured tables.
+    Mmb,
+    // The untextured pair shares one stage table, MODULATE2X/MODULATE4X against TFACTOR:
+    // CMoD3m.cpp ZeroOneTSS for a textureless D3m submesh, DoD3mDraw's one-stage table for an
+    // MMB without its texture. They stay apart because only CMoD3m::Draw promotes TFACTOR alpha.
+    D3mUntextured,
+    MmbUntextured,
+}
+
+fn d3m_draw_path(tex: &Option<Handle<Image>>) -> D3mDrawPath {
+    if tex.is_some() {
+        D3mDrawPath::D3m
+    } else {
+        D3mDrawPath::D3mUntextured
+    }
+}
+
+// CMoD3mElem.cpp CMoD3mElem::DoMMBDraw — DoMMBDraw forces the ignore-texture-alpha table at this blend byte,
+// whatever the render-state bit says.
+const D3M_MMB_FORCE_IGNORE_TEXTURE_ALPHA_BLEND_BYTE: u8 = 0x64;
+// On the D3m path, blend byte 0x44 changes two things. A TEXTUREFACTOR alpha at or above 0x7F is
+// promoted to 0xFF before the stage math, and a D3m with no textured subset draws stage 0 alpha
+// as MODULATE2X instead of MODULATE4X. The MMB path does neither
+// (docs/particle-mesh-stage-tables-observations-20261129.json, draw_paths).
+const D3M_BLEND_BYTE_44: u8 = 0x44;
+// On the D3m path, blend byte 0x49 draws a textured subset as a white source with the blend
+// DESTCOLOR / SRCALPHA, which brightens the destination by (1 + alpha)
+// (docs/particle-mesh-stage-tables-observations-20261129.json, d3m_path textured_blend_0x49).
+const D3M_BLEND_BYTE_49: u8 = 0x49;
+const D3M_TFACTOR_PROMOTE_MIN: f32 = 0x7F as f32 / u8::MAX as f32;
+const D3M_TFACTOR_PROMOTED: f32 = 1.0;
+
+const LAMP_HALO_INIT_ALPHA_MAX: f32 = 0.2;
+
+pub(crate) fn is_lamp_halo_def(def: &ParticleGeneratorDef) -> bool {
+    def.mesh_kind == ParticleMeshKind::SpriteSheet
+        && def.blend == ffxi_dat::particle_gen::ParticleBlend::Additive
+        && def.tod_color_driven[TOD_ALPHA_CHANNEL]
+        && def.init_color[TOD_ALPHA_CHANNEL] <= LAMP_HALO_INIT_ALPHA_MAX
+}
+
+const WALL_WASH_MESH_ID: [u8; 4] = *b"ligh";
+const PORT_LAMP_GLOW_MESH_ID: [u8; 4] = *b"lt  ";
+
+pub(crate) fn is_lamp_glow_def(def: &ParticleGeneratorDef) -> bool {
+    is_lamp_halo_def(def)
+        || (matches!(def.mesh_id, WALL_WASH_MESH_ID | PORT_LAMP_GLOW_MESH_ID)
+            && def.auto_run
+            && def.mesh_kind == ParticleMeshKind::SpriteSheet
+            && def.blend == ffxi_dat::particle_gen::ParticleBlend::Additive)
+}
+
+pub(crate) fn is_wall_wash_def(def: &ParticleGeneratorDef) -> bool {
+    def.mesh_id == WALL_WASH_MESH_ID
+        && def.blend == ffxi_dat::particle_gen::ParticleBlend::Additive
+        && matches!(
+            def.mesh_kind,
+            ParticleMeshKind::StaticMesh | ParticleMeshKind::WeightedMesh
+        )
+}
+
+/// The AnimationTest box's lamps kill switch (panel checkbox): while set, the tick hides every
+/// lig* halo billboard (and restores it on uncheck), so the lantern glow sprites draw nothing.
+/// Only the box inserts it; without it (a real session) halos render as authored.
+#[derive(Resource, Default)]
+pub struct LampHalosOff(pub bool);
+
+/// The AnimationTest box's wall-glow kill switch (panel checkbox): while set, the tick hides
+/// every additive ligh wash volume (`is_wall_wash_def`) and restores it on uncheck. Only the box
+/// inserts it; without it (a real session) the washes render as authored.
+#[derive(Resource, Default)]
+pub struct WallWashOff(pub bool);
+
+/// Halo suppression marker (AnimationTest lamps/enhance/wall-glow rows): while present,
+/// `sync_particle_meshes` keeps the mesh hidden whatever the frustum says — tick runs before the
+/// culler, so a direct Visibility write from there would be overwritten every frame. The tick
+/// inserts/removes it per checkbox state, live both ways.
+#[derive(Component)]
+pub struct HaloSuppressed;
+
+pub const LAMP_ALPHA_LIFT_DEFAULT: f32 = 1.0;
+// Wall-wash slider seed (1.0 = authored alpha) and ceiling. The seed has to be
+// the identity multiplier: it scales authored wash alpha, so any other default
+// dims every wall wash in a normal session rather than only inside the tester.
+pub const WASH_ALPHA_LIFT_DEFAULT: f32 = 1.0;
+pub const WASH_ALPHA_LIFT_MAX: f32 = 2.0;
+pub(crate) fn ignores_texture_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
+    def.ignore_texture_alpha
+        || (path == D3mDrawPath::Mmb
+            && def.blend_byte == D3M_MMB_FORCE_IGNORE_TEXTURE_ALPHA_BLEND_BYTE)
+}
+
+/// Whether a textureless D3m takes the halved alpha gain of blend byte 0x44.
+pub(crate) fn d3m_untextured_alpha_2x(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
+    path == D3mDrawPath::D3mUntextured && def.blend_byte == D3M_BLEND_BYTE_44
+}
+
+/// Whether a textured D3m brightens the destination as blend byte 0x49 does.
+pub(crate) fn d3m_dest_color_blend(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
+    path == D3mDrawPath::D3m && def.blend_byte == D3M_BLEND_BYTE_49
+}
+
+// The specular class and the weighted-mesh element class set the element colour as TEXTUREFACTOR
+// without the promotion (docs/particle-weighted-mesh-colour-gain-observations-20261219.json).
+fn tfactor_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath, alpha: f32) -> f32 {
+    if matches!(path, D3mDrawPath::D3m | D3mDrawPath::D3mUntextured)
+        && def.mesh_kind != ParticleMeshKind::WeightedMesh
+        && !is_specular_element(def)
+        && def.blend_byte == D3M_BLEND_BYTE_44
+        && alpha >= D3M_TFACTOR_PROMOTE_MIN
+    {
+        D3M_TFACTOR_PROMOTED
+    } else {
+        alpha
+    }
+}
+
+// research/xim Particle.kt getColor — the day-of-week / moon-phase tints are applied with
+// Color.modulateInPlace(c, 2f), a 2x modulate.
+const CELESTIAL_MODULATE: f32 = 2.0;
+// Index of the alpha channel in the 0x60..0x63 time-of-day track array (0x63 -> 0x3F).
+pub(crate) const TOD_ALPHA_CHANNEL: usize = 3;
+
+// The parent particle's state a child generator copies when its own def carries the sec2
+// 0x45..0x49 parent-copy blocks (research/xim ParticleInitializers.kt Parent*Config). Bevy world
+// space, because every child generator is world-space: `pos` is where the anchor particle draws,
+// `vel` its total velocity.
+#[derive(Clone, Copy)]
+struct AnchorState {
+    pos: Vec3,
+    vel: Vec3,
+    rotation: Vec3,
+    rgb: Vec3,
+    scale: Vec2,
+}
+
+impl AnchorState {
+    // research/xim Particle.kt getTotalVelocity — the velocityRotation rotates the total
+    // velocity; the anchor captures what this engine integrates.
+    fn from_particle(g: &LiveGenerator, p: &Particle) -> Self {
+        let total = p.vel + p.rel_vel;
+        let vel = if p.vel_rot == Vec3::ZERO {
+            total
+        } else {
+            velocity_rotation(p.vel_rot, p.negate_rotation_y) * total
+        };
+        AnchorState {
+            pos: particle_world(g, p),
+            vel: g.entity_world.affine().transform_vector3(vel),
+            rotation: p.rotation,
+            rgb: p.rgb,
+            scale: p.scale,
+        }
+    }
+}
+
+// The payload a child binding resolves to at parent spawn time. Draw carries everything the
+// mesh path needs; the non-draw kinds carry their resolved cues so instantiation calls the
+// same arm_* dispatch the routine scheduler uses — a sec2 0x44 binding and a 0x02 stage that
+// name the same def behave identically.
+#[derive(Clone)]
+struct ChildDraw {
+    label: ChunkLabel,
+    def: ParticleGeneratorDef,
+    template: SpriteTemplate,
+    sprite_frames: Vec<SpriteTemplate>,
+    mat: Handle<FfxiParticleMaterial>,
+    draw_path: D3mDrawPath,
+    tracks: GeneratorTracks,
+}
+
+// A generator's keyframe channels, resolved against the DAT's keyframe chunks at spawn.
+#[derive(Clone, Default)]
+struct GeneratorTracks {
+    weights: [Option<KeyFrameTrack>; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
+    point_path: Option<(
+        std::sync::Arc<ffxi_dat::vehicle::Spline>,
+        Option<KeyFrameTrack>,
+    )>,
+    // sec2 0x24..0x26 rotation tracks, armed per axis by sec3 0x12..0x14: each frame the
+    // sample at life progress replaces that rotation axis outright.
+    rotation: [Option<KeyFrameTrack>; 3],
+    scale_x: Option<KeyFrameTrack>,
+    scale_y: Option<KeyFrameTrack>,
+    scale_z: Option<KeyFrameTrack>,
+    // sec2 0x21..0x23 position tracks. Each frame the channel becomes the spawn-time value
+    // plus the track sample, with key 0 read as 0 (docs/particle-position-track-spec-20261206.md).
+    position_x: Option<KeyFrameTrack>,
+    position_y: Option<KeyFrameTrack>,
+    position_z: Option<KeyFrameTrack>,
+    // The sec2 0x69 velocity-dampener track, resolved only while the sec3 0x44 applier is
+    // present — without it nothing samples the track (research/xim ParticleUpdaters.kt
+    // VelocityDampener getDampeningFactor: transform.dampeningFactor ?: dampen).
+    dampening_factor: Option<KeyFrameTrack>,
+    alpha: Option<KeyFrameTrack>,
+    // The sec2 0x2E/0x2F texture U/V offset tracks, resolved only for the channels section 3
+    // arms (`ParticleGeneratorDef::uv_tracks`).
+    uv: [Option<KeyFrameTrack>; 2],
+    // The sec2 0x2A..0x2C red, green and blue tracks. FFXiMain.dll (reference-november)
+    // samples each at life progress and writes it into that byte of the element colour.
+    color: [Option<KeyFrameTrack>; 3],
+    // The 0x60..0x63 time-of-day RGBA curves. Sampled at the Vana'diel day fraction, so unlike
+    // `alpha` above they do not advance with the particle's own life.
+    tod_color: [Option<KeyFrameTrack>; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
+    // The 0x64..0x66 time-of-day scale curves, resolved only for the axes section 3 arms.
+    // Sampled at the Vana'diel day fraction like `tod_color`.
+    tod_scale: [Option<KeyFrameTrack>; ffxi_dat::particle_gen::TOD_SCALE_AXES],
+    // The section-1 0x04 emission-rate curve, sampled at the generator's life progress.
+    emission_rate: Option<KeyFrameTrack>,
+}
+
+impl GeneratorTracks {
+    // Zone generators fall back to the global tier; an effect-DAT generator passes None and
+    // resolves only in the tier that holds its def. `def_dir` is the directory the def was
+    // authored in, which scopes each track name before the file-wide tier.
+    fn resolve(
+        def: &ParticleGeneratorDef,
+        def_dir: [u8; 4],
+        assets: &ActionAssets,
+        global: Option<&ActionAssets>,
+    ) -> Self {
+        let resolve = |id: Option<[u8; 4]>| keyframe(assets, global, def_dir, id);
+        let resolve_curve = |id: Option<[u8; 4]>, curve: ffxi_dat::particle_gen::KeyFrameCurve| {
+            resolve(id).map(|mut track| {
+                track.curve = curve;
+                track
+            })
+        };
+        GeneratorTracks {
+            weights: std::array::from_fn(|i| {
+                def.weight_updaters[i]
+                    .then(|| {
+                        resolve_curve(
+                            def.weighted_mesh_weight_tracks[i],
+                            ffxi_dat::particle_gen::KeyFrameCurve::from_flags(def.weight_flags[i]),
+                        )
+                    })
+                    .flatten()
+            }),
+            point_path: def.point_list_position.and_then(|(track, path)| {
+                let key = (def_dir, path);
+                let spline = assets
+                    .point_lists
+                    .get(&key)
+                    .or_else(|| global.and_then(|tier| tier.point_lists.get(&key)))?;
+                Some((spline.clone(), resolve(Some(track))))
+            }),
+            rotation: std::array::from_fn(|i| {
+                resolve_curve(def.rotation_tracks[i], def.rotation_track_curves[i])
+            }),
+            scale_x: resolve_curve(def.scale_x_track, def.scale_track_curves[0]),
+            scale_y: resolve_curve(def.scale_y_track, def.scale_track_curves[1]),
+            scale_z: resolve_curve(def.scale_z_track, def.scale_track_curves[2]),
+            position_x: resolve_curve(def.position_x_track, def.position_track_curves[0]),
+            position_y: resolve_curve(def.position_y_track, def.position_track_curves[1]),
+            position_z: resolve_curve(def.position_z_track, def.position_track_curves[2]),
+            dampening_factor: def
+                .dampening_factor_applier
+                .then(|| resolve_curve(def.velocity_dampener_track, def.velocity_dampener_curve))
+                .flatten(),
+            alpha: resolve_curve(def.alpha_track, def.alpha_track_curve),
+            uv: std::array::from_fn(|i| resolve_curve(def.uv_tracks[i], def.uv_track_curves[i])),
+            color: std::array::from_fn(|i| {
+                let id = [def.color_r_track, def.color_g_track, def.color_b_track][i];
+                resolve_curve(id, def.color_track_curves[i])
+            }),
+            tod_color: std::array::from_fn(|i| {
+                resolve_curve(def.tod_color_tracks[i], def.tod_color_track_curves[i])
+            }),
+            tod_scale: std::array::from_fn(|axis| {
+                def.tod_scale_driven[axis]
+                    .then(|| {
+                        resolve_curve(def.tod_scale_tracks[axis], def.tod_scale_track_curves[axis])
+                    })
+                    .flatten()
+            }),
+            emission_rate: resolve(def.emission_rate_track),
+        }
+    }
+}
+
+#[derive(Clone)]
+enum ChildPayload {
+    Draw(Box<ChildDraw>),
+    Sound {
+        se_id: u32,
+        near: f32,
+        far: f32,
+        vertical_weight: f32,
+    },
+    Distortion {
+        haze_offset: f32,
+        life_frames: f32,
+        envelope: Option<ffxi_dat::particle_gen::KeyFrameTrack>,
+        // Built-in footprint at the authored scale, resolved once at factory time. None = a
+        // degenerate scale; the child then arms nothing but keeps running.
+        half_extent: Option<Vec2>,
+    },
+    Rumble {
+        envelope: ffxi_dat::particle_gen::KeyFrameTrack,
+        scale: ffxi_dat::particle_gen::RumbleScale,
+        near: f32,
+        far: f32,
+        camera_factor: f32,
+        life_frames: f32,
+    },
+}
+
+// A child generator resolved at parent spawn time (research/xim ParticleInitializers.kt
+// ChildGeneratorSetup), so per-particle instantiation never touches the DAT again. `on_expiry`
+// marks a sec4 0x01 binding — one burst when the parent particle dies (research/xim
+// ParticleExpirationHandlers.kt EmitChildHandler). `children` are this def's own bindings,
+// resolved recursively.
+#[derive(Clone)]
+struct ChildFactory {
+    // The bound generator's name — the trace and diagnostics need it.
+    name: [u8; 4],
+    on_expiry: bool,
+    payload: ChildPayload,
+    children: Vec<ChildFactory>,
+}
+
+#[derive(Clone)]
+struct LiveGenerator {
+    immediate_parent: Option<Entity>,
+    def: ParticleGeneratorDef,
+    template: SpriteTemplate,
+    draw_path: D3mDrawPath,
+    // SpriteSheet (0x0E) flipbook frames; empty for a StaticMesh (0x0B) generator. When
+    // non-empty each particle picks a frame by life progress in rebuild_mesh (research/xim
+    // ParticleUpdaters.kt SpriteSheetFrameUpdater).
+    sprite_frames: Vec<SpriteTemplate>,
+    tracks: GeneratorTracks,
+    origin: Vec3,
+    particles: Vec<Particle>,
+    emit_accum: f32,
+    /// The random extra wait drawn for the next legacy burst (`emission_jitter`).
+    emit_jitter: f32,
+    /// The emission and particle-lifetime policy selected at spawn.
+    emission: EmissionClock,
+    age_frames: f32,
+    emit_window_frames: f32,
+    mesh: Handle<Mesh>,
+    entity: Entity,
+    // An auto-run generator has no emit window. It emits until a stop or dampen stage
+    // addresses it (see `auto_owner` and `origin_routine`). An actor auto-run generator also
+    // ends when its mesh entity, a child of the actor root, despawns; a routine-started one
+    // ends with its owner (`stop_generators_of_dead_owners`).
+    auto_run: bool,
+    // Fixed particle orientation (init_rotation); None = camera billboard.
+    orientation: Option<Quat>,
+    // The mesh entity is a child of the actor root, so vertex positions are
+    // built in the actor's FFXI-local frame instead of world space.
+    actor_local: bool,
+    // Per-axis sign applied to init_velocity/accel. Actor-local generators integrate
+    // in the DAT frame (ONE); world-space generators build positions directly in Bevy
+    // space, so velocity gets the same mzb->bevy basis (x,-y,-z) as the origin.
+    vel_basis: Vec3,
+    origin_routine: Option<RoutineOrigin>,
+    // `(tracked entity, generator id)` of an actor auto-run generator. The actor's own
+    // StopParticle and ParticleDampen stages address it by name, as they do a routine-started
+    // generator, but it keeps riding its actor root instead of the attach-follow path.
+    auto_owner: Option<(Entity, [u8; 4])>,
+    stopped: bool,
+    // Its actor draws no body (see `AutoRunHold::Hidden`). A hidden generator holds no
+    // elements, neither ages nor emits, and still answers stop, dampen and hand-off stages.
+    // Clearing the flag lets an unstopped generator emit again.
+    hidden: bool,
+    // `origin` is rewritten from the camera each frame rather than fixed at spawn.
+    camera_relative: bool,
+    // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::Idle case 0x0A —
+    // outside the generator's authored camera-distance band the frame's emission is skipped.
+    // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick.
+    emit_culled: bool,
+    // This step's op 0x90 factor, set by `advance_simulator` for an `environment_lit` def.
+    environment_light: Option<Vec3>,
+    // Under the zone's `weat` container. FFXiMain.dll 30261102_0 Open() VA 0x10047E0D sets
+    // field_DE |= 0x83 there, which thins an unbatched emission (`emission_count`) and halves a
+    // batched element's drawn sub-particles (`batched_draw_count`).
+    weather_container: bool,
+    emit_rng: u64,
+    // CYyGenerator.cpp CYyGenerator::ElemGenerate case 0x1F — retail's stepped azimuth indexes
+    // the generator's element counter (field_9C), advanced once per emitted element; it resets
+    // with the generator (field_9C = 0 at resource load and routine start).
+    elements_emitted: u32,
+    /// The camera rotation at the last sync, for the 0x1F camera-oriented ring: the ring is
+    /// authored in the camera's frame, so the offset is mapped camera->local before it lands
+    /// in the generator's local space (retail multiplies the offset chain by the inverse of
+    /// attach x view). One sync behind like `emit_culled`
+    /// (research/xim ParticleGeneratorParser.kt SphericalPositionVarianceFull).
+    cam_view: Quat,
+    /// The mesh entity's world rotation — the actor root's for actor-local generators, whose
+    /// local frame is the actor's FFXI frame; identity otherwise.
+    actor_rot: Quat,
+    /// The attach frame's rotation and fit vectors (`AttachFrame`); identity and ONE for every
+    /// generator kind but the routine-spawned ones.
+    frame_rot: Quat,
+    position_fit: Vec3,
+    model_fit: Vec3,
+    /// The sec2 0x01 setup position in the DAT frame, an element offset inside the attach frame
+    /// rather than an origin shift. Zero for the zone, weather, camera and unattached auto-run
+    /// kinds, whose spawn sites fold it into the origin.
+    setup_position: Vec3,
+    /// Set for an attached actor auto-run generator: `track_attached_origins` rebuilds its
+    /// attach frame in the actor root's frame. None for every other kind.
+    actor_attach: Option<ActorAttach>,
+    // The mesh entity's GlobalTransform at the last sync — identity for a world-space generator,
+    // the actor root's for an actor-local one. Draw-distance falloff (sec3 0x2E) measures
+    // camera-to-particle in true world space, so the particle's local-frame position passes
+    // through it before the distance is taken.
+    entity_world: GlobalTransform,
+    /// Half the linked resource's local bounding box. The sec3 0x2E fade measures from the
+    /// camera to the element origin plus this extent's length after the element's scale.
+    /// Only the MMB fallback mesh supplies it; other link kinds keep zero until their radius
+    /// source is observed.
+    bounds_half_extent: Vec3,
+    // The owning parent of a child generator: index into ParticleSimulator::generators plus the
+    // id of the parent particle. None for top-level generators (research/xim Particle.kt —
+    // children live on their parent particle and die with it).
+    parent: Option<(usize, u64)>,
+    // The anchor particle's state at the last sync; refreshed every frame while `parent` is
+    // Some. None for top-level generators.
+    anchor: Option<AnchorState>,
+    // This def's child bindings, resolved at spawn (research/xim ParticleInitializers.kt
+    // ChildGeneratorSetup + sec4 EmitChildHandler).
+    child_factories: Vec<ChildFactory>,
+    // Next unique id for a particle of this generator (child generators reference their parent
+    // particle by it; ids only need to be unique within one generator).
+    next_particle_id: u64,
+    // Child-generator indices whose parent particle was reaped this tick, drained by the tick
+    // system after advance.
+    dead_child_gens: Vec<usize>,
+    // (world position, factory index) pairs queued by reap for sec4 0x01 emit-on-expiry, drained
+    // by the tick system after advance.
+    pending_expiry_spawns: Vec<(Vec3, usize)>,
+    // Key of the last BUILT mesh (spawn writes `empty_mesh`, hence `MeshKey::Empty`), so
+    // quantization error is bounded by one quantum and never accumulates across skipped frames.
+    built_key: MeshKey,
+    /// `template_bound_radius`, resolved once at spawn: the unscaled radius of the widest
+    /// template/flipbook frame, which `generator_bounds` scales per particle.
+    bound_radius: f32,
+    /// Owner-set multiplier on every particle's final alpha; 1.0 unless a caller
+    /// fades the generator (`ParticleSimulator::set_generator_alpha_scale`).
+    alpha_scale: f32,
+    /// The emissions a stage 0x3F replacement owes: one for each element of the instances it
+    /// replaced. The first update makes them all and stops the generator, and a life of 0
+    /// keeps those elements until a later stage removes them (`advance_generator`).
+    hand_off_emissions: u32,
+    /// The `SchedulerStageEvent` message id of the stage that started this generator. Message
+    /// ids follow write order, and a routine writes one frame's stages in DAT order, so a stop
+    /// or dampen stage reaches only the generators that stages before it started. `None` for
+    /// generators no stage started.
+    start_stage: Option<usize>,
+    /// The zone DAT chunk this generator was spawned from. Only `census` reads it.
+    chunk_label: Option<ChunkLabel>,
+    /// The def chunk of a child or expiry generator. Only `census` reads it.
+    child_label: Option<ChunkLabel>,
+    /// The directory that holds the def of a routine-started or actor auto-run generator, or
+    /// `[0; 4]` when the spawn site does not record one. Only `census` reads it.
+    def_directory: [u8; 4],
+    /// The authored haze offset of a zone 0x22 generator. Its elements draw as distortion
+    /// fields (`haze`), never as a mesh.
+    haze_offset: Option<f32>,
+}
+
+/// How a generator schedules emission and when its particles expire.
+#[derive(Clone)]
+enum EmissionClock {
+    /// The primed accumulator and emit window that unqualified generators keep.
+    Legacy,
+    /// The original ordinary countdown, lifetime draw and expiry of a qualified item generator.
+    Ordinary(OrdinaryEmission),
+}
+
+// docs/item-use-particle-lifetime-observations.json ordinary_countdown_contract.
+#[derive(Clone)]
+struct OrdinaryEmission {
+    countdown: f32,
+    /// Frames added to the countdown after each burst: interval field plus one.
+    period: f32,
+    /// The encoded count; each burst emits one more than this.
+    count: u32,
+    rate: Option<RateControl>,
+}
+
+// docs/item-use-rate-track-observations.json rate_contract.
+#[derive(Clone)]
+struct RateControl {
+    /// Resolved in the generator's directory, then the item tier's file-wide keyframes.
+    /// `None` when neither holds the track.
+    curve: Option<KeyFrameTrack>,
+    /// The clone replaces the authored initial value with the source encoded count.
+    initial: f32,
+}
+
+/// The ordinary countdown subtracts at most this many frames per update; age still advances
+/// by the full delta.
+const ORDINARY_COUNTDOWN_CAP_FRAMES: f32 = 10.0;
+/// A missing or nonpositive rate sample parks the countdown here, which blocks emission.
+const RATE_BLOCKED_COUNTDOWN: f32 = 32767.0;
+const RATE_INTERVAL_MAX: u32 = 32767;
+const RATE_COUNT_MASK: u32 = 0x1FF;
+/// Sampled rates are per second of 60 clock frames.
+const RATE_FRAMES_PER_SECOND: f32 = 60.0;
+/// A particle enters expiry once its remaining life falls below one frame.
+const ORDINARY_EXPIRY_REMAINING_FRAMES: f32 = 1.0;
+
+impl OrdinaryEmission {
+    /// The qualified policy for a scheduled item stage, or `None` to keep the legacy policy.
+    /// The recorded contracts cover an item task graph stage whose definition came from the
+    /// item's own tier, with ordinary resource ancestry, a zero source clock, and fixed positive
+    /// life and period.
+    fn for_item_stage(
+        def: &ParticleGeneratorDef,
+        name: [u8; 4],
+        def_dir: [u8; 4],
+        duration_frames: u16,
+        item_tier: Option<&ActionAssets>,
+    ) -> Option<Self> {
+        use ffxi_dat::particle_gen::ParticleResourceScope;
+        let item_tier = item_tier?;
+        let qualified = def.resource_scope == ParticleResourceScope::Ordinary
+            && name[0] != b'~'
+            && duration_frames > 0
+            && def.max_life_frames > 0.0
+            && def.life_variance_frames >= 0
+            && def.frames_per_emission >= 1.0
+            && def.emission_variance == 0.0
+            && def.source_clock.is_zero()
+            && !def.continuous
+            && !def.batched
+            && !def.auto_run
+            && def.immediate_generator.is_none()
+            && def
+                .rate_track
+                .is_none_or(|r| r.qualified && r.selector == 0);
+        qualified.then(|| OrdinaryEmission {
+            countdown: def.source_clock.countdown,
+            period: def.frames_per_emission,
+            count: def.particles_per_emission,
+            rate: def.rate_track.map(|r| RateControl {
+                curve: item_tier.keyframe(def_dir, &r.track).cloned(),
+                initial: def.particles_per_emission as f32,
+            }),
+        })
+    }
+
+    /// The source window is zero, so the active window is the authored duration plus one
+    /// clock unit (docs/item-use-pie-generator-window-observations.json).
+    fn window(duration_frames: u16) -> f32 {
+        f32::from(duration_frames) + 1.0
+    }
+
+    // A positive rate sample sets the interval and count, and clamps a larger countdown to the
+    // new interval. A missing track or a nonpositive sample blocks emission.
+    fn sample_rate(&mut self, progress: f32) {
+        let Some(rate) = &self.rate else {
+            return;
+        };
+        if progress <= 0.0 {
+            return;
+        }
+        let sampled = rate
+            .curve
+            .as_ref()
+            .map_or(0.0, |curve| curve.sample_from(progress, Some(rate.initial)));
+        if sampled <= 0.0 {
+            self.countdown = RATE_BLOCKED_COUNTDOWN;
+            return;
+        }
+        // Truncate through a 64-bit integer and keep the low bits, as the contract records.
+        let interval =
+            ((RATE_FRAMES_PER_SECOND / sampled).trunc() as i64 as u32).min(RATE_INTERVAL_MAX);
+        self.period = interval as f32 + 1.0;
+        self.count =
+            ((sampled * (1.0 / RATE_FRAMES_PER_SECOND)).trunc() as i64 as u32) & RATE_COUNT_MASK;
+        self.countdown = self.countdown.min(interval as f32);
+    }
+}
+
+// The window is checked against the pre-update age, and its end is exclusive. The countdown
+// drains only while strictly negative. Each update's drain also stops when a budget, which
+// starts at the full window and loses one period per burst, reaches the pre-update age.
+fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
+    let window = g.emit_window_frames;
+    if g.stopped || pre_age >= window {
+        return;
+    }
+    let EmissionClock::Ordinary(mut clock) =
+        std::mem::replace(&mut g.emission, EmissionClock::Legacy)
+    else {
+        return;
+    };
+    clock.sample_rate((pre_age / window).min(1.0));
+    clock.countdown -= frames.min(ORDINARY_COUNTDOWN_CAP_FRAMES);
+    let mut budget = window;
+    while clock.countdown < 0.0 {
+        // A culled update skips its bursts but still advances the countdown and budget.
+        if !g.emit_culled {
+            for _ in 0..=clock.count {
+                emit_ordinary(g);
+            }
+        }
+        clock.countdown += clock.period;
+        budget -= clock.period;
+        if budget <= pre_age {
+            break;
+        }
+    }
+    g.emission = EmissionClock::Ordinary(clock);
+}
+
+// docs/item-use-particle-lifetime-observations.json lifetime_contract: one draw below the bound
+// is added to the base life and sets both remaining and total life.
+fn emit_ordinary(g: &mut LiveGenerator) {
+    let bound = g.def.life_variance_frames;
+    let extra = if bound > 0 {
+        let bound = f32::from(bound);
+        (next_unit(&mut g.emit_rng) * bound)
+            .floor()
+            .min(bound - 1.0)
+    } else if bound < 0 {
+        let bound = f32::from(bound as u16);
+        (next_unit(&mut g.emit_rng) * bound)
+            .floor()
+            .min(bound - 1.0)
+    } else {
+        0.0
+    };
+    emit(g, g.def.max_life_frames + extra);
+}
+
+impl LiveGenerator {
+    // A world-space generator primed to emit on its first tick (research/xim
+    // ParticleGenerator.kt emit starts framesUntilNextParticle at 0); spawn sites override
+    // the fields their kind sets.
+    fn new(
+        def: ParticleGeneratorDef,
+        tracks: GeneratorTracks,
+        template: SpriteTemplate,
+        sprite_frames: Vec<SpriteTemplate>,
+        draw_path: D3mDrawPath,
+        mesh: Handle<Mesh>,
+        entity: Entity,
+        origin: Vec3,
+    ) -> Self {
+        LiveGenerator {
+            immediate_parent: None,
+            bound_radius: template_bound_radius(&template, &sprite_frames),
+            def,
+            template,
+            draw_path,
+            sprite_frames,
+            tracks,
+            origin,
+            particles: Vec::new(),
+            emit_accum: def.frames_per_emission,
+            emit_jitter: 0.0,
+            emission: EmissionClock::Legacy,
+            age_frames: 0.0,
+            emit_window_frames: 0.0,
+            mesh,
+            entity,
+            auto_run: false,
+            orientation: None,
+            actor_local: false,
+            // World-space origin, so DAT velocities integrate through the mzb->bevy basis:
+            // retail steps elements in FFXI space (CYyGenerator.cpp ElemIdle case 0x02) and
+            // the attach matrix carries them to world at draw time.
+            vel_basis: WORLD_PARTICLE_VEL_BASIS,
+            origin_routine: None,
+            auto_owner: None,
+            stopped: false,
+            hidden: false,
+            camera_relative: false,
+            emit_culled: false,
+            environment_light: None,
+            weather_container: false,
+            emit_rng: emit_seed(entity),
+            elements_emitted: 0,
+            cam_view: Quat::IDENTITY,
+            actor_rot: Quat::IDENTITY,
+            frame_rot: Quat::IDENTITY,
+            position_fit: Vec3::ONE,
+            model_fit: Vec3::ONE,
+            setup_position: Vec3::ZERO,
+            actor_attach: None,
+            entity_world: GlobalTransform::IDENTITY,
+            bounds_half_extent: Vec3::ZERO,
+            parent: None,
+            anchor: None,
+            child_factories: Vec::new(),
+            next_particle_id: 0,
+            dead_child_gens: Vec::new(),
+            pending_expiry_spawns: Vec::new(),
+            built_key: MeshKey::Empty,
+            alpha_scale: 1.0,
+            hand_off_emissions: 0,
+            start_stage: None,
+            chunk_label: None,
+            child_label: None,
+            def_directory: [0; 4],
+            haze_offset: None,
+        }
+    }
+
+    // A stop or dampen stage names a generator by its owner and id, whether a routine or the
+    // actor's auto-run start began it.
+    fn addressed_by(&self, owner: Entity, gen_id: [u8; 4]) -> bool {
+        self.origin_routine
+            .is_some_and(|o| o.owner == owner && o.gen_id == gen_id)
+            || self.auto_owner == Some((owner, gen_id))
+    }
+
+    fn started_before(&self, stage: usize) -> bool {
+        self.start_stage.is_none_or(|start| start < stage)
+    }
+
+    /// Drops the elements that would never expire on their own: those with element life 0.
+    /// With `relife_too`, a relife generator's elements count as well, because it renews
+    /// each one that expires. Children live on their parent element, so the dropped
+    /// elements hand their child generators to the reaper.
+    fn drop_endless_elements(&mut self, relife_too: bool) {
+        let all = relife_too && self.def.relife_on_expiry;
+        let endless = |p: &Particle| all || !p.life_frames.is_finite();
+        let orphaned: Vec<usize> = self
+            .particles
+            .iter()
+            .filter(|p| endless(p))
+            .flat_map(|p| p.child_gens.iter().copied())
+            .collect();
+        self.dead_child_gens.extend(orphaned);
+        self.particles.retain(|p| !endless(p));
+    }
+
+    fn place_in(&mut self, frame: &AttachFrame) {
+        self.origin = frame.translation;
+        self.frame_rot = frame.rotation;
+        self.position_fit = frame.position_fit;
+        self.model_fit = frame.model_fit;
+    }
+}
+
+// Spawn-time knobs a zone/weather caller sets that the generator body cannot carry: retail derives
+// each of them from where the chunk sits in the DAT tree, not from its own fields.
+// element_sort.rs keeps equal sort keys in DAT chunk order; an effect DAT's routines carry no
+// such order, so their elements pass this and tie on the key alone.
+pub const NO_DAT_ORDER: usize = 0;
+
+#[derive(Clone, Copy)]
+pub struct ZoneGeneratorOptions {
+    pub directory: [u8; 4],
+    pub camera_relative: bool,
+    // The generator chunk's byte offset in the zone DAT (element_sort.rs tie-break).
+    pub dat_offset: usize,
+    /// Set by the weat/<type>/ precipitation set: see `LiveGenerator::weather_container`.
+    pub weather_container: bool,
+    /// Set only by the weat/<type>/ celestial set, whose sheets carry FFXI's stored 4-bit alpha
+    /// dither at a fixed on-screen size: see `dat_d3m.rs` decoded_sky_texture_to_image.
+    pub resolve_alpha_dither: bool,
+    /// The generator chunk's own id. The particle census reports it with `directory`.
+    pub name: Option<[u8; 4]>,
+}
+
+impl Default for ZoneGeneratorOptions {
+    fn default() -> Self {
+        Self {
+            directory: NO_LOCAL_DIR,
+            camera_relative: false,
+            dat_offset: NO_DAT_ORDER,
+            weather_container: false,
+            resolve_alpha_dither: false,
+            name: None,
+        }
+    }
+}
+
+#[derive(Clone)]
+struct Particle {
+    pos: Vec3,
+    // The spawn-time offset from the generator origin, captured once at emission: the sec2
+    // 0x21..0x23 position tracks add their sample to it.
+    spawn_pos: Vec3,
+    // research/xim Particle.kt updateAssociatedPosition — cameraAttachedBasePosition resolves the offset from the
+    // camera only while `age == 0`, so the particle is placed in front of the viewer once and
+    // then lives in world space. Carrying the live generator origin instead glues the whole
+    // emission to the camera as one rigid sheet that swings out of view on a pitch.
+    spawn_origin: Vec3,
+    vel: Vec3,
+    age_frames: f32,
+    life_frames: f32,
+    rgb: Vec3,
+    scale: Vec2,
+    // The spawn-time scale: the scale keyframe track seeds its opening segment from the
+    // particle's initial value, captured once (research/xim ParticleUpdaters.kt
+    // ProgressValueUpdater — initialValueOverride is set only while null), so it must not
+    // drift with the 0x12 growth.
+    scale_seed: Vec2,
+    // The 0x12 scale rate (x/y); zero while the generator's sec3 0x08 scale updater is off
+    // (research/xim ParticleUpdaters.kt ScaleUpdater is the only integrator).
+    scale_vel: Vec2,
+    // The z-axis scale, which only a 3-D weighted mesh reads. It carries the init z-scale plus
+    // the 0x11/0x10 variance draws and the 0x12 rate, as the reference's element does.
+    scale_z: f32,
+    // The spawn-time z scale, seeding the life-progress z track.
+    scale_z_seed: f32,
+    // The 0x12 z rate, integrated with the x/y rate.
+    scale_z_vel: f32,
+    // Euler radians, seeded from the generator's 0x09 rotation and turned by its spin
+    // (CYyGenerator.cpp CYyGenerator::ElemIdle case 0x05 integrates the 0x0B rate per frame).
+    rotation: Vec3,
+    // The 0x0B spin rate plus this particle's 0x0C variance draw; zero when the generator's
+    // rotation updater is off (research/xim ParticleUpdaters.kt RotationUpdater — the
+    // rotation transform's velocity, which holds the 0x0B + 0x0C sum, is what it integrates).
+    spin: Vec3,
+    // Armed by the sec2 0x3B block: the orientation step flips the rotation y
+    // (research/xim Particle.kt — negateRotationY multiplies rotation.y by −1 in the
+    // particle transform, set by IncrementalRotationApplier even for an all-zero payload).
+    negate_rotation_y: bool,
+    // The 0x08/0x41 relative-velocity portion in the integration frame, negated by 0x67
+    // (research/xim Particle.kt getTotalVelocity keeps it apart from the 0x02 velocity).
+    rel_vel: Vec3,
+    // Euler radians of the particle transform's velocityRotation, set by the sec3 0x2F
+    // VelocityRotationUpdater. Zero while that block is absent, so the integration path stays
+    // a plain add.
+    vel_rot: Vec3,
+    // The sec2 0x19 color transform for this element (base plus one 0x1A variance draw per
+    // channel), drifted by the sec3 0x0C modifier and applied to rgb by the sec3 0x0B
+    // applier. None while the generator carries no setup — xim allocates the slot only from
+    // ColorTransformSetup. The a channel is parsed and drifted but not applied: every shipped
+    // transform's alpha is 0, and per-particle alpha has no draw path of its own.
+    color_transform: Option<[i32; 4]>,
+
+    // Some while the generator carries the sec2 0x3D block, which allocates the oscillation slot.
+    osc: Option<Oscillation>,
+    // Unique within its generator; child generators reference their parent particle by it
+    // (research/xim Particle.kt — children live on the parent particle).
+    id: u64,
+    // Indices into ParticleSimulator::generators of this particle's child generators.
+    child_gens: Vec<usize>,
+    // Child-factory indices awaiting entity spawn, drained by the tick system after emit.
+    pending_child_factories: Vec<usize>,
+    // The sec3 0x27/0x28 UV-translate: payload x this element's age in frames, from 0 at spawn.
+    uv: Vec2,
+    // The drawn sub-particles of a batched sheet element (`is_batched_sheet`); empty otherwise.
+    cloud: Vec<SubParticle>,
+}
+
+// The per-element oscillation slot that the sec3 0x29/0x2A/0x2B appliers read
+// (docs/reference-citation-effects-particle-contracts.json native_contracts.creation_ops
+// oscillation). `amplitude` holds the X/Y/Z amplitudes from 0x3E/0x3F/0x40, each base plus one
+// symmetric variance draw; an absent axis stays 0. `heading` is the 0x3D angle
+// (`oscillation_heading`) that turns the 0x29 and 0x2B adds in the horizontal plane.
+#[derive(Clone)]
+struct Oscillation {
+    amplitude: [f32; 3],
+    heading: f32,
+}
+
+// .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Reference
+// point — the aliases a reference index passes through before the locator table: 54/55 are the
+// hand locators and 56-60 the five extra weapon locators. 52/53 are the actor's last touch-floor
+// and water-surface points, which this client does not track, so they fall back to the root.
+const MOUNT_FOOTSTEP_JOINTS: std::ops::RangeInclusive<u8> = 52..=53;
+const MOUNT_FOOTSTEP_REFERENCE: usize = 0;
+const HAND_REFERENCE_ALIASES: std::ops::RangeInclusive<u8> = 54..=55;
+const EXTRA_WEAPON_REFERENCE_ALIASES: std::ops::RangeInclusive<u8> = 56..=60;
+const EXTRA_WEAPON_REFERENCE_FIRST: usize = 102;
+// Reference 51 selects the ring entry nearest the camera eye; 49 and 50 the one nearest the
+// other actor.
+const CAMERA_NEAREST_REFERENCE: u8 = 51;
+
+fn resolve_reference_alias(reference: u8) -> usize {
+    if MOUNT_FOOTSTEP_JOINTS.contains(&reference) {
+        MOUNT_FOOTSTEP_REFERENCE
+    } else if HAND_REFERENCE_ALIASES.contains(&reference) {
+        ffxi_dat::skel::standard_position::LEFT_HAND
+            + usize::from(reference - HAND_REFERENCE_ALIASES.start())
+    } else if EXTRA_WEAPON_REFERENCE_ALIASES.contains(&reference) {
+        EXTRA_WEAPON_REFERENCE_FIRST
+            + usize::from(reference - EXTRA_WEAPON_REFERENCE_ALIASES.start())
+    } else {
+        usize::from(reference)
+    }
+}
+
+// The mzb->bevy axis mapping (dat_mzb.rs to_bevy) for world-space particle math: FFXI's -Y up
+// becomes Bevy +Y up and Z mirrors, so a DAT velocity/spread authored in the FFXI frame lands
+// where retail puts it.
+const WORLD_PARTICLE_VEL_BASIS: Vec3 = Vec3::new(1.0, -1.0, -1.0);
+
+// research/xim ParticleUpdaters.kt VelocityRotator — "TODO - 0.5 is needed for Ice Spikes to
+// work": the rotateAmount accumulates into the velocity rotation at half the authored rate per
+// frame. No XIClient symbol found; flagged for retail verification.
+const VELOCITY_ROTATOR_RATE_HALF: f32 = 0.5;
+
+// Identified binary (FFXiMain.dll, reference pin 4cb22de1): the sec3 0x1C/0x1D updaters store
+// fmod(sample, 2.0) into the texture offset. Rust `%` keeps the dividend's sign, as fmod does.
+const UV_OFFSET_WRAP: f32 = 2.0;
+
+// research/xim ParticleUpdaters.kt ColorTransformApplier — the transform's shr-7 value is
+// added to the colour at half rate per frame.
+const COLOR_TRANSFORM_STEP_HALF: f32 = 0.5;
+
+// research/xim ParticleUpdaters.kt ColorTransformModifier — the drift divisor: the modifier
+// accumulates floor(modifier × frames/30) into the transform each frame.
+const COLOR_TRANSFORM_MODIFIER_RATE_FRAMES: f32 = 30.0;
+
+// The particle colour is a D3DCOLOR (byte/255), so xim's raw-byte-space transform delta
+// normalises against the full byte range to land on p.rgb.
+const COLOR_TRANSFORM_BYTE_SCALE: f32 = u8::MAX as f32;
+
+// research/xim Particle.kt getTotalVelocity — the velocityRotation rotates the total velocity
+// before integration, negate_rotation_y flipping the y angle sign (yRotationMultiplier). xim's
+// Matrix4f.rotateZYXInPlace builds the transpose of the standard ZYX Euler product,
+// Rx(−x)·Ry(−y)·Rz(−z), which is glam's intrinsic XYZ euler order at negated angles.
+fn velocity_rotation(vel_rot: Vec3, negate_y: bool) -> Quat {
+    let y = if negate_y { -vel_rot.y } else { vel_rot.y };
+    Quat::from_euler(EulerRot::XYZ, -vel_rot.x, -y, -vel_rot.z)
+}
+
+// The sec3 0x26 per-update turn Rx(f2)·Ry(f1)·Rz(f0) in the DAT frame, conjugated into the
+// integration frame by `vel_basis` (a diagonal sign flip).
+fn velocity_rotator_matrix(amount: [f32; 3], frames: f32, vel_basis: Vec3) -> Mat3 {
+    let k = VELOCITY_ROTATOR_RATE_HALF * frames;
+    let dat = Mat3::from_rotation_x(amount[2] * k)
+        * Mat3::from_rotation_y(amount[1] * k)
+        * Mat3::from_rotation_z(amount[0] * k);
+    let flip = Mat3::from_diagonal(vel_basis);
+    flip * dat * flip
+}
+
+/// Everything the attach frame reads from the world: the attach actors' transforms and posed
+/// skeletons, and the operator camera for the eye-nearest selector.
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct AttachQueries<'w, 's> {
+    xf: Query<'w, 's, &'static Transform>,
+    children: Query<'w, 's, &'static Children>,
+    render: Query<'w, 's, &'static FfxiRenderActor>,
+    cam: Query<'w, 's, &'static GlobalTransform, With<ZoneViewCamera>>,
+    gate: kuluu_render_core::effect_filter::EffectGate<'w, 's>,
+}
+
+impl AttachQueries<'_, '_> {
+    fn camera_eye(&self) -> Option<Vec3> {
+        self.cam.iter().next().map(|xf| xf.translation())
+    }
+}
+
+/// The pose an attach actor was last drawn in, the transform carrying its pose frame (FFXI
+/// axes, -Y up) into Bevy world space, and the facing and scale the pose was built under.
+#[derive(Clone, Copy)]
+struct AttachPose<'a> {
+    pose: &'a [Mat4],
+    skeleton: &'a ffxi_dat::skel::Skeleton,
+    root: bevy::math::Affine3A,
+    facing_dir: f32,
+    scale: f32,
+}
+
+impl AttachPose<'_> {
+    // The actor's facing in Bevy space: the root's rotation stripped of the FFXI->Bevy basis,
+    // plus the facing the pose itself was composed under (a yaw about FFXI Y turns the other
+    // way once the basis flips that axis).
+    fn yaw(&self) -> Quat {
+        let (_, rotation, _) = self.root.to_scale_rotation_translation();
+        rotation
+            * kuluu_render_core::coords::ffxi_to_bevy_basis().inverse()
+            * Quat::from_rotation_y(-self.facing_dir)
+    }
+}
+
+/// The entity a routine runs on and the actor root holding the posed skeleton are not the same
+/// entity on the live path — ffxi_actor_render.rs spawn_live_actor parents the root under the
+/// wire entity — while the offline harnesses run the routine on the root itself. Doors and any
+/// actor whose model has not loaded have no pose at all.
+///
+/// `Transform`, not `GlobalTransform`, for the same reason spawn_particle_generators reads it for
+/// the origin (see scheduler_runtime.rs dispatch_sound_stages): the wire entity is a world root
+/// and a frame-0 stage fires on the frame spawn_live_actor inserts the actor root, before
+/// PostUpdate has propagated anything — a `GlobalTransform` read there is Ok-but-identity, which
+/// would strip the FFXI->Bevy basis off the pose-frame offset and bury the effect under the
+/// actor's feet, mirrored. The two local transforms are composed instead, so the basis comes
+/// from the root the pose is in.
+fn attach_pose<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<AttachPose<'a>> {
+    let (actor, holder) = render_holder(entity, q)?;
+    let mut root = q.xf.get(entity).ok()?.compute_affine();
+    if holder != entity {
+        root *= q.xf.get(holder).ok()?.compute_affine();
+    }
+    Some(AttachPose {
+        pose: actor.world_pose(),
+        skeleton: &actor.skeleton,
+        root,
+        facing_dir: actor.facing_dir,
+        scale: actor.scale,
+    })
+}
+
+// The render actor that poses `entity`: its own, or a child actor root's on the live path.
+fn render_holder<'a>(
+    entity: Entity,
+    q: &'a AttachQueries<'_, '_>,
+) -> Option<(&'a FfxiRenderActor, Entity)> {
+    q.render
+        .get(entity)
+        .ok()
+        .map(|actor| (actor, entity))
+        .or_else(|| {
+            q.children
+                .get(entity)
+                .ok()?
+                .iter()
+                .find_map(|child| Some((q.render.get(child).ok()?, child)))
+        })
+}
+
+/// One actor of an attachment: its feet in Bevy world space, its yaw, and the pose its
+/// reference points are read from (None for a door or a model still loading).
+#[derive(Clone, Copy)]
+struct AttachActor<'a> {
+    world: Vec3,
+    yaw: Quat,
+    pose: Option<AttachPose<'a>>,
+}
+
+fn attach_actor<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<AttachActor<'a>> {
+    let xf = q.xf.get(entity).ok()?;
+    let pose = attach_pose(entity, q);
+    Some(AttachActor {
+        world: xf.translation,
+        yaw: pose.as_ref().map_or(xf.rotation, AttachPose::yaw),
+        pose,
+    })
+}
+
+// .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Reference
+// point: `point(i, A, B)` in Bevy world space. Reference 2 is the static nameplate rule (table
+// translation scaled by the model, no pose, no facing); every other index is the posed locator,
+// with 49/50 standing for the ring entry nearest the other actor (`other`) and 51 for the one
+// nearest the camera eye. An actor without a pose, or an index the table lacks, gives its feet.
+fn reference_point(
+    actor: &AttachActor<'_>,
+    reference: u8,
+    other: Option<Vec3>,
+    camera_eye: Option<Vec3>,
+) -> Vec3 {
+    let Some(pose) = &actor.pose else {
+        return actor.world;
+    };
+    let reference = resolve_reference_alias(reference);
+    if reference == ffxi_dat::skel::standard_position::ABOVE_HEAD {
+        return ffxi_actor::skeleton_instance::nameplate_locator_offset(
+            pose.skeleton,
+            Vec3::splat(pose.scale),
+        )
+        .map(|offset| actor.world + kuluu_render_core::coords::ffxi_to_bevy_basis() * offset)
+        .unwrap_or(actor.world);
+    }
+    let toward_world = if reference == usize::from(CAMERA_NEAREST_REFERENCE) {
+        camera_eye.or(other)
+    } else {
+        other
+    };
+    let toward = toward_world.map(|w| pose.root.inverse().transform_point3(w));
+    ffxi_actor::skeleton_instance::attach_joint_position(
+        pose.pose,
+        pose.skeleton,
+        reference,
+        toward,
+    )
+    .map(|local| pose.root.transform_point3(local))
+    .unwrap_or(actor.world)
+}
+
+/// The frame an actor-attached generator's elements are placed in:
+/// `world = translation + rotation * (local x position_fit)`, `local` being the DAT-frame
+/// element position through the FFXI->Bevy basis.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct AttachFrame {
+    translation: Vec3,
+    rotation: Quat,
+    position_fit: Vec3,
+    model_fit: Vec3,
+}
+
+impl AttachFrame {
+    fn at(translation: Vec3) -> Self {
+        AttachFrame {
+            translation,
+            rotation: Quat::IDENTITY,
+            position_fit: Vec3::ONE,
+            model_fit: Vec3::ONE,
+        }
+    }
+
+    fn point(&self, local_dat: Vec3) -> Vec3 {
+        self.translation
+            + self.rotation * (local_dat * WORLD_PARTICLE_VEL_BASIS * self.position_fit)
+    }
+}
+
+// .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Scale — a fit
+// nibble of 1-4 sizes by the caster, 5-8 by the target; its low two bits pick the axes, none
+// meaning uniform by the larger of width and height. Width is the box x extent times the actor
+// scale over 1.7, height the y extent over 1.9, from the skeleton's first bounding box. The
+// generator's fit factor then blends each axis from 1 toward that size (`fit_axis_blend`).
+const FIT_CASTER_NIBBLES: std::ops::RangeInclusive<u8> = 1..=4;
+const FIT_TARGET_NIBBLES: std::ops::RangeInclusive<u8> = 5..=8;
+const FIT_AXES_MASK: u8 = 0b11;
+const FIT_HORIZONTAL_BIT: u8 = 0b01;
+const FIT_VERTICAL_BIT: u8 = 0b10;
+const FIT_WIDTH_DIVISOR: f32 = 1.7;
+const FIT_HEIGHT_DIVISOR: f32 = 1.9;
+
+struct FitScales {
+    width: f32,
+    height: f32,
+}
+
+fn actor_fit_scales(actor: &AttachActor<'_>) -> FitScales {
+    let unscaled = FitScales {
+        width: 1.0,
+        height: 1.0,
+    };
+    let Some(pose) = &actor.pose else {
+        return unscaled;
+    };
+    let Some(b) = pose.skeleton.bounding_boxes.first() else {
+        return unscaled;
+    };
+    FitScales {
+        width: (b.x_max - b.x_min).abs() * pose.scale / FIT_WIDTH_DIVISOR,
+        height: (b.y_max - b.y_min).abs() * pose.scale / FIT_HEIGHT_DIVISOR,
+    }
+}
+
+// A fit axis is `1 + (size - 1) * factor`, so an unfitted axis stays 1. The pinned reference
+// draws the cast streaks neri/gn10 (factor 0.5) at 0.76 on a Carrion Worm caster (width 0.52)
+// and at 0.975 on a Scarab Beetle (width 0.95) (kuluu-next-ptu4.10).
+fn fit_axis_blend(fit: Vec3, factor: f32) -> Vec3 {
+    Vec3::ONE + (fit - Vec3::ONE) * factor
+}
+
+fn fit_vector(nibble: u8, caster: &AttachActor<'_>, target: &AttachActor<'_>) -> Vec3 {
+    let actor = if FIT_CASTER_NIBBLES.contains(&nibble) {
+        caster
+    } else if FIT_TARGET_NIBBLES.contains(&nibble) {
+        target
+    } else {
+        return Vec3::ONE;
+    };
+    let FitScales { width, height } = actor_fit_scales(actor);
+    let axes = nibble & FIT_AXES_MASK;
+    if axes == 0 {
+        return Vec3::splat(width.max(height));
+    }
+    let horizontal = if axes & FIT_HORIZONTAL_BIT != 0 {
+        width
+    } else {
+        1.0
+    };
+    let vertical = if axes & FIT_VERTICAL_BIT != 0 {
+        height
+    } else {
+        1.0
+    };
+    Vec3::new(horizontal, vertical, horizontal)
+}
+
+// The two-point basis: X along `span`, pitch and yaw taken from it and no roll, so Z stays
+// horizontal. A zero span has no direction and leaves the frame unturned.
+fn two_point_rotation(span: Vec3) -> Quat {
+    let Some(x) = span.try_normalize() else {
+        return Quat::IDENTITY;
+    };
+    let z = x.cross(Vec3::Y).try_normalize().unwrap_or(Vec3::Z);
+    let y = z.cross(x);
+    Quat::from_mat3(&Mat3::from_cols(x, y, z))
+}
+
+// The placement the legacy attach type gave the modes whose frame the record leaves open
+// (10-12 and 16-31): the caster's source reference, or for a target-side type the target's ring
+// entry nearest the caster unless the source reference is itself a selector; the celestial and
+// unattached types sit at the caster's feet.
+fn legacy_attach_point(
+    def: &ParticleGeneratorDef,
+    caster: &AttachActor<'_>,
+    target: &AttachActor<'_>,
+    camera_eye: Option<Vec3>,
+) -> Vec3 {
+    use ffxi_dat::particle_gen::AttachType;
+    match def.attach_type {
+        AttachType::TargetActor
+        | AttachType::TargetActorSourceFacing
+        | AttachType::TargetToSourceBasis => {
+            let selectors = ffxi_actor::skeleton_instance::NEAREST_JOINT_REFERENCES;
+            let reference = if selectors.contains(&usize::from(def.attach_eid)) {
+                def.attach_eid
+            } else {
+                *selectors.start() as u8
+            };
+            reference_point(target, reference, Some(caster.world), camera_eye)
+        }
+        AttachType::SourceActor
+        | AttachType::SourceActorTargetFacing
+        | AttachType::SourceToTargetBasis
+        | AttachType::ZoneActorA
+        | AttachType::ZoneActorB
+        | AttachType::ZoneActorC => {
+            reference_point(caster, def.attach_eid, Some(target.world), camera_eye)
+        }
+        AttachType::SourceReferenceMatrix
+        | AttachType::None
+        | AttachType::Sun
+        | AttachType::Moon => caster.world,
+    }
+}
+
+// Mode 9 remaps only these source references, in this order. Every other value, the plain
+// 0x30-0x35 included, names a reference directly; the 49-51 nearest-ring selectors and the
+// static nameplate rule of `reference_point` do not apply here
+// (docs/waypoint-activation-scheduler-observations-20261129.json rule 2).
+const REFERENCE_MATRIX_SELECTORS: std::ops::RangeInclusive<u8> = 0x36..=0x3C;
+const REFERENCE_MATRIX_SELECTOR_TARGETS: [usize; 7] = [0x7E, 0x7F, 0x66, 0x67, 0x68, 0x69, 0x6A];
+
+fn reference_matrix_index(eid: u8) -> usize {
+    if REFERENCE_MATRIX_SELECTORS.contains(&eid) {
+        REFERENCE_MATRIX_SELECTOR_TARGETS[usize::from(eid - REFERENCE_MATRIX_SELECTORS.start())]
+    } else {
+        usize::from(eid)
+    }
+}
+
+/// The attach frame of mode 9: the full world matrix of the source actor's reference `eid`,
+/// the joint's posed matrix times the reference record's own rotation and offset. Unlike mode
+/// 1, the frame turns with the animated joint, not with the actor yaw. With no source actor the
+/// frame is the identity. An actor with no pose, or a skeleton without that reference, keeps
+/// its feet and yaw, as `reference_point` does.
+fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Quat) {
+    let Some(actor) = actor else {
+        return (Vec3::ZERO, Quat::IDENTITY);
+    };
+    let frame = actor.pose.as_ref().and_then(|pose| {
+        let local = ffxi_actor::look_bend::attach_frame(
+            pose.pose,
+            pose.skeleton,
+            reference_matrix_index(eid),
+        )?;
+        let (_, root_rotation, _) = pose.root.to_scale_rotation_translation();
+        // The pose frame has FFXI axes; `AttachFrame::point` applies the basis to the element
+        // offset first, so the rotation undoes it before the joint turns the offset.
+        Some((
+            pose.root.transform_point3(local.origin),
+            root_rotation
+                * local.rotation
+                * kuluu_render_core::coords::ffxi_to_bevy_basis().inverse(),
+        ))
+    });
+    frame.unwrap_or((actor.world, actor.yaw))
+}
+
+// .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Attach frame.
+// Modes 1/5 translate to the caster's source reference, 2/4 to the target's target reference,
+// turned by the caster's (1, 4) or the target's (2, 5) yaw; 3/6 span the two points, the span
+// length replacing the X position fit. An untracked target stands in as the caster so a routine
+// never loses its effect; the record's identity frame for a missing actor is not reproduced.
+/// The frame a generator from `assets` spawns in. An unattached generator of a set flagged
+/// [`ActionAssets::zone_space_unattached`] spawns at the zone origin, so its authored
+/// position is its zone position. Every other generator uses [`attach_frame`], or `fallback`
+/// when the owner has no actor.
+fn generator_frame(
+    assets: &ActionAssets,
+    def: &ParticleGeneratorDef,
+    owner: Entity,
+    target: Option<Entity>,
+    q: &AttachQueries<'_, '_>,
+    fallback: Vec3,
+) -> AttachFrame {
+    if assets.zone_space_unattached
+        && def.attach_mode == ffxi_dat::particle_gen::attach_mode::UNATTACHED
+    {
+        return AttachFrame::at(Vec3::ZERO);
+    }
+    attach_frame(def, owner, target, q).unwrap_or(AttachFrame::at(fallback))
+}
+
+fn attach_frame(
+    def: &ParticleGeneratorDef,
+    owner: Entity,
+    target: Option<Entity>,
+    q: &AttachQueries<'_, '_>,
+) -> Option<AttachFrame> {
+    use ffxi_dat::particle_gen::attach_mode as mode;
+    let camera_eye = q.camera_eye();
+    if def.attach_mode == mode::SOURCE_REFERENCE_MATRIX {
+        let caster = attach_actor(owner, q);
+        let (translation, rotation) = reference_matrix_frame(caster.as_ref(), def.attach_eid);
+        // A missing actor fits as an unscaled one.
+        let caster = caster.unwrap_or(AttachActor {
+            world: Vec3::ZERO,
+            yaw: Quat::IDENTITY,
+            pose: None,
+        });
+        let target = target
+            .filter(|t| *t != owner)
+            .and_then(|t| attach_actor(t, q))
+            .unwrap_or(caster);
+        return Some(AttachFrame {
+            translation,
+            rotation,
+            position_fit: fit_axis_blend(
+                fit_vector(def.attach_position_fit, &caster, &target),
+                def.position_fit_factor,
+            ),
+            model_fit: fit_axis_blend(
+                fit_vector(def.attach_model_fit, &caster, &target),
+                def.model_fit_factor,
+            ),
+        });
+    }
+    let caster = attach_actor(owner, q)?;
+    let target = target
+        .filter(|t| *t != owner)
+        .and_then(|t| attach_actor(t, q))
+        .unwrap_or(caster);
+    let source_point = || reference_point(&caster, def.attach_eid, Some(target.world), camera_eye);
+    let target_point = || {
+        reference_point(
+            &target,
+            def.attach_target_reference,
+            Some(caster.world),
+            camera_eye,
+        )
+    };
+    let (translation, rotation, span) = match def.attach_mode {
+        mode::SOURCE => (source_point(), caster.yaw, None),
+        mode::SOURCE_WITH_TARGET_YAW => (source_point(), target.yaw, None),
+        mode::TARGET => (target_point(), target.yaw, None),
+        mode::TARGET_WITH_SOURCE_YAW => (target_point(), caster.yaw, None),
+        mode::SOURCE_TO_TARGET | mode::TARGET_TO_SOURCE => {
+            let (start, end) = if def.attach_mode == mode::SOURCE_TO_TARGET {
+                (source_point(), target_point())
+            } else {
+                (target_point(), source_point())
+            };
+            let span = end - start;
+            (start, two_point_rotation(span), Some(span.length()))
+        }
+        _ => (
+            legacy_attach_point(def, &caster, &target, camera_eye),
+            Quat::IDENTITY,
+            None,
+        ),
+    };
+    let (mut position_fit, model_fit) = if def.attach_mode == mode::UNATTACHED {
+        (Vec3::ONE, Vec3::ONE)
+    } else {
+        (
+            fit_axis_blend(
+                fit_vector(def.attach_position_fit, &caster, &target),
+                def.position_fit_factor,
+            ),
+            fit_axis_blend(
+                fit_vector(def.attach_model_fit, &caster, &target),
+                def.model_fit_factor,
+            ),
+        )
+    };
+    if let Some(distance) = span {
+        position_fit.x = distance;
+    }
+    Some(AttachFrame {
+        translation,
+        rotation,
+        position_fit,
+        model_fit,
+    })
+}
+
+/// The tracked entity whose attach frame places an actor auto-run generator.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ActorAttach {
+    owner: Entity,
+    /// The frame came from a pose the actor's pose pass produced, not the bind pose the render
+    /// actor starts with.
+    posed: bool,
+}
+
+// An actor auto-run generator draws in its actor root's frame: FFXI axes, with the root carrying
+// the FFXI->Bevy basis (`actor_local`). This re-expresses a world attach frame in that frame so
+// both draw an element at the same world point. A world frame applies its rotation to the
+// basis-flipped element position; the root applies the basis after the local rotation.
+fn actor_root_frame(world: AttachFrame, root: bevy::math::Affine3A) -> AttachFrame {
+    let (_, root_rotation, _) = root.to_scale_rotation_translation();
+    AttachFrame {
+        translation: root.inverse().transform_point3(world.translation),
+        rotation: root_rotation.inverse()
+            * world.rotation
+            * kuluu_render_core::coords::ffxi_to_bevy_basis(),
+        ..world
+    }
+}
+
+// The attach frame of an actor auto-run generator in its actor root's frame, and whether the
+// actor's pose pass has run. None while the actor has no posed model to place it on.
+fn actor_auto_run_frame(
+    def: &ParticleGeneratorDef,
+    owner: Entity,
+    q: &AttachQueries<'_, '_>,
+) -> Option<(AttachFrame, bool)> {
+    let (actor, _) = render_holder(owner, q)?;
+    let root = attach_pose(owner, q)?.root;
+    let world = attach_frame(def, owner, None, q)?;
+    Some((
+        actor_root_frame(world, root),
+        actor.current_clip_id().is_some(),
+    ))
+}
+
+// The routine path builds a frame once at spawn and tracks it only through a follow word. An
+// actor auto-run generator can start before the actor's first pose pass, on the bind pose, so its
+// frame snaps to each update until a posed frame is in. After that it follows like a
+// routine-started generator, or keeps its frame without a follow word.
+fn place_actor_auto_run(
+    g: &mut LiveGenerator,
+    placement: ActorAttach,
+    q: &AttachQueries<'_, '_>,
+    frames: f32,
+) {
+    let follow = g
+        .def
+        .association
+        .filter(|a| a.follow_position || a.follow_facing);
+    if placement.posed && follow.is_none() {
+        return;
+    }
+    let Some((frame, posed)) = actor_auto_run_frame(&g.def, placement.owner, q) else {
+        return;
+    };
+    let (blend, position, facing) = match follow {
+        Some(f) if placement.posed => (
+            follow_blend(f.rate(), frames),
+            f.follow_position,
+            f.follow_facing,
+        ),
+        _ => (1.0, true, true),
+    };
+    if position {
+        g.origin = g.origin.lerp(frame.translation, blend);
+    }
+    if facing {
+        g.frame_rot = g.frame_rot.slerp(frame.rotation, blend);
+    }
+    g.position_fit = frame.position_fit;
+    g.model_fit = frame.model_fit;
+    g.actor_attach = Some(ActorAttach { posed, ..placement });
+}
+
+// The per-tick share of a per-update follow rate; a snap stays a snap at any frame time.
+fn follow_blend(rate: f32, frames: f32) -> f32 {
+    if rate >= 1.0 {
+        1.0
+    } else {
+        1.0 - (1.0 - rate.max(0.0)).powf(frames)
+    }
+}
+
+/// Spawns the live generator entities for the scheduler's particle stages.
+///
+/// A cast routine's generators ship in the global effect dir, not the caster's own
+/// ActionAssets, and an actor-routine's (a model's `bind`) in the model DAT, so the def
+/// resolves against whichever tier actually holds it.
+///
+/// Spawned mesh entities opt out of frustum culling: the mesh is rebuilt in place every
+/// frame, but Bevy computes the frustum-culling Aabb once from the initially-empty mesh and
+/// does not recompute it, so the entity would be culled permanently. `sync_particle_meshes`
+/// owns the draw gate instead.
+/// Tester-only: generator names whose authored alpha is forced to 1.0 at spawn, so an a=0
+/// additive flash (g141/g144) can be inspected in isolation. Absent/empty in production.
+#[derive(Resource, Default)]
+pub struct TestAlphaOverride(pub std::collections::HashSet<[u8; 4]>);
+
+// The non-drawable generator kinds share their track resolution (`authored_track`), sound
+// weight and arm_* dispatch between the routine scheduler and child bindings: a 0x02 stage and a
+// sec2 0x44/0x53/0x6A binding that name the same def must behave identically.
+fn rescale_track(
+    t: &ffxi_dat::particle_gen::KeyFrameTrack,
+) -> ffxi_dat::particle_gen::KeyFrameTrack {
+    ffxi_dat::particle_gen::KeyFrameTrack {
+        points: t
+            .points
+            .iter()
+            .map(|&(time, v)| (time, ffxi_dat::particle_gen::ps2_float_rescale(v)))
+            .collect(),
+        curve: t.curve,
+    }
+}
+
+// The footprint a 0x22 element draws: its built-in unit diamond (center plus four axis endpoints at
+// ±1) at the authored init scale. Nothing is resolved for it — no mesh, image or sprite sheet — so an
+// absent linked name is normal here and arms anyway (`kuluu-render-gfx/src/distortion_pass.rs`, record
+// `.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md`). A zero scale is
+// degenerate, so that def draws nothing rather than something guessed.
+fn procedural_half_extent(
+    generator: &ffxi_dat::particle_gen::ParticleGeneratorDef,
+) -> Option<Vec2> {
+    let sx = generator.init_scale[0].abs();
+    let sy = generator.init_scale[1].abs();
+    if sx == 0.0 || sy == 0.0 {
+        return None;
+    }
+    Some(Vec2::new(
+        sx * kuluu_render_gfx::distortion_pass::FOOTPRINT_LOCAL[3][0].abs(),
+        sy * kuluu_render_gfx::distortion_pass::FOOTPRINT_LOCAL[4][1].abs(),
+    ))
+}
+
+// Anchor a live haze field at its attach-frame origin (the hit site): built-in footprint, authored
+// scale and haze offset, alpha track fading coverage only.
+fn push_distortion_field(
+    dist: &ffxi_dat::particle_gen::DistortionGeneratorDef,
+    origin: Vec3,
+    envelope: Option<ffxi_dat::particle_gen::KeyFrameTrack>,
+    follow: Option<Entity>,
+    owned_by: Option<kuluu_render_gfx::distortion_pass::EffectHandle>,
+    distortion: &mut kuluu_render_gfx::distortion_pass::ActiveDistortion,
+) -> bool {
+    let Some(half_extent) = procedural_half_extent(&dist.generator_view) else {
+        return false;
+    };
+    distortion.push(kuluu_render_gfx::distortion_pass::LiveField {
+        center: origin,
+        half_extent,
+        haze_offset: dist.haze_offset,
+        started_at: Instant::now(),
+        duration_secs: dist.max_life_frames / ROUTINE_FPS,
+        envelope,
+        follow: follow.map(kuluu_render_gfx::distortion_pass::FieldFollow::new),
+        owned_by,
+    });
+    true
+}
+
+/// Which actor carries a directly armed field, mirroring how [`attach_frame`] chooses its reference:
+/// a target-reference mode rides the target and falls back to the routine's owner when there is no
+/// target, as `attach_frame` does. Retail sets the unattached flag exactly when the attach code is 0,
+/// and an unattached element is carried by nothing.
+fn field_carry_actor(
+    def: &ParticleGeneratorDef,
+    owner: Entity,
+    target: Option<Entity>,
+) -> Option<Entity> {
+    use ffxi_dat::particle_gen::attach_mode as mode;
+    match def.attach_mode {
+        mode::UNATTACHED => None,
+        mode::TARGET | mode::TARGET_WITH_SOURCE_YAW | mode::TARGET_TO_SOURCE => {
+            Some(target.unwrap_or(owner))
+        }
+        _ => Some(owner),
+    }
+}
+
+// Retail sets the unattached flag exactly when the attach code is 0.
+fn sound_vertical_weight(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> f32 {
+    if sound.attach_type == ffxi_dat::particle_gen::AttachType::None {
+        crate::audio::UNATTACHED_VERTICAL_WEIGHT
+    } else {
+        crate::audio::ATTACHED_VERTICAL_WEIGHT
+    }
+}
+
+// The point a stage-spawned sound generator sounds from. An attached one uses the attach frame
+// its particle siblings use: the level-up cue g0s0 (mode 1, reference 1) sits at the leveller's
+// waist, not the feet, and the camera-distance gain follows from that. An unattached one keeps
+// the action target's root, or the owner's when there is no target. None when neither has a
+// transform.
+fn generator_sound_origin(
+    sound: &ffxi_dat::particle_gen::SoundGeneratorDef,
+    owner: Entity,
+    target: Option<Entity>,
+    q: &AttachQueries<'_, '_>,
+) -> Option<Vec3> {
+    if sound.attach_type != ffxi_dat::particle_gen::AttachType::None {
+        let view = ParticleGeneratorDef {
+            attach_type: sound.attach_type,
+            attach_mode: sound.attach_mode,
+            attach_eid: sound.attach_eid,
+            attach_target_reference: sound.attach_target_reference,
+            attach_position_fit: sound.attach_position_fit,
+            attach_model_fit: sound.attach_model_fit,
+            position_fit_factor: sound.position_fit_factor,
+            model_fit_factor: sound.model_fit_factor,
+            ..Default::default()
+        };
+        if let Some(frame) = attach_frame(&view, owner, target, q) {
+            return Some(frame.point(Vec3::from_array(sound.base_position)));
+        }
+    }
+    q.xf.get(target.unwrap_or(owner))
+        .ok()
+        .map(|xf| xf.translation)
+}
+
+fn play_generator_sound(
+    se_id: u32,
+    near: f32,
+    far: f32,
+    vertical_weight: f32,
+    origin_pos: Vec3,
+    sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
+) {
+    // sec2 0x4C AudioRangeSetup: full inside near, linear to silence at far.
+    sfx_writer.write(crate::audio::SfxEvent::at_ranged(
+        se_id,
+        origin_pos,
+        near,
+        far,
+        vertical_weight,
+    ));
+}
+
+fn arm_rumble_effect(
+    envelope: ffxi_dat::particle_gen::KeyFrameTrack,
+    scale: ffxi_dat::particle_gen::RumbleScale,
+    caster: Option<Entity>,
+    near: f32,
+    far: f32,
+    camera_factor: f32,
+    life_frames: f32,
+    origin: Vec3,
+    commands: &mut Commands,
+) {
+    // sec2 0x82 + sec3 0x5F: a rumble generator never draws — it drives gamepad vibration
+    // (kuluu-render-world/src/rumble.rs).
+    debug!(
+        "rumble source armed: envelope={} pts near={near:.1} far={far:.1} life={:.1}s",
+        envelope.points.len(),
+        life_frames / ROUTINE_FPS,
+    );
+    commands.spawn((
+        InGameEntity,
+        Transform::from_translation(origin),
+        crate::particle_sim::rumble_source::RumbleSource::new(
+            envelope,
+            near,
+            far,
+            camera_factor,
+            life_frames,
+        )
+        .with_scale_rule(scale, caster),
+    ));
+}
+
+/// A Particle stage that starts an auto-run generator first stops the instances of that
+/// generator already running on `owner`, whose live elements then play out. The new instance
+/// ignores the stage duration and has no emit window: it emits until a StopParticle or
+/// ParticleDampen stage names it, a later start replaces it, or its owner despawns. Routine
+/// completion does not end it.
+///
+/// The reference keeps the generator's source window instead of the stage duration. Every
+/// auto-run generator in game 30261102_0 has a source window of 0, which means no limit
+/// (docs/routine-auto-run-generator-observations-20261129.json).
+fn start_routine_auto_run(
+    sim: &mut ParticleSimulator,
+    generator: &mut LiveGenerator,
+    owner: Entity,
+    gen_id: [u8; 4],
+) {
+    sim.stop_generator(owner, gen_id);
+    generator.auto_run = true;
+}
+
+/// Why a Particle stage that names an element-class generator draws nothing in this simulator
+/// (docs/particle-element-kinds-23-2c-5a-5c-static-research-20261205.md).
+fn element_stage_note(outcome: ffxi_dat::particle_gen::ElementOutcome) -> &'static str {
+    use ffxi_dat::particle_gen::ElementOutcome;
+    match outcome {
+        // The reference needs a chunk of the generator's own kind under the linked name. No
+        // shipped DAT has one, so it creates no element either.
+        ElementOutcome::NeedsLinkedResource { .. } => {
+            "no element: no resource of the linked kind exists"
+        }
+        // `CombatPopupPlugin` draws this text from the 0x028 result. A second copy here would
+        // double it.
+        ElementOutcome::CombatText => "combat text, drawn by CombatPopupPlugin",
+    }
+}
+
+pub fn spawn_particle_generators(
+    mut events: MessageReader<SchedulerStageEvent>,
+    q_actors: Query<(&Transform, Option<&ActionAssets>)>,
+    q_scheds: Query<&crate::scheduler_runtime::ActiveSchedulers>,
+    q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
+    attach: AttachQueries,
+    global: Option<Res<GlobalEffectDir>>,
+    alpha_override: Option<Res<TestAlphaOverride>>,
+    trace: Option<Res<crate::scheduler_runtime::VfxTrace>>,
+    mut trace_writer: MessageWriter<crate::scheduler_runtime::ParticleSpawnTrace>,
+    mut sfx_writer: MessageWriter<crate::audio::SfxEvent>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut mats: ResMut<Assets<FfxiParticleMaterial>>,
+    mut images: ResMut<Assets<Image>>,
+    mut sim: ResMut<ParticleSimulator>,
+    mut distortion: ResMut<kuluu_render_gfx::distortion_pass::ActiveDistortion>,
+    mut commands: Commands,
+) {
+    let tracing = trace.is_some_and(|t| t.0);
+    for (ev, message) in events.read_with_id() {
+        if !matches!(
+            ev.stage.stage.kind,
+            StageKind::Particle | StageKind::GeneratorHandOff
+        ) {
+            continue;
+        }
+        let exempt = q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.routine_relation_exempt(ev.identity.routine_instance));
+        if !exempt && attach.gate.removes(ev.actor, ev.target, ev.scheduler) {
+            continue;
+        }
+        let Ok((actor_xf, entity_assets)) = q_actors.get(ev.actor) else {
+            continue;
+        };
+        // Stage 0x3F starts its replacement only when it took elements over; it never stands for
+        // a sound or haze cue (docs/waypoint-activation-scheduler-observations-20261129.json
+        // rule 1).
+        let hand_off = if ev.stage.stage.kind == StageKind::GeneratorHandOff {
+            let Some(replacement) = ev.stage.stage.hand_off_to else {
+                continue;
+            };
+            match sim.take_hand_off_elements(ev.actor, ev.stage.stage.id) {
+                Some(elements) if elements > 0 => Some((replacement, elements)),
+                _ => continue,
+            }
+        } else {
+            None
+        };
+        let hand_off_emissions = hand_off.map(|(_, elements)| elements);
+        let gen_id = hand_off.map_or(ev.stage.stage.id, |(replacement, _)| replacement);
+        let local_assets = crate::scheduler_runtime::stage_dat_assets(
+            ev,
+            q_scheds.get(ev.actor).ok(),
+            entity_assets,
+        );
+        let actor_assets = attach
+            .children
+            .get(ev.actor)
+            .ok()
+            .and_then(|c| c.iter().find_map(|child| attach.render.get(child).ok()))
+            .map(|a| a.action_assets());
+        let local_dir = ev.stage.stage.local_dir;
+        let Some(assets) = assets_holding(
+            local_assets,
+            actor_assets,
+            global.as_ref().map(|g| &g.assets),
+            |a| a.particle_def(local_dir, &gen_id).is_some(),
+        ) else {
+            if hand_off_emissions.is_some() {
+                continue;
+            }
+            // A SpawnGenerator whose target links a Sep (not a mesh) is a sound cue, not a
+            // particle: play its sep at `generator_sound_origin`. g14s in hit1/hi14 is the crit
+            // SFX.
+            let sound_pair = [
+                local_assets,
+                actor_assets,
+                global.as_ref().map(|g| &g.assets),
+            ]
+            .into_iter()
+            .flatten()
+            .find_map(|a| a.sound_defs.get(&gen_id).map(|s| (a, s)));
+            let mut played_sound = false;
+            if let Some((sound_assets, sound)) = sound_pair {
+                if let Some(se_id) = sound_assets.seps.get(&sound.sep_id).map(|sep| sep.se_id) {
+                    let target = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
+                    match generator_sound_origin(sound, ev.actor, target, &attach) {
+                        Some(origin) => play_generator_sound(
+                            se_id,
+                            sound.near,
+                            sound.far,
+                            sound_vertical_weight(sound),
+                            origin,
+                            &mut sfx_writer,
+                        ),
+                        None => {
+                            sfx_writer.write(crate::audio::SfxEvent::new(se_id));
+                        }
+                    };
+                    played_sound = true;
+                }
+            }
+            if !played_sound {
+                // A SpawnGenerator whose target links a 0x22 Distortion def is a screen-space
+                // haze cue, not a particle: arm the distortion pass for the generator's life.
+                // g142 in hi14 (the crit chain) is retail's motion smear.
+                let dist_pair = [
+                    local_assets,
+                    actor_assets,
+                    global.as_ref().map(|g| &g.assets),
+                ]
+                .into_iter()
+                .flatten()
+                .find_map(|a| a.distortion_defs.get(&gen_id).map(|d| (a, d)));
+                if let Some((dist_assets, dist)) = dist_pair {
+                    // sec2 0x2D strength/alpha envelope: resolve the track against the owning
+                    // tier + global and PS2-rescale its points (authored at half scale).
+                    let Ok(envelope) = authored_envelope(
+                        dist_assets,
+                        global.as_ref().map(|g| &g.assets),
+                        dist.envelope_track,
+                        gen_id,
+                        local_dir,
+                        dist.generator_view.alpha_track_curve,
+                    ) else {
+                        continue;
+                    };
+                    let life_secs = dist.max_life_frames / ROUTINE_FPS;
+                    let envelope_pts = envelope.as_ref().map(|t| t.points.len()).unwrap_or(0);
+                    // The field anchors at its attach-frame origin — the hit site, same
+                    // convention as the attached sound and rumble cues in this chain.
+                    let target_ent = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
+                    let origin = attach_frame(&dist.generator_view, ev.actor, target_ent, &attach)
+                        .map(|f| f.point(Vec3::from_array(dist.generator_view.base_position)))
+                        .unwrap_or(actor_xf.translation);
+                    let carry = field_carry_actor(&dist.generator_view, ev.actor, target_ent);
+                    // The stage names the generator it spawned, so the field stays answerable to it:
+                    // a later Stop or dampen for `(actor, id)` reaches the haze as well as particles.
+                    let handle = kuluu_render_gfx::distortion_pass::EffectHandle {
+                        owner: ev.actor,
+                        generator: gen_id,
+                    };
+                    let armed = push_distortion_field(
+                        dist,
+                        origin,
+                        envelope,
+                        carry,
+                        Some(handle),
+                        &mut distortion,
+                    );
+                    if tracing {
+                        info!(
+                            "animationtest trace: particle stage {} [{}] — DISTORTION field haze={:.3} life {:.1}s envelope={} pts{}",
+                            String::from_utf8_lossy(&gen_id),
+                            String::from_utf8_lossy(&local_dir),
+                            dist.haze_offset,
+                            life_secs,
+                            envelope_pts,
+                            if armed {
+                                ""
+                            } else {
+                                " — NOT ARMED: authored scale is degenerate"
+                            },
+                        );
+                    }
+                } else if let Some(element) = [
+                    local_assets,
+                    actor_assets,
+                    global.as_ref().map(|g| &g.assets),
+                ]
+                .into_iter()
+                .flatten()
+                .find_map(|a| a.element_defs.get(&gen_id))
+                {
+                    // Kinds 0x23/0x2C/0x5A/0x5C start nothing here. The rest of the routine
+                    // still plays.
+                    if tracing {
+                        info!(
+                            "animationtest trace: particle stage {} [{}] — element kind {:#04x} link {}: {}",
+                            String::from_utf8_lossy(&gen_id),
+                            String::from_utf8_lossy(&local_dir),
+                            element.class.kind_byte(),
+                            String::from_utf8_lossy(&element.linked_id),
+                            element_stage_note(element.class.outcome()),
+                        );
+                    }
+                } else if tracing {
+                    info!(
+                        "animationtest trace: particle stage {} [{}] unresolved — no tier holds the def",
+                        String::from_utf8_lossy(&gen_id),
+                        String::from_utf8_lossy(&local_dir),
+                    );
+                }
+            }
+            continue;
+        };
+        let Some((def_dir, mut def)) = assets
+            .particle_def_scoped(local_dir, &gen_id)
+            .map(|(dir, def)| (dir, *def))
+        else {
+            if tracing {
+                info!(
+                    "animationtest trace: particle stage {} [{}] — scoped lookup missed",
+                    String::from_utf8_lossy(&gen_id),
+                    String::from_utf8_lossy(&local_dir),
+                );
+            }
+            continue;
+        };
+        // Tester-only alpha override: force an a=0 additive flash to opaque for inspection.
+        if alpha_override
+            .as_ref()
+            .is_some_and(|o| o.0.contains(&gen_id))
+        {
+            def.init_color[3] = 1.0;
+        }
+        // sec2 0x82 + sec3 0x5F: a rumble generator never draws — it drives gamepad
+        // vibration (kuluu-render-world/src/rumble.rs). Skip the mesh path entirely.
+        if let (Some(track_id), Some([near, far, camera_factor])) =
+            (def.rumble_track, def.rumble_falloff)
+        {
+            let Ok(Some(envelope)) = authored_track(
+                assets,
+                global.as_ref().map(|g| &g.assets),
+                Some(track_id),
+                gen_id,
+                def_dir,
+            ) else {
+                continue;
+            };
+            let target = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
+            let frame = generator_frame(
+                assets,
+                &def,
+                ev.actor,
+                target,
+                &attach,
+                actor_xf.translation,
+            );
+            let origin = frame.point(Vec3::from_array(def.base_position));
+            arm_rumble_effect(
+                envelope.clone(),
+                def.rumble_scale
+                    .unwrap_or(ffxi_dat::particle_gen::RumbleScale::FULL),
+                Some(ev.actor),
+                near,
+                far,
+                camera_factor,
+                def.max_life_frames,
+                origin,
+                &mut commands,
+            );
+            if tracing {
+                info!(
+                    "animationtest trace: particle stage {} [{}] — RUMBLE armed envelope={} pts near={:.1} far={:.1} life {:.1}s",
+                    String::from_utf8_lossy(&gen_id),
+                    String::from_utf8_lossy(&local_dir),
+                    envelope.points.len(),
+                    near,
+                    far,
+                    def.max_life_frames / ROUTINE_FPS,
+                );
+            }
+            // A null-element generator also runs: the reference counts its elements while the
+            // rumble plays. Any other rumble generator only drives the rumble.
+            if def.mesh_kind != ffxi_dat::particle_gen::ParticleMeshKind::Null {
+                continue;
+            }
+        }
+        let Some((template, sprite_frames, tex, draw_path)) = resolve_routine_mesh(
+            assets,
+            global.as_deref().map(|g| &g.assets),
+            def_dir,
+            &def,
+            &mut images,
+        ) else {
+            if tracing {
+                info!(
+                    "animationtest trace: particle stage {} [{}] — def found but mesh {} [{}] missing",
+                    String::from_utf8_lossy(&gen_id),
+                    String::from_utf8_lossy(&local_dir),
+                    String::from_utf8_lossy(&def.mesh_id),
+                    String::from_utf8_lossy(&def_dir),
+                );
+            }
+            continue;
+        };
+        let target = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
+        let frame = generator_frame(
+            assets,
+            &def,
+            ev.actor,
+            target,
+            &attach,
+            actor_xf.translation,
+        );
+        let origin = frame.translation;
+        let specular = specular_layer(
+            &def,
+            assets,
+            global.as_deref().map(|g| &g.assets),
+            &mut images,
+        );
+        let mat = mats.add(
+            FfxiParticleMaterial::for_def(&def, tex, NO_DAT_ORDER, draw_path)
+                .with_specular(specular),
+        );
+        let mesh = meshes.add(empty_mesh());
+
+        let entity = commands
+            .spawn((
+                InGameEntity,
+                Mesh3d(mesh.clone()),
+                MeshMaterial3d(mat),
+                Transform::IDENTITY,
+                Visibility::default(),
+                bevy::camera::visibility::NoFrustumCulling,
+                bevy::light::NotShadowCaster,
+                bevy::light::NotShadowReceiver,
+            ))
+            .id();
+
+        if tracing {
+            let line = format!(
+                "route {} spawned particle generator {} mesh {} frame={} delay={} win={} life {} origin=({:.2},{:.2},{:.2})",
+                String::from_utf8_lossy(&ev.scheduler),
+                String::from_utf8_lossy(&gen_id),
+                String::from_utf8_lossy(&def.mesh_id),
+                ev.stage.frame,
+                ev.stage.stage.delay_frames,
+                ev.stage.stage.duration_frames,
+                def.max_life_frames,
+                origin.x,
+                origin.y,
+                origin.z
+            );
+            info!("animationtest trace: {line}");
+            trace_writer.write(crate::scheduler_runtime::ParticleSpawnTrace(line));
+        } else {
+            debug!(
+                "spawned particle generator {} mesh {} life {}",
+                String::from_utf8_lossy(&gen_id),
+                String::from_utf8_lossy(&def.mesh_id),
+                def.max_life_frames
+            );
+        }
+
+        let child_factories = resolve_child_factories(
+            &def,
+            assets,
+            global.as_ref().map(|g| &g.assets),
+            def_dir,
+            &mut images,
+            &mut mats,
+        );
+
+        // Item completion stages from the item's own tier select the original ordinary clock.
+        let item_tier = local_assets.filter(|local| {
+            std::ptr::eq(*local, assets)
+                && q_scheds
+                    .get(ev.actor)
+                    .is_ok_and(|s| s.runs_item_tasks(ev.identity.routine_instance))
+        });
+        let duration = ev.stage.stage.duration_u16();
+        let ordinary = OrdinaryEmission::for_item_stage(&def, gen_id, def_dir, duration, item_tier);
+        // A zero-duration stage (hit1's g01x) emits exactly the primed first burst — the
+        // flash — and stops; its particles live out their own max_life.
+        let mut generator = LiveGenerator {
+            emit_window_frames: if ordinary.is_some() {
+                OrdinaryEmission::window(duration)
+            } else {
+                routine_emit_window(&def, duration)
+            },
+            emission: ordinary.map_or(EmissionClock::Legacy, EmissionClock::Ordinary),
+            origin_routine: Some(RoutineOrigin {
+                owner: ev.actor,
+                gen_id,
+                routine: ev.scheduler,
+            }),
+            def_directory: def_dir,
+            child_factories,
+            setup_position: Vec3::from_array(def.base_position),
+            orientation: particle_orientation(&def),
+            start_stage: Some(message.id),
+            ..LiveGenerator::new(
+                def,
+                GeneratorTracks::resolve(&def, def_dir, assets, None),
+                template,
+                sprite_frames,
+                draw_path,
+                mesh,
+                entity,
+                origin,
+            )
+        };
+        generator.place_in(&frame);
+        if let Some(emissions) = hand_off_emissions {
+            generator.emission = EmissionClock::Legacy;
+            generator.hand_off_emissions = emissions;
+        } else if def.auto_run {
+            start_routine_auto_run(&mut sim, &mut generator, ev.actor, gen_id);
+        }
+        sim.generators.push(generator);
+
+        let mut chain = vec![(def_dir, gen_id)];
+        let mut linked_dir = def_dir;
+        while let Some(parent) = sim.generators.last() {
+            let Some(id) = parent.def.immediate_generator else {
+                break;
+            };
+            let Some((dir, linked_def)) = assets.particle_def_scoped(linked_dir, &id) else {
+                break;
+            };
+            if chain.contains(&(dir, id)) {
+                break;
+            }
+            chain.push((dir, id));
+            linked_dir = dir;
+            let linked_def = *linked_def;
+            let Some((template, sprite_frames, texture, linked_path)) = resolve_routine_mesh(
+                assets,
+                global.as_deref().map(|g| &g.assets),
+                dir,
+                &linked_def,
+                &mut images,
+            ) else {
+                break;
+            };
+            let mut linked = parent.clone();
+            linked.emission = EmissionClock::Legacy;
+            linked.hand_off_emissions = 0;
+            linked.immediate_parent = Some(parent.entity);
+            linked.def = linked_def;
+            linked.origin = parent.origin;
+            linked.setup_position = Vec3::from_array(linked_def.base_position);
+            linked.orientation = particle_orientation(&linked_def);
+            // .agents/skills/retail-observe/references/2026-10-04-immediate-generator-bindings.md Supported rule.
+            linked.tracks = GeneratorTracks::resolve(&linked_def, dir, assets, None);
+            linked.child_factories = resolve_child_factories(
+                &linked_def,
+                assets,
+                global.as_ref().map(|g| &g.assets),
+                dir,
+                &mut images,
+                &mut mats,
+            );
+            linked.bound_radius = template_bound_radius(&template, &sprite_frames);
+            linked.template = template;
+            linked.sprite_frames = sprite_frames;
+            linked.stopped = true;
+            linked.mesh = meshes.add(empty_mesh());
+            linked.draw_path = linked_path;
+            let specular = specular_layer(
+                &linked_def,
+                assets,
+                global.as_deref().map(|g| &g.assets),
+                &mut images,
+            );
+            let material = mats.add(
+                FfxiParticleMaterial::for_def(&linked_def, texture, NO_DAT_ORDER, linked.draw_path)
+                    .with_specular(specular),
+            );
+            linked.entity = commands
+                .spawn((
+                    InGameEntity,
+                    Mesh3d(linked.mesh.clone()),
+                    MeshMaterial3d(material),
+                    Transform::IDENTITY,
+                    Visibility::default(),
+                    bevy::camera::visibility::NoFrustumCulling,
+                    bevy::light::NotShadowCaster,
+                    bevy::light::NotShadowReceiver,
+                ))
+                .id();
+            linked.emit_rng = emit_seed(linked.entity);
+            sim.generators.push(linked);
+        }
+    }
+}
+
+/// The emit window a routine Particle stage gives a generator that is not on an item clock.
+/// A continuous template or one whose elements have no life limit keeps its own source
+/// window instead of the stage duration (docs/routine-auto-run-generator-observations-20261129.json
+/// rule 1). With the shipped source window of 0, a life-0 element stands until a dampen or
+/// stop stage ends it, and a continuous generator keeps emitting on its period while running.
+fn routine_emit_window(def: &ParticleGeneratorDef, duration: u16) -> f32 {
+    if def.continuous || def.max_life_frames == 0.0 {
+        f32::from(def.source_clock.window.max(0))
+    } else {
+        f32::from(duration)
+    }
+}
+
+/// When an auto-run generator in an actor's model DAT starts without a scheduler stage
+/// (docs/actor-auto-run-generator-observations-20261129.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActorAutoStart {
+    /// Attach modes 1, 2, 4, 5, 7-12 and 16-19: when the model finishes loading.
+    ModelLoad,
+    /// Attach modes 0, 14, 15 and 20: when the generator resource is built.
+    ResourceBuild,
+}
+
+impl ActorAutoStart {
+    /// `None` for a generator that is not auto-run, or whose attach mode needs a target
+    /// (3, 6, 13), so only a scheduler stage starts it.
+    pub fn of(def: &ParticleGeneratorDef) -> Option<Self> {
+        if !def.auto_run {
+            return None;
+        }
+        match def.attach_mode {
+            1 | 2 | 4 | 5 | 7..=12 | 16..=19 => Some(Self::ModelLoad),
+            0 | 14 | 15 | 20 => Some(Self::ResourceBuild),
+            _ => None,
+        }
+    }
+}
+
+/// The most generators one actor starts when its model finishes loading.
+const ACTOR_MODEL_LOAD_CAP: usize = 128;
+
+/// Why an actor's auto-run effects must stay off.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AutoRunHold {
+    /// The reference suspends a gated actor (see `kuluu_snapshot::Entity::visibility_gated`):
+    /// its auto-run generators stop, and its resume reruns the model-load starts
+    /// (docs/actor-auto-run-generator-observations-20261129.json, rule `hidden-npc-gate`).
+    Gated,
+    /// The actor draws no body. A corpse whose despawn sequence no longer draws its body
+    /// ([`kuluu_render_actors::corpse_fade::DespawnPhase::draws_body`]) is hidden. So is an actor whose
+    /// routine colour has reached alpha 0
+    /// ([`crate::scheduler_runtime::RoutineActorColour::hides_body`]). This is not the
+    /// reference suspension, so the generators keep their started or stopped state, and the
+    /// actor's own stop stages still end them. Kuluu only stops drawing them. That an effect
+    /// on an invisible body draws nothing is inferred, not observed.
+    Hidden,
+}
+
+/// Reads why an actor's auto-run effects must stay off, if they must.
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct AutoRunSuspension<'w, 's> {
+    q_parent: Query<'w, 's, &'static ChildOf>,
+    q_world: Query<'w, 's, &'static kuluu_render_core::components::WorldEntity>,
+    q_sequence: Query<'w, 's, &'static kuluu_render_actors::corpse_fade::ActorDespawnSequence>,
+    q_colour: Query<'w, 's, &'static crate::scheduler_runtime::RoutineActorColour>,
+    table: Option<Res<'w, kuluu_render_core::entity_table::EntityTable>>,
+}
+
+impl AutoRunSuspension<'_, '_> {
+    /// `actor_root` is the render root; its parent is the tracked wire entity. The gate wins
+    /// over a hidden body.
+    pub fn hold(&self, actor_root: Entity) -> Option<AutoRunHold> {
+        let owner = self.q_parent.get(actor_root).ok()?.parent();
+        let gated = self
+            .q_world
+            .get(owner)
+            .ok()
+            .and_then(|world| self.table.as_ref()?.get(world.id))
+            .is_some_and(|record| record.entity.visibility_gated());
+        if gated {
+            return Some(AutoRunHold::Gated);
+        }
+        let hidden = self
+            .q_sequence
+            .get(owner)
+            .is_ok_and(|sequence| !sequence.phase.draws_body())
+            || self
+                .q_colour
+                .get(owner)
+                .is_ok_and(|colour| colour.hides_body());
+        hidden.then_some(AutoRunHold::Hidden)
+    }
+
+    /// Whether any hold keeps the actor's auto-run effects off.
+    pub fn suspended(&self, actor_root: Entity) -> bool {
+        self.hold(actor_root).is_some()
+    }
+}
+
+/// Whether an actor's auto-run generators run, set by `spawn_actor_auto_run_particles`.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActorAutoRunState {
+    /// Started and drawn.
+    Running,
+    /// Stopped by the visibility gate, or never started because the gate was closed.
+    Suspended,
+    /// Started but not drawn, because the actor draws no body.
+    Hidden,
+}
+
+/// What `spawn_actor_auto_run_particles` does to an actor's auto-run generators this frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AutoRunStep {
+    /// Start every model-load and resource-build generator, as at model load.
+    Start,
+    /// Rerun only the model-load starts, as the reference does when the gate opens.
+    Resume,
+    /// Stop the generators and clear their elements.
+    Suspend,
+}
+
+/// The next state and the start or stop step for an actor in `state` under `hold`. Hiding
+/// and showing a hidden actor's generators is not a step.
+fn auto_run_step(
+    state: Option<ActorAutoRunState>,
+    hold: Option<AutoRunHold>,
+) -> (ActorAutoRunState, Option<AutoRunStep>) {
+    use ActorAutoRunState::{Hidden, Running, Suspended};
+    let next = match hold {
+        None => Running,
+        Some(AutoRunHold::Gated) => Suspended,
+        Some(AutoRunHold::Hidden) => Hidden,
+    };
+    let step = match (state, next) {
+        // A gated actor starts nothing until the gate opens.
+        (None, Suspended) => None,
+        // A hidden body does not stop the model load, so the starts run. The actor's routines
+        // can then stop them while the body is hidden.
+        (None, _) => Some(AutoRunStep::Start),
+        (Some(Suspended), Running | Hidden) => Some(AutoRunStep::Resume),
+        (Some(Running | Hidden), Suspended) => Some(AutoRunStep::Suspend),
+        // Showing or hiding the body neither starts nor stops a generator.
+        (Some(_), _) => None,
+    };
+    (next, step)
+}
+
+/// Starts an actor's auto-run generators when its effects resource arrives, and stops or
+/// restarts them as its visibility gate closes or opens. They emit until a stop stage,
+/// suspension or the actor's despawn. Each mesh entity is a child of the actor root, so the
+/// effect follows the actor.
+///
+/// An actor gated from the start runs nothing. On resume the reference reruns only its
+/// model-load starts (docs/actor-auto-run-generator-observations-20261129.json, rule
+/// `hidden-npc-gate`). An actor that draws no body ([`AutoRunHold::Hidden`]) runs its
+/// generators unseen. When its body draws again, only the generators that no stage stopped
+/// meanwhile show again; none start anew.
+pub fn spawn_actor_auto_run_particles(
+    q_actors: Query<(Entity, &ActorAutoRunEffects, Option<&ActorAutoRunState>)>,
+    q_parent: Query<&ChildOf>,
+    suspension: AutoRunSuspension,
+    global: Option<Res<GlobalEffectDir>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut mats: ResMut<Assets<FfxiParticleMaterial>>,
+    mut images: ResMut<Assets<Image>>,
+    mut sim: ResMut<ParticleSimulator>,
+    mut commands: Commands,
+) {
+    for (actor_root, fx, state) in &q_actors {
+        let state = state.copied();
+        // Routines run on the tracked entity that parents the actor root, so stop and dampen
+        // stages name that entity.
+        let owner = q_parent.get(actor_root).map_or(actor_root, ChildOf::parent);
+        let (next, step) = auto_run_step(state, suspension.hold(actor_root));
+        if state != Some(next) {
+            commands.entity(actor_root).insert(next);
+        }
+        let resuming = match step {
+            Some(AutoRunStep::Start) => Some(false),
+            Some(AutoRunStep::Resume) => Some(true),
+            Some(AutoRunStep::Suspend) => {
+                sim.suspend_auto_run(owner);
+                None
+            }
+            None => None,
+        };
+        if let Some(resuming) = resuming {
+            start_actor_auto_run(
+                ActorAutoRunStart {
+                    fx,
+                    actor_root,
+                    owner,
+                    resuming,
+                },
+                global.as_deref(),
+                &mut meshes,
+                &mut mats,
+                &mut images,
+                &mut sim,
+                &mut commands,
+            );
+        }
+        // A hidden actor's routines can start an auto-run generator in any frame, so each
+        // frame hides what the actor runs.
+        if next == ActorAutoRunState::Hidden {
+            sim.hide_auto_run(owner, true);
+        } else if state == Some(ActorAutoRunState::Hidden) {
+            sim.hide_auto_run(owner, false);
+        }
+    }
+}
+
+/// One actor whose model-load or resume starts run.
+struct ActorAutoRunStart<'a> {
+    fx: &'a ActorAutoRunEffects,
+    actor_root: Entity,
+    owner: Entity,
+    /// Rerun only the model-load starts.
+    resuming: bool,
+}
+
+fn start_actor_auto_run(
+    start: ActorAutoRunStart<'_>,
+    global: Option<&GlobalEffectDir>,
+    meshes: &mut Assets<Mesh>,
+    mats: &mut Assets<FfxiParticleMaterial>,
+    images: &mut Assets<Image>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) {
+    let ActorAutoRunStart {
+        fx,
+        actor_root,
+        owner,
+        resuming,
+    } = start;
+    // The reference walks the directory in file order. The decoded map does not keep that
+    // order, so names order the starts and choose which model-load starts pass the cap.
+    let mut starts: Vec<_> = fx
+        .assets
+        .particle_defs
+        .iter()
+        .filter_map(|(name, def)| ActorAutoStart::of(def).map(|when| (when, name, def)))
+        .collect();
+    starts.sort_unstable_by_key(|(_, name, _)| **name);
+    let mut model_load_starts = 0;
+    for (when, name, def) in starts {
+        if resuming && when == ActorAutoStart::ResourceBuild {
+            continue;
+        }
+        if when == ActorAutoStart::ModelLoad {
+            if model_load_starts == ACTOR_MODEL_LOAD_CAP {
+                continue;
+            }
+            model_load_starts += 1;
+        }
+        let def_dir = fx
+            .assets
+            .particle_def_dirs
+            .get(name)
+            .copied()
+            .unwrap_or(NO_LOCAL_DIR);
+        spawn_actor_local_generator(
+            ActorGenerator {
+                name: *name,
+                def: *def,
+                def_dir,
+                assets: &fx.assets,
+                global: global.map(|g| &g.assets),
+                actor_root,
+                owner,
+                attach_frame: true,
+            },
+            meshes,
+            mats,
+            images,
+            sim,
+            commands,
+        );
+    }
+}
+
+/// One generator to run on an actor until its owner stops or dampens it by name.
+pub struct ActorGenerator<'a> {
+    pub name: [u8; 4],
+    pub def: ParticleGeneratorDef,
+    /// The directory the generator was authored in. Its linked mesh, tracks and child
+    /// generators resolve there first.
+    pub def_dir: [u8; 4],
+    pub assets: &'a ActionAssets,
+    pub global: Option<&'a ActionAssets>,
+    /// The entity that carries the actor's pose frame. The mesh entity becomes its child.
+    pub actor_root: Entity,
+    /// The entity that [`ParticleSimulator::stop_generator`] and
+    /// [`ParticleSimulator::dampen_generator`] name.
+    pub owner: Entity,
+    /// Whether the def's attach mode places the generator on `owner`, as it places a
+    /// routine-started one: at the attach reference point, with the setup position and the
+    /// actor-size fits applied in that frame. False keeps the setup position as the origin in
+    /// the actor root's frame, for a caller that places the mesh entity itself.
+    pub attach_frame: bool,
+}
+
+/// Starts `gen` on its actor and returns the mesh entity, or `None` when its mesh does not
+/// resolve. The generator emits until its owner stops it or the actor root despawns.
+///
+/// The mesh entity is a child of the actor root, which carries the FFXI->Bevy basis. So the
+/// particle math stays in the DAT's FFXI-local frame, and the effect follows the actor.
+pub fn spawn_actor_local_generator(
+    gen: ActorGenerator<'_>,
+    meshes: &mut Assets<Mesh>,
+    mats: &mut Assets<FfxiParticleMaterial>,
+    images: &mut Assets<Image>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) -> Option<Entity> {
+    let ActorGenerator {
+        name,
+        def,
+        def_dir,
+        assets,
+        global,
+        actor_root,
+        owner,
+        attach_frame,
+    } = gen;
+    let (template, sprite_frames, tex, draw_path) =
+        resolve_routine_mesh(assets, global, def_dir, &def, images)?;
+    let specular = specular_layer(&def, assets, global, images);
+    let mat = mats.add(
+        FfxiParticleMaterial::for_def(&def, tex, NO_DAT_ORDER, draw_path).with_specular(specular),
+    );
+    let mesh = meshes.add(empty_mesh());
+
+    let entity = commands
+        .spawn((
+            InGameEntity,
+            Mesh3d(mesh.clone()),
+            MeshMaterial3d(mat),
+            Transform::IDENTITY,
+            ChildOf(actor_root),
+            bevy::camera::visibility::NoFrustumCulling,
+            bevy::light::NotShadowCaster,
+            bevy::light::NotShadowReceiver,
+        ))
+        .id();
+
+    debug!(
+        "actor particle generator {} mesh {} blend {:?}",
+        String::from_utf8_lossy(&name),
+        String::from_utf8_lossy(&def.mesh_id),
+        def.blend,
+    );
+
+    let child_factories = resolve_child_factories(&def, assets, global, def_dir, images, mats);
+    let setup = Vec3::from_array(def.base_position);
+    // Until `track_attached_origins` finds the actor's pose, an attached generator emits from
+    // its setup position in the root's frame, where an unattached one stays.
+    let attached =
+        attach_frame && def.attach_mode != ffxi_dat::particle_gen::attach_mode::UNATTACHED;
+    let (origin, setup_position) = if attached {
+        (Vec3::ZERO, setup)
+    } else {
+        (setup, Vec3::ZERO)
+    };
+    sim.generators.push(LiveGenerator {
+        auto_run: true,
+        auto_owner: Some((owner, name)),
+        def_directory: def_dir,
+        orientation: particle_orientation(&def),
+        actor_local: true,
+        vel_basis: Vec3::ONE,
+        child_factories,
+        setup_position,
+        actor_attach: attached.then_some(ActorAttach {
+            owner,
+            posed: false,
+        }),
+        ..LiveGenerator::new(
+            def,
+            GeneratorTracks::resolve(&def, def_dir, assets, None),
+            template,
+            sprite_frames,
+            draw_path,
+            mesh,
+            entity,
+            origin,
+        )
+    });
+    Some(entity)
+}
+
+// research/xim EnvironmentManager zone-static Generator: an auto-run particle
+// generator embedded in the zone MZB DAT (Bastok Mines pump spray), placed in
+// world space rather than parented to an actor. `origin` is already mzb->bevy;
+// velocity/accel take the same basis so the spray arcs in Bevy space.
+//
+// `emit_culled` starts true when the def carries a camera-distance band
+// (research/xim EnvironmentManager zone-static Generator), so a zone-in does not
+// burst every out-of-band emitter once; the first sync settles the in-band ones
+// a frame later.
+pub fn spawn_zone_particle_generator(
+    def: ParticleGeneratorDef,
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    origin: Vec3,
+    opts: ZoneGeneratorOptions,
+    meshes: &mut Assets<Mesh>,
+    mats: &mut Assets<FfxiParticleMaterial>,
+    images: &mut Assets<Image>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) -> Option<Entity> {
+    spawn_zone_generator(
+        def, None, assets, global, origin, opts, meshes, mats, images, sim, commands,
+    )
+}
+
+/// [`spawn_zone_particle_generator`] for a generator whose mesh the DAT-tree lookup already
+/// bound (`kuluu_render_gfx::mesh_link::link_zone_mesh`). An unresolved link spawns nothing. A link kind
+/// the lookup does not cover keeps the name-keyed lookup. `assets` and `global` still supply
+/// the keyframe tracks and child generators.
+pub fn spawn_bound_zone_particle_generator(
+    def: ParticleGeneratorDef,
+    mesh: &ZoneMeshLookup,
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    origin: Vec3,
+    opts: ZoneGeneratorOptions,
+    meshes: &mut Assets<Mesh>,
+    mats: &mut Assets<FfxiParticleMaterial>,
+    images: &mut Assets<Image>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) -> Option<Entity> {
+    let link = match mesh {
+        ZoneMeshLookup::Linked(link) => Some(link.as_ref()),
+        ZoneMeshLookup::Unresolved => return None,
+        ZoneMeshLookup::NotCovered => None,
+    };
+    spawn_zone_generator(
+        def, link, assets, global, origin, opts, meshes, mats, images, sim, commands,
+    )
+}
+
+fn spawn_zone_generator(
+    def: ParticleGeneratorDef,
+    link: Option<&ZoneMeshLink>,
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    origin: Vec3,
+    opts: ZoneGeneratorOptions,
+    meshes: &mut Assets<Mesh>,
+    mats: &mut Assets<FfxiParticleMaterial>,
+    images: &mut Assets<Image>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) -> Option<Entity> {
+    let undither = opts.resolve_alpha_dither;
+    let (template, sprite_frames, tex, draw_path) = match link {
+        Some(link) => linked_zone_mesh(link, images, undither)?,
+        None => {
+            resolve_zone_mesh(assets, opts.directory, &def, images, undither).or_else(|| {
+                global.and_then(|g| resolve_zone_mesh(g, opts.directory, &def, images, undither))
+            })?
+        }
+    };
+    let specular = specular_layer(&def, assets, global, images);
+    let mat = mats.add(
+        FfxiParticleMaterial::for_def(&def, tex, opts.dat_offset, draw_path)
+            .with_specular(specular),
+    );
+    let mesh = meshes.add(empty_mesh());
+
+    let entity = commands
+        .spawn((
+            InGameEntity,
+            Mesh3d(mesh.clone()),
+            MeshMaterial3d(mat),
+            Transform::IDENTITY,
+            Visibility::default(),
+            bevy::camera::visibility::NoFrustumCulling,
+            bevy::light::NotShadowCaster,
+            bevy::light::NotShadowReceiver,
+        ))
+        .id();
+
+    let child_factories = resolve_child_factories(&def, assets, global, NO_LOCAL_DIR, images, mats);
+    let bounds_half_extent = match (draw_path, link.map(|l| &l.mesh)) {
+        (D3mDrawPath::Mmb | D3mDrawPath::MmbUntextured, Some(LinkedMesh::Mmb(mmb))) => {
+            Vec3::from_array(mmb.bounds_half_extent)
+        }
+        (D3mDrawPath::Mmb | D3mDrawPath::MmbUntextured, None) => assets
+            .mmbs
+            .get(&def.mesh_id)
+            .or_else(|| global.and_then(|g| g.mmbs.get(&def.mesh_id)))
+            .map_or(Vec3::ZERO, |mmb| Vec3::from_array(mmb.bounds_half_extent)),
+        _ => Vec3::ZERO,
+    };
+    sim.generators.push(LiveGenerator {
+        auto_run: true,
+        bounds_half_extent,
+        orientation: particle_orientation(&def),
+        camera_relative: opts.camera_relative,
+        emit_culled: def.emit_cull.is_some(),
+        weather_container: opts.weather_container,
+        child_factories,
+        chunk_label: opts.name.map(|name| ChunkLabel {
+            directory: opts.directory,
+            name,
+        }),
+        ..LiveGenerator::new(
+            def,
+            GeneratorTracks::resolve(&def, opts.directory, assets, global),
+            template,
+            sprite_frames,
+            draw_path,
+            mesh,
+            entity,
+            origin,
+        )
+    });
+    Some(entity)
+}
+
+// The fixed orientation a particle keeps, or None when its basis is rebuilt each draw. A batched
+// sheet element is one such case: it draws its sub-particle quads through the element's billboard
+// matrix (FFXiMain.dll 30261102_0 per-sub-particle quad writer VA 0x1003EFC0).
+fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
+    let batched_sheet = is_batched_sheet(def);
+    // An Xz element takes its basis from the camera each frame (`xz_billboard_basis`), so it has
+    // no fixed orientation even though its DAT rotation still turns it. A Movement element takes
+    // its basis from its velocity (`movement_orientation`).
+    let derived_basis = matches!(
+        def.billboard,
+        ParticleBillboard::Xz | ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
+    );
+    if def.camera_billboard || batched_sheet || derived_basis {
+        return None;
+    }
+    let r = def.init_rotation;
+    Some(Quat::from_euler(EulerRot::XYZ, r[0], r[1], r[2]))
+}
+
+// The live orientation of a fixed-orientation particle: its 0x09 seed plus whatever the spin
+// has added, in the same Euler order `particle_orientation` seeds with.
+fn particle_rotation(p: &Particle, moon_phase_sprite: bool) -> Quat {
+    let y = if p.negate_rotation_y {
+        -p.rotation.y
+    } else {
+        p.rotation.y
+    };
+    // The phase-sheet updater sets screen roll as well as selecting the frame.
+    // Clockwise in the viewport is negative Z in the Bevy camera basis.
+    let z = if moon_phase_sprite {
+        -std::f32::consts::FRAC_PI_2
+    } else {
+        p.rotation.z
+    };
+    Quat::from_euler(EulerRot::XYZ, p.rotation.x, y, z)
+}
+
+// Distinct per generator so two emitters sharing a def do not spawn identical particle clouds;
+// deterministic so a rebuilt zone/weather set replays the same spread.
+fn emit_seed(entity: Entity) -> u64 {
+    let seed = crate::scheduler_runtime::SPLITMIX64_GOLDEN_RATIO;
+    seed ^ entity.to_bits().wrapping_mul(seed)
+}
+
+fn next_unit(state: &mut u64) -> f32 {
+    *state = crate::scheduler_runtime::lcg_next(*state);
+    ((*state >> 40) as f32) / ((1u64 << 24) as f32)
+}
+
+pub fn stop_generators_for_despawned_owners(
+    q_alive: Query<()>,
+    mut sim: ResMut<ParticleSimulator>,
+) {
+    sim.stop_generators_of_dead_owners(|e| q_alive.get(e).is_ok());
+}
+
+// .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Per-update
+// follow — a generator carrying updater 0x11 rebuilds its attach frame every update and blends
+// the stored frame toward it: bit 0 the translation, bit 1 the rotation, at the authored rate.
+// The level-up word is translation-only at a snap, so the origin tracks the posed reference
+// while the rotation stays the activation yaw. The spawn path builds the frame once, so without
+// this a cast aura or hit flash keeps emitting from where the actor stood when the stage fired.
+//
+// Attached actor auto-run generators are placed here too (`place_actor_auto_run`), in their
+// actor root's frame. Zone generators and the camera and celestial origins have their own
+// per-frame setters.
+pub fn track_attached_origins(
+    attach: AttachQueries,
+    q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
+    time: Res<Time>,
+    mut sim: ResMut<ParticleSimulator>,
+) {
+    use ffxi_dat::particle_gen::AttachType;
+    let frames = time.delta_secs() * ROUTINE_FPS;
+    for g in &mut sim.generators {
+        if let Some(placement) = g.actor_attach {
+            place_actor_auto_run(g, placement, &attach, frames);
+            continue;
+        }
+        let Some(origin_routine) = g.origin_routine else {
+            continue;
+        };
+        let Some(follow) = g
+            .def
+            .association
+            .filter(|a| a.follow_position || a.follow_facing)
+        else {
+            continue;
+        };
+        // xim's AttachType.None branch updates nothing; Sun/Moon ride
+        // `set_celestial_origins` instead.
+        match g.def.attach_type {
+            AttachType::None | AttachType::Sun | AttachType::Moon => continue,
+            _ => {}
+        }
+        let target = q_action_target
+            .get(origin_routine.owner)
+            .ok()
+            .and_then(|t| t.0);
+        let Some(frame) = attach_frame(&g.def, origin_routine.owner, target, &attach) else {
+            continue;
+        };
+        let blend = follow_blend(follow.rate(), frames);
+        if follow.follow_position {
+            g.origin = g.origin.lerp(frame.translation, blend);
+        }
+        if follow.follow_facing {
+            g.frame_rot = g.frame_rot.slerp(frame.rotation, blend);
+        }
+    }
+}
+
+pub fn tick_particle_simulator(
+    time: Res<Time>,
+    mut sim: ResMut<ParticleSimulator>,
+    mut suppressed: Local<std::collections::BTreeSet<Entity>>,
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    trace: Option<Res<crate::scheduler_runtime::VfxTrace>>,
+    lamp_halos: Option<Res<LampHalosOff>>,
+    wall_washes: Option<Res<WallWashOff>>,
+    mut trace_writer: MessageWriter<crate::scheduler_runtime::ParticleSpawnTrace>,
+    mut sfx_writer: MessageWriter<crate::audio::SfxEvent>,
+    mut distortion: ResMut<kuluu_render_gfx::distortion_pass::ActiveDistortion>,
+) {
+    // Box kill switches, applied as a per-entity marker diff (live both ways): glow billboards
+    // hide while the box's lamps row is set; wash volumes hide when their box row is unchecked.
+    // Zone-static generators only re-dispatch on a zone load, so despawning would never bring
+    // them back; the marker is non-destructive. The diff keeps steady-state command traffic at
+    // zero, and an entry whose generator died with a zone change is dropped without a command
+    // (the entity — and its marker — is already gone).
+    // A real session inserts neither switch, so with nothing suppressed there is no diff to run.
+    if lamp_halos.is_some() || wall_washes.is_some() || !suppressed.is_empty() {
+        sync_halo_suppression(
+            &sim,
+            &mut suppressed,
+            lamp_halos.is_some_and(|o| o.0),
+            wall_washes.is_some_and(|o| o.0),
+            &mut commands,
+        );
+    }
+    let frames = time.delta_secs() * ROUTINE_FPS;
+    // research/xim Particle.kt update — children read the parent's state before anything ages.
+    let orphans = anchor_children(&mut sim);
+    advance_simulator(&mut sim, frames);
+    remove_dead_generators(&mut sim, &mut commands, orphans);
+    instantiate_child_generators(
+        &mut sim,
+        &mut commands,
+        &mut meshes,
+        trace.is_some_and(|t| t.0),
+        &mut trace_writer,
+        &mut sfx_writer,
+        &mut distortion,
+    );
+}
+
+fn sync_halo_suppression(
+    sim: &ParticleSimulator,
+    suppressed: &mut std::collections::BTreeSet<Entity>,
+    halos_hidden: bool,
+    washes_hidden: bool,
+    commands: &mut Commands,
+) {
+    let live: std::collections::BTreeSet<Entity> =
+        sim.generators.iter().map(|g| g.entity).collect();
+    let desired: std::collections::BTreeSet<Entity> = sim
+        .generators
+        .iter()
+        .filter(|g| {
+            if is_lamp_halo_def(&g.def) {
+                halos_hidden
+            } else {
+                washes_hidden && is_wall_wash_def(&g.def)
+            }
+        })
+        .map(|g| g.entity)
+        .collect();
+    for &e in desired.difference(suppressed) {
+        commands.entity(e).insert(HaloSuppressed);
+    }
+    for &e in suppressed.difference(&desired) {
+        if live.contains(&e) {
+            commands.entity(e).remove::<HaloSuppressed>();
+        }
+    }
+    *suppressed = desired;
+}
+
+// .agents/skills/retail-observe/references/2026-10-02-level-up-linked-sparkle.md Native immediate emission.
+fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
+    let light = sim.clock.environment_light;
+    for g in &mut sim.generators {
+        g.environment_light = light.filter(|_| g.def.environment_lit);
+    }
+    let parents: std::collections::HashSet<_> = sim
+        .generators
+        .iter()
+        .filter_map(|g| g.immediate_parent)
+        .collect();
+    if parents.is_empty() {
+        for g in &mut sim.generators {
+            advance_generator(g, frames);
+        }
+        return;
+    }
+    let mut births = std::collections::HashMap::<Entity, Vec<Vec3>>::new();
+    let mut pending = Vec::new();
+    for (index, g) in sim.generators.iter_mut().enumerate() {
+        let before = g.elements_emitted;
+        advance_generator(g, frames);
+        if g.immediate_parent.is_some() {
+            pending.push(index);
+        } else if parents.contains(&g.entity) {
+            births.insert(
+                g.entity,
+                g.particles
+                    .iter()
+                    .skip(
+                        g.particles
+                            .len()
+                            .saturating_sub((g.elements_emitted - before) as usize),
+                    )
+                    .map(|p| p.pos)
+                    .collect(),
+            );
+        }
+    }
+    let entities: std::collections::HashSet<_> = sim.generators.iter().map(|g| g.entity).collect();
+    while !pending.is_empty() {
+        let before = pending.len();
+        pending.retain(|index| {
+            let g = &mut sim.generators[*index];
+            let parent = g.immediate_parent.unwrap();
+            if entities.contains(&parent) && !births.contains_key(&parent) {
+                return true;
+            }
+            let mut emitted = Vec::new();
+            if frames > 0.0 {
+                for position in births.get(&parent).into_iter().flatten() {
+                    for _ in 0..emission_count(g) {
+                        emit(g, g.def.max_life_frames);
+                        if let Some(particle) = g.particles.last_mut() {
+                            if g.def.parent_position_copy {
+                                particle.pos += *position;
+                            }
+                            emitted.push(particle.pos);
+                        }
+                    }
+                }
+            }
+            births.insert(g.entity, emitted);
+            false
+        });
+        if pending.len() == before {
+            break;
+        }
+    }
+}
+
+// research/xim Particle.kt update — a child generator's origin is its parent particle's current
+// world position; the anchor state also carries what the sec2 0x45..0x49 copies read. A child
+// whose parent particle is gone is orphaned (research/xim removes children with their parent).
+fn anchor_children(sim: &mut ParticleSimulator) -> std::collections::BTreeSet<usize> {
+    let mut anchors = Vec::with_capacity(sim.generators.len());
+    let mut orphans = std::collections::BTreeSet::new();
+    for (gi, g) in sim.generators.iter().enumerate() {
+        if let Some((pgi, pid)) = g.parent {
+            match sim
+                .generators
+                .get(pgi)
+                .and_then(|pg| pg.particles.iter().find(|p| p.id == pid))
+            {
+                Some(p) => anchors.push(Some(AnchorState::from_particle(&sim.generators[pgi], p))),
+                None => {
+                    anchors.push(None);
+                    orphans.insert(gi);
+                }
+            }
+        } else {
+            anchors.push(None);
+        }
+    }
+    // research/xim ParticleUpdaters.kt ChildGeneratorUpdater — the child emits from the parent
+    // particle's current position every frame, so the origin follows it.
+    for (g, a) in sim.generators.iter_mut().zip(anchors) {
+        if let Some(a) = a {
+            g.origin = a.pos;
+            g.anchor = Some(a);
+        }
+    }
+    orphans
+}
+
+// research/xim Particle.kt update — children are removed with their parent particle, so the
+// removal cascades through every nesting level; surviving references remap across compaction.
+fn remove_dead_generators(
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+    mut set: std::collections::BTreeSet<usize>,
+) {
+    for g in &mut sim.generators {
+        set.extend(std::mem::take(&mut g.dead_child_gens));
+    }
+    if set.is_empty() {
+        return;
+    }
+    loop {
+        let mut added = Vec::new();
+        for &gi in set.iter() {
+            if let Some(g) = sim.generators.get(gi) {
+                for p in &g.particles {
+                    for &ci in &p.child_gens {
+                        if !set.contains(&ci) {
+                            added.push(ci);
+                        }
+                    }
+                }
+            }
+        }
+        if added.is_empty() {
+            break;
+        }
+        set.extend(added);
+    }
+    let old_len = sim.generators.len();
+    for (i, g) in sim.generators.iter().enumerate() {
+        if set.contains(&i) {
+            commands.entity(g.entity).try_despawn();
+        }
+    }
+    let mut remap: Vec<Option<usize>> = vec![None; old_len];
+    let mut ni = 0usize;
+    for (oi, slot) in remap.iter_mut().enumerate() {
+        if !set.contains(&oi) {
+            *slot = Some(ni);
+            ni += 1;
+        }
+    }
+    let mut idx = 0usize;
+    sim.generators.retain(|_| {
+        let keep = remap[idx].is_some();
+        idx += 1;
+        keep
+    });
+    for g in &mut sim.generators {
+        if let Some((pgi, pid)) = g.parent {
+            if let Some(n) = remap.get(pgi).copied().flatten() {
+                g.parent = Some((n, pid));
+            }
+        }
+        for p in &mut g.particles {
+            p.child_gens
+                .retain(|ci| remap.get(*ci).copied().flatten().is_some());
+            for ci in &mut p.child_gens {
+                *ci = remap[*ci].unwrap();
+            }
+        }
+    }
+}
+
+// research/xim ParticleInitializers.kt ChildGeneratorSetup + sec4
+// EmitChildHandler — each parent particle gets its own child generator instance; a child is an
+// ordinary LiveGenerator anchored to the parent, so nothing new in the draw path.
+fn instantiate_child_generators(
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    tracing: bool,
+    trace_writer: &mut MessageWriter<crate::scheduler_runtime::ParticleSpawnTrace>,
+    sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
+    distortion: &mut kuluu_render_gfx::distortion_pass::ActiveDistortion,
+) {
+    struct SpawnReq {
+        // The generator that holds child_factories[factory_idx].
+        factory_owner: usize,
+        // (generator index, particle id) the child is anchored to; None for an independent
+        // sec4 expiry spawn.
+        owner: Option<(usize, u64)>,
+        pos: Vec3,
+        anchor: Option<AnchorState>,
+        factory_idx: usize,
+        window: f32,
+        // The parent's attachment context, which a child inherits
+        // (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
+        // Per-update follow).
+        frame: AttachFrame,
+    }
+    let inherited_frame = |g: &LiveGenerator, translation: Vec3| AttachFrame {
+        translation,
+        rotation: g.frame_rot,
+        position_fit: g.position_fit,
+        model_fit: g.model_fit,
+    };
+    let mut reqs: Vec<SpawnReq> = Vec::new();
+    for (gi, g) in sim.generators.iter().enumerate() {
+        for &(pos, fidx) in &g.pending_expiry_spawns {
+            if g.child_factories.get(fidx).is_some_and(|f| f.on_expiry) {
+                reqs.push(SpawnReq {
+                    factory_owner: gi,
+                    owner: None,
+                    pos,
+                    anchor: None,
+                    factory_idx: fidx,
+                    // research/xim ParticleExpirationHandlers.kt EmitChildHandler — one burst at
+                    // expiry, never again (nothing re-emits the child afterwards).
+                    window: 0.0,
+                    frame: inherited_frame(g, pos),
+                });
+            }
+        }
+        for p in &g.particles {
+            if p.pending_child_factories.is_empty() {
+                continue;
+            }
+            let anchor = AnchorState::from_particle(g, p);
+            // research/xim ParticleInitializers.kt ChildGeneratorSetup — the child's max emit
+            // time is the parent particle's life (infinite for a continuous-singleton parent).
+            let window = if g.def.continuous {
+                f32::INFINITY
+            } else {
+                p.life_frames
+            };
+            for &fidx in &p.pending_child_factories {
+                if g.child_factories.get(fidx).is_some_and(|f| !f.on_expiry) {
+                    reqs.push(SpawnReq {
+                        factory_owner: gi,
+                        owner: Some((gi, p.id)),
+                        pos: anchor.pos,
+                        anchor: Some(anchor),
+                        factory_idx: fidx,
+                        window,
+                        frame: inherited_frame(g, anchor.pos),
+                    });
+                }
+            }
+        }
+    }
+    for g in &mut sim.generators {
+        g.pending_expiry_spawns.clear();
+        for p in &mut g.particles {
+            p.pending_child_factories.clear();
+        }
+    }
+    for r in reqs {
+        let Some(f) = sim
+            .generators
+            .get(r.factory_owner)
+            .and_then(|g| g.child_factories.get(r.factory_idx))
+        else {
+            continue;
+        };
+        // Clone the factory's payload out before pushing: the push shifts every index.
+        let children = f.children.clone();
+        // A child's field answers to the generator holding its factory, so a dampen on that generator
+        // takes the haze with the rest of the effect instead of only its particles.
+        let factory_origin = sim.generators[r.factory_owner].origin_routine;
+        match &f.payload {
+            ChildPayload::Sound {
+                se_id,
+                near,
+                far,
+                vertical_weight,
+            } => {
+                if tracing {
+                    let line = format!(
+                        "child {} — SOUND se_id={} near={:.1} far={:.1}",
+                        String::from_utf8_lossy(&f.name),
+                        *se_id,
+                        *near,
+                        *far
+                    );
+                    info!("animationtest trace: {line}");
+                    trace_writer.write(crate::scheduler_runtime::ParticleSpawnTrace(line));
+                }
+                play_generator_sound(*se_id, *near, *far, *vertical_weight, r.pos, sfx_writer);
+            }
+            ChildPayload::Distortion {
+                haze_offset,
+                life_frames,
+                envelope,
+                half_extent,
+            } => {
+                let armed = match half_extent {
+                    Some(half) => {
+                        distortion.push(kuluu_render_gfx::distortion_pass::LiveField {
+                            center: r.pos,
+                            half_extent: *half,
+                            haze_offset: *haze_offset,
+                            started_at: Instant::now(),
+                            duration_secs: *life_frames / ROUTINE_FPS,
+                            envelope: envelope.clone(),
+                            // A child fires at a point along its parent's path, and no attach mode
+                            // governs that placement, so nothing anchors it to an actor.
+                            follow: None,
+                            owned_by: factory_origin.map(|o| {
+                                kuluu_render_gfx::distortion_pass::EffectHandle {
+                                    owner: o.owner,
+                                    generator: o.gen_id,
+                                }
+                            }),
+                        });
+                        true
+                    }
+                    None => false,
+                };
+                if tracing {
+                    let line = format!(
+                        "child {} — DISTORTION field haze={:.3} life {:.1}s{}",
+                        String::from_utf8_lossy(&f.name),
+                        *haze_offset,
+                        *life_frames / ROUTINE_FPS,
+                        if armed {
+                            ""
+                        } else {
+                            " — NOT ARMED: authored scale is degenerate"
+                        },
+                    );
+                    info!("animationtest trace: {line}");
+                    trace_writer.write(crate::scheduler_runtime::ParticleSpawnTrace(line));
+                }
+            }
+            ChildPayload::Rumble {
+                envelope,
+                scale,
+                near,
+                far,
+                camera_factor,
+                life_frames,
+            } => {
+                if tracing {
+                    let line = format!(
+                        "child {} — RUMBLE armed near={:.1} far={:.1} life {:.1}s",
+                        String::from_utf8_lossy(&f.name),
+                        *near,
+                        *far,
+                        *life_frames / ROUTINE_FPS
+                    );
+                    info!("animationtest trace: {line}");
+                    trace_writer.write(crate::scheduler_runtime::ParticleSpawnTrace(line));
+                }
+                arm_rumble_effect(
+                    envelope.clone(),
+                    *scale,
+                    factory_origin.map(|o| o.owner),
+                    *near,
+                    *far,
+                    *camera_factor,
+                    *life_frames,
+                    r.pos,
+                    commands,
+                );
+            }
+            ChildPayload::Draw(d) => {
+                let d = ChildDraw::clone(d);
+                let mesh = meshes.add(empty_mesh());
+                let entity = commands
+                    .spawn((
+                        InGameEntity,
+                        Mesh3d(mesh.clone()),
+                        MeshMaterial3d(d.mat.clone()),
+                        Transform::IDENTITY,
+                        Visibility::default(),
+                        bevy::camera::visibility::NoFrustumCulling,
+                        bevy::light::NotShadowCaster,
+                        bevy::light::NotShadowReceiver,
+                    ))
+                    .id();
+                let new_idx = sim.generators.len();
+                let mut child = LiveGenerator {
+                    emit_window_frames: r.window,
+                    parent: r.owner,
+                    anchor: r.anchor,
+                    child_label: Some(d.label),
+                    child_factories: children,
+                    orientation: particle_orientation(&d.def),
+                    ..LiveGenerator::new(
+                        d.def,
+                        d.tracks,
+                        d.template,
+                        d.sprite_frames,
+                        d.draw_path,
+                        mesh,
+                        entity,
+                        r.pos,
+                    )
+                };
+                child.place_in(&r.frame);
+                sim.generators.push(child);
+                if let Some((ogi, pid)) = r.owner {
+                    if let Some(p) = sim
+                        .generators
+                        .get_mut(ogi)
+                        .and_then(|g| g.particles.iter_mut().find(|p| p.id == pid))
+                    {
+                        p.child_gens.push(new_idx);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// research/xim ParticleInitializers.kt ChildGeneratorSetup — localDir.getNullableChildRecursivelyAs,
+// then root().getNullableChildRecursivelyAs. DAT directories are flat 4-char names, so the
+// recursion degenerates to a scoped lookup (own dir first, then any dir of the same tier).
+fn resolve_child_factories(
+    def: &ParticleGeneratorDef,
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    def_dir: [u8; 4],
+    images: &mut Assets<Image>,
+    mats: &mut Assets<FfxiParticleMaterial>,
+) -> Vec<ChildFactory> {
+    let mut visited = std::collections::HashSet::new();
+    resolve_child_bindings(def, assets, global, def_dir, images, mats, &mut visited)
+}
+
+fn resolve_child_bindings(
+    def: &ParticleGeneratorDef,
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    def_dir: [u8; 4],
+    images: &mut Assets<Image>,
+    mats: &mut Assets<FfxiParticleMaterial>,
+    visited: &mut std::collections::HashSet<([u8; 4], [u8; 4])>,
+) -> Vec<ChildFactory> {
+    // (id, on_expiry): the sec2 per-particle bindings in authored order, then the sec4 expiry
+    // binding.
+    let mut out = Vec::new();
+    for (id_opt, on_expiry) in [
+        (def.child_generator, false),
+        (def.child_generator_2, false),
+        (def.child_generator_3, false),
+        (def.emit_child_id, true),
+    ] {
+        let Some(id) = id_opt else { continue };
+        // research/xim ParticleInitializers.kt ChildGeneratorSetup — the 0x44 family stays in
+        // the parent's tier.
+        let resolved = assets
+            .particle_def_scoped(def_dir, &id)
+            .map(|(dir, d)| (assets, dir, d));
+        let Some((tier, child_dir, child_def)) = resolved else {
+            // Not a particle def: the same id may name a sound or distortion generator — those
+            // kinds spawn through the shared dispatch too (ai90 in the zone DATs is a 0x22
+            // distortion bound by i900's sec2 0x44).
+            if let Some(sound) = assets
+                .sound_defs
+                .get(&id)
+                .or_else(|| global.and_then(|g| g.sound_defs.get(&id)))
+            {
+                let se_id = assets.seps.get(&sound.sep_id).map(|s| s.se_id).or_else(|| {
+                    global
+                        .and_then(|g| g.seps.get(&sound.sep_id))
+                        .map(|s| s.se_id)
+                });
+                if let Some(se_id) = se_id {
+                    out.push(ChildFactory {
+                        name: id,
+                        on_expiry,
+                        payload: ChildPayload::Sound {
+                            se_id,
+                            near: sound.near,
+                            far: sound.far,
+                            vertical_weight: sound_vertical_weight(sound),
+                        },
+                        children: Vec::new(),
+                    });
+                }
+            } else if let Some(dist) = assets
+                .distortion_defs
+                .get(&id)
+                .or_else(|| global.and_then(|g| g.distortion_defs.get(&id)))
+            {
+                if let Ok(envelope) = authored_envelope(
+                    assets,
+                    global,
+                    dist.envelope_track,
+                    id,
+                    def_dir,
+                    dist.generator_view.alpha_track_curve,
+                ) {
+                    out.push(ChildFactory {
+                        name: id,
+                        on_expiry,
+                        payload: ChildPayload::Distortion {
+                            haze_offset: dist.haze_offset,
+                            life_frames: dist.max_life_frames,
+                            envelope,
+                            half_extent: procedural_half_extent(&dist.generator_view),
+                        },
+                        children: Vec::new(),
+                    });
+                }
+            } else {
+                error!(
+                    "child generator '{}' of gen '{}' [{}] unresolved — no tier holds a particle, sound or distortion def; parent keeps running",
+                    String::from_utf8_lossy(&id),
+                    String::from_utf8_lossy(&def.mesh_id),
+                    String::from_utf8_lossy(&def_dir),
+                );
+            }
+            continue;
+        };
+        // A cycle in the binding chain would recurse forever; retail data has none.
+        if !visited.insert((child_dir, id)) {
+            error!(
+                "child generator '{}' of gen '{}' [{}] forms a binding cycle — chain dropped",
+                String::from_utf8_lossy(&id),
+                String::from_utf8_lossy(&def.mesh_id),
+                String::from_utf8_lossy(&def_dir),
+            );
+            continue;
+        }
+        // sec2 0x82 + sec3 0x5F: a rumble child never draws — same dispatch as the routine path.
+        if let (Some(track_id), Some([near, far, camera_factor])) =
+            (child_def.rumble_track, child_def.rumble_falloff)
+        {
+            let Ok(Some(envelope)) = authored_track(tier, global, Some(track_id), id, child_dir)
+            else {
+                continue;
+            };
+            out.push(ChildFactory {
+                name: id,
+                on_expiry,
+                payload: ChildPayload::Rumble {
+                    envelope,
+                    scale: child_def
+                        .rumble_scale
+                        .unwrap_or(ffxi_dat::particle_gen::RumbleScale::FULL),
+                    near,
+                    far,
+                    camera_factor,
+                    life_frames: child_def.max_life_frames,
+                },
+                children: Vec::new(),
+            });
+            continue;
+        }
+        let Some((template, sprite_frames, tex)) =
+            resolve_mesh(tier, global, child_dir, child_def, images, false)
+        else {
+            error!(
+                "child generator '{}' of gen '{}' [{}] has no drawable mesh — binding dropped",
+                String::from_utf8_lossy(&id),
+                String::from_utf8_lossy(&def.mesh_id),
+                String::from_utf8_lossy(&def_dir),
+            );
+            continue;
+        };
+        let draw_path = d3m_draw_path(&tex);
+        let specular = specular_layer(child_def, tier, global, images);
+        let mat = mats.add(
+            FfxiParticleMaterial::for_def(child_def, tex, NO_DAT_ORDER, draw_path)
+                .with_specular(specular),
+        );
+        out.push(ChildFactory {
+            name: id,
+            children: resolve_child_bindings(
+                child_def, tier, global, child_dir, images, mats, visited,
+            ),
+            on_expiry,
+            payload: ChildPayload::Draw(Box::new(ChildDraw {
+                label: ChunkLabel {
+                    directory: child_dir,
+                    name: id,
+                },
+                def: *child_def,
+                template,
+                sprite_frames,
+                mat,
+                draw_path,
+                tracks: GeneratorTracks::resolve(child_def, child_dir, tier, None),
+            })),
+        });
+    }
+    out
+}
+
+/// The section-2 0x18 draw: `rand() % bound` as a uniform integer in `0..bound`, from one
+/// `[0, 1)` unit draw. A zero bound draws 0.
+fn brightness_draw(bound: u8, unit: f32) -> u8 {
+    ((unit * f32::from(bound)) as u8).min(bound.saturating_sub(1))
+}
+
+/// Adds one brightness step to the red, green and blue colour bytes, each wrapping at 256 as
+/// the reference's byte adds do. The channels are bytes/255.
+/// Op 0x90 scales each colour byte by its channel of the weather light and truncates. A result
+/// at or below zero is 0; above 255 only the low 8 bits remain
+/// (docs/particle-environment-light-op90-observations-20261129.json).
+fn environment_lit(rgb: Vec3, term: Vec3) -> Vec3 {
+    let lit = |c: f32, k: f32| {
+        let byte = ((c * 255.0).round() * k).trunc();
+        if byte <= 0.0 {
+            0.0
+        } else {
+            f32::from(byte as u32 as u8) / 255.0
+        }
+    };
+    Vec3::new(lit(rgb.x, term.x), lit(rgb.y, term.y), lit(rgb.z, term.z))
+}
+
+fn brighten_wrapping(rgb: Vec3, step: u8) -> Vec3 {
+    let add = |c: f32| {
+        f32::from(((c * 255.0).round().clamp(0.0, 255.0) as u8).wrapping_add(step)) / 255.0
+    };
+    Vec3::new(add(rgb.x), add(rgb.y), add(rgb.z))
+}
+
+/// Section-1 0x04: each update re-derives the emission period and count from the rate curve at
+/// the generator's life progress (elapsed over the emit window; 0 without a window). A positive
+/// rate also pulls the pending wait down to the new period field (the period less one frame),
+/// and the clamp runs before the frame's wait is spent, so while the curve holds, emissions
+/// come every `field` frames. A rate of zero or less parks the wait at 32767 frames, so
+/// nothing emits until the curve rises again. Observed in FFXiMain.dll reference-november
+/// Setup handler 0x10049a10 and the generator update that follows it (0x1004a67c).
+fn apply_emission_rate(g: &mut LiveGenerator) {
+    const PARKED_WAIT_FRAMES: f32 = 32767.0;
+    let Some(track) = g.tracks.emission_rate.as_ref() else {
+        return;
+    };
+    let progress = if g.emit_window_frames > 0.0 {
+        (g.age_frames / g.emit_window_frames).min(1.0)
+    } else {
+        0.0
+    };
+    match ffxi_dat::particle_gen::emission_from_rate(track.sample(progress)) {
+        Some((frames_per_emission, particles_per_emission)) => {
+            g.def.frames_per_emission = frames_per_emission;
+            g.def.particles_per_emission = particles_per_emission;
+            // Kuluu counts the wait up to the period; a wait of at most the field is an
+            // accumulator of at least one frame.
+            let period_field = frames_per_emission - 1.0;
+            g.emit_accum = g.emit_accum.max(frames_per_emission - period_field);
+        }
+        None => g.emit_accum = g.def.frames_per_emission - PARKED_WAIT_FRAMES,
+    }
+}
+
+fn advance_generator(g: &mut LiveGenerator, frames: f32) {
+    if g.hidden {
+        g.particles.clear();
+        return;
+    }
+    let pre_age = g.age_frames;
+    g.age_frames += frames;
+
+    // research/xim ParticleGenerator.kt emit — completed particles are swept
+    // before emission, so a continuous singleton re-emits the same tick its
+    // predecessor expires.
+    reap_expired(g);
+
+    // Particles emitted below were born during this tick, so the ageing pass must not charge them
+    // the whole frame: at 30 fps retail that error is invisible, but one long frame (the blocking
+    // action-DAT read) would otherwise age a freshly emitted short-life particle past its life and
+    // sweep it before it ever renders.
+    let pre_emit_len = g.particles.len();
+
+    // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
+    if matches!(g.emission, EmissionClock::Legacy) {
+        apply_emission_rate(g);
+    }
+
+    // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
+    let singleton = g.def.is_singleton();
+    let emitting = !g.stopped && !g.emit_culled && !emit_done(g);
+    if g.hand_off_emissions > 0 {
+        emit_hand_off(g);
+    } else if singleton {
+        // `age_frames <= frames` already pins this to the first tick, so the emit window must not
+        // gate it: a long frame (the blocking action-DAT read precedes these) makes age_frames
+        // exceed a dur=0 stage's 1-frame window on that very tick and the singleton never fires.
+        if !g.stopped && g.particles.is_empty() && g.age_frames <= frames {
+            // An element life of 0 has no time limit, for the auto-run zone billboards (the
+            // sun, the moon, the sea) and for a routine stage alike. A routine template with
+            // life 0 keeps its source window of 0 (`routine_emit_window`), so a dur=0 stage
+            // gives the same unbounded life. The element stands until a dampen ends it, as
+            // model 2825's orb does until `kil1`/`efkl` and model 2941's `efon` singletons
+            // tm00/tm02 do until `efof` (reference census: age 0, no remaining frames).
+            // A stop also ends it (`ParticleSimulator::stop_generator_before`).
+            // Specs: docs/waypoint-activation-scheduler-observations-20261129.json,
+            // docs/routine-auto-run-generator-observations-20261129.json.
+            let bounded = g.emit_window_frames.max(g.def.max_life_frames);
+            let life = if g.def.max_life_frames < 0.0 {
+                g.def.max_life_frames
+            } else if bounded <= 0.0 {
+                f32::INFINITY
+            } else {
+                bounded.max(1.0)
+            };
+            emit(g, life);
+        }
+    } else if emit_window_end(g) <= 0.0 {
+        // .agents/skills/retail-observe/references/2026-10-01-level-up-zero-time-emission.md first-positive-update rule.
+        if frames > 0.0 && !g.stopped && !g.emit_culled && g.age_frames <= frames {
+            for _ in 0..emission_count(g) {
+                emit(g, g.def.max_life_frames);
+            }
+        }
+    } else if matches!(g.emission, EmissionClock::Ordinary(_)) {
+        advance_ordinary_emission(g, pre_age, frames);
+    } else if emitting {
+        g.emit_accum += frames;
+        while g.emit_accum >= g.def.frames_per_emission + g.emit_jitter {
+            // research/xim ParticleGenerator.kt emit — a continuous-singleton
+            // generator holds one live particle and re-emits the moment it
+            // expires (the accumulator stays primed, capped to one period).
+            if g.def.continuous && !g.particles.is_empty() {
+                g.emit_accum = g.def.frames_per_emission + g.emit_jitter;
+                break;
+            }
+            g.emit_accum -= g.def.frames_per_emission + g.emit_jitter;
+            g.emit_jitter = emission_jitter(g);
+            for _ in 0..emission_count(g) {
+                emit(g, g.def.max_life_frames);
+                if g.def.continuous {
+                    break;
+                }
+            }
+        }
+    }
+
+    let accel = g
+        .def
+        .accel
+        .map(|a| Vec3::from_array(a) * g.vel_basis * frames);
+    let osc_applier_x = g.def.oscillation_applier_x;
+    let osc_applier_y = g.def.oscillation_applier_y;
+    let osc_applier_z = g.def.oscillation_applier_z;
+    // CYyGenerator.cpp CYyGenerator::ElemIdle case 0x02 — retail position-steps the element
+    // only while the generator's sec3 carries the 0x02 PositionUpdater, so a velocity without
+    // the block never moves the particle (research/xim ParticleUpdaters.kt PositionUpdater is
+    // the only integrator of the position transform's velocity).
+    let position_updater = g.def.position_updater;
+    let uv_scroll = Vec2::from_array(g.def.uv_scroll);
+    for p in g.particles.iter_mut().take(pre_emit_len) {
+        p.age_frames += frames;
+        // Reference observation (docs/effects-particle-uvscroll-survey-131d-w472-20261208.json):
+        // the 0x27/0x28 offset is payload x the element's own frames since spawn, so each
+        // element's offset starts at zero when it spawns rather than at generator start.
+        p.uv += uv_scroll * frames;
+        // The 0x1C/0x1D updaters replace the same offset with the track sample modulo 2.0
+        // (docs/particle-uv-offset-track-20261214.json).
+        for (axis, track) in g.tracks.uv.iter().enumerate() {
+            if let Some(track) = track {
+                let curve = g.def.uv_track_curves[axis];
+                p.uv[axis] =
+                    track.sample_curve(curve, particle_progress(p), Some(0.0)) % UV_OFFSET_WRAP;
+            }
+        }
+        // A batched element's sec3 0x03 acceleration drives its sub-particles
+        // (`SubParticle::at`), not the element.
+        if let (Some(a), true) = (accel, p.cloud.is_empty()) {
+            p.vel += a;
+        }
+        // sec3 0x2F VelocityRotationUpdater: collapse all velocity into +x and copy the
+        // particle rotation into the velocity rotation (research/xim ParticleUpdaters.kt
+        // VelocityRotationUpdater).
+        if g.def.velocity_rotation_updater {
+            let magnitude = p.vel.length() + p.rel_vel.length();
+            p.vel = Vec3::new(magnitude, 0.0, 0.0);
+            p.rel_vel = Vec3::ZERO;
+            p.vel_rot = p.rotation;
+        }
+        if position_updater {
+            let step = if p.vel_rot == Vec3::ZERO {
+                p.vel
+            } else {
+                velocity_rotation(p.vel_rot, p.negate_rotation_y) * p.vel
+            };
+            p.pos += step * frames;
+        }
+        // sec3 0x26 VelocityRotator turns the stored velocity in place by one fixed matrix per
+        // update, after the 0x02 position step and the 0x03 accel step (docs/particle-
+        // rotator-reflection-static-research-20261202.md section A). The payload scales to the
+        // 30 FPS baseline as amount x (frames / 2).
+        if let Some(amount) = g.def.velocity_rotator {
+            let turn = velocity_rotator_matrix(amount, frames, g.vel_basis);
+            p.vel = turn * p.vel;
+            p.rel_vel = turn * p.rel_vel;
+        }
+        // .agents/skills/retail-observe/references/2026-10-01-level-up-keyframe-computation.md Verified computation.
+        if let Some([dampen, _]) = g.def.velocity_dampener {
+            let progress = (p.age_frames / p.life_frames).clamp(0.0, 1.0);
+            let factor = g
+                .tracks
+                .dampening_factor
+                .as_ref()
+                .map(|t| t.sample(progress))
+                .unwrap_or(dampen);
+            let f = factor.powf(frames);
+            p.vel *= f;
+            p.rel_vel *= f;
+        }
+        // sec3 0x29/0x2A/0x2B: after the base position step, each present applier adds its
+        // sway at the element's age before this update.
+        if let Some(osc) = &p.osc {
+            for (axis, applier) in [(0, osc_applier_x), (1, osc_applier_y), (2, osc_applier_z)] {
+                if let Some(applier) = applier {
+                    p.pos += oscillation_delta(
+                        applier,
+                        axis,
+                        osc,
+                        p.age_frames - frames,
+                        frames,
+                        g.vel_basis,
+                    );
+                }
+            }
+        }
+        p.scale += p.scale_vel * frames;
+        p.scale_z += p.scale_z_vel * frames;
+        p.rotation += p.spin * frames;
+        let progress = (p.age_frames / p.life_frames).clamp(0.0, 1.0);
+        for (axis, track) in g.tracks.rotation.iter().enumerate() {
+            if let Some(track) = track {
+                p.rotation[axis] = track.sample(progress);
+            }
+        }
+        if g.def.rotation_updater {
+            if let Some(accel) = g.def.rotation_accel {
+                p.spin += Vec3::from_array(accel) * frames;
+            }
+        }
+        if g.def.scale_updater {
+            if let Some(accel) = g.def.scale_accel {
+                p.scale_vel += Vec2::new(accel[0], accel[1]) * frames;
+                p.scale_z_vel += accel[2] * frames;
+            }
+        }
+        // sec3 0x0C ColorTransformModifier: the transform itself drifts — floor(modifier ×
+        // dt/30) per channel (research/xim ParticleUpdaters.kt ColorTransformModifier). The
+        // applier reads the drifted value; no shipped generator carries both a nonzero base
+        // and a modifier, so xim's table order between them is unobservable in the data.
+        if let Some(ct) = p.color_transform.as_mut() {
+            if let Some(modifier) = g.def.color_transform_modifier {
+                for (ch, m) in ct.iter_mut().zip(modifier) {
+                    *ch +=
+                        (m as f32 * frames / COLOR_TRANSFORM_MODIFIER_RATE_FRAMES).floor() as i32;
+                }
+            }
+            // sec3 0x0B ColorTransformApplier: color += (transform shr 7) × (0.5 × dt), in
+            // xim's raw byte space — normalised by the full D3DCOLOR range so it lands on this
+            // particle's rgb (research/xim ParticleUpdaters.kt ColorTransformApplier).
+            if g.def.color_transform_applier {
+                p.rgb.x += (ct[0] >> 7) as f32 * COLOR_TRANSFORM_STEP_HALF * frames
+                    / COLOR_TRANSFORM_BYTE_SCALE;
+                p.rgb.y += (ct[1] >> 7) as f32 * COLOR_TRANSFORM_STEP_HALF * frames
+                    / COLOR_TRANSFORM_BYTE_SCALE;
+                p.rgb.z += (ct[2] >> 7) as f32 * COLOR_TRANSFORM_STEP_HALF * frames
+                    / COLOR_TRANSFORM_BYTE_SCALE;
+            }
+        }
+    }
+    // Elements born this tick wait for their first update: a negative-life element stays
+    // live until the next tick's pre-emit sweep ends it (dwfc.5.3).
+    reap_expired_within(g, pre_emit_len);
+
+    // A continuous generator re-emits "the moment its particle expires"
+    // (research/xim ParticleGenerator.kt emit). The aging above can push the lone
+    // particle past its life within this same tick, after the pre-emit sweep
+    // already ran — replace it now so the mesh is never empty at render and the
+    // body does not blink out for a frame.
+    if g.def.continuous
+        && g.def.max_life_frames >= 0.0
+        && g.particles.is_empty()
+        && !g.emit_culled
+        && continuous_active(g)
+    {
+        emit(g, g.def.max_life_frames);
+    }
+}
+
+// docs/waypoint-activation-scheduler-observations-20261129.json rule 1: a stage 0x3F
+// replacement emits once for each element it took over, then its emitter is finished. Its
+// elements live for its own element life, and a life of 0 has no limit. A dampen or stop stage
+// before the first update leaves nothing to emit.
+fn emit_hand_off(g: &mut LiveGenerator) {
+    let emissions = std::mem::take(&mut g.hand_off_emissions);
+    if g.stopped {
+        return;
+    }
+    let life = if g.def.max_life_frames == 0.0 {
+        f32::INFINITY
+    } else {
+        g.def.max_life_frames
+    };
+    for _ in 0..emissions {
+        for _ in 0..emission_count(g) {
+            emit(g, life);
+        }
+    }
+    g.stopped = true;
+}
+
+/// An actor auto-run generator whose period outlasts its element life never emits a second
+/// burst in the reference. It ends once its first burst has expired
+/// (kuluu-next-w7r7.57, .20 and .26: 2745 w*3, 1102 pp11 and 789 kpk0 and kpk1 each end
+/// after one burst). A singleton keeps its one element, and an overlapping generator keeps
+/// a live element between emissions, so neither matches.
+fn actor_auto_run_burnt_out(g: &LiveGenerator) -> bool {
+    g.auto_run
+        && (g.auto_owner.is_some() || g.origin_routine.is_some())
+        && !g.def.is_singleton()
+        && !g.hidden
+        && !g.emit_culled
+        && g.elements_emitted > 0
+        && g.particles.is_empty()
+        && g.def.frames_per_emission > g.def.max_life_frames
+}
+
+// research/xim ParticleGenerator.kt isDoneEmitting — a scheduled generator stops once its
+// emit window has elapsed AND it has emitted at least one burst; the primed accumulator gives
+// that first burst on the generator's first tick whatever that frame's length (a 30 fps tick
+// advances two frames and would otherwise skip past a dur=0/1 window before ever emitting).
+fn emit_done(g: &LiveGenerator) -> bool {
+    g.age_frames > emit_window_end(g) && g.elements_emitted > 0
+}
+
+// docs/routine-auto-run-generator-observations-20261129.json rule 1: a continuous template
+// keeps its source window instead of the stage duration, and a generator with window 0 has
+// no window end; it emits while its running bit is set. Pso'Xja b164 brmn is such a
+// generator (continuous, source window 0); the reference keeps its instance running with no
+// live element (docs/effects-particle-retrial-implement-2660-w37-20261219.json).
+fn emit_window_end(g: &LiveGenerator) -> f32 {
+    if g.auto_run
+        || (g.def.continuous
+            && matches!(g.emission, EmissionClock::Legacy)
+            && g.emit_window_frames <= 0.0)
+    {
+        f32::INFINITY
+    } else {
+        g.emit_window_frames
+    }
+}
+
+fn continuous_active(g: &LiveGenerator) -> bool {
+    !g.stopped && !emit_done(g)
+}
+
+// The 0x29/0x2A/0x2B phase step per frame of age, scaled by the payload's first float.
+const OSCILLATION_PHASE_PER_FRAME: f32 = 1.0 / 60.0;
+
+// The position add of one sec3 oscillation applier over a `frames` update
+// (docs/reference-citation-effects-particle-contracts.json native_contracts.per_frame_ops
+// oscillation): d = sin(age × p4 / 60 + p8) × amplitude × frames, where p4 and p8 are the
+// payload's first two floats and age counts frames since spawn. 0x29 (axis 0) adds d along
+// (cos θ, 0, sin θ), 0x2A (axis 1) along DAT +Y, and 0x2B (axis 2) along (sin θ, 0, cos θ),
+// with θ the 0x3D heading. The add is built in the DAT frame and mapped into the
+// integration frame by `vel_basis`.
+fn oscillation_delta(
+    applier: [f32; 3],
+    axis: usize,
+    osc: &Oscillation,
+    age_frames: f32,
+    frames: f32,
+    vel_basis: Vec3,
+) -> Vec3 {
+    let [frequency, phase, _] = applier;
+    let d = (age_frames * frequency * OSCILLATION_PHASE_PER_FRAME + phase).sin()
+        * osc.amplitude[axis]
+        * frames;
+    let (sin, cos) = osc.heading.sin_cos();
+    let dat = match axis {
+        0 => Vec3::new(cos * d, 0.0, sin * d),
+        1 => Vec3::new(0.0, d, 0.0),
+        _ => Vec3::new(sin * d, 0.0, cos * d),
+    };
+    dat * vel_basis
+}
+
+// The sec2 0x3D heading: −atan2(dz, dx) of the element's DAT-frame spawn offset from the
+// generator origin (docs/reference-citation-effects-particle-contracts.json
+// native_contracts.creation_ops oscillation). A zero offset gives 0.
+fn oscillation_heading(offset_dat: Vec3) -> f32 {
+    -offset_dat.z.atan2(offset_dat.x)
+}
+
+// A batched (CheckFlag29, flags 0x20000000) sprite-sheet generator. FFXiMain.dll 30261102_0
+// ElemGenerate case 1 VA 0x10050E8A builds it as one element that carries its own sub-particle
+// batch (`Particle::cloud`). Batched generators with other meshes keep the ordinary element path:
+// what they draw is not yet observed.
+fn is_batched_sheet(def: &ParticleGeneratorDef) -> bool {
+    def.batched && def.mesh_kind == ParticleMeshKind::SpriteSheet
+}
+
+// FFXiMain.dll 30261102_0 Idle VA 0x1004A750: the weat/ count scale, applied to the density
+// scalar (1.0 by default) on the unbatched arm only.
+const WEATHER_COUNT_SCALE: f32 = 0.3;
+
+// .agents/skills/retail-observe/references/2026-10-04-generator-emission-count.md Ordinary batch count:
+// an unscaled burst emits ppe + 1, so a ppe=0 def (hit2's g020/g022 spark emitters) fires one
+// particle every period. Under weat/ the inclusive loop runs to trunc(ppe * 0.3), so a burst emits
+// that plus one (docs/particle-weather-sheet-population-observations-20261129.json). A batched
+// sheet emits one element per period (FFXiMain.dll 30261102_0 Idle VA 0x1004A6BE), which draws
+// the population itself.
+fn emission_count(g: &LiveGenerator) -> u32 {
+    if is_batched_sheet(&g.def) {
+        return 1;
+    }
+    if !g.weather_container {
+        return g.def.particles_per_emission + 1;
+    }
+    (g.def.particles_per_emission as f32 * WEATHER_COUNT_SCALE) as u32 + 1
+}
+
+// Each burst draws the wait to the next one: the authored period plus a uniform whole number of
+// frames below the emission variance (docs/particle-weather-sheet-population-observations-20261129.json
+// period rule; docs/sandoria-lamp-draw-observations-20261129.json glass flicker).
+fn emission_jitter(g: &mut LiveGenerator) -> f32 {
+    let variance = g.def.emission_variance.trunc();
+    if variance < 2.0 {
+        return 0.0;
+    }
+    (next_unit(&mut g.emit_rng) * variance)
+        .floor()
+        .min(variance - 1.0)
+}
+
+// A batch this small draws every record (FFXiMain.dll 30261102_0 sub-particle walker VA
+// 0x10063C80).
+const BATCH_FULL_DRAW_BELOW: u32 = 20;
+// The walker's halving for a batch under weat/ (field_DE bit 0).
+const WEATHER_BATCH_DRAW_SCALE: f32 = 0.5;
+
+// How many of a batch's `population` records the reference draws. The density scalar is taken
+// at its 1.0 default: game config id 59, which sets it, maps to no observed option yet.
+fn batched_draw_count(population: u32, weather_container: bool) -> u32 {
+    if population < BATCH_FULL_DRAW_BELOW {
+        return population;
+    }
+    let scale = if weather_container {
+        WEATHER_BATCH_DRAW_SCALE
+    } else {
+        1.0
+    };
+    (population as f32 * scale) as u32
+}
+
+// One record of a batched element's sub-particle population, in view axes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct SubParticle {
+    offset: Vec3,
+    velocity: Vec3,
+}
+
+impl SubParticle {
+    // The offset from the element after `age` frames: P + tV + t²G/2. The sec3 0x2C term
+    // (k - 1)·D is left out, as its block-to-k mapping is not yet established.
+    fn at(&self, age: f32, accel: Vec3) -> Vec3 {
+        self.offset + self.velocity * age + accel * (0.5 * age * age)
+    }
+}
+
+// FFXiMain.dll 30261102_0 population routine VA 0x10064010, run by sec2 0x56 (VA 0x10051941):
+// ppe + 1 records, each from one (a, b, c) draw in [-1, 1). The offset is a uniform box scaled by
+// the 0x06/0x07 radius and the 0x07 axis scales. The velocity is the sec2 0x08 speed along that
+// draw's direction plus the sec2 0x02 velocity. Only the records the walker draws are kept.
+fn sub_particle_cloud(g: &mut LiveGenerator) -> Vec<SubParticle> {
+    let population = g.def.particles_per_emission + 1;
+    let drawn = batched_draw_count(population, g.weather_container);
+    let (radius, axis_scale) = g.def.position_variance.map_or((0.0, Vec3::ONE), |v| {
+        (v.radius_variance, Vec3::from_array(v.axis_scale))
+    });
+    let speed = g.def.relative_velocity.unwrap_or(0.0);
+    let base_velocity = Vec3::from_array(g.def.init_velocity);
+    (0..drawn)
+        .map(|_| {
+            let draw = Vec3::new(
+                next_unit(&mut g.emit_rng) * 2.0 - 1.0,
+                next_unit(&mut g.emit_rng) * 2.0 - 1.0,
+                next_unit(&mut g.emit_rng) * 2.0 - 1.0,
+            );
+            SubParticle {
+                offset: draw * radius * axis_scale,
+                velocity: draw.normalize_or_zero() * speed + base_velocity,
+            }
+        })
+        .collect()
+}
+
+// A batched element's sub-particle centres in the frame `rebuild_mesh` writes. FFXiMain.dll
+// 30261102_0 draw VA 0x1003F130 draws the element in camera space and turns each offset by the
+// inverse view rotation every draw, while the element stays where it spawned. The element or
+// generator attach rotation the reference also applies is identity for the observed weather
+// (docs/weather-flake-drift-observations-20261129.json).
+fn sub_particle_centres(
+    g: &LiveGenerator,
+    p: &Particle,
+    cam_rot: Quat,
+    element: Vec3,
+) -> Vec<Vec3> {
+    let accel = g.def.accel.map_or(Vec3::ZERO, Vec3::from_array);
+    p.cloud
+        .iter()
+        .map(|s| element + view_turned_offset(cam_rot, s.at(p.age_frames, accel)))
+        .collect()
+}
+
+// The world offset of an authored sub-particle offset. The reference adds R⁻¹·p to the
+// element's camera-space centre, with R the world-to-view rotation in game axes. Its view axes
+// are Bevy's camera axes (x right, y up, looking along -z; r26 read the live VIEW and
+// projection). Game world axes are Bevy's with Y and Z flipped (F, `mzb_to_bevy`, a half turn
+// about X). So R = cam_rot⁻¹·F, and the camera-space offset is R⁻¹·p = F·(cam_rot·p), which
+// cam_rot then turns into Bevy world axes. The drift is fixed neither to the screen nor to the
+// world: an authored +Y falls down the screen and its sideways lean follows the camera yaw
+// (docs/weather-flake-drift-observations-20261129.json).
+fn view_turned_offset(cam_rot: Quat, offset: Vec3) -> Vec3 {
+    let game_world_to_bevy = Vec3::new(1.0, -1.0, -1.0);
+    cam_rot * ((cam_rot * offset) * game_world_to_bevy)
+}
+
+/// The particle's spawn scale on x/y and z: the 0x0F base plus the 0x11 shared draw and the
+/// 0x10 per-axis draws (research/xim ParticleInitializers.kt; CYyGenerator.cpp ElemGenerate
+/// case 0x10 draws x, y and z). The z draw runs for a flat sprite too, keeping the draw stream.
+fn initial_scale(g: &mut LiveGenerator) -> (Vec2, f32) {
+    let mut scale = Vec2::new(g.def.init_scale[0], g.def.init_scale[1]);
+    let mut scale_z = g.def.init_scale[2];
+    if let Some(v) = g.def.single_scale_variance {
+        let draw = next_unit(&mut g.emit_rng) * v;
+        scale += Vec2::splat(draw);
+        scale_z += draw;
+    }
+    if let Some(var) = g.def.scale_variance {
+        scale += Vec2::new(
+            next_unit(&mut g.emit_rng) * var[0],
+            next_unit(&mut g.emit_rng) * var[1],
+        );
+        scale_z += next_unit(&mut g.emit_rng) * var[2];
+    }
+    (scale, scale_z)
+}
+
+/// The 0x12 scale rate on x/y and z plus the 0x13 per-axis variance draws; zero while the
+/// sec3 0x08 ScaleUpdater is off, so a rate without it stays inert. The variance draws run
+/// even without the updater, as the reference's transform velocity does.
+fn initial_scale_velocity(
+    g: &mut LiveGenerator,
+    random_velocity: Option<(TransformSlot, f32)>,
+) -> (Vec2, f32) {
+    let mut scale_vel = Vec2::ZERO;
+    let mut scale_z_vel = 0.0;
+    if let Some(rate) = g.def.scale_rate() {
+        scale_vel = Vec2::new(rate[0], rate[1]);
+        scale_z_vel = rate[2];
+        if let Some(var) = g.def.scale_velocity_variance {
+            scale_vel += Vec2::new(
+                (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[0],
+                (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[1],
+            );
+            scale_z_vel += (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[2];
+        }
+        if let Some((TransformSlot::Scale, draw)) = random_velocity {
+            scale_vel = Vec2::splat(draw);
+            scale_z_vel = draw;
+        }
+    }
+    (scale_vel, scale_z_vel)
+}
+
+fn emit(g: &mut LiveGenerator, life_frames: f32) {
+    // A batched sheet element skips the 0x06 spread but keeps the 0x07 one (FFXiMain.dll
+    // 30261102_0 ElemGenerate VA 0x10051EA4 and 0x10051F53); its sub-particles carry the rest.
+    let batched = is_batched_sheet(&g.def);
+
+    // The 0x08 relative velocity lives in the generator's local space (the space the 0x02
+    // base is scaled into by vel_basis), so its direction comes off the pre-basis offset
+    // (research/xim ParticleInitializers.kt RelativeVelocitySetup).
+    let mut pos_local = match g.def.position_variance {
+        Some(v) if !batched || v.offsets_batched_element => {
+            let u = next_unit(&mut g.emit_rng);
+            let yaw = (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * std::f32::consts::PI;
+            let pitch = (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * std::f32::consts::PI;
+            Vec3::from_array(v.offset(u, yaw, pitch))
+        }
+        _ => Vec3::ZERO,
+    };
+    // 0x1F SphericalPositionVarianceFull: a spherical spawn spread whose azimuth is a random
+    // draw or one of the generator's evenly spaced steps (CYyGenerator.cpp
+    // CYyGenerator::ElemGenerate case 0x1F — the stepped azimuth indexes field_9C, the
+    // element counter advanced once per emitted element). Added on top of the 0x06/0x07
+    // spread, so the 0x08 relative direction sees the sum.
+    if let Some(sp) = g.def.spherical_full {
+        let u = next_unit(&mut g.emit_rng);
+        let azimuth = if sp.azimuth_steps == 0 {
+            (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * std::f32::consts::PI
+        } else {
+            let step = (g.elements_emitted % sp.azimuth_steps) as f32 / sp.azimuth_steps as f32;
+            2.0 * std::f32::consts::PI * (step - 0.5)
+        };
+        let tilt = sp.tilt + (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * sp.tilt_variance;
+        let offset = Vec3::from_array(sp.offset(u, azimuth, tilt));
+        pos_local += if sp.camera_oriented {
+            dat_frame_rotation(g.frame_rot.inverse(), g.vel_basis)
+                * g.actor_rot.inverse()
+                * g.cam_view
+                * offset
+        } else {
+            offset
+        };
+    }
+    g.elements_emitted += 1;
+    let mut pos = (g.setup_position + pos_local) * g.vel_basis;
+    // 0x03 VelocityVarianceSetup: a uniform [-v, v] draw per axis on top of the 0x02 base
+    // (research/xim ParticleInitializers.kt VelocityVarianceSetup — the shipped blocks all
+    // sit after their 0x02, so base-plus-variance is the authored order).
+    let mut vel = Vec3::from_array(g.def.init_velocity);
+    if let Some(var) = g.def.velocity_variance {
+        vel += Vec3::new(
+            (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[0],
+            (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[1],
+            (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[2],
+        );
+    }
+    // sec2 0x31 RandomVelocitySetup: one [-v, v) draw written to every axis of the velocity
+    // its allocation slot names (FFXiMain.dll reference-november handler 0x100517f4). It
+    // replaces that transform's base-plus-variance velocity; the relative-velocity portion
+    // is a separate transform and survives.
+    let random_velocity = g.def.random_velocity.map(|r| {
+        let draw = (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * r.bound;
+        (r.target, draw)
+    });
+    if let Some((TransformSlot::Position, draw)) = random_velocity {
+        vel = Vec3::splat(draw);
+    }
+    // 0x08 RelativeVelocitySetup: the payload speed along the spawn offset's direction; with
+    // no offset there is no direction and the block contributes nothing (research/xim
+    // ParticleInitializers.kt RelativeVelocitySetup — normalize of the initial position
+    // relative to the spawn point).
+    let mut rel_vel = Vec3::ZERO;
+    if let Some(speed) = g.def.relative_velocity {
+        if pos_local.length_squared() > 0.0 {
+            let add = pos_local.normalize() * speed;
+            vel += add;
+            rel_vel += add;
+        }
+    }
+    // 0x41 RelativeVelocityVarianceSetup: a uniform [-v, v] draw along the same spawn offset
+    // direction as 0x08, no direction without an offset (research/xim
+    // ParticleInitializers.kt RelativeVelocityVarianceSetup — retail's CYyGenerator.cpp
+    // CYyGenerator::ElemGenerate case 0x41 scales the normalized offset by frand of the
+    // value and adds it to the same allocation vector as 0x08).
+    if let Some(v) = g.def.relative_velocity_variance {
+        if pos_local.length_squared() > 0.0 {
+            let add = pos_local.normalize() * ((next_unit(&mut g.emit_rng) * 2.0 - 1.0) * v);
+            vel += add;
+            rel_vel += add;
+        }
+    }
+    // Ops 0x02 and 0x08 do not move a batched element (FFXiMain.dll 30261102_0 ElemGenerate VA
+    // 0x1005159D and 0x100522BB); they drive its sub-particles instead.
+    let cloud = if batched {
+        vel = Vec3::ZERO;
+        rel_vel = Vec3::ZERO;
+        sub_particle_cloud(g)
+    } else {
+        Vec::new()
+    };
+    // 0x67 ReverseDisplacementSetup: the particle spawns at the trajectory's endpoint and
+    // traces the path backward — position'(t) = P0 + v × (maxAge − t)
+    // (research/xim ParticleInitializers.kt ReverseDisplacementSetup — position gains the
+    // total velocity × maxAge, then the velocity is negated; the payload float is unused).
+    if g.def.reverse_displacement.is_some() {
+        pos += vel * g.vel_basis * life_frames;
+        vel = -vel;
+        rel_vel = -rel_vel;
+    }
+    // 0x0A RotationVarianceInitializer: a uniform [-v, v] draw per axis on top of the 0x09
+    // base rotation (research/xim ParticleInitializers.kt RotationVarianceInitializer).
+    let mut rotation = Vec3::from_array(g.def.init_rotation);
+    if let Some(var) = g.def.rotation_variance {
+        rotation += Vec3::new(
+            (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[0],
+            (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[1],
+            (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[2],
+        );
+    }
+    // 0x3B IncrementalRotationApplier: the increment × the element's index into this
+    // generator's emission, on top of the base rotation, plus the render-time y-flip
+    // (research/xim ParticleInitializers.kt IncrementalRotationApplier — rotation +=
+    // incr × (1 + the particles emitted before this one); xim verifies the y-flip fires
+    // even for an all-zero payload). The counter above already counts this element, so
+    // its value is exactly xim's multiplier.
+    let mut negate_rotation_y = false;
+    if let Some(incr) = g.def.incremental_rotation {
+        let m = g.elements_emitted as f32;
+        rotation += Vec3::new(incr[0] * m, incr[1] * m, incr[2] * m);
+        negate_rotation_y = true;
+    }
+    // 0x0C VelocityVarianceSetup (rotation): a uniform [-v, v] draw per axis on top of the
+    // 0x0B spin rate, per particle (research/xim ParticleInitializers.kt
+    // VelocityVarianceSetup — the allocationOffset binds it to the rotation transform; retail's
+    // shared 0x03/0x0C/0x13 case adds frand(bounds) to the transform's velocity).
+    let spin = match g.def.spin() {
+        Some(base) => {
+            let mut spin = Vec3::from_array(base);
+            if let Some(var) = g.def.rotation_velocity_variance {
+                spin += Vec3::new(
+                    (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[0],
+                    (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[1],
+                    (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[2],
+                );
+            }
+            spin
+        }
+        None => Vec3::ZERO,
+    };
+    let spin = match random_velocity {
+        Some((TransformSlot::Rotation, draw)) if g.def.spin().is_some() => Vec3::splat(draw),
+        _ => spin,
+    };
+    let (mut scale, scale_z) = initial_scale(g);
+    let (scale_vel, scale_z_vel) = initial_scale_velocity(g, random_velocity);
+    // 0x17 ColorVarianceSetup: each rgb channel gains its bound times one [0, 1) draw, on top
+    // of the 0x16 base (research/xim ParticleInitializers.kt ColorVarianceSetup — the shipped
+    // alpha byte is always 0 and the engine's alpha comes from the 0x16 base / alpha track).
+    // Both are raw D3DCOLOR bytes/255: sum in that space. The PS2 half-scale doubling happens
+    // in the fixed-function stages (ffxi_particle.wesl), so nothing rescales here.
+    let mut rgb = Vec3::from_slice(&g.def.init_color[..3]);
+    if let Some(var) = g.def.color_variance {
+        rgb += Vec3::new(
+            var[0] * next_unit(&mut g.emit_rng),
+            var[1] * next_unit(&mut g.emit_rng),
+            var[2] * next_unit(&mut g.emit_rng),
+        );
+    }
+    if let Some(bound) = g.def.brightness_variance {
+        rgb = brighten_wrapping(rgb, brightness_draw(bound, next_unit(&mut g.emit_rng)));
+    }
+    if let Some(term) = g.environment_light {
+        rgb = environment_lit(rgb, term);
+    }
+    // sec2 0x19 ColorTransformSetup + 0x1A ColorTransformVariance: the per-element transform
+    // — base plus one round(posRand(1) × variance) draw per channel (research/xim
+    // ParticleInitializers.kt ColorTransformSetup / ColorTransformVariance).
+    let color_transform = g.def.color_transform.map(|base| {
+        let mut ct: [i32; 4] = base.map(i32::from);
+        if let Some(var) = g.def.color_transform_variance {
+            for (ch, v) in ct.iter_mut().zip(var) {
+                *ch += (next_unit(&mut g.emit_rng) * v as f32).round() as i32;
+            }
+        }
+        ct
+    });
+    // sec2 0x3D..0x40: the oscillation slot. `pos` is the spawn offset in the integration
+    // frame; `vel_basis` maps it back to the DAT frame for the heading.
+    let osc = g.def.oscillation.then(|| {
+        let mut amplitude = [0.0f32; 3];
+        for (axis, block) in amplitude.iter_mut().zip([
+            g.def.oscillation_accel_x,
+            g.def.oscillation_accel_y,
+            g.def.oscillation_accel_z,
+        ]) {
+            if let Some(a) = block {
+                *axis = a[0] + a[1] * (next_unit(&mut g.emit_rng) * 2.0 - 1.0);
+            }
+        }
+        Oscillation {
+            amplitude,
+            heading: oscillation_heading(pos * g.vel_basis),
+        }
+    });
+    // sec2 0x45..0x49 parent-copy blocks (research/xim ParticleInitializers.kt Parent*Config):
+    // a child particle copies its anchor's state at init. World space, applied after every
+    // other initializer so the copy wins.
+    let mut vel_world = vel * g.vel_basis;
+    if let Some(a) = g.anchor {
+        if g.def.parent_position_copy {
+            pos = frame_local(g, a.pos);
+        }
+        if let Some(mult) = g.def.parent_velocity {
+            vel_world += a.vel * mult;
+        }
+        if g.def.parent_rotate {
+            rotation = a.rotation;
+        }
+        if g.def.parent_color {
+            rgb = a.rgb;
+        }
+        if g.def.parent_scale {
+            scale = a.scale;
+        }
+    }
+    let id = g.next_particle_id;
+    g.next_particle_id += 1;
+    // research/xim ParticleInitializers.kt ChildGeneratorSetup — each
+    // particle gets its own child generator instance at init; the tick system spawns it.
+    let pending_child_factories: Vec<usize> = (0..g.child_factories.len())
+        .filter(|i| !g.child_factories[*i].on_expiry)
+        .collect();
+    g.particles.push(Particle {
+        pos,
+        spawn_pos: pos,
+        spawn_origin: g.origin,
+        vel: vel_world,
+        age_frames: 0.0,
+        // A negative life (s16 sign bit) ends the element on its first aging step.
+        life_frames: if life_frames < 0.0 {
+            life_frames
+        } else {
+            life_frames.max(1.0)
+        },
+        rgb,
+        color_transform,
+        scale,
+        scale_seed: scale,
+        scale_vel,
+        scale_z,
+        scale_z_seed: scale_z,
+        scale_z_vel,
+        rotation,
+        spin,
+        negate_rotation_y,
+        rel_vel: rel_vel * g.vel_basis,
+        vel_rot: Vec3::ZERO,
+        osc,
+        id,
+        child_gens: Vec::new(),
+        pending_child_factories,
+        cloud,
+        uv: Vec2::ZERO,
+    });
+}
+
+// CYyGenerator.cpp CYyGenerator::ElemDie case 5 — a relife generator resets an expiring element's
+// life and keeps it (its rotation, position and UV state carry on); any other generator's
+// expired particles are swept.
+// The caller re-checks the remaining life after the handler (FFXiMain.dll 30261102_0
+// 0x10044b45), so a negative total life, which case 5 copies into the remaining life
+// (0x1004e799), stays expired and dies on its first update. Pso'Xja b164 brmn is such a
+// generator (total life -32268, bound 50) and the reference holds 0 elements
+// (docs/effects-particle-retrial-implement-2660-w37-20261219.json).
+// research/xim Particle.kt update — children live on the parent particle and die with it, so a
+// reaped particle takes its child generators with it; sec4 0x01 (research/xim
+// ParticleExpirationHandlers.kt EmitChildHandler) queues one burst at the death position.
+fn reap_expired(g: &mut LiveGenerator) {
+    reap_expired_within(g, usize::MAX);
+}
+
+fn reap_expired_within(g: &mut LiveGenerator, limit: usize) {
+    let ordinary = matches!(g.emission, EmissionClock::Ordinary(_));
+    let expired = |p: &Particle| {
+        if ordinary {
+            p.life_frames - p.age_frames < ORDINARY_EXPIRY_REMAINING_FRAMES
+        } else {
+            p.age_frames >= p.life_frames
+        }
+    };
+    if g.def.relife_on_expiry {
+        for p in g.particles.iter_mut().take(limit) {
+            if expired(p) && p.life_frames > 0.0 {
+                p.age_frames = p.age_frames.rem_euclid(p.life_frames);
+            }
+        }
+    }
+    let mut dead_child_gens = Vec::new();
+    let mut expiry_spawns = Vec::new();
+    for p in g.particles.iter().take(limit).filter(|p| expired(p)) {
+        dead_child_gens.extend_from_slice(&p.child_gens);
+        for (fidx, f) in g.child_factories.iter().enumerate() {
+            if f.on_expiry {
+                expiry_spawns.push((particle_world(g, p), fidx));
+            }
+        }
+    }
+    g.dead_child_gens.extend(dead_child_gens);
+    g.pending_expiry_spawns.extend(expiry_spawns);
+    let mut index = 0;
+    g.particles.retain(|p| {
+        let dead = index < limit && expired(p);
+        index += 1;
+        !dead
+    });
+}
+
+fn trace_celestial() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    env_flag(&ON, "FFXI_TRACE_CELESTIAL")
+}
+
+/// `FFXI_TRACE_PARTICLE_REBUILDS`: once a second, which generators rebuilt
+/// their mesh and how many vertices each pushed — the per-frame `Assets<Mesh>`
+/// churn the perf log counts as `mesh+N`.
+fn trace_particle_rebuilds() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    env_flag(&ON, "FFXI_TRACE_PARTICLE_REBUILDS")
+}
+
+#[derive(Default)]
+pub struct RebuildTrace {
+    since_secs: f32,
+    per_generator: std::collections::HashMap<String, (u32, usize)>,
+    gated: u32,
+}
+
+/// Per-frame draw gate and mesh writer for the live generators.
+///
+/// A camera-pinned generator sits at the eye by construction, inside every band, so it
+/// skips the cull test. The frustum test keeps the near plane and drops the far plane
+/// (reverse-z infinite perspective), matching Bevy's own CPU-culling call shape.
+/// `built_key` is left alone while a generator is hidden: it stays the key of what is
+/// actually in the mesh asset, so the first drawable frame rebuilds to whatever the sim
+/// has reached.
+pub fn sync_particle_meshes(
+    cam: Query<
+        (&GlobalTransform, Option<&bevy::camera::primitives::Frustum>),
+        With<ZoneViewCamera>,
+    >,
+    q_mesh_xf: Query<&GlobalTransform, With<Mesh3d>>,
+    mut q_vis: Query<(&mut Visibility, Option<&HaloSuppressed>), With<Mesh3d>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut sim: ResMut<ParticleSimulator>,
+    mut commands: Commands,
+    time: Res<Time>,
+    draw: Option<Res<kuluu_render_gfx::dat_mzb::DrawDistance>>,
+    zone_lighting: Option<Res<kuluu_render_gfx::weather::ZoneDirectionalLighting>>,
+    mut rings: Option<ResMut<kuluu_render_gfx::distortion_ring::DistortionRingDraws>>,
+    mut trace: Local<RebuildTrace>,
+) {
+    if let Some(rings) = rings.as_mut() {
+        rings.vertices.clear();
+    }
+    let cam_xf = cam.iter().next().map(|(xf, _)| *xf).unwrap_or_default();
+    let frusta: Vec<&bevy::camera::primitives::Frustum> =
+        cam.iter().filter_map(|(_, f)| f).collect();
+    let (cam_rot, cam_pos) = (cam_xf.rotation(), cam_xf.translation());
+    sim.camera_pos = Some(cam_pos);
+    // XiZone.cpp XiZone::GetDrawDistance: the band a 0x0A block with no authored maximum
+    // falls back to.
+    let zone_draw = draw
+        .map(|d| d.world)
+        .unwrap_or(kuluu_render_gfx::dat_mzb::RETAIL_FALLBACK_DRAW_DISTANCE);
+    let mut clock = sim.clock;
+    if let Some(zone) = zone_lighting {
+        clock.element_light = ElementLight::from_zone(&zone);
+        sim.set_environment_light(zone.environment_light.filter(|_| zone.valid));
+    }
+    let trace_celestial = trace_celestial();
+    let trace_rebuilds = trace_particle_rebuilds();
+
+    let parents: std::collections::HashSet<_> = sim.generators.iter().map(|g| g.entity).collect();
+    let mut reap = std::collections::BTreeSet::new();
+    for (i, g) in sim.generators.iter_mut().enumerate() {
+        // The mesh entity despawns with its actor (auto-run generators are
+        // children of the actor root); reap the simulator entry when it's gone.
+        let Ok(entity_xf) = q_mesh_xf.get(g.entity) else {
+            reap.insert(i);
+            continue;
+        };
+        // The 0x1F camera-oriented ring resolves against the camera and the actor's world
+        // rotation; sync runs after tick, so both reach emit() one frame behind like
+        // `emit_culled` (research/xim ParticleGeneratorParser.kt SphericalPositionVarianceFull).
+        g.cam_view = cam_rot;
+        g.entity_world = *entity_xf;
+        if g.actor_local {
+            g.actor_rot = entity_xf.rotation();
+        }
+        if let Some(cull) = g.def.emit_cull.filter(|_| !g.camera_relative) {
+            let emitter = if g.actor_local {
+                entity_xf.transform_point(g.origin)
+            } else {
+                g.origin
+            };
+            g.emit_culled = cull.out_of_range(cam_pos.distance(emitter), zone_draw);
+        }
+        // In the actor-local frame a billboard must cancel the parent's
+        // FFXI->Bevy basis: parent_rot * rot == cam_rot. Fixed-orientation
+        // meshes use their DAT rotation directly in the local frame.
+        let rot = match (g.orientation, g.actor_local) {
+            (Some(q), _) => q,
+            (None, true) => entity_xf.rotation().inverse() * cam_rot,
+            (None, false) => cam_rot,
+        };
+        // The tracked get_mut marks the mesh Modified and forces a full GPU re-upload, so it
+        // only runs when the rebuilt vertex output would differ from the last built mesh
+        // (kuluu-b5nt).
+        // The celestial billboards are the one particle population with no on-screen
+        // debug affordance — they are 900 units away and often below the horizon, so a
+        // wrong colour curve or sprite frame is indistinguishable from "not drawing".
+        if trace_celestial
+            && matches!(
+                g.def.attach_type,
+                ffxi_dat::particle_gen::AttachType::Sun | ffxi_dat::particle_gen::AttachType::Moon
+            )
+        {
+            let draw = g.particles.first().map(|p| particle_draw(g, p, &clock));
+            info!(
+                mesh = %String::from_utf8_lossy(&g.def.mesh_id),
+                verts = g.template.positions.len(),
+                live = g.particles.len(),
+                origin = ?g.origin,
+                scale = ?draw.as_ref().map(|d| d.scale),
+                rgb = ?draw.as_ref().map(|d| d.factor_rgb),
+                frame = ?draw.as_ref().map(|d| d.flipbook_frame),
+                "{:?} billboard",
+                g.def.attach_type,
+            );
+        }
+        // Simulation is deliberately NOT gated: `advance_generator` keeps running for every
+        // generator, so a fountain is in the state it would have had when the camera comes back.
+        // Only the mesh write and the draw submission are skipped.
+        //
+        // The bounds drive `Visibility` rather than a published `Aabb` for stock culling, for two
+        // reasons an Aabb cannot meet: the mesh is written here in Update while stock
+        // check_visibility runs in PostUpdate, so an Aabb-culled generator re-entering the frustum
+        // would be drawn one frame with last-visible geometry; and an auto-run generator entity is
+        // a child of the actor root, where the client's
+        // `snapshot_mob_block_radius` consumes the first descendant Aabb as the mob block radius.
+        // No operator camera at all gates nothing: the launcher backdrop camera is marked
+        // `BackdropCamera`, so behind the character-select screen `frusta` is empty.
+        //
+        // A distortion-model element never draws its mesh as a surface. It keeps simulating so
+        // its children and timing stay intact. The reference draws a ring of this class only
+        // through a screen-space pass (kuluu_render_gfx::distortion_ring), so its triangles go there. The
+        // mesh class has no Kuluu pass yet; its Heat Wave draw logs show no draw for it at all.
+        let view = CameraView { rot, pos: cam_pos };
+        if let Some(rings) = rings.as_mut().filter(|_| {
+            g.def.distortion_model
+                && g.def.mesh_kind == ParticleMeshKind::RingMesh
+                && g.haze_offset.is_none()
+                && draw_filter::filter_draws(g)
+        }) {
+            ring::collect(g, view, &clock, &mut rings.vertices);
+        }
+        let drawable = !g.def.distortion_model
+            && g.haze_offset.is_none()
+            && draw_filter::filter_draws(g)
+            && (g.camera_relative
+                || frusta.is_empty()
+                || generator_bounds(g, &clock).is_some_and(|b| {
+                    frusta
+                        .iter()
+                        .any(|f| f.intersects_obb(&b, &entity_xf.affine(), true, false))
+                }));
+        if let Ok((mut v, suppressed)) = q_vis.get_mut(g.entity) {
+            // Suppressed halos stay hidden even while in frustum; the frame the marker comes off,
+            // culling resumes normal per-frame control.
+            let visible = drawable && suppressed.is_none();
+            v.set_if_neq(if visible {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            });
+        }
+        if drawable {
+            let key = mesh_key(g, view, &clock);
+            if needs_rebuild(&g.built_key, &key) {
+                if let Some(mut mesh) = meshes.get_mut(&g.mesh) {
+                    rebuild_mesh(g, view, &clock, &mut mesh);
+                    g.built_key = key;
+                    if trace_rebuilds {
+                        let row = trace
+                            .per_generator
+                            .entry(String::from_utf8_lossy(&g.def.mesh_id).into_owned())
+                            .or_default();
+                        row.0 += 1;
+                        row.1 = g.particles.len() * g.template.positions.len();
+                    }
+                }
+            }
+        } else if trace_rebuilds {
+            trace.gated += 1;
+        }
+        let window_over = if let Some(parent) = g.immediate_parent {
+            !parents.contains(&parent)
+        } else {
+            g.stopped || g.age_frames > emit_window_end(g).max(1.0) || actor_auto_run_burnt_out(g)
+        };
+        let done = window_over && g.particles.is_empty();
+        if done {
+            reap.insert(i);
+        }
+    }
+
+    remove_dead_generators(&mut sim, &mut commands, reap);
+
+    if trace_rebuilds && time.elapsed_secs() - trace.since_secs >= 1.0 {
+        let mut rows: Vec<(String, (u32, usize))> = trace.per_generator.drain().collect();
+        rows.sort_by_key(|(_, (rebuilds, _))| std::cmp::Reverse(*rebuilds));
+        let summary: Vec<String> = rows
+            .iter()
+            .map(|(name, (rebuilds, verts))| format!("{name}x{rebuilds}({verts}v)"))
+            .collect();
+        info!(
+            target: "perf",
+            generators = sim.generators.len(),
+            gated = trace.gated,
+            "particle mesh rebuilds/s: {}",
+            summary.join(" ")
+        );
+        trace.gated = 0;
+        trace.since_secs = time.elapsed_secs();
+    }
+}
+
+// The per-particle half of a draw. The other half is the template's per-vertex colour, folded
+// in by `vertex_color` once per vertex.
+struct ParticleDraw {
+    flipbook_frame: usize,
+    scale: Vec2,
+    // The particle's z-axis scale (init z-scale plus the variance draws and the 0x12 rate).
+    scale_z: f32,
+    // The armed time-of-day z-scale track's value. It replaces the particle's z-scale wherever
+    // the mesh keeps its depth axis (see `depth_scale`).
+    tod_scale_z: Option<f32>,
+    // The life-progress z-scale track's value, seeded from the particle's spawn-time z-scale.
+    track_scale_z: Option<f32>,
+    // Stage 1's F argument (TEXTUREFACTOR): the generator colour after the time-of-day,
+    // day-of-week and moon-phase modulations, in raw byte/255 space.
+    factor_rgb: Vec3,
+    factor_alpha: f32,
+    world: Vec3,
+}
+
+fn particle_progress(p: &Particle) -> f32 {
+    (p.age_frames / p.life_frames).clamp(0.0, 1.0)
+}
+
+// Where rebuild_mesh draws the particle, in Bevy world space: child generators and expiry
+// bursts anchor here so they sit on the drawn parent, whatever frame the parent integrates in.
+fn particle_world(g: &LiveGenerator, p: &Particle) -> Vec3 {
+    g.entity_world
+        .transform_point(track_position(g, p, particle_progress(p)))
+}
+
+fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> ParticleDraw {
+    let progress = particle_progress(p);
+    // A SpriteSheet particle flipbooks its frames over life (research/xim
+    // ParticleUpdaters.kt SpriteSheetFrameUpdater), except under MoonPhaseSpriteSheetUpdater
+    // (ParticleUpdaters.kt MoonPhaseSpriteSheetUpdater, opcode 0x45 at ParticleGeneratorParser.kt sec3Handler), which pins
+    // the frame to the moon phase; a StaticMesh particle keeps its single template.
+    let flipbook_frame = if g.def.moon_phase_sprite {
+        clock
+            .moon_phase
+            .min(g.sprite_frames.len().saturating_sub(1))
+    } else {
+        flipbook_index(g, progress)
+    };
+    let sx = g
+        .tracks
+        .scale_x
+        .as_ref()
+        .map(|t| t.sample_from(progress, Some(p.scale_seed.x)))
+        .unwrap_or(p.scale.x);
+    let sy = g
+        .tracks
+        .scale_y
+        .as_ref()
+        .map(|t| t.sample_from(progress, Some(p.scale_seed.y)))
+        .unwrap_or(p.scale.y);
+    // sec2 0x64..0x66 time-of-day scale tracks, armed by sec3 0x40..0x42: the track sampled
+    // at the day fraction replaces the axis outright, after the life-progress tracks above.
+    let tod_scale = g
+        .tracks
+        .tod_scale
+        .each_ref()
+        .map(|t| t.as_ref().map(|t| t.sample(clock.day_fraction)));
+    let sx = tod_scale[0].unwrap_or(sx);
+    let sy = tod_scale[1].unwrap_or(sy);
+    // research/XIClient CMoElem.cpp VirtOt1: the element's draw colour is field_F8 (the 0x16
+    // ColorSetup RGBA, CYyGenerator.cpp ElemGenerate) with alpha scaled by field_138 * field_134.
+    // field_138 is set to 1.0 in ElemIdle and field_134 is initialised to 1.0 (CMoElem ctor)
+    // and never written, so retail applies no life-based fade: the authored alpha holds for the
+    // whole element life; fades come from explicit keyframe tracks, sampled above.
+    // Alpha is a raw D3DCOLOR byte/255: the 0x16 base and the alpha track's points share that
+    // space (the seed must stay in it for the opening-segment override), and the PS2 half-scale
+    // doubling happens in the fixed-function stages, not here.
+    let alpha = g
+        .tracks
+        .alpha
+        .as_ref()
+        .map(|t| t.sample_from(progress, Some(g.def.init_color[3])))
+        .unwrap_or(g.def.init_color[3]);
+    // The life-progress colour tracks share the byte/255 space of the 0x16 base, which seeds
+    // their opening segment as it does for alpha. Retail stores a non-positive sample as 0.
+    let mut rgb = p.rgb;
+    for (channel, track) in g.tracks.color.iter().enumerate() {
+        if let Some(track) = track {
+            rgb[channel] = track.sample_from(progress, Some(p.rgb[channel])).max(0.0);
+        }
+    }
+    // research/xim ParticleGeneratorParser.kt sec3Handler ClockValueUpdater — 0x3C/0x3D/0x3E
+    // assign the particle's colour channel from a time-of-day curve, 0x3F multiplies alpha.
+    // This is the sun's authored dawn/noon/dusk ramp: the disc is not tinted by a formula.
+    let mut alpha = alpha;
+    for (channel, track) in g.tracks.tod_color.iter().enumerate() {
+        let Some(track) = track.as_ref().filter(|_| g.def.tod_color_driven[channel]) else {
+            continue;
+        };
+        let v = track.sample(clock.day_fraction);
+        match channel {
+            TOD_ALPHA_CHANNEL => {
+                alpha *= v;
+            }
+            _ => rgb[channel] = v,
+        }
+    }
+    // research/xim Particle.kt getColor() — the day-of-week tint is applied first,
+    // then the moon-phase tint, each as a 2x modulate (out = min(1, out * 2 * c)). Both use
+    // Color.modulateInPlace (Color.kt), which scales alpha too, and NOT the rgb-only
+    // Color.modulateRgbInPlace (Color.kt) sitting next to it: the tables' alpha lane is
+    // what gates the lunar halo off outside the full-moon phases.
+    for table in [
+        g.def
+            .day_of_week_color
+            .map(|t| t[clock.day_of_week % ffxi_dat::particle_gen::DAYS_OF_WEEK]),
+        g.def
+            .moon_phase_color
+            .map(|t| t[clock.moon_phase % ffxi_dat::particle_gen::MOON_PHASES]),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        rgb = (rgb * Vec3::from_slice(&table[..3]) * CELESTIAL_MODULATE).min(Vec3::ONE);
+        alpha = (alpha * table[TOD_ALPHA_CHANNEL] * CELESTIAL_MODULATE).min(1.0);
+    }
+
+    // Enhanced build only: lift every particle's final alpha by 20% (clamped) — a deliberate
+    // non-retail brightness tuning for the hit flashes retail authors at ~50%.
+    #[cfg(feature = "enhanced-particle-alpha-20")]
+    let alpha = (alpha * ENHANCED_ALPHA_GAIN).min(1.0);
+
+    // sec3 0x0F..0x11 ProgressValueUpdater (research/xim ParticleUpdaters.kt — p.position.x = v):
+    // a bound track replaces the channel each frame; key 0 is seeded from the particle's
+    // spawn-time value, so the curve starts where the element was emitted. Keys are authored in
+    // the DAT frame, so the track runs on the DAT-frame seed and its value goes back through
+    // vel_basis like every other position source.
+    let world = track_position(g, p, progress);
+
+    let alpha_lift = if is_lamp_halo_def(&g.def) {
+        clock.lamp_halos_lift
+    } else if is_wall_wash_def(&g.def) {
+        clock.wash_alpha_lift
+    } else {
+        1.0
+    };
+    let factor_alpha = tfactor_alpha(&g.def, g.draw_path, alpha) * alpha_lift * g.alpha_scale;
+
+    ParticleDraw {
+        flipbook_frame,
+        scale: Vec2::new(sx, sy),
+        scale_z: p.scale_z,
+        tod_scale_z: tod_scale[2],
+        track_scale_z: g
+            .tracks
+            .scale_z
+            .as_ref()
+            .map(|t| t.sample_from(progress, Some(p.scale_z_seed))),
+        factor_rgb: rgb,
+        factor_alpha,
+        world,
+    }
+}
+
+// The depth-axis scale rebuild_mesh applies. Billboard sprites are flat (z unused) and keep
+// 1.0. A 3-D particle mesh keeps its DAT depth axis: a fixed-orientation one, or an axial
+// camera billboard, which stays a world-oriented solid. Its scale is the armed time-of-day
+// z track when present, else the life-progress z track, else the init z-scale. FFXiMain.dll
+// (reference-november) writes the sampled z track into the element's scale z each frame, as
+// it does for x and y. The cast-finish column `ge30` grows its height from that track.
+fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
+    if axial {
+        axial_depth_scale(g, draw)
+    } else if g.orientation.is_some()
+        || g.def.billboard == ParticleBillboard::Xz
+        || g.def.mesh_kind == ParticleMeshKind::WeightedMesh
+    {
+        draw.tod_scale_z
+            .or(draw.track_scale_z)
+            .unwrap_or(draw.scale_z)
+    } else {
+        1.0
+    }
+}
+
+#[cfg(feature = "enhanced-particle-alpha-20")]
+const ENHANCED_ALPHA_GAIN: f32 = 1.2;
+
+// Retail pins assert the raw authored alpha; under the enhancement the same build lifts it,
+// so tests compare against whichever value this feature set produces.
+#[cfg(test)]
+fn expected_factor_alpha(raw: f32) -> f32 {
+    #[cfg(feature = "enhanced-particle-alpha-20")]
+    {
+        (raw * ENHANCED_ALPHA_GAIN).min(1.0)
+    }
+    #[cfg(not(feature = "enhanced-particle-alpha-20"))]
+    {
+        raw
+    }
+}
+
+fn track_position(g: &LiveGenerator, p: &Particle, progress: f32) -> Vec3 {
+    let mut local = p.pos;
+    if let Some((path, track)) = &g.tracks.point_path {
+        let t = if g.def.point_list_updater {
+            track
+                .as_ref()
+                .map_or(progress, |curve| curve.sample(progress))
+        } else {
+            0.0
+        };
+        local += Vec3::from_array(path.sample(t)) * g.vel_basis;
+    }
+    for (axis, track) in [
+        &g.tracks.position_x,
+        &g.tracks.position_y,
+        &g.tracks.position_z,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        if let Some(t) = track {
+            let curve = g.def.position_track_curves[axis];
+            let offset = t.sample_curve(curve, progress, Some(0.0));
+            local[axis] = p.spawn_pos[axis] + g.vel_basis[axis] * offset;
+        }
+    }
+    particle_origin(g, p) + g.frame_rot * (local * g.position_fit)
+}
+
+// A Bevy-space rotation re-expressed in the DAT frame a `vel_basis` sign flip maps from.
+fn dat_frame_rotation(rotation: Quat, vel_basis: Vec3) -> Quat {
+    let flip = Mat3::from_diagonal(vel_basis);
+    Quat::from_mat3(&(flip * Mat3::from_quat(rotation) * flip))
+}
+
+// The inverse of `track_position`'s placement for a world point; an axis whose fit collapsed to
+// zero has no inverse and is left unscaled.
+fn frame_local(g: &LiveGenerator, world: Vec3) -> Vec3 {
+    let local = g.frame_rot.inverse() * (world - g.origin);
+    let unfit = |value: f32, fit: f32| if fit == 0.0 { value } else { value / fit };
+    Vec3::new(
+        unfit(local.x, g.position_fit.x),
+        unfit(local.y, g.position_fit.y),
+        unfit(local.z, g.position_fit.z),
+    )
+}
+
+fn particle_origin(g: &LiveGenerator, p: &Particle) -> Vec3 {
+    if g.def.camera_attached_base {
+        p.spawn_origin
+    } else {
+        g.origin
+    }
+}
+
+// One step is invisible on screen: 1/1024 world unit is sub-pixel at any playable camera
+// distance, and the same step on a quat component (~0.11 deg) or a UV offset (sub-texel on
+// retail sprite sheets) moves a vertex/texel by less than that.
+const MESH_KEY_SPATIAL_QUANTUM: f32 = 1.0 / 1024.0;
+// One 8-bit render-target step; a smaller colour delta cannot change the drawn pixel.
+const MESH_KEY_COLOR_QUANTUM: f32 = 1.0 / 256.0;
+
+// Quantized snapshot of every dynamic input rebuild_mesh consumes (via particle_draw, plus the
+// billboard rotation and UV scroll it reads directly). Zero live particles rebuild to the same
+// hidden primitive whatever those inputs are, hence the input-free Empty variant.
+#[derive(Clone, PartialEq, Eq, Debug)]
+enum MeshKey {
+    Empty,
+    Live {
+        rot: [i32; 4],
+        // Only an axial camera billboard reorients per particle from the eye position, so only
+        // it puts the camera translation in the key; every other generator would rebuild on
+        // every step the camera takes.
+        cam_pos: Option<[i32; 3]>,
+        // Only a lit element's colours move with the area light.
+        light: Option<[i32; 15]>,
+        particles: Vec<ParticleKey>,
+    },
+}
+
+// The camera terms rebuild_mesh orients against: the screen-billboard rotation (already folded
+// into the generator's local frame by the caller) and the eye position an axial camera billboard
+// aims at.
+#[derive(Clone, Copy)]
+struct CameraView {
+    rot: Quat,
+    pos: Vec3,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug)]
+struct ParticleKey {
+    world: [i32; 3],
+    flipbook_frame: usize,
+    scale: [i32; 2],
+    scale_z: Option<i32>,
+    // The per-particle colour inputs rather than the drawn colour: the template's per-vertex
+    // half is fixed once `flipbook_frame` is, so these are the only terms that can move it.
+    factor_rgb: [i32; 3],
+    factor_alpha: i32,
+    rotation: [i32; 3],
+    // A batched element's age: its sub-particles move with it while the element stays put.
+    cloud_age: Option<i32>,
+    // The element's own UV-translate: it scrolls per element, so it keys per element.
+    uv: [i32; 2],
+    weights: Option<[i32; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS]>,
+}
+
+fn quantized(v: f32, quantum: f32) -> i32 {
+    (v / quantum).round() as i32
+}
+
+// sec3 0x2E DrawDistanceUpdater's per-frame alpha multiplier from camera-to-particle distance;
+// 1.0 for a generator that carries no updater (research/xim ParticleUpdaters.kt
+// DrawDistanceUpdater — the multiplier lands on the element's colour alpha).
+/// The sec3 0x2E fade of one element at `world_pos`. The reference distance is the camera
+/// distance plus the linked resource's bounding radius after the element's scale
+/// (docs/port-water-draw-observations-20261129.json, observations.distance_fade).
+fn draw_distance_alpha(
+    g: &LiveGenerator,
+    draw: &ParticleDraw,
+    world_pos: Vec3,
+    cam_pos: Vec3,
+) -> f32 {
+    match (g.def.draw_distance_near, g.def.draw_distance_far) {
+        (Some(near), Some(far)) => crate::particle_sim::rumble_source::distance_falloff(
+            cam_pos.distance(world_pos) + draw_distance_radius(g, draw),
+            near,
+            far,
+        ),
+        _ => 1.0,
+    }
+}
+
+/// The bounding-radius term `draw_distance_alpha` adds to the camera distance.
+fn draw_distance_radius(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
+    let axial = is_axial_camera_billboard(g);
+    let scale = draw.scale.extend(depth_scale(g, axial, draw));
+    (g.bounds_half_extent * scale).length()
+}
+
+fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshKey {
+    if g.particles.is_empty() {
+        return MeshKey::Empty;
+    }
+    let spatial = |v: f32| quantized(v, MESH_KEY_SPATIAL_QUANTUM);
+    let color = |v: f32| quantized(v, MESH_KEY_COLOR_QUANTUM);
+    let axial = is_axial_camera_billboard(g);
+    MeshKey::Live {
+        rot: cam.rot.to_array().map(spatial),
+        cam_pos: axial.then(|| cam.pos.to_array().map(spatial)),
+        light: element_lit(&g.def).then(|| clock.element_light.key()),
+        particles: g
+            .particles
+            .iter()
+            .map(|p| {
+                let draw = particle_draw(g, p, clock);
+                // sec3 0x2E: the key quantizes the same falloff-multiplied alphas rebuild_mesh
+                // draws, so a camera move that fades an element by one colour step rebuilds.
+                let world = g.entity_world.transform_point(draw.world);
+                let m = draw_distance_alpha(g, &draw, world, cam.pos);
+                ParticleKey {
+                    world: draw.world.to_array().map(spatial),
+                    weights: weighted::weights(g, particle_progress(p), clock.day_fraction)
+                        .map(|values| values.map(spatial)),
+                    flipbook_frame: draw.flipbook_frame,
+                    scale: [spatial(draw.scale.x), spatial(draw.scale.y)],
+                    scale_z: Some(spatial(depth_scale(g, axial, &draw))),
+                    factor_rgb: draw.factor_rgb.to_array().map(color),
+                    factor_alpha: color(draw.factor_alpha * m),
+                    rotation: p.rotation.to_array().map(spatial),
+                    cloud_age: (!p.cloud.is_empty()).then(|| spatial(p.age_frames)),
+                    uv: p.uv.to_array().map(spatial),
+                }
+            })
+            .collect(),
+    }
+}
+
+fn needs_rebuild(built: &MeshKey, next: &MeshKey) -> bool {
+    built != next
+}
+
+// research/xim Particle.kt computeParticleSpaceOrientationTransform + GLDrawer.kt drawXimParticle — BillBoardType::Camera is not a screen
+// billboard: retail leaves the modelview alone and gives the particle a world orientation that
+// aims its mesh-local +X at the eye, so the mesh stays a solid with all three axes scaled. Only
+// BillBoardType::XYZ replaces the modelview basis with the view basis.
+//
+// FFXiMain.dll 30261102_0 VA 0x100457A0 applies that aim after the element's own scale and
+// rotation, for every Camera element whatever its mesh. A flat XY quad therefore faces the eye
+// only when its authored rotation turns its normal onto local X. The model 2825 death flare
+// (`fs02`, `fs01`, `ppp1`) and the file 230 sheet `bun4` are XY quads turned -pi/2 about y;
+// the Enigmatic Footprints `kr_a` is a YZ quad with no rotation. A batched sheet keeps the screen
+// basis, because its sub-particle cloud is laid out in that basis.
+fn is_axial_camera_billboard(g: &LiveGenerator) -> bool {
+    g.def.billboard == ParticleBillboard::Camera
+        && g.orientation.is_none()
+        && !is_batched_sheet(&g.def)
+}
+
+// The distance from the particle centre to the farthest vertex any frame of this generator can
+// place there, before per-particle scale. Taken as a norm rather than per-axis extents so it is
+// rotation-invariant: the screen billboard, `particle_rotation` spin, `axial_camera_rotation` and
+// the `vel_basis` sign flips all preserve it, and none of them can push a vertex outside it.
+fn template_bound_radius(template: &SpriteTemplate, sprite_frames: &[SpriteTemplate]) -> f32 {
+    std::iter::once(template)
+        .chain(sprite_frames)
+        .flat_map(|t| t.positions.iter())
+        .fold(0.0f32, |acc, p| acc.max(p.length()))
+}
+
+/// The live particle set's bounds in the frame `rebuild_mesh` writes positions in
+/// (entity-local for an actor-local generator, Bevy world space otherwise), so the caller
+/// supplies the entity transform. `None` when nothing is alive to draw.
+///
+/// This over-approximates on purpose: a partially visible generator has to stay in, and the
+/// per-particle radius folds in a scale the individual vertex may not use. The z-scale
+/// follows `rebuild_mesh` through `depth_scale`.
+fn generator_bounds(
+    g: &LiveGenerator,
+    clock: &CelestialClock,
+) -> Option<bevy::camera::primitives::Aabb> {
+    if g.particles.is_empty() {
+        return None;
+    }
+    let axial = is_axial_camera_billboard(g);
+    let mut lo = Vec3::splat(f32::INFINITY);
+    let mut hi = Vec3::splat(f32::NEG_INFINITY);
+    let model_fit = g.model_fit.abs().max_element();
+    for p in &g.particles {
+        let draw = particle_draw(g, p, clock);
+        let sz = depth_scale(g, axial, &draw);
+        let accel = g.def.accel.map_or(Vec3::ZERO, Vec3::from_array);
+        let cloud_reach = p
+            .cloud
+            .iter()
+            .fold(0.0f32, |acc, s| acc.max(s.at(p.age_frames, accel).length()));
+        let r =
+            g.bound_radius * draw.scale.x.abs().max(draw.scale.y.abs()).max(sz.abs()) * model_fit
+                + cloud_reach;
+        lo = lo.min(draw.world - r);
+        hi = hi.max(draw.world + r);
+    }
+    Some(bevy::camera::primitives::Aabb::from_min_max(lo, hi))
+}
+
+// research/xim Particle.kt `applyMovementOrientation`, with the direction supplied by
+// Particle.kt computeParticleSpaceOrientationTransform (`camera position - particle position`). `vel_basis` is an involution, so the
+// same fold carries the Bevy-space direction into the DAT frame the template lives in.
+/// The linear map from a DAT-frame element vector (after its own scale and rotation) to the
+/// mesh frame for `BillBoardType` Xz (billboard flag 0x4000).
+///
+/// The pinned reference draws such an element with the view rotation whose world-X row is
+/// replaced by the view X axis and whose world-Z row by the view Z axis, keeping only the view
+/// image of world Y. In world terms local X spans camera right, local Y stays the world DAT Y
+/// axis (down), and local Z runs along the camera's forward axis. The basis is sheared rather
+/// than orthonormal while the camera is pitched. The weapon-skill ready streaks (`ge10`, sheet
+/// `eis1`, turned -pi/2 about z) stand upright through this and keep their width facing the
+/// screen.
+///
+/// `cam_rot` is the camera rotation in the generator's frame, which already cancels an
+/// actor-local parent's rotation. `vel_basis` maps the DAT Y axis into that frame.
+fn xz_billboard_basis(cam_rot: Quat, vel_basis: Vec3) -> Mat3 {
+    Mat3::from_cols(
+        cam_rot * Vec3::X,
+        Vec3::Y * vel_basis,
+        cam_rot * Vec3::NEG_Z,
+    )
+}
+
+fn axial_camera_rotation(particle_world: Vec3, cam_pos: Vec3, vel_basis: Vec3) -> Quat {
+    const AXIS_ALIGNED_Y: f32 = 0.999;
+    let m = (cam_pos - particle_world) * vel_basis;
+    let Some(m) = m.try_normalize() else {
+        return Quat::IDENTITY;
+    };
+    if m.y.abs() >= AXIS_ALIGNED_Y {
+        return Quat::from_rotation_z(m.y.signum() * std::f32::consts::FRAC_PI_2);
+    }
+    let left = Vec3::Y.cross(m).normalize();
+    let up = m.cross(left).normalize();
+    let angle = -up.dot(Vec3::Y).clamp(-1.0, 1.0).acos() * m.y.signum();
+    Quat::from_axis_angle(left, angle) * Quat::from_rotation_y(-m.z.atan2(m.x))
+}
+
+// research/xim Particle.kt applyMovementOrientation — the Movement billboard's world basis from its
+// velocity (identity while the element stands still). The rotateY post-multiply lands leftmost in
+// column convention because GLDrawer uploads xim's row-major matrices untransposed. `vel_basis` is an
+// involution, so a Bevy-space velocity folds into the DAT frame the template lives in.
+fn movement_orientation(movement: Vec3) -> Quat {
+    const AXIS_ALIGNED_Y: f32 = 0.999;
+    if movement.length_squared() == 0.0 {
+        return Quat::IDENTITY;
+    }
+    let m = movement.normalize();
+    if m.y.abs() >= AXIS_ALIGNED_Y {
+        return Quat::from_rotation_z(m.y.signum() * std::f32::consts::FRAC_PI_2);
+    }
+    let left = Vec3::Y.cross(m).normalize();
+    let up = m.cross(left).normalize();
+    let angle = -up.dot(Vec3::Y).clamp(-1.0, 1.0).acos() * m.y.signum();
+    Quat::from_rotation_y(-m.z.atan2(m.x)) * Quat::from_axis_angle(left, angle)
+}
+
+/// The z-axis scale of an axial camera billboard: the armed time-of-day track, else the
+/// life-progress track, else the init z-scale carried through the x-axis growth.
+fn axial_depth_scale(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
+    let [init_x, _, init_z] = g.def.init_scale;
+    draw.tod_scale_z.or(draw.track_scale_z).unwrap_or_else(|| {
+        if init_x > 0.0 {
+            draw.scale.x * init_z / init_x
+        } else {
+            init_z
+        }
+    })
+}
+
+fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh: &mut Mesh) {
+    let verts_per = g.template.positions.len();
+    let n = g.particles.len();
+    let mut positions = Vec::with_capacity(n * verts_per);
+    let mut uvs = Vec::with_capacity(n * verts_per);
+    let mut colors = Vec::with_capacity(n * verts_per);
+    let mut factors = Vec::with_capacity(n * verts_per);
+    let mut indices = Vec::with_capacity(n * g.template.indices.len());
+    // The specular layer reads the vertex normal in the element's mesh frame.
+    let mut normals = is_specular_element(&g.def).then(|| Vec::with_capacity(n * verts_per));
+    let axial = is_axial_camera_billboard(g);
+    // A local-frame generator aims at the eye seen from that frame.
+    let eye = if g.actor_local {
+        g.entity_world.affine().inverse().transform_point3(cam.pos)
+    } else {
+        cam.pos
+    };
+    let xz_basis = (g.def.billboard == ParticleBillboard::Xz)
+        .then(|| xz_billboard_basis(cam.rot, g.vel_basis));
+
+    for p in &g.particles {
+        let mut draw = particle_draw(g, p, clock);
+        // sec3 0x2E DrawDistanceUpdater: fade the element's alpha by camera distance and cull
+        // it at zero (research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp
+        // CYyGenerator::ElemIdle case 0x2E; research/xim ParticleUpdaters.kt
+        // DrawDistanceUpdater — drawDistanceCulled skips the element in the draw list).
+        let world = g.entity_world.transform_point(draw.world);
+        let m = draw_distance_alpha(g, &draw, world, cam.pos);
+        if m == 0.0 {
+            continue;
+        }
+        draw.factor_alpha *= m;
+        let weights = weighted::weights(g, particle_progress(p), clock.day_fraction);
+        let tpl = flipbook_template(g, draw.flipbook_frame);
+
+        // research/xim Particle.kt applyMovementOrientation — a Movement billboard keeps its world
+        // orientation (identity while the element stands still) and carries the full per-particle
+        // Euler; hi14's g140 authors a ±π x-variance, so its burst fans out into retail's crit flash.
+        let movement_bb = matches!(
+            g.def.billboard,
+            ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
+        );
+        let rot = if axial {
+            axial_camera_rotation(draw.world, eye, g.vel_basis)
+                * particle_rotation(p, g.def.moon_phase_sprite)
+        } else if g.orientation.is_some() {
+            particle_rotation(p, g.def.moon_phase_sprite)
+        } else if movement_bb {
+            let mut velocity = g.frame_rot * p.vel;
+            if g.def.point_list_updater && g.tracks.point_path.is_some() {
+                let previous = ((p.age_frames - 1.0) / p.life_frames).max(0.0);
+                velocity += draw.world - track_position(g, p, previous);
+            }
+            let mut vel_dat = velocity * g.vel_basis;
+            if g.def.billboard == ParticleBillboard::MovementHorizontal {
+                vel_dat.y = 0.0;
+            }
+            movement_orientation(vel_dat) * particle_rotation(p, g.def.moon_phase_sprite)
+        } else {
+            // A screen billboard re-faces the camera every frame and keeps the element's full Euler in
+            // the view basis (research/xim GLDrawer.kt drawXimParticle XYZ branch). hit1's g010 authors
+            // a ±π z-variance, so its burst fans out into retail's starburst; without it every particle
+            // of a burst lies along the same line.
+            cam.rot * particle_rotation(p, g.def.moon_phase_sprite)
+        };
+        let sz = depth_scale(g, axial, &draw);
+        // Fixed-orientation zone sheets carry raw FFXI-frame geometry; apply the
+        // generator's FFXI->Bevy basis (the same flip on origin/velocity, matching
+        // dat_mzb.rs to_bevy) so a falling water sheet hangs down into the basin
+        // instead of standing up above the emitter. Actor-local generators integrate in the
+        // actor frame, whose parent transform already carries the dat_mzb.rs to_bevy basis.
+        let world_basis = (g.orientation.is_some() || axial || movement_bb) && !g.actor_local;
+        // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
+        // Element placement and billboard: only a non-billboard element takes the frame's
+        // rotation; a screen billboard reads the frame through its world point alone.
+        // An actor-local generator's frame rotation is identity unless `place_actor_auto_run`
+        // set it in the root's frame, so it applies on both paths.
+        let turned_by_frame = g.orientation.is_some();
+        // A screen billboard's template is DAT-frame geometry too (Y down: the campfire flame
+        // `hi12` rises toward negative y). An actor-local generator inherits the FFXI->Bevy basis
+        // from its parent transform; a world-space one folds it into the template before the
+        // view rotation, or the flame hangs below its wick (the same flip dat_mzb.rs to_bevy
+        // applies to zone origins).
+        let screen_basis = g.orientation.is_none() && !axial && !movement_bb && !g.actor_local;
+        let xz_rot =
+            xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p, g.def.moon_phase_sprite)));
+        let orient = |v: Vec3| {
+            if let Some(m) = xz_rot {
+                return m * v;
+            }
+            let v = if screen_basis { v * g.vel_basis } else { v };
+            let v = rot * v;
+            let v = if world_basis { v * g.vel_basis } else { v };
+            if turned_by_frame {
+                g.frame_rot * v
+            } else {
+                v
+            }
+        };
+        // A batched element draws one quad per sub-particle, all sharing its frame and colour.
+        let cloud_centres;
+        let centres: &[Vec3] = if p.cloud.is_empty() {
+            std::slice::from_ref(&draw.world)
+        } else {
+            cloud_centres = sub_particle_centres(g, p, cam.rot, draw.world);
+            &cloud_centres
+        };
+        for &centre in centres {
+            let base = positions.len() as u32;
+            for (i, ((tp, uv), vertex)) in tpl
+                .positions
+                .iter()
+                .zip(&tpl.uvs)
+                .zip(&tpl.colors)
+                .enumerate()
+            {
+                let (tp, normal) = match weights.as_ref() {
+                    Some(weights) => {
+                        let (pos, normal) = weighted::vertex(&g.sprite_frames, weights, i);
+                        (pos, Some(normal))
+                    }
+                    None => (*tp, tpl.normals.get(i).copied()),
+                };
+                let local =
+                    Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz) * g.model_fit;
+                let oriented = orient(local);
+                positions.push((centre + oriented).to_array());
+                uvs.push([uv[0] + p.uv.x, uv[1] + p.uv.y]);
+                if let Some(normals) = normals.as_mut() {
+                    normals.push(normal.map_or(Vec3::ZERO, &orient).to_array());
+                }
+                let color = match normal.filter(|_| element_lit(&g.def)) {
+                    Some(n) => {
+                        let scale = Vec3::new(draw.scale.x, draw.scale.y, sz) * g.model_fit;
+                        let mesh_n = lit_element_normal(n, scale);
+                        let world_n = g.entity_world.affine().transform_vector3(orient(mesh_n));
+                        clock.element_light.shade(*vertex, world_n)
+                    }
+                    None => *vertex,
+                };
+                colors.push(color.to_array());
+                factors.push(draw.factor_rgb.extend(draw.factor_alpha).to_array());
+            }
+            indices.extend(tpl.indices.iter().map(|&idx| base + idx));
+        }
+    }
+
+    if positions.is_empty() {
+        push_hidden_primitive(
+            &mut positions,
+            &mut uvs,
+            &mut colors,
+            &mut factors,
+            &mut indices,
+        );
+    }
+    if let Some(mut normals) = normals {
+        normals.resize(positions.len(), [0.0; 3]);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
+    }
+
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, factors);
+    mesh.insert_indices(Indices::U32(indices));
+}
+
+/// Whether the element's vertex colour takes the area lights. The specular class draws unlit.
+fn element_lit(def: &ParticleGeneratorDef) -> bool {
+    def.lit && !is_specular_element(def)
+}
+
+/// The mesh normal a lit element hands to the lights. The reference transforms it by the
+/// world-view inverse transpose and sets NORMALIZENORMALS only for the specular class
+/// (docs/particle-weighted-mesh-colour-gain-observations-20261219.json). The element scale
+/// therefore divides the normal per axis: a small scale lengthens it, and N.L saturates.
+/// A zero scale axis contributes nothing, so a flat element never yields a NaN normal.
+fn lit_element_normal(normal: Vec3, scale: Vec3) -> Vec3 {
+    let axis = |n: f32, s: f32| {
+        if s.abs() > f32::EPSILON {
+            n / s
+        } else {
+            0.0
+        }
+    };
+    Vec3::new(
+        axis(normal.x, scale.x),
+        axis(normal.y, scale.y),
+        axis(normal.z, scale.z),
+    )
+}
+
+const HIDDEN_PRIMITIVE_VERTS: usize = 3;
+
+// A generator with zero live particles (on spawn, and in the gaps between emit
+// windows) would otherwise rebuild an empty mesh. Bevy's MeshAllocator skips the
+// slab allocation for a zero-length vertex buffer but still runs the upload copy,
+// logging "Use-after-free: attempted to copy element data for an unallocated key"
+// (bevy_render slab_allocator.rs) every such frame. Keep the buffer non-empty with
+// one zero-area, fully-transparent triangle so it uploads cleanly and draws nothing.
+fn push_hidden_primitive(
+    positions: &mut Vec<[f32; 3]>,
+    uvs: &mut Vec<[f32; 2]>,
+    colors: &mut Vec<[f32; 4]>,
+    factors: &mut Vec<[f32; 4]>,
+    indices: &mut Vec<u32>,
+) {
+    let base = positions.len() as u32;
+    for _ in 0..HIDDEN_PRIMITIVE_VERTS {
+        positions.push([0.0, 0.0, 0.0]);
+        uvs.push([0.0, 0.0]);
+        colors.push([0.0, 0.0, 0.0, 0.0]);
+        factors.push([0.0, 0.0, 0.0, 0.0]);
+    }
+    indices.extend([base, base + 1, base + 2]);
+}
+
+// The D3m vertex buffer (FVF 0x152) holds a normal per vertex, so an element whose render
+// state enables lighting shades it like an MMB
+// (docs/particle-mesh-stage-tables-observations-20261129.json, d3m_path vertex_diffuse).
+fn sprite_template(d3m: &ffxi_dat::d3m::D3m) -> Option<SpriteTemplate> {
+    if d3m.vertices.is_empty() {
+        return None;
+    }
+    let positions = d3m
+        .vertices
+        .iter()
+        .map(|v| Vec3::from_array(v.pos))
+        .collect();
+    let uvs = d3m.vertices.iter().map(|v| v.uv).collect();
+    let indices = (0..d3m.vertices.len() as u32).collect();
+    let colors = d3m
+        .vertices
+        .iter()
+        .map(|v| Vec4::from_array(v.color))
+        .collect();
+    Some(SpriteTemplate {
+        positions,
+        uvs,
+        indices,
+        colors,
+        normals: d3m
+            .vertices
+            .iter()
+            .map(|v| Vec3::from_array(v.normal))
+            .collect(),
+    })
+}
+
+// None when the referenced mesh isn't present, which leaves zone callers to fall back to an
+// MMB mesh.
+// Zone sprays link a D3M billboard, an MMB mesh, or a SpriteSheet by DatId (e.g. Bastok "abuk",
+// Port Windurst "rivsea"); the MMB/SpriteSheet texture resolves by internal name.
+fn resolve_zone_mesh(
+    assets: &ActionAssets,
+    directory: [u8; 4],
+    def: &ParticleGeneratorDef,
+    images: &mut Assets<Image>,
+    undither: bool,
+) -> Option<(
+    SpriteTemplate,
+    Vec<SpriteTemplate>,
+    Option<Handle<Image>>,
+    D3mDrawPath,
+)> {
+    // The name-keyed lookup: there is no directory scope, so the lookup falls through to the
+    // flat tier. Zone and weather generators reach it only for the link kinds that
+    // `kuluu_render_gfx::mesh_link` does not cover; celestial generators always use it.
+    // The caller retries against the global tier itself.
+    if let Some((template, frames, tex)) =
+        resolve_mesh(assets, None, directory, def, images, undither)
+    {
+        // A textureless D3m submesh (the Bastok tunnel `ligh` lamp fixtures) takes the
+        // ZeroOneTSS one-stage table; on the textured chain it would sample a null texture.
+        let path = d3m_draw_path(&tex);
+        return Some((template, frames, tex, path));
+    }
+    let (template, tex, path) = mmb_mesh(assets, def, images, undither)?;
+    Some((template, Vec::new(), tex, path))
+}
+
+/// The MMB named by `def.mesh_id` in `assets`, with the texture of the same tier that the
+/// MMB names, drawn through the MMB stage tables.
+fn mmb_mesh(
+    assets: &ActionAssets,
+    def: &ParticleGeneratorDef,
+    images: &mut Assets<Image>,
+    undither: bool,
+) -> Option<(SpriteTemplate, Option<Handle<Image>>, D3mDrawPath)> {
+    let mmb = assets.mmbs.get(&def.mesh_id)?;
+    let template = mmb_sprite_template(mmb)?;
+    let tex = assets
+        .images_by_name
+        .get(&mmb.texture_name)
+        .map(|t| images.add(to_image(t, undither)));
+    let path = if tex.is_some() {
+        D3mDrawPath::Mmb
+    } else {
+        D3mDrawPath::MmbUntextured
+    };
+    Some((template, tex, path))
+}
+
+/// The drawable mesh of a generator a routine stage starts, and the stage table it draws
+/// with. A D3m or sprite sheet resolves first, through [`resolve_mesh`]. A static-mesh link
+/// that names no D3m then falls back to an MMB of the same name, the routine tier before the
+/// global one. A street lamp's glass glow `RR09` links the MMB `rnp2` this way
+/// (docs/door-type-lamp-light-routines-static-research-20261205.md, zone DAT layout).
+fn resolve_routine_mesh(
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    local_dir: [u8; 4],
+    def: &ParticleGeneratorDef,
+    images: &mut Assets<Image>,
+) -> Option<(
+    SpriteTemplate,
+    Vec<SpriteTemplate>,
+    Option<Handle<Image>>,
+    D3mDrawPath,
+)> {
+    if let Some((template, frames, tex)) =
+        resolve_mesh(assets, global, local_dir, def, images, false)
+    {
+        let path = d3m_draw_path(&tex);
+        return Some((template, frames, tex, path));
+    }
+    if def.mesh_kind != ParticleMeshKind::StaticMesh {
+        return None;
+    }
+    let (template, tex, path) = [Some(assets), global]
+        .into_iter()
+        .flatten()
+        .find_map(|tier| mmb_mesh(tier, def, images, false))?;
+    Some((template, Vec::new(), tex, path))
+}
+
+/// What [`resolve_routine_mesh`] gives a routine generator, for tests outside this module:
+/// the draw path, whether a texture was bound, and the template's vertex count.
+#[cfg(any(test, feature = "test-support"))]
+pub fn routine_mesh_summary(
+    assets: &ActionAssets,
+    local_dir: [u8; 4],
+    def: &ParticleGeneratorDef,
+) -> Option<(D3mDrawPath, bool, usize)> {
+    let mut images = Assets::<Image>::default();
+    let (template, _, tex, path) = resolve_routine_mesh(assets, None, local_dir, def, &mut images)?;
+    Some((path, tex.is_some(), template.positions.len()))
+}
+
+// The drawable form of a mesh the DAT-tree lookup bound. A D3m and a sprite sheet take the D3m
+// tables; an MMB, which only the step 5 fallback binds, takes the MMB tables.
+fn linked_zone_mesh(
+    link: &ZoneMeshLink,
+    images: &mut Assets<Image>,
+    undither: bool,
+) -> Option<(
+    SpriteTemplate,
+    Vec<SpriteTemplate>,
+    Option<Handle<Image>>,
+    D3mDrawPath,
+)> {
+    let (template, frames) = match &link.mesh {
+        LinkedMesh::D3m(d3m) => (sprite_template(d3m)?, Vec::new()),
+        LinkedMesh::SpriteSheet(sheet) => {
+            let frames = sprite_sheet_templates(sheet);
+            (frames.first().cloned()?, frames)
+        }
+        LinkedMesh::WeightedMesh(mesh) => {
+            let frames = weighted::templates(mesh);
+            (frames.first().cloned()?, frames)
+        }
+        LinkedMesh::Mmb(mmb) => (mmb_sprite_template(mmb)?, Vec::new()),
+    };
+    let tex = link
+        .texture
+        .as_ref()
+        .map(|t| images.add(to_image(t, undither)));
+    let path = match (&link.mesh, tex.is_some()) {
+        (LinkedMesh::Mmb(_), true) => D3mDrawPath::Mmb,
+        (LinkedMesh::Mmb(_), false) => D3mDrawPath::MmbUntextured,
+        _ => d3m_draw_path(&tex),
+    };
+    Some((template, frames, tex, path))
+}
+
+struct UnresolvedTrack;
+
+// An envelope the def names but no tier holds is a resolution failure, not an authoring choice:
+// the effect is dropped with an error instead of running on a curve no DAT supplies. A def that
+// names no track keeps its constant strength (Ok(None)).
+fn authored_envelope(
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    track: Option<[u8; 4]>,
+    generator: [u8; 4],
+    dir: [u8; 4],
+    curve: ffxi_dat::particle_gen::KeyFrameCurve,
+) -> Result<Option<KeyFrameTrack>, UnresolvedTrack> {
+    authored_track(assets, global, track, generator, dir).map(|t| {
+        t.as_ref().map(|track| {
+            let mut track = rescale_track(track);
+            track.curve = curve;
+            track
+        })
+    })
+}
+
+// The named track as authored, without the PS2 rescale. The sec3 0x5F element samples it raw.
+fn authored_track(
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    track: Option<[u8; 4]>,
+    generator: [u8; 4],
+    dir: [u8; 4],
+) -> Result<Option<KeyFrameTrack>, UnresolvedTrack> {
+    let Some(id) = track else {
+        return Ok(None);
+    };
+    match keyframe(assets, global, dir, Some(id)) {
+        Some(t) => Ok(Some(t)),
+        None => {
+            error!(
+                "generator '{}' [{}] names envelope track '{}' but no tier holds it — effect dropped",
+                String::from_utf8_lossy(&generator),
+                String::from_utf8_lossy(&dir),
+                String::from_utf8_lossy(&id),
+            );
+            Err(UnresolvedTrack)
+        }
+    }
+}
+
+fn keyframe(
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    def_dir: [u8; 4],
+    id: Option<[u8; 4]>,
+) -> Option<KeyFrameTrack> {
+    let id = id?;
+    assets
+        .keyframe(def_dir, &id)
+        .or_else(|| global.and_then(|g| g.keyframe(def_dir, &id)))
+        .cloned()
+}
+
+fn to_image(t: &ffxi_dat::texture::DecodedTexture, undither: bool) -> Image {
+    if undither {
+        decoded_sky_texture_to_image(t)
+    } else {
+        decoded_texture_to_image(t)
+    }
+}
+
+// `local_dir` is the directory the generator DEF was authored in (research/xim
+// ParticleInitializers.kt apply `particle.creator.localDir`), not the routine's: mesh ids repeat
+// across effect directories, so the flat maps alone bind whichever copy the walk saw last.
+fn resolve_mesh(
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    local_dir: [u8; 4],
+    def: &ParticleGeneratorDef,
+    images: &mut Assets<Image>,
+    undither: bool,
+) -> Option<(SpriteTemplate, Vec<SpriteTemplate>, Option<Handle<Image>>)> {
+    // research/xim ParticleLinkedDataProviders.kt resolveStaticMeshLink — the effect directory
+    // first, wider scopes after. Retail's tree is one merged virtual filesystem, so a mesh or
+    // texture absent from this tier resolves against the global effect dir: i900 in 120.DAT
+    // binds asi1, which exists only under syst/effe of 0.DAT.
+    let tiers = [Some(assets), global];
+    if def.mesh_kind == ParticleMeshKind::WeightedMesh {
+        if let Some(mesh) = tiers
+            .into_iter()
+            .flatten()
+            .find_map(|a| a.weighted_meshes.get(&(local_dir, def.mesh_id)))
+        {
+            let frames = weighted::templates(mesh);
+            let texture = tiers.into_iter().flatten().find_map(|a| {
+                a.images_by_qualified_name
+                    .get(&mesh.texture)
+                    .or_else(|| a.images_by_name.get(&mesh.texture.1))
+            });
+            return Some((
+                frames.first()?.clone(),
+                frames,
+                texture.map(|tex| images.add(to_image(tex, undither))),
+            ));
+        }
+    }
+    match def.mesh_kind {
+        // A distortion-model ring carries its ring geometry for the screen-space ring pass.
+        ParticleMeshKind::RingMesh if def.distortion_model && def.ring.is_some() => Some((
+            ring::ring_template(def.ring.as_ref().expect("guarded above")),
+            Vec::new(),
+            None,
+        )),
+        // Any other ring and a null element draw no plain mesh. They start, emit on their own
+        // clock and expire like any generator, so they carry an empty template.
+        ParticleMeshKind::RingMesh | ParticleMeshKind::Null => Some((
+            SpriteTemplate {
+                positions: Vec::new(),
+                uvs: Vec::new(),
+                indices: Vec::new(),
+                colors: Vec::new(),
+                normals: Vec::new(),
+            },
+            Vec::new(),
+            None,
+        )),
+        ParticleMeshKind::StaticMesh | ParticleMeshKind::WeightedMesh => {
+            let d3m = tiers
+                .into_iter()
+                .flatten()
+                .find_map(|a| a.d3m(local_dir, &def.mesh_id))?;
+            let template = sprite_template(d3m)?;
+            let (namespace, local) = d3m.texture_name_tokens();
+            // research/xim DatResource.kt getTextureResourceByNameAs — qualified (namespace, local) match, then
+            // local-only. The truncated DatId stays as a last tier: a few meshes name a
+            // texture whose local token outruns the Img chunk id (`kumori` vs `kumo`) and
+            // resolve only that way.
+            let tex = tiers
+                .into_iter()
+                .flatten()
+                .find_map(|a| {
+                    let by_name = (!local.is_empty()).then(|| {
+                        a.images_by_qualified_name
+                            .get(&(namespace.clone(), local.clone()))
+                            .or_else(|| a.images_by_name.get(&local))
+                    });
+                    by_name
+                        .flatten()
+                        .or_else(|| a.images.get(&d3m.texture_dat_id()))
+                })
+                .map(|t| images.add(to_image(t, undither)));
+            Some((template, Vec::new(), tex))
+        }
+        ParticleMeshKind::SpriteSheet => {
+            let ss = tiers
+                .into_iter()
+                .flatten()
+                .find_map(|a| a.sprite_sheet(local_dir, &def.mesh_id))?;
+            let frames = sprite_sheet_templates(ss);
+            let first = frames.first().cloned()?;
+            // research/xim DatResource.kt getTextureResourceByNameAs — try the qualified (namespace, local) pair
+            // first, then fall back to a local-name-only match.
+            let tex = tiers
+                .into_iter()
+                .flatten()
+                .find_map(|a| {
+                    a.images_by_qualified_name
+                        .get(&(ss.category.clone(), ss.id.clone()))
+                        .or_else(|| a.images_by_name.get(&ss.id))
+                })
+                .map(|t| images.add(to_image(t, undither)));
+            Some((first, frames, tex))
+        }
+    }
+}
+
+fn sprite_sheet_templates(ss: &ParticleSpriteSheet) -> Vec<SpriteTemplate> {
+    ss.frames
+        .iter()
+        .filter_map(|f| {
+            if f.positions.is_empty() {
+                return None;
+            }
+            Some(SpriteTemplate {
+                positions: f.positions.iter().map(|p| Vec3::from_array(*p)).collect(),
+                uvs: f.uvs.clone(),
+                indices: (0..f.positions.len() as u32).collect(),
+                colors: f
+                    .colors
+                    .iter()
+                    .map(|c| {
+                        Vec4::new(c[0] as f32, c[1] as f32, c[2] as f32, c[3] as f32)
+                            / f32::from(u8::MAX)
+                    })
+                    .collect(),
+                normals: Vec::new(),
+            })
+        })
+        .collect()
+}
+
+// research/xim ParticleUpdaters.kt SpriteSheetFrameUpdater — the spriteSheetIndex advances the flipbook across
+// the particle's lifetime. StaticMesh particles carry no frames and use the single template.
+fn flipbook_index(g: &LiveGenerator, progress: f32) -> usize {
+    let n = g.sprite_frames.len();
+    if n == 0 {
+        return 0;
+    }
+    ((progress * n as f32) as usize).min(n - 1)
+}
+
+fn flipbook_template(g: &LiveGenerator, idx: usize) -> &SpriteTemplate {
+    g.sprite_frames.get(idx).unwrap_or(&g.template)
+}
+
+fn mmb_sprite_template(mmb: &MmbSpriteMesh) -> Option<SpriteTemplate> {
+    if mmb.positions.is_empty() || mmb.indices.is_empty() {
+        return None;
+    }
+    Some(SpriteTemplate {
+        positions: mmb.positions.iter().map(|p| Vec3::from_array(*p)).collect(),
+        uvs: mmb.uvs.clone(),
+        indices: mmb.indices.clone(),
+        colors: mmb.colors.iter().map(|c| Vec4::from_array(*c)).collect(),
+        normals: mmb.normals.iter().map(|n| Vec3::from_array(*n)).collect(),
+    })
+}
+
+fn empty_mesh() -> Mesh {
+    let mut mesh = Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::default(),
+    );
+    let (mut positions, mut uvs, mut colors, mut factors, mut indices) =
+        (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    push_hidden_primitive(
+        &mut positions,
+        &mut uvs,
+        &mut colors,
+        &mut factors,
+        &mut indices,
+    );
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, factors);
+    mesh.insert_indices(Indices::U32(indices));
+    mesh
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    // Tests use Duration directly; non-test code does not import it at the file root.
+    use std::time::Duration;
+
+    mod census;
+    mod cleanup_capture;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod distortion_ring;
+    mod generator_hand_off;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod immediate_bindings;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod keyframe_scope;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod ordinary_emission;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod position_track;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod routine_auto_run;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod specular_element;
+    mod wall_wash_capture;
+    use ffxi_dat::particle_gen::{ParticleGeneratorDef, RandomVelocity};
+
+    #[test]
+    fn element_light_keeps_an_overbright_sun_and_saturates_the_lit_colour() {
+        let zone = kuluu_render_gfx::weather::ZoneDirectionalLighting {
+            valid: true,
+            sun_dir: Vec3::Y,
+            sun_color: Vec3::new(1.0, 0.625, 0.25),
+            sun_k: 1.2,
+            ambient_landscape: Vec3::splat(0.1),
+            ..Default::default()
+        };
+        let light = ElementLight::from_zone(&zone);
+        assert!(light.lights[0].1.distance(Vec3::new(1.2, 0.75, 0.3)) < 1e-6);
+
+        let lit = light.shade(Vec4::new(0.5, 0.5, 0.5, 0.25), Vec3::Y);
+        assert!(lit.distance(Vec4::new(0.65, 0.425, 0.2, 0.25)) < 1e-6);
+        let full = light.shade(Vec4::ONE, Vec3::Y);
+        assert_eq!(full.x, 1.0);
+    }
+
+    // The reference sets the same D3DRS_AMBIENT for element and terrain draws
+    // (docs/weather-record-ambient-drawlog-observations-20261216.json).
+    #[test]
+    fn element_ambient_is_the_terrain_landscape_ambient() {
+        let zone = kuluu_render_gfx::weather::ZoneDirectionalLighting {
+            valid: true,
+            ambient_landscape: Vec3::new(0.2, 0.45, 0.5),
+            ..Default::default()
+        };
+        let light = ElementLight::from_zone(&zone);
+        assert!(light.ambient.abs_diff_eq(zone.ambient_landscape, 1e-6));
+        let unlit_face = light.shade(Vec4::ONE, Vec3::NEG_Y);
+        assert!(unlit_face.abs_diff_eq(Vec4::new(0.2, 0.45, 0.5, 1.0), 1e-6));
+    }
+
+    fn def(life: f32, fpe: f32, ppe: u32) -> ParticleGeneratorDef {
+        ParticleGeneratorDef {
+            frames_per_emission: fpe,
+            particles_per_emission: ppe,
+            emission_variance: 0.0,
+            source_clock: Default::default(),
+            rate_track: None,
+            life_variance_frames: 0,
+            resource_scope: Default::default(),
+            mesh_id: *b"gr  ",
+            mesh_kind: ffxi_dat::particle_gen::ParticleMeshKind::StaticMesh,
+            base_position: [0.0, 0.5, 0.0],
+            max_life_frames: life,
+            camera_billboard: true,
+            billboard: ParticleBillboard::Xyz,
+            camera_relative: false,
+            follow_camera: false,
+            camera_attached_base: false,
+            position_variance: None,
+            spherical_full: None,
+            continuous: false,
+            auto_run: false,
+            batched: false,
+            attach_type: ffxi_dat::particle_gen::AttachType::SourceActor,
+            tod_color_tracks: [None; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
+            tod_color_driven: [false; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
+            tod_color_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear;
+                ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
+            tod_scale_tracks: [None; ffxi_dat::particle_gen::TOD_SCALE_AXES],
+            tod_scale_driven: [false; ffxi_dat::particle_gen::TOD_SCALE_AXES],
+            tod_scale_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear;
+                ffxi_dat::particle_gen::TOD_SCALE_AXES],
+            moon_phase_sprite: false,
+            attach_mode: ffxi_dat::particle_gen::attach_mode::SOURCE,
+            attach_eid: 0,
+            attach_target_reference: 0,
+            attach_position_fit: 0,
+            attach_model_fit: 0,
+            position_fit_factor: 1.0,
+            model_fit_factor: 1.0,
+            init_scale: [0.1, 0.1, 1.0],
+            single_scale_variance: None,
+            scale_variance: None,
+            init_color: [0.2, 0.2, 0.6, 0.5],
+            color_variance: None,
+            brightness_variance: None,
+            color_transform: None,
+            color_transform_variance: None,
+            color_transform_applier: false,
+            color_transform_modifier: None,
+            init_velocity: [0.0, 0.01, 0.0],
+            velocity_variance: None,
+            relative_velocity: None,
+            relative_velocity_variance: None,
+            reverse_displacement: None,
+            rotation_variance: None,
+            init_rotation: [0.0; 3],
+            incremental_rotation: None,
+            blend: ffxi_dat::particle_gen::ParticleBlend::Additive,
+            blend_byte: 0x48,
+            ignore_texture_alpha: false,
+            fog_enabled: true,
+            lit: false,
+            draw_priority: Default::default(),
+            sort_offset: 0.0,
+            projection_bias: None,
+            depth_write: false,
+            rotation_tracks: [None; 3],
+            rotation_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
+            scale_x_track: None,
+            scale_y_track: None,
+            scale_z_track: None,
+            scale_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
+            alpha_track: None,
+            alpha_track_curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            color_r_track: None,
+            color_g_track: None,
+            color_b_track: None,
+            color_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
+            day_of_week_color: None,
+            moon_phase_color: None,
+            uv_scroll: [0.0, 0.0],
+            uv_tracks: [None; 2],
+            uv_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 2],
+            accel: None,
+            rotation_accel: None,
+            scale_accel: None,
+            emit_cull: None,
+            association: None,
+            emission_rate_track: None,
+            foot_mark: false,
+            oscillation: false,
+            parent_position_copy: false,
+            parent_velocity: None,
+            child_generator: None,
+            immediate_generator: None,
+            oscillation_accel_z: None,
+            oscillation_accel_x: None,
+            oscillation_accel_y: None,
+            oscillation_applier_x: None,
+            oscillation_applier_z: None,
+            oscillation_applier_y: None,
+            rotation_velocity: None,
+            rotation_velocity_variance: None,
+            rotation_updater: false,
+            position_updater: true,
+            scale_velocity: None,
+            scale_updater: false,
+            scale_velocity_variance: None,
+            relife_on_expiry: false,
+            specular_element: false,
+            specular: None,
+            distortion_model: false,
+            zone_projected: false,
+            specular_rot_y_track: None,
+            rumble_track: None,
+            rumble_scale: None,
+            rumble_falloff: None,
+            draw_distance_near: None,
+            draw_distance_far: None,
+            position_x_track: None,
+            position_y_track: None,
+            position_z_track: None,
+            position_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
+            weight_flags: [0; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
+            weight_updaters: [false; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
+            weighted_mesh_weight_tracks: [None; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
+            tod_volume_track: None,
+            haze_offset: None,
+            ring: None,
+            environment_lit: false,
+            parent_rotate: false,
+            parent_color: false,
+            parent_scale: false,
+            velocity_dampener_track: None,
+            velocity_dampener_curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            dampening_factor_applier: false,
+            velocity_dampener: None,
+            velocity_rotator: None,
+            velocity_rotation_updater: false,
+            weather_weighted: false,
+            random_velocity: None,
+            fixed_point_position_variance: None,
+            fixed_point_position_variance_2: None,
+            child_generator_2: None,
+            child_generator_3: None,
+            emit_child_id: None,
+            child_emit_basic: false,
+            child_emit_full: false,
+            child_emit_billboard: false,
+            specular_rot_z_track: None,
+            specular_color_a_track: None,
+            parent_rotate_2: false,
+            batching_setup: false,
+            parent_tex_coord: false,
+            point_list_position: None,
+            point_list_updater: false,
+            velocity_y_track: None,
+            specular_rot_x_track: None,
+            specular_color_g_track: None,
+        }
+    }
+
+    fn live(def: ParticleGeneratorDef, window: f32) -> LiveGenerator {
+        LiveGenerator {
+            immediate_parent: None,
+            def,
+            template: SpriteTemplate {
+                positions: vec![Vec3::ZERO; 3],
+                uvs: vec![[0.0, 0.0]; 3],
+                indices: vec![0, 1, 2],
+                colors: vec![Vec4::ONE; 3],
+                normals: Vec::new(),
+            },
+            draw_path: D3mDrawPath::D3m,
+            sprite_frames: Vec::new(),
+            tracks: GeneratorTracks::default(),
+            origin: Vec3::ZERO,
+            particles: Vec::new(),
+            emit_accum: 0.0,
+            emit_jitter: 0.0,
+            emission: EmissionClock::Legacy,
+            age_frames: 0.0,
+            emit_window_frames: window,
+            mesh: Handle::default(),
+            entity: Entity::PLACEHOLDER,
+            auto_run: false,
+            orientation: None,
+            actor_local: false,
+            vel_basis: Vec3::ONE,
+            origin_routine: None,
+            auto_owner: None,
+            stopped: false,
+            hidden: false,
+            camera_relative: false,
+            emit_culled: false,
+            environment_light: None,
+            weather_container: false,
+            emit_rng: emit_seed(Entity::PLACEHOLDER),
+            elements_emitted: 0,
+            cam_view: Quat::IDENTITY,
+            actor_rot: Quat::IDENTITY,
+            frame_rot: Quat::IDENTITY,
+            position_fit: Vec3::ONE,
+            model_fit: Vec3::ONE,
+            setup_position: Vec3::ZERO,
+            actor_attach: None,
+            entity_world: GlobalTransform::IDENTITY,
+            bounds_half_extent: Vec3::ZERO,
+            parent: None,
+            anchor: None,
+            child_factories: Vec::new(),
+            next_particle_id: 0,
+            dead_child_gens: Vec::new(),
+            pending_expiry_spawns: Vec::new(),
+            built_key: MeshKey::Empty,
+            bound_radius: 0.0,
+            alpha_scale: 1.0,
+            hand_off_emissions: 0,
+            start_stage: None,
+            chunk_label: None,
+            child_label: None,
+            def_directory: [0; 4],
+            haze_offset: None,
+        }
+    }
+
+    // Drive the emission math directly (no Bevy world), one tick's worth of frames per call.
+    fn advance(g: &mut LiveGenerator, frames: f32) {
+        advance_generator(g, frames);
+    }
+
+    // The scheduled spawn path's wiring for a real def (spawn_particle_generators): the
+    // world-space velocity basis plus the keyframe tracks resolved against the DAT, so a test
+    // drives a shipped generator exactly as the live client does.
+    fn live_scheduled(
+        def: ParticleGeneratorDef,
+        window: f32,
+        assets: &crate::scheduler_runtime::ActionAssets,
+    ) -> LiveGenerator {
+        let mut g = live(def, window);
+        g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+        g.tracks = GeneratorTracks::resolve(&def, NO_LOCAL_DIR, assets, None);
+        g
+    }
+
+    #[test]
+    fn authored_velocity_damping_applies_after_position_with_fractional_delta() {
+        const DAMPING_PER_FRAME: f32 = 0.25;
+        const HALF_FRAME: f32 = 0.5;
+        let mut d = def(60.0, 1.0, 1);
+        d.velocity_dampener = Some([DAMPING_PER_FRAME, 0.0]);
+        let mut g = live(d, 0.0);
+        emit(&mut g, 60.0);
+        g.stopped = true;
+        g.particles[0].pos = Vec3::ZERO;
+        g.particles[0].vel = Vec3::X;
+        advance_generator(&mut g, HALF_FRAME);
+        assert_eq!(g.particles[0].pos, Vec3::X * HALF_FRAME);
+        assert_eq!(g.particles[0].vel, Vec3::X * HALF_FRAME);
+        advance_generator(&mut g, HALF_FRAME);
+        assert_eq!(
+            g.particles[0].pos,
+            Vec3::X * (HALF_FRAME + DAMPING_PER_FRAME)
+        );
+        assert_eq!(g.particles[0].vel, Vec3::X * DAMPING_PER_FRAME);
+    }
+
+    // 0x1E ParticleDampen: emission stops and the already-live particles are force-expired
+    // at once (research/xim EffectRoutineInstance.kt handleParticleEffectDampen), unlike
+    // StopParticle which lets them play out.
+    #[test]
+    fn dampen_generator_stops_emission_and_clears_live_particles() {
+        let owner = Entity::from_raw_u32(1).unwrap();
+        let mut sim = ParticleSimulator {
+            generators: vec![live(def(60.0, 1.0, 1), 60.0)],
+            clock: CelestialClock::default(),
+            camera_pos: None,
+        };
+        sim.generators[0].origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"gr01",
+            routine: *b"cate",
+        });
+        advance(&mut sim.generators[0], 2.0);
+        assert!(
+            !sim.generators[0].particles.is_empty(),
+            "two frames emit two particles"
+        );
+
+        sim.dampen_generator(owner, *b"gr01");
+        assert!(sim.generators[0].stopped);
+        assert!(
+            sim.generators[0].particles.is_empty(),
+            "the live particles expire at once"
+        );
+
+        advance(&mut sim.generators[0], 10.0);
+        assert!(
+            sim.generators[0].particles.is_empty(),
+            "no re-emission after the dampen"
+        );
+    }
+
+    // Models 2510 and 2620 start their auto-run generators at model-ready, and the reference
+    // ends those instances within about a second; their routines name the same generators in
+    // StopParticle and ParticleDampen stages (kuluu-next-ehfe). The stages address the tracked
+    // owner, so another actor's same-named generator and an ownerless zone generator keep
+    // emitting.
+    #[test]
+    fn owner_stop_and_dampen_reach_actor_auto_run_generators() {
+        let owner = Entity::from_raw_u32(1).unwrap();
+        let other = Entity::from_raw_u32(2).unwrap();
+        let mut sim = ParticleSimulator::default();
+        for auto_owner in [
+            Some((owner, *b"sn01")),
+            Some((owner, *b"ctb1")),
+            Some((other, *b"sn01")),
+            None,
+        ] {
+            let mut g = live(def(60.0, 1.0, 1), 60.0);
+            g.auto_run = true;
+            g.auto_owner = auto_owner;
+            advance(&mut g, 2.0);
+            sim.generators.push(g);
+        }
+
+        sim.dampen_generator(owner, *b"sn01");
+        sim.stop_generator(owner, *b"ctb1");
+        let stopped: Vec<bool> = sim.generators.iter().map(|g| g.stopped).collect();
+        assert_eq!(stopped, vec![true, true, false, false]);
+        assert!(
+            sim.generators[0].particles.is_empty(),
+            "a dampen expires the live particles at once"
+        );
+        assert!(
+            !sim.generators[1].particles.is_empty(),
+            "a stop lets the live particles play out"
+        );
+
+        let before = sim.generators[1].particles.len();
+        advance(&mut sim.generators[1], 10.0);
+        assert!(
+            sim.generators[1].particles.len() <= before,
+            "a stopped auto-run generator emits no more"
+        );
+    }
+
+    // sec2 0x21..0x23 position-track keys are authored in the DAT frame (-Y up). On a
+    // world-space generator the track offset lands through vel_basis, so a negative DAT y
+    // lifts the element above its spawn point.
+    #[test]
+    fn world_space_position_track_lands_through_the_basis() {
+        const SPAWN_UP: f32 = 1.0;
+        const TRACK_END_DAT_Y: f32 = -2.0;
+        let d = def(ROUTINE_FPS, ROUTINE_FPS, 0);
+        let mut g = live(d, 0.0);
+        g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+        g.tracks.position_y = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 0.0), (1.0, TRACK_END_DAT_Y)],
+        });
+        emit(&mut g, d.max_life_frames);
+        let p = &mut g.particles[0];
+        p.pos = Vec3::Y * SPAWN_UP;
+        p.spawn_pos = p.pos;
+        let clock = CelestialClock::default();
+
+        p.age_frames = 0.0;
+        assert_eq!(
+            particle_draw(&g, &g.particles[0], &clock).world.y,
+            SPAWN_UP,
+            "the curve starts where the element was emitted"
+        );
+        g.particles[0].age_frames = g.particles[0].life_frames;
+        assert_eq!(
+            particle_draw(&g, &g.particles[0], &clock).world.y,
+            SPAWN_UP + TRACK_END_DAT_Y * WORLD_PARTICLE_VEL_BASIS.y
+        );
+        assert!(particle_draw(&g, &g.particles[0], &clock).world.y > SPAWN_UP);
+    }
+
+    /// The campfire flame `hi12` rises toward negative DAT y; a world-space screen billboard
+    /// has to fold the FFXI->Bevy basis into that template itself, while an actor-local one
+    /// leaves it to the parent transform.
+    #[test]
+    fn world_space_screen_billboard_folds_the_dat_basis_into_its_template() {
+        fn built_vertex(actor_local: bool) -> [f32; 3] {
+            let d = ParticleGeneratorDef {
+                auto_run: true,
+                max_life_frames: 60.0,
+                frames_per_emission: 1.0,
+                particles_per_emission: 1,
+                init_scale: [1.0; 3],
+                init_color: [1.0; 4],
+                ..Default::default()
+            };
+            let mut g = live(d, 0.0);
+            g.template.positions = vec![Vec3::new(0.5, -1.0, -2.0); 3];
+            g.orientation = None;
+            g.actor_local = actor_local;
+            g.vel_basis = if actor_local {
+                Vec3::ONE
+            } else {
+                Vec3::new(1.0, -1.0, -1.0)
+            };
+            emit(&mut g, 60.0);
+            let mut mesh = empty_mesh();
+            let view = CameraView {
+                rot: Quat::IDENTITY,
+                pos: Vec3::ZERO,
+            };
+            rebuild_mesh(&g, view, &ParticleSimulator::default().clock, &mut mesh);
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+                .and_then(|a| a.as_float3())
+                .expect("positions")[0]
+        }
+        assert_eq!(built_vertex(false), [0.5, 1.0, 2.0], "zone flame rises");
+        assert_eq!(
+            built_vertex(true),
+            [0.5, -1.0, -2.0],
+            "actor-local template stays in the actor's DAT frame"
+        );
+    }
+
+    #[test]
+    fn emit_culled_generator_ages_without_emitting() {
+        let mut g = live(def(600.0, 1.0, 1), 0.0);
+        g.auto_run = true;
+        g.emit_culled = true;
+        advance(&mut g, 30.0);
+        assert!(g.particles.is_empty(), "culled: nothing emitted");
+        assert_eq!(g.age_frames, 30.0, "but the clock still runs");
+        g.emit_culled = false;
+        advance(&mut g, 30.0);
+        assert_eq!(
+            g.particles.len(),
+            60,
+            "back in band: emits again (two per period)"
+        );
+    }
+
+    #[test]
+    fn sync_culls_emitters_outside_their_authored_camera_band() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.insert_resource(Time::<()>::default());
+        world.insert_resource(Assets::<Mesh>::default());
+        let cam = world
+            .spawn((
+                OperatorCamera,
+                GlobalTransform::from_translation(Vec3::ZERO),
+            ))
+            .id();
+        let mesh_entity = world
+            .spawn((Mesh3d(Handle::default()), GlobalTransform::IDENTITY))
+            .id();
+
+        let mut d = def(600.0, 1.0, 1);
+        d.emit_cull = Some(ffxi_dat::particle_gen::EmitCull {
+            max_distance: 40.0,
+            min_distance: 0.0,
+            unlink_out_of_range: false,
+        });
+        let mut g = live(d, 0.0);
+        g.auto_run = true;
+        g.entity = mesh_entity;
+        g.origin = Vec3::new(50.0, 0.0, 0.0);
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        world.insert_resource(sim);
+        world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
+
+        world.run_system_once(sync_particle_meshes).unwrap();
+        assert!(
+            world.resource::<ParticleSimulator>().generators[0].emit_culled,
+            "50 units out on a 40-unit band"
+        );
+
+        *world.get_mut::<GlobalTransform>(cam).unwrap() =
+            GlobalTransform::from_translation(Vec3::new(20.0, 0.0, 0.0));
+        world.run_system_once(sync_particle_meshes).unwrap();
+        assert!(
+            !world.resource::<ParticleSimulator>().generators[0].emit_culled,
+            "30 units: back in band"
+        );
+    }
+
+    /// The default `PerspectiveProjection` looks down -Z with a 1:1 aspect, so a generator at
+    /// +Z is behind the camera and one far enough out on +X is past a side plane.
+    fn frustum_camera(world: &mut World, xf: GlobalTransform) -> Entity {
+        use bevy::camera::{CameraProjection, PerspectiveProjection};
+        let frustum = PerspectiveProjection::default().compute_frustum(&xf);
+        world.spawn((OperatorCamera, xf, frustum)).id()
+    }
+
+    fn aim_camera(world: &mut World, cam: Entity, at: Vec3) {
+        use bevy::camera::{CameraProjection, PerspectiveProjection};
+        let xf =
+            GlobalTransform::from(Transform::from_translation(Vec3::ZERO).looking_at(at, Vec3::Y));
+        *world.get_mut::<GlobalTransform>(cam).unwrap() = xf;
+        *world
+            .get_mut::<bevy::camera::primitives::Frustum>(cam)
+            .unwrap() = PerspectiveProjection::default().compute_frustum(&xf);
+    }
+
+    fn built_verts(world: &World, mesh: &Handle<Mesh>) -> usize {
+        world
+            .resource::<Assets<Mesh>>()
+            .get(mesh)
+            .and_then(|m| m.attribute(Mesh::ATTRIBUTE_POSITION))
+            .map(|a| a.len())
+            .expect("mesh positions")
+    }
+
+    /// A generator wired to a live mesh asset and mesh entity, with `frames` of emission
+    /// already simulated so it has particles to bound.
+    fn gated_world(origin: Vec3, bound_radius: f32, frames: f32) -> (World, Handle<Mesh>, Entity) {
+        let mut world = World::new();
+        world.insert_resource(Time::<()>::default());
+        world.insert_resource(Assets::<Mesh>::default());
+        let mesh = world.resource_mut::<Assets<Mesh>>().add(empty_mesh());
+        let entity = world
+            .spawn((
+                Mesh3d(mesh.clone()),
+                GlobalTransform::IDENTITY,
+                Visibility::default(),
+            ))
+            .id();
+        let mut g = live(def(600.0, 1.0, 4), 0.0);
+        g.auto_run = true;
+        g.entity = entity;
+        g.mesh = mesh.clone();
+        g.bound_radius = bound_radius;
+        g.origin = origin;
+        advance(&mut g, frames);
+        assert!(!g.particles.is_empty(), "test needs live particles");
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        world.insert_resource(sim);
+        world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
+        (world, mesh, entity)
+    }
+
+    #[test]
+    fn offscreen_generator_keeps_simulating_but_stops_rebuilding() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let behind = Vec3::new(0.0, 0.0, 50.0);
+        let (mut world, mesh, entity) = gated_world(behind, 1.0, 10.0);
+        let cam = frustum_camera(&mut world, GlobalTransform::IDENTITY);
+
+        world.run_system_once(sync_particle_meshes).unwrap();
+        assert_eq!(
+            *world.get::<Visibility>(entity).unwrap(),
+            Visibility::Hidden,
+            "behind the camera"
+        );
+        assert_eq!(
+            built_verts(&world, &mesh),
+            HIDDEN_PRIMITIVE_VERTS,
+            "no mesh write while hidden"
+        );
+
+        let (want_verts, moved) = {
+            let mut sim = world.resource_mut::<ParticleSimulator>();
+            let g = &mut sim.generators[0];
+            let (age, pos) = (g.age_frames, g.particles[0].pos);
+            advance_generator(g, 10.0);
+            assert!(g.age_frames > age, "hidden generators keep ageing");
+            (
+                g.particles.len() * g.template.positions.len(),
+                g.particles[0].pos != pos,
+            )
+        };
+        assert!(moved, "hidden particles keep integrating velocity");
+
+        aim_camera(&mut world, cam, behind);
+        world.run_system_once(sync_particle_meshes).unwrap();
+        assert_eq!(
+            *world.get::<Visibility>(entity).unwrap(),
+            Visibility::Inherited,
+            "back in frame"
+        );
+        assert_eq!(
+            built_verts(&world, &mesh),
+            want_verts,
+            "rebuilt to the state the sim reached while hidden"
+        );
+    }
+
+    #[test]
+    fn partially_visible_generator_is_not_culled() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let edge = Vec3::new(6.0, 0.0, -10.0);
+        for (bound_radius, want) in [(0.1, Visibility::Hidden), (4.0, Visibility::Inherited)] {
+            let (mut world, _mesh, entity) = gated_world(edge, bound_radius, 1.0);
+            frustum_camera(&mut world, GlobalTransform::IDENTITY);
+            world.run_system_once(sync_particle_meshes).unwrap();
+            assert_eq!(
+                *world.get::<Visibility>(entity).unwrap(),
+                want,
+                "edge sits past the +X side plane; only the template radius pulls it back in: {bound_radius}"
+            );
+        }
+    }
+
+    #[test]
+    fn camera_relative_generator_is_never_gated() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let (mut world, mesh, entity) = gated_world(Vec3::new(0.0, 0.0, 50.0), 1.0, 10.0);
+        world.resource_mut::<ParticleSimulator>().generators[0].camera_relative = true;
+        frustum_camera(&mut world, GlobalTransform::IDENTITY);
+
+        world.run_system_once(sync_particle_meshes).unwrap();
+        assert_eq!(
+            *world.get::<Visibility>(entity).unwrap(),
+            Visibility::Inherited
+        );
+        assert!(
+            built_verts(&world, &mesh) > HIDDEN_PRIMITIVE_VERTS,
+            "camera-pinned curtains rebuild wherever their origin reads"
+        );
+    }
+
+    #[test]
+    fn without_a_camera_frustum_nothing_is_gated() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let (mut world, mesh, entity) = gated_world(Vec3::new(0.0, 0.0, 50.0), 1.0, 10.0);
+        world.spawn((OperatorCamera, GlobalTransform::IDENTITY));
+
+        world.run_system_once(sync_particle_meshes).unwrap();
+        assert_eq!(
+            *world.get::<Visibility>(entity).unwrap(),
+            Visibility::Inherited
+        );
+        assert!(
+            built_verts(&world, &mesh) > HIDDEN_PRIMITIVE_VERTS,
+            "an operator camera with no frustum gates nothing"
+        );
+    }
+
+    /// One colour on every template vertex, so a stage-chain expectation is a single number
+    /// per particle instead of a gradient.
+    fn set_template_color(g: &mut LiveGenerator, rgba: Vec4) {
+        g.template.colors = vec![rgba; g.template.positions.len()];
+    }
+
+    // The per-particle factor after ToD/day-of-week/moon modulation — what the shader's stage 1
+    // multiplies against the template colour.
+    fn drawn_factor(g: &LiveGenerator, clock: &CelestialClock) -> Vec4 {
+        let draw = particle_draw(g, &g.particles[0], clock);
+        draw.factor_rgb.extend(draw.factor_alpha)
+    }
+
+    // Outside the tester, mesh particles must draw at their authored alpha: no slider
+    // multiplier rides the default state.
+    #[test]
+    fn default_mesh_alpha_preserves_authored_factor() {
+        use ffxi_dat::particle_gen::ParticleMeshKind;
+
+        for kind in [ParticleMeshKind::StaticMesh, ParticleMeshKind::WeightedMesh] {
+            let mut generator = live(def(60.0, 1.0, 1), 60.0);
+            generator.def.mesh_kind = kind;
+            advance(&mut generator, 2.0);
+            let factor = drawn_factor(&generator, &CelestialClock::default());
+            assert_eq!(
+                factor.w,
+                expected_factor_alpha(generator.def.init_color[TOD_ALPHA_CHANNEL]),
+                "{kind:?}"
+            );
+        }
+    }
+
+    // Heat Wave's `ka01` is a distortion-model element over an untextured mesh; drawn as a plain
+    // mesh it became a grey translucent polygon the reference never shows.
+    #[test]
+    fn distortion_model_elements_simulate_but_never_draw_their_mesh() {
+        const ONE_FRAME: f32 = 1.0;
+        let mut world = child_test_world(ParticleSimulator::default());
+        let mut cases = Vec::new();
+        for distortion_model in [true, false] {
+            let mut definition = def(f32::INFINITY, ROUTINE_FPS, 0);
+            definition.distortion_model = distortion_model;
+            let mut g = live(definition, f32::INFINITY);
+            prime(&mut g);
+            advance_generator(&mut g, ONE_FRAME);
+            g.stopped = true;
+            g.entity = world
+                .spawn((
+                    Mesh3d(Handle::default()),
+                    GlobalTransform::IDENTITY,
+                    Visibility::Inherited,
+                ))
+                .id();
+            cases.push((g.entity, distortion_model));
+            world.resource_mut::<ParticleSimulator>().generators.push(g);
+        }
+        let mut schedule = Schedule::default();
+        schedule.add_systems((tick_particle_simulator, sync_particle_meshes).chain());
+        schedule.run(&mut world);
+        for &(entity, distortion_model) in &cases {
+            assert_eq!(
+                *world.get::<Visibility>(entity).unwrap(),
+                if distortion_model {
+                    Visibility::Hidden
+                } else {
+                    Visibility::Inherited
+                },
+                "distortion_model={distortion_model}"
+            );
+        }
+        let sim = world.resource::<ParticleSimulator>();
+        assert!(sim.generators.iter().all(|g| !g.particles.is_empty()));
+    }
+
+    #[test]
+    fn wall_wash_controls_preserve_unrelated_effects() {
+        use ffxi_dat::particle_gen::ParticleBlend;
+
+        const ONE_FRAME: f32 = 1.0;
+        let mut world = child_test_world(ParticleSimulator::default());
+        let mut cases = Vec::new();
+        for kind in [ParticleMeshKind::StaticMesh, ParticleMeshKind::WeightedMesh] {
+            for mesh in [WALL_WASH_MESH_ID, *b"gr  "] {
+                for blend in [ParticleBlend::Additive, ParticleBlend::Blend] {
+                    let mut definition = def(f32::INFINITY, ROUTINE_FPS, 0);
+                    definition.mesh_kind = kind;
+                    definition.mesh_id = mesh;
+                    definition.blend = blend;
+                    let mut g = live(definition, f32::INFINITY);
+                    prime(&mut g);
+                    advance_generator(&mut g, ONE_FRAME);
+                    g.stopped = true;
+                    g.entity = world
+                        .spawn((
+                            Mesh3d(Handle::default()),
+                            GlobalTransform::IDENTITY,
+                            Visibility::Inherited,
+                        ))
+                        .id();
+                    cases.push((
+                        g.entity,
+                        mesh == WALL_WASH_MESH_ID && blend == ParticleBlend::Additive,
+                    ));
+                    world.resource_mut::<ParticleSimulator>().generators.push(g);
+                }
+            }
+        }
+        let mut schedule = Schedule::default();
+        schedule.add_systems((tick_particle_simulator, sync_particle_meshes).chain());
+        world.insert_resource(WallWashOff(true));
+        schedule.run(&mut world);
+        for &(entity, wash) in &cases {
+            assert_eq!(
+                world.get::<HaloSuppressed>(entity).is_some(),
+                wash,
+                "{entity:?}"
+            );
+            assert_eq!(
+                *world.get::<Visibility>(entity).unwrap(),
+                if wash {
+                    Visibility::Hidden
+                } else {
+                    Visibility::Inherited
+                }
+            );
+        }
+        world.resource_mut::<WallWashOff>().0 = false;
+        schedule.run(&mut world);
+        for &(entity, _) in &cases {
+            assert!(world.get::<HaloSuppressed>(entity).is_none());
+            assert_eq!(
+                *world.get::<Visibility>(entity).unwrap(),
+                Visibility::Inherited
+            );
+        }
+        let sim = world.resource::<ParticleSimulator>();
+        let mut clock = sim.clock;
+        clock.wash_alpha_lift = 0.0;
+        for (g, &(_, wash)) in sim.generators.iter().zip(&cases) {
+            let baseline = drawn_factor(g, &sim.clock).w;
+            assert!(baseline > 0.0);
+            assert_eq!(drawn_factor(g, &clock).w, if wash { 0.0 } else { baseline });
+        }
+    }
+
+    #[test]
+    fn real_woods_sprite_sheets_select_normal_alpha_stages() {
+        const WOODS_PINNED_DAT_ID: u32 = 341;
+        let Some(assets) = retail_assets(WOODS_PINNED_DAT_ID) else {
+            return;
+        };
+        for id in [*b"gl01", *b"gl04"] {
+            let generator = assets.particle_def(*b"myro", &id).unwrap();
+            assert_eq!(generator.mesh_kind, ParticleMeshKind::SpriteSheet);
+            assert_eq!(generator.blend_byte, 0);
+            assert!(!generator.ignore_texture_alpha);
+            assert!(!ignores_texture_alpha(generator, D3mDrawPath::D3m));
+            let sheet = assets.sprite_sheet(*b"myro", &generator.mesh_id).unwrap();
+            let templates = sprite_sheet_templates(sheet);
+            for (frame, template) in sheet.frames.iter().zip(&templates) {
+                for (bytes, diffuse) in frame.colors.iter().zip(&template.colors) {
+                    assert_eq!(
+                        *diffuse,
+                        Vec4::from_array(bytes.map(f32::from)) / f32::from(u8::MAX)
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn lamp_sprite_keeps_authored_color_and_alpha() {
+        const AUTHORED_COLOR: [f32; 4] = [0.25, 0.5, 0.75, 0.071];
+        let mut d = def(ROUTINE_FPS, 1.0, 1);
+        d.mesh_id = *b"ligh";
+        d.mesh_kind = ParticleMeshKind::SpriteSheet;
+        d.tod_color_driven[TOD_ALPHA_CHANNEL] = true;
+        d.init_color = AUTHORED_COLOR;
+        assert!(is_lamp_halo_def(&d));
+        let mut g = live(d, ROUTINE_FPS);
+        advance(&mut g, 2.0);
+        assert!(!g.particles.is_empty());
+        let clock = CelestialClock::default();
+        let factor = drawn_factor(&g, &clock);
+        assert_eq!(factor.xyz(), Vec3::from_slice(&AUTHORED_COLOR[..3]));
+        assert_eq!(factor.w, expected_factor_alpha(AUTHORED_COLOR[3]));
+        let dimmed = CelestialClock {
+            lamp_halos_lift: 0.5,
+            ..clock
+        };
+        assert_eq!(
+            drawn_factor(&g, &dimmed).w,
+            factor.w * dimmed.lamp_halos_lift
+        );
+    }
+
+    // A generator stage's duration is authored in 60 fps frames (research/xim util/Fps.kt Fps internalFps),
+    // so a 30-frame emit window is half a second of wall time, not a whole one.
+    #[test]
+    fn emit_window_is_duration_frames_at_60fps() {
+        const WINDOW_FRAMES: f32 = 30.0;
+        const TICK_SECS: f32 = 1.0 / 120.0;
+
+        let mut g = live(def(600.0, 1.0, 1), WINDOW_FRAMES);
+        let run_for = |g: &mut LiveGenerator, secs: f32| {
+            let mut t = 0.0;
+            while t < secs {
+                advance(g, TICK_SECS * ROUTINE_FPS);
+                t += TICK_SECS;
+            }
+            g.particles.len()
+        };
+        let after_window = run_for(&mut g, 0.55);
+        let half_second_later = run_for(&mut g, 0.5);
+        assert!(after_window > 0, "the generator emitted inside its window");
+        assert_eq!(
+            after_window, half_second_later,
+            "emission stops half a second in, not a whole one"
+        );
+    }
+
+    // research/xim MainTool.kt loop currentLogicalFrameIncrement turns wall ms into frames at the single 60 fps internal
+    // clock (util/Fps.kt Fps internalFps), MainTool.kt internalLoop hands that one value to EffectManager.update,
+    // and Scene.kt registerEffectsRecursively registers the zone DAT's autoRun generators (braziers,
+    // campfires) into that same manager — zone ambients share the ROUTINE_FPS clock with
+    // action routines, with no half-rate zone clock (kuluu-rf4h).
+    #[test]
+    fn zone_auto_run_generators_share_the_routine_clock() {
+        use bevy::ecs::system::RunSystemOnce;
+        use std::time::Duration;
+
+        const TICK_SECS: f32 = 0.25;
+
+        let mut ambient = live(def(600.0, 1.0, 1), 0.0);
+        ambient.auto_run = true;
+        let routine = live(def(600.0, 1.0, 1), f32::MAX);
+
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(ambient);
+        sim.generators.push(routine);
+
+        let mut world = World::new();
+        let mut time = Time::<()>::default();
+        time.advance_by(Duration::from_secs_f32(TICK_SECS));
+        world.insert_resource(time);
+        // Messages<T> has no FromWorld, so the bare test world inserts it for the SfxEvent writer.
+        world.insert_resource(bevy::ecs::message::Messages::<crate::audio::SfxEvent>::default());
+        world.insert_resource(bevy::ecs::message::Messages::<
+            crate::scheduler_runtime::ParticleSpawnTrace,
+        >::default());
+        // tick reads the Dynamic Lights setting (Default = Vanilla, texture path).
+        world.insert_resource(kuluu_render_core::graphics_settings::GraphicsSettings::default());
+        world.insert_resource(Assets::<Mesh>::default());
+        world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
+        world.insert_resource(sim);
+        world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
+        world.run_system_once(tick_particle_simulator).unwrap();
+
+        let sim = world.resource::<ParticleSimulator>();
+        let frames = TICK_SECS * ROUTINE_FPS;
+        let [ambient, routine] = &sim.generators[..] else {
+            panic!("two generators");
+        };
+        assert_eq!(ambient.age_frames, frames);
+        assert_eq!(ambient.age_frames, routine.age_frames);
+        // ppe=1 emits two per period (authored count plus retail's closing iteration).
+        assert_eq!(ambient.particles.len(), (frames * 2.0) as usize);
+        assert_eq!(ambient.particles.len(), routine.particles.len());
+    }
+
+    // La Theine's `~1ra` curtain is followCamera with a pure-Y base, which stays in world axes.
+    // A camera-attached base is (bx, by, -bz) in view axes (ElemGenerate VA 0x100513FD), so it
+    // turns with the camera.
+    #[test]
+    fn camera_relative_origins_place_the_attached_base_in_view_axes() {
+        let cam_pos = Vec3::new(100.0, 5.0, 200.0);
+
+        let mut curtain = def(60.0, 30.0, 1);
+        curtain.camera_relative = true;
+        curtain.follow_camera = true;
+        curtain.base_position = [0.0, -35.0, 0.0];
+        let mut curtain = live(curtain, 0.0);
+        curtain.camera_relative = true;
+        curtain.vel_basis = Vec3::new(1.0, -1.0, -1.0);
+
+        let mut sheet = def(60.0, 30.0, 1);
+        sheet.camera_relative = true;
+        sheet.camera_attached_base = true;
+        sheet.base_position = [0.0, -10.0, 10.0];
+        let mut sheet = live(sheet, 0.0);
+        sheet.camera_relative = true;
+
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(curtain);
+        sim.generators.push(sheet);
+
+        let moved_cam = cam_pos + Vec3::new(5.0, -3.0, 9.0);
+        sim.set_camera_relative_origins(moved_cam, Quat::IDENTITY);
+        assert_eq!(
+            sim.generators[0].origin,
+            moved_cam + Vec3::new(0.0, 35.0, 0.0)
+        );
+        assert_eq!(
+            sim.generators[1].origin,
+            moved_cam + Vec3::new(0.0, -10.0, -10.0)
+        );
+
+        // Facing +X (a quarter turn right from -Z): the curtain keeps its world offset and the
+        // attached base swings ahead of the camera.
+        let facing_x = Quat::from_rotation_y(-std::f32::consts::FRAC_PI_2);
+        sim.set_camera_relative_origins(cam_pos, facing_x);
+        assert_eq!(
+            sim.generators[0].origin,
+            cam_pos + Vec3::new(0.0, 35.0, 0.0)
+        );
+        assert!(
+            (sim.generators[1].origin - (cam_pos + Vec3::new(10.0, -10.0, 0.0))).length() < 1e-4,
+            "attached base: {}",
+            sim.generators[1].origin
+        );
+    }
+
+    // research/xim Particle.kt updateAssociatedPosition — a cameraAttachedBasePosition particle reads the offset
+    // from the camera only at age 0. Re-reading it every frame drags the whole live emission
+    // along as one rigid sheet: the dust storm sits pinned in front of the player and swings off
+    // screen the moment the camera pitches. New emissions still follow the camera.
+    #[test]
+    fn camera_attached_particles_keep_their_birth_origin() {
+        let mut sheet = def(70.0, 10.0, 1);
+        sheet.camera_relative = true;
+        sheet.camera_attached_base = true;
+        sheet.base_position = [0.0, 0.0, 13.0];
+        sheet.init_velocity = [0.0; 3];
+        let mut sheet = live(sheet, f32::MAX);
+        sheet.camera_relative = true;
+
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(sheet);
+
+        sim.set_camera_relative_origins(Vec3::ZERO, Quat::IDENTITY);
+        advance(&mut sim.generators[0], 10.0);
+        let born = sim.generators[0].particles.len();
+        assert!(born > 0);
+
+        let moved = Vec3::new(100.0, 0.0, 0.0);
+        sim.set_camera_relative_origins(moved, Quat::IDENTITY);
+        advance(&mut sim.generators[0], 10.0);
+
+        let g = &sim.generators[0];
+        let clock = CelestialClock::default();
+        let worlds: Vec<Vec3> = g
+            .particles
+            .iter()
+            .map(|p| particle_draw(g, p, &clock).world)
+            .collect();
+        for w in &worlds[..born] {
+            assert!(
+                (*w - Vec3::new(0.0, 0.0, -13.0)).length() < 1e-3,
+                "already-live particle followed the camera: {w}"
+            );
+        }
+        for w in &worlds[born..] {
+            assert!(
+                (*w - (moved + Vec3::new(0.0, 0.0, -13.0))).length() < 1e-3,
+                "new emission did not follow the camera: {w}"
+            );
+        }
+    }
+
+    // An unbatched generator authoring 299 particles on a 30-frame period with a 60-frame life.
+    // Under weat/ the reference scales the count by 0.3 (Idle VA 0x1004A750) and runs the loop
+    // inclusively, so the steady state is two bursts of 90 drops, not 600.
+    #[test]
+    fn weather_container_thins_an_unbatched_count() {
+        const AUTHORED: u32 = 299;
+        const SCALED: usize = 90;
+        let mut g = live(def(60.0, 30.0, AUTHORED), f32::MAX);
+        g.weather_container = true;
+        advance(&mut g, 30.0);
+        assert_eq!(g.particles.len(), SCALED);
+        advance(&mut g, 30.0);
+        assert_eq!(g.particles.len(), 2 * SCALED);
+    }
+
+    // The wait after each burst is the period plus a whole number of frames below the variance:
+    // ~1s2's 35 and 10 give 35..=44 frames between bursts.
+    #[test]
+    fn emission_variance_spreads_the_wait_between_bursts() {
+        let mut d = def(1.0, 35.0, 0);
+        d.emission_variance = 10.0;
+        let mut g = live(d, f32::MAX);
+        g.auto_run = true;
+        let mut bursts = Vec::new();
+        for frame in 0..4000 {
+            let before = g.elements_emitted;
+            advance(&mut g, 1.0);
+            if g.elements_emitted != before {
+                bursts.push(frame);
+            }
+        }
+        let gaps: Vec<i32> = bursts.windows(2).map(|w| w[1] - w[0]).collect();
+        assert!(gaps.iter().all(|gap| (35..=44).contains(gap)), "{gaps:?}");
+        assert!(gaps.contains(&35) && gaps.contains(&44));
+        let mean = gaps.iter().sum::<i32>() as f32 / gaps.len() as f32;
+        assert!((mean - 39.5).abs() < 1.0, "mean wait {mean}");
+
+        let mut fixed = live(def(1.0, 35.0, 0), f32::MAX);
+        fixed.auto_run = true;
+        assert_eq!(
+            emission_jitter(&mut fixed),
+            0.0,
+            "no variance keeps the authored period"
+        );
+    }
+
+    // Beaucedine's weat/snow `~1sn` (DAT 211): batched, ppe 249, period 20, life 70, base
+    // (0, 0, 10), 0x07 r=5, 0x02 v0 (-0.012, 0.015, 0.005), scale 0.04. fk50.2 records it.
+    fn snow_curtain() -> LiveGenerator {
+        let mut d = def(70.0, 20.0, 249);
+        d.batched = true;
+        d.mesh_kind = ffxi_dat::particle_gen::ParticleMeshKind::SpriteSheet;
+        d.camera_relative = true;
+        d.camera_attached_base = true;
+        d.base_position = [0.0, 0.0, 10.0];
+        d.init_velocity = [-0.012, 0.015, 0.005];
+        d.position_variance = Some(ffxi_dat::particle_gen::PositionVariance {
+            radius_variance: 5.0,
+            base_radius: 0.0,
+            axis_scale: [1.0, 0.6, 1.0],
+            offsets_batched_element: true,
+        });
+        let mut g = live(d, f32::MAX);
+        g.camera_relative = true;
+        g.weather_container = true;
+        g
+    }
+
+    // A batched sheet emits one element per period with no 0.3 thinning. Under weat/ it keeps
+    // half of its ppe + 1 records (snow: 125 of 250); a batch under 20 keeps them all.
+    #[test]
+    fn batched_sheet_emits_one_element_with_its_drawn_population() {
+        let mut g = snow_curtain();
+        advance(&mut g, 20.0);
+        assert_eq!(g.particles.len(), 1);
+        assert_eq!(g.particles[0].cloud.len(), 125);
+        advance(&mut g, 20.0);
+        assert_eq!(g.particles.len(), 2);
+
+        g.weather_container = false;
+        advance(&mut g, 20.0);
+        assert_eq!(g.particles[2].cloud.len(), 250);
+
+        assert_eq!(batched_draw_count(400, true), 200);
+        assert_eq!(batched_draw_count(19, true), 19);
+        assert_eq!(batched_draw_count(20, true), 10);
+    }
+
+    // Each record is a uniform box draw scaled by the 0x07 radius and axis scales, moving at
+    // the 0x02 velocity. Ops 0x02 and 0x08 do not move the element itself.
+    #[test]
+    fn batched_cloud_is_a_box_moving_at_the_base_velocity() {
+        let mut g = snow_curtain();
+        g.def.accel = Some([0.0, -0.001, 0.0]);
+        advance(&mut g, 20.0);
+        let p = g.particles[0].clone();
+        let spawn = p.pos;
+        let v0 = Vec3::new(-0.012, 0.015, 0.005);
+        for s in &p.cloud {
+            assert!(s.offset.x.abs() <= 5.0 && s.offset.y.abs() <= 3.0 && s.offset.z.abs() <= 5.0);
+            assert_eq!(s.velocity, v0);
+        }
+        let spread = p
+            .cloud
+            .iter()
+            .map(|s| s.offset.y)
+            .fold(0.0f32, |a, y| a.max(y.abs()));
+        assert!(spread > 2.0, "the box is filled, not collapsed: {spread}");
+
+        advance(&mut g, 10.0);
+        let p = &g.particles[0];
+        assert_eq!(p.pos, spawn, "the element stays where it spawned");
+        let accel = Vec3::new(0.0, -0.001, 0.0);
+        let t = p.age_frames;
+        let s = p.cloud[0];
+        assert!((s.at(t, accel) - (s.offset + v0 * t + accel * (0.5 * t * t))).length() < 1e-5);
+    }
+
+    // The reference snow (weather 12) falls down the screen at every camera yaw, and its sideways
+    // lean changes sign between opposite yaws (docs/weather-flake-drift-observations-20261129.json).
+    #[test]
+    fn sub_particle_drift_falls_down_the_screen_and_leans_with_yaw() {
+        let snow = Vec3::new(-0.012, 0.015, 0.005);
+        let mut leans = Vec::new();
+        for yaw in [-90.0f32, -30.0, 0.0, 30.0, 90.0] {
+            let cam = Quat::from_rotation_y(yaw.to_radians()) * Quat::from_rotation_x(-0.2);
+            let on_screen = cam.inverse() * view_turned_offset(cam, snow);
+            assert!(
+                on_screen.y < -0.01,
+                "yaw {yaw}: flakes fall down: {on_screen}"
+            );
+            leans.push(on_screen.x);
+        }
+        assert!(
+            leans[0] * leans[4] < 0.0,
+            "opposite yaws lean opposite ways: {leans:?}"
+        );
+        let turn = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
+        assert!(
+            (turn.inverse() * view_turned_offset(turn, snow) - snow).length() > 1e-3,
+            "the drift is not fixed to the screen"
+        );
+        // A level camera's game view rotation is its own inverse, so turning by it twice leaves
+        // the world direction fixed. Camera pitch breaks that symmetry.
+        assert!(
+            (view_turned_offset(turn, snow) - view_turned_offset(Quat::IDENTITY, snow)).length()
+                < 1e-6,
+            "a level camera keeps the drift fixed to the world"
+        );
+        let pitch = Quat::from_rotation_x(-0.2);
+        assert!(
+            (view_turned_offset(turn * pitch, snow) - view_turned_offset(pitch, snow)).length()
+                > 1e-3,
+            "a pitched camera does not keep the drift fixed to the world"
+        );
+    }
+
+    // Beaucedine weat/snow `~1sn`'s authored sub-particle velocity, in game axes.
+    const AUTHORED_SNOW_VELOCITY: Vec3 = Vec3::new(-0.012, 0.015, 0.005);
+
+    // The reference view axes in game world axes (x, y down, z) for a camera at `azimuth` (atan2
+    // of the forward's game z over x) pitched `pitch` down: right, up and back, with right x up =
+    // back. These are the columns of the live r26 VIEW 3x3.
+    fn game_view_axes(azimuth: f32, pitch: f32) -> [Vec3; 3] {
+        let (sa, ca) = azimuth.sin_cos();
+        let (sp, cp) = pitch.sin_cos();
+        let right = Vec3::new(sa, 0.0, -ca);
+        let up = Vec3::new(sp * ca, -cp, sp * sa);
+        [right, up, right.cross(up)]
+    }
+
+    // The Bevy camera rotation with the same view axes: each axis with game Y and Z flipped.
+    fn camera_from_game_axes([right, up, back]: [Vec3; 3]) -> Quat {
+        let flip = Vec3::new(1.0, -1.0, -1.0);
+        Quat::from_mat3(&bevy::math::Mat3::from_cols(
+            right * flip,
+            up * flip,
+            back * flip,
+        ))
+    }
+
+    // The reference camera-space step: the authored vector turned by the inverse view rotation,
+    // which puts p.x, p.y and p.z on the view's right, up and back axes, and is then read as a
+    // camera-space vector.
+    fn reference_camera_space_step(axes: [Vec3; 3], p: Vec3) -> Vec3 {
+        axes[0] * p.x + axes[1] * p.y + axes[2] * p.z
+    }
+
+    // The screen step (x right, y down) of a point at camera-space `centre` moving by `step`.
+    fn projected_step(centre: Vec3, step: Vec3) -> Vec2 {
+        let screen = |v: Vec3| Vec2::new(v.x / -v.z, -v.y / -v.z);
+        screen(centre + step) - screen(centre)
+    }
+
+    // r26 read the default-camera VIEW live (burst snow-y5, row-major Direct3D rows). Kuluu's
+    // turned offset, taken back into camera axes, must equal R⁻¹·p for that exact matrix.
+    #[test]
+    fn view_turned_offset_matches_the_live_reference_view_matrix() {
+        let rows = [
+            Vec3::new(-0.111465, 0.348902, -0.930511),
+            Vec3::new(0.0, -0.936347, -0.351089),
+            Vec3::new(-0.993768, -0.0391343, 0.10437),
+        ];
+        // A row vector times VIEW gives view coordinates, so column j is view axis j.
+        let axes = [0, 1, 2].map(|j| Vec3::new(rows[0][j], rows[1][j], rows[2][j]));
+        let derived = game_view_axes((-6.4f32).to_radians(), 20.55f32.to_radians());
+        for (live, model) in axes.iter().zip(&derived) {
+            assert!((*live - *model).length() < 3e-3, "{live} against {model}");
+        }
+        let cam = camera_from_game_axes(axes);
+        let kuluu = cam.inverse() * view_turned_offset(cam, AUTHORED_SNOW_VELOCITY);
+        let reference = reference_camera_space_step(axes, AUTHORED_SNOW_VELOCITY);
+        assert!(
+            (kuluu - reference).length() < 1e-5,
+            "{kuluu} against {reference}"
+        );
+    }
+
+    // With the camera yawed 90 degrees either way at the default pitch, the authored snow step
+    // projects down the screen, leaning left at +90 and right at -90, along the inverse-view
+    // model's direction.
+    #[test]
+    fn sub_particle_drift_leans_opposite_ways_at_plus_and_minus_90_degrees() {
+        let pitch = 20.55f32.to_radians();
+        let centre = Vec3::new(0.0, 0.0, -10.0);
+        let mut leans = Vec::new();
+        for azimuth in [90.0f32, -90.0] {
+            let axes = game_view_axes(azimuth.to_radians(), pitch);
+            let cam = camera_from_game_axes(axes);
+            let kuluu = projected_step(
+                centre,
+                cam.inverse() * view_turned_offset(cam, AUTHORED_SNOW_VELOCITY),
+            );
+            let model = projected_step(
+                centre,
+                reference_camera_space_step(axes, AUTHORED_SNOW_VELOCITY),
+            );
+            assert!(
+                kuluu.y > 0.0,
+                "azimuth {azimuth}: falls down the screen: {kuluu}"
+            );
+            assert!(
+                kuluu.normalize().dot(model.normalize()) > 0.1f32.to_radians().cos(),
+                "azimuth {azimuth}: {kuluu} against {model}"
+            );
+            leans.push(kuluu.x);
+        }
+        assert!(
+            leans[0] < 0.0 && leans[1] > 0.0,
+            "left at +90, right at -90: {leans:?}"
+        );
+    }
+
+    // r26 measured the reference screen step of settled snow at the default pitch and five
+    // azimuths: 87.8, 115.9, 118.5, 76.3 and 55.9 degrees (x right, y down; the medians include
+    // the depth term away from the image centre). The turned offset must land within 10 degrees.
+    #[test]
+    fn sub_particle_drift_matches_the_reference_screen_direction_at_five_yaws() {
+        let pitch = 20.55f32.to_radians();
+        let cases = [
+            (-6.4f32, 87.8f32),
+            (41.6, 115.9),
+            (128.0, 118.5),
+            (-145.6, 76.3),
+            (-59.2, 55.9),
+        ];
+        for (azimuth, reference) in cases {
+            let cam = camera_from_game_axes(game_view_axes(azimuth.to_radians(), pitch));
+            let on_screen = cam.inverse() * view_turned_offset(cam, AUTHORED_SNOW_VELOCITY);
+            let measured = (-on_screen.y).atan2(on_screen.x).to_degrees();
+            assert!(
+                (measured - reference).abs() < 10.0,
+                "azimuth {azimuth}: {measured} against {reference}"
+            );
+        }
+    }
+
+    // The element spawns 10 units ahead of the camera and stays there. Its sub-particles are
+    // placed again from the current camera every draw (draw VA 0x1003F130), and each draws one
+    // quad.
+    #[test]
+    fn batched_cloud_turns_with_the_camera() {
+        let mut g = snow_curtain();
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        sim.set_camera_relative_origins(Vec3::ZERO, Quat::IDENTITY);
+        g = sim.generators.pop().unwrap();
+        advance(&mut g, 20.0);
+        let clock = CelestialClock::default();
+        let p = g.particles[0].clone();
+        let element = particle_draw(&g, &p, &clock).world;
+        assert!(
+            (element.z + 10.0).abs() < 5.0 + 1e-3,
+            "the element sits about 10 units ahead: {element}"
+        );
+
+        let turn = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
+        let ahead = sub_particle_centres(&g, &p, Quat::IDENTITY, element);
+        let turned = sub_particle_centres(&g, &p, turn, element);
+        let accel = g.def.accel.map_or(Vec3::ZERO, Vec3::from_array);
+        for ((a, b), sub) in ahead.iter().zip(&turned).zip(&p.cloud) {
+            let authored = sub.at(p.age_frames, accel);
+            assert!((*a - element - view_turned_offset(Quat::IDENTITY, authored)).length() < 1e-4);
+            assert!((*b - element - view_turned_offset(turn, authored)).length() < 1e-4);
+        }
+
+        let mut mesh = empty_mesh();
+        rebuild_mesh(
+            &g,
+            CameraView {
+                rot: Quat::IDENTITY,
+                pos: Vec3::ZERO,
+            },
+            &clock,
+            &mut mesh,
+        );
+        assert_eq!(mesh.count_vertices(), 125 * g.template.positions.len());
+    }
+
+    // Everything outside weat/ emits its authored count plus retail's closing iteration, and an
+    // authored count of 0 still emits the one particle that loop gives it.
+    #[test]
+    fn non_weather_emission_counts_are_unscaled() {
+        let mut g = live(def(600.0, 1.0, 5), f32::MAX);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 6);
+
+        let mut g = live(def(600.0, 1.0, 0), f32::MAX);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 1);
+    }
+
+    // Without the sec2 0x06/0x07 spawn spread every drop of a curtain is emitted on one point.
+    #[test]
+    fn position_variance_spreads_emissions_through_the_sphere() {
+        const RADIUS: f32 = 20.0;
+        let mut d = def(60.0, 1.0, 199);
+        d.init_velocity = [0.0; 3];
+        d.position_variance = Some(ffxi_dat::particle_gen::PositionVariance {
+            radius_variance: RADIUS,
+            base_radius: 0.0,
+            axis_scale: [1.0; 3],
+            offsets_batched_element: false,
+        });
+        let mut g = live(d, f32::MAX);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 200);
+
+        let radii: Vec<f32> = g.particles.iter().map(|p| p.pos.length()).collect();
+        let max = radii.iter().cloned().fold(0.0, f32::max);
+        let centroid = g.particles.iter().map(|p| p.pos).sum::<Vec3>() / g.particles.len() as f32;
+        assert!(max > RADIUS * 0.9 && max <= RADIUS, "outer radius {max}");
+        assert!(
+            radii.iter().filter(|r| **r < RADIUS * 0.5).count() > 20,
+            "a constant-radius shell leaves the interior empty"
+        );
+        assert!(centroid.length() < RADIUS * 0.2, "off-centre: {centroid}");
+    }
+
+    // 0x1F SphericalPositionVarianceFull: with a zero tilt the ring lies flat, and the stepped
+    // azimuth puts consecutive particles on consecutive steps of the ring (CYyGenerator.cpp
+    // CYyGenerator::ElemGenerate case 0x1F — the step indexes the element counter).
+    #[test]
+    fn spherical_full_stepped_azimuth_walks_the_ring() {
+        const STEPS: u32 = 6;
+        // Authored count plus retail's closing iteration lands exactly one particle per step.
+        let mut d = def(60.0, 1.0, STEPS - 1);
+        d.init_velocity = [0.0; 3];
+        d.spherical_full = Some(ffxi_dat::particle_gen::SphericalPositionVarianceFull {
+            radius_variance: 0.0,
+            base_radius: 2.0,
+            axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
+            tilt: 0.0,
+            tilt_variance: 0.0,
+            camera_oriented: false,
+            azimuth_steps: STEPS,
+        });
+        let mut g = live(d, f32::MAX);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), STEPS as usize);
+
+        let mut angles: Vec<f32> = g
+            .particles
+            .iter()
+            .map(|p| {
+                let (x, z) = (p.pos.x, p.pos.z);
+                let mut a = z.atan2(x);
+                if a < 0.0 {
+                    a += 2.0 * std::f32::consts::PI;
+                }
+                a
+            })
+            .collect();
+        angles.sort_by(|a, b| a.total_cmp(b));
+        let step = 2.0 * std::f32::consts::PI / STEPS as f32;
+        for (i, a) in angles.iter().enumerate() {
+            let expected = i as f32 * step;
+            assert!(
+                (a - expected).abs() < 1e-4,
+                "step {i} at {a}, expected {expected}"
+            );
+        }
+    }
+
+    // Model 2175's gln2 and ghp4 put four elements at radius 1.6 with rotation_y PI/4: one
+    // on each diagonal, at exactly the base radius because the block has no radius variance.
+    #[test]
+    fn spherical_full_outer_rotation_turns_the_ring_onto_the_diagonals() {
+        const STEPS: u32 = 4;
+        const RADIUS: f32 = 1.6;
+        let mut d = def(60.0, 1.0, STEPS - 1);
+        d.init_velocity = [0.0; 3];
+        d.spherical_full = Some(ffxi_dat::particle_gen::SphericalPositionVarianceFull {
+            radius_variance: 0.0,
+            base_radius: RADIUS,
+            axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: std::f32::consts::FRAC_PI_4,
+            tilt: 0.0,
+            tilt_variance: 0.0,
+            camera_oriented: false,
+            azimuth_steps: STEPS,
+        });
+        let mut g = live(d, f32::MAX);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), STEPS as usize);
+        for p in &g.particles {
+            let (x, z) = (p.pos.x, p.pos.z);
+            assert!(
+                (x.hypot(z) - RADIUS).abs() < 1e-4,
+                "every element sits on the base radius: {x} {z}"
+            );
+            assert!(
+                (x.abs() - z.abs()).abs() < 1e-4,
+                "every element sits on a diagonal: {x} {z}"
+            );
+        }
+    }
+
+    /// The camera flag authors the ring in the camera's frame: the same flat ring that a
+    /// non-oriented block puts on the x/z axes rides the camera's rotation instead.
+    #[test]
+    fn spherical_full_camera_oriented_ring_follows_the_camera() {
+        let ring = |camera_oriented: bool| {
+            let mut d = def(60.0, 1.0, 2);
+            d.init_velocity = [0.0; 3];
+            d.spherical_full = Some(ffxi_dat::particle_gen::SphericalPositionVarianceFull {
+                radius_variance: 0.0,
+                base_radius: 2.0,
+                axis_scale: [1.0; 3],
+                rotation_z: 0.0,
+                rotation_y: 0.0,
+                tilt: 0.0,
+                tilt_variance: 0.0,
+                camera_oriented,
+                azimuth_steps: 2,
+            });
+            let mut g = live(d, f32::MAX);
+            g.cam_view = Quat::from_axis_angle(Vec3::Y, std::f32::consts::FRAC_PI_2);
+            advance(&mut g, 1.0);
+            g.particles
+                .iter()
+                .map(|p| (p.pos.x, p.pos.z))
+                .collect::<Vec<_>>()
+        };
+
+        let free = ring(false);
+        for (x, z) in &free {
+            assert!(
+                z.abs() < 1e-5,
+                "the un-oriented ring stays on the x axis: {x} {z}"
+            );
+        }
+
+        let oriented = ring(true);
+        for (x, z) in &oriented {
+            assert!(
+                x.abs() < 1e-5,
+                "the camera ring moves off the x axis: {x} {z}"
+            );
+        }
+        assert!(
+            oriented[0].1 > 0.0 && oriented[1].1 < 0.0,
+            "the ring spans the z axis"
+        );
+    }
+
+    // The camera flag lays the ring out against the camera in the world, so the attach frame's
+    // rotation, which every other element offset passes through, must not turn it.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn camera_oriented_ring_ignores_the_attach_frame_rotation() {
+        const RING_STEPS: u32 = 2;
+        let ring = |frame_rot: Quat| {
+            let mut d = def(ROUTINE_FPS, 1.0, RING_STEPS);
+            d.init_velocity = [0.0; 3];
+            d.spherical_full = Some(ffxi_dat::particle_gen::SphericalPositionVarianceFull {
+                radius_variance: 0.0,
+                base_radius: 1.0,
+                axis_scale: [1.0; 3],
+                rotation_z: 0.0,
+                rotation_y: 0.0,
+                tilt: 0.0,
+                tilt_variance: 0.0,
+                camera_oriented: true,
+                azimuth_steps: RING_STEPS,
+            });
+            let mut g = live(d, f32::MAX);
+            g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+            g.frame_rot = frame_rot;
+            g.cam_view = Quat::from_axis_angle(Vec3::Y, std::f32::consts::FRAC_PI_2);
+            advance(&mut g, 1.0);
+            let clock = CelestialClock::default();
+            g.particles
+                .iter()
+                .map(|p| particle_draw(&g, p, &clock).world)
+                .collect::<Vec<_>>()
+        };
+        let unturned = ring(Quat::IDENTITY);
+        let turned = ring(Quat::from_rotation_y(CASTER_FACING));
+        assert!(!unturned.is_empty());
+        for (a, b) in unturned.iter().zip(&turned) {
+            assert!(
+                a.distance(*b) < FRAME_TOLERANCE,
+                "the camera ring must not turn with the frame: {unturned:?} vs {turned:?}"
+            );
+        }
+    }
+
+    // ffxi_particle.wesl runs retail's fixed-function tables per stage with D3D8 saturation
+    // after every op; this mirror reproduces that math in Rust so the canonical values are
+    // pinned without a GPU. The WGSL is the source of truth — keep the two in lockstep.
+    mod stage_chain {
+        use super::*;
+
+        const STAGE_MODULATE_2X: f32 = 2.0;
+        const STAGE_MODULATE_4X: f32 = 4.0;
+
+        fn retail_stages(
+            path: D3mDrawPath,
+            ignore_texture_alpha: bool,
+            d: Vec4,
+            texel: Vec4,
+            f: Vec4,
+        ) -> [f32; 4] {
+            let d = d.min(Vec4::ONE);
+            let (s0_rgb, s0_a) = match path {
+                D3mDrawPath::D3m => (
+                    Vec3::new(
+                        (STAGE_MODULATE_2X * d.x * texel.x).min(1.0),
+                        (STAGE_MODULATE_2X * d.y * texel.y).min(1.0),
+                        (STAGE_MODULATE_2X * d.z * texel.z).min(1.0),
+                    ),
+                    if ignore_texture_alpha {
+                        d.w
+                    } else {
+                        (STAGE_MODULATE_2X * d.w * texel.w).min(1.0)
+                    },
+                ),
+                D3mDrawPath::Mmb => (
+                    if ignore_texture_alpha {
+                        Vec3::new(d.x * texel.x, d.y * texel.y, d.z * texel.z)
+                    } else {
+                        Vec3::new(texel.x * f.x, texel.y * f.y, texel.z * f.z)
+                    },
+                    if ignore_texture_alpha {
+                        d.w
+                    } else {
+                        (STAGE_MODULATE_2X * f.w * texel.w).min(1.0)
+                    },
+                ),
+                D3mDrawPath::D3mUntextured | D3mDrawPath::MmbUntextured => {
+                    (Vec3::new(d.x, d.y, d.z), d.w)
+                }
+            };
+            let (rgb_gain, arg) = match path {
+                D3mDrawPath::Mmb => (STAGE_MODULATE_4X, if ignore_texture_alpha { f } else { d }),
+                _ => (STAGE_MODULATE_2X, f),
+            };
+            [
+                (rgb_gain * s0_rgb.x * arg.x).min(1.0),
+                (rgb_gain * s0_rgb.y * arg.y).min(1.0),
+                (rgb_gain * s0_rgb.z * arg.z).min(1.0),
+                (STAGE_MODULATE_4X * s0_a * arg.w).min(1.0),
+            ]
+        }
+
+        // The shader's srgb_to_linear: stored bytes are sRGB, the view target is linear.
+        fn srgb_to_linear(c: f32) -> f32 {
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
+        }
+
+        // The textureless D3m table at blend byte 0x44: one stage, MODULATE2X on both lanes.
+        fn retail_untextured_alpha_2x(d: Vec4, f: Vec4) -> [f32; 4] {
+            let d = d.min(Vec4::ONE);
+            [
+                (STAGE_MODULATE_2X * d.x * f.x).min(1.0),
+                (STAGE_MODULATE_2X * d.y * f.y).min(1.0),
+                (STAGE_MODULATE_2X * d.z * f.z).min(1.0),
+                (STAGE_MODULATE_2X * d.w * f.w).min(1.0),
+            ]
+        }
+
+        // The textured D3m table at blend byte 0x49: colour is the white TFACTOR whatever the
+        // diffuse or texel, alpha is MODULATE4X(MODULATE2X(D, T), F).
+        fn retail_dest_color(d: Vec4, texel: Vec4, f: Vec4) -> [f32; 4] {
+            let d = d.min(Vec4::ONE);
+            let s0_a = (STAGE_MODULATE_2X * d.w * texel.w).min(1.0);
+            [1.0, 1.0, 1.0, (STAGE_MODULATE_4X * s0_a * f.w).min(1.0)]
+        }
+
+        // NonZeroTwoTSS: rgb = 4*D*T*F, alpha = 8*D.a*T.a*F.a below saturation. A template
+        // colour of 0.25 is a D3m byte-64 vertex — stage 0's MODULATE2X already folded in by
+        // the /128 normalise.
+        #[test]
+        fn d3m_textured_default_reaches_the_retail_totals() {
+            let out = retail_stages(
+                D3mDrawPath::D3m,
+                false,
+                Vec4::splat(0.25),
+                Vec4::ONE,
+                Vec4::splat(0.25),
+            );
+            assert_eq!(out[..3], [4.0 * 0.25 * 1.0 * 0.25; 3]);
+            assert!((out[3] - 8.0 * 0.25 * 1.0 * 0.25).abs() < 1e-6);
+        }
+
+        // NonZeroOneTSS (renderStateFlags 0x1000): stage 0's alpha is SELECTARG1(D.a) — no
+        // texture alpha, no doubling — so with a full-alpha texel the TwoTSS table doubles
+        // the vertex alpha and OneTSS halves the total; rgb untouched.
+        #[test]
+        fn d3m_ignoring_texture_alpha_halves_the_alpha_total() {
+            let texel = Vec4::new(1.0, 1.0, 1.0, 1.0);
+            let two = retail_stages(
+                D3mDrawPath::D3m,
+                false,
+                Vec4::splat(0.25),
+                texel,
+                Vec4::splat(0.25),
+            );
+            let one = retail_stages(
+                D3mDrawPath::D3m,
+                true,
+                Vec4::splat(0.25),
+                texel,
+                Vec4::splat(0.25),
+            );
+            assert_eq!(one[..3], two[..3]);
+            assert!((one[3] - two[3] / 2.0).abs() < 1e-6);
+        }
+
+        #[test]
+        fn sprite_sheet_vertex_bytes_enter_stages_once() {
+            const SPRITE_COLOR_PINNED_BYTE: u8 = 128;
+            let sheet = ParticleSpriteSheet {
+                category: String::new(),
+                id: String::new(),
+                frames: vec![ffxi_dat::sprite_sheet::SpriteFrame {
+                    positions: vec![[0.0; 3]],
+                    uvs: vec![[0.0; 2]],
+                    colors: vec![[SPRITE_COLOR_PINNED_BYTE; 4]],
+                }],
+            };
+            let diffuse = sprite_sheet_templates(&sheet)[0].colors[0];
+            let normalized = f32::from(SPRITE_COLOR_PINNED_BYTE) / f32::from(u8::MAX);
+            assert_eq!(diffuse, Vec4::splat(normalized));
+            let output = retail_stages(
+                D3mDrawPath::D3m,
+                false,
+                diffuse,
+                Vec4::splat(0.25),
+                Vec4::splat(0.25),
+            );
+            assert_eq!(output[..3], [normalized / STAGE_MODULATE_4X; 3]);
+            assert_eq!(output[3], normalized / STAGE_MODULATE_2X);
+        }
+
+        // D3D saturates each stage on its own: a byte-255 vertex (stored 2.0 at /128) clips to
+        // 1.0 before the texel multiply, so stage 1 starts from the clamped value.
+        #[test]
+        fn d3m_stage_zero_saturates_before_the_texel_and_factor() {
+            let out = retail_stages(
+                D3mDrawPath::D3m,
+                false,
+                Vec4::splat(u8::MAX as f32 / ffxi_dat::d3m::VERTEX_COLOR_DIVISOR),
+                Vec4::ONE,
+                Vec4::new(1.0, 1.0, 1.0, 0.15),
+            );
+            assert_eq!(out[..3], [1.0; 3]);
+            assert!((out[3] - STAGE_MODULATE_4X * 0.15).abs() < 1e-6);
+        }
+
+        // ZeroOneTSS: a textureless D3m submesh is one stage against TFACTOR. An identity
+        // (byte-128) vertex stores as 1.0 at /128, so under an identity raw factor the rgb
+        // saturates to retail's full — the PS2 "0x80 = 1.0" convention expressed in stages.
+        #[test]
+        fn d3m_untextured_identity_vertex_reaches_full() {
+            let stored = 0x80 as f32 / ffxi_dat::d3m::VERTEX_COLOR_DIVISOR;
+            let factor = 0x80 as f32 / u8::MAX as f32;
+            let out = retail_stages(
+                D3mDrawPath::D3mUntextured,
+                false,
+                Vec4::splat(stored),
+                Vec4::ONE,
+                Vec4::splat(factor),
+            );
+            // The unsaturated products run past 1.0; D3D clamps at the stage boundary.
+            assert!((out[0] - (STAGE_MODULATE_2X * stored * factor).min(1.0)).abs() < 1e-6);
+            assert_eq!(out[0], 1.0, "byte-128 vertex under byte-128 factor is full");
+            assert!((out[3] - (STAGE_MODULATE_4X * stored * factor).min(1.0)).abs() < 1e-6);
+        }
+
+        // At blend byte 0x44 a textureless D3m drops stage 0 alpha to MODULATE2X: alpha is
+        // 2 x Da x Fa, half the shared table. Colour keeps MODULATE2X.
+        #[test]
+        fn d3m_untextured_at_blend_44_halves_the_alpha_gain() {
+            let d = Vec4::splat(0.25);
+            let f = Vec4::splat(0.5);
+            let shared = retail_stages(D3mDrawPath::D3mUntextured, false, d, Vec4::ONE, f);
+            let half = retail_untextured_alpha_2x(d, f);
+            assert_eq!(half[..3], shared[..3]);
+            assert!((half[3] - STAGE_MODULATE_2X * 0.25 * 0.5).abs() < 1e-6);
+            assert!((shared[3] - 2.0 * half[3]).abs() < 1e-6);
+            let mut def = def(1.0, 1.0, 1);
+            def.blend_byte = D3M_BLEND_BYTE_44;
+            assert!(d3m_untextured_alpha_2x(&def, D3mDrawPath::D3mUntextured));
+            assert!(!d3m_untextured_alpha_2x(&def, D3mDrawPath::D3m));
+            assert!(!d3m_untextured_alpha_2x(&def, D3mDrawPath::MmbUntextured));
+            def.blend_byte = 0x03;
+            assert!(!d3m_untextured_alpha_2x(&def, D3mDrawPath::D3mUntextured));
+        }
+
+        // The Shisai Kaboku stick skm1 draws raw/255 vertex colours up to 0x43 with TFACTOR
+        // 0x808080 at blend byte 0x44. The reference blends the stored stage result, so the
+        // shader must linearise that result before the linear target.
+        #[test]
+        fn d3m_untextured_stick_linearises_the_stored_stage_result() {
+            let vertex = 0x43 as f32 / u8::MAX as f32;
+            let factor = 0x80 as f32 / u8::MAX as f32;
+            let staged = retail_untextured_alpha_2x(
+                Vec4::new(vertex, vertex, vertex, 1.0),
+                Vec4::new(factor, factor, factor, 1.0),
+            );
+            assert!((staged[0] - 0.264).abs() < 0.002, "{staged:?}");
+            let linear = srgb_to_linear(staged[0]);
+            assert!((linear - 0.056).abs() < 0.004, "{linear}");
+            assert!(
+                linear < staged[0] / 2.0,
+                "stored-byte result is not linear light"
+            );
+        }
+
+        // Both textureless D3m tables take the stored-byte linearise branch in the shader.
+        #[test]
+        fn d3m_untextured_tables_linearise_in_the_shader() {
+            let compact = include_str!("ffxi_particle.wesl")
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            assert!(compact.contains(
+                "let untextured_d3m = data.params.w == PATH_D3M_UNTEXTURED || data.params.w == PATH_D3M_UNTEXTURED_ALPHA_2X;"
+            ));
+            assert!(compact.contains(
+                "if (data.params.w == PATH_MMB_UNTEXTURED || untextured_d3m || stored_stage) { core = vec4<f32>(srgb_to_linear(core.rgb), core.a); }"
+            ));
+        }
+
+        // At blend byte 0x49 a textured D3m keeps the default table's alpha (8 x Da x Ta x Fa)
+        // but draws white, even with the ignore-texture-alpha bit set. Only the textured D3m
+        // path takes it.
+        #[test]
+        fn d3m_textured_at_blend_49_draws_white_with_the_default_alpha() {
+            let d = Vec4::new(0.1, 0.2, 0.3, 0.25);
+            let texel = Vec4::new(0.9, 0.5, 0.2, 0.5);
+            let f = Vec4::new(0.4, 0.6, 0.8, 0.5);
+            let out = retail_dest_color(d, texel, f);
+            let default = retail_stages(D3mDrawPath::D3m, false, d, texel, f);
+            assert_eq!(out[..3], [1.0; 3]);
+            assert!((out[3] - default[3]).abs() < 1e-6);
+            assert!((out[3] - 8.0 * 0.25 * 0.5 * 0.5).abs() < 1e-6);
+            let mut def = def(1.0, 1.0, 1);
+            def.blend_byte = D3M_BLEND_BYTE_49;
+            assert!(d3m_dest_color_blend(&def, D3mDrawPath::D3m));
+            for path in [
+                D3mDrawPath::Mmb,
+                D3mDrawPath::D3mUntextured,
+                D3mDrawPath::MmbUntextured,
+            ] {
+                assert!(!d3m_dest_color_blend(&def, path));
+            }
+            def.blend_byte = D3M_BLEND_BYTE_44;
+            assert!(!d3m_dest_color_blend(&def, D3mDrawPath::D3m));
+        }
+
+        // DoD3mDraw untextured: MMB colours are raw byte/255 (no upload doubling), so the same
+        // identity inputs land at half the D3m brightness — 0.504 rgb, saturated alpha.
+        #[test]
+        fn mmb_untextured_runs_the_raw_byte_tables() {
+            let identity = 0x80 as f32 / u8::MAX as f32;
+            let out = retail_stages(
+                D3mDrawPath::MmbUntextured,
+                false,
+                Vec4::splat(identity),
+                Vec4::ONE,
+                Vec4::splat(identity),
+            );
+            assert!((out[0] - STAGE_MODULATE_2X * identity * identity).abs() < 1e-6);
+            assert_eq!(out[3], 1.0, "alpha saturates: 4 * (128/255)^2 > 1");
+        }
+
+        // DoD3mDraw textured: with a full-alpha/full-colour texel the a4-clear ordering
+        // (stage 0 MODULATE(T,TFACTOR), stage 1 MODULATE4X(CURRENT, DIFFUSE)) lands on the
+        // same total as T*D*F — the doubling lives at stage 1 only.
+        #[test]
+        fn mmb_textured_doubles_only_at_stage_one() {
+            let out = retail_stages(
+                D3mDrawPath::Mmb,
+                false,
+                Vec4::splat(0.5),
+                Vec4::ONE,
+                Vec4::splat(0.25),
+            );
+            assert!((out[0] - STAGE_MODULATE_4X * 0.5 * 1.0 * 0.25).abs() < 1e-6);
+        }
+
+        // DoD3mDraw a4-clear alpha lane: MODULATE2X(TEXTURE, TFACTOR) at stage 0 — the factor,
+        // not the vertex alpha — then MODULATE4X(CURRENT, DIFFUSE).
+        #[test]
+        fn mmb_a4_clear_alpha_takes_the_factor_at_stage_zero() {
+            let out = retail_stages(
+                D3mDrawPath::Mmb,
+                false,
+                Vec4::new(1.0, 1.0, 1.0, 0.5),
+                Vec4::new(1.0, 1.0, 1.0, 0.5),
+                Vec4::new(1.0, 1.0, 1.0, 0.25),
+            );
+            let s0a = (STAGE_MODULATE_2X * 0.25 * 0.5).min(1.0);
+            assert!((out[3] - (STAGE_MODULATE_4X * s0a * 0.5).min(1.0)).abs() < 1e-6);
+        }
+
+        // CMoD3mElem.cpp CMoD3mElem::DoMMBDraw — DoMMBDraw forces the ignore-texture-alpha table at blend byte
+        // 0x64; CMoD3m::Draw has no such override.
+        #[test]
+        fn blend_byte_64_forces_the_one_tss_table_on_the_mmb_path_only() {
+            let mut d = def(1.0, 1.0, 1);
+            d.blend_byte = D3M_MMB_FORCE_IGNORE_TEXTURE_ALPHA_BLEND_BYTE;
+            assert!(ignores_texture_alpha(&d, D3mDrawPath::Mmb));
+            assert!(!ignores_texture_alpha(&d, D3mDrawPath::D3m));
+            d.blend_byte = 0x03;
+            assert!(!ignores_texture_alpha(&d, D3mDrawPath::Mmb));
+            d.ignore_texture_alpha = true;
+            assert!(ignores_texture_alpha(&d, D3mDrawPath::D3m));
+        }
+
+        // CMoD3m.cpp — blend byte 0x44 only, and only on the CMoD3m::Draw path.
+        #[test]
+        fn tfactor_alpha_promotes_at_half_only_for_blend_byte_44() {
+            let promote = |byte: u8, path: D3mDrawPath, a: f32| {
+                let mut d = def(1.0, 1.0, 1);
+                d.blend_byte = byte;
+                tfactor_alpha(&d, path, a)
+            };
+            let just_under = 0x7E as f32 / u8::MAX as f32;
+            let at_threshold = 0x7F as f32 / u8::MAX as f32;
+            assert_eq!(promote(0x44, D3mDrawPath::D3m, at_threshold), 1.0);
+            assert_eq!(promote(0x44, D3mDrawPath::D3m, just_under), just_under);
+            assert_eq!(promote(0x44, D3mDrawPath::Mmb, at_threshold), at_threshold);
+            assert_eq!(promote(0x03, D3mDrawPath::D3m, at_threshold), at_threshold);
+            let promote_byte = D3M_BLEND_BYTE_44;
+            assert_eq!(
+                promote(promote_byte, D3mDrawPath::D3mUntextured, at_threshold),
+                D3M_TFACTOR_PROMOTED,
+                "CMoD3m::Draw promotes ahead of its texture branch"
+            );
+            assert_eq!(
+                promote(promote_byte, D3mDrawPath::MmbUntextured, at_threshold),
+                at_threshold,
+                "DoMMBDraw carries no promotion, textured or not"
+            );
+            let mut weighted = def(1.0, 1.0, 1);
+            weighted.blend_byte = promote_byte;
+            weighted.mesh_kind = ParticleMeshKind::WeightedMesh;
+            let full = 0x80 as f32 / u8::MAX as f32;
+            assert_eq!(
+                tfactor_alpha(&weighted, D3mDrawPath::D3m, full),
+                full,
+                "the weighted-mesh element class writes TEXTUREFACTOR unchanged"
+            );
+        }
+
+        // The mesh carries D (template colour, COLOR) and F (per-particle factor, TANGENT
+        // slot) as separate attributes — the shader runs the table against both.
+        fn mesh_colors_and_factors(g: &LiveGenerator) -> (Vec<[f32; 4]>, Vec<[f32; 4]>) {
+            let mut mesh = empty_mesh();
+            // Authored fixed-function factors are the subject here — pin a neutral wash lift
+            // (the default carries the box's slider seed, which multiplies this D3m path).
+            let clock = CelestialClock {
+                wash_alpha_lift: 1.0,
+                ..CelestialClock::default()
+            };
+            rebuild_mesh(g, view(Quat::IDENTITY), &clock, &mut mesh);
+            let colors = match mesh.attribute(Mesh::ATTRIBUTE_COLOR) {
+                Some(bevy::mesh::VertexAttributeValues::Float32x4(v)) => v.clone(),
+                _ => panic!("expected Float32x4 vertex colours"),
+            };
+            let factors = match mesh.attribute(Mesh::ATTRIBUTE_TANGENT) {
+                Some(bevy::mesh::VertexAttributeValues::Float32x4(v)) => v.clone(),
+                _ => panic!("expected Float32x4 particle factors"),
+            };
+            (colors, factors)
+        }
+
+        // One particle at half life; a trackless generator holds its authored init_color[3]
+        // (1.0 here) as F.a for the whole element life — retail has no life-based fade.
+        fn half_life_gen(blend: ffxi_dat::particle_gen::ParticleBlend, byte: u8) -> LiveGenerator {
+            let mut d = def(100.0, 1.0, 1);
+            d.blend = blend;
+            d.blend_byte = byte;
+            d.init_color = [1.0, 1.0, 1.0, 1.0];
+            let mut g = live(d, 100.0);
+            set_template_color(&mut g, Vec3::ONE.extend(0.5));
+            g.particles.push(Particle {
+                pos: Vec3::ZERO,
+                spawn_pos: Vec3::ZERO,
+                spawn_origin: Vec3::ZERO,
+                vel: Vec3::ZERO,
+                age_frames: 50.0,
+                life_frames: 100.0,
+                rgb: Vec3::ONE,
+                color_transform: None,
+                scale: Vec2::ONE,
+                scale_seed: Vec2::ONE,
+                scale_vel: Vec2::ZERO,
+                scale_z: 1.0,
+                scale_z_seed: 1.0,
+                scale_z_vel: 0.0,
+                rotation: Vec3::ZERO,
+                spin: Vec3::ZERO,
+                negate_rotation_y: false,
+                rel_vel: Vec3::ZERO,
+                vel_rot: Vec3::ZERO,
+                osc: None,
+                id: 0,
+                child_gens: Vec::new(),
+                pending_child_factories: Vec::new(),
+                cloud: Vec::new(),
+                uv: Vec2::ZERO,
+            });
+            g
+        }
+
+        // The template colour reaches the mesh verbatim as D; the stage gains live in the
+        // shader, so nothing is folded into the attribute here.
+        #[test]
+        fn blended_particle_carries_the_template_colour_verbatim() {
+            let mut g = half_life_gen(ffxi_dat::particle_gen::ParticleBlend::Blend, 0x03);
+            set_template_color(&mut g, Vec3::splat(0.25).extend(0.5));
+            let (colors, _) = mesh_colors_and_factors(&g);
+            for c in &colors {
+                assert_eq!(*c, [0.25, 0.25, 0.25, 0.5]);
+            }
+        }
+
+        // The factor attribute carries the authored init_color (F.a = 1.0 here, held constant
+        // over life — retail has no life fade), and the template's vertex alpha stays its own
+        // value in COLOR; the shader's MODULATE4X does the combining.
+        #[test]
+        fn blended_particle_factor_carries_the_authored_alpha() {
+            let mut g = half_life_gen(ffxi_dat::particle_gen::ParticleBlend::Blend, 0x03);
+            set_template_color(&mut g, Vec3::ONE.extend(0.25));
+            let (colors, factors) = mesh_colors_and_factors(&g);
+            for c in &colors {
+                assert_eq!(c[3], 0.25);
+            }
+            for f in &factors {
+                assert_eq!(f[3], 1.0);
+            }
+        }
+
+        // The 0x44 promotion lifts F.a from its raw byte value to full before the stage math.
+        #[test]
+        fn blend_byte_44_promotes_the_particle_alpha() {
+            let mut g = half_life_gen(ffxi_dat::particle_gen::ParticleBlend::Blend, 0x44);
+            // The authored alpha (retail's constant field_F8.a) the promotion acts on.
+            g.def.init_color[3] = 0.5;
+            set_template_color(&mut g, Vec3::ONE.extend(0.125));
+            let (_, promoted) = mesh_colors_and_factors(&g);
+            g.def.blend_byte = 0x03;
+            let (_, unpromoted) = mesh_colors_and_factors(&g);
+            assert_eq!(promoted[0][3], 1.0, "byte >= 0x7F promotes to full");
+            assert!(
+                (unpromoted[0][3] - expected_factor_alpha(0.5)).abs() < 1e-6,
+                "raw byte/255 stays raw"
+            );
+        }
+
+        // An additive element hands its alpha to the blend state as src alpha instead of
+        // pre-multiplying it into rgb, so the shader's premultiply applies it to the colour
+        // stage 1 already saturated — retail's order. The factor is the authored 0x16 value,
+        // held constant mid-life (CMoElem.cpp VirtOt1: no life-based fade).
+        #[test]
+        fn additive_particle_carries_the_authored_alpha_as_src_alpha() {
+            let mut g = half_life_gen(ffxi_dat::particle_gen::ParticleBlend::Additive, 0x48);
+            set_template_color(&mut g, Vec3::splat(0.25).extend(0.5));
+            let (colors, factors) = mesh_colors_and_factors(&g);
+            for c in &colors {
+                assert_eq!(*c, [0.25, 0.25, 0.25, 0.5]);
+            }
+            for f in &factors {
+                assert_eq!(f[3], 1.0);
+            }
+        }
+
+        // The home point's `sil` curtain (ROM/3/25.DAT) authors its plume as a per-vertex
+        // white -> purple -> black ramp up each strip. Folding the colour once per particle
+        // instead of keeping it per vertex drew the whole strip at the first vertex's white,
+        // which is what made the rising streaks read as lit rectangles with no purple and no
+        // fade-out at the top. The mesh carries the gradient verbatim; the shader applies the
+        // table against it per fragment.
+        #[test]
+        fn a_template_colour_gradient_survives_into_the_mesh() {
+            const WHITE: Vec4 = Vec4::ONE;
+            const PURPLE: Vec4 = Vec4::new(0.26, 0.25, 0.49, 1.0);
+            const BLACK: Vec4 = Vec4::new(0.0, 0.0, 0.0, 1.0);
+
+            let mut g = half_life_gen(ffxi_dat::particle_gen::ParticleBlend::Additive, 0x48);
+            g.template.colors = vec![WHITE, PURPLE, BLACK];
+
+            let (drawn, _) = mesh_colors_and_factors(&g);
+            assert_eq!(drawn.len(), 3, "one colour per template vertex");
+            assert_eq!(drawn[0], WHITE.to_array());
+            assert_eq!(drawn[1], PURPLE.to_array());
+            assert_eq!(
+                drawn[2],
+                BLACK.to_array(),
+                "the black end adds nothing, so an additive plume fades out"
+            );
+        }
+
+        // Retail applies no life-based fade: VirtOt1 scales field_F8's alpha by field_138 *
+        // field_134, both 1.0 (CYyGenerator.cpp ElemIdle sets field_138; the CMoElem ctor
+        // initialises field_134 and nothing writes it), so a trackless additive spray holds its
+        // authored brightness to end of life.
+        #[test]
+        fn additive_brightness_holds_the_authored_alpha_to_end_of_life() {
+            let mut g = half_life_gen(ffxi_dat::particle_gen::ParticleBlend::Additive, 0x48);
+            g.particles[0].age_frames = 90.0;
+            let (_, factors) = mesh_colors_and_factors(&g);
+            assert_eq!(factors[0][3], 1.0, "no life fade: the authored alpha holds");
+        }
+    }
+
+    // The Home Point crystal `bnd0`: 0x0B (0, -0.0157, 0) with the sec3 0x05 updater turns the
+    // particle by that much every 60 Hz frame; the rate alone must not
+    // (research/xim ParticleGeneratorParser.kt RotationUpdater).
+    #[test]
+    fn spin_integrates_only_with_the_rotation_updater() {
+        const YAW_PER_FRAME: f32 = -0.0157;
+        let mut d = def(120.0, 1.0, 1);
+        d.camera_billboard = false;
+        d.continuous = true;
+        d.init_rotation = [0.0, 0.5, 0.0];
+        d.rotation_velocity = Some([0.0, YAW_PER_FRAME, 0.0]);
+        d.rotation_updater = true;
+        let mut g = live(d, 1000.0);
+        g.orientation = particle_orientation(&g.def);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 1);
+        assert_eq!(
+            g.particles[0].rotation,
+            Vec3::new(0.0, 0.5, 0.0),
+            "born at the 0x09 seed"
+        );
+        advance(&mut g, 10.0);
+        let yaw = g.particles[0].rotation.y;
+        assert!((yaw - (0.5 + 10.0 * YAW_PER_FRAME)).abs() < 1e-5, "{yaw}");
+
+        let mut still = g.def;
+        still.rotation_updater = false;
+        let mut g = live(still, 1000.0);
+        advance(&mut g, 1.0);
+        advance(&mut g, 10.0);
+        assert_eq!(g.particles[0].rotation, Vec3::new(0.0, 0.5, 0.0));
+    }
+
+    // 0x0C VelocityVarianceSetup (rotation): every emitted particle draws a uniform [-v, v]
+    // offset per axis on top of the 0x0B spin rate (research/xim ParticleInitializers.kt
+    // VelocityVarianceSetup — the allocationOffset binds it to the rotation transform; retail's
+    // shared 0x03/0x0C/0x13 case adds frand(bounds) to the transform's velocity). The burst is
+    // held (stopped) so the 10-frame tick ages only the original eight, not the re-emissions it
+    // would otherwise add behind them.
+    #[test]
+    fn rotation_velocity_variance_spreads_the_spin_per_particle() {
+        let mut d = def(120.0, 1.0, 7);
+        d.camera_billboard = false;
+        d.rotation_velocity = Some([0.0, 0.01, 0.0]);
+        d.rotation_velocity_variance = Some([0.0, 0.005, 0.0]);
+        d.rotation_updater = true;
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 8, "one burst of eight");
+        g.stopped = true;
+        advance(&mut g, 10.0);
+        let mut yaws = Vec::new();
+        for p in &g.particles {
+            let yaw = p.rotation.y;
+            yaws.push(yaw);
+            assert!(
+                (0.05f32 - 1e-6..=0.15f32 + 1e-6).contains(&yaw),
+                "spin out of band: {yaw}"
+            );
+        }
+        assert!(
+            yaws.windows(2).any(|w| w[0] != w[1]),
+            "the variance must differ between particles: {yaws:?}"
+        );
+
+        let mut no_updater = d;
+        no_updater.rotation_updater = false;
+        let mut g = live(no_updater, 1000.0);
+        advance(&mut g, 1.0);
+        advance(&mut g, 10.0);
+        for p in &g.particles {
+            assert_eq!(p.rotation, Vec3::ZERO, "no rotation updater, no spin");
+        }
+    }
+
+    // 0x13 VelocityVarianceSetup (scale): every emitted particle draws a uniform [-v, v]
+    // offset per axis on top of the 0x12 scale velocity (research/xim
+    // ParticleInitializers.kt VelocityVarianceSetup — the allocationOffset binds it to the
+    // scale transform; retail's shared 0x03/0x0C/0x13 case adds frand(bounds) to the
+    // transform's velocity). The burst is held (stopped) so the 10-frame tick ages only the
+    // original eight, not the re-emissions it would otherwise add behind them.
+    #[test]
+    fn scale_velocity_variance_spreads_the_rate_per_particle() {
+        let mut d = def(120.0, 1.0, 7);
+        d.scale_velocity = Some([0.0, 0.01, 0.0]);
+        d.scale_velocity_variance = Some([0.0, 0.005, 0.0]);
+        d.scale_updater = true;
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 8, "one burst of eight");
+        g.stopped = true;
+        advance(&mut g, 10.0);
+        let mut scales = Vec::new();
+        for p in &g.particles {
+            scales.push(p.scale.y);
+            assert!(
+                (0.15f32 - 1e-6..=0.25f32 + 1e-6).contains(&p.scale.y),
+                "scale out of band: {}",
+                p.scale.y
+            );
+        }
+        assert!(
+            scales.windows(2).any(|w| w[0] != w[1]),
+            "the variance must differ between particles: {scales:?}"
+        );
+
+        let mut no_updater = d;
+        no_updater.scale_updater = false;
+        let mut g = live(no_updater, 1000.0);
+        advance(&mut g, 1.0);
+        advance(&mut g, 10.0);
+        for p in &g.particles {
+            assert_eq!(p.scale.y, 0.1, "no scale updater, no growth");
+        }
+    }
+
+    // 0x11 SingleScaleVarianceInitializer: every emitted particle draws one [0, v) offset
+    // shared by the scale axes, on top of the 0x0F base (research/xim ParticleInitializers.kt
+    // — scale += posRand(v); retail's ElemGenerate case 0x11 adds a single ufrand to x, y, z).
+    #[test]
+    fn single_scale_variance_spreads_the_scale_per_particle() {
+        let mut d = def(120.0, 1.0, 7);
+        d.single_scale_variance = Some(0.05);
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 8, "one burst of eight");
+        let mut scales = Vec::new();
+        for p in &g.particles {
+            scales.push(p.scale.x);
+            assert!(
+                (0.1f32..=0.15f32 + 1e-6).contains(&p.scale.x),
+                "scale out of band: {}",
+                p.scale.x
+            );
+            assert_eq!(p.scale.x, p.scale.y, "one draw feeds both axes");
+        }
+        assert!(
+            scales.windows(2).any(|w| w[0] != w[1]),
+            "the variance must differ between particles: {scales:?}"
+        );
+    }
+
+    // 0x10 ScaleVarianceInitializer: each scale axis draws its own [0, v) offset on top of
+    // the 0x0F base, so the axes decorrelate (CYyGenerator.cpp
+    // CYyGenerator::ElemGenerate case 0x10 — field_EC.x/y/z += ufrand(payload)).
+    #[test]
+    fn scale_variance_spreads_each_axis_independently() {
+        let mut d = def(120.0, 1.0, 15);
+        d.scale_variance = Some([0.2, 0.1, 0.0]);
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 16, "one burst of sixteen");
+        for p in &g.particles {
+            assert!(
+                (0.1f32..=0.3f32 + 1e-6).contains(&p.scale.x),
+                "x scale out of band: {}",
+                p.scale.x
+            );
+            assert!(
+                (0.1f32..=0.2f32 + 1e-6).contains(&p.scale.y),
+                "y scale out of band: {}",
+                p.scale.y
+            );
+        }
+        assert!(
+            g.particles
+                .iter()
+                .any(|p| (p.scale.x - 0.1) / 0.2 != (p.scale.y - 0.1) / 0.1),
+            "the axis draws must be independent"
+        );
+    }
+
+    #[test]
+    fn transform_acceleration_does_not_translate_particles() {
+        let mut d = def(120.0, 1.0, 1);
+        d.init_velocity = [0.0; 3];
+        d.rotation_velocity = Some([0.0; 3]);
+        d.scale_velocity = Some([0.0; 3]);
+        d.rotation_updater = true;
+        d.scale_updater = true;
+        d.rotation_accel = Some([0.0, 0.0, 0.01]);
+        d.scale_accel = Some([0.01, 0.0, 0.0]);
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        g.stopped = true;
+        let initial = g.particles[0].pos;
+        advance(&mut g, 1.0);
+        advance(&mut g, 1.0);
+        let p = &g.particles[0];
+        assert_eq!(p.pos, initial);
+        assert!((p.rotation.z - 0.01).abs() < 1e-6);
+        assert!((p.scale.x - 0.11).abs() < 1e-6);
+    }
+
+    // 0x12 ScaleVelocitySetup: the sec3 0x08 ScaleUpdater adds the per-axis rate every frame
+    // (research/xim ParticleUpdaters.kt — scale += velocity × elapsedFrames); a rate without
+    // the updater stays inert, and the track seed keeps the spawn-time scale. The burst is
+    // held (stopped) so the 10-frame tick ages only the original eight, not the re-emissions it
+    // would otherwise add behind them.
+    #[test]
+    fn scale_velocity_grows_the_scale_per_frame() {
+        let mut d = def(120.0, 1.0, 7);
+        d.scale_velocity = Some([0.0, 0.01, 0.0]);
+        d.scale_updater = true;
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 8, "one burst of eight");
+        g.stopped = true;
+        advance(&mut g, 10.0);
+        for p in &g.particles {
+            assert_eq!(p.scale.x, 0.1, "no x rate, no x growth");
+            let sy = p.scale.y;
+            assert!((sy - 0.2).abs() < 1e-5, "10 frames at 0.01: {sy}");
+            assert_eq!(p.scale_seed, Vec2::new(0.1, 0.1), "the seed stays at spawn");
+        }
+
+        let mut no_updater = d;
+        no_updater.scale_updater = false;
+        let mut g = live(no_updater, 1000.0);
+        advance(&mut g, 1.0);
+        advance(&mut g, 10.0);
+        for p in &g.particles {
+            assert_eq!(p.scale, Vec2::new(0.1, 0.1), "no scale updater, no growth");
+        }
+    }
+
+    // CYyGenerator.cpp CYyGenerator::ElemDie case 5 — a relife generator keeps its element past
+    // its life, so the spin accumulated over the first cycle survives into the next instead of
+    // snapping back to the seed with a fresh particle.
+    #[test]
+    fn relife_keeps_the_particle_and_its_accumulated_rotation() {
+        let mut d = def(120.0, 1.0, 1);
+        d.camera_billboard = false;
+        d.continuous = true;
+        d.rotation_velocity = Some([0.0, 0.01, 0.0]);
+        d.rotation_updater = true;
+        d.relife_on_expiry = true;
+        let mut g = live(d, 1000.0);
+        g.auto_run = true;
+        advance(&mut g, 1.0);
+        for _ in 0..30 {
+            advance(&mut g, 5.0);
+        }
+        assert_eq!(g.particles.len(), 1, "one element, never re-emitted");
+        let p = &g.particles[0];
+        assert!(p.age_frames < p.life_frames, "life was reset, not run out");
+        assert!(
+            (p.rotation.y - 1.5).abs() < 1e-4,
+            "150 frames of spin: {}",
+            p.rotation.y
+        );
+
+        let mut mortal = g.def;
+        mortal.relife_on_expiry = false;
+        let mut g = live(mortal, 1000.0);
+        g.auto_run = true;
+        advance(&mut g, 1.0);
+        for _ in 0..30 {
+            advance(&mut g, 5.0);
+        }
+        assert_eq!(g.particles.len(), 1);
+        assert!(
+            g.particles[0].rotation.y < 1.0,
+            "the re-emitted particle restarted its spin"
+        );
+    }
+
+    /// A turning particle changes the built mesh, so the rebuild key has to follow its
+    /// rotation.
+    #[test]
+    fn rotation_changes_the_mesh_key() {
+        let mut d = def(120.0, 1.0, 1);
+        d.camera_billboard = false;
+        d.continuous = true;
+        d.rotation_velocity = Some([0.0, 0.1, 0.0]);
+        d.rotation_updater = true;
+        let mut g = live(d, 1000.0);
+        g.orientation = particle_orientation(&g.def);
+        advance(&mut g, 1.0);
+        let cam = CameraView {
+            rot: Quat::IDENTITY,
+            pos: Vec3::ZERO,
+        };
+        let clock = CelestialClock::default();
+        let before = mesh_key(&g, cam, &clock);
+        advance(&mut g, 1.0);
+        let after = mesh_key(&g, cam, &clock);
+        assert!(needs_rebuild(&before, &after));
+    }
+
+    #[test]
+    fn mesh_is_never_zero_length() {
+        // Bevy's MeshAllocator errors on a zero-length vertex buffer, so an
+        // empty generator (fresh spawn / between emit windows) must still
+        // upload a non-empty mesh. Covers empty_mesh() and the empty rebuild.
+        let count = |m: &Mesh| m.count_vertices();
+        assert!(
+            count(&empty_mesh()) > 0,
+            "empty_mesh must not be zero-length"
+        );
+
+        let g = live(def(2.0, 1.0, 1), 3.0);
+        assert!(g.particles.is_empty());
+        let mut mesh = empty_mesh();
+        rebuild_mesh(
+            &g,
+            view(Quat::IDENTITY),
+            &CelestialClock::default(),
+            &mut mesh,
+        );
+        assert!(count(&mesh) > 0, "empty rebuild must not be zero-length");
+    }
+
+    // The reference 0x2E distance adds the linked resource's bounding radius after the
+    // element scale (docs/port-water-draw-observations-20261129.json): an element 10 units
+    // away with a 3-4-5 half extent at scale 1 fades as one 15 units away.
+    #[test]
+    fn draw_distance_adds_the_scaled_bounding_radius() {
+        let mut d = def(120.0, 1.0, 1);
+        d.camera_billboard = false;
+        d.continuous = true;
+        d.draw_distance_near = Some(10.0);
+        d.draw_distance_far = Some(20.0);
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        let draw = particle_draw(&g, &g.particles[0], &CelestialClock::default());
+        let at = |g: &LiveGenerator, x: f32| {
+            draw_distance_alpha(g, &draw, Vec3::new(x, 0.0, 0.0), Vec3::ZERO)
+        };
+        assert_eq!(at(&g, 10.0), 1.0);
+        g.bounds_half_extent = Vec3::new(3.0, 0.0, 4.0) / draw.scale.extend(1.0);
+        assert!((at(&g, 10.0) - 0.5).abs() < 1e-5);
+        assert_eq!(at(&g, 15.0), 0.0);
+    }
+
+    // DAT 332 (Port San d'Oria) sea ripple sheets: the reference fade fit a 28.79 radius per
+    // unit scale, the half-diagonal of the sea MMB header bounds.
+    #[test]
+    fn real_dat_port_sea_sheet_radius_is_the_mmb_half_diagonal() {
+        let Some(assets) = retail_assets(332) else {
+            return;
+        };
+        let def = assets.particle_defs.get(b"sea1").expect("t_sa ships sea1");
+        let mmb = assets.mmbs.get(&def.mesh_id).expect("sea1 links an MMB");
+        let radius = Vec3::from_array(mmb.bounds_half_extent).length();
+        assert!((radius - 28.79).abs() < 0.01, "radius {radius}");
+    }
+
+    // sec3 0x2E DrawDistanceUpdater: the element's alpha fades linearly from full at `near`
+    // to zero at `far` by camera distance and is culled beyond (research/XIClient/src/
+    // XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::ElemIdle case 0x2E;
+    // research/xim ParticleUpdaters.kt DrawDistanceUpdater).
+    #[test]
+    fn draw_distance_fades_alpha_and_culls_beyond_far() {
+        let make = |near: Option<f32>, far: Option<f32>| -> LiveGenerator {
+            let mut d = def(120.0, 1.0, 1);
+            d.camera_billboard = false;
+            d.continuous = true;
+            d.draw_distance_near = near;
+            d.draw_distance_far = far;
+            let mut g = live(d, 1000.0);
+            advance(&mut g, 1.0);
+            assert_eq!(g.particles.len(), 1);
+            g
+        };
+        let clock = CelestialClock::default();
+        let cam = view(Quat::IDENTITY);
+        let alphas = |g: &LiveGenerator| -> Vec<f32> {
+            use bevy::mesh::VertexAttributeValues;
+            let mut mesh = empty_mesh();
+            rebuild_mesh(g, cam, &clock, &mut mesh);
+            match mesh.attribute(Mesh::ATTRIBUTE_TANGENT) {
+                Some(VertexAttributeValues::Float32x4(v)) => v.iter().map(|c| c[3]).collect(),
+                _ => panic!("rebuilt mesh has f32x4 factors"),
+            }
+        };
+
+        // Inside `near` the fade is 1.0: identical to a generator without the updater.
+        let mut plain = make(None, None);
+        plain.origin = Vec3::new(5.0, 0.0, 0.0);
+        let mut faded = make(Some(10.0), Some(20.0));
+        faded.origin = Vec3::new(5.0, 0.0, 0.0);
+        assert_eq!(alphas(&plain), alphas(&faded));
+
+        // Mid-band: the fade is (far - dist) / (far - near) = 0.5.
+        plain.origin = Vec3::new(15.0, 0.0, 0.0);
+        faded.origin = Vec3::new(15.0, 0.0, 0.0);
+        let full = alphas(&plain);
+        let half = alphas(&faded);
+        assert!(
+            full.iter().all(|a| *a > 0.0),
+            "the plain generator draws at mid-band"
+        );
+        for (f, h) in full.iter().zip(half.iter()) {
+            assert!((h - f * 0.5).abs() < 1e-6, "mid-band fade: {f} vs {h}");
+        }
+
+        // Beyond `far` the element is culled from the draw list: only the hidden primitive.
+        faded.origin = Vec3::new(30.0, 0.0, 0.0);
+        let mut mesh = empty_mesh();
+        rebuild_mesh(&faded, cam, &clock, &mut mesh);
+        assert_eq!(mesh.count_vertices(), HIDDEN_PRIMITIVE_VERTS);
+    }
+
+    // sec2 0x21..0x23 + sec3 0x0F..0x11: each frame the position channel becomes the spawn
+    // value plus the track sample, with key 0 read as 0.
+    #[test]
+    fn position_tracks_offset_the_spawn_value() {
+        const SPAWN_X: f32 = -480.0;
+        let make = |track: Option<ffxi_dat::particle_gen::KeyFrameTrack>| -> LiveGenerator {
+            let mut d = def(120.0, 1.0, 1);
+            d.camera_billboard = false;
+            d.continuous = true;
+            let mut g = live(d, 1000.0);
+            g.setup_position = Vec3::X * SPAWN_X;
+            g.tracks.position_x = track;
+            advance(&mut g, 1.0);
+            assert_eq!(g.particles.len(), 1);
+            // Pin the element at half life: progress is what the track samples.
+            g.particles[0].age_frames = g.particles[0].life_frames * 0.5;
+            g
+        };
+        let cam = view(Quat::IDENTITY);
+        let x_at = |g: &LiveGenerator| rebuilt(g, cam).0[0].x;
+
+        // No track: the channel keeps its spawn value.
+        assert_eq!(x_at(&make(None)), SPAWN_X);
+
+        // Track (99 -> 5): key 0 reads as 0, so at half life the offset is 2.5.
+        let g = make(Some(ffxi_dat::particle_gen::KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 99.0), (1.0, 5.0)],
+        }));
+        assert!((x_at(&g) - (SPAWN_X + 2.5)).abs() < 1e-3);
+    }
+
+    // dwfc.5.13 acceptance: spawn 1.0 with keys (0, 0), (1, 2) gives 1.0 at p = 0 and 3.0 at
+    // p = 1; a nonzero key-0 value is ignored; no track keeps the spawn value.
+    #[test]
+    fn position_track_adds_to_spawn_and_ignores_key_zero() {
+        let make = |track: Option<KeyFrameTrack>| -> LiveGenerator {
+            let mut d = def(120.0, 1.0, 1);
+            d.camera_billboard = false;
+            d.continuous = true;
+            let mut g = live(d, 1000.0);
+            g.setup_position = Vec3::new(1.0, 0.0, 0.0);
+            g.tracks.position_x = track;
+            advance(&mut g, 1.0);
+            assert_eq!(g.particles.len(), 1);
+            g
+        };
+        let cam = view(Quat::IDENTITY);
+        let x_at = |g: &mut LiveGenerator, progress: f32| {
+            g.particles[0].age_frames = g.particles[0].life_frames * progress;
+            rebuilt(g, cam).0[0].x
+        };
+        let mut g = make(Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 99.0), (1.0, 2.0)],
+        }));
+        assert!((x_at(&mut g, 0.0) - 1.0).abs() < 1e-4);
+        assert!((x_at(&mut g, 1.0) - 3.0).abs() < 1e-4);
+        let mut plain = make(None);
+        assert!((x_at(&mut plain, 0.5) - 1.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn velocity_dampener_decays_the_velocity() {
+        let make = |dampen: Option<f32>| -> LiveGenerator {
+            let mut d = def(100.0, 1.0, 1);
+            d.continuous = true;
+            d.init_velocity = [1.0, 0.0, 0.0];
+            d.velocity_dampener = dampen.map(|v| [v, 0.0]);
+            let mut g = live(d, 1000.0);
+            advance(&mut g, 1.0);
+            assert_eq!(g.particles.len(), 1);
+            g.stopped = true;
+            for _ in 0..3 {
+                advance(&mut g, 1.0);
+            }
+            g
+        };
+        // No dampener: three unit steps.
+        let plain = make(None);
+        assert!((plain.particles[0].pos.x - 3.0).abs() < 1e-6);
+        let damped = make(Some(0.5));
+        const DAMPED_DISPLACEMENT: f32 = 1.0 + 0.5 + 0.25;
+        const DAMPED_VELOCITY: f32 = 0.125;
+        assert!((damped.particles[0].pos.x - DAMPED_DISPLACEMENT).abs() < 1e-6);
+        assert!((damped.particles[0].vel.x - DAMPED_VELOCITY).abs() < 1e-6);
+    }
+
+    // sec2 0x69 + sec3 0x44: the bound track overrides the authored base factor per frame —
+    // a constant-1.0 track disables the decay entirely (research/xim ParticleUpdaters.kt
+    // VelocityDampener getDampeningFactor).
+    #[test]
+    fn dampening_factor_track_overrides_the_base() {
+        let mut d = def(100.0, 1.0, 1);
+        d.continuous = true;
+        d.init_velocity = [1.0, 0.0, 0.0];
+        d.velocity_dampener = Some([0.5, 0.0]);
+        d.dampening_factor_applier = true;
+        let mut g = live(d, 1000.0);
+        g.tracks.dampening_factor = Some(ffxi_dat::particle_gen::KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 1.0), (1.0, 1.0)],
+        });
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 1);
+        g.stopped = true;
+        for _ in 0..3 {
+            advance(&mut g, 1.0);
+        }
+        assert!((g.particles[0].pos.x - 3.0).abs() < 1e-6);
+    }
+
+    // sec3 0x26 VelocityRotator (docs/particle-rotator-reflection-static-research-20261202.md
+    // section A): one fixed matrix Rx(f2)·Ry(f1)·Rz(f0) in the DAT frame per update. The
+    // helper runs `frames` updates of 2 sixtieths (30 FPS) and returns the final velocity.
+    fn rotated(amount: [f32; 3], vel: Vec3, actor_local: bool, updates: usize) -> Vec3 {
+        let mut d = def(100.0, 1.0, 1);
+        d.continuous = true;
+        d.init_velocity = vel.to_array();
+        d.velocity_rotator = Some(amount);
+        let mut g = live(d, 1000.0);
+        g.actor_local = actor_local;
+        g.vel_basis = if actor_local {
+            Vec3::ONE
+        } else {
+            WORLD_PARTICLE_VEL_BASIS
+        };
+        advance(&mut g, 2.0);
+        g.stopped = true;
+        for _ in 0..updates {
+            advance(&mut g, 2.0);
+        }
+        // Report in the DAT frame.
+        g.particles[0].vel * g.vel_basis
+    }
+
+    #[test]
+    fn velocity_rotator_turns_about_each_dat_axis() {
+        let q = std::f32::consts::FRAC_PI_2;
+        for actor_local in [false, true] {
+            // f0 about DAT Z: +x to +y.
+            let v = rotated([q, 0.0, 0.0], Vec3::X, actor_local, 1);
+            assert!((v - Vec3::Y).length() < 1e-5, "z {actor_local} {v}");
+            // f1 about DAT Y: +z to +x.
+            let v = rotated([0.0, q, 0.0], Vec3::Z, actor_local, 1);
+            assert!((v - Vec3::X).length() < 1e-5, "y {actor_local} {v}");
+            // f2 about DAT X: +y to +z.
+            let v = rotated([0.0, 0.0, q], Vec3::Y, actor_local, 1);
+            assert!((v - Vec3::Z).length() < 1e-5, "x {actor_local} {v}");
+        }
+    }
+
+    #[test]
+    fn velocity_rotator_repeats_the_fixed_matrix() {
+        let amount = [0.3, 0.2, 0.1];
+        let one =
+            Mat3::from_rotation_x(0.1) * Mat3::from_rotation_y(0.2) * Mat3::from_rotation_z(0.3);
+        let expected = one * one * one * Vec3::new(1.0, 2.0, 3.0);
+        let v = rotated(amount, Vec3::new(1.0, 2.0, 3.0), true, 3);
+        assert!((v - expected).length() < 1e-4, "{v} vs {expected}");
+        // One Euler rotation of 3x the angles is a different turn.
+        let euler = Mat3::from_rotation_x(0.3)
+            * Mat3::from_rotation_y(0.6)
+            * Mat3::from_rotation_z(0.9)
+            * Vec3::new(1.0, 2.0, 3.0);
+        assert!((v - euler).length() > 1e-2);
+    }
+
+    #[test]
+    fn velocity_rotator_runs_after_the_position_step_and_accel() {
+        let mut d = def(100.0, 1.0, 1);
+        d.continuous = true;
+        d.init_velocity = [1.0, 0.0, 0.0];
+        d.position_updater = true;
+        d.velocity_rotator = Some([std::f32::consts::FRAC_PI_2, 0.0, 0.0]);
+        let mut g = live(d, 1000.0);
+        g.actor_local = true;
+        g.vel_basis = Vec3::ONE;
+        advance(&mut g, 2.0);
+        g.stopped = true;
+        let before = g.particles[0].pos;
+        advance(&mut g, 2.0);
+        let p = &g.particles[0];
+        // The step used the pre-turn +x velocity; the velocity is +y afterwards.
+        assert!(((p.pos - before) - Vec3::new(2.0, 0.0, 0.0)).length() < 1e-5);
+        assert!((p.vel - Vec3::Y).length() < 1e-5);
+    }
+
+    #[test]
+    fn velocity_rotator_ice_spikes_turns_eight_degrees_per_30fps_frame() {
+        let eight = 8.0_f32.to_radians();
+        let v = rotated([0.0, eight, 0.0], Vec3::Z, true, 1);
+        let angle = v.angle_between(Vec3::Z).to_degrees();
+        assert!((angle - 8.0).abs() < 1e-3, "{angle}");
+    }
+
+    // sec3 0x2F VelocityRotationUpdater: all velocity collapses into +x and the particle's
+    // rotation becomes the velocity rotation (research/xim ParticleUpdaters.kt
+    // VelocityRotationUpdater).
+    #[test]
+    fn velocity_rotation_updater_collapses_into_x() {
+        let mut d = def(100.0, 1.0, 1);
+        d.continuous = true;
+        d.init_velocity = [3.0, 4.0, 0.0];
+        d.velocity_rotation_updater = true;
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 1);
+        g.stopped = true;
+        advance(&mut g, 1.0);
+        let p = &g.particles[0];
+        // |vel| + |rel_vel| = 5 on +x; the zero rotation keeps it there.
+        assert!((p.vel.x - 5.0).abs() < 1e-6 && p.vel.y.abs() < 1e-6);
+        assert!((p.pos.x - 5.0).abs() < 1e-6);
+    }
+
+    // sec2 0x31 RandomVelocitySetup: the base velocity is replaced by one [-v, v) draw shared
+    // by all three axes (FFXiMain.dll reference-november handler 0x100517f4).
+    #[test]
+    fn random_velocity_replaces_the_base() {
+        let make = |bound: Option<f32>| -> LiveGenerator {
+            let mut d = def(100.0, 1.0, 1);
+            d.init_velocity = [9.0, 9.0, 9.0];
+            d.random_velocity = bound.map(|bound| RandomVelocity {
+                bound,
+                target: TransformSlot::Position,
+            });
+            let mut g = live(d, 1000.0);
+            advance(&mut g, 1.0);
+            // One burst: ppe plus retail's closing iteration.
+            assert_eq!(g.particles.len(), 2);
+            g
+        };
+        // Without the block the base survives.
+        for p in &make(None).particles {
+            assert!((p.vel - Vec3::new(9.0, 9.0, 9.0)).length() < 1e-6);
+        }
+        // With it, every axis carries the same draw in [-v, v).
+        for p in &make(Some(2.0)).particles {
+            assert!((p.vel.x - p.vel.y).abs() < 1e-6 && (p.vel.y - p.vel.z).abs() < 1e-6);
+            assert!(
+                (-2.0..2.0).contains(&p.vel.x),
+                "draw out of range: {}",
+                p.vel.x
+            );
+        }
+    }
+
+    // The draw is signed: over many emissions both halves of the range occur.
+    #[test]
+    fn random_velocity_draw_is_symmetric() {
+        let mut d = def(1000.0, 1.0, 1);
+        d.random_velocity = Some(RandomVelocity {
+            bound: 1.0,
+            target: TransformSlot::Position,
+        });
+        let mut g = live(d, 1000.0);
+        for _ in 0..64 {
+            advance(&mut g, 1.0);
+        }
+        assert!(g.particles.len() > 8);
+        assert!(g.particles.iter().any(|p| p.vel.x < 0.0));
+        assert!(g.particles.iter().any(|p| p.vel.x > 0.0));
+    }
+
+    // A scale-slot 0x31 (Wasp Sting's bubbles, ROM/76/46.DAT g004/g005) gives the scale
+    // transform its velocity: a zero init scale grows, and the position velocity keeps its
+    // base.
+    #[test]
+    fn scale_slot_random_velocity_grows_the_scale() {
+        let mut d = def(100.0, 1000.0, 1);
+        d.init_scale = [0.0, 0.0, 1.0];
+        d.init_velocity = [0.0, -0.005, 0.0];
+        d.scale_velocity = Some([0.0; 3]);
+        d.scale_updater = true;
+        d.random_velocity = Some(RandomVelocity {
+            bound: 0.003,
+            target: TransformSlot::Scale,
+        });
+        let mut g = live(d, 1000.0);
+        g.emit_accum = d.frames_per_emission;
+        advance(&mut g, 1.0);
+        advance(&mut g, 10.0);
+        assert!(!g.particles.is_empty());
+        for p in &g.particles {
+            assert!((p.vel - Vec3::new(0.0, -0.005, 0.0)).length() < 1e-6);
+            assert_eq!(p.scale_vel.x, p.scale_vel.y);
+            assert!(p.scale_vel.x.abs() < 0.003);
+            assert!(p.scale.x != 0.0, "the scale must move off zero");
+        }
+        // Without the 0x08 scale updater nothing integrates the scale velocity.
+        d.scale_updater = false;
+        let mut g = live(d, 1000.0);
+        g.emit_accum = d.frames_per_emission;
+        advance(&mut g, 1.0);
+        advance(&mut g, 10.0);
+        assert!(g.particles.iter().all(|p| p.scale == Vec2::ZERO));
+    }
+
+    // sec2 0x24..0x26 + sec3 0x12..0x14: the rotation axis follows its track at life progress
+    // and ignores the init rotation on that axis (FFXiMain.dll reference-november updater
+    // 0x1004bae8 stores the plain sample).
+    #[test]
+    fn rotation_track_replaces_its_axis() {
+        let mut d = def(10.0, 100.0, 1);
+        d.init_rotation = [0.5, 0.0, 2.0];
+        let mut g = live(d, 1000.0);
+        g.emit_accum = d.frames_per_emission;
+        g.tracks.rotation[2] = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 0.0), (1.0, 1.0)],
+        });
+        advance(&mut g, 1.0);
+        advance(&mut g, 4.0);
+        let p = &g.particles[0];
+        let progress = p.age_frames / p.life_frames;
+        assert!(progress > 0.0);
+        assert!((p.rotation.z - progress).abs() < 1e-5, "{:?}", p.rotation);
+        assert!((p.rotation.x - 0.5).abs() < 1e-6, "other axes keep theirs");
+    }
+
+    // sec2 0x19 + sec3 0x0B: each frame rgb += (transform shr 7) × 0.5, in xim's raw byte
+    // space divided by the PS2 half-scale — a red transform of 256 adds 2 × 0.5 / 128 per
+    // frame (research/xim ParticleUpdaters.kt ColorTransformApplier).
+    #[test]
+    fn color_transform_applies_the_shifted_rate() {
+        let make = |applier: bool| -> LiveGenerator {
+            let mut d = def(100.0, 1.0, 1);
+            d.continuous = true;
+            d.color_transform = Some([256, -256, 0, 0]);
+            d.color_transform_applier = applier;
+            let mut g = live(d, 1000.0);
+            advance(&mut g, 1.0);
+            assert_eq!(g.particles.len(), 1);
+            g.stopped = true;
+            for _ in 0..4 {
+                advance(&mut g, 1.0);
+            }
+            g
+        };
+        let plain = make(false);
+        let applied = make(true);
+        // Four frames × (256 shr 7) × 0.5 / 255 on red, the negative of it on green.
+        let step = 4.0 * 2.0 * COLOR_TRANSFORM_STEP_HALF / COLOR_TRANSFORM_BYTE_SCALE;
+        assert!((applied.particles[0].rgb.x - plain.particles[0].rgb.x - step).abs() < 1e-6);
+        assert!((plain.particles[0].rgb.y - applied.particles[0].rgb.y - step).abs() < 1e-6);
+        // Blue untouched.
+        assert_eq!(applied.particles[0].rgb.z, plain.particles[0].rgb.z);
+    }
+
+    // sec3 0x0C: the transform drifts by floor(modifier × dt/30) per frame and the applier
+    // reads the drifted value — a red modifier of 960 adds 32/frame, so shr-7 stays 0 until
+    // frame 4 (research/xim ParticleUpdaters.kt ColorTransformModifier).
+    #[test]
+    fn color_transform_modifier_drifts_the_transform() {
+        let make = |modifier: Option<[i16; 4]>| -> LiveGenerator {
+            let mut d = def(100.0, 1.0, 1);
+            d.continuous = true;
+            d.color_transform = Some([0, 0, 0, 0]);
+            d.color_transform_applier = true;
+            d.color_transform_modifier = modifier;
+            let mut g = live(d, 1000.0);
+            advance(&mut g, 1.0);
+            assert_eq!(g.particles.len(), 1);
+            g.stopped = true;
+            for _ in 0..5 {
+                advance(&mut g, 1.0);
+            }
+            g
+        };
+        let plain = make(None);
+        let drifted = make(Some([960, 0, 0, 0]));
+        // Frames 4 and 5 each add 1 × 0.5 / 255 to red.
+        let expected = 2.0 * COLOR_TRANSFORM_STEP_HALF / COLOR_TRANSFORM_BYTE_SCALE;
+        assert!(
+            (drifted.particles[0].rgb.x - plain.particles[0].rgb.x - expected).abs() < 1e-6,
+            "drifted: {}",
+            drifted.particles[0].rgb.x
+        );
+    }
+
+    // sec2 0x1A: each element's transform gains round(posRand(1) × variance) per channel on
+    // top of the base (research/xim ParticleInitializers.kt ColorTransformVariance).
+    #[test]
+    fn color_transform_variance_spreads_the_base() {
+        let mut d = def(100.0, 1.0, 1);
+        d.color_transform = Some([100, 0, 0, 0]);
+        d.color_transform_variance = Some([-100, 0, 0, 0]);
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        assert!(!g.particles.is_empty());
+        for p in &g.particles {
+            let ct = p.color_transform.expect("setup allocates the transform");
+            assert!(ct[0] >= 0 && ct[0] <= 100, "draw out of range: {}", ct[0]);
+        }
+    }
+
+    // A stopped world-space generator holding one element at the origin with the given
+    // oscillation slot, so each test drives a known amplitude and heading.
+    fn oscillating(d: ParticleGeneratorDef, amplitude: [f32; 3], heading: f32) -> LiveGenerator {
+        let mut g = live(d, 1000.0);
+        g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+        g.stopped = true;
+        g.particles.push(Particle {
+            pos: Vec3::ZERO,
+            spawn_pos: Vec3::ZERO,
+            spawn_origin: Vec3::ZERO,
+            vel: Vec3::ZERO,
+            age_frames: 0.0,
+            life_frames: 1000.0,
+            rgb: Vec3::ONE,
+            scale: Vec2::ONE,
+            scale_seed: Vec2::ONE,
+            scale_vel: Vec2::ZERO,
+            scale_z: 1.0,
+            scale_z_seed: 1.0,
+            scale_z_vel: 0.0,
+            rotation: Vec3::ZERO,
+            spin: Vec3::ZERO,
+            negate_rotation_y: false,
+            rel_vel: Vec3::ZERO,
+            vel_rot: Vec3::ZERO,
+            color_transform: None,
+            osc: Some(Oscillation { amplitude, heading }),
+            id: 0,
+            child_gens: Vec::new(),
+            pending_child_factories: Vec::new(),
+            cloud: Vec::new(),
+            uv: Vec2::ZERO,
+        });
+        g
+    }
+
+    // sec3 0x2A with A_y = 1, p4 = 60, p8 = 0: each update adds sin(age) × frames along DAT +Y,
+    // which the world basis maps to Bevy −Y. Ages are those before each update.
+    #[test]
+    fn oscillation_applier_y_adds_sin_age_times_frames() {
+        let mut d = def(1000.0, 1.0, 1);
+        d.oscillation_applier_y = Some([60.0, 0.0, 0.0]);
+        let mut g = oscillating(d, [0.0, 1.0, 0.0], 0.0);
+        let mut expected = 0.0f32;
+        for (age, frames) in [(0.0f32, 1.0f32), (1.0, 2.0), (3.0, 1.0), (4.0, 3.0)] {
+            let before = g.particles[0].pos.y;
+            advance(&mut g, frames);
+            let step = g.particles[0].pos.y - before;
+            assert!(
+                (step + age.sin() * frames).abs() < 1e-5,
+                "age {age}, frames {frames}: {step}"
+            );
+            expected -= age.sin() * frames;
+        }
+        let p = &g.particles[0];
+        assert!((p.pos.y - expected).abs() < 1e-5, "sum: {}", p.pos.y);
+        assert_eq!((p.pos.x, p.pos.z), (0.0, 0.0), "vertical only");
+    }
+
+    // sec3 0x29 with heading 0 moves the element along x only, even with a relative velocity:
+    // the applier reads the 0x3D heading, never the velocity. p8 offsets the phase.
+    #[test]
+    fn oscillation_applier_x_with_zero_heading_moves_only_along_x() {
+        let mut d = def(1000.0, 1.0, 1);
+        d.oscillation_applier_x = Some([60.0, 0.5, 0.0]);
+        let mut g = oscillating(d, [2.0, 0.0, 0.0], 0.0);
+        g.particles[0].rel_vel = Vec3::Y;
+        let mut expected = 0.0f32;
+        for age in 0..30 {
+            advance(&mut g, 1.0);
+            expected += (age as f32 + 0.5).sin() * 2.0;
+        }
+        let p = &g.particles[0];
+        assert!((p.pos.x - expected).abs() < 1e-4, "x: {}", p.pos.x);
+        assert_eq!((p.pos.y, p.pos.z), (0.0, 0.0), "x only");
+    }
+
+    // A heading θ turns the 0x29 add to (cos θ, sin θ) on DAT (x, z) and the 0x2B add to
+    // (sin θ, cos θ); DAT +Z is Bevy −Z under the world basis.
+    #[test]
+    fn oscillation_heading_turns_the_x_and_z_appliers() {
+        let theta = 0.6f32;
+        let first_step = |x_applier: bool| {
+            let mut d = def(1000.0, 1.0, 1);
+            let applier = Some([0.0, std::f32::consts::FRAC_PI_2, 0.0]);
+            if x_applier {
+                d.oscillation_applier_x = applier;
+            } else {
+                d.oscillation_applier_z = applier;
+            }
+            let mut g = oscillating(d, [1.0, 0.0, 1.0], theta);
+            advance(&mut g, 1.0);
+            g.particles[0].pos
+        };
+        let x = first_step(true);
+        assert!(
+            (x.x - theta.cos()).abs() < 1e-5 && (x.z + theta.sin()).abs() < 1e-5,
+            "0x29: {x}"
+        );
+        let z = first_step(false);
+        assert!(
+            (z.x - theta.sin()).abs() < 1e-5 && (z.z + theta.cos()).abs() < 1e-5,
+            "0x2B: {z}"
+        );
+    }
+
+    // 0x3D: θ = −atan2(dz, dx) of the DAT-frame spawn offset, so an offset on +Z gives −π/2 and
+    // 0x29 then pushes toward −Z, the mirror of the offset.
+    #[test]
+    fn oscillation_heading_negates_the_offset_angle() {
+        assert_eq!(oscillation_heading(Vec3::ZERO), 0.0);
+        assert!((oscillation_heading(Vec3::X)).abs() < 1e-6);
+        let z = oscillation_heading(Vec3::Z);
+        assert!((z + std::f32::consts::FRAC_PI_2).abs() < 1e-6, "+Z: {z}");
+        let xz = oscillation_heading(Vec3::new(1.0, 5.0, -1.0));
+        assert!(
+            (xz - std::f32::consts::FRAC_PI_4).abs() < 1e-6,
+            "(1, -1): {xz}"
+        );
+    }
+
+    // Emission seeds the heading from the spawn offset in the DAT frame, through the world basis.
+    #[test]
+    fn emission_seeds_the_oscillation_heading_from_the_spawn_offset() {
+        let mut d = def(1000.0, 1.0, 1);
+        d.oscillation = true;
+        let mut g = live(d, 1000.0);
+        g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+        g.setup_position = Vec3::new(0.0, 0.0, 2.0);
+        emit(&mut g, 100.0);
+        let osc = g.particles[0]
+            .osc
+            .as_ref()
+            .expect("0x3D allocates the slot");
+        assert!(
+            (osc.heading + std::f32::consts::FRAC_PI_2).abs() < 1e-6,
+            "heading: {}",
+            osc.heading
+        );
+    }
+
+    // The 0x3E amplitude without the sec3 0x29 applier never moves the element: only the
+    // appliers read the oscillation slot.
+    #[test]
+    fn oscillation_without_the_applier_stays_inert() {
+        let mut d = def(1000.0, 1.0, 1);
+        d.oscillation = true;
+        d.oscillation_accel_x = Some([0.5, 0.0]);
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        g.stopped = true;
+        for _ in 0..180 {
+            advance(&mut g, 1.0);
+        }
+        let p = &g.particles[0];
+        assert_eq!(p.pos.x, 0.0, "no applier, no x motion");
+    }
+
+    // kuluu-b5nt: rebuild_mesh only fires when its quantized inputs differ from the last BUILT
+    // mesh, so a tracked get_mut (AssetEvent::Modified, a full GPU re-upload) stops scaling
+    // with fps.
+    mod rebuild_skip {
+        use super::*;
+
+        fn one_particle_gen() -> LiveGenerator {
+            let mut g = live(def(100.0, 1.0, 1), 100.0);
+            g.particles.push(Particle {
+                pos: Vec3::new(1.0, 2.0, 3.0),
+                spawn_pos: Vec3::new(1.0, 2.0, 3.0),
+                spawn_origin: Vec3::ZERO,
+                vel: Vec3::ZERO,
+                age_frames: 50.0,
+                life_frames: 100.0,
+                rgb: Vec3::ONE,
+                color_transform: None,
+                scale: Vec2::ONE,
+                scale_seed: Vec2::ONE,
+                scale_vel: Vec2::ZERO,
+                scale_z: 1.0,
+                scale_z_seed: 1.0,
+                scale_z_vel: 0.0,
+                rotation: Vec3::ZERO,
+                spin: Vec3::ZERO,
+                negate_rotation_y: false,
+                rel_vel: Vec3::ZERO,
+                vel_rot: Vec3::ZERO,
+                osc: None,
+                id: 0,
+                child_gens: Vec::new(),
+                pending_child_factories: Vec::new(),
+                cloud: Vec::new(),
+                uv: Vec2::ZERO,
+            });
+            g
+        }
+
+        #[test]
+        fn idle_generator_never_rebuilds_whatever_the_camera_does() {
+            let g = live(def(100.0, 1.0, 1), 100.0);
+            assert!(g.particles.is_empty());
+            for rot in [
+                Quat::IDENTITY,
+                Quat::from_rotation_y(1.3),
+                Quat::from_rotation_x(-0.4),
+            ] {
+                assert!(!needs_rebuild(
+                    &g.built_key,
+                    &mesh_key(&g, view(rot), &CelestialClock::default())
+                ));
+            }
+        }
+
+        #[test]
+        fn sub_quantum_motion_skips() {
+            let mut g = one_particle_gen();
+            let built = mesh_key(&g, view(Quat::IDENTITY), &CelestialClock::default());
+            g.particles[0].pos.x += MESH_KEY_SPATIAL_QUANTUM * 0.25;
+            assert!(!needs_rebuild(
+                &built,
+                &mesh_key(&g, view(Quat::IDENTITY), &CelestialClock::default())
+            ));
+        }
+
+        #[test]
+        fn super_quantum_motion_rebuilds() {
+            let mut g = one_particle_gen();
+            let built = mesh_key(&g, view(Quat::IDENTITY), &CelestialClock::default());
+            g.particles[0].pos.x += MESH_KEY_SPATIAL_QUANTUM * 2.0;
+            assert!(needs_rebuild(
+                &built,
+                &mesh_key(&g, view(Quat::IDENTITY), &CelestialClock::default())
+            ));
+        }
+
+        // The D3m stage chain folds the element's alpha into the key's colour, so an alpha
+        // change alone dirties the mesh. Retail fades come from an explicit keyframe track
+        // (CMoElem.cpp VirtOt1 has no life-based fade), so drive the change through one.
+        #[test]
+        fn alpha_stage_change_rebuilds() {
+            let mut g = one_particle_gen();
+            g.tracks.alpha = Some(ffxi_dat::particle_gen::KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                points: vec![(0.0, 1.0), (1.0, 0.25)],
+            });
+            let built = mesh_key(&g, view(Quat::IDENTITY), &CelestialClock::default());
+            g.particles[0].age_frames = 90.0;
+            assert!(needs_rebuild(
+                &built,
+                &mesh_key(&g, view(Quat::IDENTITY), &CelestialClock::default())
+            ));
+        }
+
+        #[test]
+        fn camera_rotation_rebuilds_a_live_billboard() {
+            let g = one_particle_gen();
+            let built = mesh_key(&g, view(Quat::IDENTITY), &CelestialClock::default());
+            assert!(needs_rebuild(
+                &built,
+                &mesh_key(
+                    &g,
+                    view(Quat::from_rotation_y(0.5)),
+                    &CelestialClock::default()
+                )
+            ));
+        }
+
+        #[test]
+        fn uv_scroll_change_rebuilds() {
+            let mut g = one_particle_gen();
+            let built = mesh_key(&g, view(Quat::IDENTITY), &CelestialClock::default());
+            g.particles[0].uv.x += MESH_KEY_SPATIAL_QUANTUM * 2.0;
+            assert!(needs_rebuild(
+                &built,
+                &mesh_key(&g, view(Quat::IDENTITY), &CelestialClock::default())
+            ));
+        }
+    }
+
+    // kuluu-czc6: a fixed-orientation zone sheet (e.g. the Lower Jeuno fountain
+    // "sibj" cascade) carries raw FFXI-frame geometry extending local +Y (FFXI
+    // down). rebuild_mesh must flip it through the generator's mzb->bevy vel_basis
+    // so the sheet hangs DOWN from the emitter (Bevy -Y), not up above it. A camera
+    // billboard (orientation None) must NOT be flipped — it orients in Bevy already.
+    fn sheet_gen(orientation: Option<Quat>) -> LiveGenerator {
+        let mut d = def(100.0, 1.0, 1);
+        d.camera_billboard = orientation.is_none();
+        d.init_scale = [1.0, 1.0, 1.0];
+        let mut g = live(d, 5.0);
+        // Flat quad extending local +Y (FFXI down), like the sibj water sheet.
+        g.template.positions = vec![
+            Vec3::new(-1.0, 0.0, 0.0),
+            Vec3::new(1.0, 0.0, 0.0),
+            Vec3::new(0.0, 4.0, 0.0),
+        ];
+        g.template.uvs = vec![[0.0, 0.0]; 3];
+        g.template.indices = vec![0, 1, 2];
+        g.origin = Vec3::new(0.0, 10.0, 0.0);
+        g.orientation = orientation;
+        g.actor_local = false;
+        g.vel_basis = Vec3::new(1.0, -1.0, -1.0);
+        emit(&mut g, 100.0);
+        g
+    }
+
+    fn max_sheet_y(mesh: &Mesh) -> f32 {
+        let Some(bevy::mesh::VertexAttributeValues::Float32x3(pos)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("no positions");
+        };
+        // Ignore the far-below hidden primitive push_hidden_primitive leaves when needed.
+        pos.iter()
+            .map(|p| p[1])
+            .filter(|y| *y > -1.0e6)
+            .fold(f32::MIN, f32::max)
+    }
+
+    #[test]
+    fn fixed_orientation_sheet_hangs_below_emitter() {
+        let g = sheet_gen(Some(Quat::IDENTITY));
+        let mut mesh = empty_mesh();
+        rebuild_mesh(
+            &g,
+            view(Quat::IDENTITY),
+            &CelestialClock::default(),
+            &mut mesh,
+        );
+        // Local +Y (0..4) flipped through vel_basis -> Bevy -Y, so every sheet vertex
+        // sits at or below the emit origin (y=10); none stand above it.
+        assert!(
+            max_sheet_y(&mesh) <= 10.0 + 1.0e-4,
+            "fixed sheet vertices must not rise above the emitter (kuluu-czc6)"
+        );
+    }
+
+    /// The campfire ribbon hi12 rises toward DAT -y, so a world-space screen billboard folds
+    /// the FFXI->Bevy basis into its template, or the flame hangs below its wick.
+    #[test]
+    fn camera_billboard_sheet_flipped_into_the_bevy_frame() {
+        let g = sheet_gen(None);
+        let mut mesh = empty_mesh();
+        rebuild_mesh(
+            &g,
+            view(Quat::IDENTITY),
+            &CelestialClock::default(),
+            &mut mesh,
+        );
+        assert!(
+            max_sheet_y(&mesh) <= 10.0 + 1.0e-4,
+            "a screen billboard's DAT +Y (down) must not rise above the emitter"
+        );
+    }
+
+    #[test]
+    fn emits_one_per_period_over_window() {
+        let mut g = live(def(100.0, 5.0, 1), 20.0);
+        // 20 frames at 1/frame, period 5 -> 4 emits within window (the emit at accum reset),
+        // two particles each.
+        for _ in 0..20 {
+            advance(&mut g, 1.0);
+        }
+        assert_eq!(g.particles.len(), 8);
+    }
+
+    #[test]
+    fn stops_emitting_after_window() {
+        let mut g = live(def(2.0, 1.0, 1), 3.0);
+        for _ in 0..10 {
+            advance(&mut g, 1.0);
+        }
+        // window 3 -> ~3 emitted, each lives 2 frames, all expired by frame 10.
+        assert!(g.particles.is_empty());
+    }
+
+    // A dur=0 stage (hit1's g01x) must land its primed burst on the first tick even when that
+    // tick advances more than one frame — at 30 fps every tick is two frames.
+    #[test]
+    fn zero_window_emits_first_burst_on_a_long_first_tick() {
+        let mut g = live(def(20.0, 5.0, 3), 0.0);
+        g.emit_accum = def(20.0, 5.0, 3).frames_per_emission;
+        advance(&mut g, 2.0); // one 30 fps tick
+        assert_eq!(
+            g.particles.len(),
+            4,
+            "the primed burst lands on the first tick"
+        );
+        advance(&mut g, 2.0);
+        assert_eq!(
+            g.particles.len(),
+            4,
+            "a dur=0 generator emits exactly one burst"
+        );
+    }
+
+    // research/xim EffectRoutineParser.kt parseSection2 StopParticleGeneratorRoutine: the cast aura's
+    // authored emit window is 1800 frames (60 s), so retail's 0x2D stop is what ends it at the
+    // end of the cast — emission ceases at once, live particles still play out their life.
+    #[test]
+    fn stopped_generator_ceases_emission_but_keeps_live_particles() {
+        const LIFE_FRAMES: f32 = 10.0;
+        const LONG_WINDOW_FRAMES: f32 = 1800.0;
+
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut g = live(def(LIFE_FRAMES, 1.0, 1), LONG_WINDOW_FRAMES);
+        g.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"gn10",
+            routine: *b"cabk",
+        });
+        sim.generators.push(g);
+
+        for _ in 0..5 {
+            advance_generator(&mut sim.generators[0], 1.0);
+        }
+        let live_at_stop = sim.generators[0].particles.len();
+        assert!(live_at_stop > 0, "generator emits inside its window");
+
+        sim.stop_generator(owner, *b"gn10");
+        advance_generator(&mut sim.generators[0], 1.0);
+        assert_eq!(
+            sim.generators[0].particles.len(),
+            live_at_stop,
+            "a stopped generator emits nothing new"
+        );
+        assert!(
+            sim.generators[0].particles[0].age_frames > 0.0,
+            "already-live particles keep ageing"
+        );
+
+        for _ in 0..LIFE_FRAMES as u32 {
+            advance_generator(&mut sim.generators[0], 1.0);
+        }
+        assert!(
+            sim.generators[0].particles.is_empty(),
+            "live particles finish their lifetime and none replace them"
+        );
+    }
+
+    // 0x11 AssociationUpdater: retail re-snaps the associated position to the attach actor's
+    // position every frame (research/xim ParticleGeneratorAttachment.kt updateAssociatedPosition),
+    // so the live origin tracks the actor instead of staying at the spawn-time position.
+    #[test]
+    fn attached_generator_origin_tracks_the_actor_while_the_effect_runs() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        let owner = world.spawn(Transform::from_translation(Vec3::ZERO)).id();
+        let mut d = def(600.0, 1.0, 1);
+        d.association = Some(ffxi_dat::particle_gen::AssociationFollow {
+            follow_position: true,
+            follow_facing: false,
+            factor: 255,
+        });
+        let mut g = live(d, 0.0);
+        g.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"gn10",
+            routine: *b"cabk",
+        });
+        g.origin = Vec3::new(9.0, 0.0, 0.0);
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        world.insert_resource(sim);
+        world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
+        world.insert_resource(Time::<()>::default());
+
+        world.run_system_once(track_attached_origins).unwrap();
+        assert_eq!(
+            world.resource::<ParticleSimulator>().generators[0].origin,
+            Vec3::ZERO,
+            "the origin snaps to the actor's reference point"
+        );
+
+        *world.get_mut::<Transform>(owner).unwrap() =
+            Transform::from_translation(Vec3::new(3.0, 0.0, -4.0));
+        world.run_system_once(track_attached_origins).unwrap();
+        assert_eq!(
+            world.resource::<ParticleSimulator>().generators[0].origin,
+            Vec3::new(3.0, 0.0, -4.0),
+            "and keeps tracking as the actor moves"
+        );
+    }
+
+    // Without the 0x11 updater the origin stays where the spawn path put it - retail's handler
+    // only runs for defs that carry the updater (research/xim
+    // ParticleGeneratorParser.kt AssociationUpdater).
+    #[test]
+    fn generator_without_the_association_updater_keeps_its_spawn_origin() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        let owner = world
+            .spawn(Transform::from_translation(Vec3::new(3.0, 0.0, 0.0)))
+            .id();
+        let g = {
+            let d = def(600.0, 1.0, 1);
+            let mut g = live(d, 0.0);
+            g.origin_routine = Some(RoutineOrigin {
+                owner,
+                gen_id: *b"gn10",
+                routine: *b"cabk",
+            });
+            g.origin = Vec3::new(9.0, 0.0, 0.0);
+            g
+        };
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        world.insert_resource(sim);
+        world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
+        world.insert_resource(Time::<()>::default());
+
+        world.run_system_once(track_attached_origins).unwrap();
+        assert_eq!(
+            world.resource::<ParticleSimulator>().generators[0].origin,
+            Vec3::new(9.0, 0.0, 0.0),
+            "no 0x11 follow: the spawn-time origin is untouched"
+        );
+    }
+
+    #[test]
+    fn unlinked_screen_billboard_keeps_authored_rotation() {
+        const TOLERANCE: f32 = 1e-4;
+        let mut g = live(def(ROUTINE_FPS, ROUTINE_FPS, 1), 0.0);
+        g.def.init_rotation[2] = std::f32::consts::FRAC_PI_2;
+        emit(&mut g, ROUTINE_FPS);
+        assert!(g.immediate_parent.is_none());
+        let camera = view(Quat::from_rotation_y(std::f32::consts::FRAC_PI_4));
+        let (rotated, _) = rebuilt(&g, camera);
+        g.particles[0].rotation = Vec3::ZERO;
+        let (unrotated, _) = rebuilt(&g, camera);
+        let expected =
+            camera.rot * Quat::from_rotation_z(std::f32::consts::FRAC_PI_2) * camera.rot.inverse();
+        for (actual, original) in rotated.iter().zip(unrotated.iter()) {
+            assert!((*actual - expected * *original).length() < TOLERANCE);
+        }
+    }
+
+    #[test]
+    fn linked_multiple_births_keep_parent_insertion_order() {
+        const BIRTHS: u32 = 3;
+        let mut parent = live(def(ROUTINE_FPS, ROUTINE_FPS, BIRTHS - 1), 0.0);
+        parent.entity = Entity::from_bits(1);
+        parent.def.position_variance = Some(ffxi_dat::particle_gen::PositionVariance {
+            radius_variance: 1.0,
+            base_radius: 1.0,
+            axis_scale: [1.0; 3],
+            offsets_batched_element: false,
+        });
+        let mut child = live(def(ROUTINE_FPS, ROUTINE_FPS, 0), 0.0);
+        child.entity = Entity::from_bits(2);
+        child.immediate_parent = Some(parent.entity);
+        child.def.parent_position_copy = true;
+        child.stopped = true;
+        let mut sim = ParticleSimulator {
+            generators: vec![child, parent],
+            ..default()
+        };
+        advance_simulator(&mut sim, 1.0);
+        assert_eq!(sim.generators[0].particles.len(), BIRTHS as usize);
+        assert_ne!(
+            sim.generators[1].particles[0].pos,
+            sim.generators[1].particles[1].pos
+        );
+        for (child, parent) in sim.generators[0]
+            .particles
+            .iter()
+            .zip(&sim.generators[1].particles)
+        {
+            assert_eq!(child.pos, parent.pos);
+        }
+    }
+
+    #[test]
+    fn immediate_linked_emission_copies_birth_position_once_and_keeps_its_rotation() {
+        const PARENT_POSITION: Vec3 = Vec3::new(11.0, 4.0, -7.0);
+        let mut parent = live(def(30.0, 100.0, 0), 0.0);
+        parent.origin = PARENT_POSITION;
+        parent.entity = Entity::from_bits(1);
+        let mut child = live(def(30.0, 100.0, 0), 0.0);
+        child.entity = Entity::from_bits(2);
+        child.immediate_parent = Some(parent.entity);
+        child.origin = parent.origin;
+        child.def.parent_position_copy = true;
+        child.def.init_rotation[2] = std::f32::consts::FRAC_PI_2;
+        child.stopped = true;
+        let mut sim = ParticleSimulator {
+            generators: vec![child, parent],
+            ..default()
+        };
+        advance_simulator(&mut sim, 0.0);
+        assert!(sim.generators.iter().all(|g| g.particles.is_empty()));
+        advance_simulator(&mut sim, 1.0);
+        assert_eq!(sim.generators[0].particles.len(), 1);
+        let child = &sim.generators[0];
+        assert_eq!(child.particles[0].pos, sim.generators[1].particles[0].pos);
+        assert_eq!(
+            particle_draw(child, &child.particles[0], &sim.clock).world,
+            PARENT_POSITION
+        );
+        assert_eq!(
+            child.particles[0].scale,
+            Vec2::from_array(child.def.init_scale[..2].try_into().unwrap())
+        );
+        assert_eq!(child.particles[0].rotation.z, std::f32::consts::FRAC_PI_2);
+        advance_simulator(&mut sim, 0.0);
+        advance_simulator(&mut sim, 1.0);
+        assert_eq!(sim.generators[0].elements_emitted, 1);
+        sim.generators.remove(1);
+        advance_simulator(&mut sim, 30.0);
+        assert!(sim.generators[0].particles.is_empty());
+    }
+
+    #[test]
+    fn scheduled_zero_window_waits_for_positive_time_and_does_not_repeat_when_paused() {
+        const POSITIVE_TICK_FRAMES: f32 = 1.0;
+        const PAUSED_TICK_FRAMES: f32 = 0.0;
+        let mut g = live(def(ROUTINE_FPS, ROUTINE_FPS, 0), 0.0);
+        advance(&mut g, PAUSED_TICK_FRAMES);
+        advance(&mut g, PAUSED_TICK_FRAMES);
+        assert_eq!(g.elements_emitted, 0);
+        assert!(g.particles.is_empty());
+
+        advance(&mut g, POSITIVE_TICK_FRAMES);
+        assert_eq!(g.elements_emitted, 1);
+        assert_eq!(g.particles.len(), 1);
+        let age_before_pause = g.particles[0].age_frames;
+        advance(&mut g, PAUSED_TICK_FRAMES);
+        assert_eq!(g.elements_emitted, 1);
+        assert_eq!(g.particles[0].age_frames, age_before_pause);
+        advance(&mut g, POSITIVE_TICK_FRAMES);
+        assert_eq!(g.elements_emitted, 1);
+        assert_eq!(g.particles.len(), 1);
+        assert!(g.particles[0].age_frames > age_before_pause);
+    }
+
+    // The cast aura's own generators sit on dur=0 Particle stages (global-dir `ner1`: gn1s dur=0;
+    // `eis3`: ge3s/ge31 dur=0), giving a 1-frame emit window, and the frame that spawns them
+    // carries a blocking action-DAT read. A singleton must still fire on its first tick however
+    // long that frame ran, or the aura never appears at all.
+    #[test]
+    fn singleton_emits_on_a_first_frame_longer_than_its_emit_window() {
+        const SINGLETON_LIFE: f32 = 0.0;
+        const ZERO_DURATION_WINDOW: f32 = 0.0;
+        const LONG_FRAME: f32 = 9.0;
+
+        let mut g = live(def(SINGLETON_LIFE, 1.0, 1), ZERO_DURATION_WINDOW);
+        assert!(g.def.is_singleton());
+        advance(&mut g, LONG_FRAME);
+        assert_eq!(
+            g.particles.len(),
+            1,
+            "a long spawn frame must not swallow the singleton's only emission"
+        );
+
+        advance(&mut g, LONG_FRAME);
+        assert_eq!(g.particles.len(), 1, "it stands and is not re-emitted");
+        assert_eq!(g.elements_emitted, 1);
+    }
+
+    // Reference census, model 2941 idle: the `efon` dur=0 singletons tm00/tm02 hold one
+    // element with age 0 and no remaining frames until `efof` dampens them. A StopParticle
+    // also ends such an element, because it has no lifetime to play out.
+    #[test]
+    fn scheduled_dur0_singleton_lasts_until_stopped_or_dampened() {
+        let owner = Entity::from_raw_u32(7).unwrap();
+        for dampen in [false, true] {
+            let mut sim = ParticleSimulator::default();
+            let mut g = live(def(0.0, 1.0, 1), 0.0);
+            g.origin_routine = Some(RoutineOrigin {
+                owner,
+                gen_id: *b"tm00",
+                routine: *b"efon",
+            });
+            sim.generators.push(g);
+            for _ in 0..100 {
+                advance(&mut sim.generators[0], 60.0);
+            }
+            assert_eq!(
+                sim.generators[0].particles.len(),
+                1,
+                "the singleton stays live"
+            );
+            assert!(sim.generators[0].particles[0].life_frames.is_infinite());
+
+            if dampen {
+                sim.dampen_generator(owner, *b"tm00");
+            } else {
+                sim.stop_generator(owner, *b"tm00");
+            }
+            assert!(sim.generators[0].particles.is_empty());
+        }
+    }
+
+    // Model 2825's cst1 starts its orb (cba1, cbl1, ey01, ura1) on dur=0 stages; the elements
+    // have life 0 and stand through the whole idle until kil1 or efkl dampens them.
+    #[test]
+    fn routine_life_zero_singleton_stands_until_dampened() {
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut orb = def(0.0, 1.0, 1);
+        orb.source_clock.window = 0;
+        const STAGE_DURATION: u16 = 60;
+        assert_eq!(routine_emit_window(&orb, STAGE_DURATION), 0.0);
+        let mut timed = def(30.0, 1.0, 1);
+        timed.source_clock.window = 0;
+        assert_eq!(
+            routine_emit_window(&timed, STAGE_DURATION),
+            f32::from(STAGE_DURATION),
+            "a template with an element life keeps the stage duration"
+        );
+
+        let mut g = live(orb, routine_emit_window(&orb, 0));
+        g.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"cba1",
+            routine: *b"cst1",
+        });
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        for _ in 0..600 {
+            advance(&mut sim.generators[0], 2.0);
+        }
+        assert_eq!(sim.generators[0].particles.len(), 1, "the orb stands");
+
+        sim.dampen_generator(owner, *b"cba1");
+        assert!(sim.generators[0].particles.is_empty());
+    }
+
+    // Kuluu ends a cast without a DAT stage, so a life-0 aura element would never expire.
+    #[test]
+    fn stop_routine_drops_elements_without_a_life_limit() {
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut sim = ParticleSimulator::default();
+        for life in [0.0, 30.0] {
+            let mut g = live(def(life, 1.0, 1), 0.0);
+            g.origin_routine = Some(RoutineOrigin {
+                owner,
+                gen_id: *b"gn1s",
+                routine: *b"ner1",
+            });
+            advance(&mut g, 1.0);
+            assert!(!g.particles.is_empty());
+            sim.generators.push(g);
+        }
+        let finite = sim.generators[1].particles.len();
+        sim.stop_routine(owner, *b"ner1");
+        let left: Vec<usize> = sim.generators.iter().map(|g| g.particles.len()).collect();
+        assert_eq!(left, vec![0, finite], "the finite elements play out");
+        assert!(sim.generators.iter().all(|g| g.stopped));
+    }
+
+    // research/xim ParticleInitializers.kt read — maxLifeSpan 0 means POSITIVE_INFINITY
+    // for the auto-run zone billboards ("the sea and such"): the sun, the moon and the sea
+    // must stand for as long as the zone does.
+    #[test]
+    fn auto_run_singleton_is_the_persistent_kind() {
+        let mut g = live(def(0.0, 1.0, 1), 0.0);
+        g.auto_run = true;
+        assert!(g.def.is_singleton());
+
+        advance(&mut g, 9.0);
+        assert_eq!(g.particles.len(), 1);
+        assert!(g.particles[0].life_frames.is_infinite());
+
+        // Whatever the elapsed time, it neither expires nor re-emits.
+        for _ in 0..100 {
+            advance(&mut g, 60.0);
+        }
+        assert_eq!(
+            g.particles.len(),
+            1,
+            "the zone billboard neither expires nor duplicates"
+        );
+        // An infinite life pins life progress at 0, which is what keeps a keyframe-tracked
+        // channel on the curve's opening value instead of racing to its end.
+        assert!(
+            drawn_factor(&g, &CelestialClock::default()).is_finite(),
+            "infinite life must not poison the draw"
+        );
+    }
+
+    #[test]
+    fn stopped_singleton_never_emits() {
+        let mut g = live(def(0.0, 1.0, 1), 0.0);
+        g.stopped = true;
+        advance(&mut g, 9.0);
+        assert!(g.particles.is_empty());
+    }
+
+    #[test]
+    fn stop_routine_ends_every_generator_the_routine_spawned() {
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let other = Entity::from_raw_u32(8).unwrap();
+        for (o, gen_id) in [(owner, b"gn10"), (owner, b"gn11"), (other, b"gn12")] {
+            let mut g = live(def(4.0, 1.0, 1), 600.0);
+            g.origin_routine = Some(RoutineOrigin {
+                owner: o,
+                gen_id: *gen_id,
+                routine: *b"cabk",
+            });
+            sim.generators.push(g);
+        }
+        sim.generators.push(live(def(4.0, 1.0, 1), 600.0));
+
+        sim.stop_routine(owner, *b"cabk");
+        let stopped: Vec<bool> = sim.generators.iter().map(|g| g.stopped).collect();
+        assert_eq!(stopped, vec![true, true, false, false]);
+
+        sim.stop_generators_of_dead_owners(|e| e == owner);
+        let stopped: Vec<bool> = sim.generators.iter().map(|g| g.stopped).collect();
+        assert_eq!(
+            stopped,
+            vec![true, true, true, false],
+            "a despawned caster's aura stops; a zone/auto-run generator is untouched"
+        );
+    }
+
+    #[test]
+    fn owner_despawn_hands_endless_particles_children_to_the_reaper() {
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut parent = live(def(4.0, 1.0, 1), 600.0);
+        parent.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"gn10",
+            routine: *b"open",
+        });
+        prime(&mut parent);
+        advance_generator(&mut parent, 1.0);
+        parent.particles[0].life_frames = f32::INFINITY;
+        parent.particles[0].child_gens.push(1);
+        sim.generators.push(parent);
+        sim.generators.push(live(def(4.0, 1.0, 1), 600.0));
+
+        sim.stop_generators_of_dead_owners(|_| false);
+
+        assert!(sim.generators[0]
+            .particles
+            .iter()
+            .all(|p| p.life_frames.is_finite()));
+        assert_eq!(sim.generators[0].dead_child_gens, vec![1]);
+    }
+
+    // kuluu-next-f6s0.27.27.1: a relife routine generator (hik0 of the Treasure Box open routine)
+    // renews its element forever, so it outlived the despawned box as a drawn quad.
+    #[test]
+    fn owner_despawn_reaps_a_relife_routine_generator_and_its_particle() {
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut d = def(30.0, 1.0, 1);
+        d.relife_on_expiry = true;
+        let mut g = live(d, 600.0);
+        g.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"hik0",
+            routine: *b"open",
+        });
+        prime(&mut g);
+        advance_generator(&mut g, 1.0);
+        assert!(!g.particles.is_empty());
+        sim.generators.push(g);
+
+        sim.stop_generators_of_dead_owners(|_| false);
+        // Stopped and empty meets the sync_particle_meshes reap test, so the generator and
+        // its quad go on the next frame.
+        assert!(sim.generators[0].stopped);
+        assert!(sim.generators[0].particles.is_empty());
+    }
+
+    // docs/item-use-pie-generator-window-observations.json: Apple Pie `kir3` has stage duration 24,
+    // period 12, one particle per burst and lives of 36..41 frames. At 30 fps updates of two clock
+    // units the ordinary clock bursts at three ages, and the last particle expires within
+    // 26 + 41 units of the generator start, so the Pie sparkle tail runs to finish + 5.9 s.
+    #[test]
+    fn pie_sparkle_generator_bursts_three_times_and_expires_on_the_dat_timeline() {
+        for step in [2.0f32, 1.0] {
+            let mut d = def(36.0, 12.0, 0);
+            d.life_variance_frames = 6;
+            let mut g = live(d, OrdinaryEmission::window(24));
+            g.emission = EmissionClock::Ordinary(OrdinaryEmission {
+                countdown: 0.0,
+                period: 12.0,
+                count: 0,
+                rate: None,
+            });
+            let mut births = Vec::new();
+            let mut live_count = 0;
+            let mut clock = 0.0;
+            let mut emptied = None;
+            while clock < 120.0 {
+                advance(&mut g, step);
+                clock += step;
+                if g.particles.len() > live_count {
+                    births.push(clock);
+                }
+                live_count = g.particles.len();
+                if clock > 8.0 && g.particles.is_empty() {
+                    emptied = Some(clock);
+                    break;
+                }
+            }
+            assert_eq!(
+                births,
+                vec![step, 12.0 + step, 24.0 + step],
+                "bursts at pre-update ages 0, 12 and 24 (step {step})"
+            );
+            let emptied = emptied.expect("every particle expires");
+            assert!(
+                (24.0 + 36.0..=26.0 + 41.0 + 1.0 + step).contains(&emptied),
+                "last expiry {emptied} outside the authored life window (step {step})"
+            );
+        }
+    }
+
+    #[test]
+    fn singleton_emits_once() {
+        let mut g = live(def(0.0, 1.0, 1), 30.0);
+        for _ in 0..5 {
+            advance(&mut g, 1.0);
+        }
+        assert_eq!(g.particles.len(), 1, "singleton emits exactly once");
+        assert!(g.particles[0].pos.y > 0.0, "velocity integrated");
+    }
+
+    // 0x03 VelocityVarianceSetup: every emitted particle draws a uniform [-v, v] offset
+    // per axis on top of the 0x02 base velocity (research/xim ParticleInitializers.kt
+    // VelocityVarianceSetup; RandHelper rand() in [-1, 1)).
+    #[test]
+    fn velocity_variance_spreads_each_axis_around_the_base() {
+        let mut d = def(10.0, 1.0, 1);
+        d.velocity_variance = Some([0.001, 0.002, 0.003]);
+        let mut g = live(d, 30.0);
+        advance(&mut g, 5.0);
+        assert_eq!(
+            g.particles.len(),
+            10,
+            "one draw per particle (two per period)"
+        );
+        for p in &g.particles {
+            assert!(
+                (-0.001..=0.001).contains(&p.vel.x)
+                    && (0.008..=0.012).contains(&p.vel.y)
+                    && (-0.003..=0.003).contains(&p.vel.z),
+                "each axis inside base ± bound: {:?}",
+                p.vel
+            );
+        }
+        assert!(
+            g.particles.windows(2).any(|w| w[0].vel != w[1].vel),
+            "the variance is a per-particle draw, not a constant"
+        );
+    }
+
+    #[test]
+    fn velocity_without_variance_is_exactly_the_base() {
+        let mut g = live(def(0.0, 1.0, 1), 30.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 1);
+        assert_eq!(g.particles[0].vel, Vec3::from_array([0.0, 0.01, 0.0]));
+    }
+
+    // sec3 0x02 PositionUpdater off: the velocity still exists (the 0x03/0x06/0x09 accelerators
+    // keep charging it) but the position never steps, retail's ElemIdle behavior for the 8
+    // shipped generators that carry a base velocity without the block (CYyGenerator.cpp
+    // CYyGenerator::ElemIdle).
+    #[test]
+    fn position_updater_off_holds_the_particle_at_its_spawn() {
+        let mut d = def(10.0, 1.0, 1);
+        d.position_updater = false;
+        d.accel = Some([0.0, 0.001, 0.0]);
+        let mut g = live(d, 30.0);
+        for _ in 0..3 {
+            advance(&mut g, 1.0);
+        }
+        let p = &g.particles[0];
+        assert_eq!(p.pos, Vec3::ZERO, "no position step");
+        assert!(p.vel.y > 0.01, "the velocity keeps charging: {:?}", p.vel);
+    }
+
+    // 0x08 RelativeVelocitySetup: each particle's velocity gains the payload speed along its
+    // own spawn offset's direction (research/xim ParticleInitializers.kt
+    // RelativeVelocitySetup).
+    #[test]
+    fn relative_velocity_points_along_the_spawn_offset() {
+        let mut d = def(10.0, 1.0, 1);
+        d.position_variance = Some(ffxi_dat::particle_gen::PositionVariance {
+            radius_variance: 0.0,
+            base_radius: 1.0,
+            axis_scale: [1.0; 3],
+            offsets_batched_element: false,
+        });
+        d.relative_velocity = Some(0.5);
+        let mut g = live(d, 30.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 2);
+        let p = &g.particles[0];
+        let extra = p.vel - Vec3::from_array([0.0, 0.01, 0.0]);
+        let offset = p.pos;
+        assert!(
+            (extra - offset.normalize() * 0.5).length() < 1e-6,
+            "the added velocity is 0.5 along the spawn offset: {extra:?} vs {offset:?}"
+        );
+    }
+
+    // With no spawn offset there is no direction, so 0x08 contributes nothing (research/xim
+    // ParticleInitializers.kt RelativeVelocitySetup).
+    #[test]
+    fn relative_velocity_without_a_spawn_offset_is_inert() {
+        let mut d = def(0.0, 1.0, 1);
+        d.relative_velocity = Some(0.5);
+        let mut g = live(d, 30.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 1);
+        assert_eq!(g.particles[0].vel, Vec3::from_array([0.0, 0.01, 0.0]));
+    }
+
+    // 0x41 RelativeVelocityVarianceSetup: each particle's velocity gains a uniform
+    // [-v, v] draw along its own spawn offset's direction, on top of the 0x08 speed
+    // (research/xim ParticleInitializers.kt RelativeVelocityVarianceSetup).
+    #[test]
+    fn relative_velocity_variance_spreads_along_the_spawn_offset() {
+        let mut d = def(10.0, 1.0, 1);
+        d.position_variance = Some(ffxi_dat::particle_gen::PositionVariance {
+            radius_variance: 0.0,
+            base_radius: 1.0,
+            axis_scale: [1.0; 3],
+            offsets_batched_element: false,
+        });
+        d.relative_velocity = Some(0.5);
+        d.relative_velocity_variance = Some(0.2);
+        let mut g = live(d, 30.0);
+        advance(&mut g, 3.0);
+        assert_eq!(g.particles.len(), 6);
+        for p in &g.particles {
+            let dir = p.pos.normalize();
+            let extra = p.vel - Vec3::from_array([0.0, 0.01, 0.0]);
+            let along = extra.dot(dir);
+            assert!(
+                (0.3..0.7).contains(&along),
+                "the added speed is 0.5 plus a [-0.2, 0.2) draw along the offset: {along}"
+            );
+            let perpendicular = extra - dir * along;
+            assert!(
+                perpendicular.length() < 1e-5,
+                "the added velocity stays on the spawn offset's direction: {perpendicular:?}"
+            );
+        }
+    }
+
+    // 0x17 ColorVarianceSetup: each rgb channel gains its bound times one [0, 1) draw on top
+    // of the 0x16 base (research/xim ParticleInitializers.kt ColorVarianceSetup). Both are raw
+    // D3DCOLOR bytes/255 and stay that way — the stage doubling happens in the shader.
+    #[test]
+    fn color_variance_spreads_each_channel_upward() {
+        let mut d = def(10.0, 1.0, 1);
+        d.init_color = [0.2, 0.2, 0.2, 1.0];
+        d.color_variance = Some([0.3, 0.15, 0.075, 0.0]);
+        let mut g = live(d, 30.0);
+        advance(&mut g, 3.0);
+        assert_eq!(g.particles.len(), 6);
+        for p in &g.particles {
+            let c = p.rgb;
+            // raw [base, base + bound) per channel.
+            assert!(
+                (0.2..0.5).contains(&c.x),
+                "the red channel stays in the raw [base, base + bound): {c:?}"
+            );
+            assert!(
+                (0.2..0.35).contains(&c.y),
+                "the green channel stays in the raw [base, base + bound): {c:?}"
+            );
+            assert!(
+                (0.2..0.275).contains(&c.z),
+                "the blue channel stays in the raw [base, base + bound): {c:?}"
+            );
+        }
+    }
+
+    // 0x18: one draw in 0..bound lifts red, green and blue by the same byte step.
+    #[test]
+    fn brightness_variance_lifts_rgb_by_one_shared_step() {
+        let mut d = def(10.0, 1.0, 1);
+        d.init_color = [
+            0x56 as f32 / 255.0,
+            0x53 as f32 / 255.0,
+            0x47 as f32 / 255.0,
+            0.0,
+        ];
+        d.brightness_variance = Some(0x14);
+        let mut g = live(d, 30.0);
+        advance(&mut g, 3.0);
+        assert!(!g.particles.is_empty());
+        for p in &g.particles {
+            let bytes = (p.rgb * 255.0).round();
+            let step = bytes.x - 0x56 as f32;
+            assert!((0.0..20.0).contains(&step), "step in 0..bound: {bytes:?}");
+            assert_eq!(bytes.y - 0x53 as f32, step, "green takes the same step");
+            assert_eq!(bytes.z - 0x47 as f32, step, "blue takes the same step");
+        }
+    }
+
+    #[test]
+    fn brightness_draw_and_wrap_follow_the_byte_arithmetic() {
+        assert_eq!(brightness_draw(0, 0.7), 0, "a zero bound draws nothing");
+        assert_eq!(brightness_draw(0x1e, 0.0), 0);
+        assert_eq!(brightness_draw(0x1e, 0.999_999), 0x1d);
+        let wrapped = brighten_wrapping(Vec3::new(250.0 / 255.0, 0.0, 1.0), 10);
+        assert_eq!((wrapped * 255.0).round(), Vec3::new(4.0, 10.0, 9.0));
+    }
+
+    // 0x04: the rate curve at life progress sets the period and count; a zero rate emits
+    // nothing. DAT 3431 smk0's s0gn starts at 0 then holds 20..56 per second.
+    #[test]
+    fn emission_rate_track_drives_period_and_count() {
+        let mut g = live(def(100.0, 2.0, 0), 120.0);
+        g.tracks.emission_rate = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 0.0), (0.5, 0.0), (0.5001, 25.0), (1.0, 25.0)],
+        });
+        for _ in 0..60 {
+            advance(&mut g, 1.0);
+        }
+        assert!(g.particles.is_empty(), "a zero rate parks emission");
+        advance(&mut g, 1.0);
+        assert_eq!(g.def.frames_per_emission, 3.0, "25/s: trunc(60/25) + 1");
+        assert_eq!(g.def.particles_per_emission, 0);
+        let before = g.particles.len();
+        assert!(
+            before <= 1,
+            "at most one emission right after the rate rises"
+        );
+        for _ in 0..40 {
+            advance(&mut g, 1.0);
+        }
+        // The per-update clamp holds the wait at the period field (2), so one particle every
+        // 2 frames, not every 3.
+        assert!(
+            (19..=21).contains(&(g.particles.len() - before)),
+            "about twenty particles in 40 frames: {}",
+            g.particles.len() - before
+        );
+    }
+
+    // With no spawn offset there is no direction, so 0x41 contributes nothing even with
+    // 0x08 present (research/xim ParticleInitializers.kt RelativeVelocityVarianceSetup).
+    #[test]
+    fn relative_velocity_variance_without_a_spawn_offset_is_inert() {
+        let mut d = def(0.0, 1.0, 1);
+        d.relative_velocity = Some(0.5);
+        d.relative_velocity_variance = Some(0.2);
+        let mut g = live(d, 30.0);
+        advance(&mut g, 1.0);
+        // life=0 is retail's singleton marker: one particle, not the ppe+1 burst.
+        assert_eq!(g.particles.len(), 1);
+        assert_eq!(g.particles[0].vel, Vec3::from_array([0.0, 0.01, 0.0]));
+    }
+
+    // 0x67 ReverseDisplacementSetup: the particle spawns at the trajectory's endpoint and
+    // traces the path backward (research/xim ParticleInitializers.kt ReverseDisplacementSetup
+    // — position += total velocity × maxAge, then velocity ×= −1).
+    #[test]
+    fn reverse_displacement_spawns_at_the_endpoint_and_reverses() {
+        let mut d = def(10.0, 1.0, 1);
+        d.init_velocity = [0.0, 0.1, 0.0];
+        d.reverse_displacement = Some(0.0);
+        let mut g = live(d, 30.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 2);
+        let p = &g.particles[0];
+        assert_eq!(p.vel, Vec3::from_array([0.0, -0.1, 0.0]));
+        assert_eq!(p.pos, Vec3::from_array([0.0, 1.0, 0.0]));
+        advance(&mut g, 5.0);
+        assert_eq!(g.particles[0].pos, Vec3::from_array([0.0, 0.5, 0.0]));
+    }
+
+    // 0x3B IncrementalRotationApplier: element N's rotation gains the increment × (N + 1) on
+    // top of the 0x09 base, and its orientation step flips the rotation y (research/xim
+    // ParticleInitializers.kt IncrementalRotationApplier).
+    #[test]
+    fn incremental_rotation_scales_with_the_element_index_and_flips_y() {
+        let mut d = def(10.0, 1.0, 1);
+        d.init_rotation = [0.0, 0.05, 0.0];
+        d.incremental_rotation = Some([0.0, 0.1, 0.0]);
+        let mut g = live(d, 30.0);
+        advance(&mut g, 3.0);
+        assert_eq!(g.particles.len(), 6);
+        for (i, p) in g.particles.iter().enumerate() {
+            let y = 0.05 + 0.1 * (i + 1) as f32;
+            assert_eq!(p.rotation, Vec3::new(0.0, y, 0.0));
+            assert!(p.negate_rotation_y);
+            assert_eq!(
+                particle_rotation(p, g.def.moon_phase_sprite),
+                Quat::from_euler(EulerRot::XYZ, 0.0, -y, 0.0)
+            );
+        }
+    }
+
+    // 0x0A RotationVarianceInitializer: each particle's rotation draws a uniform
+    // [-v, v] offset per axis on top of the 0x09 base (research/xim
+    // ParticleInitializers.kt RotationVarianceInitializer).
+    #[test]
+    fn rotation_variance_spreads_each_axis_around_the_base() {
+        let mut d = def(10.0, 1.0, 1);
+        d.init_rotation = [0.1, 0.2, 0.3];
+        d.rotation_variance = Some([0.05, 0.1, 0.15]);
+        let mut g = live(d, 30.0);
+        advance(&mut g, 3.0);
+        assert_eq!(g.particles.len(), 6);
+        let bounds = [
+            (0.1f32 - 0.05f32, 0.1f32 + 0.05f32),
+            (0.2f32 - 0.1f32, 0.2f32 + 0.1f32),
+            (0.3f32 - 0.15f32, 0.3f32 + 0.15f32),
+        ];
+        for p in &g.particles {
+            let r = p.rotation;
+            assert!(
+                (bounds[0].0 - 1e-6..=bounds[0].1 + 1e-6).contains(&r.x)
+                    && (bounds[1].0 - 1e-6..=bounds[1].1 + 1e-6).contains(&r.y)
+                    && (bounds[2].0 - 1e-6..=bounds[2].1 + 1e-6).contains(&r.z),
+                "each axis inside base ± bound (one f32 rounding of slack): {r:?}"
+            );
+        }
+        assert!(
+            g.particles
+                .windows(2)
+                .any(|w| w[0].rotation != w[1].rotation),
+            "the variance is a per-particle draw, not a constant"
+        );
+    }
+
+    #[test]
+    fn rotation_without_variance_is_exactly_the_base() {
+        let mut d = def(0.0, 1.0, 1);
+        d.init_rotation = [0.1, 0.2, 0.3];
+        let mut g = live(d, 30.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 1);
+        assert_eq!(g.particles[0].rotation, Vec3::from_array([0.1, 0.2, 0.3]));
+    }
+
+    #[test]
+    fn auto_run_keeps_emitting_past_window() {
+        let mut g = live(def(2.0, 1.0, 1), 3.0);
+        g.auto_run = true;
+        for _ in 0..30 {
+            advance(&mut g, 1.0);
+        }
+        assert!(
+            !g.particles.is_empty(),
+            "auto-run generators never stop emitting"
+        );
+    }
+
+    // Reference census of synmob 2745, 789 and 1102 (kuluu-next-w7r7.57, .26 and .20): an actor
+    // auto-run generator whose period outlasts its element life ends with its first burst.
+    #[test]
+    fn actor_auto_run_ends_after_one_burst_when_period_outlasts_life() {
+        let owner = Entity::from_raw_u32(1).unwrap();
+        let burnt_out = |life: f32, period: f32| {
+            let mut g = live(def(life, period, 1), 0.0);
+            g.auto_run = true;
+            g.auto_owner = Some((owner, *b"w1r3"));
+            // The first burst lands at one period; stop midway between its expiry and the next.
+            for _ in 0..((period + life + (period - life) / 2.0) as u32) {
+                advance(&mut g, 1.0);
+            }
+            actor_auto_run_burnt_out(&g)
+        };
+        assert!(burnt_out(40.0, 80.0), "period 80 over life 40 ends");
+        assert!(!burnt_out(80.0, 40.0), "overlapping bursts keep it alive");
+        assert!(!burnt_out(0.0, 49.0), "a singleton keeps its element");
+    }
+
+    // A celestial billboard: continuous singleton, additive, one live particle whose colour
+    // is what the sun/moon opcodes drive.
+    fn celestial(def: ParticleGeneratorDef) -> LiveGenerator {
+        let mut g = live(def, 1.0);
+        g.auto_run = true;
+        g.particles.push(Particle {
+            pos: Vec3::ZERO,
+            spawn_pos: Vec3::ZERO,
+            spawn_origin: Vec3::ZERO,
+            vel: Vec3::ZERO,
+            age_frames: 0.0,
+            life_frames: 1.0,
+            rgb: Vec3::from_slice(&g.def.init_color[..3]),
+            color_transform: None,
+            scale: Vec2::ONE,
+            scale_seed: Vec2::ONE,
+            scale_vel: Vec2::ZERO,
+            scale_z: 1.0,
+            scale_z_seed: 1.0,
+            scale_z_vel: 0.0,
+            rotation: Vec3::ZERO,
+            spin: Vec3::ZERO,
+            negate_rotation_y: false,
+            rel_vel: Vec3::ZERO,
+            vel_rot: Vec3::ZERO,
+            osc: None,
+            id: 0,
+            child_gens: Vec::new(),
+            pending_child_factories: Vec::new(),
+            cloud: Vec::new(),
+            uv: Vec2::ZERO,
+        });
+        g
+    }
+
+    fn retail_assets(file_id: u32) -> Option<ActionAssets> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        let loc = match root.resolve(file_id) {
+            Ok(loc) => loc,
+            Err(err) => {
+                eprintln!("skipping: file {file_id} is not in this install ({err})");
+                return None;
+            }
+        };
+        let path = loc.path_under(&root);
+        let bytes = match std::fs::read(&path) {
+            Ok(bytes) => bytes,
+            Err(err) => {
+                eprintln!("skipping: {} unreadable ({err})", path.display());
+                return None;
+            }
+        };
+        Some(crate::scheduler_runtime::parse_action_bytes(&bytes).1)
+    }
+
+    fn view(rot: Quat) -> CameraView {
+        CameraView {
+            rot,
+            pos: Vec3::ZERO,
+        }
+    }
+
+    // The zone/celestial FFXI->Bevy fold `spawn_zone_particle_generator` installs.
+    const ZONE_VEL_BASIS: Vec3 = Vec3::new(1.0, -1.0, -1.0);
+
+    fn axial_celestial(init_scale: [f32; 3], local: Vec3) -> LiveGenerator {
+        let mut d = def(1.0, 1.0, 1);
+        d.billboard = ParticleBillboard::Camera;
+        d.init_scale = init_scale;
+        let mut g = celestial(d);
+        g.vel_basis = ZONE_VEL_BASIS;
+        // The glow domes this stands in for are solids; `local` is one dome vertex.
+        g.template = SpriteTemplate {
+            positions: vec![local],
+            uvs: vec![[0.0, 0.0]],
+            indices: vec![0, 0, 0],
+            colors: vec![Vec4::ONE],
+            normals: Vec::new(),
+        };
+        g
+    }
+
+    fn rebuilt(g: &LiveGenerator, cam: CameraView) -> (Vec<Vec3>, Vec<Vec4>) {
+        use bevy::mesh::VertexAttributeValues::{Float32x3, Float32x4};
+        let mut mesh = empty_mesh();
+        rebuild_mesh(g, cam, &CelestialClock::default(), &mut mesh);
+        let Some(Float32x3(pos)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION) else {
+            panic!("rebuilt mesh has f32x3 positions");
+        };
+        let Some(Float32x4(col)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR) else {
+            panic!("rebuilt mesh has f32x4 colours");
+        };
+        (
+            pos.iter().copied().map(Vec3::from_array).collect(),
+            col.iter().copied().map(Vec4::from_array).collect(),
+        )
+    }
+
+    #[test]
+    fn a_lit_element_scales_its_vertex_colour_by_the_area_light() {
+        use bevy::mesh::VertexAttributeValues::Float32x4;
+        let mut g = celestial(ParticleGeneratorDef {
+            lit: true,
+            ..Default::default()
+        });
+        g.vel_basis = Vec3::ONE;
+        g.template = SpriteTemplate {
+            positions: vec![Vec3::ZERO; 3],
+            uvs: vec![[0.0, 0.0]; 3],
+            indices: vec![0, 1, 2],
+            colors: vec![Vec4::new(0.5, 0.5, 0.5, 0.25); 3],
+            normals: vec![Vec3::Y, Vec3::NEG_Y, Vec3::Y],
+        };
+        let colours = |g: &LiveGenerator, diffuse: f32| {
+            let clock = CelestialClock {
+                element_light: ElementLight {
+                    ambient: Vec3::splat(0.25),
+                    lights: [
+                        (Vec3::Y, Vec3::splat(diffuse)),
+                        (Vec3::NEG_Y, Vec3::splat(diffuse / 2.0)),
+                    ],
+                },
+                ..Default::default()
+            };
+            let mut mesh = empty_mesh();
+            rebuild_mesh(g, view(Quat::IDENTITY), &clock, &mut mesh);
+            let Some(Float32x4(col)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR) else {
+                panic!("rebuilt mesh has f32x4 colours");
+            };
+            col.iter().map(|c| Vec4::from_array(*c)).collect::<Vec<_>>()
+        };
+
+        let lit = colours(&g, 0.5);
+        assert!(lit[0].abs_diff_eq(Vec4::new(0.375, 0.375, 0.375, 0.25), 1e-6));
+        assert!(lit[1].abs_diff_eq(Vec4::new(0.25, 0.25, 0.25, 0.25), 1e-6));
+        // D3D saturates the lit colour before the texture stages.
+        assert!(colours(&g, 4.0)[0].abs_diff_eq(Vec4::new(1.0, 1.0, 1.0, 0.25), 1e-6));
+
+        g.def.lit = false;
+        assert!(colours(&g, 0.5)
+            .iter()
+            .all(|c| c.abs_diff_eq(Vec4::new(0.5, 0.5, 0.5, 0.25), 1e-6)));
+    }
+
+    // The reference transforms a lit element's normal by the world-view inverse transpose and
+    // sets NORMALIZENORMALS only for the specular class
+    // (docs/particle-weighted-mesh-colour-gain-observations-20261219.json). A small element
+    // scale therefore lengthens the normal, and N.L saturates on a face turned toward a light.
+    #[test]
+    fn a_lit_element_keeps_its_normal_unnormalised_across_the_element_scale() {
+        use bevy::mesh::VertexAttributeValues::Float32x4;
+        let mut g = celestial(ParticleGeneratorDef {
+            lit: true,
+            ..Default::default()
+        });
+        g.vel_basis = Vec3::ONE;
+        g.particles[0].scale = Vec2::new(0.02, 0.02);
+        g.particles[0].scale_z = 0.03;
+        g.template = SpriteTemplate {
+            positions: vec![Vec3::ZERO; 3],
+            uvs: vec![[0.0, 0.0]; 3],
+            indices: vec![0, 1, 2],
+            colors: vec![Vec4::new(0.5, 0.5, 0.5, 0.25); 3],
+            normals: vec![Vec3::Y, Vec3::NEG_Y, Vec3::X],
+        };
+        let colours = |g: &LiveGenerator, ambient: f32, diffuse: Vec3| {
+            let clock = CelestialClock {
+                element_light: ElementLight {
+                    ambient: Vec3::splat(ambient),
+                    lights: [(Vec3::Y, diffuse), (Vec3::NEG_Y, Vec3::ZERO)],
+                },
+                ..Default::default()
+            };
+            let mut mesh = empty_mesh();
+            rebuild_mesh(g, view(Quat::IDENTITY), &clock, &mut mesh);
+            let Some(Float32x4(col)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR) else {
+                panic!("rebuilt mesh has f32x4 colours");
+            };
+            col.iter().map(|c| Vec4::from_array(*c)).collect::<Vec<_>>()
+        };
+
+        // |N| = 1 / 0.02 = 50 on the y axis: 0.01 * 50 = 0.5, ambient 0.25, material 0.5.
+        let lit = colours(&g, 0.25, Vec3::splat(0.01));
+        assert!(lit[0].abs_diff_eq(Vec4::new(0.375, 0.375, 0.375, 0.25), 1e-5));
+        assert!(lit[1].abs_diff_eq(Vec4::new(0.125, 0.125, 0.125, 0.25), 1e-5));
+        assert!(lit[2].abs_diff_eq(Vec4::new(0.125, 0.125, 0.125, 0.25), 1e-5));
+
+        // N.L saturates the lit colour at 1.0, with no upper clamp on the dot product.
+        let bright = colours(&g, 0.25, Vec3::splat(0.5));
+        assert!(bright[0].abs_diff_eq(Vec4::new(1.0, 1.0, 1.0, 0.25), 1e-5));
+
+        // The model fit scales the same axes the position uses.
+        g.model_fit = Vec3::splat(2.0);
+        let fitted = colours(&g, 0.25, Vec3::splat(0.01));
+        assert!(fitted[0].abs_diff_eq(Vec4::new(0.25, 0.25, 0.25, 0.25), 1e-5));
+
+        // A zero scale axis stays finite.
+        g.model_fit = Vec3::ONE;
+        g.particles[0].scale = Vec2::new(0.0, 0.02);
+        let flat = colours(&g, 0.25, Vec3::splat(0.01));
+        assert!(flat.iter().all(|c| c.is_finite()));
+    }
+
+    fn d3m_with_normals(color: [f32; 4], normals: [[f32; 3]; 3]) -> ffxi_dat::d3m::D3m {
+        ffxi_dat::d3m::D3m {
+            name: *b"ele_",
+            num_triangles: 1,
+            texture_name: *b"ele_ice nami    ",
+            vertices: normals
+                .iter()
+                .map(|&normal| ffxi_dat::d3m::D3mVertex {
+                    pos: [0.0; 3],
+                    normal,
+                    color,
+                    uv: [0.0; 2],
+                })
+                .collect(),
+        }
+    }
+
+    // A lit D3m element shades each vertex by its own normal, so faces turned from the light
+    // fall to the ambient share instead of keeping the flat vertex colour.
+    #[test]
+    fn a_lit_d3m_element_shades_its_faces_by_their_normals() {
+        use bevy::mesh::VertexAttributeValues::Float32x4;
+        let raw = 128.0 / 255.0;
+        let mesh = d3m_with_normals(
+            [raw; 4],
+            [[0.0, 1.0, 0.0], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0]],
+        );
+        let template = sprite_template(&mesh).expect("one triangle");
+        assert_eq!(template.normals, vec![Vec3::Y, Vec3::NEG_Y, Vec3::X]);
+
+        let mut g = celestial(ParticleGeneratorDef {
+            lit: true,
+            ..Default::default()
+        });
+        g.vel_basis = Vec3::ONE;
+        g.template = template;
+        let clock = CelestialClock {
+            element_light: ElementLight {
+                ambient: Vec3::splat(0.25),
+                lights: [(Vec3::Y, Vec3::splat(0.75)), (Vec3::Y, Vec3::ZERO)],
+            },
+            ..Default::default()
+        };
+        let mut built = empty_mesh();
+        rebuild_mesh(&g, view(Quat::IDENTITY), &clock, &mut built);
+        let Some(Float32x4(col)) = built.attribute(Mesh::ATTRIBUTE_COLOR) else {
+            panic!("rebuilt mesh has f32x4 colours");
+        };
+        let col: Vec<Vec4> = col.iter().map(|c| Vec4::from_array(*c)).collect();
+        assert!(col[0].abs_diff_eq(Vec4::new(raw, raw, raw, raw), 1e-6));
+        assert!(col[1].abs_diff_eq(Vec4::new(raw * 0.25, raw * 0.25, raw * 0.25, raw), 1e-6));
+        assert!(col[2].abs_diff_eq(col[1], 1e-6));
+    }
+
+    // A zone-load D3m holds its colour doubled (byte/128). The reference clamps the doubled
+    // byte at 0xFF in the vertex buffer, so the light scales 1.0, not the unclamped value.
+    #[test]
+    fn element_light_scales_the_saturated_doubled_d3m_colour() {
+        let light = ElementLight {
+            ambient: Vec3::splat(0.5),
+            lights: [(Vec3::Y, Vec3::ZERO); 2],
+        };
+        let doubled = Vec4::new(1.5, 0.25, 2.0, 1.0);
+        let lit = light.shade(doubled, Vec3::Y);
+        assert!(lit.abs_diff_eq(Vec4::new(0.5, 0.125, 0.5, 1.0), 1e-6));
+    }
+
+    // The Ice Elemental (model 9) draws its crystal body as lit D3m elements. Its resident
+    // `ele0` body generator enables lighting, and the linked `ele_` mesh supplies unit normals
+    // in several directions, so the faces take different shades. Skips without a retail install.
+    #[test]
+    fn real_dat_ice_elemental_body_is_a_lit_d3m_with_normals() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let file_id = kuluu_render_actors::look_resolver::npc_dat_id(9);
+        let path = root
+            .resolve(file_id)
+            .expect("model 9 resolves")
+            .path_under(&root);
+        let bytes = std::fs::read(path).expect("installed model 9");
+        let chunk = |kind: ffxi_dat::ChunkKind, name: &[u8; 4]| {
+            ffxi_dat::walk(&bytes)
+                .filter_map(Result::ok)
+                .find(|c| &c.name == name && ffxi_dat::ChunkKind::from_u8(c.kind) == Some(kind))
+        };
+        let ele0 = chunk(ffxi_dat::ChunkKind::Generator, b"ele0")
+            .and_then(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
+            .expect("model 9 declares ele0");
+        assert!(ele0.lit && ele0.auto_run);
+        assert_eq!(ele0.mesh_id, *b"ele_");
+
+        let mesh = chunk(ffxi_dat::ChunkKind::D3m, b"ele_")
+            .and_then(|c| ffxi_dat::d3m::D3m::parse(c.name, c.data).ok())
+            .expect("model 9 holds the ele_ D3m");
+        let template = sprite_template(&mesh).expect("ele_ has vertices");
+        assert_eq!(template.normals.len(), template.positions.len());
+        assert!(template
+            .normals
+            .iter()
+            .all(|n| (n.length() - 1.0).abs() < 1e-3));
+        let light = ElementLight {
+            ambient: Vec3::splat(0.25),
+            lights: [(Vec3::Y, Vec3::splat(0.75)), (Vec3::Y, Vec3::ZERO)],
+        };
+        let shades: Vec<f32> = template
+            .colors
+            .iter()
+            .zip(&template.normals)
+            .map(|(c, n)| light.shade(*c, *n).x)
+            .collect();
+        let (lo, hi) = shades
+            .iter()
+            .fold((f32::MAX, f32::MIN), |(lo, hi), &v| (lo.min(v), hi.max(v)));
+        assert!(hi - lo > 0.1, "faces shade alike: {lo}..{hi}");
+    }
+
+    // At 13:45 in sunny weather, Batallia Downs (zone 105) has a landscape ambient near 0.43.
+    // The element ambient is that same value, as the reference sets one D3DRS_AMBIENT for
+    // both. Skips without a retail install.
+    #[test]
+    fn real_dat_batallia_daylight_element_ambient_is_the_terrain_ambient() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let zone_file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(105), None)
+            .expect("zone 105 has a DAT");
+        let zone_path = root
+            .resolve(zone_file)
+            .expect("zone 105 resolves")
+            .path_under(&root);
+        let sets = ffxi_dat::weather::collect_zone_weather_sets(
+            &std::fs::read(zone_path).expect("installed zone 105"),
+        );
+        let rec = ffxi_dat::weather::sample_weather(&sets.by_type[b"suny"].outdoor, 13 * 60 + 45)
+            .expect("suny records");
+        let terrain = Vec3::from_slice(&rec.ambient_landscape[..3]);
+        let light = ElementLight::from_zone(&kuluu_render_gfx::weather::ZoneDirectionalLighting {
+            valid: true,
+            ambient_landscape: terrain,
+            ..Default::default()
+        });
+        assert_eq!(light.ambient, terrain);
+        assert!(light.ambient.min_element() > 0.4 && light.ambient.max_element() < 0.5);
+    }
+
+    // The same rebuild, reading D (template colour) and F (per-particle factor) as separate
+    // attributes — the shader runs the table against both.
+    fn rebuilt_colors_and_factors(g: &LiveGenerator, cam: CameraView) -> (Vec<Vec4>, Vec<Vec4>) {
+        use bevy::mesh::VertexAttributeValues::Float32x4;
+        let mut mesh = empty_mesh();
+        // These tests assert authored fixed-function factors; the wash-alpha slider multiplies
+        // them on the D3m path, so pin a neutral lift (the default carries the box's seed).
+        let clock = CelestialClock {
+            wash_alpha_lift: 1.0,
+            ..CelestialClock::default()
+        };
+        rebuild_mesh(g, cam, &clock, &mut mesh);
+        let Some(Float32x4(col)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR) else {
+            panic!("rebuilt mesh has f32x4 colours");
+        };
+        let Some(Float32x4(fac)) = mesh.attribute(Mesh::ATTRIBUTE_TANGENT) else {
+            panic!("rebuilt mesh has f32x4 particle factors");
+        };
+        (
+            col.iter().copied().map(Vec4::from_array).collect(),
+            fac.iter().copied().map(Vec4::from_array).collect(),
+        )
+    }
+
+    // research/xim Particle.kt computeParticleSpaceOrientationTransform + 548-569 — BillBoardType::Camera orients the particle in the
+    // world so mesh-local +X points at the eye. Drawing it as a screen billboard instead turns
+    // the sun/moon glow dome's symmetry axis sideways (kuluu-fjd3).
+    #[test]
+    fn camera_billboard_points_mesh_local_x_at_the_camera() {
+        const PARALLEL_TOLERANCE: f32 = 1e-4;
+        let g = axial_celestial([1.0; 3], Vec3::X);
+        for cam_pos in [
+            Vec3::new(900.0, 0.0, 0.0),
+            Vec3::new(0.0, 700.0, 0.0),
+            Vec3::new(0.0, -700.0, 0.0),
+            Vec3::new(0.0, 0.0, -12.0),
+            Vec3::new(3.0, 4.0, 5.0),
+        ] {
+            let (positions, _) = rebuilt(
+                &g,
+                CameraView {
+                    rot: Quat::IDENTITY,
+                    pos: cam_pos,
+                },
+            );
+            let offset = positions[0].normalize();
+            assert!(
+                (offset.dot(cam_pos.normalize()) - 1.0).abs() < PARALLEL_TOLERANCE,
+                "cam {cam_pos} gave axis {offset}",
+            );
+        }
+    }
+
+    // The authored z-scale is a real third axis on a camera billboard — retail's
+    // ScaleInitializer writes all three (research/xim ParticleInitializers.kt) and file
+    // 104's `weat/suny/sun1` authors [40, 30, 100]. A screen sprite drops it; an axial dome
+    // must not.
+    #[test]
+    fn camera_billboard_applies_the_authored_z_scale() {
+        const Z_SCALE: f32 = 100.0;
+        let mut g = axial_celestial([40.0, 30.0, Z_SCALE], Vec3::Z);
+        g.particles[0].scale = Vec2::new(40.0, 30.0);
+        let (positions, _) = rebuilt(
+            &g,
+            CameraView {
+                rot: Quat::IDENTITY,
+                pos: Vec3::new(900.0, 0.0, 0.0),
+            },
+        );
+        assert!((positions[0].length() - Z_SCALE).abs() < 1e-3);
+    }
+
+    // The Enigmatic Footprints generator `kir0` (file 52621) links `kr_a`, a quad at x = 0
+    // with y and z in +-4.
+    #[test]
+    fn a_yz_sprite_quad_turns_its_face_to_the_view() {
+        const SCALE: [f32; 3] = [0.5, 0.25, 0.125];
+        let mut g = axial_celestial(SCALE, Vec3::ZERO);
+        g.particles[0].scale = Vec2::new(SCALE[0], SCALE[1]);
+        g.template = SpriteTemplate {
+            positions: vec![
+                Vec3::new(0.0, -4.0, -4.0),
+                Vec3::new(0.0, 4.0, -4.0),
+                Vec3::new(0.0, 4.0, 4.0),
+                Vec3::new(0.0, -4.0, 4.0),
+            ],
+            uvs: vec![[0.0, 0.0]; 4],
+            indices: vec![0, 1, 2, 0, 2, 3],
+            colors: vec![Vec4::ONE; 4],
+            normals: Vec::new(),
+        };
+        let (positions, _) = rebuilt(
+            &g,
+            CameraView {
+                rot: Quat::IDENTITY,
+                pos: Vec3::new(0.0, 0.0, 900.0),
+            },
+        );
+        let lo = positions.iter().copied().reduce(Vec3::min).unwrap();
+        let hi = positions.iter().copied().reduce(Vec3::max).unwrap();
+        let extent = hi - lo;
+        assert!(
+            extent.z.abs() < 1e-4,
+            "the quad lies in the view plane: {extent:?}"
+        );
+        assert!((extent.x - 8.0 * SCALE[2]).abs() < 1e-4, "{extent:?}");
+        assert!((extent.y - 8.0 * SCALE[1]).abs() < 1e-4, "{extent:?}");
+    }
+
+    // Mirrors what `spawn_zone_particle_generator` wires up for a generator declared in a zone
+    // DAT, so the guard below reads the same geometry the running client would.
+    fn zone_generator(assets: &ActionAssets, name: &[u8; 4]) -> LiveGenerator {
+        let def = *assets
+            .particle_defs
+            .get(name)
+            .expect("the zone DAT declares the generator");
+        let mut images = Assets::<Image>::default();
+        let (template, sprite_frames, _, draw_path) = resolve_zone_mesh(
+            assets,
+            assets.particle_def_dirs[name],
+            &def,
+            &mut images,
+            false,
+        )
+        .expect("its linked mesh resolves");
+        let mut g = celestial(def);
+        g.template = template;
+        g.sprite_frames = sprite_frames;
+        g.draw_path = draw_path;
+        g.orientation = particle_orientation(&g.def);
+        g.actor_local = false;
+        g.vel_basis = ZONE_VEL_BASIS;
+        g
+    }
+
+    #[test]
+    fn roster_falcons_follow_their_authored_point_lists() {
+        let Some(assets) = retail_assets(83935) else {
+            return;
+        };
+        for (name, route) in [(b"tobi", b"lin1"), (b"tob1", b"line"), (b"tob2", b"lin2")] {
+            let mut g = zone_generator(&assets, name);
+            assert_eq!(g.def.point_list_position, Some(([0; 4], *route)));
+            assert!(g.def.point_list_updater);
+            assert_eq!(g.sprite_frames.len(), 2);
+            g.tracks = GeneratorTracks::resolve(&g.def, *b"tobi", &assets, None);
+            let open = weighted::weights(&g, 0.01, 0.0).unwrap();
+            let folded = weighted::weights(&g, 0.5 / 30.0, 0.0).unwrap();
+            assert!(g.template.positions.iter().enumerate().any(|(i, _)| {
+                let a = weighted::vertex(&g.sprite_frames, &open, i).0;
+                let b = weighted::vertex(&g.sprite_frames, &folded, i).0;
+                a.distance(b) > 0.25
+            }));
+            let path = &assets.point_lists[&(*b"tobi", *route)];
+            let p = &g.particles[0];
+            let start = track_position(&g, p, 0.0);
+            let middle = track_position(&g, p, 0.5);
+            let expected = (Vec3::from_array(path.sample(0.5))
+                - Vec3::from_array(path.sample(0.0)))
+                * g.vel_basis;
+            assert!(expected.length() > 10.0);
+            assert!((middle - start - expected).length() < 0.001);
+        }
+    }
+
+    // The shipped zone DATs put two unrelated kinds of mesh behind a Camera generator. ROM 210's
+    // `sun0` links the `suns` MMB dome, a solid authored around its x axis (extent 11.4 x 50.0 x
+    // 49.5) — the case the aim-at-eye rotation describes. ROM 230's `bun4` links the `chob`
+    // sprite sheet, a 2 x 2 xy quad whose z extent is exactly 0; aiming its local +X at the eye
+    // puts its one face along the view ray and it draws edge-on, so it keeps the screen
+    // billboard (kuluu-fjd3). Skips without a retail install.
+    #[test]
+    fn every_camera_element_aims_its_turned_mesh_at_the_eye() {
+        const SUN_DOME: (u32, [u8; 4]) = (210, *b"sun0");
+        // Flat XY quads turned -pi/2 about y: a zone sprite sheet and the model 2825 death flare.
+        const FLAT_QUADS: [(u32, [u8; 4]); 3] =
+            [(230, *b"bun4"), (53120, *b"fs02"), (53120, *b"ppp1")];
+        // A YZ quad with no authored rotation.
+        const YZ_QUAD: (u32, [u8; 4]) = (52621, *b"kir0");
+        // Inside bun4's sec3 0x2E draw-distance band (near 20 / far 30), beyond which the sheet
+        // is culled from the draw list.
+        const EYE_DISTANCE: f32 = 15.0;
+        const FACING: f32 = 0.999;
+
+        let generator = |(file, name): (u32, [u8; 4])| {
+            let assets = retail_assets(file)?;
+            let mut g = zone_generator(&assets, &name);
+            g.particles[0].rotation = Vec3::from_array(g.def.init_rotation);
+            Some((name, g))
+        };
+        let Some((_, dome)) = generator(SUN_DOME) else {
+            return;
+        };
+        let mut quads = Vec::new();
+        for gen in FLAT_QUADS.into_iter().chain([YZ_QUAD]) {
+            let Some(found) = generator(gen) else {
+                return;
+            };
+            quads.push(found);
+        }
+
+        let eye = |pos: Vec3| CameraView {
+            rot: Quat::IDENTITY,
+            pos,
+        };
+        assert!(is_axial_camera_billboard(&dome));
+        assert_ne!(
+            rebuilt(&dome, eye(Vec3::Z * EYE_DISTANCE)).0,
+            rebuilt(&dome, eye(Vec3::Z * -EYE_DISTANCE)).0,
+            "the dome's drawn vertices move with the eye"
+        );
+        for (name, g) in &quads {
+            let name = String::from_utf8_lossy(name);
+            assert_eq!(g.def.billboard, ParticleBillboard::Camera, "{name}");
+            assert!(is_axial_camera_billboard(g), "{name}");
+            for dir in [Vec3::Z, Vec3::X, Vec3::new(1.0, 1.0, 1.0).normalize()] {
+                let (positions, _) = rebuilt(g, eye(dir * EYE_DISTANCE));
+                let normal = (positions[1] - positions[0])
+                    .cross(positions[2] - positions[0])
+                    .normalize();
+                assert!(
+                    normal.dot(dir).abs() > FACING,
+                    "{name} faces an eye along {dir}, normal {normal}"
+                );
+            }
+        }
+    }
+
+    // A generator spawned under an actor root writes vertices in the root's frame. Its aim
+    // must use the eye seen from that frame, so the same quad faces the same world eye.
+    #[test]
+    fn an_actor_local_camera_element_aims_at_the_eye_in_its_frame() {
+        const FACING: f32 = 0.999;
+        let mut g = axial_celestial([1.0; 3], Vec3::ZERO);
+        g.particles[0].scale = Vec2::ONE;
+        g.particles[0].rotation = Vec3::new(0.0, -std::f32::consts::FRAC_PI_2, 0.0);
+        g.template = SpriteTemplate {
+            positions: vec![
+                Vec3::new(-1.0, -1.0, 0.0),
+                Vec3::new(1.0, -1.0, 0.0),
+                Vec3::new(1.0, 1.0, 0.0),
+            ],
+            uvs: vec![[0.0, 0.0]; 3],
+            indices: vec![0, 1, 2],
+            colors: vec![Vec4::ONE; 3],
+            normals: Vec::new(),
+        };
+        g.actor_local = true;
+        g.vel_basis = Vec3::ONE;
+        let root = Transform::from_translation(Vec3::new(5.0, 0.0, -3.0))
+            .with_rotation(Quat::from_rotation_y(0.7))
+            .with_scale(Vec3::new(1.0, -1.0, -1.0));
+        g.entity_world = GlobalTransform::from(root);
+        let eye = Vec3::new(5.0, 2.0, 12.0);
+        let (positions, _) = rebuilt(
+            &g,
+            CameraView {
+                rot: Quat::IDENTITY,
+                pos: eye,
+            },
+        );
+        let world: Vec<Vec3> = positions
+            .iter()
+            .map(|&v| g.entity_world.transform_point(v))
+            .collect();
+        let normal = (world[1] - world[0]).cross(world[2] - world[0]).normalize();
+        let toward_eye = (eye - root.translation).normalize();
+        assert!(
+            normal.dot(toward_eye).abs() > FACING,
+            "normal {normal}, eye direction {toward_eye}"
+        );
+    }
+
+    // The San d'Oria Mog House (myroom 289, file 389) lights its hearth with zone generator
+    // `lig1`, an additive glow on the untextured MMB shell `dn00` drawn over the brick back.
+    // It must ride the untextured MMB table and linearise its additive sum; adding the gamma
+    // value as linear light drew the opening as a flat pale panel. Skips without a retail
+    // install.
+    #[test]
+    fn mog_house_hearth_glow_linearises_its_additive_sum() {
+        const SANDORIA_MOG_HOUSE: u32 = 389;
+        const HEARTH_GLOW_MESH: [u8; 4] = *b"dn00";
+        let Some(assets) = retail_assets(SANDORIA_MOG_HOUSE) else {
+            return;
+        };
+        let root = ffxi_dat::archive::open_test_install().expect("retail_assets opened it");
+        let bytes = std::fs::read(root.resolve(SANDORIA_MOG_HOUSE).unwrap().path_under(&root))
+            .expect("retail_assets read it");
+        let def = ffxi_dat::walk(&bytes)
+            .filter_map(Result::ok)
+            .filter(|c| {
+                ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::Generator)
+            })
+            .filter_map(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
+            .find(|d| d.mesh_id == HEARTH_GLOW_MESH)
+            .expect("file 389 declares the hearth glow generator");
+        assert!(def.auto_run);
+        assert_eq!(def.blend, ffxi_dat::particle_gen::ParticleBlend::Additive);
+
+        let mut images = Assets::<Image>::default();
+        let (_, _, tex, path) = resolve_zone_mesh(&assets, NO_LOCAL_DIR, &def, &mut images, false)
+            .expect("dn00 resolves");
+        assert_eq!(path, D3mDrawPath::MmbUntextured);
+        assert!(tex.is_none(), "dn00 carries no texture name");
+        let material = FfxiParticleMaterial::for_def(&def, tex, 0, path);
+        assert_eq!(
+            material.data.params.w,
+            crate::ffxi_particle_material::PATH_MMB_UNTEXTURED_ADD
+        );
+    }
+
+    // Op 0x90 truncates each byte times its light channel and keeps the low 8 bits.
+    #[test]
+    fn environment_lit_truncates_and_wraps_each_byte() {
+        let grey = Vec3::splat(128.0 / 255.0);
+        let lit = environment_lit(grey, Vec3::new(1.3137, 0.0, 2.5));
+        assert_eq!(lit.x, 168.0 / 255.0);
+        assert_eq!(lit.y, 0.0);
+        assert_eq!(lit.z, f32::from(320u32 as u8) / 255.0);
+    }
+
+    // Only an `environment_lit` generator takes the zone light, once at each element's birth.
+    #[test]
+    fn only_environment_lit_generators_take_the_weather_light() {
+        let mut sim = ParticleSimulator::default();
+        sim.set_environment_light(Some(Vec3::splat(0.5)));
+        for lit in [true, false] {
+            let mut d = def(0.0, 1.0, 1);
+            d.init_color = [0.5, 0.5, 0.5, 1.0];
+            d.environment_lit = lit;
+            sim.generators.push(live(d, 0.0));
+        }
+        advance_simulator(&mut sim, 1.0);
+        let born: Vec<f32> = sim
+            .generators
+            .iter()
+            .map(|g| g.particles[0].rgb.x)
+            .collect();
+        assert_eq!(born, vec![64.0 / 255.0, 0.5]);
+    }
+
+    // Actor DATs hold auto-run generators that need a target: `cat_/kir0` (file 67518) uses
+    // attach mode 13, so it waits for a stage. The Waypoint's `port/yri1` (file 52715) uses mode
+    // 1 and starts with the model. Skips without a retail install.
+    #[test]
+    fn real_dat_actor_auto_start_skips_target_bound_generators() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let generator = |file_id: u32, name: &[u8; 4]| {
+            let bytes = std::fs::read(root.resolve(file_id).ok()?.path_under(&root)).ok()?;
+            ffxi_dat::walk(&bytes)
+                .filter_map(Result::ok)
+                .filter(|c| &c.name == name)
+                .filter(|c| {
+                    ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::Generator)
+                })
+                .find_map(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
+        };
+        let kir0 = generator(67518, b"kir0").expect("file 67518 declares cat_/kir0");
+        assert!(kir0.auto_run);
+        assert_eq!(kir0.attach_mode, 13);
+        assert_eq!(ActorAutoStart::of(&kir0), None);
+        let yri1 = generator(52715, b"yri1").expect("file 52715 declares port/yri1");
+        assert_eq!(ActorAutoStart::of(&yri1), Some(ActorAutoStart::ModelLoad));
+    }
+
+    // Only an axial camera billboard reorients with the eye position, so only it may put the
+    // camera translation in the rebuild key; every other generator would rebuild its mesh on
+    // every step the camera takes (kuluu-b5nt).
+    #[test]
+    fn only_the_axial_camera_billboard_keys_on_camera_position() {
+        let clock = CelestialClock::default();
+        let at = |g: &LiveGenerator, x: f32| {
+            mesh_key(
+                g,
+                CameraView {
+                    rot: Quat::IDENTITY,
+                    pos: Vec3::new(x, 0.0, 0.0),
+                },
+                &clock,
+            )
+        };
+        let axial = axial_celestial([1.0; 3], Vec3::X);
+        assert_ne!(at(&axial, 10.0), at(&axial, 20.0));
+
+        let mut screen = axial_celestial([1.0; 3], Vec3::X);
+        screen.def.billboard = ParticleBillboard::Xyz;
+        assert_eq!(at(&screen, 10.0), at(&screen, 20.0));
+    }
+
+    // research/xim Particle.kt applyMovementOrientation through GLDrawer's untransposed upload — pin
+    // the full basis by its images of the local axes so both order and sign show up.
+    #[test]
+    fn movement_orientation_matches_the_viewers_fold() {
+        assert_eq!(movement_orientation(Vec3::ZERO), Quat::IDENTITY);
+        let vertical = movement_orientation(Vec3::new(0.0, -1.0, 0.0));
+        assert!((vertical - Quat::from_rotation_z(-std::f32::consts::FRAC_PI_2)).length() < 1e-5);
+        let q = movement_orientation(Vec3::new(0.0, -0.4472136, 0.8944272));
+        assert!((q * Vec3::X - Vec3::Z).length() < 1e-4);
+        assert!((q * Vec3::Y - Vec3::new(-0.4472136, 0.8944272, 0.0)).length() < 1e-4);
+        assert!((q * Vec3::Z - Vec3::new(-0.8944272, -0.4472136, 0.0)).length() < 1e-4);
+    }
+
+    // hi14's g140 shape: a Movement billboard whose ±π x-variance must fan the burst out of one ray —
+    // the screen-billboard fold stacked every band on the same line (the single-ray crit).
+    #[test]
+    fn movement_billboard_fans_the_rotation_variance_out() {
+        let mut d = def(10.0, 1.0, 3);
+        d.billboard = ParticleBillboard::Movement;
+        d.camera_billboard = false;
+        d.init_velocity = [0.0; 3];
+        d.rotation_variance = Some([std::f32::consts::PI, 0.0, 0.0]);
+        let mut g = live(d, 100.0);
+        g.template.positions = vec![
+            Vec3::new(-1.0, -0.5, 0.0),
+            Vec3::new(1.0, -0.5, 0.0),
+            Vec3::new(0.0, 0.5, 0.0),
+        ];
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 4);
+        let (pos, _) = rebuilt(&g, view(Quat::IDENTITY));
+        // First vertex of each band: the x-rotation tilts it out of the XY plane by -0.05·sin(θ).
+        let zs: Vec<f32> = pos.iter().step_by(3).map(|p| p.z).collect();
+        let spread = (zs.iter().cloned().fold(f32::INFINITY, f32::min)
+            - zs.iter().cloned().fold(f32::NEG_INFINITY, f32::max))
+        .abs();
+        assert!(spread > 1e-3, "the bands fan out: {zs:?}");
+    }
+
+    // ge10's shape: an Xz sheet streak along local +X, turned -pi/2 about z. Its long axis must
+    // stand along world up whatever the camera does, and its width must follow camera right.
+    #[test]
+    fn xz_billboard_keeps_world_vertical_and_faces_the_camera_horizontally() {
+        let mut d = def(10.0, 1.0, 1);
+        d.billboard = ParticleBillboard::Xz;
+        d.camera_billboard = false;
+        d.init_velocity = [0.0; 3];
+        d.base_position = [0.0; 3];
+        d.init_scale = [1.0, 1.0, 1.0];
+        d.init_rotation = [0.0, 0.0, -std::f32::consts::FRAC_PI_2];
+        assert_eq!(particle_orientation(&d), None);
+        let mut g = live(d, 100.0);
+        g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+        g.template.positions = vec![
+            Vec3::ZERO,
+            Vec3::new(2.0, 0.0, 0.0),
+            Vec3::new(0.0, 0.5, 0.0),
+        ];
+        advance(&mut g, 1.0);
+        assert!(!g.particles.is_empty());
+
+        for cam in [
+            Quat::IDENTITY,
+            Quat::from_rotation_y(0.9),
+            Quat::from_rotation_y(-2.0) * Quat::from_rotation_x(-0.6),
+        ] {
+            let (pos, _) = rebuilt(&g, view(cam));
+            let long = pos[1] - pos[0];
+            let wide = pos[2] - pos[0];
+            assert!(
+                (long - Vec3::new(0.0, 2.0, 0.0)).length() < 1e-4,
+                "{cam:?}: {long:?}"
+            );
+            assert!(
+                (wide - cam * Vec3::X * 0.5).length() < 1e-4,
+                "{cam:?}: {wide:?}"
+            );
+        }
+    }
+
+    // The sun/moon domes are untextured meshes whose whole shape is a vertex-alpha ramp (128 at
+    // the centre to 0 at the rim). Folding the per-particle factor into that colour on the CPU
+    // flattens the ramp; the mesh carries D (template, verbatim) and F (factor) as separate
+    // attributes and ffxi_particle.wesl runs the table against both. Nothing is rescaled here:
+    // F.a is def()'s raw init alpha byte (0.5), held for the whole life — independent of
+    // progress, on every draw path.
+    #[test]
+    fn mmb_additive_keeps_the_vertex_alpha_gradient() {
+        const VERTEX_ALPHAS: [f32; 3] = [1.0, 0.75, 0.0];
+        let mut g = axial_celestial([1.0; 3], Vec3::X);
+        g.template.positions = vec![Vec3::X; VERTEX_ALPHAS.len()];
+        g.template.uvs = vec![[0.0, 0.0]; VERTEX_ALPHAS.len()];
+        g.template.indices = vec![0, 1, 2];
+        g.template.colors = VERTEX_ALPHAS
+            .iter()
+            .map(|&a| Vec4::new(1.0, 1.0, 1.0, a))
+            .collect();
+
+        let cam = CameraView {
+            rot: Quat::IDENTITY,
+            pos: Vec3::new(900.0, 0.0, 0.0),
+        };
+
+        for path in [D3mDrawPath::Mmb, D3mDrawPath::D3m] {
+            g.draw_path = path;
+            let (colors, factors) = rebuilt_colors_and_factors(&g, cam);
+            for ((c, f), a) in colors.iter().zip(factors).zip(VERTEX_ALPHAS) {
+                assert!(
+                    (c.w - a).abs() < 1e-6,
+                    "{path:?} colour keeps the vertex ramp: {}",
+                    c.w
+                );
+                assert!(
+                    (f[3] - expected_factor_alpha(g.def.init_color[3])).abs() < 1e-6,
+                    "{path:?} factor is the raw init alpha byte: {}",
+                    f[3]
+                );
+            }
+        }
+    }
+
+    fn ramp(from: f32, to: f32) -> KeyFrameTrack {
+        KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, from), (1.0, to)],
+        }
+    }
+
+    // research/xim ParticleGeneratorParser.kt sec3Handler — the ClockValueUpdater curves are
+    // sampled at the Vana'diel day fraction, so a celestial particle's colour tracks the
+    // clock, NOT its own life progress. This is the sun's authored dawn/noon/dusk ramp;
+    // sampling it by life would freeze the disc at the curve's opening value forever, since
+    // a continuous singleton is re-emitted at progress 0 every frame.
+    #[test]
+    fn time_of_day_curves_sample_the_clock_not_particle_life() {
+        let mut def = def(1.0, 1.0, 1);
+        def.blend = ffxi_dat::particle_gen::ParticleBlend::Blend;
+        def.init_color = [1.0, 1.0, 1.0, 1.0];
+        def.tod_color_driven = [true, false, false, false];
+        let mut g = celestial(def);
+        g.tracks.tod_color[0] = Some(ramp(0.0, 1.0));
+
+        // The particle never ages (life_frames == 1, age 0), so any change here is the clock.
+        let at = |day_fraction: f32| {
+            drawn_factor(
+                &g,
+                &CelestialClock {
+                    day_fraction,
+                    ..Default::default()
+                },
+            )
+            .x
+        };
+        let (dawn, dusk) = (at(0.25), at(0.75));
+        assert!(
+            dusk > dawn,
+            "red channel must follow the day fraction: {dawn} -> {dusk}"
+        );
+    }
+
+    // sec3 0x40..0x42 arm the sec2 0x64..0x66 time-of-day scale tracks: each armed axis is
+    // replaced by its track sampled at the day fraction, not the particle's life. An unarmed
+    // axis keeps its own scale even when a track id is present.
+    #[test]
+    fn time_of_day_scale_tracks_replace_the_armed_axes() {
+        let mut g = axial_celestial([40.0, 30.0, 100.0], Vec3::new(0.0, 0.0, 1.0));
+        g.def.tod_scale_driven = [false, true, true];
+        g.particles[0].scale = Vec2::new(40.0, 30.0);
+        g.tracks.tod_scale = [None, Some(ramp(10.0, 20.0)), Some(ramp(50.0, 90.0))];
+        assert!(is_axial_camera_billboard(&g));
+
+        let clock = CelestialClock {
+            day_fraction: 0.5,
+            ..Default::default()
+        };
+        let draw = particle_draw(&g, &g.particles[0], &clock);
+        assert_eq!(
+            draw.scale,
+            Vec2::new(40.0, 15.0),
+            "y follows its track, x keeps 40"
+        );
+        assert_eq!(draw.tod_scale_z, Some(70.0));
+        assert_eq!(
+            depth_scale(&g, true, &draw),
+            70.0,
+            "z replaces the init 100"
+        );
+
+        let later = CelestialClock {
+            day_fraction: 0.75,
+            ..Default::default()
+        };
+        let draw = particle_draw(&g, &g.particles[0], &later);
+        assert_eq!(draw.scale.y, 17.5);
+        assert_eq!(depth_scale(&g, true, &draw), 80.0);
+
+        // A clock change moves the mesh key, so the drawn mesh rebuilds.
+        let cam = view(Quat::IDENTITY);
+        assert!(needs_rebuild(
+            &mesh_key(&g, cam, &clock),
+            &mesh_key(&g, cam, &later)
+        ));
+
+        // With no updater armed, nothing is resolved and the init scale stands.
+        let mut plain = axial_celestial([40.0, 30.0, 100.0], Vec3::new(0.0, 0.0, 1.0));
+        plain.def.tod_scale_tracks = [None, Some(*b"k003"), Some(*b"k004")];
+        plain.particles[0].scale = Vec2::new(40.0, 30.0);
+        let draw = particle_draw(&plain, &plain.particles[0], &clock);
+        assert_eq!(draw.scale, Vec2::new(40.0, 30.0));
+        assert_eq!(depth_scale(&plain, true, &draw), 100.0);
+    }
+
+    // FFXiMain.dll writes the life-progress sample of the sec2 0x29 track into a fixed mesh's
+    // scale z, as it does for x and y. A time-of-day z track, when armed, still wins.
+    #[test]
+    fn life_progress_z_track_scales_a_fixed_mesh_depth() {
+        const LIFE: f32 = 30.0;
+        let mut d = def(LIFE, 1.0, 1);
+        d.camera_billboard = false;
+        d.billboard = ParticleBillboard::None;
+        d.init_scale = [2.0, 2.0, 1.0];
+        let mut g = celestial(d);
+        g.orientation = particle_orientation(&g.def);
+        assert!(g.orientation.is_some(), "a fixed-orientation mesh");
+        g.tracks.scale_z = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 0.0), (0.5, 2.0), (1.0, 4.0)],
+        });
+        g.particles[0].life_frames = LIFE;
+        let clock = CelestialClock::default();
+        let z_at = |g: &LiveGenerator, age: f32| {
+            let mut p = g.particles[0].clone();
+            p.age_frames = age;
+            depth_scale(g, false, &particle_draw(g, &p, &clock))
+        };
+
+        assert_eq!(z_at(&g, 0.0), 1.0, "key 0 is seeded from the init z-scale");
+        assert_eq!(z_at(&g, LIFE / 2.0), 2.0);
+        assert_eq!(z_at(&g, LIFE), 4.0);
+
+        g.def.tod_scale_driven[2] = true;
+        g.tracks.tod_scale[2] = Some(ramp(7.0, 7.0));
+        assert_eq!(z_at(&g, LIFE / 2.0), 7.0, "the time-of-day track wins");
+    }
+
+    // A weighted-mesh element is a 3-D solid under a Movement billboard, so its depth axis
+    // takes the particle's z scale: the init z-scale plus the 0x10 z variance draw. The
+    // reference reports gyj2's fish at init 0.025 + a draw of the 0.005 bound.
+    #[test]
+    fn weighted_mesh_depth_takes_the_particle_z_scale() {
+        let mut d = def(30.0, 1.0, 1);
+        d.mesh_kind = ParticleMeshKind::WeightedMesh;
+        d.billboard = ParticleBillboard::Movement;
+        d.init_scale = [0.015, 0.015, 0.025];
+        d.scale_variance = Some([0.005, 0.005, 0.005]);
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        let p = &g.particles[0];
+        assert!(
+            (0.025..=0.030 + 1e-6).contains(&p.scale_z),
+            "z scale {}",
+            p.scale_z
+        );
+        let clock = CelestialClock::default();
+        let draw = particle_draw(&g, p, &clock);
+        assert_eq!(draw.scale_z, p.scale_z);
+        assert_eq!(
+            depth_scale(&g, is_axial_camera_billboard(&g), &draw),
+            p.scale_z
+        );
+
+        // A flat sprite keeps its depth at 1.0, so its mesh stays a billboard.
+        let mut flat = def(30.0, 1.0, 1);
+        flat.billboard = ParticleBillboard::Movement;
+        flat.init_scale = [0.015, 0.015, 0.025];
+        let mut g = live(flat, 1000.0);
+        advance(&mut g, 1.0);
+        let draw = particle_draw(&g, &g.particles[0], &clock);
+        assert_eq!(depth_scale(&g, is_axial_camera_billboard(&g), &draw), 1.0);
+    }
+
+    // East Ronfaure's riverbed gyj2 generator draws its weighted-mesh fish through the
+    // weighted-mesh element class: op 0x16 colour 3a3a3a, blend byte 0x44, and no
+    // TEXTUREFACTOR alpha promotion
+    // (docs/particle-weighted-mesh-colour-gain-observations-20261219.json). The live
+    // reference factor is 803a3a3a at full and 573a3a3a..5b3a3a3a while fading.
+    #[test]
+    fn real_dat_east_ronfaure_gyj2_tfactor_keeps_the_element_colour_and_alpha() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let file_id = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(101), None)
+            .expect("zone 101 has a DAT");
+        let path = root
+            .resolve(file_id)
+            .expect("zone 101 resolves")
+            .path_under(&root);
+        let bytes = std::fs::read(path).expect("installed zone 101");
+        let def = ffxi_dat::walk(&bytes)
+            .filter_map(Result::ok)
+            .find(|c| {
+                ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::Generator)
+                    && &c.name == b"gyj2"
+            })
+            .and_then(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
+            .expect("DAT 201 declares gyj2");
+        assert_eq!(def.mesh_kind, ParticleMeshKind::WeightedMesh);
+        assert!(def.lit);
+        assert_eq!(def.blend_byte, D3M_BLEND_BYTE_44);
+        let rgb = 0x3a as f32 / u8::MAX as f32;
+        assert!(Vec3::from_slice(&def.init_color[..3]).distance(Vec3::splat(rgb)) < 1e-6);
+        let full = 0x80 as f32 / u8::MAX as f32;
+        assert_eq!(tfactor_alpha(&def, D3mDrawPath::D3m, full), full);
+    }
+
+    // At V10:44 the reference sets D3DRS_AMBIENT 00686771 for the East Ronfaure terrain and
+    // element draws (docs/particle-weighted-mesh-colour-gain-observations-20261219.json). The
+    // shared server weather at that capture was clod: Kuluu's ambient_landscape for the clod
+    // record matches the reference within two encoded bytes.
+    #[test]
+    fn real_dat_east_ronfaure_ambient_matches_the_reference_at_1044() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let file_id = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(101), None)
+            .expect("zone 101 has a DAT");
+        let path = root
+            .resolve(file_id)
+            .expect("zone 101 resolves")
+            .path_under(&root);
+        let bytes = std::fs::read(path).expect("installed zone 101");
+        let sets = ffxi_dat::weather::collect_zone_weather_sets(&bytes);
+        let rec = sets
+            .by_type
+            .get(b"clod")
+            .and_then(|s| ffxi_dat::weather::sample_weather(&s.outdoor, 10 * 60 + 44))
+            .expect("cloudy record at 10:44");
+        let expected = Vec3::new(0x68 as f32, 0x67 as f32, 0x71 as f32) / 255.0;
+        let actual = Vec3::from_slice(&rec.ambient_landscape[..3]);
+        assert!(
+            actual.distance(expected) < 2.0 / 255.0,
+            "ambient {actual:?}, reference {expected:?}"
+        );
+    }
+
+    // The cast-aura streaks gn10..gn12 (ROM/0/0.DAT neri) each pulse one colour channel
+    // through kn12 between 0 and 0.5 while the other two hold the 0x16 base.
+    #[test]
+    fn life_progress_colour_tracks_drive_their_channel() {
+        const LIFE: f32 = 60.0;
+        let mut d = def(LIFE, 1.0, 1);
+        d.init_color = [0.5, 0.5, 0.5, 0.25];
+        let mut g = celestial(d);
+        g.particles[0].life_frames = LIFE;
+        g.tracks.color[1] = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 0.0), (0.5, -0.2), (1.0, 0.4)],
+        });
+        let clock = CelestialClock::default();
+        let rgb_at = |age: f32| {
+            let mut p = g.particles[0].clone();
+            p.age_frames = age;
+            particle_draw(&g, &p, &clock).factor_rgb
+        };
+
+        assert_eq!(
+            rgb_at(0.0),
+            Vec3::splat(0.5),
+            "key 0 is seeded from the base"
+        );
+        assert_eq!(
+            rgb_at(LIFE / 2.0),
+            Vec3::new(0.5, 0.0, 0.5),
+            "a negative sample stores 0"
+        );
+        let end = rgb_at(LIFE);
+        assert_eq!(
+            (end.x, end.z),
+            (0.5, 0.5),
+            "untracked channels keep the base"
+        );
+        assert!((end.y - 0.4).abs() < 1e-6);
+    }
+
+    // ROM/0/0.DAT eis3/ge30 is the column the black-magic finish `shbk` raises around the
+    // caster: init z-scale 1 and the z track ke35, which climbs to about 3.8 over its life. The
+    // reference draws it taller than the caster's waist (kuluu-next-ptu4.12 evidence).
+    #[test]
+    fn real_dat_cast_finish_column_grows_along_its_z_track() {
+        let Some(assets) = retail_global_effect_assets() else {
+            return;
+        };
+        let Some(def) = assets
+            .particle_defs_by_dir
+            .get(&(*b"eis3", *b"ge30"))
+            .copied()
+        else {
+            eprintln!("skipping: this install has no eis3/ge30");
+            return;
+        };
+        assert_eq!(def.scale_z_track, Some(*b"ke35"));
+        let mut g = celestial(def);
+        g.orientation = particle_orientation(&def);
+        g.tracks = GeneratorTracks::resolve(&def, *b"eis3", &assets, None);
+        g.particles[0].life_frames = def.max_life_frames;
+        let clock = CelestialClock::default();
+        let z_at = |progress: f32| {
+            let mut p = g.particles[0].clone();
+            p.age_frames = progress * def.max_life_frames;
+            depth_scale(&g, false, &particle_draw(&g, &p, &clock))
+        };
+        assert!(z_at(0.0) <= 1.0 + f32::EPSILON);
+        assert!(z_at(0.6) > 1.8, "mid-life height {}", z_at(0.6));
+        assert!(z_at(1.0) > 3.5, "end height {}", z_at(1.0));
+    }
+
+    // The Detonation skillchain DAT (spell table 0xCC6, ROM/13/12.DAT) opens with two gold rings,
+    // ren_/rn00 and rn01. Each is a screen (Xyz) billboard of the flat XY quad `rn  `, so the
+    // ring faces the camera around the target, as the reference draws it from an off-axis camera. Its x/y tracks rnx0 run 0 -> 0, seeded from the 1.7 init
+    // scale, so the ring closes in on the target over its life instead of never drawing.
+    #[test]
+    fn real_dat_detonation_ring_faces_the_camera_and_closes_in() {
+        const DETONATION_FILE_ID: u32 = 0xCC6;
+        const DIR: [u8; 4] = *b"ren_";
+        let Some(bytes) = zone_bytes(DETONATION_FILE_ID) else {
+            return;
+        };
+        let assets = crate::scheduler_runtime::parse_action_bytes(&bytes).1;
+        let Some(def) = assets.particle_defs_by_dir.get(&(DIR, *b"rn00")).copied() else {
+            eprintln!("skipping: this install has no ren_/rn00");
+            return;
+        };
+        assert_eq!(def.billboard, ParticleBillboard::Xyz);
+        assert_eq!(particle_orientation(&def), None, "a screen billboard");
+        let d3m = assets
+            .d3ms_by_dir
+            .get(&(DIR, def.mesh_id))
+            .expect("the ring mesh ships beside its generator");
+        let mut g = live_scheduled(def, def.max_life_frames, &assets);
+        g.tracks = GeneratorTracks::resolve(&def, DIR, &assets, None);
+        g.template = sprite_template(d3m).expect("ring quad");
+        emit(&mut g, def.max_life_frames);
+        let clock = ParticleSimulator::default().clock;
+        let scale_at = |g: &LiveGenerator, progress: f32| {
+            let mut p = g.particles[0].clone();
+            p.age_frames = progress * def.max_life_frames;
+            particle_draw(g, &p, &clock).scale.x
+        };
+        assert!((scale_at(&g, 0.0) - def.init_scale[0]).abs() < 1e-4);
+        assert!(scale_at(&g, 0.25) > scale_at(&g, 0.75));
+        assert!(scale_at(&g, 0.75) > 0.0);
+
+        advance(&mut g, def.max_life_frames * 0.5);
+        // An off-axis camera, turned and pitched down as the chase camera is.
+        let cam = view(Quat::from_rotation_y(1.1) * Quat::from_rotation_x(-0.35));
+        let mut mesh = empty_mesh();
+        rebuild_mesh(&g, cam, &clock, &mut mesh);
+        let positions: Vec<Vec3> = mesh
+            .attribute(Mesh::ATTRIBUTE_POSITION)
+            .and_then(|v| v.as_float3())
+            .expect("positions")
+            .iter()
+            .map(|p| Vec3::from_array(*p))
+            .collect();
+        let centre = positions.iter().copied().sum::<Vec3>() / positions.len() as f32;
+        let forward = cam.rot * Vec3::NEG_Z;
+        let up = cam.rot * Vec3::Y;
+        let height = positions
+            .iter()
+            .map(|p| (*p - centre).dot(up).abs())
+            .fold(0.0f32, f32::max);
+        assert!(height > 0.1, "the ring has screen height: {height}");
+        for p in &positions {
+            let depth = (*p - centre).dot(forward);
+            assert!(depth.abs() < 1e-4, "the ring plane faces the eye: {depth}");
+        }
+    }
+
+    // Bibiki Bay's weather DAT (file 104) authors weat/fine/sun3 with init scale (40, 30, 100)
+    // and y/z time-of-day tracks k003/k004. The reference client draws it at these scales in
+    // steady fine weather. Skips without an install that ships that generator.
+    #[test]
+    fn real_dat_bibiki_fine_sun3_scales_follow_the_day() {
+        const BIBIKI_WEATHER: u32 = 104;
+        let Some(bytes) = zone_bytes(BIBIKI_WEATHER) else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let Some(set) = ffxi_dat::weather::find_weat_set(&tree, *b"fine")
+            .filter(|s| s.dir.chunk.name == *b"fine")
+        else {
+            eprintln!("skipping: file {BIBIKI_WEATHER} has no weat/fine");
+            return;
+        };
+        let fine = set.dir;
+        let Some((_, def)) = crate::celestial_particles::collect_celestial_defs(fine)
+            .into_iter()
+            .find(|(name, _)| name == b"sun3")
+        else {
+            eprintln!("skipping: file {BIBIKI_WEATHER} weat/fine has no sun3");
+            return;
+        };
+        let assets = crate::celestial_particles::celestial_assets(set, &bytes);
+        let mut g = celestial(def);
+        g.tracks = GeneratorTracks::resolve(&def, NO_LOCAL_DIR, &assets, None);
+        g.particles[0].scale = Vec2::new(def.init_scale[0], def.init_scale[1]);
+        assert!(
+            is_axial_camera_billboard(&g),
+            "sun3 is an axial camera billboard"
+        );
+
+        for (hour, minute, expected) in [
+            (16, 50, Vec3::new(40.0, 27.43, 37.84)),
+            (17, 15, Vec3::new(40.0, 35.27, 61.78)),
+            (17, 45, Vec3::new(40.0, 28.53, 91.04)),
+            (18, 15, Vec3::new(40.0, 14.76, 87.20)),
+        ] {
+            let clock = CelestialClock {
+                day_fraction: (hour * 60 + minute) as f32 / (24.0 * 60.0),
+                ..Default::default()
+            };
+            let draw = particle_draw(&g, &g.particles[0], &clock);
+            let drawn = draw.scale.extend(depth_scale(&g, true, &draw));
+            let error = ((drawn - expected) / expected).abs().max_element();
+            assert!(
+                error < 0.02,
+                "{hour:02}:{minute:02} sun3 scale {drawn} vs reference {expected}"
+            );
+        }
+    }
+
+    // research/xim Particle.kt getColor — day-of-week first, then moon phase, each a 2x
+    // modulate that saturates at 1. Order matters because the modulate clamps: applying the
+    // brighter table second cannot recover what the first one crushed.
+    #[test]
+    fn celestial_tints_apply_day_of_week_then_moon_phase_at_2x() {
+        let mut def = def(1.0, 1.0, 1);
+        def.blend = ffxi_dat::particle_gen::ParticleBlend::Blend;
+        // Low enough that the 2x modulates do not saturate the channel and hide the tint.
+        def.init_color = [0.2, 0.2, 0.2, 1.0];
+        // A 2x modulate makes 0.5 the identity entry, so 0.25 is the one that halves.
+        // Weekday 3 halves red, phase 6 halves it again: 0.2 * 0.5 * 0.5 = 0.05.
+        def.day_of_week_color = Some(halves_red_at(3));
+        def.moon_phase_color = Some(halves_red_at(6));
+        let g = celestial(def);
+        let clock = CelestialClock {
+            day_fraction: 0.5,
+            day_of_week: 3,
+            moon_phase: 6,
+            ..Default::default()
+        };
+        let untinted = celestial(blended_celestial_def());
+        let plain = drawn_factor(&untinted, &clock).x;
+        let tinted = drawn_factor(&g, &clock).x;
+        assert!(
+            (tinted - plain * 0.25).abs() < 1e-5,
+            "two halving tables at 2x modulate should quarter the channel: {tinted} vs {plain}"
+        );
+    }
+
+    // research/xim Particle.kt getColor modulates with Color.modulateInPlace (Color.kt),
+    // which scales all four channels — dropping the tables' alpha lane leaves the lunar halo
+    // lit at every moon phase instead of only around full moon.
+    #[test]
+    fn celestial_tints_modulate_alpha_not_just_rgb() {
+        const IDENTITY: f32 = 0.5;
+        let table = |alpha: f32| [IDENTITY, IDENTITY, IDENTITY, alpha];
+
+        let alpha_at = |phase_alpha: Option<f32>| {
+            let mut def = blended_celestial_def();
+            if let Some(phase_alpha) = phase_alpha {
+                def.day_of_week_color =
+                    Some([table(IDENTITY); ffxi_dat::particle_gen::DAYS_OF_WEEK]);
+                def.moon_phase_color =
+                    Some([table(phase_alpha); ffxi_dat::particle_gen::MOON_PHASES]);
+            }
+            let g = celestial(def);
+            particle_draw(
+                &g,
+                &g.particles[0],
+                &CelestialClock {
+                    day_fraction: 0.5,
+                    day_of_week: 0,
+                    moon_phase: 11,
+                    ..Default::default()
+                },
+            )
+            .factor_alpha
+        };
+
+        assert_eq!(
+            alpha_at(Some(0.0)),
+            0.0,
+            "a zero-alpha phase entry hides the sprite"
+        );
+        assert!(
+            (alpha_at(Some(IDENTITY)) - alpha_at(None)).abs() < 1e-5,
+            "a 0.5 entry at 2x modulate is the identity"
+        );
+    }
+
+    fn zone_bytes(file_id: u32) -> Option<Vec<u8>> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        let location = root.resolve(file_id).ok()?;
+        std::fs::read(location.path_under(&root)).ok()
+    }
+
+    fn moon_attached_def(bytes: &[u8], name: &[u8; 4]) -> ParticleGeneratorDef {
+        ffxi_dat::chunk::walk(bytes)
+            .flatten()
+            .filter(|c| {
+                c.name == *name
+                    && ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::Generator)
+            })
+            .find_map(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
+            .filter(|d| d.attach_type == ffxi_dat::particle_gen::AttachType::Moon)
+            .expect("zone DAT declares the Moon-attached generator")
+    }
+
+    fn phase_alpha(def: &ParticleGeneratorDef, moon_phase: usize) -> f32 {
+        let g = celestial(*def);
+        particle_draw(
+            &g,
+            &g.particles[0],
+            // Neutral wash lift: the assertion is on the DAT's own alpha lane.
+            &CelestialClock {
+                day_fraction: 0.5,
+                day_of_week: 0,
+                moon_phase,
+                wash_alpha_lift: 1.0,
+                ..Default::default()
+            },
+        )
+        .factor_alpha
+    }
+
+    // The shipped f_ro (zone DAT 210) tables: `kasa`, the lunar halo, carries a phase alpha
+    // lane that is zero outside phases 5..=7, while the `moon` sprite's never drops below its
+    // byte-108 entry. With the alpha lane dropped, the halo drew as a saturated disc ~20
+    // degrees across that swamped the moon at every phase. Every value here is a raw D3DCOLOR
+    // byte /255 and each tint table is one saturating 2x modulate (research/xim Particle.kt
+    // getColor), weekday first then phase — the same chain particle_draw runs, so the expected
+    // values mirror it in byte space. The drawn alpha is pinned to a value, not just "> 0",
+    // so a halo that regressed to near-invisible near full moon also fails. Skips without a
+    // retail install.
+    #[test]
+    fn zone_210_lunar_halo_is_dark_except_near_full_moon() {
+        const F_RO: u32 = 210;
+        // `kasa`'s phase alpha lane as shipped, dumped byte-for-byte from f_ro.
+        const HALO_PHASE_ALPHA_BYTE: [u8; ffxi_dat::particle_gen::MOON_PHASES] =
+            [0, 0, 0, 0, 0, 60, 128, 60, 0, 0, 0, 0];
+        const ALPHA_EPS: f32 = 1e-6;
+
+        let Some(bytes) = zone_bytes(F_RO) else {
+            eprintln!("skipping: no retail DAT root (set FFXI_DAT_PATH)");
+            return;
+        };
+        let halo = moon_attached_def(&bytes, b"kasa");
+        assert_eq!(halo.init_color[3], 128.0 / 255.0);
+        let sprite = moon_attached_def(&bytes, b"moon");
+        assert_eq!(sprite.init_color[3], 128.0 / 255.0);
+        let halo_table = halo
+            .moon_phase_color
+            .expect("the halo generator carries a moon-phase colour table");
+
+        // particle_draw's tint chain in raw byte space: each present table is a saturating
+        // 2x modulate, weekday (day 0 here) first, then the phase lane.
+        let tinted = |def: &ParticleGeneratorDef, phase: usize| {
+            let mut a = def.init_color[3];
+            if let Some(t) = &def.day_of_week_color {
+                a = (a * t[0][TOD_ALPHA_CHANNEL] * CELESTIAL_MODULATE).min(1.0);
+            }
+            if let Some(t) = &def.moon_phase_color {
+                a = (a * t[phase][TOD_ALPHA_CHANNEL] * CELESTIAL_MODULATE).min(1.0);
+            };
+            a
+        };
+
+        for phase in 0..ffxi_dat::particle_gen::MOON_PHASES {
+            let lane = HALO_PHASE_ALPHA_BYTE[phase] as f32 / u8::MAX as f32;
+            assert!(
+                (halo_table[phase][3] - lane).abs() < ALPHA_EPS,
+                "halo alpha lane read back from the DAT, phase {phase}: \
+                 {} vs {lane}",
+                halo_table[phase][3]
+            );
+
+            let halo_alpha = phase_alpha(&halo, phase);
+            let expected = expected_factor_alpha(tinted(&halo, phase));
+            assert!(
+                (halo_alpha - expected).abs() < ALPHA_EPS,
+                "halo draws its DAT alpha lane, phase {phase}: {halo_alpha} vs {expected}"
+            );
+
+            let sprite_alpha = phase_alpha(&sprite, phase);
+            let sprite_expected = expected_factor_alpha(tinted(&sprite, phase));
+            assert!(
+                (sprite_alpha - sprite_expected).abs() < ALPHA_EPS,
+                "moon draws its own table, phase {phase}: {sprite_alpha} vs {sprite_expected}"
+            );
+
+            if (5..=7).contains(&phase) {
+                assert!(halo_alpha > 0.0, "halo is lit near full moon");
+            } else {
+                assert_eq!(halo_alpha, 0.0, "halo is dark outside the full-moon phases");
+            }
+        }
+    }
+
+    // The alpha lattice a decoded DXT3 texture sits on before conversion: the 4-bit plane holds
+    // multiples of the dither step (ffxi-dat/src/texture.rs DXT3_ALPHA_DITHER_STEP), so any other
+    // value is a neighbourhood mean, i.e. proof the undither ran.
+    fn off_nibble_lattice(alpha: &[u8]) -> usize {
+        use ffxi_dat::texture::DXT3_ALPHA_DITHER_STEP;
+
+        let step = DXT3_ALPHA_DITHER_STEP as usize;
+        alpha
+            .iter()
+            .filter(|a| !(**a as usize).is_multiple_of(step))
+            .count()
+    }
+
+    fn image_alpha(images: &Assets<Image>, handle: &Handle<Image>) -> Vec<u8> {
+        images
+            .get(handle)
+            .and_then(|i| i.data.clone())
+            .expect("the loaded texture carries its texels")
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|p| p[3])
+            .collect()
+    }
+
+    // Read off the shipped f_ro DAT: the lunar halo sheet `kasa` is a DXT3 whose alpha is
+    // entirely the nibble 7/8 dithered-opaque pair (ffxi-dat/examples/dat-sky-alpha-histogram.rs
+    // on zone files 210/331). The plain particle converter keeps the stored nibbles; only the
+    // celestial converter undithers them to the authored half-step. Skips without a retail
+    // install.
+    #[test]
+    fn zone_210_halo_sheet_is_dithered_and_only_the_celestial_converter_resolves_it() {
+        const F_RO: u32 = 210;
+        const HALO_TEX: [u8; 4] = *b"kasa";
+        const DITHER_LO: u8 = 0x77;
+        const DITHER_HI: u8 = 0x88;
+        // 0x80's recovered mean is 127.5, which no 8-bit alpha holds, so it splits 127/128.
+        const RESOLVED_RESIDUAL_MAX: u8 = 1;
+
+        let Some(bytes) = zone_bytes(F_RO) else {
+            eprintln!("skipping: no retail DAT root (set FFXI_DAT_PATH)");
+            return;
+        };
+        let tex = ffxi_dat::chunk::walk(&bytes)
+            .flatten()
+            .filter(|c| {
+                c.name == HALO_TEX
+                    && ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::Img)
+            })
+            .find_map(|c| ffxi_dat::texture::decode_texture(c.data).ok())
+            .expect("f_ro ships the lunar halo sheet");
+        assert!(
+            tex.rgba
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .all(|p| p[3] == DITHER_LO || p[3] == DITHER_HI),
+            "the shipped halo sheet is the nibble 7/8 dithered-opaque pair"
+        );
+
+        let mut images = Assets::<Image>::default();
+        let plain = images.add(decoded_texture_to_image(&tex));
+        let sky = images.add(decoded_sky_texture_to_image(&tex));
+
+        // The plain D3M path never undithers and keeps the stored alpha (dat_d3m::convert):
+        // both stored nibbles survive and nothing between them.
+        let mut plain_alpha: Vec<u8> = image_alpha(&images, &plain);
+        plain_alpha.sort_unstable();
+        plain_alpha.dedup();
+        assert_eq!(
+            plain_alpha,
+            [DITHER_LO, DITHER_HI].to_vec(),
+            "the shared converter keeps both stored nibbles and does not undither"
+        );
+
+        let sky_alpha = image_alpha(&images, &sky);
+        let spread =
+            sky_alpha.iter().max().expect("non-empty") - sky_alpha.iter().min().expect("non-empty");
+        assert!(
+            spread <= RESOLVED_RESIDUAL_MAX
+                && *sky_alpha.iter().min().expect("non-empty") > DITHER_LO,
+            "the celestial converter left alpha spread {spread}"
+        );
+    }
+
+    // The retail half of the wire: the undither argument has to survive the mesh/texture
+    // resolution it is threaded through, on the sheet the celestial set really binds. f_ro's
+    // `moon` generator draws `moonshap`, a 4-bit-alpha DXT3 the moon-material path already
+    // undithers at moon_material.rs load_moon_sprite_sheet, so its texels are where the argument is observable:
+    // undithered alpha leaves the nibble lattice, dithered alpha cannot. Skips without a
+    // retail install. `celestial_particles::tests::the_celestial_spawn_binds_an_undithered_sheet`
+    // pins the two production links this one does not reach.
+    #[test]
+    fn resolve_zone_mesh_undithers_the_moon_sheet_texels() {
+        const F_RO: u32 = 210;
+        const MOON_GEN: [u8; 4] = *b"moon";
+
+        let Some(assets) = retail_assets(F_RO) else {
+            return;
+        };
+        let def = *assets
+            .particle_defs
+            .get(&MOON_GEN)
+            .expect("f_ro declares the moon generator");
+
+        let alpha = |undither: bool| {
+            let mut images = Assets::<Image>::default();
+            let (_, _, tex, _) =
+                resolve_zone_mesh(&assets, NO_LOCAL_DIR, &def, &mut images, undither)
+                    .expect("the moon mesh resolves");
+            let handle = tex.expect("the moon mesh links a texture");
+            image_alpha(&images, &handle)
+        };
+
+        assert_eq!(
+            off_nibble_lattice(&alpha(false)),
+            0,
+            "the shared particle converter passes stored nibble alpha through as-is"
+        );
+        assert!(
+            off_nibble_lattice(&alpha(true)) > 0,
+            "the undither argument never reached the texture converter"
+        );
+    }
+
+    // A tint table that is the identity everywhere except `target`, where it halves red.
+    fn halves_red_at<const N: usize>(target: usize) -> [[f32; 4]; N] {
+        std::array::from_fn(|i| {
+            let red = if i == target { 0.25 } else { 0.5 };
+            [red, 0.5, 0.5, 1.0]
+        })
+    }
+
+    fn blended_celestial_def() -> ParticleGeneratorDef {
+        let mut def = def(1.0, 1.0, 1);
+        def.blend = ffxi_dat::particle_gen::ParticleBlend::Blend;
+        def.init_color = [0.2, 0.2, 0.2, 1.0];
+        def
+    }
+
+    #[test]
+    fn moon_phase_sheet_turns_clockwise_while_an_ordinary_sheet_keeps_its_roll() {
+        let mut generator = celestial(def(1.0, 1.0, 1));
+        generator.vel_basis = ZONE_VEL_BASIS;
+        generator.template.positions[0] = Vec3::X;
+        generator.particles[0].rotation.z = std::f32::consts::FRAC_PI_4;
+        generator.sprite_frames = vec![generator.template.clone()];
+
+        let camera = view(Quat::IDENTITY);
+        let (ordinary, _) = rebuilt(&generator, camera);
+        let diagonal = (Vec3::X + Vec3::Y).normalize();
+        assert!(ordinary[0].abs_diff_eq(diagonal, 1e-5));
+
+        generator.def.moon_phase_sprite = true;
+        let (moon, _) = rebuilt(&generator, camera);
+        assert!(moon[0].abs_diff_eq(Vec3::NEG_Y, 1e-5));
+    }
+
+    // research/xim ParticleGeneratorParser.kt sec3Handler MoonPhaseSpriteSheetUpdater — the moon's
+    // sheet frame is the phase index, so it must NOT flipbook over the particle's life the
+    // way every other sprite-sheet particle does.
+    #[test]
+    fn moon_phase_pins_the_sprite_frame() {
+        let mut def = def(1.0, 1.0, 1);
+        def.moon_phase_sprite = true;
+        let mut g = celestial(def);
+        g.sprite_frames = (0..ffxi_dat::particle_gen::MOON_PHASES)
+            .map(|_| g.template.clone())
+            .collect();
+
+        for phase in 0..ffxi_dat::particle_gen::MOON_PHASES {
+            let draw = particle_draw(
+                &g,
+                &g.particles[0],
+                &CelestialClock {
+                    moon_phase: phase,
+                    ..Default::default()
+                },
+            );
+            assert_eq!(draw.flipbook_frame, phase);
+        }
+
+        // Out-of-range phases clamp instead of indexing past the sheet.
+        let draw = particle_draw(
+            &g,
+            &g.particles[0],
+            &CelestialClock {
+                moon_phase: 99,
+                ..Default::default()
+            },
+        );
+        assert_eq!(draw.flipbook_frame, ffxi_dat::particle_gen::MOON_PHASES - 1);
+    }
+
+    #[test]
+    fn continuous_singleton_holds_one_particle_and_replaces_on_expiry() {
+        let mut d = def(4.0, 1.0, 3);
+        d.continuous = true;
+        let mut g = live(d, 1.0);
+        g.auto_run = true;
+        let mut max_alive = 0usize;
+        let mut empty_streak = 0usize;
+        let mut max_empty_streak = 0usize;
+        for _ in 0..20 {
+            advance(&mut g, 1.0);
+            max_alive = max_alive.max(g.particles.len());
+            if g.particles.is_empty() {
+                empty_streak += 1;
+                max_empty_streak = max_empty_streak.max(empty_streak);
+            } else {
+                empty_streak = 0;
+            }
+        }
+        assert_eq!(
+            max_alive, 1,
+            "continuous singleton caps at one live particle"
+        );
+        assert_eq!(
+            max_empty_streak, 0,
+            "a continuous generator is never empty at render — the expired particle \
+             is replaced the same tick, so the body never blinks out for a frame"
+        );
+    }
+
+    #[test]
+    fn continuous_trackless_generator_holds_constant_alpha() {
+        use ffxi_dat::particle_gen::ParticleBlend;
+        let mut base = def(4.0, 1.0, 1);
+        base.blend = ParticleBlend::Blend;
+        // Raw alpha byte/255: the factor carries it verbatim for the whole life — retail has
+        // no CPU rescale and no life fade (CMoElem.cpp VirtOt1).
+        base.init_color = [1.0, 1.0, 1.0, 0.25];
+
+        // Vertex alpha stays its own value in COLOR; only the factor is asserted here.
+        const VERT_ALPHA: f32 = 0.125;
+        let mut cont = live(base, 1.0);
+        cont.def.continuous = true;
+        set_template_color(&mut cont, Vec3::ONE.extend(VERT_ALPHA));
+        let mut spray = live(base, 1.0);
+        set_template_color(&mut spray, Vec3::ONE.extend(VERT_ALPHA));
+
+        let particle = |age: f32| Particle {
+            pos: Vec3::ZERO,
+            spawn_pos: Vec3::ZERO,
+            spawn_origin: Vec3::ZERO,
+            vel: Vec3::ZERO,
+            age_frames: age,
+            life_frames: 4.0,
+            rgb: Vec3::ONE,
+            color_transform: None,
+            scale: Vec2::splat(0.1),
+            scale_seed: Vec2::splat(0.1),
+            scale_vel: Vec2::ZERO,
+            scale_z: 1.0,
+            scale_z_seed: 1.0,
+            scale_z_vel: 0.0,
+            rotation: Vec3::ZERO,
+            spin: Vec3::ZERO,
+            negate_rotation_y: false,
+            rel_vel: Vec3::ZERO,
+            vel_rot: Vec3::ZERO,
+            osc: None,
+            id: 0,
+            child_gens: Vec::new(),
+            pending_child_factories: Vec::new(),
+            cloud: Vec::new(),
+            uv: Vec2::ZERO,
+        };
+        cont.particles = vec![particle(3.0)];
+        spray.particles = vec![particle(3.0)];
+
+        let expected_alpha = expected_factor_alpha(base.init_color[3]);
+
+        // The wash-alpha slider multiplies authored alpha on this D3m path; the assertion is on
+        // the factor itself, so pin a neutral lift (the clock default carries the box's seed).
+        let clock = CelestialClock {
+            wash_alpha_lift: 1.0,
+            ..CelestialClock::default()
+        };
+        let factor_alpha_of = |g: &LiveGenerator| -> f32 {
+            let mut mesh = empty_mesh();
+            rebuild_mesh(g, view(Quat::IDENTITY), &clock, &mut mesh);
+            match mesh.attribute(Mesh::ATTRIBUTE_TANGENT).unwrap() {
+                bevy::mesh::VertexAttributeValues::Float32x4(f) => f[0][3],
+                _ => panic!("expected Float32x4 particle factors"),
+            }
+        };
+
+        assert!(
+            (factor_alpha_of(&cont) - expected_alpha).abs() < 1e-6,
+            "continuous body keeps authored opacity"
+        );
+        assert!(
+            (factor_alpha_of(&spray) - expected_alpha).abs() < 1e-6,
+            "a transient spray holds the authored alpha too — retail has no life fade"
+        );
+    }
+
+    // The authored byte 50/255 is raw D3DCOLOR space: particle_draw carries it verbatim (no CPU
+    // rescale — the fixed-function stages do the doubling). Pinned here is that the value holds
+    // for the whole life — retail has no life-based fade.
+    #[test]
+    fn real_dat_monument_shaft_retains_authored_alpha() {
+        const LOWER_JEUNO_DAT: u32 = 345;
+        const SHAFT_ALPHA: f32 = 50.0 / 255.0;
+        let Some(assets) = retail_assets(LOWER_JEUNO_DAT) else {
+            return;
+        };
+        let def = *assets.particle_defs.get(b"SPLT").expect("monument shaft");
+        assert!(def.is_singleton());
+        assert_eq!(def.init_color[3], SHAFT_ALPHA);
+        let expected = expected_factor_alpha(SHAFT_ALPHA);
+        // Neutral wash lift: the assertion is on the authored byte holding for the whole life,
+        // not on the slider seed that multiplies it.
+        let clock = CelestialClock {
+            wash_alpha_lift: 1.0,
+            ..CelestialClock::default()
+        };
+        let mut g = celestial(def);
+        g.particles[0].life_frames = f32::INFINITY;
+        for age in [0.0, 300.0, 30_000.0] {
+            g.particles[0].age_frames = age;
+            let draw = particle_draw(&g, &g.particles[0], &clock);
+            assert_eq!(draw.factor_alpha, expected);
+        }
+    }
+
+    #[test]
+    fn particle_expires_at_life() {
+        let mut g = live(def(3.0, 1.0, 1), 1.0);
+        advance(&mut g, 1.0); // emit the period's pair at age 0
+        assert_eq!(g.particles.len(), 2);
+        advance(&mut g, 5.0); // past life
+        assert!(g.particles.is_empty());
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    mod sheet_texture {
+        use super::*;
+        use ffxi_dat::sprite_sheet::{ParticleSpriteSheet, SpriteFrame};
+        use ffxi_dat::texture::{DecodedTexture, TexFormat};
+
+        const SHEET_ID: [u8; 4] = *b"fir ";
+        const CATEGORY: &str = "venom1";
+        const LOCAL: &str = "fir";
+
+        fn one_pixel() -> DecodedTexture {
+            DecodedTexture {
+                width: 1,
+                height: 1,
+                format_tag: TexFormat::Bgra32,
+                alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
+                rgba: vec![255, 255, 255, 255],
+            }
+        }
+
+        fn sheet_assets(qualified: bool, local: bool, namespace_only: bool) -> ActionAssets {
+            let mut assets = ActionAssets::default();
+            assets.sprite_sheets.insert(
+                SHEET_ID,
+                ParticleSpriteSheet {
+                    frames: vec![SpriteFrame {
+                        positions: vec![[0.0; 3]; 3],
+                        uvs: vec![[0.0, 0.0]; 3],
+                        colors: vec![[128, 128, 128, 128]; 3],
+                    }],
+                    category: CATEGORY.to_string(),
+                    id: LOCAL.to_string(),
+                },
+            );
+            if qualified {
+                assets
+                    .images_by_qualified_name
+                    .insert((CATEGORY.to_string(), LOCAL.to_string()), one_pixel());
+            }
+            if local {
+                assets.images_by_name.insert(LOCAL.to_string(), one_pixel());
+            }
+            if namespace_only {
+                assets
+                    .images_by_name
+                    .insert(CATEGORY.to_string(), one_pixel());
+            }
+            assets
+        }
+
+        fn sheet_def() -> ParticleGeneratorDef {
+            let mut d = def(30.0, 1.0, 1);
+            d.mesh_id = SHEET_ID;
+            d.mesh_kind = ffxi_dat::particle_gen::ParticleMeshKind::SpriteSheet;
+            d
+        }
+
+        fn resolved_texture(assets: &ActionAssets) -> Option<Handle<Image>> {
+            let mut images = Assets::<Image>::default();
+            resolve_mesh(assets, None, NO_LOCAL_DIR, &sheet_def(), &mut images, false)
+                .expect("sheet mesh resolves")
+                .2
+        }
+
+        // research/xim DatResource.kt getTextureResourceByNameAs — qualified (namespace, local) match first.
+        #[test]
+        fn sprite_sheet_texture_resolves_by_qualified_name() {
+            assert!(resolved_texture(&sheet_assets(true, false, false)).is_some());
+        }
+
+        #[test]
+        fn sprite_sheet_texture_falls_back_to_local_name() {
+            assert!(resolved_texture(&sheet_assets(false, true, false)).is_some());
+        }
+
+        // The kuluu-7jpq regression: the Img was only ever looked up under the sheet's
+        // NAMESPACE token, which is not how any tier resolves, so the cloud drew untextured.
+        #[test]
+        fn sprite_sheet_texture_does_not_resolve_by_namespace_alone() {
+            assert!(resolved_texture(&sheet_assets(false, false, true)).is_none());
+        }
+
+        // ROM/0/28.DAT (file 100) carries 25 Imgs and every one of them is type byte 0x81; its
+        // `smok` 0x21 sheet names `effect  smoke01 `, which only that 0x81 Img (offset 3389984)
+        // supplies. The 0x81 header is the compressed-format flag extract_texture_tokens reads
+        // (ffxi-dat/src/texture.rs FLG_FMT0_COMPRESSED); 105 of the install's 113
+        // name-unresolvable sheets are this case.
+        #[test]
+        fn real_dat_sprite_sheet_resolves_a_format0_texture() {
+            const SMOKE_FILE_ID: u32 = 100;
+            const SMOKE_SHEET_ID: [u8; 4] = *b"smok";
+            let Some(assets) = retail_assets(SMOKE_FILE_ID) else {
+                return;
+            };
+            let sheet = assets
+                .sprite_sheets
+                .get(&SMOKE_SHEET_ID)
+                .expect("file 100 ships a smok sheet");
+            assert_eq!(
+                (sheet.category.as_str(), sheet.id.as_str()),
+                ("effect", "smoke01")
+            );
+
+            let mut def = sheet_def();
+            def.mesh_id = SMOKE_SHEET_ID;
+            let mut images = Assets::<Image>::default();
+            assert!(
+                resolve_mesh(&assets, None, NO_LOCAL_DIR, &def, &mut images, false)
+                    .expect("smok sheet resolves")
+                    .2
+                    .is_some()
+            );
+        }
+    }
+
+    // Retail-DAT survey over this install (53,244 DATs): 258 D3M and 123 SpriteSheet chunk names
+    // repeat across directories INSIDE a single DAT, and the generator defs that link one of
+    // those names resolve to different geometry (134 D3M, 46 SpriteSheet) or a different texture
+    // (422 D3M, 107 SpriteSheet) depending on the directory, so the flat last-writer-wins maps
+    // hand them another directory's mesh. research/xim ParticleLinkedDataProviders.kt getParticleMesh
+    // resolves a linked mesh in the generator's own directory first.
+    #[cfg(not(target_arch = "wasm32"))]
+    mod directory_scoped_mesh {
+        use super::*;
+
+        fn first_position(
+            assets: &ActionAssets,
+            local_dir: [u8; 4],
+            def: &ParticleGeneratorDef,
+        ) -> Vec3 {
+            let mut images = Assets::<Image>::default();
+            resolve_mesh(assets, None, local_dir, def, &mut images, false)
+                .expect("the linked mesh resolves")
+                .0
+                .positions[0]
+        }
+
+        // ROM/338/100.DAT declares the D3M `grw1` in both `geo0` and `run0`; `geo0/gl02` links
+        // it, and the two copies are a different width with a different texture. The scoped
+        // lookup is scheduler_runtime.rs particle_def_scoped.
+        #[test]
+        fn real_dat_static_mesh_resolves_in_the_generators_own_directory() {
+            const GEO_EFFECT_FILE_ID: u32 = 13259;
+            const GEO_DIR: [u8; 4] = *b"geo0";
+            const GEO_GEN: [u8; 4] = *b"gl02";
+            const GEO0_FIRST_VERTEX_X: f32 = -10.0;
+            const RUN0_FIRST_VERTEX_X: f32 = -5.0;
+            let Some(assets) = retail_assets(GEO_EFFECT_FILE_ID) else {
+                return;
+            };
+            let def = *assets
+                .particle_defs_by_dir
+                .get(&(GEO_DIR, GEO_GEN))
+                .expect("ROM/338/100.DAT declares geo0/gl02");
+            assert_eq!(
+                assets
+                    .particle_def_scoped(NO_LOCAL_DIR, &GEO_GEN)
+                    .map(|(dir, _)| dir),
+                Some(GEO_DIR),
+                "a def reached through the flat tier still reports its authoring directory"
+            );
+            assert_eq!(
+                assets
+                    .d3m(GEO_DIR, &def.mesh_id)
+                    .map(|d| d.texture_name_tokens()),
+                Some(("eff1".to_string(), "grw1".to_string()))
+            );
+            assert_eq!(
+                assets
+                    .d3ms
+                    .get(&def.mesh_id)
+                    .map(|d| d.texture_name_tokens()),
+                Some(("eff".to_string(), "grh1".to_string())),
+                "the flat map keeps run0's `grw1`, the last one the walk saw"
+            );
+
+            assert_eq!(
+                first_position(&assets, GEO_DIR, &def).x,
+                GEO0_FIRST_VERTEX_X
+            );
+            assert_eq!(
+                first_position(&assets, NO_LOCAL_DIR, &def).x,
+                RUN0_FIRST_VERTEX_X,
+                "resolving geo0/gl02's mesh outside its directory draws run0's half-width quad"
+            );
+        }
+
+        // ROM/1/33.DAT declares the 0x21 sprite sheet `ligh` in `ligh`, `tour` and `fire`;
+        // `ligh/lt05` links it, and the `fire` copy the flat map keeps is a different quad
+        // backed by a different texture. The scoped lookup is scheduler_runtime.rs
+        // particle_def_scoped.
+        #[test]
+        fn real_dat_sprite_sheet_resolves_in_the_generators_own_directory() {
+            const LIGHT_EFFECT_FILE_ID: u32 = 333;
+            const LIGH_DIR: [u8; 4] = *b"ligh";
+            const LIGH_GEN: [u8; 4] = *b"lt05";
+            const LIGH_FIRST_VERTEX_Y: f32 = -2.0625;
+            const FIRE_FIRST_VERTEX_Y: f32 = -2.0;
+            let Some(assets) = retail_assets(LIGHT_EFFECT_FILE_ID) else {
+                return;
+            };
+            let def = *assets
+                .particle_defs_by_dir
+                .get(&(LIGH_DIR, LIGH_GEN))
+                .expect("ROM/1/33.DAT declares ligh/lt05");
+            assert_eq!(
+                assets
+                    .sprite_sheet(LIGH_DIR, &def.mesh_id)
+                    .map(|s| (s.category.clone(), s.id.clone())),
+                Some(("effect".to_string(), "light".to_string()))
+            );
+            assert_eq!(
+                assets
+                    .sprite_sheets
+                    .get(&def.mesh_id)
+                    .map(|s| (s.category.clone(), s.id.clone())),
+                Some(("fireefc".to_string(), "light2".to_string())),
+                "the flat map keeps fire's `ligh`, the last one the walk saw"
+            );
+
+            assert_eq!(
+                first_position(&assets, LIGH_DIR, &def).y,
+                LIGH_FIRST_VERTEX_Y
+            );
+            assert_eq!(
+                first_position(&assets, NO_LOCAL_DIR, &def).y,
+                FIRE_FIRST_VERTEX_Y,
+                "resolving ligh/lt05's sheet outside its directory draws fire's quad"
+            );
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    mod static_mesh_texture {
+        use super::*;
+        use ffxi_dat::texture::{DecodedTexture, TexFormat};
+
+        const MESH_ID: [u8; 4] = *b"pou1";
+        // ROM/97/59.DAT (`ele_ice`): the d3m names texture `pou`, whose backing Img chunk id is
+        // `pou1`, so the truncated-DatId key and the name key disagree.
+        const QUALIFIED: &[u8; 16] = b"ele_ice pou     ";
+        const NAMESPACE: &str = "ele_ice";
+        const LOCAL: &str = "pou";
+        const IMG_DAT_ID: [u8; 4] = *b"pou1";
+
+        fn one_pixel() -> DecodedTexture {
+            DecodedTexture {
+                width: 1,
+                height: 1,
+                format_tag: TexFormat::Bgra32,
+                alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
+                rgba: vec![255, 255, 255, 255],
+            }
+        }
+
+        fn mesh_assets(qualified: bool, local: bool, dat_id: bool) -> ActionAssets {
+            let mut assets = ActionAssets::default();
+            let mut texture_name = [0u8; 16];
+            texture_name.copy_from_slice(QUALIFIED);
+            assets.d3ms.insert(
+                MESH_ID,
+                ffxi_dat::d3m::D3m {
+                    name: MESH_ID,
+                    num_triangles: 1,
+                    texture_name,
+                    vertices: vec![
+                        ffxi_dat::d3m::D3mVertex {
+                            pos: [0.0; 3],
+                            normal: [0.0, 1.0, 0.0],
+                            color: [1.0; 4],
+                            uv: [0.0, 0.0],
+                        };
+                        3
+                    ],
+                },
+            );
+            if qualified {
+                assets
+                    .images_by_qualified_name
+                    .insert((NAMESPACE.to_string(), LOCAL.to_string()), one_pixel());
+            }
+            if local {
+                assets.images_by_name.insert(LOCAL.to_string(), one_pixel());
+            }
+            if dat_id {
+                assets.images.insert(IMG_DAT_ID, one_pixel());
+            }
+            assets
+        }
+
+        fn mesh_def() -> ParticleGeneratorDef {
+            let mut d = def(30.0, 1.0, 1);
+            d.mesh_id = MESH_ID;
+            d.mesh_kind = ffxi_dat::particle_gen::ParticleMeshKind::StaticMesh;
+            d
+        }
+
+        fn resolved_texture(assets: &ActionAssets) -> Option<Handle<Image>> {
+            let mut images = Assets::<Image>::default();
+            resolve_mesh(assets, None, NO_LOCAL_DIR, &mesh_def(), &mut images, false)
+                .expect("static mesh resolves")
+                .2
+        }
+
+        // research/xim DatResource.kt getTextureResourceByNameAs — qualified (namespace, local) match first.
+        #[test]
+        fn static_mesh_texture_resolves_by_qualified_name() {
+            assert!(resolved_texture(&mesh_assets(true, false, false)).is_some());
+        }
+
+        #[test]
+        fn static_mesh_texture_falls_back_to_local_name() {
+            assert!(resolved_texture(&mesh_assets(false, true, false)).is_some());
+        }
+
+        // The bug: `pou` truncated to the 4-byte key `pou ` never matched the `pou1` chunk id,
+        // so the ice mesh drew untextured even though its Img was loaded.
+        #[test]
+        fn static_mesh_texture_does_not_need_the_name_to_equal_the_chunk_dat_id() {
+            assert!(resolved_texture(&mesh_assets(false, false, true)).is_none());
+            assert!(resolved_texture(&mesh_assets(true, false, true)).is_some());
+        }
+
+        // ROM file 173 (`cld1`/`clo1`, `kumori`) only ever resolves through the truncated id.
+        #[test]
+        fn static_mesh_texture_keeps_the_dat_id_as_a_last_tier() {
+            let mut assets = mesh_assets(false, false, false);
+            let mut texture_name = [0u8; 16];
+            texture_name.copy_from_slice(b"cld1    kumori  ");
+            assets.d3ms.get_mut(&MESH_ID).unwrap().texture_name = texture_name;
+            assets.images.insert(*b"kumo", one_pixel());
+            assert!(resolved_texture(&assets).is_some());
+        }
+
+        #[test]
+        fn static_mesh_texture_is_none_when_no_tier_matches() {
+            assert!(resolved_texture(&mesh_assets(false, false, false)).is_none());
+        }
+
+        // i900 (120.DAT fefr/fefs) binds asi1, which exists only under syst/effe of 0.DAT — a
+        // mesh absent from this tier must resolve through the global effect dir.
+        #[test]
+        fn static_mesh_resolves_through_the_global_tier() {
+            let empty = ActionAssets::default();
+            assert!(empty.d3m(NO_LOCAL_DIR, &MESH_ID).is_none());
+            let global = mesh_assets(true, false, false);
+            let mut images = Assets::<Image>::default();
+            let Some((template, _, tex)) = resolve_mesh(
+                &empty,
+                Some(&global),
+                NO_LOCAL_DIR,
+                &mesh_def(),
+                &mut images,
+                false,
+            ) else {
+                panic!("the mesh must resolve through the global tier")
+            };
+            assert!(!template.positions.is_empty());
+            assert!(tex.is_some());
+        }
+
+        // A mesh that names no texture must not claim the blank key: 44 d3ms in this install
+        // carry an all-blank qualified name, and a single blank-keyed Img would give every one
+        // of them the same wrong texture.
+        #[test]
+        fn static_mesh_texture_ignores_the_name_tiers_when_the_name_is_blank() {
+            let mut assets = mesh_assets(false, false, false);
+            assets.d3ms.get_mut(&MESH_ID).unwrap().texture_name = [b' '; 16];
+            assets
+                .images_by_qualified_name
+                .insert((String::new(), String::new()), one_pixel());
+            assets.images_by_name.insert(String::new(), one_pixel());
+
+            assert!(resolved_texture(&assets).is_none());
+        }
+
+        fn texture_for(assets: &ActionAssets, def: &ParticleGeneratorDef) -> Option<Handle<Image>> {
+            let mut images = Assets::<Image>::default();
+            resolve_mesh(assets, None, NO_LOCAL_DIR, def, &mut images, false)
+                .expect("mesh resolves")
+                .2
+        }
+
+        // ROM/97/59.DAT `ele_ice`: the d3m names texture `pou` while the Img chunk id is `pou1`,
+        // so the truncated-DatId key left the ice mesh untextured.
+        #[test]
+        fn real_dat_static_mesh_resolves_a_texture_its_chunk_id_does_not_name() {
+            const ELE_ICE_FILE_ID: u32 = 1309;
+            let Some(assets) = retail_assets(ELE_ICE_FILE_ID) else {
+                return;
+            };
+            let d3m = assets.d3ms.get(&MESH_ID).expect("ele_ice ships a pou1 d3m");
+            assert_eq!(
+                d3m.texture_name_tokens(),
+                (NAMESPACE.to_string(), LOCAL.to_string())
+            );
+            assert!(!assets.images.contains_key(&d3m.texture_dat_id()));
+
+            let mut def = mesh_def();
+            def.mesh_id = MESH_ID;
+            assert!(texture_for(&assets, &def).is_some());
+        }
+
+        // ROM3/0/0.DAT: sheet `lf01` is backed by a palettised 0xB1 Img, which never entered the
+        // name-keyed maps while extract_texture_tokens accepted 0xA1 alone. The sheet tier has no
+        // DatId fallback, so the leaf drew untextured.
+        #[test]
+        fn real_dat_sprite_sheet_resolves_a_palettised_texture() {
+            const ENVIRONMENT_FILE_ID: u32 = 101;
+            const LEAF_SHEET_ID: [u8; 4] = *b"lf01";
+            let Some(assets) = retail_assets(ENVIRONMENT_FILE_ID) else {
+                return;
+            };
+            let sheet = assets
+                .sprite_sheets
+                .get(&LEAF_SHEET_ID)
+                .expect("environment dat ships an lf01 sheet");
+            assert!(assets
+                .images_by_qualified_name
+                .contains_key(&(sheet.category.clone(), sheet.id.clone())));
+
+            let mut def = mesh_def();
+            def.mesh_id = LEAF_SHEET_ID;
+            def.mesh_kind = ffxi_dat::particle_gen::ParticleMeshKind::SpriteSheet;
+            assert!(texture_for(&assets, &def).is_some());
+        }
+    }
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Reference
+    // point: 54/55 are the hand locators, 56-60 the extra weapon locators, 52/53 fall back to
+    // the root here, and every other index is itself.
+    #[test]
+    fn reference_aliases_remap_the_hand_weapon_and_footstep_indices() {
+        use ffxi_dat::skel::standard_position::{LEFT_HAND, RIGHT_HAND};
+        assert_eq!(resolve_reference_alias(54), LEFT_HAND);
+        assert_eq!(resolve_reference_alias(55), RIGHT_HAND);
+        for (alias, locator) in (56u8..=60).zip(102usize..=106) {
+            assert_eq!(resolve_reference_alias(alias), locator, "alias {alias}");
+        }
+        for footstep in MOUNT_FOOTSTEP_JOINTS {
+            assert_eq!(resolve_reference_alias(footstep), MOUNT_FOOTSTEP_REFERENCE);
+        }
+        for plain in [0u8, 1, 2, 21, 48, 49, 50, 51, 61, 127] {
+            assert_eq!(
+                resolve_reference_alias(plain),
+                usize::from(plain),
+                "{plain}"
+            );
+        }
+    }
+
+    // ROM/27/82.DAT `hm_s`, the HumeM skeleton whose reaction routines the melee chain walks
+    // (scheduler_runtime.rs tests).
+
+    fn retail_hume_m_skeleton() -> Option<ffxi_dat::skel::Skeleton> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        let loc = root
+            .resolve(ffxi_dat::file_ids::HUME_M_SKELETON_FILE)
+            .ok()?;
+        let bytes = std::fs::read(loc.path_under(&root)).ok()?;
+        ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes)
+            .collect_skeletons()
+            .into_iter()
+            .next()
+    }
+
+    // ROM/0/0.DAT as shipped (scheduler_runtime.rs parse_action_bytes,
+    // GLOBAL_EFFECT_DIR_FILE_ID): the melee hit sparks the `chit` chain reaches, target-side
+    // modes carrying target reference 49
+    // (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Other
+    // attached effects).
+    const HIT_SPARK_DIR: [u8; 4] = *b"hit1";
+    const HIT_SPARK_SOURCE_REFERENCE: u8 = 0;
+    const HIT_SPARK_GENERATORS: [([u8; 4], u8); 4] = [
+        (*b"g010", ffxi_dat::particle_gen::attach_mode::TARGET),
+        (*b"g011", ffxi_dat::particle_gen::attach_mode::TARGET),
+        (
+            *b"g012",
+            ffxi_dat::particle_gen::attach_mode::TARGET_WITH_SOURCE_YAW,
+        ),
+        (*b"g013", ffxi_dat::particle_gen::attach_mode::TARGET),
+    ];
+
+    fn retail_global_effect_assets() -> Option<crate::scheduler_runtime::ActionAssets> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        let loc = root
+            .resolve(crate::scheduler_runtime::GLOBAL_EFFECT_DIR_FILE_ID)
+            .ok()?;
+        let bytes = std::fs::read(loc.path_under(&root)).ok()?;
+        Some(crate::scheduler_runtime::parse_action_bytes(&bytes).1)
+    }
+
+    // Directory-scoped, because ROM/0/0.DAT defines `g010` several times over and only the `hit1`
+    // copy is the spark (scheduler_runtime.rs tests).
+    // research/xim ParticleGenerator.kt emit — framesUntilNextParticle starts at 0, so a
+    // scheduled generator's first burst lands on its first tick. hit1's g01x stages all carry
+    // zero duration: their flash IS that one immediate burst (s5c/s7 pin the landing).
+    #[test]
+    fn real_dat_hit_sparks_burst_on_their_first_tick() {
+        let Some(defs) = retail_hit_spark_defs() else {
+            return;
+        };
+        for (name, def) in &defs {
+            let mut g = live(*def, 0.0);
+            g.emit_accum = def.frames_per_emission;
+            advance(&mut g, 1.0);
+            assert!(
+                !g.particles.is_empty(),
+                "{} must burst on its first tick",
+                String::from_utf8_lossy(name)
+            );
+        }
+    }
+
+    // Retail steps elements in FFXI space, where -Y is up (CYyGenerator.cpp ElemIdle case 0x02):
+    // a world-space generator's DAT velocity integrates through WORLD_PARTICLE_VEL_BASIS, so a
+    // +Y drift settles toward the ground.
+    #[test]
+    fn world_space_velocity_integrates_through_the_mzb_bevy_basis() {
+        let Some(assets) = retail_global_effect_assets() else {
+            return;
+        };
+        let mut d = def(1.0, 1.0, 1);
+        d.init_velocity = [0.0, 0.5, 0.0];
+        d.position_updater = true;
+        let mut g = live_scheduled(d, 60.0, &assets);
+        emit(&mut g, 60.0);
+        advance(&mut g, 10.0);
+        assert!(
+            (g.particles[0].pos.y - (-5.0)).abs() < 1e-3,
+            "the +Y DAT drift must integrate downward in Bevy space: {:?}",
+            g.particles[0].pos
+        );
+    }
+
+    // Pinned against the install: hit1's g010 authors a ±π rotation variance on all axes — each
+    // streak of the 11-particle burst fans out at its own angle into retail's starburst. A screen
+    // billboard must keep that per-particle spin about the view axis; without it every particle
+    // of a burst lies along the same line.
+    #[test]
+    fn real_dat_hit_spark_streaks_fan_out_per_particle() {
+        let Some(assets) = retail_global_effect_assets() else {
+            return;
+        };
+        let def = assets
+            .particle_def(HIT_SPARK_DIR, b"g010")
+            .expect("hit1 defines g010");
+        assert!(
+            def.rotation_variance.is_some(),
+            "the DAT authors a per-particle rotation variance"
+        );
+        let mut g = live_scheduled(*def, 60.0, &assets);
+        // A horizontal streak: with identity camera the only thing that can turn it is the
+        // particle's own spin about the view axis.
+        g.template.positions = vec![
+            Vec3::new(-1.0, 0.0, 0.0),
+            Vec3::new(1.0, 0.0, 0.0),
+            Vec3::new(0.0, 0.0, 0.0),
+        ];
+        emit(&mut g, def.max_life_frames);
+        // Mid-life: the resolved scale tracks are non-zero here (init scale is (0,0)).
+        advance(&mut g, def.max_life_frames * 0.5);
+        let view = CameraView {
+            rot: Quat::IDENTITY,
+            pos: Vec3::ZERO,
+        };
+        let clock = ParticleSimulator::default().clock;
+
+        g.particles[0].rotation.z = 0.0;
+        let mut mesh_a = empty_mesh();
+        rebuild_mesh(&g, view, &clock, &mut mesh_a);
+        g.particles[0].rotation.z = std::f32::consts::FRAC_PI_4;
+        let mut mesh_b = empty_mesh();
+        rebuild_mesh(&g, view, &clock, &mut mesh_b);
+
+        let a: Vec<[f32; 3]> = mesh_a
+            .attribute(Mesh::ATTRIBUTE_POSITION)
+            .and_then(|v| v.as_float3())
+            .expect("positions")
+            .to_vec();
+        let b: Vec<[f32; 3]> = mesh_b
+            .attribute(Mesh::ATTRIBUTE_POSITION)
+            .and_then(|v| v.as_float3())
+            .expect("positions")
+            .to_vec();
+        assert_ne!(
+            a, b,
+            "the per-particle spin must turn the streak about the view axis"
+        );
+    }
+
+    // Pinned against the install: the crit burst's gs11 (sho1) rides the same eis1 streak sheet
+    // as g010, but is fixed-orientation with no per-particle rotation — its 19 particles stack
+    // into one streak that the scale velocity grows wide and thin over life.
+    #[test]
+    fn real_dat_crit_spark_streak_is_fixed_orientation() {
+        let Some(assets) = retail_global_effect_assets() else {
+            return;
+        };
+        // Directory-scoped: ROM/0/0.DAT defines these generator names in several directories.
+        let def = assets
+            .particle_def_scoped(*b"sho1", b"gs11")
+            .expect("sho1 defines gs11")
+            .1;
+        assert_eq!(
+            def.mesh_id, *b"eis1",
+            "the crit streak rides the same sheet as g010"
+        );
+        assert!(
+            def.rotation_variance.is_none(),
+            "no per-particle rotation: the burst is one stacked streak"
+        );
+        let Some(vel) = def.scale_velocity else {
+            panic!("the streak's growth is authored as a scale velocity");
+        };
+        assert!(
+            vel[0] > 0.0 && vel[1] < 0.0,
+            "it grows wide and thin: {vel:?}"
+        );
+    }
+
+    // Pinned against the install: hit1's dust g012 authors a +Y base drift — settling from the
+    // contact point toward the ground in retail's -Y-up frame (its spherical scatter rides on
+    // top, so per-particle motion is not monotonic).
+    #[test]
+    fn real_dat_hit_dust_authors_a_downward_drift() {
+        let Some(defs) = retail_hit_spark_defs() else {
+            return;
+        };
+        let def = defs
+            .iter()
+            .find(|(name, _)| *name == *b"g012")
+            .expect("hit1 defines g012")
+            .1;
+        assert!(def.init_velocity[1] > 0.0, "the DAT authors a +Y drift");
+    }
+
+    fn retail_hit_spark_defs() -> Option<Vec<([u8; 4], ParticleGeneratorDef)>> {
+        let assets = retail_global_effect_assets()?;
+        Some(
+            HIT_SPARK_GENERATORS
+                .iter()
+                .map(|(name, _)| {
+                    let def = assets.particle_def(HIT_SPARK_DIR, name).unwrap_or_else(|| {
+                        panic!("ROM/0/0.DAT hit1 defines {}", String::from_utf8_lossy(name))
+                    });
+                    (*name, *def)
+                })
+                .collect(),
+        )
+    }
+
+    // Pinned against the install: every `hit1` spark generator is a target-side mode whose
+    // target reference is the 49 selector, which is what puts the flash at the contact point
+    // rather than the victim's root
+    // (.agents/skills/retail-observe/references/2026-09-27-hit-effect-contact-point.md).
+    #[test]
+    fn real_dat_hit_sparks_carry_the_target_reference_selector() {
+        let Some(defs) = retail_hit_spark_defs() else {
+            return;
+        };
+        for ((name, def), (_, mode)) in defs.iter().zip(HIT_SPARK_GENERATORS) {
+            let name = String::from_utf8_lossy(name).to_string();
+            assert_eq!(def.attach_mode, mode, "{name}");
+            assert_eq!(def.attach_eid, HIT_SPARK_SOURCE_REFERENCE, "{name}");
+            assert_eq!(
+                usize::from(def.attach_target_reference),
+                *ffxi_actor::skeleton_instance::NEAREST_JOINT_REFERENCES.start(),
+                "{name} attaches through the nearest-ring selector"
+            );
+            assert_eq!(def.base_position, [0.0; 3], "{name}");
+        }
+    }
+
+    // The target reference 49 resolves to the ring entry nearest the attacker: the offset is a
+    // ring locator at torso height on the struck side, at every victim facing and attacker
+    // bearing (.agents/skills/retail-observe/references/2026-09-27-hit-effect-contact-point.md).
+    #[test]
+    fn real_dat_hit_spark_offset_is_the_contact_point() {
+        let (Some(skeleton), Some(defs)) = (retail_hume_m_skeleton(), retail_hit_spark_defs())
+        else {
+            return;
+        };
+        let pose = ffxi_actor::skeleton_instance::pose_world(
+            &skeleton,
+            |_| None,
+            ffxi_actor::skeleton_instance::RootTransform::identity(),
+            &[],
+        );
+        const VICTIM_WORLD: Vec3 = Vec3::new(30.0, 2.0, -14.0);
+        const ATTACKER_REACH: f32 = 3.0;
+
+        for victim_facing in [0.0, 1.0, 2.5, -2.0] {
+            let yaw = Quat::from_rotation_y(victim_facing);
+            let root = Transform {
+                translation: VICTIM_WORLD,
+                rotation: yaw * kuluu_render_core::coords::ffxi_to_bevy_basis(),
+                scale: Vec3::ONE,
+            }
+            .compute_affine();
+            let victim = AttachActor {
+                world: VICTIM_WORLD,
+                yaw,
+                pose: Some(AttachPose {
+                    pose: &pose,
+                    skeleton: &skeleton,
+                    root,
+                    facing_dir: 0.0,
+                    scale: 1.0,
+                }),
+            };
+            for bearing in 0..8 {
+                let a = bearing as f32 * std::f32::consts::TAU / 8.0;
+                let toward = Vec3::new(a.cos(), 0.0, a.sin());
+                let attacker = VICTIM_WORLD + toward * ATTACKER_REACH;
+                for (name, def) in &defs {
+                    let offset =
+                        reference_point(&victim, def.attach_target_reference, Some(attacker), None)
+                            - VICTIM_WORLD;
+                    let name = String::from_utf8_lossy(name).to_string();
+                    assert!(
+                        offset.y.abs() > 0.5,
+                        "{name} offset {offset:?} is not at torso height"
+                    );
+                    let horizontal = Vec3::new(offset.x, 0.0, offset.z);
+                    if horizontal.length_squared() > 1e-6 {
+                        assert!(
+                            horizontal.normalize().dot(toward) > 0.5,
+                            "{name} offset {offset:?} does not face the attacker at bearing {a:.2}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn spawn_posed_actor(
+        app: &mut App,
+        skeleton: &ffxi_dat::skel::Skeleton,
+        pose: &[Mat4],
+        world: Vec3,
+    ) -> Entity {
+        let wire = app
+            .world_mut()
+            .spawn(Transform::from_translation(world))
+            .id();
+        app.world_mut().spawn((
+            // ffxi_actor_render.rs spawn_live_actor's actor root, verbatim: the FFXI->Bevy basis
+            // in the LOCAL transform and a default (identity) GlobalTransform until PostUpdate
+            // runs.
+            Transform::from_rotation(kuluu_render_core::coords::ffxi_to_bevy_basis()),
+            GlobalTransform::default(),
+            kuluu_render_actors::ffxi_actor_render::test_support::render_actor_for_test(
+                skeleton.clone(),
+                pose.to_vec(),
+            ),
+            ChildOf(wire),
+        ));
+        wire
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn particle_stage(gen_id: [u8; 4]) -> ffxi_dat::scheduler::TimedStage {
+        ffxi_dat::scheduler::TimedStage {
+            frame: 0,
+            stage: ffxi_dat::scheduler::SchedulerStage {
+                hand_off_to: None,
+                stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
+                kind: ffxi_dat::scheduler::StageKind::Particle,
+                raw_type: 0,
+                delay_frames: 0,
+                duration_frames: 0,
+                id: gen_id,
+                max_loops: 0,
+                transition_in: 0,
+                transition_out: 0,
+                random_group: None,
+                actor_rotation: None,
+                animation_mode: None,
+                hand: None,
+                turn_toward_step_degrees: None,
+                local_dir: HIT_SPARK_DIR,
+                model_transform: None,
+                follow_points: None,
+                screen_color: None,
+                afterimage: None,
+                actor_fade: None,
+                idle_transition_time: None,
+                flinch_duration: None,
+                defend_pose: None,
+                model_visibility: None,
+                look: None,
+                death_motion_file_scope: None,
+                spell_effect: None,
+                sound_range: None,
+                control_flow: None,
+                motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                random_gate_bit: None,
+            },
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn run_hit_spark_stage(
+        skeleton: &ffxi_dat::skel::Skeleton,
+        pose: &[Mat4],
+        assets: crate::scheduler_runtime::ActionAssets,
+        gen_id: [u8; 4],
+        attacker_world: Vec3,
+        victim_world: Vec3,
+    ) -> Option<Vec3> {
+        let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default())
+            .init_asset::<Mesh>()
+            .init_asset::<Image>()
+            .init_asset::<FfxiParticleMaterial>()
+            .init_resource::<ParticleSimulator>()
+            .init_resource::<kuluu_render_gfx::distortion_pass::ActiveDistortion>()
+            .add_message::<crate::scheduler_runtime::SchedulerStageEvent>()
+            .add_message::<crate::scheduler_runtime::ParticleSpawnTrace>()
+            .add_message::<crate::audio::SfxEvent>()
+            .add_systems(Update, spawn_particle_generators);
+
+        let attacker = spawn_posed_actor(&mut app, skeleton, pose, attacker_world);
+        let victim = if victim_world == attacker_world {
+            attacker
+        } else {
+            spawn_posed_actor(&mut app, skeleton, pose, victim_world)
+        };
+        app.world_mut()
+            .entity_mut(attacker)
+            .insert((assets, crate::scheduler_runtime::ActionTarget(Some(victim))));
+        app.world_mut()
+            .write_message(crate::scheduler_runtime::SchedulerStageEvent {
+                identity: Default::default(),
+                actor: attacker,
+                target: None,
+                stage: particle_stage(gen_id),
+                scheduler: HIT_SPARK_DIR,
+            });
+        app.update();
+        app.world()
+            .resource::<ParticleSimulator>()
+            .generators
+            .last()
+            .map(|g| g.origin)
+    }
+
+    /// The whole wiring, driven through the real system rather than through
+    /// `reference_point` alone: the actor root carrying the pose is a CHILD of the wire
+    /// entity the stage fires on and PostUpdate has propagated nothing on the frame it is
+    /// inserted, so the child descent, the local-transform composition and the attach frame's
+    /// translation at the spawn site all have to hold for the spark to land at the
+    /// contact point — the victim's ring locator nearest the attacker
+    /// (.agents/skills/retail-observe/references/2026-09-27-hit-effect-contact-point.md).
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_hit_spark_spawns_at_the_contact_point() {
+        let (Some(skeleton), Some(defs)) = (retail_hume_m_skeleton(), retail_hit_spark_defs())
+        else {
+            return;
+        };
+        let Some(assets) = retail_global_effect_assets() else {
+            return;
+        };
+        let pose = ffxi_actor::skeleton_instance::pose_world(
+            &skeleton,
+            |_| None,
+            ffxi_actor::skeleton_instance::RootTransform::identity(),
+            &[],
+        );
+
+        const VICTIM_WORLD: Vec3 = Vec3::new(30.0, 2.0, -14.0);
+        const ATTACKER_WORLD: Vec3 = Vec3::new(33.0, 2.0, -14.0);
+        let toward_attacker = (ATTACKER_WORLD - VICTIM_WORLD).normalize();
+        for (gen_id, _) in &defs {
+            let name = String::from_utf8_lossy(gen_id).to_string();
+            let origin = run_hit_spark_stage(
+                &skeleton,
+                &pose,
+                assets.clone(),
+                *gen_id,
+                ATTACKER_WORLD,
+                VICTIM_WORLD,
+            )
+            .unwrap_or_else(|| panic!("{name} spawned no generator"));
+            let offset = origin - VICTIM_WORLD;
+            assert!(
+                offset.y.abs() > 0.5,
+                "{name} spawned at {origin:?}, not at torso height"
+            );
+            let horizontal = Vec3::new(offset.x, 0.0, offset.z);
+            if horizontal.length_squared() > 1e-6 {
+                assert!(
+                    horizontal.normalize().dot(toward_attacker) > 0.5,
+                    "{name} spawned at {origin:?}, not on the attacker's side"
+                );
+            }
+
+            // A self-targeted def resolves against the same actor: the ring point nearest its own
+            // origin, torso height above the root.
+            let self_origin = run_hit_spark_stage(
+                &skeleton,
+                &pose,
+                assets.clone(),
+                *gen_id,
+                VICTIM_WORLD,
+                VICTIM_WORLD,
+            )
+            .unwrap_or_else(|| panic!("{name} spawned no self-targeted generator"));
+            assert!(
+                (self_origin - VICTIM_WORLD).y.abs() > 0.5,
+                "self-targeted {name} spawned at {self_origin:?}, not at torso height"
+            );
+        }
+    }
+
+    /// With no second actor the selector has nothing to measure against, and with no posed
+    /// skeleton (a door, or a model still loading) there is no joint at all: both must fall
+    /// back to the actor's feet rather than throwing the effect somewhere arbitrary.
+    #[test]
+    fn reference_point_without_a_pose_or_a_second_actor_falls_back_to_the_feet() {
+        let Some(skeleton) = retail_hume_m_skeleton() else {
+            return;
+        };
+        let pose = ffxi_actor::skeleton_instance::pose_world(
+            &skeleton,
+            |_| None,
+            ffxi_actor::skeleton_instance::RootTransform::identity(),
+            &[],
+        );
+        const FEET: Vec3 = Vec3::new(2.0, 1.0, -5.0);
+        let selector = *ffxi_actor::skeleton_instance::NEAREST_JOINT_REFERENCES.start() as u8;
+        let unposed = AttachActor {
+            world: FEET,
+            yaw: Quat::IDENTITY,
+            pose: None,
+        };
+        assert_eq!(
+            reference_point(&unposed, selector, Some(Vec3::X), None),
+            FEET
+        );
+        let posed = AttachActor {
+            world: FEET,
+            yaw: Quat::IDENTITY,
+            pose: Some(AttachPose {
+                pose: &pose,
+                skeleton: &skeleton,
+                root: bevy::math::Affine3A::from_translation(FEET),
+                facing_dir: 0.0,
+                scale: 1.0,
+            }),
+        };
+        assert_eq!(reference_point(&posed, selector, None, None), FEET);
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_level_up_linked_sparkle_emits_a_rotated_cross_and_bounds_cycles() {
+        use crate::scheduler_runtime::{parse_action_bytes, LEVEL_UP_EFFECT_DAT_ID};
+        const SOURCE: [u8; 4] = *b"g001";
+        const LINK: [u8; 4] = *b"g002";
+        const ACTOR_POSITION: Vec3 = Vec3::new(11.0, 4.0, -7.0);
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let bytes = std::fs::read(
+            root.resolve(LEVEL_UP_EFFECT_DAT_ID)
+                .unwrap()
+                .path_under(&root),
+        )
+        .unwrap();
+        let (schedulers, mut assets, _) = parse_action_bytes(&bytes);
+        let stage = schedulers
+            .iter()
+            .flat_map(|s| &s.stages)
+            .find(|s| s.stage.kind == StageKind::Particle && s.stage.id == SOURCE)
+            .copied()
+            .unwrap();
+        let source = *assets.particle_def(stage.stage.local_dir, &SOURCE).unwrap();
+        assert_eq!(source.immediate_generator, Some(LINK));
+        assert_eq!(source.child_generator, None);
+        let (dir, _) = assets
+            .particle_def_scoped(stage.stage.local_dir, &LINK)
+            .unwrap();
+        assets
+            .particle_defs_by_dir
+            .get_mut(&(dir, LINK))
+            .unwrap()
+            .immediate_generator = Some(SOURCE);
+        let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default())
+            .init_asset::<Mesh>()
+            .init_asset::<Image>()
+            .init_asset::<FfxiParticleMaterial>()
+            .init_resource::<ParticleSimulator>()
+            .init_resource::<kuluu_render_gfx::distortion_pass::ActiveDistortion>()
+            .add_message::<SchedulerStageEvent>()
+            .add_message::<crate::scheduler_runtime::ParticleSpawnTrace>()
+            .add_message::<crate::audio::SfxEvent>()
+            .add_systems(Update, spawn_particle_generators);
+        let skeleton = retail_hume_m_skeleton().expect("installed HumeM skeleton is readable");
+        let pose = ffxi_actor::skeleton_instance::pose_world(
+            &skeleton,
+            |_| None,
+            ffxi_actor::skeleton_instance::RootTransform::identity(),
+            &[],
+        );
+        let turn = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
+        assert_eq!(usize::from(source.attach_eid), HUME_M_WAIST_REFERENCE);
+        let expected_origin = placed(
+            ACTOR_POSITION,
+            turn,
+            skeleton_reference_point(&skeleton, &pose, HUME_M_WAIST_REFERENCE),
+        );
+        let actor = spawn_posed_actor(&mut app, &skeleton, &pose, ACTOR_POSITION);
+        app.world_mut().entity_mut(actor).insert((
+            Transform::from_translation(ACTOR_POSITION).with_rotation(turn),
+            assets,
+            crate::scheduler_runtime::ActionTarget(Some(actor)),
+        ));
+        app.world_mut().write_message(SchedulerStageEvent {
+            identity: Default::default(),
+            actor,
+            target: Some(actor),
+            stage,
+            scheduler: *b"main",
+        });
+        app.update();
+        let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+        assert_eq!(
+            sim.generators.len(),
+            2,
+            "cyclic links must not allocate forever"
+        );
+        let first_delta = sim.generators[0].def.frames_per_emission;
+        advance_simulator(&mut sim, first_delta);
+        let parent = &sim.generators[0];
+        let child = &sim.generators[1];
+        assert!(!parent.particles.is_empty());
+        assert_eq!(child.particles.len(), parent.particles.len());
+        assert_eq!(child.particles[0].pos, parent.particles[0].pos);
+        assert_eq!(child.origin, parent.origin);
+        assert!(parent.origin.distance(expected_origin) < AXIS_TOLERANCE);
+        assert!(
+            particle_draw(child, &child.particles[0], &sim.clock)
+                .world
+                .distance(expected_origin + turn * parent.particles[0].pos)
+                < AXIS_TOLERANCE,
+            "the actor transform must not apply twice"
+        );
+        sim.generators[0].stopped = true;
+        advance_simulator(&mut sim, ROUTINE_FPS / 4.0);
+        let child = &sim.generators[1];
+        let mut mesh = empty_mesh();
+        rebuild_mesh(
+            child,
+            view(Quat::IDENTITY),
+            &CelestialClock::default(),
+            &mut mesh,
+        );
+        let positions = mesh
+            .attribute(Mesh::ATTRIBUTE_POSITION)
+            .unwrap()
+            .as_float3()
+            .unwrap();
+        let template = &child.template.positions;
+        let (a, b) = (0..template.len())
+            .flat_map(|a| (a + 1..template.len()).map(move |b| (a, b)))
+            .find(|&(a, b)| template[a].x == template[b].x && template[a].y != template[b].y)
+            .unwrap();
+        let edge = Vec3::from_array(positions[a]) - Vec3::from_array(positions[b]);
+        const AXIS_TOLERANCE: f32 = 0.001;
+        assert!(edge.x.abs() > 0.0);
+        assert!(
+            edge.y.abs() < edge.x.abs() * AXIS_TOLERANCE,
+            "the authored vertical edge rotates onto the horizontal camera axis: {edge:?}"
+        );
+        let entities = sim.drain_entities();
+        assert_eq!(
+            entities.len(),
+            2,
+            "session cleanup drains parent and linked mesh ownership"
+        );
+        assert!(sim.generators.is_empty());
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_level_up_zero_window_emits_and_rises_in_bevy_space() {
+        use crate::scheduler_runtime::{parse_action_bytes, LEVEL_UP_EFFECT_DAT_ID};
+        const LETTERING_MESH: [u8; 4] = *b"lvu1";
+        const FIRST_TICK_FRAMES: f32 = ROUTINE_FPS;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("SKIP: level-up DAT test needs a registered install");
+            return;
+        };
+        let bytes = std::fs::read(
+            root.resolve(LEVEL_UP_EFFECT_DAT_ID)
+                .unwrap()
+                .path_under(&root),
+        )
+        .unwrap();
+        let g000_raw = ffxi_dat::chunk::walk(&bytes)
+            .flatten()
+            .find(|c| c.name == *b"g000")
+            .expect("level-up DAT contains the lettering generator");
+        const TEST_PINNED_POSITION_HEADER: u32 = 0x8102;
+        const TEST_PINNED_DAMPING_HEADER: u32 = 0x832c;
+        let header_offset = |header: u32| {
+            g000_raw
+                .data
+                .windows(size_of::<u32>())
+                .position(|bytes| bytes == header.to_le_bytes())
+                .expect("level-up DAT carries the updater header")
+        };
+        assert!(
+            header_offset(TEST_PINNED_POSITION_HEADER) < header_offset(TEST_PINNED_DAMPING_HEADER)
+        );
+        let (schedulers, assets, _) = parse_action_bytes(&bytes);
+        let stage = schedulers
+            .iter()
+            .flat_map(|s| &s.stages)
+            .find(|s| {
+                s.stage.kind == StageKind::Particle
+                    && assets
+                        .particle_def(s.stage.local_dir, &s.stage.id)
+                        .is_some_and(|d| d.mesh_id == LETTERING_MESH)
+            })
+            .copied()
+            .expect("level-up DAT schedules its lettering generator");
+        assert_eq!(stage.stage.duration_frames, 0);
+        let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default())
+            .init_asset::<Mesh>()
+            .init_asset::<Image>()
+            .init_asset::<FfxiParticleMaterial>()
+            .init_resource::<ParticleSimulator>()
+            .init_resource::<kuluu_render_gfx::distortion_pass::ActiveDistortion>()
+            .add_message::<SchedulerStageEvent>()
+            .add_message::<crate::scheduler_runtime::ParticleSpawnTrace>()
+            .add_message::<crate::audio::SfxEvent>()
+            .add_systems(Update, spawn_particle_generators);
+        let skeleton = retail_hume_m_skeleton().expect("installed HumeM skeleton is readable");
+        let pose = ffxi_actor::skeleton_instance::pose_world(
+            &skeleton,
+            |_| None,
+            ffxi_actor::skeleton_instance::RootTransform::identity(),
+            &[],
+        );
+        const ACTOR_WORLD: Vec3 = Vec3::new(7.0, 2.0, -3.0);
+        let def = assets
+            .particle_def(stage.stage.local_dir, &stage.stage.id)
+            .unwrap();
+        assert_eq!(usize::from(def.attach_eid), HUME_M_WAIST_REFERENCE);
+        let expected_origin = placed(
+            ACTOR_WORLD,
+            Quat::IDENTITY,
+            skeleton_reference_point(&skeleton, &pose, HUME_M_WAIST_REFERENCE),
+        );
+        let actor = spawn_posed_actor(&mut app, &skeleton, &pose, ACTOR_WORLD);
+        app.world_mut().entity_mut(actor).insert(assets);
+        app.world_mut().write_message(SchedulerStageEvent {
+            identity: Default::default(),
+            actor,
+            target: None,
+            stage,
+            scheduler: *b"main",
+        });
+        app.update();
+        let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+        let g = sim
+            .generators
+            .iter_mut()
+            .find(|g| g.def.mesh_id == LETTERING_MESH)
+            .unwrap();
+        assert!(
+            g.origin
+                .abs_diff_eq(expected_origin, f32::EPSILON * ROUTINE_FPS),
+            "lettering origin {:?} must follow the posed authored joint {:?}",
+            g.origin,
+            expected_origin
+        );
+        assert!(g.def.frames_per_emission > FIRST_TICK_FRAMES);
+        assert!(g.def.init_velocity[1] < 0.0);
+        advance_generator(g, FIRST_TICK_FRAMES);
+        assert_eq!(g.particles.len(), 1);
+        let initial_velocity = g.particles[0].vel;
+        let authored_damping = g
+            .def
+            .velocity_dampener
+            .expect("level-up lettering has authored damping")[0];
+        advance_generator(g, FIRST_TICK_FRAMES);
+        assert_eq!(
+            g.particles[0].vel,
+            initial_velocity * authored_damping.powf(FIRST_TICK_FRAMES)
+        );
+        assert_eq!(g.particles.len(), 1);
+        assert!(
+            g.particles[0].pos.y > 0.0,
+            "authored upward DAT motion rises in Bevy"
+        );
+        assert_eq!(
+            g.vel_basis,
+            kuluu_render_core::coords::mzb_to_bevy(kuluu_snapshot::Vec3 {
+                x: Vec3::ONE.x,
+                y: Vec3::ONE.y,
+                z: Vec3::ONE.z
+            })
+        );
+        let life_frames = g.def.max_life_frames;
+        advance_generator(g, life_frames);
+        assert!(
+            g.particles.is_empty(),
+            "zero-window burst expires without respawning"
+        );
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    const SYNTHETIC_GENERATOR: [u8; 4] = *b"gsyn";
+    #[cfg(not(target_arch = "wasm32"))]
+    const SYNTHETIC_MESH: [u8; 4] = *b"msyn";
+    // A two-joint stand-in for a playable skeleton, in FFXI axes (Y down): reference 1 is the
+    // waist joint 1.05 above the feet and 0.1 to +x, reference 2 the nameplate 2.0 up, 13-20 a
+    // ring at 1.1 up, 21 a chest point 1.24 up, 49-51 the unplaced selectors; the one bounding
+    // box spans 3.4 x 2.85 so the fit scales are 2.0 wide and 1.5 tall.
+    const SYNTHETIC_WAIST_JOINT: Vec3 = Vec3::new(0.1, -1.05, 0.0);
+    const SYNTHETIC_NAMEPLATE_OFFSET: Vec3 = Vec3::new(0.0, -2.0, 0.0);
+    const SYNTHETIC_CHEST_OFFSET: Vec3 = Vec3::new(0.0, -1.24, 0.0);
+    const SYNTHETIC_CHEST_REFERENCE: usize = 21;
+    const SYNTHETIC_LEFT_HAND_OFFSET: Vec3 = Vec3::new(0.4, -0.9, 0.0);
+    const SYNTHETIC_LEFT_HAND_ALIAS: u8 = 54;
+    const SYNTHETIC_RING_HEIGHT: f32 = -1.1;
+    const SYNTHETIC_RING_RADIUS: f32 = 0.3;
+    const SYNTHETIC_BOX_WIDTH: f32 = 3.4;
+    const SYNTHETIC_BOX_HEIGHT: f32 = 2.85;
+    const SYNTHETIC_REFERENCE_TABLE_LEN: usize = 128;
+
+    fn synthetic_skeleton() -> ffxi_dat::skel::Skeleton {
+        use ffxi_dat::skel::{BoundingBox, Joint, JointReference, Skeleton};
+        let identity = [0.0, 0.0, 0.0, 1.0];
+        let joints = vec![
+            Joint {
+                rotation: identity,
+                translation: [0.0; 3],
+                parent: None,
+            },
+            Joint {
+                rotation: identity,
+                translation: SYNTHETIC_WAIST_JOINT.to_array(),
+                parent: Some(0),
+            },
+        ];
+        let at_root = |offset: Vec3| JointReference {
+            index: 0,
+            rotation: [0.0; 3],
+            position_offset: offset.to_array(),
+        };
+        let mut references: Vec<JointReference> = (0..SYNTHETIC_REFERENCE_TABLE_LEN)
+            .map(|_| at_root(Vec3::ZERO))
+            .collect();
+        references[1] = JointReference {
+            index: 1,
+            rotation: [0.0; 3],
+            position_offset: [0.0; 3],
+        };
+        references[ffxi_dat::skel::standard_position::ABOVE_HEAD] =
+            at_root(SYNTHETIC_NAMEPLATE_OFFSET);
+        references[SYNTHETIC_CHEST_REFERENCE] = at_root(SYNTHETIC_CHEST_OFFSET);
+        references[ffxi_dat::skel::standard_position::LEFT_HAND] =
+            at_root(SYNTHETIC_LEFT_HAND_OFFSET);
+        let ring = ffxi_actor::skeleton_instance::RING_JOINT_REFERENCES;
+        let ring_len = ring.clone().count() as f32;
+        for (k, reference) in ring.enumerate() {
+            let a = k as f32 * std::f32::consts::TAU / ring_len;
+            references[reference] = at_root(Vec3::new(
+                a.cos() * SYNTHETIC_RING_RADIUS,
+                SYNTHETIC_RING_HEIGHT,
+                a.sin() * SYNTHETIC_RING_RADIUS,
+            ));
+        }
+        Skeleton {
+            id: ffxi_dat::datid::DatId::from_str("synt"),
+            joints,
+            references,
+            look_at_limits: Vec::new(),
+            bounding_boxes: vec![BoundingBox {
+                y_max: 0.0,
+                y_min: -SYNTHETIC_BOX_HEIGHT,
+                x_max: SYNTHETIC_BOX_WIDTH / 2.0,
+                x_min: -SYNTHETIC_BOX_WIDTH / 2.0,
+                z_max: 0.5,
+                z_min: -0.5,
+            }],
+        }
+    }
+
+    fn synthetic_pose(skeleton: &ffxi_dat::skel::Skeleton) -> Vec<Mat4> {
+        ffxi_actor::skeleton_instance::pose_world(
+            skeleton,
+            |_| None,
+            ffxi_actor::skeleton_instance::RootTransform::identity(),
+            &[],
+        )
+    }
+
+    // Where the record's reference point lands in Bevy space for an actor standing at `world`
+    // turned by `yaw`: the FFXI-frame offset through the FFXI->Bevy basis, then the yaw.
+    fn placed(world: Vec3, yaw: Quat, offset_ffxi: Vec3) -> Vec3 {
+        world + yaw * (kuluu_render_core::coords::ffxi_to_bevy_basis() * offset_ffxi)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn synthetic_assets(
+        def: ParticleGeneratorDef,
+        id: [u8; 4],
+    ) -> crate::scheduler_runtime::ActionAssets {
+        let mut assets = crate::scheduler_runtime::ActionAssets::default();
+        assets.d3ms.insert(
+            def.mesh_id,
+            ffxi_dat::d3m::D3m {
+                name: def.mesh_id,
+                num_triangles: 1,
+                texture_name: [0; 16],
+                vertices: [Vec3::NEG_X, Vec3::X, Vec3::Y]
+                    .into_iter()
+                    .map(|pos| ffxi_dat::d3m::D3mVertex {
+                        pos: pos.to_array(),
+                        normal: Vec3::Z.to_array(),
+                        color: Vec4::ONE.to_array(),
+                        uv: Vec2::ZERO.to_array(),
+                    })
+                    .collect(),
+            },
+        );
+        assets.particle_defs.insert(id, def);
+        assets
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn synthetic_attached_def() -> ParticleGeneratorDef {
+        let mut d = def(ROUTINE_FPS, ROUTINE_FPS, 0);
+        d.mesh_id = SYNTHETIC_MESH;
+        d.base_position = [0.0; 3];
+        d.init_velocity = [0.0; 3];
+        d
+    }
+
+    // Which actor-DAT generators start without a stage, by attach mode
+    // (docs/actor-auto-run-generator-observations-20261129.json).
+    #[test]
+    fn actor_auto_start_follows_the_attach_mode() {
+        let mut d = def(0.0, 1.0, 1);
+        d.auto_run = true;
+        let when = |mode: u8| {
+            let mut d = d;
+            d.attach_mode = mode;
+            ActorAutoStart::of(&d)
+        };
+        for mode in [1, 2, 4, 5, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19] {
+            assert_eq!(when(mode), Some(ActorAutoStart::ModelLoad), "mode {mode}");
+        }
+        for mode in [0, 14, 15, 20] {
+            assert_eq!(
+                when(mode),
+                Some(ActorAutoStart::ResourceBuild),
+                "mode {mode}"
+            );
+        }
+        for mode in [3, 6, 13, 21] {
+            assert_eq!(when(mode), None, "mode {mode}");
+        }
+        d.auto_run = false;
+        d.attach_mode = 1;
+        assert_eq!(ActorAutoStart::of(&d), None);
+    }
+
+    // An actor starts its model-load and resource-build generators, skips target-bound ones,
+    // and starts at most 128 model-load generators.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn actor_spawn_starts_the_auto_run_set_up_to_the_cap() {
+        let mut generator = synthetic_attached_def();
+        generator.auto_run = true;
+        let mut assets = synthetic_assets(generator, *b"base");
+        let named = |i: usize| *format!("m{i:03}").as_bytes().first_chunk::<4>().unwrap();
+        for i in 0..130 {
+            assets.particle_defs.insert(named(i), generator);
+        }
+        for (name, mode) in [(*b"tgt3", 3), (*b"tg13", 13), (*b"rb00", 0), (*b"rb20", 20)] {
+            let mut d = generator;
+            d.attach_mode = mode;
+            assets.particle_defs.insert(name, d);
+        }
+        let mut idle = generator;
+        idle.auto_run = false;
+        assets.particle_defs.insert(*b"idle", idle);
+
+        let mut app = particle_app();
+        app.add_systems(Update, spawn_actor_auto_run_particles);
+        let wire = app.world_mut().spawn(Transform::IDENTITY).id();
+        app.world_mut().spawn((
+            Transform::IDENTITY,
+            ChildOf(wire),
+            ActorAutoRunEffects {
+                assets: std::sync::Arc::new(assets),
+            },
+        ));
+        app.update();
+
+        let started: std::collections::BTreeSet<[u8; 4]> = app
+            .world()
+            .resource::<ParticleSimulator>()
+            .generators
+            .iter()
+            .filter_map(|g| g.auto_owner.map(|(_, name)| name))
+            .collect();
+        assert!(started.contains(b"rb00") && started.contains(b"rb20"));
+        assert!(!started.contains(b"tgt3") && !started.contains(b"tg13"));
+        assert!(!started.contains(b"idle"));
+        let model_load = started.iter().filter(|n| *n != b"rb00" && *n != b"rb20");
+        assert_eq!(model_load.count(), ACTOR_MODEL_LOAD_CAP);
+    }
+
+    // A gated actor runs nothing. When the 0x077 list releases it, its model-load generators
+    // start, not its resource-build ones. When the gate closes again, they stop and clear.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_gated_actor_suspends_and_resumes_its_auto_run_generators() {
+        const ACTOR_ID: u32 = 17736072;
+        let mut generator = synthetic_attached_def();
+        generator.auto_run = true;
+        let mut assets = synthetic_assets(generator, *b"kir0");
+        let mut built = generator;
+        built.attach_mode = ffxi_dat::particle_gen::attach_mode::UNATTACHED;
+        assets.particle_defs.insert(*b"rb00", built);
+
+        let gated = |listed: bool| kuluu_snapshot::Entity {
+            id: ACTOR_ID,
+            act_index: 392,
+            kind: kuluu_snapshot::EntityKind::Npc,
+            name: None,
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: kuluu_snapshot::CharFlags {
+                auto_party: true,
+                visibility_listed: listed,
+                ..Default::default()
+            },
+            monstrosity: false,
+            name_vis: None,
+        };
+        let mut app = particle_app();
+        app.add_systems(Update, spawn_actor_auto_run_particles);
+        let mut table = kuluu_render_core::entity_table::EntityTable::default();
+        table.upsert(&gated(false));
+        app.insert_resource(table);
+        let wire = app
+            .world_mut()
+            .spawn((
+                Transform::IDENTITY,
+                kuluu_render_core::components::WorldEntity {
+                    id: ACTOR_ID,
+                    act_index: 392,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+            ))
+            .id();
+        app.world_mut().spawn((
+            Transform::IDENTITY,
+            ChildOf(wire),
+            ActorAutoRunEffects {
+                assets: std::sync::Arc::new(assets),
+            },
+        ));
+        let running = |app: &App| -> Vec<[u8; 4]> {
+            let mut names: Vec<_> = app
+                .world()
+                .resource::<ParticleSimulator>()
+                .generators
+                .iter()
+                .filter(|g| !g.stopped)
+                .filter_map(|g| g.auto_owner.map(|(_, name)| name))
+                .collect();
+            names.sort_unstable();
+            names
+        };
+
+        app.update();
+        assert!(running(&app).is_empty(), "a gated actor starts nothing");
+
+        let set_listed = |app: &mut App, listed: bool| {
+            app.world_mut()
+                .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+                .upsert(&gated(listed));
+            app.update();
+        };
+        set_listed(&mut app, true);
+        assert_eq!(running(&app), vec![*b"kir0"]);
+
+        set_listed(&mut app, false);
+        assert!(running(&app).is_empty());
+        assert!(app
+            .world()
+            .resource::<ParticleSimulator>()
+            .generators
+            .iter()
+            .all(|g| g.particles.is_empty()));
+    }
+
+    // A corpse keeps its auto-run generators through the hold and the fade. They hide and
+    // clear when the body is gone, and a raise that ends the sequence shows the same ones.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_gone_corpse_hides_its_auto_run_generators() {
+        use kuluu_render_actors::corpse_fade::{ActorDespawnSequence, DespawnPhase};
+        let mut generator = synthetic_attached_def();
+        generator.auto_run = true;
+        let assets = synthetic_assets(generator, *b"glow");
+        let mut app = particle_app();
+        app.add_systems(Update, spawn_actor_auto_run_particles);
+        let wire = app.world_mut().spawn(Transform::IDENTITY).id();
+        app.world_mut().spawn((
+            Transform::IDENTITY,
+            ChildOf(wire),
+            ActorAutoRunEffects {
+                assets: std::sync::Arc::new(assets),
+            },
+        ));
+        let running = |app: &App| {
+            app.world()
+                .resource::<ParticleSimulator>()
+                .generators
+                .iter()
+                .filter(|g| !g.stopped && !g.hidden && g.auto_owner.is_some())
+                .count()
+        };
+        let set_phase = |app: &mut App, phase: Option<DespawnPhase>| {
+            let mut entity = app.world_mut().entity_mut(wire);
+            match phase {
+                Some(phase) => entity.insert(ActorDespawnSequence {
+                    elapsed: 0.0,
+                    phase,
+                }),
+                None => entity.remove::<ActorDespawnSequence>(),
+            };
+            app.update();
+        };
+
+        set_phase(&mut app, Some(DespawnPhase::Hold));
+        assert_eq!(running(&app), 1, "the held corpse keeps its effect");
+        set_phase(&mut app, Some(DespawnPhase::Fade));
+        assert_eq!(running(&app), 1, "the fading corpse keeps its effect");
+        set_phase(&mut app, Some(DespawnPhase::Gone));
+        assert_eq!(running(&app), 0, "the effect hides with the body");
+        set_phase(&mut app, Some(DespawnPhase::Disappeared));
+        assert_eq!(running(&app), 0, "a disappeared corpse draws nothing");
+        assert!(app
+            .world()
+            .resource::<ParticleSimulator>()
+            .generators
+            .iter()
+            .all(|g| g.particles.is_empty()));
+        set_phase(&mut app, None);
+        assert_eq!(running(&app), 1, "a raise shows the effect again");
+        assert_eq!(
+            app.world().resource::<ParticleSimulator>().generators.len(),
+            1,
+            "the raise starts no second instance"
+        );
+    }
+
+    #[test]
+    fn auto_run_step_starts_only_at_model_load_and_gate_resume() {
+        use ActorAutoRunState::{Hidden, Running, Suspended};
+        use AutoRunHold::Gated;
+        let hidden = Some(AutoRunHold::Hidden);
+        let cases = [
+            (None, None, Running, Some(AutoRunStep::Start)),
+            (None, hidden, Hidden, Some(AutoRunStep::Start)),
+            (None, Some(Gated), Suspended, None),
+            (Some(Running), None, Running, None),
+            (Some(Running), hidden, Hidden, None),
+            (Some(Hidden), None, Running, None),
+            (Some(Hidden), hidden, Hidden, None),
+            (
+                Some(Running),
+                Some(Gated),
+                Suspended,
+                Some(AutoRunStep::Suspend),
+            ),
+            (
+                Some(Hidden),
+                Some(Gated),
+                Suspended,
+                Some(AutoRunStep::Suspend),
+            ),
+            (Some(Suspended), Some(Gated), Suspended, None),
+            (Some(Suspended), None, Running, Some(AutoRunStep::Resume)),
+            (Some(Suspended), hidden, Hidden, Some(AutoRunStep::Resume)),
+        ];
+        for (state, hold, next, step) in cases {
+            assert_eq!(
+                auto_run_step(state, hold),
+                (next, step),
+                "{state:?} {hold:?}"
+            );
+        }
+    }
+
+    // A mob that arrives dead starts its model-load generators hidden. Its
+    // routines stop them while the body is hidden, as the `init` stop branch does, so the raise
+    // that follows shows nothing and starts nothing.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_raise_after_a_dead_arrival_keeps_the_stopped_auto_run_generators_off() {
+        use kuluu_render_actors::corpse_fade::{ActorDespawnSequence, DespawnPhase};
+        let mut generator = synthetic_attached_def();
+        generator.auto_run = true;
+        let assets = synthetic_assets(generator, *b"glow");
+        for stop in [true, false] {
+            let mut app = particle_app();
+            app.add_systems(Update, spawn_actor_auto_run_particles);
+            let wire = app
+                .world_mut()
+                .spawn((
+                    Transform::IDENTITY,
+                    ActorDespawnSequence {
+                        elapsed: 0.0,
+                        phase: DespawnPhase::Disappeared,
+                    },
+                ))
+                .id();
+            app.world_mut().spawn((
+                Transform::IDENTITY,
+                ChildOf(wire),
+                ActorAutoRunEffects {
+                    assets: std::sync::Arc::new(assets.clone()),
+                },
+            ));
+            let generators = |app: &App| -> Vec<(bool, bool)> {
+                app.world()
+                    .resource::<ParticleSimulator>()
+                    .generators
+                    .iter()
+                    .filter(|g| g.auto_owner.is_some())
+                    .map(|g| (g.stopped, g.hidden))
+                    .collect()
+            };
+
+            app.update();
+            assert_eq!(generators(&app), vec![(false, true)], "started hidden");
+            if stop {
+                app.world_mut()
+                    .resource_mut::<ParticleSimulator>()
+                    .stop_generator(wire, *b"glow");
+            }
+            app.update();
+            app.world_mut()
+                .entity_mut(wire)
+                .remove::<ActorDespawnSequence>();
+            app.update();
+            app.update();
+            let after = generators(&app);
+            if stop {
+                assert!(
+                    after.iter().all(|(stopped, _)| *stopped),
+                    "the raise restarts nothing: {after:?}"
+                );
+            } else {
+                assert_eq!(
+                    after,
+                    vec![(false, false)],
+                    "the raise shows the same generator"
+                );
+            }
+        }
+    }
+
+    // A generator that the actor's own routine started with an auto-run definition hides with
+    // the body too, such as a swirl that `init` starts through an `efon` call.
+    #[test]
+    fn hiding_an_owner_covers_its_routine_started_auto_run_generators() {
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let other = Entity::from_raw_u32(8).unwrap();
+        let mut d = def(100.0, 1.0, 1);
+        d.auto_run = true;
+        for (who, auto_run) in [(owner, true), (owner, false), (other, true)] {
+            let mut g = live(d, 5.0);
+            g.auto_run = auto_run;
+            g.origin_routine = Some(RoutineOrigin {
+                owner: who,
+                gen_id: *b"rr00",
+                routine: *b"efon",
+            });
+            sim.generators.push(g);
+        }
+        sim.hide_auto_run(owner, true);
+        let hidden: Vec<_> = sim.generators.iter().map(|g| g.hidden).collect();
+        assert_eq!(hidden, vec![true, false, false]);
+        sim.hide_auto_run(owner, false);
+        assert!(sim.generators.iter().all(|g| !g.hidden && !g.stopped));
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn particle_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default())
+            .init_asset::<Mesh>()
+            .init_asset::<Image>()
+            .init_asset::<FfxiParticleMaterial>()
+            .init_resource::<ParticleSimulator>()
+            .init_resource::<kuluu_render_gfx::distortion_pass::ActiveDistortion>()
+            .add_message::<SchedulerStageEvent>()
+            .add_message::<crate::scheduler_runtime::ParticleSpawnTrace>()
+            .add_message::<crate::audio::SfxEvent>()
+            .add_systems(Update, spawn_particle_generators);
+        app
+    }
+
+    // A posed synthetic actor whose wire entity stands at `world` facing `yaw`, the way the live
+    // path parents the actor root (basis only) under the heading-carrying wire entity.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn spawn_turned_actor(
+        app: &mut App,
+        skeleton: &ffxi_dat::skel::Skeleton,
+        pose: &[Mat4],
+        world: Vec3,
+        yaw: Quat,
+    ) -> Entity {
+        let wire = spawn_posed_actor(app, skeleton, pose, world);
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(Transform::from_translation(world).with_rotation(yaw));
+        wire
+    }
+
+    // Fires one particle stage of `def` from `caster` at `target` and returns the simulator
+    // after the frame that spawns it.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn fire_synthetic_stage(
+        app: &mut App,
+        def: ParticleGeneratorDef,
+        caster: Entity,
+        target: Entity,
+    ) {
+        app.world_mut().entity_mut(caster).insert((
+            synthetic_assets(def, SYNTHETIC_GENERATOR),
+            crate::scheduler_runtime::ActionTarget(Some(target)),
+        ));
+        app.world_mut().write_message(SchedulerStageEvent {
+            identity: Default::default(),
+            actor: caster,
+            target: Some(target),
+            stage: particle_stage(SYNTHETIC_GENERATOR),
+            scheduler: SYNTHETIC_GENERATOR,
+        });
+        app.update();
+    }
+
+    const FRAME_TOLERANCE: f32 = 1e-4;
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Element
+    // placement and billboard: the setup position is a DAT-frame offset in the attach frame, so
+    // a negative DAT y rises above the reference point and the whole offset turns with the
+    // caster's yaw.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn authored_setup_position_lands_in_the_casters_attach_frame() {
+        const SETUP_POSITION: Vec3 = Vec3::new(0.5, -0.3, 0.0);
+        const CASTER_WORLD: Vec3 = Vec3::new(4.0, 1.0, -2.0);
+        let yaw = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let mut d = synthetic_attached_def();
+        d.attach_mode = ffxi_dat::particle_gen::attach_mode::SOURCE;
+        d.attach_type = ffxi_dat::particle_gen::AttachType::SourceActor;
+        d.attach_eid = 1;
+        d.base_position = SETUP_POSITION.to_array();
+        let mut app = particle_app();
+        let caster = spawn_turned_actor(&mut app, &skeleton, &pose, CASTER_WORLD, yaw);
+        fire_synthetic_stage(&mut app, d, caster, caster);
+        let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+        let clock = sim.clock;
+        let g = &mut sim.generators[0];
+        advance_generator(g, 1.0);
+        let element = particle_draw(g, &g.particles[0], &clock).world;
+        let waist = placed(CASTER_WORLD, yaw, SYNTHETIC_WAIST_JOINT);
+        let expected = placed(waist, yaw, SETUP_POSITION);
+        assert!(
+            element.distance(expected) < FRAME_TOLERANCE,
+            "element {element:?} must sit at {expected:?}: 0.3 above the waist and 0.5 along the caster's x"
+        );
+    }
+
+    // Starts the auto-run generators of `assets` on the actor root under `wire` and places them
+    // in one update. Returns the root's world transform, which carries their local frame.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn start_auto_run_on(
+        app: &mut App,
+        wire: Entity,
+        assets: crate::scheduler_runtime::ActionAssets,
+    ) -> bevy::math::Affine3A {
+        app.init_resource::<Time>().add_systems(
+            Update,
+            (spawn_actor_auto_run_particles, track_attached_origins).chain(),
+        );
+        let root = app.world().get::<Children>(wire).unwrap()[0];
+        app.world_mut()
+            .entity_mut(root)
+            .insert(ActorAutoRunEffects {
+                assets: std::sync::Arc::new(assets),
+            });
+        app.update();
+        let world = app.world();
+        world.get::<Transform>(wire).unwrap().compute_affine()
+            * world.get::<Transform>(root).unwrap().compute_affine()
+    }
+
+    // An actor auto-run generator draws in its actor root's frame, but its attach mode places it
+    // as it places a routine-started generator: the setup position is an offset from the source
+    // reference, turned by the actor's yaw.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn actor_auto_run_generator_lands_in_the_actors_attach_frame() {
+        const SETUP_POSITION: Vec3 = Vec3::new(0.5, -0.3, 0.0);
+        const ACTOR_WORLD: Vec3 = Vec3::new(4.0, 1.0, -2.0);
+        let yaw = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let mut d = synthetic_attached_def();
+        d.auto_run = true;
+        d.attach_mode = ffxi_dat::particle_gen::attach_mode::SOURCE;
+        d.attach_type = ffxi_dat::particle_gen::AttachType::SourceActor;
+        d.attach_eid = 1;
+        d.base_position = SETUP_POSITION.to_array();
+        let mut app = particle_app();
+        let wire = spawn_turned_actor(&mut app, &skeleton, &pose, ACTOR_WORLD, yaw);
+        let root = start_auto_run_on(&mut app, wire, synthetic_assets(d, SYNTHETIC_GENERATOR));
+        let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+        let clock = sim.clock;
+        let g = &mut sim.generators[0];
+        assert!(g.actor_local);
+        advance_generator(g, 1.0);
+        let element = root.transform_point3(particle_draw(g, &g.particles[0], &clock).world);
+        let waist = placed(ACTOR_WORLD, yaw, SYNTHETIC_WAIST_JOINT);
+        let expected = placed(waist, yaw, SETUP_POSITION);
+        assert!(
+            element.distance(expected) < FRAME_TOLERANCE,
+            "element {element:?} must sit at {expected:?}, as a routine-started one does"
+        );
+    }
+
+    // A caller that places the mesh entity itself (the water ripple ring) keeps the setup
+    // position as the origin in the root's frame.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_unframed_actor_generator_keeps_its_setup_position_as_origin() {
+        use bevy::ecs::system::RunSystemOnce;
+        const SETUP_POSITION: Vec3 = Vec3::new(0.5, -0.3, 0.0);
+        let mut d = synthetic_attached_def();
+        d.attach_mode = ffxi_dat::particle_gen::attach_mode::SOURCE;
+        d.attach_eid = 1;
+        d.base_position = SETUP_POSITION.to_array();
+        let assets = synthetic_assets(d, SYNTHETIC_GENERATOR);
+        let mut app = particle_app();
+        let actor = app.world_mut().spawn(Transform::IDENTITY).id();
+        app.world_mut()
+            .run_system_once(
+                move |mut meshes: ResMut<Assets<Mesh>>,
+                      mut mats: ResMut<Assets<FfxiParticleMaterial>>,
+                      mut images: ResMut<Assets<Image>>,
+                      mut sim: ResMut<ParticleSimulator>,
+                      mut commands: Commands| {
+                    spawn_actor_local_generator(
+                        ActorGenerator {
+                            name: SYNTHETIC_GENERATOR,
+                            def: d,
+                            def_dir: NO_LOCAL_DIR,
+                            assets: &assets,
+                            global: None,
+                            actor_root: actor,
+                            owner: actor,
+                            attach_frame: false,
+                        },
+                        &mut meshes,
+                        &mut mats,
+                        &mut images,
+                        &mut sim,
+                        &mut commands,
+                    );
+                },
+            )
+            .unwrap();
+        let g = &app.world().resource::<ParticleSimulator>().generators[0];
+        assert_eq!(
+            (g.origin, g.setup_position, g.actor_attach),
+            (SETUP_POSITION, Vec3::ZERO, None)
+        );
+    }
+
+    // Retail-DAT guard (skips without an install): the Western Adoulin Waypoint (model 2420,
+    // DAT 52715) starts four auto-run generators at model load, all attach mode 1. The reference
+    // draws the crystal yri1 at 0.90 and the glow grw1/grw2 at 0.94 above the ground on the
+    // device axis (docs/waypoint-device-observations-20261129.json, rule idle-attachments). Both
+    // hang below reference 43, which the idle motion holds at the ring centre. grz1 attaches to
+    // reference 0, the device's feet: a flat ring whose time-of-day alpha track is zero in the
+    // daytime hours the reference was observed in.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_waypoint_idle_effects_hang_on_the_device_axis() {
+        const WAYPOINT_MODEL_DAT: u32 = 52715;
+        const DEVICE_WORLD: Vec3 = Vec3::new(5.685, 0.0, 5.64);
+        const IDLE_CLIP: &str = "idl0";
+        const HEIGHT_TOLERANCE: f32 = 0.02;
+        let expected = [
+            (*b"yri1", 0.90),
+            (*b"grw1", 0.94),
+            (*b"grw2", 0.94),
+            (*b"grz1", 0.0),
+        ];
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = kuluu_render_actors::ffxi_actor_render::load_npc(&root, WAYPOINT_MODEL_DAT)
+            .expect("waypoint model");
+        let skeleton = (*loaded.skeleton).clone();
+        let idle = loaded
+            .animations
+            .iter()
+            .find(|a| a.id == ffxi_dat::datid::DatId::from_str(IDLE_CLIP))
+            .expect("idle motion");
+        let pose = ffxi_actor::skeleton_instance::pose_world(
+            &skeleton,
+            |joint| idle.get_joint_transform(joint as u32, 0.0),
+            ffxi_actor::skeleton_instance::RootTransform::identity(),
+            &[],
+        );
+        let mut app = particle_app();
+        let wire = spawn_posed_actor(&mut app, &skeleton, &pose, DEVICE_WORLD);
+        let bytes =
+            std::fs::read(root.resolve(WAYPOINT_MODEL_DAT).unwrap().path_under(&root)).unwrap();
+        let (_, assets, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
+        let frame_root = start_auto_run_on(&mut app, wire, assets);
+        let sim = app.world().resource::<ParticleSimulator>();
+        for (name, height) in expected {
+            let g = sim
+                .generators
+                .iter()
+                .find(|g| g.auto_owner.is_some_and(|(_, n)| n == name))
+                .unwrap_or_else(|| panic!("{} starts", String::from_utf8_lossy(&name)));
+            let anchor = frame_root
+                .transform_point3(g.origin + g.frame_rot * (g.setup_position * g.position_fit));
+            assert!(
+                anchor.xz().distance(DEVICE_WORLD.xz()) < FRAME_TOLERANCE
+                    && (anchor.y - height).abs() < HEIGHT_TOLERANCE,
+                "{} anchors at {anchor:?}, not {height} above the device base",
+                String::from_utf8_lossy(&name)
+            );
+            // docs/waypoint-projected-glow-observations-20261201.json: only the floor glow is
+            // of the projected class; the device-axis glows draw in place.
+            assert_eq!(
+                g.def.zone_projected,
+                name == *b"grz1",
+                "{} projected class",
+                String::from_utf8_lossy(&name)
+            );
+        }
+    }
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Attach
+    // frame: a target-side mode resolves the TARGET reference (bits 10-15) on the target actor,
+    // a plain index attaching to that reference rather than to the nearest-ring selector.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn target_side_mode_attaches_to_the_dats_target_reference() {
+        const CASTER_WORLD: Vec3 = Vec3::new(0.0, 0.0, 0.0);
+        const TARGET_WORLD: Vec3 = Vec3::new(5.0, 0.0, 3.0);
+        let target_yaw = Quat::from_rotation_y(-1.2);
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let mut d = synthetic_attached_def();
+        d.attach_mode = ffxi_dat::particle_gen::attach_mode::TARGET;
+        d.attach_type = ffxi_dat::particle_gen::AttachType::TargetActor;
+        d.attach_eid = 0;
+        d.attach_target_reference = SYNTHETIC_CHEST_REFERENCE as u8;
+        let mut app = particle_app();
+        let caster = spawn_turned_actor(&mut app, &skeleton, &pose, CASTER_WORLD, Quat::IDENTITY);
+        let target = spawn_turned_actor(&mut app, &skeleton, &pose, TARGET_WORLD, target_yaw);
+        fire_synthetic_stage(&mut app, d, caster, target);
+        let sim = app.world().resource::<ParticleSimulator>();
+        let expected = placed(TARGET_WORLD, target_yaw, SYNTHETIC_CHEST_OFFSET);
+        assert!(
+            sim.generators[0].origin.distance(expected) < FRAME_TOLERANCE,
+            "origin {:?} must be the target's reference 21 at {expected:?}",
+            sim.generators[0].origin
+        );
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn level_up_dat() -> Option<Vec<u8>> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        let loc = root
+            .resolve(crate::scheduler_runtime::LEVEL_UP_EFFECT_DAT_ID)
+            .ok()?;
+        std::fs::read(loc.path_under(&root)).ok()
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn level_up_stage(
+        schedulers: &[ffxi_dat::scheduler::Scheduler],
+        id: [u8; 4],
+    ) -> ffxi_dat::scheduler::TimedStage {
+        schedulers
+            .iter()
+            .flat_map(|s| &s.stages)
+            .find(|s| s.stage.kind == StageKind::Particle && s.stage.id == id)
+            .copied()
+            .unwrap_or_else(|| {
+                panic!(
+                    "the level-up DAT schedules {}",
+                    String::from_utf8_lossy(&id)
+                )
+            })
+    }
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Reference
+    // point: for the playable skeletons reference 1 is the waist joint, Hume M's joint 25 at
+    // 1.05 above the feet in bind pose.
+    const HUME_M_WAIST_REFERENCE: usize = 1;
+    const HUME_M_WAIST_JOINT: usize = 25;
+    const HUME_M_WAIST_HEIGHT: f32 = 1.05;
+
+    // A reference point from the skeleton alone: the posed joint the table entry names, read in
+    // FFXI axes where height above the feet is -y.
+    fn skeleton_reference_point(
+        skeleton: &ffxi_dat::skel::Skeleton,
+        pose: &[Mat4],
+        reference: usize,
+    ) -> Vec3 {
+        let entry = &skeleton.references[reference];
+        pose[entry.index].transform_point3(Vec3::from_array(entry.position_offset))
+    }
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md The
+    // level-up case: the lettering's origin is the caster's posed reference 1 (Hume M joint 25,
+    // 1.05 above the feet) and the sparkle generator's setup position puts its elements 0.3
+    // above that point, with no height, nameplate or race offset.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_level_up_places_the_lettering_at_the_waist_and_the_sparkles_above_it() {
+        use crate::scheduler_runtime::parse_action_bytes;
+        const LETTERING: [u8; 4] = *b"g000";
+        const SPARKLE: [u8; 4] = *b"g001";
+        const SPARKLE_RAISE: f32 = 0.3;
+        const ACTOR_WORLD: Vec3 = Vec3::new(7.0, 2.0, -3.0);
+        let Some(bytes) = level_up_dat() else {
+            eprintln!("SKIP: level-up DAT test needs a registered install");
+            return;
+        };
+        let (schedulers, mut assets, _) = parse_action_bytes(&bytes);
+        let lettering_stage = level_up_stage(&schedulers, LETTERING);
+        let sparkle_stage = level_up_stage(&schedulers, SPARKLE);
+        let (sparkle_dir, _) = assets
+            .particle_def_scoped(sparkle_stage.stage.local_dir, &SPARKLE)
+            .unwrap();
+        {
+            let sparkle = assets
+                .particle_defs_by_dir
+                .get_mut(&(sparkle_dir, SPARKLE))
+                .unwrap();
+            assert!(
+                (sparkle.base_position[1] + SPARKLE_RAISE).abs() < FRAME_TOLERANCE,
+                "the DAT authors the sparkle setup position 0.3 up: {:?}",
+                sparkle.base_position
+            );
+            // The authored spread scatters each element; only the setup position is under test.
+            sparkle.spherical_full = None;
+            sparkle.position_variance = None;
+        }
+        let skeleton = retail_hume_m_skeleton().expect("installed HumeM skeleton is readable");
+        let pose = synthetic_pose(&skeleton);
+        assert_eq!(
+            skeleton.references[HUME_M_WAIST_REFERENCE].index,
+            HUME_M_WAIST_JOINT
+        );
+        let waist_ffxi = skeleton_reference_point(&skeleton, &pose, HUME_M_WAIST_REFERENCE);
+        assert!(
+            (-waist_ffxi.y - HUME_M_WAIST_HEIGHT).abs() < 0.02,
+            "Hume M reference 1 sits 1.05 above the feet in bind pose: {waist_ffxi:?}"
+        );
+        let waist = placed(ACTOR_WORLD, Quat::IDENTITY, waist_ffxi);
+
+        let mut app = particle_app();
+        let actor = spawn_posed_actor(&mut app, &skeleton, &pose, ACTOR_WORLD);
+        app.world_mut().entity_mut(actor).insert(assets);
+        for stage in [lettering_stage, sparkle_stage] {
+            app.world_mut().write_message(SchedulerStageEvent {
+                identity: Default::default(),
+                actor,
+                target: None,
+                stage,
+                scheduler: *b"main",
+            });
+        }
+        app.update();
+        let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+        let clock = sim.clock;
+        let lettering = sim
+            .generators
+            .iter()
+            .find(|g| g.origin_routine.is_some_and(|r| r.gen_id == LETTERING))
+            .expect("the lettering generator spawned");
+        assert!(
+            lettering.origin.distance(waist) < FRAME_TOLERANCE,
+            "lettering origin {:?} must be the posed waist {waist:?}",
+            lettering.origin
+        );
+        let sparkle = sim
+            .generators
+            .iter_mut()
+            .find(|g| g.origin_routine.is_some_and(|r| r.gen_id == SPARKLE))
+            .expect("the sparkle generator spawned");
+        advance_generator(sparkle, 1.0);
+        let element = particle_draw(sparkle, &sparkle.particles[0], &clock).world;
+        let raise = element - waist;
+        assert!(
+            raise.distance(Vec3::Y * SPARKLE_RAISE) < FRAME_TOLERANCE,
+            "sparkle element {element:?} sits {raise:?} from the waist; the record puts it 0.3 above"
+        );
+    }
+
+    const SYNTHETIC_SEP: [u8; 4] = *b"2094";
+    const SYNTHETIC_SE: u32 = 12094;
+    const SOUND_CASTER_WORLD: Vec3 = Vec3::new(4.0, 1.0, -2.0);
+    const SOUND_TARGET_WORLD: Vec3 = Vec3::new(9.0, 1.5, 3.0);
+
+    // Fires one sound-generator stage of `sound` from a posed caster at a posed target, the
+    // caster's action target, and returns the cues that frame wrote.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn fire_sound_stage(
+        sound: ffxi_dat::particle_gen::SoundGeneratorDef,
+    ) -> Vec<crate::audio::SfxEvent> {
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let mut app = particle_app();
+        let caster = spawn_posed_actor(&mut app, &skeleton, &pose, SOUND_CASTER_WORLD);
+        let target = spawn_posed_actor(&mut app, &skeleton, &pose, SOUND_TARGET_WORLD);
+        let mut assets = crate::scheduler_runtime::ActionAssets::default();
+        assets.sound_defs.insert(
+            SYNTHETIC_GENERATOR,
+            ffxi_dat::particle_gen::SoundGeneratorDef {
+                sep_id: SYNTHETIC_SEP,
+                ..sound
+            },
+        );
+        let mut sep = vec![0u8; 16];
+        sep[8..12].copy_from_slice(&SYNTHETIC_SE.to_le_bytes());
+        assets.seps.insert(
+            SYNTHETIC_SEP,
+            ffxi_dat::sep::Sep::parse(SYNTHETIC_SEP, &sep).unwrap(),
+        );
+        app.world_mut()
+            .entity_mut(caster)
+            .insert((assets, crate::scheduler_runtime::ActionTarget(Some(target))));
+        app.world_mut().write_message(SchedulerStageEvent {
+            identity: Default::default(),
+            actor: caster,
+            target: Some(target),
+            stage: particle_stage(SYNTHETIC_GENERATOR),
+            scheduler: SYNTHETIC_GENERATOR,
+        });
+        app.update();
+        drain_sfx(&mut app)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn drain_sfx(app: &mut App) -> Vec<crate::audio::SfxEvent> {
+        app.world_mut()
+            .resource_mut::<bevy::ecs::message::Messages<crate::audio::SfxEvent>>()
+            .drain()
+            .collect()
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn only_emitter(cues: &[crate::audio::SfxEvent], se_id: u32) -> Vec3 {
+        assert_eq!(cues.len(), 1, "one cue per sound stage: {cues:?}");
+        assert_eq!(cues[0].se_id, se_id);
+        cues[0].emitter.expect("a generator sound is positional")
+    }
+
+    // An attached sound generator sounds from the attach frame a particle generator with the
+    // same attach word uses: the source reference for mode 1, the target reference for mode 2,
+    // with the setup position applied in that frame.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_attached_sound_generator_sounds_from_its_attach_frame() {
+        use ffxi_dat::particle_gen::{attach_mode, AttachType, SoundGeneratorDef};
+        const SETUP_POSITION: Vec3 = Vec3::new(0.0, -0.3, 0.0);
+        let on_source = SoundGeneratorDef {
+            attach_type: AttachType::SourceActor,
+            attach_mode: attach_mode::SOURCE,
+            attach_eid: 1,
+            far: 60.0,
+            ..Default::default()
+        };
+        let cues = fire_sound_stage(on_source);
+        let caster_waist = placed(SOUND_CASTER_WORLD, Quat::IDENTITY, SYNTHETIC_WAIST_JOINT);
+        let emitter = only_emitter(&cues, SYNTHETIC_SE);
+        assert!(
+            emitter.distance(caster_waist) < FRAME_TOLERANCE,
+            "a mode 1 cue sounds from the caster's waist {caster_waist:?}, not {emitter:?}"
+        );
+        assert_eq!(cues[0].range, Some((0.0, 60.0)));
+        assert_eq!(
+            cues[0].vertical_weight,
+            crate::audio::ATTACHED_VERTICAL_WEIGHT
+        );
+
+        let raised = SoundGeneratorDef {
+            base_position: SETUP_POSITION.to_array(),
+            ..on_source
+        };
+        let emitter = only_emitter(&fire_sound_stage(raised), SYNTHETIC_SE);
+        let expected = placed(caster_waist, Quat::IDENTITY, SETUP_POSITION);
+        assert!(
+            emitter.distance(expected) < FRAME_TOLERANCE,
+            "the setup position offsets the cue in the attach frame: {emitter:?} vs {expected:?}"
+        );
+
+        let on_target = SoundGeneratorDef {
+            attach_type: AttachType::TargetActor,
+            attach_mode: attach_mode::TARGET,
+            attach_target_reference: 1,
+            ..on_source
+        };
+        let emitter = only_emitter(&fire_sound_stage(on_target), SYNTHETIC_SE);
+        let target_waist = placed(SOUND_TARGET_WORLD, Quat::IDENTITY, SYNTHETIC_WAIST_JOINT);
+        assert!(
+            emitter.distance(target_waist) < FRAME_TOLERANCE,
+            "a mode 2 cue sounds from the target's waist {target_waist:?}, not {emitter:?}"
+        );
+    }
+
+    // An unattached sound generator keeps the action target's root and the unattached vertical
+    // weight; its setup position does not move it.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_unattached_sound_generator_sounds_from_the_action_targets_root() {
+        let unattached = ffxi_dat::particle_gen::SoundGeneratorDef {
+            base_position: [1.0, 2.0, 3.0],
+            far: 20.0,
+            ..Default::default()
+        };
+        let cues = fire_sound_stage(unattached);
+        assert_eq!(only_emitter(&cues, SYNTHETIC_SE), SOUND_TARGET_WORLD);
+        assert_eq!(
+            cues[0].vertical_weight,
+            crate::audio::UNATTACHED_VERTICAL_WEIGHT
+        );
+    }
+
+    // docs/se-mixer-reference-observations-20261201.md: the reference level-up se012094 level
+    // fits a source at the leveller's waist, not at the feet. ROM/13/35.DAT g0s0 is a mode 1,
+    // reference 1 sound generator, so its cue sounds from Hume M's posed waist.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_level_up_sound_sounds_from_the_levellers_waist() {
+        use crate::scheduler_runtime::parse_action_bytes;
+        const SOUND: [u8; 4] = *b"g0s0";
+        const LEVEL_UP_SE: u32 = 12094;
+        const ACTOR_WORLD: Vec3 = Vec3::new(7.0, 2.0, -3.0);
+        let Some(bytes) = level_up_dat() else {
+            eprintln!("SKIP: level-up DAT test needs a registered install");
+            return;
+        };
+        let (schedulers, assets, _) = parse_action_bytes(&bytes);
+        let stage = level_up_stage(&schedulers, SOUND);
+        let sound = assets.sound_defs[&SOUND];
+        assert_eq!(
+            (sound.attach_mode, usize::from(sound.attach_eid)),
+            (
+                ffxi_dat::particle_gen::attach_mode::SOURCE,
+                HUME_M_WAIST_REFERENCE
+            )
+        );
+        let skeleton = retail_hume_m_skeleton().expect("installed HumeM skeleton is readable");
+        let pose = synthetic_pose(&skeleton);
+        let waist = placed(
+            ACTOR_WORLD,
+            Quat::IDENTITY,
+            skeleton_reference_point(&skeleton, &pose, HUME_M_WAIST_REFERENCE),
+        );
+        let mut app = particle_app();
+        let actor = spawn_posed_actor(&mut app, &skeleton, &pose, ACTOR_WORLD);
+        app.world_mut().entity_mut(actor).insert(assets);
+        app.world_mut().write_message(SchedulerStageEvent {
+            identity: Default::default(),
+            actor,
+            target: None,
+            stage,
+            scheduler: *b"main",
+        });
+        app.update();
+        let emitter = only_emitter(&drain_sfx(&mut app), LEVEL_UP_SE);
+        assert!(
+            emitter.distance(waist) < FRAME_TOLERANCE,
+            "the level-up cue {emitter:?} must sound from the posed waist {waist:?}"
+        );
+        assert!((emitter.y - ACTOR_WORLD.y - HUME_M_WAIST_HEIGHT).abs() < 0.02);
+    }
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md The
+    // level-up case: velocity 0.031 up per update damped by 0.924 per update rises about 0.4,
+    // most of it within 40 updates.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_level_up_lettering_rises_to_the_record_height_after_40_updates() {
+        use crate::scheduler_runtime::parse_action_bytes;
+        const LETTERING: [u8; 4] = *b"g000";
+        const UPDATES: usize = 40;
+        const RISE_AFTER_UPDATES: f32 = 0.4;
+        const RISE_TOLERANCE: f32 = 0.02;
+        let Some(bytes) = level_up_dat() else {
+            eprintln!("SKIP: level-up DAT test needs a registered install");
+            return;
+        };
+        let (schedulers, assets, _) = parse_action_bytes(&bytes);
+        let stage = level_up_stage(&schedulers, LETTERING);
+        let def = *assets
+            .particle_def(stage.stage.local_dir, &LETTERING)
+            .unwrap();
+        let mut g = live_scheduled(def, 0.0, &assets);
+        g.emit_accum = def.frames_per_emission;
+        advance_generator(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 1);
+        let clock = CelestialClock::default();
+        let spawn = particle_draw(&g, &g.particles[0], &clock).world;
+        for _ in 0..UPDATES {
+            advance_generator(&mut g, 1.0);
+        }
+        let rise = particle_draw(&g, &g.particles[0], &clock).world - spawn;
+        assert!(
+            (rise.y - RISE_AFTER_UPDATES).abs() < RISE_TOLERANCE && rise.x == 0.0 && rise.z == 0.0,
+            "the lettering rose {rise:?} after {UPDATES} updates; the record says about 0.4 straight up"
+        );
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    struct TwoActors {
+        app: App,
+        caster: Entity,
+        target: Entity,
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    const CASTER_WORLD: Vec3 = Vec3::new(4.0, 1.0, -2.0);
+    #[cfg(not(target_arch = "wasm32"))]
+    const TARGET_WORLD: Vec3 = Vec3::new(9.0, 1.0, 1.0);
+    #[cfg(not(target_arch = "wasm32"))]
+    const CASTER_FACING: f32 = 0.7;
+    #[cfg(not(target_arch = "wasm32"))]
+    const TARGET_FACING: f32 = -1.2;
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn two_posed_actors(skeleton: &ffxi_dat::skel::Skeleton) -> TwoActors {
+        let pose = synthetic_pose(skeleton);
+        let mut app = particle_app();
+        let caster = spawn_turned_actor(
+            &mut app,
+            skeleton,
+            &pose,
+            CASTER_WORLD,
+            Quat::from_rotation_y(CASTER_FACING),
+        );
+        let target = spawn_turned_actor(
+            &mut app,
+            skeleton,
+            &pose,
+            TARGET_WORLD,
+            Quat::from_rotation_y(TARGET_FACING),
+        );
+        TwoActors {
+            app,
+            caster,
+            target,
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn spawned_frame(app: &App) -> (Vec3, Quat, Vec3, Vec3) {
+        let g = &app.world().resource::<ParticleSimulator>().generators[0];
+        (g.origin, g.frame_rot, g.position_fit, g.model_fit)
+    }
+
+    fn same_rotation(a: Quat, b: Quat) -> bool {
+        a.angle_between(b) < FRAME_TOLERANCE
+    }
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Attach
+    // frame, modes 1/2/4/5: the translation is the stated actor's reference point and the
+    // rotation the stated actor's yaw, with 54 reaching the hand locator through its alias.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn single_point_modes_take_the_stated_actors_point_and_yaw() {
+        use ffxi_dat::particle_gen::attach_mode as mode;
+        let skeleton = synthetic_skeleton();
+        let caster_yaw = Quat::from_rotation_y(CASTER_FACING);
+        let target_yaw = Quat::from_rotation_y(TARGET_FACING);
+        let caster_waist = placed(CASTER_WORLD, caster_yaw, SYNTHETIC_WAIST_JOINT);
+        let caster_hand = placed(CASTER_WORLD, caster_yaw, SYNTHETIC_LEFT_HAND_OFFSET);
+        let target_chest = placed(TARGET_WORLD, target_yaw, SYNTHETIC_CHEST_OFFSET);
+        let cases = [
+            (mode::SOURCE, 1, caster_waist, caster_yaw),
+            (
+                mode::SOURCE,
+                SYNTHETIC_LEFT_HAND_ALIAS,
+                caster_hand,
+                caster_yaw,
+            ),
+            (mode::SOURCE_WITH_TARGET_YAW, 1, caster_waist, target_yaw),
+            (mode::TARGET, 1, target_chest, target_yaw),
+            (mode::TARGET_WITH_SOURCE_YAW, 1, target_chest, caster_yaw),
+        ];
+        for (attach_mode, source_reference, point, yaw) in cases {
+            let mut d = synthetic_attached_def();
+            d.attach_mode = attach_mode;
+            d.attach_type =
+                ffxi_dat::particle_gen::AttachType::from_flag(u16::from(attach_mode)).unwrap();
+            d.attach_eid = source_reference;
+            d.attach_target_reference = SYNTHETIC_CHEST_REFERENCE as u8;
+            let mut scene = two_posed_actors(&skeleton);
+            fire_synthetic_stage(&mut scene.app, d, scene.caster, scene.target);
+            let (origin, rotation, position_fit, model_fit) = spawned_frame(&scene.app);
+            assert!(
+                origin.distance(point) < FRAME_TOLERANCE,
+                "mode {attach_mode} ref {source_reference}: origin {origin:?}, expected {point:?}"
+            );
+            assert!(
+                same_rotation(rotation, yaw),
+                "mode {attach_mode}: rotation {rotation:?}, expected {yaw:?}"
+            );
+            assert_eq!((position_fit, model_fit), (Vec3::ONE, Vec3::ONE));
+        }
+    }
+
+    // A routine stage's non-billboard element keeps its DAT rotation in the attach frame, as an
+    // auto-run one does. The black-magic finish column `ge30` (rotation -pi/2 about x) stands
+    // upright around the caster only through that orientation; a billboard element stays free.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn routine_non_billboard_elements_keep_their_dat_orientation() {
+        let skeleton = synthetic_skeleton();
+        let mut upright = synthetic_attached_def();
+        upright.camera_billboard = false;
+        upright.billboard = ParticleBillboard::None;
+        upright.init_rotation = [-std::f32::consts::FRAC_PI_2, 0.0, 0.0];
+        let mut moving = upright;
+        moving.billboard = ParticleBillboard::Movement;
+        let mut screen = upright;
+        screen.camera_billboard = true;
+        screen.billboard = ParticleBillboard::Xyz;
+        for (d, expected) in [
+            (
+                upright,
+                Some(Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2)),
+            ),
+            (moving, None),
+            (screen, None),
+        ] {
+            let mut scene = two_posed_actors(&skeleton);
+            fire_synthetic_stage(&mut scene.app, d, scene.caster, scene.target);
+            let g = &scene.app.world().resource::<ParticleSimulator>().generators[0];
+            match (g.orientation, expected) {
+                (Some(got), Some(want)) => {
+                    assert!(
+                        got.abs_diff_eq(want, FRAME_TOLERANCE),
+                        "{got:?} vs {want:?}"
+                    )
+                }
+                (got, want) => assert_eq!(got, want, "billboard {:?}", d.billboard),
+            }
+        }
+    }
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Attach
+    // frame, modes 3/6: X runs from the start point to the end point with the span length as
+    // the X position fit, so an element authored at x = 1 lands on the far point; the frame
+    // keeps no roll, so up stays up along a level span.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn two_point_modes_span_the_caster_and_target_points() {
+        use ffxi_dat::particle_gen::attach_mode as mode;
+        let skeleton = synthetic_skeleton();
+        let caster_chest = placed(
+            CASTER_WORLD,
+            Quat::from_rotation_y(CASTER_FACING),
+            SYNTHETIC_CHEST_OFFSET,
+        );
+        let target_chest = placed(
+            TARGET_WORLD,
+            Quat::from_rotation_y(TARGET_FACING),
+            SYNTHETIC_CHEST_OFFSET,
+        );
+        for (attach_mode, start, end) in [
+            (mode::SOURCE_TO_TARGET, caster_chest, target_chest),
+            (mode::TARGET_TO_SOURCE, target_chest, caster_chest),
+        ] {
+            let mut d = synthetic_attached_def();
+            d.attach_mode = attach_mode;
+            d.attach_type =
+                ffxi_dat::particle_gen::AttachType::from_flag(u16::from(attach_mode)).unwrap();
+            d.attach_eid = SYNTHETIC_CHEST_REFERENCE as u8;
+            d.attach_target_reference = SYNTHETIC_CHEST_REFERENCE as u8;
+            d.base_position = Vec3::X.to_array();
+            let mut scene = two_posed_actors(&skeleton);
+            fire_synthetic_stage(&mut scene.app, d, scene.caster, scene.target);
+            let (origin, rotation, position_fit, _) = spawned_frame(&scene.app);
+            assert!(
+                origin.distance(start) < FRAME_TOLERANCE,
+                "mode {attach_mode}"
+            );
+            assert!(
+                (position_fit.x - start.distance(end)).abs() < FRAME_TOLERANCE,
+                "mode {attach_mode}: the span length replaces the X fit: {position_fit:?}"
+            );
+            assert!((rotation * Vec3::Y).distance(Vec3::Y) < FRAME_TOLERANCE);
+            assert!(
+                (rotation * Vec3::X).distance((end - start).normalize()) < FRAME_TOLERANCE,
+                "mode {attach_mode}: X must run from {start:?} to {end:?}"
+            );
+            let mut sim = scene.app.world_mut().resource_mut::<ParticleSimulator>();
+            let clock = sim.clock;
+            let g = &mut sim.generators[0];
+            advance_generator(g, 1.0);
+            let element = particle_draw(g, &g.particles[0], &clock).world;
+            assert!(
+                element.distance(end) < FRAME_TOLERANCE,
+                "mode {attach_mode}: element {element:?} must sit on the far point {end:?}"
+            );
+        }
+    }
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Scale:
+    // the nibble selects the caster (1-4) or the target (5-8) and the axes its low two bits
+    // name; the scales come from the skeleton's first bounding box times the actor scale.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn fit_nibbles_scale_positions_and_sprites_by_the_selected_actors_box() {
+        use ffxi_dat::particle_gen::attach_mode as mode;
+        const TARGET_SCALE: f32 = 2.0;
+        const SETUP_POSITION: Vec3 = Vec3::new(1.0, -1.0, 1.0);
+        let skeleton = synthetic_skeleton();
+        let caster_width = SYNTHETIC_BOX_WIDTH / FIT_WIDTH_DIVISOR;
+        let caster_height = SYNTHETIC_BOX_HEIGHT / FIT_HEIGHT_DIVISOR;
+        let target_width = caster_width * TARGET_SCALE;
+        let target_height = caster_height * TARGET_SCALE;
+        let cases = [
+            (1u8, Vec3::new(caster_width, 1.0, caster_width)),
+            (2, Vec3::new(1.0, caster_height, 1.0)),
+            (3, Vec3::new(caster_width, caster_height, caster_width)),
+            (4, Vec3::splat(caster_width.max(caster_height))),
+            (5, Vec3::new(target_width, 1.0, target_width)),
+            (6, Vec3::new(1.0, target_height, 1.0)),
+            (8, Vec3::splat(target_width.max(target_height))),
+        ];
+        let caster_yaw = Quat::from_rotation_y(CASTER_FACING);
+        let waist = placed(CASTER_WORLD, caster_yaw, SYNTHETIC_WAIST_JOINT);
+        for (nibble, fit) in cases {
+            let mut d = synthetic_attached_def();
+            d.attach_mode = mode::SOURCE;
+            d.attach_eid = 1;
+            d.attach_position_fit = nibble;
+            d.attach_model_fit = nibble;
+            d.base_position = SETUP_POSITION.to_array();
+            let mut scene = two_posed_actors(&skeleton);
+            let holder = scene.app.world().get::<Children>(scene.target).unwrap()[0];
+            scene
+                .app
+                .world_mut()
+                .get_mut::<FfxiRenderActor>(holder)
+                .unwrap()
+                .scale = TARGET_SCALE;
+            fire_synthetic_stage(&mut scene.app, d, scene.caster, scene.target);
+            let (_, _, position_fit, model_fit) = spawned_frame(&scene.app);
+            assert!(
+                position_fit.distance(fit) < FRAME_TOLERANCE
+                    && model_fit.distance(fit) < FRAME_TOLERANCE,
+                "nibble {nibble}: fits {position_fit:?} / {model_fit:?}, expected {fit:?}"
+            );
+            let mut sim = scene.app.world_mut().resource_mut::<ParticleSimulator>();
+            let clock = sim.clock;
+            let g = &mut sim.generators[0];
+            advance_generator(g, 1.0);
+            let element = particle_draw(g, &g.particles[0], &clock).world;
+            let expected = waist
+                + caster_yaw
+                    * (kuluu_render_core::coords::ffxi_to_bevy_basis() * SETUP_POSITION * fit);
+            assert!(
+                element.distance(expected) < FRAME_TOLERANCE,
+                "nibble {nibble}: element {element:?}, expected {expected:?}"
+            );
+        }
+    }
+
+    // A screen billboard's sprite grows by the model fit along its own axes.
+    #[test]
+    fn model_fit_scales_the_sprite_quad() {
+        let mut g = live(def(ROUTINE_FPS, ROUTINE_FPS, 0), 0.0);
+        g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+        g.model_fit = Vec3::new(4.0, 1.0, 4.0);
+        g.template.positions = vec![Vec3::NEG_X, Vec3::X, Vec3::Y];
+        emit(&mut g, ROUTINE_FPS);
+        g.particles[0].pos = Vec3::ZERO;
+        let (positions, _) = rebuilt(&g, view(Quat::IDENTITY));
+        let sx = g.def.init_scale[0] * g.model_fit.x;
+        let sy = g.def.init_scale[1] * g.model_fit.y;
+        let expected = [
+            Vec3::new(-sx, 0.0, 0.0),
+            Vec3::new(sx, 0.0, 0.0),
+            Vec3::new(0.0, -sy, 0.0),
+        ];
+        for (vertex, expected) in positions.iter().zip(expected) {
+            assert!(
+                vertex.distance(expected) < FRAME_TOLERANCE,
+                "{positions:?} vs {expected:?}"
+            );
+        }
+    }
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Scale:
+    // the installed Hume M skeleton gives width 0.82 and height 1.00 at scale 1.
+    #[test]
+    fn real_dat_hume_m_fit_scales_match_the_record() {
+        const HUME_M_WIDTH_SCALE: f32 = 0.82;
+        const HUME_M_HEIGHT_SCALE: f32 = 1.00;
+        const SCALE_TOLERANCE: f32 = 0.01;
+        let Some(skeleton) = retail_hume_m_skeleton() else {
+            return;
+        };
+        let pose = synthetic_pose(&skeleton);
+        let actor = AttachActor {
+            world: Vec3::ZERO,
+            yaw: Quat::IDENTITY,
+            pose: Some(AttachPose {
+                pose: &pose,
+                skeleton: &skeleton,
+                root: bevy::math::Affine3A::IDENTITY,
+                facing_dir: 0.0,
+                scale: 1.0,
+            }),
+        };
+        let FitScales { width, height } = actor_fit_scales(&actor);
+        assert!(
+            (width - HUME_M_WIDTH_SCALE).abs() < SCALE_TOLERANCE
+                && (height - HUME_M_HEIGHT_SCALE).abs() < SCALE_TOLERANCE,
+            "Hume M fit scales {width:.3} x {height:.3}"
+        );
+    }
+
+    // The pinned reference's world matrices for the cast streaks neri/gn10 (drawlog readback,
+    // kuluu-next-ptu4.10): local x reaches 0.76 x kn11 and local z holds 0.76 on a Carrion Worm
+    // caster (skeleton 1724, actor scale 0.85); a Scarab Beetle (1708, 0.85) gives 0.975 on both.
+    // Local y follows kn10 with no fit. The x axis is the one the -pi/2 turn stands upright.
+    #[test]
+    fn real_dat_cast_streak_model_fit_matches_the_reference_readback() {
+        const ACTOR_SCALE: f32 = 0.85;
+        const READBACK_TOLERANCE: f32 = 0.005;
+        let (Some(root), Some(assets)) = (
+            ffxi_dat::archive::open_test_install(),
+            retail_global_effect_assets(),
+        ) else {
+            return;
+        };
+        let Some(def) = assets
+            .particle_defs_by_dir
+            .get(&(*b"neri", *b"gn10"))
+            .copied()
+        else {
+            eprintln!("skipping: this install has no neri/gn10");
+            return;
+        };
+        assert!(
+            (def.model_fit_factor - 0.5).abs() < 1e-6,
+            "{}",
+            def.model_fit_factor
+        );
+        for (skeleton_file, expected) in [(1724, 0.76), (1708, 0.975)] {
+            let Some(skeleton) = root
+                .resolve(skeleton_file)
+                .ok()
+                .and_then(|loc| std::fs::read(loc.path_under(&root)).ok())
+                .and_then(|bytes| {
+                    ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes)
+                        .collect_skeletons()
+                        .into_iter()
+                        .next()
+                })
+            else {
+                eprintln!("skipping: no skeleton in file {skeleton_file}");
+                continue;
+            };
+            let pose = synthetic_pose(&skeleton);
+            let caster = AttachActor {
+                world: Vec3::ZERO,
+                yaw: Quat::IDENTITY,
+                pose: Some(AttachPose {
+                    pose: &pose,
+                    skeleton: &skeleton,
+                    root: bevy::math::Affine3A::IDENTITY,
+                    facing_dir: 0.0,
+                    scale: ACTOR_SCALE,
+                }),
+            };
+            let fit = fit_axis_blend(
+                fit_vector(def.attach_model_fit, &caster, &caster),
+                def.model_fit_factor,
+            );
+            let expected = Vec3::new(expected, 1.0, expected);
+            assert!(
+                fit.distance(expected) < READBACK_TOLERANCE,
+                "skeleton {skeleton_file}: model fit {fit:?}, reference {expected:?}"
+            );
+        }
+    }
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
+    // Per-update follow: a translation-only snap moves the origin to the rebuilt reference
+    // point and leaves the rotation at the activation yaw; the facing bit turns it too.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn follow_snaps_the_origin_and_turns_only_with_the_facing_bit() {
+        use bevy::ecs::system::RunSystemOnce;
+        use ffxi_dat::particle_gen::attach_mode as mode;
+        const MOVED_WORLD: Vec3 = Vec3::new(-3.0, 1.0, 6.0);
+        const MOVED_FACING: f32 = 2.4;
+        let skeleton = synthetic_skeleton();
+        let activation_yaw = Quat::from_rotation_y(CASTER_FACING);
+        let moved_yaw = Quat::from_rotation_y(MOVED_FACING);
+        for follow_facing in [false, true] {
+            let mut d = synthetic_attached_def();
+            d.attach_mode = mode::SOURCE;
+            d.attach_eid = 1;
+            d.association = Some(ffxi_dat::particle_gen::AssociationFollow {
+                follow_position: true,
+                follow_facing,
+                factor: ffxi_dat::particle_gen::ASSOCIATION_FOLLOW_RATE_SNAP,
+            });
+            let mut scene = two_posed_actors(&skeleton);
+            scene.app.world_mut().insert_resource(Time::<()>::default());
+            fire_synthetic_stage(&mut scene.app, d, scene.caster, scene.target);
+            scene
+                .app
+                .world_mut()
+                .entity_mut(scene.caster)
+                .insert(Transform::from_translation(MOVED_WORLD).with_rotation(moved_yaw));
+            scene
+                .app
+                .world_mut()
+                .run_system_once(track_attached_origins)
+                .unwrap();
+            let (origin, rotation, _, _) = spawned_frame(&scene.app);
+            let expected = placed(MOVED_WORLD, moved_yaw, SYNTHETIC_WAIST_JOINT);
+            assert!(
+                origin.distance(expected) < FRAME_TOLERANCE,
+                "facing {follow_facing}: origin {origin:?} must snap to {expected:?}"
+            );
+            let expected_yaw = if follow_facing {
+                moved_yaw
+            } else {
+                activation_yaw
+            };
+            assert!(
+                same_rotation(rotation, expected_yaw),
+                "facing {follow_facing}: rotation {rotation:?}, expected {expected_yaw:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn follow_blend_snaps_at_full_rate_and_compounds_a_partial_rate_per_update() {
+        const HALF_RATE: f32 = 0.5;
+        assert_eq!(follow_blend(1.0, 0.0), 1.0);
+        assert_eq!(follow_blend(1.0, 0.3), 1.0);
+        assert_eq!(follow_blend(HALF_RATE, 0.0), 0.0);
+        assert!((follow_blend(HALF_RATE, 1.0) - HALF_RATE).abs() < FRAME_TOLERANCE);
+        assert!((follow_blend(HALF_RATE, 2.0) - 0.75).abs() < FRAME_TOLERANCE);
+    }
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Reference
+    // point: 51 is the ring entry nearest the camera eye; without a camera it falls back to the
+    // entry nearest the other actor.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn camera_nearest_reference_picks_the_ring_entry_toward_the_eye() {
+        use ffxi_dat::particle_gen::attach_mode as mode;
+        const ACTOR_WORLD: Vec3 = Vec3::new(0.0, 0.0, 0.0);
+        const OTHER_WORLD: Vec3 = Vec3::new(0.0, 0.0, 10.0);
+        const EYE: Vec3 = Vec3::new(10.0, 1.0, 0.0);
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let ring_toward_eye = placed(
+            ACTOR_WORLD,
+            Quat::IDENTITY,
+            Vec3::new(SYNTHETIC_RING_RADIUS, SYNTHETIC_RING_HEIGHT, 0.0),
+        );
+        let ring_toward_other = placed(
+            ACTOR_WORLD,
+            Quat::IDENTITY,
+            Vec3::new(0.0, SYNTHETIC_RING_HEIGHT, -SYNTHETIC_RING_RADIUS),
+        );
+        for (with_camera, expected) in [(true, ring_toward_eye), (false, ring_toward_other)] {
+            let mut d = synthetic_attached_def();
+            d.attach_mode = mode::SOURCE;
+            d.attach_eid = CAMERA_NEAREST_REFERENCE;
+            let mut app = particle_app();
+            let caster =
+                spawn_turned_actor(&mut app, &skeleton, &pose, ACTOR_WORLD, Quat::IDENTITY);
+            let other = spawn_turned_actor(&mut app, &skeleton, &pose, OTHER_WORLD, Quat::IDENTITY);
+            if with_camera {
+                app.world_mut()
+                    .spawn((OperatorCamera, GlobalTransform::from_translation(EYE)));
+            }
+            fire_synthetic_stage(&mut app, d, caster, other);
+            let (origin, _, _, _) = spawned_frame(&app);
+            assert!(
+                origin.distance(expected) < FRAME_TOLERANCE,
+                "camera {with_camera}: origin {origin:?}, expected {expected:?}"
+            );
+        }
+    }
+
+    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Element
+    // placement and billboard: the frame's rotation turns a fixed-orientation element and never
+    // a screen billboard, which reads the frame through its world point alone.
+    #[test]
+    fn frame_rotation_turns_fixed_elements_but_not_screen_billboards() {
+        let turn = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
+        let offsets = |orientation: Option<Quat>, frame_rot: Quat| {
+            let mut g = live(def(ROUTINE_FPS, ROUTINE_FPS, 0), 0.0);
+            g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+            g.orientation = orientation;
+            g.frame_rot = frame_rot;
+            g.template.positions = vec![Vec3::NEG_X, Vec3::X, Vec3::Y];
+            emit(&mut g, ROUTINE_FPS);
+            g.particles[0].pos = Vec3::ZERO;
+            rebuilt(&g, view(Quat::IDENTITY)).0
+        };
+        let billboard_plain = offsets(None, Quat::IDENTITY);
+        let billboard_turned = offsets(None, turn);
+        for (a, b) in billboard_plain.iter().zip(&billboard_turned) {
+            assert!(
+                a.distance(*b) < FRAME_TOLERANCE,
+                "a screen billboard ignores the frame rotation: {a:?} vs {b:?}"
+            );
+        }
+        let fixed_plain = offsets(Some(Quat::IDENTITY), Quat::IDENTITY);
+        let fixed_turned = offsets(Some(Quat::IDENTITY), turn);
+        for (a, b) in fixed_plain.iter().zip(&fixed_turned) {
+            assert!(
+                (turn * *a).distance(*b) < FRAME_TOLERANCE,
+                "a fixed-orientation element turns with the frame: {a:?} vs {b:?}"
+            );
+        }
+    }
+
+    // A mode the record leaves open keeps the single-point placement its legacy attach type
+    // gave it: here mode 18 (bit 16 plus type 2) still lands on the target's ring entry
+    // nearest the caster, unturned.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn modes_outside_the_record_keep_the_legacy_single_point_placement() {
+        const LEGACY_TWO_POINT_MODE: u8 = 18;
+        let skeleton = synthetic_skeleton();
+        let mut d = synthetic_attached_def();
+        d.attach_mode = LEGACY_TWO_POINT_MODE;
+        d.attach_type = ffxi_dat::particle_gen::AttachType::TargetActor;
+        d.attach_eid = 0;
+        d.attach_target_reference = SYNTHETIC_CHEST_REFERENCE as u8;
+        let mut scene = two_posed_actors(&skeleton);
+        fire_synthetic_stage(&mut scene.app, d, scene.caster, scene.target);
+        let (origin, rotation, _, _) = spawned_frame(&scene.app);
+        let toward_caster = (CASTER_WORLD - TARGET_WORLD).normalize();
+        let offset = origin - TARGET_WORLD;
+        assert!(
+            (offset.y + SYNTHETIC_RING_HEIGHT).abs() < FRAME_TOLERANCE,
+            "legacy placement is a ring entry: {offset:?}"
+        );
+        assert!(
+            Vec3::new(offset.x, 0.0, offset.z)
+                .normalize()
+                .dot(toward_caster)
+                > 0.5
+        );
+        assert_eq!(rotation, Quat::IDENTITY);
+    }
+
+    fn child_factory(on_expiry: bool) -> ChildFactory {
+        ChildFactory {
+            name: *b"tst1",
+            on_expiry,
+            payload: ChildPayload::Draw(Box::new(ChildDraw {
+                label: ChunkLabel {
+                    directory: *b"tdir",
+                    name: *b"tst1",
+                },
+                // fpe=30: only the primed first burst fires within the test's few ticks.
+                def: def(30.0, 30.0, 1),
+                template: SpriteTemplate {
+                    positions: vec![Vec3::ZERO; 3],
+                    uvs: vec![[0.0, 0.0]; 3],
+                    indices: vec![0, 1, 2],
+                    colors: vec![Vec4::ONE; 3],
+                    normals: Vec::new(),
+                },
+                sprite_frames: Vec::new(),
+                mat: Handle::default(),
+                draw_path: D3mDrawPath::D3m,
+                tracks: GeneratorTracks::default(),
+            })),
+            children: Vec::new(),
+        }
+    }
+
+    const ONE_FRAME_SECS: f32 = 1.0 / ROUTINE_FPS;
+
+    // One full tick (anchor, advance, reap-removal, child instantiation) through the real system.
+    fn tick_world(world: &mut World, secs: f32) {
+        use bevy::ecs::system::RunSystemOnce;
+        world
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs_f32(secs));
+        world.run_system_once(tick_particle_simulator).unwrap();
+    }
+
+    fn child_test_world(sim: ParticleSimulator) -> World {
+        let mut world = World::new();
+        // Messages<T> has no FromWorld, so the bare test world inserts it for the SfxEvent writer.
+        world.insert_resource(bevy::ecs::message::Messages::<crate::audio::SfxEvent>::default());
+        world.insert_resource(bevy::ecs::message::Messages::<
+            crate::scheduler_runtime::ParticleSpawnTrace,
+        >::default());
+        world.insert_resource(Time::<()>::default());
+        world.insert_resource(Assets::<Mesh>::default());
+        // tick reads the Dynamic Lights setting for its enhance-mode suppression (Default =
+        // Vanilla, so these tests exercise the retail texture path).
+        world.insert_resource(kuluu_render_core::graphics_settings::GraphicsSettings::default());
+        world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
+        world.insert_resource(sim);
+        world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
+        world
+    }
+
+    #[test]
+    fn mesh_cleanup_preserves_live_child_links() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        const ONE_FRAME: f32 = 1.0;
+        let mut world = child_test_world(ParticleSimulator::default());
+        let mut expired = live(def(ROUTINE_FPS, ROUTINE_FPS, 0), 0.0);
+        expired.stopped = true;
+        let mut parent = live(def(ROUTINE_FPS, ROUTINE_FPS, 0), 0.0);
+        prime(&mut parent);
+        advance_generator(&mut parent, ONE_FRAME);
+        let mut child = live(def(ROUTINE_FPS, ROUTINE_FPS, 0), 0.0);
+        prime(&mut child);
+        advance_generator(&mut child, ONE_FRAME);
+        child.parent = Some((2, parent.particles[0].id));
+        parent.particles[0].child_gens.push(1);
+        for g in [&mut expired, &mut child, &mut parent] {
+            g.entity = world
+                .spawn((
+                    Mesh3d(g.mesh.clone()),
+                    GlobalTransform::IDENTITY,
+                    Visibility::Inherited,
+                ))
+                .id();
+        }
+        let expired_entity = expired.entity;
+        let child_entity = child.entity;
+        let parent_entity = parent.entity;
+        world.resource_mut::<ParticleSimulator>().generators = vec![expired, child, parent];
+
+        world.run_system_once(sync_particle_meshes).unwrap();
+        tick_world(&mut world, ONE_FRAME / ROUTINE_FPS);
+
+        let sim = world.resource::<ParticleSimulator>();
+        let survivors = [child_entity, parent_entity];
+        assert_eq!(
+            sim.generators.iter().map(|g| g.entity).collect::<Vec<_>>(),
+            survivors,
+            "the expired generator is reaped and the survivors keep their order"
+        );
+        assert!(world.get_entity(expired_entity).is_err());
+        let child = sim
+            .generators
+            .iter()
+            .find(|g| g.entity == child_entity)
+            .expect("unrelated mesh cleanup must preserve the live child");
+        let (parent_index, particle_id) = child.parent.expect("child retains its parent");
+        let parent = &sim.generators[parent_index];
+        assert_eq!(parent.entity, parent_entity);
+        let particle = parent
+            .particles
+            .iter()
+            .find(|p| p.id == particle_id)
+            .expect("the referenced parent particle remains alive");
+        let child_entities: Vec<_> = particle
+            .child_gens
+            .iter()
+            .map(|&i| sim.generators[i].entity)
+            .collect();
+        assert_eq!(child_entities, [child_entity]);
+    }
+
+    #[test]
+    fn mesh_cleanup_removes_children_of_missing_parent() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        const ONE_FRAME: f32 = 1.0;
+        let mut world = child_test_world(ParticleSimulator::default());
+        let mut parent = live(def(ROUTINE_FPS, ROUTINE_FPS, 0), 0.0);
+        parent.entity = world
+            .spawn((
+                Mesh3d(parent.mesh.clone()),
+                GlobalTransform::IDENTITY,
+                Visibility::Inherited,
+            ))
+            .id();
+        let parent_entity = parent.entity;
+        prime(&mut parent);
+        parent.child_factories.push(child_factory(false));
+        world
+            .resource_mut::<ParticleSimulator>()
+            .generators
+            .push(parent);
+        tick_world(&mut world, ONE_FRAME / ROUTINE_FPS);
+        let children: Vec<_> = world
+            .resource::<ParticleSimulator>()
+            .generators
+            .iter()
+            .filter(|g| g.entity != parent_entity)
+            .map(|g| g.entity)
+            .collect();
+        assert!(!children.is_empty(), "production tick must spawn children");
+        world.despawn(parent_entity);
+
+        world.run_system_once(sync_particle_meshes).unwrap();
+
+        assert!(world.resource::<ParticleSimulator>().generators.is_empty());
+        assert!(children.iter().all(|&e| world.get_entity(e).is_err()));
+    }
+
+    // The production spawn path primes the accumulator to one full period; `live()` does not.
+    fn prime(g: &mut LiveGenerator) {
+        g.emit_accum = g.def.frames_per_emission;
+    }
+
+    // research/xim ParticleInitializers.kt ChildGeneratorSetup — each parent particle gets its own
+    // child generator instance, anchored at the particle's position. fpe=30 keeps emission to the
+    // primed first burst so one frame tick emits exactly ppe+1 = 2 particles.
+    #[test]
+    fn child_generator_spawns_per_parent_particle() {
+        let mut sim = ParticleSimulator::default();
+        let mut parent = live(def(60.0, 30.0, 1), f32::MAX);
+        prime(&mut parent);
+        parent.child_factories.push(child_factory(false));
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS);
+
+        let sim = world.resource::<ParticleSimulator>();
+        assert_eq!(sim.generators.len(), 3);
+        for (ci, g) in sim.generators.iter().enumerate().skip(1) {
+            let Some((pgi, pid)) = g.parent else {
+                panic!("child {ci} has no parent")
+            };
+            assert_eq!(pgi, 0);
+            let p = &sim.generators[0]
+                .particles
+                .iter()
+                .find(|p| p.id == pid)
+                .expect("parent particle exists");
+            assert_eq!(g.origin, sim.generators[0].origin + p.pos);
+        }
+    }
+
+    // research/xim Particle.kt update — children are removed with their parent particle.
+    #[test]
+    fn child_generator_dies_with_its_parent_particle() {
+        let mut sim = ParticleSimulator::default();
+        let mut parent = live(def(1.0, 30.0, 1), f32::MAX);
+        prime(&mut parent);
+        parent.child_factories.push(child_factory(false));
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS); // emit + spawn children
+        assert!(world.resource::<ParticleSimulator>().generators.len() > 1);
+        tick_world(&mut world, ONE_FRAME_SECS); // particles expire (life 1 frame) -> children die
+
+        let sim = world.resource::<ParticleSimulator>();
+        assert_eq!(
+            sim.generators.len(),
+            1,
+            "children must die with their parent particle"
+        );
+    }
+
+    // An actor-local parent integrates in the actor's FFXI frame, but every child generator is
+    // world-space: the child must anchor where the parent particle draws, with the parent's
+    // velocity carried out of the actor frame.
+    #[test]
+    fn child_of_an_actor_local_parent_anchors_at_the_drawn_world_position() {
+        const ACTOR_AT: Vec3 = Vec3::new(10.0, 0.0, -4.0);
+        const LOCAL_ORIGIN: Vec3 = Vec3::new(1.0, 2.0, 3.0);
+        let mut sim = ParticleSimulator::default();
+        let mut parent = live(def(ROUTINE_FPS, ROUTINE_FPS, 1), f32::MAX);
+        parent.actor_local = true;
+        parent.origin = LOCAL_ORIGIN;
+        parent.entity_world = GlobalTransform::from(
+            Transform::from_translation(ACTOR_AT)
+                .with_rotation(Quat::from_rotation_y(std::f32::consts::FRAC_PI_2)),
+        );
+        prime(&mut parent);
+        parent.child_factories.push(child_factory(false));
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS);
+
+        let sim = world.resource::<ParticleSimulator>();
+        let parent = &sim.generators[0];
+        assert!(
+            sim.generators.len() > 1,
+            "the parent's burst spawns children"
+        );
+        for child in &sim.generators[1..] {
+            let (_, pid) = child.parent.expect("anchored child");
+            let p = parent.particles.iter().find(|p| p.id == pid).unwrap();
+            let drawn = parent.entity_world.transform_point(parent.origin + p.pos);
+            assert_eq!(child.origin, drawn);
+            assert_ne!(child.origin, parent.origin + p.pos);
+            assert_eq!(
+                child.anchor.expect("anchor state").vel,
+                parent
+                    .entity_world
+                    .affine()
+                    .transform_vector3(p.vel + p.rel_vel)
+            );
+        }
+    }
+
+    // A sec2 0x82 rumble child whose named track no tier holds is dropped with an error; the
+    // client never substitutes an envelope no DAT authored.
+    #[test]
+    fn rumble_child_with_an_unresolved_track_is_dropped() {
+        const RUMBLE: [u8; 4] = *b"rmb1";
+        const TRACK: [u8; 4] = *b"rtk1";
+        const NEAR: f32 = 1.0;
+        const FAR: f32 = 2.0;
+        const HELD: f32 = 0.5;
+        let mut parent = def(ROUTINE_FPS, ROUTINE_FPS, 0);
+        parent.child_generator = Some(RUMBLE);
+        let mut rumble = def(ROUTINE_FPS, ROUTINE_FPS, 0);
+        rumble.rumble_track = Some(TRACK);
+        rumble.rumble_falloff = Some([NEAR, FAR, 0.0]);
+        let mut assets = ActionAssets::default();
+        assets.particle_defs.insert(RUMBLE, rumble);
+        let mut images = Assets::<Image>::default();
+        let mut mats = Assets::<FfxiParticleMaterial>::default();
+
+        let factories =
+            resolve_child_factories(&parent, &assets, None, NO_LOCAL_DIR, &mut images, &mut mats);
+        assert!(
+            factories.is_empty(),
+            "an unresolved envelope drops the child"
+        );
+        assert!(matches!(
+            authored_track(&assets, None, None, RUMBLE, NO_LOCAL_DIR),
+            Ok(None)
+        ));
+
+        assets.keyframes.insert(
+            TRACK,
+            KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                points: vec![(0.0, HELD), (1.0, HELD)],
+            },
+        );
+        let factories =
+            resolve_child_factories(&parent, &assets, None, NO_LOCAL_DIR, &mut images, &mut mats);
+        let [ChildFactory {
+            payload: ChildPayload::Rumble { envelope, .. },
+            ..
+        }] = factories.as_slice()
+        else {
+            panic!("a resolved track arms the rumble child");
+        };
+        assert_eq!(
+            envelope.points,
+            assets.keyframes.get(&TRACK).unwrap().points,
+            "the rumble track stays raw"
+        );
+    }
+
+    // dwfc.5.3: a negative s16 base life ends the element on its first update, after its sec4
+    // expiry handler runs; base 0 with bound 1 stays a zero-life singleton.
+    #[test]
+    fn negative_life_element_expires_on_its_first_update_after_sec4() {
+        let mut sim = ParticleSimulator::default();
+        // fpe=30 keeps the primed burst to one element, so no second element masks its expiry.
+        let mut parent = live(def(-5.0, 30.0, 0), f32::MAX);
+        prime(&mut parent);
+        parent.child_factories.push(child_factory(true));
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS); // emission: the element is born
+        let sim = world.resource::<ParticleSimulator>();
+        assert_eq!(sim.generators.len(), 1);
+        assert_eq!(sim.generators[0].particles.len(), 1);
+        assert_eq!(sim.generators[0].particles[0].life_frames, -5.0);
+        tick_world(&mut world, ONE_FRAME_SECS); // first update: sec4 runs, element dies
+        let sim = world.resource::<ParticleSimulator>();
+        assert!(
+            sim.generators[0].particles.is_empty(),
+            "the negative-life element is removed on its first update"
+        );
+        assert_eq!(sim.generators.len(), 2, "the sec4 expiry child spawned");
+    }
+
+    // dwfc.5.38: ElemDie case 5 copies the negative total life into the remaining life, so the
+    // caller's re-check still ends the element on its first update. Pso'Xja b164 brmn is such
+    // a relife generator (total -32268, bound 50) and the reference holds no element.
+    #[test]
+    fn negative_life_relife_element_dies_on_its_first_update() {
+        let mut sim = ParticleSimulator::default();
+        let mut d = def(-32268.0, 198.0, 0);
+        d.life_variance_frames = 50;
+        d.continuous = true;
+        d.relife_on_expiry = true;
+        let mut parent = live(d, f32::MAX);
+        prime(&mut parent);
+        parent.child_factories.push(child_factory(true));
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS); // emission: the element is born
+        let sim = world.resource::<ParticleSimulator>();
+        assert_eq!(sim.generators.len(), 1);
+        assert_eq!(sim.generators[0].particles.len(), 1);
+        assert!(sim.generators[0].particles[0].life_frames < 0.0);
+        tick_world(&mut world, ONE_FRAME_SECS); // first update: relife does not save it
+        let sim = world.resource::<ParticleSimulator>();
+        assert!(
+            sim.generators[0].particles.is_empty(),
+            "the negative-life relife element dies on its first update"
+        );
+        assert_eq!(sim.generators.len(), 2, "the sec4 expiry child spawned");
+    }
+
+    // dwfc.5.38: a continuous routine template keeps its source window instead of the stage
+    // duration (docs/routine-auto-run-generator-observations-20261129.json rule 1). Pso'Xja
+    // b164 brmn has source window 0, so it has no window end: the reference keeps its
+    // instance running while its negative-life elements die on their first update.
+    #[test]
+    fn continuous_routine_generator_with_zero_source_window_keeps_running() {
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut d = def(-32268.0, 198.0, 0);
+        d.life_variance_frames = 50;
+        d.emission_variance = 50.0;
+        d.continuous = true;
+        d.relife_on_expiry = true;
+        assert_eq!(routine_emit_window(&d, 0), 0.0);
+        let mut g = live(d, routine_emit_window(&d, 0));
+        g.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"b164",
+            routine: *b"brmn",
+        });
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        let mut seen_live = 0;
+        for _ in 0..600 {
+            advance(&mut sim.generators[0], 2.0);
+            assert!(sim.generators[0].particles.len() <= 1);
+            seen_live += sim.generators[0].particles.len();
+            assert!(
+                !emit_done(&sim.generators[0]),
+                "the generator has no window end"
+            );
+        }
+        let emitted = sim.generators[0].elements_emitted as usize;
+        assert!(emitted >= 4, "it emits on its period");
+        assert!(
+            seen_live <= emitted,
+            "each element dies on its first update"
+        );
+        assert!(continuous_active(&sim.generators[0]));
+    }
+
+    #[test]
+    fn zero_base_life_with_bound_one_stays_a_singleton() {
+        let mut d = def(0.0, 1.0, 1);
+        d.life_variance_frames = 1;
+        let mut g = live(d, 0.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 1);
+        assert!(g.particles[0].life_frames.is_infinite());
+        for _ in 0..10 {
+            advance(&mut g, 1.0);
+        }
+        assert_eq!(g.particles.len(), 1);
+    }
+
+    // research/xim ParticleExpirationHandlers.kt EmitChildHandler — one burst at the parent's
+    // death position, independent of it.
+    #[test]
+    fn expiry_child_spawns_at_the_death_position() {
+        let mut sim = ParticleSimulator::default();
+        // ppe=0: the primed burst emits exactly one particle, so one death position.
+        let mut parent = live(def(1.0, 30.0, 0), f32::MAX);
+        prime(&mut parent);
+        parent.child_factories.push(child_factory(true));
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS); // emit
+        tick_world(&mut world, ONE_FRAME_SECS); // particle expires -> expiry spawn
+
+        let sim = world.resource::<ParticleSimulator>();
+        assert_eq!(sim.generators.len(), 2);
+        let child = &sim.generators[1];
+        assert!(
+            child.parent.is_none(),
+            "an expiry child is independent of the dead particle"
+        );
+        assert_eq!(child.emit_window_frames, 0.0);
+        // The child spawns empty; its primed burst emits on the next tick. The child def has
+        // ppe=1, so the burst is ppe+1 = 2 elements. The census names the child by its def.
+        assert!(child.particles.is_empty());
+        tick_world(&mut world, ONE_FRAME_SECS);
+        let sim = world.resource::<ParticleSimulator>();
+        assert_eq!(sim.generators[1].particles.len(), 2);
+        let rows = sim.generator_census(Some(*b"tst1"));
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].id, *b"tst1");
+        assert_eq!(rows[0].directory, *b"tdir");
+        assert_eq!(rows[0].live_particles, 2);
+    }
+
+    // A distortion child (the ai90 shape: i900 binds it via sec2 0x44) arms the same screen-space
+    // pass a 0x02 stage would — no mesh, no MissingResource.
+    #[test]
+    fn distortion_child_arms_the_shared_dispatch() {
+        let mut sim = ParticleSimulator::default();
+        let mut parent = live(def(60.0, 30.0, 1), f32::MAX);
+        prime(&mut parent);
+        parent.child_factories.push(ChildFactory {
+            name: *b"ai90",
+            on_expiry: false,
+            payload: ChildPayload::Distortion {
+                haze_offset: 0.02,
+                life_frames: 60.0,
+                envelope: None,
+                half_extent: Some(Vec2::ONE),
+            },
+            children: Vec::new(),
+        });
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS); // parent emits; the child arms on instantiation
+
+        // The primed first tick emits ppe+1 = 2 parent particles; each particle arms its own
+        // field at its own position.
+        let dist = world.resource::<kuluu_render_gfx::distortion_pass::ActiveDistortion>();
+        assert_eq!(dist.fields.len(), 2);
+        for f in &dist.fields {
+            assert_eq!(f.haze_offset, 0.02);
+            assert_eq!(f.half_extent, Vec2::ONE);
+        }
+    }
+
+    // Retail's resolver branches on element type 0x22 and returns before the named-resource search, so
+    // a haze element whose linked name resolves to nothing is the ordinary case rather than a failure:
+    // g142 in the crit chain names `dist`, and no mesh or image called `dist` exists in the global DAT
+    // set at all (`.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md`).
+    #[test]
+    fn haze_def_arms_with_no_mesh_or_image_resolved() {
+        let view = ParticleGeneratorDef {
+            init_scale: [1.0, 1.0, 1.0],
+            mesh_id: *b"dist",
+            ..Default::default()
+        };
+        assert_eq!(procedural_half_extent(&view), Some(Vec2::ONE));
+
+        let degenerate = ParticleGeneratorDef {
+            init_scale: [0.0, 1.5, 1.0],
+            ..view
+        };
+        assert_eq!(
+            procedural_half_extent(&degenerate),
+            None,
+            "a zero authored scale leaves no footprint to draw"
+        );
+
+        let def = ffxi_dat::particle_gen::DistortionGeneratorDef {
+            haze_offset: 0.02,
+            max_life_frames: 45.0,
+            generator_view: view,
+            ..Default::default()
+        };
+        let mut distortion = kuluu_render_gfx::distortion_pass::ActiveDistortion::default();
+        let handle = kuluu_render_gfx::distortion_pass::EffectHandle {
+            owner: Entity::from_bits(5),
+            generator: *b"g142",
+        };
+        assert!(
+            push_distortion_field(&def, Vec3::ZERO, None, None, Some(handle), &mut distortion),
+            "an unresolvable linked name must not stop a 0x22 field from arming"
+        );
+        let armed = &distortion.fields[0];
+        // The authored g142 values land on the field as written: unit axes at scale [1,1,1], haze
+        // 0.02, a 45-frame life
+        // (`.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md`).
+        assert_eq!(armed.half_extent, Vec2::ONE);
+        assert_eq!(armed.haze_offset, 0.02);
+        assert_eq!(armed.duration_secs, def.max_life_frames / ROUTINE_FPS);
+        // The field stays answerable to the generator that armed it: a dampen for `(owner, id)` finds
+        // it by exactly that pair.
+        assert_eq!(armed.owned_by, Some(handle));
+    }
+
+    /// The carrying actor comes from the attach mode: a target-reference element rides the target and
+    /// falls back to the routine's owner where `attach_frame` would, a source one rides the caster, and
+    /// an unattached element is carried by nothing.
+    #[test]
+    fn authored_attach_mode_names_the_carrying_actor() {
+        use ffxi_dat::particle_gen::attach_mode as mode;
+        let owner = Entity::from_bits(7);
+        let target = Entity::from_bits(9);
+        let with = |attach_mode: u8| ParticleGeneratorDef {
+            attach_mode,
+            ..Default::default()
+        };
+
+        assert_eq!(
+            field_carry_actor(&with(mode::TARGET), owner, Some(target)),
+            Some(target),
+            "a target-reference element rides its target"
+        );
+        assert_eq!(
+            field_carry_actor(&with(mode::TARGET_TO_SOURCE), owner, None),
+            Some(owner),
+            "no target falls back to the routine's owner"
+        );
+        assert_eq!(
+            field_carry_actor(&with(mode::SOURCE), owner, Some(target)),
+            Some(owner),
+            "a source-reference element rides its caster"
+        );
+        assert_eq!(
+            field_carry_actor(&with(mode::UNATTACHED), owner, Some(target)),
+            None
+        );
+    }
+
+    // A sound child writes the same SfxEvent a 0x02 stage naming that generator would.
+    #[test]
+    fn sound_child_writes_the_sfx_event() {
+        let mut sim = ParticleSimulator::default();
+        let mut parent = live(def(60.0, 30.0, 1), f32::MAX);
+        prime(&mut parent);
+        parent.child_factories.push(ChildFactory {
+            name: *b"g14s",
+            on_expiry: false,
+            payload: ChildPayload::Sound {
+                se_id: 5008,
+                near: 0.0,
+                far: 30.0,
+                vertical_weight: crate::audio::UNATTACHED_VERTICAL_WEIGHT,
+            },
+            children: Vec::new(),
+        });
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS); // parent emits; the child plays on instantiation
+
+        // The primed first tick emits ppe+1 = 2 parent particles (see
+        // child_generator_spawns_per_parent_particle), so the child plays once per particle.
+        let msgs = world.resource::<bevy::ecs::message::Messages<crate::audio::SfxEvent>>();
+        assert_eq!(msgs.len(), 2);
+        for ev in msgs.iter_current_update_messages() {
+            assert_eq!(ev.se_id, 5008);
+        }
+    }
+
+    // sec2 0x45..0x49 (research/xim ParticleInitializers.kt Parent*Config) — a child particle
+    // copies its anchor's state at init.
+    #[test]
+    fn parent_copy_blocks_copy_the_anchor_state() {
+        let mut pd = def(60.0, 30.0, 1);
+        pd.init_velocity = [2.0, 0.0, 0.0];
+        pd.init_color = [0.5, 0.25, 0.125, 1.0];
+        pd.init_scale = [0.3, 0.4, 1.0];
+        pd.init_rotation = [0.1, 0.2, 0.3];
+
+        let mut cd = def(30.0, 30.0, 1);
+        // The child's own init velocity would pass through the world basis; zero it so the
+        // assertion isolates the anchor copy.
+        cd.init_velocity = [0.0; 3];
+        cd.parent_position_copy = true;
+        cd.parent_velocity = Some(1.0);
+        cd.parent_rotate = true;
+        cd.parent_color = true;
+        cd.parent_scale = true;
+
+        let mut sim = ParticleSimulator::default();
+        let mut parent = live(pd, f32::MAX);
+        prime(&mut parent);
+        let mut cf = child_factory(false);
+        if let ChildPayload::Draw(d) = &mut cf.payload {
+            d.def = cd;
+        }
+        parent.child_factories.push(cf);
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS); // parent emits; children spawn with the anchor
+        tick_world(&mut world, ONE_FRAME_SECS); // children emit through the copy blocks
+
+        let sim = world.resource::<ParticleSimulator>();
+        let p = &sim.generators[0].particles[0];
+        let c = &sim.generators[1].particles;
+        assert!(!c.is_empty(), "the child must have emitted");
+        let cp = &c[0];
+        // 0x45: the particle spawns exactly at the anchor (zero local offset).
+        assert_eq!(cp.pos, Vec3::ZERO);
+        // 0x46: the parent's total velocity is added through the multiplier.
+        assert_eq!(cp.vel, p.vel + p.rel_vel);
+        // 0x47/0x48/0x49: rotation, color and scale are copied wholesale (the anchor carries
+        // the parent's rescaled rgb).
+        assert_eq!(cp.rotation, p.rotation);
+        assert_eq!(cp.rgb, p.rgb);
+        assert_eq!(cp.scale, Vec2::new(0.3, 0.4));
+    }
+
+    // The weather transition fades a whole celestial set through its root generator. The
+    // scale reaches child generators and changes the mesh key, so the baked alpha follows.
+    #[test]
+    fn generator_alpha_scale_reaches_children_and_rebuilds_the_mesh() {
+        let root = Entity::from_raw_u32(1).unwrap();
+        let other = Entity::from_raw_u32(2).unwrap();
+        let mut parent = live(def(60.0, 1.0, 1), 60.0);
+        parent.entity = root;
+        let mut child = live(def(60.0, 1.0, 1), 60.0);
+        child.parent = Some((0, 0));
+        let mut unrelated = live(def(60.0, 1.0, 1), 60.0);
+        unrelated.entity = other;
+        let mut sim = ParticleSimulator {
+            generators: vec![parent, child, unrelated],
+            clock: CelestialClock::default(),
+            camera_pos: None,
+        };
+        advance(&mut sim.generators[0], 1.0);
+        let clock = CelestialClock::default();
+        let cam = CameraView {
+            rot: Quat::IDENTITY,
+            pos: Vec3::ZERO,
+        };
+        let g = &sim.generators[0];
+        let full = particle_draw(g, &g.particles[0], &clock).factor_alpha;
+        let before = mesh_key(g, cam, &clock);
+
+        sim.set_generator_alpha_scale(root, 0.5);
+        let scales: Vec<f32> = sim.generators.iter().map(|g| g.alpha_scale).collect();
+        assert_eq!(scales, [0.5, 0.5, 1.0]);
+
+        let g = &sim.generators[0];
+        let half = particle_draw(g, &g.particles[0], &clock).factor_alpha;
+        assert!((half - full * 0.5).abs() < 1e-6);
+        assert!(needs_rebuild(&before, &mesh_key(g, cam, &clock)));
+    }
+
+    // The reference op 0x50 multiplies the alpha by the owner weather's weight; a generator
+    // without it keeps full alpha through the fade.
+    #[test]
+    fn weather_weight_reaches_only_generators_with_the_weight_updater() {
+        let root = Entity::from_raw_u32(1).unwrap();
+        let mut weighted_def = def(60.0, 1.0, 1);
+        weighted_def.weather_weighted = true;
+        let mut parent = live(weighted_def, 60.0);
+        parent.entity = root;
+        let mut weighted_child = live(weighted_def, 60.0);
+        weighted_child.parent = Some((0, 0));
+        let mut plain_child = live(def(60.0, 1.0, 1), 60.0);
+        plain_child.parent = Some((0, 0));
+        let mut sim = ParticleSimulator {
+            generators: vec![parent, weighted_child, plain_child],
+            clock: CelestialClock::default(),
+            camera_pos: None,
+        };
+        sim.set_generator_weather_weight(root, 0.25);
+        let scales: Vec<f32> = sim.generators.iter().map(|g| g.alpha_scale).collect();
+        assert_eq!(scales, [0.25, 0.25, 1.0]);
+    }
+
+    // dwfc.5.12: the sec2 track flags word selects the sampler for every binding, and the
+    // key-0 override applies in the opening segment in both modes.
+    #[test]
+    fn eased_track_flags_select_the_sampler_and_keep_the_key_zero_override() {
+        const TRACK: [u8; 4] = *b"alpe";
+        let mut assets = ActionAssets::default();
+        assets.keyframes.insert(
+            TRACK,
+            KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                points: vec![(0.0, 0.0), (1.0, 1.0)],
+            },
+        );
+        let mut d = def(100.0, 1.0, 1);
+        d.alpha_track = Some(TRACK);
+        d.rotation_tracks = [Some(TRACK); 3];
+        d.scale_x_track = Some(TRACK);
+        d.color_r_track = Some(TRACK);
+        d.tod_color_tracks[0] = Some(TRACK);
+        d.tod_scale_tracks[0] = Some(TRACK);
+        d.tod_scale_driven[0] = true;
+        d.velocity_dampener_track = Some(TRACK);
+        d.dampening_factor_applier = true;
+        d.rotation_track_curves = [ffxi_dat::particle_gen::KeyFrameCurve::Eased; 3];
+        d.scale_track_curves = [ffxi_dat::particle_gen::KeyFrameCurve::Eased; 3];
+        d.alpha_track_curve = ffxi_dat::particle_gen::KeyFrameCurve::Eased;
+        d.color_track_curves = [ffxi_dat::particle_gen::KeyFrameCurve::Eased; 3];
+        d.tod_color_track_curves = [ffxi_dat::particle_gen::KeyFrameCurve::Eased;
+            ffxi_dat::particle_gen::TOD_COLOR_CHANNELS];
+        d.tod_scale_track_curves =
+            [ffxi_dat::particle_gen::KeyFrameCurve::Eased; ffxi_dat::particle_gen::TOD_SCALE_AXES];
+        d.velocity_dampener_curve = ffxi_dat::particle_gen::KeyFrameCurve::Eased;
+        let tracks = GeneratorTracks::resolve(&d, *b"tdir", &assets, None);
+        for curve in tracks.rotation.iter().flatten().map(|t| t.curve) {
+            assert_eq!(curve, ffxi_dat::particle_gen::KeyFrameCurve::Eased);
+        }
+        for curve in [
+            tracks.scale_x.as_ref().unwrap().curve,
+            tracks.alpha.as_ref().unwrap().curve,
+            tracks.color[0].as_ref().unwrap().curve,
+            tracks.tod_color[0].as_ref().unwrap().curve,
+            tracks.tod_scale[0].as_ref().unwrap().curve,
+            tracks.dampening_factor.as_ref().unwrap().curve,
+        ] {
+            assert_eq!(curve, ffxi_dat::particle_gen::KeyFrameCurve::Eased);
+        }
+
+        let alpha = tracks.alpha.as_ref().unwrap();
+        let seed = Some(0.4);
+        for (progress, want) in [
+            (0.0, 0.4),
+            (0.25, 0.475),
+            (0.5, 0.7),
+            (0.75, 0.925),
+            (1.0, 1.0),
+        ] {
+            assert!(
+                (alpha.sample_from(progress, seed) - want).abs() < 1e-6,
+                "eased p {progress}: want {want}"
+            );
+        }
+        let mut linear_def = d;
+        linear_def.alpha_track_curve = ffxi_dat::particle_gen::KeyFrameCurve::Linear;
+        let linear = GeneratorTracks::resolve(&linear_def, *b"tdir", &assets, None);
+        let alpha = linear.alpha.as_ref().unwrap();
+        for (progress, want) in [(0.25, 0.55), (0.5, 0.7), (0.75, 0.85)] {
+            assert!(
+                (alpha.sample_from(progress, seed) - want).abs() < 1e-6,
+                "linear p {progress}: want {want}"
+            );
+        }
+    }
+
+    // FFXiMain.dll (reference-november): sec2 0x2D stores the element's spawn alpha / 255 as
+    // the slot base, and the sampler substitutes it for key 0 while sec3 0x1B writes
+    // sample * 255 to the alpha byte. ROM/0/0 eisy `ke19` is (0, 0) -> (1, 0), so the ei31
+    // cylinder rings fade linearly from their authored 0x80 to nothing over their life.
+    #[test]
+    fn real_dat_cylinder_rings_fade_from_their_spawn_alpha() {
+        let Some(assets) = retail_global_effect_assets() else {
+            return;
+        };
+        for name in [*b"ge12", *b"ge13", *b"ge14", *b"ge15", *b"ge16", *b"ge17"] {
+            let def = *assets
+                .particle_def(*b"eisy", &name)
+                .expect("eisy ring generator");
+            assert_eq!(def.alpha_track, Some(*b"ke19"));
+            let g = live_scheduled(def, def.max_life_frames, &assets);
+            let track = g.tracks.alpha.as_ref().expect("ke19 resolves");
+            let seed = Some(def.init_color[3]);
+            assert!((track.sample_from(0.0, seed) - 128.0 / 255.0).abs() < 1e-6);
+            assert!((track.sample_from(0.5, seed) - 64.0 / 255.0).abs() < 1e-6);
+            assert_eq!(track.sample_from(1.0, seed), 0.0);
+        }
+    }
+
+    // sec3 0x1C/0x1D replace the element's texture offset with the armed track sample taken
+    // modulo 2.0, after any 0x27/0x28 scroll, so the scroll cannot accumulate on that channel.
+    #[test]
+    fn uv_offset_track_replaces_the_offset_modulo_two() {
+        let mut d = def(100.0, 1.0, 1);
+        d.uv_scroll = [0.5, 0.5];
+        let mut g = live(d, 0.0);
+        g.tracks.uv[1] = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 0.0), (1.0, 3.0)],
+        });
+        emit(&mut g, 100.0);
+        g.stopped = true;
+        advance_generator(&mut g, 90.0);
+        let uv = g.particles[0].uv;
+        assert!((uv.y - 0.7).abs() < 1e-4, "2.7 wraps to 0.7, got {}", uv.y);
+        assert_eq!(uv.x, 45.0, "the unarmed U channel keeps its scroll");
+    }
+
+    // Effect DAT 2922 `tele/ho00`, the Survival Guide departure motes: sec2 0x2F binds `hov0`
+    // ((0, 0), (0, 0.4), (1, -0.2)) and sec3 0x1D arms it, so the texture V offset runs from
+    // 0.4 to -0.2 over each element's life (docs/particle-uv-offset-track-20261214.json).
+    #[test]
+    fn real_dat_departure_motes_scroll_their_texture_down_the_life() {
+        let Some(assets) = retail_assets(2922) else {
+            return;
+        };
+        let def = *assets
+            .particle_def(*b"tele", b"ho00")
+            .expect("tele/ho00 generator");
+        assert_eq!(def.uv_tracks, [None, Some(*b"hov0")]);
+        let mut g = live_scheduled(def, def.max_life_frames, &assets);
+        emit(&mut g, 100.0);
+        g.stopped = true;
+        advance_generator(&mut g, 1.0);
+        assert!((g.particles[0].uv.y - 0.394).abs() < 1e-4);
+        advance_generator(&mut g, 49.0);
+        assert!((g.particles[0].uv.y - 0.1).abs() < 1e-4);
+        assert_eq!(g.particles[0].uv.x, 0.0);
+    }
+
+    // Beaucedine Glacier (zone 111) weat/bliz `~1s2`, the camera-attached Blizzards veil
+    // sheet, run through the weather emission, spread and drift rules from its shipped
+    // generator. docs/particle-weather-sheet-population-observations-20261129.json records the
+    // reference at this camera: about 24.5 elements alive, about 10 drawn per frame (logged
+    // 10.2), drawn camera depth mean 19.0 and median 14.7, and 0.19 of the drawn elements
+    // nearer than 5 units. The view faces game +X and pitches 20 degrees down, with the
+    // reference projection scales 1.0814 and 1.8229. A sheet stronger or weaker than the
+    // reference therefore cannot come from the element population while this holds.
+    #[test]
+    fn real_dat_blizzards_veil_population_matches_the_reference_draw_list() {
+        const PROJECTION_X: f32 = 1.0814;
+        const PROJECTION_Y: f32 = 1.8229;
+        const PITCH_DEG: f32 = 20.0;
+        // The reference steps elements by 2 frames per presented frame at 30 FPS.
+        const FRAME_STEP: f32 = 2.0;
+        const WARM_UP_FRAMES: usize = 600;
+        const SAMPLED_FRAMES: usize = 5400;
+        // The MMB quad spans -2..2 on both axes before the element scale.
+        const QUAD_HALF_EXTENT: f32 = 2.0;
+        const NEAR_DEPTH: f32 = 5.0;
+
+        let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(111), None).unwrap();
+        let Some(bytes) = kuluu_render_core::test_support::zone_dat(file) else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let weat = ffxi_dat::weather::find_weat_type(&tree, *b"bliz").expect("weat/bliz");
+        let def = weat
+            .children
+            .iter()
+            .find(|c| c.chunk.name == *b"~1s2")
+            .and_then(|c| ParticleGeneratorDef::parse(c.chunk.data).ok().flatten())
+            .expect("~1s2 generator");
+        let (_schedulers, assets, _cameras) = crate::scheduler_runtime::parse_action_tree(weat);
+
+        let mut g = live_scheduled(def, f32::MAX, &assets);
+        g.camera_relative = true;
+        g.weather_container = true;
+        g.auto_run = true;
+        g.draw_path = D3mDrawPath::Mmb;
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        let cam_pos = Vec3::ZERO;
+        let cam_rot = Quat::from_rotation_y(-std::f32::consts::FRAC_PI_2)
+            * Quat::from_rotation_x(-PITCH_DEG.to_radians());
+        let clock = CelestialClock::default();
+
+        let (mut alive, mut drawn, mut depths) = (0usize, 0usize, Vec::new());
+        for frame in 0..WARM_UP_FRAMES + SAMPLED_FRAMES {
+            sim.set_camera_relative_origins(cam_pos, cam_rot);
+            advance_generator(&mut sim.generators[0], FRAME_STEP);
+            if frame < WARM_UP_FRAMES {
+                continue;
+            }
+            let g = &sim.generators[0];
+            alive += g.particles.len();
+            for p in &g.particles {
+                let draw = particle_draw(g, p, &clock);
+                let view = cam_rot.inverse() * (draw.world - cam_pos);
+                let depth = -view.z;
+                let half = draw.scale * QUAD_HALF_EXTENT;
+                let outside = depth <= 0.0
+                    || (view.x - half.x) * PROJECTION_X > depth
+                    || (view.x + half.x) * PROJECTION_X < -depth
+                    || (view.y - half.y) * PROJECTION_Y > depth
+                    || (view.y + half.y) * PROJECTION_Y < -depth;
+                if !outside {
+                    drawn += 1;
+                    depths.push(depth);
+                }
+            }
+        }
+        let per_frame = |n: usize| n as f32 / SAMPLED_FRAMES as f32;
+        depths.sort_by(f32::total_cmp);
+        let depth_mean = depths.iter().sum::<f32>() / depths.len() as f32;
+        let depth_median = depths[depths.len() / 2];
+        let near = depths.iter().filter(|d| **d < NEAR_DEPTH).count() as f32 / depths.len() as f32;
+        let summary = format!(
+            "alive {:.1} drawn {:.1} depth mean {depth_mean:.1} median {depth_median:.1} near {near:.2}",
+            per_frame(alive),
+            per_frame(drawn)
+        );
+        assert!((22.0..=28.0).contains(&per_frame(alive)), "{summary}");
+        assert!((8.5..=11.5).contains(&per_frame(drawn)), "{summary}");
+        assert!((16.0..=22.0).contains(&depth_mean), "{summary}");
+        assert!((12.5..=17.5).contains(&depth_median), "{summary}");
+        assert!((0.13..=0.25).contains(&near), "{summary}");
+    }
+
+    // DAT 211 ships a keyframe named `snow` in both weat/snow and weat/bliz. The Blizzards veil
+    // (`~1s2`) and flakes (`~1s1`) must fade by weat/bliz's own track, (0.225, 0.1), (0.5445,
+    // 0.22), (1, 0). weat/snow's track peaks at 0.36 and has about twice the life-averaged
+    // alpha.
+    #[test]
+    fn real_dat_blizzards_elements_fade_by_their_own_container_track() {
+        let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(111), None).unwrap();
+        let Some(bytes) = kuluu_render_core::test_support::zone_dat(file) else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let alpha_at = |tag: [u8; 4], name: [u8; 4], t: f32| {
+            let weat = ffxi_dat::weather::find_weat_type(&tree, tag).expect("weat container");
+            let def = weat
+                .children
+                .iter()
+                .find(|c| c.chunk.name == name)
+                .and_then(|c| ParticleGeneratorDef::parse(c.chunk.data).ok().flatten())
+                .expect("generator");
+            let (_schedulers, assets, _cameras) = crate::scheduler_runtime::parse_action_tree(weat);
+            let g = live_scheduled(def, f32::MAX, &assets);
+            let track = g.tracks.alpha.as_ref().expect("alpha track resolves");
+            track.sample_from(t, Some(def.init_color[3]))
+        };
+        for name in [*b"~1s2", *b"~1s1"] {
+            assert!((alpha_at(*b"bliz", name, 0.225) - 0.1).abs() < 1e-4);
+            assert!((alpha_at(*b"bliz", name, 0.5445) - 0.22).abs() < 1e-4);
+        }
+        assert!((alpha_at(*b"snow", *b"~1sn", 0.225) - 0.36).abs() < 1e-4);
+    }
+}

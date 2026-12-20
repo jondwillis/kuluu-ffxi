@@ -73,7 +73,7 @@ Button map:
 | L5 | Keyboard Space | Open chat (Standard keyboard preset) |
 | R5 | Keyboard Enter | Confirm / enter a chat line |
 
-Gamepad names above follow `PadBindings::retail` in `kuluu-render/src/keybinds/pad.rs`.
+Gamepad names above follow `PadBindings::retail` in `kuluu-render-ui/src/keybinds/pad.rs`.
 The grips send keyboard keys, because a gamepad has no extra buttons for them. Keys follow the Standard keyboard preset.
 The layout has not been run on a Deck. The Game Mode check waits on [kva4.9](#known-gaps).
 

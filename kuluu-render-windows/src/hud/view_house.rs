@@ -1,0 +1,1777 @@
+//! Storage presentation consumes explicit native policy and never submits game commands.
+
+use crate::hud::style::pt;
+use bevy::ecs::schedule::InternedScheduleLabel;
+use bevy::picking::{events::PointerPress, hover::Hovered, Pickable};
+use bevy::prelude::*;
+use bevy::text::LineHeight;
+use kuluu_snapshot::{InventoryItem, SceneSnapshot};
+
+use super::catalogue_layout::{CatalogueChatAnchor, CatalogueLayoutPlugin};
+use super::chrome::menu_frame;
+use super::detail_badges::DetailBadges;
+use super::item_dat_root::{ItemDatRoot, ItemIconCache};
+use super::item_ui::{self, text_font, theme};
+use super::layout::{HudPlace, HudRegion};
+use super::menu::{DynamicMenu, MenuRowActivated};
+use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
+use super::menu_navigation::{
+    MenuNavigationSet, MenuPageId, MenuProjection, MenuProviderHovered, MenuRoute,
+    MenuRowSelection, MenuSurface,
+};
+use super::stack_count::{self, StackCount, StackCountPart};
+use super::{item_meta, list_view, style};
+use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+
+const LIST_WIDTH: f32 = 182.0;
+const DETAIL_WIDTH: f32 = 366.0;
+/// The count control's box, which the detail card yields room to.
+const QUANTITY_WIDTH: f32 = 112.0;
+const CONTAINER_ROWS: usize = 15;
+const DETAIL_LINES: usize = 12;
+/// The Options box's header lines.
+const OPTION_HEADER: [&str; 2] = ["Options", "+ : Sort"];
+/// The Options box's buttons, in [`StorageOptionsFocus::Options`] row order.
+pub const OPTION_BUTTONS: [&str; 3] = ["Auto", "Manual", "Switch"];
+/// The Options row that opens the Switch list.
+pub const SWITCH_OPTION: usize = 2;
+/// The Switch list's rows: Inventory, then the fifteen storage rows.
+const SWITCH_ROWS: usize = CONTAINER_ROWS + 1;
+
+#[derive(Resource, Default)]
+pub struct ViewHousePresentationAvailable;
+
+/// Native owns revisions, policy, item order, focus, and viewport offsets.
+#[derive(Resource, Default, Debug, Clone, PartialEq, Eq)]
+pub struct ViewHouseScreen {
+    pub revision: u64,
+    pub active: Option<StorageView>,
+    pub selector: StorageSelector,
+}
+
+/// Which list presents the container rows. The Commands menu's View House
+/// list stands at the upper right. The Moogle's Storage list stands on the
+/// chat log in the Mog Menu's column (docs/moogle-storage-observations.md).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum StorageSelector {
+    #[default]
+    ViewHouse,
+    Moogle,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StorageComposition {
+    ReadOnly,
+    Bank,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StoragePane {
+    Storage,
+    Inventory,
+}
+
+/// How the storage window was reached. A typed container command opens the
+/// window alone: no container list beside it, and cancel returns to the world
+/// (docs/storage-command-observations.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum StorageOrigin {
+    #[default]
+    Selector,
+    Command,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StorageView {
+    pub container: u8,
+    pub caption: String,
+    pub origin: StorageOrigin,
+    pub composition: StorageComposition,
+    pub focused: StoragePane,
+    pub storage: Vec<InventoryItem>,
+    pub storage_capacity: u16,
+    pub inventory: Vec<InventoryItem>,
+    pub inventory_capacity: u16,
+    pub storage_cursor: usize,
+    pub inventory_cursor: usize,
+    pub storage_start: usize,
+    pub inventory_start: usize,
+    /// Set while the Options box or its Switch list holds the input instead
+    /// of the window's panes.
+    pub options: Option<StorageOptionsFocus>,
+    /// The Switch list's rows, which native policy enables.
+    pub switch_rows: Vec<StorageSwitchRow>,
+    /// Some while the count control (No. of Items) has the input for the
+    /// stack under the focused pane's cursor (kuluu-next-f6s0.24.1.4).
+    pub quantity: Option<StackCount>,
+}
+
+/// Which list beside a storage window holds the input
+/// (docs/moogle-storage-observations.md). Numpad+ focuses the Options box.
+/// Its Switch row opens the Switch list in the box's place.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StorageOptionsFocus {
+    /// The Options box, on a row of [`OPTION_BUTTONS`].
+    Options(usize),
+    /// The Switch list, on a row of [`StorageView::switch_rows`].
+    Switch(usize),
+}
+
+/// One row of the Switch list. Container 0 is the Inventory row.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StorageSwitchRow {
+    pub container: u8,
+    pub label: String,
+    pub enabled: bool,
+}
+
+impl StorageView {
+    /// Whether an inventory item can move into this container. The reference
+    /// greys every inventory name for a container of capacity 0 and for the
+    /// Recycling Bin (docs/storage-command-observations.json). A full
+    /// container of nonzero capacity was not observed.
+    fn accepts_items(&self) -> bool {
+        self.storage_capacity != 0 && self.container != ffxi_proto::map::container::LOC_RECYCLEBIN
+    }
+
+    /// Whether an inventory item with this DAT equipment slot mask can move
+    /// into the container. A Mog Wardrobe takes only equipment: the reference
+    /// dimmed every item without an equipment slot, Linkpearl and Pickaxe
+    /// included, and kept ammunition and fishing rods bright. Unknown item
+    /// data does not dim the row.
+    fn accepts(&self, slot_mask: Option<u16>) -> bool {
+        self.accepts_items()
+            && (!is_wardrobe(self.container) || slot_mask.is_none_or(|mask| mask != 0))
+    }
+
+    pub fn rows(&self, pane: StoragePane) -> (&[InventoryItem], usize, usize) {
+        match pane {
+            StoragePane::Storage => (&self.storage, self.storage_cursor, self.storage_start),
+            StoragePane::Inventory => {
+                (&self.inventory, self.inventory_cursor, self.inventory_start)
+            }
+        }
+    }
+}
+
+fn is_wardrobe(container: u8) -> bool {
+    use ffxi_proto::map::container::{LOC_WARDROBE, LOC_WARDROBE2, LOC_WARDROBE8};
+    container == LOC_WARDROBE || (LOC_WARDROBE2..=LOC_WARDROBE8).contains(&container)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ViewHouseItemIdentity {
+    pub container: u8,
+    pub index: u8,
+    pub item_no: u16,
+}
+
+impl From<&InventoryItem> for ViewHouseItemIdentity {
+    fn from(item: &InventoryItem) -> Self {
+        Self {
+            container: item.container,
+            index: item.index,
+            item_no: item.item_no,
+        }
+    }
+}
+
+/// Consumers must revalidate revision, active pane, and instance before changing selection.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ViewHouseRowSelection {
+    pub revision: u64,
+    pub pane: StoragePane,
+    pub row: usize,
+    pub item: Option<ViewHouseItemIdentity>,
+}
+
+#[derive(Message, Debug, Clone, Copy)]
+pub struct ViewHouseRowHovered(pub ViewHouseRowSelection);
+
+#[derive(Message, Debug, Clone, Copy)]
+pub struct ViewHouseRowPressed(pub ViewHouseRowSelection);
+
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ViewHousePresentationSet;
+
+pub struct ViewHousePresentationPlugin {
+    spawn_schedule: InternedScheduleLabel,
+}
+
+impl ViewHousePresentationPlugin {
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for ViewHousePresentationPlugin {
+    fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
+        if !app.is_plugin_added::<CatalogueLayoutPlugin>() {
+            app.add_plugins(CatalogueLayoutPlugin);
+        }
+        app.insert_resource(ViewHousePresentationAvailable)
+            .init_resource::<ViewHouseScreen>()
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .add_message::<ViewHouseRowHovered>()
+            .add_message::<ViewHouseRowPressed>()
+            .add_message::<PointerPress>()
+            .add_message::<MenuProviderHovered>()
+            .add_message::<MenuRowActivated>()
+            .configure_sets(
+                Update,
+                ViewHousePresentationSet.after(MenuNavigationSet::Presentation),
+            )
+            .add_systems(self.spawn_schedule, spawn_surface)
+            .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
+            .add_systems(
+                Update,
+                (
+                    update_surface.before(MenuListSet),
+                    update_rows,
+                    update_scrollbars,
+                    update_detail,
+                    update_quantity,
+                )
+                    .in_set(ViewHousePresentationSet),
+            );
+    }
+}
+
+#[derive(Component)]
+enum Surface {
+    Storage,
+    Inventory,
+    Containers,
+    MoogleContainers,
+    Options,
+    Switch,
+    Detail,
+    Quantity,
+}
+
+/// One part of the count control's box under the panes.
+#[derive(Component)]
+struct StorageCount(StackCountPart);
+
+/// The title and help bar text while the count control has the input.
+pub const QUANTITY_TITLE: &str = "No. of Items";
+pub const QUANTITY_HELP: &str = "Set the number of items.";
+
+#[derive(Component)]
+struct ContainerRow {
+    slot: usize,
+    selection: Option<MenuRowSelection>,
+}
+
+#[derive(Component)]
+struct StorageRow {
+    pane: StoragePane,
+    slot: usize,
+    selection: Option<ViewHouseRowSelection>,
+}
+
+#[derive(Component)]
+struct RowLabel {
+    pane: StoragePane,
+    slot: usize,
+}
+
+#[derive(Component)]
+struct RowIcon {
+    pane: StoragePane,
+    slot: usize,
+}
+
+#[derive(Component)]
+struct RowBar {
+    pane: StoragePane,
+    slot: usize,
+}
+
+#[derive(Component)]
+struct RowCount {
+    pane: StoragePane,
+    slot: usize,
+}
+
+/// A pane's scrollbar track and thumb (`list_view::spawn_scrollbar`).
+#[derive(Component)]
+struct PaneScrollTrack(StoragePane);
+
+#[derive(Component)]
+struct PaneScrollThumb(StoragePane);
+
+#[derive(Component)]
+struct DetailText(usize);
+
+#[derive(Component)]
+struct DetailIcon;
+
+#[derive(Component)]
+struct ViewHouseBadges;
+
+fn frame_at(left: Option<f32>, right: Option<f32>, top: f32, width: f32) -> Node {
+    let mut node = menu_frame().0;
+    node.position_type = PositionType::Absolute;
+    node.left = left.map_or(Val::Auto, Val::Px);
+    node.right = right.map_or(Val::Auto, Val::Px);
+    node.top = pt(top);
+    node.width = pt(width);
+    node.display = Display::None;
+    node
+}
+
+/// The container list and the Options box share the upper right corner.
+fn place_right(node: &mut Node) {
+    node.position_type = PositionType::Absolute;
+    node.right = pt(16.0);
+    node.top = pt(48.0);
+    node.width = style::space::PANEL_WIDTH.val();
+}
+
+fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    let placeholder = item_ui::transparent_placeholder(&mut images);
+    for (surface, pane, left) in [
+        (Surface::Storage, StoragePane::Storage, 16.0),
+        (Surface::Inventory, StoragePane::Inventory, 200.0),
+    ] {
+        let (_, bg, border) = menu_frame();
+        let mut node = frame_at(Some(left), None, 48.0, LIST_WIDTH);
+        node.padding = UiRect {
+            left: pt(2.0),
+            right: pt(2.0),
+            top: pt(3.0),
+            bottom: pt(5.0),
+        };
+        node.row_gap = pt(0.0);
+        commands
+            .spawn((
+                kuluu_render_core::components::InGameEntity,
+                surface,
+                node,
+                bg,
+                border,
+                ZIndex(item_ui::WINDOW_Z),
+            ))
+            .with_children(|list| {
+                for slot in 0..list_view::LIST_ROWS {
+                    list_view::spawn_compact_item_row(
+                        list,
+                        placeholder.clone(),
+                        StorageRow {
+                            pane,
+                            slot,
+                            selection: None,
+                        },
+                        RowBar { pane, slot },
+                        RowIcon { pane, slot },
+                        RowCount { pane, slot },
+                        RowLabel { pane, slot },
+                    );
+                }
+                list.spawn(list_view::scrollbar_dock())
+                    .with_children(|dock| {
+                        list_view::spawn_scrollbar(
+                            dock,
+                            PaneScrollTrack(pane),
+                            PaneScrollThumb(pane),
+                        );
+                    });
+            });
+    }
+    let (list, mut containers, bg, border) = menu_list::frame();
+    place_right(&mut containers);
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            Surface::Containers,
+            list,
+            containers,
+            bg,
+            border,
+            ZIndex(item_ui::WINDOW_Z),
+        ))
+        .with_children(|list| {
+            menu_list::spawn_slots(list, CONTAINER_ROWS, |row, slot| {
+                row.insert(ContainerRow {
+                    slot,
+                    selection: None,
+                });
+            });
+        });
+    // The Moogle's list follows the chat log's top edge, as the Mog Menu does.
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            Surface::MoogleContainers,
+            HudPlace::at(HudRegion::AboveChat),
+            menu_list::frame(),
+            ZIndex(item_ui::WINDOW_Z),
+        ))
+        .with_children(|list| {
+            menu_list::spawn_slots(list, CONTAINER_ROWS, |row, slot| {
+                row.insert(ContainerRow {
+                    slot,
+                    selection: None,
+                });
+            });
+        });
+    // The Options box is a menu list under its header lines, so its buttons
+    // take the shared pill and focus treatment.
+    let (list, mut options, bg, border) = menu_list::frame();
+    place_right(&mut options);
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            Surface::Options,
+            list,
+            options,
+            bg,
+            border,
+            ZIndex(item_ui::WINDOW_Z),
+            Pickable::IGNORE,
+        ))
+        .with_children(|list| {
+            for line in OPTION_HEADER {
+                style::spawn_outlined(
+                    list,
+                    Node {
+                        margin: UiRect::left(menu_list::FRAME_PADDING.times(2.0).val()),
+                        ..default()
+                    },
+                    (),
+                    line,
+                    style::text_size::TITLE,
+                    theme::MUTED,
+                );
+            }
+            menu_list::spawn_slots(list, OPTION_BUTTONS.len(), |_, _| {});
+        });
+    // The Switch list takes the Options box's place in the same corner.
+    let (list, mut switch, bg, border) = menu_list::frame();
+    place_right(&mut switch);
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            Surface::Switch,
+            list,
+            switch,
+            bg,
+            border,
+            ZIndex(item_ui::WINDOW_Z),
+            Pickable::IGNORE,
+        ))
+        .with_children(|list| {
+            menu_list::spawn_slots(list, SWITCH_ROWS, |_, _| {});
+        });
+    let (mut quantity, bg, border) = menu_frame();
+    quantity.position_type = PositionType::Absolute;
+    quantity.left = pt(16.0);
+    quantity.width = pt(QUANTITY_WIDTH);
+    quantity.min_height = pt(56.0);
+    quantity.top = pt(240.0);
+    quantity.display = Display::None;
+    quantity.align_items = AlignItems::Center;
+    quantity.justify_content = JustifyContent::Center;
+    quantity.padding = UiRect::axes(pt(14.0), pt(8.0));
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            Surface::Quantity,
+            quantity,
+            bg,
+            border,
+            ZIndex(item_ui::WINDOW_Z),
+            Pickable::IGNORE,
+        ))
+        .with_children(|boxed| stack_count::spawn(boxed, StorageCount));
+    let (_, bg, border) = menu_frame();
+    let mut detail = frame_at(Some(16.0), None, 240.0, DETAIL_WIDTH);
+    detail.min_height = pt(56.0);
+    detail.padding = UiRect::axes(pt(7.0), pt(3.0));
+    detail.flex_direction = FlexDirection::Row;
+    detail.column_gap = pt(11.0);
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            Surface::Detail,
+            // Shown with every storage window, which the reference draws
+            // without the compass and clock.
+            super::item_screen::CoversCompassClock,
+            detail,
+            bg,
+            border,
+            ZIndex(item_ui::WINDOW_Z),
+            Pickable::IGNORE,
+        ))
+        .with_children(|card| {
+            card.spawn((ViewHouseBadges, DetailBadges::node()));
+            let (plate, mut node, fill, border) = list_view::slot_plate();
+            node.width = pt(32.0);
+            node.height = pt(32.0);
+            node.margin = UiRect::top(pt(8.0));
+            card.spawn((plate, node, fill, border))
+                .with_children(|plate| {
+                    plate.spawn((
+                        DetailIcon,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: pt(-1.0),
+                            top: pt(-2.0),
+                            width: pt(32.0),
+                            height: pt(32.0),
+                            ..default()
+                        },
+                        ImageNode::new(placeholder),
+                    ));
+                });
+            card.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                flex_grow: 1.0,
+                flex_basis: pt(0.0),
+                min_width: pt(0.0),
+                ..default()
+            })
+            .with_children(|text| {
+                for line in 0..DETAIL_LINES {
+                    text.spawn((
+                        DetailText(line),
+                        Text::new(""),
+                        text_font(13.0),
+                        LineHeight::Px(16.0),
+                        TextLayout::default(),
+                        TextColor(theme::TEXT),
+                        Node {
+                            width: Val::Percent(100.0),
+                            min_width: pt(0.0),
+                            display: Display::None,
+                            ..default()
+                        },
+                    ));
+                }
+            });
+        });
+}
+
+fn owned_projection<'a>(
+    mode: Option<&InputMode>,
+    dynamic: Option<&'a DynamicMenu>,
+) -> Option<(&'a MenuProjection, usize)> {
+    let InputMode::Menu(stack) = mode? else {
+        return None;
+    };
+    let level = stack.current()?;
+    if level.kind
+        != (MenuKind::Provided {
+            route: MenuRoute::ViewHouse,
+            page: MenuPageId::ROOT,
+        })
+    {
+        return None;
+    }
+    let projection = dynamic?.provider_projection(level.kind)?;
+    (projection.presentation.surface == MenuSurface::FeatureOwned)
+        .then_some((projection, level.cursor))
+}
+
+/// Where the read-only window's detail strip rests: on the chat log while
+/// the log shows, else at the screen's lower margin. The reference draws it
+/// in both places (docs/storage-command-observations.json).
+fn read_only_detail_bottom(anchor: &CatalogueChatAnchor) -> f32 {
+    anchor
+        .geometry
+        .and_then(|chat| Some(chat.viewport.y - chat.exposed_top? + 2.0))
+        .unwrap_or(16.0)
+}
+
+/// The Options box or the Switch list beside a bank window. The reference
+/// draws both as pill buttons and marks no Options row until Numpad+ focuses
+/// the box.
+fn options_list(surface: &Surface, view: &StorageView) -> MenuList {
+    if matches!(surface, Surface::Switch) {
+        let cursor = match view.options {
+            Some(StorageOptionsFocus::Switch(row)) => Some(row),
+            _ => None,
+        };
+        return MenuList {
+            question: None,
+            rows: view
+                .switch_rows
+                .iter()
+                .take(SWITCH_ROWS)
+                .map(|row| MenuListRow {
+                    enabled: row.enabled,
+                    ..MenuListRow::pill(row.label.as_str())
+                })
+                .collect(),
+            cursor,
+            focused: cursor.is_some(),
+        };
+    }
+    let cursor = match view.options {
+        Some(StorageOptionsFocus::Options(row)) => Some(row),
+        _ => None,
+    };
+    MenuList {
+        question: None,
+        rows: OPTION_BUTTONS.into_iter().map(MenuListRow::pill).collect(),
+        cursor,
+        focused: cursor.is_some(),
+    }
+}
+
+fn update_surface(
+    screen: Res<ViewHouseScreen>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    chat: Res<CatalogueChatAnchor>,
+    mut surfaces: Query<(&Surface, &mut Node, Option<&mut MenuList>), Without<ContainerRow>>,
+    mut rows: Query<&mut ContainerRow>,
+) {
+    let level = owned_projection(mode.as_deref(), dynamic.as_deref());
+    let projection = level.map(|(projection, _)| projection);
+    let view = projection.and(screen.active.as_ref());
+    for (surface, mut node, mut list) in &mut surfaces {
+        let switch = view.and_then(|v| match v.options {
+            Some(StorageOptionsFocus::Switch(row)) => Some(row),
+            _ => None,
+        });
+        let show = match surface {
+            Surface::Storage | Surface::Detail => view.is_some(),
+            Surface::Quantity => view.is_some_and(|v| v.quantity.is_some()),
+            Surface::Inventory => view.is_some_and(|v| v.composition == StorageComposition::Bank),
+            Surface::Options => {
+                view.is_some_and(|v| v.composition == StorageComposition::Bank) && switch.is_none()
+            }
+            Surface::Switch => switch.is_some(),
+            Surface::Containers => {
+                projection.is_some()
+                    && screen.selector == StorageSelector::ViewHouse
+                    && view.is_none_or(|v| {
+                        v.composition == StorageComposition::ReadOnly
+                            && v.origin == StorageOrigin::Selector
+                    })
+            }
+            // The reference hid the Moogle's list behind every window it
+            // opened, the read-only Mog Locker included.
+            Surface::MoogleContainers => {
+                projection.is_some() && screen.selector == StorageSelector::Moogle && view.is_none()
+            }
+        };
+        if let (Some(list), Some(view)) = (
+            list.as_mut()
+                .filter(|_| matches!(surface, Surface::Options | Surface::Switch)),
+            view,
+        ) {
+            let want = show.then(|| options_list(surface, view));
+            menu_list::present(&mut node, list, want);
+            continue;
+        }
+        if let Some(mut list) = list {
+            let want = level.filter(|_| show).map(|(projection, cursor)| MenuList {
+                question: None,
+                rows: projection
+                    .rows
+                    .iter()
+                    .take(CONTAINER_ROWS)
+                    .map(|entry| MenuListRow {
+                        enabled: entry.enabled,
+                        // The reference draws both container selectors as pill
+                        // buttons (storage-f2c3 selector.png).
+                        pill: true,
+                        ..MenuListRow::new(entry.label.as_str())
+                    })
+                    .collect(),
+                cursor: Some(cursor),
+                // The list yields input to the storage window it opened.
+                focused: view.is_none(),
+            });
+            menu_list::present(&mut node, &mut list, want);
+            continue;
+        }
+        let mut want = node.clone();
+        want.display = if show { Display::Flex } else { Display::None };
+        if matches!(surface, Surface::Detail) {
+            let bank = view.is_some_and(|v| v.composition == StorageComposition::Bank);
+            want.top = if bank { pt(240.0) } else { Val::Auto };
+            want.left = if view.is_some_and(|v| v.quantity.is_some()) {
+                pt(16.0 + QUANTITY_WIDTH + 5.0)
+            } else {
+                pt(16.0)
+            };
+            want.bottom = if bank {
+                Val::Auto
+            } else {
+                pt(read_only_detail_bottom(&chat))
+            };
+        }
+        node.set_if_neq(want);
+    }
+    for mut row in &mut rows {
+        let selection = projection
+            .filter(|_| view.is_none())
+            .and_then(|projection| {
+                let entry = projection.rows.get(row.slot)?;
+                Some(MenuRowSelection {
+                    projection: projection.key,
+                    row: entry.id,
+                })
+            });
+        if row.selection != selection {
+            row.selection = selection;
+        }
+    }
+}
+
+fn live_item<'a>(item: &InventoryItem, snapshot: &'a SceneSnapshot) -> Option<&'a InventoryItem> {
+    item_meta::find_slot(snapshot, item.container, item.index)
+        .filter(|live| live.item_no == item.item_no)
+}
+
+fn selected_row(
+    screen: &ViewHouseScreen,
+    pane: StoragePane,
+    slot: usize,
+    snapshot: &SceneSnapshot,
+) -> Option<ViewHouseRowSelection> {
+    let view = screen.active.as_ref()?;
+    if pane != view.focused
+        || view.options.is_some()
+        || (pane == StoragePane::Inventory && view.composition != StorageComposition::Bank)
+    {
+        return None;
+    }
+    let (rows, _, start) = view.rows(pane);
+    let row = start.checked_add(slot)?;
+    let item = match rows.get(row) {
+        Some(item) => Some(ViewHouseItemIdentity::from(live_item(item, snapshot)?)),
+        None if row == 0 && rows.is_empty() => None,
+        None => return None,
+    };
+    Some(ViewHouseRowSelection {
+        revision: screen.revision,
+        pane,
+        row,
+        item,
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+fn update_rows(
+    screen: Res<ViewHouseScreen>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    scene: Option<Res<SceneState>>,
+    root: Res<ItemDatRoot>,
+    mut cache: ResMut<ItemIconCache>,
+    mut images: ResMut<Assets<Image>>,
+    mut rows: Query<&mut StorageRow>,
+    mut labels: Query<(&RowLabel, &mut Text, &mut TextColor), Without<RowCount>>,
+    mut icons: Query<(&RowIcon, &mut ImageNode)>,
+    mut bars: Query<(&RowBar, &mut Visibility)>,
+    mut counts: Query<(&RowCount, &mut Text, &mut Node), Without<RowLabel>>,
+) {
+    let active = owned_projection(mode.as_deref(), dynamic.as_deref()).and(screen.active.as_ref());
+    // This runs every frame, so each write below skips equal values and leaves
+    // change ticks, and therefore UI layout, alone.
+    for mut row in &mut rows {
+        let selection = scene
+            .as_ref()
+            .filter(|_| active.is_some())
+            .and_then(|s| selected_row(&screen, row.pane, row.slot, &s.snapshot));
+        if row.selection != selection {
+            row.selection = selection;
+        }
+    }
+    for (tag, mut text, mut color) in &mut labels {
+        let item = active
+            .and_then(|v| {
+                let (rows, _, start) = v.rows(tag.pane);
+                rows.get(start.saturating_add(tag.slot))
+            })
+            .and_then(|item| live_item(item, &scene.as_ref()?.snapshot));
+        let metadata =
+            item.and_then(|item| cache.table(&root).and_then(|t| t.lookup(item.item_no)));
+        text.set_if_neq(Text(
+            item.map(|item| {
+                metadata
+                    .as_ref()
+                    .map(|s| s.name.clone())
+                    .filter(|name| !name.is_empty())
+                    .or_else(|| ffxi_vocab::item_names::lookup(item.item_no).map(str::to_string))
+                    .unwrap_or_else(|| format!("Item #{}", item.item_no))
+            })
+            .unwrap_or_default(),
+        ));
+        let blocked = tag.pane == StoragePane::Inventory
+            && active.is_some_and(|view| !view.accepts(metadata.as_ref().map(|s| s.slot_mask)));
+        let counting = active.is_some_and(|v| {
+            let (_, cursor, start) = v.rows(tag.pane);
+            v.quantity.is_some()
+                && v.focused == tag.pane
+                && start.saturating_add(tag.slot) == cursor
+        });
+        color.set_if_neq(TextColor(if counting && item.is_some() {
+            item_ui::PENDING_EQUIPMENT
+        } else if item.is_some_and(|item| {
+            blocked
+                || item.unselectable
+                || dim_locked_safe_furnishing(
+                    item,
+                    metadata.as_ref().is_some_and(|s| s.furnishing.is_some()),
+                )
+                || (tag.pane == StoragePane::Inventory
+                    && scene.as_ref().is_some_and(|s| {
+                        item_ui::is_equipped(item, &s.snapshot)
+                            || item_ui::is_equipped_linkshell(item, &s.snapshot)
+                    }))
+        }) {
+            theme::MUTED
+        } else {
+            theme::TEXT
+        }));
+    }
+    for (tag, mut image) in &mut icons {
+        let item = active
+            .and_then(|v| {
+                let (rows, _, start) = v.rows(tag.pane);
+                rows.get(start.saturating_add(tag.slot))
+            })
+            .and_then(|item| live_item(item, &scene.as_ref()?.snapshot));
+        let handle = item.and_then(|item| cache.ensure(item.item_no, &root, &mut images));
+        item_ui::set_icon(&mut image, handle);
+    }
+    for (tag, mut text, mut node) in &mut counts {
+        let item = active
+            .and_then(|v| {
+                let (rows, _, start) = v.rows(tag.pane);
+                rows.get(start.saturating_add(tag.slot))
+            })
+            .and_then(|item| live_item(item, &scene.as_ref()?.snapshot));
+        let count = item.filter(|item| {
+            item.quantity > 1 || ffxi_vocab::item_flags::stack_size(item.item_no) > 1
+        });
+        text.set_if_neq(Text(
+            count
+                .map(|item| item.quantity.to_string())
+                .unwrap_or_default(),
+        ));
+        let display = if count.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    for (tag, mut visible) in &mut bars {
+        let focused = active.is_some_and(|v| {
+            let (rows, cursor, start) = v.rows(tag.pane);
+            // The reference drew no pane cursor while Options held the input.
+            v.focused == tag.pane
+                && v.options.is_none()
+                && v.quantity.is_none()
+                && start.saturating_add(tag.slot) == cursor
+                && (cursor < rows.len() || (rows.is_empty() && cursor == 0))
+        });
+        visible.set_if_neq(if focused {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+    }
+}
+
+/// Each pane's scrollbar reports its page; a pane that fits draws none.
+fn update_scrollbars(
+    screen: Res<ViewHouseScreen>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    mut tracks: Query<(&PaneScrollTrack, &mut Node), Without<PaneScrollThumb>>,
+    mut thumbs: Query<(&PaneScrollThumb, &mut Node), Without<PaneScrollTrack>>,
+) {
+    let active = owned_projection(mode.as_deref(), dynamic.as_deref()).and(screen.active.as_ref());
+    for (track, mut track_node) in &mut tracks {
+        let Some((_, mut thumb_node)) = thumbs.iter_mut().find(|(thumb, _)| thumb.0 == track.0)
+        else {
+            continue;
+        };
+        let (total, start) = active.map_or((0, 0), |view| {
+            let (rows, _, start) = view.rows(track.0);
+            (rows.len(), start)
+        });
+        list_view::apply_scrollbar(&mut track_node, &mut thumb_node, start, total);
+    }
+}
+
+fn dim_locked_safe_furnishing(item: &InventoryItem, is_furnishing: bool) -> bool {
+    item.container == ffxi_proto::map::container::LOC_MOGSAFE && item.locked && is_furnishing
+}
+
+#[allow(clippy::too_many_arguments)]
+fn update_detail(
+    screen: Res<ViewHouseScreen>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    scene: Option<Res<SceneState>>,
+    root: Res<ItemDatRoot>,
+    mut cache: ResMut<ItemIconCache>,
+    mut images: ResMut<Assets<Image>>,
+    mut texts: Query<(
+        &DetailText,
+        &mut Text,
+        &mut Node,
+        &mut TextFont,
+        &mut TextLayout,
+    )>,
+    mut icon: Query<&mut ImageNode, With<DetailIcon>>,
+    mut badges: Query<&mut DetailBadges, With<ViewHouseBadges>>,
+) {
+    let item = owned_projection(mode.as_deref(), dynamic.as_deref())
+        .and(screen.active.as_ref())
+        .and_then(|v| {
+            if v.composition == StorageComposition::ReadOnly && v.focused == StoragePane::Inventory
+            {
+                return None;
+            }
+            let (rows, cursor, _) = v.rows(v.focused);
+            rows.get(cursor)
+        })
+        .and_then(|item| live_item(item, &scene.as_ref()?.snapshot));
+    let (name, lines, footer) = if let (Some(item), Some(scene)) = (item, scene.as_ref()) {
+        item_ui::focus_detail_with_footer(
+            Some(item.item_no),
+            Some((item.container, item.index)),
+            &scene.snapshot,
+            &root,
+            &mut cache,
+        )
+    } else {
+        (String::new(), Vec::new(), None)
+    };
+    let badge_input = match (item, scene.as_ref()) {
+        (Some(item), Some(scene)) => item_ui::with_slot(
+            item_ui::badge_input(Some(item.item_no), &root, &mut cache),
+            Some((item.container, item.index)),
+            &scene.snapshot,
+        ),
+        _ => Default::default(),
+    };
+    for mut badges in &mut badges {
+        if badges.input != badge_input {
+            badges.input = badge_input;
+        }
+    }
+    let title_width = 306.0 - super::detail_badges::title_inset(&badge_input);
+    for (tag, mut text, mut node, mut font, mut layout) in &mut texts {
+        let value = if tag.0 == 0 {
+            Some(name.as_str()).filter(|s| !s.is_empty())
+        } else {
+            lines.get(tag.0 - 1).map(String::as_str)
+        };
+        if text.as_str() != value.unwrap_or_default() {
+            **text = value.unwrap_or_default().to_string();
+        }
+        let justify = if tag.0 > 0 && footer == Some(tag.0 - 1) {
+            Justify::Right
+        } else {
+            Justify::Left
+        };
+        if layout.justify != justify {
+            layout.justify = justify;
+        }
+        let mut want = node.clone();
+        if tag.0 == 0 {
+            want.width = pt(title_width);
+            want.overflow = Overflow::clip();
+            let size =
+                kuluu_render_ui::ui_font::fit_mono_font_size(&name, 13.0, 10.0, title_width).into();
+            if font.font_size != size {
+                font.font_size = size;
+            }
+        }
+        want.display = if value.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        node.set_if_neq(want);
+    }
+    let handle = item.and_then(|item| cache.ensure(item.item_no, &root, &mut images));
+    for mut image in &mut icon {
+        item_ui::set_icon(&mut image, handle.clone());
+    }
+}
+
+fn update_quantity(
+    screen: Res<ViewHouseScreen>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    mut parts: Query<(
+        &StorageCount,
+        &mut Text,
+        &mut TextColor,
+        &mut BackgroundColor,
+    )>,
+) {
+    let count = owned_projection(mode.as_deref(), dynamic.as_deref())
+        .and(screen.active.as_ref())
+        .and_then(|view| view.quantity);
+    for (part, mut text, mut color, mut fill) in &mut parts {
+        let (label, tint, background) = stack_count::part_style(count.as_ref(), part.0);
+        if text.0 != label {
+            text.0 = label;
+        }
+        if color.0 != tint {
+            color.0 = tint;
+        }
+        if fill.0 != background {
+            fill.0 = background;
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn pointer_intents(
+    screen: Res<ViewHouseScreen>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    scene: Option<Res<SceneState>>,
+    containers: Query<&ContainerRow>,
+    storage: Query<&StorageRow>,
+    hovered_containers: Query<(&ContainerRow, &Hovered), Changed<Hovered>>,
+    hovered_storage: Query<(&StorageRow, &Hovered), Changed<Hovered>>,
+    mut presses: MessageReader<PointerPress>,
+    parents: Query<&ChildOf>,
+    mut container_hover: MessageWriter<MenuProviderHovered>,
+    mut container_press: MessageWriter<MenuRowActivated>,
+    mut row_hover: MessageWriter<ViewHouseRowHovered>,
+    mut row_press: MessageWriter<ViewHouseRowPressed>,
+) {
+    // Drain every frame so a modal transition cannot replay an earlier press.
+    let pressed: Vec<_> = presses.read().cloned().collect();
+    if owned_projection(mode.as_deref(), dynamic.as_deref()).is_none() {
+        return;
+    }
+    if screen.active.is_none() {
+        for (row, hover) in &hovered_containers {
+            if hover.0 {
+                if let Some(selection) = row.selection {
+                    container_hover.write(MenuProviderHovered(selection));
+                }
+            }
+        }
+    } else if let Some(scene) = &scene {
+        for (row, hover) in &hovered_storage {
+            if hover.0
+                && row.selection == selected_row(&screen, row.pane, row.slot, &scene.snapshot)
+            {
+                if let Some(selection) = row.selection {
+                    row_hover.write(ViewHouseRowHovered(selection));
+                }
+            }
+        }
+    }
+    let mut seen = bevy::platform::collections::HashSet::<Entity>::default();
+    for press in pressed {
+        if press.button != bevy::picking::pointer::PointerButton::Primary {
+            continue;
+        }
+        let mut entity = press.entity;
+        loop {
+            if screen.active.is_none() {
+                if let Ok(row) = containers.get(entity) {
+                    if !seen.insert(entity) {
+                        break;
+                    }
+                    if let Some(provider) = row.selection {
+                        container_press.write(MenuRowActivated {
+                            slot: row.slot,
+                            provider: Some(provider),
+                        });
+                    }
+                    break;
+                }
+            } else if let (Ok(row), Some(scene)) = (storage.get(entity), scene.as_ref()) {
+                if !seen.insert(entity) {
+                    break;
+                }
+                if row.selection == selected_row(&screen, row.pane, row.slot, &scene.snapshot) {
+                    if let Some(selection) = row.selection {
+                        row_press.write(ViewHouseRowPressed(selection));
+                    }
+                }
+                break;
+            }
+            let Ok(parent) = parents.get(entity) else {
+                break;
+            };
+            entity = parent.parent();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn options_lists(app: &mut App) -> (Option<MenuList>, Option<MenuList>) {
+        let world = app.world_mut();
+        let mut lists = world.query::<(&Surface, &Node, &MenuList)>();
+        let mut options = None;
+        let mut switch = None;
+        for (surface, node, list) in lists.iter(world) {
+            let shown = (node.display != Display::None).then(|| list.clone());
+            match surface {
+                Surface::Options => options = shown,
+                Surface::Switch => switch = shown,
+                _ => {}
+            }
+        }
+        (options, switch)
+    }
+
+    fn set_options(app: &mut App, options: Option<StorageOptionsFocus>) {
+        let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+        let view = screen.active.as_mut().unwrap();
+        view.composition = StorageComposition::Bank;
+        view.switch_rows = vec![
+            StorageSwitchRow {
+                container: 0,
+                label: "Inventory".into(),
+                enabled: true,
+            },
+            StorageSwitchRow {
+                container: 1,
+                label: "Mog Safe".into(),
+                enabled: false,
+            },
+        ];
+        view.options = options;
+        app.update();
+    }
+
+    /// The Options box shows its header and three pill buttons, unmarked
+    /// until it takes the input. The Switch list replaces it in its corner.
+    #[test]
+    fn the_options_box_marks_its_focus_and_gives_way_to_the_switch_list() {
+        let mut app = presented_app(true);
+        {
+            let world = app.world_mut();
+            let mut texts = world.query::<&Text>();
+            for line in OPTION_HEADER {
+                assert!(texts.iter(world).any(|text| text.0 == line));
+            }
+        }
+        set_options(&mut app, None);
+        let (options, switch) = options_lists(&mut app);
+        let options = options.unwrap();
+        assert_eq!(
+            options.rows,
+            OPTION_BUTTONS.map(MenuListRow::pill).to_vec(),
+            "pill buttons in order"
+        );
+        assert_eq!((options.cursor, options.focused), (None, false));
+        assert!(switch.is_none());
+
+        set_options(&mut app, Some(StorageOptionsFocus::Options(1)));
+        let options = options_lists(&mut app).0.unwrap();
+        assert_eq!((options.cursor, options.focused), (Some(1), true));
+
+        set_options(&mut app, Some(StorageOptionsFocus::Switch(1)));
+        let (options, switch) = options_lists(&mut app);
+        assert!(options.is_none());
+        let switch = switch.unwrap();
+        assert_eq!(
+            switch.rows,
+            vec![
+                MenuListRow::pill("Inventory"),
+                MenuListRow {
+                    enabled: false,
+                    ..MenuListRow::pill("Mog Safe")
+                },
+            ]
+        );
+        assert_eq!((switch.cursor, switch.focused), (Some(1), true));
+    }
+
+    /// The window's panes draw no cursor bar while Options holds the input.
+    #[test]
+    fn the_pane_cursor_hides_while_options_has_focus() {
+        let bar_shown = |app: &mut App| {
+            let world = app.world_mut();
+            let mut bars = world.query::<(&RowBar, &Visibility)>();
+            bars.iter(world).any(|(bar, visibility)| {
+                bar.pane == StoragePane::Storage
+                    && bar.slot == 0
+                    && *visibility == Visibility::Inherited
+            })
+        };
+        let mut app = presented_app(true);
+        set_options(&mut app, None);
+        assert!(bar_shown(&mut app));
+        set_options(&mut app, Some(StorageOptionsFocus::Options(0)));
+        assert!(!bar_shown(&mut app));
+    }
+
+    /// The count step hides the pane cursor and colours the picked row.
+    #[test]
+    fn the_quantity_step_hides_the_cursor_and_colours_the_row() {
+        let mut app = presented_app(true);
+        set_options(&mut app, None);
+        let state = |app: &mut App| {
+            app.update();
+            let world = app.world_mut();
+            let mut bars = world.query::<(&RowBar, &Visibility)>();
+            let bar = bars.iter(world).any(|(bar, v)| {
+                bar.pane == StoragePane::Storage && bar.slot == 0 && *v == Visibility::Inherited
+            });
+            let mut labels = world.query::<(&RowLabel, &TextColor)>();
+            let color = labels
+                .iter(world)
+                .find(|(tag, _)| tag.pane == StoragePane::Storage && tag.slot == 0)
+                .map(|(_, color)| color.0);
+            (bar, color)
+        };
+        let (bar, plain) = state(&mut app);
+        assert!(bar);
+        let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+        screen.active.as_mut().unwrap().quantity = Some(StackCount::new(12));
+        let (bar, picked) = state(&mut app);
+        assert!(!bar);
+        assert_eq!(picked, Some(item_ui::PENDING_EQUIPMENT));
+        assert_ne!(picked, plain);
+    }
+
+    fn item() -> InventoryItem {
+        InventoryItem {
+            container: 1,
+            index: 1,
+            item_no: 536,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+            bazaar_price: 0,
+        }
+    }
+
+    #[test]
+    fn locked_furnishings_dim_only_in_the_safe() {
+        let mut slot = item();
+        assert!(!dim_locked_safe_furnishing(&slot, true));
+        slot.locked = true;
+        assert!(dim_locked_safe_furnishing(&slot, true));
+        assert!(!dim_locked_safe_furnishing(&slot, false));
+        slot.container = ffxi_proto::map::container::LOC_INVENTORY;
+        assert!(!dim_locked_safe_furnishing(&slot, true));
+    }
+
+    fn screen() -> ViewHouseScreen {
+        ViewHouseScreen {
+            revision: 7,
+            active: Some(StorageView {
+                container: 1,
+                caption: "Mog Safe".into(),
+                origin: StorageOrigin::Selector,
+                composition: StorageComposition::ReadOnly,
+                focused: StoragePane::Storage,
+                storage: vec![item()],
+                storage_capacity: 50,
+                inventory: Vec::new(),
+                inventory_capacity: 30,
+                storage_cursor: 0,
+                inventory_cursor: 0,
+                storage_start: 0,
+                inventory_start: 0,
+                options: None,
+                switch_rows: Vec::new(),
+                quantity: None,
+            }),
+            ..default()
+        }
+    }
+
+    #[test]
+    fn exact_instance_and_active_pane_qualify_drawn_row_identity() {
+        let mut snapshot = SceneSnapshot::default();
+        snapshot.containers.push(kuluu_snapshot::ContainerView {
+            id: 1,
+            capacity: 50,
+            items: vec![item()],
+        });
+        let screen = screen();
+        assert_eq!(
+            selected_row(&screen, StoragePane::Storage, 0, &snapshot),
+            Some(ViewHouseRowSelection {
+                revision: 7,
+                pane: StoragePane::Storage,
+                row: 0,
+                item: Some(ViewHouseItemIdentity::from(&item())),
+            })
+        );
+        assert!(selected_row(&screen, StoragePane::Inventory, 0, &snapshot).is_none());
+        snapshot.containers[0].items[0].item_no = 537;
+        assert!(selected_row(&screen, StoragePane::Storage, 0, &snapshot).is_none());
+        assert!(live_item(&item(), &snapshot).is_none());
+    }
+
+    /// The container list draws the provider rows with the level cursor, and
+    /// the list keeps that row marked while the storage window takes input.
+    #[test]
+    fn the_container_list_draws_the_provider_rows_at_the_cursor() {
+        for active in [false, true] {
+            let app = presented_app(active);
+            let world = app.world();
+            let (list, _) = world
+                .iter_entities()
+                .find_map(|entity| {
+                    let surface = entity.get::<Surface>()?;
+                    matches!(surface, Surface::Containers)
+                        .then(|| (entity.get::<MenuList>().cloned(), entity.id()))
+                })
+                .unwrap();
+            let list = list.unwrap();
+            assert_eq!(list.rows, vec![MenuListRow::pill("Mog Safe")]);
+            assert_eq!(list.cursor, Some(0));
+            assert_eq!(list.focused, !active);
+        }
+    }
+
+    pub(super) fn presented_app(active: bool) -> App {
+        use super::super::menu_navigation::{
+            MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuProviders,
+            MenuRowAction, MenuRowId, MenuVerticalPolicy,
+        };
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("view-house-presentation-test");
+        providers.register(MenuRoute::ViewHouse, owner).unwrap();
+        providers
+            .publish_presented(
+                MenuRoute::ViewHouse,
+                owner,
+                MenuPageId::ROOT,
+                MenuPageContent {
+                    title: "View House".into(),
+                    vertical: MenuVerticalPolicy::Clamp,
+                    rows: vec![MenuProviderRow {
+                        note: None,
+                        id: MenuRowId(1),
+                        label: "Mog Safe".into(),
+                        help: String::new(),
+                        enabled: true,
+                        action: MenuRowAction::ReadOnly,
+                    }],
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        retain_root_backdrop: false,
+                        counter: None,
+                        underlined_row: None,
+                    },
+                },
+            )
+            .unwrap();
+        let dynamic = DynamicMenu {
+            provider: providers
+                .projection(MenuRoute::ViewHouse, MenuPageId::ROOT)
+                .cloned(),
+            ..default()
+        };
+        let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::ViewHouse,
+            page: MenuPageId::ROOT,
+        });
+        let mut scene = SceneState::default();
+        scene
+            .snapshot
+            .containers
+            .push(kuluu_snapshot::ContainerView {
+                id: 1,
+                capacity: 50,
+                items: vec![item()],
+            });
+        let mut model = screen();
+        if !active {
+            model.active = None;
+        }
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<Time>()
+            .insert_resource(dynamic)
+            .insert_resource(scene)
+            .insert_resource(model)
+            .insert_resource(InputMode::Menu(stack))
+            .add_plugins(ViewHousePresentationPlugin::new(Startup))
+            .configure_sets(
+                Update,
+                MenuNavigationSet::Pointer.before(ViewHousePresentationSet),
+            );
+        app.update();
+        app
+    }
+
+    fn pane_scrollbar(app: &mut App, pane: StoragePane) -> (Display, Val, Val) {
+        let display = app
+            .world_mut()
+            .query::<(&PaneScrollTrack, &Node)>()
+            .iter(app.world())
+            .find(|(track, _)| track.0 == pane)
+            .map(|(_, node)| node.display)
+            .unwrap();
+        let (top, height) = app
+            .world_mut()
+            .query::<(&PaneScrollThumb, &Node)>()
+            .iter(app.world())
+            .find(|(thumb, _)| thumb.0 == pane)
+            .map(|(_, node)| (node.top, node.height))
+            .unwrap();
+        (display, top, height)
+    }
+
+    /// The reference inventory pane draws a scrollbar beside a list longer
+    /// than its page (ref-sh41 a5). A pane that fits draws none.
+    #[test]
+    fn a_pane_longer_than_its_page_draws_the_scrollbar() {
+        let mut app = presented_app(true);
+        assert_eq!(
+            pane_scrollbar(&mut app, StoragePane::Storage).0,
+            Display::None
+        );
+        assert_eq!(
+            pane_scrollbar(&mut app, StoragePane::Inventory).0,
+            Display::None
+        );
+
+        let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+        let view = screen.active.as_mut().unwrap();
+        view.inventory = (0..20).map(|_| item()).collect();
+        view.inventory_start = 5;
+        app.update();
+        assert_eq!(
+            pane_scrollbar(&mut app, StoragePane::Inventory),
+            (Display::Flex, Val::Percent(25.0), Val::Percent(50.0))
+        );
+        assert_eq!(
+            pane_scrollbar(&mut app, StoragePane::Storage).0,
+            Display::None
+        );
+    }
+
+    fn press(entity: Entity) -> PointerPress {
+        use bevy::camera::NormalizedRenderTarget;
+        use bevy::picking::backend::HitData;
+        use bevy::picking::events::Pointer;
+        use bevy::picking::pointer::{Location, PointerButton, PointerId};
+        PointerPress {
+            entity,
+            pointer: Pointer::new(
+                PointerId::Mouse,
+                Location {
+                    target: NormalizedRenderTarget::None {
+                        width: 1,
+                        height: 1,
+                    },
+                    position: Vec2::ZERO,
+                },
+            ),
+            button: PointerButton::Primary,
+            hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
+            count: 1,
+        }
+    }
+
+    #[test]
+    fn custom_surface_requires_matching_feature_owned_projection_for_draw_and_input() {
+        for active in [false, true] {
+            for invalidation in 0..4 {
+                let mut app = presented_app(active);
+                {
+                    let world = app.world_mut();
+                    let mut surfaces = world.query::<(&Surface, &Node)>();
+                    assert!(surfaces.iter(world).any(|(surface, node)| matches!(
+                        surface,
+                        Surface::Containers
+                    ) && node.display
+                        == Display::Flex));
+                }
+                let entity = if active {
+                    let world = app.world_mut();
+                    let mut rows = world.query::<(Entity, &StorageRow)>();
+                    rows.iter(world)
+                        .find(|(_, row)| row.pane == StoragePane::Storage && row.slot == 0)
+                        .unwrap()
+                        .0
+                } else {
+                    let world = app.world_mut();
+                    let mut rows = world.query::<(Entity, &ContainerRow)>();
+                    rows.iter(world).find(|(_, row)| row.slot == 0).unwrap().0
+                };
+                if active {
+                    assert!(app
+                        .world()
+                        .get::<StorageRow>(entity)
+                        .unwrap()
+                        .selection
+                        .is_some());
+                } else {
+                    assert!(app
+                        .world()
+                        .get::<ContainerRow>(entity)
+                        .unwrap()
+                        .selection
+                        .is_some());
+                }
+                match invalidation {
+                    0 => {
+                        app.world_mut()
+                            .resource_mut::<DynamicMenu>()
+                            .provider
+                            .as_mut()
+                            .unwrap()
+                            .presentation
+                            .surface = MenuSurface::Generic
+                    }
+                    1 => {
+                        let mut mode = app.world_mut().resource_mut::<InputMode>();
+                        let InputMode::Menu(stack) = &mut *mode else {
+                            unreachable!()
+                        };
+                        stack.current_mut().unwrap().kind = MenuKind::Provided {
+                            route: MenuRoute::ViewHouse,
+                            page: MenuPageId(9),
+                        };
+                    }
+                    2 => app.world_mut().resource_mut::<DynamicMenu>().provider = None,
+                    _ => {
+                        app.world_mut().remove_resource::<DynamicMenu>();
+                    }
+                }
+                app.world_mut().entity_mut(entity).insert(Hovered(true));
+                app.world_mut().write_message(press(entity));
+                app.update();
+                let world = app.world_mut();
+                assert!(world.resource::<Messages<MenuRowActivated>>().is_empty());
+                assert!(world.resource::<Messages<MenuProviderHovered>>().is_empty());
+                assert!(world.resource::<Messages<ViewHouseRowPressed>>().is_empty());
+                assert!(world.resource::<Messages<ViewHouseRowHovered>>().is_empty());
+                let mut surfaces = world.query_filtered::<&Node, With<Surface>>();
+                assert!(surfaces
+                    .iter(world)
+                    .all(|node| node.display == Display::None));
+                let mut containers = world.query::<&ContainerRow>();
+                assert!(containers.iter(world).all(|row| row.selection.is_none()));
+                let mut storage = world.query::<&StorageRow>();
+                assert!(storage.iter(world).all(|row| row.selection.is_none()));
+                let mut details = world.query_filtered::<&Text, With<DetailText>>();
+                assert!(details.iter(world).all(|text| text.0.is_empty()));
+            }
+        }
+    }
+
+    /// A read-only window keeps the container list beside it only when the
+    /// list opened it.
+    #[test]
+    fn a_command_opened_window_draws_no_container_list() {
+        let mut app = presented_app(true);
+        let containers_shown = |app: &mut App| {
+            let world = app.world_mut();
+            let mut surfaces = world.query::<(&Surface, &Node)>();
+            surfaces.iter(world).any(|(surface, node)| {
+                matches!(surface, Surface::Containers) && node.display == Display::Flex
+            })
+        };
+        assert!(containers_shown(&mut app));
+        {
+            let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+            screen.active.as_mut().unwrap().origin = StorageOrigin::Command;
+            screen.revision += 1;
+        }
+        app.update();
+        assert!(!containers_shown(&mut app));
+    }
+
+    #[test]
+    fn the_read_only_detail_strip_rests_on_an_exposed_chat_log() {
+        use super::super::catalogue_layout::CatalogueChatGeometry;
+        let mut anchor = CatalogueChatAnchor::default();
+        assert_eq!(read_only_detail_bottom(&anchor), 16.0);
+        anchor.geometry = Some(CatalogueChatGeometry {
+            viewport: Vec2::new(1280.0, 720.0),
+            exposed_top: None,
+            collapsed_bottom: 704.0,
+        });
+        assert_eq!(read_only_detail_bottom(&anchor), 16.0);
+        anchor.geometry.as_mut().unwrap().exposed_top = Some(540.0);
+        assert_eq!(read_only_detail_bottom(&anchor), 182.0);
+    }
+
+    /// An inventory name is grey when the open container cannot take it.
+    #[test]
+    fn inventory_names_are_grey_for_a_container_that_takes_no_item() {
+        for (container, capacity, grey) in [
+            (6, 0, true),
+            (7, 80, false),
+            (ffxi_proto::map::container::LOC_RECYCLEBIN, 10, true),
+        ] {
+            let mut app = presented_app(true);
+            let carried = InventoryItem {
+                container: 0,
+                ..item()
+            };
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .containers
+                .push(kuluu_snapshot::ContainerView {
+                    id: 0,
+                    capacity: 30,
+                    items: vec![carried],
+                });
+            {
+                let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+                let view = screen.active.as_mut().unwrap();
+                view.container = container;
+                view.composition = StorageComposition::Bank;
+                view.storage = Vec::new();
+                view.storage_capacity = capacity;
+                view.inventory = vec![carried];
+                screen.revision += 1;
+            }
+            app.update();
+            let world = app.world_mut();
+            let mut labels = world.query::<(&RowLabel, &TextColor)>();
+            let (_, color) = labels
+                .iter(world)
+                .find(|(tag, _)| tag.pane == StoragePane::Inventory && tag.slot == 0)
+                .unwrap();
+            assert_eq!(
+                color.0,
+                if grey { theme::MUTED } else { theme::TEXT },
+                "container {container}"
+            );
+        }
+    }
+
+    /// A Mog Wardrobe takes only items with an equipment slot; other
+    /// containers take every item.
+    #[test]
+    fn a_wardrobe_accepts_only_equipment() {
+        let mut view = screen().active.unwrap();
+        view.storage_capacity = 80;
+        for (container, mask, accepted) in [
+            (8, Some(0), false),
+            (8, Some(0x0010), true),
+            (8, None, true),
+            (16, Some(0), false),
+            (9, Some(0), true),
+            (7, Some(0), true),
+        ] {
+            view.container = container;
+            assert_eq!(view.accepts(mask), accepted, "{container} {mask:?}");
+        }
+    }
+
+    /// Both container selectors draw their rows as pill buttons.
+    #[test]
+    fn both_container_selectors_draw_pill_rows() {
+        let mut app = presented_app(false);
+        {
+            let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+            screen.selector = StorageSelector::Moogle;
+            screen.revision += 1;
+        }
+        app.update();
+        let world = app.world_mut();
+        let mut lists = world.query::<(&Surface, &MenuList)>();
+        for (surface, list) in lists.iter(world) {
+            if matches!(surface, Surface::Containers | Surface::MoogleContainers) {
+                assert!(list.rows.iter().all(|row| row.pill));
+            }
+        }
+    }
+
+    /// The Moogle's list draws in its own window; the View House list stays
+    /// hidden while it shows, and the reverse.
+    #[test]
+    fn the_selector_chooses_which_container_list_draws() {
+        let shown = |app: &mut App| {
+            let world = app.world_mut();
+            let mut surfaces = world.query::<(&Surface, &Node)>();
+            surfaces
+                .iter(world)
+                .filter(|(_, node)| node.display == Display::Flex)
+                .filter_map(|(surface, _)| match surface {
+                    Surface::Containers => Some(StorageSelector::ViewHouse),
+                    Surface::MoogleContainers => Some(StorageSelector::Moogle),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        let mut app = presented_app(false);
+        assert_eq!(shown(&mut app), vec![StorageSelector::ViewHouse]);
+        {
+            let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+            screen.selector = StorageSelector::Moogle;
+            screen.revision += 1;
+        }
+        app.update();
+        assert_eq!(shown(&mut app), vec![StorageSelector::Moogle]);
+        // A read-only Mog Locker opened from the Moogle's list hides it; the
+        // View House list stays beside the same window.
+        let mut locker = screen().active.unwrap();
+        locker.composition = StorageComposition::ReadOnly;
+        locker.origin = StorageOrigin::Selector;
+        for (selector, expected) in [
+            (StorageSelector::Moogle, vec![]),
+            (StorageSelector::ViewHouse, vec![StorageSelector::ViewHouse]),
+        ] {
+            {
+                let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+                screen.selector = selector;
+                screen.active = Some(locker.clone());
+                screen.revision += 1;
+            }
+            app.update();
+            assert_eq!(shown(&mut app), expected, "{selector:?}");
+        }
+        let world = app.world_mut();
+        let mut places = world.query_filtered::<&HudPlace, With<Surface>>();
+        assert_eq!(
+            places.iter(world).count(),
+            1,
+            "only the Moogle list follows the chat log"
+        );
+    }
+
+    #[test]
+    fn omitted_mode_draws_no_surface_or_empty_item_prompt() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<Time>()
+            .add_plugins(ViewHousePresentationPlugin::new(Startup));
+        app.update();
+        let world = app.world_mut();
+        let mut surfaces = world.query_filtered::<&Node, With<Surface>>();
+        assert_eq!(surfaces.iter(world).count(), 8);
+        assert!(surfaces
+            .iter(world)
+            .all(|node| node.display == Display::None));
+        let mut texts = world.query_filtered::<&Text, With<DetailText>>();
+        assert!(texts.iter(world).all(|text| text.0.is_empty()));
+        let mut rows = world.query::<&ContainerRow>();
+        assert_eq!(rows.iter(world).count(), 2 * CONTAINER_ROWS);
+        assert!(rows.iter(world).all(|row| row.selection.is_none()));
+    }
+}

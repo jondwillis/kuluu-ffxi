@@ -187,7 +187,7 @@ The plugin owns settled viewing angles; existing camera systems retain placement
 Omitting the plugin preserves the legacy input path.
 Mode changes, cutscene camera ownership, missing actors, actor replacement, and zone generations discard retained aim.
 
-The four keyboard traces are reduced to numeric observations in `kuluu-render/src/testdata/first_person_aim_axes.json`.
+The four keyboard traces are reduced to numeric observations in `kuluu-render-world/src/testdata/first_person_aim_axes.json`.
 Frames 4 through 18 contain active input; later frames measure release.
 Tests allow 0.03 radians during motion and 0.005 radians after settling.
 Controlled pointer traces match corresponding key traces with a two-frame input offset.

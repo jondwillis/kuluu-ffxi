@@ -1,0 +1,773 @@
+//! The main-target cursor: retail's `anc     anc_l   ` arrow, a screen-space
+//! UI sprite standing on the target's name line.
+//!
+//! The reference draws it in its UI pass as a pretransformed quad after the
+//! target panel: about 2.8% by 4.4% of the viewport height whatever the distance, its tip on the
+//! name, stepping through six frames at 15 per second. It jumps between
+//! targets without a transition and keeps its colour when engaged. While an
+//! action asks for a sub-target, the same cursor moves to the candidate and is
+//! tinted blue in range or red out of range, without blinking
+//! (artifacts/kuluu-5gx-20261101). While a typed `<st>` line waits for its
+//! pick, the main-target cursor stays on the current target beside the
+//! blue sub-target arrow (kuluu-next-1yjl.31).
+
+use bevy::prelude::*;
+
+use crate::camera::{nameplate_anchor, OperatorCamera};
+use kuluu_render_actors::scene::{NameplateLocator, Target};
+use kuluu_render_core::components::{MountedRider, WorldEntity};
+use kuluu_render_ui::list_cursor::{POINTER_FRAMES, POINTER_FRAME_SECS};
+use kuluu_render_ui::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
+use kuluu_render_ui::ui_font::HudCursorArt;
+use kuluu_render_ui::ui_style::{theme, Length};
+
+const CURSOR_GROUP: &str = "anc     anc_l   ";
+
+/// Sub-target tints. The reference sets the quad's vertex colour to ff4040d0
+/// (in range) or ffd04040 (out of range) and modulates the texel by twice that
+/// in gamma space: x0.5 and x1.625 (saturating). These are those gains in
+/// linear space, as `ImageNode` multiplies there.
+const SUB_TARGET_IN_RANGE: LinearRgba = LinearRgba::rgb(0.2176, 0.2176, 2.910);
+const SUB_TARGET_OUT_OF_RANGE: LinearRgba = LinearRgba::rgb(2.910, 0.2176, 0.2176);
+
+// Fallback max target distance per action family (yalms), from research/xim GameV0.kt
+// (spells/ranged 24, abilities 8, items 10) pending an LSB per-action range scrape.
+const RANGE_SPELL_RANGED: f32 = 24.0;
+const RANGE_ABILITY_WS: f32 = 8.0;
+const RANGE_ITEM: f32 = 10.0;
+
+fn action_max_range(action: kuluu_render_ui::input_mode::SubTargetAction) -> f32 {
+    use kuluu_render_ui::input_mode::SubTargetAction as S;
+    match action {
+        S::Spell(_) | S::Ranged => RANGE_SPELL_RANGED,
+        S::Ability(_) | S::WeaponSkill(_) => RANGE_ABILITY_WS,
+        S::Item { .. } => RANGE_ITEM,
+        // "Switch Target" is bound to no action range: the candidate radius
+        // (entity_valid's cap) is the only range the picker has.
+        S::PickSub | S::TypedAttack | S::HeldLine => crate::sub_target::SUB_TARGET_RANGE,
+        // The reference arrow was blue on Elesca (3.8) and red on a door (40.6).
+        S::Trade { .. } => kuluu_render_ui::commands_context::NPC_INTERACT_YALMS,
+    }
+}
+
+/// The colour gain for the cursor over `candidate` while choosing a
+/// sub-target: two states only. `/attack <st>` showed blue to 21.2 yalms
+/// and red from 27.5, with no third colour between.
+fn sub_target_tint(distance: f32, max_range: f32) -> LinearRgba {
+    if distance < max_range {
+        SUB_TARGET_IN_RANGE
+    } else {
+        SUB_TARGET_OUT_OF_RANGE
+    }
+}
+
+/// Which mark a cursor draws: the sub-target candidate (or the current target
+/// when nothing is being picked), or the current target beside a held line's
+/// sub-target arrow.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+enum CursorRole {
+    Subject,
+    Beside,
+}
+
+/// The cursor root, placed at the arrow's tip.
+#[derive(Component)]
+pub struct TargetCursor(CursorRole);
+
+/// Which art provider built a cursor root, so a selection change replaces it.
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+struct TargetCursorProvider(HudCursorArt);
+
+/// A shape of the owned arrow. Its colour follows the sub-target tint: the fill
+/// shows the tint and the outline stays dark.
+#[derive(Component)]
+struct TargetCursorOwnedPart {
+    fill: bool,
+    role: CursorRole,
+}
+
+#[derive(Component)]
+struct TargetCursorFrame(usize, CursorRole);
+
+/// One sprite quad of a frame, with the element's own colour.
+#[derive(Component)]
+struct TargetCursorQuad(LinearRgba, CursorRole);
+
+/// Draws the reference target cursor over the current [`Target`].
+pub struct TargetCursorPlugin;
+
+impl Plugin for TargetCursorPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            PostUpdate,
+            (load_target_cursor, place_target_cursor)
+                .chain()
+                .before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate)
+                .before(bevy::ui::UiSystems::Layout),
+        );
+    }
+}
+
+/// The owned arrow's measured box: the reference draws about 2.8% by 4.4% of
+/// the viewport height, which is 20 by 32 points at the 720-line design size.
+const OWNED_ARROW_WIDTH: f32 = 20.0;
+const OWNED_HEAD_HEIGHT: f32 = 15.0;
+const OWNED_SHAFT_WIDTH: f32 = 8.0;
+const OWNED_SHAFT_HEIGHT: f32 = 14.0;
+const OWNED_OUTLINE: f32 = 2.0;
+/// Rise of the arrow above its resting tip on each of the six frames.
+const OWNED_BOB: [f32; POINTER_FRAMES] = [0.0, 2.0, 4.0, 5.0, 4.0, 2.0];
+
+fn owned_fill(tint: LinearRgba) -> Color {
+    if tint == SUB_TARGET_IN_RANGE {
+        theme::TRACK_ARROW
+    } else if tint == SUB_TARGET_OUT_OF_RANGE {
+        theme::DANGER
+    } else {
+        theme::CURSOR
+    }
+}
+
+fn spawn_owned_arrow(cursor: &mut ChildSpawnerCommands, role: CursorRole) {
+    let arrow = |parent: &mut ChildSpawnerCommands, fill: bool, grow: f32| {
+        let color = if fill {
+            theme::CURSOR
+        } else {
+            theme::FRAME_BG.with_alpha(1.0)
+        };
+        let part = || TargetCursorOwnedPart { fill, role };
+        let head_width = OWNED_ARROW_WIDTH + 2.0 * grow;
+        let head_height = OWNED_HEAD_HEIGHT + 1.5 * grow;
+        // The head is a zero-size node whose top border mitres into a triangle.
+        parent.spawn((
+            part(),
+            Node {
+                position_type: PositionType::Absolute,
+                left: Length::points(-head_width / 2.0).val(),
+                top: Length::points(-head_height + 0.75 * grow).val(),
+                border: UiRect {
+                    left: Length::points(head_width / 2.0).val(),
+                    right: Length::points(head_width / 2.0).val(),
+                    top: Length::points(head_height).val(),
+                    bottom: Val::ZERO,
+                },
+                ..default()
+            },
+            BorderColor {
+                top: color,
+                left: Color::NONE,
+                right: Color::NONE,
+                bottom: Color::NONE,
+            },
+        ));
+        let shaft_width = OWNED_SHAFT_WIDTH + 2.0 * grow;
+        parent.spawn((
+            part(),
+            Node {
+                position_type: PositionType::Absolute,
+                left: Length::points(-shaft_width / 2.0).val(),
+                top: Length::points(-OWNED_HEAD_HEIGHT - OWNED_SHAFT_HEIGHT - grow).val(),
+                width: Length::points(shaft_width).val(),
+                height: Length::points(OWNED_SHAFT_HEIGHT + 2.0 * grow).val(),
+                ..default()
+            },
+            BackgroundColor(color),
+        ));
+    };
+    for (step, bob) in OWNED_BOB.into_iter().enumerate() {
+        cursor
+            .spawn((
+                TargetCursorFrame(step, role),
+                Node {
+                    position_type: PositionType::Absolute,
+                    top: Length::points(-bob).val(),
+                    ..default()
+                },
+                Visibility::Hidden,
+            ))
+            .with_children(|frame| {
+                arrow(frame, false, OWNED_OUTLINE);
+                arrow(frame, true, 0.0);
+            });
+    }
+}
+
+fn load_target_cursor(
+    mut commands: Commands,
+    art: Option<Res<HudCursorArt>>,
+    atlas: Option<ResMut<UiElementAtlas>>,
+    dat_root: Option<Res<UiElementDatRoot>>,
+    images: Option<ResMut<Assets<Image>>>,
+    cursors: Query<(Entity, &TargetCursorProvider), With<TargetCursor>>,
+) {
+    // A world without a provider keeps the installed sprite, as before.
+    let art = art.as_deref().copied().unwrap_or(HudCursorArt::ClientDat);
+    if let Some((_, provider)) = cursors.iter().next() {
+        if provider.0 == art {
+            return;
+        }
+        for (entity, _) in &cursors {
+            commands.entity(entity).despawn();
+        }
+        return;
+    }
+    if art == HudCursorArt::Owned {
+        for role in [CursorRole::Beside, CursorRole::Subject] {
+            commands
+                .spawn((
+                    TargetCursor(role),
+                    TargetCursorProvider(art),
+                    Node {
+                        position_type: PositionType::Absolute,
+                        ..default()
+                    },
+                    GlobalZIndex(1),
+                    Visibility::Hidden,
+                ))
+                .with_children(|cursor| spawn_owned_arrow(cursor, role));
+        }
+        return;
+    }
+    let (Some(mut atlas), Some(dat_root), Some(mut images)) = (atlas, dat_root, images) else {
+        return;
+    };
+    if dat_root.0.is_none() {
+        return;
+    }
+    let frames: Option<Vec<_>> = (0..POINTER_FRAMES)
+        .map(|i| atlas.ensure_element(CURSOR_GROUP, i, &dat_root, &mut images))
+        .collect();
+    let Some(frames) = frames else {
+        return;
+    };
+    // The beside cursor spawns first so the subject cursor draws over it.
+    for role in [CursorRole::Beside, CursorRole::Subject] {
+        commands
+            .spawn((
+                TargetCursor(role),
+                TargetCursorProvider(art),
+                Node {
+                    position_type: PositionType::Absolute,
+                    ..default()
+                },
+                // Over the HUD panels, as the reference draws it after the
+                // target panel, but under open windows.
+                GlobalZIndex(1),
+                Visibility::Hidden,
+            ))
+            .with_children(|cursor| {
+                for (i, quads) in frames.iter().enumerate() {
+                    cursor
+                        .spawn((
+                            TargetCursorFrame(i, role),
+                            Node {
+                                position_type: PositionType::Absolute,
+                                ..default()
+                            },
+                            Visibility::Hidden,
+                        ))
+                        .with_children(|f| {
+                            // anc_l is alpha-blended (SRCALPHA/INVSRCALPHA in the
+                            // reference), so every quad is a plain ImageNode.
+                            for quad in quads {
+                                f.spawn((
+                                    TargetCursorQuad(quad.color.into(), role),
+                                    Node {
+                                        position_type: PositionType::Absolute,
+                                        left: Val::Px(quad.rect.min.x),
+                                        top: Val::Px(quad.rect.min.y),
+                                        width: Val::Px(quad.rect.width()),
+                                        height: Val::Px(quad.rect.height()),
+                                        ..default()
+                                    },
+                                    quad.transform(),
+                                    ImageNode {
+                                        color: quad.color,
+                                        ..ImageNode::new(quad.image.clone())
+                                    },
+                                ));
+                            }
+                        });
+                }
+            });
+    }
+}
+
+/// Where the arrow's tip goes, in window pixels: on top of the target's name
+/// line. `None` when the anchor is behind the camera.
+fn cursor_tip(
+    camera: &Camera,
+    cam_t: &Transform,
+    anchor: Vec3,
+    viewport_to_window: f32,
+    lettering: crate::nameplate_billboard::NameplateLettering,
+) -> Option<Vec2> {
+    let screen = camera
+        .world_to_viewport(&GlobalTransform::from(*cam_t), anchor)
+        .ok()?
+        * viewport_to_window;
+    let view_depth = (anchor - cam_t.translation).dot(Vec3::from(cam_t.forward()));
+    let viewport_height = camera.logical_viewport_size()?.y * viewport_to_window;
+    let rise =
+        crate::nameplate_billboard::line_top_above_anchor(lettering, view_depth, viewport_height)
+            .unwrap_or(0.0);
+    Some(screen - Vec2::Y * rise)
+}
+
+/// Who the cursor marks and its colour gain: the sub-target candidate while
+/// an action asks for one, otherwise the current target, untinted.
+pub fn cursor_subject(
+    mode: Option<&kuluu_render_ui::input_mode::InputMode>,
+    target: &Target,
+    distance_to: impl Fn(u32) -> Option<f32>,
+) -> Option<(u32, LinearRgba)> {
+    match mode {
+        Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st)) => {
+            let candidate = st.candidate?;
+            let tint = distance_to(candidate).map_or(SUB_TARGET_IN_RANGE, |d| {
+                sub_target_tint(d, action_max_range(st.action))
+            });
+            Some((candidate, tint))
+        }
+        _ => target.id.map(|id| (id, LinearRgba::WHITE)),
+    }
+}
+
+/// The current target the beside cursor keeps marking while a typed line
+/// waits for its `<st>` pick: the reference leaves the main-target cursor on
+/// it next to the sub-target arrow.
+fn beside_subject(
+    mode: Option<&kuluu_render_ui::input_mode::InputMode>,
+    target: &Target,
+) -> Option<(u32, LinearRgba)> {
+    match mode {
+        Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st))
+            if st.action == kuluu_render_ui::input_mode::SubTargetAction::HeldLine =>
+        {
+            target.id.map(|id| (id, LinearRgba::WHITE))
+        }
+        _ => None,
+    }
+}
+
+#[allow(clippy::type_complexity, clippy::too_many_arguments)]
+fn place_target_cursor(
+    target: Res<Target>,
+    mode: Option<Res<kuluu_render_ui::input_mode::InputMode>>,
+    table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
+    time: Res<Time>,
+    settings: Option<Res<kuluu_render_gfx::graphics::settings::GraphicsSettings>>,
+    ui_scale: Option<Res<UiScale>>,
+    lettering: Option<Res<crate::nameplate_billboard::NameplateLettering>>,
+    layout: Option<Res<kuluu_render_core::mog_view_state::MogLayoutView>>,
+    cameras: Query<(&Camera, &Transform), With<OperatorCamera>>,
+    actors: Query<(
+        &Transform,
+        &WorldEntity,
+        Option<&NameplateLocator>,
+        Option<&kuluu_render_core::components::ActorVisualPosition>,
+        Has<MountedRider>,
+    )>,
+    mut cursors: Query<(&TargetCursor, &mut Node, &mut Visibility)>,
+    mut frames: Query<(&TargetCursorFrame, &mut Visibility), Without<TargetCursor>>,
+    mut quads: Query<(&TargetCursorQuad, &mut ImageNode)>,
+    mut owned: Query<(
+        &TargetCursorOwnedPart,
+        Option<&mut BackgroundColor>,
+        Option<&mut BorderColor>,
+    )>,
+) {
+    let position = |id: u32| {
+        actors
+            .iter()
+            .find(|(_, w, ..)| w.id == id)
+            .map(|(t, ..)| t.translation)
+    };
+    let self_pos = table
+        .as_deref()
+        .and_then(|t| t.self_id())
+        .and_then(position);
+    // The reference Mog House Layout view drew no target cursor
+    // (docs/mog-layout-reference-observations-20261216.json).
+    let layout = layout.as_deref().is_some_and(|layout| layout.active);
+    let subject = cursor_subject(mode.as_deref(), &target, |id| {
+        Some(self_pos?.distance(position(id)?))
+    })
+    .filter(|_| !layout);
+    let beside = beside_subject(mode.as_deref(), &target);
+    let viewport_to_window = settings.map_or(1.0, |s| 1.0 / s.render_scale());
+    let lettering = lettering.as_deref().copied().unwrap_or_default();
+    let tip_of = |subject: Option<(u32, LinearRgba)>| {
+        let (id, _) = subject?;
+        let (camera, cam_t) = cameras.single().ok()?;
+        let anchor = actors.iter().find(|(_, w, ..)| w.id == id).and_then(
+            |(t, _, locator, visual, mounted)| {
+                let placement = visual.map_or(*t, |position| position.transform(t));
+                nameplate_anchor(&placement, locator, mounted)
+            },
+        )?;
+        cursor_tip(camera, cam_t, anchor, viewport_to_window, lettering)
+    };
+    let step = (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES;
+    for (cursor, mut node, mut shown) in &mut cursors {
+        let role = cursor.0;
+        let subject = match role {
+            CursorRole::Subject => subject,
+            CursorRole::Beside => beside,
+        };
+        let (Some(tip), Some((_, tint))) = (tip_of(subject), subject) else {
+            shown.set_if_neq(Visibility::Hidden);
+            continue;
+        };
+        let tip = tip / ui_scale.as_ref().map_or(1.0, |s| s.0);
+        node.left = Val::Px(tip.x);
+        node.top = Val::Px(tip.y);
+        shown.set_if_neq(Visibility::Inherited);
+        for (frame, mut vis) in &mut frames {
+            if frame.1 == role {
+                vis.set_if_neq(if frame.0 == step {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                });
+            }
+        }
+        for (part, background, border) in &mut owned {
+            if part.role != role || !part.fill {
+                continue;
+            }
+            let want = owned_fill(tint);
+            if let Some(mut background) = background {
+                background.set_if_neq(BackgroundColor(want));
+            }
+            if let Some(mut border) = border {
+                border.top = want;
+            }
+        }
+        for (quad, mut image) in &mut quads {
+            if quad.1 != role {
+                continue;
+            }
+            let base = quad.0;
+            let want = Color::LinearRgba(LinearRgba::new(
+                base.red * tint.red,
+                base.green * tint.green,
+                base.blue * tint.blue,
+                base.alpha,
+            ));
+            if image.color != want {
+                image.color = want;
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn camera_at(eye: Vec3, look: Vec3) -> (Camera, Transform) {
+        let mut camera = Camera::default();
+        let projection = PerspectiveProjection::default();
+        let size = UVec2::new(1280, 720);
+        camera.computed.target_info = Some(bevy::camera::RenderTargetInfo {
+            physical_size: size,
+            scale_factor: 1.0,
+        });
+        let mut projection = Projection::Perspective(projection);
+        projection.update(size.x as f32, size.y as f32);
+        camera.computed.clip_from_view = projection.get_clip_from_view();
+        (
+            camera,
+            Transform::from_translation(eye).looking_at(look, Vec3::Y),
+        )
+    }
+
+    #[test]
+    fn the_tip_rests_on_the_name_line_at_any_distance() {
+        for depth in [4.0, 30.0] {
+            let (camera, cam_t) = camera_at(Vec3::new(0.0, 0.0, depth), Vec3::ZERO);
+            let tip =
+                cursor_tip(&camera, &cam_t, Vec3::ZERO, 1.0, default()).expect("anchor ahead");
+            let rise =
+                crate::nameplate_billboard::line_top_above_anchor(default(), depth, 720.0).unwrap();
+            assert!(rise > 0.0);
+            assert!((tip.x - 640.0).abs() < 0.01, "centred over the anchor");
+            assert!(
+                (tip.y - (360.0 - rise)).abs() < 0.01,
+                "at {depth} yalms the tip sits half a name line above the anchor"
+            );
+            let hung = cursor_tip(
+                &camera,
+                &cam_t,
+                Vec3::ZERO,
+                1.0,
+                crate::nameplate_billboard::NameplateLettering::ShapeGroup,
+            )
+            .expect("anchor ahead");
+            assert!(
+                (hung.y - 360.0).abs() < 0.01,
+                "a hung letter cell has its top on the anchor"
+            );
+        }
+    }
+
+    #[test]
+    fn the_cursor_follows_the_target_and_hides_without_one() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_plugins(TargetCursorPlugin)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Target>();
+        let (camera, cam_t) = camera_at(Vec3::new(0.0, 0.0, 6.0), Vec3::ZERO);
+        app.world_mut().spawn((camera, cam_t, OperatorCamera));
+        let actor = app
+            .world_mut()
+            .spawn((
+                Transform::default(),
+                WorldEntity {
+                    id: 7,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+                NameplateLocator {
+                    offset: Some(Vec3::ZERO),
+                    root_attached: false,
+                    anchor_joint: None,
+                    model_scale: 1.0,
+                },
+            ))
+            .id();
+        // The atlas needs retail DATs; stand in for the loaded sprite.
+        let cursor = app
+            .world_mut()
+            .spawn((
+                TargetCursor(CursorRole::Subject),
+                Node::default(),
+                Visibility::Hidden,
+            ))
+            .with_children(|c| {
+                for i in 0..POINTER_FRAMES {
+                    c.spawn((
+                        TargetCursorFrame(i, CursorRole::Subject),
+                        Visibility::Hidden,
+                    ));
+                }
+            })
+            .id();
+
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(cursor),
+            Some(&Visibility::Hidden)
+        );
+
+        app.world_mut().resource_mut::<Target>().id = Some(7);
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(cursor),
+            Some(&Visibility::Inherited)
+        );
+        let node = app.world().get::<Node>(cursor).unwrap();
+        assert_eq!(node.left, Val::Px(640.0), "centred over the target");
+        let mut frames = app.world_mut().query::<(&TargetCursorFrame, &Visibility)>();
+        let shown: Vec<_> = frames
+            .iter(app.world())
+            .filter(|(_, v)| **v == Visibility::Inherited)
+            .collect();
+        assert_eq!(shown.len(), 1, "one animation frame at a time");
+
+        app.world_mut()
+            .entity_mut(actor)
+            .insert(kuluu_render_core::components::ActorVisualPosition(Vec3::X));
+        app.update();
+        let Val::Px(shifted) = app.world().get::<Node>(cursor).unwrap().left else {
+            panic!("pixel position expected")
+        };
+        assert!(shifted > 640.0);
+        assert_eq!(
+            app.world().get::<Transform>(actor).unwrap().translation,
+            Vec3::ZERO
+        );
+        app.world_mut()
+            .entity_mut(actor)
+            .remove::<kuluu_render_core::components::ActorVisualPosition>();
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(cursor).unwrap().left,
+            Val::Px(640.0)
+        );
+        app.world_mut().resource_mut::<Target>().id = None;
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(cursor),
+            Some(&Visibility::Hidden)
+        );
+    }
+
+    #[test]
+    fn the_sub_target_takes_the_cursor_with_a_range_tint() {
+        use kuluu_render_ui::input_mode::{SubTargetAction, SubTargetState};
+        let target = Target { id: Some(7) };
+        assert_eq!(
+            cursor_subject(None, &target, |_| None),
+            Some((7, LinearRgba::WHITE)),
+            "the main target is untinted"
+        );
+        let mut st = SubTargetState::open(
+            SubTargetAction::Ranged,
+            0,
+            kuluu_render_ui::input_mode::InputMode::World,
+        );
+        st.candidate = Some(9);
+        let mode = kuluu_render_ui::input_mode::InputMode::SubTarget(st.clone());
+        let near = cursor_subject(Some(&mode), &target, |_| Some(3.0));
+        assert_eq!(near, Some((9, SUB_TARGET_IN_RANGE)));
+        let far = cursor_subject(Some(&mode), &target, |_| Some(RANGE_SPELL_RANGED));
+        assert_eq!(far, Some((9, SUB_TARGET_OUT_OF_RANGE)));
+        st.candidate = None;
+        let none = kuluu_render_ui::input_mode::InputMode::SubTarget(st);
+        assert_eq!(
+            cursor_subject(Some(&none), &target, |_| Some(3.0)),
+            None,
+            "no candidate hides the cursor rather than falling back to the target"
+        );
+    }
+
+    #[test]
+    fn a_held_line_keeps_the_main_cursor_beside_the_sub_target_arrow() {
+        use kuluu_render_ui::input_mode::{SubTargetAction, SubTargetState};
+        let target = Target { id: Some(7) };
+        let mut held = SubTargetState::open(
+            SubTargetAction::HeldLine,
+            0,
+            kuluu_render_ui::input_mode::InputMode::World,
+        );
+        held.candidate = Some(9);
+        let mode = kuluu_render_ui::input_mode::InputMode::SubTarget(held);
+        assert_eq!(
+            cursor_subject(Some(&mode), &target, |_| Some(3.0)),
+            Some((9, SUB_TARGET_IN_RANGE))
+        );
+        assert_eq!(
+            beside_subject(Some(&mode), &target),
+            Some((7, LinearRgba::WHITE)),
+            "the main target keeps its untinted cursor"
+        );
+        assert_eq!(beside_subject(Some(&mode), &Target { id: None }), None);
+        assert_eq!(beside_subject(None, &target), None);
+        let menu_pick = kuluu_render_ui::input_mode::InputMode::SubTarget(SubTargetState::open(
+            SubTargetAction::Ranged,
+            0,
+            kuluu_render_ui::input_mode::InputMode::World,
+        ));
+        assert_eq!(
+            beside_subject(Some(&menu_pick), &target),
+            None,
+            "a menu action's pick moves the single cursor"
+        );
+    }
+
+    #[test]
+    fn an_anchor_behind_the_camera_has_no_tip() {
+        let (camera, cam_t) = camera_at(Vec3::new(0.0, 0.0, 4.0), Vec3::new(0.0, 0.0, 8.0));
+        assert!(cursor_tip(&camera, &cam_t, Vec3::ZERO, 1.0, default()).is_none());
+    }
+
+    fn owned_world() -> (App, Entity) {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_plugins(TargetCursorPlugin)
+            .insert_resource(HudCursorArt::Owned)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Target>();
+        let (camera, cam_t) = camera_at(Vec3::new(0.0, 0.0, 6.0), Vec3::ZERO);
+        app.world_mut().spawn((camera, cam_t, OperatorCamera));
+        let actor = app
+            .world_mut()
+            .spawn((
+                Transform::default(),
+                WorldEntity {
+                    id: 7,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+                NameplateLocator {
+                    offset: Some(Vec3::ZERO),
+                    root_attached: false,
+                    anchor_joint: None,
+                    model_scale: 1.0,
+                },
+            ))
+            .id();
+        (app, actor)
+    }
+
+    #[test]
+    fn the_owned_arrow_follows_the_target_without_loading_the_atlas() {
+        let (mut app, _) = owned_world();
+        app.update();
+        let mut roots = app.world_mut().query::<(&TargetCursor, &Visibility)>();
+        assert_eq!(roots.iter(app.world()).count(), 2, "built with no atlas");
+        assert!(roots
+            .iter(app.world())
+            .all(|(_, shown)| *shown == Visibility::Hidden));
+
+        app.world_mut().resource_mut::<Target>().id = Some(7);
+        app.update();
+        let shown: Vec<_> = roots
+            .iter(app.world())
+            .filter(|(cursor, shown)| {
+                cursor.0 == CursorRole::Subject && **shown != Visibility::Hidden
+            })
+            .collect();
+        assert_eq!(shown.len(), 1, "the subject arrow marks the target");
+        let mut frames = app.world_mut().query::<(&TargetCursorFrame, &Visibility)>();
+        let lit = frames
+            .iter(app.world())
+            .filter(|(f, v)| f.1 == CursorRole::Subject && **v == Visibility::Inherited)
+            .count();
+        assert_eq!(lit, 1, "one bob frame at a time");
+        let mut quads = app.world_mut().query::<&TargetCursorQuad>();
+        assert_eq!(quads.iter(app.world()).count(), 0, "no sprite quads");
+    }
+
+    #[test]
+    fn the_owned_arrow_takes_the_sub_target_colour() {
+        assert_eq!(owned_fill(LinearRgba::WHITE), theme::CURSOR);
+        assert_eq!(owned_fill(SUB_TARGET_IN_RANGE), theme::TRACK_ARROW);
+        assert_eq!(owned_fill(SUB_TARGET_OUT_OF_RANGE), theme::DANGER);
+        let (mut app, _) = owned_world();
+        app.world_mut().resource_mut::<Target>().id = Some(7);
+        app.update();
+        let mut fills = app
+            .world_mut()
+            .query::<(&TargetCursorOwnedPart, Option<&BackgroundColor>)>();
+        let shaft = fills
+            .iter(app.world())
+            .find_map(|(p, bg)| {
+                (p.fill && p.role == CursorRole::Subject)
+                    .then_some(bg)
+                    .flatten()
+            })
+            .expect("a filled shaft");
+        assert_eq!(shaft.0, theme::CURSOR);
+    }
+
+    #[test]
+    fn a_provider_swap_replaces_the_cursor() {
+        let (mut app, _) = owned_world();
+        app.update();
+        let mut roots = app.world_mut().query::<&TargetCursorProvider>();
+        assert!(roots.iter(app.world()).all(|p| p.0 == HudCursorArt::Owned));
+        *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::ClientDat;
+        app.update();
+        assert_eq!(
+            roots.iter(app.world()).count(),
+            0,
+            "the owned arrow is torn down; the sprite needs DATs"
+        );
+        let mut parts = app.world_mut().query::<&TargetCursorOwnedPart>();
+        assert_eq!(parts.iter(app.world()).count(), 0, "children go with it");
+    }
+}

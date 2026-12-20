@@ -18,7 +18,7 @@ Evidence, in order of strength:
    Diameters were 65.6 and 63.0 px. Centre x = 640 means the camera looked exactly along the moon azimuth, rot 128.
 2. Reference direction: `docs/sun-direction-observations-20261129.json` (pinned executable, live reads). To-moon = -(to-sun) = (-sin t, -cos t, 0) in FFXI axes (Y down), t = 2 pi hour/24.
    At 03:00 that is (-0.707, -0.707, 0): west (-X), 45 degrees up. The moon rises at +X at 18:00, is overhead at 00:00 and sets at -X at 06:00.
-3. Kuluu: `kuluu-render/src/sun_moon.rs` places the moon at `(cos a, sin a, 0)` with `a = hour/24 * 2 pi + pi/2`, that is `(-sin t, cos t, 0)` in Bevy axes. Same line, same elevation. Source read only.
+3. Kuluu: `kuluu-render-gfx/src/sun_moon.rs` places the moon at `(cos a, sin a, 0)` with `a = hour/24 * 2 pi + pi/2`, that is `(-sin t, cos t, 0)` in Bevy axes. Same line, same elevation. Source read only.
 4. Compass: `scripts/camera_view.py` look-rot 0 = +X (east), 128 = -X (west). `docs/lock-bundle-8nbt-runsheet-20261202.md` also uses look-rot 128 for dusk west.
 5. Cross-check: the 03:58 frames in `docs/moon-phase-sheet-observations.md` (yaw -77.2, pitch 17.92) show the moon about 135 px left of centre and 149 px above it.
    At 657 px focal (57.5 degree vertical FOV on 720 rows) that is 11.6 degrees left and 12.8 degrees up. Elevation 17.9 + 12.8 = 30.7 degrees, and the formula gives 30.5 at 03:58. It agrees.

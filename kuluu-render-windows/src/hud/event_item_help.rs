@@ -1,0 +1,548 @@
+//! The item rows of an item-aware event query, from the pinned reference
+//! (docs/event-item-row-descriptors-dremi-survey-131d-w340-20261208.json).
+//!
+//! The event script gives a query row an item with opcode 0xD4 case 3. The
+//! reference then draws the item's name in the item colour. While the cursor
+//! rests on that row, a help window stands directly above the query window.
+//! It holds the item's icon, name, description and flag badges. A row
+//! without an item, such as "Nothing." or "Next page.", has no help window.
+//!
+//! [`crate::hud::event_query::BaselineEventDialogPlugin`] owns these
+//! presentations. The help window is a child of the query window, so it
+//! closes with the query, the event, the zone and the session.
+
+use std::ops::Range;
+
+use bevy::ecs::system::SystemParam;
+use bevy::prelude::*;
+use bevy::text::LineHeight;
+use kuluu_snapshot::{ChatSpanKind, DialogState};
+
+use crate::hud::detail_badges::DetailBadges;
+use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_ui::{self, set_icon};
+use crate::hud::style::{self, theme};
+use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_ui::input_mode::InputMode;
+
+const ICON: style::Length = style::Length::points(32.0);
+const LINE_PX: f32 = 16.0;
+const NAME_PX: f32 = style::text_size::NAME.pt();
+const BODY_PX: f32 = style::text_size::VALUE.pt();
+/// The reference card here shows the Items window's card rows, through the
+/// item-level row and its page arrow (Smithy Moogle reforge preview,
+/// docs/parity-scorecard/npc.json): the first page of
+/// [`crate::hud::item_detail::DetailCard`].
+const CARD_ROWS: usize = style::DETAIL_ROWS;
+
+/// The help window's root, a child of the query window.
+#[derive(Component)]
+pub struct EventItemHelp;
+
+#[derive(Component)]
+pub struct EventItemHelpIcon;
+
+#[derive(Component)]
+pub struct EventItemHelpName;
+
+#[derive(Component)]
+pub struct EventItemHelpBody;
+
+/// The right-aligned last row: `<Item Level:N>` or the page arrow.
+#[derive(Component)]
+pub struct EventItemHelpFooter;
+
+/// The right-aligned pale-blue usage line, shown when the card carries one.
+#[derive(Component)]
+pub struct EventItemHelpCharge;
+
+#[derive(Component)]
+struct EventItemHelpBadges;
+
+/// The item tables and image store that fill the help window.
+#[derive(SystemParam)]
+pub(super) struct ItemArt<'w> {
+    dat_root: Option<Res<'w, ItemDatRoot>>,
+    cache: Option<ResMut<'w, ItemIconCache>>,
+    images: ResMut<'w, Assets<Image>>,
+}
+
+/// The help window's parts that the update writes.
+#[derive(SystemParam)]
+pub(super) struct HelpParts<'w, 's> {
+    cards: Query<'w, 's, &'static mut Node, With<EventItemHelp>>,
+    names: Query<'w, 's, &'static mut Text, (With<EventItemHelpName>, Without<EventItemHelpBody>)>,
+    bodies: Query<
+        'w,
+        's,
+        &'static mut crate::hud::tinted_text::TintedText,
+        (With<EventItemHelpBody>, Without<EventItemHelpName>),
+    >,
+    footers: Query<
+        'w,
+        's,
+        (&'static mut Text, &'static mut Node),
+        (
+            With<EventItemHelpFooter>,
+            Without<EventItemHelpName>,
+            Without<EventItemHelp>,
+        ),
+    >,
+    charges: Query<
+        'w,
+        's,
+        (&'static mut Text, &'static mut Node),
+        (
+            With<EventItemHelpCharge>,
+            Without<EventItemHelpName>,
+            Without<EventItemHelpFooter>,
+            Without<EventItemHelp>,
+        ),
+    >,
+    icons: Query<'w, 's, &'static mut ImageNode, With<EventItemHelpIcon>>,
+    badges: Query<'w, 's, &'static mut DetailBadges, With<EventItemHelpBadges>>,
+}
+
+/// The item colour of the reference's item names, shared with the chat log.
+pub fn item_name_color() -> Color {
+    crate::hud::chat_panel::span_color(ChatSpanKind::Item, theme::TEXT)
+}
+
+/// The item of choice `choice`, if its row has one.
+pub fn row_item(dialog: &DialogState, choice: usize) -> Option<u16> {
+    dialog.item_rows.get(choice).copied().flatten()
+}
+
+/// The item a choice row names through an item tag in its label, if any. Its
+/// name draws in the item colour, without the item card.
+pub fn row_tag_item(dialog: &DialogState, choice: usize) -> Option<u16> {
+    dialog.choice_item_tags.get(choice).copied().flatten()
+}
+
+/// The byte range of the item's name in a row label. The row prints the
+/// name as the item tag gives it, so the search tries the plural and singular
+/// log names, the list name and the built-in name, with ASCII case folded.
+pub fn item_name_run(
+    label: &str,
+    item: u16,
+    dat_root: Option<&ItemDatRoot>,
+    cache: Option<&mut ItemIconCache>,
+) -> Option<Range<usize>> {
+    let entry = dat_root
+        .zip(cache)
+        .and_then(|(root, cache)| cache.table(root))
+        .and_then(|table| table.lookup(item));
+    let built_in = ffxi_vocab::item_names::lookup(item).map(str::to_string);
+    let names = entry
+        .map(|e| [e.log_name_plural, e.log_name, e.name])
+        .into_iter()
+        .flatten()
+        .chain(built_in);
+    longest_name_run(label, names)
+}
+
+/// The longest of `names` found in `label`, with ASCII case folded. In a plural
+/// row such as "Pieces of ash lumber." the reference colours the whole plural
+/// log name, not only the list name inside it (reference observation on
+/// kuluu-next-f6s0.102, Ramua recipe advice).
+fn longest_name_run(label: &str, names: impl IntoIterator<Item = String>) -> Option<Range<usize>> {
+    let folded = label.to_ascii_lowercase();
+    names
+        .into_iter()
+        .map(|name| kuluu_render_ui::ui_font::drawable_text(&name).to_ascii_lowercase())
+        .filter(|name| !name.is_empty())
+        .filter_map(|name| folded.find(&name).map(|at| at..at + name.len()))
+        .max_by_key(|run| run.len())
+}
+
+/// Spawns the hidden help window inside the query window `window`.
+pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
+    let (mut node, fill, chrome) = crate::hud::chrome::menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.left = Val::ZERO;
+    node.bottom = Val::Percent(100.0);
+    node.width = Val::Percent(100.0);
+    node.margin = UiRect::bottom(style::space::GUTTER.val());
+    node.flex_direction = FlexDirection::Row;
+    node.align_items = AlignItems::FlexStart;
+    node.column_gap = style::space::GUTTER.times(3.0).val();
+    node.display = Display::None;
+    window
+        .spawn((EventItemHelp, node, fill, chrome))
+        .with_children(|card| {
+            card.spawn((EventItemHelpBadges, DetailBadges::node()));
+            card.spawn((
+                EventItemHelpIcon,
+                Node {
+                    width: ICON.val(),
+                    height: ICON.val(),
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+                ImageNode::new(placeholder),
+            ));
+            card.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                flex_grow: 1.0,
+                min_width: Val::ZERO,
+                ..default()
+            })
+            .with_children(|text| {
+                text.spawn((
+                    EventItemHelpName,
+                    Text::new(String::new()),
+                    style::text_font(NAME_PX),
+                    LineHeight::Px(LINE_PX),
+                    TextColor(theme::TEXT),
+                    TextLayout::no_wrap(),
+                ));
+                text.spawn((
+                    EventItemHelpBody,
+                    crate::hud::tinted_text::TintedText::default(),
+                    style::text_font(BODY_PX),
+                    LineHeight::Px(LINE_PX),
+                    TextColor(theme::TEXT),
+                ));
+                text.spawn((
+                    EventItemHelpCharge,
+                    Text::new(String::new()),
+                    style::text_font(BODY_PX),
+                    LineHeight::Px(LINE_PX),
+                    TextColor(theme::TIMER),
+                    TextLayout::no_wrap(),
+                    Node {
+                        align_self: AlignSelf::FlexEnd,
+                        display: Display::None,
+                        ..default()
+                    },
+                ));
+                text.spawn((
+                    EventItemHelpFooter,
+                    Text::new(String::new()),
+                    style::text_font(BODY_PX),
+                    LineHeight::Px(LINE_PX),
+                    TextColor(theme::TEXT),
+                    TextLayout::no_wrap(),
+                    Node {
+                        align_self: AlignSelf::FlexEnd,
+                        display: Display::None,
+                        ..default()
+                    },
+                ));
+            });
+        });
+}
+
+/// Shows the help window for the item under the dialog cursor, and hides it
+/// on a row without an item.
+pub(super) fn update_event_item_help(
+    state: Res<SceneState>,
+    mode: Res<InputMode>,
+    hud_hidden: Option<Res<kuluu_render_ui::hud_hide::HudHidden>>,
+    house_menu: Option<Res<crate::hud::dialog::MogHouseMenuOwned>>,
+    mut art: ItemArt,
+    mut parts: HelpParts,
+) {
+    let item =
+        crate::hud::event_query::presented(&state, hud_hidden.as_deref(), house_menu.as_deref())
+            .filter(|dialog| !dialog.choices.is_empty())
+            .and_then(|dialog| {
+                let cursor = mode.dialog_cursor()?;
+                let choice = (cursor.cursor as usize).min(dialog.choices.len() - 1);
+                row_item(dialog, choice)
+            });
+    let want = if item.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in &mut parts.cards {
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    let Some(item) = item else {
+        return;
+    };
+
+    let (name, rows, charge, badge_input, icon) =
+        match (art.dat_root.as_deref(), art.cache.as_deref_mut()) {
+            (Some(root), Some(cache)) => {
+                let (name, card, _) = item_ui::focus_event_card(item, root, cache);
+                let page = card.page(0, CARD_ROWS, Vec::new());
+                let mut rows = page.rows_with_arrow();
+                let charge_row = page
+                    .charge
+                    .and_then(|row| (row < rows.len()).then_some(row));
+                let footer_row = page
+                    .right_aligned_with_arrow()
+                    .filter(|row| *row < rows.len() && Some(*row) != charge_row);
+                let charge = charge_row.map(|row| rows[row].clone());
+                let footer = footer_row.map(|row| rows[row].clone());
+                let mut split: Vec<usize> =
+                    [charge_row, footer_row].into_iter().flatten().collect();
+                split.sort_unstable();
+                split.dedup();
+                for row in split.into_iter().rev() {
+                    rows.remove(row);
+                }
+                let badge_input = item_ui::badge_input(Some(item), root, cache);
+                (
+                    name,
+                    (rows, footer),
+                    charge,
+                    badge_input,
+                    cache.ensure(item, root, &mut art.images),
+                )
+            }
+            _ => (
+                ffxi_vocab::item_names::lookup(item)
+                    .map(str::to_string)
+                    .unwrap_or_else(|| format!("Item #{item}")),
+                (Vec::new(), None),
+                None,
+                Default::default(),
+                None,
+            ),
+        };
+    let (rows, footer) = rows;
+    let body = rows.join("\n");
+    let name = kuluu_render_ui::ui_font::drawable_text(&name).into_owned();
+    for mut text in &mut parts.names {
+        if text.0 != name {
+            text.0.clone_from(&name);
+        }
+    }
+    for mut text in &mut parts.bodies {
+        if text.0 != body {
+            text.0.clone_from(&body);
+        }
+    }
+    let charge_display = if charge.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    let charge = charge.unwrap_or_default();
+    for (mut text, mut node) in &mut parts.charges {
+        if node.display != charge_display {
+            node.display = charge_display;
+        }
+        if text.0 != charge {
+            text.0.clone_from(&charge);
+        }
+    }
+    let footer_display = if footer.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    let footer = footer.unwrap_or_default();
+    for (mut text, mut node) in &mut parts.footers {
+        if node.display != footer_display {
+            node.display = footer_display;
+        }
+        if text.0 != footer {
+            text.0.clone_from(&footer);
+        }
+    }
+    for mut image in &mut parts.icons {
+        set_icon(&mut image, icon.clone());
+    }
+    for mut row in &mut parts.badges {
+        if row.input != badge_input {
+            row.input = badge_input;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn name_run_folds_case_and_falls_back_to_the_built_in_name() {
+        let item = 1; // "Pile of Chocobo Bedding" in the built-in table
+        let name = ffxi_vocab::item_names::lookup(item).expect("built-in name");
+        let label = format!("{}: 30 silt.", name.to_ascii_uppercase());
+        assert_eq!(item_name_run(&label, item, None, None), Some(0..name.len()));
+        assert_eq!(item_name_run("Nothing.", item, None, None), None);
+    }
+
+    #[test]
+    fn a_plural_row_colours_the_whole_plural_log_name() {
+        let label = "Pieces of ash lumber.";
+        let names = ["pieces of ash lumber", "piece of ash lumber", "ash lumber"].map(String::from);
+        assert_eq!(longest_name_run(label, names), Some(0..20));
+        let singular =
+            ["pieces of ash lumber", "piece of ash lumber", "ash lumber"].map(String::from);
+        assert_eq!(
+            longest_name_run("A piece of ash lumber.", singular),
+            Some(2..21)
+        );
+    }
+
+    fn card_display(app: &mut App) -> Display {
+        app.update();
+        let mut cards = app
+            .world_mut()
+            .query_filtered::<&Node, With<EventItemHelp>>();
+        cards.single(app.world()).expect("one card").display
+    }
+
+    fn set_cursor(app: &mut App, cursor: u32) {
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Dialog(kuluu_render_ui::input_mode::DialogCursor {
+                cursor,
+                ..default()
+            });
+    }
+
+    #[test]
+    fn the_card_follows_the_cursor_and_clears_with_the_dialog() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<InputMode>()
+            .init_resource::<Assets<Image>>()
+            .add_systems(Update, update_event_item_help);
+        app.world_mut().spawn((
+            EventItemHelp,
+            Node {
+                display: Display::None,
+                ..default()
+            },
+        ));
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            prompt: Some("Retrieve an item?".into()),
+            choices: vec!["An Ares' mask.".into(), "Cancel.".into()],
+            item_rows: vec![Some(16084), None],
+            ..default()
+        });
+
+        set_cursor(&mut app, 0);
+        assert_eq!(card_display(&mut app), Display::Flex);
+        set_cursor(&mut app, 1);
+        assert_eq!(card_display(&mut app), Display::None, "Cancel has no card");
+        set_cursor(&mut app, 0);
+        assert_eq!(card_display(&mut app), Display::Flex);
+
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        assert_eq!(card_display(&mut app), Display::None, "the event ended");
+    }
+
+    #[test]
+    fn the_help_name_draws_in_the_white_text_colour() {
+        fn spawn(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+            let placeholder = item_ui::transparent_placeholder(&mut images);
+            commands.spawn_empty().with_children(|window| {
+                spawn_item_help(window, placeholder);
+            });
+        }
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn);
+        app.update();
+        let name = app
+            .world_mut()
+            .query_filtered::<&TextColor, With<EventItemHelpName>>()
+            .single(app.world())
+            .expect("one help name");
+        assert_eq!(name.0, theme::TEXT, "the reference name is white");
+        assert_ne!(name.0, item_name_color(), "not the chat item colour");
+    }
+
+    /// The Hretha earring card lists every equipment stat row the reference
+    /// shows, including the description's second line and the level line.
+    #[test]
+    fn an_equipment_item_card_lists_its_stat_lines() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let root = ItemDatRoot(Some(std::sync::Arc::new(root)));
+        let mut cache = ItemIconCache::default();
+        let snap = kuluu_snapshot::SceneSnapshot::default();
+        let (name, card, _) = item_ui::focus_card(Some(26092), None, &snap, &root, &mut cache);
+        assert_eq!(name, "Hretha earring");
+        let page = card.page(0, CARD_ROWS, Vec::new());
+        assert_eq!(
+            page.rows_with_arrow(),
+            [
+                "[Ear]All Races",
+                "DEF:20",
+                "Guarding skill +10",
+                "Lv.99 All Jobs"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_charge_line_sits_in_the_right_aligned_timer_footer() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        fn spawn(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+            let placeholder = item_ui::transparent_placeholder(&mut images);
+            commands.spawn_empty().with_children(|window| {
+                spawn_item_help(window, placeholder);
+            });
+        }
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<SceneState>()
+            .init_resource::<InputMode>()
+            .init_resource::<Assets<Image>>()
+            .insert_resource(ItemDatRoot(Some(std::sync::Arc::new(root))))
+            .init_resource::<ItemIconCache>()
+            .add_systems(Startup, spawn)
+            .add_systems(Update, update_event_item_help);
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            prompt: Some("Purchase which? (100 pt.)".into()),
+            choices: vec!["Shaded moogle rod +1: 50 pt.".into(), "Cancel.".into()],
+            item_rows: vec![Some(21951), None],
+            ..default()
+        });
+        set_cursor(&mut app, 0);
+        app.update();
+        let (charge, node) = app
+            .world_mut()
+            .query_filtered::<(&Text, &Node), With<EventItemHelpCharge>>()
+            .single(app.world())
+            .expect("one charge footer");
+        assert_eq!(node.display, Display::Flex);
+        assert!(
+            charge.0.starts_with("<1/1 ") && charge.0.ends_with('>'),
+            "the usage line shows: {:?}",
+            charge.0
+        );
+        let color = app
+            .world_mut()
+            .query_filtered::<&TextColor, With<EventItemHelpCharge>>()
+            .single(app.world())
+            .expect("charge colour");
+        assert_eq!(color.0, theme::TIMER);
+        let body = app
+            .world_mut()
+            .query_filtered::<&crate::hud::tinted_text::TintedText, With<EventItemHelpBody>>()
+            .single(app.world())
+            .expect("one body");
+        assert!(
+            !body.0.contains("<1/1 "),
+            "the usage line leaves the body rows: {:?}",
+            body.0
+        );
+    }
+
+    #[test]
+    fn row_item_reads_the_row_under_the_cursor() {
+        let dialog = DialogState {
+            choices: vec!["Nothing.".into(), "Potion: 30 silt.".into()],
+            item_rows: vec![None, Some(4112)],
+            ..default()
+        };
+        assert_eq!(row_item(&dialog, 0), None);
+        assert_eq!(row_item(&dialog, 1), Some(4112));
+        assert_eq!(row_item(&dialog, 2), None);
+        assert_eq!(row_item(&DialogState::default(), 0), None);
+    }
+}

@@ -411,7 +411,7 @@ Observation (reference pin 4cb22de1, build 30261102_0, local server slot 3, 2026
 - The tick sits 30.5 world units south of Home Point 4 (raw y 95000). On the reference frame the tick is 63 px below the blue tick at 1280x720, which matches the sheet scale of about 2.07 px per unit.
 - The fixture of the observation had Home Point bits 0, 1 and 4, and all Survival Guide bits. The tick follows the table position and no registration bit, so the class is read from the table position match and from R8, not from a mask toggle.
 - Colour: yellow-green, drawn as the CSS yellow-green (154, 205, 50). Condition: every Beginner entry of the shown map, at all times.
-- Kuluu draws it in the Survival Guide preview after the registered Home Point ticks (`sheet_ticks` in `kuluu-render/src/hud/event_map_preview.rs`).
+- Kuluu draws it in the Survival Guide preview after the registered Home Point ticks (`sheet_ticks` in `kuluu-render-windows/src/hud/event_map_preview.rs`).
 - Categories 5 to 8 and 11 (always registered) are settled in the next subsection.
 
 #### Categories 5, 6, 7, 8 and 11 on Survival Guide sheets [ref, data]

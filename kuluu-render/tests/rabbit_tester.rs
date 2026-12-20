@@ -886,7 +886,7 @@ fn s8_info_chunk_scale_and_movement_reach_the_live_actor() {
     );
 
     // Live pipeline: build_app lacks the load-pipeline resources; add exactly what production's
-    // dat_mmb chain (kuluu-render/src/dat_mmb.rs DatOverlayPlugin) registers for kick/poll.
+    // dat_mmb chain (kuluu-render-gfx/src/dat_mmb.rs DatOverlayPlugin) registers for kick/poll.
     let mut app = build_app();
     app.init_resource::<bevy::asset::Assets<kuluu_render::skinned_ffxi_material::FfxiSkinnedMaterial>>();
     app.init_resource::<FfxiSkinnedMaterialCache>();
@@ -912,8 +912,8 @@ fn s8_info_chunk_scale_and_movement_reach_the_live_actor() {
     let (bat_parent, _) = spawn_actor(&mut app, BAT_W, EntityKind::Mob, &bat);
     let (walker_parent, _) = spawn_actor(&mut app, WALKER_W, EntityKind::Mob, &walker);
 
-    // The production request shape (kuluu-render/src/look_resolver.rs dispatch_look_driven_models
-    // writes the same message; kuluu-render/src/picking.rs send_click shows the World-side write
+    // The production request shape (kuluu-render-actors/src/look_resolver.rs dispatch_look_driven_models
+    // writes the same message; kuluu-render-world/src/picking.rs send_click shows the World-side write
     // through the Messages resource).
     for (id, file) in [(BAT_W, BAT_FILE), (WALKER_W, WALKER_FILE)] {
         app.world_mut()

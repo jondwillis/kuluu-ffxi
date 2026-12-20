@@ -117,7 +117,7 @@ Expose public `SystemSet`s from `plugin.rs` for stages that other features order
 Central files add the plugin or its `PluginGroup`. They never register feature systems.
 The render and native crates each hold their half under the same feature name.
 Split by responsibility, not by line count.
-Example: the catalogue menu in `kuluu-render/src/hud/catalogue_menu` and `kuluu/src/view_native/text_input/catalogue_menu`.
+Example: the catalogue menu in `kuluu-render-windows/src/hud/catalogue_menu` and `kuluu/src/view_native/text_input/catalogue_menu`.
 
 ## Order execution and manage activation
 

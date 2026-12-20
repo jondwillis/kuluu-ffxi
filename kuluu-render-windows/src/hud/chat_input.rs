@@ -1,0 +1,620 @@
+use crate::hud::style::pt;
+use bevy::prelude::*;
+
+use crate::hud::style::{self, theme};
+use crate::hud::world_commands::{ChatModeDetail, ChatModeDetails, WorldChatMode};
+use kuluu_render_ui::input_mode::InputMode;
+
+#[derive(Component)]
+pub struct ChatInputBar;
+
+#[derive(Component)]
+pub struct ChatInputText;
+
+/// The composer's label tab: the channel, a Linkshell pearl and the shell or
+/// Unity name, as the reference composer shows for Linkshell and Unity.
+#[derive(Component)]
+pub struct ChatInputTab;
+
+/// One part of [`ChatInputTab`].
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+pub enum TabPart {
+    Channel,
+    Pearl,
+    Name,
+}
+
+const TAB_ICON: style::Length = style::Length::points(11.0);
+const TAB_RADIUS: style::Length = style::Length::points(3.0);
+/// The reference draws the tab as a grey filled plate with dark lettering.
+const TAB_FILL: Color = theme::CHAT_TAB_FILL;
+const TAB_TEXT: Color = theme::CHAT_TAB_TEXT;
+
+/// The channel word the reference tab reads. The selector pill and the plain
+/// prefix keep `ChatComposeChannel::label`.
+fn tab_channel_label(channel: kuluu_render_ui::input_mode::ChatComposeChannel) -> &'static str {
+    use kuluu_render_ui::input_mode::ChatComposeChannel as Channel;
+    match channel {
+        Channel::Linkshell1 => "Linkshell",
+        other => other.label(),
+    }
+}
+
+type TabNodes<'w, 's> =
+    Query<'w, 's, &'static mut Node, (With<ChatInputTab>, Without<ChatInputBar>, Without<TabPart>)>;
+type TabParts<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static TabPart,
+        &'static mut Node,
+        Option<&'static mut Text>,
+        Option<&'static mut TextColor>,
+        Option<&'static mut BackgroundGradient>,
+    ),
+>;
+
+/// The input line is the bottom row of the chat stack, as the reference draws
+/// input inside the chat frame (kuluu-next-q7y.4). Its top border overlaps the
+/// chat frame's bottom border, so one rule separates log and input.
+fn chat_input_bar() -> (
+    ChatInputBar,
+    crate::hud::chrome::PanelChrome,
+    Node,
+    BackgroundColor,
+    BorderColor,
+) {
+    (
+        ChatInputBar,
+        crate::hud::chrome::PanelChrome::PLAIN,
+        Node {
+            width: Val::Percent(100.0),
+            height: pt(INPUT_HEIGHT_PX),
+            margin: UiRect::top(pt(-(super::BOTTOM_LEFT_ROW_GAP_PX + 1.0))),
+            padding: UiRect::axes(pt(4.0), pt(4.0)),
+            border: UiRect::all(pt(1.0)),
+            align_items: AlignItems::Center,
+            display: Display::None,
+            ..default()
+        },
+        BackgroundColor(theme::FRAME_BG),
+        BorderColor::all(theme::FRAME_EDGE),
+    )
+}
+
+pub const INPUT_HEIGHT_PX: f32 = 24.0;
+
+fn spawn_input_text(p: &mut ChildSpawnerCommands) {
+    p.spawn((
+        ChatInputTab,
+        Node {
+            display: Display::None,
+            position_type: PositionType::Absolute,
+            bottom: Val::Percent(100.0),
+            left: style::space::GUTTER.times(2.0).val(),
+            align_items: AlignItems::Center,
+            column_gap: style::space::GUTTER.val(),
+            padding: UiRect::horizontal(style::space::GUTTER.times(2.0).val()),
+            border_radius: BorderRadius::top(TAB_RADIUS.val()),
+            ..default()
+        },
+        BackgroundColor(TAB_FILL),
+    ))
+    .with_children(|tab| {
+        tab.spawn((
+            TabPart::Channel,
+            super::typography::CatalogueItalic,
+            Text::new(""),
+            style::text_font(style::text_size::BODY),
+            TextColor(TAB_TEXT),
+        ));
+        tab.spawn((
+            TabPart::Pearl,
+            Node {
+                display: Display::None,
+                width: TAB_ICON.val(),
+                height: TAB_ICON.val(),
+                border_radius: BorderRadius::MAX,
+                ..default()
+            },
+            BackgroundGradient::default(),
+        ));
+        tab.spawn((
+            TabPart::Name,
+            super::typography::CatalogueItalic,
+            Text::new(""),
+            style::text_font(style::text_size::BODY),
+            TextColor(theme::TEXT),
+        ));
+    });
+    p.spawn((
+        ChatInputText,
+        Text::new("> _"),
+        style::text_font(style::text_size::BODY),
+        TextColor(theme::TEXT),
+    ));
+}
+
+/// Spawns the input line as the first (bottom) child of the chat stack.
+pub fn spawn_chat_input_as_child(p: &mut ChildSpawnerCommands) {
+    p.spawn(chat_input_bar()).with_children(spawn_input_text);
+}
+
+/// Standalone input line for tests that render it without the chat stack.
+#[cfg(test)]
+pub fn spawn_chat_input(mut commands: Commands) {
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            chat_input_bar(),
+        ))
+        .with_children(spawn_input_text);
+}
+
+/// What the composer's label tab shows: the channel word and, for a shell or
+/// Unity, its name or the note ("No Linkshell", "No Unity").
+struct TabContent<'a> {
+    label: &'static str,
+    detail: Option<&'a ChatModeDetail>,
+}
+
+/// The detail a chat mode's tab shows, if the mode has one.
+fn mode_detail(mode: WorldChatMode, details: Option<&ChatModeDetails>) -> Option<&ChatModeDetail> {
+    if !matches!(
+        mode,
+        WorldChatMode::Linkshell1 | WorldChatMode::Linkshell2 | WorldChatMode::Unity
+    ) {
+        return None;
+    }
+    details?.get(mode)
+}
+
+/// The chat mode and tab word of a drafted command prefix such as `/linkshell2 `.
+/// The reference reads the prefix as the line is typed, so a typed prefix and a
+/// chord-opened one share this path. `/assiste` has a tab word but no mode row.
+fn prefix_mode(text: &str) -> Option<(&'static str, Option<WorldChatMode>)> {
+    let (word, _) = text.strip_prefix('/')?.split_once(' ')?;
+    Some(match word.to_ascii_lowercase().as_str() {
+        "say" | "s" => ("Say", Some(WorldChatMode::Say)),
+        "party" | "p" => ("Party", Some(WorldChatMode::Party)),
+        "tell" | "t" => ("Tell", Some(WorldChatMode::Tell)),
+        "shout" | "sh" => ("Shout", Some(WorldChatMode::Shout)),
+        "linkshell" | "l" => ("Linkshell", Some(WorldChatMode::Linkshell1)),
+        "linkshell2" | "l2" => ("Linkshell 2", Some(WorldChatMode::Linkshell2)),
+        "unity" | "u" => ("Unity", Some(WorldChatMode::Unity)),
+        "assiste" => ("Assist E", None),
+        _ => return None,
+    })
+}
+
+fn tab_content<'a>(
+    buffer: &kuluu_render_ui::input_mode::ChatBuffer,
+    details: Option<&'a ChatModeDetails>,
+) -> Option<TabContent<'a>> {
+    if let Some((label, mode)) = prefix_mode(&buffer.text) {
+        return Some(TabContent {
+            label,
+            detail: mode.and_then(|mode| mode_detail(mode, details)),
+        });
+    }
+    let channel = buffer.channel?;
+    let detail = mode_detail(WorldChatMode::for_channel(channel), details)?;
+    Some(TabContent {
+        label: tab_channel_label(channel),
+        detail: Some(detail),
+    })
+}
+
+pub fn update_chat_input(
+    mode: Res<InputMode>,
+    details: Option<Res<ChatModeDetails>>,
+    mut bar_q: Query<&mut Node, (With<ChatInputBar>, Without<ChatInputTab>, Without<TabPart>)>,
+    mut text_q: Query<&mut Text, (With<ChatInputText>, Without<TabPart>)>,
+    mut tab_q: TabNodes,
+    mut parts: TabParts,
+) {
+    let Ok(mut node) = bar_q.single_mut() else {
+        return;
+    };
+    let Ok(mut text) = text_q.single_mut() else {
+        return;
+    };
+
+    match &*mode {
+        InputMode::Chat(buffer) => {
+            node.display = Display::Flex;
+
+            let (before, after) = buffer.text.split_at(buffer.cursor());
+            let tab = tab_content(buffer, details.as_deref());
+            let want = match (buffer.channel, &tab) {
+                (_, Some(_)) => format!("{before}_{after}"),
+                (Some(channel), None) => format!("{}> {before}_{after}", channel.label()),
+                (None, None) => format!("> {before}_{after}"),
+            };
+            if **text != want {
+                **text = want;
+            }
+            show_tab(&mut tab_q, &mut parts, tab);
+        }
+        _ => {
+            if node.display != Display::None {
+                node.display = Display::None;
+            }
+            show_tab(&mut tab_q, &mut parts, None);
+        }
+    }
+}
+
+fn show_tab(tab_q: &mut TabNodes, parts: &mut TabParts, tab: Option<TabContent>) {
+    let display = if tab.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in tab_q.iter_mut() {
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    let Some(tab) = tab else {
+        return;
+    };
+    for (part, mut node, text, color, fill) in parts.iter_mut() {
+        match part {
+            TabPart::Channel | TabPart::Name => {
+                let (want, tint) = match (*part, tab.detail) {
+                    (TabPart::Channel, _) => (tab.label, TAB_TEXT),
+                    (_, Some(detail)) => (detail.text.as_str(), detail.tint.colour()),
+                    (_, None) => ("", TAB_TEXT),
+                };
+                if *part == TabPart::Name {
+                    let shown = if tab.detail.is_some() {
+                        Display::Flex
+                    } else {
+                        Display::None
+                    };
+                    if node.display != shown {
+                        node.display = shown;
+                    }
+                }
+                if let Some(mut text) = text {
+                    if text.0 != want {
+                        text.0 = want.into();
+                    }
+                }
+                if let Some(mut color) = color {
+                    if color.0 != tint {
+                        color.0 = tint;
+                    }
+                }
+            }
+            TabPart::Pearl => {
+                let pearl = tab.detail.and_then(|detail| detail.pearl);
+                let shown = if pearl.is_some() {
+                    Display::Flex
+                } else {
+                    Display::None
+                };
+                if node.display != shown {
+                    node.display = shown;
+                }
+                if let (Some(pearl), Some(mut fill)) = (pearl, fill) {
+                    let want = super::menu_list::note_icon_fill(pearl);
+                    if *fill != want {
+                        *fill = want;
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render_ui::input_mode::ChatBuffer;
+
+    #[test]
+    fn explicit_channel_label_does_not_change_editable_text() {
+        let mut app = App::new();
+        let mut buffer = ChatBuffer::with_prefix("hello");
+        buffer.channel = Some(kuluu_render_ui::input_mode::ChatComposeChannel::Party);
+        app.insert_resource(InputMode::Chat(buffer))
+            .add_systems(Startup, spawn_chat_input)
+            .add_systems(Update, update_chat_input);
+        app.update();
+        let text = app
+            .world_mut()
+            .query_filtered::<&Text, With<ChatInputText>>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(text.0, "Party> hello_");
+        let InputMode::Chat(buffer) = app.world().resource::<InputMode>() else {
+            panic!("chat editor");
+        };
+        assert_eq!(buffer.text, "hello");
+    }
+
+    /// The reference composer shows a label tab with the pearl and shell
+    /// name for Linkshell, and the Unity name for Unity. Other channels keep
+    /// the plain prefix.
+    #[test]
+    fn linkshell_and_unity_composers_show_a_label_tab() {
+        let pearl = theme::CURSOR;
+        let mut buffer = ChatBuffer::with_prefix("");
+        buffer.channel = Some(kuluu_render_ui::input_mode::ChatComposeChannel::Linkshell1);
+        let mut app = App::new();
+        app.insert_resource(InputMode::Chat(buffer))
+            .insert_resource(ChatModeDetails(vec![(
+                WorldChatMode::Linkshell1,
+                ChatModeDetail {
+                    text: "Surveyls".into(),
+                    tint: crate::hud::world_commands::chat_detail_tint::LINKSHELL,
+                    pearl: Some(pearl),
+                },
+            )]))
+            .add_systems(Startup, spawn_chat_input)
+            .add_systems(Update, update_chat_input);
+        app.update();
+        let world = app.world_mut();
+        let text = world
+            .query_filtered::<&Text, With<ChatInputText>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(text.0, "_");
+        let tab = world
+            .query_filtered::<&Node, With<ChatInputTab>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(tab.display, Display::Flex);
+        assert_eq!(tab.position_type, PositionType::Absolute);
+        assert_eq!(
+            tab.bottom,
+            Val::Percent(100.0),
+            "the tab sits above the input line"
+        );
+        let fill = world
+            .query_filtered::<&BackgroundColor, With<ChatInputTab>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(fill.0, TAB_FILL);
+        let italic = world
+            .query_filtered::<&TabPart, With<crate::hud::typography::CatalogueItalic>>()
+            .iter(world)
+            .count();
+        assert_eq!(italic, 2, "channel word and name are italic");
+        let mut parts = world.query::<(&TabPart, &Node, Option<&Text>, Option<&TextColor>)>();
+        for (part, node, text, color) in parts.iter(world) {
+            match part {
+                TabPart::Channel => assert_eq!(text.unwrap().0, "Linkshell"),
+                TabPart::Pearl => assert_eq!(node.display, Display::Flex),
+                TabPart::Name => {
+                    assert_eq!(text.unwrap().0, "Surveyls");
+                    assert_eq!(
+                        color.unwrap().0,
+                        crate::hud::world_commands::chat_detail_tint::LINKSHELL.colour()
+                    );
+                }
+            }
+        }
+
+        if let InputMode::Chat(buffer) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            buffer.channel = Some(kuluu_render_ui::input_mode::ChatComposeChannel::Say);
+        }
+        app.update();
+        let world = app.world_mut();
+        let text = world
+            .query_filtered::<&Text, With<ChatInputText>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(text.0, "Say> _");
+        let tab = world
+            .query_filtered::<&Node, With<ChatInputTab>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(tab.display, Display::None);
+    }
+
+    /// A typed or chord-opened command prefix draws the reference tab and note.
+    #[test]
+    fn a_drafted_prefix_shows_the_mode_tab_and_note() {
+        use crate::hud::world_commands::chat_detail_tint::NAME;
+        let details = ChatModeDetails(vec![(
+            WorldChatMode::Linkshell1,
+            ChatModeDetail {
+                text: "No Linkshell".into(),
+                tint: NAME,
+                pearl: None,
+            },
+        )]);
+        let mut app = App::new();
+        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("/linkshell ")))
+            .insert_resource(details)
+            .add_systems(Startup, spawn_chat_input)
+            .add_systems(Update, update_chat_input);
+        app.update();
+        let read = |app: &mut App| {
+            let world = app.world_mut();
+            let mut parts = world.query::<(&TabPart, &Node, Option<&Text>)>();
+            let found: Vec<_> = parts
+                .iter(world)
+                .map(|(part, node, text)| (*part, node.display, text.map(|text| text.0.clone())))
+                .collect();
+            found
+        };
+        let parts = read(&mut app);
+        assert!(parts.contains(&(TabPart::Channel, Display::Flex, Some("Linkshell".into()))));
+        assert!(parts.contains(&(TabPart::Name, Display::Flex, Some("No Linkshell".into()))));
+        if let InputMode::Chat(buffer) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            *buffer = ChatBuffer::with_prefix("/assiste ");
+        }
+        app.update();
+        let parts = read(&mut app);
+        assert!(parts.contains(&(TabPart::Channel, Display::Flex, Some("Assist E".into()))));
+        assert!(parts
+            .iter()
+            .any(|(part, display, _)| *part == TabPart::Name && *display == Display::None));
+        assert_eq!(prefix_mode("/unknown "), None);
+        assert_eq!(prefix_mode("/tell"), None);
+    }
+
+    #[test]
+    fn moving_only_the_caret_updates_the_visible_input() {
+        let mut app = App::new();
+        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("abcd")))
+            .add_systems(Startup, spawn_chat_input)
+            .add_systems(Update, update_chat_input);
+        app.update();
+        let text = app
+            .world_mut()
+            .query_filtered::<Entity, With<ChatInputText>>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(app.world().get::<Text>(text).unwrap().0, "> abcd_");
+        if let InputMode::Chat(buffer) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            buffer.move_left();
+            buffer.move_left();
+        }
+        app.update();
+        assert_eq!(app.world().get::<Text>(text).unwrap().0, "> ab_cd");
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        let mut bars = app
+            .world_mut()
+            .query_filtered::<&Node, With<ChatInputBar>>();
+        assert_eq!(bars.single(app.world()).unwrap().display, Display::None);
+    }
+
+    #[test]
+    fn input_row_is_the_bottom_row_of_the_chat_stack() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut app = App::new();
+        app.init_resource::<Assets<bevy::image::Image>>();
+        app.world_mut()
+            .run_system_once(crate::hud::spawn_bottom_left_stack)
+            .unwrap();
+        let world = app.world_mut();
+        let stack = world
+            .query_filtered::<&Children, With<crate::hud::BottomLeftStack>>()
+            .single(world)
+            .unwrap();
+        let first = stack[0];
+        assert!(
+            world.get::<ChatInputBar>(first).is_some(),
+            "ColumnReverse puts the first child at the bottom"
+        );
+        let node = world.get::<Node>(first).unwrap();
+        assert_eq!(node.position_type, PositionType::Relative);
+        assert_eq!(node.width, Val::Percent(100.0));
+        assert_eq!(
+            node.margin.top,
+            pt(-(crate::hud::BOTTOM_LEFT_ROW_GAP_PX + 1.0)),
+            "the input top border overlaps the chat frame bottom border"
+        );
+    }
+
+    /// Render the real HUD without a server or desktop input driver.
+    #[test]
+    #[ignore = "Requires GPU access; saves caret verification images under /tmp"]
+    fn capture_chat_caret_rendering() {
+        use bevy::app::ScheduleRunnerPlugin;
+        use bevy::asset::RenderAssetUsages;
+        use bevy::camera::RenderTarget;
+        use bevy::render::render_resource::{
+            Extent3d, TextureDimension, TextureFormat, TextureUsages,
+        };
+        use bevy::render::view::screenshot::{save_to_disk, Capturing, Screenshot};
+        use bevy::winit::WinitPlugin;
+        use std::time::Duration;
+
+        #[derive(Resource)]
+        struct CaptureTarget(Handle<Image>);
+
+        fn capture_directory() -> std::path::PathBuf {
+            std::path::Path::new("/tmp/kuluu-chat-caret-render")
+                .join(std::process::id().to_string())
+        }
+
+        fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+            let mut image = Image::new_fill(
+                Extent3d {
+                    width: 640,
+                    height: 160,
+                    depth_or_array_layers: 1,
+                },
+                TextureDimension::D2,
+                &[0, 0, 0, 255],
+                TextureFormat::Rgba8UnormSrgb,
+                RenderAssetUsages::default(),
+            );
+            image.texture_descriptor.usage = TextureUsages::TEXTURE_BINDING
+                | TextureUsages::COPY_SRC
+                | TextureUsages::RENDER_ATTACHMENT;
+            let image = images.add(image);
+            commands.spawn((
+                Camera2d,
+                IsDefaultUiCamera,
+                RenderTarget::Image(image.clone().into()),
+            ));
+            commands.insert_resource(CaptureTarget(image));
+        }
+
+        fn capture(
+            mut commands: Commands,
+            mut frame: Local<u32>,
+            target: Res<CaptureTarget>,
+            mut mode: ResMut<InputMode>,
+            capturing: Query<(), With<Capturing>>,
+            mut exit: MessageWriter<AppExit>,
+        ) {
+            *frame += 1;
+            if let InputMode::Chat(buffer) = &mut *mode {
+                match *frame {
+                    60 => {
+                        buffer.move_left();
+                        buffer.move_left();
+                    }
+                    90 => buffer.insert_text("x"),
+                    _ => {}
+                }
+            }
+            let name = match *frame {
+                45 => Some("end"),
+                75 => Some("middle"),
+                105 => Some("inserted"),
+                _ => None,
+            };
+            if let Some(name) = name {
+                let directory = capture_directory();
+                std::fs::create_dir_all(&directory).unwrap();
+                commands
+                    .spawn(Screenshot::image(target.0.clone()))
+                    .observe(save_to_disk(directory.join(format!("{name}.png"))));
+            }
+            if *frame >= 130 && capturing.is_empty() {
+                exit.write(AppExit::Success);
+            }
+        }
+
+        App::new()
+            .add_plugins(
+                DefaultPlugins
+                    .set(WindowPlugin {
+                        primary_window: None,
+                        exit_condition: bevy::window::ExitCondition::DontExit,
+                        ..default()
+                    })
+                    .disable::<WinitPlugin>(),
+            )
+            .add_plugins(ScheduleRunnerPlugin::run_loop(Duration::from_secs_f64(
+                1.0 / 60.0,
+            )))
+            .insert_resource(InputMode::Chat(ChatBuffer::with_prefix("/abcd")))
+            .add_systems(Startup, (setup, spawn_chat_input))
+            .add_systems(Update, (capture, update_chat_input).chain())
+            .run();
+        for name in ["end", "middle", "inserted"] {
+            assert!(capture_directory().join(format!("{name}.png")).exists());
+        }
+    }
+}

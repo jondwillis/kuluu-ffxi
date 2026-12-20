@@ -1,0 +1,494 @@
+//! The weather transition contract shared by every weather-keyed layer.
+//!
+//! [`crate::weather::WeatherPlugin`] owns [`WeatherTransition`] and advances it in
+//! [`WeatherTransitionSet`]. The environment sample (`sample_zone_weather`), the zone
+//! cloud canopies, the celestial particle sets and the weather particles read per-weather
+//! weights from it. Each consumer keeps the layers of every weather with a nonzero weight
+//! alive and scales them by that weight. A layer whose weight reaches zero belongs to its
+//! consumer to despawn.
+//!
+//! Reference behaviour (docs/weather-generator-transition-observations-20261129.json):
+//! - A weather change (s2c 0x057) fades over its WeatherOffsetTime: offset x 3600 ticks of
+//!   1/60 Vana'diel second, which is offset x 2.4 real seconds. The incoming weather's
+//!   weight rises linearly from 0 to 1, and the weather before it holds 1 - that weight.
+//! - A change during a fade adds a third weather without renormalising: the newest holds
+//!   its own progress w, the one before it 1 - w, and an older one 1 - the progress of the
+//!   weather after it. All older weathers are dropped together when the newest settles.
+//! - A change to the current weather does nothing.
+//! - A weather the zone ships neither as weat/<tag> nor as the fallback leaves the previous
+//!   weather in place at full weight.
+//! - Zone-in shows the current weather at once.
+//!
+//! Kuluu assumption, not observed: a change back to a weather that is still fading out
+//! replaces that older entry instead of adding a second one.
+
+use bevy::prelude::*;
+use ffxi_dat::weather::WeatherTypeId;
+use kuluu_snapshot::Weather;
+
+/// Real seconds per Vana'diel minute, the unit of the 0x057 fade length.
+pub const REAL_SECS_PER_VANA_MINUTE: f32 = 2.4;
+
+/// Advances [`WeatherTransition`] from the current weather and zone. Consumers of the
+/// weights order themselves after it.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct WeatherTransitionSet;
+
+/// A scene scheduler can select weather by DAT name or supply a single lighting record directly.
+#[derive(Resource, Clone, Copy, PartialEq)]
+pub struct SceneWeather {
+    pub scene: [u8; 4],
+    pub target: Option<WeatherTypeId>,
+    pub duration_ticks: u16,
+    pub lighting: Option<ffxi_dat::weather::WeatherRecord>,
+}
+
+/// One weather with a share of the sky: when its fade started and how long it lasts.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Source {
+    weather: WeatherTypeId,
+    started: f32,
+    duration: f32,
+}
+
+/// One entry of [`WeatherTransition::objects`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WeatherObject {
+    pub weather: WeatherTypeId,
+    /// Real seconds the fade to this weather lasts; zero when it was shown at once.
+    pub duration_secs: f32,
+    /// Real seconds of that fade still to run.
+    pub remaining_secs: f32,
+    pub weight: f32,
+}
+
+/// The weathers that currently contribute to the sky, and how much each contributes.
+///
+/// Weights are keyed by the requested `weat/<type>` tag (the 0x057 weather mapped through
+/// `ffxi_dat::weather::weather_type_id_or_default`), before any fallback to `suny`.
+/// Consumers that resolve two tags to one container add their weights.
+#[derive(Resource, Debug, Clone, Default)]
+pub struct WeatherTransition {
+    /// Newest first. The first entry is the target; the rest are fading out.
+    sources: Vec<Source>,
+    now: f32,
+    /// The (zone DAT, weather) the last [`Self::observe`] saw. A weather change counts as
+    /// a transition only when the zone stays the same and both weathers are known.
+    observed: Option<(Option<u32>, Option<Weather>)>,
+}
+
+impl WeatherTransition {
+    /// The weather the sky is moving toward, or showing when settled.
+    pub fn to(&self) -> Option<WeatherTypeId> {
+        self.sources.first().map(|s| s.weather)
+    }
+
+    /// The weather the target is replacing; `None` when settled.
+    pub fn from(&self) -> Option<WeatherTypeId> {
+        self.sources.get(1).map(|s| s.weather)
+    }
+
+    /// Real time the current transition started, if one is running.
+    pub fn started(&self) -> Option<f32> {
+        self.is_transitioning()
+            .then(|| self.sources.first().map(|s| s.started))
+            .flatten()
+    }
+
+    /// Real seconds the target's fade lasts.
+    pub fn duration(&self) -> f32 {
+        self.sources.first().map_or(0.0, |s| s.duration)
+    }
+
+    pub fn is_transitioning(&self) -> bool {
+        self.sources.len() > 1
+    }
+
+    fn progress(&self, source: &Source) -> f32 {
+        if source.duration > 0.0 {
+            ((self.now - source.started) / source.duration).clamp(0.0, 1.0)
+        } else {
+            1.0
+        }
+    }
+
+    /// Transition progress: 0 at the weather change, 1 once settled.
+    pub fn w(&self) -> f32 {
+        match self.sources.first() {
+            Some(target) if self.is_transitioning() => self.progress(target),
+            _ => 1.0,
+        }
+    }
+
+    fn source_weight(&self, index: usize) -> f32 {
+        match index {
+            0 => self.w(),
+            _ => 1.0 - self.progress(&self.sources[index - 1]),
+        }
+    }
+
+    /// The share of the sky `weather` holds now.
+    pub fn weight_of(&self, weather: WeatherTypeId) -> f32 {
+        self.weights()
+            .filter(|(id, _)| *id == weather)
+            .map(|(_, w)| w)
+            .sum()
+    }
+
+    /// Every weather with a share of the sky, the target first, with its fade length,
+    /// the fade time left and its current weight. A settled target keeps the length of
+    /// the fade that brought it in.
+    pub fn objects(&self) -> impl Iterator<Item = WeatherObject> + '_ {
+        self.sources
+            .iter()
+            .enumerate()
+            .map(|(index, s)| WeatherObject {
+                weather: s.weather,
+                duration_secs: s.duration,
+                remaining_secs: (s.started + s.duration - self.now).clamp(0.0, s.duration),
+                weight: self.source_weight(index),
+            })
+    }
+
+    /// Every weather with a share of the sky and its current weight, the target first.
+    pub fn weights(&self) -> impl Iterator<Item = (WeatherTypeId, f32)> + '_ {
+        self.sources
+            .iter()
+            .enumerate()
+            .map(|(index, s)| (s.weather, self.source_weight(index)))
+    }
+
+    /// Shows `weather` at once, ending any transition.
+    pub fn snap(&mut self, weather: WeatherTypeId) {
+        self.sources = vec![Source {
+            weather,
+            started: self.now,
+            duration: 0.0,
+        }];
+    }
+
+    /// Starts a fade to `weather` at real time `now` that lasts `duration` real seconds.
+    /// A zero duration, or an unknown sky, shows the weather at once.
+    pub fn begin(&mut self, weather: WeatherTypeId, now: f32, duration: f32) {
+        if self.to() == Some(weather) {
+            return;
+        }
+        self.now = now;
+        if self.sources.is_empty() || duration <= 0.0 {
+            self.snap(weather);
+            return;
+        }
+        self.sources.retain(|s| s.weather != weather);
+        self.sources.insert(
+            0,
+            Source {
+                weather,
+                started: now,
+                duration,
+            },
+        );
+    }
+
+    /// Moves the clock to real time `now`, and drops every older weather once the target
+    /// settles.
+    pub fn advance(&mut self, now: f32) {
+        self.now = now;
+        if self.is_transitioning() && self.w() >= 1.0 {
+            self.sources.truncate(1);
+        }
+    }
+
+    /// Feeds one frame's zone DAT, weather and fade length in Vana'diel minutes.
+    ///
+    /// A weather change within one zone, between two known weathers, starts a fade when
+    /// `available` reports that the zone ships the new weather or its fallback; otherwise
+    /// the previous weather stays. Anything else (zone-in, a zone change, an unknown
+    /// weather) snaps.
+    pub fn observe(
+        &mut self,
+        zone: Option<u32>,
+        weather: Option<Weather>,
+        transition_minutes: u16,
+        now: f32,
+        available: impl Fn(WeatherTypeId) -> bool,
+    ) {
+        let duration = f32::from(transition_minutes) * REAL_SECS_PER_VANA_MINUTE;
+        self.observe_over(zone, weather, duration, now, available);
+    }
+
+    /// [`Self::observe`] with the blend length given in real seconds.
+    pub fn observe_over(
+        &mut self,
+        zone: Option<u32>,
+        weather: Option<Weather>,
+        duration: f32,
+        now: f32,
+        available: impl Fn(WeatherTypeId) -> bool,
+    ) {
+        let want = crate::weather::weather_type_fourcc(weather);
+        let continuous = weather.is_some()
+            && matches!(self.observed, Some((prev_zone, Some(_))) if prev_zone == zone);
+        self.observed = Some((zone, weather));
+        if continuous {
+            if available(want) {
+                self.begin(want, now, duration);
+            }
+        } else if self.to() != Some(want) || self.is_transitioning() {
+            self.now = now;
+            self.snap(want);
+        }
+        self.advance(now);
+    }
+}
+
+/// Feeds [`WeatherTransition`] from the session weather and zone, on real time so a
+/// paused or scaled virtual clock does not stretch the blend.
+pub fn track_weather_transition(
+    time: Res<Time<Real>>,
+    current_weather: Res<crate::weather_fx::CurrentWeather>,
+    scene_state: Res<kuluu_render_core::snapshot::SceneState>,
+    zone_weather: Res<crate::weather::ZoneWeather>,
+    mut transition: ResMut<WeatherTransition>,
+    authored: Option<Res<SceneWeather>>,
+    mut previous_scene: Local<Option<[u8; 4]>>,
+    mut previous_event: Local<bool>,
+) {
+    if let Some(authored) = authored {
+        if *previous_scene != Some(authored.scene) {
+            transition.snap(
+                authored
+                    .target
+                    .unwrap_or(ffxi_dat::weather::WEATHER_TYPE_FALLBACK),
+            );
+            *previous_scene = Some(authored.scene);
+        }
+        if let Some(target) = authored.target {
+            transition.begin(
+                target,
+                time.elapsed_secs(),
+                f32::from(authored.duration_ticks) / 1500.0,
+            );
+        }
+        transition.advance(time.elapsed_secs());
+        transition.observed = None;
+        return;
+    }
+    *previous_scene = None;
+    let snapshot = &scene_state.snapshot;
+    let zone = kuluu_render_core::snapshot::effective_zone_file_id(snapshot);
+    let duration = blend_seconds(
+        snapshot.event_weather,
+        *previous_event,
+        snapshot.weather_transition_minutes,
+    );
+    *previous_event = snapshot.event_weather.is_some();
+    transition.observe_over(
+        zone,
+        current_weather.0,
+        duration,
+        time.elapsed_secs(),
+        |weather| zone_weather.ships_weather(weather),
+    );
+}
+
+/// The real-second blend toward the weather the scene shows now. An event
+/// weather fades over its own Vana'diel seconds; the return to the server
+/// weather after one is immediate (0x78); else the server 0x057 minutes apply.
+fn blend_seconds(
+    event: Option<kuluu_snapshot::EventWeather>,
+    event_was_active: bool,
+    server_minutes: u16,
+) -> f32 {
+    match event {
+        Some(event) => event.fade_seconds as f32 * REAL_SECS_PER_VANA_MINUTE / 60.0,
+        None if event_was_active => 0.0,
+        None => f32::from(server_minutes) * REAL_SECS_PER_VANA_MINUTE,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An event weather fades over its Vana'diel seconds, the return after
+    /// it snaps, and the server weather keeps its 0x057 minutes.
+    #[test]
+    fn blend_length_follows_the_event_weather() {
+        let event = kuluu_snapshot::EventWeather {
+            weather: 2,
+            fade_seconds: 30,
+        };
+        assert!((blend_seconds(Some(event), false, 5) - 1.2).abs() < EPS);
+        assert_eq!(blend_seconds(None, true, 5), 0.0);
+        assert!((blend_seconds(None, false, 5) - 5.0 * REAL_SECS_PER_VANA_MINUTE).abs() < EPS);
+    }
+
+    const FINE: WeatherTypeId = *b"fine";
+    const CLOD: WeatherTypeId = *b"clod";
+    const RAIN: WeatherTypeId = *b"rain";
+    const FADE: f32 = 60.0;
+    const EPS: f32 = 1e-5;
+
+    /// Each object keeps its fade length and counts the time left down to zero.
+    #[test]
+    fn objects_report_fade_length_time_left_and_weight() {
+        let mut t = WeatherTransition::default();
+        t.snap(FINE);
+        t.begin(CLOD, 0.0, FADE);
+        t.advance(15.0);
+        let objects: Vec<_> = t.objects().collect();
+        assert_eq!(objects.len(), 2);
+        assert_eq!((objects[0].weather, objects[0].duration_secs), (CLOD, FADE));
+        assert!((objects[0].remaining_secs - 45.0).abs() < EPS);
+        assert!((objects[0].weight - 0.25).abs() < EPS);
+        assert_eq!((objects[1].weather, objects[1].duration_secs), (FINE, 0.0));
+        assert_eq!(objects[1].remaining_secs, 0.0);
+        assert!((objects[1].weight - 0.75).abs() < EPS);
+        t.advance(FADE + 1.0);
+        let settled: Vec<_> = t.objects().collect();
+        assert_eq!(settled.len(), 1);
+        assert_eq!(settled[0].remaining_secs, 0.0);
+    }
+
+    fn settled_on(weather: WeatherTypeId) -> WeatherTransition {
+        let mut t = WeatherTransition::default();
+        t.snap(weather);
+        t
+    }
+
+    fn everywhere(_: WeatherTypeId) -> bool {
+        true
+    }
+
+    #[test]
+    fn w_is_linear_over_the_fade_and_clamps() {
+        let mut t = settled_on(FINE);
+        assert_eq!(t.w(), 1.0, "a settled sky reports full progress");
+        t.begin(CLOD, 100.0, FADE);
+        for (secs, want) in [(0.0, 0.0), (15.0, 0.25), (30.0, 0.5), (59.0, 59.0 / 60.0)] {
+            t.now = 100.0 + secs;
+            assert!((t.w() - want).abs() < EPS, "t={secs}: {}", t.w());
+        }
+        t.now = 99.0;
+        assert_eq!(t.w(), 0.0);
+    }
+
+    #[test]
+    fn incoming_and_outgoing_weights_cross_and_sum_to_one() {
+        let mut t = settled_on(FINE);
+        t.begin(CLOD, 0.0, FADE);
+        t.advance(12.0);
+        assert!((t.weight_of(CLOD) - 0.2).abs() < EPS);
+        assert!((t.weight_of(FINE) - 0.8).abs() < EPS);
+        let sum: f32 = t.weights().map(|(_, w)| w).sum();
+        assert!((sum - 1.0).abs() < EPS);
+        assert_eq!(t.from(), Some(FINE));
+        assert_eq!(t.to(), Some(CLOD));
+    }
+
+    #[test]
+    fn the_outgoing_weather_is_dropped_once_settled() {
+        let mut t = settled_on(FINE);
+        t.begin(CLOD, 0.0, FADE);
+        t.advance(59.9);
+        assert_eq!(t.weights().count(), 2);
+        t.advance(60.0);
+        assert!(!t.is_transitioning());
+        assert_eq!(t.weights().collect::<Vec<_>>(), vec![(CLOD, 1.0)]);
+        assert_eq!(t.from(), None);
+    }
+
+    // The reference chain: the newest holds w_n, the previous 1 - w_n, the oldest
+    // 1 - w_previous. The weights are not renormalised.
+    #[test]
+    fn a_mid_transition_change_chains_the_weights() {
+        let mut t = settled_on(FINE);
+        t.begin(CLOD, 0.0, FADE);
+        t.advance(30.0);
+        t.begin(RAIN, 30.0, FADE);
+        assert_eq!(t.weight_of(RAIN), 0.0);
+        assert!((t.weight_of(CLOD) - 1.0).abs() < EPS);
+        assert!((t.weight_of(FINE) - 0.5).abs() < EPS);
+        t.advance(60.0);
+        assert!((t.weight_of(RAIN) - 0.5).abs() < EPS);
+        assert!((t.weight_of(CLOD) - 0.5).abs() < EPS);
+        assert!(t.weight_of(FINE).abs() < EPS);
+        t.advance(90.0);
+        assert_eq!(t.weights().collect::<Vec<_>>(), vec![(RAIN, 1.0)]);
+    }
+
+    #[test]
+    fn a_change_to_the_current_weather_does_nothing() {
+        let mut t = settled_on(FINE);
+        t.begin(CLOD, 0.0, FADE);
+        t.advance(30.0);
+        t.begin(CLOD, 30.0, FADE);
+        assert_eq!(t.started(), Some(0.0));
+        assert!((t.w() - 0.5).abs() < EPS);
+    }
+
+    #[test]
+    fn the_fade_lasts_the_packet_offset_in_vana_minutes() {
+        let mut t = WeatherTransition::default();
+        t.observe(Some(111), Some(Weather::Snow), 0, 0.0, everywhere);
+        assert!(!t.is_transitioning(), "zone-in shows the weather at once");
+        t.observe(Some(111), Some(Weather::Blizzards), 23, 5.0, everywhere);
+        assert!(t.is_transitioning());
+        assert!((t.duration() - 23.0 * REAL_SECS_PER_VANA_MINUTE).abs() < EPS);
+        t.observe(
+            Some(111),
+            Some(Weather::Blizzards),
+            23,
+            5.0 + 27.6,
+            everywhere,
+        );
+        assert!((t.w() - 0.5).abs() < EPS);
+        t.observe(
+            Some(111),
+            Some(Weather::Blizzards),
+            23,
+            5.0 + 55.2,
+            everywhere,
+        );
+        assert!(!t.is_transitioning());
+    }
+
+    #[test]
+    fn a_zero_offset_change_shows_the_weather_at_once() {
+        let mut t = WeatherTransition::default();
+        t.observe(Some(248), Some(Weather::Sunshine), 0, 0.0, everywhere);
+        t.observe(Some(248), Some(Weather::Clouds), 0, 1.0, everywhere);
+        assert!(!t.is_transitioning());
+        let clouds = crate::weather::weather_type_fourcc(Some(Weather::Clouds));
+        assert_eq!(t.to(), Some(clouds));
+    }
+
+    #[test]
+    fn a_weather_the_zone_does_not_ship_keeps_the_previous_one() {
+        let blizzards = crate::weather::weather_type_fourcc(Some(Weather::Blizzards));
+        let mut t = WeatherTransition::default();
+        t.observe(Some(111), Some(Weather::Blizzards), 0, 0.0, everywhere);
+        let ships = |weather: WeatherTypeId| weather == blizzards;
+        t.observe(Some(111), Some(Weather::None), 9, 1.0, ships);
+        t.observe(Some(111), Some(Weather::None), 9, 80.0, ships);
+        assert_eq!(t.weights().collect::<Vec<_>>(), vec![(blizzards, 1.0)]);
+    }
+
+    #[test]
+    fn a_zone_change_or_an_unknown_weather_snaps() {
+        let clouds = crate::weather::weather_type_fourcc(Some(Weather::Clouds));
+        let mut t = WeatherTransition::default();
+        t.observe(Some(248), Some(Weather::Sunshine), 0, 0.0, everywhere);
+        t.observe(Some(248), Some(Weather::Clouds), 25, 1.0, everywhere);
+        assert!(t.is_transitioning());
+        t.observe(Some(249), Some(Weather::Clouds), 25, 2.0, everywhere);
+        assert!(!t.is_transitioning());
+        assert_eq!(t.weights().collect::<Vec<_>>(), vec![(clouds, 1.0)]);
+
+        // The session clears the weather on a zone change; the next zone's first
+        // weather arrives into an unknown sky.
+        t.observe(Some(250), None, 0, 3.0, everywhere);
+        t.observe(Some(250), Some(Weather::Sunshine), 25, 4.0, everywhere);
+        assert!(!t.is_transitioning());
+    }
+}

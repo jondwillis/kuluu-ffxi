@@ -1,0 +1,4382 @@
+use crate::hud::style::pt;
+use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
+use bevy::picking::events::PointerPress;
+use bevy::picking::hover::Hovered;
+use bevy::prelude::*;
+use bevy::text::LineHeight;
+use bevy::ui::RelativeCursorPosition;
+use bevy::ui_widgets::Button;
+use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpanKind, SceneSnapshot, Stage};
+
+use crate::hud::chat_log_settings::{
+    row_hide_secs, ChatLogSettings, LogWindow, LogWindowSettings, PanelView, DEFAULT_RESIZE_LEVEL,
+    WIDTH_LEVELS,
+};
+use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::list_view::apply_wheel_delta;
+use crate::hud::style::{self, theme};
+use kuluu_render_core::graphics_settings::{ChatLayout, GraphicsSettings};
+use kuluu_render_core::pointer_state::MousePointer;
+use kuluu_render_core::snapshot::{rendered_chat, SceneState};
+use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
+
+/// The log's layer: one under the right-column panels.
+pub const CHAT_LOG_Z: i32 = super::style::WINDOW_Z - 2;
+
+pub const VISIBLE_ROWS: usize = 12;
+
+/// Rows shown when the focused log is expanded to the full-screen window
+/// (reference: 40 single-line rows on a 720-line frame). Also the number of rows
+/// pre-spawned per panel, since the extra rows above the compact viewport are
+/// simply clipped until an expand reveals them.
+pub const EXPANDED_ROWS: usize = 40;
+
+/// Rows the compact log holds before older lines scroll away: the default
+/// Maximum lines displayed. The reference baseline shows 10 rows at a 16 px
+/// pitch with default settings.
+pub const COMPACT_ROWS: usize = 10;
+
+/// Full compact chat log height: [`COMPACT_ROWS`] rows plus the frame chrome.
+pub const PANEL_MAX_HEIGHT_PX: f32 = panel_max_height_px(COMPACT_ROWS as u16);
+/// Full-screen log height: [`EXPANDED_ROWS`] rows and the frame chrome. The tab
+/// strip sits above the panel and is not part of it.
+pub const PANEL_EXPANDED_HEIGHT_PX: f32 = panel_max_height_px(EXPANDED_ROWS as u16);
+
+/// The full-screen log's panel top, as a fraction of the frame height
+/// (reference: 7%).
+const FULL_LOG_TOP_FRACTION: f32 = 0.07;
+
+/// Reference idle hide at the default Resize Time: the oldest shown row goes
+/// this long after the last line, then again at each further interval, until
+/// the log is hidden. See [`row_hide_secs`] for the other levels.
+pub const ROW_HIDE_SECS: f32 = row_hide_secs(DEFAULT_RESIZE_LEVEL);
+/// Duration of one row's removal.
+pub const ROW_STEP_SECS: f32 = 0.3;
+/// Padding plus border, top and bottom.
+const PANEL_CHROME_PX: f32 = 6.0;
+/// Row height before the first layout pass.
+const FALLBACK_ROW_PX: f32 = 16.0;
+
+/// A compact log's height at `max_lines` one-line rows plus the frame chrome.
+pub const fn panel_max_height_px(max_lines: u16) -> f32 {
+    max_lines as f32 * FALLBACK_ROW_PX + PANEL_CHROME_PX
+}
+
+/// Owns the chat log windows: their entities, tab and unread state, wheel
+/// scrolling, the layout region, and the row and idle-hide presentation.
+///
+/// It adds the windows and the tab bar to the HUD's bottom-left stack, above
+/// the chat input line that the stack spawns. The host resets session state
+/// with [`reset_chat_session`]. The HUD's shared state also initialises the
+/// active tab and the scroll offsets, because the chat input owner writes
+/// them whether or not the windows draw.
+pub struct ChatPanelPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl ChatPanelPlugin {
+    /// `schedule` must be the one that runs `spawn_bottom_left_stack`; the
+    /// windows join that stack in the same run.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+/// Adds the log windows, then the tab bar, above the stack's input line.
+pub(crate) fn fill_chat_stack(
+    mut commands: Commands,
+    stacks: Query<Entity, Added<crate::hud::BottomLeftStack>>,
+) {
+    for stack in &stacks {
+        commands.entity(stack).with_children(|p| {
+            spawn_chat_panels_as_children(p);
+            spawn_chat_tab_bar_as_child(p);
+        });
+    }
+}
+
+impl Plugin for ChatPanelPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            self.spawn_schedule,
+            fill_chat_stack.after(crate::hud::spawn_bottom_left_stack),
+        );
+        #[cfg(not(target_arch = "wasm32"))]
+        app.add_message::<kuluu_render_core::audio_state::SfxEvent>();
+        crate::hud::icon_cell::add_icon_cells(app);
+        app.init_resource::<ActiveChatTab>()
+            .init_resource::<ChatLogSettings>()
+            .init_resource::<ChatAutoSwitch>()
+            .init_resource::<ChatUnread>()
+            .init_resource::<ChatActivityTracker>()
+            .init_resource::<ChatScroll>()
+            .init_resource::<BattleScroll>()
+            .init_resource::<DebugScroll>()
+            .init_resource::<ChatScrollAccum>()
+            .init_resource::<BattleScrollAccum>()
+            .init_resource::<DebugScrollAccum>()
+            .init_resource::<super::speaker_panel::SpeakerHolds>()
+            .add_systems(
+                bevy::app::PreUpdate,
+                // Claim the wheel over the log before the camera zoom spends it.
+                chat_wheel_scroll_system
+                    .after(kuluu_render_core::schedule_sets::PointerSet::Collect)
+                    .after(bevy::ui::UiSystems::Focus)
+                    .before(kuluu_render_core::schedule_sets::PointerSet::WheelZoom),
+            )
+            .add_systems(
+                Update,
+                (
+                    chat_tab_click_system,
+                    chat_auto_switch_click_system,
+                    chat_auto_switch_and_unread_system
+                        .in_set(kuluu_render_core::schedule_sets::ChatFeedSet::Sink)
+                        .after(chat_tab_click_system)
+                        .before(update_chat_tab_visuals_system),
+                    update_chat_tab_visuals_system,
+                    apply_chat_layout.before(update_chat_panel),
+                    update_chat_panel.in_set(kuluu_render_core::schedule_sets::ChatFeedSet::Sink),
+                    (
+                        super::speaker_panel::follow_speaker_holds,
+                        super::speaker_panel::update_speaker_panel
+                            .in_set(kuluu_render_core::schedule_sets::ChatFeedSet::Sink),
+                        super::speaker_panel::present_speaker_panel,
+                    )
+                        .chain()
+                        .before(update_chat_panel),
+                ),
+            );
+    }
+}
+
+/// One arrival in a zone: login, a zone change, or re-entry to the same zone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ZoneEntry {
+    generation: u64,
+    zone_id: u16,
+}
+
+impl ZoneEntry {
+    /// The entry `snapshot` is in. `None` until the player is in the zone,
+    /// because the generation changes when the previous zone is left.
+    pub fn current(snapshot: &SceneSnapshot) -> Option<Self> {
+        (snapshot.stage == Stage::InZone).then_some(Self {
+            generation: snapshot.zone_generation,
+            zone_id: snapshot.zone_id?,
+        })
+    }
+}
+
+/// Per-panel idle hide: lines add shown rows, and an idle panel hides one
+/// text line of its oldest row every [`LogWindowSettings::secs_per_row`] down
+/// to its Minimum lines. A wrapped row therefore takes one interval per text
+/// line, as the reference's two-line Home Point message went from two lines
+/// to one and then none (artifacts/chat-cf72-w6/ref-ev2-times.json). A panel
+/// without reactive sizing always shows every row that fits.
+#[derive(Component, Debug, Default, Clone, Copy)]
+pub struct ChatPanelDecay {
+    /// Absolute session chat lines already counted.
+    pub seen_server: u64,
+    /// Local toasts already counted.
+    pub seen_toasts: u64,
+    /// Rows the idle hide keeps, newest first.
+    pub shown_rows: usize,
+    /// Leading text lines of the oldest shown row already hidden.
+    pub hidden_lines: usize,
+    /// When the next text line is hidden.
+    pub next_drop_secs: f32,
+    /// Text lines drawn now; eases down to the shown lines one line per
+    /// [`ROW_STEP_SECS`].
+    pub drawn_lines: f32,
+    /// Bottom rows permitted to draw ink; other rows retain text for measurement.
+    pub filled_rows: usize,
+    /// Zone entry this panel last opened for.
+    pub seen_zone_entry: Option<ZoneEntry>,
+    /// The log window settings the idle hide follows.
+    pub window: LogWindowSettings,
+    /// The view this panel last drew under; a change redraws it.
+    pub seen_view: Option<PanelView>,
+}
+
+impl ChatPanelDecay {
+    fn window_id(&self) -> Option<LogWindow> {
+        self.seen_view.and_then(|view| view.window)
+    }
+
+    /// Seconds from a restart of the timer to the first hidden line.
+    fn first_secs(&self) -> f32 {
+        self.window.first_drop_secs(self.window_id())
+    }
+
+    /// New lines show one more row each, up to `cap`, and restart the timer.
+    /// A line of a Hold channel doubles the time to the first removal: the
+    /// reference kept a Hold line 10 s against 5 s, and 60 s against 30 s at
+    /// the maximum Resize Time (docs/emote-yell-chat-filters-paired-observations-20261202.json B3).
+    pub fn lines_arrived(&mut self, lines: usize, held: bool, cap: usize, now: f32) {
+        if lines == 0 {
+            return;
+        }
+        if self.shown_rows + lines > cap {
+            // The oldest shown row is a different, older one now.
+            self.hidden_lines = 0;
+        }
+        self.shown_rows = (self.shown_rows + lines).min(cap);
+        let scale = if held { 2.0 } else { 1.0 };
+        self.next_drop_secs = now + self.first_secs() * scale;
+    }
+
+    /// Interaction shows every row that fits and restarts the timer.
+    pub fn hold(&mut self, cap: usize, now: f32) {
+        self.shown_rows = cap;
+        self.hidden_lines = 0;
+        self.next_drop_secs = now + self.first_secs();
+    }
+
+    /// Takes the panel's current view. A change of the window's settings or
+    /// route redraws it at its maximum and restarts the timer, as the
+    /// reference does for any value change on a Window page. Switching
+    /// Reactive ON therefore starts the shrink. A Multi-window switch
+    /// redraws the windows too: the reference showed them at once after
+    /// Vertical, Horizontal and OFF.
+    pub fn view(&mut self, view: PanelView, cap: usize, now: f32) {
+        self.window = view.settings;
+        let changed = self.seen_view.is_some_and(|seen| {
+            let switched = seen.multi_window != view.multi_window;
+            let edited = seen.window == view.window && seen != view;
+            switched || edited
+        });
+        self.seen_view = Some(view);
+        if changed {
+            self.hold(cap, now);
+        }
+    }
+
+    /// A zone entry opens the whole window once, as the reference does at
+    /// login and after a zone change
+    /// (artifacts/nameplate-size-20261110/reference-v34-chatzone).
+    pub fn zone_entered(&mut self, entry: ZoneEntry, cap: usize, now: f32) {
+        if self.seen_zone_entry != Some(entry) {
+            self.seen_zone_entry = Some(entry);
+            self.hold(cap, now);
+        }
+    }
+
+    /// Keeps the rows that show now and restarts the timer.
+    pub fn keep(&mut self, now: f32) {
+        self.next_drop_secs = now + self.first_secs();
+    }
+
+    /// Hides due text lines and advances the drawn height. Growth is
+    /// immediate. `lines_of(slot)` is the text line count of the row `slot`
+    /// places from the newest.
+    pub fn tick(&mut self, cap: usize, now: f32, dt: f32, lines_of: impl Fn(usize) -> usize) {
+        if self.window.reactive {
+            let floor = usize::from(self.window.min_lines).min(cap);
+            if self.shown_rows > cap || self.shown_rows < floor {
+                self.hidden_lines = 0;
+            }
+            self.shown_rows = self.shown_rows.clamp(floor, cap);
+            while self.shown_rows > floor && now >= self.next_drop_secs {
+                if self.hidden_lines + 1 < lines_of(self.shown_rows - 1) {
+                    self.hidden_lines += 1;
+                } else {
+                    self.shown_rows -= 1;
+                    self.hidden_lines = 0;
+                }
+                self.next_drop_secs += self.window.next_drop_secs(self.window_id());
+            }
+        } else {
+            self.shown_rows = cap;
+            self.hidden_lines = 0;
+        }
+        let shown: usize = (0..self.shown_rows).map(&lines_of).sum();
+        let target = shown.saturating_sub(self.hidden_lines) as f32;
+        // Rows that no longer fit leave at once; only the idle hide eases.
+        let fit: usize = (0..cap).map(&lines_of).sum();
+        self.drawn_lines = self.drawn_lines.min(fit as f32);
+        self.drawn_lines = if self.drawn_lines <= target {
+            target
+        } else {
+            (self.drawn_lines - dt / ROW_STEP_SECS).max(target)
+        };
+    }
+}
+
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct ChatScroll {
+    pub rows: usize,
+}
+
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct BattleScroll {
+    pub rows: usize,
+}
+
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct DebugScroll {
+    pub rows: usize,
+}
+
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct ChatScrollAccum {
+    pub frac: f32,
+}
+
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct BattleScrollAccum {
+    pub frac: f32,
+}
+
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct DebugScrollAccum {
+    pub frac: f32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ChatKind {
+    #[default]
+    Social,
+    Battle,
+    Debug,
+}
+
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct ActiveChatTab(pub ChatKind);
+
+#[derive(Component)]
+pub struct ChatTabBar;
+
+#[derive(Component)]
+pub struct ChatPanelGroup;
+
+#[derive(Component, Default, PartialEq)]
+pub struct ChatArea {
+    pub horizontal: bool,
+    pub panel_height: f32,
+}
+
+const CHAT_SPLIT_MIN_WIDTH_PX: f32 = 960.0;
+const CHAT_WINDOW_GAP_PX: f32 = 4.0;
+const CHAT_TAB_HEIGHT_PX: f32 = 20.0;
+/// Leave breathing room above the log controls at large text scales.
+const CHAT_TOP_CLEARANCE_PX: f32 = 16.0;
+
+#[derive(Component, Debug, Clone, Copy)]
+pub struct ChatTabButton {
+    pub kind: ChatKind,
+}
+
+#[derive(Component)]
+pub struct ChatTabButtonLabel;
+
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct ChatAutoSwitch(pub bool);
+
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct ChatUnread {
+    pub social: bool,
+    pub battle: bool,
+    pub debug: bool,
+}
+
+impl ChatUnread {
+    pub fn get(&self, kind: ChatKind) -> bool {
+        match kind {
+            ChatKind::Social => self.social,
+            ChatKind::Battle => self.battle,
+            ChatKind::Debug => self.debug,
+        }
+    }
+    pub fn set(&mut self, kind: ChatKind, value: bool) {
+        match kind {
+            ChatKind::Social => self.social = value,
+            ChatKind::Battle => self.battle = value,
+            ChatKind::Debug => self.debug = value,
+        }
+    }
+}
+
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct ChatActivityTracker {
+    pub social: usize,
+    pub battle: usize,
+    pub debug: usize,
+}
+
+pub fn reset_chat_session(
+    mut active: ResMut<ActiveChatTab>,
+    mut unread: ResMut<ChatUnread>,
+    mut tracker: ResMut<ChatActivityTracker>,
+    mut social: ResMut<ChatScroll>,
+    mut battle: ResMut<BattleScroll>,
+    mut debug: ResMut<DebugScroll>,
+    mut social_accum: ResMut<ChatScrollAccum>,
+    mut battle_accum: ResMut<BattleScrollAccum>,
+    mut debug_accum: ResMut<DebugScrollAccum>,
+) {
+    *active = default();
+    *unread = default();
+    *tracker = default();
+    *social = default();
+    *battle = default();
+    *debug = default();
+    *social_accum = default();
+    *battle_accum = default();
+    *debug_accum = default();
+}
+
+#[derive(Component)]
+pub struct ChatAutoSwitchToggle;
+
+#[derive(Component)]
+pub struct ChatAutoSwitchLabel;
+
+impl ChatKind {
+    pub const TAB_ORDER: [ChatKind; 3] = [ChatKind::Social, ChatKind::Battle, ChatKind::Debug];
+
+    pub fn cycle_next(self) -> ChatKind {
+        let pos = Self::TAB_ORDER.iter().position(|&k| k == self).unwrap_or(0);
+        Self::TAB_ORDER[(pos + 1) % Self::TAB_ORDER.len()]
+    }
+
+    pub fn cycle_prev(self) -> ChatKind {
+        let n = Self::TAB_ORDER.len();
+        let pos = Self::TAB_ORDER.iter().position(|&k| k == self).unwrap_or(0);
+        Self::TAB_ORDER[(pos + n - 1) % n]
+    }
+
+    pub fn tab_label(self) -> &'static str {
+        match self {
+            ChatKind::Social => "Chat",
+            ChatKind::Battle => "Log",
+            ChatKind::Debug => "Debug",
+        }
+    }
+
+    pub fn accepts(self, c: ChatChannel) -> bool {
+        match self {
+            ChatKind::Battle => matches!(
+                c,
+                ChatChannel::Battle | ChatChannel::System | ChatChannel::GameMessage { .. }
+            ),
+            ChatKind::Debug => matches!(c, ChatChannel::Debug),
+            ChatKind::Social => !matches!(
+                c,
+                ChatChannel::Battle
+                    | ChatChannel::System
+                    | ChatChannel::GameMessage { .. }
+                    | ChatChannel::Debug
+            ),
+        }
+    }
+
+    pub fn accepts_in_layout(self, channel: ChatChannel, layout: ChatLayout) -> bool {
+        if layout == ChatLayout::Unified {
+            self == Self::Social
+        } else {
+            self.accepts(channel)
+        }
+    }
+
+    pub fn available_in_layout(layout: ChatLayout, debug_chat: bool) -> &'static [Self] {
+        if layout == ChatLayout::Unified {
+            &[Self::Social]
+        } else {
+            Self::available(debug_chat)
+        }
+    }
+
+    pub fn available(debug_chat: bool) -> &'static [Self] {
+        if debug_chat {
+            &Self::TAB_ORDER
+        } else {
+            &Self::TAB_ORDER[..2]
+        }
+    }
+
+    pub fn step(self, forward: bool, debug_chat: bool) -> Self {
+        let kinds = Self::available(debug_chat);
+        let pos = kinds.iter().position(|&kind| kind == self).unwrap_or(0);
+        let offset = if forward { 1 } else { kinds.len() - 1 };
+        kinds[(pos + offset) % kinds.len()]
+    }
+}
+
+#[derive(Component)]
+pub struct ChatPanel {
+    pub kind: ChatKind,
+}
+
+pub fn advance_split_focus(active: &mut ChatKind, layout: ChatLayout, debug_chat: bool) -> bool {
+    if matches!(layout, ChatLayout::Unified | ChatLayout::Tabbed) {
+        return false;
+    }
+    let kinds = ChatKind::available(debug_chat);
+    if let Some(next) = kinds
+        .iter()
+        .position(|kind| kind == active)
+        .and_then(|pos| kinds.get(pos + 1))
+    {
+        *active = *next;
+        true
+    } else {
+        false
+    }
+}
+
+#[derive(Component)]
+pub struct ChatRow {
+    pub slot: usize,
+}
+
+#[derive(Component)]
+pub struct ChatRowBody;
+
+#[derive(Component, Clone)]
+pub struct ChatRowSpan;
+
+// untracked note 2026-09-14-chat-windows.md Observed
+const AUTOTRANSLATE_OPEN_COLOR: Color = Color::srgb(0.35, 0.90, 0.35);
+const AUTOTRANSLATE_CLOSE_COLOR: Color = Color::srgb(1.00, 0.35, 0.35);
+const LOG_TEXT_COLOR: Color = Color::srgb(0.95, 0.95, 0.55);
+const ACTION_TEXT_COLOR: Color = Color::srgb(1.00, 1.00, 0.20);
+const YELL_TEXT_COLOR: Color = Color::srgb_u8(255, 128, 96);
+const SHOUT_TEXT_COLOR: Color = Color::srgb_u8(255, 160, 128);
+/// Channel colours before any Font Colors edit. Each is eight times the
+/// reference default level, clamped to 255, as the config rows draw it.
+/// Defaults read from the reference editors after Font Colors Default
+/// (docs/font-color-defaults-live-survey-w49-20261219.json): Party bright
+/// cyan, Linkshell 1 pale cyan, Linkshell 2 green, Assist azure, Tell pastel
+/// pink, Unity pale yellow, Emote lavender, Yell salmon.
+const ASSIST_J_TEXT_COLOR: Color = Color::srgb_u8(0, 160, 255);
+const ASSIST_E_TEXT_COLOR: Color = Color::srgb_u8(0, 224, 255);
+const TELL_TEXT_COLOR: Color = Color::srgb_u8(255, 128, 255);
+const PARTY_TEXT_COLOR: Color = Color::srgb_u8(64, 255, 255);
+const LINKSHELL1_TEXT_COLOR: Color = Color::srgb_u8(160, 255, 192);
+const LINKSHELL2_TEXT_COLOR: Color = Color::srgb_u8(0, 255, 0);
+const UNITY_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 120);
+// The reference shades /echo and mode 121 glyphs from about (255,255,240) at
+// the top to (255,255,170) at the base. Their bright pixels average about
+// (255,255,218); a flat (255,255,235) read as white beside them
+// (docs/slash-command-november-retrial-observations.json, mode_121_colour).
+// Mode 131 regime reward lines measure the same, (255,255,209) to (255,255,221).
+const ECHO_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 218);
+// Baseline reference server message glyph cores measure about (206,108,255)
+// over the outdoor log (artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png,
+// reference-v34-chatzone/61-z008.png).
+const SERVER_MESSAGE_TEXT_COLOR: Color = Color::srgb_u8(206, 108, 255);
+// Baseline reference say line glyph cores measure (255,255,255)
+// (artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png).
+const SAY_TEXT_COLOR: Color = Color::WHITE;
+// Baseline reference area line glyph cores measure (255,255,255)
+// (artifacts/nameplate-size-20261110/reference-v34-chatzone/61-z008.png).
+const AREA_LINE_TEXT_COLOR: Color = Color::WHITE;
+/// The reference colour of a game-table line by its log mode. `None` in
+/// the result marks a mode that was not observed.
+///
+/// Zone dialog entries 3, 43 and 70 of Bastok Markets give the absent mode
+/// and A1 (artifacts/nameplate-size-20261110/reference-v5-symbols/10-symbols-a.png).
+/// One system message per mode gives the others (reference-v31-sysmodes and
+/// reference-v32-sysmodes under the same root). The reference shades each
+/// glyph from top to bottom; these are mid-glyph values.
+fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
+    Some(match log_mode {
+        // Mode 142 (a shop greeting, artifacts/parity-survey-61fc/g5/ref1/v1.png) reads white.
+        // Mode 157, the command error echo and error, reads white
+        // (docs/slash-command-november-retrial-observations.json).
+        // Status gain lines (101 self, 111 other) and status end lines (191)
+        // read pure white (docs/status-message-observations.json).
+        None | Some(9 | 101 | 111 | 142 | 157 | 191) => Color::WHITE,
+        Some(10) => Color::srgb_u8(255, 184, 201),
+        // Skill-up lines (129) share the option-line cream; the reward and
+        // experience lines (131) are a shade paler, as sampled from the paired kill frames.
+        Some(121 | 127 | 129 | 136 | 138) => ECHO_TEXT_COLOR,
+        Some(131) => REWARD_MESSAGE_COLOR,
+        Some(123) => REFUSAL_MESSAGE_COLOR,
+        Some(122 | 141) => Color::srgb_u8(255, 255, 114),
+        Some(200 | 209) => SERVER_MESSAGE_TEXT_COLOR,
+        // The fighter's own view (artifacts/parity-survey-20261111/sheets/r6.png,
+        // top): the player's hit (20) and a monster's miss on the player (29)
+        // are white, a monster's hit on the player (28) is salmon, and the
+        // player's own miss (21) is white. Recovery (31) is unobserved and
+        // keeps the battle colour.
+        Some(20 | 21 | 29) => Color::WHITE,
+        Some(28) => MONSTER_HIT_ON_PLAYER_COLOR,
+        Some(31) => ACTION_TEXT_COLOR,
+        // A third party's hits and misses (40, 41) were Battle lines and keep
+        // the battle colour; their colour was not observed.
+        // The starts-casting (52) and ability-use (65) lines keep it too.
+        // The player's own starts casting on a monster (50) and weapon-skill
+        // readies (110) draw the same yellow as 52
+        // (docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json).
+        Some(40 | 41 | 50 | 52 | 65 | 110) => ACTION_TEXT_COLOR,
+        // The player's own defeat line: bright glyph samples (255,255,94) to
+        // (255,255,105) in the solo melee loop, paler than the battle yellow.
+        Some(36) => OWN_DEFEAT_COLOR,
+        // The player's own "was defeated by" line: pink glyph samples
+        // (255,132,187) in the paired trial of kuluu-next-f6s0.19.7.
+        Some(38) => DEFEATED_BY_COLOR,
+        // Another player's "was defeated by" line: white glyph samples
+        // (255,255,255) in the paired trial of kuluu-next-f6s0.19.8.
+        Some(44) => Color::WHITE,
+        // Another party member's lines, read from a party observer
+        // (artifacts/parity-survey-61fc/u1/c3-log.png): the member's hits and
+        // spells (25) are white, a monster's on the member (32) pale pink,
+        // and the member's defeat line (37) pale yellow. The pink and yellow
+        // are mid-glyph samples of the reference's top-to-bottom shading.
+        // A party member's miss (26) and a monster's miss on a member (33)
+        // read white (docs/combat-gm-paired-observations-20261201.json).
+        Some(25 | 26 | 33) => Color::WHITE,
+        Some(32) => MONSTER_HIT_ON_MEMBER_COLOR,
+        Some(37) => MEMBER_DEFEAT_COLOR,
+        // The party invitation line: dominant bright pixels (240,240,224) in
+        // docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json.
+        Some(135) => Color::srgb_u8(240, 240, 224),
+        Some(208) => Color::srgb_u8(224, 183, 255),
+        // A trust's own line; mid-glyph sample of the reference's cyan
+        // (artifacts/parity-survey-61fc/w2/pairs/tr-01.png).
+        Some(210) => Color::srgb_u8(142, 255, 255),
+        Some(GAME_MESSAGE_FAINT_LOG_MODE) => FAINT_GAME_MESSAGE_COLOR,
+        Some(_) => return None,
+    })
+}
+const GAME_MESSAGE_FAINT_LOG_MODE: u8 = 0xA1;
+
+// Mid-glyph colours of the observed game-message modes in `game_message_color`.
+const REFUSAL_MESSAGE_COLOR: Color = Color::srgb_u8(255, 127, 177);
+const MONSTER_HIT_ON_PLAYER_COLOR: Color = Color::srgb_u8(255, 198, 186);
+const REWARD_MESSAGE_COLOR: Color = Color::srgb_u8(255, 255, 231);
+const OWN_DEFEAT_COLOR: Color = Color::srgb_u8(255, 255, 97);
+const DEFEATED_BY_COLOR: Color = Color::srgb_u8(255, 132, 187);
+const MONSTER_HIT_ON_MEMBER_COLOR: Color = Color::srgb_u8(255, 200, 238);
+const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
+const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(220, 214, 222);
+
+/// The event message that holds for input. Its newest matching log line ends
+/// with [`PROMPT_MARKER`]; the chat log is the marker's only owner. The event
+/// presentation owner writes this resource and clears it when the hold ends.
+/// Without the resource no line is marked.
+#[derive(Resource, Debug, Clone, Default, PartialEq, Eq)]
+pub struct ChatPromptLine(pub Option<HeldChatLine>);
+
+/// Identifies a held message by the fields the session logs it with.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HeldChatLine {
+    pub sender: String,
+    pub text: String,
+}
+
+impl HeldChatLine {
+    fn matches(&self, line: &ChatLine) -> bool {
+        line.channel == ChatChannel::Say && line.sender == self.sender && line.text == self.text
+    }
+}
+
+/// The reference draws a small down-pointing arrowhead directly after the last
+/// character (artifacts/event-homepoint-live-20261110/reference-v1/10-trigger.png).
+/// This glyph stands in for that art.
+pub const PROMPT_MARKER: &str = "\u{25BC}";
+/// Mean of the reference arrowhead's body pixels in the same frame.
+const PROMPT_MARKER_COLOR: Color = Color::srgb_u8(158, 139, 144);
+
+pub fn spawn_chat_panels_as_children(p: &mut ChildSpawnerCommands) {
+    p.spawn((
+        ChatPanelGroup,
+        ChatArea::default(),
+        // Above the full-screen map, below windows: the reference draws its
+        // chat log over the map. Below the target and party panels too: a
+        // second log window that runs into the right column passes under
+        // them in the reference.
+        GlobalZIndex(CHAT_LOG_Z),
+        Node {
+            width: Val::Percent(100.0),
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::FlexEnd,
+            column_gap: pt(CHAT_WINDOW_GAP_PX),
+            row_gap: pt(CHAT_WINDOW_GAP_PX),
+            ..default()
+        },
+    ))
+    .with_children(|p| {
+        super::log_view::spawn_tab_strip(p);
+        spawn_panel(p, ChatKind::Social, Display::Flex);
+        spawn_panel(p, ChatKind::Battle, Display::None);
+        spawn_panel(p, ChatKind::Debug, Display::None);
+    });
+}
+
+pub fn spawn_chat_tab_bar_as_child(p: &mut ChildSpawnerCommands) {
+    p.spawn((
+        ChatTabBar,
+        Node {
+            height: pt(CHAT_TAB_HEIGHT_PX),
+            flex_shrink: 0.0,
+            flex_direction: FlexDirection::Row,
+            column_gap: pt(2.0),
+            ..default()
+        },
+    ))
+    .with_children(|p| {
+        for kind in ChatKind::TAB_ORDER {
+            spawn_tab_button(p, kind, kind.tab_label(), kind == ChatKind::default());
+        }
+        spawn_auto_switch_toggle(p);
+    });
+}
+
+fn spawn_auto_switch_toggle(p: &mut ChildSpawnerCommands) {
+    p.spawn((
+        Button,
+        Hovered::default(),
+        ChatAutoSwitchToggle,
+        Node {
+            padding: UiRect::axes(pt(8.0), pt(2.0)),
+            border: UiRect::all(pt(1.0)),
+
+            margin: UiRect::left(pt(6.0)),
+            ..default()
+        },
+        BackgroundColor(theme::FRAME_BG),
+        BorderColor::all(theme::FRAME_EDGE),
+    ))
+    .with_children(|btn| {
+        btn.spawn((
+            ChatAutoSwitchLabel,
+            Text::new("Auto: off"),
+            style::text_font(12.0),
+            TextColor(theme::CURSOR),
+        ));
+    });
+}
+
+fn spawn_tab_button(p: &mut ChildSpawnerCommands, kind: ChatKind, label: &str, is_active: bool) {
+    let (bg, fg, border) = if is_active {
+        (theme::FRAME_BG, theme::CURSOR, theme::CURSOR)
+    } else {
+        (theme::FRAME_BG, theme::MUTED, theme::FRAME_EDGE)
+    };
+    p.spawn((
+        Button,
+        Hovered::default(),
+        ChatTabButton { kind },
+        Node {
+            padding: UiRect::axes(pt(8.0), pt(2.0)),
+            border: UiRect::all(pt(1.0)),
+            ..default()
+        },
+        BackgroundColor(bg),
+        BorderColor::all(border),
+    ))
+    .with_children(|btn| {
+        btn.spawn((
+            ChatTabButtonLabel,
+            Text::new(label.to_string()),
+            style::text_font(12.0),
+            TextColor(fg),
+        ));
+    });
+}
+
+fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_display: Display) {
+    parent
+        .spawn((
+            ChatPanel { kind },
+            crate::hud::chrome::PanelChrome::PLAIN,
+            ChatPanelDecay::default(),
+            super::speaker_panel::SpeakerPanel::default(),
+            RelativeCursorPosition::default(),
+            Node {
+                width: Val::Percent(100.0),
+                min_width: pt(0.0),
+                min_height: pt(0.0),
+                flex_basis: Val::Auto,
+                flex_grow: 0.0,
+                flex_shrink: 1.0,
+                height: pt(0.0),
+                padding: UiRect::axes(pt(4.0), pt(2.0)),
+                border: UiRect::all(pt(1.0)),
+                flex_direction: FlexDirection::Column,
+                justify_content: JustifyContent::FlexEnd,
+                // Lines stack at the reference 16 px pitch.
+                row_gap: pt(0.0),
+                display: initial_display,
+
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            BackgroundColor(theme::FRAME_BG),
+            BorderColor::all(theme::FRAME_EDGE),
+            Visibility::Hidden,
+        ))
+        .with_children(|p| {
+            super::speaker_panel::spawn_frame(p);
+            for slot in 0..EXPANDED_ROWS {
+                p.spawn((
+                    ChatRow { slot },
+                    BackgroundColor(Color::NONE),
+                    Node {
+                        flex_direction: FlexDirection::Row,
+                        flex_shrink: 0.0,
+                        width: Val::Percent(100.0),
+                        min_width: pt(0.0),
+                        // Room for the shifted later lines of an indented
+                        // message, set per line in `update_chat_panel`. Padding
+                        // on the text node itself makes one-line rows measure
+                        // two lines high.
+                        ..default()
+                    },
+                ))
+                .with_children(|row| {
+                    row.spawn((
+                        ChatRowBody,
+                        Text::new(""),
+                        TextLayout {
+                            linebreak: LineBreak::WordOrCharacter,
+                            ..default()
+                        },
+                        Node {
+                            max_width: Val::Percent(100.0),
+                            ..default()
+                        },
+                        kuluu_render_ui::entity_typography::ContinuationLineIndent(0.0),
+                        style::text_font(style::text_size::BODY),
+                        LineHeight::Px(FALLBACK_ROW_PX),
+                        TextColor(theme::TEXT),
+                    ));
+                });
+            }
+        });
+}
+
+/// The line each pre-spawned row shows, newest at slot 0, with the view
+/// `scroll_offset` lines back from the newest.
+fn visible_row_lines<'a>(
+    filtered: &[&'a ChatLine],
+    scroll_offset: usize,
+) -> Vec<Option<&'a ChatLine>> {
+    let newest_visible = filtered.len().checked_sub(1 + scroll_offset);
+    (0..EXPANDED_ROWS)
+        .rev()
+        .map(|i| {
+            let top = newest_visible?;
+            (i <= top).then(|| filtered[top - i])
+        })
+        .collect()
+}
+
+/// Returns whether the active panel is expanded and whether `kind` is held.
+/// Log Window mode (F) holds every displayed window, not only the active
+/// panel.
+fn log_window_focus(mode: &InputMode, kind: ChatKind, active: ChatKind) -> (bool, bool) {
+    let chat = mode
+        .passive_cursor()
+        .filter(|s| s.focus == PassiveCursorFocus::Chat);
+    let expanded = chat
+        .filter(|_| kind == active)
+        .is_some_and(|s| s.chat_expanded);
+    (expanded, chat.is_some() && kind != ChatKind::Debug)
+}
+
+pub fn update_chat_panel(
+    mut commands: Commands,
+    time: Res<Time>,
+    state: Res<SceneState>,
+    mode: Res<InputMode>,
+    active: Res<ActiveChatTab>,
+    scroll: Res<ChatScroll>,
+    battle_scroll: Res<BattleScroll>,
+    debug_scroll: Res<DebugScroll>,
+    mut panel_q: Query<(
+        &ChatPanel,
+        &mut BorderColor,
+        &mut Node,
+        &mut ChatPanelDecay,
+        &mut Visibility,
+        &RelativeCursorPosition,
+        &Children,
+        &super::speaker_panel::SpeakerPanel,
+    )>,
+    mut rows: Query<
+        (
+            &ChatRow,
+            &Children,
+            &ComputedNode,
+            &mut Visibility,
+            &mut Node,
+            &mut BackgroundColor,
+        ),
+        Without<ChatPanel>,
+    >,
+    mut body_q: Query<
+        (
+            Option<&Children>,
+            &mut kuluu_render_ui::entity_typography::ContinuationLineIndent,
+        ),
+        With<ChatRowBody>,
+    >,
+    mut span_q: Query<ChatSpanItem, With<ChatRowSpan>>,
+    (graphics, palette, log_settings, holds): (
+        Res<GraphicsSettings>,
+        Option<Res<ChatPalette>>,
+        Option<Res<ChatLogSettings>>,
+        Option<Res<super::speaker_panel::SpeakerHolds>>,
+    ),
+    area: Query<&ChatArea>,
+    (prompt, input_bar): (
+        Option<Res<ChatPromptLine>>,
+        Option<Res<crate::hud::event_input_bar::EventInputBarOpen>>,
+    ),
+) {
+    let log = log_settings.as_deref().copied().unwrap_or_default();
+    let now = time.elapsed_secs();
+    let dt = time.delta_secs();
+    let height_limit = area
+        .single()
+        .map(|area| area.panel_height)
+        .unwrap_or(PANEL_MAX_HEIGHT_PX);
+
+    let refill = state.is_changed()
+        || mode.is_changed()
+        || scroll.is_changed()
+        || battle_scroll.is_changed()
+        || debug_scroll.is_changed()
+        || graphics.is_changed()
+        || palette.as_ref().is_some_and(|palette| palette.is_changed())
+        || log_settings.as_ref().is_some_and(|log| log.is_changed())
+        || prompt.as_ref().is_some_and(|prompt| prompt.is_changed());
+    let held = prompt.as_ref().and_then(|prompt| prompt.0.as_ref());
+    // The Layout levels of the Mog House menu do not hold the log: the
+    // reference showed one row on entering Layout and none a little later
+    // (Layout frames s04a and s12a on Bead kuluu-next-f6s0.24.3).
+    let event_open = state.snapshot.dialog.as_ref().is_some_and(|dialog| {
+        !dialog
+            .mog_house_menu_level()
+            .is_some_and(|level| level.is_layout_view())
+    });
+    let region_map_covers_log = crate::hud::region_maps::page_open(&mode);
+    // The event input bar takes the log's place: the log is hidden and gives
+    // up its height.
+    let input_bar_open = input_bar.is_some_and(|bar| bar.0);
+
+    let mut all = refill.then(|| rendered_chat(&state));
+
+    for (
+        panel,
+        mut border,
+        mut node,
+        mut decay,
+        mut visibility,
+        rel_cursor,
+        panel_children,
+        speaker,
+    ) in &mut panel_q
+    {
+        let scroll_offset = match panel.kind {
+            ChatKind::Social => scroll.rows,
+            ChatKind::Battle => battle_scroll.rows,
+            ChatKind::Debug => debug_scroll.rows,
+        };
+
+        let (chat_expanded, log_window_held) = log_window_focus(&mode, panel.kind, active.0);
+        let focused = scroll_offset != 0 || log_window_held;
+        let want_border = crate::hud::chrome::PANEL_EDGE; // no focus outline
+        if border.left != want_border {
+            *border = BorderColor::all(want_border);
+        }
+
+        // Bottom-up logical row heights: the newest line is the last slot.
+        let mut row_px = [FALLBACK_ROW_PX; EXPANDED_ROWS];
+        for child in panel_children.iter() {
+            if let Ok((row, _, computed, _, _, _)) = rows.get(child) {
+                let h = computed.size().y * computed.inverse_scale_factor();
+                if h > 0.0 {
+                    row_px[EXPANDED_ROWS - 1 - row.slot] = h;
+                }
+            }
+        }
+        let view = log.panel_view(panel.kind, graphics.chat_layout);
+        let compact_height_limit =
+            height_limit.clamp(0.0, panel_max_height_px(view.settings.max_lines));
+        // Pinned speaker rows take their height from the log rows.
+        let speaker_px = if chat_expanded {
+            0.0
+        } else {
+            speaker.reserved_px
+        };
+        let compact_limit = compact_height_limit - PANEL_CHROME_PX - speaker_px;
+        let mut cap = row_px
+            .iter()
+            .scan(0.0, |used, h| {
+                *used += h;
+                (*used <= compact_limit).then_some(())
+            })
+            .count();
+
+        let full_log_tab = match mode.passive_cursor() {
+            Some(s) if chat_expanded => s.full_log_tab,
+            _ => 0,
+        };
+        let accepts = |l: &ChatLine| {
+            log.panel_accepts(panel.kind, l.channel, graphics.chat_layout)
+                && super::log_view::full_log_tab_shows(full_log_tab, l.channel)
+                && kuluu_render_core::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
+        };
+        // A positive viewport can clip the newest line when no complete row fits.
+        if cap == 0
+            && compact_limit > 0.0
+            && all
+                .get_or_insert_with(|| rendered_chat(&state))
+                .iter()
+                .rev()
+                .copied()
+                .filter(|line| accepts(line))
+                .nth(scroll_offset)
+                .is_some()
+        {
+            cap = 1;
+        }
+        decay.view(view, cap, now);
+        if refill {
+            let (arrived, arrived_held) = new_panel_lines(
+                &state,
+                &decay,
+                holds.as_deref().unwrap_or(&Default::default()),
+                accepts,
+            );
+            decay.seen_server = state.snapshot.chat_base_seq + state.snapshot.chat.len() as u64;
+            decay.seen_toasts = state.local_toasts_pushed;
+            decay.lines_arrived(arrived, arrived_held, cap, now);
+        }
+        let shows_say = log.panel_accepts(panel.kind, ChatChannel::Say, graphics.chat_layout);
+        if let Some(entry) = ZoneEntry::current(&state.snapshot).filter(|_| shows_say) {
+            decay.zone_entered(entry, cap, now);
+        }
+        let interacted = rel_cursor.cursor_over() || scroll_offset != 0 || focused || chat_expanded;
+        if interacted {
+            decay.hold(cap, now);
+        } else if event_open && shows_say {
+            // The reference keeps the log's rows while an event frame is open
+            // and starts the idle hide when it closes: a Home Point message
+            // and its selection kept two rows for 8 s, then one row dropped
+            // 5 s after the close and the other 5 s later
+            // (artifacts/chat-cf72-w6/ref-ev2-times.json).
+            decay.keep(now);
+        }
+        let lines_of = |slot: usize| row_px.get(slot).map_or(1, |h| text_lines(*h));
+        decay.tick(cap, now, dt, lines_of);
+        let (rows_h, drawn_slots) = drawn_extent(&row_px, decay.drawn_lines);
+        let target_h = if input_bar_open {
+            0.0
+        } else if chat_expanded {
+            PANEL_EXPANDED_HEIGHT_PX.min(height_limit)
+        } else {
+            (PANEL_CHROME_PX + rows_h + speaker_px).min(compact_height_limit)
+        };
+        let want_h = pt(target_h);
+        if node.height != want_h {
+            node.height = want_h;
+        }
+        // The reference draws no chat log over a Region Info expansion map
+        // (kuluu-next-zdd.23.8). Over the Map window the log keeps its usual
+        // idle hide: a new line shows it and it idles out again.
+        let want_visibility = if region_map_covers_log || input_bar_open {
+            Visibility::Hidden
+        } else if chat_expanded || decay.drawn_lines > 0.0 || speaker_px > 0.0 {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        visibility.set_if_neq(want_visibility);
+
+        // Hidden rows retain their intrinsic text height so clipping cannot change the next capacity calculation.
+        let filled_rows = if chat_expanded {
+            EXPANDED_ROWS
+        } else {
+            drawn_slots
+        };
+        if !refill && decay.filled_rows == filled_rows {
+            continue;
+        }
+        decay.filled_rows = filled_rows;
+        let filtered: Vec<&ChatLine> = all
+            .get_or_insert_with(|| rendered_chat(&state))
+            .iter()
+            .copied()
+            .filter(|l| accepts(l))
+            .collect();
+        let marked: Option<&ChatLine> = held.and_then(|held| {
+            filtered
+                .iter()
+                .rev()
+                .copied()
+                .find(|line| held.matches(line))
+        });
+
+        // Fill the pre-spawned rows newest at the bottom; the panel height and
+        // overflow clip window the drawn rows, and expand reveals the rest.
+        let row_lines = visible_row_lines(&filtered, scroll_offset);
+
+        for child in panel_children.iter() {
+            let Ok((row, row_children, _, mut row_visibility, mut row_node, mut row_bg)) =
+                rows.get_mut(child)
+            else {
+                continue;
+            };
+            row_visibility.set_if_neq(if EXPANDED_ROWS - 1 - row.slot < filled_rows {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            });
+            let line = row_lines.get(row.slot).copied().flatten();
+            let want_bg = line_cursor_colour(
+                &mode,
+                chat_expanded,
+                row.slot,
+                line.is_some(),
+                scroll_offset,
+            );
+            if row_bg.0 != want_bg {
+                row_bg.0 = want_bg;
+            }
+            let want_indent = line.map_or(0.0, continuation_indent_px);
+            let want_reserve = pt(want_indent);
+            if row_node.padding.right != want_reserve {
+                row_node.padding.right = want_reserve;
+            }
+
+            for body_child in row_children.iter() {
+                let Ok((span_children, mut indent)) = body_q.get_mut(body_child) else {
+                    continue;
+                };
+                if indent.0 != want_indent {
+                    indent.0 = want_indent;
+                }
+
+                let mut segments: Vec<(String, Color)> = match line {
+                    Some(l) => line_runs(l, palette.as_deref()),
+                    None => Vec::new(),
+                };
+                if let (Some(l), Some(marked)) = (line, marked) {
+                    if std::ptr::eq(l, marked) {
+                        segments.push((PROMPT_MARKER.to_string(), PROMPT_MARKER_COLOR));
+                    }
+                }
+                sync_row_spans(
+                    &mut commands,
+                    body_child,
+                    span_children,
+                    &segments,
+                    &mut span_q,
+                );
+            }
+        }
+    }
+}
+
+/// The span query that [`sync_row_spans`] writes through.
+pub(crate) type ChatSpanItem = crate::hud::icon_cell::RunChild;
+
+/// Writes `segments` into the body's children through
+/// [`crate::hud::icon_cell::sync_line_runs`]. A segment that is one element
+/// icon cell becomes an icon box, so the value after it sits against it.
+pub(crate) fn sync_row_spans(
+    commands: &mut Commands,
+    body_child: Entity,
+    span_children: Option<&Children>,
+    segments: &[(String, Color)],
+    span_q: &mut Query<ChatSpanItem, With<ChatRowSpan>>,
+) {
+    use crate::hud::icon_cell::{sync_line_runs, LineRun, RunStyle};
+    let runs: Vec<LineRun> = segments
+        .iter()
+        .map(|(text, color)| LineRun::from_segment(text, *color))
+        .collect();
+    let style = RunStyle {
+        font: style::text_font(style::text_size::BODY),
+        line_height: LineHeight::Px(FALLBACK_ROW_PX),
+    };
+    sync_line_runs(
+        commands,
+        body_child,
+        span_children,
+        &runs,
+        ChatRowSpan,
+        &style,
+        span_q,
+    );
+}
+
+/// Counts lines the panel accepts among those that arrived since `decay`
+/// last counted. Absolute counts keep working after the history caps evict
+/// old lines; a reset history counts nothing.
+/// Text lines in a chat row `height_px` tall. Each line takes one line box.
+fn text_lines(height_px: f32) -> usize {
+    (height_px / FALLBACK_ROW_PX).round().max(1.0) as usize
+}
+
+/// Height of the newest `drawn_lines` text lines of rows `row_px` tall, newest
+/// first, and the number of rows they touch.
+fn drawn_extent(row_px: &[f32], drawn_lines: f32) -> (f32, usize) {
+    let mut height = 0.0;
+    let mut slots = 0;
+    let mut lines_left = drawn_lines;
+    for &h in row_px {
+        if lines_left <= 0.0 {
+            break;
+        }
+        let lines = text_lines(h) as f32;
+        height += h * (lines_left / lines).min(1.0);
+        lines_left -= lines;
+        slots += 1;
+    }
+    (height, slots)
+}
+
+fn new_panel_lines(
+    state: &SceneState,
+    decay: &ChatPanelDecay,
+    holds: &super::speaker_panel::SpeakerHolds,
+    accepts: impl Fn(&ChatLine) -> bool,
+) -> (usize, bool) {
+    let chat = &state.snapshot.chat;
+    let server_total = state.snapshot.chat_base_seq + chat.len() as u64;
+    let new_server = server_total
+        .saturating_sub(decay.seen_server)
+        .min(chat.len() as u64) as usize;
+    let toasts = &state.local_toasts;
+    let new_toasts = state
+        .local_toasts_pushed
+        .saturating_sub(decay.seen_toasts)
+        .min(toasts.len() as u64) as usize;
+    let first_new = chat.len() - new_server;
+    let base = state.snapshot.chat_base_seq;
+    let accepted: Vec<&ChatLine> = chat[first_new..]
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| !state.chat_hidden.contains(&(base + (first_new + i) as u64)))
+        .map(|(_, line)| line)
+        .chain(&toasts[toasts.len() - new_toasts..])
+        .filter(|l| accepts(l))
+        .collect();
+    let held = accepted.iter().any(|l| holds.holds(l.channel));
+    (accepted.len(), held)
+}
+
+pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> String {
+    // A blank sender is the "No speaker object displayed" (NS_*) case: unverified lead, the reference
+    // renders the text with no name prefix, keeping the channel's color.
+    if sender.is_empty()
+        && matches!(
+            channel,
+            ChatChannel::Say
+                | ChatChannel::Shout
+                | ChatChannel::Party
+                | ChatChannel::Linkshell
+                | ChatChannel::Linkshell2
+                | ChatChannel::AssistJ
+                | ChatChannel::AssistE
+                | ChatChannel::Yell
+                | ChatChannel::Unity
+                | ChatChannel::Other
+                | ChatChannel::Tell
+        )
+    {
+        return text.to_string();
+    }
+    match channel {
+        ChatChannel::Say | ChatChannel::Shout | ChatChannel::Other => {
+            format!("{sender} : {text}")
+        }
+
+        ChatChannel::Tell => format!("{sender}>> {text}"),
+
+        ChatChannel::Party => format!("({sender}) {text}"),
+
+        ChatChannel::Linkshell => format!("[1]<{sender}> {text}"),
+
+        ChatChannel::Linkshell2 => format!("[2]<{sender}> {text}"),
+
+        ChatChannel::AssistJ => format!("{sender}(J) : {text}"),
+
+        ChatChannel::AssistE => format!("{sender}(E) : {text}"),
+
+        // The sender carries its area: "Name[SSandOria]: text".
+        ChatChannel::Yell => format!("{sender}: {text}"),
+
+        ChatChannel::Unity => format!("{{{sender}}} {text}"),
+
+        // The reference prints an echo as bare text (kuluu-next-55j).
+        ChatChannel::System
+        | ChatChannel::Battle
+        | ChatChannel::Echo
+        | ChatChannel::ServerMessage
+        | ChatChannel::Area
+        | ChatChannel::GameMessage { .. } => text.to_string(),
+
+        // Canned emotes arrive fully composed (empty sender); /em free text
+        // arrives as (sender, body) and the reference renders (unverified lead) "Name body".
+        ChatChannel::Emote => {
+            if sender.is_empty() {
+                text.to_string()
+            } else {
+                format!("{sender} {text}")
+            }
+        }
+
+        ChatChannel::Debug => format!("[dbg] {text}"),
+    }
+}
+
+const BLANK_ROW: &str = " ";
+
+/// Split one chat line into coloured runs. A line that carries the reference client's (unverified lead)
+/// per-substitution spans keeps them (the item name in a treasure line renders
+/// green against the channel colour); anything else takes the channel colour
+/// with autotranslate phrases picked out.
+pub fn segment_line(l: &ChatLine) -> Vec<(String, Color)> {
+    line_runs(l, None)
+}
+
+/// Chat colours set in Config > Font Colors, by channel. A channel without an
+/// entry keeps [`channel_color`]. The host writes it; the log redraws when it
+/// changes.
+#[derive(bevy::prelude::Resource, Debug, Clone, Default, PartialEq)]
+pub struct ChatPalette(pub Vec<(ChatChannel, Color)>);
+
+impl ChatPalette {
+    pub fn color(&self, channel: ChatChannel) -> Color {
+        self.0
+            .iter()
+            .find(|(c, _)| *c == channel)
+            .map_or_else(|| channel_color(channel), |(_, color)| *color)
+    }
+}
+
+/// The indent the reference gives every line of one message after the first,
+/// for a break inside the message and for a wrapped line: two cells
+/// (docs/dialog-symbol-observations.json;
+/// artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png).
+const CONTINUATION_INDENT_PX: f32 = 2.0 * style::text_size::BODY.pt() * style::MONO_ADVANCE_EM;
+
+/// The log mode of a zone dialog message, such as a shop greeting.
+const ZONE_MESSAGE_LOG_MODE: u8 = 142;
+
+/// Later-line indent for `line`. The reference indents the later lines of
+/// attributed player chat and of zone messages by two cells. Other
+/// unattributed lines (echo, server and event text, system messages, a blank
+/// sender) start at the left edge, and
+/// they get no right reserve either, so their break falls where the
+/// reference's does (docs/chat-log-reveal-observations.md).
+fn continuation_indent_px(line: &ChatLine) -> f32 {
+    let attributed_channel = matches!(
+        line.channel,
+        ChatChannel::Say
+            | ChatChannel::Shout
+            | ChatChannel::Yell
+            | ChatChannel::Tell
+            | ChatChannel::Party
+            | ChatChannel::Linkshell
+            | ChatChannel::Unity
+            | ChatChannel::Emote
+            | ChatChannel::Other
+    );
+    // The reference indents the second row of a zone message (log mode 142,
+    // `messageSpecial`) by two cells and leaves event text (mode 151) flush
+    // left (docs/element-icon-text-observations.json, message_special_layout).
+    let zone_message = matches!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(ZONE_MESSAGE_LOG_MODE)
+        }
+    );
+    if (attributed_channel && !line.sender.is_empty()) || zone_message {
+        CONTINUATION_INDENT_PX
+    } else {
+        0.0
+    }
+}
+
+/// The reference draws the arrival stamp in the colour of its option lines,
+/// whatever the line's channel (docs/option-command-observations.json).
+const STAMP_COLOR: Color = ECHO_TEXT_COLOR;
+
+pub(crate) fn line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(String, Color)> {
+    let runs = unstamped_line_runs(l, palette);
+    if l.stamp.is_empty() {
+        return runs;
+    }
+    std::iter::once((format!("{} ", l.stamp), STAMP_COLOR))
+        .chain(runs)
+        .collect()
+}
+
+fn unstamped_line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(String, Color)> {
+    let base = palette.map_or_else(|| channel_color(l.channel), |p| p.color(l.channel));
+    if l.spans.is_empty() {
+        let formatted = format_chat_line(l.channel, &l.sender, &l.text);
+        if formatted.trim().is_empty() {
+            // A blank message line still takes a log row. An empty text node
+            // has no height.
+            return vec![(BLANK_ROW.to_string(), base)];
+        }
+        if l.channel == ChatChannel::Unity && !l.sender.is_empty() {
+            // The braces around the Unity speaker are plain text, not an
+            // auto-translate phrase marker, so they keep the line colour.
+            let prefix = format_chat_line(l.channel, &l.sender, "");
+            return std::iter::once((
+                kuluu_render_ui::ui_font::drawable_text(&prefix).into_owned(),
+                base,
+            ))
+            .chain(drawable_segments(&l.text, base))
+            .collect();
+        }
+        return drawable_segments(&formatted, base);
+    }
+    // The channel's name prefix still belongs in front of the spans; it is
+    // empty for the unattributed channels the spanned lines actually use.
+    let prefix = format_chat_line(l.channel, &l.sender, "");
+    std::iter::once((prefix, base))
+        .chain(
+            l.spans
+                .iter()
+                .flat_map(|s| drawable_segments(&s.text, span_color(s.kind, base))),
+        )
+        .filter(|(t, _)| !t.is_empty())
+        .collect()
+}
+
+/// Coloured segments of decoded game text: auto-translate phrases as
+/// [`segment_chat_line`] splits them, and each element icon in its own
+/// element colour.
+fn drawable_segments(text: &str, base: Color) -> Vec<(String, Color)> {
+    use kuluu_render_ui::ui_font::TextRun;
+    kuluu_render_ui::ui_font::drawable_runs(text)
+        .into_iter()
+        .flat_map(|run| match run {
+            TextRun::Text(text) => segment_chat_line(&text, base),
+            TextRun::Element(icon) => vec![(icon.cell(), theme::element_icon(icon))],
+        })
+        .collect()
+}
+
+// untracked note 2026-09-14-chat-windows.md Observed
+const ITEM_NAME_COLOR: Color = Color::srgb(0.65, 1.00, 0.15);
+
+/// Key-item names in log lines: the modal text-body pixel of the reference's
+/// pale violet name run, measured across several baseline-profile frames.
+const KEY_ITEM_NAME_COLOR: Color = Color::srgb_u8(158, 151, 255);
+
+pub fn span_color(kind: ChatSpanKind, base: Color) -> Color {
+    match kind {
+        ChatSpanKind::Text => base,
+        ChatSpanKind::Item => ITEM_NAME_COLOR,
+        ChatSpanKind::KeyItem => KEY_ITEM_NAME_COLOR,
+        ChatSpanKind::Highlight => theme::TEXT_HIGHLIGHT,
+    }
+}
+
+pub fn segment_chat_line(line: &str, base: Color) -> Vec<(String, Color)> {
+    use ffxi_proto::autotranslate::{PHRASE_CLOSE, PHRASE_OPEN};
+    let mut out: Vec<(String, Color)> = ffxi_proto::autotranslate::split_phrases(line)
+        .into_iter()
+        .flat_map(|span| {
+            if !span.is_phrase {
+                return vec![(span.text, base)];
+            }
+            let body = span.text.strip_prefix(PHRASE_OPEN).unwrap_or(&span.text);
+            let closed = body.ends_with(PHRASE_CLOSE);
+            let body = body.strip_suffix(PHRASE_CLOSE).unwrap_or(body);
+            let mut segments = vec![
+                (PHRASE_OPEN.to_string(), AUTOTRANSLATE_OPEN_COLOR),
+                (body.to_string(), base),
+            ];
+            if closed {
+                segments.push((PHRASE_CLOSE.to_string(), AUTOTRANSLATE_CLOSE_COLOR));
+            }
+            segments
+        })
+        .collect();
+    if out.is_empty() {
+        out.push((String::new(), base));
+    }
+    out
+}
+
+pub fn channel_color(c: ChatChannel) -> Color {
+    match c {
+        ChatChannel::Say => SAY_TEXT_COLOR,
+        ChatChannel::Shout => SHOUT_TEXT_COLOR,
+        ChatChannel::Tell => TELL_TEXT_COLOR,
+        ChatChannel::Party => PARTY_TEXT_COLOR,
+        ChatChannel::Linkshell => LINKSHELL1_TEXT_COLOR,
+        ChatChannel::Linkshell2 => LINKSHELL2_TEXT_COLOR,
+        ChatChannel::AssistJ => ASSIST_J_TEXT_COLOR,
+        ChatChannel::AssistE => ASSIST_E_TEXT_COLOR,
+        ChatChannel::Yell => YELL_TEXT_COLOR,
+        ChatChannel::Unity => UNITY_TEXT_COLOR,
+        ChatChannel::System => LOG_TEXT_COLOR,
+        ChatChannel::Other => theme::FAINT,
+
+        ChatChannel::Battle => ACTION_TEXT_COLOR,
+
+        ChatChannel::Debug => Color::srgb(0.55, 0.75, 0.80),
+
+        ChatChannel::Emote => Color::srgb_u8(192, 160, 255),
+
+        ChatChannel::Echo => ECHO_TEXT_COLOR,
+        ChatChannel::ServerMessage => SERVER_MESSAGE_TEXT_COLOR,
+        ChatChannel::Area => AREA_LINE_TEXT_COLOR,
+        ChatChannel::GameMessage { log_mode } => {
+            game_message_color(log_mode).unwrap_or(LOG_TEXT_COLOR)
+        }
+    }
+}
+
+/// Wheel steps one Line-unit notch sends to the active menu.
+const WHEEL_STEPS_PER_NOTCH: f32 = 2.0;
+
+/// Trackpad pixels that count as one notch. The reference has no pixel stream;
+/// this is a Kuluu choice that keeps half a notch at one row.
+const WHEEL_PIXELS_PER_NOTCH: f32 = 32.0;
+
+/// Whole wheel steps in a frame's events, and the fraction to carry on.
+/// Positive steps scroll toward older lines. A Line unit is exactly 2 steps;
+/// a Pixel unit is the same rate with the fraction carried across frames.
+fn wheel_steps(carry: f32, events: impl IntoIterator<Item = (MouseScrollUnit, f32)>) -> (i32, f32) {
+    let mut total = carry;
+    for (unit, y) in events {
+        total += match unit {
+            MouseScrollUnit::Line => y * WHEEL_STEPS_PER_NOTCH,
+            MouseScrollUnit::Pixel => y / WHEEL_PIXELS_PER_NOTCH * WHEEL_STEPS_PER_NOTCH,
+        };
+    }
+    let whole = total.trunc();
+    (whole as i32, total - whole)
+}
+
+/// Walks the full log's view one row per step, up toward older lines. Returns
+/// the new offset and how many steps moved it. A step past either end is a
+/// no-op, and a step at a limit drops the carry so it cannot bank travel.
+fn full_log_wheel_walk(scroll: usize, steps: i32, lines: usize) -> (usize, usize) {
+    let oldest = lines.saturating_sub(EXPANDED_ROWS);
+    let mut at = scroll.min(oldest);
+    let mut moved = 0;
+    for _ in 0..steps.unsigned_abs() {
+        let next = if steps > 0 {
+            (at < oldest).then(|| at + 1)
+        } else {
+            at.checked_sub(1)
+        };
+        match next {
+            Some(n) => {
+                at = n;
+                moved += 1;
+            }
+            None => break,
+        }
+    }
+    (at, moved)
+}
+
+/// The wheel scrolls the open full-screen log, two rows a notch. The reference
+/// sends each wheel step to the active menu, not the window under the pointer,
+/// and its compact log windows ignore the step. So outside the full log this
+/// system leaves the wheel alone for the camera zoom.
+pub fn chat_wheel_scroll_system(
+    mut wheel: MessageReader<MouseWheel>,
+    mode: Res<InputMode>,
+    active: Res<ActiveChatTab>,
+    state: Res<SceneState>,
+    (mut scroll, mut battle_scroll, mut debug_scroll): (
+        ResMut<ChatScroll>,
+        ResMut<BattleScroll>,
+        ResMut<DebugScroll>,
+    ),
+    (mut accum, mut battle_accum, mut debug_accum): (
+        ResMut<ChatScrollAccum>,
+        ResMut<BattleScrollAccum>,
+        ResMut<DebugScrollAccum>,
+    ),
+    mut pointer: ResMut<MousePointer>,
+    (graphics, log): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
+    #[cfg(not(target_arch = "wasm32"))] (table, mut sfx): (
+        Option<Res<kuluu_render_core::audio_state::SystemSfxTable>>,
+        MessageWriter<kuluu_render_core::audio_state::SfxEvent>,
+    ),
+) {
+    let events: Vec<(MouseScrollUnit, f32)> = wheel.read().map(|ev| (ev.unit, ev.y)).collect();
+    let Some(open) = mode
+        .passive_cursor()
+        .filter(|s| s.focus == PassiveCursorFocus::Chat && s.chat_expanded)
+    else {
+        return;
+    };
+    if events.is_empty() {
+        return;
+    }
+    let kind = active.0;
+    let tab = open.full_log_tab;
+    let lines = rendered_chat(&state)
+        .iter()
+        .filter(|l| {
+            log.as_deref().copied().unwrap_or_default().panel_accepts(
+                kind,
+                l.channel,
+                graphics.chat_layout,
+            ) && super::log_view::full_log_tab_shows(tab, l.channel)
+                && kuluu_render_core::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
+        })
+        .count();
+    let (rows, frac) = match kind {
+        ChatKind::Social => (&mut scroll.rows, &mut accum.frac),
+        ChatKind::Battle => (&mut battle_scroll.rows, &mut battle_accum.frac),
+        ChatKind::Debug => (&mut debug_scroll.rows, &mut debug_accum.frac),
+    };
+    let (steps, carry) = wheel_steps(*frac, events);
+    let (next, moved) = full_log_wheel_walk(*rows, steps, lines);
+    *rows = next;
+    *frac = if moved < steps.unsigned_abs() as usize {
+        0.0
+    } else {
+        carry
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(se_id) = table.as_deref().and_then(|t| t.ui_menu_move) {
+        for _ in 0..moved {
+            sfx.write(kuluu_render_core::audio_state::SfxEvent::new(se_id));
+        }
+    }
+    pointer.wheel = 0.0;
+}
+
+/// Optional compact-log wheel scrolling under the pointer. The reference
+/// compact log ignores the wheel, so the baseline omits this plugin. Intent:
+/// `port-addition`.
+pub struct EnhancedChatHoverScrollPlugin;
+
+impl Plugin for EnhancedChatHoverScrollPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            bevy::app::PreUpdate,
+            chat_hover_wheel_scroll_system
+                .after(chat_wheel_scroll_system)
+                .before(kuluu_render_core::schedule_sets::PointerSet::WheelZoom),
+        );
+    }
+}
+
+fn chat_hover_wheel_scroll_system(
+    mut wheel: MessageReader<MouseWheel>,
+    mode: Res<InputMode>,
+    panel_q: Query<(&ChatPanel, &Node, &RelativeCursorPosition)>,
+    state: Res<SceneState>,
+    mut scroll: ResMut<ChatScroll>,
+    mut battle_scroll: ResMut<BattleScroll>,
+    mut debug_scroll: ResMut<DebugScroll>,
+    mut accum: ResMut<ChatScrollAccum>,
+    mut battle_accum: ResMut<BattleScrollAccum>,
+    mut debug_accum: ResMut<DebugScrollAccum>,
+    mut pointer: ResMut<MousePointer>,
+    (graphics, log): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
+) {
+    // The open full log owns the wheel; its own system consumed it.
+    if matches!(mode.passive_cursor(), Some(s) if s.chat_expanded) {
+        wheel.clear();
+        return;
+    }
+    let mut delta: f32 = 0.0;
+    for ev in wheel.read() {
+        delta += ev.y;
+    }
+    if delta == 0.0 {
+        return;
+    }
+
+    let mut hovered: Option<ChatKind> = None;
+    for (panel, node, rel) in &panel_q {
+        if node.display != Display::None && rel.cursor_over() {
+            hovered = Some(panel.kind);
+            break;
+        }
+    }
+    let Some(kind) = hovered else {
+        return;
+    };
+
+    let all = rendered_chat(&state);
+    let buffer_len = all
+        .iter()
+        .filter(|l| {
+            log.as_deref().copied().unwrap_or_default().panel_accepts(
+                kind,
+                l.channel,
+                graphics.chat_layout,
+            ) && kuluu_render_core::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
+        })
+        .count();
+    match kind {
+        ChatKind::Social => {
+            let (rows, frac) = apply_wheel_delta(scroll.rows, accum.frac, delta, buffer_len);
+            scroll.rows = rows;
+            accum.frac = frac;
+        }
+        ChatKind::Battle => {
+            let (rows, frac) =
+                apply_wheel_delta(battle_scroll.rows, battle_accum.frac, delta, buffer_len);
+            battle_scroll.rows = rows;
+            battle_accum.frac = frac;
+        }
+        ChatKind::Debug => {
+            let (rows, frac) =
+                apply_wheel_delta(debug_scroll.rows, debug_accum.frac, delta, buffer_len);
+            debug_scroll.rows = rows;
+            debug_accum.frac = frac;
+        }
+    }
+
+    pointer.wheel = 0.0;
+}
+
+pub fn chat_tab_click_system(
+    interactions: Query<&ChatTabButton>,
+    mut active: ResMut<ActiveChatTab>,
+    mut presses: MessageReader<PointerPress>,
+    parents: Query<&ChildOf>,
+) {
+    let pressed_rows = super::primary_pressed_rows(&mut presses, &interactions, &parents);
+    for button in pressed_rows {
+        if active.0 != button.kind {
+            active.0 = button.kind;
+        }
+    }
+}
+
+pub fn apply_chat_layout(
+    (graphics, log): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
+    ui_scale: Res<UiScale>,
+    mode: Res<InputMode>,
+    windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
+    obstacles: Query<
+        (
+            &Node,
+            &ComputedNode,
+            &UiGlobalTransform,
+            Option<&InheritedVisibility>,
+            &HudPlace,
+        ),
+        (
+            Without<super::catalogue_layout::CataloguePanel>,
+            Without<super::BottomLeftStack>,
+            Without<ChatPanelGroup>,
+            Without<ChatTabBar>,
+            Without<ChatPanel>,
+        ),
+    >,
+    tools: Query<&ComputedNode, With<super::ChatTools>>,
+    input: Query<&ComputedNode, With<super::chat_input::ChatInputBar>>,
+    mut nodes: Query<
+        (&mut Node, Option<&mut ChatArea>, Has<ChatTabBar>),
+        (
+            Or<(
+                With<super::BottomLeftStack>,
+                With<ChatPanelGroup>,
+                With<ChatTabBar>,
+            )>,
+        ),
+    >,
+    mut panels: Query<
+        (&ChatPanel, &mut Node),
+        (
+            Without<super::BottomLeftStack>,
+            Without<ChatPanelGroup>,
+            Without<ChatTabBar>,
+        ),
+    >,
+) {
+    let Ok(window) = windows.single() else {
+        return;
+    };
+    let log = log.as_deref().copied().unwrap_or_default();
+    let viewport = Vec2::new(window.width(), window.height()) / ui_scale.0;
+    let obstacles: Vec<Rect> = obstacles
+        .iter()
+        .filter_map(|(node, computed, transform, visibility, place)| {
+            // The chat stack gives way to the surfaces of the right column.
+            if !matches!(place.region, HudRegion::RightColumn | HudRegion::RightMenus)
+                || node.display == Display::None
+                || visibility.is_some_and(|v| !v.get())
+                || computed.size().min_element() <= 0.0
+            {
+                return None;
+            }
+            let scale = computed.inverse_scale_factor();
+            Some(Rect::from_center_size(
+                transform.translation * scale,
+                computed.size() * scale,
+            ))
+        })
+        .collect();
+    let tools_height = tools
+        .iter()
+        .map(|node| node.size().y * node.inverse_scale_factor())
+        .fold(0.0_f32, f32::max);
+    // A shown input row sits inside the stack under the log (kuluu-next-q7y.4).
+    let tools_height = tools_height
+        + input
+            .iter()
+            .map(|node| node.size().y * node.inverse_scale_factor())
+            .fold(0.0_f32, f32::max);
+    let expanded = matches!(mode.passive_cursor(), Some(state) if state.chat_expanded);
+    // The full-screen log replaces the tab bar with its own strip and covers
+    // the tools, so neither takes room from its rows.
+    let tabbed = graphics.chat_layout == ChatLayout::Tabbed && !expanded;
+    let tools_height = if expanded { 0.0 } else { tools_height };
+    // Each window's preferred height follows its Maximum lines.
+    let preferred: Vec<f32> =
+        ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
+            .iter()
+            .map(|&kind| {
+                if expanded {
+                    PANEL_EXPANDED_HEIGHT_PX
+                } else {
+                    let view = log.panel_view(kind, graphics.chat_layout);
+                    panel_max_height_px(view.settings.max_lines)
+                }
+            })
+            .collect();
+    let tallest = preferred.iter().copied().fold(0.0_f32, f32::max);
+    let mut horizontal = horizontal_chat_layout(graphics.chat_layout, viewport.x);
+    let layout_region = |horizontal: bool| {
+        let rows = if tabbed || horizontal {
+            1
+        } else {
+            preferred.len()
+        };
+        let reserved = tools_height
+            + if tabbed {
+                CHAT_TAB_HEIGHT_PX + CHAT_WINDOW_GAP_PX
+            } else {
+                0.0
+            }
+            + CHAT_WINDOW_GAP_PX * rows as f32
+            + if expanded {
+                super::log_view::FULL_LOG_STRIP_PX
+            } else {
+                0.0
+            };
+        let stacked = if rows == 1 {
+            tallest
+        } else {
+            preferred.iter().sum()
+        };
+        let mut region = available_chat_region(viewport, stacked + reserved, reserved, &obstacles);
+        if expanded {
+            region = full_log_region(region, viewport.y);
+        }
+        let room = region.height() - reserved;
+        // Stacked windows of different heights each clamp to their own
+        // maximum when all fit; otherwise they share the room equally.
+        let panel_height = if rows > 1 && room + 0.5 >= stacked {
+            tallest
+        } else {
+            room / rows as f32
+        };
+        (region, panel_height.max(0.0))
+    };
+    let (mut region, mut panel_height) = layout_region(horizontal);
+    if horizontal && !horizontal_chat_layout(graphics.chat_layout, region.width()) {
+        horizontal = false;
+        (region, panel_height) = layout_region(horizontal);
+    }
+    // Runs every frame: write only differing values so layout stays clean.
+    for (mut node, area, tab_bar) in &mut nodes {
+        let mut want = node.clone();
+        if let Some(mut area) = area {
+            area.set_if_neq(ChatArea {
+                horizontal,
+                panel_height,
+            });
+            want.flex_direction = if horizontal {
+                FlexDirection::Row
+            } else {
+                FlexDirection::Column
+            };
+        } else if tab_bar {
+            want.display = if tabbed { Display::Flex } else { Display::None };
+        } else {
+            want.width = pt(region.width());
+            want.max_width = Val::Auto;
+        }
+        node.set_if_neq(want);
+    }
+    let width_percent = |kind: ChatKind| {
+        let level = log
+            .panel_view(kind, graphics.chat_layout)
+            .settings
+            .width_level;
+        panel_width_percent(level, viewport.x, region.width())
+    };
+    let first_width = width_percent(ChatKind::Battle);
+    for (panel, mut node) in &mut panels {
+        let routed = panel.kind != ChatKind::Debug;
+        // Horizontal: Window 1 at the left at its own width, Window 2 from
+        // Window 1's right edge, also where that runs past the screen.
+        let second = horizontal && panel.kind == ChatKind::Social;
+        let mut want = node.clone();
+        want.width = Val::Percent(if routed {
+            width_percent(panel.kind)
+        } else {
+            100.0
+        });
+        want.flex_shrink = if horizontal && routed { 0.0 } else { 1.0 };
+        // The left edge stays fixed when Window Width narrows a window.
+        want.align_self = if horizontal {
+            AlignSelf::Auto
+        } else {
+            AlignSelf::FlexStart
+        };
+        (want.position_type, want.left, want.bottom) = if second {
+            (
+                PositionType::Absolute,
+                Val::Percent(first_width),
+                Val::Percent(0.0),
+            )
+        } else {
+            (PositionType::Relative, Val::Auto, Val::Auto)
+        };
+        node.set_if_neq(want);
+    }
+}
+
+/// A log window's width as a percentage of the chat stack, from its
+/// Window Width level. The full level keeps the whole stack, which the HUD
+/// grid already ends short of the right column.
+pub fn panel_width_percent(width_level: u16, viewport_width: f32, stack_width: f32) -> f32 {
+    if width_level >= WIDTH_LEVELS || stack_width <= 0.0 {
+        return 100.0;
+    }
+    let width = crate::hud::chat_log_settings::width_fraction(width_level) * viewport_width;
+    (width / stack_width * 100.0).min(100.0)
+}
+
+fn available_chat_region(
+    viewport: Vec2,
+    wanted_height: f32,
+    reserved: f32,
+    obstacles: &[Rect],
+) -> Rect {
+    let bottom = (viewport.y - super::BOTTOM_LEFT_INSET_PX).max(0.0);
+    let top = (bottom - wanted_height)
+        .max(CHAT_TOP_CLEARANCE_PX)
+        .min(bottom);
+    // The stack starts at the left margin and stops one gutter short of the
+    // right column or the right margin (style.rs HUD grid, kuluu-next-q7y.3).
+    let left = style::space::MARGIN.pt().min(viewport.x);
+    let widths = std::iter::once((viewport.x - style::space::MARGIN.pt()).max(left)).chain(
+        obstacles
+            .iter()
+            .map(|rect| (rect.min.x - style::space::GUTTER.pt()).clamp(left, viewport.x)),
+    );
+    widths
+        .map(|width| {
+            let mut candidate_top = top;
+            for obstacle in obstacles {
+                if obstacle.min.x < width
+                    && obstacle.max.x > left
+                    && obstacle.min.y < bottom
+                    && obstacle.max.y > candidate_top
+                {
+                    candidate_top = candidate_top
+                        .max(obstacle.max.y + CHAT_WINDOW_GAP_PX)
+                        .min(bottom);
+                }
+            }
+            Rect::from_corners(Vec2::new(left, candidate_top), Vec2::new(width, bottom))
+        })
+        .max_by(|a, b| {
+            let usable = |rect: &Rect| rect.width() * (rect.height() - reserved).max(0.0);
+            usable(a)
+                .total_cmp(&usable(b))
+                .then_with(|| a.width().total_cmp(&b.width()))
+        })
+        .unwrap_or_default()
+}
+
+/// The scroll offset that keeps the full-screen log's line cursor in view.
+/// `cursor` and `scroll` count lines back from the newest; the view holds
+/// [`EXPANDED_ROWS`] lines from `scroll`. It stays put while the cursor is inside.
+pub fn follow_full_log_cursor(cursor: usize, scroll: usize) -> usize {
+    if cursor < scroll {
+        cursor
+    } else if cursor >= scroll + EXPANDED_ROWS {
+        cursor + 1 - EXPANDED_ROWS
+    } else {
+        scroll
+    }
+}
+
+/// Row tint of the full-screen log's line cursor. `scroll` is the view's
+/// offset from the newest line.
+fn line_cursor_colour(
+    mode: &InputMode,
+    expanded: bool,
+    slot: usize,
+    filled: bool,
+    scroll: usize,
+) -> Color {
+    match mode.passive_cursor() {
+        Some(s)
+            if expanded
+                && filled
+                && s.full_log_cursor.checked_sub(scroll) == Some(EXPANDED_ROWS - 1 - slot) =>
+        {
+            theme::CURSOR.with_alpha(0.35)
+        }
+        _ => Color::NONE,
+    }
+}
+
+/// The chat region of the full-screen log. It covers the HUD: the panel top sits
+/// at a fixed fraction of the frame and the tab strip stands above it.
+fn full_log_region(region: Rect, viewport_height: f32) -> Rect {
+    // The strip stands at the help bar's lower rule, as in the reference, and never higher.
+    let below_bar = style::space::MARGIN.pt() + style::space::TOP_ROW.pt() - 4.0;
+    let top = (viewport_height * FULL_LOG_TOP_FRACTION
+        - super::log_view::FULL_LOG_STRIP_PX
+        - CHAT_WINDOW_GAP_PX)
+        .max(below_bar)
+        .clamp(0.0, region.max.y);
+    Rect::from_corners(Vec2::new(region.min.x, top), region.max)
+}
+
+fn horizontal_chat_layout(layout: ChatLayout, width: f32) -> bool {
+    layout == ChatLayout::SideBySide && width >= CHAT_SPLIT_MIN_WIDTH_PX
+}
+
+pub fn chat_auto_switch_click_system(
+    interactions: Query<&ChatAutoSwitchToggle>,
+    mut auto: ResMut<ChatAutoSwitch>,
+    mut presses: MessageReader<PointerPress>,
+    parents: Query<&ChildOf>,
+) {
+    let pressed_rows = super::primary_pressed_rows(&mut presses, &interactions, &parents);
+    for _ in pressed_rows {
+        {
+            auto.0 = !auto.0;
+        }
+    }
+}
+
+pub fn chat_auto_switch_and_unread_system(
+    state: Res<SceneState>,
+    auto: Res<ChatAutoSwitch>,
+    mut active: ResMut<ActiveChatTab>,
+    mut unread: ResMut<ChatUnread>,
+    mut tracker: ResMut<ChatActivityTracker>,
+    graphics: Res<GraphicsSettings>,
+    mode: Res<InputMode>,
+) {
+    if !ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat).contains(&active.0)
+    {
+        active.0 = ChatKind::Social;
+    }
+    let all = rendered_chat(&state);
+    let count = |kind: ChatKind| {
+        all.iter()
+            .filter(|l| {
+                kind.accepts(l.channel)
+                    && kuluu_render_core::snapshot::chat_line_visible(
+                        l.channel,
+                        graphics.debug_chat,
+                    )
+            })
+            .count()
+    };
+    let kinds = [
+        (ChatKind::Social, count(ChatKind::Social), tracker.social),
+        (ChatKind::Battle, count(ChatKind::Battle), tracker.battle),
+        (ChatKind::Debug, count(ChatKind::Debug), tracker.debug),
+    ];
+    let mut to_switch: Option<ChatKind> = None;
+    for (kind, now_count, prev_count) in kinds {
+        if now_count > prev_count
+            && kind != active.0
+            && ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
+                .contains(&kind)
+        {
+            if !unread.get(kind) {
+                unread.set(kind, true);
+            }
+            to_switch = Some(kind);
+        }
+    }
+    tracker.social = kinds[0].1;
+    tracker.battle = kinds[1].1;
+    tracker.debug = kinds[2].1;
+    if auto.0 && graphics.chat_layout == ChatLayout::Tabbed && matches!(*mode, InputMode::World) {
+        if let Some(kind) = to_switch {
+            if active.0 != kind {
+                active.0 = kind;
+            }
+        }
+    }
+
+    for &kind in ChatKind::available(graphics.debug_chat) {
+        if (graphics.chat_layout != ChatLayout::Tabbed || kind == active.0) && unread.get(kind) {
+            unread.set(kind, false);
+        }
+    }
+}
+
+pub fn update_chat_tab_visuals_system(
+    active: Res<ActiveChatTab>,
+    unread: Res<ChatUnread>,
+    auto: Res<ChatAutoSwitch>,
+    graphics: Res<GraphicsSettings>,
+    mut panel_q: Query<(&ChatPanel, &mut Node), Without<ChatTabButton>>,
+    mut tab_q: Query<
+        (&ChatTabButton, &mut BorderColor, &mut Node, &Children),
+        (
+            Without<ChatPanel>,
+            Without<ChatTabButtonLabel>,
+            Without<ChatAutoSwitchToggle>,
+        ),
+    >,
+    mut tab_label_q: Query<
+        &mut TextColor,
+        (With<ChatTabButtonLabel>, Without<ChatAutoSwitchLabel>),
+    >,
+    mut toggle_label_q: Query<
+        (&mut Text, &mut TextColor),
+        (With<ChatAutoSwitchLabel>, Without<ChatTabButtonLabel>),
+    >,
+    mut toggle_q: Query<
+        (&mut BorderColor, &Children),
+        (
+            With<ChatAutoSwitchToggle>,
+            Without<ChatTabButton>,
+            Without<ChatPanel>,
+        ),
+    >,
+) {
+    for (panel, mut node) in &mut panel_q {
+        let want = if ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
+            .contains(&panel.kind)
+            && (graphics.chat_layout != ChatLayout::Tabbed || panel.kind == active.0)
+        {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
+        }
+    }
+
+    for (button, mut border, mut node, children) in &mut tab_q {
+        let shown = ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
+            .contains(&button.kind);
+        super::item_screen::set_display(&mut node, shown);
+        let is_active = button.kind == active.0;
+        let is_unread = !is_active && unread.get(button.kind);
+        let (border_c, label_c) = if is_active {
+            (theme::CURSOR, theme::CURSOR)
+        } else if is_unread {
+            (theme::FRAME_EDGE, theme::TEXT)
+        } else {
+            (theme::FRAME_EDGE, theme::MUTED)
+        };
+        if border.left != border_c {
+            *border = BorderColor::all(border_c);
+        }
+        for child in children.iter() {
+            if let Ok(mut tc) = tab_label_q.get_mut(child) {
+                if tc.0 != label_c {
+                    tc.0 = label_c;
+                }
+            }
+        }
+    }
+
+    let (want_text, want_color, want_border) = if auto.0 {
+        ("Auto: on", theme::CURSOR, theme::CURSOR)
+    } else {
+        ("Auto: off", theme::MUTED, theme::FRAME_EDGE)
+    };
+    for (mut border, children) in &mut toggle_q {
+        if border.left != want_border {
+            *border = BorderColor::all(want_border);
+        }
+        for child in children.iter() {
+            if let Ok((mut text, mut color)) = toggle_label_q.get_mut(child) {
+                if text.as_str() != want_text {
+                    **text = want_text.to_string();
+                }
+                if color.0 != want_color {
+                    color.0 = want_color;
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::*;
+    use crate::hud::chat_input::ChatInputBar;
+
+    #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+    struct EnterGame;
+
+    /// The stack's children from the bottom row up, as marker names.
+    fn stack_rows(app: &mut App) -> Vec<&'static str> {
+        let world = app.world_mut();
+        let stack = world
+            .query_filtered::<&Children, With<crate::hud::BottomLeftStack>>()
+            .single(world)
+            .map(|children| children.to_vec())
+            .unwrap_or_default();
+        stack
+            .into_iter()
+            .map(|child| {
+                let entity = world.entity(child);
+                if entity.contains::<ChatInputBar>() {
+                    "input"
+                } else if entity.contains::<ChatPanelGroup>() {
+                    "windows"
+                } else if entity.contains::<ChatTabBar>() {
+                    "tabs"
+                } else {
+                    "other"
+                }
+            })
+            .collect()
+    }
+
+    fn app(with_plugin: bool) -> App {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>();
+        app.init_schedule(EnterGame);
+        app.add_systems(EnterGame, crate::hud::spawn_bottom_left_stack);
+        if with_plugin {
+            app.add_plugins(ChatPanelPlugin::new(EnterGame));
+        }
+        app
+    }
+
+    /// The windows and tab bar stand above the input line, bottom row first.
+    #[test]
+    fn the_plugin_adds_the_windows_and_tabs_above_the_input_line() {
+        let mut app = app(true);
+        app.world_mut().run_schedule(EnterGame);
+        assert_eq!(stack_rows(&mut app), ["input", "windows", "tabs"]);
+    }
+
+    /// Without the plugin the stack keeps only the input line.
+    #[test]
+    fn omitting_the_plugin_keeps_only_the_input_line() {
+        let mut app = app(false);
+        app.world_mut().run_schedule(EnterGame);
+        assert_eq!(stack_rows(&mut app), ["input"]);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn party_invitation_line_draws_cream_white() {
+        assert_eq!(
+            game_message_color(Some(135)),
+            Some(Color::srgb_u8(240, 240, 224))
+        );
+    }
+
+    #[test]
+    fn command_error_lines_draw_white() {
+        assert_eq!(game_message_color(Some(157)), Some(Color::WHITE));
+    }
+
+    #[test]
+    fn party_member_combat_lines_draw_by_observed_mode() {
+        assert_eq!(game_message_color(Some(25)), Some(Color::WHITE));
+        assert_eq!(
+            game_message_color(Some(32)),
+            Some(MONSTER_HIT_ON_MEMBER_COLOR)
+        );
+        assert_eq!(game_message_color(Some(37)), Some(MEMBER_DEFEAT_COLOR));
+        for mode in [26, 33] {
+            assert_eq!(game_message_color(Some(mode)), Some(Color::WHITE));
+        }
+        for mode in [25, 32, 37] {
+            assert_ne!(game_message_color(Some(mode)), Some(ACTION_TEXT_COLOR));
+        }
+    }
+
+    #[test]
+    fn fighter_combat_lines_draw_by_observed_mode() {
+        assert_eq!(game_message_color(Some(20)), Some(Color::WHITE));
+        for mode in [21, 29] {
+            assert_eq!(game_message_color(Some(mode)), Some(Color::WHITE));
+        }
+        assert_eq!(
+            game_message_color(Some(28)),
+            Some(MONSTER_HIT_ON_PLAYER_COLOR)
+        );
+        assert_eq!(game_message_color(Some(31)), Some(ACTION_TEXT_COLOR));
+        assert_eq!(game_message_color(Some(36)), Some(OWN_DEFEAT_COLOR));
+        assert_eq!(game_message_color(Some(38)), Some(DEFEATED_BY_COLOR));
+        for mode in [121, 129] {
+            assert_eq!(game_message_color(Some(mode)), Some(ECHO_TEXT_COLOR));
+        }
+        assert_eq!(game_message_color(Some(131)), Some(REWARD_MESSAGE_COLOR));
+    }
+
+    #[test]
+    fn status_gain_and_end_lines_draw_white() {
+        for mode in [101, 111, 191] {
+            assert_eq!(
+                game_message_color(Some(mode)),
+                Some(Color::WHITE),
+                "mode {mode}"
+            );
+        }
+    }
+
+    #[test]
+    fn lines_after_the_first_line_of_a_message_are_indented() {
+        let line = ChatLine {
+            channel: ChatChannel::Say,
+            sender: "Gumbah".into(),
+            text: "Is there anything you want to do?\nMaybe I can help.".into(),
+            ..Default::default()
+        };
+        let text: String = segment_line(&line).into_iter().map(|(t, _)| t).collect();
+        assert_eq!(
+            text,
+            "Gumbah : Is there anything you want to do?\nMaybe I can help."
+        );
+        assert_eq!(continuation_indent_px(&line), CONTINUATION_INDENT_PX);
+        let unattributed = |channel, sender: &str| ChatLine {
+            channel,
+            sender: sender.into(),
+            ..Default::default()
+        };
+        assert_eq!(
+            continuation_indent_px(&unattributed(ChatChannel::Echo, "")),
+            0.0
+        );
+        assert_eq!(
+            continuation_indent_px(&unattributed(ChatChannel::Say, "")),
+            0.0
+        );
+        assert_eq!(
+            continuation_indent_px(&unattributed(ChatChannel::ServerMessage, "")),
+            0.0
+        );
+        assert_eq!(
+            continuation_indent_px(&unattributed(ChatChannel::System, "")),
+            0.0
+        );
+        let game = |log_mode| unattributed(ChatChannel::GameMessage { log_mode }, "");
+        assert_eq!(
+            continuation_indent_px(&game(Some(ZONE_MESSAGE_LOG_MODE))),
+            CONTINUATION_INDENT_PX
+        );
+        assert_eq!(continuation_indent_px(&game(Some(151))), 0.0);
+        assert_eq!(continuation_indent_px(&game(None)), 0.0);
+    }
+
+    #[test]
+    fn a_mode_142_message_indents_the_row_after_an_embedded_newline() {
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 600.0,
+            horizontal: false,
+        });
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+            channel: ChatChannel::GameMessage {
+                log_mode: Some(ZONE_MESSAGE_LOG_MODE),
+            },
+            text: "You cannot obtain the .\nCome back after sorting your inventory.".into(),
+            ..default()
+        }];
+        for _ in 0..60 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut bodies = world.query_filtered::<&bevy::text::TextLayoutInfo, With<ChatRowBody>>();
+        let info = bodies
+            .iter(world)
+            .find(|info| !info.glyphs.is_empty())
+            .expect("row text");
+        let mut bounds: Vec<bevy::math::Rect> =
+            info.run_geometry.iter().map(|run| run.bounds).collect();
+        bounds.sort_by(|a, b| a.min.y.total_cmp(&b.min.y));
+        let first = bounds.first().expect("first line bounds");
+        let second = bounds
+            .iter()
+            .find(|rect| rect.min.y > first.min.y + 0.5)
+            .expect("second line bounds");
+        let indent = second.min.x - first.min.x;
+        let expected = CONTINUATION_INDENT_PX * info.scale_factor;
+        assert!(
+            (indent - expected).abs() < 0.5,
+            "second row starts {indent} px after the first, expected {expected}"
+        );
+    }
+
+    #[test]
+    fn the_full_log_cursor_pulls_the_view_only_when_it_leaves_it() {
+        assert_eq!(follow_full_log_cursor(0, 0), 0);
+        assert_eq!(follow_full_log_cursor(39, 0), 0);
+        assert_eq!(follow_full_log_cursor(40, 0), 1);
+        // Left jumps to the oldest of 55 lines: the view ends on it.
+        assert_eq!(follow_full_log_cursor(54, 0), 15);
+        assert_eq!(follow_full_log_cursor(54, 15) + EXPANDED_ROWS - 1, 54);
+        assert_eq!(follow_full_log_cursor(0, 15), 0);
+        assert_eq!(follow_full_log_cursor(20, 15), 15);
+    }
+
+    #[test]
+    fn the_full_log_region_leaves_room_for_forty_rows_at_720p() {
+        let region = full_log_region(
+            Rect::from_corners(Vec2::new(16.0, 300.0), Vec2::new(900.0, 703.0)),
+            720.0,
+        );
+        assert!(
+            region.min.y >= style::space::MARGIN.pt() + style::space::TOP_ROW.pt() - 4.0 - 0.01
+        );
+        let room = region.height() - super::super::log_view::FULL_LOG_STRIP_PX - CHAT_WINDOW_GAP_PX;
+        assert!(room >= PANEL_EXPANDED_HEIGHT_PX, "room {room}");
+    }
+
+    #[test]
+    fn the_line_cursor_row_follows_the_view_offset() {
+        let mode = InputMode::PassiveCursor(kuluu_render_ui::input_mode::PassiveCursorState {
+            chat_expanded: true,
+            full_log_cursor: 54,
+            ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
+        });
+        // Scrolled to 15, the oldest line (54) sits in the top slot.
+        assert_ne!(line_cursor_colour(&mode, true, 0, true, 15), Color::NONE);
+        assert_eq!(line_cursor_colour(&mode, true, 0, true, 0), Color::NONE);
+    }
+
+    #[test]
+    fn a_stamped_line_draws_its_stamp_first_in_the_stamp_colour() {
+        let line = ChatLine {
+            channel: ChatChannel::Party,
+            sender: "Shadecheck".into(),
+            text: "hi".into(),
+            stamp: "[04:57]".into(),
+            ..Default::default()
+        };
+        let runs = segment_line(&line);
+        assert_eq!(runs[0], ("[04:57] ".to_string(), STAMP_COLOR));
+        let text: String = runs.into_iter().map(|(t, _)| t).collect();
+        assert_eq!(text, "[04:57] (Shadecheck) hi");
+    }
+
+    use kuluu_snapshot::ChatSpan;
+
+    fn configure_chat_layout_fixture(app: &mut App) {
+        configure_chat_layout_fixture_panels(app, &[ChatKind::Social]);
+    }
+
+    fn configure_chat_layout_fixture_panels(app: &mut App, kinds: &'static [ChatKind]) {
+        use std::time::Duration;
+        crate::hud::icon_cell::add_icon_cells(app);
+        app.init_resource::<SceneState>()
+            .init_resource::<GraphicsSettings>()
+            .init_resource::<ActiveChatTab>()
+            .init_resource::<ChatScroll>()
+            .init_resource::<BattleScroll>()
+            .init_resource::<DebugScroll>()
+            .init_resource::<crate::hud::party_frame::PartyFrameSettings>()
+            .init_resource::<kuluu_render_ui::ui_font::UiFont>()
+            .insert_resource(InputMode::PassiveCursor(
+                kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat(),
+            ))
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                Duration::from_secs_f32(1.0 / 60.0),
+            ))
+            .add_systems(
+                Startup,
+                (
+                    kuluu_render_ui::ui_font::load_ui_font,
+                    move |mut commands: Commands| {
+                        commands
+                            .spawn(Node {
+                                width: pt(320.0),
+                                height: pt(800.0),
+                                flex_direction: FlexDirection::Column,
+                                justify_content: JustifyContent::FlexEnd,
+                                ..default()
+                            })
+                            .with_children(|parent| {
+                                for &kind in kinds {
+                                    spawn_panel(parent, kind, Display::Flex);
+                                }
+                            });
+                    },
+                ),
+            )
+            .add_systems(Update, update_chat_panel)
+            .add_systems(
+                PostUpdate,
+                kuluu_render_ui::ui_font::apply_ui_font.before(bevy::ui::UiSystems::Prepare),
+            )
+            .add_systems(
+                PostUpdate,
+                kuluu_render_ui::entity_typography::indent_continuation_lines
+                    .after(bevy::ui::widget::text_system),
+            );
+        let line = |text: &str| ChatLine {
+            channel: ChatChannel::System,
+            sender: String::new(),
+            text: text.into(),
+            server_ts: 0,
+            local_seq: 0,
+            spans: vec![],
+            stamp: String::new(),
+            relation: None,
+            result: None,
+            battle: None,
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = std::iter::once(line(
+            "A fixed older message wraps across several text lines in this narrow chat panel and must remain measured while clipped."))
+            .chain((0..9).map(|_| line("short"))).collect();
+    }
+
+    fn chat_layout_app() -> App {
+        chat_layout_app_with(|_| {})
+    }
+
+    /// The layout fixture with `setup` run before the app finishes building.
+    fn chat_layout_app_with(setup: impl FnOnce(&mut App)) -> App {
+        chat_layout_app_with_panels(&[ChatKind::Social], setup)
+    }
+
+    fn chat_layout_app_with_panels(
+        kinds: &'static [ChatKind],
+        setup: impl FnOnce(&mut App),
+    ) -> App {
+        use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::input::InputPlugin,
+            bevy::picking::PickingPlugin,
+            bevy::picking::InteractionPlugin,
+            bevy::asset::AssetPlugin::default(),
+            bevy::image::ImagePlugin::default(),
+            bevy::image::TextureAtlasPlugin,
+            bevy::text::TextPlugin,
+            bevy::ui::UiPlugin,
+        ));
+        configure_chat_layout_fixture_panels(&mut app, kinds);
+        let physical = UVec2::new(1280, 720);
+        app.world_mut().spawn((
+            Camera2d,
+            Camera {
+                computed: ComputedCameraValues {
+                    target_info: Some(RenderTargetInfo {
+                        physical_size: physical,
+                        scale_factor: 1.0,
+                    }),
+                    ..default()
+                },
+                viewport: Some(Viewport {
+                    physical_size: physical,
+                    ..default()
+                }),
+                ..default()
+            },
+            bevy::ui::IsDefaultUiCamera,
+        ));
+        setup(&mut app);
+        app.finish();
+        app.cleanup();
+        assert!(app.get_sub_app(bevy::render::RenderApp).is_none());
+        app
+    }
+
+    /// The wheel scrolls the log only while the panel reports the cursor
+    /// over it, so a laid-out panel must report a window cursor inside it.
+    #[test]
+    fn a_laid_out_panel_reports_the_window_cursor_over_it() {
+        use bevy::window::{PrimaryWindow, WindowResolution};
+        // Focus treats a node without propagated visibility as hidden.
+        let mut app = chat_layout_app_with(|app| {
+            app.init_asset::<bevy::mesh::Mesh>()
+                .init_asset::<bevy::mesh::skinning::SkinnedMeshInverseBindposes>()
+                .add_plugins(bevy::camera::visibility::VisibilityPlugin);
+        });
+        let mut window = Window {
+            resolution: WindowResolution::new(1280, 720).with_scale_factor_override(1.0),
+            ..default()
+        };
+        window.set_cursor_position(Some(Vec2::new(100.0, 700.0)));
+        app.world_mut().spawn((window, PrimaryWindow));
+        for _ in 0..4 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut panels = world.query::<(
+            &ChatPanel,
+            &RelativeCursorPosition,
+            &bevy::ui::ComputedNode,
+            &bevy::ui::UiGlobalTransform,
+        )>();
+        let (_, position, node, transform) = panels
+            .iter(world)
+            .find(|(panel, ..)| panel.kind == ChatKind::Social)
+            .expect("social panel");
+        assert!(
+            position.cursor_over(),
+            "panel size {:?} centre {:?} normalized {:?}",
+            node.size(),
+            transform.translation,
+            position.normalized
+        );
+    }
+
+    #[test]
+    #[ignore = "requires an explicit account-free Metal capture directory"]
+    fn focused_chat_layout_gpu_capture() {
+        use bevy::camera::RenderTarget;
+        use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
+        use bevy::render::render_resource::{TextureFormat, TextureUsages};
+        use bevy::render::renderer::RenderDevice;
+        use bevy::render::settings::{RenderCreation, WgpuSettings};
+        use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+        let output = std::path::PathBuf::from(
+            std::env::var_os("KULUU_CHAT_CAPTURE_DIR").expect("explicit capture directory"),
+        );
+        std::fs::create_dir_all(&output).unwrap();
+        let mut app = App::new();
+        app.add_plugins(
+            DefaultPlugins
+                .set(WindowPlugin {
+                    primary_window: None,
+                    exit_condition: bevy::window::ExitCondition::DontExit,
+                    ..default()
+                })
+                .set(bevy::render::RenderPlugin {
+                    render_creation: RenderCreation::Automatic(Box::new(WgpuSettings {
+                        backends: Some(wgpu::Backends::METAL),
+                        ..default()
+                    })),
+                    synchronous_pipeline_compilation: true,
+                    ..default()
+                })
+                .disable::<bevy::winit::WinitPlugin>()
+                .disable::<bevy::audio::AudioPlugin>()
+                .disable::<PipelinedRenderingPlugin>(),
+        );
+        configure_chat_layout_fixture(&mut app);
+        if std::env::var_os("KULUU_CHAT_CAPTURE_OVERSIZED").is_some() {
+            app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+                channel: ChatChannel::System,
+                text: "x".repeat(127),
+                ..default()
+            }];
+            app.add_systems(
+                Update,
+                (|panels: Query<&ChildOf, With<ChatPanel>>, mut nodes: Query<&mut Node>| {
+                    let root = panels.single().unwrap().parent();
+                    nodes.get_mut(root).unwrap().width = pt(90.0);
+                })
+                .before(update_chat_panel),
+            );
+        }
+        if std::env::var_os("KULUU_CHAT_CAPTURE_EXPANDED").is_some() {
+            *app.world_mut().resource_mut::<InputMode>() =
+                InputMode::PassiveCursor(kuluu_render_ui::input_mode::PassiveCursorState {
+                    chat_expanded: true,
+                    ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
+                });
+            app.world_mut().spawn(ChatArea {
+                panel_height: 600.0,
+                horizontal: false,
+            });
+        }
+        app.insert_resource(UiScale(1.0));
+        app.finish();
+        app.cleanup();
+        let target = {
+            let mut image =
+                Image::new_target_texture(1280, 720, TextureFormat::Rgba8UnormSrgb, None);
+            image.texture_descriptor.usage |= TextureUsages::COPY_SRC;
+            app.world_mut().resource_mut::<Assets<Image>>().add(image)
+        };
+        app.world_mut().spawn((
+            Camera2d,
+            IsDefaultUiCamera,
+            Camera {
+                clear_color: Color::srgb(0.08, 0.09, 0.10).into(),
+                ..default()
+            },
+            RenderTarget::Image(target.clone().into()),
+            Msaa::Off,
+        ));
+        let captures = [40, 48, 56, 64, 72, 80];
+        let mut metrics = String::from("frame,height,bottom,filled_rows\n");
+        for frame in 0..100 {
+            if captures.contains(&frame) {
+                app.world_mut()
+                    .spawn(Screenshot::image(target.clone()))
+                    .observe(save_to_disk(output.join(format!("frame-{frame:03}.png"))));
+            }
+            app.update();
+            app.world()
+                .resource::<RenderDevice>()
+                .wgpu_device()
+                .poll(wgpu::PollType::Wait {
+                    submission_index: None,
+                    timeout: Some(std::time::Duration::from_secs(10)),
+                })
+                .unwrap();
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<(&ComputedNode, &ChatPanelDecay, &UiGlobalTransform), With<ChatPanel>>();
+            let (node, decay, transform) = panels.single(world).unwrap();
+            metrics.push_str(&format!(
+                "{frame},{},{},{}\n",
+                node.size().y,
+                transform.translation.y + node.size().y / 2.0,
+                decay.filled_rows
+            ));
+        }
+        std::fs::write(output.join("metrics.csv"), metrics).unwrap();
+        for frame in captures {
+            assert!(output.join(format!("frame-{frame:03}.png")).exists());
+        }
+    }
+
+    #[test]
+    fn the_full_screen_log_lists_only_the_selected_tab_channel() {
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 800.0,
+            horizontal: false,
+        });
+        {
+            let chat = &mut app.world_mut().resource_mut::<SceneState>().snapshot.chat;
+            for (channel, text) in [
+                (ChatChannel::Say, "said-line"),
+                (ChatChannel::Tell, "told-line"),
+            ] {
+                chat.push(ChatLine {
+                    channel,
+                    text: text.into(),
+                    ..default()
+                });
+            }
+        }
+        let open = |tab| {
+            InputMode::PassiveCursor(kuluu_render_ui::input_mode::PassiveCursorState {
+                chat_expanded: true,
+                full_log_tab: tab,
+                ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
+            })
+        };
+        let shown = |app: &mut App| {
+            settle_chat(app);
+            let world = app.world_mut();
+            let mut spans = world.query_filtered::<&TextSpan, With<ChatRowSpan>>();
+            let all: String = spans.iter(world).map(|s| s.0.as_str()).collect();
+            (all.contains("said-line"), all.contains("told-line"))
+        };
+        *app.world_mut().resource_mut::<InputMode>() = open(0);
+        assert_eq!(shown(&mut app), (true, true));
+        *app.world_mut().resource_mut::<InputMode>() = open(1);
+        assert_eq!(shown(&mut app), (true, false));
+        *app.world_mut().resource_mut::<InputMode>() = open(2);
+        assert_eq!(shown(&mut app), (false, true));
+    }
+
+    #[test]
+    fn hidden_wrapped_chat_text_keeps_measuring_content_and_width_changes() {
+        let mut app = chat_layout_app();
+        let text = "A fixed hidden message must keep measuring and wrapping as its available width changes.";
+        let witness = app
+            .world_mut()
+            .spawn((
+                Text::new(text),
+                style::text_font(style::text_size::BODY),
+                LineHeight::Px(16.0),
+                Node {
+                    width: pt(180.0),
+                    ..default()
+                },
+                Visibility::Hidden,
+            ))
+            .id();
+        for _ in 0..10 {
+            app.update();
+        }
+        let wide = app.world().get::<ComputedNode>(witness).unwrap().size().y;
+        assert!(wide > 16.0, "hidden text must have real multiline layout");
+        app.world_mut().get_mut::<Node>(witness).unwrap().width = pt(90.0);
+        for _ in 0..10 {
+            app.update();
+        }
+        let narrow = app.world().get::<ComputedNode>(witness).unwrap().size().y;
+        assert!(
+            narrow > wide,
+            "hidden text must reflow after narrowing: {wide} -> {narrow}"
+        );
+        app.world_mut().get_mut::<Text>(witness).unwrap().0 = "short".into();
+        for _ in 0..10 {
+            app.update();
+        }
+        let short = app.world().get::<ComputedNode>(witness).unwrap().size().y;
+        assert!(short < narrow, "hidden text must remeasure changed content");
+        assert_eq!(
+            *app.world().get::<Visibility>(witness).unwrap(),
+            Visibility::Hidden
+        );
+    }
+
+    #[test]
+    fn a_blank_row_measures_one_text_line() {
+        let mut app = chat_layout_app();
+        let mut spawn = |text: &str| {
+            app.world_mut()
+                .spawn((
+                    Text::new(text),
+                    style::text_font(style::text_size::BODY),
+                    LineHeight::Px(16.0),
+                    Node::default(),
+                ))
+                .id()
+        };
+        let (empty, blank, word) = (spawn(""), spawn(BLANK_ROW), spawn("short"));
+        for _ in 0..10 {
+            app.update();
+        }
+        let height = |entity| app.world().get::<ComputedNode>(entity).unwrap().size().y;
+        eprintln!(
+            "heights {} {} {}",
+            height(empty),
+            height(blank),
+            height(word)
+        );
+        assert!(height(word) > 0.0);
+        assert_eq!(height(blank), height(word));
+    }
+
+    #[test]
+    fn a_blank_newest_line_takes_the_bottom_row() {
+        let mut app = chat_layout_app();
+        app.update();
+        {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            let template = state.snapshot.chat[0].clone();
+            for text in ["said", ""] {
+                state.snapshot.chat.push(ChatLine {
+                    channel: ChatChannel::Say,
+                    text: text.into(),
+                    ..template.clone()
+                });
+            }
+        }
+        for _ in 0..10 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut rows = world.query_filtered::<(&ChatRow, &ComputedNode), Without<ChatPanel>>();
+        let mut height = |slot: usize| {
+            rows.iter(world)
+                .find(|(row, _)| row.slot == slot)
+                .unwrap()
+                .1
+                .size()
+                .y
+        };
+        let (blank, said) = (height(EXPANDED_ROWS - 1), height(EXPANDED_ROWS - 2));
+        assert!(said > 0.0);
+        assert_eq!(blank, said);
+    }
+
+    fn assert_focused_chat_layout_settles(hz: u32) {
+        let mut app = chat_layout_app();
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            std::time::Duration::from_secs_f32(1.0 / hz as f32),
+        ));
+        let mut heights = Vec::new();
+        let mut bottoms = Vec::new();
+        for frame in 0..hz * 12 {
+            app.update();
+            let world = app.world_mut();
+            let mut panels =
+                world.query_filtered::<(&ComputedNode, &ChatPanelDecay, &UiGlobalTransform), With<ChatPanel>>();
+            let (computed, decay, transform) = panels.single(world).unwrap();
+            if frame > 30 {
+                heights.push((computed.size().y, decay.filled_rows));
+                bottoms.push(transform.translation.y + computed.size().y / 2.0);
+            }
+        }
+        let bounds = heights
+            .iter()
+            .map(|(height, _)| *height)
+            .fold((f32::INFINITY, 0.0_f32), |(min, max), height| {
+                (min.min(height), max.max(height))
+            });
+        eprintln!(
+            "cadence={hz}Hz settled bounds={bounds:?}, sample={:?}",
+            &heights[..20]
+        );
+        let bottom_bounds = bottoms
+            .iter()
+            .copied()
+            .fold((f32::INFINITY, 0.0_f32), |(min, max), value| {
+                (min.min(value), max.max(value))
+            });
+        eprintln!("bottom bounds={bottom_bounds:?}");
+        assert!(
+            bottom_bounds.1 - bottom_bounds.0 <= 1.0,
+            "bottom anchor must remain fixed"
+        );
+        assert!(bounds.0 > 0.0, "actual UI layout must run");
+        assert!(
+            bounds.1 - bounds.0 <= 1.0,
+            "fixed focused content must settle: {bounds:?}"
+        );
+    }
+
+    #[test]
+    fn focused_chat_layout_settles_with_fixed_wrapping_history() {
+        for hz in [30, 60] {
+            assert_focused_chat_layout_settles(hz);
+        }
+    }
+
+    fn measured_chat_bounds(app: &mut App) -> (f32, f32) {
+        let world = app.world_mut();
+        let mut panels =
+            world.query_filtered::<(&ComputedNode, &UiGlobalTransform), With<ChatPanel>>();
+        let (node, transform) = panels.single(world).unwrap();
+        (node.size().y, transform.translation.y + node.size().y / 2.0)
+    }
+
+    fn settle_chat(app: &mut App) -> (f32, f32) {
+        for _ in 0..40 {
+            app.update();
+        }
+        let expected = measured_chat_bounds(app);
+        for _ in 0..30 {
+            app.update();
+            let measured = measured_chat_bounds(app);
+            assert!(
+                (measured.0 - expected.0).abs() <= 1.0,
+                "height reversed after settling"
+            );
+            assert!(
+                (measured.1 - expected.1).abs() <= 1.0,
+                "bottom anchor moved"
+            );
+        }
+        expected
+    }
+
+    #[test]
+    fn focused_chat_layout_stays_stable_after_history_scroll_width_and_expansion_changes() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 800.0,
+            horizontal: false,
+        });
+        settle_chat(&mut app);
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat.push(ChatLine {
+            channel: ChatChannel::System, text: "A newly arrived message also wraps across several lines while the focused log keeps a fixed viewport.".into(),
+            ..default()
+        });
+        settle_chat(&mut app);
+        app.world_mut().resource_mut::<ChatScroll>().rows = 2;
+        settle_chat(&mut app);
+        let root = {
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<&ChildOf, With<ChatPanel>>();
+            panels.single(world).unwrap().parent()
+        };
+        app.world_mut().get_mut::<Node>(root).unwrap().width = pt(240.0);
+        settle_chat(&mut app);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::PassiveCursor(kuluu_render_ui::input_mode::PassiveCursorState {
+                chat_expanded: true,
+                ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
+            });
+        assert_eq!(settle_chat(&mut app).0, PANEL_EXPANDED_HEIGHT_PX);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::PassiveCursor(kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat());
+        app.world_mut().resource_mut::<ChatScroll>().rows = 0;
+        settle_chat(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .chat
+            .clear();
+        settle_chat(&mut app);
+        app.world_mut().entity_mut(root).despawn();
+        assert_eq!(
+            app.world_mut()
+                .query::<&ChatPanelDecay>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+        app.world_mut()
+            .run_system_once(|mut commands: Commands| {
+                commands
+                    .spawn(Node {
+                        width: pt(320.0),
+                        height: pt(800.0),
+                        flex_direction: FlexDirection::Column,
+                        justify_content: JustifyContent::FlexEnd,
+                        ..default()
+                    })
+                    .with_children(|parent| spawn_panel(parent, ChatKind::Social, Display::Flex));
+            })
+            .unwrap();
+        settle_chat(&mut app);
+        let world = app.world_mut();
+        let mut spans = world.query::<&TextSpan>();
+        assert!(
+            spans.iter(world).all(|span| span.is_empty()),
+            "disposed rows must not retain prior history"
+        );
+    }
+
+    #[test]
+    fn the_open_event_input_bar_hides_the_log_and_frees_its_height() {
+        let mut app = chat_layout_app();
+        app.init_resource::<crate::hud::event_input_bar::EventInputBarOpen>();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+            channel: ChatChannel::System,
+            text: "A line".into(),
+            ..default()
+        }];
+        settle_chat(&mut app);
+        let shown = |app: &mut App| {
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<(&Visibility, &Node), With<ChatPanel>>();
+            let (visibility, node) = panels.single(world).unwrap();
+            (*visibility, node.height)
+        };
+        assert_ne!(shown(&mut app).0, Visibility::Hidden);
+        app.world_mut()
+            .resource_mut::<crate::hud::event_input_bar::EventInputBarOpen>()
+            .0 = true;
+        app.update();
+        assert_eq!(shown(&mut app), (Visibility::Hidden, Val::ZERO));
+        app.world_mut()
+            .resource_mut::<crate::hud::event_input_bar::EventInputBarOpen>()
+            .0 = false;
+        app.update();
+        assert_ne!(shown(&mut app).0, Visibility::Hidden);
+    }
+
+    #[test]
+    fn oversized_newest_chat_row_stays_visible_within_existing_compact_bounds() {
+        let mut app = chat_layout_app();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+            channel: ChatChannel::System,
+            text: "x".repeat(127),
+            ..default()
+        }];
+        app.update();
+        let root = {
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<&ChildOf, With<ChatPanel>>();
+            panels.single(world).unwrap().parent()
+        };
+        app.world_mut().get_mut::<Node>(root).unwrap().width = pt(90.0);
+        let bounds = settle_chat(&mut app);
+        assert_eq!(bounds.0, PANEL_MAX_HEIGHT_PX);
+        for _ in 0..700 {
+            app.update();
+            let (height, bottom) = measured_chat_bounds(&mut app);
+            assert!(height > PANEL_CHROME_PX && height <= PANEL_MAX_HEIGHT_PX);
+            assert_eq!(bottom, bounds.1);
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<&Visibility, With<ChatPanel>>();
+            assert_ne!(*panels.single(world).unwrap(), Visibility::Hidden);
+        }
+        let world = app.world_mut();
+        let mut rows = world.query_filtered::<(&ChatRow, &ComputedNode), Without<ChatPanel>>();
+        let newest = rows
+            .iter(world)
+            .find(|(row, _)| row.slot == EXPANDED_ROWS - 1)
+            .unwrap()
+            .1
+            .size()
+            .y;
+        assert!(
+            newest > PANEL_MAX_HEIGHT_PX,
+            "the actual wrapped row must exceed the viewport"
+        );
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        let mut previous = bounds.0;
+        for _ in 0..700 {
+            app.update();
+            let (height, bottom) = measured_chat_bounds(&mut app);
+            assert!(height <= previous + 1.0);
+            assert_eq!(bottom, bounds.1);
+            previous = height;
+        }
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::PassiveCursor(kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat());
+        assert_eq!(settle_chat(&mut app).0, PANEL_MAX_HEIGHT_PX);
+        let area = app
+            .world_mut()
+            .spawn(ChatArea {
+                panel_height: 50.0,
+                horizontal: false,
+            })
+            .id();
+        assert_eq!(settle_chat(&mut app).0, 50.0);
+        app.world_mut()
+            .get_mut::<ChatArea>(area)
+            .unwrap()
+            .panel_height = 800.0;
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::PassiveCursor(kuluu_render_ui::input_mode::PassiveCursorState {
+                chat_expanded: true,
+                ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
+            });
+        assert_eq!(settle_chat(&mut app).0, PANEL_EXPANDED_HEIGHT_PX);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::PassiveCursor(kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat());
+        app.world_mut()
+            .get_mut::<ChatArea>(area)
+            .unwrap()
+            .panel_height = PANEL_CHROME_PX;
+        assert_eq!(settle_chat(&mut app).0, PANEL_CHROME_PX);
+        let world = app.world_mut();
+        let mut panels = world.query_filtered::<&Visibility, With<ChatPanel>>();
+        assert_eq!(*panels.single(world).unwrap(), Visibility::Hidden);
+        app.world_mut()
+            .get_mut::<ChatArea>(area)
+            .unwrap()
+            .panel_height = PANEL_CHROME_PX + 1.0;
+        app.world_mut().resource_mut::<ChatScroll>().rows = 1;
+        settle_chat(&mut app);
+        let world = app.world_mut();
+        let mut panels = world.query_filtered::<&Visibility, With<ChatPanel>>();
+        assert_eq!(
+            *panels.single(world).unwrap(),
+            Visibility::Hidden,
+            "no clipped row without a line at the scroll offset"
+        );
+        app.world_mut().resource_mut::<ChatScroll>().rows = 0;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .chat
+            .clear();
+        app.world_mut()
+            .get_mut::<ChatArea>(area)
+            .unwrap()
+            .panel_height = PANEL_CHROME_PX + 1.0;
+        settle_chat(&mut app);
+        let world = app.world_mut();
+        let mut panels = world.query_filtered::<&Visibility, With<ChatPanel>>();
+        assert_eq!(
+            *panels.single(world).unwrap(),
+            Visibility::Hidden,
+            "empty history must not admit a clipped row"
+        );
+    }
+
+    #[test]
+    fn unfocused_chat_layout_decays_without_height_reversals() {
+        let mut app = chat_layout_app();
+        let initial = settle_chat(&mut app);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        let mut previous = initial.0;
+        for _ in 0..700 {
+            app.update();
+            let bounds = measured_chat_bounds(&mut app);
+            assert!(
+                bounds.0 <= previous + 1.0,
+                "idle height must not regrow without new content"
+            );
+            assert!((bounds.1 - initial.1).abs() <= 1.0);
+            previous = bounds.0;
+        }
+        assert!(previous < initial.0, "two idle intervals must remove rows");
+    }
+
+    #[test]
+    fn an_open_event_keeps_the_rows_until_it_closes() {
+        let mut app = chat_layout_app();
+        let initial = settle_chat(&mut app);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog =
+            Some(kuluu_snapshot::DialogState {
+                choices: vec!["Yes".into(), "No".into()],
+                ..Default::default()
+            });
+        // Two idle intervals pass with the event open.
+        for _ in 0..700 {
+            app.update();
+            let bounds = measured_chat_bounds(&mut app);
+            assert!(
+                (bounds.0 - initial.0).abs() <= 1.0,
+                "an open event must keep every row"
+            );
+        }
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        // Less than one interval after the close the rows still show.
+        for _ in 0..240 {
+            app.update();
+        }
+        assert!((measured_chat_bounds(&mut app).0 - initial.0).abs() <= 1.0);
+        for _ in 0..460 {
+            app.update();
+        }
+        assert!(
+            measured_chat_bounds(&mut app).0 < initial.0,
+            "the idle hide starts when the event closes"
+        );
+    }
+
+    #[test]
+    fn the_mog_house_layout_view_lets_the_rows_hide() {
+        let mut app = chat_layout_app();
+        let initial = settle_chat(&mut app);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        let level = kuluu_snapshot::MogHouseMenuLevel::Layout;
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog =
+            Some(kuluu_snapshot::DialogState {
+                npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                ..Default::default()
+            });
+        for _ in 0..700 {
+            app.update();
+        }
+        assert!(
+            measured_chat_bounds(&mut app).0 < initial.0,
+            "the Layout view does not hold the rows"
+        );
+    }
+
+    #[test]
+    fn unified_log_clears_hidden_selection_and_reads_combined_history() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<ChatAutoSwitch>()
+            .init_resource::<ChatUnread>()
+            .init_resource::<ChatActivityTracker>()
+            .init_resource::<GraphicsSettings>()
+            .init_resource::<InputMode>()
+            .insert_resource(ActiveChatTab(ChatKind::Battle))
+            .add_systems(Update, chat_auto_switch_and_unread_system);
+        app.world_mut().resource_mut::<ChatUnread>().battle = true;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .chat
+            .push(drop_line());
+        app.update();
+        assert_eq!(app.world().resource::<ActiveChatTab>().0, ChatKind::Social);
+        assert!(!app.world().resource::<ChatUnread>().battle);
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .chat_layout = ChatLayout::Tabbed;
+        app.update();
+        assert!(!app.world().resource::<ChatUnread>().battle);
+    }
+
+    #[test]
+    fn unified_log_combines_channels_without_hidden_window_focus() {
+        let layout = ChatLayout::default();
+        assert_eq!(layout, ChatLayout::Unified);
+        for debug_chat in [false, true] {
+            assert_eq!(
+                ChatKind::available_in_layout(layout, debug_chat),
+                &[ChatKind::Social]
+            );
+            let mut active = ChatKind::Social;
+            assert!(!advance_split_focus(&mut active, layout, debug_chat));
+            assert_eq!(active, ChatKind::Social);
+        }
+        for channel in [
+            ChatChannel::Say,
+            ChatChannel::Battle,
+            ChatChannel::System,
+            ChatChannel::Debug,
+        ] {
+            assert!(ChatKind::Social.accepts_in_layout(channel, layout));
+            assert!(!ChatKind::Battle.accepts_in_layout(channel, layout));
+            assert!(!ChatKind::Debug.accepts_in_layout(channel, layout));
+        }
+    }
+
+    #[test]
+    fn chat_fills_the_viewport_until_a_visible_hud_obstructs_it() {
+        let viewport = Vec2::new(1920.0, 1080.0);
+        let clear = available_chat_region(viewport, 220.0, 0.0, &[]);
+        let party = Rect::from_corners(Vec2::new(1600.0, 800.0), Vec2::new(1912.0, 1072.0));
+        let region = available_chat_region(viewport, 220.0, 0.0, &[party]);
+        assert_eq!(region.max.x, party.min.x - style::space::GUTTER.pt());
+        assert_eq!(region.height(), clear.height());
+        assert_eq!(region.min.x, style::space::MARGIN.pt());
+        assert_eq!(clear.width(), viewport.x - 2.0 * style::space::MARGIN.pt());
+    }
+
+    #[test]
+    fn menus_only_reserve_space_when_they_reach_the_chat_stack() {
+        let viewport = Vec2::new(1920.0, 1080.0);
+        let menu = Rect::from_corners(Vec2::new(1200.0, 48.0), Vec2::new(1912.0, 700.0));
+        let compact = available_chat_region(viewport, 220.0, 0.0, &[menu]);
+        assert_eq!(
+            compact.width(),
+            viewport.x - 2.0 * style::space::MARGIN.pt()
+        );
+        let expanded = available_chat_region(viewport, 700.0, 100.0, &[menu]);
+        assert!(expanded.max.x <= menu.min.x || expanded.min.y >= menu.max.y);
+        assert!(expanded.height() > 100.0);
+    }
+
+    #[test]
+    fn toolbar_space_is_preserved_when_choosing_between_free_regions() {
+        let viewport = Vec2::new(800.0, 450.0);
+        let menu = Rect::from_corners(Vec2::new(500.0, 48.0), Vec2::new(792.0, 350.0));
+        let region = available_chat_region(viewport, 400.0, 180.0, &[menu]);
+        assert!(region.max.x < menu.min.x);
+        assert!(region.height() > 180.0);
+        assert!(region.min.y >= CHAT_TOP_CLEARANCE_PX);
+    }
+
+    fn drop_line() -> ChatLine {
+        // What kuluu's treasure handler emits for s2c 0x0D2, composed
+        // from the system-message table of the FFXiMain.dll build.
+        ChatLine {
+            channel: ChatChannel::System,
+            sender: String::new(),
+            text: "You find a Lizard Tail on the Rock Lizard.".into(),
+            server_ts: 0,
+            local_seq: 0,
+            spans: vec![
+                ChatSpan {
+                    text: "You find a ".into(),
+                    kind: ChatSpanKind::Text,
+                },
+                ChatSpan {
+                    text: "Lizard Tail".into(),
+                    kind: ChatSpanKind::Item,
+                },
+                ChatSpan {
+                    text: " on the Rock Lizard.".into(),
+                    kind: ChatSpanKind::Text,
+                },
+            ],
+            stamp: String::new(),
+            relation: None,
+            result: None,
+            battle: None,
+        }
+    }
+
+    #[test]
+    fn a_drop_line_colours_only_the_item_name() {
+        let segs = segment_line(&drop_line());
+        let texts: Vec<&str> = segs.iter().map(|(t, _)| t.as_str()).collect();
+        assert_eq!(
+            texts,
+            vec!["You find a ", "Lizard Tail", " on the Rock Lizard."]
+        );
+        assert_eq!(segs[1].1, ITEM_NAME_COLOR);
+        assert_eq!(segs[0].1, segs[2].1, "the text around it shares one colour");
+        assert_ne!(segs[0].1, ITEM_NAME_COLOR);
+    }
+
+    #[test]
+    fn key_item_spans_use_their_own_colour() {
+        let base = Color::WHITE;
+        assert_eq!(span_color(ChatSpanKind::KeyItem, base), KEY_ITEM_NAME_COLOR);
+        assert_ne!(KEY_ITEM_NAME_COLOR, ITEM_NAME_COLOR);
+        assert_eq!(span_color(ChatSpanKind::Text, base), base);
+    }
+
+    #[test]
+    fn highlight_spans_use_the_theme_highlight_colour() {
+        assert_eq!(
+            span_color(ChatSpanKind::Highlight, Color::WHITE),
+            theme::TEXT_HIGHLIGHT
+        );
+    }
+
+    #[test]
+    fn joined_spans_reproduce_the_plain_text() {
+        // The flat `text` is what headless/agent consumers read, so it must
+        // stay the concatenation of what the panel draws.
+        let l = drop_line();
+        let joined: String = segment_line(&l).iter().map(|(t, _)| t.as_str()).collect();
+        assert_eq!(joined, l.text);
+    }
+
+    #[test]
+    fn autotranslate_still_splits_inside_a_span() {
+        let mut l = drop_line();
+        l.spans[2].text = " on the {Rock Lizard}.".into();
+        l.text = "You find a Lizard Tail on the {Rock Lizard}.".into();
+        let segs = segment_line(&l);
+        assert!(
+            segs.iter()
+                .any(|(t, c)| t == "Rock Lizard" && *c == channel_color(l.channel)),
+            "{segs:?}"
+        );
+    }
+
+    #[test]
+    fn a_line_without_spans_takes_the_old_path() {
+        let l = ChatLine {
+            channel: ChatChannel::Say,
+            sender: "Daisy".into(),
+            text: "hi".into(),
+            server_ts: 0,
+            local_seq: 0,
+            spans: Vec::new(),
+            stamp: String::new(),
+            relation: None,
+            result: None,
+            battle: None,
+        };
+        let segs = segment_line(&l);
+        assert_eq!(segs.len(), 1);
+        assert_eq!(segs[0].0, "Daisy : hi");
+    }
+
+    #[test]
+    fn a_spanned_line_on_an_attributed_channel_keeps_its_name_prefix() {
+        let mut l = drop_line();
+        l.channel = ChatChannel::Party;
+        l.sender = "Daisy".into();
+        let segs = segment_line(&l);
+        assert_eq!(segs[0].0, "(Daisy) ");
+        assert!(segs.iter().any(|(_, c)| *c == ITEM_NAME_COLOR));
+    }
+
+    #[test]
+    fn cycle_next_steps_all_tabs_and_wraps() {
+        assert_eq!(ChatKind::Social.cycle_next(), ChatKind::Battle);
+        assert_eq!(ChatKind::Battle.cycle_next(), ChatKind::Debug);
+        assert_eq!(ChatKind::Debug.cycle_next(), ChatKind::Social);
+    }
+
+    #[test]
+    fn a_blank_message_line_keeps_a_row_and_wide_forms_fold() {
+        let mut line = drop_line();
+        line.spans.clear();
+        line.sender.clear();
+        line.channel = ChatChannel::Say;
+        line.text = String::new();
+        assert_eq!(segment_line(&line)[0].0, " ");
+        line.text = "\u{3000}\u{3000}".into();
+        assert_eq!(segment_line(&line)[0].0, " ");
+        line.text = "Kupo\u{FF5E}".into();
+        assert_eq!(segment_line(&line)[0].0, "Kupo~");
+    }
+
+    /// The fewell line of the Synergy furnace: each icon is its own segment
+    /// in its element colour, and the values keep the line colour.
+    #[test]
+    fn element_icons_in_a_log_line_draw_in_their_element_colours() {
+        use kuluu_render_ui::ui_font::ElementIcon;
+        let icon = |i: u32| char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + i).unwrap();
+        let mut line = drop_line();
+        line.spans.clear();
+        line.sender.clear();
+        line.channel = ChatChannel::System;
+        line.text = format!("{}99 {}12", icon(0), icon(5));
+        let base = channel_color(ChatChannel::System);
+        assert_eq!(
+            segment_line(&line),
+            vec![
+                (
+                    ElementIcon::Fire.cell(),
+                    theme::element_icon(ElementIcon::Fire)
+                ),
+                ("99 ".to_string(), base),
+                (
+                    ElementIcon::Water.cell(),
+                    theme::element_icon(ElementIcon::Water)
+                ),
+                ("12".to_string(), base),
+            ]
+        );
+        line.spans = vec![ChatSpan {
+            kind: ChatSpanKind::Text,
+            text: format!("{}7", icon(7)),
+        }];
+        let segs = segment_line(&line);
+        assert!(segs.contains(&(
+            ElementIcon::Dark.cell(),
+            theme::element_icon(ElementIcon::Dark)
+        )));
+    }
+
+    #[test]
+    fn segment_plain_text_is_single_base_span() {
+        let segs = segment_chat_line("hello world", theme::TEXT);
+        assert_eq!(segs.len(), 1);
+        assert_eq!(segs[0].0, "hello world");
+        assert_eq!(segs[0].1, theme::TEXT);
+    }
+
+    #[test]
+    fn auto_translate_colors_only_the_markers_and_preserves_text() {
+        let line = "hello {Looking for Party} {Experience points}";
+        let segments = segment_chat_line(line, theme::TEXT);
+        assert_eq!(
+            segments
+                .iter()
+                .map(|(text, _)| text.as_str())
+                .collect::<String>(),
+            line
+        );
+        for (text, color) in segments {
+            let expected = match text.as_str() {
+                "{" => AUTOTRANSLATE_OPEN_COLOR,
+                "}" => AUTOTRANSLATE_CLOSE_COLOR,
+                _ => theme::TEXT,
+            };
+            assert_eq!(color, expected);
+        }
+    }
+
+    #[test]
+    fn segment_empty_input_yields_single_empty_segment() {
+        let segs = segment_chat_line("", theme::TEXT);
+        assert_eq!(segs.len(), 1);
+        assert!(segs[0].0.is_empty());
+    }
+
+    #[test]
+    fn segment_unclosed_brace_does_not_lose_tail() {
+        let segs = segment_chat_line("foo {open and never close", theme::TEXT);
+        let joined: String = segs.iter().map(|(t, _)| t.as_str()).collect();
+        assert!(joined.contains("open and never close"));
+        assert!(joined.contains('{'));
+    }
+
+    #[test]
+    fn heavily_formatted_shout_keeps_every_phrase_and_tail() {
+        let line = "{a}{b}{c}{d}{e}{f}{g} tail";
+        let segments = segment_chat_line(line, theme::TEXT);
+        assert_eq!(
+            segments
+                .iter()
+                .map(|(text, _)| text.as_str())
+                .collect::<String>(),
+            line
+        );
+    }
+
+    #[test]
+    fn say_format_is_name_colon_text() {
+        assert_eq!(
+            format_chat_line(ChatChannel::Say, "Daisy", "hi"),
+            "Daisy : hi"
+        );
+    }
+
+    #[test]
+    fn shout_uses_same_format_as_say() {
+        assert_eq!(
+            format_chat_line(ChatChannel::Shout, "Daisy", "hi"),
+            "Daisy : hi"
+        );
+    }
+
+    #[test]
+    fn assist_lines_carry_a_channel_tag() {
+        assert_eq!(
+            format_chat_line(ChatChannel::AssistJ, "Daisy", "hi"),
+            "Daisy(J) : hi"
+        );
+        assert_eq!(
+            format_chat_line(ChatChannel::AssistE, "Daisy", "hi"),
+            "Daisy(E) : hi"
+        );
+    }
+
+    #[test]
+    fn tell_prepends_double_arrow() {
+        assert_eq!(
+            format_chat_line(ChatChannel::Tell, "Daisy", "hi"),
+            "Daisy>> hi"
+        );
+    }
+
+    #[test]
+    fn a_sent_tell_echo_prints_bare_in_the_reference_form() {
+        assert_eq!(
+            format_chat_line(ChatChannel::Tell, "", ">>Daisy : hi"),
+            ">>Daisy : hi"
+        );
+    }
+
+    #[test]
+    fn party_linkshell_and_assist_use_the_measured_reference_colours() {
+        let rgb = |c: ChatChannel| channel_color(c).to_srgba().to_u8_array_no_alpha();
+        assert_eq!(rgb(ChatChannel::Linkshell), [160, 255, 192]);
+        assert_eq!(rgb(ChatChannel::Linkshell2), [0, 255, 0]);
+        assert_eq!(rgb(ChatChannel::Party), [64, 255, 255]);
+        assert_eq!(rgb(ChatChannel::AssistE), [0, 224, 255]);
+        assert_eq!(rgb(ChatChannel::AssistJ), [0, 160, 255]);
+        assert_eq!(rgb(ChatChannel::Tell), [255, 128, 255]);
+        assert_eq!(rgb(ChatChannel::Shout), [255, 160, 128]);
+        assert_eq!(rgb(ChatChannel::Yell), [255, 128, 96]);
+        assert_eq!(rgb(ChatChannel::Unity), [255, 255, 120]);
+        assert_eq!(rgb(ChatChannel::Emote), [192, 160, 255]);
+    }
+
+    #[test]
+    fn party_uses_parens_no_colon() {
+        assert_eq!(
+            format_chat_line(ChatChannel::Party, "Daisy", "hi"),
+            "(Daisy) hi"
+        );
+    }
+
+    #[test]
+    fn linkshell_uses_angle_brackets_no_colon() {
+        assert_eq!(
+            format_chat_line(ChatChannel::Linkshell, "Daisy", "hi"),
+            "[1]<Daisy> hi"
+        );
+        assert_eq!(
+            format_chat_line(ChatChannel::Linkshell2, "Daisy", "hi"),
+            "[2]<Daisy> hi"
+        );
+    }
+
+    #[test]
+    fn unity_speaker_braces_keep_the_line_colour() {
+        let line = ChatLine {
+            channel: ChatChannel::Unity,
+            sender: "Daisy".into(),
+            text: "hi".into(),
+            ..Default::default()
+        };
+        let runs = unstamped_line_runs(&line, None);
+        assert_eq!(runs[0].0, "{Daisy} ");
+        assert!(runs.iter().all(|(_, c)| *c == UNITY_TEXT_COLOR));
+    }
+
+    #[test]
+    fn unity_uses_braces_no_colon() {
+        assert_eq!(
+            format_chat_line(ChatChannel::Unity, "Daisy", "hi"),
+            "{Daisy} hi"
+        );
+    }
+
+    #[test]
+    fn yell_names_the_sender_area_without_a_space() {
+        assert_eq!(
+            format_chat_line(ChatChannel::Yell, "Daisy[SSandOria]", "hi"),
+            "Daisy[SSandOria]: hi"
+        );
+    }
+
+    #[test]
+    fn system_and_battle_omit_sender() {
+        assert_eq!(
+            format_chat_line(ChatChannel::System, "ignored", "Welcome to Vana'diel."),
+            "Welcome to Vana'diel."
+        );
+        assert_eq!(
+            format_chat_line(
+                ChatChannel::Battle,
+                "ignored",
+                "Daisy hits the Mandragora for 12 points of damage."
+            ),
+            "Daisy hits the Mandragora for 12 points of damage."
+        );
+    }
+
+    #[test]
+    fn empty_text_still_renders_sender_layout() {
+        assert_eq!(format_chat_line(ChatChannel::Say, "Daisy", ""), "Daisy : ");
+    }
+
+    #[test]
+    fn log_groups_system_and_actions_separately_from_social() {
+        for channel in [ChatChannel::System, ChatChannel::Battle] {
+            assert!(ChatKind::Battle.accepts(channel));
+            assert!(!ChatKind::Social.accepts(channel));
+            assert!(!ChatKind::Debug.accepts(channel));
+        }
+        for channel in [
+            ChatChannel::Say,
+            ChatChannel::Yell,
+            ChatChannel::Tell,
+            ChatChannel::Party,
+        ] {
+            assert!(ChatKind::Social.accepts(channel));
+            assert!(!ChatKind::Battle.accepts(channel));
+        }
+    }
+
+    #[test]
+    fn split_focus_visits_visible_windows_before_releasing() {
+        for layout in [ChatLayout::Vertical, ChatLayout::SideBySide] {
+            let mut active = ChatKind::Social;
+            assert!(advance_split_focus(&mut active, layout, false));
+            assert_eq!(active, ChatKind::Battle);
+            assert!(!advance_split_focus(&mut active, layout, false));
+            assert!(advance_split_focus(&mut active, layout, true));
+            assert_eq!(active, ChatKind::Debug);
+            assert!(!advance_split_focus(&mut active, layout, true));
+        }
+        let mut active = ChatKind::Social;
+        assert!(!advance_split_focus(&mut active, ChatLayout::Tabbed, false));
+        assert_eq!(ChatKind::Battle.step(true, false), ChatKind::Social);
+    }
+
+    #[test]
+    fn blank_sender_renders_unattributed() {
+        // NS_* ("No speaker object displayed") chat: text only, no prefix.
+        assert_eq!(
+            format_chat_line(
+                ChatChannel::Say,
+                "",
+                "You can set this as your current home point."
+            ),
+            "You can set this as your current home point."
+        );
+        assert_eq!(format_chat_line(ChatChannel::Party, "", "hi"), "hi");
+    }
+
+    #[test]
+    fn small_delta_accumulates_before_stepping() {
+        let (rows, accum) = apply_wheel_delta(0, 0.0, 1.0, 100);
+        assert_eq!(rows, 0);
+        assert!(accum > 0.0 && accum < 1.0);
+    }
+
+    #[test]
+    fn accumulator_eventually_spends_a_row() {
+        let ticks = (1.0 / crate::hud::list_view::WHEEL_ROWS_PER_UNIT).ceil() as usize;
+        let mut rows = 0;
+        let mut accum = 0.0;
+        for _ in 0..ticks {
+            (rows, accum) = apply_wheel_delta(rows, accum, 1.0, 100);
+        }
+        let _ = accum;
+        assert_eq!(rows, 1);
+    }
+
+    #[test]
+    fn equal_total_delta_produces_equal_rows_regardless_of_frame_count() {
+        let mut rows = 0usize;
+        let mut accum = 0.0f32;
+        for _ in 0..12 {
+            let (r, a) = apply_wheel_delta(rows, accum, 1.0, 1000);
+            rows = r;
+            accum = a;
+        }
+        let high_fps_rows = rows;
+
+        let (low_fps_rows, _) = apply_wheel_delta(0, 0.0, 12.0, 1000);
+        assert_eq!(high_fps_rows, low_fps_rows);
+    }
+
+    #[test]
+    fn wheel_down_at_bottom_stays_at_bottom() {
+        let (rows, accum) = apply_wheel_delta(0, 0.0, -100.0, 100);
+        assert_eq!(rows, 0);
+
+        assert_eq!(accum, 0.0);
+    }
+
+    #[test]
+    fn wheel_up_clamps_at_oldest() {
+        let (rows, accum) = apply_wheel_delta(4, 0.0, 100.0, 5);
+        assert_eq!(rows, 4);
+        assert_eq!(accum, 0.0);
+    }
+
+    fn wheel_app(lines: usize, expanded: bool) -> App {
+        let mut app = App::new();
+        app.add_message::<MouseWheel>()
+            .add_message::<kuluu_render_core::audio_state::SfxEvent>()
+            .init_resource::<SceneState>()
+            .init_resource::<GraphicsSettings>()
+            .init_resource::<ActiveChatTab>()
+            .init_resource::<ChatScroll>()
+            .init_resource::<BattleScroll>()
+            .init_resource::<DebugScroll>()
+            .init_resource::<ChatScrollAccum>()
+            .init_resource::<BattleScrollAccum>()
+            .init_resource::<DebugScrollAccum>()
+            .init_resource::<MousePointer>()
+            .insert_resource(kuluu_render_core::audio_state::SystemSfxTable::reference_baseline())
+            .insert_resource(InputMode::PassiveCursor(
+                kuluu_render_ui::input_mode::PassiveCursorState {
+                    chat_expanded: expanded,
+                    ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
+                },
+            ))
+            .add_systems(Update, chat_wheel_scroll_system);
+        for i in 0..lines {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .chat
+                .push(ChatLine {
+                    channel: ChatChannel::Say,
+                    text: format!("line {i}"),
+                    ..default()
+                });
+        }
+        app
+    }
+
+    fn notch(app: &mut App, unit: MouseScrollUnit, y: f32) -> usize {
+        app.world_mut().write_message(MouseWheel {
+            unit,
+            x: 0.0,
+            y,
+            window: Entity::PLACEHOLDER,
+            phase: bevy::input::touch::TouchPhase::Moved,
+        });
+        app.update();
+        app.world().resource::<ChatScroll>().rows
+    }
+
+    fn sounds(app: &mut App) -> usize {
+        app.world_mut()
+            .resource_mut::<Messages<kuluu_render_core::audio_state::SfxEvent>>()
+            .drain()
+            .count()
+    }
+
+    #[test]
+    fn one_line_notch_moves_the_full_log_two_rows_and_three_move_six() {
+        let mut app = wheel_app(60, true);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, 1.0), 2);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, -1.0), 0);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, 3.0), 6);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, -3.0), 0);
+    }
+
+    #[test]
+    fn each_successful_step_plays_the_cursor_sound() {
+        let mut app = wheel_app(60, true);
+        notch(&mut app, MouseScrollUnit::Line, 1.0);
+        assert_eq!(sounds(&mut app), 2);
+    }
+
+    #[test]
+    fn a_down_notch_at_the_newest_row_is_silent() {
+        let mut app = wheel_app(60, true);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, -1.0), 0);
+        assert_eq!(sounds(&mut app), 0);
+    }
+
+    #[test]
+    fn an_up_notch_at_the_oldest_row_is_a_silent_no_op() {
+        let mut app = wheel_app(EXPANDED_ROWS + 1, true);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, 1.0), 1);
+        sounds(&mut app);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, 1.0), 1);
+        assert_eq!(sounds(&mut app), 0);
+    }
+
+    #[test]
+    fn the_baseline_compact_log_ignores_the_wheel() {
+        let mut app = wheel_app(60, false);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, 5.0), 0);
+        assert_eq!(sounds(&mut app), 0);
+    }
+
+    #[test]
+    fn a_pixel_stream_gives_one_row_per_half_notch_and_carries_fractions() {
+        let step = WHEEL_PIXELS_PER_NOTCH / 2.0;
+        let mut app = wheel_app(60, true);
+        for _ in 0..4 {
+            notch(&mut app, MouseScrollUnit::Pixel, step / 4.0);
+        }
+        assert_eq!(app.world().resource::<ChatScroll>().rows, 1);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Pixel, step * 3.0), 4);
+    }
+
+    #[test]
+    fn the_walk_never_leaves_the_log() {
+        assert_eq!(full_log_wheel_walk(0, 2, 100), (2, 2));
+        assert_eq!(full_log_wheel_walk(1, -5, 100), (0, 1));
+        assert_eq!(full_log_wheel_walk(0, 3, EXPANDED_ROWS), (0, 0));
+    }
+
+    #[test]
+    fn empty_buffer_is_noop() {
+        assert_eq!(apply_wheel_delta(0, 0.0, 1.0, 0), (0, 0.0));
+        assert_eq!(apply_wheel_delta(0, 0.0, -1.0, 0), (0, 0.0));
+    }
+
+    /// Steps a decay at 60 Hz from `from` to `to` seconds.
+    fn run(decay: &mut ChatPanelDecay, cap: usize, from: f32, to: f32) {
+        let dt = 1.0 / 60.0;
+        let mut now = from;
+        while now < to {
+            now += dt;
+            decay.tick(cap, now, dt, |_| 1);
+        }
+    }
+
+    /// The oldest row goes 5.1 s after the last line and then every 5.1 s;
+    /// each removal takes 0.3 s; zero rows hides the log (kuluu-next-g54).
+    #[test]
+    fn idle_log_drops_one_row_per_interval_until_hidden() {
+        let mut decay = ChatPanelDecay::default();
+        decay.lines_arrived(3, false, 8, 0.0);
+        run(&mut decay, 8, 0.0, 5.0);
+        assert_eq!((decay.shown_rows, decay.drawn_lines), (3, 3.0));
+        run(&mut decay, 8, 5.0, 5.25);
+        assert_eq!(decay.shown_rows, 2);
+        assert!(decay.drawn_lines > 2.0 && decay.drawn_lines < 3.0);
+        run(&mut decay, 8, 5.25, 5.5);
+        assert_eq!(decay.drawn_lines, 2.0);
+        run(&mut decay, 8, 5.5, 10.0);
+        assert_eq!(decay.shown_rows, 2);
+        run(&mut decay, 8, 10.0, 15.7);
+        assert_eq!((decay.shown_rows, decay.drawn_lines), (0, 0.0));
+    }
+
+    #[test]
+    fn zone_entry_opens_the_whole_window_once_then_rows_idle_out() {
+        let mut decay = ChatPanelDecay::default();
+        let entry = |generation| {
+            ZoneEntry::current(&SceneSnapshot {
+                stage: Stage::InZone,
+                zone_id: Some(235),
+                zone_generation: generation,
+                ..Default::default()
+            })
+            .expect("in zone")
+        };
+        decay.zone_entered(entry(4), 10, 0.0);
+        run(&mut decay, 10, 0.0, 5.0);
+        assert_eq!(decay.shown_rows, 10, "an empty log still opens fully");
+        decay.zone_entered(entry(4), 10, 5.0);
+        run(&mut decay, 10, 5.0, 5.2);
+        assert_eq!(decay.shown_rows, 9, "the same entry does not hold again");
+        run(&mut decay, 10, 5.2, 30.0);
+        decay.zone_entered(entry(5), 10, 30.0);
+        assert_eq!(decay.shown_rows, 10);
+    }
+
+    /// A Hold line stays twice as long: the reference showed 10 s against 5 s.
+    #[test]
+    fn a_hold_line_waits_twice_as_long_for_its_first_drop() {
+        let mut decay = ChatPanelDecay::default();
+        decay.lines_arrived(1, true, 8, 0.0);
+        run(&mut decay, 8, 0.0, 9.5);
+        assert_eq!(decay.shown_rows, 1);
+        run(&mut decay, 8, 9.5, 10.5);
+        assert_eq!(decay.shown_rows, 0);
+    }
+
+    #[test]
+    fn a_new_line_restarts_the_timer_and_adds_a_row() {
+        let mut decay = ChatPanelDecay::default();
+        decay.lines_arrived(1, false, 8, 0.0);
+        run(&mut decay, 8, 0.0, 4.0);
+        decay.lines_arrived(1, false, 8, 4.0);
+        run(&mut decay, 8, 4.0, 9.0);
+        assert_eq!(
+            decay.shown_rows, 2,
+            "no removal until 5.1 s after the last line"
+        );
+        run(&mut decay, 8, 9.0, 9.2);
+        assert_eq!(decay.shown_rows, 1);
+    }
+
+    #[test]
+    fn a_wrapped_row_hides_one_text_line_per_interval() {
+        let mut decay = ChatPanelDecay::default();
+        let two_lines = |slot: usize| if slot == 0 { 2 } else { 1 };
+        decay.lines_arrived(1, false, 8, 0.0);
+        let at = |decay: &mut ChatPanelDecay, from: f32, to: f32| {
+            let mut now = from;
+            while now < to {
+                now += 0.05;
+                decay.tick(8, now, 0.05, two_lines);
+            }
+        };
+        at(&mut decay, 0.0, 4.9);
+        assert_eq!((decay.shown_rows, decay.drawn_lines), (1, 2.0));
+        at(&mut decay, 4.9, 6.0);
+        assert_eq!((decay.shown_rows, decay.hidden_lines), (1, 1));
+        assert_eq!(decay.drawn_lines, 1.0, "one of the two lines stays");
+        at(&mut decay, 6.0, 9.9);
+        assert_eq!(decay.drawn_lines, 1.0);
+        at(&mut decay, 9.9, 11.0);
+        assert_eq!((decay.shown_rows, decay.drawn_lines), (0, 0.0));
+    }
+
+    #[test]
+    fn a_line_while_hidden_shows_one_row_and_a_burst_fills_to_the_cap() {
+        let mut decay = ChatPanelDecay::default();
+        decay.lines_arrived(1, false, 8, 0.0);
+        run(&mut decay, 8, 0.0, 0.1);
+        assert_eq!(decay.drawn_lines, 1.0);
+        decay.lines_arrived(20, false, 8, 0.1);
+        run(&mut decay, 8, 0.1, 0.2);
+        assert_eq!(decay.drawn_lines, 8.0, "growth is immediate and capped");
+    }
+
+    #[test]
+    fn interaction_shows_every_row_that_fits() {
+        let mut decay = ChatPanelDecay::default();
+        decay.hold(8, 0.0);
+        run(&mut decay, 8, 0.0, 1.0);
+        assert_eq!(decay.drawn_lines, 8.0);
+        run(&mut decay, 8, 1.0, 5.2);
+        assert_eq!(decay.shown_rows, 7);
+    }
+
+    /// Line counting uses absolute history positions, so a full history
+    /// (oldest lines evicted as new ones arrive) still reports new lines.
+    #[test]
+    fn new_lines_count_after_the_history_cap_evicts() {
+        let no_holds = super::super::speaker_panel::SpeakerHolds::default();
+        let mut state = SceneState::default();
+        state.snapshot.chat = vec![drop_line(); 4];
+        state.snapshot.chat_base_seq = 100;
+        let decay = ChatPanelDecay {
+            seen_server: 102,
+            ..default()
+        };
+        assert_eq!(new_panel_lines(&state, &decay, &no_holds, |_| true).0, 2);
+        assert_eq!(new_panel_lines(&state, &decay, &no_holds, |_| false).0, 0);
+
+        state.push_local_toast(drop_line());
+        let caught_up = ChatPanelDecay {
+            seen_server: 104,
+            ..default()
+        };
+        assert_eq!(
+            new_panel_lines(&state, &caught_up, &no_holds, |_| true).0,
+            1
+        );
+
+        // A reset history (reconnect) counts nothing.
+        let ahead = ChatPanelDecay {
+            seen_server: 500,
+            seen_toasts: 1,
+            ..default()
+        };
+        assert_eq!(new_panel_lines(&state, &ahead, &no_holds, |_| true).0, 0);
+    }
+
+    /// Rightmost drawn edge of the first text line of every chat row body,
+    /// with the width of its row, both in logical pixels.
+    fn first_line_right_edges(app: &mut App) -> Vec<(usize, f32, f32)> {
+        let world = app.world_mut();
+        let mut rows = world.query::<(&ChatRow, &Children, &ComputedNode)>();
+        let mut bodies = world.query_filtered::<&bevy::text::TextLayoutInfo, With<ChatRowBody>>();
+        let cell = style::text_size::BODY.pt() * style::MONO_ADVANCE_EM;
+        let mut out = Vec::new();
+        for (row, children, node) in rows.iter(world) {
+            for child in children.iter() {
+                let Ok(info) = bodies.get(world, child) else {
+                    continue;
+                };
+                let edge = info
+                    .glyphs
+                    .iter()
+                    .filter(|glyph| glyph.line_index == 0)
+                    .map(|glyph| glyph.position.x + cell / 2.0)
+                    .fold(0.0_f32, f32::max);
+                out.push((
+                    row.slot,
+                    edge / info.scale_factor.max(1.0),
+                    node.size().x * node.inverse_scale_factor(),
+                ));
+            }
+        }
+        out
+    }
+
+    /// The reference breaks an unattributed event line (Home Point text,
+    /// ref-sh16 h5) at the full row width; Kuluu used to reserve two cells at
+    /// the right edge, which moved the break one word early. Each variant adds
+    /// one more leading cell, so some break lands inside the old reserve.
+    #[test]
+    fn unattributed_lines_break_at_the_full_row_width_and_attributed_ones_keep_the_reserve() {
+        let sentence = "use a home point to teleport to other home points.";
+        let variants = |channel: ChatChannel, sender: &str| -> Vec<ChatLine> {
+            (0..12)
+                .map(|pad| ChatLine {
+                    channel,
+                    sender: sender.into(),
+                    text: format!("{}{sentence}", "l".repeat(pad)),
+                    ..default()
+                })
+                .collect()
+        };
+        let edges = |channel: ChatChannel, sender: &str| {
+            let mut app = chat_layout_app();
+            app.world_mut().spawn(ChatArea {
+                panel_height: 600.0,
+                horizontal: false,
+            });
+            app.world_mut().resource_mut::<SceneState>().snapshot.chat = variants(channel, sender);
+            for _ in 0..60 {
+                app.update();
+            }
+            first_line_right_edges(&mut app)
+        };
+        let reserve = CONTINUATION_INDENT_PX;
+
+        let event = edges(ChatChannel::ServerMessage, "");
+        assert!(event.len() >= 10, "{event:?}");
+        assert!(
+            event
+                .iter()
+                .any(|&(_, edge, row)| edge > row - reserve + 1.0),
+            "an event line never broke inside the former reserve: {event:?}"
+        );
+        assert!(event.iter().all(|&(_, edge, row)| edge <= row + 1.0));
+
+        let say = edges(ChatChannel::Say, "Shadecheck");
+        assert!(say.len() >= 10, "{say:?}");
+        assert!(
+            say.iter()
+                .all(|&(_, edge, row)| edge <= row - reserve + 1.0),
+            "an attributed line broke inside the reserve: {say:?}"
+        );
+    }
+
+    #[test]
+    fn the_indent_reserve_keeps_one_line_rows_one_line_high() {
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 600.0,
+            horizontal: false,
+        });
+        let line = |text: &str| ChatLine {
+            channel: ChatChannel::Say,
+            text: text.into(),
+            ..default()
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![
+            line("short"),
+            line("A message that wraps across several lines in this narrow chat panel width."),
+            line("short"),
+        ];
+        for _ in 0..60 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut rows = world.query::<(&ChatRow, &ComputedNode)>();
+        let mut heights: Vec<(usize, f32)> = rows
+            .iter(world)
+            .filter(|(_, node)| node.size().y > 0.0)
+            .map(|(row, node)| (row.slot, node.size().y))
+            .collect();
+        heights.sort_by_key(|(slot, _)| *slot);
+        let heights: Vec<f32> = heights.into_iter().map(|(_, h)| h).collect();
+        assert_eq!(heights.len(), 3);
+        assert_eq!(heights[0], heights[2]);
+        assert!(heights[1] >= 2.0 * heights[0]);
+        assert!(heights[0] < 1.5 * FALLBACK_ROW_PX, "{heights:?}");
+    }
+
+    /// A row lays an element icon out as one cell, 16/9 of a digit, with the
+    /// value against it, and keeps the height and baseline of a plain row.
+    #[test]
+    fn an_icon_row_is_one_cell_wide_and_keeps_the_row_box() {
+        use crate::hud::icon_cell::tests::glyph_cell_left;
+        use kuluu_render_ui::ui_font::ElementIcon;
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 600.0,
+            horizontal: false,
+        });
+        let fire = char::from_u32(u32::from(ffxi_dat::dmsg::ELEMENT_ICON_BASE)).unwrap();
+        let line = |text: String| ChatLine {
+            channel: ChatChannel::Say,
+            text,
+            ..default()
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat =
+            vec![line(format!("{fire}99")), line("..99".into())];
+        for _ in 0..60 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut rows = world.query::<(&ChatRow, &Children, &ComputedNode)>();
+        let mut bodies = world.query_filtered::<&bevy::text::TextLayoutInfo, With<ChatRowBody>>();
+        let mut laid_out = Vec::new();
+        for (row, children, node) in rows.iter(world) {
+            for child in children.iter() {
+                if let Ok(info) = bodies.get(world, child) {
+                    if !info.glyphs.is_empty() {
+                        laid_out.push((row.slot, info.clone(), node.size().y));
+                    }
+                }
+            }
+        }
+        laid_out.sort_by_key(|(_, info, _)| info.inline_boxes.len());
+        let [(_, plain, plain_height), (_, icon, icon_height)] = &laid_out[..] else {
+            panic!("{} rows", laid_out.len());
+        };
+        assert_eq!(icon_height, plain_height, "the row grew");
+        assert_eq!((plain.inline_boxes.len(), icon.inline_boxes.len()), (0, 1));
+        let cell = icon.inline_boxes[0].2;
+        let digit = style::MONO_ADVANCE_EM * crate::hud::icon_cell::tests::body_px();
+        assert!(
+            (cell.width() - digit * ElementIcon::CELL_DIGITS).abs() < 0.6,
+            "cell {cell:?} digit {digit}"
+        );
+        let value = glyph_cell_left(icon, 0);
+        assert!((value.x - cell.max.x).abs() < 0.6, "{value} {cell:?}");
+        let plain_value = glyph_cell_left(plain, 2);
+        assert!((value.y - plain_value.y).abs() < 0.01, "the baseline moved");
+    }
+
+    /// Window 1 keeps its routed Say/Shout history while Log Window mode (F)
+    /// holds both displayed windows, at 2 s and 27 s after the last line.
+    /// After F releases, the reactive shrink stops at the Minimum lines floor.
+    #[test]
+    fn log_window_mode_holds_every_displayed_window_with_its_routed_history() {
+        use crate::hud::chat_log_settings::{ChatLogSettings, LogRoute, LogWindow};
+        use kuluu_render_core::graphics_settings::ChatLayout;
+        let mut app = chat_layout_app_with_panels(&[ChatKind::Battle, ChatKind::Social], |app| {
+            app.init_resource::<ChatLogSettings>();
+        });
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .chat_layout = ChatLayout::Vertical;
+        let say = ChatChannel::Say;
+        let shout = ChatChannel::Shout;
+        let emote = ChatChannel::Emote;
+        let window1 = LogRoute::new(|c| c == say || c == shout, true);
+        let window2 = LogRoute::new(|c| c == emote, false);
+        app.world_mut().resource_mut::<ChatLogSettings>().routes = [window1, window2];
+        let line = |channel, text: &str| ChatLine {
+            channel,
+            text: text.into(),
+            ..default()
+        };
+        {
+            let chat = &mut app.world_mut().resource_mut::<SceneState>().snapshot.chat;
+            for i in 0..8 {
+                chat.push(line(say, &format!("say {i}")));
+            }
+            for i in 0..2 {
+                chat.push(line(shout, &format!("shout {i}")));
+            }
+            chat.push(line(emote, "emotes"));
+            chat.push(line(ChatChannel::Tell, "tell"));
+        }
+        let decays = |app: &mut App| {
+            let world = app.world_mut();
+            let mut query = world.query::<(&ChatPanel, &ChatPanelDecay)>();
+            let mut battle = None;
+            let mut social = None;
+            for (panel, decay) in query.iter(world) {
+                match panel.kind {
+                    ChatKind::Battle => battle = Some(*decay),
+                    ChatKind::Social => social = Some(*decay),
+                    ChatKind::Debug => {}
+                }
+            }
+            (battle.unwrap(), social.unwrap())
+        };
+        // F (Log Window mode) is active by default in this fixture, with the
+        // Social panel selected; both windows must stay held.
+        for _ in 0..120 {
+            app.update();
+        }
+        let (battle, social) = decays(&mut app);
+        assert_eq!(
+            battle.shown_rows, 10,
+            "Window 1 keeps its ten routed rows at 2 s"
+        );
+        assert_eq!(battle.drawn_lines, 10.0);
+        assert_eq!(social.shown_rows, 10, "Window 2 keeps its rows at 2 s");
+        for _ in 0..1500 {
+            app.update();
+        }
+        let (battle, social) = decays(&mut app);
+        assert_eq!(
+            battle.shown_rows, 10,
+            "Window 1 still holds ten rows at 27 s"
+        );
+        assert_eq!(battle.drawn_lines, 10.0);
+        assert_eq!(
+            social.shown_rows, 10,
+            "Window 2 still holds its rows at 27 s"
+        );
+        // Releasing F lets the shrink run; Window 1 stops at Minimum lines.
+        app.world_mut().resource_mut::<ChatLogSettings>().windows[LogWindow::One.index()]
+            .min_lines = 4;
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        // The settings edit redraws the window, then six rows drop about
+        // every 5.1 s at the default Resize Time.
+        for _ in 0..2100 {
+            app.update();
+        }
+        let (battle, _) = decays(&mut app);
+        assert_eq!(
+            battle.shown_rows, 4,
+            "reactive shrink honours the Minimum lines floor"
+        );
+        assert_eq!(battle.drawn_lines, 4.0);
+    }
+
+    #[test]
+    fn game_messages_take_the_colour_of_their_log_mode() {
+        let plain = ChatChannel::GameMessage { log_mode: None };
+        let faint = ChatChannel::GameMessage {
+            log_mode: Some(GAME_MESSAGE_FAINT_LOG_MODE),
+        };
+        let refusal = ChatChannel::GameMessage {
+            log_mode: Some(123),
+        };
+        let unobserved = ChatChannel::GameMessage {
+            log_mode: Some(0x02),
+        };
+        assert_eq!(channel_color(plain), Color::WHITE);
+        let greeting = ChatChannel::GameMessage {
+            log_mode: Some(142),
+        };
+        let time_left = ChatChannel::GameMessage {
+            log_mode: Some(209),
+        };
+        assert_eq!(channel_color(greeting), Color::WHITE);
+        assert_eq!(channel_color(time_left), SERVER_MESSAGE_TEXT_COLOR);
+        assert_eq!(channel_color(faint), FAINT_GAME_MESSAGE_COLOR);
+        assert_eq!(channel_color(refusal), REFUSAL_MESSAGE_COLOR);
+        assert_eq!(
+            channel_color(unobserved),
+            channel_color(ChatChannel::System)
+        );
+        for channel in [plain, faint, refusal, unobserved] {
+            assert_eq!(format_chat_line(channel, "", "text"), "text");
+            assert_eq!(
+                ChatKind::Social.accepts(channel),
+                ChatKind::Social.accepts(ChatChannel::System)
+            );
+            assert_eq!(
+                ChatKind::Battle.accepts(channel),
+                ChatKind::Battle.accepts(ChatChannel::System)
+            );
+        }
+    }
+}

@@ -1091,14 +1091,14 @@ pub struct ParticleGeneratorDef {
     // scale f32, relation flags u32] — the keyframe DAT id the section-3 0x5F updater samples
     // at the particle's progress (research/xim ParticleInitializers.kt CameraShakeSetup). The
     // 0x5F element feeds both gamepad vibration and camera shake from it
-    // (kuluu-render/src/rumble.rs update_rumble_system).
+    // (kuluu-render-world/src/rumble.rs update_rumble_system).
     pub rumble_track: Option<[u8; 4]>,
     // The last two sec2 0x82 words: the rule that picks the sampled track's base value.
     pub rumble_scale: Option<RumbleScale>,
     // sec3 0x5F CameraShakeUpdater: near, far, and — only in the 4-word form — shakeFactor
     // (research/xim ParticleUpdaters.kt CameraShakeUpdater — the opCodeSize == 4 branch).
     // Rumble intensity falloff by camera-to-particle distance: full inside `near`, zero
-    // beyond `far` (kuluu-render/src/rumble.rs update_rumble_system).
+    // beyond `far` (kuluu-render-world/src/rumble.rs update_rumble_system).
     pub rumble_falloff: Option<[f32; 3]>,
 
     // sec3 0x2E DrawDistanceUpdater: [near, far, kill-flag u32] — per frame the element's alpha
@@ -1115,7 +1115,7 @@ pub struct ParticleGeneratorDef {
     // offsets the previous-frame transform by (research/xim ParticleInitializers.kt
     // HazeOffsetInitializer; GLDrawer.kt previousFrameTransform). Unused on the mesh-particle
     // path; a 0x22 Distortion generator carries it as DistortionGeneratorDef::haze_offset,
-    // which kuluu-render/src/distortion_pass.rs applies. The sec3 0x24 ProgressValueUpdater
+    // which kuluu-render-gfx/src/distortion_pass.rs applies. The sec3 0x24 ProgressValueUpdater
     // that animates the same value over life is not applied.
     pub haze_offset: Option<f32>,
 
@@ -3482,7 +3482,7 @@ pub struct DistortionGeneratorDef {
 
     /// The same sections read as a mesh generator, for the placement, attachment and authored scale a
     /// haze field shares with every other element. NOT its geometry: type 0x22 draws the built-in
-    /// footprint in `kuluu-render/src/distortion_pass.rs FOOTPRINT_LOCAL` and never resolves the linked
+    /// footprint in `kuluu-render-gfx/src/distortion_pass.rs FOOTPRINT_LOCAL` and never resolves the linked
     /// name as a mesh or image (same record — "the retail resolver deliberately bypasses named-resource
     /// lookup for this element type").
     pub generator_view: ParticleGeneratorDef,

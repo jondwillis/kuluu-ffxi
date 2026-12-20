@@ -3,7 +3,7 @@
 This is the observable specification for the Moogle's Storage list and the
 storage windows it opens. Kuluu implements it in the View House provider
 (`kuluu/src/view_native/text_input/view_house.rs`) and its presentation
-(`kuluu-render/src/hud/view_house.rs`). Trial history is in Beads
+(`kuluu-render-windows/src/hud/view_house.rs`). Trial history is in Beads
 (kuluu-next-zdd.74). The earlier Wardrobe notes are in
 `docs/items-auto-sort-observations.md`.
 

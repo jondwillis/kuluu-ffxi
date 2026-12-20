@@ -133,8 +133,8 @@ Run these searches from the repository root:
 
 ```sh
 rg -l 'ffxi_dat::ui_element|UiElementAtlas|ItemIconCache|StatusIconCache|load_zone_map_image|decode_image|Image::from_buffer|image::load' kuluu-render/src kuluu/src --glob '*.rs'
-rg -n 'ffxi_dat::(map_image|texture|item_dat)|scan_graphics|parse_graphic|Texture::|Image::new|include_bytes!' kuluu-render/src/hud kuluu-render/src/minimap kuluu-render/src/ui_element_atlas.rs kuluu-render/src/catalogue_art.rs kuluu-render/src/nameplate_icons.rs kuluu-render/src/nameplate_billboard.rs kuluu-render/src/original_numeric_art.rs --glob '*.rs'
-rg -n 'ensure_(element|texture|prepared|additive)|font    |menu    |anc     ' kuluu-render/src/hud kuluu-render/src/catalogue_art.rs kuluu-render/src/target_cursor.rs kuluu-render/src/nameplate_icons.rs kuluu-render/src/original_numeric_art.rs --glob '*.rs'
+rg -n 'ffxi_dat::(map_image|texture|item_dat)|scan_graphics|parse_graphic|Texture::|Image::new|include_bytes!' kuluu-render-windows/src/hud kuluu-render-windows/src/minimap kuluu-render-ui/src/ui_element_atlas.rs kuluu-render-ui/src/catalogue_art.rs kuluu-render-world/src/nameplate_icons.rs kuluu-render-world/src/nameplate_billboard.rs kuluu-render-ui/src/original_numeric_art.rs --glob '*.rs'
+rg -n 'ensure_(element|texture|prepared|additive)|font    |menu    |anc     ' kuluu-render-windows/src/hud kuluu-render-ui/src/catalogue_art.rs kuluu-render-world/src/target_cursor.rs kuluu-render-world/src/nameplate_icons.rs kuluu-render-ui/src/original_numeric_art.rs --glob '*.rs'
 ```
 
 The first search returned 61 files. The second returned 35 lines.

@@ -50,7 +50,7 @@ The paired captures are under `artifacts/fidelity-survey-20261104/moghouse-root-
 The later `viewhouse-inside-reference/` captures show root activation opening `myroom` at Storage; Escape restores the same Commands row.
 This contextual model gap belongs to `7m8.30`; the world layout below does not cover every context.
 
-Native sources below are relative to `kuluu-render/src/hud/`, unless another crate is named.
+Native sources below are relative to `kuluu-render-windows/src/hud/`, unless another crate is named.
 Shared navigation still uses `kuluu/src/view_native/text_input/menu.rs`.
 Feature input also has dedicated owners, including `TradeUiPlugin` and `MacroPlugins` (`MacroExecutionPlugin`, `MacroEditingPlugin`).
 

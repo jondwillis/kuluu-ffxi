@@ -1,0 +1,33 @@
+[package]
+name = "kuluu-render-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+# Experimental Windows NR requires SR's NGX static library in the link graph.
+enhanced-neural-uplift = []
+
+# Exports the test fixtures that the tests of other crates use.
+test-support = []
+
+# Enhanced (non-retail): the movement hold retail applies while the weapon is
+# drawn or sheathed is off by default, with a Debug-menu row (Engage_anim_lock)
+# that forces it back on. Without this feature the hold always applies and the
+# row does not exist.
+enhanced-engage-move-lock-off = []
+
+[dependencies]
+# kuluu-render/Cargo.toml gives the reason for each external dependency.
+web-time = "1"
+bevy = { workspace = true, features = ["serialize", "bevy_audio"] }
+kuluu-snapshot = { path = "../kuluu-snapshot" }
+ffxi-dat = { path = "../ffxi-dat" }
+ffxi-actor = { path = "../ffxi-actor" }
+ffxi-proto = { path = "../ffxi-proto" }
+ffxi-vocab = { path = "../ffxi-vocab" }
+serde = { workspace = true }
+tracing = { workspace = true }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }

@@ -1,0 +1,29 @@
+[package]
+name = "kuluu-render-actors"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+# Exports the test fixtures that the tests of other crates use.
+test-support = ["kuluu-render-core/test-support", "kuluu-render-gfx/test-support"]
+
+[dependencies]
+# kuluu-render/Cargo.toml gives the reason for each external dependency.
+bevy = { workspace = true, features = ["serialize", "bevy_audio"] }
+kuluu-snapshot = { path = "../kuluu-snapshot" }
+ffxi-dat = { path = "../ffxi-dat" }
+ffxi-actor = { path = "../ffxi-actor" }
+ffxi-proto = { path = "../ffxi-proto" }
+ffxi-vocab = { path = "../ffxi-vocab" }
+serde = { workspace = true }
+tracing = { workspace = true }
+kuluu-render-core = { path = "../kuluu-render-core" }
+kuluu-render-gfx = { path = "../kuluu-render-gfx" }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+kuluu-render-core = { path = "../kuluu-render-core", features = ["test-support"] }
+kuluu-render-gfx = { path = "../kuluu-render-gfx", features = ["test-support"] }

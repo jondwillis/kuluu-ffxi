@@ -1,6 +1,6 @@
 # Graphics presets: quality level and fidelity
 
-Bead: kuluu-next-fk50.36 (user direction 2026-11-24). Owner: `kuluu-render/src/graphics/settings.rs`.
+Bead: kuluu-next-fk50.36 (user direction 2026-11-24). Owner: `kuluu-render-gfx/src/graphics/settings.rs`.
 
 Graphics presets have two axes:
 

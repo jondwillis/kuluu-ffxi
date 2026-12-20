@@ -1,0 +1,92 @@
+[package]
+name = "kuluu-render-windows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+# Enhanced (non-retail) mouse-over tooltips on the status-effect ribbon showing
+# each buff's name. Retail has no such tooltip; the info comes from the scraped
+# status-effect name table.
+enhanced-buff-tooltips = []
+
+# Exports the test fixtures that the tests of other crates use.
+test-support = ["kuluu-render-core/test-support", "kuluu-render-ui/test-support"]
+
+# Optional countdown formatter and wider status-chip layout.
+# The original October client shows a single self-effect countdown with Timer Display.
+# See docs/feature-census-october-status-timer.json for the observed scope.
+enhanced-buff-timers = []
+
+# Optional centered spell-name widget driven by native SelfCasting progress.
+# The original October client has a built-in upper-left Casting Time gauge.
+# See docs/feature-census-october-cure.json; this feature does not implement that baseline surface.
+enhanced-cast-bar = []
+
+# Enhanced (non-retail): an always-visible treasure pool list at the lower
+# left. The reference shows the pool only in the window the Treasure command
+# opens.
+enhanced-treasure-list = []
+
+# Enhanced (non-retail): a bag tab strip above the Items list. The reference
+# window has no strip; it changes panes with the window-change key.
+enhanced-item-bag-tabs = []
+
+# Enhanced (non-retail): a name and HP card beside the pointer over an actor.
+# The reference draws no card on mouse-over; click targeting is the same either way.
+enhanced-entity-hover-card = []
+
+# Enhanced (non-retail) mob/pet HP readout on nameplates: the green bar under
+# the billboard plate plus the "{name} {pct}%" suffix in the UI plates. Retail
+# shows no mob HP; without this feature a persisted `mob_hp_under` can never
+# light either, and the Debug -> Retail+ row does not exist.
+enhanced-mob-hp-under = []
+
+# Enhanced (non-retail) on-screen shutdown/logout countdown banner: the centered
+# "Logout in Xs" / "Shutdown in Xs" panel driven by the 0x053 ticks. Retail's
+# client shows only the system chat lines for those same ticks; without this
+# feature no banner node spawns and no countdown system runs (the chat lines
+# are unaffected - they come from kuluu-session).
+enhanced-shutdown-counter = []
+
+# Enhanced (non-retail): the movement hold retail applies while the weapon is
+# drawn or sheathed is off by default, with a Debug-menu row (Engage_anim_lock)
+# that forces it back on. Without this feature the hold always applies and the
+# row does not exist.
+enhanced-engage-move-lock-off = ["kuluu-render-core/enhanced-engage-move-lock-off"]
+
+# Enhanced (non-retail): the player character ignores knockback travel (the
+# flinch, facing and movement lock still play). Retail knocks players back;
+# without this feature a persisted `ignore_knockback_self` can never take effect,
+# and the Debug -> Retail+ Knockback row does not exist.
+enhanced-ignore-knockback-self = []
+
+# DEV-ONLY: renders the "Debug" entry (and its Retail+ section) on page 2 of
+# the Command menu. Shipped release builds never enable this, so retail parity
+# holds by construction; dev/test builds pass `--features debug-menu` explicitly.
+debug-menu = []
+
+[dependencies]
+# kuluu-render/Cargo.toml gives the reason for each external dependency.
+web-time = "1"
+bevy = { workspace = true, features = ["serialize", "bevy_audio"] }
+kuluu-snapshot = { path = "../kuluu-snapshot" }
+ffxi-dat = { path = "../ffxi-dat" }
+ffxi-event = { path = "../ffxi-event" }
+ffxi-proto = { path = "../ffxi-proto" }
+ffxi-vocab = { path = "../ffxi-vocab" }
+serde = { workspace = true }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+ab_glyph = "0.2"
+kuluu-render-core = { path = "../kuluu-render-core" }
+kuluu-render-ui = { path = "../kuluu-render-ui" }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+wgpu = { version = "30", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+kuluu-render-core = { path = "../kuluu-render-core", features = ["test-support"] }
+kuluu-render-ui = { path = "../kuluu-render-ui", features = ["test-support"] }

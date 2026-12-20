@@ -1,0 +1,637 @@
+use super::{
+    actor_render_routines, combat_log_enabled, flush_active_scheduler_inserts,
+    latch_dead_from_action, run_routine_on, ActiveScheduler, ActiveSchedulers, GlobalEffectDir,
+};
+use bevy::prelude::*;
+use ffxi_dat::scheduler::StageKind;
+use kuluu_render_core::components::WorldEntity;
+use std::collections::{HashMap, HashSet};
+
+/// Longest a spell kill waits for the caster's damage callback before the death starts anyway.
+const SPELL_DEATH_HOLD_SECS: f32 = 10.0;
+
+/// A spell's lethal result is published with its finish packet, but the reference starts the
+/// death routine when the spell effect lands at the caster's damage callback stage.
+struct SpellDeathHold {
+    caster: Entity,
+    expires: f32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Phase {
+    Alive,
+    AwaitingSnapshot,
+    UnnotifiedCorpse,
+    Dead,
+}
+
+#[derive(Default)]
+struct Life {
+    phase: Option<Phase>,
+    pending: bool,
+}
+
+impl Life {
+    fn observe(&mut self, dead: Option<bool>, defeated: bool) -> bool {
+        let initial = self.phase.is_none();
+        let revived = matches!(self.phase, Some(Phase::Dead | Phase::UnnotifiedCorpse))
+            && dead == Some(false);
+        match (self.phase, dead) {
+            (None, Some(false)) | (Some(Phase::Dead | Phase::UnnotifiedCorpse), Some(false)) => {
+                self.phase = Some(Phase::Alive);
+                self.pending = false;
+            }
+            (None, Some(true)) => self.phase = Some(Phase::UnnotifiedCorpse),
+            (Some(Phase::Alive), Some(true)) => {
+                self.phase = Some(Phase::Dead);
+                self.pending = true;
+            }
+            (Some(Phase::AwaitingSnapshot), Some(true)) => self.phase = Some(Phase::Dead),
+            _ => {}
+        }
+        if defeated
+            && (initial || matches!(self.phase, Some(Phase::Alive | Phase::UnnotifiedCorpse)))
+        {
+            self.phase = Some(if dead == Some(true) {
+                Phase::Dead
+            } else {
+                Phase::AwaitingSnapshot
+            });
+            self.pending = true;
+        }
+        revived
+    }
+}
+
+#[derive(Default)]
+pub(super) struct DeathTransitions {
+    lives: HashMap<Entity, Life>,
+    last_seen: u64,
+    pending_inserts: HashMap<Entity, Vec<ActiveScheduler>>,
+    spell_holds: HashMap<u32, SpellDeathHold>,
+}
+
+/// Snapshot and action notifications share one admission decision for each observed life.
+pub(super) fn dispatch_death_transitions(
+    state: Res<kuluu_render_core::snapshot::SceneState>,
+    events: Res<kuluu_render_core::snapshot::EventLog>,
+    q_world: Query<(Entity, &WorldEntity)>,
+    q_children: Query<&Children>,
+    q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    mut q_active: Query<&mut ActiveSchedulers>,
+    mut cache: ResMut<super::ActionDatCache>,
+    global: Option<Res<GlobalEffectDir>>,
+    mut transitions: Local<DeathTransitions>,
+    mut stages: MessageReader<super::SchedulerStageEvent>,
+    time: Res<Time>,
+    mut commands: Commands,
+) {
+    let now = time.elapsed_secs();
+    let landed: HashSet<Entity> = stages
+        .read()
+        .filter(|ev| ev.stage.stage.kind == StageKind::DamageCallback)
+        .map(|ev| ev.actor)
+        .collect();
+    let count = (events.pushed_total.saturating_sub(transitions.last_seen))
+        .min(events.recent.len() as u64) as usize;
+    transitions.last_seen = events.pushed_total;
+    let defeated: HashSet<_> = events
+        .recent_with_index()
+        .rev()
+        .take(count)
+        .filter_map(|(_, event)| match event {
+            kuluu_snapshot::ViewerEvent::ActionStarted {
+                action_kind,
+                target_id: Some(target),
+                outcome,
+                ..
+            } if *action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK
+                && outcome.is_some_and(|(info, distortion, knockback)| {
+                    ffxi_proto::melee::ResultOutcome::from_wire(info, distortion, knockback)
+                        .defeated()
+                }) =>
+            {
+                Some(*target)
+            }
+            _ => None,
+        })
+        .collect();
+    for (_, event) in events.recent_with_index().rev().take(count) {
+        if let kuluu_snapshot::ViewerEvent::ActionStarted {
+            actor_id,
+            action_kind,
+            target_id: Some(target),
+            ..
+        } = event
+        {
+            if *action_kind == ffxi_proto::melee::CATEGORY_MAGIC_FINISH {
+                if let Some((caster, _)) = q_world.iter().find(|(_, w)| w.id == *actor_id) {
+                    transitions.spell_holds.insert(
+                        *target,
+                        SpellDeathHold {
+                            caster,
+                            expires: now + SPELL_DEATH_HOLD_SECS,
+                        },
+                    );
+                }
+            }
+        }
+    }
+    transitions.spell_holds.retain(|_, hold| {
+        !landed.contains(&hold.caster) && hold.expires > now && q_world.get(hold.caster).is_ok()
+    });
+    let mut health: HashMap<_, _> = state
+        .snapshot
+        .entities
+        .iter()
+        .map(|entity| (entity.id, entity.hp_pct.map(|hp| hp == 0)))
+        .collect();
+    // The local player's entity hp_pct can stay stale through a K.O., so its life follows
+    // the published K.O. state that also drives its pose and the K.O. music. Without this a
+    // K.O. with no Defeated action result, such as a GM `!hp 0`, would never start `dead`
+    // and its `vded` death voice.
+    if let Some(self_id) = state.snapshot.self_char_id {
+        health.insert(
+            self_id,
+            Some(kuluu_render_core::snapshot::self_knocked_out(
+                &state.snapshot,
+            )),
+        );
+    }
+    transitions
+        .lives
+        .retain(|entity, _| q_world.get(*entity).is_ok());
+    for (entity, world) in &q_world {
+        let dead = health.get(&world.id).copied().flatten();
+        if dead == Some(true) || defeated.contains(&world.id) {
+            cache.cancel_pending_item_actor(world.id);
+        }
+        if transitions.spell_holds.contains_key(&world.id) {
+            continue;
+        }
+        let life = transitions.lives.entry(entity).or_default();
+        if life.observe(dead, defeated.contains(&world.id)) {
+            if let Ok(mut active) = q_active.get_mut(entity) {
+                active.remove_routine_named(b"dead");
+            }
+        }
+        if !life.pending || actor_render_routines(entity, &q_children, &q_render).is_none() {
+            continue;
+        }
+        // Retain the request while loading; an available model without `dead` uses its existing pose fallback.
+        life.pending = false;
+        if combat_log_enabled() {
+            tracing::debug!(target: "combat", "COMBAT_DEAD target={} snapshot={:?}", world.id, dead);
+        }
+        run_routine_on(
+            entity,
+            b"dead",
+            None,
+            &q_children,
+            &q_render,
+            &mut q_active,
+            &mut transitions.pending_inserts,
+            global.as_deref(),
+            &mut commands,
+        );
+        latch_dead_from_action(Some(entity), &q_children, &q_render, &mut commands);
+    }
+    flush_active_scheduler_inserts(
+        &mut transitions.pending_inserts,
+        &mut q_active,
+        &mut commands,
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{ActionDatCache, CompletionExecutor, PendingActionDispatch};
+    use super::*;
+
+    fn wire_actor(id: u32, hp: u8) -> kuluu_snapshot::Entity {
+        kuluu_snapshot::Entity {
+            id,
+            act_index: id as u16,
+            kind: kuluu_snapshot::EntityKind::Pc,
+            name: None,
+            pos: Default::default(),
+            heading: 0,
+            hp_pct: Some(hp),
+            bt_target_id: 0,
+            name_vis: None,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+        }
+    }
+
+    #[test]
+    fn death_clears_only_the_affected_pending_item_finish() {
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .init_resource::<ActionDatCache>()
+            .init_resource::<Time>()
+            .add_message::<super::super::SchedulerStageEvent>()
+            .add_systems(Update, dispatch_death_transitions);
+        let actors: Vec<_> = (1..=2)
+            .map(|id| {
+                app.world_mut()
+                    .spawn(WorldEntity {
+                        id,
+                        act_index: id as u16,
+                        kind: kuluu_snapshot::EntityKind::Pc,
+                    })
+                    .id()
+            })
+            .collect();
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .entities = vec![wire_actor(1, 0), wire_actor(2, 100)];
+        for (id, actor, executor) in [
+            (1, actors[0], CompletionExecutor::ItemTasks),
+            (2, actors[1], CompletionExecutor::ItemTasks),
+            (1, actors[0], CompletionExecutor::Flatten),
+        ] {
+            app.world_mut()
+                .resource_mut::<ActionDatCache>()
+                .pending
+                .push((
+                    4942,
+                    PendingActionDispatch::Action {
+                        actor_id: id,
+                        actor_entity: actor,
+                        target_id: None,
+                        executor,
+                    },
+                ));
+        }
+        app.update();
+        assert_eq!(app.world().resource::<ActionDatCache>().pending.len(), 2);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .entities[0]
+            .hp_pct = Some(100);
+        app.world_mut()
+            .resource_mut::<ActionDatCache>()
+            .pending
+            .push((
+                4942,
+                PendingActionDispatch::Action {
+                    actor_id: 1,
+                    actor_entity: actors[0],
+                    target_id: None,
+                    executor: CompletionExecutor::ItemTasks,
+                },
+            ));
+        app.update();
+        assert_eq!(app.world().resource::<ActionDatCache>().pending.len(), 3);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::ActionStarted {
+                actor_id: 1,
+                action_id: 0,
+                action_kind: ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+                target_id: Some(2),
+                result: None,
+                animation: None,
+                outcome: Some((ffxi_proto::melee::INFO_DEFEATED, 0, 0)),
+                first_value: None,
+            });
+        app.update();
+        let cache = app.world().resource::<ActionDatCache>();
+        assert_eq!(cache.pending.len(), 2);
+        assert!(!cache.pending.iter().any(|(_, d)| matches!(
+            d,
+            PendingActionDispatch::Action {
+                actor_id: 2,
+                executor: CompletionExecutor::ItemTasks,
+                ..
+            }
+        )));
+    }
+
+    #[test]
+    fn action_and_snapshot_notifications_admit_once_in_either_order() {
+        for action_first in [false, true] {
+            let mut life = Life::default();
+            life.observe(Some(false), false);
+            life.observe(Some(!action_first), action_first);
+            assert!(life.pending);
+            life.pending = false;
+            life.observe(Some(true), !action_first);
+            assert!(!life.pending);
+            life.observe(Some(true), true);
+            assert!(!life.pending);
+        }
+    }
+
+    #[test]
+    fn requests_survive_late_models_but_not_revival() {
+        let mut life = Life::default();
+        life.observe(Some(false), false);
+        life.observe(Some(true), false);
+        for _ in 0..3 {
+            life.observe(Some(true), false);
+            assert!(life.pending);
+        }
+        assert!(life.observe(Some(false), false));
+        assert!(!life.pending);
+        life.observe(Some(true), false);
+        assert!(life.pending);
+    }
+
+    #[test]
+    fn initial_corpses_do_not_replay_death_without_an_explicit_notification() {
+        let mut life = Life::default();
+        life.observe(Some(true), false);
+        assert!(!life.pending);
+        life.observe(Some(true), true);
+        assert!(life.pending);
+        life.pending = false;
+        life.observe(Some(true), true);
+        assert!(!life.pending);
+        let mut notified = Life::default();
+        notified.observe(Some(true), true);
+        assert!(notified.pending);
+    }
+
+    const SELF_ID: u32 = 10;
+    /// The Hume male `vded` voices: ded1, ded2 and ded3 name se501014..se501016.
+    const DEATH_VOICES: [([u8; 4], u32); 3] =
+        [(*b"ded1", 501014), (*b"ded2", 501015), (*b"ded3", 501016)];
+    const VOICE_FRAME: u32 = 1;
+    const STEP_SECS: f32 = 1.0 / 30.0;
+
+    fn stage(
+        frame: u32,
+        kind: ffxi_dat::scheduler::StageKind,
+        raw_type: u8,
+        id: [u8; 4],
+    ) -> ffxi_dat::scheduler::TimedStage {
+        ffxi_dat::scheduler::TimedStage {
+            frame,
+            stage: ffxi_dat::scheduler::SchedulerStage {
+                hand_off_to: None,
+                animation_mode: None,
+                hand: None,
+                stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
+                kind,
+                raw_type,
+                delay_frames: 0,
+                duration_frames: 0,
+                id,
+                max_loops: 0,
+                transition_in: 0,
+                transition_out: 0,
+                random_group: None,
+                local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+                model_transform: None,
+                follow_points: None,
+                screen_color: None,
+                afterimage: None,
+                actor_fade: None,
+                idle_transition_time: None,
+                flinch_duration: None,
+                defend_pose: None,
+                model_visibility: None,
+                look: None,
+                death_motion_file_scope: None,
+                actor_rotation: None,
+                turn_toward_step_degrees: None,
+                spell_effect: None,
+                sound_range: None,
+                control_flow: None,
+                motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                random_gate_bit: None,
+            },
+        }
+    }
+
+    /// The shape of the PC skeleton DAT `dead` routine: it starts the face DAT's `vded` at frame
+    /// 0 beside the collapse, and `vded` picks one voice from a random block on frame 1.
+    fn self_death_routines(
+        voice_frame: u32,
+    ) -> HashMap<ffxi_dat::datid::DatId, ffxi_dat::scheduler::Scheduler> {
+        use ffxi_dat::scheduler::{Scheduler, StageKind};
+        let mut voices: Vec<_> = DEATH_VOICES
+            .iter()
+            .map(|(name, _)| {
+                let mut voice = stage(voice_frame, StageKind::SoundOnCaster, 0x0A, *name);
+                voice.stage.random_group = Some(0);
+                voice
+            })
+            .collect();
+        voices.push(stage(voice_frame, StageKind::Unknown, 0x00, [0; 4]));
+        let dead = Scheduler {
+            name: *b"dead",
+            stages: vec![
+                stage(0, StageKind::SubRoutine, 0x57, *b"vded"),
+                stage(92, StageKind::DisplayDead, 0x78, [0; 4]),
+                stage(118, StageKind::Unknown, 0x00, [0; 4]),
+            ],
+        };
+        let vded = Scheduler {
+            name: *b"vded",
+            stages: voices,
+        };
+        [dead, vded]
+            .into_iter()
+            .map(|s| (ffxi_dat::datid::DatId::from_name(&s.name), s))
+            .collect()
+    }
+
+    #[derive(Resource, Default)]
+    struct Heard(Vec<(f32, u32)>);
+
+    fn hear(
+        time: Res<Time>,
+        mut reader: MessageReader<crate::audio::SfxEvent>,
+        mut heard: ResMut<Heard>,
+    ) {
+        let now = time.elapsed_secs();
+        heard.0.extend(reader.read().map(|ev| (now, ev.se_id)));
+    }
+
+    /// The local player alive, with its render actor carrying the death routines and the face
+    /// SEPs, plus the K.O. music owner beside the death admission.
+    fn self_death_app() -> (App, Entity) {
+        self_death_app_with_voice_at(VOICE_FRAME)
+    }
+
+    fn self_death_app_with_voice_at(voice_frame: u32) -> (App, Entity) {
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .init_resource::<ActionDatCache>()
+            .init_resource::<Time>()
+            .init_resource::<Heard>()
+            .init_resource::<crate::audio::BgmPlaybackState>()
+            .insert_resource(kuluu_render_core::vana_time::VanaClock::anchored_at_hour(
+                12.0,
+            ))
+            .add_message::<super::super::SchedulerStageEvent>()
+            .add_message::<super::super::CutsceneMotionDone>()
+            .add_message::<crate::audio::SfxEvent>()
+            .add_systems(
+                Update,
+                (
+                    dispatch_death_transitions,
+                    super::super::tick_active_schedulers,
+                    super::super::dispatch_sound_stages,
+                    hear,
+                    crate::audio::derive_bgm_playback_state,
+                )
+                    .chain(),
+            );
+        let seps = DEATH_VOICES
+            .iter()
+            .map(|&(name, se_id)| {
+                (
+                    name,
+                    ffxi_dat::sep::Sep {
+                        name,
+                        se_id,
+                        flags: 0,
+                    },
+                )
+            })
+            .collect();
+        let wire = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: SELF_ID,
+                    act_index: SELF_ID as u16,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                },
+                Transform::default(),
+                super::super::ActionAssets {
+                    seps,
+                    ..Default::default()
+                },
+            ))
+            .id();
+        app.world_mut().spawn((
+            ChildOf(wire),
+            kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_routines_for_test(
+                SELF_ID,
+                self_death_routines(voice_frame),
+            ),
+        ));
+        let snapshot = &mut app
+            .world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot;
+        snapshot.self_char_id = Some(SELF_ID);
+        snapshot.entities = vec![wire_actor(SELF_ID, 100)];
+        step(&mut app, 0.0);
+        (app, wire)
+    }
+
+    fn step(app: &mut App, secs: f32) {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(secs));
+        app.update();
+    }
+
+    fn publish_ko(app: &mut App, knocked_out: bool) {
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .death_homepoint_secs = knocked_out.then_some(3599);
+    }
+
+    fn voices_heard(app: &App) -> Vec<(f32, u32)> {
+        app.world()
+            .resource::<Heard>()
+            .0
+            .iter()
+            .copied()
+            .filter(|(_, se_id)| DEATH_VOICES.iter().any(|&(_, voice)| voice == *se_id))
+            .collect()
+    }
+
+    /// A K.O. with no Defeated result (a GM `!hp 0`) leaves the self entity's hp_pct at 100;
+    /// the published K.O. still starts `dead`, so one death voice plays on the next routine
+    /// frame and the K.O. music follows its fixed wait. Each offset is measured from the
+    /// K.O. state independently.
+    #[test]
+    fn a_published_self_ko_plays_one_death_voice_before_the_ko_music() {
+        let (mut app, _) = self_death_app();
+        let ko_at = app.world().resource::<Time>().elapsed_secs();
+        publish_ko(&mut app, true);
+        step(&mut app, 0.0);
+        let mut music_at = None;
+        for _ in 0..90 {
+            step(&mut app, STEP_SECS);
+            if music_at.is_none()
+                && app
+                    .world()
+                    .resource::<crate::audio::BgmPlaybackState>()
+                    .dead
+            {
+                music_at = Some(app.world().resource::<Time>().elapsed_secs());
+            }
+        }
+        let voices = voices_heard(&app);
+        assert_eq!(voices.len(), 1, "one voice for one K.O.: {voices:?}");
+        let voice_offset = voices[0].0 - ko_at;
+        assert!(
+            voice_offset <= VOICE_FRAME as f32 / super::super::ROUTINE_FPS + STEP_SECS,
+            "the voice lands with the K.O. state, not {voice_offset} s later"
+        );
+        let music_offset = music_at.expect("K.O. music") - ko_at;
+        let delay = crate::audio::DEFEAT_MUSIC_DELAY_SECS;
+        assert!(
+            (delay - 1e-3..=delay + STEP_SECS + 1e-3).contains(&music_offset),
+            "the K.O. music waits its own delay: {music_offset} s"
+        );
+    }
+
+    /// A revive or a despawn (zone change, disconnect) that lands before the voice frame stops
+    /// the `dead` routine, so its voice never plays. The authored voice at `vded` frame 1 runs in
+    /// the call frame (CALL_BIRTH_TICKS), so this case authors it later.
+    #[test]
+    fn a_revive_or_despawn_before_the_voice_frame_cancels_the_voice() {
+        for despawn in [false, true] {
+            let (mut app, wire) = self_death_app_with_voice_at(8);
+            publish_ko(&mut app, true);
+            step(&mut app, 0.0);
+            assert!(
+                app.world()
+                    .get::<super::super::ActiveSchedulers>(wire)
+                    .and_then(|s| s.remaining_frames_named(b"dead"))
+                    .is_some(),
+                "the K.O. starts `dead` on the self"
+            );
+            if despawn {
+                app.world_mut().entity_mut(wire).despawn();
+            } else {
+                publish_ko(&mut app, false);
+                step(&mut app, 0.0);
+                assert!(app
+                    .world()
+                    .get::<super::super::ActiveSchedulers>(wire)
+                    .and_then(|s| s.remaining_frames_named(b"dead"))
+                    .is_none());
+            }
+            for _ in 0..30 {
+                step(&mut app, STEP_SECS);
+            }
+            assert!(voices_heard(&app).is_empty(), "despawn={despawn}");
+        }
+    }
+}
