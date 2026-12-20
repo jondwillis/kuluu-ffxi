@@ -663,7 +663,6 @@ mod tests {
 
         const MESH_ID: [u8; 4] = *b"kasa";
         const TEXTURE_NAME: &[u8; 16] = b"moon    kasa    ";
-        const TEXTURE_LOCAL: &str = "kasa";
         const DITHER_LO: u8 = 0x77;
         const DITHER_HI: u8 = 0x88;
         const SIDE: u32 = 8;
@@ -701,14 +700,18 @@ mod tests {
                 ],
             },
         );
-        assets.images_by_name.insert(
-            TEXTURE_LOCAL.to_string(),
-            DecodedTexture {
-                width: SIDE,
-                height: SIDE,
-                format_tag: TexFormat::Dxt3,
-                alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
-                rgba,
+        assets.texture_links.flat.insert(
+            (ffxi_dat::ChunkKind::D3m as u8, MESH_ID),
+            kuluu_render_gfx::action_assets::TextureLink {
+                name: *TEXTURE_NAME,
+                tier1: Some(std::sync::Arc::new(DecodedTexture {
+                    width: SIDE,
+                    height: SIDE,
+                    format_tag: TexFormat::Dxt3,
+                    alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
+                    rgba,
+                })),
+                zone_local_half: None,
             },
         );
 
