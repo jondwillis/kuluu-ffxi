@@ -4,6 +4,26 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family wyve (model 319) (group 129): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same green raptor-like drake with an orange crest in both; at00, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.09 s against 2.03 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Bat (Qufim Island Glow Bat 17293340, model 256): player-hit death pose (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.120",
+   "evidence": "docs/monster-paired-glow-bat-death-implement-08ef-w19-20261219.json | local slot 0 (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu main build, implement-08ef-w19 2026-12-19",
+   "reason_class": null,
+   "reason": "Two kills: both clients drop the flying body to the ground, hold it lying flat and fade it; Kuluu does not return to the hover pose.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family wyve (model 319) (group 129): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",

@@ -8199,13 +8199,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family wind (Graupel Formation model 2814): model, idle and melee (Kamihr Drifts, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-kamihr-drifts-paired-observations-20261206-survey-131d-w201.json; Kuluu-only re-check 2026-12-19 in docs/monster-family-stale-recheck-w32-20261219.json, unpaired",
-   "reason": "Kuluu-only re-check 2026-12-19 drew the crystals (2814) and a large mound (2815), but no reference frame was captured, so the row is not scored. Owner kuluu-next-w7r7.35; paired check pending.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.35"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-kamihr-w20-20261220.md; paired local slot 0, pin 4cb22de1, Kuluu main 57f863614; frames artifacts/implement-e757-w20/",
+   "reason": "Paired 2026-12-20: Kuluu draws the ice crystal cluster (2814) and a large white mound (2815) beside the player as the reference does; no vanish after frame 0.",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -8222,13 +8219,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family snow (Wintry Cave model 2815): model, idle and melee (Kamihr Drifts, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-kamihr-drifts-paired-observations-20261206-survey-131d-w201.json; Kuluu-only re-check 2026-12-19 in docs/monster-family-stale-recheck-w32-20261219.json, unpaired",
-   "reason": "Kuluu-only re-check 2026-12-19 drew the crystals (2814) and a large mound (2815), but no reference frame was captured, so the row is not scored. Owner kuluu-next-w7r7.35; paired check pending.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.35"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-kamihr-w20-20261220.md; paired local slot 0, pin 4cb22de1, Kuluu main 57f863614; frames artifacts/implement-e757-w20/",
+   "reason": "Paired 2026-12-20: Kuluu draws the ice crystal cluster (2814) and a large white mound (2815) beside the player as the reference does; no vanish after frame 0.",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -18242,26 +18236,6 @@
    "needs": [
     "kuluu-next-w7r7.12"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family wyve (model 319) (group 129): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same green raptor-like drake with an orange crest in both; at00, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.09 s against 2.03 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "scenario": "Monster family Bat (Qufim Island Glow Bat 17293340, model 256): player-hit death pose (synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-fk50.120",
-   "evidence": "docs/monster-paired-glow-bat-death-implement-08ef-w19-20261219.json | local slot 0 (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu main build, implement-08ef-w19 2026-12-19",
-   "reason_class": null,
-   "reason": "Two kills: both clients drop the flying body to the ground, hold it lying flat and fade it; Kuluu does not return to the hover pose.",
-   "identity": "november"
   }
  ]
 }
