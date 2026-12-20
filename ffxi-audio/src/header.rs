@@ -32,6 +32,21 @@ pub struct AudioHeader {
     pub sample_rate: f32,
 
     pub is_streaming: bool,
+
+    /// Codec parameters of a format-3 BGW stream; `None` for other formats.
+    pub atrac3: Option<Atrac3Layout>,
+}
+
+/// Codec parameters of an ATRAC3 BGW stream.
+///
+/// For these streams `block_size` is 1024 samples (one frame) and
+/// `loop_start` counts samples, with -1 for no loop.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Atrac3Layout {
+    /// Header byte `0x2F`: 0 and 1 are dual-mono frame sizes, 2 is joint stereo.
+    pub codec_mode: u8,
+    /// Header word `0x24`, the seed of the frame descramble key.
+    pub key_seed: u32,
 }
 
 impl AudioHeader {
@@ -79,6 +94,7 @@ pub fn parse_spw(bytes: &[u8]) -> Result<AudioHeader> {
         loop_start,
         sample_rate: decode_sample_rate(sr_high, sr_low),
         is_streaming: false,
+        atrac3: None,
     })
 }
 
@@ -89,6 +105,27 @@ pub fn parse_bgw(bytes: &[u8]) -> Result<AudioHeader> {
     let sr_high = u32_le(bytes, 0x20);
     let sr_low = u32_le(bytes, 0x24);
     let channels = bytes[0x2E];
+    let sample_rate = decode_sample_rate(sr_high, sr_low);
+    if format == SampleFormat::Atrac3 {
+        // Byte 0x2F is the codec mode here, and 0x18 counts samples rather than blocks.
+        if channels != 2 {
+            return Err(AudioError::InvalidChannels(channels));
+        }
+        let block_size = crate::atrac3::FRAME_LINES as u32;
+        return Ok(AudioHeader {
+            format,
+            channels,
+            block_size,
+            sample_blocks: sample_blocks / block_size,
+            loop_start,
+            sample_rate,
+            is_streaming: true,
+            atrac3: Some(Atrac3Layout {
+                codec_mode: bytes[0x2F],
+                key_seed: sr_low,
+            }),
+        });
+    }
     let block_size = bytes[0x2F] as u32;
     validate(channels, block_size)?;
     Ok(AudioHeader {
@@ -97,8 +134,9 @@ pub fn parse_bgw(bytes: &[u8]) -> Result<AudioHeader> {
         block_size,
         sample_blocks,
         loop_start,
-        sample_rate: decode_sample_rate(sr_high, sr_low),
+        sample_rate,
         is_streaming: true,
+        atrac3: None,
     })
 }
 
@@ -184,5 +222,29 @@ mod tests {
         assert_eq!(h.loop_start, 10);
         assert_eq!(h.sample_rate, 44100.0);
         assert!(h.is_streaming);
+    }
+
+    #[test]
+    fn parses_atrac3_bgw_mode_and_seed() {
+        let mut buf = [0u8; 48];
+        buf[..8].copy_from_slice(b"BGMStrea");
+        buf[0x0C..0x10].copy_from_slice(&3u32.to_le_bytes());
+        buf[0x18..0x1C].copy_from_slice(&(1024u32 * 7).to_le_bytes());
+        buf[0x1C..0x20].copy_from_slice(&(-1i32).to_le_bytes());
+        buf[0x20..0x24].copy_from_slice(&0x8000_0000u32.to_le_bytes());
+        buf[0x24..0x28].copy_from_slice(&(0x8000_0000u32 + 44100).to_le_bytes());
+        buf[0x2E] = 2;
+        let h = parse_bgw(&buf).unwrap();
+        assert_eq!(h.format, SampleFormat::Atrac3);
+        assert_eq!(h.sample_rate, 44100.0);
+        assert_eq!(h.total_samples_per_channel(), 1024 * 7);
+        assert_eq!(h.loop_start, -1);
+        assert_eq!(
+            h.atrac3,
+            Some(Atrac3Layout {
+                codec_mode: 0,
+                key_seed: 0x8000_0000 + 44100,
+            })
+        );
     }
 }
