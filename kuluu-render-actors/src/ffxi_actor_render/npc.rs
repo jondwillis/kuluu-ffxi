@@ -427,6 +427,31 @@ mod tests {
         }
     }
 
+    /// The glass sphere of clea (model 298) is effect-only: the DAT holds no skeletal mesh, and
+    /// its D3m meshes (`tm`, `uh`, `gp`) draw through generators that the routines start. The
+    /// reference ends them with the entity; Kuluu draws no body part for it.
+    #[test]
+    fn installed_clea_298_has_no_body_and_draws_through_generators() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(298)).expect("model 298");
+        assert!(prepare_actor_parts(&loaded, Vec::new(), 0.0, 1.0)
+            .skel_built
+            .is_empty());
+        for name in [*b"tm  ", *b"uh  ", *b"gp  "] {
+            assert!(loaded.action_assets.d3ms.contains_key(&name), "{name:?}");
+            assert!(
+                loaded
+                    .action_assets
+                    .particle_defs
+                    .values()
+                    .any(|def| def.mesh_id == name),
+                "a generator links {name:?}"
+            );
+        }
+    }
+
     /// Crystal Fetter (model 2139) draws its additive `aur1`/`aur2` discs and its sigils from
     /// D3m meshes in the model DAT. The client reads that DAT after the zone load, so the meshes
     /// keep the authored bytes (byte/255) and do not take the doubled zone-load form (byte/128).

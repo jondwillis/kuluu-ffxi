@@ -374,6 +374,17 @@ impl ParticleSimulator {
         self.end_where(|o| o.owner == owner);
     }
 
+    /// Stops every routine generator `owner` started and clears its live elements. Nothing
+    /// of an entity that the server ended is left to draw.
+    pub fn clear_owner_routines(&mut self, owner: Entity) {
+        for g in &mut self.generators {
+            if g.origin_routine.is_some_and(|o| o.owner == owner) {
+                g.stopped = true;
+                g.particles.clear();
+            }
+        }
+    }
+
     /// Ends a cast routine that Kuluu tears down without a DAT stage (cast end or interrupt).
     /// Emission stops and finite elements play out. Elements without a life limit go with
     /// it, as they do at owner despawn, because no later stage of that routine can dampen them.
@@ -3274,6 +3285,26 @@ fn emit_seed(entity: Entity) -> u64 {
 fn next_unit(state: &mut u64) -> f32 {
     *state = crate::scheduler_runtime::lcg_next(*state);
     ((*state >> 40) as f32) / ((1u64 << 24) as f32)
+}
+
+/// Clears the routine effects of a dead mob whose status the server set to `DISAPPEAR`. An
+/// effect-only model, such as the glass sphere of model 298, has no body to hide and no
+/// auto-run state, so its routine generators would draw after the entity ended.
+pub fn clear_routine_effects_of_disappeared_owners(
+    q_sequence: Query<
+        (
+            Entity,
+            &kuluu_render_actors::corpse_fade::ActorDespawnSequence,
+        ),
+        Changed<kuluu_render_actors::corpse_fade::ActorDespawnSequence>,
+    >,
+    mut sim: ResMut<ParticleSimulator>,
+) {
+    for (owner, sequence) in &q_sequence {
+        if sequence.phase == kuluu_render_actors::corpse_fade::DespawnPhase::Disappeared {
+            sim.clear_owner_routines(owner);
+        }
+    }
 }
 
 pub fn stop_generators_for_despawned_owners(
