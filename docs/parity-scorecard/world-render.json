@@ -4590,13 +4590,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family earth_elemental (Batallia Downs Earth_Elemental 17207390): model and idle pose",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.8"
-   ],
-   "evidence": "docs/monster-family-stale-recheck-w32-20261219.json (implement-08ef-w32 2026-12-19, paired local slot 1: build/implement-08ef-w32/p/<name>N_{ref,kuluu}.png, git-ignored)",
-   "reason": "Paired 2026-12-19 (earth2, earth4, earth5): the reference draws about 12 small rock pieces spread around a visible glowing core in every frame; Kuluu draws fewer, larger pieces packed in a clump that hides the core in earth2 and earth4 and spread only in earth5. Same class as the 12-06 survey; the Kuluu-only claim of a match was wrong. Owner kuluu-next-w7r7.8."
+   "status": "matched",
+   "evidence": "implement-e757-w16 2026-12-20 paired local slot 2 (synmob 439, Batallia 105, Kuluu build of main 36c21d089 baseline --timing): artifacts/implement-e757-w16/series_kuluu.png and series_ref.png (12 pairs at about 1.5 s)",
+   "reason": "Both clients draw about 8 to 10 rock pieces orbiting a yellow core and both alternate between a spread ring and a tight clump over the 18 s series; neither stays packed. The earlier w32 reading of a permanent clump was one orbit phase."
   },
   {
    "family": "world-render",
@@ -7427,7 +7423,7 @@
    "scenario": "Monster family moogle (Riko_Kupenreich model 2366): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06",
-   "reason": "Same fall and body removal, but Kuluu keeps the blue swirl at the corpse spot to the end of the capture and keeps the Synmob nameplate. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason": "Same fall and body removal, but Kuluu keeps the blue swirl at the corpse spot to the end of the capture and keeps the Synmob nameplate. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing. | implement-e757-w16 2026-12-20: the corpse-spot purple spark is fixed (routine generators of the actor end when its body is gone); Kuluu frames show no spark after removal (artifacts/implement-e757-w16/sheet_kuluu.png vs sheet_ref.png, post_kuluu.png). Row stays different for the nameplate (kuluu-next-w7r7.18).",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.26",
