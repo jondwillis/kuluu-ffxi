@@ -371,7 +371,7 @@
    "scenario": "Party > Request enters request acceptance mode and /partyrequestcmd add sends a request",
    "status": "matched",
    "evidence": "artifacts/implement-e757-w38 (k_req_line.png, k_menu2, k_acmd2); docs/party-request-packets-20261220.json; paired launch 2026-12-20 implement-e757-w38, reference 4cb22de baseline, Kuluu from commit 04932302b",
-   "reason": "Kuluu Party > Request sends the 0x0DC bit 0x20000000 and the row reads 'Stop Request' with help 'Enter request acceptance mode.'. '/partyrequestcmd add Shadecheck' sends c2s 0x11C (id, index, kind 0); the reference receiver got s2c 0x11D and the line 'You have received a request to join your party from urveynat'. Kuluu prints the sender line 'You have made a request to join hadechecks party.' like the reference (both drop the first letter).",
+   "reason": "Kuluu Party > Request sends the 0x0DC bit 0x20000000 and the row reads 'Stop Request' with help 'Enter request acceptance mode.'. '/partyrequestcmd add Shadecheck' sends c2s 0x11C (id, index, kind 0); the reference receiver got s2c 0x11D and the line 'You have received a request to join your party from Surveynat.' as drawn. Kuluu prints the sender line \"You have made a request to join Shadecheck's party.\" like the reference frame (artifacts/implement-e757-w38/f_sender); the first-letter drop seen in the chat_log readback is a readback artifact.",
    "identity": "november",
    "bead": "kuluu-next-1yjl.12.2"
   },

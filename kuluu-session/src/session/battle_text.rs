@@ -1264,19 +1264,16 @@ pub(super) fn party_invitation_line(data: &[u8], inviter: &str) -> ChatLine {
 }
 
 /// The sender line after a party request, in [`PARTY_INVITATION_LOG_MODE`].
-/// The reference prints it with the leader's first letter missing and no
-/// apostrophe (docs/party-request-packets-20261220.json); the line is local,
-/// since the server sends the sender nothing.
+/// The line is local: the server sends the sender nothing
+/// (docs/party-request-packets-20261220.json).
 pub(super) fn party_request_line(leader: &str) -> ChatLine {
-    let mut chars = leader.chars();
-    chars.next();
     ChatLine {
         spans: Vec::new(),
         channel: ChatChannel::GameMessage {
             log_mode: Some(PARTY_INVITATION_LOG_MODE),
         },
         sender: "<server>".into(),
-        text: format!("You have made a request to join {}s party.", chars.as_str()),
+        text: format!("You have made a request to join {leader}'s party."),
         server_ts: 0,
         relation: None,
         result: None,

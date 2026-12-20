@@ -35,7 +35,7 @@
         "+10 u16": "0; the Link Cancel Request menu sends 1 here with the same id"
       },
       "example": "1c07e900 09000000 00040000",
-      "sender_chat": "mode 135, client-local, no packet: 'You have made a request to join urveyrefs party.' (first letter of the name missing, no apostrophe)",
+      "sender_chat": "mode 135, client-local, no packet: \"You have made a request to join Surveyref's party.\" as drawn in the chat log (frame artifacts/implement-e757-w38/f_sender). The chat_log readback shows 'urveyrefs' because it replaces the first letter with a TAB and drops the apostrophe.",
       "repeat": "a second request is accepted; the receiver gets a second 0x11D",
       "rejection": "mode 123 'You were unable to make a request to join.' printed locally with no packet; seen for every request from the level-0 character A, never from the level-99 character C. Acceptance mode on the target is not required."
     },
@@ -49,7 +49,7 @@
         "+28 u32": "sender character id again"
       },
       "example": "1d11eb00 07000000 01040000 'Shadecheck' 00.. 07000000",
-      "chat": "mode 135: 'You have received a request to join your party from hadecheck' (first letter missing, no final period)"
+      "chat": "mode 135: 'You have received a request to join your party from Shadecheck.' as drawn (frame artifacts/implement-e757-w38/f_receiver); the readback shows 'hadecheck' with no final period"
     }
   },
   "recruitlist": {

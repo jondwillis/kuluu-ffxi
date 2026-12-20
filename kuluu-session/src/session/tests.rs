@@ -8020,11 +8020,11 @@ fn party_invitation_text_follows_the_kind_byte() {
 }
 
 #[test]
-fn party_request_line_drops_the_first_letter_like_the_reference() {
+fn party_request_line_names_the_leader_as_the_reference_draws_it() {
     let line = party_request_line("Surveyref");
     assert_eq!(
         line.text,
-        "You have made a request to join urveyrefs party."
+        "You have made a request to join Surveyref's party."
     );
     assert!(matches!(
         line.channel,
