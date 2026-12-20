@@ -932,11 +932,10 @@
   {
    "family": "chat",
    "scenario": "Chocobo race signup announcements (mode 161) draw in the reference dimmed colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-iaz9",
    "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case alangriche-announce-colour; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/ch1-r; kuluu/ch1-k",
-   "reason_class": "needs-fix",
-   "reason": "Both clients print 'Attention, racers. Signups for the following race are now open:' and the race lines. The reference draws them in a dimmed grey-lilac. Kuluu draws them in the base white. Chat line colour per channel is tracked in iaz9.",
+   "reason": "Re-trial 2026-12-20 (implement-3471-w89, kuluu-next-iaz9), Kuluu debug client on the shared server, Trialmk in zone 70 via !exec player:startEvent(429): the mode 161 standings lines draw dimmed grey-lilac, dominant glyph samples (216,208,216) and (192,184,192), against base white (248,248,248) in the same frame. Source maps mode 161 to (220,214,222) in game_message_color. The Attention line itself was printed here by messageSpecial as mode 142 (white), so only the mode 161 lines are paired; frame build/implement-3471-w89/b_kuluu.png.",
    "identity": "november"
   },
   {
