@@ -24,6 +24,7 @@ import re
 import subprocess
 import sys
 import textwrap
+import time
 import tomllib
 from pathlib import Path
 
@@ -483,7 +484,14 @@ def used_cfg_features(texts):
 
 
 def git(*args, cwd=ROOT):
-    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+    """Run git, and wait out an index lock that another process holds."""
+    for attempt in range(20):
+        done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+        if done.returncode == 0:
+            return done.stdout
+        if "index.lock" not in done.stderr or attempt == 19:
+            raise subprocess.CalledProcessError(done.returncode, done.args, done.stdout, done.stderr)
+        time.sleep(0.5)
 
 
 class Plan:
