@@ -520,3 +520,35 @@ fn a_dead_routine_on_a_living_actor_ends_in_the_held_corpse_pose() {
         "idle does not return"
     );
 }
+
+#[test]
+fn an_actor_built_dead_holds_cor_on_slot_0_with_no_death_collapse() {
+    let own = ["idl0", "btl0", "ded0", "cor0"];
+    let mut actor = baseline_actor(&own, &[]);
+    actor.inputs.dead = true;
+    step(&mut actor, 1);
+    step(&mut actor, 2);
+    assert_eq!(roles_playing(&actor, "cor0"), [0]);
+    assert!(roles_playing(&actor, "ded0").is_empty());
+    assert!(!actor.bodiless_corpse());
+}
+
+#[test]
+fn a_family_without_cor_built_dead_has_no_body() {
+    let own = ["idl0", "btl0", "dd00", "cr00"];
+    let mut actor = baseline_actor(&own, &[]);
+    actor.inputs.dead = true;
+    step(&mut actor, 1);
+    assert!(actor.bodiless_corpse());
+    assert!(roles_playing(&actor, "dd00").is_empty());
+}
+
+#[test]
+fn an_actor_that_dies_after_a_living_frame_keeps_its_body() {
+    let own = ["idl0", "btl0", "dd00", "cr00"];
+    let mut actor = baseline_actor(&own, &[]);
+    step(&mut actor, 1);
+    actor.inputs.dead = true;
+    step(&mut actor, 2);
+    assert!(!actor.bodiless_corpse());
+}

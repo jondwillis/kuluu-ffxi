@@ -139,6 +139,8 @@ fn step_selection_state(
         death_deferred,
         deferred_action_slot,
         dead_motion_by_mode,
+        seen_alive,
+        bodiless_corpse,
         engage,
         action,
         action_clips,
@@ -164,6 +166,26 @@ fn step_selection_state(
                 mode as u8,
             )
     });
+    // An actor built while its status is dead has no alive-to-dead transition. It starts no
+    // `dead` routine and holds only the base `cor?` clip; a family without that clip has no
+    // motion layer and draws no body.
+    if !inputs.dead {
+        *seen_alive = true;
+    }
+    let built_dead = inputs.dead && !*seen_alive && inputs.owner_is_none;
+    if built_dead {
+        inputs.ships_death_routine = true;
+        *corpse_hold = None;
+    }
+    *bodiless_corpse = built_dead && {
+        let corpse = actor_state::corpse_idle(inputs).unwrap_or_default();
+        !corpse.iter().any(|id| {
+            animations
+                .iter()
+                .chain(battle_clips)
+                .any(|clip| clip.id.parameterized_match(id))
+        })
+    };
     if !inputs.ships_death_routine && !inputs.dead && !*routine_corpse {
         *corpse_hold = actor_state::idle_animation_id(inputs).first().copied();
     }

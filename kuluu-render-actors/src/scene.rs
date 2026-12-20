@@ -716,6 +716,9 @@ pub fn apply_invis_flag_system(
     #[cfg(not(target_arch = "wasm32"))] model_roots: Query<
         &crate::ffxi_actor_render::FfxiRenderRoot,
     >,
+    #[cfg(not(target_arch = "wasm32"))] render_actors: Query<
+        &crate::ffxi_actor_render::FfxiRenderActor,
+    >,
     #[cfg(not(target_arch = "wasm32"))] mut other_vis: Query<&mut Visibility, Without<WorldEntity>>,
 ) {
     for (_bevy_entity, ent, orb_mat, sequence, aggroing) in &mut q_roots {
@@ -724,7 +727,15 @@ pub fn apply_invis_flag_system(
         // A dead mob whose body no longer draws also draws no placeholder orb
         // (kuluu-next-w7r7.18: an unresolved model left the orb after the corpse).
         let corpse_gone = sequence.is_some_and(|s| !s.phase.draws_body());
-        let hide = invis || event_hide || corpse_gone;
+        #[cfg(not(target_arch = "wasm32"))]
+        let bodiless = model_roots
+            .get(_bevy_entity)
+            .ok()
+            .and_then(|rr| render_actors.get(rr.0).ok())
+            .is_some_and(crate::ffxi_actor_render::FfxiRenderActor::bodiless_corpse);
+        #[cfg(target_arch = "wasm32")]
+        let bodiless = false;
+        let hide = invis || event_hide || corpse_gone || bodiless;
 
         #[cfg(not(target_arch = "wasm32"))]
         if let Ok(rr) = model_roots.get(_bevy_entity) {

@@ -29,6 +29,9 @@ enum Phase {
 struct Life {
     phase: Option<Phase>,
     pending: bool,
+    /// The render actor that stood when the death was noticed. A different actor at the time
+    /// the routine would start was built while dead, so it has no alive-to-dead transition.
+    actor_at_death: Option<Entity>,
 }
 
 impl Life {
@@ -175,7 +178,21 @@ pub(super) fn dispatch_death_transitions(
                 active.remove_routine_named(b"dead");
             }
         }
+        let render_actor = q_children
+            .get(entity)
+            .ok()
+            .and_then(|children| children.iter().find(|child| q_render.contains(*child)));
+        if !life.pending {
+            life.actor_at_death = None;
+        } else if life.actor_at_death.is_none() {
+            life.actor_at_death = render_actor;
+        }
         if !life.pending || actor_render_routines(entity, &q_children, &q_render).is_none() {
+            continue;
+        }
+        if life.actor_at_death.is_some() && life.actor_at_death != render_actor {
+            life.pending = false;
+            life.actor_at_death = None;
             continue;
         }
         // Retain the request while loading; an available model without `dead` uses its existing pose fallback.
