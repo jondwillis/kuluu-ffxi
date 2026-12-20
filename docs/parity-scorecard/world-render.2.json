@@ -10460,30 +10460,30 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A types 0, 1, 2, 3, 4 and 5, fileNum 1 to 3) on a Tarutaru male NPC caster plays the same clips (synthetic provider)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
-   "reason": "Type 0 mw10-12 then mw20-22, type 1 mi20-22 then mi30-32, type 2 cm00-02, type 4 po00 then po10 (fileNum 3 pop0, pop1, btl0); types 3 and 5 silent. Same order and chain gaps within 0.1 s; repeats 2 to 3 for fileNum 2 and type 2.",
-   "identity": "november"
+   "reason": "Regression from the f6s0.66.9 NPC waist gate: Types 0 and 1 now play mw10/11, mw20/21 and mi20/21, mi30/31 (slots 0 and 1); the reference plays all three slots for this NPC. Kuluu fresh check 2026-12-20 w63: target/debug/kuluu --menu-profile baseline, local server slot 0, zone 238, Zelala 17752335 and Liaison 17752590, motion_trace.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.66.21"
   },
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A types 0, 1) on a Tarutaru female NPC caster plays the same motion layers (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
-   "reason": "Reference plays slots 0 and 1 only (mw10/11, mw20/21; mi20/21, mi30/31); Kuluu also plays slot 2. The Tarutaru male NPC plays all three slots in the reference, so the slot 2 rule depends on the model.",
+   "reason": "Slots 0 and 1 only: mw10/11, mw20/21; mi20/21, mi30/31. Kuluu fresh check 2026-12-20 w63: target/debug/kuluu --menu-profile baseline, local server slot 0, zone 238, Zelala 17752335 and Liaison 17752590, motion_trace.",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.66.9",
-   "reason_class": "needs-fix"
+   "reason_class": null
   },
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 key sswh) on a Tarutaru female NPC plays the same motion layers (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
-   "reason": "Reference plays mw10/11 then mw20/21; Kuluu also plays slot 2 (mw12/mw22). Same cause as the 0x03A rows.",
+   "reason": "mw10/11 then mw20/21; slot 2 stays idl2. Kuluu fresh check 2026-12-20 w63: target/debug/kuluu --menu-profile baseline, local server slot 0, zone 238, Zelala 17752335 and Liaison 17752590, motion_trace.",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.66.9",
-   "reason_class": "needs-fix"
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -10496,20 +10496,21 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 key sswh on a Tarutaru male NPC; keys hits, hitl, main, init, zzzz) plays the same clips (synthetic provider)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
-   "reason": "sswh plays mw10-12 then mw20-22 in both; hits, hitl, main, init and zzzz are silent in both; hits on the female NPC is silent in both.",
-   "identity": "november"
+   "reason": "Regression from the f6s0.66.9 NPC waist gate: sswh now plays mw10/11, mw20/21 (slots 0 and 1); the reference plays mw10-12 then mw20-22. Kuluu fresh check 2026-12-20 w63: target/debug/kuluu --menu-profile baseline, local server slot 0, zone 238, Zelala 17752335 and Liaison 17752590, motion_trace.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.66.21"
   },
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 key dead) on a Tarutaru male NPC ends in the held corpse pose (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
-   "reason": "Reference plays ded0-2 then cor0-2 about 1.3 s later; Kuluu plays ded0-2 and returns to idle. One run; same signature as the PC and Elvaan NPC rows.",
+   "reason": "Ends in held cor0/cor1/cor2 (cor about 1.0 s after ded, reference 1.3 s). Residual: Kuluu omits ded2 for this actor (kuluu-next-f6s0.66.21). Kuluu fresh check 2026-12-20 w63: target/debug/kuluu --menu-profile baseline, local server slot 0, zone 238, Zelala 17752335 and Liaison 17752590, motion_trace.",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.66.10",
-   "reason_class": "needs-fix"
+   "reason_class": null
   },
   {
    "family": "world-render",
