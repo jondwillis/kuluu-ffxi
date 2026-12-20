@@ -29,7 +29,6 @@ use crate::cutscene::{CutsceneMode, CutsceneSet};
 use ffxi_dat::scheduler::{Scheduler, StageKind};
 use ffxi_event::{FourCc, SCHEDULER_FADE_DAT_ID};
 use kuluu_render_core::snapshot::EventLog;
-use kuluu_render_effects::cutscene_camera::CutsceneCameraTasks;
 use kuluu_render_effects::scheduler_runtime::{SchedulerStageEvent, ROUTINE_FPS};
 use kuluu_snapshot::{CutsceneCue, ViewerEvent};
 
@@ -45,8 +44,6 @@ pub struct SceneCameraDissolve {
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq)]
 pub struct ShotDissolve {
     run: Option<DissolveRun>,
-    /// Seconds left in which the pass keeps its held frame instead of copying new ones.
-    freeze_secs: f32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -70,20 +67,7 @@ impl ShotDissolve {
         });
     }
 
-    /// Keeps the held frame as it is for the next `secs` seconds. A camera cut calls it, so
-    /// the frames the new shot draws before its dissolve stage arrives never replace the
-    /// outgoing shot's last frame.
-    pub fn freeze(&mut self, secs: f32) {
-        self.freeze_secs = self.freeze_secs.max(secs);
-    }
-
-    /// Whether the pass keeps its held frame this frame.
-    pub fn is_frozen(&self) -> bool {
-        self.freeze_secs > 0.0
-    }
-
     pub fn tick(&mut self, dt: f32) {
-        self.freeze_secs = (self.freeze_secs - dt).max(0.0);
         let Some(run) = self.run.as_mut() else {
             return;
         };
@@ -95,7 +79,6 @@ impl ShotDissolve {
 
     pub fn clear(&mut self) {
         self.run = None;
-        self.freeze_secs = 0.0;
     }
 
     pub fn is_running(&self) -> bool {
@@ -118,36 +101,13 @@ fn tick_shot_dissolve(
     mut dissolve: ResMut<ShotDissolve>,
 ) {
     if !mode.is_some_and(|mode| mode.active) {
-        if dissolve.is_running() || dissolve.is_frozen() {
+        if dissolve.is_running() {
             dissolve.clear();
         }
         return;
     }
-    if dissolve.is_running() || dissolve.is_frozen() {
+    if dissolve.is_running() {
         dissolve.tick(time.delta_secs());
-    }
-}
-
-/// How long a camera cut holds the outgoing frame while it waits for its dissolve stage. The
-/// stage of a cs 15 cut starts in the cut's own event pass, a few frames at most after the route.
-const CUT_FREEZE_SECS: f32 = 0.5;
-
-/// Freezes the held frame when a camera route starts. The route and the dissolve stage of one
-/// cut start in the same event pass, and the shot they cut to can draw before the stage
-/// arrives. Without the freeze the pass would copy that frame and dissolve from the new shot.
-/// Runs in `Last`, after the cut's camera and cue systems and before the frame is extracted.
-fn freeze_on_camera_cut(
-    mode: Option<Res<CutsceneMode>>,
-    tasks: Option<Res<CutsceneCameraTasks>>,
-    mut seen: Local<u32>,
-    mut dissolve: ResMut<ShotDissolve>,
-) {
-    let Some(tasks) = tasks else {
-        return;
-    };
-    let serial = tasks.route_serial();
-    if std::mem::replace(&mut *seen, serial) != serial && mode.is_some_and(|mode| mode.active) {
-        dissolve.freeze(CUT_FREEZE_SECS);
     }
 }
 
@@ -272,8 +232,7 @@ impl Plugin for ShotDissolvePlugin {
                 )
                     .chain()
                     .in_set(CutsceneSet::Presentation),
-            )
-            .add_systems(Last, freeze_on_camera_cut);
+            );
         #[cfg(not(target_arch = "wasm32"))]
         {
             app.add_systems(
@@ -346,8 +305,6 @@ mod render {
         hold_frames: bool,
         alpha: f32,
         feedback_alpha: f32,
-        /// A camera cut keeps the held frame: no copy of the new shot replaces it.
-        freeze_copy: bool,
     }
 
     fn extract_shot_dissolve(
@@ -362,16 +319,12 @@ mod render {
             data.hold_frames = true;
             data.alpha = scene.alpha;
             data.feedback_alpha = scene.feedback_alpha;
-            data.freeze_copy = false;
             return;
         }
         data.feedback_alpha = 0.0;
         data.operator_cam = operator_cameras.iter().next();
         data.hold_frames = mode.as_ref().is_some_and(|mode| mode.active);
         data.alpha = dissolve.as_ref().map_or(0.0, |dissolve| dissolve.alpha());
-        data.freeze_copy = dissolve
-            .as_ref()
-            .is_some_and(|dissolve| dissolve.is_frozen());
     }
 
     #[derive(Resource)]
@@ -648,7 +601,7 @@ mod render {
                 "title_feedback_copy",
             );
         }
-        if !blending && !data.freeze_copy {
+        if !blending {
             draw(
                 target.main_texture_view(),
                 attachment(held),
@@ -789,46 +742,6 @@ mod tests {
         app.world_mut().resource_mut::<CutsceneMode>().active = false;
         step(&mut app, 0.0);
         assert!(!app.world().resource::<ShotDissolve>().is_running());
-    }
-    fn frozen(app: &App) -> bool {
-        app.world().resource::<ShotDissolve>().is_frozen()
-    }
-
-    /// cs 15 'Goodbye': the camera route of s038 and the dissolve stage of ovl1 start in one
-    /// event pass, and the new shot can draw before the stage arrives. The cut freezes the
-    /// held frame, so the stage that arrives a frame later still dissolves from the old shot.
-    #[test]
-    fn a_camera_cut_freezes_the_held_frame_until_its_dissolve_arrives() {
-        let mut app = app(true);
-        app.init_resource::<CutsceneCameraTasks>();
-        step(&mut app, 0.016);
-        assert!(!frozen(&app));
-
-        app.world_mut()
-            .resource_mut::<CutsceneCameraTasks>()
-            .mark_route_started();
-        step(&mut app, 0.016);
-        assert!(frozen(&app), "the cut's frame never replaces the held one");
-
-        app.world_mut().write_message(dissolve_stage(60));
-        step(&mut app, 0.016);
-        assert!(frozen(&app));
-        assert_eq!(alpha(&app), 1.0);
-        step(&mut app, 0.5);
-        assert!(!frozen(&app), "the freeze ends after the cut window");
-        assert!((alpha(&app) - 0.5).abs() < 0.05);
-    }
-
-    #[test]
-    fn a_camera_cut_outside_an_event_freezes_nothing() {
-        let mut app = app(false);
-        app.init_resource::<CutsceneCameraTasks>();
-        step(&mut app, 0.016);
-        app.world_mut()
-            .resource_mut::<CutsceneCameraTasks>()
-            .mark_route_started();
-        step(&mut app, 0.016);
-        assert!(!frozen(&app));
     }
     fn scheduler_cue(dat_id: u32, tag: FourCc) -> ViewerEvent {
         ViewerEvent::Cutscene {
