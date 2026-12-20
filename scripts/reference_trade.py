@@ -100,7 +100,8 @@ def pick_item(c, grid, slot, qty, list_pos):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--port", type=int, default=int(os.environ.get("XI_CONTROL_PORT", "54300")))
+    ap.add_argument("--port", type=int, default=os.environ.get("XI_CONTROL_PORT"), required=not os.environ.get("XI_CONTROL_PORT"),
+                   help="reference control port [XI_CONTROL_PORT]; there is no default, since run-reference.py may pick another")
     ap.add_argument("--index", type=int, required=True, help="NPC control index (actor id & 0xFFF)")
     ap.add_argument("--slot", action="append", default=[], help="Trade list row, or ROW:QTY (repeatable, up to 8)")
     ap.add_argument("--gil", type=int, default=0, help="gil to offer (opens the gil prompt, then types digits)")
