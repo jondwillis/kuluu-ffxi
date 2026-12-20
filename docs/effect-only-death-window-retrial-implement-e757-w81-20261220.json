@@ -1,0 +1,31 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.94"
+ ],
+ "actor": "implement-e757-w81",
+ "recorded": "2026-12-20",
+ "host": "MacBookPro.lan",
+ "label": "synthetic provider via synmob (local slot 2, zone 270 Cirdas Caverns, not LSB-produced behaviour)",
+ "kuluu": {
+  "binary": ".claude/worktrees/implement-e757-w81/target/release/kuluu",
+  "sha256": "1b9b2047e4455f29435117b1f9236afeaa60acd37cfc54cebffa8243be5621c6",
+  "main": "1ec7afc38",
+  "profile": "baseline menu, saved graphics, --timing (30 fps)",
+  "character": "Surveyfoun"
+ },
+ "method": "Kuluu only. synmob --model M --no-restart, !zone 230 then 270, !synmob, NO_MOVE, player HP mod 30000, setPos(-181,30,-311). setHP 0 sent with a capture at the same moment (k). Captures started at 12, 16, 18, 20, 22, 24, 27 and 40 s; offsets are the client frame t_mid minus the k frame t_mid. Frames in artifacts/implement-e757-w81/m<model>/ (sheet.jpg per model).",
+ "reference_half": "Stored frames artifacts/build-survey-131d-w304/f/toum<M>/death*_ref.png (survey-131d-w304, 2026-12-07). Vana'diel clock in the frames (2.4 s per minute) and file times put setHP between idle4 and death0. m1508: orb and plate drawn at death5 (about 17-19 s after setHP), gone at death6 (about 19-22 s). Same split for 2318, 2342, 2404, 2411, 2412, 2491. w58 flaglog: m1508 entity gone 19.45 s after setHP, m2318 19.33 s.",
+ "rule": "The reference does not end the effect at the death status. Effect-only models keep their effect and plate through the corpse window and lose them with the corpse at the end of the entity (about 17-19.5 s after setHP 0). Kuluu already does this since cce806a61 (w58, routine generators end at ActorDespawnSequence Disappeared) and the corpse fade of w34.",
+ "cause_of_w48_row": "w48 Kuluu frames (2026-12-20 01:01, build 31454bc9) predate cce806a61 (02:03). w48 also compared frame indexes: Kuluu death6 was about 14 s after death0, the reference death6 about 19-22 s after setHP.",
+ "residual": "Kuluu drops the effect with the body fade at about 17 s and the plate at about 19 s; the reference shows the effect to about 18-19 s. The difference is 1-2 s on a 20 s window, inside the capture resolution of the stored reference half (3-4 s per frame).",
+ "rows": {
+  "1508": "orange orb drawn at d16 (16.0 s), gone at d18 (18.1 s); plate dim at d18, gone at d20",
+  "2318": "blue whirl drawn at d16 (16.4 s), gone at d18 (18.2 s); gone at d20 to d40",
+  "2342": "red sigil fading at d16 (16.6 s), gone at d18 (18.3 s); plate at d18, gone at d20",
+  "2404": "sigil and green orb drawn at d16 (15.9 s), gone at d18 (18.0 s); plate at d18, gone at d20",
+  "2411": "campfire, poles and smoke drawn at d16 (16.2 s), gone at d18 (18.1 s); plate at d18, gone at d20",
+  "2412": "torch flame and pole drawn at d16 (15.9 s), gone at d18 (18.0 s); plate at d18, gone at d20; no pole at d40",
+  "2491": "starburst glow drawn at d16 (16.0 s), gone at d18 (18.0 s) to d40 (plate off screen in this framing)",
+  "1525": "spot check (death already matched in w48): purple flame at d16 (16.0 s), gone at d18 (18.0 s) to d40; no regression"
+ }
+}
