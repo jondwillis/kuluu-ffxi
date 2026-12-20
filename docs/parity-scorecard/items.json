@@ -802,12 +802,20 @@
   {
    "family": "items",
    "scenario": "Item burst on a remote player as seen by a reference observer outside the user's party (Surveynat uses Potion or Apple Pie)",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.38.9",
-   "evidence": "artifacts/implement-e757-w10",
+   "evidence": "artifacts/implement-e757-w13",
    "identity": "november",
-   "reason": "Cause found (kuluu-next-f6s0.38.8): the observer's party. Same place (La Theine, 5 yalms), same baseline flags, identical 0x28 start and finish packets. With Surveyref and Surveynat not in a party, the reference draws no burst on Surveynat (runs T7, T8 with target, T10 after breakup). After Surveyref invited Surveynat and Surveynat joined, the same Potion drew the full violet burst and rings (T9). The old remote-potion capture probably had the pair in a party (not recorded). Kuluu draws the burst on any remote player, so it differs for a non-party observer. Not tested: alliance members, and a Config option that gates it. Fix Bead kuluu-next-f6s0.38.9."
+   "reason": "Kuluu as observer, reference user Surveyfour, 5 yalms apart in La Theine, Potion at 300 HP. Fix commit in kuluu-render-effects gates the remote item burst on the observer's party. Solo: the use animation plays and no burst, rings or star is drawn (kuluu-observer-solo-sheet.png), as in the reference. Alliance members and a Config gate were not tested."
+  },
+  {
+   "family": "items",
+   "scenario": "Item burst on a remote player as seen by a Kuluu observer inside the user's party (reference user uses Potion)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.9",
+   "evidence": "artifacts/implement-e757-w13",
+   "identity": "november",
+   "reason": "Same fixture after the reference user invited the Kuluu observer and the observer joined: the full violet burst and rings draw on the remote player (kuluu-observer-party-sheet.png), as the reference observer drew it in party (implement-e757-w10, T9). After breakup the observer showed Solo. Not tested: alliance members, Config gate."
   }
  ]
 }
