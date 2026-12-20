@@ -1,0 +1,27 @@
+{
+ "survey": "implement-3471-w54",
+ "date": "2026-12-20",
+ "bead": "kuluu-next-dwfc.4.13",
+ "identities": {
+  "kuluu": "target/debug/kuluu built from main e160b6f21 (includes 015239e6c weapon-slot consumer), run-client.py baseline minimal-ui, --timing, 30 FPS setting; key-drive capture_burst at requested 30 fps, achieved 25.0 fps for Light Shot (max gap 103 ms) and 12-22 fps for the song bursts",
+  "server": "xi-trial shared, jwnat1102 / Shadenative (charid 8), La Theine Plateau 102, zone:102 leased, Mad Sheep 17195274 pinned (NO_MOVE, unkillable) 9 yalms west",
+  "reference_halves": "docs/combat-weapon-hide-paired-observations-20261203.json case_B_engaged; docs/hotshot-hand-weapon-restore-reference-w41-20261219.json; docs/solo-field-render-paired-observations-20261202.json case E_weapon_part_hide_0x75. No new reference capture."
+ },
+ "light_shot_engaged": {
+  "setup": "COR 99 / NIN 49, Onion Sword main (a second Onion Sword in the bag, sub slot not equipped by the helper), Troll Gun range, Bronze Bullet ammo; /attack on the sheep, then job_ability 131 through the agent socket 5 s later; back view of the character.",
+  "kuluu": "Drawn sword visible until burst time 1.77 s, gone at 1.81 s (card raise starts). Gun appears about 2.1 s, flash from 2.2 s, shot at 3.4 s. Gun gone by 4.27 s (frame 105 still shows it low, frame 106 at 4.30 s gone). Sword back in hand at 4.98 s (frame 124, first frame of the idle restart). Hide to return: 3.17 s. Gun hidden about 0.7 s before the sword returns.",
+  "reference": "Hide to return 3.54 s (stored, 22 fps, +/-0.2 s). Return after the shot and recoil finish.",
+  "verdict": "matched within the 0.9 tolerance for hide-and-return: 3.17 s against 3.54 s (about 10 percent, near the 0.2 s capture error of the stored half). Open: the Hot Shot reference (w41) hides the gun at the same frame the swords return; Kuluu shows a 0.7 s window with neither, and Light Shot has no stored reference frame for the gun hide.",
+  "frames": "build/implement-3471-w54/ls1 (not tracked)"
+ },
+ "bard_instrument": {
+  "setup": "BRD 99 / NIN 49, Cornette 17344 in the range slot (read back from char_equip), Onion Sword main, sheathed; /ma \"Valor Minuet\" <me>; front and back camera (chase yaw set through the key-drive camera request).",
+  "kuluu": "Song animation plays (arms raised, notes) for about 4 s, but no Cornette is drawn in either hand or at the mouth. Same as the scorecard difference.",
+  "reference": "Cornette raised to the mouth during the song (stored).",
+  "verdict": "different, needs-fix. The weapon-slot consumer from 015239e6c does not draw the range-slot instrument, so the cause is unproven: either no part is drawn for a range-slot instrument or the 0x75 slot 2 show does not reach it (checked sheathed only). Not fixed in this dispatch.",
+  "frames": "build/implement-3471-w54/br3, br4 (not tracked)"
+ },
+ "fixture": {
+  "restore": "Before-dump of the 32 charid tables in build/implement-3471-w54/before.sql; restored by UPDATE of chars from a staging table and DELETE plus INSERT of the 12 changed char_* tables in one transaction. A fresh dump matches before.sql row for row. GM edits: container size 50, COR 99 then BRD 99, NIN 49, capallskills, items 16534 x2, 21272, 17343 x99, 2182 x12, 17344, spell 394, zone 102 position."
+ }
+}
