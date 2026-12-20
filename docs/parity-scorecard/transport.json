@@ -93,6 +93,9 @@
    "scenario": "Ferry arrival cutscene at Selbina",
    "status": "different",
    "bead": "kuluu-next-yxn4.11",
+   "needs": [
+    "kuluu-next-yxn4.11.1"
+   ],
    "evidence": "Kuluu check 2026-12-20 implement-e757-w44 (build 9032d6143, local --why transport slot, natural clock, baseline menu, --timing, Lobbykone conscious, KI 101, Mhaura mod-0 departure then arrival at Selbina; capture_keydrive 2 fps; artifacts/implement-e757-w44/dep_sheet.png, arr_sheet.png, foam.png, foam2.png) vs stored reference artifacts/build-implement-6da8-w20/dep_ref.png, arr_ref.png and docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json; reference not launched. artifacts/parity-survey-61fc/w6/pairs/ar-ref4.png; pairs/ar-nat3.png; pairs/ar2-ref4.png; pairs/ar2-nat3.png",
    "identity": "november",
    "reason_class": "needs-fix",
