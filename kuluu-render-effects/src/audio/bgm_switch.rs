@@ -67,31 +67,59 @@ pub const BATTLE_ON_LAG_SECS: f32 = 0.6;
 /// 0.25 s of frame and decode time make up the rest.
 pub const BATTLE_OFF_LAG_SECS: f32 = 0.4;
 
+/// What raised the battle signal; it sets how long the reference selector waits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BattleCause {
+    /// The player engaged.
+    SelfEngage,
+    /// A mob already party-claimed came inside the 45 yd radius (kuluu-next-ch1f).
+    PartyCrossing,
+    /// Another party member engaged a mob inside the radius.
+    PartyEngage,
+}
+
+/// Seconds Kuluu holds a battle start for one cause.
+fn on_lag(cause: BattleCause) -> f32 {
+    match cause {
+        BattleCause::SelfEngage | BattleCause::PartyCrossing => BATTLE_ON_LAG_SECS,
+        BattleCause::PartyEngage => PARTY_ENGAGE_LAG_SECS,
+    }
+}
+
+/// Seconds Kuluu holds a battle start when another party member engages. The reference opens
+/// the party battle track about 4.7 s after that member's engage (kuluu-next-f6s0.19.20); the
+/// fade-out, gap and about 0.15 s of frame and decode time make up the rest.
+pub const PARTY_ENGAGE_LAG_SECS: f32 = 3.35;
+
 /// Delays the battle flag behind the raw engage signals, one timer per direction.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct BattleSettle {
-    shown: bool,
-    changed_at: Option<f32>,
+    shown: Option<BattleCause>,
+    pending: Option<(f32, BattleCause)>,
 }
 
 impl BattleSettle {
-    /// The battle flag the music selector sees at `now` for the raw state `raw`.
-    pub fn step(&mut self, raw: bool, now: f32) -> bool {
-        if raw == self.shown {
-            self.changed_at = None;
-            return self.shown;
+    /// The battle flag the music selector sees at `now` for the raw cause `raw`.
+    pub fn step(&mut self, raw: Option<BattleCause>, now: f32) -> bool {
+        if raw.is_some() == self.shown.is_some() {
+            self.pending = None;
+            return self.shown.is_some();
         }
-        let since = *self.changed_at.get_or_insert(now);
-        let lag = if raw {
-            BATTLE_ON_LAG_SECS
-        } else {
-            BATTLE_OFF_LAG_SECS
+        let (since, cause) = *self
+            .pending
+            .get_or_insert((now, raw.unwrap_or(BattleCause::SelfEngage)));
+        let lag = match raw {
+            Some(_) => on_lag(cause),
+            // A party mate's battle ends without the engage-state wait; the player's own
+            // battle end waits the defeat ack hold.
+            None if self.shown == Some(BattleCause::SelfEngage) => BATTLE_OFF_LAG_SECS,
+            None => 0.0,
         };
         if now - since >= lag {
             self.shown = raw;
-            self.changed_at = None;
+            self.pending = None;
         }
-        self.shown
+        self.shown.is_some()
     }
 
     /// Drops the pending change; a zone change or logout starts from the raw state.
@@ -104,45 +132,70 @@ impl BattleSettle {
 mod tests {
     use super::*;
 
+    const SELF: Option<BattleCause> = Some(BattleCause::SelfEngage);
+
     #[test]
     fn solo_engage_settles_behind_the_engage_ack() {
         let mut s = BattleSettle::default();
-        assert!(!s.step(false, 0.0));
-        assert!(!s.step(true, 1.0), "engage ack starts the wait");
-        assert!(!s.step(true, 1.0 + BATTLE_ON_LAG_SECS - 0.05));
-        assert!(s.step(true, 1.0 + BATTLE_ON_LAG_SECS));
+        assert!(!s.step(None, 0.0));
+        assert!(!s.step(SELF, 1.0), "engage ack starts the wait");
+        assert!(!s.step(SELF, 1.0 + BATTLE_ON_LAG_SECS - 0.05));
+        assert!(s.step(SELF, 1.0 + BATTLE_ON_LAG_SECS));
     }
 
     #[test]
     fn defeat_and_disengage_settle_behind_the_battle_end() {
         let mut s = BattleSettle::default();
-        s.step(true, 0.0);
-        assert!(s.step(true, BATTLE_ON_LAG_SECS));
-        assert!(s.step(false, 5.0), "defeat ack starts the wait");
-        assert!(s.step(false, 5.0 + BATTLE_OFF_LAG_SECS - 0.05));
-        assert!(!s.step(false, 5.0 + BATTLE_OFF_LAG_SECS));
+        s.step(SELF, 0.0);
+        assert!(s.step(SELF, BATTLE_ON_LAG_SECS));
+        assert!(s.step(None, 5.0), "defeat ack starts the wait");
+        assert!(s.step(None, 5.0 + BATTLE_OFF_LAG_SECS - 0.05));
+        assert!(!s.step(None, 5.0 + BATTLE_OFF_LAG_SECS));
     }
 
     #[test]
     fn a_party_claim_crossing_that_reverts_cancels_the_wait() {
         let mut s = BattleSettle::default();
-        assert!(!s.step(true, 0.0));
+        assert!(!s.step(SELF, 0.0));
         assert!(
-            !s.step(false, 0.4),
+            !s.step(None, 0.4),
             "leaving the radius drops the pending change"
         );
-        assert!(!s.step(true, 0.5));
-        assert!(!s.step(true, 0.5 + BATTLE_ON_LAG_SECS - 0.05));
-        assert!(s.step(true, 0.5 + BATTLE_ON_LAG_SECS));
+        assert!(!s.step(SELF, 0.5));
+        assert!(!s.step(SELF, 0.5 + BATTLE_ON_LAG_SECS - 0.05));
+        assert!(s.step(SELF, 0.5 + BATTLE_ON_LAG_SECS));
+    }
+
+    #[test]
+    fn a_party_mates_engage_waits_longer_and_ends_at_once() {
+        let mut s = BattleSettle::default();
+        let mate = Some(BattleCause::PartyEngage);
+        assert!(!s.step(mate, 0.0));
+        assert!(!s.step(mate, PARTY_ENGAGE_LAG_SECS - 0.05));
+        assert!(s.step(mate, PARTY_ENGAGE_LAG_SECS));
+        assert!(
+            !s.step(None, 10.0),
+            "the mate's defeat returns the zone track now"
+        );
+        let open = PARTY_ENGAGE_LAG_SECS + BGM_SWITCH_FADE_OUT_SECS + BGM_SWITCH_GAP_SECS;
+        assert!((open - 4.7).abs() < 0.3, "{open}");
+    }
+
+    #[test]
+    fn a_party_claim_crossing_uses_the_short_hold() {
+        let mut s = BattleSettle::default();
+        let c = Some(BattleCause::PartyCrossing);
+        assert!(!s.step(c, 0.0));
+        assert!(s.step(c, BATTLE_ON_LAG_SECS));
     }
 
     #[test]
     fn a_zone_change_reset_starts_from_the_raw_state() {
         let mut s = BattleSettle::default();
-        s.step(true, 0.0);
-        assert!(s.step(true, 1.0));
+        s.step(SELF, 0.0);
+        assert!(s.step(SELF, 1.0));
         s.reset();
-        assert!(!s.step(false, 1.1));
+        assert!(!s.step(None, 1.1));
     }
 
     #[test]

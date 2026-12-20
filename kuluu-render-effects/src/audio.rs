@@ -341,27 +341,42 @@ fn is_night_music_hour(vana_hour: u64) -> bool {
 /// any monster whose plate draws in the party-claim colour and that sits inside
 /// [`PARTY_CLAIM_MUSIC_RADIUS_YALMS`] of the player.
 /// research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp ActorTelemetry::NameColorSet.
+#[cfg(test)]
 fn party_claim_in_music_range(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
+    !party_claims(snap).1.is_empty()
+}
+
+/// The ids of every party-claimed mob, and the ones inside the music radius.
+fn party_claims(snap: &kuluu_snapshot::SceneSnapshot) -> (Vec<u32>, Vec<u32>) {
     let Some(self_pos) = snap
         .self_char_id
         .and_then(|id| snap.entities.iter().find(|e| e.id == id))
         .map(|e| e.pos)
     else {
-        return false;
+        return (Vec::new(), Vec::new());
     };
     let ctx = kuluu_render_core::name_claim::SelfContext {
         self_id: snap.self_char_id,
         party: &snap.party,
     };
-    snap.entities.iter().any(|e| {
-        let (dx, dy, dz) = (
-            e.pos.x - self_pos.x,
-            e.pos.y - self_pos.y,
-            e.pos.z - self_pos.z,
-        );
-        (dx * dx + dy * dy + dz * dz).sqrt() < PARTY_CLAIM_MUSIC_RADIUS_YALMS
-            && kuluu_render_core::name_claim::is_party_claimed(e, ctx)
-    })
+    let claimed: Vec<_> = snap
+        .entities
+        .iter()
+        .filter(|e| kuluu_render_core::name_claim::is_party_claimed(e, ctx))
+        .collect();
+    let near = claimed
+        .iter()
+        .filter(|e| {
+            let (dx, dy, dz) = (
+                e.pos.x - self_pos.x,
+                e.pos.y - self_pos.y,
+                e.pos.z - self_pos.z,
+            );
+            (dx * dx + dy * dy + dz * dz).sqrt() < PARTY_CLAIM_MUSIC_RADIUS_YALMS
+        })
+        .map(|e| e.id)
+        .collect();
+    (claimed.iter().map(|e| e.id).collect(), near)
 }
 
 const EFFECT_FISHING_IMAGERY: u16 = 235;
@@ -387,6 +402,7 @@ pub fn derive_bgm_playback_state(
     mut dead_since: Local<Option<f32>>,
     mut settle: Local<BattleSettle>,
     mut last_zone: Local<u64>,
+    mut prev_claimed: Local<Vec<u32>>,
     mut state: ResMut<BgmPlaybackState>,
     mut last_engage_log: Local<Option<(bool, u32, u8, bool, bool, bool)>>,
 ) {
@@ -400,12 +416,26 @@ pub fn derive_bgm_playback_state(
         Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
     );
     let engaged = self_engaged(snap);
-    let party_claim_near = party_claim_in_music_range(snap);
+    let (claimed, claimed_near) = party_claims(snap);
+    let party_claim_near = !claimed_near.is_empty();
+    let party_cause = if claimed_near.iter().any(|id| !prev_claimed.contains(id)) {
+        BattleCause::PartyEngage
+    } else {
+        BattleCause::PartyCrossing
+    };
+    *prev_claimed = claimed;
     if *last_zone != snap.zone_generation {
         *last_zone = snap.zone_generation;
         settle.reset();
     }
-    let battle = settle.step(engaged || party_claim_near, time.elapsed_secs());
+    let raw_cause = if engaged {
+        Some(BattleCause::SelfEngage)
+    } else if party_claim_near {
+        Some(party_cause)
+    } else {
+        None
+    };
+    let battle = settle.step(raw_cause, time.elapsed_secs());
     let in_party = snap.party.len() > 1;
 
     // snapshot.myroom is atomic with the MH 0x00A zone-in; the party-attr
@@ -1832,7 +1862,7 @@ mod tests {
         );
         app.world_mut()
             .resource_mut::<Time>()
-            .advance_by(std::time::Duration::from_secs_f32(BATTLE_ON_LAG_SECS));
+            .advance_by(std::time::Duration::from_secs_f32(PARTY_ENGAGE_LAG_SECS));
         app.update();
 
         let state = *app.world().resource::<BgmPlaybackState>();
