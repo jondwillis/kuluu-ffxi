@@ -23,6 +23,9 @@ Line counts come from `python3 scripts/render_layers.py` and change with each co
 They meet through contracts in `core` and system ordering in `kuluu-render`.
 This keeps a HUD edit from rebuilding the world, and a world edit from rebuilding the HUD.
 
+`forbidden_closure` in `scripts/render-layers.json` also bars `ffxi-event` from the normal dependency closure of `kuluu-render-windows`.
+`render_layers.py` fails on it. Share such a type through `ffxi-vocab`, as `CastingTimeReadout` is. Add later pairs to that list.
+
 ## Fix a wrong-way reference
 
 `python3 scripts/render_layers.py --zero` exits 1 when a module uses a module in a layer that its own layer may not use.
@@ -77,3 +80,13 @@ Dated research notes keep their old paths. Read them with this map.
 - Run `python3 scripts/cargo.py check -p kuluu-render-<layer>` while you edit.
 - `python3 scripts/changed_crates.py` names the changed layer crates, the layers that use them, and `kuluu-render`.
 - `python3 scripts/ci_gate.py --stage render-layers` runs the layer check that CI runs.
+
+## Measuring cascades
+
+`python3 scripts/build_cascades.py` reports which lowest workspace crate starts each compile cascade.
+It reads the compiler-cache event log and groups compiles (`miss` and `passthrough`) by cache session.
+The lowest crate of a session is the compiled crate whose workspace dependents hold the most compile hours, not the crate of least depth.
+It prints, per lowest crate: sessions, multi-root sessions, workspace compile hours, other hours, and the hours in `kuluu` and `kuluu-render-windows`.
+A multi-root session is a cold build or separate edits, not one cascade. Other hours are compiles outside the lowest crate's dependents.
+Options: `--since`, `--until` (default the last 24 hours), `--json`, and `--worktrees-only`.
+One session can span several Cargo runs, so treat the attribution as an upper bound.

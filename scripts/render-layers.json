@@ -2,6 +2,9 @@
  "version": 1,
  "source": "kuluu-render/src",
  "sources": ["kuluu-render/src", "kuluu-render-core/src", "kuluu-render-gfx/src", "kuluu-render-ui/src", "kuluu-render-actors/src", "kuluu-render-effects/src", "kuluu-render-world/src", "kuluu-render-windows/src"],
+ "forbidden_closure": [
+  {"package": "kuluu-render-windows", "forbids": ["ffxi-event"], "reason": "an ffxi-event edit would rebuild the windows crate; share types through ffxi-vocab"}
+ ],
  "layers": {
   "core": {"package": "kuluu-render-core", "may_use": []},
   "gfx": {"package": "kuluu-render-gfx", "may_use": ["core"]},

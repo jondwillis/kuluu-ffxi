@@ -77,8 +77,13 @@ def main(argv=None):
         return 2
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    subprocess.run([sys.executable, str(ROOT / "scripts/capture_windows.py"), "--out", str(out), "--fps", str(a.fps),
-                    "--seconds", str(a.seconds), f"ref=pid:{a.ref_pid}", f"kuluu=pid:{a.kuluu_pid}"], check=True)
+    cap = subprocess.run([sys.executable, str(ROOT / "scripts/capture_windows.py"), "--out", str(out), "--fps", str(a.fps),
+                          "--seconds", str(a.seconds), f"ref=pid:{a.ref_pid}", f"kuluu=pid:{a.kuluu_pid}"])
+    if cap.returncode == 4:
+        print("capture_windows.py exited 4: blank, off-screen or missing frames (see its WARNING lines); "
+              "no title_idle.json written", file=sys.stderr)
+        return 4
+    cap.check_returncode()
     after = (reference_state(a.ref_port), kuluu_state(a.kuluu_port))
     meta = {"reference_before": ref, "reference_after": after[0], "kuluu_before": kuluu, "kuluu_after": after[1],
             "reference_mask_hex": hex(ref["mask"]), "kuluu_note": a.kuluu_note, "seconds": a.seconds, "fps": a.fps,

@@ -17,6 +17,7 @@ After the split, `sources` lists the source directory of kuluu-render and of eac
 layer crate, and a `kuluu_render_<layer>::<module>` path counts like `crate::<module>`.
 
 It also checks each layer crate's Cargo.toml: a dependency on another layer crate must be in that layer's `may_use`.
+`forbidden_closure` in the map names packages whose normal dependency closure must not contain a listed package.
 
 `forbidden` must reach 0 before the crate can split. scripts/check-source-shape.py
 ratchets it, so it can only fall. The other two are estimates from names. They
@@ -210,7 +211,7 @@ class Layers:
         out += [f"module {m} names unknown layer {layer}" for m, layer in sorted(self.modules.items()) if layer not in self.may_use and layer != TOP]
         for layer, uses in sorted(self.may_use.items()):
             out += [f"layer {layer} may use unknown layer {u}" for u in sorted(uses - set(self.may_use))]
-        return out + self.manifest_problems()
+        return out + self.manifest_problems() + self.closure_problems()
 
     def manifest_problems(self):
         """Return Cargo.toml edges between layer crates that the may_use table forbids.
@@ -230,6 +231,42 @@ class Layers:
                     target = owner.get(package)
                     if target and target != layer and target not in self.may_use[layer]:
                         out.append(f"{entry['package']}/Cargo.toml [{table}] depends on {package}; layer {layer} may not use layer {target}")
+        return out
+
+    def normal_closure(self, package):
+        """Return the package names reachable from `package` through normal dependencies.
+
+        Reads `[dependencies]` and `[target.*.dependencies]` of each workspace manifest, and follows
+        path dependencies. An optional dependency counts, because a feature can turn it on.
+        A package with no manifest under the root is a leaf.
+        """
+        seen, todo = set(), [package]
+        while todo:
+            name = todo.pop()
+            manifest = self.root / name / "Cargo.toml"
+            if name in seen or not manifest.is_file():
+                seen.add(name)
+                continue
+            seen.add(name)
+            data = tomllib.loads(manifest.read_text())
+            tables = [data.get("dependencies", {})]
+            tables += [t.get("dependencies", {}) for t in data.get("target", {}).values()]
+            for table in tables:
+                for dep, spec in table.items():
+                    path = spec.get("path") if isinstance(spec, dict) else None
+                    todo.append(Path(path).name if path else spec.get("package", dep) if isinstance(spec, dict) else dep)
+        return seen - {package}
+
+    def closure_problems(self):
+        """Return forbidden packages found in a package's normal dependency closure.
+
+        `forbidden_closure` in the map lists `{"package", "forbids", "reason"}` entries.
+        A change to a forbidden package rebuilds the dependent crate when the closure holds it.
+        """
+        out = []
+        for entry in self.config.get("forbidden_closure", []):
+            for hit in sorted(self.normal_closure(entry["package"]) & set(entry["forbids"])):
+                out.append(f"{entry['package']} normal dependency closure contains {hit}: {entry.get('reason', 'forbidden')}")
         return out
 
     def sites(self):

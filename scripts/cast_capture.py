@@ -213,6 +213,13 @@ def stop(proc, timeout=30):
             proc.kill()
 
 
+def check_capture_exit(proc):
+    """Exit with the cause when capture_windows.py ended with exit 4 (blank, off-screen or missing frames)."""
+    if proc.returncode == 4:
+        sys.exit("capture_windows.py exited 4: blank, off-screen or missing reference frames (see its WARNING lines); "
+                 "the capture is not evidence. Show the window or use capture_keydrive.py, then rerun.")
+
+
 def tap_lua(port, code):
     """Run one tap Lua chunk on a connection that closes after the reply.
 
@@ -319,6 +326,7 @@ def run(a):
                 tap_lua(a.ref_port, reference_packet_tap.REMOVE.replace("@TAP@", reference_packet_tap.TAP))
             except (OSError, RuntimeError):
                 print("warning: reference packet tap not removed; run reference_packet_tap.py remove", file=sys.stderr)
+    check_capture_exit(sck)
     report.update(sends=sends, burst_request_mono=burst_req, mono_minus_wall_s=offset, chat_watch=chat)
     return report, burst, tap
 

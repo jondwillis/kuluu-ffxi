@@ -1,4 +1,4 @@
-//! The Casting Time readout that [`OP_WINDOW`](crate::vm) case 9 reads.
+//! The Casting Time readout that the event VM's window opcode case 9 reads.
 //!
 //! The reference keeps one Casting Time pane for the whole client. Case 9
 //! writes its remaining game-clock units (60 per second, truncated) for any

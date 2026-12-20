@@ -30,6 +30,18 @@ KEYDRIVE = os.path.join(HERE, "capture_keydrive.py")
 KEYDRIVE_LABEL = "keydrive"
 
 
+def check_capture_exit(proc):
+    """Exit with the cause when capture_windows.py ended with exit 4 (blank, off-screen or missing frames)."""
+    if proc.returncode == 4:
+        sys.exit("capture_windows.py exited 4: blank, off-screen or missing frames (see its WARNING lines); "
+                 "the burst is not evidence. Show the windows or use capture_keydrive.py, then rerun.")
+
+
+def capture_blank_flags(kul_label, keydrive_port):
+    """capture_windows.py flags: a blank Kuluu window only warns when the key-drive leg also records Kuluu."""
+    return ["--allow-blank-for", kul_label] if kul_label and keydrive_port else []
+
+
 def first_frame_ready(out, labels):
     """True when every label directory already holds a frame image."""
     for label in labels:
@@ -129,7 +141,7 @@ def run(args):
     if len(labels) != len(targets):
         sys.exit("name each target label=spec, for example ref=pid:123")
     cmd = [sys.executable, CAPTURE, "--out", args.out, "--fps", str(args.fps), "--seconds", str(args.seconds),
-           "--scale", str(args.scale), *targets]
+           "--scale", str(args.scale), *capture_blank_flags(kul_label, args.kuluu_keydrive), *targets]
     os.makedirs(args.out, exist_ok=True)
     proc = subprocess.Popen(cmd)
     kd = None
@@ -169,6 +181,7 @@ def run(args):
                 proc.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 proc.kill()
+    check_capture_exit(proc)
     labels = {"ref": ref_label, "kuluu": kul_label}
     if args.kuluu_keydrive:
         labels["keydrive"] = KEYDRIVE_LABEL
