@@ -1313,6 +1313,18 @@ struct Particle {
     uv: Vec2,
     // The drawn sub-particles of a batched sheet element (`is_batched_sheet`); empty otherwise.
     cloud: Vec<SubParticle>,
+    // The generator frame this element captured at emission (`ParticleGeneratorDef::birth_frame`).
+    birth: Option<BirthFrame>,
+}
+
+// The generator frame an element keeps for its whole life: world = rotation * (local * fit) +
+// origin, with the size fit scaling its quad.
+#[derive(Clone, Copy)]
+struct BirthFrame {
+    origin: Vec3,
+    rotation: Quat,
+    position_fit: Vec3,
+    model_fit: Vec3,
 }
 
 // The per-element oscillation slot that the sec3 0x29/0x2A/0x2B appliers read
@@ -4848,6 +4860,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         pending_child_factories,
         cloud,
         uv: Vec2::ZERO,
+        birth: g.def.birth_frame.then(|| BirthFrame::of(g)),
     });
 }
 
@@ -5333,7 +5346,8 @@ fn expected_factor_alpha(raw: f32) -> f32 {
 }
 
 fn track_position(g: &LiveGenerator, p: &Particle, progress: f32) -> Vec3 {
-    particle_origin(g, p) + g.frame_rot * (track_local(g, p, progress) * g.position_fit)
+    let frame = particle_frame(g, p);
+    particle_origin(g, p) + frame.rotation * (track_local(g, p, progress) * frame.position_fit)
 }
 
 /// The particle's position in its generator frame, before the attach frame places it.
@@ -5384,8 +5398,26 @@ fn frame_local(g: &LiveGenerator, world: Vec3) -> Vec3 {
     )
 }
 
+impl BirthFrame {
+    fn of(g: &LiveGenerator) -> Self {
+        BirthFrame {
+            origin: g.origin,
+            rotation: g.frame_rot,
+            position_fit: g.position_fit,
+            model_fit: g.model_fit,
+        }
+    }
+}
+
+// The frame that places a particle: its captured birth frame, else the generator's live one.
+fn particle_frame(g: &LiveGenerator, p: &Particle) -> BirthFrame {
+    p.birth.unwrap_or_else(|| BirthFrame::of(g))
+}
+
 fn particle_origin(g: &LiveGenerator, p: &Particle) -> Vec3 {
-    if g.def.camera_attached_base {
+    if let Some(birth) = &p.birth {
+        birth.origin
+    } else if g.def.camera_attached_base {
         p.spawn_origin
     } else {
         g.origin
@@ -5701,7 +5733,7 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
         } else if g.orientation.is_some() {
             particle_rotation(p, g.def.moon_phase_sprite)
         } else if movement_bb {
-            let mut velocity = g.frame_rot * p.vel;
+            let mut velocity = particle_frame(g, p).rotation * p.vel;
             if g.def.point_list_updater && g.tracks.point_path.is_some() {
                 let previous = ((p.age_frames - 1.0) / p.life_frames).max(0.0);
                 velocity += draw.world - track_position(g, p, previous);
@@ -5739,6 +5771,7 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
         let screen_basis = g.orientation.is_none() && !axial && !movement_bb && !g.actor_local;
         let xz_rot =
             xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p, g.def.moon_phase_sprite)));
+        let frame = particle_frame(g, p);
         let orient = |v: Vec3| {
             if let Some(m) = xz_rot {
                 return m * v;
@@ -5747,7 +5780,7 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
             let v = rot * v;
             let v = if world_basis { v * g.vel_basis } else { v };
             if turned_by_frame {
-                g.frame_rot * v
+                frame.rotation * v
             } else {
                 v
             }
@@ -5776,8 +5809,8 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                     }
                     None => (*tp, tpl.normals.get(i).copied()),
                 };
-                let local =
-                    Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz) * g.model_fit;
+                let local = Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz)
+                    * frame.model_fit;
                 let oriented = orient(local);
                 positions.push((centre + oriented).to_array());
                 uvs.push([uv[0] + p.uv.x, uv[1] + p.uv.y]);
@@ -5786,7 +5819,7 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                 }
                 let color = match normal.filter(|_| element_lit(&g.def)) {
                     Some(n) => {
-                        let scale = Vec3::new(draw.scale.x, draw.scale.y, sz) * g.model_fit;
+                        let scale = Vec3::new(draw.scale.x, draw.scale.y, sz) * frame.model_fit;
                         let mesh_n = lit_element_normal(n, scale);
                         let world_n = g.entity_world.affine().transform_vector3(orient(mesh_n));
                         clock.element_light.shade(*vertex, world_n)
@@ -6292,6 +6325,7 @@ mod tests {
     // Tests use Duration directly; non-test code does not import it at the file root.
     use std::time::Duration;
 
+    mod birth_frame;
     mod census;
     mod cleanup_capture;
     #[cfg(not(target_arch = "wasm32"))]
@@ -6460,6 +6494,7 @@ mod tests {
             scale_velocity_variance: None,
             relife_on_expiry: false,
             specular_element: false,
+            birth_frame: false,
             specular: None,
             distortion_model: false,
             zone_projected: false,
@@ -8322,6 +8357,7 @@ mod tests {
                 pending_child_factories: Vec::new(),
                 cloud: Vec::new(),
                 uv: Vec2::ZERO,
+                birth: None,
             });
             g
         }
@@ -9314,6 +9350,7 @@ mod tests {
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
+            birth: None,
         });
         g
     }
@@ -9474,6 +9511,7 @@ mod tests {
                 pending_child_factories: Vec::new(),
                 cloud: Vec::new(),
                 uv: Vec2::ZERO,
+                birth: None,
             });
             g
         }
@@ -10579,6 +10617,7 @@ mod tests {
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
+            birth: None,
         });
         g
     }
@@ -12264,6 +12303,7 @@ mod tests {
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
+            birth: None,
         };
         cont.particles = vec![particle(3.0)];
         spray.particles = vec![particle(3.0)];
