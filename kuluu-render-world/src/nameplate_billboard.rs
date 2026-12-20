@@ -431,6 +431,20 @@ fn other_name_withheld(
         .map_or_else(server_rule, |shown| !shown)
 }
 
+/// Whether the running event withholds the local player's own name. The name
+/// goes with the model when the event hides the player (0x4E). The Mhaura
+/// ferry departure hides the player for its ship shots, and the reference
+/// draws the player's name on the dock before the event and none in the shots
+/// (docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json,
+/// departure_observations). The server hidden and name-hide flags stay out of
+/// this rule, because the server does not hide players on them.
+fn self_name_withheld_by_event(
+    record: &kuluu_render_core::entity_table::EntityRecord,
+    event_loaded: bool,
+) -> bool {
+    event_loaded && record.event_shown() == Some(false)
+}
+
 /// The `/names` switch: whether any overhead name is drawn. The reference
 /// hides every name and its icons while it is off
 /// (docs/option-command-observations.json). Without the resource names show.
@@ -714,6 +728,7 @@ pub fn update_nameplate_billboards_system(
                     .event_other_pcs
                     .as_deref()
                     .is_some_and(|hide| hide.withholds(&table, np.entity_id, r.entity.kind))
+                || (is_self && self_name_withheld_by_event(r, event_loaded))
                 || (!is_self
                     && other_name_withheld(
                         r,
@@ -2570,6 +2585,61 @@ mod tests {
             Visibility::Visible,
             "a bystander NPC keeps its name",
         );
+    }
+
+    /// An event that hides the local player withholds the player's own name,
+    /// and the name returns when the event shows the player again or ends.
+    #[test]
+    fn an_event_that_hides_the_local_player_withholds_its_name() {
+        let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
+        let mut record = keyed_entity(0, Some(100));
+        record.kind = EntityKind::Pc;
+        record.look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 2321 });
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .upsert(&record);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .set_self_id(Some(1));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(1);
+        let check = |app: &mut App, expected: Visibility, why: &str| {
+            advance_one_frame(app);
+            advance_one_frame(app);
+            assert_eq!(
+                app.world().get::<Visibility>(plate),
+                Some(&expected),
+                "{why}"
+            );
+        };
+        let shown = |app: &mut App, shown: Option<bool>| {
+            let mut table = app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::entity_table::EntityTable>();
+            match shown {
+                Some(shown) => table.set_cutscene_shown(1, shown),
+                None => table.clear_cutscene_shown(),
+            }
+        };
+        check(&mut app, Visibility::Visible, "no event");
+        app.insert_resource(crate::cutscene::EventNameplates { event_loaded: true });
+        check(
+            &mut app,
+            Visibility::Visible,
+            "an event that leaves the player",
+        );
+        shown(&mut app, Some(false));
+        check(&mut app, Visibility::Hidden, "the event hides the player");
+        shown(&mut app, Some(true));
+        check(&mut app, Visibility::Visible, "the event shows the player");
+        shown(&mut app, Some(false));
+        app.insert_resource(crate::cutscene::EventNameplates {
+            event_loaded: false,
+        });
+        check(&mut app, Visibility::Visible, "the event ended");
+        shown(&mut app, None);
     }
 
     /// The local player's event withholds another player's name, not the
