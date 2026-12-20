@@ -4573,6 +4573,12 @@ impl Plugin for SchedulerRuntimePlugin {
                     .chain()
                     .after(dispatch_target_routine_stages),
             );
+            // The sec3 0x60 elements' screen flash, from the generators this frame placed.
+            app.add_systems(
+                Update,
+                crate::particle_sim::accumulate_screen_flash
+                    .after(crate::particle_sim::sync_particle_meshes),
+            );
             // The authored-facing integrators, and the control order they run in.
             //
             // Retail's own walker/drive order is unread in this build (the stage handlers say what each

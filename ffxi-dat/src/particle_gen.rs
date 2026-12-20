@@ -1100,6 +1100,8 @@ pub struct ParticleGeneratorDef {
     // Rumble intensity falloff by camera-to-particle distance: full inside `near`, zero
     // beyond `far` (kuluu-render-world/src/rumble.rs update_rumble_system).
     pub rumble_falloff: Option<[f32; 3]>,
+    /// sec3 0x60: each frame the element adds its colour to the additive screen colour.
+    pub screen_flash: Option<ScreenFlash>,
 
     // sec3 0x2E DrawDistanceUpdater: [near, far, kill-flag u32] — per frame the element's alpha
     // multiplier fades linearly from full at `near` to zero at `far` by camera-to-particle
@@ -1499,6 +1501,7 @@ const SEC3_OPCODE_DAMPENING_FACTOR: u8 = 0x44;
 // BillBoardType.XYZ (SEC3_OPCODE_CHILD_GENERATOR is the same updater at BillBoardType.None).
 const SEC3_OPCODE_CHILD_GENERATOR_BILLBOARD: u8 = 0x46;
 const SEC3_OPCODE_CAMERA_SHAKE_UPDATER: u8 = 0x5F;
+const SEC3_OPCODE_SCREEN_FLASH: u8 = 0x60;
 const SEC4_OFFSET: usize = 0x7C;
 const SEC4_OPCODE_RELIFE: u8 = 0x05;
 const SEC4_OPCODE_EMIT_CHILD: u8 = 0x01;
@@ -1634,6 +1637,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) rumble_track: Option<[u8; 4]>,
     pub(crate) rumble_scale: Option<RumbleScale>,
     pub(crate) rumble_falloff: Option<[f32; 3]>,
+    pub(crate) screen_flash: Option<ScreenFlash>,
     pub(crate) draw_distance_near: Option<f32>,
     pub(crate) draw_distance_far: Option<f32>,
     pub(crate) haze_offset: Option<f32>,
@@ -1846,6 +1850,7 @@ impl ParticleGeneratorDef {
             rumble_track: s.rumble_track,
             rumble_scale: s.rumble_scale,
             rumble_falloff: s.rumble_falloff,
+            screen_flash: s.screen_flash,
             draw_distance_near: s.draw_distance_near,
             draw_distance_far: s.draw_distance_far,
             haze_offset: s.haze_offset,
@@ -2695,6 +2700,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut position_updater = false;
     let mut point_list_updater = false;
     let mut rumble_falloff = None;
+    let mut screen_flash = None;
     let mut draw_distance_near = None;
     let mut draw_distance_far = None;
     let mut velocity_dampener = None;
@@ -2945,6 +2951,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                         f32_le(body, payload + 4),
                         shake_factor,
                     ]);
+                }
+                SEC3_OPCODE_SCREEN_FLASH if payload + SCREEN_FLASH_PAYLOAD_LEN <= body.len() => {
+                    screen_flash = Some(ScreenFlash::read(&body[payload..]));
                 }
                 _ => decoded = false,
             }
@@ -3233,6 +3242,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             rumble_track,
             rumble_scale,
             rumble_falloff,
+            screen_flash,
             draw_distance_near,
             draw_distance_far,
             haze_offset,
@@ -3564,7 +3574,8 @@ impl LensFlareGeneratorDef {
 }
 
 /// The base value of the keyframe track a sec2 0x82 block binds. The sec3 0x5F element
-/// multiplies each track sample by it, so it scales both vibration and camera shake.
+/// multiplies each track sample by it, so it scales both vibration and camera shake. The sec3
+/// 0x60 screen flash weights its colour by the same rule (FFXiMain.dll 30261102_0 0x1003C7D0).
 ///
 /// The value depends on whether the effect involves the local player. It is fixed when the
 /// generator spawns. Comet (flags 0, other scale 0) cast by the player samples at full
@@ -3600,6 +3611,43 @@ impl RumbleScale {
             (true, true) => other(1.0),
             (true, false) | (false, true) => 1.0,
             (false, false) => other(0.5),
+        }
+    }
+}
+
+/// The sec3 0x60 updater: each frame the element adds its colour to the frame's additive screen
+/// colour, weighted by where it sits on screen and by its camera distance.
+///
+/// Static read of FFXiMain.dll 30261102_0 (element update 0x1004A980, op 0x60 block 0x1004ABD3);
+/// docs/screen-flash-sec3-0x60-observations-20261220.json.
+/// The payload is six words. The weight rule is the one [`RumbleScale`] describes.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ScreenFlash {
+    /// Full weight inside this camera-to-element distance.
+    pub near: f32,
+    /// Zero weight beyond this camera-to-element distance or view depth.
+    pub far: f32,
+    /// Full weight inside this squared distance from the screen centre, in virtual pixels.
+    pub inner_r2: f32,
+    /// Zero weight beyond this squared distance from the screen centre.
+    pub outer_r2: f32,
+    /// The words 5 and 6 multiplier: full for flags bit 0 with a zero value.
+    pub weight: RumbleScale,
+}
+
+const SCREEN_FLASH_PAYLOAD_LEN: usize = 24;
+
+impl ScreenFlash {
+    fn read(payload: &[u8]) -> Self {
+        Self {
+            near: f32_le(payload, 0),
+            far: f32_le(payload, 4),
+            inner_r2: f32_le(payload, 8),
+            outer_r2: f32_le(payload, 12),
+            weight: RumbleScale {
+                other_scale: f32_le(payload, 16),
+                flags: u32_le(payload, 20),
+            },
         }
     }
 }
@@ -5036,6 +5084,92 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(plain.rumble_falloff, None);
+    }
+
+    // sec3 0x60 screen flash: six words, near, far, inner r^2, outer r^2, value, flags.
+    #[test]
+    fn screen_flash_updater_reads_six_words() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut payload = Vec::new();
+        for word in [700.0f32, 1000.0, 4096.0, 65536.0, 0.0] {
+            payload.extend_from_slice(&word.to_le_bytes());
+        }
+        payload.extend_from_slice(&1u32.to_le_bytes());
+        let mut body = build(&setup, 1, 1);
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let sec3_body_index = body.len();
+        body[0x78..0x7C].copy_from_slice(&((sec3_body_index + 0x10) as u32).to_le_bytes());
+        body.extend_from_slice(&op(0x60, 7, &payload));
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert_eq!(
+            def.screen_flash,
+            Some(ScreenFlash {
+                near: 700.0,
+                far: 1000.0,
+                inner_r2: 4096.0,
+                outer_r2: 65536.0,
+                weight: RumbleScale {
+                    other_scale: 0.0,
+                    flags: 1,
+                },
+            })
+        );
+        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert_eq!(plain.screen_flash, None);
+    }
+
+    /// The sec3 0x60 generators named `name` in the install file at `relative`.
+    fn real_dat_screen_flash(relative: &str, name: &[u8; 4]) -> Option<ScreenFlash> {
+        let root = crate::archive::open_test_install()?;
+        let Ok(bytes) = std::fs::read(root.root().join(relative)) else {
+            eprintln!("skipping: {relative} unreadable");
+            return None;
+        };
+        let def = crate::chunk::walk(&bytes)
+            .flatten()
+            .filter(|c| {
+                crate::kind::ChunkKind::from_u8(c.kind) == Some(crate::kind::ChunkKind::Generator)
+                    && &c.name == name
+            })
+            .find_map(|c| {
+                ParticleGeneratorDef::parse_detailed(c.data, &mut |_, _, _, _, _| {})
+                    .ok()
+                    .flatten()
+            });
+        Some(
+            def.and_then(|d| d.screen_flash)
+                .expect("generator carries sec3 0x60"),
+        )
+    }
+
+    // Bahamut's camera-attached fls2 (ROM3/9/4, directory bahm): the scene 134 white-out.
+    #[test]
+    fn real_dat_bahamut_fls2_screen_flash() {
+        let Some(flash) = real_dat_screen_flash("ROM3/9/4.DAT", b"fls2") else {
+            return;
+        };
+        assert_eq!(
+            (flash.near, flash.far, flash.inner_r2, flash.outer_r2),
+            (700.0, 1000.0, 4096.0, 65536.0)
+        );
+        assert_eq!(flash.weight.flags, 1);
+        assert_eq!(flash.weight.other_scale, 0.0);
+        assert_eq!(flash.weight.base_value(false, false), 1.0);
+    }
+
+    // An ordinary flags-0 use (ROM/273/69 mjn_ flas): full weight when the local player is
+    // involved, half otherwise.
+    #[test]
+    fn real_dat_flags_zero_screen_flash_halves_for_others() {
+        let Some(flash) = real_dat_screen_flash("ROM/273/69.DAT", b"flas") else {
+            return;
+        };
+        assert_eq!((flash.near, flash.far), (1.0, 10.0));
+        assert_eq!(flash.weight.flags, 0);
+        assert_eq!(flash.weight.base_value(true, false), 1.0);
+        assert_eq!(flash.weight.base_value(false, false), 0.5);
     }
 
     // sec3 0x2E DrawDistanceUpdater: [near, far, kill-flag u32] — the shipped weather value

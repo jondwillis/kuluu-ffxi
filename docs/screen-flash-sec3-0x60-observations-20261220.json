@@ -1,0 +1,23 @@
+{
+ "title": "Generator section-3 op 0x60: per-element additive screen colour (the screen flash)",
+ "beads": ["kuluu-next-f6s0.18.93", "kuluu-next-f6s0.18.89"],
+ "recorded_by": "implement-3471-w12, implement-3471-w14",
+ "date": "2026-12-20",
+ "label": "Reference pin 4cb22de, game 30261102_0. Drawlogs of zone 31 !cs 15 scene 134 pages 7-10 (xi-ref-fog ec89020, archived under build/worktree-archive/implement-ad37-w27). Static reads of the November FFXiMain image (generated/all, image virtual addresses) as evidence only.",
+ "draw": "dl_p7, dl_p8 and dl_p9 end the 1280x720 scene target with one full-screen XYZRHW|DIFFUSE quad, blend SRCALPHA/ONE, z off, drawn by 0x100132B0 from the global screen colour [0x10457AAC]+0x324. It draws only when R, G or B is non-zero. Vertex alpha is the colour alpha doubled and capped at 255. Each frame 0x10011A00 resets +0x324 to the base +0x328 (alpha 0x80, RGB from scheduler stage 0x72), so the frame gains RGB/255.",
+ "updater": {
+  "site": "element update 0x1004A980, jump table 0x1004E03C entry 0x60, block 0x1004ABD3; add 0x10014F70/0x10014F90",
+  "payload": "six words after the opcode word: near f32, far f32, inner r^2 f32, outer r^2 f32, value f32, flags u32",
+  "rule": [
+   "skip the element when its depth key is below 0 or above far, or when its alpha multiplier (+0x138, the 0x2E draw-distance fade) is 0",
+   "view position of the element; a follow-camera element uses its local position as camera space; depth = -z, skip below 0, clamp to at least 1",
+   "screen offset s = P * (x, y) / depth, P = camera projection scale (+0x2F4, default 350.0 for a virtual half-height of 192)",
+   "r2 = |s|^2: weight 1 below inner, skip above outer, else 1 - (r2 - inner) / (outer - inner)",
+   "camera distance d to the element: skip above far; at or above near, weight *= 1 - (d - near) / (far - near)",
+   "weight *= 0x1003C7D0(flags, value), the rule of ffxi-dat RumbleScale::base_value: flags bit 0 with value 0 gives 1.0; flags bit 0 clear gives 1.0 when the caster (unless bit 1) or target (unless bit 2) is the local player, else value, or 0.5 when value is 0",
+   "per channel R, G, B: saturating add of trunc(element colour byte * weight); alpha unchanged"
+  ]
+ },
+ "scene_134_owner": "Bahamut effect DAT ROM3/9/4 (bahm) generators fls1..fls7, kind 0x0E. fls2, fls5, fls7: follow-camera, base (0, 0, 1.0), near 700 far 1000, radii 4096/65536, value 0 flags 1. fls1, fls3, fls4, fls6: world-placed, near 25 far 155, same radii.",
+ "install_scan": "2329 generators in 1822 DATs carry op 0x60, all 7 words. 2220 are null elements (kind 0x57). Flags/value: (0, 0) 1826, (1, 0) 493, (1, non-zero) 4, (2, non-zero) 3, (0, non-zero) 2, (4, 0) 1."
+}
