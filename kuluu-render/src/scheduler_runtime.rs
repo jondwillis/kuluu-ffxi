@@ -14,6 +14,8 @@ use crate::rotation_drives::{
 };
 #[cfg(not(target_arch = "wasm32"))]
 use crate::scene::BakedActor;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::view_camera::OperatorCamera;
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 use ffxi_actor::actor_state;
@@ -760,11 +762,8 @@ fn start_cutscene_camera_tasks(
     parsed: &ParsedActionDat,
     active: &ActiveScheduler,
     duration_override: u16,
-    q_cam: &Query<(&Transform, &Projection), With<crate::view_camera::OperatorCamera>>,
-    q_self: &Query<
-        (&Transform, Option<&BakedActor>),
-        (With<IsSelf>, Without<crate::view_camera::OperatorCamera>),
-    >,
+    q_cam: &Query<(&Transform, &Projection), With<OperatorCamera>>,
+    q_self: &Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
     mode: &crate::view_camera::CameraMode,
     tasks: &mut ResMut<CutsceneCameraTasks>,
     actor_entity: Entity,
@@ -774,7 +773,7 @@ fn start_cutscene_camera_tasks(
         (&Transform, Option<&BakedActor>),
         (
             With<crate::components::WorldEntity>,
-            Without<crate::view_camera::OperatorCamera>,
+            Without<OperatorCamera>,
         ),
     >,
     q_children: &Query<&Children>,
@@ -1042,16 +1041,13 @@ pub fn poll_action_dat_tasks(
     mut q_actors: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
     global: Option<Res<GlobalEffectDir>>,
     mut tasks: ResMut<CutsceneCameraTasks>,
-    q_cam: Query<(&Transform, &Projection), With<crate::view_camera::OperatorCamera>>,
-    q_self: Query<
-        (&Transform, Option<&BakedActor>),
-        (With<IsSelf>, Without<crate::view_camera::OperatorCamera>),
-    >,
+    q_cam: Query<(&Transform, &Projection), With<OperatorCamera>>,
+    q_self: Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
     q_attach: Query<
         (&Transform, Option<&BakedActor>),
         (
             With<crate::components::WorldEntity>,
-            Without<crate::view_camera::OperatorCamera>,
+            Without<OperatorCamera>,
         ),
     >,
     (mode, placement): (
