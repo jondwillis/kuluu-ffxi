@@ -15,6 +15,10 @@ const HITCH_SECONDS: f64 = FRAME_SECONDS * 1.5;
 const HITCH_MS_PER_UNIT: f64 = 72.0;
 /// Actor updates, the hitch update included, that keep the elevated frame delta.
 const HITCH_HOLD_UPDATES: u8 = 4;
+/// Actor updates after a placement that still count as the placement settle. A stall that starts
+/// inside it can leave the actor held up by an edge contact, and the hold-end probe then drops it.
+/// A stall on a standing actor later on leaves it where it stands.
+const PLACEMENT_SETTLE_UPDATES: u8 = 4;
 /// Height above the feet the hold-end ground probe still counts as the floor under them.
 const PROBE_CEILING: f32 = 0.01;
 
@@ -33,6 +37,10 @@ pub struct ReferenceMotion {
     hold_dt: f32,
     /// The next update is the first at the steady frame delta after an elevated hold.
     hold_over: bool,
+    /// Actor updates run since the last reset, saturating.
+    updates: u8,
+    /// The elevated hold began inside the placement settle, so its end probes the floor.
+    placement_stall: bool,
     /// Position the next query starts from while the published height differs from it.
     stored: Option<Vec3>,
     clock: Option<FrameClock>,
@@ -73,6 +81,8 @@ impl Default for ReferenceMotion {
             hold_updates: 0,
             hold_dt: STEADY_DT,
             hold_over: false,
+            updates: 0,
+            placement_stall: false,
             stored: None,
             clock: None,
             batch_key: None,
@@ -86,6 +96,7 @@ impl ReferenceMotion {
         if let Some(interval) = hitch_interval {
             self.hold_dt = ((1.0 + interval * 1000.0 / HITCH_MS_PER_UNIT).round() as f32).max(1.0);
             self.hold_updates = HITCH_HOLD_UPDATES;
+            self.placement_stall = self.first_frame || self.updates < PLACEMENT_SETTLE_UPDATES;
         }
         if self.hold_updates > 0 {
             self.hold_updates -= 1;
@@ -204,6 +215,7 @@ impl ReferenceMotion {
             };
             let (dt, hold_ended, in_hold) = self.update_dt(hitch_interval);
             self.advanced = true;
+            self.updates = self.updates.saturating_add(1);
             let mut requested = displacement * (span / seconds as f64) as f32;
             if actor_blocks(feet, requested) {
                 requested = Vec3::ZERO;
@@ -212,7 +224,7 @@ impl ReferenceMotion {
             // can alternate at a curb edge: the fall misses the edge and the next query lifts
             // the feet back onto it.
             if self.grounded && !self.refresh && requested.length() <= IDLE_DISTANCE {
-                if hold_ended {
+                if hold_ended && self.placement_stall {
                     // The first steady update after an elevated hold publishes the floor under
                     // the actor's centre and keeps the old height as the start of the next
                     // query. An actor held up only by an edge contact then drops through that
@@ -441,6 +453,71 @@ mod tests {
             heights.iter().all(|&y| (y - 0.03).abs() < 1e-5),
             "{heights:?}"
         );
+    }
+    /// Contact seat at the feet until `open` is set, then no contact. The centre probe reads 0.0 as
+    /// at a seam, so only the held contact keeps the feet at their height.
+    struct LoosePerch {
+        open: std::cell::Cell<bool>,
+        y: f32,
+    }
+    impl ContactSource for LoosePerch {
+        fn candidates(&self, _: Vec3, _: Vec3) -> Option<Vec<ContactFace>> {
+            Some(if self.open.get() {
+                vec![]
+            } else {
+                vec![ContactFace {
+                    vertices: [
+                        Vec3::new(100.0, self.y, -140.0),
+                        Vec3::new(160.0, self.y, -140.0),
+                        Vec3::new(130.0, self.y, -90.0),
+                    ],
+                    normal: Vec3::Y,
+                }]
+            })
+        }
+        fn ground_below(&self, _: Vec3, _: f32) -> Option<f32> {
+            Some(0.0)
+        }
+    }
+    /// Steady updates, one stall, then steady updates. Returns the feet after each.
+    fn stall_series(source: &LoosePerch, steady_before: usize) -> Vec<Vec3> {
+        let mut motion = ReferenceMotion::default();
+        let mut feet = Vec3::new(135.7, source.y, -115.4);
+        let mut out = vec![];
+        let mut seconds = vec![1.0 / 30.0; steady_before];
+        seconds.push(0.15);
+        seconds.extend([1.0 / 30.0; 8]);
+        for (i, s) in seconds.into_iter().enumerate() {
+            if i == 1 {
+                source.open.set(true);
+            }
+            feet = motion
+                .advance_gated(source, feet, Vec3::ZERO, s, |_, _| false)
+                .0;
+            out.push(feet);
+        }
+        out
+    }
+    #[test]
+    fn a_stall_on_a_standing_actor_keeps_its_height() {
+        let source = LoosePerch {
+            open: Default::default(),
+            y: 49.9862,
+        };
+        let series = stall_series(&source, 12);
+        assert!(
+            series.iter().all(|f| (f.y - 49.9862).abs() < 1e-5),
+            "{series:?}"
+        );
+    }
+    #[test]
+    fn a_stall_during_placement_publishes_the_floor_once() {
+        let source = LoosePerch {
+            open: Default::default(),
+            y: 0.03,
+        };
+        let series = stall_series(&source, 1);
+        assert!(series.iter().any(|f| f.y.abs() < 1e-5), "{series:?}");
     }
     /// Contacts like [`Empty`], with ground under the feet only while `x` is below the edge.
     struct HoleBeyond(f32);
