@@ -75,6 +75,13 @@ impl EventOtherPcHide {
         self.mode & (MODE_HIDES_OTHER_PCS | MODE_HIDES_NON_PARTICIPANTS) != 0
     }
 
+    /// Whether the own player takes part in the running event. The reference sets the
+    /// own-actor participant flag when the event admits the player, and a player that
+    /// runs an event is its participant, so an open event span counts.
+    pub fn self_participates(&self) -> bool {
+        self.in_event
+    }
+
     /// Ends the hide. Event end, zone change, disconnect and the session
     /// boundary all use this.
     pub fn clear(&mut self) {
