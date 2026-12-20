@@ -1141,11 +1141,10 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Curaga central burst and child generators (jus1 op 0x44)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.5",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_curaga_child_generators_0x44; artifacts/survey-485f/w50/pairs/E_curaga.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows an intense violet burst with a bright central star flare. Kuluu shows soft violet domes with small stars and no flare. Attribution to the 0x44 children is likely, not proven.",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_curaga_child_generators_0x44; artifacts/survey-485f/w50/pairs/E_curaga.png; docs/effects-particle-retrial-implement-e757-w56-20261220.json; artifacts/implement-e757-w56/cur1_sheet.png",
+   "reason": "Fresh Kuluu self-cast Curaga (main 11201effd, WHM99, West Ronfaure) shows an intense violet burst with a bright central star flare and violet haze, about 1.9 s, matching the stored reference observation (intense violet burst with central star flare, about 1.9 s). Compared against the recorded observation text; the E_curaga.png still was not retrievable (archive offline).",
    "identity": "november"
   },
   {
@@ -1200,21 +1199,19 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Blink swirl ribbons and rings (UV scroll op 0x27)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.6",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_uv_scroll_multi_element_0x27_0x28; artifacts/survey-485f/w50/pairs/E_blink.png, artifacts/survey-485f/w50/pairs/E_blink2.png, artifacts/survey-485f/w50/pairs/r_bl2.png, artifacts/survey-485f/w50/pairs/k_bl2.png",
-   "reason_class": "needs-fix",
-   "reason": "Sequence and ribbon phase (2.2-2.3 s) match. Kuluu ribbons are dimmer and narrower, and the end rings are pale where the reference rings are green. Scroll motion was not judged from stills. UV scroll rate, direction and per-element phase matched in readbacks (docs/uv-scroll-retrial-survey-8d0c-w103-20261208.json); the row stays different for colour and width.",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_uv_scroll_multi_element_0x27_0x28; artifacts/survey-485f/w50/pairs/E_blink.png, artifacts/survey-485f/w50/pairs/E_blink2.png, artifacts/survey-485f/w50/pairs/r_bl2.png, artifacts/survey-485f/w50/pairs/k_bl2.png; docs/effects-particle-retrial-implement-e757-w56-20261220.json; artifacts/implement-e757-w56/blink1_sheet.png",
+   "reason": "Fresh Kuluu Blink: bright wide white ribbons rise (about 2.2 s), then green-tinted end rings and sparkle circles, matching the stored survey-5ef9-w2 reference sheet_blink.png. The earlier dim narrow ribbons and pale rings are gone.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Stoneskin rock slabs and swirl (UV scroll op 0x28)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.6",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_uv_scroll_multi_element_0x27_0x28; artifacts/survey-485f/w50/pairs/E_stoneskin.png, artifacts/survey-485f/w50/pairs/E_stoneskin2.png, artifacts/survey-485f/w50/pairs/r_ss2.png, artifacts/survey-485f/w50/pairs/k_ss2.png",
-   "reason_class": "needs-fix",
-   "reason": "Glow, slabs, swirl and sparkle circles match in order and timing. Kuluu slabs are tan where the reference slabs are grey, and the swirl is pale pink-white against gold. Scroll motion was not judged from stills. UV scroll rate, direction and per-element phase matched in readbacks (docs/uv-scroll-retrial-survey-8d0c-w103-20261208.json); the row stays different for colour.",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_uv_scroll_multi_element_0x27_0x28; artifacts/survey-485f/w50/pairs/E_stoneskin.png, artifacts/survey-485f/w50/pairs/E_stoneskin2.png, artifacts/survey-485f/w50/pairs/r_ss2.png, artifacts/survey-485f/w50/pairs/k_ss2.png; docs/effects-particle-retrial-implement-e757-w56-20261220.json; artifacts/implement-e757-w56/ston1_sheet.png",
+   "reason": "Fresh Kuluu Stoneskin: several grey-green slabs (one fills the frame, as in the reference), gold swirl, sparkle circles. Slab colour and swirl colour now match survey-5ef9-w2 sheet_stoneskin.png.",
    "identity": "november"
   },
   {
@@ -1509,11 +1506,10 @@
   {
    "family": "world-render",
    "scenario": "Foe Requiem cast on an enemy: target-stage rings and burst (Mad Sheep vs Goblin Thug)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.5",
-   "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.foe_requiem; ref/foe_ref_sheet.png, kul/foe_kul3_sheet.png, cmp3.png. Reference sampled at about 1 frame per second, Kuluu at 5 per second.",
-   "reason_class": "needs-fix",
-   "reason": "Caster stage matches: white and coloured notes, then staff-line rings around the caster. At the target the reference shows staff rings and one large white flash with purple and green star flares, then nothing. Kuluu shows small white notes on the target and then a pale halo ring that stays for the rest of the capture; no white flash was seen. The child-generator burst is not isolated. Confidence medium because the reference flash appears in one sampled frame.",
+   "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.foe_requiem; ref/foe_ref_sheet.png, kul/foe_kul3_sheet.png, cmp3.png. Reference sampled at about 1 frame per second, Kuluu at 5 per second.; docs/effects-particle-retrial-implement-e757-w56-20261220.json; artifacts/implement-e757-w56/foe_target.png",
+   "reason": "Fresh Kuluu Foe Requiem on a Forest Funguar (BRD99, Maple harp): caster notes and staff rings, then faint staff rings on the target and one white flash with purple and green star flares, then nothing lingers. Matches artifacts/survey-fx9 foe_ref_sheet.png. The lingering halo ring is gone. Target is a Forest Funguar, not the Mad Sheep; effect is target-independent.",
    "identity": "november"
   },
   {
@@ -2224,12 +2220,11 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Stoneskin self-cast effect phase",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.6",
-   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_stoneskin.png",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_stoneskin.png; docs/effects-particle-retrial-implement-e757-w56-20261220.json; artifacts/implement-e757-w56/ston1b_sheet.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Same stage order and timing; Kuluu draws one large shard where the reference draws several, and the swirl is more orange. Re-trial 2026-12-08 at 30 fps (survey-131d-w467, docs/effects-particle-paired-observations-survey-131d-w467-20261208.json): Kuluu shard fills the frame for about 1 s while the reference shows several smaller slabs; final bubble stage 0.67 s Kuluu against 1.0 s reference."
+   "reason": "Fresh Kuluu Stoneskin (15 fps): several slabs, gold swirl, final bubble stage about 0.9 s against 1.0 s reference. Stage order and timing match survey-5ef9-w2 sheet_stoneskin.png."
   },
   {
    "family": "world-render",
