@@ -248,7 +248,8 @@ pub use self_chat::*;
 // v153: CharStats title, rank points and home point; SceneSnapshot.mastery_rank.
 // v154: NetStats.send_health and recv_health are optional; null means no sample yet.
 // v155: ChatSpanKind::PlayerName - the crafter name in an s2c 0x070 line.
-pub const PROTOCOL_VERSION: u32 = 155;
+// v156: ViewerEvent::MusicVolumeChanged.fade_frames - the 0x5D ramp length.
+pub const PROTOCOL_VERSION: u32 = 156;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -4185,9 +4186,13 @@ pub enum ViewerEvent {
         track_id: u16,
     },
 
+    /// `fade_frames` is the 60 Hz frame count of an event script's 0x5D ramp; 0 sets the
+    /// volume at once.
     MusicVolumeChanged {
         slot: u8,
         volume: u8,
+        #[serde(default)]
+        fade_frames: u16,
     },
 
     /// Open a zone map without an authored submap.
@@ -5436,7 +5441,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 155;
+        const VERSION: u32 = 156;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
