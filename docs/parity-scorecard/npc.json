@@ -2752,31 +2752,40 @@
   {
    "family": "npc",
    "scenario": "Pilgrim Moogle Gaol line colours the whole item token 'Moglophones II'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vk3o",
-   "evidence": "build/implement-8a5d-w3/L2_ref.png and L2_kuluu.png, gaol_ref.png and gaol_kuluu.png (implement-8a5d-w3 paired trial 2026-12-16, local server)",
-   "reason_class": "needs-fix",
-   "reason": "Reference colours 'Moglophones II'; Kuluu colours only 'Moglophone'.",
+   "evidence": "implement-e757-w116 paired trial 2026-12-20 (local slot 1, Rabao 247 Pilgrim Moogle, rabao-segment-exchange-2001, reference baseline; frames build/implement-e757-w116/a2_ref.png a2_kuluu.png b2_ref.png b2_kuluu.png f_kuluu.png)",
+   "reason_class": null,
+   "reason": "Fixed in the event-speech colour run: the plural key-item name is matched before its singular stem. Kuluu log colours the whole 'Moglophones II' like the reference; golden rabao-pilgrim-moogle-gaol-line matches.",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Pilgrim Moogle choice menu has no header line above 'Inquire about what?'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mlf4",
-   "evidence": "build/implement-8a5d-w3/L2_ref.png and L2_kuluu.png, gaol_ref.png and gaol_kuluu.png (implement-8a5d-w3 paired trial 2026-12-16, local server)",
+   "evidence": "implement-e757-w116 paired trial 2026-12-20 (local slot 1, Rabao 247 Pilgrim Moogle, rabao-segment-exchange-2001, reference baseline; frames build/implement-e757-w116/a2_ref.png a2_kuluu.png b2_ref.png b2_kuluu.png f_kuluu.png)",
+   "reason_class": null,
+   "reason": "Paired choice menu frames show only 'Inquire about what?' and the rows in both clients; Kuluu draws no '???' header.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle choice row 'I want a moglophone.' colours the item name",
+   "status": "different",
+   "evidence": "implement-e757-w116 paired trial 2026-12-20: build/implement-e757-w116/a2_ref.png vs a2_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu adds a '???' header; the reference shows none.",
+   "reason": "Reference colours 'moglophone' in the choice row (blue); Kuluu draws the row plain.",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Pilgrim Moogle choice menu shows no image fragment beside 'Inquire about what?'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-uv2m",
-   "evidence": "build/implement-8a5d-w3/L2_ref.png and L2_kuluu.png, gaol_ref.png and gaol_kuluu.png (implement-8a5d-w3 paired trial 2026-12-16, local server)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws a wing-shaped fragment beside the prompt; the reference draws none.",
+   "evidence": "implement-e757-w116 paired trial 2026-12-20 (local slot 1, Rabao 247 Pilgrim Moogle, rabao-segment-exchange-2001, reference baseline; frames build/implement-e757-w116/a2_ref.png a2_kuluu.png b2_ref.png b2_kuluu.png f_kuluu.png)",
+   "reason_class": null,
+   "reason": "Paired choice menu frames show no image fragment beside the prompt in either client (Kuluu draws only the cursor).",
    "identity": "november"
   },
   {
