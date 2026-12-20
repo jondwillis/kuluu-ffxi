@@ -9,8 +9,14 @@ use kuluu_snapshot::EntityLook;
 /// reference draws the label just over the Galka head, while the above-head reference (joint 0,
 /// 2.6 up) lands on the board centre. Joint 41 is the head-top joint of the Galka chain in the
 /// bind pose (2.14 up, behind the board); joint 28, tried before, is a hip-level joint 1.07 up.
-/// The general rule is unrecorded and no other skeleton is known to differ.
-const NAMEPLATE_ANCHOR_JOINTS: &[(&str, usize)] = &[("kan-", 41)];
+/// The general rule is unrecorded.
+///
+/// Om'yovra (model 1148, NPC DAT 2448, skeleton `ufo `, kuluu-next-w7r7.5): the reference draws
+/// the plate about 3 yalms up, on the hanging centre tentacle. The above-head reference there is
+/// joint 0 with a zero offset, the ground under the mob. Joint 18 of the centre chain sits 1.68
+/// up in the bind pose and the idle pose lifts the chain about 1 yalm. Joint 16 drew the plate
+/// about 1.8 yalms too high. Measured from one frame pair, to about 0.5 yalm.
+const NAMEPLATE_ANCHOR_JOINTS: &[(&str, usize)] = &[("kan-", 41), ("ufo ", 18)];
 
 /// Rise of a joint-anchored nameplate above its joint, in yalms at model scale 1.
 ///
@@ -113,4 +119,34 @@ pub fn model_suppresses_name(look: Option<&EntityLook>) -> bool {
     matches!(modelid,
         0x32..=0x3b | 0x974..=0x978 | 0x737..=0x746 | 0x9ba..=0x9be |
         0x3c0..=0x3c9 | 0x32e..=0x331 | 0x979..=0x97d | 0x9bf..=0x9c3)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn omyovra_skeleton_anchors_its_plate_on_the_centre_tentacle() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(loc) = root.resolve(2448) else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(loc.path_under(&root)) else {
+            return;
+        };
+        let dir = ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes);
+        let Some(skeleton) = dir.collect_skeletons().into_iter().next() else {
+            return;
+        };
+        let locator = NameplateLocator::from_skeleton(&skeleton, 1.0);
+        assert_eq!(locator.anchor_joint, Some(18));
+        let offset = locator.offset.expect("joint offset");
+        assert!(
+            (offset.y - (1.68 + JOINT_NAMEPLATE_RISE)).abs() < 0.1,
+            "plate height {}",
+            offset.y
+        );
+    }
 }
