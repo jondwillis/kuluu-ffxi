@@ -3048,21 +3048,34 @@ pub(crate) fn look_at_rotation(dx: f32, dz: f32) -> Quat {
     Quat::from_rotation_y(-dz.atan2(dx))
 }
 
+/// Whether the server's 0x00E Flags0 bit 15 latch is set on actor `id` in `snapshot`.
+#[cfg(not(target_arch = "wasm32"))]
+fn server_height_held(snapshot: &kuluu_snapshot::SceneSnapshot, id: u32) -> bool {
+    snapshot
+        .entities
+        .iter()
+        .find(|entity| entity.id == id)
+        .and_then(|entity| entity.position_update)
+        .is_some_and(|update| update.keeps_server_height)
+}
+
 /// Where an event placement leaves a non-player actor. Placement and walk-step opcodes
 /// (0x1F, 0x31, 0x36, 0x37, 0xBA) snap the height to the floor a remote-actor ground query
 /// finds at the new position, starting from the placed height. The 0x33 floor-snap hold
-/// keeps the placed height, and so does a query that finds no floor. The reference hold
-/// has two more terms whose source is unknown; Kuluu does not model them, so an actor
-/// that only they hold snaps here.
+/// keeps the placed height, and so does a query that finds no floor. So does the server's
+/// 0x00E Flags0 bit 15 latch (`server_height_held`): the reference copies it to the actor
+/// record and event walks then skip the ground snap, as on Mog Garden event 2045. The
+/// hold term at record word +0x128 bit 0x4000 never set in that trace; its source is unknown.
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn event_placed_translation(
     collision: Option<&kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>,
     window: kuluu_render_gfx::dat_mzb::RemoteGroundWindow,
     flags: kuluu_snapshot::EventActorFlags,
+    server_height_held: bool,
     placed: Vec3,
 ) -> Vec3 {
     let floor = collision
-        .filter(|_| !flags.floor_snap_hold)
+        .filter(|_| !flags.floor_snap_hold && !server_height_held)
         .and_then(|geometry| geometry.ground_remote(placed.xz(), placed.y, window));
     Vec3::new(placed.x, flags.placed_height(placed.y, floor), placed.z)
 }
@@ -3175,7 +3188,14 @@ pub fn apply_cutscene_actor_cues(
                 |s| s.event_actor_flags_of(id),
             )
         });
-        event_placed_translation(collision.as_deref(), window, flags, event_to_world(x, y, z))
+        let held = snapshot.is_some_and(|s| server_height_held(s, id));
+        event_placed_translation(
+            collision.as_deref(),
+            window,
+            flags,
+            held,
+            event_to_world(x, y, z),
+        )
     };
     let mut self_target = SelfLookTarget::new(self_placement.as_deref(), snapshot);
     for ev in events.recent.iter().rev().take(new_count).rev() {
@@ -10734,16 +10754,24 @@ mod tests {
             ..free
         };
         let placed = Vec3::new(2.0, 1.0, -3.0);
-        let snapped = event_placed_translation(Some(&floor), window, free, placed);
+        let snapped = event_placed_translation(Some(&floor), window, free, false, placed);
         assert_eq!(snapped, Vec3::new(2.0, 0.25, -3.0));
         assert_eq!(
-            event_placed_translation(Some(&floor), window, held, placed),
+            event_placed_translation(Some(&floor), window, held, false, placed),
             placed
         );
-        assert_eq!(event_placed_translation(None, window, free, placed), placed);
+        assert_eq!(
+            event_placed_translation(None, window, free, false, placed),
+            placed
+        );
+        // The Flags0 bit-15 latch keeps the height like the 0x33 hold does.
+        assert_eq!(
+            event_placed_translation(Some(&floor), window, free, true, placed),
+            placed
+        );
         let out_of_reach = Vec3::new(2.0, 100.0, -3.0);
         assert_eq!(
-            event_placed_translation(Some(&floor), window, free, out_of_reach),
+            event_placed_translation(Some(&floor), window, free, false, out_of_reach),
             out_of_reach
         );
     }
