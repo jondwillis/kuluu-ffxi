@@ -4188,6 +4188,24 @@
    "evidence": "docs/event-query-window-length-observations-20261218.json; golden docs/trial-goldens/homepoint-choice-chord-nav-e684-w5.json passed with --require-match on Kuluu build implement-2660-w19 (baseline, xi-trial, Surveythrn), 2026-12-18; reference Shadecheck pin 4cb22de1 game 30261102_0",
    "reason": "Reference query window length reads 3 for the four-row root menu, the region list and the two-row settings menu. Kuluu reports 3 for all three after the fix; menu_stack.top.length matched the golden (was 4).",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Nation opening narration (San d'Oria, zone 230 event 503): 0x02/0x03 placed lines drawn frameless at their X,Y (80,340)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.74",
+   "evidence": "Kuluu .claude/worktrees/implement-3471-w9/build/implement-3471-w9/e503_b.png (main b9dbfc33a, local slot 0, mini, implement-3471-w9 2026-12-20) vs reference build/implement-f3aa-r3/ref/e503_line1_ref.png (pin 4cb22de, game 30261102_0); left ~85, top ~343 of 720, same 3-line wrap",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Nation opening narration (Windurst, zone 238 event 531): placed lines at non-default X,Y",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.18.92",
+   "evidence": "No reference frame yet; placements from the static DAT scan in kuluu-next-f6s0.18.74 notes",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Kuluu places the lines since f009347fa, but no reference frame exists for a non-default placement; the paired check in kuluu-next-f6s0.18.92 decides the row."
   }
  ]
 }

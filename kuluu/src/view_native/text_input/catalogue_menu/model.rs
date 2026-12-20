@@ -550,34 +550,19 @@ pub(super) fn spell_cost(
         snapshot.received_self_status_effects.as_ref()?,
     )
 }
+/// Reconciles a retained ability order with the known ids in one pass:
+/// ids no longer known leave and later entries close the gap, and newly
+/// known ids join at the end in ascending id. A manual move survives.
 pub(super) fn reconcile_order(order: &mut Vec<u16>, ids: &[u16]) {
     order.retain(|id| ids.contains(id));
-    for id in ids {
-        if !order.contains(id) {
-            order.push(*id);
-        }
-    }
-}
-
-/// Keeps a session order of ability ids and files each newly known id by
-/// ability id: after the nearest lower id already listed, or first. A
-/// manual move survives, and a late-learned row lands where a fresh build
-/// of the list would put it.
-pub(super) fn reconcile_id_order(order: &mut Vec<u16>, ids: &[u16]) {
-    order.retain(|id| ids.contains(id));
-    let mut sorted = ids.to_vec();
-    sorted.sort_unstable();
-    sorted.dedup();
-    for (at, id) in sorted.iter().enumerate() {
-        if order.contains(id) {
-            continue;
-        }
-        let after = sorted[..at]
-            .iter()
-            .rev()
-            .find_map(|lower| order.iter().position(|listed| listed == lower));
-        order.insert(after.map_or(0, |index| index + 1), *id);
-    }
+    let mut fresh: Vec<u16> = ids
+        .iter()
+        .copied()
+        .filter(|id| !order.contains(id))
+        .collect();
+    fresh.sort_unstable();
+    fresh.dedup();
+    order.extend(fresh);
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
