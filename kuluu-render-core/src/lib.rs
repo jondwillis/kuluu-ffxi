@@ -42,6 +42,7 @@ pub mod phase_steps;
 pub mod pointer_state;
 pub mod processed_frame_order;
 pub mod rest_stance;
+pub mod scene_copy;
 pub mod schedule_sets;
 pub mod snapshot;
 pub mod source;

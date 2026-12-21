@@ -233,14 +233,13 @@
     "kuluu": 82,
     "kuluu-render": 4,
     "kuluu-render-actors": 14,
-    "kuluu-render-gfx": 43,
+    "kuluu-render-gfx": 42,
     "kuluu-render-ui": 48,
     "kuluu-render-windows": 50,
     "kuluu-render-world": 10
    },
    "files": {
     "kuluu-render-actors/src/scene.rs": 14,
-    "kuluu-render-gfx/src/distortion_pass.rs": 1,
     "kuluu-render-gfx/src/graphics/operator_camera.rs": 1,
     "kuluu-render-gfx/src/graphics/settings.rs": 1,
     "kuluu-render-gfx/src/sun_moon.rs": 2,

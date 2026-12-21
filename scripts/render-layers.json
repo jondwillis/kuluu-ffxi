@@ -154,6 +154,7 @@
   "routine_timeline": "actors",
   "rumble": "world",
   "scene": "actors",
+  "scene_copy": "core",
   "scene_gamma": "gfx",
   "scene_map_camera": "world",
   "schedule_sets": "core",

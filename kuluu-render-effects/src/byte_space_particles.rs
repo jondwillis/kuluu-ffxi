@@ -24,6 +24,8 @@
 //!   seeds a per-view scratch texture from the scene, draws into it against the scene depth,
 //!   and restores the pixels it touched into the HDR target. All of this happens inside the
 //!   main pass, so bloom, tone mapping and the interface passes see the composited result.
+//! - Queued [`kuluu_render_core::scene_copy`] draws (the distortion fans) run between the
+//!   items at their own depth, so each one copies only the effects drawn behind it.
 //!
 //! Profiles: `ViewerPlugins` adds this plugin to both its Reference and Enhanced
 //! compositions. Omit it (`ViewerPlugins::with_linear_particle_blending`) to keep linear
@@ -58,6 +60,10 @@ use bevy::render::{Render, RenderApp, RenderStartup, RenderSystems};
 
 use crate::ffxi_particle_material::FfxiParticleMaterial;
 use kuluu_render_core::phase_steps::{phase_steps, PhaseStep};
+use kuluu_render_core::scene_copy::{
+    insertion_points, interleave, InterleavedStep, PhaseSlot, SceneCopyDrawers, SceneCopyQueue,
+    SceneCopySet,
+};
 
 /// The colour format a byte-space particle pipeline draws into. UNORM without sRGB: the
 /// blend unit mixes the stored bytes themselves.
@@ -169,6 +175,7 @@ impl Plugin for ByteSpaceParticlePlugin {
                 Core3d,
                 ByteSpaceParticleSet::Draw
                     .after(main_transparent_pass_3d)
+                    .before(SceneCopySet::Fallback)
                     .in_set(Core3dSystems::MainPass),
             )
             .add_systems(RenderStartup, init_gpu)
@@ -386,6 +393,8 @@ fn byte_space_transparent_pass(
     held: Res<HeldTransparentPhases>,
     scratch: Res<ByteSpaceScratch>,
     gpu: Option<Res<ByteSpaceParticleGpu>>,
+    scene_copies: Option<Res<SceneCopyQueue>>,
+    scene_copy_drawers: Option<Res<SceneCopyDrawers>>,
     cache: Res<PipelineCache>,
     device: Res<RenderDevice>,
     mut ctx: RenderContext,
@@ -395,7 +404,11 @@ fn byte_space_transparent_pass(
     let Some(phase) = held.0.get(&extracted.retained_view_entity) else {
         return;
     };
-    if phase.items.is_empty() {
+    let copy_draws = match (&scene_copies, &scene_copy_drawers) {
+        (Some(queue), Some(_)) => queue.draws(view_entity),
+        _ => &[],
+    };
+    if phase.items.is_empty() && copy_draws.is_empty() {
         return;
     }
     let viewport =
@@ -415,9 +428,32 @@ fn byte_space_transparent_pass(
         .filter_map(|(index, item)| {
             (byte_space && draws_in_byte_space(&cache, item.cached_pipeline())).then_some(index)
         });
-    let steps = phase_steps(phase.items.len(), markers);
+    let item_count = phase.items.len();
+    let steps = phase_steps(item_count, markers);
+    let distances: Vec<f32> = phase.items.values().map(|item| item.distance).collect();
+    let points = insertion_points(&distances, copy_draws);
+    if let Some(queue) = scene_copies.as_deref().filter(|_| !copy_draws.is_empty()) {
+        queue.mark_placed(view_entity);
+    }
     let mut copies = None;
-    for step in steps {
+    for step in interleave(steps, &points) {
+        let step = match step {
+            InterleavedStep::Phase(step) => step,
+            InterleavedStep::SceneCopy(n) => {
+                if let Some(drawers) = scene_copy_drawers.as_deref() {
+                    let before = points
+                        .iter()
+                        .find(|(_, draw)| *draw == n)
+                        .map_or(item_count, |(at, _)| *at);
+                    let slot = PhaseSlot {
+                        before,
+                        items: item_count,
+                    };
+                    drawers.draw(world, view_entity, &copy_draws[n], slot, &mut ctx);
+                }
+                continue;
+            }
+        };
         match step {
             PhaseStep::Ordinary(range) => {
                 let color = target.get_color_attachment();
