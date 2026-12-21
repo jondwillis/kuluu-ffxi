@@ -232,6 +232,8 @@ python3 scripts/artifact_store.py fetch NAME       # bring a copy back to local 
 ### Shared index and publishing
 
 `artifacts/*` is ignored by Git, so a path a runsheet or Bead cites exists only on the host that made it.
+Workers write cited evidence to the main checkout's `artifacts/<actor>/`, so a worktree removal cannot take it.
+`worker_worktree.py` links a worktree's `artifacts/<actor>` to that directory. The bead-cycle skill states the rule.
 The kuluu tier therefore holds a shared index in `.store/.index`, next to the archives. It has one `<name>.json` entry and one gzipped manifest per directory.
 Each host reads it through the mount. The Mac mini reads it as a local path.
 The per-host `artifacts/.index` stays as a local record of directories this host replaced with links.
@@ -240,11 +242,19 @@ The per-host `artifacts/.index` stays as a local record of directories this host
 python3 scripts/artifact_store.py [--wait SECONDS] publish NAME [--replace]   # archive now; keep the local copy
 python3 scripts/artifact_store.py fetch NAME                                  # on any host without NAME
 python3 scripts/artifact_store.py share-index                                 # copy existing local entries to the shared index
+python3 scripts/artifact_store.py evidence-dir [--actor ACTOR]                 # print artifacts/<actor> in the main checkout; link a worktree to it
+python3 scripts/artifact_store.py locate PATH...                              # find where an old cited path went; read-only
 ```
 
 - `publish` ignores idle age and size. It refuses a name that a live lease mentions, a link, a hidden name, and `artifacts/network`, which holds `login.cert`.
   It records `origin_host` and `published` in the entry. A name that is already published needs `--replace`.
 - Run `publish` from a worker worktree. It reads that worktree's `artifacts/NAME` first, then the main checkout's. The index, tier ids and store lock stay in the main checkout.
+- `evidence-dir` takes the actor from `BEADS_ACTOR`. It moves a worktree's real `artifacts/<actor>` to the main checkout once.
+  It refuses when both directories exist; move the files by hand, then rerun.
+- `locate PATH` checks a live worktree, `build/worktree-archive/<branch>`, `artifacts/worktree-archive-<branch>`, then the local and shared indexes.
+  It prints the path, or the store name to `fetch` and the host that published it. It exits 1 when a path is missing.
+- `scorecard_store.py set --evidence` refuses a cited path under `build/` or in a worktree.
+  It also refuses an `artifacts/<name>` path in neither the main checkout nor the shared index, and a missing `docs/` path.
 - A busy store lock makes any locking command wait up to `--wait` seconds (default 120). `--wait 0` refuses at once. Stdout stays JSON. `publish` also prints one `published NAME: ...` line to stderr.
 - `publish` changes no local index entry or link, so it takes only the shared index lock, for up to `--wait` seconds.
   An offload sweep that holds the local store lock for many minutes does not block it.
@@ -386,14 +396,38 @@ Then the guard also invalidates every package that depends on an invalidated pac
 
 Other packages stay cached.
 
-The receipt hashes every tracked and nonignored file, including documentation. Ignored artifacts and `.beads` are excluded.
-Freeze the whole build checkout until the wrapper exits. Committing evidence docs during Cargo invalidates provenance even when Rust sources are unchanged.
-Preserve the failed receipt, then rerun the wrapper against a stable tree. Do not disable or narrow the guard to excuse concurrent edits.
+A file outside every package root is an input only of packages that may read it at compile time.
+Rust code that includes a data file, such as `include_str!("../../docs/x.json")`, reads that file only.
+Data files have extensions such as `json`, `txt`, `yaml`, `png` and `ttf`.
+Markdown is not data, because doctests can include code.
+A read of code, a directory, or a symlink reaches the whole top-level directory, such as `vendor/`.
+A build script or procedural macro reaches the whole top-level directory of each path it names.
+The guard also scans each reached directory for further paths.
+Paths inside a data file of a package without build code are not reads, such as a web manifest's `"scope": "../"`.
+In these cases a package reads every other package and every file outside the package roots:
+
+- build or macro code that calls `parent()`, `ancestors()` or `Command::new`
+- a file that names the absolute workspace path
+- a package file that is not UTF-8 and not data
+- a read of a file in the workspace root that is not data
+- any listed `.cargo` directory, which can pass paths through `[env]`
+
+Each reader's selected files are part of its package digest.
+Files that no package reads, such as most of `docs/`, `scripts/` and `.agents/`, are in no digest.
+Edits to them keep fingerprints and receipts valid.
+
+The receipt covers tracked and nonignored files only. Ignored artifacts and `.beads` are excluded.
+Tests that open files at run time read current bytes on each run, so the guard does not certify those reads.
+Examples are `docs/` evidence records and `vendor/server` data that tests locate through `parent()`.
+
+After Cargo exits, the guard repeats the snapshot. A changed input fails with "Sources changed during Cargo".
+An edit to a file that no package reads does not fail the check.
+Do not edit package sources, manifests or read files while the wrapper runs.
+Preserve the failed receipt, then rerun the wrapper against a stable tree. Do not disable the guard to excuse concurrent edits.
 
 These changes invalidate every local package and its dependents:
 
-- a file outside every package root, such as `docs/` or `vendor/server`
-- any `Cargo.toml`, `Cargo.lock`, `rust-toolchain` or `rust-toolchain.toml`
+- any `Cargo.toml`, `Cargo.lock`, `rust-toolchain`, `rust-toolchain.toml`, `clippy.toml` or `.clippy.toml`
 - any file below a `.cargo` directory, or a changed package layout or dependency graph
 - a missing receipt, a receipt from an older schema, or a different source root
 - `cargo metadata` that does not give the complete local package set
@@ -402,9 +436,8 @@ The guard always runs its own `cargo metadata` with `--locked --offline`.
 So the guard never writes `Cargo.lock` or uses the network.
 A stale lockfile makes the query fail, and then the guard invalidates every package.
 
-Build-script and procedural-macro code that calls `parent()` or `ancestors()` reads every package.
-The guard does not see paths that a build script gets from environment variables or data files.
-The guard keeps the whole-workspace check that fails with "Sources changed during Cargo".
+The guard does not see paths that a build script gets from environment variables.
+It does not see Cargo configuration outside the checkout, such as in a parent directory or `CARGO_HOME`.
 
 ## Verification and provenance
 

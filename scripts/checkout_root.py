@@ -4,6 +4,7 @@
 The game install, login certificate, reference build tree, and credential files are not tracked.
 They exist only in the main checkout. A launcher default built as `ROOT / rel` fails in a
 worktree. `resolve` returns the worktree copy when it exists and the main checkout copy otherwise.
+`evidence_dir` returns an actor's evidence directory in the main checkout and links a worktree to it.
 
 `python3 scripts/checkout_root.py --check` lists each default that resolves nowhere. `--fix`
 also links the worktree's `.beads` to the main one, so `bd` finds the shared Dolt server.
@@ -12,11 +13,14 @@ Worktrees share the main checkout's Beads database. The link is written only whe
 """
 import argparse
 import json
+import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+ACTOR = re.compile(r'[A-Za-z][\w.-]*\Z')
 
 # Untracked resources the launchers default to, as paths below the checkout root.
 RESOURCES = {
@@ -92,6 +96,41 @@ def link_beads(root=ROOT):
         return False
     (beads / 'redirect').write_text(f'{shared}\n')
     return True
+
+
+def evidence_dir(actor, root=ROOT, artifacts=None):
+    """Return `<main checkout>/artifacts/<actor>`, the actor's evidence directory, after it exists.
+
+    `artifacts` overrides the main checkout's `artifacts` directory. In a linked worktree,
+    `artifacts/<actor>` becomes a relative link to the evidence directory, so relative paths reach it.
+    The worktree prune skips links, so the files stay when the worktree goes. A real worktree
+    directory moves to the main checkout when the main one does not exist yet. Raises RuntimeError
+    when both exist, because a merge of the two could overwrite evidence.
+    """
+    if not ACTOR.match(actor) or actor == 'network':
+        raise RuntimeError(f'not an evidence directory name: {actor!r}')
+    root = Path(root)
+    durable = Path(artifacts or main_checkout(root) / 'artifacts') / actor
+    own = root / 'artifacts' / actor
+    if own.parent.resolve() == durable.parent.resolve():
+        durable.mkdir(parents=True, exist_ok=True)
+        return durable
+    if own.is_symlink():
+        if own.resolve() != durable.resolve():
+            raise RuntimeError(f'{own} links to {os.readlink(own)}, not {durable}')
+        durable.mkdir(parents=True, exist_ok=True)
+        return durable
+    if own.is_dir():
+        if durable.exists() or durable.is_symlink():
+            raise RuntimeError(f'{own} and {durable} both exist; move the files from {own} to {durable}, then rerun')
+        durable.parent.mkdir(parents=True, exist_ok=True)
+        os.rename(own, durable)
+    elif own.exists():
+        raise RuntimeError(f'{own} is a file, not a directory')
+    durable.mkdir(parents=True, exist_ok=True)
+    own.parent.mkdir(parents=True, exist_ok=True)
+    os.symlink(os.path.relpath(durable, own.parent), own)
+    return durable
 
 
 def check(root=ROOT):

@@ -2038,12 +2038,10 @@
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm dusk sky curve shape (16:43-18:43)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-q8rp",
-   "evidence": "docs/zhayolm-dusk-sky-paired-retrial-implement-3471-w179-20261221.json | local slot 2 synthetic provider, main ddd28baf2 baseline profile, pin 4cb22de1, implement-3471-w179 2026-12-21",
-   "identity": "november",
-   "reason": "2026-12-21 paired re-trial with matched cameras: 18:15 middle band Kuluu/reference 0.876 (0.870 at 18:11), top 0.96, low 1.01; the exact-minute keys did not close it. Reference sky is brighter and warmer over 18:00-18:30 where the key rings are equal; file-order key pairing (17:00 to 18:30) is the candidate. Other times stay matched per the 2026-12-19 trial.",
-   "reason_class": "needs-fix"
+   "evidence": "implement-3471-w186 2026-12-21: Kuluu with lf02 sun2-4 glow sheets drawn vs stored reference (w179 doc). Centre bands Kuluu/ref: 18:10 vs ref 18:11 0.965/0.994/1.011; 18:16 vs ref 18:15 1.10/1.057/1.049; 04:12 vs ref 04:15 1.05/0.953/1.016. Not re-captured: 16:43-18:00 and 18:30-18:43.",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -2409,7 +2407,7 @@
    "evidence": "docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json look_change | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD a5668831 baseline, burst capture 27 to 34 fps, host load about 10 on 8 CPUs, survey-ak76-w21 2026-12-04",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Both directions, same result. Reference: the old model stays about 0.7 s after the send, then the actor is absent for at least 0.6 s (label hidden on 1534 to 2712 only as a dim ghost), then a faint new model fades in with a cyan shimmer. Kuluu: the old model is replaced by a dim new model in one step about 0.7 s after the send, no absent phase, no cyan shimmer. The end state agrees. Decision needs-fix: the absent phase is categorical, so host load (about 10 during capture) can stretch its length but cannot create it; timing numbers are approximate, so acceptance is tolerant (absent phase present 0.4 to 1.0 s, old model held 0.4 to 1.0 s, spawn shimmer on the new model). Not a remaster-presentation choice."
+   "reason": "Kuluu now holds the old model, leaves the actor absent with the label hidden about 1.0 s, then fades the new model in (both directions), per Kuluu check implement-3471-w193 2026-12-21 at host load 27 to 36 and 5 to 9 fps burst. The cyan spawn shimmer could not be read at that frame rate, so the row stays different until a low-load paired re-trial scores it."
   },
   {
    "family": "world-render",
@@ -3896,10 +3894,9 @@
    "evidence": "docs/sun-glare-box-paired-observations-survey-67d9-p45-20261205.json",
    "identity": "november",
    "scenario": "Sun glare box width at 1024x768 (Selbina 248, weather 0, state readback of the occlusion box)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.101.5",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-05 survey-67d9-p45, local server (synthetic provider): reference 64 px (W/16, ratio 0.800 to 1280x720), Kuluu 85.33 px (scaled by height, ratio 1.067). Fix is in lens_flare::sun_box_half_px (kuluu-next-fk50.101.5)."
+   "reason": "2026-12-21 implement-3471-w191, local server, kuluu 94b402de4 against the stored reference half: both read 64 x 48 px at 1024x768 and 80 x 45 at 1280x720, ratio 0.800 1.067, 5 of 5 readings on the sun each."
   },
   {
    "family": "world-render",
@@ -15962,6 +15959,18 @@
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 228, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family huf (model 229) (group 90): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
+   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 10.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (10.7, 'idl0')].",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   }
  ]
 }

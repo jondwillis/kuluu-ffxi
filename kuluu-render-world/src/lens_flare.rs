@@ -92,15 +92,13 @@ impl Default for LensFlareUniform {
     }
 }
 
-// The reference scales the flare by the depth-tested fraction of a box centred on the sun, 80x45 px on a 720-line frame
-// (1/16 of the height tall). Kuluu scales that box with the viewport height only. The static reading in
-// docs/sun-lens-flare-research-20261202.md (row b) has the reference box at W/16 by H/16, which
-// differs at other aspect ratios; that row is not yet paired. The pass samples the scene depth at
-// the centre of each cell of a 16x9 grid over the box (lens_flare.wesl sun_box_visible_fraction).
-// Taps off screen or in front of the sky count as hidden, so clipping and occlusion share one
-// fraction. The shader repeats these constants.
-pub const SUN_BOX_HALF_PX: Vec2 = Vec2::new(40.0, 22.5);
-pub const SUN_BOX_REFERENCE_HEIGHT_PX: f32 = 720.0;
+// The reference scales the flare by the depth-tested fraction of a box centred on the sun, W/16 by
+// H/16 of the viewport (paired live read: 80x45 at 1280x720, 64x48 at 1024x768;
+// docs/sun-glare-box-paired-observations-survey-67d9-p45-20261205.json). The pass samples the scene
+// depth at the centre of each cell of a 16x9 grid over the box (lens_flare.wesl
+// sun_box_visible_fraction). Taps off screen or in front of the sky count as hidden, so clipping
+// and occlusion share one fraction. The shader repeats these constants.
+pub const SUN_BOX_HALF_FRACTION: f32 = 1.0 / 32.0;
 pub const SUN_BOX_COLUMNS: u32 = 16;
 pub const SUN_BOX_ROWS: u32 = 9;
 
@@ -109,7 +107,7 @@ pub const SUN_BOX_ROWS: u32 = 9;
 /// `lens_flare.wesl` `sun_box_visible_fraction` computes the same value on the GPU. Harness
 /// readers use this function to report the box without reading the shader.
 pub fn sun_box_half_px(size: Vec2) -> Vec2 {
-    SUN_BOX_HALF_PX * (size.y / SUN_BOX_REFERENCE_HEIGHT_PX)
+    size * SUN_BOX_HALF_FRACTION
 }
 
 /// The glare colour byte when the flare generator's glare colour is zero, as the reference reads
@@ -649,15 +647,8 @@ mod tests {
     #[test]
     fn shader_tap_grid_matches_the_rust_constants() {
         assert_eq!(
-            wgsl_literal("SUN_BOX_HALF_PX"),
-            format!(
-                "vec2<f32>({:?}, {:?})",
-                SUN_BOX_HALF_PX.x, SUN_BOX_HALF_PX.y
-            )
-        );
-        assert_eq!(
-            wgsl_literal("SUN_BOX_REFERENCE_HEIGHT_PX"),
-            format!("{SUN_BOX_REFERENCE_HEIGHT_PX:?}")
+            wgsl_literal("SUN_BOX_HALF_FRACTION"),
+            format!("{SUN_BOX_HALF_FRACTION:?}")
         );
         assert_eq!(
             wgsl_literal("SUN_BOX_COLUMNS"),
@@ -677,10 +668,10 @@ mod tests {
         // 80x45 px at 720 rows: 5 px cells, first and last centres 2.5 px inside the edges.
         assert_eq!(taps[0], sun - Vec2::new(37.5, 20.0));
         assert_eq!(taps[taps.len() - 1], sun + Vec2::new(37.5, 20.0));
-        // The box scales with the viewport height only.
-        let tall = Vec2::new(1280.0, 1440.0);
-        let first = sun_box_taps(tall / 2.0, tall)[0].unwrap();
-        assert_eq!(first, tall / 2.0 - Vec2::new(75.0, 40.0));
+        // The box scales with each viewport axis: 1024x768 gives 64x48 px.
+        let xga = Vec2::new(1024.0, 768.0);
+        let first = sun_box_taps(xga / 2.0, xga)[0].unwrap();
+        assert!((first - (xga / 2.0 - Vec2::new(30.0, 64.0 / 3.0))).length() < 1e-3);
     }
 
     #[test]

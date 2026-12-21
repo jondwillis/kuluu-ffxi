@@ -43,10 +43,9 @@ struct LensFlareUniform {
 // The quads blend SRC_ALPHA + ONE with depth test and fog off.
 const STAGE1_ALPHA_GAIN: f32 = 2.0;
 
-// The sun visibility box (lens_flare.rs SUN_BOX_HALF_PX and its neighbours): half-size in
-// pixels at a 720-pixel-tall viewport, sampled at the centre of each cell of a tap grid.
-const SUN_BOX_HALF_PX: vec2<f32> = vec2<f32>(40.0, 22.5);
-const SUN_BOX_REFERENCE_HEIGHT_PX: f32 = 720.0;
+// The sun visibility box (lens_flare.rs SUN_BOX_HALF_FRACTION and its neighbours): half-size as a
+// fraction of each viewport axis, sampled at the centre of each cell of a tap grid.
+const SUN_BOX_HALF_FRACTION: f32 = 0.03125;
 const SUN_BOX_COLUMNS: u32 = 16u;
 const SUN_BOX_ROWS: u32 = 9u;
 
@@ -115,14 +114,14 @@ fn sky_coverage(px: vec2<i32>, ray_length: f32) -> f32 {
     return sky / f32(samples);
 }
 
-// The reference's flare scale: the share of an 80x45 box (at 720 rows, scaled with the
-// viewport height) centred on the sun that shows sky. Off-screen taps count as hidden, so
+// The reference's flare scale: the share of an 80x45 box (W/16 by H/16 of the
+// viewport) centred on the sun that shows sky. Off-screen taps count as hidden, so
 // screen-edge clipping and occlusion form one fraction.
 fn sun_box_visible_fraction() -> f32 {
     let size = data.sun.zw;
     let depth_size = vec2<i32>(textureDimensions(scene_depth));
     let sun_px = data.sun.xy * size;
-    let half = SUN_BOX_HALF_PX * (size.y / SUN_BOX_REFERENCE_HEIGHT_PX);
+    let half = size * SUN_BOX_HALF_FRACTION;
     let cell = half * 2.0 / vec2<f32>(f32(SUN_BOX_COLUMNS), f32(SUN_BOX_ROWS));
     var visible = 0.0;
     for (var row = 0u; row < SUN_BOX_ROWS; row = row + 1u) {

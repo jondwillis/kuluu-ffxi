@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 import scorecard_store as store
 
@@ -99,6 +100,30 @@ class SetRowTest(unittest.TestCase):
         added = store.set_row(doc, 'z', family='a', add=True, status='matched', evidence='e')
         self.assertEqual(added, {'family': 'a', 'scenario': 'z', 'status': 'matched', 'evidence': 'e'})
         self.assertEqual(len(doc['rows']), 2)
+
+
+class EvidenceCheckTest(unittest.TestCase):
+    def test_bead_ids_commits_and_existing_docs_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'docs').mkdir()
+            (Path(tmp) / 'docs/obs.json').write_text('{}')
+            for text in ('kuluu-next-2jj0.17', 'Kuluu 51b30938c, ref pin 4cb22de1 baseline',
+                         'docs/obs.json#cases.a (survey-131d-w534)', 'REVIEW.md section Scope'):
+                self.assertIsNone(store.evidence_problem(text, tmp), text)
+
+    def test_a_scratch_or_worktree_path_is_refused_with_the_fix(self):
+        problem = store.evidence_problem('frames build/impl-w1/f/ref.png and .claude/worktrees/impl-w1/build/a.png')
+        self.assertIn('build/impl-w1/f/ref.png: under build/', problem)
+        self.assertIn('.claude/worktrees/impl-w1/build/a.png: inside a worktree', problem)
+        self.assertIn('artifact_store.py evidence-dir', problem)
+        self.assertIn('artifact_store.py locate', problem)
+
+    def test_set_refuses_before_it_loads_or_saves(self):
+        with mock.patch.object(store, 'load', side_effect=AssertionError('loaded')), \
+                mock.patch.object(store, 'save', side_effect=AssertionError('saved')):
+            with self.assertRaises(SystemExit) as stop:
+                store._set_cli(['scenario', '--status', 'matched', '--evidence', 'build/impl-w1/f.png'])
+        self.assertIn('not saved', str(stop.exception.code))
 
 
 if __name__ == '__main__':

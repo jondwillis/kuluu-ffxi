@@ -24,6 +24,9 @@ Verbs (--side ref|kuluu|both, default both):
   wait EXPR            wait until a state predicate holds, with a required --timeout
   capture              capture a matched pair of frames and check they are fresh
   compare --path P...  diff state paths across both sides; P, REF_PATH=KULUU_PATH, or a JSON spec
+  preflight            first step of a paired trial: print zone, camera focal, Vana hour, weekday, Effects word and anon
+                       flag for both sides, and exit 6 when a field differs (--time-tol, --focal-tol, --strict).
+                       Unavailable: weekday and anon on both sides, the Effects word on Kuluu
   golden NAME          with the reference attached, record its values for --path into
                        docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it
   menu-seek LABEL      seek a row label on both sides, paging with Left when it is not on the page
@@ -97,7 +100,7 @@ optional "side". Fields by verb:
       the status and stop pose. Add "require_arrival":true to fail the step unless every side arrives)
 Add "optional":true to a step to continue after its failure. Each step prints one result line.
 
-Exit codes: 0 ok, 1 drive error, 2 usage, 3 wait timeout, 4 producer died, 5 capture not fresh.
+Exit codes: 0 ok, 1 drive error, 2 usage, 3 wait timeout, 4 producer died, 5 capture not fresh, 6 state mismatch or failed preflight.
 """
 import argparse
 import hashlib
@@ -961,6 +964,153 @@ def focus_keys(current, target):
     return keys
 
 
+# Preflight fields, in print order. Each side reads a field through an existing route or reports it unavailable.
+PREFLIGHT_FIELDS = ("zone", "focal", "vana_hour", "weekday", "effects", "anon")
+EFFECTS_OPTION = 0x92
+# The reference projection value m22 is the focal over 192, so Kuluu view_focal equals m22 times this.
+FOCAL_PER_PROJECTION = 192.0
+
+
+class Unavailable(Exception):
+    """A preflight field that a side has no read route for, or whose read failed. The text is the reason."""
+
+
+def _readable(read):
+    """Run one field read. Any failure to read becomes Unavailable, so the other fields still print."""
+    import reference_readback as rb
+    try:
+        return read()
+    except Unavailable:
+        raise
+    except (DriveError, pair_state.SceneUnavailable, rb.ReadbackError, OSError, KeyError, IndexError, ValueError,
+            TypeError) as err:
+        raise Unavailable(str(err) or type(err).__name__) from err
+
+
+def _no_route(why):
+    def read():
+        raise Unavailable(why)
+    return read
+
+
+def _ref_lua(ref, build, pin):
+    reply = ref.call("lua", {"code": build(pin)})
+    return json.loads(reply) if isinstance(reply, str) else reply
+
+
+def ref_preflight(ref):
+    """{field: value or Unavailable} for the reference, from the control port and reference_readback."""
+    import reference_readback as rb
+    pins = []
+
+    def pin():
+        if not pins:
+            pins.append(pair_state._default_pin(ref.call))
+        return pins[0]
+
+    def zone():
+        value = ref.state().get("zone")
+        if value is None:
+            raise Unavailable("state has no zone")
+        return value
+
+    def focal():
+        reply = _ref_lua(ref, rb.build_moon_code, pin())
+        rb.check_sun_signature(pin(), reply["sig"])
+        rb.check_moon_signature(pin(), reply["moonsig"])
+        if reply.get("error"):
+            raise Unavailable(f"moon template: {reply['error']}")
+        return round(float(reply["proj"][5]) * FOCAL_PER_PROJECTION, 2)
+
+    def vana_hour():
+        clock = rb.clock_of(_ref_lua(ref, rb.build_clock_code, pin()), pin())
+        return round(clock["hour"] + clock["minute"] / 60.0, 3)
+
+    def effects():
+        reply = _ref_lua(ref, lambda p: rb.build_code(p, [EFFECTS_OPTION]), pin())
+        rb.check_signature(pin(), reply["sig"])
+        return int({int(k): v for k, v in reply["options"].items()}[EFFECTS_OPTION])
+
+    return _read_all({
+        "zone": zone, "focal": focal, "vana_hour": vana_hour, "effects": effects,
+        "weekday": _no_route("the scene clock holds ticks of one day only"),
+        "anon": _no_route("no reference route reads the anon flag"),
+    })
+
+
+def kuluu_preflight(kuluu):
+    """{field: value or Unavailable} for Kuluu, from the world_input and sun_screen key-drive queries."""
+    cache = {}
+
+    def query(name):
+        if name not in cache:
+            cache[name] = kuluu.query(name)
+        if cache[name].get("status", "ok") != "ok":
+            raise Unavailable(f"{name} query status {cache[name].get('status')!r}")
+        return cache[name]
+
+    def zone():
+        value = query("world_input").get("zone_id")
+        if value is None:
+            raise Unavailable("world_input has no zone_id")
+        return value
+
+    def focal():
+        value = (query("world_input").get("camera") or {}).get("view_focal")
+        if value is None:
+            raise Unavailable("world_input has no camera.view_focal")
+        return round(float(value), 2)
+
+    def vana_hour():
+        value = query("sun_screen").get("hour")
+        if value is None:
+            raise Unavailable("sun_screen has no hour")
+        return round(float(value), 3)
+
+    return _read_all({
+        "zone": zone, "focal": focal, "vana_hour": vana_hour,
+        "weekday": _no_route("no key-drive query reports the Vana'diel weekday"),
+        "effects": _no_route("the config query has no Effects word"),
+        "anon": _no_route("no key-drive query reports the anon flag"),
+    })
+
+
+def _read_all(reads):
+    out = {}
+    for name in PREFLIGHT_FIELDS:
+        try:
+            out[name] = _readable(reads[name])
+        except Unavailable as err:
+            out[name] = err
+    return out
+
+
+def _hour_gap(a, b):
+    gap = abs(a - b) % 24.0
+    return min(gap, 24.0 - gap)
+
+
+def _shown(value):
+    return f"unavailable ({value})" if isinstance(value, Unavailable) else value
+
+
+def preflight_rows(ref_values, kuluu_values, time_tol, focal_tol):
+    """One row per field: {"field", "ref", "kuluu", "status"} with status match, differ or unavailable."""
+    rows = []
+    for name in PREFLIGHT_FIELDS:
+        ref, kul = ref_values[name], kuluu_values[name]
+        if isinstance(ref, Unavailable) or isinstance(kul, Unavailable):
+            status = "unavailable"
+        elif name == "vana_hour":
+            status = "match" if _hour_gap(ref, kul) <= time_tol else "differ"
+        elif name == "focal":
+            status = "match" if abs(ref - kul) <= focal_tol else "differ"
+        else:
+            status = "match" if ref == kul else "differ"
+        rows.append({"field": name, "ref": _shown(ref), "kuluu": _shown(kul), "status": status})
+    return rows
+
+
 class Pair:
     def __init__(self, ref=None, kuluu=None, clock=time.monotonic, sleep=time.sleep):
         self.ref, self.kuluu, self.clock, self.sleep = ref, kuluu, clock, sleep
@@ -1384,6 +1534,18 @@ class Pair:
             values[path[0]] = value
         return values
 
+    def preflight(self, time_tol=0.1, focal_tol=1.0, strict=False):
+        """Read the setup fields that most often differ between the sides and compare them.
+
+        `time_tol` is Vana'diel hours; `focal_tol` is reference focal units. A field a side cannot read is
+        `unavailable`, which fails only with `strict`. Both sides must be attached.
+        """
+        if not (self.ref and self.kuluu):
+            raise DriveError("preflight needs both sides attached (--ref-port and --agent or --key-drive)")
+        rows = preflight_rows(ref_preflight(self.ref), kuluu_preflight(self.kuluu), time_tol, focal_tol)
+        bad = [r["field"] for r in rows if r["status"] == "differ" or (strict and r["status"] == "unavailable")]
+        return {"ok": not bad, "failed": bad, "rows": rows}
+
     def compare(self, specs, loose=False, require_match=False, tol=0.0):
         """Read each path on both sides now and report the differences. `tol` is the allowed numeric gap."""
         diffs = diff_values(self.side_values("ref", specs), self.side_values("kuluu", specs), loose, tol)
@@ -1698,6 +1860,10 @@ def build_parser():
     cm.add_argument("--loose", action="store_true", help="fold case and whitespace in strings")
     cm.add_argument("--require-match", action="store_true")
     cm.add_argument("--tol", type=float, default=0.0, help="numbers differing by at most this match")
+    pf = sub.add_parser("preflight", parents=[common], help="compare setup fields of both sides before a paired trial")
+    pf.add_argument("--time-tol", type=float, default=0.1, help="Vana'diel hours the clocks may differ (default 0.1, about 15 s)")
+    pf.add_argument("--focal-tol", type=float, default=1.0, help="reference focal units the cameras may differ")
+    pf.add_argument("--strict", action="store_true", help="fail on a field a side cannot report")
     g = sub.add_parser("golden", parents=[common], help="record reference state, or check Kuluu against it")
     g.add_argument("name")
     g.add_argument("--path", action="append", help="as for compare; needed to record; ignored on check")
@@ -1784,6 +1950,13 @@ def _run_verb(args):
                 return EXIT_STALE
         elif args.verb == "compare":
             print(json.dumps(pair.compare(cli_path_specs(args.path), args.loose, args.require_match, args.tol)))
+        elif args.verb == "preflight":
+            result = pair.preflight(args.time_tol, args.focal_tol, args.strict)
+            for row in result["rows"]:
+                print(f"{row['field']}: ref={row['ref']} kuluu={row['kuluu']} {row['status']}")
+            if not result["ok"]:
+                print("pair_drive: preflight failed: " + ", ".join(result["failed"]), file=sys.stderr)
+                return EXIT_MISMATCH
         elif args.verb == "golden":
             print(json.dumps(pair.golden(args.name, cli_path_specs(args.path), args.loose, args.require_match, args.dir, args.note, args.tol)))
         elif args.verb == "menu-goto":
