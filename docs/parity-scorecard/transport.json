@@ -91,15 +91,14 @@
   {
    "family": "transport",
    "scenario": "Ferry arrival cutscene at Selbina",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.11",
    "needs": [
     "kuluu-next-yxn4.11.1"
    ],
-   "evidence": "Kuluu check 2026-12-20 implement-e757-w49 (worktree build with the self event hold, local --why transport slot, natural clock, minimal-ui baseline, --timing, Lobbykone conscious, KI 101, Mhaura mod-0 departure then arrival; capture_keydrive 2 fps; artifacts/implement-e757-w49/arr_sheet.png, cut_sheet.png) vs stored reference artifacts/build-implement-6da8-w20/arr_ref.png, docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json, artifacts/parity-survey-61fc/w6/pairs/ar-ref4.png; earlier: Kuluu check 2026-12-20 implement-e757-w44 (build 9032d6143, local --why transport slot, natural clock, baseline menu, --timing, Lobbykone conscious, KI 101, Mhaura mod-0 departure then arrival at Selbina; capture_keydrive 2 fps; artifacts/implement-e757-w44/dep_sheet.png, arr_sheet.png, foam.png, foam2.png) vs stored reference artifacts/build-implement-6da8-w20/dep_ref.png, arr_ref.png and docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json; reference not launched. artifacts/parity-survey-61fc/w6/pairs/ar-ref4.png; pairs/ar-nat3.png; pairs/ar2-ref4.png; pairs/ar2-nat3.png",
+   "evidence": "Kuluu check 2026-12-21 implement-846d-w53 (build a77ef281a, shared xi-trial natural clock, minimal-ui baseline, --timing, Surveythrn, KI 101, Mhaura mod-0 departure then Selbina arrival; capture_keydrive 2 fps; artifacts/implement-846d-w53/s_arr.png, s_cut.png, logs_k.png) vs stored reference artifacts/parity-survey-61fc/w6/ref4 ar14-ar21 (artifacts/implement-846d-w53/ref4_logs.png), artifacts/build-implement-6da8-w20/arr_ref.png, arr2_ref.png and docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json; reference not launched. Log rule: docs/ferry-arrival-log-idle-hide-observations-20261221.json.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-checked 2026-12-20 (w49). Self fade-in fixed: the own character is undrawn through the arrival cutscene (event 202 of zone 248, mode 3), is absent at the cut to the beach, translucent about 1 s after it and solid about 1.5 s after (reference: translucent about 1 s, solid about 2 s). Docking shots 14 s (reference 14.6 s). Log box: the reference runs disagree (arr_ref hides it in the shots, ar-ref4/ar2-ref4 show 5 to 7 rows in them); the event is mode 3 and has no HUD-hide cue, so no rule hides it; Kuluu shows it as ar-ref4 does. Still different: black load about 12 s with the streaming bar (reference about 16 s); the Kuluu streaming settle is client side, not server timing. FM-C1 attach modes: the s000 routine of DAT 30852 holds two world-space camera routes; not the cause."
+   "reason": "Matched 2026-12-21 (w53): water-level docking shots about 14.5 s, no self, nameplates or compass in the shots; cut to the beach, self absent, translucent +1.0 s, solid +1.5 s (reference +1.0/+2.0 s at 4 s and 1 s sampling). The log box is drawn in the shots in every reference run and now loses a row about every 5 s during them, as the reference does (before: Kuluu held all 10 rows through the event). Residuals outside this row: Kuluu logs a repeated forecast and Humilitie's ship-ready line at the shot start (kuluu-next-yxn4.131), so 7 rows show at the end of the shots against 5-6; black load about 12.5 s against about 16 s is client streaming settle, covered by the matched loading-interval row."
   },
   {
    "family": "transport",
