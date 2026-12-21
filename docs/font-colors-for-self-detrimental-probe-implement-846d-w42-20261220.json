@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-vxne.14"
+  ],
+  "actor": "implement-846d-w42",
+  "date": "2026-12-20",
+  "host": "MacBookPro.lan",
+  "identity": {
+    "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline (1280x720), game 30261102_0, FFXiMain.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "kuluu": "main 1ae732bbb (worktree branch implement-846d-w42), binary /Users/jon/src/kuluu/target/debug/kuluu sha256 dad653bf00076bcffc9fe1a7c7e58dd4d51d6753a40e5d9c7813e71ec159617b, isolated settings, chat-keep-visible",
+    "server": "shared xi-trial; leases sv5ref1114 (Surveyfivr charid 17, reference, control port 54301) and sv5nat1114 (Surveyfivn charid 18, Kuluu, key-drive 53747); reference West Ronfaure 100, Kuluu Al Zahbi 48"
+  },
+  "method": [
+    "Config > Font Colors > For Self list on both clients (reference submenu remembers its cursor; lists open on row 0). Reference list cursor read from ref_menu_stack; Kuluu menu_stack reports the list cursor as 0 on every For Self row (harness gap), so rows were matched by equal Down presses from row 0.",
+    "For Self row 3 'Detrimental effects you receive' set to magenta [63,0,63] on both clients and read back. For Self row 5 'Actions you evade' was also set to magenta and restored.",
+    "Kuluu GM line '!addeffect Surveyfivr 3 1 30' (Poison, power 1, 30 s) sent through the agent chat action (route auto/agent).",
+    "Reference chat_mark/chat_after read the new line and its mode; paired frame vx_poison_ref.png read for rendered colour (band y 686..700, x 14..360, background per row at x 220..360)."
+  ],
+  "observed": {
+    "gm_addeffect_poison": {
+      "line": "!addeffect Surveyfivr 3 1 30",
+      "reference_line": {
+        "seq": 25,
+        "mode": 101,
+        "text": "Surveyfivr gains the effect of poison.1"
+      },
+      "rendered_core": [
+        255,
+        255,
+        255
+      ],
+      "rendered_bg_mode": [
+        58,
+        60,
+        63
+      ],
+      "for_self_row_3_levels_on_reference_at_capture": [
+        63,
+        0,
+        63
+      ],
+      "magenta_pixels_in_line": 0,
+      "conclusion": "Mode 101 is not coloured by For Self row 3 (magenta); the line rendered white, the default of For Self row 2 'Beneficial effects you are granted'. The reference classifies the line by its message text ('gains the effect of'), not by the effect's beneficial or detrimental nature; a GM-applied detrimental effect with the default message lands in mode 101, matching vxne.34."
+    },
+    "poison_expiry": "No 'loses the effect' line appeared in the reference chat when the 30 s GM effect expired.",
+    "gm_exec_addStatusEffect_message_288": {
+      "line": "!exec local p=GetPlayerByName('Surveyfivr');p:addStatusEffect(3,{power=1,duration=20,tick=0,message=288})",
+      "result": "Kuluu GM reply: 'Error executing: { duration: 20, tick: 0, message: 288, power: 1 }'. The table form takes power, duration, origin, tick, icon; it rejects a message key.",
+      "reference_new_lines": []
+    },
+    "for_self_default_levels_readback": {
+      "reference_row_1_hp_mp_you_lose": [
+        48,
+        32,
+        32
+      ],
+      "kuluu_row_1_hp_mp_you_lose": [
+        42,
+        20,
+        20
+      ],
+      "reference_row_3_detrimental_effects_you_receive": [
+        32,
+        32,
+        32
+      ],
+      "kuluu_row_3_detrimental_effects_you_receive": [
+        34,
+        34,
+        34
+      ],
+      "reference_row_5_actions_you_evade": [
+        32,
+        32,
+        32
+      ],
+      "kuluu_row_5_actions_you_evade": [
+        34,
+        34,
+        34
+      ],
+      "conclusion": "Kuluu's For Self default levels (kuluu-render-windows/src/hud/config_submenu/rows.rs SELF_ROWS) differ from the reference editor levels on rows 1, 3 and 5. They look like the old bar-length approximations; w49 (kuluu-next-4q4j) fixed the 13 Chat rows only. Not verified whether a Bead owns the Log list defaults."
+    }
+  },
+  "not_observed": [
+    "For Self row 3 'Detrimental effects you receive' (expected message 'receives the effect of ...'): no route found in this session. Next check: move both characters to one zone, give Surveyfivn a job with a debuff spell (!changejob, !addallspells), stand within range, cast it on Surveyfivr through the magic menu with For Self row 3 magenta, read chat mode and line colour; or use a held mob TP move that inflicts a status effect.",
+    "For Self row 4 'Effects you resist' (message 'No effect on ...'): needs a resisted effect; scorecard row 'Font Colors defaults: No effect on self line is white and the other player's line is pale yellow' is matched, but the colour-to-row mapping for resist-by-colour stays unobserved here.",
+    "For Others rows 1 and 3 to 5 and third-party battle lines: need two characters in one zone with a mob and controlled actions."
+  ],
+  "restore": "For Self row 3 and row 5 set back to reference defaults [32,32,32] on the reference and Kuluu table defaults [34,34,34] on Kuluu, read back on both; Say restored to [32,32,32] earlier; menus closed. Poison effect expired.",
+  "scorecard": {
+    "moved": "none"
+  },
+  "artifacts": "artifacts/vxne14-detrimental-probe-implement-846d-w42"
+}
