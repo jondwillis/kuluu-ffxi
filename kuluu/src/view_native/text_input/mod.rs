@@ -318,6 +318,16 @@ pub struct KeyEventStreams<'w, 's> {
     pub held: Option<Res<'w, ButtonInput<KeyCode>>>,
 }
 
+/// Whether a held Ctrl turns the key into a chord rather than typed text.
+///
+/// The reference leaves a chat draft unchanged under Ctrl+V, Ctrl+A and Ctrl+C, and a Ctrl chord
+/// types nothing in the macro line editor (docs/macro-chat-draft-survey-8d0c-w135-20261209.json).
+pub(super) fn chord_text_suppressed(held: Option<&ButtonInput<KeyCode>>) -> bool {
+    held.is_some_and(|keys| {
+        keys.pressed(KeyCode::ControlLeft) || keys.pressed(KeyCode::ControlRight)
+    })
+}
+
 /// The navmesh overlay's visibility latch and cached mesh as one parameter:
 /// bevy_ecs's `impl_system_function` tops out at 16 parameters and the slash
 /// dispatch path (`chat_input_system`) runs near that cap, so the two overlay
@@ -913,6 +923,7 @@ fn handle_chat_key(
     bindings: &Bindings,
     buffer: &mut ChatBuffer,
     history: &ChatHistory,
+    chord_text_suppressed: bool,
 ) -> ChatAction {
     if bindings.matches_logical(Action::ChatSubmit, key) {
         return ChatAction::Submit;
@@ -943,6 +954,9 @@ fn handle_chat_key(
     }
     if bindings.matches_logical(Action::ChatBackspace, key) {
         buffer.backspace();
+        return ChatAction::Stay;
+    }
+    if chord_text_suppressed && matches!(key, Key::Space | Key::Character(_)) {
         return ChatAction::Stay;
     }
     match key {
@@ -3986,7 +4000,7 @@ mod chat_history_tests {
         ] {
             for key in keys {
                 assert!(matches!(
-                    handle_chat_key(&key, &bindings, &mut buffer, &history),
+                    handle_chat_key(&key, &bindings, &mut buffer, &history, false),
                     ChatAction::Stay
                 ));
             }
@@ -3994,19 +4008,51 @@ mod chat_history_tests {
             assert_eq!(buffer.cursor(), cursor);
         }
         assert!(matches!(
-            handle_chat_key(&Key::Enter, &bindings, &mut buffer, &history),
+            handle_chat_key(&Key::Enter, &bindings, &mut buffer, &history, false),
             ChatAction::Submit
         ));
         assert!(matches!(
-            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history),
+            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history, false),
             ChatAction::Stay
         ));
         assert_eq!(buffer.cursor(), 0);
         assert!(buffer.text.is_empty());
         assert!(matches!(
-            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history),
+            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history, false),
             ChatAction::Exit
         ));
+    }
+
+    /// A Ctrl chord leaves the chat draft unchanged, as the reference showed for Ctrl+V,
+    /// Ctrl+A and Ctrl+C (docs/macro-chat-draft-survey-8d0c-w135-20261209.json).
+    #[test]
+    fn chord_text_leaves_the_chat_draft_unchanged() {
+        let bindings = Bindings::default();
+        let history = ChatHistory::default();
+        let mut buffer = ChatBuffer::with_prefix("abc");
+        for key in [
+            Key::Character("v".into()),
+            Key::Character("a".into()),
+            Key::Character("c".into()),
+            Key::Space,
+        ] {
+            assert!(matches!(
+                handle_chat_key(&key, &bindings, &mut buffer, &history, true),
+                ChatAction::Stay
+            ));
+        }
+        assert_eq!(buffer.text, "abc");
+        assert!(matches!(
+            handle_chat_key(
+                &Key::Character("v".into()),
+                &bindings,
+                &mut buffer,
+                &history,
+                false
+            ),
+            ChatAction::Stay
+        ));
+        assert_eq!(buffer.text, "abcv");
     }
 
     #[test]
@@ -4016,7 +4062,7 @@ mod chat_history_tests {
         let mut buffer = ChatBuffer::with_prefix("/tell Surveynat ");
         buffer.under_link_menu = Some(kuluu_render::input_mode::PassiveCursorState::fresh_chat());
         assert!(matches!(
-            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history),
+            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history, false),
             ChatAction::Stay
         ));
         assert!(buffer.text.is_empty());
@@ -4043,7 +4089,7 @@ mod chat_history_tests {
         // Clearing a typed line keeps the cursor under it.
         line.text = "/attack".into();
         assert!(matches!(
-            handle_chat_key(&Key::Escape, &bindings, &mut line, &history),
+            handle_chat_key(&Key::Escape, &bindings, &mut line, &history, false),
             ChatAction::Stay
         ));
         assert!(line.under_sub_target.is_some());
@@ -4073,7 +4119,7 @@ mod chat_history_tests {
             (Key::ArrowDown, "/tell Zilart hi"),
             (Key::ArrowDown, "draft"),
         ] {
-            handle_chat_key(&key, &bindings, &mut buffer, &history);
+            handle_chat_key(&key, &bindings, &mut buffer, &history, false);
             assert_eq!(buffer.text, expected, "after {key:?}");
         }
     }
@@ -4091,7 +4137,7 @@ mod chat_history_tests {
             Key::ArrowUp,
             Key::Character("t".into()),
         ] {
-            handle_chat_key(&key, &bindings, &mut buffer, &history);
+            handle_chat_key(&key, &bindings, &mut buffer, &history, false);
         }
 
         assert_eq!(buffer.text, "hi t");
@@ -4104,14 +4150,14 @@ mod chat_history_tests {
         history.push("/heal");
 
         let mut buffer = ChatBuffer::empty();
-        handle_chat_key(&Key::ArrowUp, &bindings, &mut buffer, &history);
+        handle_chat_key(&Key::ArrowUp, &bindings, &mut buffer, &history, false);
         assert_eq!(buffer.history_pos, Some(0));
 
-        handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history);
+        handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history, false);
         assert_eq!(buffer.text, "");
         assert_eq!(buffer.history_pos, None);
 
-        handle_chat_key(&Key::ArrowUp, &bindings, &mut buffer, &history);
+        handle_chat_key(&Key::ArrowUp, &bindings, &mut buffer, &history, false);
         assert_eq!(buffer.text, "/heal");
     }
 }
