@@ -70,6 +70,8 @@ mod camera_pose;
 mod camera_set;
 mod chat_log;
 mod clock_hold;
+#[cfg(test)]
+mod compact_keys;
 mod config;
 mod distortion_draws;
 mod effect_draws;
@@ -1284,13 +1286,24 @@ mod tests {
         queue: Arc<Mutex<Vec<KeyMsg>>>,
         bindings: kuluu_render::keybinds::Bindings,
     ) -> App {
+        control_handler_app_with_commands(queue, bindings).0
+    }
+
+    /// [`control_handler_app`] that also returns the commands sent to the session.
+    pub(super) fn control_handler_app_with_commands(
+        queue: Arc<Mutex<Vec<KeyMsg>>>,
+        bindings: kuluu_render::keybinds::Bindings,
+    ) -> (
+        App,
+        tokio::sync::mpsc::Receiver<kuluu_session::state::AgentCommand>,
+    ) {
         use super::super::input::{handle_input_system, AutoRun, CommandTx, TabCycleStack};
         use super::super::screenshot::ScreenshotRequest;
         use kuluu_render::{
             CameraMode, CameraTransition, ChaseCamera, CursorLockRequest, InputMode, LockOn,
             SceneState, Target,
         };
-        let (tx, _rx) = tokio::sync::mpsc::channel(1);
+        let (tx, rx) = tokio::sync::mpsc::channel(16);
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, bevy::input::InputPlugin))
             .insert_resource(KeyDriveQueue(queue))
@@ -1316,10 +1329,11 @@ mod tests {
             .add_message::<bevy::window::WindowCloseRequested>()
             .add_message::<ScreenshotRequest>()
             .add_message::<super::super::player_screenshot::PlayerScreenshotRequest>()
+            .add_message::<super::super::command_feedback::CommandFeedbackEmitted>()
             .add_systems(PreUpdate, key_drive_system)
             .add_systems(Update, handle_input_system);
         app.world_mut().spawn(PrimaryWindow);
-        app
+        (app, rx)
     }
 
     /// A running event that holds the player takes the world target keys.

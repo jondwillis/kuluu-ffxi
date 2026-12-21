@@ -105,6 +105,8 @@ pub enum Action {
     ChordLogWindow,
     /// Ctrl or Alt with Y: the nearest NPC target, as F8.
     ChordTargetNpc,
+    /// Ctrl or Alt with A: the Attack command.
+    ChordAttack,
 
     ConfirmAction,
 
