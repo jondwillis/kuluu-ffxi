@@ -54,6 +54,8 @@ mod object_close;
 pub use object_close::close_opened_objects;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod caster_link_tests;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod equipment_motion_tests;
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_actors::routine_colour;
 #[cfg(all(test, not(target_arch = "wasm32")))]
@@ -3607,6 +3609,18 @@ pub fn dispatch_cast_routine_started(
         if magic.is_some_and(|m| m.interrupt) {
             if let Ok(cast) = q_cast.get(actor_entity) {
                 sim.stop_routine(actor_entity, cast.routine);
+                // The charge routine the cast named runs as its own entry. The reference
+                // interrupt `spge` fades the glow that a Geomancer's `lc10` started.
+                let charge = q_children
+                    .get(actor_entity)
+                    .ok()
+                    .and_then(|children| children.iter().find_map(|c| q_render.get(c).ok()))
+                    .and_then(|actor| {
+                        actor.equipment_routine_of(ffxi_dat::datid::DatId::from_name(&cast.routine))
+                    });
+                if let Some(charge) = charge {
+                    sim.stop_routine(actor_entity, charge.0);
+                }
             }
             commands.entity(actor_entity).remove::<CastRoutine>();
             continue;
@@ -4272,12 +4286,43 @@ fn run_routine_on(
     global: Option<&GlobalEffectDir>,
     commands: &mut Commands,
 ) -> Option<String> {
+    run_routine_with_motion_on(
+        entity,
+        routine,
+        MotionStages::Play,
+        flipped_target,
+        q_children,
+        q_render,
+        q_active,
+        pending_inserts,
+        global,
+        commands,
+    )
+}
+
+/// [`run_routine_on`] with its Motion stages played or suppressed as `motion` says.
+#[cfg(not(target_arch = "wasm32"))]
+fn run_routine_with_motion_on(
+    entity: Entity,
+    routine: &[u8; 4],
+    motion: MotionStages,
+    flipped_target: Option<Entity>,
+    q_children: &Query<&Children>,
+    q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    q_active: &mut Query<&mut ActiveSchedulers>,
+    pending_inserts: &mut HashMap<Entity, Vec<ActiveScheduler>>,
+    global: Option<&GlobalEffectDir>,
+    commands: &mut Commands,
+) -> Option<String> {
     let routines = actor_render_routines(entity, q_children, q_render)?;
     let mut lookup = RoutineLookup::new().with_actor(routines);
     if let Some(g) = global {
         lookup = lookup.with_dat(&g.schedulers);
     }
-    let active = ActiveScheduler::from_routine(&lookup, routine)?;
+    let active = match motion {
+        MotionStages::Play => ActiveScheduler::from_routine(&lookup, routine)?,
+        MotionStages::Suppress => ActiveScheduler::effects_only(&lookup, routine)?,
+    };
     let summary = stage_summary(&active);
     match q_active.get_mut(entity) {
         Ok(mut scheds) => scheds.push(active.with_target(flipped_target)),

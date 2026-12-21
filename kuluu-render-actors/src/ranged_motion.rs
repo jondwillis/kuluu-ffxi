@@ -20,6 +20,17 @@ const GEO_MODE: u32 = 2;
 const HANDBELL_INDI: i32 = 0x0a;
 const HANDBELL_GEO: i32 = 0x0b;
 
+/// The range byte of an actor with no ranged model. A reference Bard with no instrument sings
+/// with the `lc00` song pose and a Geomancer with no handbell casts with `lc10`
+/// (docs/solo-combat-paired-observations-20261128.json, r03-minuet and r04-indi).
+pub(crate) const NO_RANGED_MODEL_BYTE: u8 = 0;
+
+/// The range byte the equipment-motion stages read: the ranged model's Info byte, else
+/// [`NO_RANGED_MODEL_BYTE`].
+pub(crate) fn range_byte(ranged_info: Option<u8>) -> u8 {
+    ranged_info.unwrap_or(NO_RANGED_MODEL_BYTE)
+}
+
 /// What a start or finish routine resolves to once its equipment-motion stage is applied.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum EquipmentRoutine {
@@ -51,11 +62,11 @@ pub(crate) fn equipment_motion_routine(opcode: u8, mode: u32, range_byte: u8) ->
 }
 
 /// Applies `routine`'s equipment-motion stage for an actor whose ranged Info byte is
-/// `range_byte`. `None` means the actor has no ranged model, which reads as an unset byte.
+/// `ranged_info`. `None` means the actor has no ranged model ([`NO_RANGED_MODEL_BYTE`]).
 pub(crate) fn resolve_equipment_routine(
     routines: &HashMap<DatId, Scheduler>,
     routine: DatId,
-    range_byte: Option<u8>,
+    ranged_info: Option<u8>,
 ) -> EquipmentRoutine {
     let Some(stage) = routines.get(&routine).and_then(|s| {
         s.stages.iter().find(|t| {
@@ -68,11 +79,7 @@ pub(crate) fn resolve_equipment_routine(
         return EquipmentRoutine::NotEquipment;
     };
     let mode = u32::from_le_bytes(stage.stage.id);
-    match equipment_motion_routine(
-        stage.stage.raw_type,
-        mode,
-        range_byte.unwrap_or(ffxi_dat::cib::CIB_UNSET),
-    ) {
+    match equipment_motion_routine(stage.stage.raw_type, mode, range_byte(ranged_info)) {
         Some(id) => EquipmentRoutine::Named(id),
         None => EquipmentRoutine::Unresolved,
     }
@@ -129,9 +136,20 @@ mod tests {
             EquipmentRoutine::Named(DatId::from_str("lc06"))
         );
         assert_eq!(
-            resolve_equipment_routine(&routines, calg, None),
+            resolve_equipment_routine(&routines, calg, Some(ffxi_dat::cib::CIB_UNSET)),
             EquipmentRoutine::Unresolved,
+            "unset Info byte"
+        );
+        assert_eq!(
+            resolve_equipment_routine(&routines, calg, None),
+            EquipmentRoutine::Named(DatId::from_str("lc00")),
             "no ranged model"
+        );
+        let song = routine_with(EQUIPMENT_CHARGE_OPCODE, SONG_MODE);
+        assert_eq!(
+            resolve_equipment_routine(&song, calg, None),
+            EquipmentRoutine::Named(DatId::from_str("lc00")),
+            "a song with no instrument takes the voice pose"
         );
         let geo = routine_with(EQUIPMENT_CHARGE_OPCODE, GEO_MODE);
         assert_eq!(

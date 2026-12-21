@@ -339,8 +339,14 @@ pub fn dispatch_server_actor_routines(
 /// ranged Info byte (docs/ranged-attack-motion-observations.json). The Tarutaru skeleton keys
 /// `caso` (mode 1), `cage` (mode 2) and `shlg` (mode 0) reach `lc00`, `lc10` and `ls00` on an
 /// NPC whose byte is 0, and the reference plays their clips
-/// (docs/sched-0x038-families-survey-131d-w546-20261209.json). Only routines with no action
-/// request run here: the ranged and song actions play these stages through the pose selector.
+/// (docs/sched-0x038-families-survey-131d-w546-20261209.json).
+///
+/// A cast start runs with its motion suppressed, because the pose selector plays the named
+/// routine's clips. The named routine then plays its effects only: a Geomancer's `cage` reaches
+/// `lc10`, whose `stgh` and `negh` the reference draws during the cast (r04-indi in
+/// docs/solo-combat-paired-observations-20261128.json). A spell finish plays its motion, so the
+/// `shge` it links reaches `ls10` with its `eigh` burst and raised-arm clip. The ranged actions
+/// run no effect routine and reach these stages only through the pose selector.
 pub fn dispatch_equipment_motion_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     q_children: Query<&Children>,
@@ -356,12 +362,17 @@ pub fn dispatch_equipment_motion_stages(
         if !matches!(
             stage.raw_type,
             EQUIPMENT_CHARGE_OPCODE | EQUIPMENT_RELEASE_OPCODE
-        ) || !q_active
-            .get(ev.actor)
-            .is_ok_and(|s| s.routine_without_action_request(ev.identity.routine_instance))
-        {
+        ) {
             continue;
         }
+        let Ok(parent) = q_active.get(ev.actor) else {
+            continue;
+        };
+        let motion = if parent.routine_motion_suppressed(ev.identity.routine_instance) {
+            MotionStages::Suppress
+        } else {
+            MotionStages::Play
+        };
         let Some(name) = q_children
             .get(ev.actor)
             .ok()
@@ -372,9 +383,10 @@ pub fn dispatch_equipment_motion_stages(
         else {
             continue;
         };
-        run_routine_on(
+        run_routine_with_motion_on(
             ev.actor,
             &name.0,
+            motion,
             ev.target,
             &q_children,
             &q_render,

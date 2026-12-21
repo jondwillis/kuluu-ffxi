@@ -563,21 +563,21 @@
   {
    "family": "world-render",
    "scenario": "Spell casting animation and aura: songs (Valor Minuet)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.28",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "build/implement-846d-w45/kul2/r03-minuet (sheet kul2-r03.png) vs artifacts/survey-8409-d/ref/r03-minuet; Kuluu sha256 44a8f00762309f66d6546216958f5c09a35b70f12146a082b2dbb77d8dabd589, MacBookPro.lan, 2026-12-20",
    "identity": "november",
-   "reason": "Glyphs match; the reference pose has arms low and open, Kuluu raises both hands to the head.",
+   "reason": "Kuluu now sings with the lc00 pose (arms low and open) and draws the note, sharp and flat glyphs, as the reference r03-minuet does. Cause: a missing ranged model read as Info byte 0xFF, so caso named no routine.",
    "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Spell casting animation and aura: geomancy (Indi-Regen)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.28",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "build/implement-846d-w45/kul2/r04-indi (sheets kul2-r04.png, kul2-r04b.png) vs artifacts/survey-8409-d/ref/r04-indi; Kuluu sha256 44a8f00762309f66d6546216958f5c09a35b70f12146a082b2dbb77d8dabd589, MacBookPro.lan, 2026-12-20",
    "identity": "november",
-   "reason": "Reference: hands near the chest, teal streaks, orange motes, gold ground-ring burst, raised-arm finish. Kuluu: hands-to-head pose, no aura, no burst.",
+   "reason": "Kuluu now casts with lc10 (hands near the chest, teal streaks, orange motes), then plays ls10: raised-arm finish with the eigh gold ground glow, teal chest ring, orange streak burst, gold ring and flash, in the reference r04-indi order. Kuluu's gold ground ring is dimmer.",
    "reason_class": "needs-fix"
   },
   {
