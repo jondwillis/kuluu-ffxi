@@ -1486,6 +1486,7 @@ fn entity_patched_by_id_sets_name_on_existing_entity() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Mihli Aliapoh"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1513,6 +1514,7 @@ fn entity_patched_by_act_index_resolves_when_id_unknown() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Crab Familiar"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1544,6 +1546,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     });
     assert!(changed);
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
@@ -1563,6 +1566,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
             away: None,
             gm_level: None,
             gm_icon: None,
+            job_master_display: None,
         }),
         "a repeat of the same value is a no-op fold"
     );
@@ -1580,6 +1584,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     });
     let flags = s.entities[0].char_flags.expect("still materialized");
     assert_eq!(
@@ -1610,6 +1615,7 @@ fn entity_patched_away_and_anonymous_reach_the_self_flags() {
         away: Some(away),
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     };
     assert!(s.apply_event(&patch(false, true)));
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
@@ -1643,6 +1649,7 @@ fn entity_patched_new_character_sets_and_clears_the_self_marker() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     };
 
     assert!(s.apply_event(&patch(true)));
@@ -1653,6 +1660,38 @@ fn entity_patched_new_character_sets_and_clears_the_self_marker() {
     assert!(!s.apply_event(&patch(true)), "a repeat is a no-op fold");
     assert!(s.apply_event(&patch(false)));
     assert!(!s.entities[0].char_flags.unwrap().new_character);
+}
+
+/// The self status packet is the only carrier of the player's own job-master
+/// star flag (0x037 `Flags4.JobMasterFlag`).
+#[test]
+fn entity_patched_job_master_display_sets_and_clears_the_self_flag() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(1, None, EntityKind::Pc),
+        pos_present: true,
+    });
+    let patch = |job_master_display| AgentEvent::EntityPatched {
+        id: Some(1),
+        act_index: None,
+        name: None,
+        kind: None,
+        hp_pct: None,
+        allegiance: None,
+        new_character: None,
+        mentor: None,
+        anonymous: None,
+        away: None,
+        gm_level: None,
+        gm_icon: None,
+        job_master_display: Some(job_master_display),
+    };
+
+    assert!(s.apply_event(&patch(true)));
+    assert!(s.entities[0].char_flags.unwrap().job_master_display);
+    assert!(!s.apply_event(&patch(true)), "a repeat is a no-op fold");
+    assert!(s.apply_event(&patch(false)));
+    assert!(!s.entities[0].char_flags.unwrap().job_master_display);
 }
 
 #[test]
@@ -1720,6 +1759,7 @@ fn entity_patched_for_unknown_entity_is_dropped() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     });
     assert!(s.entities.is_empty());
 }

@@ -769,6 +769,7 @@ impl SessionState {
                 away,
                 gm_level,
                 gm_icon,
+                job_master_display,
             } => {
                 let idx = match (id, act_index) {
                     (Some(wire_id), _) => self.entity_index.get(wire_id).copied(),
@@ -846,6 +847,13 @@ impl SessionState {
                         if existing.char_flags.as_ref().map(|f| f.gm_icon) != Some(*n) {
                             let flags = existing.char_flags.get_or_insert_with(Default::default);
                             flags.gm_icon = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = job_master_display {
+                        if existing.char_flags.as_ref().map(|f| f.job_master_display) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.job_master_display = *n;
                             changed = true;
                         }
                     }
