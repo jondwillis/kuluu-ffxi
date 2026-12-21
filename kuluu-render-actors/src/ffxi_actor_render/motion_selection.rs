@@ -22,6 +22,9 @@ pub(super) struct MotionSelection {
     pub(super) engage_overlay: Vec<DatId>,
     pub(super) one_shot_rest: bool,
     pub(super) fishing: Option<actor_state::FishingClip>,
+    /// Whether the pose keeps a gait clip that no tier asked for this frame. Its rate stays at
+    /// the last value it played with, because no new pick updates it.
+    pub(super) holds_gait: bool,
 }
 
 /// The clip sets a selection resolves against.
@@ -603,13 +606,29 @@ pub(super) fn select_motion(
     // The body draws once any tier has resolved; the terminal fallback below does not count.
     *motion_slot = motion_slot.after_selection(chosen.is_some());
 
+    // An engaged actor that stops asks for `btl?`. Reference observation
+    // (docs/engaged-stop-held-gait-20261221.json): when the model cannot play it, the actor keeps
+    // the gait clip it last played, at that clip's last rate, until the engage ends.
+    let held_gait =
+        chosen
+            .is_none()
+            .then_some(*current_clip)
+            .flatten()
+            .filter(|&(held, held_battle)| {
+                inputs.engage_state.is_battle_idle()
+                    && !inputs.moving
+                    && is_gait_clip(held)
+                    && usable(&sets.matches(held_battle, held))
+            });
+
     // Terminal fallback: even the lowest tier resolved to nothing, so fall back to the idle family
     // (ffxi-actor/src/actor_state.rs idle_animation_id; retail's behavior). If that too is empty
     // there is genuinely no usable clip in this model and current_clip stays untouched; that is
     // the frozen-mob signature CLIP_WARN reports.
-    let (id, is_idle, tier) = match chosen {
-        Some(c) => c,
-        None => {
+    let (id, is_idle, tier) = match (chosen, held_gait) {
+        (Some(c), _) => c,
+        (None, Some((held, _))) => (held, false, PoseTier::Locomotion),
+        (None, None) => {
             let fallback = fallback_idle_id(inputs, |id| usable(&resolve(id)));
             clip_warn_once(
                 actor.world_id,
@@ -621,6 +640,9 @@ pub(super) fn select_motion(
             (fallback, true, PoseTier::Locomotion)
         }
     };
+    if let Some((_, held_battle)) = held_gait {
+        use_battle = held_battle;
+    }
     MotionSelection {
         id,
         is_idle,
@@ -632,7 +654,16 @@ pub(super) fn select_motion(
         engage_overlay,
         one_shot_rest,
         fishing,
+        holds_gait: held_gait.is_some(),
     }
+}
+
+/// Whether a clip id names a gait family: walk, run, or a side or back step, in any mode variant.
+fn is_gait_clip(id: DatId) -> bool {
+    let name = id.as_str();
+    name.get(1..3)
+        .is_some_and(|stem| matches!(stem, "lk" | "un"))
+        || name.starts_with("mv")
 }
 
 /// The clip an actor keeps when its chosen locomotion clip is missing: the first idle of its

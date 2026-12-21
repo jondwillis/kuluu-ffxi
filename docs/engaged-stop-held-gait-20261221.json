@@ -1,0 +1,22 @@
+{
+  "bead": "kuluu-next-w7r7.44",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "trace": "build/implement-3471-w162/p2.json..p7.json, MacMini, live Lua probe through motion_trace.Control",
+    "scenario": "Local LSB, zone 270 Cirdas Caverns. Synthetic mob, model 70 (motion clips eye3 idl0 mou4 run0 wlk0, no btl clip), engaged on the player. Move the player 10 yalms so the mob chases, then stop.",
+    "observations": [
+      {"phase": "stationary after spawn, engaged", "clip": "idl0", "motion_speed": 0.0},
+      {"phase": "chase", "clip": "wlk0 then run0"},
+      {"phase": "stopped, engaged (entity status 1)", "clip": "wlk0", "rate": 0.7782, "motion_speed": 0.0, "seconds_held": "over 50"},
+      {"phase": "after a server disengage (status 0)", "clip": "idl0", "seconds_to_switch": 0.27}
+    ],
+    "stored_trace": "artifacts/fk50-165-retrial/refcap/m70/trace.json: mob 17885237 held wlk0 for 272 samples at rate 0.7586 with motion speed 0."
+  },
+  "binary": {
+    "picker": "RVA 0xC8BB0 picks the base clip. Status 1 (engaged) picks the battle stance family at actor+0x7D4; statuses 2 and 3 pick the corpse family; otherwise idle. Motion speed above 1/3 picks run or walk.",
+    "switch": "RVA 0xC83C0 compares the pick with the current id at actor+0x7D8. A different pick calls the play routine at RVA 0xCD920. Only a successful play stores the new id (RVA 0xC86C8). A failed play leaves the old id and the old clip playing, and its rate is not updated."
+  },
+  "rule": "An engaged actor that stops asks for its battle stance. When the model ships no stance clip, it keeps the gait clip it last played, at that clip's last rate, until the engage ends. An actor that engages while it stands keeps idl0 for the same reason.",
+  "scope": "Observed only for model 70 in the engaged, stopped case. The rule for a failed corpse pick and for a held action clip is not observed."
+}
