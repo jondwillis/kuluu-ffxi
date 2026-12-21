@@ -109,6 +109,9 @@ struct FfxiInstance {
 @group(constants::MATERIAL_BIND_GROUP) @binding(1) var base_tex: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(2) var base_samp: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(3) var<storage, read> instances: array<FfxiInstance>;
+// The overlay texture of the overlay draw; a fallback image in every other draw.
+@group(constants::MATERIAL_BIND_GROUP) @binding(4) var overlay_tex: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(5) var overlay_samp: sampler;
 
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
@@ -289,27 +292,33 @@ fn presented_alpha(rec: FfxiInstance) -> f32 {
     return rec.opacity * saturate(rec.composite_gain);
 }
 
-// Gamma-space body colour that the overlay draw assumes under it, near a dark costume in
-// daylight. Brighter parts get a slightly weaker glow than the reference, darker parts a stronger one.
+// Gamma-space colour that the overlay draw assumes under a fragment where the body draw
+// keeps nothing, so the draw cannot know what is behind it.
 const BODY_OVERLAY_BASE: f32 = 0.2;
 
-// The body overlay draw of a routine overlay stage (`FfxiSkinnedMaterial::overlay`), unlit.
-// Texture coordinates come from the view-space normal with scale (0.5, -0.5) and bias 0.5,
-// plus the stage offset; the sampler wraps. The texel and the overlay colour each pass a 2x
-// gain, and the pipeline adds the result scaled by its alpha.
-// Rule source: docs/level-up-presentation-reference-observations-20261207.md, Body glow.
-// The reference adds in gamma space; this pipeline adds linear colour, where a small gamma
-// term on a dark body adds almost nothing. The draw cannot read the body under it, so it adds
-// the linear step that the gamma sum gives on BODY_OVERLAY_BASE. Fog and the arrival dissolve
-// are not applied.
+// The body draw's colour at a fragment, and whether the body draw keeps the fragment.
+struct BodyShade {
+    colour: vec4<f32>,
+    kept: bool,
+};
+
+// The body overlay draw of a routine overlay stage (`FfxiSkinnedMaterial::overlay_texture`),
+// unlit. Texture coordinates come from the world-space normal with scale (0.5, -0.5) and
+// bias 0.5, plus the stage offset; the sampler wraps. The texel and the overlay colour each
+// pass a 2x gain. The reference adds the result, scaled by its alpha, in gamma space onto the
+// shaded body. This draw adds linear colour, so it shades the body again and adds the linear
+// step from that body to the gamma sum.
+// Rule source: docs/level-up-presentation-reference-observations-20261207.md, Body glow and
+// Draw states.
 fn body_overlay(in: VertexOutput, rec: FfxiInstance) -> vec4<f32> {
-    let n_view = (view_bindings::view.view_from_world * vec4<f32>(normalize(in.world_normal), 0.0)).xyz;
-    let uv = n_view.xy * vec2<f32>(0.5, -0.5) + vec2<f32>(0.5) + rec.overlay_offset;
-    let texel = textureSample(base_tex, base_samp, uv);
+    let n = normalize(in.world_normal);
+    let uv = n.xy * vec2<f32>(0.5, -0.5) + vec2<f32>(0.5) + rec.overlay_offset;
+    let texel = textureSample(overlay_tex, overlay_samp, uv);
     let rgb = saturate(saturate(2.0 * encode_srgb(texel.rgb)) * 2.0 * rec.overlay_colour.rgb);
     let a = saturate(saturate(2.0 * texel.a) * 2.0 * rec.overlay_colour.a);
-    let base = vec3<f32>(BODY_OVERLAY_BASE);
-    return vec4<f32>(decode_srgb(saturate(base + rgb * a)) - decode_srgb(base), 0.0);
+    let body = shade_body(in, rec);
+    let under = select(vec3<f32>(BODY_OVERLAY_BASE), encode_srgb(saturate(body.colour.rgb)), body.kept);
+    return vec4<f32>(decode_srgb(saturate(under + rgb * a)) - decode_srgb(under), 0.0);
 }
 
 @fragment
@@ -319,11 +328,22 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     if (true) {
         return body_overlay(in, rec);
     }
+    let body = shade_body(in, rec);
+    if (!body.kept) {
+        discard;
+    }
+    return body.colour;
+}
+
+// The body draw's colour at a fragment, after fog. A fragment that the arrival dissolve or
+// the alpha test removes is not kept.
+fn shade_body(in: VertexOutput, rec: FfxiInstance) -> BodyShade {
     let si = rec.skin_slot;
+    var kept = true;
     var arrival_light = vec3<f32>(0.0);
     if (rec.reveal < 1.0) {
         let threshold = reveal_threshold(in.uv);
-        if (rec.reveal < threshold) { discard; }
+        if (rec.reveal < threshold) { kept = false; }
         arrival_light = reveal_edge(rec.reveal, threshold);
     }
     // Untextured FFXI meshes (C/CS ops) carry a null TextureLink: treat the
@@ -344,7 +364,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         // Default reflection adds its own coverage before the alpha test.
         // Its base alpha weights reflected colour rather than cutting holes.
         if (rec.texture_alpha_test > 0.5 && texel.a <= ALPHA_TEST_RAW_CUTOFF) {
-            discard;
+            kept = false;
         }
     }
 
@@ -376,7 +396,8 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         let irr = skins[si].lighting.ambient.rgb
             + scene_light(si, n, in.world_position, 0.3, shadow_scale, receive_shadows, in.clip_position.xy);
         let rgb = albedo * (irr * EXPOSURE + vec3<f32>(AMBIENT_FLOOR));
-        return apply_distance_fog(vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec)), in.world_position, skins[si].lighting.fog_range);
+        let colour = vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec));
+        return BodyShade(apply_distance_fog(colour, in.world_position, skins[si].lighting.fog_range), kept);
     }
 
     // FFXI-faithful: the fixed-function lit colour (`faithful_lit`) through the single
@@ -394,7 +415,8 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     }
     // The stage runs on the gamma-encoded texel, as zone_ffxi.wesl's chain does.
     let rgb = decode_srgb(saturate(D3D_MODULATE_2X * lit * encode_srgb(texel.rgb) * rec.tint.rgb));
-    return apply_distance_fog(vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec)), in.world_position, skins[si].lighting.fog_range);
+    let colour = vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec));
+    return BodyShade(apply_distance_fog(colour, in.world_position, skins[si].lighting.fog_range), kept);
 }
 
 fn encode_srgb(l: vec3<f32>) -> vec3<f32> {

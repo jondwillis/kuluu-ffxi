@@ -582,14 +582,14 @@ pub struct FfxiSkinnedMaterial {
     /// blends only the nearest actor surface.
     pub depth_only: bool,
     /// Draws the body overlay of a routine overlay stage instead of the body. The draw is unlit
-    /// and additive with no depth write. `base_color_texture` is the overlay texture, sampled at
-    /// the view-space normal plus [`FfxiInstance::overlay_offset`] and scaled by
-    /// [`FfxiInstance::overlay_colour`].
-    pub overlay: bool,
+    /// and additive with no depth write. It samples this texture at the world-space normal plus
+    /// [`FfxiInstance::overlay_offset`], scales it by [`FfxiInstance::overlay_colour`], and adds
+    /// it in gamma space to the body that `base_color_texture` shades.
+    pub overlay_texture: Option<Handle<Image>>,
 }
 
 /// Pipeline variant selected by [`FfxiSkinnedMaterial::depth_only`] and
-/// [`FfxiSkinnedMaterial::overlay`].
+/// [`FfxiSkinnedMaterial::overlay_texture`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub struct FfxiSkinnedMaterialKey {
     pub depth_only: bool,
@@ -602,7 +602,7 @@ const BODY_OVERLAY_DEF: &str = "FFXI_BODY_OVERLAY";
 #[derive(Resource, Default)]
 pub struct FfxiSkinnedMaterialCache {
     by_texture: HashMap<(Option<AssetId<Image>>, bool, bool), Handle<FfxiSkinnedMaterial>>,
-    overlays: HashMap<AssetId<Image>, Handle<FfxiSkinnedMaterial>>,
+    overlays: HashMap<(Option<AssetId<Image>>, AssetId<Image>), Handle<FfxiSkinnedMaterial>>,
 }
 
 impl FfxiSkinnedMaterialCache {
@@ -632,25 +632,27 @@ impl FfxiSkinnedMaterialCache {
         self.get_variant(texture, false, true, materials)
     }
 
-    /// The overlay draw of `texture`, shared by every part that wears it.
+    /// The overlay draw of `overlay` over a part with body texture `body`, shared by every part
+    /// with both.
     pub fn get_overlay(
         &mut self,
-        texture: Handle<Image>,
+        body: Option<Handle<Image>>,
+        overlay: Handle<Image>,
         materials: &mut Assets<FfxiSkinnedMaterial>,
     ) -> Handle<FfxiSkinnedMaterial> {
-        if let Some(h) = self.overlays.get(&texture.id()) {
+        let key = (body.as_ref().map(Handle::id), overlay.id());
+        if let Some(h) = self.overlays.get(&key) {
             if materials.contains(h) {
                 return h.clone();
             }
         }
-        let id = texture.id();
         let h = materials.add(FfxiSkinnedMaterial {
-            base_color_texture: Some(texture),
+            base_color_texture: body,
             fading: false,
             depth_only: false,
-            overlay: true,
+            overlay_texture: Some(overlay),
         });
-        self.overlays.insert(id, h.clone());
+        self.overlays.insert(key, h.clone());
         h
     }
 
@@ -671,7 +673,7 @@ impl FfxiSkinnedMaterialCache {
             base_color_texture: texture,
             fading,
             depth_only,
-            overlay: false,
+            overlay_texture: None,
         });
         self.by_texture.insert(key, h.clone());
         h
@@ -699,17 +701,23 @@ fn prune_ffxi_material_cache(
         return;
     }
     removed.clear();
-    let live: std::collections::HashSet<Option<AssetId<Image>>> = q_live
+    let live: Vec<&FfxiSkinnedMaterial> =
+        q_live.iter().filter_map(|m| materials.get(&m.0)).collect();
+    let live_bodies: std::collections::HashSet<Option<AssetId<Image>>> = live
         .iter()
-        .filter_map(|m| materials.get(&m.0))
         .map(|m| m.base_color_texture.as_ref().map(Handle::id))
+        .collect();
+    let live_overlays: std::collections::HashSet<(Option<AssetId<Image>>, AssetId<Image>)> = live
+        .iter()
+        .filter_map(|m| {
+            let overlay = m.overlay_texture.as_ref()?;
+            Some((m.base_color_texture.as_ref().map(Handle::id), overlay.id()))
+        })
         .collect();
     cache
         .by_texture
-        .retain(|(texture, _, _), _| live.contains(texture));
-    cache
-        .overlays
-        .retain(|texture, _| live.contains(&Some(*texture)));
+        .retain(|(texture, _, _), _| live_bodies.contains(texture));
+    cache.overlays.retain(|key, _| live_overlays.contains(key));
 }
 
 /// Render-world owner of the two shared storage buffers every
@@ -866,7 +874,7 @@ impl AsBindGroup for FfxiSkinnedMaterial {
     fn bind_group_data(&self) -> Self::Data {
         FfxiSkinnedMaterialKey {
             depth_only: self.depth_only,
-            overlay: self.overlay,
+            overlay: self.overlay_texture.is_some(),
         }
     }
 
@@ -883,6 +891,12 @@ impl AsBindGroup for FfxiSkinnedMaterial {
             .bind_buffers()
             .ok_or(AsBindGroupError::RetryNextUpdate)?;
         let image = match &self.base_color_texture {
+            Some(handle) => images
+                .get(handle)
+                .ok_or(AsBindGroupError::RetryNextUpdate)?,
+            None => &fallback.d2,
+        };
+        let overlay = match &self.overlay_texture {
             Some(handle) => images
                 .get(handle)
                 .ok_or(AsBindGroupError::RetryNextUpdate)?,
@@ -905,6 +919,20 @@ impl AsBindGroup for FfxiSkinnedMaterial {
                 ),
             ),
             (3, UnpreparedBindingResource::Buffer(instances.clone())),
+            (
+                4,
+                UnpreparedBindingResource::TextureView(
+                    TextureViewDimension::D2,
+                    overlay.texture_view.clone(),
+                ),
+            ),
+            (
+                5,
+                UnpreparedBindingResource::Sampler(
+                    SamplerBindingType::Filtering,
+                    overlay.sampler.clone(),
+                ),
+            ),
         ]);
         Ok(())
     }
@@ -923,25 +951,29 @@ impl AsBindGroup for FfxiSkinnedMaterial {
             },
             count: None,
         };
+        let texture = |binding: u32| BindGroupLayoutEntry {
+            binding,
+            visibility: ShaderStages::VERTEX_FRAGMENT,
+            ty: BindingType::Texture {
+                sample_type: TextureSampleType::Float { filterable: true },
+                view_dimension: TextureViewDimension::D2,
+                multisampled: false,
+            },
+            count: None,
+        };
+        let sampler = |binding: u32| BindGroupLayoutEntry {
+            binding,
+            visibility: ShaderStages::VERTEX_FRAGMENT,
+            ty: BindingType::Sampler(SamplerBindingType::Filtering),
+            count: None,
+        };
         vec![
             storage(0, FfxiSkin::min_size()),
-            BindGroupLayoutEntry {
-                binding: 1,
-                visibility: ShaderStages::VERTEX_FRAGMENT,
-                ty: BindingType::Texture {
-                    sample_type: TextureSampleType::Float { filterable: true },
-                    view_dimension: TextureViewDimension::D2,
-                    multisampled: false,
-                },
-                count: None,
-            },
-            BindGroupLayoutEntry {
-                binding: 2,
-                visibility: ShaderStages::VERTEX_FRAGMENT,
-                ty: BindingType::Sampler(SamplerBindingType::Filtering),
-                count: None,
-            },
+            texture(1),
+            sampler(2),
             storage(3, FfxiInstance::min_size()),
+            texture(4),
+            sampler(5),
         ]
     }
 }
@@ -956,7 +988,7 @@ impl Material for FfxiSkinnedMaterial {
     }
 
     fn alpha_mode(&self) -> AlphaMode {
-        if self.overlay {
+        if self.overlay_texture.is_some() {
             AlphaMode::Add
         } else if self.fading || self.depth_only {
             AlphaMode::Blend
@@ -1806,7 +1838,7 @@ mod tests {
                         base_color_texture: None,
                         fading,
                         depth_only: false,
-                        overlay: false,
+                        overlay_texture: None,
                     })
             })
             .collect();
