@@ -1456,20 +1456,20 @@
    "scenario": "Southern San d'Oria [S] !cs 155 opening: scene camera shots",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.1",
-   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The reference fades, then shows an establishing plaza shot until the Lilisette line at 11.2 s; Kuluu goes black with only the dialog box until its Lilisette line. Static check 2026-12-02 (survey-scene3): the w300 camera chunk has attach word 0x0 (mode 0, world space), so the black frame is not an attach-mode effect; the Bead must find the other cause."
+   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 80: 32 of 33 scene-shot poses match the reference (eye_err <= 0.001, mat_err <= 0.0044; at t=28 s Kuluu cuts about 2 s late). Kuluu renders black or near-black frames (mean RGB 0.5 to 2.9 at t=15 to 50 s) while the reference shows the dusk plaza (RGB 37 to 53). The reference proj5 animates per chunk (2.0719 to 2.1122, 2.892 to 3.0451, 2.5541 to 2.4925); Kuluu holds view_focal 350.0. World view t=0.5 to 13 s matches."
   },
   {
    "family": "world-render",
    "scenario": "Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.1",
-   "evidence": "docs/solo-event-scene-paired-observations-20261202.json#trials camera-955",
+   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Both clients play the same cues. The reference holds face-on close-ups of Amaura and cuts at about 5.5 s; Kuluu keeps one dark over-the-shoulder frame behind the player, with the player's head in front of Amaura, and does not change at the k010 cue. Kuluu also draws the room much darker than the reference."
+   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 230: the 2026-12-02 dark over-the-shoulder observation no longer holds. From t=2.0 s Kuluu holds the same Amaura close-up as the reference (eye (-85.551,-8.553,90.735), yaw -1.3, pitch 0.0062; 17 of 18 shots identical). Remaining differences: the reference zooms proj5 3.2555 to 3.028 while Kuluu holds view_focal 350.0; Kuluu cuts about 1.9 s late; dialog appears all at once with a different speaker prefix; the frame is brighter and washed out. In Enter runs Kuluu plays the same shots one to two presses ahead, roll sign is opposite where nonzero (-0.0142 vs +0.0123), and Kuluu ends the event about 9 s early. Mode-3 chunks j020 and j070 were not reached."
   },
   {
    "family": "world-render",
@@ -16088,19 +16088,6 @@
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 247, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
    "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 248) (group 94): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_mit248.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same slim Mithra in grey armour with a grey helm beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale. Class from the runsheet: player-race, not a monster.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
   }
  ]
 }
