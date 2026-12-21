@@ -103,3 +103,18 @@ fn gap_without_a_published_look_clears_after_the_timeout() {
     assert!(app.world().get::<LookChangeAbsent>(wire).is_none());
     assert!(app.world().get::<LookChangeGap>(wire).is_none());
 }
+
+#[test]
+fn a_rebuilt_body_keeps_drawing_when_its_model_lacks_the_engaged_clip() {
+    let mut app = App::new();
+    let mut engaged_without_clip = render_actor_stub(1);
+    engaged_without_clip.motion_slot = MotionSlot::Empty;
+    assert!(engaged_without_clip.body_without_motion());
+    let root = app.world_mut().spawn(engaged_without_clip).id();
+    let mut commands = app.world_mut().commands();
+    keep_body_drawn_after_rebuild(&mut commands, root);
+    app.world_mut().flush();
+    let actor = app.world().get::<FfxiRenderActor>(root).unwrap();
+    assert!(!actor.body_without_motion());
+    assert!(actor.pose_evaluated());
+}
