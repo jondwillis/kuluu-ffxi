@@ -2625,6 +2625,7 @@ impl SessionState {
             | AgentEvent::SubAreaSynced { .. }
             | AgentEvent::ZoneAreaSynced { .. }
             | AgentEvent::WeatherUpdated { .. }
+            | AgentEvent::StyleLockSet { .. }
             | AgentEvent::LowHp { .. }
             | AgentEvent::PartyMemberLowHp { .. }
             | AgentEvent::EngagedBy { .. }
@@ -2669,7 +2670,6 @@ impl SessionState {
             | AgentEvent::PositionChanged { .. }
             | AgentEvent::ForcedMove { .. }
             | AgentEvent::TargetChanged { .. }
-            | AgentEvent::StyleLockSet { .. }
             | AgentEvent::VisibilityListReplaced { .. } => self.apply_position_event(event),
             AgentEvent::PartyInvitation { .. }
             | AgentEvent::PartyTableReset { .. }

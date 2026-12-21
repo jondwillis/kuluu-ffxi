@@ -7546,3 +7546,9 @@ fn own_search_comment_survives_zone_and_clears_on_disconnect_and_new_character()
         [String::new(), String::new(), String::new()]
     );
 }
+
+#[test]
+fn a_style_lock_set_changes_no_session_state() {
+    let mut state = SessionState::default();
+    assert!(!state.apply_event(&AgentEvent::StyleLockSet { on: true }));
+}

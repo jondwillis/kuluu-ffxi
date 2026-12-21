@@ -1298,11 +1298,10 @@
   {
    "family": "config",
    "scenario": "Style Lock: Kuluu Config Misc. 3 initial value for a character stored Static",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.40",
-   "evidence": "docs/party-style-lock-emote-observer-paired-observations-20261202.json case A2; reference side w33",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Static for a stored-Static character; Kuluu shows Normal on first open.",
+   "evidence": "Live reference frames build/implement-3471-w189/shots/v40_ref_m3c_ref.png (relogged after the DB set) and f_initial_kuluu.png; earlier Static in case A2 came from saved reference config of char 7",
+   "reason": "Live reference 2026-12-21 (Surveyfoun, chars.isstylelocked=1, fresh reference config, local server): Misc. 3 reads Normal on first open. The reference takes the mode from its saved per-character config (and s2c 0x11B), not from the server row. LSB sends no packet that carries the lock at zone-in. Kuluu reads Normal too.",
    "identity": "november"
   },
   {
@@ -1909,12 +1908,11 @@
   {
    "family": "config",
    "scenario": "Style Lock: Config Misc. 3 readback after s2c 0x11B unlock (byte +4 = 0) and relock (1) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.46",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json style-lock-0x11b (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json style-lock-0x11b; fresh Kuluu frames build/implement-3471-w189/shots/f_lock1c_kuluu.png f_unlock0b_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference Misc. 3 reads Normal after the unlock packet and Static after the relock packet, with no c2s reply. Kuluu stays Static: it has no 0x11B consumer."
+   "reason": "Fresh Kuluu check 2026-12-21 (commit 54966deef plus session fix): !inject lock-1 reads Static, unlock-0 reads Normal, looks unchanged, no c2s reply. Matches the recorded reference."
   },
   {
    "family": "config",
