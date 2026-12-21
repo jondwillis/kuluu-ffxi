@@ -8,6 +8,8 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_arrival;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod actor_cloth;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod actor_diag;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_draw_budget;
