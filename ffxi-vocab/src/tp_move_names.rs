@@ -1,13 +1,12 @@
-//! Names for the `<skill>` token of a battle message — weapon skills and monster TP moves.
+//! Built-in names for the `<skill>` token of a battle message.
 //!
-//! One id space split across two LSB tables: ids < 256 are weapon skills PCs and mobs share
-//! (`weapon_skills`), ids >= 256 are monster-only TP moves (`mob_skills`). LSB itself makes
-//! that split — a mob skill under 256 finishes as `ActionCategory::SkillFinish`, at or above
-//! it as `MobSkillFinish` (vendor/server/src/map/entities/battle_entity.cpp CBattleEntity::OnMobSkillFinished).
-//!
-//! Retail reads these from its own table (`ROM/27/80.DAT`, a xor-0x80 string table — see
-//! research/xim `MobAbilityTable.kt`), which differs from LSB's snake_case identifiers in
-//! punctuation only.
+//! Weapon skills use ids below 256 (`weapon_skills`); a mob shares that id
+//! space for its low skills. Monster TP moves use ids from 256 and up, and
+//! their names are read at runtime from the install's monster-ability table,
+//! `ROM/27/80.DAT` entry `id - 256` (`ffxi_dat::sysmes::MobSkillNameDat`).
+//! LSB's `mob_skills.mob_skill_name` identifiers carry server-only suffixes
+//! ("Foot Kick Jugpet", "Self-destruct Bomb 321") and are not a client name
+//! authority, so they never enter this table.
 
 include!(concat!(env!("OUT_DIR"), "/tp_move_names_table.rs"));
 
@@ -29,8 +28,20 @@ mod tests {
     }
 
     #[test]
-    fn monster_tp_moves_resolve() {
-        assert_eq!(lookup(584), Some("Uppercut"));
+    fn monster_tp_move_ids_have_no_built_in_name() {
+        // 3840 is LSB's foot_kick_jugpet; the install table names it "Foot Kick".
+        assert_eq!(lookup(3840), None);
+        assert_eq!(lookup(259), None);
+        assert_eq!(lookup(584), None);
+    }
+
+    #[test]
+    fn no_built_in_name_carries_a_server_identifier() {
+        for &(id, name) in TP_MOVE_NAMES {
+            assert!(!name.contains("Jugpet"), "id {id}: {name}");
+            assert!(!name.contains("Bomb 321"), "id {id}: {name}");
+            assert!(!name.contains('_'), "id {id}: {name}");
+        }
     }
 
     #[test]
@@ -48,7 +59,7 @@ mod tests {
     fn table_is_sorted_and_reasonably_sized() {
         assert!(TP_MOVE_NAMES.windows(2).all(|w| w[0].0 < w[1].0));
         assert!(
-            TP_MOVE_NAMES.len() >= 2000,
+            TP_MOVE_NAMES.len() >= 240,
             "TP_MOVE_NAMES.len() = {}",
             TP_MOVE_NAMES.len()
         );
