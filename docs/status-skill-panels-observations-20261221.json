@@ -1,0 +1,74 @@
+{
+  "bead": "kuluu-next-zdd.9.4",
+  "date": "2026-12-21",
+  "actor": "implement-3471-w204",
+  "identity": {
+    "reference": "xi-on-anything pin 4cb22de, runtime 0.2.40, game 30261102_0, macOS Metal",
+    "profile": "baseline (run-reference.py --reference-profile baseline), 15 FPS pacing, 1280x720 windowed",
+    "profile_json": "reference/xi-on-anything/build/milestone-evidence/launches/baseline-owj60nhn/runtime/reference-profile.json (host JonathaMini8044)",
+    "server": "local LSB slot 1 (synthetic_provider local any lock acquire --why db), ephemeral copy of the trial baseline; released after the run",
+    "character": "Surveyref (charid 9) at Bastok Mines; SCH99 main, WHM49 support (Status panel Lv99 Scholar / Lv49 White Mage), gmlevel 5",
+    "evidence_dir": "artifacts/implement-3471-w204/"
+  },
+  "fixture": {
+    "before_state_saved": "build/implement-3471-w204/before-char_skills.tsv, before-char_stats.tsv, before-char_jobs.tsv (SQL dumps taken before the run)",
+    "changes": "Three GM calls on the running client: !exec player:setSkillLevel(2,1000) for Dagger; setSkillLevel(8,3300) and (9,0) for two skills that the Combat page does not list for this job. The server stores skill value in tenths.",
+    "restore": "setSkillLevel(2|8|9, 5000) through the same GM call, then /shutdown. After logout, SELECT dumps of char_skills, char_stats and char_jobs for charid 9 matched the saved copies exactly (diff empty). No DELETE FROM chars was used. The server slot was then removed.",
+    "craft_fixture": "No change. The fixture already held Woodworking rank 3 value 10 and Smithing rank 5 value 30 (char_skills skillid 49 value 100 rank 3, skillid 50 value 300 rank 5)."
+  },
+  "cases": [
+    {
+      "id": "escape-combat-skills",
+      "inputs": "numpad-minus (main menu) > Enter on Status > Down x3 to Combat Skl. > Enter (panel opens beside the list, state menu statcom2) > Escape",
+      "frames": [
+        "artifacts/implement-3471-w204/c1.png (panel open)",
+        "artifacts/implement-3471-w204/c1-esc.png (after Escape)"
+      ],
+      "observed": "Escape closes only the Combat Skills panel. The Status list stays open with the cursor on Combat Skl. and the help bar reads 'View current combat skills.'. state menu stays statcom2. The panel is gone in the frame.",
+      "kuluu_current": "kuluu/src/view_native/text_input/status_menu.rs status_menu_key: on Status, NavCancel takes the open StatusPageOpen and consumes the key when it was not None, so any page (Combat, Craft included) closes alone and the list keeps its cursor. The same rule covers all pages.",
+      "reason_class": "matched candidate (source read; no difference found). A paired Kuluu run has not been done."
+    },
+    {
+      "id": "escape-craft-skills",
+      "inputs": "Status list > Down to Craft Skl. > Enter (state statcom2) > Escape",
+      "frames": [
+        "artifacts/implement-3471-w204/cr1.png (panel open)",
+        "artifacts/implement-3471-w204/cr1-esc.png (after Escape)"
+      ],
+      "observed": "Same as Combat. Escape closes only the Craft Skills panel. The Status list stays open with the cursor on Craft Skl. and the help bar reads 'View current craft skills.'.",
+      "kuluu_current": "kuluu/src/view_native/text_input/status_menu.rs status_menu_key: on Status, NavCancel takes the open StatusPageOpen and consumes the key when it was not None, so any page (Combat, Craft included) closes alone and the list keeps its cursor. The same rule covers all pages.",
+      "reason_class": "matched candidate (source read; no difference found). A paired Kuluu run has not been done."
+    },
+    {
+      "id": "combat-capped-colour",
+      "inputs": "Fixture above. Open Combat Skl. before and after setSkillLevel(2,1000).",
+      "frames": [
+        "artifacts/implement-3471-w204/c1.png (all values capped)",
+        "artifacts/implement-3471-w204/c2.png (Dagger below cap)"
+      ],
+      "observed": "Combat Skills page rows, left column then right column: Dagger, Staff, Evasion, Parrying / Club, Throwing, Shield. Before the edit all seven numbers are blue-cyan (Dagger 334, Staff 378, Evasion 300, Parrying 300, Club 378, Throwing 334, Shield 133). After Dagger is set to 100.0 (below its cap for the job and level) only the Dagger number turns pale white and reads 100; the other six stay cyan. The DB held 500.0 for every skill, so the server clamps the displayed value to the cap and sends the capped flag. Skill names are pale white in all rows.",
+      "pixels_1280x720_text_pixels_brightest_in_cell": {
+        "capped_number": "about (64,161,218) to (73,167,215) (Staff, Club, Shield, Evasion cells; text on a gradient panel, so samples vary by a few units)",
+        "uncapped_number": "about (210,207,208) to (211,207,208) (Dagger cell)",
+        "skill_name": "about (222,219,220)"
+      },
+      "conclusion": "Capped skills ARE coloured: cyan-blue number for a skill at its cap, the pale text colour for a skill below it. The hypothesis in the Bead description (capped skills are not coloured) is refuted. The November note that all nine numbers were cyan is explained: every skill on that character was capped.",
+      "kuluu_current": "combat_skill_entries returns (name, level) with the cap bit stripped; status_page_grid draws every value with RowEmphasis::Normal (theme::TEXT). The cap flag is not used for colour. The capped flag 0x8000 is read only to hide the bare-capped rows. Kuluu draws all numbers in the pale colour.",
+      "reason_class": "needs-fix",
+      "fix_summary": "Colour the value cyan-blue (as the target-window or Status Lv line cyan; take the token from the existing Status Lv line colour) when CLISTATUS2 bit 15 is set and the value is non-zero; keep pale when bit 15 is clear. Unverified: whether the cap bit also coloured Magic skills and the exact source of the bit for crafts (see craft case)."
+    },
+    {
+      "id": "craft-rank-name-and-colour",
+      "inputs": "Status list > Craft Skl. > Enter",
+      "frames": [
+        "artifacts/implement-3471-w204/cr1.png"
+      ],
+      "observed": "Rows in order: Fishing Amateur (0), Woodworking Novice (10), Smithing Journeyman (30), Goldsmithing Amateur (0), Clothcraft Amateur (0), Leathercraft Amateur (0), Bonecraft Amateur (0), Alchemy Amateur (0), Cooking Amateur (0), Synergy Amateur (0). Columns: craft name, rank word, then the level in parentheses at the right edge. Rank 3 reads Novice and rank 5 reads Journeyman. Every cell is pale white: craft name, rank word and level look the same (rank sampled about (226,222,222) for Journeyman, (223,218,220) for Novice, (225,222,221) for Amateur; level sampled about (224,221,220)). Non-Amateur ranks are not coloured.",
+      "kuluu_current": "CRAFT_RANKS lists Amateur, Recruit, Initiate, Novice, Apprentice, Journeyman and so on, 0-based. Rank 3 maps to Novice and rank 5 to Journeyman, which matches. The grid draws craft rows with RowEmphasis::Normal, so colour also matches.",
+      "reason_class": "matched candidate for the observed ranks 0, 3, 5 (no difference found). Ranks 1, 2 and 4 plus 6 and above were not observed in this panel; the Buy list in the shop observed Recruit through Craftsman.",
+      "uncertainty": "Craft skill at its cap was not tested for colour. The craft page uses a value rank pair, not a capped bit, so a cap colour may not apply."
+    }
+  ],
+  "bead_decision": "Escape: settled; Kuluu source already matches, needs a paired Kuluu frame to move the row to matched. Capped colour: settled in the reference (cyan at cap, pale below); Kuluu differs (needs-fix). Craft ranks 0, 3, 5 observed and match; ranks 1, 2, 4, 6+ remain unobserved in the panel.",
+  "follow_up": "Fix Bead for capped colour in Kuluu combat skill rows."
+}
