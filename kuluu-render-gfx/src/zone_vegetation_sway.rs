@@ -11,6 +11,11 @@
 //! none. At the end of a cycle the phase wraps and a curve is drawn again. A placement
 //! without any curve keeps its base positions.
 //!
+//! The curves follow the zone's weather set, not the requested weather. A zone that ships
+//! neither `weat/<weather>` nor the `suny` fallback shows no weather set, and its
+//! vegetation stays still. Beaucedine Glacier has no `fine` or `suny` set. In fine weather
+//! the reference trees stay still there, and in gloom (`fogd`) they sway.
+//!
 //! `N` follows the Environment Animation setting: 16 at the default Normal.
 //! The phase advances at the retail frame rate. Observation of the reference confirms
 //! that rate only through the paired Valkurm trial recorded on the owning Bead.
@@ -115,13 +120,15 @@ fn find_dir<'a>(node: &'a ChunkNode<'a>, name: [u8; 4]) -> Option<&'a ChunkNode<
         })
 }
 
-/// The sway curves a zone DAT offers for `weather`: the weather's own `kfrm`
-/// directory first, then the zone-wide `mode/kfrm`.
+/// The sway curves a zone DAT offers for `weather`: the weather set's own `kfrm`
+/// directory first, then the zone-wide `mode/kfrm`. None when the zone ships no set
+/// for `weather` or its `suny` fallback.
 pub fn zone_sway_curves(dat: &[u8], weather: WeatherTypeId) -> Vec<Arc<KeyFrameTrack>> {
     let tree = walk_tree(dat);
-    let own = find_weat_set(&tree, weather)
-        .map(|set| kfrm_tracks(set.dir))
-        .unwrap_or_default();
+    let Some(set) = find_weat_set(&tree, weather) else {
+        return Vec::new();
+    };
+    let own = kfrm_tracks(set.dir);
     if !own.is_empty() {
         return own;
     }
@@ -219,6 +226,36 @@ mod tests {
     fn rest_pose_is_the_full_stream_and_no_curve_is_base() {
         assert_eq!(blend_factor(Some(0.0)), 1.0);
         assert_eq!(blend_factor(None), 0.0);
+    }
+
+    // Beaucedine Glacier (zone 111) ships `weat/bliz/kfrm`, a `fogd` set without `kfrm`,
+    // `mode/kfrm`, and no `fine` or `suny` set.
+    #[test]
+    fn beaucedine_curves_follow_the_shipped_weather_set() {
+        const BEAUCEDINE: u16 = 111;
+        let Ok(root) = ffxi_dat::DatRoot::from_env_or_default() else {
+            eprintln!("skipping: no retail DAT root (set FFXI_DAT_PATH)");
+            return;
+        };
+        let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(BEAUCEDINE)
+            .expect("zone 111 has an MZB file id");
+        let Ok(location) = root.resolve(file_id) else {
+            eprintln!("skipping: zone {BEAUCEDINE} DAT not installed");
+            return;
+        };
+        let bytes = std::fs::read(location.path_under(&root)).expect("read Beaucedine DAT");
+        let tree = walk_tree(&bytes);
+        let mode = kfrm_tracks(find_dir(&tree, *b"mode").expect("mode directory"));
+        assert_eq!(mode.len(), 1);
+
+        assert!(zone_sway_curves(&bytes, *b"fine").is_empty());
+        assert!(zone_sway_curves(&bytes, *b"suny").is_empty());
+        let gloom = zone_sway_curves(&bytes, *b"fogd");
+        assert_eq!(gloom.len(), 1);
+        assert_eq!(gloom[0].points, mode[0].points);
+        let blizzards = zone_sway_curves(&bytes, *b"bliz");
+        assert_eq!(blizzards.len(), 1);
+        assert_ne!(blizzards[0].points, mode[0].points);
     }
 
     #[test]
