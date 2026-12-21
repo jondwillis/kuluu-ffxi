@@ -1240,6 +1240,16 @@ class SceneStateTest(unittest.TestCase):
             with self.subTest(fragment=fragment), self.assertRaises(pd.DriveError):
                 pair.compare([{"path": "log", "contains": fragment}])
 
+    def test_cli_path_values_take_json_specs(self):
+        specs = pd.cli_path_specs(['chat.tail', '{"name":"cue","path":"log","contains":"cue"}', 'a=b'])
+        self.assertEqual(specs, ['chat.tail', {"name": "cue", "path": "log", "contains": "cue"}, 'a=b'])
+        out = pd.Pair(StubSide({"log": [{"text": "a cue"}]}), StubSide({"log": []})).compare(specs[1:2])
+        self.assertEqual(out["diffs"], [{"path": "cue", "ref": True, "kuluu": False, "missing": []}])
+        self.assertIsNone(pd.cli_path_specs(None))
+        for bad in ('{"name": "x"}', '{oops'):
+            with self.subTest(bad=bad), self.assertRaises(pd.DriveError):
+                pd.cli_path_specs([bad])
+
     def test_chat_readers_distinguish_empty_and_malformed_replies(self):
         spec = {"name": "cue", "path": "chat", "contains": "cue"}
         for side, client in (("ref", self.ref), ("kuluu", self.kuluu)):

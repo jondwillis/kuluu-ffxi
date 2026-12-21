@@ -23,7 +23,7 @@ Verbs (--side ref|kuluu|both, default both):
   state [--path P]     print the side state as JSON; --scene adds entities, chat and config
   wait EXPR            wait until a state predicate holds, with a required --timeout
   capture              capture a matched pair of frames and check they are fresh
-  compare --path P...  diff state paths across both sides; P or REF_PATH=KULUU_PATH
+  compare --path P...  diff state paths across both sides; P, REF_PATH=KULUU_PATH, or a JSON spec
   golden NAME          with the reference attached, record its values for --path into
                        docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it
   menu-seek LABEL      seek a row label on both sides, paging with Left when it is not on the page
@@ -310,6 +310,23 @@ def parse_path_spec(spec):
         if ch == "=" and depth == 0:
             return text[:i], text[:i], text[i + 1:] or text[:i]
     return text, text, text
+
+
+def cli_path_specs(values):
+    """Turn --path values into specs. A value that starts with '{' is a JSON spec, such as one with "contains"."""
+    specs = []
+    for value in values or []:
+        if value.lstrip().startswith("{"):
+            try:
+                spec = json.loads(value)
+            except json.JSONDecodeError as error:
+                raise DriveError(f"--path {value!r} is not valid JSON: {error}") from error
+            if not isinstance(spec, dict) or not (spec.get("path") or spec.get("ref") or spec.get("kuluu")):
+                raise DriveError(f"--path {value!r} needs \"path\", or \"ref\" and \"kuluu\"")
+            specs.append(spec)
+        else:
+            specs.append(value)
+    return specs or None
 
 
 def contains_text(rows, fragment):
@@ -1676,13 +1693,14 @@ def build_parser():
     cp.add_argument("--expect-change", action="store_true")
     cp.add_argument("--max-skew", type=float, help="seconds between side midpoints; default max(0.3, slowest side latency + 0.1)")
     cm = sub.add_parser("compare", parents=[common], help="diff state paths across both sides")
-    cm.add_argument("--path", action="append", required=True, help="P, or REF_PATH=KULUU_PATH; repeatable")
+    cm.add_argument("--path", action="append", required=True,
+                    help='P, REF_PATH=KULUU_PATH, or a JSON spec such as {"name":"n","path":"chat","contains":"text"}; repeatable')
     cm.add_argument("--loose", action="store_true", help="fold case and whitespace in strings")
     cm.add_argument("--require-match", action="store_true")
     cm.add_argument("--tol", type=float, default=0.0, help="numbers differing by at most this match")
     g = sub.add_parser("golden", parents=[common], help="record reference state, or check Kuluu against it")
     g.add_argument("name")
-    g.add_argument("--path", action="append", help="needed to record; ignored on check")
+    g.add_argument("--path", action="append", help="as for compare; needed to record; ignored on check")
     g.add_argument("--loose", action="store_true")
     g.add_argument("--require-match", action="store_true")
     g.add_argument("--tol", type=float, default=0.0)
@@ -1765,9 +1783,9 @@ def _run_verb(args):
                 print("pair_drive: " + "; ".join(report["problems"]), file=sys.stderr)
                 return EXIT_STALE
         elif args.verb == "compare":
-            print(json.dumps(pair.compare(args.path, args.loose, args.require_match, args.tol)))
+            print(json.dumps(pair.compare(cli_path_specs(args.path), args.loose, args.require_match, args.tol)))
         elif args.verb == "golden":
-            print(json.dumps(pair.golden(args.name, args.path, args.loose, args.require_match, args.dir, args.note, args.tol)))
+            print(json.dumps(pair.golden(args.name, cli_path_specs(args.path), args.loose, args.require_match, args.dir, args.note, args.tol)))
         elif args.verb == "menu-goto":
             print(json.dumps(pair.menu_goto(args.label, not args.no_reset, args.max_steps, args.mirror_ref)))
         elif args.verb == "menu-seek":
