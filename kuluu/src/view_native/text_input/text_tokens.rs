@@ -287,11 +287,9 @@ pub struct TokenValues {
     pub battle_name: Option<String>,
     /// The last sub-target pick's name (`<lastst>`).
     pub last_sub_target_name: Option<String>,
-    /// Names of the player's own party in slot order (`<p0>`..`<p5>`).
-    pub party_names: Vec<Option<String>>,
-    /// Names of the other alliance parties in slot order (`<a10>`..`<a15>`,
-    /// then `<a20>`..`<a25>`).
-    pub alliance_names: Vec<Vec<Option<String>>>,
+    /// Names in the eighteen `<pN>`/`<aNN>` slots
+    /// (`crate::view_native::party_slots::slot_occupants`), in slot order.
+    pub party_slots: Vec<Option<String>>,
     /// The player's HP, MP and TP, or `None` before the vitals and the
     /// maximums of 0x061 arrive.
     pub vitals: Option<VitalTexts>,
@@ -350,48 +348,19 @@ impl TokenValues {
                     .and_then(|id| snapshot.entities.iter().find(|e| e.id == id))
                     .and_then(|e| e.name.clone())
             });
-        // The server numbers alliance parties by the alliance's global index,
-        // but the reference prints the player's own party as `<p0>`..`<p5>` and
-        // the other parties as `<a10>`..`<a15>`, `<a20>`..`<a25>`.
-        let own_party_no = snapshot
-            .party
-            .iter()
-            .find(|m| Some(m.id) == snapshot.self_char_id)
-            .map_or(0, |m| m.party_no);
-        // `<p0>` is the player; the other members follow in server order.
-        let mut members: Vec<_> = snapshot
-            .party
-            .iter()
-            .filter(|m| m.party_no == own_party_no)
-            .collect();
-        members.sort_by_key(|m| Some(m.id) != snapshot.self_char_id);
-        let mut party_names: Vec<Option<String>> = members
-            .iter()
-            .map(|m| m.name.clone().filter(|n| !n.is_empty()))
-            .collect();
-        if party_names.is_empty() {
-            // Solo, `<p0>` is the player.
-            party_names.push(self_name.clone());
-        }
-        let mut other_party_nos: Vec<u8> = snapshot
-            .party
-            .iter()
-            .map(|m| m.party_no)
-            .filter(|no| *no != own_party_no)
-            .collect();
-        other_party_nos.sort_unstable();
-        other_party_nos.dedup();
-        let alliance_names: Vec<Vec<Option<String>>> = other_party_nos
-            .iter()
-            .map(|no| {
-                snapshot
-                    .party
-                    .iter()
-                    .filter(|m| m.party_no == *no)
-                    .map(|m| m.name.clone().filter(|n| !n.is_empty()))
-                    .collect()
-            })
-            .collect();
+        let party_slots =
+            crate::view_native::party_slots::slot_occupants(&snapshot.party, snapshot.self_char_id)
+                .iter()
+                .map(|occupant| match occupant {
+                    Some(crate::view_native::party_slots::SlotOccupant::Member(member)) => {
+                        member.name.clone().filter(|n| !n.is_empty())
+                    }
+                    Some(crate::view_native::party_slots::SlotOccupant::SelfPlayer) => {
+                        self_name.clone()
+                    }
+                    None => None,
+                })
+                .collect();
         let self_row = snapshot
             .self_char_id
             .filter(|_| snapshot.self_vitals_ready)
@@ -434,8 +403,7 @@ impl TokenValues {
             focus_name: None,
             battle_name: None,
             last_sub_target_name: None,
-            party_names,
-            alliance_names,
+            party_slots,
             vitals,
             main_job,
             sub_job,
@@ -497,25 +465,8 @@ impl TokenValues {
             // With no pet out the reference printed 0.
             "pettp" => Some(Some(self.pet.as_ref().map_or("0", |p| p.tp.as_str()))),
             _ => {
-                if let Some(slot) = token.strip_prefix('p') {
-                    let slot = slot.parse::<usize>().ok().filter(|slot| *slot < 6)?;
-                    return Some(self.party_names.get(slot).and_then(|n| n.as_deref()));
-                }
-                let slot = token.strip_prefix('a')?;
-                if slot.len() != 2 {
-                    return None;
-                }
-                let party: usize = slot[..1].parse().ok()?;
-                let index: usize = slot[1..].parse().ok()?;
-                if !(1..=2).contains(&party) || index >= 6 {
-                    return None;
-                }
-                Some(
-                    self.alliance_names
-                        .get(party - 1)
-                        .and_then(|names| names.get(index))
-                        .and_then(|n| n.as_deref()),
-                )
+                let slot = crate::view_native::party_slots::token_slot(token)?;
+                Some(self.party_slots.get(slot).and_then(|n| n.as_deref()))
             }
         }
     }
@@ -637,7 +588,7 @@ pub(crate) mod tests {
     fn focus_and_party_tokens_expand() {
         let values = TokenValues {
             focus_name: Some("Friend".into()),
-            party_names: vec![Some("Selfy".into()), Some("Friend".into())],
+            party_slots: vec![Some("Selfy".into()), Some("Friend".into())],
             ..Default::default()
         };
         let (text, missing) = expand("<focust> <p0> <p1> <p2> <ft> <fthpp>", &values);

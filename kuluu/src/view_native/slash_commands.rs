@@ -68,22 +68,7 @@ const SELF_TARGET_TOKEN: &str = "<me>";
 const CURRENT_TARGET_TOKEN: &str = "<t>";
 const STNPC_FLAGS: TargetFlags = TargetFlags(TargetFlags::NPC | TargetFlags::ENEMY);
 
-/// Party and alliance target tokens, in the one index space the client keeps
-/// them in: `<p0>`..`<p5>` are the player's own party, then the two alliance
-/// parties. FFXiMain.dll carries the token list in .data as 8-byte records
-/// (char* name, u32 packed kind and slot index), and the slot index runs
-/// straight through all eighteen without restarting per party (KNOWN_CLIENTS
-/// retail-2026-09, RVA 0x00357860).
-const PARTY_TARGET_TOKENS: &[&str] = &[
-    "<p0>", "<p1>", "<p2>", "<p3>", "<p4>", "<p5>", "<a10>", "<a11>", "<a12>", "<a13>", "<a14>",
-    "<a15>", "<a20>", "<a21>", "<a22>", "<a23>", "<a24>", "<a25>",
-];
-
-/// vendor/server/src/map/packets/s2c/0x0dd_group_list.cpp — an alliance is
-/// three parties of this many.
-const PARTY_SLOTS: usize = 6;
-
-/// Retail's sub-target tokens: the bare form opens the cursor on the action's
+/// The reference's sub-target tokens: the bare form opens the cursor on the action's
 /// own TARGETTYPE mask, the suffixed forms narrow the candidate set.
 const SUB_TARGET_TOKENS: &[(&str, Option<u16>)] = &[
     ("<st>", None),
@@ -2513,14 +2498,25 @@ fn action_id(word: &str, by_name: fn(&str) -> Option<u16>) -> Option<u32> {
         .or_else(|| by_name(word).map(u32::from))
 }
 
-/// The party/alliance member in one of retail's eighteen `<pN>`/`<aNN>` slots.
-fn party_slot_target(slot: usize, party: &[kuluu_snapshot::PartyMember]) -> Option<(u32, u16)> {
-    let party_no = (slot / PARTY_SLOTS) as u8;
-    party
-        .iter()
-        .filter(|m| m.party_no == party_no)
-        .nth(slot % PARTY_SLOTS)
-        .map(|m| (m.id, m.act_index))
+/// The member in one of the eighteen `<pN>`/`<aNN>` slots, in the same order
+/// as the chat text tokens.
+fn party_slot_target(slot: usize, ctx: &SlashCtx) -> Option<(u32, u16)> {
+    let occupants = crate::view_native::party_slots::slot_occupants(ctx.party, ctx.self_char_id);
+    match (*occupants.get(slot)?)? {
+        crate::view_native::party_slots::SlotOccupant::Member(member) => {
+            Some((member.id, member.act_index))
+        }
+        crate::view_native::party_slots::SlotOccupant::SelfPlayer => {
+            let id = ctx.self_char_id?;
+            let index = ctx
+                .entities
+                .iter()
+                .find(|e| e.id == id)
+                .map(|e| e.act_index)
+                .unwrap_or(0);
+            Some((id, index))
+        }
+    }
 }
 
 fn resolve_target_token(token: &str, ctx: &SlashCtx) -> Result<(u32, u16), String> {
@@ -2586,9 +2582,10 @@ fn resolve_target_token(token: &str, ctx: &SlashCtx) -> Result<(u32, u16), Strin
                 .map(|e| (e.id, e.act_index))
                 .ok_or_else(|| format!("{token}: focus target not in view"))
         }
-        _ => match PARTY_TARGET_TOKENS.iter().position(|t| *t == lower) {
-            Some(slot) => party_slot_target(slot, ctx.party)
-                .ok_or_else(|| format!("{token}: nobody in that slot")),
+        _ => match crate::view_native::party_slots::token_slot(&lower) {
+            Some(slot) => {
+                party_slot_target(slot, ctx).ok_or_else(|| format!("{token}: nobody in that slot"))
+            }
             None if UNRESOLVED_TARGET_TOKENS.contains(&lower.as_str()) => {
                 kuluu_session::unimplemented::note(&format!("target token {token}"));
                 Err(format!("{token}: unresolved"))
@@ -7004,6 +7001,109 @@ pub(crate) mod tests {
             ),
             "/ma Cure <p5>"
         ));
+    }
+
+    /// The own party is `<p0>`..`<p5>` whatever its server party number, and
+    /// slash targets pick the same members as the chat tokens (paired
+    /// observations of 2026-12-20).
+    #[test]
+    fn party_slot_targets_follow_the_players_own_party_like_the_chat_tokens() {
+        let named = |id: u32, name: &str, party_no: u8| kuluu_snapshot::PartyMember {
+            name: Some(name.into()),
+            ..party_member(id, id as u16 * 10, party_no)
+        };
+        // The player is in party 1; party 0 is the other alliance party.
+        let party = vec![
+            named(1, "OtherLead", 0),
+            named(2, "OtherMate", 0),
+            named(5, "Mate", 1),
+            named(4, "Me", 1),
+        ];
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(4),
+            party: party.clone(),
+            ..Default::default()
+        };
+        let values = crate::view_native::text_input::text_tokens::TokenValues::from_scene(
+            &snapshot, None, None,
+        );
+        let (text, _) =
+            crate::view_native::text_input::text_tokens::expand("<p0> <p1> <a10> <a11>", &values);
+        assert_eq!(text, "Me Mate OtherLead OtherMate");
+        let cure = u32::from(ffxi_vocab::spell_names::id_for("Cure").expect("Cure present"));
+        for (token, want) in [
+            ("<p0>", (4, 40)),
+            ("<p1>", (5, 50)),
+            ("<a10>", (1, 10)),
+            ("<a11>", (2, 20)),
+        ] {
+            match parse_slash_as(
+                &format!("/ma \"Cure\" {token}"),
+                &empty_entities(),
+                None,
+                Some(4),
+                &party,
+                None,
+                None,
+            ) {
+                SlashOutcome::Command(AgentCommand::Action {
+                    target_id,
+                    target_index,
+                    kind: ActionKind::CastMagic { spell_id, .. },
+                }) => {
+                    assert_eq!(spell_id, cure);
+                    assert_eq!((target_id, target_index), want, "{token}");
+                }
+                other => panic!("{token}: expected CastMagic, got {other:?}"),
+            }
+        }
+        // `/target` resolves the same tokens as the action commands.
+        for (token, want) in [
+            ("<p0>", 4),
+            ("<p1>", 5),
+            ("<a10>", 1),
+            ("<a11>", 2),
+            ("<me>", 4),
+        ] {
+            match parse_slash_as(
+                &format!("/target {token}"),
+                &empty_entities(),
+                None,
+                Some(4),
+                &party,
+                None,
+                None,
+            ) {
+                SlashOutcome::SetTarget(Some(id)) => assert_eq!(id, want, "{token}"),
+                other => panic!("{token}: expected SetTarget, got {other:?}"),
+            }
+        }
+        assert!(is_silent(&parse_slash_as(
+            "/target <p2>",
+            &empty_entities(),
+            None,
+            Some(4),
+            &party,
+            None,
+            None,
+        )));
+        // Solo, `<p0>` is the player.
+        match parse_slash_as(
+            "/ma \"Cure\" <p0>",
+            &empty_entities(),
+            None,
+            Some(4),
+            &[],
+            None,
+            None,
+        ) {
+            SlashOutcome::Command(AgentCommand::Action {
+                target_id,
+                target_index,
+                kind: ActionKind::CastMagic { .. },
+            }) => assert_eq!((target_id, target_index), (4, 0)),
+            other => panic!("solo <p0>: expected CastMagic, got {other:?}"),
+        }
     }
 
     /// `<st>` and its suffixed forms open retail's sub-target cursor instead of

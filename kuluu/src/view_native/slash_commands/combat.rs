@@ -81,6 +81,12 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
                     action: kuluu_render::input_mode::SubTargetAction::TypedAttack,
                     narrow: Some(STNPC_FLAGS),
                 }
+            } else if c.rest.starts_with(TARGET_TOKEN_OPEN) && c.rest.ends_with(TARGET_TOKEN_CLOSE)
+            {
+                match resolve_target_token(c.rest, c) {
+                    Ok((id, _)) => SlashOutcome::SetTarget(Some(id)),
+                    Err(_) => SILENT,
+                }
             } else {
                 match resolve_player_name(c.rest, c.entities, c.self_pos) {
                     Some(ent) => SlashOutcome::SetTarget(Some(ent.id)),

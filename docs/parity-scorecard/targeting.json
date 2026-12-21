@@ -775,6 +775,15 @@
    "bead": "kuluu-next-f6s0.18.102",
    "evidence": "docs/nameplate-distance-scale-observations-20261221.json; artifacts/nameplate-distance-scale-implement-846d-w35/measurements.json, ref/s2_r*_a.png, kuluu/kuluu_pose_r*.png (reference xi-on-anything pin 4cb22de game 30261102_0 baseline 1280x720; Kuluu worktree branch implement-846d-w35 commit 4f4c8d44c, binary sha256 e231dcf8505434f5661c82c9f3f60f8fb29ee8a702895cc0ad20ef0b9a3308a1)",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/target <pN> and <aNN> select the party and alliance members the chat tokens name",
+   "status": "matched",
+   "reason": "Two-party alliance, chars 92-95, shared xi-trial. After /target <p0> reset, /target <p1>, <a10> and <a11> select the same member as the reference on both server party_no 0 and party_no 1 characters; empty slots (<p2>, <a12>) leave the target unchanged on both. Kuluu slash targets now read the same slot_occupants order as the chat tokens.",
+   "bead": "kuluu-next-1yjl.89",
+   "evidence": "artifacts/implement-846d-w28/party-slot-target-observations-20261220.json (sha256 667f61d8fe9f097105a4978923aa6751b26ca8076697c0342b0a2fe9695c60ab); ref 4cb22de1 game 30261102_0 baseline; Kuluu branch implement-846d-w28",
+   "identity": "november"
   }
  ]
 }

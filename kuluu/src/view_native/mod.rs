@@ -53,6 +53,7 @@ mod navmesh;
 pub mod navmesh_overlay;
 pub mod nearest_target;
 mod particle_census;
+pub mod party_slots;
 pub mod perf_hud;
 pub mod player_screenshot;
 pub mod qos;
