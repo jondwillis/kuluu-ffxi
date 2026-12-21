@@ -344,9 +344,9 @@
   {
    "family": "chat",
    "scenario": "Multi-line zone message lines after a newline start at the margin (synthetic provider)",
-   "status": "different",
-   "evidence": "artifacts/synthetic-provider-wj (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-11-30 survey-c8a2-wj; ref-50/52 vs nat-50/52",
-   "reason": "Super Kupowers and Mog Tablet notices print the same lines, but Kuluu indents lines 2 and 3 by two spaces; the reference starts them at the margin.",
+   "status": "matched",
+   "evidence": "artifacts/implement-3471-w199/kupower-w199_kuluu.png (Kuluu d28288095 --menu-profile baseline, synthetic provider zone-msg-super-kupower-37, Valkurm Dunes) vs artifacts/synthetic-provider-wj/ref-50-kupower.png (reference 4cb22de, game 30261102_0)",
+   "reason": "Super Kupowers lines 2 and 3 now start at the margin in Kuluu, as in the reference (ref-50). Mode 142 lines keep the two-cell indent, others start flush.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-zdd.95"

@@ -2670,8 +2670,9 @@ mod tests {
         assert_eq!(continuation_indent_px(&game(None)), 0.0);
     }
 
-    #[test]
-    fn a_mode_142_message_indents_the_row_after_an_embedded_newline() {
+    /// Offset in device pixels of the second row of a two-line game message
+    /// from the first row, and the layout scale factor.
+    fn second_row_offset(log_mode: u8) -> (f32, f32) {
         let mut app = chat_layout_app();
         app.world_mut().spawn(ChatArea {
             panel_height: 600.0,
@@ -2679,7 +2680,7 @@ mod tests {
         });
         app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
             channel: ChatChannel::GameMessage {
-                log_mode: Some(ZONE_MESSAGE_LOG_MODE),
+                log_mode: Some(log_mode),
             },
             text: "You cannot obtain the .\nCome back after sorting your inventory.".into(),
             ..default()
@@ -2701,11 +2702,25 @@ mod tests {
             .iter()
             .find(|rect| rect.min.y > first.min.y + 0.5)
             .expect("second line bounds");
-        let indent = second.min.x - first.min.x;
-        let expected = CONTINUATION_INDENT_PX * info.scale_factor;
+        (second.min.x - first.min.x, info.scale_factor)
+    }
+
+    #[test]
+    fn a_mode_142_message_indents_the_row_after_an_embedded_newline() {
+        let (indent, scale) = second_row_offset(ZONE_MESSAGE_LOG_MODE);
+        let expected = CONTINUATION_INDENT_PX * scale;
         assert!(
             (indent - expected).abs() < 0.5,
             "second row starts {indent} px after the first, expected {expected}"
+        );
+    }
+
+    #[test]
+    fn a_mode_146_message_starts_the_row_after_an_embedded_newline_at_the_margin() {
+        let (indent, _) = second_row_offset(146);
+        assert!(
+            indent.abs() < 0.5,
+            "second row starts {indent} px after the first, expected 0"
         );
     }
 
