@@ -735,11 +735,9 @@
   {
    "family": "world-render",
    "scenario": "Selbina dock lamp glare halo at 17:50",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ycuz",
-   "evidence": "artifacts/implement-9367-wg/manifest.json (bundle kuluu-next-3uul, 2026-12-02, lock server image 3177d4f6, game 30261102_0, reference pin 4cb22de1 baseline, Kuluu binary sha256 a626c108 built at a25397ab, --graphics-profile saved, Selbina setPos(46,1.04,-47.5,128,248)); s1800_*_level.png",
-   "reason_class": "needs-fix",
-   "reason": "The reference lamps show a bright glare halo. Kuluu's glow is small and dim.",
+   "evidence": "Paired live trial implement-3471-w144 2026-12-20, local server, same pose and camera, Vana 17:25-17:31, 9 flicker samples: lamp window mean luma ref 148.9 vs Kuluu 153.1 (1.03), pixels >200 ref 839 vs Kuluu 915, wide crop mean 168.9-193 vs 175-198. Zone-lamp element scales from the sec3 order-key scale match the reference census (lt07 1.25). Frames in build/implement-3471-w144/m/ (not committed). Reference lantern glass reads darker than Kuluu's inside the halo; recorded on kuluu-next-ycuz as a follow-up, not a glare difference.",
    "identity": "november"
   },
   {
@@ -916,9 +914,9 @@
    "scenario": "Night sky: faint star points visible between clouds (Selbina dock, west, 03:58)",
    "status": "different",
    "bead": "kuluu-next-fk50.97",
+   "evidence": "implement-3471-w145 2026-12-21: Kuluu at the same pose (yaw -77.19 pitch 17.92 focal 350, 1280x720) at Vana 3:59 on a local server draws about 10 star points across the upper sky; reference ref/m2_1.png and m8_1.png show about 15 under cloud. Cause: the star dome material back-face culled every star from inside the dome. Weather differs (local server clear, reference overcast) and the lunar phase differs; build/implement-3471-w145/kul/w4.png",
    "reason_class": "needs-fix",
-   "reason": "Reference night frames show faint star points between the clouds; Kuluu frames at the same bearing show none.",
-   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01: pin 4cb22de, game 30261102_0, baseline, xi-survey image 3177d4f6, Selbina dock west 03:58, matched camera yaw -77.2 pitch 17.9 focal 350, 1280x720, Kuluu 3100c893 saved profile; artifacts/survey-e1c4-ya/ref/m2_1.png, ref/m8_1.png vs kul/m2_1.png, kul/m8_1.png"
+   "reason": "Coordinator implement-3471 2026-12-21: not paired within tolerance. After the cull fix, Kuluu draws about 10 points against about 15 in the reference, a ratio of about 0.67 counted by eye. Kuluu ran in clear weather and the reference was overcast, with different lunar phases, so the row needs a paired trial in the same weather and phase."
   },
   {
    "family": "world-render",
@@ -1001,7 +999,7 @@
    "family": "world-render",
    "scenario": "South San d'Oria lit lamp glass and halo brightness at night",
    "status": "different",
-   "bead": "kuluu-next-ycuz",
+   "bead": "kuluu-next-fk50.161",
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
    "reason_class": "needs-fix",
    "reason": "Reference lit glass bright yellow-white with a wide halo; Kuluu glass dull, halo smaller and dimmer.",
@@ -3837,10 +3835,10 @@
    "status": "different",
    "reason_class": "needs-fix",
    "identity": "november",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a, local server slot 0 (synthetic provider (not LSB-produced behaviour)); host JonathaMini8044.lan load 5 to 25; frames host-local; survey-67d9-p35 2026-12-05; Re-trial 2026-12-20 (implement-3471-w136), main 1cf120f79 target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), Kuluu live against the stored reference half; frames build/implement-3471-w136/z291_w0_a.png, z291_w1_a.png",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a, local server slot 0 (synthetic provider (not LSB-produced behaviour)); host JonathaMini8044.lan load 5 to 25; frames host-local; survey-67d9-p35 2026-12-05; Re-trial 2026-12-20 (implement-3471-w136), main 1cf120f79 target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), Kuluu live against the stored reference half; frames build/implement-3471-w136/z291_w0_a.png, z291_w1_a.png; Re-trial 2026-12-21 (implement-3471-w143) after the sky-layer stored-output fix (branch implement-3471-w143 fff922ac4, target/debug/kuluu), local slot 1 (synthetic provider, not LSB behavior), both clients on one server and one Vana day, both 1280x720, simultaneous captures; reference xi-ref-fog draw-log build (baseline game 30261102_0) with sun1 framebuffer dumps; frames build/implement-3471-w143/cap n3_* and w1_* (git-ignored)",
    "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
    "bead": "kuluu-next-fk50.94",
-   "reason": "Re-trial on main, same pose as stored reference b291/d1 (zone 291 -250 -85 430, look-rot 121, distance 3, HUD 16:37 both) and b291w1/g1. Weather 0: sky rows 60 to 230, share of pixels with all channels 250 or more is 0.67 Kuluu against 0.77 reference, 245 or more 0.80 against 0.83 (channel 254 or more 0.41 against 0.67: Kuluu keeps a 2 to 6 level warm tint instead of a hard clip); centroid (644,126) against (638,132); frame mean luma 154.8 against 162.8. Weather 1: Kuluu sky is 255 over the centre to row 30 percent and 244 to 249 at the edges against pure 255 in the reference; pink horizon band present. Visually a white-out in both; 1280x720 Kuluu against 1024x768 reference. Coordinator implement-3471 2026-12-21: scored different, not matched. The acceptance counts pixels with all channels 254 or more: 0.41 against 0.67 (ratio 0.61), and even 250 or more gives 0.87; both are outside the 0.9 tolerance. Kuluu keeps a 2 to 6 level warm tint where the reference clips to pure white."
+   "reason": "2026-12-21 re-trial after fff922ac4 (the untextured sun glow sun1 now adds its stored stage output). Weather 0, HUD 16:58, Kuluu look-rot 128: sky rows 60 to 230, share with all channels 254 or more 0.72 Kuluu against 0.70 reference (250 or more 0.84 against 0.78); rows 30-240 x 250-1100 0.85 against 0.81. Before the fix it was 0.41 against 0.67. Weather 0 is within tolerance. Weather 1, HUD 16:43 to 16:52, Kuluu look-rot 121: 0.47 Kuluu against 0.82 reference (250 or more 0.56 against 0.86). Cause: Kuluu removes the sun1 generator under weather 1 (particle_census has no sun1; it returns at !setweather 0), while the reference still draws the sun1 mesh with TFACTOR 7311201a. Still different until weather 1 draws sun1. Earlier text: Re-trial on main, same pose as stored reference b291/d1 (zone 291 -250 -85 430, look-rot 121, distance 3, HUD 16:37 both) and b291w1/g1. Weather 0: sky rows 60 to 230, share of pixels with all channels 250 or more is 0.67 Kuluu against 0.77 reference, 245 or more 0.80 against 0.83 (channel 254 or more 0.41 against 0.67: Kuluu keeps a 2 to 6 level warm tint instead of a hard clip); centroid (644,126) against (638,132); frame mean luma 154.8 against 162.8. Weather 1: Kuluu sky is 255 over the centre to row 30 percent and 244 to 249 at the edges against pure 255 in the reference; pink horizon band present. Visually a white-out in both; 1280x720 Kuluu against 1024x768 reference. Coordinator implement-3471 2026-12-21: scored different, not matched. The acceptance counts pixels with all channels 254 or more: 0.41 against 0.67 (ratio 0.61), and even 250 or more gives 0.87; both are outside the 0.9 tolerance. Kuluu keeps a 2 to 6 level warm tint where the reference clips to pure white."
   },
   {
    "family": "world-render",
@@ -16104,29 +16102,6 @@
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 248) (group 94): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 248, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family dumm (model 523) (group 184): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Kuluu draws a small wooden practice-dummy object beside the player, standing with the idl0 clip; the reference draws only a small arrow speck at that spot and records no clip (same class as kuluu-next-w7r7.34, Kuluu draws a body the reference shows as a speck). Class from the runsheet: object, not a monster.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.34"
    ]
   }
  ]

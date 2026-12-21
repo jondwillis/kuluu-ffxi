@@ -4,6 +4,29 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family mit (model 248) (group 94): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 248, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family dumm (model 523) (group 184): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu draws a small wooden practice-dummy object beside the player, standing with the idl0 clip; the reference draws only a small arrow speck at that spot and records no clip (same class as kuluu-next-w7r7.34, Kuluu draws a body the reference shows as a speck). Class from the runsheet: object, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family dumm (model 523) (group 184): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -10777,7 +10800,7 @@
    "bead": "kuluu-next-fk50.159",
    "reason_class": "needs-fix",
    "evidence": "2026-12-20 (implement-3471-w140), main 545aef098 target/debug/kuluu, local slot 2 (synthetic provider (not LSB-produced behaviour)), paired live reference; frames build/implement-3471-w140/p4/p4_kuluu.png and p4_ref.png",
-   "reason": "Kuluu draws the sheet as a dark parallelogram over the left sky; the reference draws the same sheet at the same screen position (top edge y 80, slanted right edge) but near invisible. Mean RGB inside over outside the sheet (rows 88-122 against 40-74): reference 1.07, 1.07, 1.01 (brightens), Kuluu 0.76-0.80, 0.80-0.85, 0.91 (darkens 20-25 percent). Draw named by the particle draw filter: skip sea2 removes the quad; skip sea1, scol, cld1, cld2, sun1 and kasa leave it. Kuluu draws sea2 with blend byte 0x44 (SRCALPHA/INVSRCALPHA) and the lit term; the reference brightens, which fits additive (0x48) blending of the same lit colour. Not yet confirmed by a reference draw log.",
+   "reason": "Kuluu draws the sheet as a dark parallelogram over the left sky; the reference draws the same sheet at the same screen position (top edge y 80, slanted right edge) but near invisible. Mean RGB inside over outside the sheet (rows 88-122 against 40-74): reference 1.07, 1.07, 1.01 (brightens), Kuluu 0.76-0.80, 0.80-0.85, 0.91 (darkens 20-25 percent). Draw named by the particle draw filter: skip sea2 removes the quad; skip sea1, scol, cld1, cld2, sun1 and kasa leave it. Reference draw log (xi-ref-fog, build/implement-3471-w140/dl/log.txt draw #276, Vana evening): blend 1 SRCALPHA/INVSRCALPHA, lighting on, TEXTUREFACTOR 44808080, stage 0 c4(TEX,TF) a5(TEX,TF), stage 1 c6/a6 MODULATE4X(CURRENT,DIFFUSE), z test and write on, fog linear 0-396 colour 685f59. Kuluu's definition matches (blend 0x44, lit, tf, stage tables), so the additive-blend idea is wrong. Expected reference source colour is about 0.55 times the texel (about 71 to 79 of 255); Kuluu's back-solved source is about 15. The numeric cause in Kuluu is unfound.",
    "identity": "november"
   }
  ]
