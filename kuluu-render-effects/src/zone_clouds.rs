@@ -305,6 +305,29 @@ fn build_mesh(decrypted: &[u8]) -> Option<(Mesh, f32)> {
     Some((mesh, half_xz))
 }
 
+// The mesh a generator link names: the first Mmb of that name in the `weat` container, else
+// the first D3m (Reisenjima's `suny` links). Returns the mesh, its horizontal half-extent
+// and its first texture name.
+fn link_mesh(set: &WeatSet, link: [u8; 4]) -> Option<(Mesh, f32, Option<String>)> {
+    if let Some(chunk) = set.first_named(ChunkKind::Mmb, link) {
+        let decrypted = mmb::decrypt(chunk.chunk.data).ok()?;
+        let (mesh, half_xz) = build_mesh(&decrypted)?;
+        return Some((mesh, half_xz, mmb_texture_name(&decrypted)));
+    }
+    let chunk = set.first_named(ChunkKind::D3m, link)?;
+    let d3m = ffxi_dat::d3m::D3m::parse(chunk.chunk.name, chunk.chunk.data).ok()?;
+    if d3m.vertices.is_empty() {
+        return None;
+    }
+    let half_xz = d3m
+        .vertices
+        .iter()
+        .fold(0.0f32, |m, v| m.max(v.pos[0].abs()).max(v.pos[2].abs()));
+    let mesh = kuluu_render_gfx::dat_d3m::d3m_to_mesh(&d3m);
+    let name = d3m.texture_name_tokens().1;
+    Some((mesh, half_xz, (!name.is_empty()).then_some(name)))
+}
+
 // Generators and colour tracks come from the set's own directory. Meshes and textures
 // resolve by name across the whole `weat` container (WeatSet).
 fn build_cloud_layers(
@@ -342,20 +365,14 @@ fn build_cloud_layers(
             continue;
         };
 
-        let Some(mesh_chunk) = set.first_named(ChunkKind::Mmb, def.linked_id) else {
-            continue;
-        };
-        let Ok(decrypted) = mmb::decrypt(mesh_chunk.chunk.data) else {
-            continue;
-        };
-        let Some((mesh, half_xz)) = build_mesh(&decrypted) else {
+        let Some((mesh, half_xz, texture_name)) = link_mesh(&set, def.linked_id) else {
             continue;
         };
 
         // The mesh's texture name resolves like the mesh itself, first match across `weat`.
         // A name the container does not ship falls back to the set's first Img chunk. No
         // reference observation covers that fallback.
-        let texture = mmb_texture_name(&decrypted)
+        let texture = texture_name
             .and_then(|name| set.first_texture(&name))
             .or_else(|| {
                 weat_type
