@@ -222,3 +222,22 @@ Paired trial 2026-12-21, evidence `artifacts/implement-3471/picker-memory/` (`c2
 - Place row 2 (Hume Tunic), reopen on the next slot. The reference reopens on row 2. Kuluu reopens on row 0.
 - Page the list with Right, press Escape, press Enter. The reference reopens on page 2, with the hand on that page's first row. So the reference remembers the last cursor row and the page, whether or not the hand placed a material.
 - Fix: `SynthesisGrid.picker_memory` holds the last cursor row. `open_picker` reopens there and keeps the viewport. Escape leaves it alone. Unit tests `the_list_reopens_on_the_row_last_placed_for_any_row` and `the_list_reopens_where_escape_left_the_hand`.
+
+## End burst start depends on the reference frame rate (kuluu-next-zdd.23.5.16)
+
+The reference routine clock advances about 2 ticks for each rendered frame. At the 17 fps of the earlier trial it ran about 52 routine frames a second: `res0` took 155 frames in 3.05 s, `frst` 617 frames in 11.89 s, and `ednn` started 14.95 s after s2c 0x030. Kuluu advances 60 routine frames a second whatever the frame rate. The two lengths are the same in routine frames (145 + 630 against 155 + 617).
+
+Paired re-trial 2026-12-21 at `--timing` (30 fps reference, 13 fps capture), each client stamped from its own 0x030, evidence `artifacts/implement-3471-w227/synthesis-end-burst-fps/` (`shA_ref.png`, `shA_kul.png`, `tap3.json`, `rt3.jsonl`). The Kuluu client was a nearby observer of the crafting reference character.
+
+| Stage, seconds after 0x030 | Reference at 30 fps | Kuluu observer |
+| --- | --- | --- |
+| Burst starts | 14.5 | 14.5 |
+| Burst peak | 15.0 | 15.0 |
+| Burst gone | 16.0 | 16.0 |
+| Crafter stands | 17.1 to 17.5 | 17.5 |
+
+Answer:
+- At the baseline rate the reference starts the end burst at 14.5 s, not 15.0 s, and Kuluu matches it within 0.1 s. The 1.5 s gap in the 17 fps trial came from the reference host's low frame rate, not from Kuluu. No retiming is needed; a 15.0 s constant would make Kuluu late at the baseline rate.
+- The crafter's effect is visible to a second Kuluu client at the same times.
+- The stage times stay derived from routine data (`res0` length, then `frst` completion).
+- Not measured: the ring start (`frst`, `strt`) at 30 fps, and the own-crafter case at 30 fps. Both need a longer capture at 15 fps or more.
