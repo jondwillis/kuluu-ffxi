@@ -639,7 +639,16 @@ impl SessionState {
                     self.pending_entity_upserts.remove(id);
                     self.pending_entity_removals.insert(*id);
                 }
-                self.entities.len() != before || readiness_changed || tracking_ended
+                // The viewed bazaar belongs to the seller entity: its despawn
+                // (zone-out or distance) ends the wares session with no line.
+                let seller_gone = self
+                    .bazaar
+                    .as_ref()
+                    .is_some_and(|view| view.seller_id == *id);
+                if seller_gone {
+                    self.bazaar = None;
+                }
+                self.entities.len() != before || readiness_changed || tracking_ended || seller_gone
             }
             AgentEvent::EntityPetSet {
                 owner_act_index,
