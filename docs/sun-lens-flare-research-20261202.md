@@ -261,7 +261,8 @@ Implemented as `scripts/reference_readback.py --sun-box` and `scripts/sun_glare_
 ## Live glare level (2026-12-21, implement-3471-w169, kuluu-next-fk50.160)
 
 Evidence: the w164 single-frame drawlog (frame 27450) and the same-frame control capture `c_pair_ref.png`.
-Zone 291 Reisenjima, weather 1, pose -250 -85 430, look-rot 122.9, HUD 16:27, 1280x720, baseline profile, scene effects off.
+Zone 291 Reisenjima, weather 1, pose -250 -85 430, look-rot 122.9, 1280x720, baseline profile, scene effects off.
+The frame is at Vana 16.84 (16:50), not at the recorded HUD 16:27. See the section on the frame clock below.
 Files: `.claude/worktrees/implement-3471-w164/build/implement-3471-w164/` (`draws.txt`, `draws.txt.513.bin`, `cap/c_pair_ref.png`). Not committed.
 
 ### Frame order at the end of the world pass
@@ -298,4 +299,53 @@ Files: `.claude/worktrees/implement-3471-w164/build/implement-3471-w164/` (`draw
   It adds whole levels to the display value, and the sum saturates at 255.
   `ScreenAdd` is unchanged. Its stage 0x72 users have no reference evidence for the encoding yet.
   Kuluu does not apply the 256/255 copy gain. Kuluu's Gamma pass runs before the glare, and the reference copy colour acts after it.
+
+## Frame clock and terrain light of the w164 frame (2026-12-21, implement-3471-w170, kuluu-next-fk50.168)
+
+### Clock
+
+- The w164 draw log gives the frame's Vana time without the HUD clock. Two values in the log agree.
+- Draw #30 light 0 travels (0.9546, 0.2411, 0.1752). The tilted sun formula with tilt 36 gives this at hour 16.844.
+- The sun0 anchor in draw #464 gives hour 16.842 and elevation 13.98 degrees.
+- The "HUD 16:27" label came from a clock read before the capture. `c_pair_ref.png` and `draws.txt` were both written at 01:16:31.
+- The disc and the terrain light share one direction in the reference.
+- Kuluu's dir0 equals the same formula at Vana 7.61, 12.63, 16.45 and 16.92, within 0.001.
+- The w163 camera tune (look-rot 122.9) put Kuluu's disc on the reference disc at 16.448. This hid the clock gap.
+
+### Kuluu at the matched hour
+
+- Kuluu at Vana 16.844, look-rot 124.71, pitch readback 0.100. Sun (590.1, 197.1) against the reference (589.2, 188.3).
+- Final frame with the glare, Kuluu against reference:
+
+| Measure | Kuluu | Reference |
+| --- | --- | --- |
+| 254+ share, rows 0-60, full width | 0.726 | 0.780 |
+| 254+ share, rows 60-100, full width | 0.489 | 0.550 |
+| 254+ share, rows 60-230, full width | 0.279 | 0.322 |
+| 254+ share, rows 0-60, x 300-1000 | 1.000 | 1.000 |
+| Median, rows 60-230 | 255/250/235 | 255/253/239 |
+| Median, rows 300-450 | 101/110/89 | 99/109/81 |
+| Median, rows 450-620 | 100/104/67 | 102/103/64 |
+| Sun area, 80 px box mean | 253.2/252.9/252.0 | 255/255/255 |
+| Frame mean | 151.4/153.7/135.5 | 153.2/154.6/133.6 |
+
+- At 16.448 the Kuluu medians were 112/119/95 and 111/111/67 for the terrain bands. Most of the earlier 5 to 8 level gap was the clock.
+
+### Terrain light colour
+
+| Value at 16:50 | Kuluu | Reference draw #30 |
+| --- | --- | --- |
+| Ambient | 0.340/0.360/0.432 | 0x56 0x5C 0x6E = 0.337/0.361/0.431 |
+| Light 0 colour | 1.000/0.924/0.733 | 1.098/0.933/0.635 |
+| Light 1 colour | 0.306/0.310/0.251 | 0.306/0.309/0.251 |
+| Light 1 direction (game axes) | (-0.955, -0.298, 0.0) | (-0.9545, -0.2412, -0.1752) |
+| Fog | 19.7-123.8 | 19.7-123.8, 0xA3A4A9 |
+
+- Zone 291 `suny` has sun keyframes at 16:30 (1.216, 0.933, 0.518) and 18:00 (0.698, 0.910, 1.035).
+- The reference red and blue are the 16:30 to 18:00 blend at weight 0.227 = (16:50.5 - 16:30) / 90 min.
+- Kuluu's `sample_weather` (`ffxi-dat/src/weather.rs`) keys each record by its whole hour. It blends 16:00 to 18:00 at weight 0.417.
+  It also returns the 16:30 record from 16:00.
+- This gives Kuluu 0.098 more blue and 0.098 less red in light 0. That is the terrain blue +5 and the red -2 to -3.
+- Green is within 0.01. The draw #30 green does not follow the blend weight.
+- Kuluu's light 1 direction has no zone tilt. In the reference, light 1 is the exact negative of light 0. This is a second, smaller difference.
 

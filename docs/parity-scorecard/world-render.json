@@ -3829,10 +3829,10 @@
    "status": "different",
    "reason_class": "needs-fix",
    "identity": "november",
-   "evidence": "Kuluu-only 2026-12-21 (implement-3471-w170) against the stored reference half w164 cap/c_pair_ref.png (artifact w164-fk50-160); Kuluu branch implement-3471-w170 target/debug/kuluu with the full-screen sun glare; local server slot 2 (synthetic provider, not LSB behaviour); frame build/implement-3471-w170/cap/g1_kuluu.png (git-ignored)",
+   "evidence": "Kuluu-only 2026-12-21 (implement-3471-w170) against the stored reference half w164 cap/c_pair_ref.png and draws.txt (frame 27450, Vana 16.84 from draw #30 light 0 and the #464 sun0 anchor); Kuluu target/debug/kuluu built 2026-12-21 02:30 on branch implement-3471-w170 with the glare commit 1e7271141; local server slot 1 (synthetic provider, not LSB behaviour); frame build/implement-3471-w170/f168/g84_kuluu.png (git-ignored); docs/sun-lens-flare-research-20261202.md, section Frame clock and terrain light of the w164 frame",
    "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
    "bead": "kuluu-next-fk50.168",
-   "reason": "2026-12-21 implement-3471-w170: Kuluu now adds the reference full-screen sun glare (10 levels here, display encoded; frame floor 10 vs reference 11). Weather 1, HUD 16:27 (Kuluu hour 16.448), focal 242, look-rot 122.9, sun (581.6,191.0) vs reference (589.2,188.3). Rows 0-60 and 60-100 now saturate to 255 like the reference (254+ share 0.99/1.00 vs 1.00/0.95; was 0.06/0.69). Rows 60-230 full-width 254+ share now 0.413 vs reference 0.322 (was 0.25): over by 1.28, outside 0.9. Median scene-pixel difference after aligning the sun: rows 60-230 +16/+12/+14, 300-450 +4/+2/+6, 450-620 +7/+6/+3. Remaining term: Kuluu's pre-glare scene is about 5-8 levels above the reference pre-glare buffer; the missing glare had hidden it. One-level glare gap (10 vs 11) points to generator +0x19C above 0x80 at this hour."
+   "reason": "2026-12-21 implement-3471-w170, matched hour: Kuluu Vana 16.844, weather 1, look-rot 124.71, sun (590.1,197.1) vs reference (589.2,188.3) at 16.84. The reference frame is 16.84, not the recorded HUD 16:27. Final frame with glare, Kuluu vs reference: 254+ share rows 0-60 0.726 vs 0.780 (0.93), rows 60-100 0.489 vs 0.550 (0.89), rows 60-230 0.279 vs 0.322 (0.87, outside 0.9); medians rows 60-230 255/250/235 vs 255/253/239, 300-450 101/110/89 vs 99/109/81, 450-620 100/104/67 vs 102/103/64; sun 80 px box 253 vs 255. Residual: sky clip share 0.87-0.89 of the reference and terrain blue +3 to +8. Cause of the blue: ffxi-dat weather.rs sample_weather keys records by whole hour (blends 16:00-18:00, weight 0.417); the reference blends the 16:30 and 18:00 keyframes by minute (weight 0.227), so Kuluu light 0 is 1.000/0.924/0.733 vs 1.098/0.933/0.635."
   },
   {
    "family": "world-render",
@@ -15986,18 +15986,6 @@
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
    "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 233) (group 91): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 11.8 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (11.8, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
   }
  ]
 }
