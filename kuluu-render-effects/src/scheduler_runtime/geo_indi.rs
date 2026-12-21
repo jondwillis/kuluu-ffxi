@@ -373,9 +373,10 @@ mod geo_indi_dat_tests {
             .iter()
             .map(|t| {
                 format!(
-                    "{:>4} {:?} {}",
+                    "{:>4} {:?}/{:#x} {}",
                     t.frame,
                     t.stage.kind,
+                    t.stage.raw_type,
                     String::from_utf8_lossy(&t.stage.id)
                 )
             })
@@ -399,6 +400,15 @@ mod geo_indi_dat_tests {
                 "52211 init lacks {generator}"
             );
         }
+        let parsed = load_action_dat(Some(Arc::clone(&root)), geo_indi_file(0));
+        let mut kinds: Vec<_> = parsed
+            .assets
+            .generators
+            .values()
+            .map(|g| format!("{}:{:#x}", String::from_utf8_lossy(&g.name), g.effect_type))
+            .collect();
+        kinds.sort();
+        eprintln!("52211 generators: {}", kinds.join(" "));
         let dead = flattened(&root, geo_indi_file(0), &END_ROUTINE);
         eprintln!("52211 dead:\n{}", dead.join("\n"));
         assert!(!dead.is_empty());
