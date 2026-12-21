@@ -9,7 +9,8 @@
 // authored quad is additive and textured, anchored along the sun→screen-centre axis at
 // sun*(1-offset)+opposite*offset, with its mesh units scaled by viewport/16 as the
 // reference draws it. Retail draws no flare where a zone ships no sheet, so lens_flare.rs
-// skips the pass instead of substituting anything.
+// skips the pass instead of substituting anything. The pass also adds the reference's
+// full-screen sun glare, which the same sheet and visible count gate.
 
 const MAX_FLARE_ELEMENTS: u32 = 32u;
 
@@ -24,6 +25,8 @@ struct LensFlareUniform {
     texture_factor: vec4<f32>,
     // x = element count, yzw unused.
     flare_params: vec4<f32>,
+    // rgb = full-screen glare levels per unit of visible count (lens_flare.rs sun_glare_rate).
+    glare: vec4<f32>,
     // x = per-element offset fraction along sun->opposite; yz = half-size in screen-UV.
     offsets: array<vec4<f32>, 32>,
     // xy = quad centre relative to its anchor, in screen-UV (y down).
@@ -185,10 +188,14 @@ fn flare_gamma(uv: vec2<f32>, visible: f32) -> vec3<f32> {
 fn fs(in: VsOut) -> @location(0) vec4<f32> {
     let frame = textureLoad(scene, vec2<i32>(in.pos.xy), 0i);
     let uv = in.pos.xy / vec2<f32>(textureDimensions(scene));
-    let added = flare_gamma(uv, in.visible);
+    // The full-screen sun glare: whole display levels for the reference's visible count, which
+    // runs 0 to 256 in steps of 4 (lens_flare.rs sun_box_count and sun_glare_level).
+    let count = floor(clamp(in.visible, 0.0, 1.0) * 64.0) * 4.0;
+    let glare = floor(data.glare.rgb * count) / 255.0;
+    let added = flare_gamma(uv, in.visible) + glare;
     // The sum is formed on the stored (gamma) frame value and saturates as the 8-bit target
-    // does. Only its linear difference is added back, so pixels the chain misses, including
-    // any HDR excess above 1, pass through unchanged.
+    // does. Only its linear difference is added back, so a pixel with nothing added, and any
+    // HDR excess above 1, passes through unchanged.
     let behind = encode(clamp(frame.rgb, vec3<f32>(0.0), vec3<f32>(1.0)));
     let lit = decode(min(behind + added, vec3<f32>(1.0)));
     return vec4<f32>(frame.rgb + lit - decode(behind), frame.a);
