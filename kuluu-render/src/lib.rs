@@ -78,6 +78,8 @@ pub use kuluu_render_actors::pose_update_gate;
 pub use kuluu_render_actors::rotation_drives;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::routine_colour;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_actors::routine_overlay;
 pub use kuluu_render_actors::routine_timeline;
 pub use kuluu_render_actors::scene;
 #[cfg(not(target_arch = "wasm32"))]
@@ -726,6 +728,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             scheduler_runtime::ServerActorRoutinePlugin,
             scheduler_runtime::NpcTurnRoutinePlugin,
             scheduler_runtime::ZoneAmbientRoutinePlugin,
+            scheduler_runtime::GeoIndiAuraPlugin,
         ));
 
         #[cfg(not(target_arch = "wasm32"))]

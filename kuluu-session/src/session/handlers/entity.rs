@@ -178,6 +178,14 @@ pub(super) fn handle(
                         status: cs.server_status,
                         mount_id: cs.mount_id,
                     });
+                    if let Some(indi) = decode::GeoIndi::from_char_status(sub.data) {
+                        let _ = event_tx.send(AgentEvent::GeoIndiUpdated {
+                            id: cs.unique_no,
+                            element: indi.element,
+                            size: indi.size,
+                            active: indi.active,
+                        });
+                    }
                     // Self allegiance rides this packet, not 0x0D — the server
                     // skips its own char update (zone_entities.cpp), and the
                     // nameplate's belligerence colour keys off Flags2.BallistaFlg.

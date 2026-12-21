@@ -64,11 +64,62 @@ const FIRST_DYNAMIC_ACT_INDEX: u16 = 0x700;
 // The value the previous-mode field reads when no mode was applied before.
 const MODEL_NO_PREVIOUS_MODE: u32 = 8;
 
-impl ModelRoutineContext {
-    /// Whether `routine` tests at least one condition and every one reads a field of its caster
-    /// that this context answers, so its branches can be decided where it is inlined. A
-    /// condition word without a readable operand counts as an unknown field.
-    fn decides(routine: &Scheduler) -> bool {
+// Condition field selectors an action-started routine reads from its action request's target
+// result. FFXiMain.dll 30261102_0 reads the result entry its target index names (VA 0x10062900,
+// entry lookup VA 0x1018CEC0): 0x2B is the 5-bit result info (VA 0x10062BF7) and 0x2D the result
+// value (VA 0x10062C1F). The COR roll effect DATs pick their card and roll-total routines with
+// these two fields.
+pub const ACTION_FIELD_INFO: u32 = 0x2b;
+pub const ACTION_FIELD_PARAM: u32 = 0x2d;
+
+/// The action-result fields a routine started by an s2c 0x028 action reads. `None` marks a
+/// field the packet did not carry.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ActionResultFields {
+    pub info: Option<u32>,
+    pub param: Option<u32>,
+}
+
+impl ActionResultFields {
+    pub fn field(self, selector: u32) -> Option<u32> {
+        match selector {
+            ACTION_FIELD_INFO => self.info,
+            ACTION_FIELD_PARAM => self.param,
+            _ => None,
+        }
+    }
+
+    fn answers(self, selector: u32) -> bool {
+        self.field(selector).is_some()
+    }
+}
+
+/// Which condition fields a routine's compiler can decide when it inlines a called
+/// control-flow routine.
+#[derive(Clone, Copy, Debug, Default)]
+struct DecidableFields {
+    model: bool,
+    action_result: ActionResultFields,
+}
+
+impl DecidableFields {
+    const MODEL: Self = Self {
+        model: true,
+        action_result: ActionResultFields {
+            info: None,
+            param: None,
+        },
+    };
+
+    fn answers(self, selector: u32) -> bool {
+        (self.model && ModelRoutineContext::answers(selector))
+            || self.action_result.answers(selector)
+    }
+
+    /// Whether `routine` tests at least one condition and every one reads a field this scope
+    /// answers, so its branches can be decided where it is inlined. A condition word without a
+    /// readable operand counts as an unknown field.
+    fn decides(self, routine: &Scheduler) -> bool {
         use ffxi_dat::scheduler::{CF_FIELD_SELECTOR_OP, CONTROL_FLOW_CONDITION};
         let mut selectors = routine
             .stages
@@ -81,16 +132,16 @@ impl ModelRoutineContext {
             })
             .peekable();
         selectors.peek().is_some()
-            && selectors.all(|selector| {
-                matches!(
-                    selector,
-                    Some(
-                        MODEL_FIELD_MODE
-                            | MODEL_FIELD_PREVIOUS_MODE
-                            | MODEL_FIELD_READY_SPARKS_SUPPRESSED
-                    )
-                )
-            })
+            && selectors.all(|selector| selector.is_some_and(|s| self.answers(s)))
+    }
+}
+
+impl ModelRoutineContext {
+    fn answers(selector: u32) -> bool {
+        matches!(
+            selector,
+            MODEL_FIELD_MODE | MODEL_FIELD_PREVIOUS_MODE | MODEL_FIELD_READY_SPARKS_SUPPRESSED
+        )
     }
 
     /// The mode state the actor pose owner published for the routines running on it.
@@ -122,18 +173,21 @@ impl ModelRoutineContext {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ConditionReader {
     no_action_request: bool,
+    action_result: ActionResultFields,
 }
 
 impl ConditionReader {
     /// The value condition field `selector` reads, `None` when Kuluu cannot answer it.
     /// `context` answers the caster's own fields. FFXiMain.dll 30261102_0 reads the hit fields
     /// from the routine's action request (VA 0x10062A57) and pushes 0 without one
-    /// (VA 0x10062CF6). A routine without a request reads every field `context` leaves open
-    /// as 0, the caster query 0x3B included: s2c 0x038 `dam0` then plays `damg`, as in the
+    /// (VA 0x10062CF6). A routine started by an s2c 0x028 action answers them from that
+    /// action's target result. A routine without a request reads every field `context` leaves
+    /// open as 0, the caster query 0x3B included: s2c 0x038 `dam0` then plays `damg`, as in the
     /// reference (docs/scheduler-branches-survey-131d-w524-20261209.json).
     pub fn condition_field(self, context: ModelRoutineContext, selector: u32) -> Option<u32> {
         context
             .field(selector)
+            .or_else(|| self.action_result.field(selector))
             .or_else(|| self.no_action_request.then_some(0))
     }
 }
@@ -310,6 +364,10 @@ pub struct ActiveScheduler {
     /// Condition fields other than the caster's own then read 0 (see [`ConditionReader`]).
     no_action_request: bool,
 
+    /// The action-result fields this routine reads from the s2c 0x028 action that started it
+    /// (see [`ActionResultFields`]). Empty for every other routine.
+    action_result: ActionResultFields,
+
     /// True when the routine was compiled with [`MotionStages::Suppress`]: the pose selector owns
     /// the actor's motion while it runs, so a routine it names plays its effects only.
     motion_suppressed: bool,
@@ -375,6 +433,7 @@ impl ActiveScheduler {
             relation_exempt: false,
             flinch_suppressed: false,
             no_action_request: false,
+            action_result: ActionResultFields::default(),
             motion_suppressed: false,
             assets: None,
             loop_start: None,
@@ -393,11 +452,29 @@ impl ActiveScheduler {
         Self::flatten(lookup, name, MotionStages::Play, None)
     }
 
+    /// [`Self::from_routine`] for a routine that an s2c 0x028 action started, whose condition
+    /// fields also answer that action's result for its target ([`ActionResultFields`]). A call
+    /// into a switch on those fields then inlines, as the COR roll effect DATs do.
+    pub fn from_action_routine(
+        lookup: &RoutineLookup,
+        name: &[u8; 4],
+        action_result: ActionResultFields,
+    ) -> Option<Self> {
+        Self::compile(lookup, name, MotionStages::Play, None, false, action_result)
+    }
+
     /// [`Self::from_routine`] for a routine that runs with no action request, as s2c 0x038
     /// starts one. Every condition then decides (see [`ConditionReader`]), so its calls into
     /// switches such as `dada` -> `dam0` inline like any other call.
     pub fn without_action_request(lookup: &RoutineLookup, name: &[u8; 4]) -> Option<Self> {
-        let mut active = Self::compile(lookup, name, MotionStages::Play, None, true)?;
+        let mut active = Self::compile(
+            lookup,
+            name,
+            MotionStages::Play,
+            None,
+            true,
+            ActionResultFields::default(),
+        )?;
         active.no_action_request = true;
         Some(active)
     }
@@ -462,6 +539,7 @@ impl ActiveScheduler {
             relation_exempt: false,
             flinch_suppressed: false,
             no_action_request: false,
+            action_result: ActionResultFields::default(),
             motion_suppressed: true,
             assets: None,
             loop_start: None,
@@ -475,7 +553,14 @@ impl ActiveScheduler {
         motion: MotionStages,
         caster: Option<&RoutineLookup>,
     ) -> Option<Self> {
-        Self::compile(lookup, name, motion, caster, false)
+        Self::compile(
+            lookup,
+            name,
+            motion,
+            caster,
+            false,
+            ActionResultFields::default(),
+        )
     }
 
     fn compile(
@@ -484,6 +569,7 @@ impl ActiveScheduler {
         motion: MotionStages,
         caster: Option<&RoutineLookup>,
         inline_switches: bool,
+        action_result: ActionResultFields,
     ) -> Option<Self> {
         lookup.get(name)?;
         let mut branches = Branches::default();
@@ -493,6 +579,10 @@ impl ActiveScheduler {
             caster,
             motion,
             inline_switches,
+            fields: DecidableFields {
+                model: true,
+                action_result,
+            },
             path: Vec::new(),
             branches: &mut branches,
             out: &mut compiled,
@@ -518,6 +608,7 @@ impl ActiveScheduler {
             relation_exempt: false,
             flinch_suppressed: false,
             no_action_request: false,
+            action_result,
             motion_suppressed: motion == MotionStages::Suppress,
             assets: None,
             loop_start: None,
@@ -638,10 +729,18 @@ impl ActiveScheduler {
         self
     }
 
+    /// Marks the routine as started by an s2c 0x028 action with these result fields. A routine
+    /// compiled through [`Self::from_action_routine`] already carries them.
+    pub fn with_action_result(mut self, action_result: ActionResultFields) -> Self {
+        self.action_result = action_result;
+        self
+    }
+
     /// How this routine's condition fields read.
     pub fn condition_reader(&self) -> ConditionReader {
         ConditionReader {
             no_action_request: self.no_action_request,
+            action_result: self.action_result,
         }
     }
 
@@ -1465,6 +1564,7 @@ fn compile_root(
         caster,
         motion,
         inline_switches: false,
+        fields: DecidableFields::MODEL,
         path: Vec::new(),
         branches,
         out,
@@ -1507,6 +1607,8 @@ struct RoutineCompiler<'a, 'd> {
     motion: MotionStages,
     /// True when every condition decides without a hit result, so calls into switches inline.
     inline_switches: bool,
+    /// The condition fields this routine answers, which decide whether a called switch inlines.
+    fields: DecidableFields,
     path: Vec<[u8; 4]>,
     branches: &'a mut Branches,
     out: &'a mut Vec<(TimedStage, Vec<Guard>)>,
@@ -1566,7 +1668,7 @@ impl RoutineCompiler<'_, '_> {
                             if !self.inline_switches
                                 && child.has_control_flow()
                                 && timed.stage.raw_type != START_SUBROUTINE_OPCODE
-                                && !ModelRoutineContext::decides(child) =>
+                                && !self.fields.decides(child) =>
                         {
                             self.out.push((timed, guards))
                         }

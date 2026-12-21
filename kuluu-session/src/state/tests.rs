@@ -3525,6 +3525,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::EntityMasterSet { .. } => (),
         AgentEvent::EntityPetSet { .. } => (),
         AgentEvent::NameExtractionMiss { .. } => (),
+        AgentEvent::GeoIndiUpdated { .. } => (),
         AgentEvent::EntityPatched { .. } => (),
         AgentEvent::ChatLine { .. } => (),
         AgentEvent::EventStart { .. } => (),

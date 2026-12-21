@@ -1449,10 +1449,10 @@
    "family": "content",
    "scenario": "Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays",
    "status": "different",
-   "bead": "kuluu-next-dwfc.5.1",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "bead": "kuluu-next-dwfc.5.47",
+   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
    "reason_class": "needs-fix",
-   "reason": "Reference shows the scene camera during the siege cutscenes; Kuluu shows a black screen. Kuluu defect, camera attach (dwfc.5.1).",
+   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 48, cs 5 to 11: Kuluu now plays scene cameras, not a black screen. Cue timing is shifted (cs5 opening path 10 s late, cs6 interior cut at 10 s vs 22 s, cs8 at 6 s vs 18 s, cs11 at 4 s vs 10 s) and extra shots appear (cs5 t=4 and t=6, cs8 t=36, cs11 t=20 and t=44). Kuluu renders grey fog and placeholder billboard icons instead of the Al Zahbi models, cs13 t=3 renders black, and roll on the cs5 opening path has the opposite sign of the reference (+0.0566 vs -0.0571). At matching positions the rotations match.",
    "identity": "november"
   },
   {
@@ -1728,11 +1728,11 @@
    "family": "content",
    "scenario": "Al Zahbi siege cutscenes 12 and 13: scene view at the first frame",
    "status": "different",
-   "bead": "kuluu-next-dwfc.5.1",
-   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member A4b",
+   "bead": "kuluu-next-dwfc.5.48",
+   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu first frame shows a scene camera with a large orange object near the camera; the reference first frame shows the normal world view. Same camera-route mechanism as the cutscenes 5 to 11 scene-view row."
+   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 48: the 2026-12-03 orange-object observation no longer holds. cs13 t=0.3 s: the reference is already on the exterior scene shot at the gate (eye (-69.826,1.043,31.299), fov_y 34.3 deg); Kuluu is still on the world chase camera (54.033,-2.64,123.501). Kuluu's first scene shot at t=3.0 s renders black. cs12: the reference holds the exterior shot (-28.755,-2.64,-138.666) for 16 s; Kuluu stays on the world camera until t=12 s, then cuts to the interior 6 s early."
   },
   {
    "family": "content",

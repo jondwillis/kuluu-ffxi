@@ -38,6 +38,12 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
                 master_act_index,
             })
             .collect(),
+        geo_indi_auras: s
+            .geo_indi
+            .values()
+            .filter(|aura| s.entities.iter().any(|e| e.id == aura.id))
+            .copied()
+            .collect(),
 
         dialog: s.dialog.as_ref().map(dialog_to_wire),
 

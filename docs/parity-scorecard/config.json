@@ -2561,11 +2561,10 @@
   {
    "family": "config",
    "scenario": "Config > Font Colors > Chat: Say edited at mid levels (32,63,32 and 32,32,63) tints say lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6p36",
-   "evidence": "docs/font-colors-level-to-pixel-sweep-paired-check-implement-846d-w42-20261220.json (implement-846d-w42; reference pin 4cb22de baseline, game 30261102_0; Kuluu main 1ae732bbb binary sha256 dad653bf00076bcffc9fe1a7c7e58dd4d51d6753a40e5d9c7813e71ec159617b, chat-keep-visible; chars Surveyfivr 17 / Surveyfivn 18, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "Paired sweep of Say levels 0/16/32/48/63 on one channel and mid-level edits (32,63,32 and 32,32,63) on both clients: the level-to-colour scale matches (8 x level, unclamped 0..504). The reference composites chat glyphs additively in sRGB byte space (pixel = clamp(background + 8 x level x coverage)); fringe pixels at mid levels are green/blue tinted (tinted fraction 0.86/0.93). Kuluu clamps the colour at 255, adds a fixed backdrop (40,39,53) and alpha-blends in linear space, so core pixels match within 14 per channel but fringe pixels are neutral (tinted fraction 0.16/0.15), and level 0 draws faint dark glyphs where the reference draws none. Cause measured; fix needs byte-space additive chat glyph compositing (not a level-to-colour function change). Re-trial after that change.",
+   "evidence": "docs/font-colors-additive-say-levels-kuluu-check-implement-846d-w47-20261221.json",
+   "reason": "Kuluu composites Font Colors chat glyphs additively in byte space with the unclamped 8 x level base. Kuluu sweep (binary sha256 5c3911e26b08, MacBookPro.lan) against the stored w42 reference half: level 0 invisible, R16 core delta 128 vs 126, R32-R63 saturate; at 32,63,32 and 32,32,63 fringe coverage is equal per channel and the high channel is about 2x, as in the reference.",
    "identity": "november"
   },
   {

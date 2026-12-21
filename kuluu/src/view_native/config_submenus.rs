@@ -30,8 +30,8 @@ use kuluu_render::hud::config_page::{
 };
 use kuluu_render::hud::config_submenu::RowGroupExt;
 use kuluu_render::hud::config_submenu::{
-    all_rows, level_color, open_list, ConfigListCursors, ConfigSubmenuPresenterPlugin, ListOutcome,
-    LogWindow, RowGroup, LOG_WINDOW_KEYS,
+    all_rows, open_list, unclamped_level_color, ConfigListCursors, ConfigSubmenuPresenterPlugin,
+    ListOutcome, LogWindow, RowGroup, LOG_WINDOW_KEYS,
 };
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::ChatTimestamp;
@@ -220,7 +220,7 @@ fn sync_chat_palette(values: Res<ConfigFieldValues>, mut palette: ResMut<ChatPal
                 row.channels
                     .iter()
                     .filter(move |_| edited)
-                    .map(move |channel| (*channel, level_color(levels)))
+                    .map(move |channel| (*channel, unclamped_level_color(levels)))
             })
             .collect(),
     );

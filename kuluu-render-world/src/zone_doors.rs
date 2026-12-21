@@ -922,6 +922,7 @@ mod tests {
                 animation_mode: None,
                 hand: None,
                 turn_toward_step_degrees: None,
+                overlay: None,
                 local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
                 motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 random_gate_bit: None,

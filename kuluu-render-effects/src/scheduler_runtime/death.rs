@@ -211,7 +211,9 @@ pub(super) fn dispatch_death_transitions(
 
 #[cfg(test)]
 mod tests {
-    use super::super::{ActionDatCache, CompletionExecutor, PendingActionDispatch};
+    use super::super::{
+        ActionDatCache, ActionResultFields, CompletionExecutor, PendingActionDispatch,
+    };
     use super::*;
 
     fn wire_actor(id: u32, hp: u8) -> kuluu_snapshot::Entity {
@@ -279,6 +281,7 @@ mod tests {
                         actor_entity: actor,
                         target_id: None,
                         executor,
+                        action_result: ActionResultFields::default(),
                     },
                 ));
         }
@@ -299,6 +302,7 @@ mod tests {
                     actor_entity: actors[0],
                     target_id: None,
                     executor: CompletionExecutor::ItemTasks,
+                    action_result: ActionResultFields::default(),
                 },
             ));
         app.update();
@@ -416,6 +420,7 @@ mod tests {
                 death_motion_file_scope: None,
                 actor_rotation: None,
                 turn_toward_step_degrees: None,
+                overlay: None,
                 spell_effect: None,
                 sound_range: None,
                 control_flow: None,

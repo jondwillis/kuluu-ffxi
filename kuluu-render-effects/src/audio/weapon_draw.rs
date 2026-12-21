@@ -144,6 +144,7 @@ mod tests {
                 death_motion_file_scope: None,
                 actor_rotation: None,
                 turn_toward_step_degrees: None,
+                overlay: None,
                 spell_effect: None,
                 sound_range: None,
                 control_flow: None,

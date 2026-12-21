@@ -556,6 +556,10 @@ pub struct SessionState {
     /// Zone-scoped master act index by pet act index, reconciled from entity ownership receipts.
     #[serde(default)]
     pub entity_masters: std::collections::BTreeMap<u16, u16>,
+    /// The Indi aura of each character whose aura bit is set, by server id. The latest
+    /// s2c 0x037 (self) or 0x00D General block (other players) sets it.
+    #[serde(default)]
+    pub geo_indi: std::collections::BTreeMap<u32, kuluu_snapshot::GeoIndiAura>,
     pub character: Option<String>,
     pub zone_id: Option<u16>,
     pub entities: Vec<Entity>,
@@ -2449,6 +2453,7 @@ impl SessionState {
             || self.self_pet_targid.is_some()
             || self.own_pet.is_some()
             || !self.entity_masters.is_empty()
+            || !self.geo_indi.is_empty()
             || trade.partner.is_some()
             || trade.request_from.is_some();
         let changed = self.clear_event_actor_overrides() | changed;
@@ -2466,6 +2471,7 @@ impl SessionState {
         self.self_pet_targid = None;
         self.own_pet = None;
         self.entity_masters.clear();
+        self.geo_indi.clear();
         // A trade cannot survive a zone change; the counters stay so
         // presentation never mistakes the reset for a new close.
         self.player_trade = kuluu_snapshot::PlayerTrade {
@@ -2656,6 +2662,7 @@ impl SessionState {
             | AgentEvent::EntityRemoved { .. }
             | AgentEvent::EntityPetSet { .. }
             | AgentEvent::EntityMasterSet { .. }
+            | AgentEvent::GeoIndiUpdated { .. }
             | AgentEvent::OwnPetSynced { .. }
             | AgentEvent::NameExtractionMiss { .. } => self.apply_entity_event(event),
             AgentEvent::EntityPatched { .. }
@@ -2995,6 +3002,15 @@ pub enum AgentEvent {
 
     NameExtractionMiss {
         miss: NameExtractionMiss,
+    },
+
+    /// The Indi aura byte of one character, from s2c 0x037 for self or the 0x00D General
+    /// block for another player. The aura shows while `active` is set.
+    GeoIndiUpdated {
+        id: u32,
+        element: u8,
+        size: u8,
+        active: bool,
     },
 
     /// Partial field patch: resolved by wire id first (the common case — the

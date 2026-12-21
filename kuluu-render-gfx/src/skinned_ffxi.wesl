@@ -101,6 +101,8 @@ struct FfxiInstance {
     ambient_from_material: f32,
     composite_gain: f32,
     light_multiplier: f32,
+    overlay_colour: vec4<f32>,
+    overlay_offset: vec2<f32>,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;
@@ -287,9 +289,36 @@ fn presented_alpha(rec: FfxiInstance) -> f32 {
     return rec.opacity * saturate(rec.composite_gain);
 }
 
+// Gamma-space body colour that the overlay draw assumes under it, near a dark costume in
+// daylight. Brighter parts get a slightly weaker glow than the reference, darker parts a stronger one.
+const BODY_OVERLAY_BASE: f32 = 0.2;
+
+// The body overlay draw of a routine overlay stage (`FfxiSkinnedMaterial::overlay`), unlit.
+// Texture coordinates come from the view-space normal with scale (0.5, -0.5) and bias 0.5,
+// plus the stage offset; the sampler wraps. The texel and the overlay colour each pass a 2x
+// gain, and the pipeline adds the result scaled by its alpha.
+// Rule source: docs/level-up-presentation-reference-observations-20261207.md, Body glow.
+// The reference adds in gamma space; this pipeline adds linear colour, where a small gamma
+// term on a dark body adds almost nothing. The draw cannot read the body under it, so it adds
+// the linear step that the gamma sum gives on BODY_OVERLAY_BASE. Fog and the arrival dissolve
+// are not applied.
+fn body_overlay(in: VertexOutput, rec: FfxiInstance) -> vec4<f32> {
+    let n_view = (view_bindings::view.view_from_world * vec4<f32>(normalize(in.world_normal), 0.0)).xyz;
+    let uv = n_view.xy * vec2<f32>(0.5, -0.5) + vec2<f32>(0.5) + rec.overlay_offset;
+    let texel = textureSample(base_tex, base_samp, uv);
+    let rgb = saturate(saturate(2.0 * encode_srgb(texel.rgb)) * 2.0 * rec.overlay_colour.rgb);
+    let a = saturate(saturate(2.0 * texel.a) * 2.0 * rec.overlay_colour.a);
+    let base = vec3<f32>(BODY_OVERLAY_BASE);
+    return vec4<f32>(decode_srgb(saturate(base + rgb * a)) - decode_srgb(base), 0.0);
+}
+
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let rec = instances[in.inst_idx];
+    @if(FFXI_BODY_OVERLAY)
+    if (true) {
+        return body_overlay(in, rec);
+    }
     let si = rec.skin_slot;
     var arrival_light = vec3<f32>(0.0);
     if (rec.reveal < 1.0) {
