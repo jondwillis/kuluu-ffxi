@@ -656,10 +656,12 @@ pub(crate) const CRAFT_RANKS: [&str; 16] = [
     "Legend",
 ];
 
-/// (name, level) for each combat skill the job can use. The reference lists
+/// (name, level, at cap) for each combat skill the job can use. The reference lists
 /// 16 for a WAR, omitting Katana, Great Katana and Guard,
 /// which CLISTATUS2 sends as a bare capped bit.
-pub fn combat_skill_entries(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<(&'static str, u16)> {
+pub fn combat_skill_entries(
+    snap: &kuluu_snapshot::SceneSnapshot,
+) -> Vec<(&'static str, u16, bool)> {
     COMBAT_SKILL_IDS
         .iter()
         .filter_map(|&id| {
@@ -667,7 +669,9 @@ pub fn combat_skill_entries(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<(&'stat
             if raw == SKILL_CAPPED {
                 return None;
             }
-            Some((ffxi_vocab::skill_names::lookup(id)?, raw & !SKILL_CAPPED))
+            let level = raw & !SKILL_CAPPED;
+            let capped = raw & SKILL_CAPPED != 0 && level != 0;
+            Some((ffxi_vocab::skill_names::lookup(id)?, level, capped))
         })
         .collect()
 }
@@ -779,6 +783,8 @@ pub enum RowEmphasis {
     Main,
     /// The support job row.
     Support,
+    /// A skill value at its job and level cap.
+    Capped,
 }
 
 impl RowEmphasis {
@@ -787,7 +793,7 @@ impl RowEmphasis {
         match self {
             Self::Normal => theme::TEXT,
             Self::Main => theme::CURSOR,
-            Self::Support => theme::PANEL_HIGHLIGHT,
+            Self::Support | Self::Capped => theme::PANEL_HIGHLIGHT,
         }
     }
 }
@@ -865,18 +871,29 @@ pub fn status_page_grid(
             profile: None,
             rows: Default::default(),
         }),
-        StatusPageOpen::CombatSkills => Some(StatusPageGrid {
-            title: "Combat Skills",
-            widths: PAIR_WIDTHS,
-            panel_width: None,
-            profile: None,
-            rows: pair_rows(
-                combat_skill_entries(snap)
-                    .into_iter()
-                    .map(|(name, level)| (name.to_string(), level.to_string(), RowEmphasis::Normal))
+        StatusPageOpen::CombatSkills => {
+            let entries = combat_skill_entries(snap);
+            let mut rows = pair_rows(
+                entries
+                    .iter()
+                    .map(|&(name, level, _)| {
+                        (name.to_string(), level.to_string(), RowEmphasis::Normal)
+                    })
                     .collect(),
-            ),
-        }),
+            );
+            for (i, &(_, _, capped)) in entries.iter().enumerate() {
+                if capped {
+                    rows[i / 2][i % 2 * 2 + 1].1 = RowEmphasis::Capped;
+                }
+            }
+            Some(StatusPageGrid {
+                title: "Combat Skills",
+                widths: PAIR_WIDTHS,
+                panel_width: None,
+                profile: None,
+                rows,
+            })
+        }
         StatusPageOpen::CraftSkills => Some(StatusPageGrid {
             title: "Craft Skills",
             widths: CRAFT_WIDTHS,
@@ -1244,7 +1261,31 @@ mod tests {
             skill_base,
             ..Default::default()
         };
-        assert!(combat_skill_entries(&snap).contains(&("Sword", 5)));
+        assert!(combat_skill_entries(&snap).contains(&("Sword", 5, true)));
+    }
+
+    /// A capped non-zero value draws the highlight blue; an uncapped one stays pale.
+    #[test]
+    fn capped_combat_skill_value_is_coloured() {
+        let mut skill_base = warrior_skills();
+        skill_base[2] = 0x8000 | 7;
+        skill_base[3] = 5;
+        let snap = kuluu_snapshot::SceneSnapshot {
+            skill_base,
+            ..Default::default()
+        };
+        let grid = status_page_grid(
+            StatusPageOpen::CombatSkills,
+            &snap,
+            &ActiveOverlay::default(),
+            &Default::default(),
+        )
+        .unwrap();
+        let cells: Vec<_> = grid.rows.iter().flatten().collect();
+        let value = |v: &str| cells.iter().find(|c| c.0 == v).unwrap().1;
+        assert_eq!(value("7"), RowEmphasis::Capped);
+        assert_eq!(value("5"), RowEmphasis::Normal);
+        assert_eq!(RowEmphasis::Capped.colour(), theme::PANEL_HIGHLIGHT);
     }
 
     /// Ten crafts, each "Amateur (0)".
