@@ -735,11 +735,9 @@
   {
    "family": "world-render",
    "scenario": "Selbina dock lamp glare halo at 17:50",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ycuz",
-   "evidence": "artifacts/implement-9367-wg/manifest.json (bundle kuluu-next-3uul, 2026-12-02, lock server image 3177d4f6, game 30261102_0, reference pin 4cb22de1 baseline, Kuluu binary sha256 a626c108 built at a25397ab, --graphics-profile saved, Selbina setPos(46,1.04,-47.5,128,248)); s1800_*_level.png",
-   "reason_class": "needs-fix",
-   "reason": "The reference lamps show a bright glare halo. Kuluu's glow is small and dim.",
+   "evidence": "Paired live trial implement-3471-w144 2026-12-20, local server, same pose and camera, Vana 17:25-17:31, 9 flicker samples: lamp window mean luma ref 148.9 vs Kuluu 153.1 (1.03), pixels >200 ref 839 vs Kuluu 915, wide crop mean 168.9-193 vs 175-198. Zone-lamp element scales from the sec3 order-key scale match the reference census (lt07 1.25). Frames in build/implement-3471-w144/m/ (not committed). Reference lantern glass reads darker than Kuluu's inside the halo; recorded on kuluu-next-ycuz as a follow-up, not a glare difference.",
    "identity": "november"
   },
   {
@@ -16128,16 +16126,6 @@
    "needs": [
     "kuluu-next-w7r7.34"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family dumm (model 523) (group 184): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Neither client draws a nameplate for this object model at any capture, alive or dead, so none lingers; the object (Kuluu) and the arrow speck (reference) are gone by death6 in both.",
-   "reason_class": null
   }
  ]
 }
