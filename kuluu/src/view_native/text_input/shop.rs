@@ -412,6 +412,11 @@ fn activate_row(
     if !row.sellable {
         return;
     }
+    // The reference left the list open with no quantity control when Enter
+    // landed on a Buy row whose guild rank the player has not reached.
+    if matches!(screen.mode, ShopMode::Buy) && shop::rank_locked(&row, &scene_state.snapshot) {
+        return;
+    }
     let guild_sell = shop::is_guild(&scene_state.snapshot) && matches!(screen.mode, ShopMode::Sell);
     if guild_sell && screen.guild_sell == GuildSellView::Merchandise {
         open_guild_stacks(screen, &scene_state.snapshot, &row);
@@ -639,6 +644,7 @@ mod tests {
             quantity,
             price: 0,
             sellable: true,
+            guild_rank: None,
         }
     }
 
@@ -681,6 +687,7 @@ mod tests {
                             quantity: 0,
                             price: 74,
                             sellable: true,
+                            guild_rank: None,
                         },
                         1,
                     );
@@ -804,6 +811,7 @@ mod tests {
                 price: 0,
                 quantity: 1,
                 sellable: true,
+                guild_rank: None,
             },
             ShopRow {
                 index: 2,
@@ -811,6 +819,7 @@ mod tests {
                 price: 0,
                 quantity: 1,
                 sellable: true,
+                guild_rank: None,
             },
         ];
         let mut screen = sell_screen(1);
@@ -913,6 +922,7 @@ mod tests {
             quantity: 0,
             price: 328,
             sellable: true,
+            guild_rank: None,
         };
         assert_eq!(
             begin_quantity(ShopMode::Buy, &row, 5_000),
@@ -1165,6 +1175,7 @@ mod tests {
             quantity: 1,
             price: 10,
             sellable: true,
+            guild_rank: None,
         };
         let mut scene = shop_scene(245, Some(0));
 
@@ -1174,6 +1185,62 @@ mod tests {
         assert!(screen.pending_buy.is_none() && screen.quantity.is_none());
         assert!(rx.try_recv().is_err());
         assert_eq!(notices(&scene), 0);
+    }
+
+    #[test]
+    fn enter_on_a_rank_locked_buy_row_does_nothing() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let row = ShopRow {
+            index: 3,
+            item_no: 852,
+            price: 600,
+            quantity: 0,
+            sellable: true,
+            guild_rank: Some(kuluu_render::hud::shop::GuildRank { craft: 53, rank: 1 }),
+        };
+        let mut scene = shop_scene(230, Some(0));
+        scene.snapshot.containers = vec![kuluu_snapshot::ContainerView {
+            id: ffxi_proto::map::container::LOC_INVENTORY,
+            capacity: 30,
+            items: vec![kuluu_snapshot::InventoryItem {
+                container: ffxi_proto::map::container::LOC_INVENTORY,
+                index: 0,
+                item_no: ffxi_proto::map::GIL_ITEM_NO,
+                quantity: 5_000,
+                locked: false,
+                unselectable: false,
+                charges_remaining: None,
+                next_use_vana_ts: None,
+                use_delay_end_vana_ts: None,
+                ready: None,
+                bazaar_price: 0,
+            }],
+        }];
+        let mut screen = ShopScreenState {
+            mode: ShopMode::Buy,
+            focus: ShopFocus::List,
+            ..Default::default()
+        };
+        activate_row(&mut screen, &mut scene, &tx, &[row]);
+        assert_eq!(
+            screen.focus,
+            ShopFocus::List,
+            "a locked row leaves the list open"
+        );
+        assert!(screen.quantity.is_none() && screen.pending_buy.is_none());
+        assert!(rx.try_recv().is_err(), "no command is sent");
+        assert_eq!(notices(&scene), 0, "no message is shown");
+
+        // The same row unlocks at the required rank.
+        let mut skill_base = vec![0u16; 64];
+        skill_base[53] = 1;
+        scene.snapshot.skill_base = skill_base;
+        activate_row(&mut screen, &mut scene, &tx, &[row]);
+        assert_eq!(
+            screen.focus,
+            ShopFocus::Quantity,
+            "an unlocked stack opens the count control"
+        );
     }
 
     /// A rejected purchase keeps its confirmation; the retry sends it once.
@@ -1192,6 +1259,7 @@ mod tests {
             quantity: 1,
             price: 10,
             sellable: true,
+            guild_rank: None,
         };
         screen.pending_buy = Some(screen.stage_buy(&row, 2));
         screen.enter_confirm();
@@ -1818,6 +1886,7 @@ mod plugin_tests {
             quantity,
             price: 2_709,
             sellable: true,
+            guild_rank: None,
         };
         let stack = u32::from(ffxi_vocab::item_flags::stack_size(848));
         assert!(stack >= 2, "the fixture ware stacks");
