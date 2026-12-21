@@ -861,6 +861,9 @@ pub mod s2c {
 
     pub const CHAR_STATUS: u16 = 0x037;
 
+    // GP_SERV_COMMAND_EFFECT, vendor/server/src/map/packets/s2c/0x030_effect.h.
+    pub const EFFECT: u16 = 0x030;
+
     // GP_SERV_COMMAND_SCHEDULOR, vendor/server/src/map/packets/s2c/0x038_schedulor.h.
     pub const SCHEDULOR: u16 = 0x038;
 

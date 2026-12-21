@@ -13,6 +13,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::DEATH_MENU,
     s2c::WPOS,
     s2c::WPOS2,
+    s2c::EFFECT,
     s2c::SCHEDULOR,
     s2c::MAGIC_SCHEDULOR,
     s2c::MAP_SCHEDULOR,
@@ -262,6 +263,7 @@ pub(super) fn handle(
                 });
             }
         }
+        s2c::EFFECT => forward_synthesis_effect(sub, event_tx),
         s2c::MAP_SCHEDULOR => {
             if let Ok(p) = decode::MapSchedulor::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -341,4 +343,19 @@ fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
             gm_icon: None,
         });
     }
+}
+
+/// Forwards a crafter's element effect (s2c 0x030) to the viewer.
+fn forward_synthesis_effect(sub: &framing::SubPacket<'_>, event_tx: &EventSender) {
+    let Ok(p) =
+        decode::SynthesisEffect::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+    else {
+        return;
+    };
+    let _ = event_tx.send(AgentEvent::SynthesisEffectStart {
+        actor_id: p.unique_no,
+        effect: p.effect,
+        kind: p.kind,
+        timer: p.timer,
+    });
 }

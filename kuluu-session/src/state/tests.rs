@@ -3560,6 +3560,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ZoneRoutineStart { .. } => (),
         AgentEvent::ActorRoutineStart { .. } => (),
         AgentEvent::MagicRoutineStart { .. } => (),
+        AgentEvent::SynthesisEffectStart { .. } => (),
         AgentEvent::JobChangeEffectStart { .. } => (),
         AgentEvent::VisibilityListReplaced { .. } => (),
         AgentEvent::VanaTimeSynced { .. } => (),

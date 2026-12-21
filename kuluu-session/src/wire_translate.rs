@@ -711,6 +711,17 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             kind,
             file_num,
         }),
+        AgentEvent::SynthesisEffectStart {
+            actor_id,
+            effect,
+            kind,
+            timer,
+        } => Some(wire::ViewerEvent::SynthesisEffectStarted {
+            actor_id,
+            effect,
+            kind,
+            timer,
+        }),
         AgentEvent::JobChangeEffectStart { player_id } => {
             Some(wire::ViewerEvent::JobChangeEffectStarted { player_id })
         }

@@ -7248,6 +7248,8 @@ fn observed_rest_kind(animation: u8) -> ffxi_actor::actor_state::RestKind {
     match animation {
         animation::HEALING => RestKind::Heal,
         animation::SIT => RestKind::Sit,
+        // A crafter kneels under its work effect; the reference runs the model's `res0` kneel.
+        animation::SYNTH => RestKind::Kneel,
         _ => RestKind::None,
     }
 }
