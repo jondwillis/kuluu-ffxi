@@ -205,11 +205,12 @@
   {
    "family": "trade",
    "scenario": "Trade offer crossing a pending offer: the second offerer is refused with a red line and no window",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/two-client-social-paired-observations-20261201.json case trade_pending_refusal; artifacts/survey-c8a2/wg ref/m4r, kuluu/n2, kuluu/n4 (reference 4cb22de baseline, game 30261102_0). Kuluu check 2026-12-20 (implement-846d-w15, build worktree target/debug/kuluu, local server slot 0, Surveythrr/Surveythrn zone 103): first offer from Surveythrr, second offerer Surveythrn targeted Surveythrr and /trade printed \"You offer to trade with Surveythrr.\"; the local LSB returned silently for the crossing request (as in w9), so the refusal packet was injected per the 2026-12-21 decision: s2c 0x022 kind 7 (ErrYouTrade) UniqueNo 13 ActIndex 1024. Kuluu printed mode-123 \"You cannot trade with Surveythrr at this time.\", input stayed world, no trade window opened; frame build/implement-846d-w15/frames/tbel-crossing-refusal-w15.png.",
-   "reason": "As the second offerer Kuluu renders the server refusal as the red mode-123 line \"You cannot trade with X at this time.\" after its offer line, keeps world input focus and opens no trade window, matching the stored reference half.",
+   "reason": "Conflicting reference evidence. The 2026-12-01 trade_pending_refusal half shows a refusal; a live reference trial on 2026-12-20 (implement-846d-w16) with the target's offer pending sent 0x033 Start and opened trade, which Kuluu now matches. Which reference input still sends 0x032 to a pending requester is unobserved.",
    "identity": "november",
-   "bead": "kuluu-next-tbel.13"
+   "bead": "kuluu-next-tbel.24",
+   "reason_class": "undecided"
   },
   {
    "family": "trade",
