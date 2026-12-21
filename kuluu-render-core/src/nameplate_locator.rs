@@ -198,9 +198,52 @@ pub fn model_suppresses_name(look: Option<&EntityLook>) -> bool {
         0x3c0..=0x3c9 | 0x32e..=0x331 | 0x979..=0x97d | 0x9bf..=0x9c3)
 }
 
+/// The 16 Luopan models, one for each element and side (files 53145..53160).
+/// The reference draws no overhead name over them, for the owner or any other observer,
+/// although the server sends no name-hide flag. Targeting is unaffected
+/// (docs/luopan-nameplate-reference-observations-20261221.md).
+pub fn model_is_luopan(look: Option<&EntityLook>) -> bool {
+    matches!(
+        look,
+        Some(
+            EntityLook::Standard { modelid }
+                | EntityLook::Appearance { modelid }
+                | EntityLook::InitializedAppearance { modelid }
+        ) if (0xb22..=0xb31).contains(modelid)
+    )
+}
+
+/// Whether the model alone withholds another actor's overhead name.
+pub fn model_withholds_overhead_name(look: Option<&EntityLook>) -> bool {
+    model_suppresses_name(look) || model_is_luopan(look)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn luopan_models_withhold_the_overhead_name_but_not_the_target_gauge() {
+        for modelid in 2850..=2865 {
+            for look in [
+                EntityLook::Standard { modelid },
+                EntityLook::Appearance { modelid },
+                EntityLook::InitializedAppearance { modelid },
+            ] {
+                assert!(model_is_luopan(Some(&look)), "{modelid}");
+                assert!(model_withholds_overhead_name(Some(&look)), "{modelid}");
+                assert!(!model_suppresses_name(Some(&look)), "{modelid}");
+            }
+        }
+        for modelid in [0, 337, 2849, 2866] {
+            let look = EntityLook::Standard { modelid };
+            assert!(!model_withholds_overhead_name(Some(&look)), "{modelid}");
+        }
+        assert!(model_withholds_overhead_name(Some(&EntityLook::Standard {
+            modelid: 0x32
+        })));
+        assert!(!model_is_luopan(None));
+    }
 
     #[test]
     fn model_1154_reference_47_is_joint_1_plus_one_and_a_half_up() {

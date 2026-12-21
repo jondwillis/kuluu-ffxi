@@ -6,7 +6,9 @@ use kuluu_snapshot::EntityKind;
 use crate::camera::{nameplate_anchor, OperatorCamera};
 use kuluu_render_actors::scene::NameplateLocator;
 use kuluu_render_core::components::{Nameplate, WorldEntity};
-pub use kuluu_render_core::nameplate_locator::model_suppresses_name;
+pub use kuluu_render_core::nameplate_locator::{
+    model_suppresses_name, model_withholds_overhead_name,
+};
 use kuluu_render_core::snapshot::SceneState;
 
 /// Identifies labels whose visibility belongs to the screen-space UI path.
@@ -132,7 +134,9 @@ pub fn update_nameplates_system(
         .entities
         .iter()
         .filter(|e| {
-            e.is_door() || e.overhead_name_hidden() || model_suppresses_name(e.look.as_ref())
+            e.is_door()
+                || e.overhead_name_hidden()
+                || model_withholds_overhead_name(e.look.as_ref())
         })
         .map(|e| e.id)
         .collect();
@@ -145,7 +149,7 @@ pub fn update_nameplates_system(
         for ent in &state.snapshot.entities {
             if ent.overhead_name_hidden()
                 || ent.is_door()
-                || model_suppresses_name(ent.look.as_ref())
+                || model_withholds_overhead_name(ent.look.as_ref())
             {
                 continue;
             }
