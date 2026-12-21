@@ -3829,10 +3829,10 @@
    "status": "different",
    "reason_class": "needs-fix",
    "identity": "november",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a, local server slot 0 (synthetic provider (not LSB-produced behaviour)); host JonathaMini8044.lan load 5 to 25; frames host-local; survey-67d9-p35 2026-12-05; Re-trial 2026-12-20 (implement-3471-w136), main 1cf120f79 target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), Kuluu live against the stored reference half; frames build/implement-3471-w136/z291_w0_a.png, z291_w1_a.png; Re-trial 2026-12-21 (implement-3471-w143) after the sky-layer stored-output fix (branch implement-3471-w143 fff922ac4, target/debug/kuluu), local slot 1 (synthetic provider, not LSB behavior), both clients on one server and one Vana day, both 1280x720, simultaneous captures; reference xi-ref-fog draw-log build (baseline game 30261102_0) with sun1 framebuffer dumps; frames build/implement-3471-w143/cap n3_* and w1_* (git-ignored); Re-trial 2026-12-21 (implement-3471-w163) main 34cde7a75 target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), paired live reference on one server, both 1280x720 at 30 FPS, frames artifacts/w163-fk50-159-160 (git-ignored; artifact_store name w163-fk50-159-160)",
+   "evidence": "Kuluu-only 2026-12-21 (implement-3471-w170) against the stored reference half w164 cap/c_pair_ref.png (artifact w164-fk50-160); Kuluu branch implement-3471-w170 target/debug/kuluu with the full-screen sun glare; local server slot 2 (synthetic provider, not LSB behaviour); frame build/implement-3471-w170/cap/g1_kuluu.png (git-ignored)",
    "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
-   "bead": "kuluu-next-fk50.160",
-   "reason": "2026-12-21 paired re-trial (implement-3471-w163) at focal 242 on both clients (Kuluu key ',' held 1.5 s; reference default), weather 1 (sunshine), same clock HUD 16:27, pose -250 -85 430, camera pitch -0.058 rad both, look-rot matched to the reference motion log (122.9): sun_screen agrees within 1 px (Kuluu 589.2,188.0; reference 589.2,188.3; a second sample 600.2,202.4 against 600.2,202.8). The camera cause (focal, pitch, yaw) is fixed in the trial; the row stays different. Sky rows 60 to 230, share with all channels 254 or more: Kuluu 0.265 and 0.256, reference 0.366 and 0.374 (ratio 0.70 to 0.72); rows 30-240 x 250-1100: 0.41 against 0.59 (0.70); box 300x240 around the sun: 0.56 against 0.64 to 0.65 (0.86 to 0.85). Sky mean RGB rows 60-230: Kuluu 235,231,223 against reference 238,235,228; rows 0-60: 250,251,249 against 254,254,253. Remaining cause is the glow and sky brightness at weather 1 (sun0 dome extent or suny sky colour), not the camera. Frames artifacts/w163-fk50-159-160 r3_*, r4_*. Earlier: 2026-12-21 re-trial after fff922ac4 (the untextured sun glow sun1 now adds its stored stage output). Weather 0, HUD 16:58, Kuluu look-rot 128: sky rows 60 to 230, share with all channels 254 or more 0.72 Kuluu against 0.70 reference (250 or more 0.84 against 0.78); rows 30-240 x 250-1100 0.85 against 0.81. Before the fix it was 0.41 against 0.67. Weather 0 is within tolerance. Weather 1, HUD 16:43 to 16:52, Kuluu look-rot 121: 0.47 Kuluu against 0.82 reference (250 or more 0.56 against 0.86). Correction by implement-3471-w147 2026-12-21: weather 1 (weat/suny) authors sun0 (alpha 0.451, tf alpha 0x73), not sun1, and Kuluu spawns it (census: sun0 live 1). The reference tf 7311201a draw is sun0. Under weather 1 the reference glow dome is about 330 px and near white; Kuluu's is about 100 px (254+ share 0.155 against 0.015, pose not exact). Remaining cause: sun0 scale or alpha, or the suny sky colour; kuluu-next-fk50.160 owns it. Earlier text: Re-trial on main, same pose as stored reference b291/d1 (zone 291 -250 -85 430, look-rot 121, distance 3, HUD 16:37 both) and b291w1/g1. Weather 0: sky rows 60 to 230, share of pixels with all channels 250 or more is 0.67 Kuluu against 0.77 reference, 245 or more 0.80 against 0.83 (channel 254 or more 0.41 against 0.67: Kuluu keeps a 2 to 6 level warm tint instead of a hard clip); centroid (644,126) against (638,132); frame mean luma 154.8 against 162.8. Weather 1: Kuluu sky is 255 over the centre to row 30 percent and 244 to 249 at the edges against pure 255 in the reference; pink horizon band present. Visually a white-out in both; 1280x720 Kuluu against 1024x768 reference. Coordinator implement-3471 2026-12-21: scored different, not matched. The acceptance counts pixels with all channels 254 or more: 0.41 against 0.67 (ratio 0.61), and even 250 or more gives 0.87; both are outside the 0.9 tolerance. Kuluu keeps a 2 to 6 level warm tint where the reference clips to pure white."
+   "bead": "kuluu-next-fk50.168",
+   "reason": "2026-12-21 implement-3471-w170: Kuluu now adds the reference full-screen sun glare (10 levels here, display encoded; frame floor 10 vs reference 11). Weather 1, HUD 16:27 (Kuluu hour 16.448), focal 242, look-rot 122.9, sun (581.6,191.0) vs reference (589.2,188.3). Rows 0-60 and 60-100 now saturate to 255 like the reference (254+ share 0.99/1.00 vs 1.00/0.95; was 0.06/0.69). Rows 60-230 full-width 254+ share now 0.413 vs reference 0.322 (was 0.25): over by 1.28, outside 0.9. Median scene-pixel difference after aligning the sun: rows 60-230 +16/+12/+14, 300-450 +4/+2/+6, 450-620 +7/+6/+3. Remaining term: Kuluu's pre-glare scene is about 5-8 levels above the reference pre-glare buffer; the missing glare had hidden it. One-level glare gap (10 vs 11) points to generator +0x19C above 0x80 at this hour."
   },
   {
    "family": "world-render",
@@ -15071,10 +15071,9 @@
    "bead": "kuluu-next-fk50.164",
    "identity": "november",
    "scenario": "Monster family elv (model 68) (group 40): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167): Kuluu records no clip transition for the actor over the whole capture because baseline motion refuses it (cloth block does not parse, kuluu-next-fk50.164); the reference plays wlk0 only.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifact fk50-167-retrial-m68 | local slot 2 lazy (synthetic provider via synmob, not LSB-produced), Cirdas Caverns, Kuluu target/debug/kuluu sha256 465d139ae8039f96 (merge of origin/kuluu-main incl. cloth parser fix 6cd452669), baseline profile, character Shadenative, w167 2026-12-21, motion_trace.py; reference half artifacts/fk50-165-retrial/refcap/m68 and the stored row trace",
+   "reason": "Re-trial 2026-12-21 (w167) after cloth parser fix 6cd452669: baseline motion now admits the actor. Kuluu holds wlk0 through the idle phase (20.8 s, engaged and stopped), then idl0 after the kill; the reference plays wlk0 only. Both draw the same purple-and-red robed figure with a staff.",
    "needs": [
     "kuluu-next-w7r7.44"
    ]
@@ -15965,6 +15964,40 @@
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 228, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family huf (model 229) (group 90): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
+   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 10.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (10.7, 'idl0')].",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family huf (model 229) (group 90): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 233) (group 91): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
+   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 11.8 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (11.8, 'idl0')].",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   }
  ]
 }

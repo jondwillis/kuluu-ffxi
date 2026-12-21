@@ -4,40 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family huf (model 229) (group 90): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 10.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (10.7, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family huf (model 229) (group 90): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 233) (group 91): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 11.8 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (11.8, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family mit (model 233) (group 91): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 233, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -10865,7 +10831,7 @@
    "evidence": "Kuluu-only trial 2026-12-20 implement-3471-w133 against the recorded w129 reference half (build/implement-3471-w129/fine-after/ref, main checkout, not in Git): Kuluu worktree build implement-3471-w133 (cloth simulation with skeleton-sphere collision, wind turned by actor facing), baseline menu profile, --timing, local server slot 0 (--why weather), weather 0, !pos -247.9 -79.7 260.2 111, camera still, 24 frames 1.50 s apart (1.489-1.517) on one key-drive connection; frames build/implement-3471-w133/fine3 (worktree, not in Git) Normalized trial 2026-12-21 implement-3471-w138: local server slot 0 (--why weather), weather 0, same pose, both clients --timing, reference 45 s at 28 fps (capture_windows, quality 1.0), Kuluu (build of main 545aef098) 45 s burst via capture_keydrive, Kuluu camera distance 3.2 so crossbar-to-rock-top is 102 px vs 105 px reference (residual scale 0.97). Tracked the flag emblem red centre dot, in flag widths (flag width = 2.03 yalm from the pole pixel length); frames build/implement-3471-w138 in the worktree, not in Git. Kuluu-only re-run 2026-12-21 implement-3471-w141 against the stored w138 reference series (m_ref.json): worktree build at 4afa2b64c (gust timer in sixtieths, decoded segment collision, normal seed +y), local server slot 0 (--why weather), weather 0, !pos -247.9 -79.7 260.2 111, --timing, camera distance 3.2, capture_keydrive --burst 1350 frames (build/implement-3471-w141/dk4, worktree, not in Git), w138 tools meas.py/ana.py, Vana'diel evening as in the w138 pair (time set with !addtime). The flag stays in front of the pole.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Normalized flag motion after 4afa2b64c, Kuluu over reference, 45 s windows: horizontal swing SD 0.021-0.024 vs 0.026 flag widths (0.83-0.92; was 2.4); twist (emblem aspect) SD 0.28-0.31 vs 0.15 (about 2.0); spectral-centroid period 2.1-2.4 s vs 1.57 s (about 1.4). Swing amplitude is near; twist and period are outside 0.9. The flag no longer crosses behind the pole."
+   "reason": "w171 paired image measure (w138 tracker, ref 45 s dense capture vs Kuluu 675-frame burst at distance 3.2, weather 0, hour 3:23 vs 22:50): swing within 0.9 (horizontal SD 1.04, p2p 0.95, vertical p2p 1.03, decorrelation lag equal after cloth-step time correction), but emblem twist SD 0.77x and vertical SD 0.83x are outside. Particle step, normals and wind match the reference to float precision, so the twist gap needs a same-hour, 30 fps Kuluu capture before any code change."
   },
   {
    "family": "world-render",
