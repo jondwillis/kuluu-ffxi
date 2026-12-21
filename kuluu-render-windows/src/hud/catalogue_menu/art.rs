@@ -8,6 +8,26 @@ pub struct CatalogueAppearance {
     pub icon_option: Option<CatalogueIconOption>,
 }
 
+/// Which selector the Magic and Abilities list rows draw from their records.
+/// Icon Type 1 draws each record's generic icon; Icon Type 2 draws its
+/// specific icon.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum IconPresentationStyle {
+    TypeOne,
+    #[default]
+    TypeTwo,
+}
+
+impl IconPresentationStyle {
+    /// The selector choice this style draws for a row with the configured option.
+    pub fn option(self, configured: CatalogueIconOption) -> CatalogueIconOption {
+        match self {
+            Self::TypeOne => CatalogueIconOption::Primary,
+            Self::TypeTwo => configured,
+        }
+    }
+}
+
 /// Select this plugin explicitly; the fixture choice does not describe reference factory defaults.
 pub struct CatalogueAppearancePlugin {
     pub theme: CatalogueArtTheme,
@@ -60,6 +80,7 @@ impl Plugin for CatalogueOrdinaryTypographyPlugin {
 pub struct CatalogueArtIdentity {
     pub generation: u64,
     pub appearance: CatalogueAppearance,
+    pub icon_style: IconPresentationStyle,
     pub ordinary_face: Option<CatalogueOrdinaryFace>,
 }
 
@@ -74,6 +95,7 @@ pub struct CatalogueArtAccess<'w, 's> {
     pub(super) ordinary_face: Option<Res<'w, CatalogueOrdinaryFaceSelection>>,
     pub(super) anchor: Option<Res<'w, CatalogueChatAnchor>>,
     pub(super) appearance: Option<Res<'w, CatalogueAppearance>>,
+    pub(super) icon_style: Option<Res<'w, IconPresentationStyle>>,
     pub(super) theme: Option<Res<'w, CatalogueArtTheme>>,
     pub(super) item: Option<Res<'w, ItemDatRoot>>,
     pub(super) ui: Option<Res<'w, UiElementDatRoot>>,
@@ -189,6 +211,7 @@ impl CatalogueArtAccess<'_, '_> {
         Some(CatalogueArtIdentity {
             generation: art.generation(),
             appearance,
+            icon_style: self.icon_style.as_deref().copied().unwrap_or_default(),
             ordinary_face: self.ordinary_face(),
         })
     }
@@ -355,9 +378,9 @@ impl CatalogueArtAccess<'_, '_> {
         let mut icons = Vec::new();
         if model.phase != CataloguePhase::Categories {
             let selectors = model.icons.as_ref()?;
+            let icon_option = identity.icon_style.option(identity.appearance.icon_option?);
             for row in list_rows {
-                let icon = match art.icon(*selectors.get(&row.id)?, identity.appearance.icon_option)
-                {
+                let icon = match art.icon(*selectors.get(&row.id)?, Some(icon_option)) {
                     Ok(icon) => icon,
                     // An icon in a material this client cannot draw leaves
                     // its row without an icon. The row and its page stay

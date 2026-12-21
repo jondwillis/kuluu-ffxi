@@ -962,7 +962,13 @@ pub(super) fn mount_rows_follow_mount_number_order_with_help() {
         .iter()
         .map(|(id, selectors)| (id.0, selectors.primary, selectors.alternate))
         .collect();
-    assert_eq!(icons, [(0, 86, 1086), (1, 87, 1087)]);
+    assert_eq!(
+        icons,
+        [
+            (0, ffxi_dat::catalogue_icons::NO_PRIMARY_SELECTOR, 1086),
+            (1, ffxi_dat::catalogue_icons::NO_PRIMARY_SELECTOR, 1087),
+        ]
+    );
     assert!(built.groups.is_empty());
     assert!(mount_rows(text, icon, &[]).rows.is_empty());
 }

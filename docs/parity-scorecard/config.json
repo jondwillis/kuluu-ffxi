@@ -483,12 +483,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.27",
-   "evidence": "docs/survey-485f-w4-config-paired-observations-20261201.json case icon-type-magic",
+   "evidence": "Fresh Kuluu check 2026-12-20 implement-846d-w39 commit 0c2540cdb, baseline menu profile, Surveyfoun charid 16 staged WHM99/WAR1 (restored by UPDATE): frames build/implement-846d-w39/trial/k-magic-t2/f000001.png, k-magic-t1/f000001.png, k-abil-t2-whm/f000001.png, k-abil-t1/f000001.png, k-magic-t2-restored/f000001.png, k-abil-t2-restored/f000001.png; recorded reference artifacts/survey-8409-c/ref1/r53-magic-t2.png, r57-magic-t1.png, r54-abil-t2.png, r58-abil-t1.png. Status strip k-status-t2/f000001.png and k-status-t1/f000001.png unchanged (row already matched).",
    "identity": "november",
-   "reason": "Reference Type 1 draws grey discs in the Magic list; Kuluu keeps the Type 2 spell icons. Abilities list not captured this run.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu commit 0c2540cdb maps Icon Type 1 to the generic disc for every White Magic row and the generic Ab tile for every Job Ability row, and Type 2 restores the per-row icons."
   },
   {
    "family": "config",

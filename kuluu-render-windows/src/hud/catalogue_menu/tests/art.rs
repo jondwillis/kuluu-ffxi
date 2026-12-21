@@ -850,6 +850,56 @@ fn row_art_requires_complete_stable_identity_and_isolates_missing_icon_frames() 
     ));
 }
 #[test]
+fn icon_type_style_selects_the_primary_or_alternate_icon_and_changes_identity() {
+    use super::super::super::menu_navigation::{MenuProviderRow, MenuRowAction, MenuRowId};
+    let mut app = App::new();
+    synthetic_art(&mut app);
+    app.init_resource::<IconPresentationStyle>();
+    let mut params = bevy::ecs::system::SystemState::<CatalogueArtAccess>::new(app.world_mut());
+    let rows = vec![MenuProviderRow {
+        note: None,
+        id: MenuRowId(77),
+        label: "row".into(),
+        help: String::new(),
+        enabled: true,
+        action: MenuRowAction::ReadOnly,
+    }];
+    let page = |selectors: CatalogueIconSelectors| {
+        let mut page = CataloguePage::new(CataloguePhase::Browse);
+        page.icons = Some(BTreeMap::from([(MenuRowId(77), selectors)]));
+        page
+    };
+    let alternate_only = page(CatalogueIconSelectors {
+        primary: 40,
+        alternate: 1086,
+    });
+    let primary_only = page(CatalogueIconSelectors {
+        primary: 1,
+        alternate: 999,
+    });
+    let mut check = |app: &mut App, alternate_ready: bool, primary_ready: bool| {
+        let art = params.get(app.world()).unwrap();
+        assert_eq!(
+            art.page_ready(MenuRoute::Magic, &alternate_only, &rows),
+            alternate_ready
+        );
+        assert_eq!(
+            art.page_ready(MenuRoute::Abilities, &primary_only, &rows),
+            primary_ready
+        );
+        art.identity().unwrap()
+    };
+    let type_two = check(&mut app, true, false);
+    app.insert_resource(IconPresentationStyle::TypeOne);
+    let type_one = check(&mut app, false, true);
+    assert_ne!(type_two, type_one);
+    assert_eq!(
+        type_one.icon_style.option(CatalogueIconOption::Alternate),
+        CatalogueIconOption::Primary
+    );
+}
+
+#[test]
 fn rendered_row_icons_are_neutral_ordered_gated_and_separate_from_text_status() {
     use super::super::super::menu_navigation::{
         MenuNavigationPlugin, MenuProviderId, MenuProviderRow, MenuProviders, MenuRowAction,

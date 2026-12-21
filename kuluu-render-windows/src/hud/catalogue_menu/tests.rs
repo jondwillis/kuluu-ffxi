@@ -172,6 +172,15 @@ fn synthetic_art_without(
             Ok(element.clone()),
         ));
     }
+    for frame in [86, 87, 593] {
+        entries.push((
+            CatalogueArtKey::Icon(ffxi_dat::catalogue_icons::CatalogueIcon {
+                family: ffxi_dat::catalogue_icons::CatalogueIconFamily::Magico2w,
+                frame,
+            }),
+            Ok(element.clone()),
+        ));
+    }
     for ch in "0123456789:MP CostNex".chars() {
         let mut quad = element.parts()[0].prepared.clone();
         let frame = kuluu_render_ui::catalogue_art::CatalogueGlyph::from_char(ch)
