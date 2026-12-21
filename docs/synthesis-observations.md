@@ -158,7 +158,7 @@ Paired trial 2026-12-21, evidence `artifacts/implement-3471-w223/` (m*, p*, q*, 
 - Other crystal stacks, other elements and logs stay bright and selectable in both. Equipped items (Linkshell) are dim in both.
 - Escape closes the picker to the grid on both clients. Escape in the grid moves the hand to Cancel, and Enter on Cancel returns to the crystal list.
 - This is the designed rule, so the Bead needed no fix. The earlier report that no key closes the picker missed Escape.
-- Open: the reference reopens the picker with the hand on the row last placed. Kuluu starts at the top. Not yet confirmed.
+- The reference reopens the picker with the hand on the last cursor row, on the page it showed (kuluu-next-zdd.23.5.15, see "Picker cursor memory" below).
 
 ## Crafter effect and stand-up (kuluu-next-zdd.23.5.2, kuluu-next-zdd.23.5.13)
 
@@ -175,3 +175,50 @@ Times are from the s2c 0x030 arrival, read in the Kuluu log (the reference run i
 - The kneel-to-idle fix works: Kuluu stands within one frame of the status returning to 0x00 and holds idle five seconds after the result.
 - Kuluu ends the swirl without the reference's large green burst at the end. The next check is a paired run with a release build, so the stamps resolve 0.1 s.
 - The 0.1 s timing comparison is not met. The reference was sampled at 5 fps and Kuluu at 1.4 to 2.7 fps.
+
+## Timed crafter effect, paired at 15 fps (kuluu-next-zdd.23.5.2)
+
+Trial 2026-12-21, actor implement-3471-w227, evidence `artifacts/implement-3471/synthesis-effect-times/`.
+Wind Crystal plus Arrowwood Log (Carve). Reference capture 15 to 16 fps (max gap 0.2 s). Kuluu release build at 9fa048dc5 with `--timing`, key-drive capture 10 fps.
+Times are seconds from the s2c 0x030 arrival. The reference stamp is the packet tap `t_mono`. The Kuluu stamp is the `recv` log line, mapped to the capture clock through `t_wall`.
+Contact sheets: `sh1a.png`, `sh1b.png` (reference trial 1), `sh2ab.png`, `sh2c.png` (reference trial 2), `shk3.png` (Kuluu). Packet and routine data: `tap1.json`, `tap2.json`, `rt1.jsonl`, `rt2.jsonl`.
+
+| Event | Reference trial 1 | Reference trial 2 | Kuluu |
+| --- | --- | --- | --- |
+| Crafter starts to kneel | 0.5 | 0.2 | 0.3 |
+| Crafter fully kneeling | 1.0 | 0.9 | 0.95 |
+| Arms rise, small crystal appears | 3.5 to 4.0 | 3.5 to 3.7 | 3.0 |
+| Green ring starts | 4.5 | 4.5 | 3.96 |
+| End burst starts | 15.5 | 15.3 | 13.5 |
+| End burst peak (full-screen green) | 16.5 | 16.8 | 14.4 |
+| End burst gone | 17.0 | 17.5 | 14.8 |
+| Crafter starts to stand | 17.5 | 17.7 | 17.1 |
+| Standing | 17.9 | 18.3 | 17.6 |
+| s2c 0x06F result | 19.4 | 17.7 | not read; server status 0x2c to 0x00 at 17.06 |
+
+Reference effect scheduler routines (trial 2, `rt2.jsonl`, trace clock aligned to the tap `t`; no recomp C was read):
+
+| Time | Routine id | Stage |
+| --- | --- | --- |
+| 0.0 | `res0` | kneel wait, ends at about 3.0 |
+| 3.06 | `frst` | start of the loop, draws the crystal and the green ring |
+| 3.37 | `strt` | start effect, steps with opcode 10 then 2 |
+| 6.55 to 13.1 | `loop` | the ring repeats, about 2.5 to 3 s each |
+| 14.95 | `ednn` | end routine for the type, opcode 10 then opcode 2 steps at 15.0 to 16.5. This draws the large green burst |
+| 17.32 | `res2` | the result routine, and the stand |
+
+The scheduler opcodes seen are 0, 1, 2, 3, 5 and 10. Opcode 2 steps carry the effect spawns of `strt` and `ednn`.
+
+Answer:
+- The reference draws the end burst. It starts when `ednn` starts, about 14.95 s after 0x030, peaks about 1.5 s later, and ends before the crafter stands. The stand starts about 0.2 to 0.5 s after the burst ends.
+- Kuluu draws the end burst too. w223's "no burst" came from the 2 fps debug capture, which missed a burst that lasts about 1.3 s.
+- Kuluu runs 0.5 s early at the ring start, 1.8 to 2.4 s early at the burst start, and 0.6 s early at the stand.
+- Fix contract: delay the Kuluu end routine to start at 15.0 s after 0x030 (the reference `frst` to `ednn` span, 3.06 to 14.95 s). Keep the stand at the status change to 0x00, so the stand follows the burst. Check with a 15 fps paired capture.
+
+## Picker cursor memory (kuluu-next-zdd.23.5.15)
+
+Paired trial 2026-12-21, evidence `artifacts/implement-3471/picker-memory/` (`c2_*`, `d1_*`, `b1_*`, `b2_*`).
+- Place a material from list row 3 (Hume M Gloves) in slot 1, move to slot 2, press Enter. The reference reopens with the hand on row 3. Kuluu reopens on row 0.
+- Place row 2 (Hume Tunic), reopen on the next slot. The reference reopens on row 2. Kuluu reopens on row 0.
+- Page the list with Right, press Escape, press Enter. The reference reopens on page 2, with the hand on that page's first row. So the reference remembers the last cursor row and the page, whether or not the hand placed a material.
+- Fix: `SynthesisGrid.picker_memory` holds the last cursor row. `open_picker` reopens there and keeps the viewport. Escape leaves it alone. Unit tests `the_list_reopens_on_the_row_last_placed_for_any_row` and `the_list_reopens_where_escape_left_the_hand`.
