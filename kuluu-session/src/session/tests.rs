@@ -7604,6 +7604,41 @@ fn bag_capacity_line_is_devhud_only() {
 }
 
 #[test]
+fn item_attr_publishes_the_slot_without_a_chat_line() {
+    // vendor/server/src/map/packets/s2c/0x020_item_attr.cpp GP_SERV_COMMAND_ITEM_ATTR
+    const ITEM_ATTR_BODY_LEN: usize = 37;
+    let mut body = vec![0u8; ITEM_ATTR_BODY_LEN];
+    body[0..4].copy_from_slice(&6u32.to_le_bytes());
+    body[8..10].copy_from_slice(&4376u16.to_le_bytes());
+    body[10] = 0;
+    body[11] = 30;
+
+    let events = sub_packet_events(ffxi_proto::map::s2c::ITEM_ATTR, &body);
+    assert!(
+        events.iter().any(|event| matches!(
+            event,
+            AgentEvent::InventoryUpdated {
+                container: 0,
+                update: InventoryUpdate::SlotChanged { slot, .. },
+            } if slot.index == 30 && slot.item_no == 4376 && slot.quantity == 6
+        )),
+        "got: {events:?}"
+    );
+    assert!(
+        !events
+            .iter()
+            .any(|event| matches!(event, AgentEvent::ChatLine { .. })),
+        "got: {events:?}"
+    );
+    assert!(!sub_packet_events(
+        ffxi_proto::map::s2c::ITEM_ATTR,
+        &body[..ITEM_ATTR_BODY_LEN - 1]
+    )
+    .iter()
+    .any(|event| matches!(event, AgentEvent::ChatLine { .. })));
+}
+
+#[test]
 fn item_max_publishes_storage_facts_without_replacing_normalized_capacities() {
     let mut body = vec![0; 96];
     body[0] = 31;
