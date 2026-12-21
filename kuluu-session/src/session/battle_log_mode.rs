@@ -188,6 +188,10 @@ const MSG_LEVEL_SYNC_DEACTIVATION: u16 = 553;
 /// "Unable to use item." from the server for a refused `/item`; the reference
 /// logged it as mode 122 (kuluu-next-1yjl.88, implement-3471-w113 trial).
 const MSG_ITEM_UNABLE_TO_USE: [u16; 2] = [55, 56];
+/// "Unable to use the <item>. <target>'s inventory is full." for a toolbag
+/// used with a full bag; the reference logged it as mode 123
+/// (artifacts/parity-survey-61fc/w3, kuluu-next-0x8c.2).
+const MSG_ITEM_NO_USE_INVENTORY: u16 = 308;
 const LIMIT_POINTS_MODE: u8 = 131;
 const RESTRICTION_MODE: u8 = 123;
 const TOO_FAR_AWAY_MODE: u8 = 122;
@@ -374,6 +378,7 @@ pub(super) fn battle_log_mode(
             return Some(TOO_FAR_AWAY_MODE)
         }
         n if MSG_LEVEL_RESTRICTION.contains(&n) => return Some(RESTRICTION_MODE),
+        MSG_ITEM_NO_USE_INVENTORY => return Some(RESTRICTION_MODE),
         n if MSG_ITEM_UNABLE_TO_USE.contains(&n) => return Some(TOO_FAR_AWAY_MODE),
         _ => {}
     }
@@ -629,6 +634,7 @@ mod tests {
         for m in [314, 107, 477] {
             assert_eq!(mode(m), Some(123));
         }
+        assert_eq!(mode(MSG_ITEM_NO_USE_INVENTORY), Some(123));
     }
 
     #[test]
