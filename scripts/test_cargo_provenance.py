@@ -149,7 +149,8 @@ class WrapperContract(unittest.TestCase):
     def test_arguments_features_runtime_separator_and_status(self):
         module = self.load()
         arguments = ["test", "-p", "fixture", "--features", "chosen", "--", "--exact", "selected"]
-        with patch.object(sys, "argv", [str(WRAPPER), *arguments]):
+        # The baseline game default would add FFXI_DAT_PATH on hosts that have that game.
+        with patch.object(sys, "argv", [str(WRAPPER), *arguments]), patch.object(module, "baseline_test_game"):
             with patch.object(module, "managed_session", return_value=contextlib.nullcontext()):
                 with patch.object(module, "source_session", return_value=contextlib.nullcontext()) as guard:
                     with patch.object(module.subprocess, "call", return_value=101) as call:
@@ -520,9 +521,96 @@ class ScopedOwnership(unittest.TestCase):
         self.assertEqual(provenance.stale_packages(current, unchanged, layout, ["base"]), everything)
 
 
+class ExternalReads(unittest.TestCase):
+    """Which unowned files each package may read at compile time."""
+
+    FILES = {
+        "docs/a.json": "{}",
+        "docs/b.md": "text",
+        "vendor/inc/x.h": '#include "../../other/z.h"\n// ../../exact/src/lib.rs',
+        "other/z.h": "",
+        "unread/q.json": "{}",
+        "root.h": "",
+    }
+
+    def reach(self, texts, links=None, unscanned=(), files=None, symlinks=()):
+        build = {"kind": ["custom-build"], "src_path": "/fixture/script/build.rs"}
+        library = {"kind": ["lib"], "src_path": "/fixture/script/src/lib.rs"}
+        layout = scoped_layout(["exact", "code", "script", "plain", "linked", "deep/nested"],
+                               targets={"script": [build, library]})
+        files = self.FILES if files is None else files
+        listing = provenance.Unowned(files, symlinks)
+
+        def contents(top):
+            for name, text in files.items():
+                if name.startswith(top + "/"):
+                    yield name, text, None
+
+        reach, edges = provenance.external_reads(layout, texts, links or {}, set(unscanned), listing, contents)
+        return {root: selectors - {None} for root, selectors in reach.items() if selectors - {None}}, edges
+
+    def test_data_includes_reach_one_file_and_code_includes_reach_their_directories(self):
+        reach, edges = self.reach({
+            ("exact", "exact/src/lib.rs"): 'include_str!("../../docs/a.json"); include_str!("../../docs/none.json")',
+            ("code", "code/src/lib.rs"): 'include_str!("../../vendor/inc/x.h")',
+            ("plain", "plain/src/lib.rs"): 'include_str!("../../Docs/A.JSON")',
+            ("deep/nested", "deep/nested/src/lib.rs"): 'include_str!("../../../unread/q.json")',
+        })
+        everything = provenance.EVERYTHING
+        self.assertNotIn(everything, set().union(*reach.values()))
+        self.assertEqual(reach["exact"], {("file", "docs/a.json")})
+        self.assertEqual(reach["plain"], {("file", "docs/a.json")})
+        self.assertEqual(reach["deep/nested"], {("file", "unread/q.json")})
+        # The header's own include reaches `other`, and its path into `exact` makes `code` a reader of `exact`.
+        self.assertEqual(reach["code"], {("area", "vendor"), ("area", "other")})
+        self.assertEqual(edges["exact"], {"code"})
+        self.assertEqual(edges["code"], set())
+
+    def test_build_code_follows_its_reads(self):
+        reach, _ = self.reach({("script", "script/build.rs"): 'let data = "../docs/a.json";'})
+        self.assertEqual(reach, {"script": {("area", "docs")}})
+        reach, _ = self.reach({("linked", "linked/src/lib.rs"): ""}, links={("linked", "linked/data"): "../docs"})
+        self.assertEqual(reach, {"linked": {("area", "docs")}})
+
+    def test_paths_that_can_lead_anywhere_reach_everything(self):
+        everything = {provenance.EVERYTHING}
+        cases = {
+            "process": ({("script", "script/build.rs"): 'Command::new("make")'}, {}, (), "script"),
+            "dynamic": ({("script", "script/build.rs"): 'Path::new(".").parent()'}, {}, (), "script"),
+            "root code": ({("code", "code/src/lib.rs"): 'include_str!("../../root.h")'}, {}, (), "code"),
+            "workspace": ({("exact", "exact/src/lib.rs"): 'include!("/fixture/other/z.h")'}, {}, (), "exact"),
+            "undecoded": ({}, {}, ("plain",), "plain"),
+            "parent": ({("code", "code/src/lib.rs"): 'include_str!("../../")'}, {}, (), "code"),
+        }
+        for label, (texts, links, unscanned, reader) in cases.items():
+            with self.subTest(label):
+                reach, edges = self.reach(texts, links, unscanned)
+                self.assertEqual(reach[reader] & everything, everything)
+                self.assertTrue(all(reader in edges[root] for root in edges if root != reader))
+        reach, _ = self.reach({("code", "code/src/lib.rs"): 'include_str!("../../tools/x.json")'},
+                              files={**self.FILES, "tools/x.json": "{}"}, symlinks=["tools"])
+        self.assertEqual(reach["code"], everything)
+
+    def test_data_paths_are_reads_only_with_build_code(self):
+        # A web manifest's `"scope": "../"` names the workspace root for a browser, not for a build.
+        manifest = '"scope": "../", "data": "../../docs/a.json"'
+        reach, _ = self.reach({("plain", "plain/branding/site.webmanifest"): manifest})
+        self.assertEqual(reach, {})
+        reach, _ = self.reach({("script", "script/branding/site.webmanifest"): manifest})
+        self.assertEqual(reach, {"script": {provenance.EVERYTHING, ("file", "docs/a.json")}})
+        reach, _ = self.reach({("plain", "plain/askama.toml"): 'dirs = ["../docs"]'})
+        self.assertEqual(reach, {"plain": {("area", "docs")}})
+
+    def test_escapes_match_the_token_pattern(self):
+        for text in ("a ../b", "x../y/../z q", "..\\a", "(../a)", "=../a", "...../a", "", "../", "a../b ../c",
+                     'include_str!("../../docs/a.json")'):
+            self.assertEqual(provenance.escapes(text), provenance.ESCAPE_RE.findall(text), text)
+
+
 class SimpleSnapshot:
     def __init__(self, shared, owners):
         self.shared, self.owners, self.configured, self.texts, self.links = shared, owners, False, {}, {}
+        self.edges = {}
 
 
 SCOPED_CRATES = {
@@ -530,7 +618,8 @@ SCOPED_CRATES = {
     "base": ((), "pub fn value() -> u32 { 1 }\n", None),
     "mid": (("base",), "pub fn value() -> u32 { base::value() * 10 }\n", None),
     "app": (("mid",), None, 'fn main() { println!("{}", mid::value()); }\n'),
-    "lonely": (("vendor/extra",), "pub fn lonely() -> u32 { extra::extra() }\n", None),
+    "lonely": (("vendor/extra",), "pub fn lonely() -> u32 { extra::extra() + DATA.len() as u32 }\n"
+               'const DATA: &str = include_str!("../../docs/data.json");\n', None),
     "donor": ((), "pub mod shared;\n", None),
     "peer": ((), None, '#[path = "../../donor/src/shared.rs"]\nmod shared;\n'
              'fn main() { println!("{}", shared::shared()); }\n'),
@@ -560,6 +649,8 @@ class ScopedCargoIntegration(unittest.TestCase):
                 self.write(f"{name}/src/main.rs", binary)
         self.write("donor/src/shared.rs", "pub fn shared() -> u32 { 5 }\n")
         self.write("README.md", "fixture\n")
+        self.write("docs/data.json", "{}\n")
+        self.write("docs/notes.md", "notes\n")
         self.environment = {key: value for key, value in os.environ.items() if key != "RUSTC_WRAPPER"}
         subprocess.run(["git", "init", "-q", str(self.source)], check=True)
         subprocess.run(["git", "add", "."], cwd=self.source, check=True)
@@ -581,7 +672,8 @@ class ScopedCargoIntegration(unittest.TestCase):
 
     def build(self, expected=0, guarded=True):
         arguments = self.arguments()
-        with provenance.source_session(arguments, self.source) if guarded else contextlib.nullcontext():
+        with provenance.source_session(arguments, self.source) if guarded else contextlib.nullcontext() as cause:
+            self.cause = cause
             result = subprocess.run(["cargo", *arguments], cwd=self.source, env=self.environment, text=True,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
         self.assertEqual(result.returncode, expected, result.stdout)
@@ -661,7 +753,6 @@ class ScopedCargoIntegration(unittest.TestCase):
         changes = (
             ("Cargo.toml", (self.source / "Cargo.toml").read_text() + "# comment\n"),
             ("lonely/Cargo.toml", (self.source / "lonely/Cargo.toml").read_text() + "# comment\n"),
-            ("README.md", "changed\n"),
             (".cargo/config.toml", "[term]\nverbose = false\n"),
         )
         for name, text in changes:
@@ -674,6 +765,37 @@ class ScopedCargoIntegration(unittest.TestCase):
         self.assertIn("version = 3", lock.read_text())
         self.assertEqual(self.compiled(self.build()), everything)
         self.assertIn("version = 3", lock.read_text())
+
+    def test_unread_files_outside_packages_keep_fingerprints_and_receipts(self):
+        receipt = self.target / ".kuluu-provenance.json"
+        recorded = receipt.read_bytes()
+        for name, text in (("README.md", "changed\n"), ("docs/notes.md", "changed\n"), ("docs/new.json", "{}")):
+            with self.subTest(name=name):
+                self.write(name, text, old=True)
+                output = self.build()
+                self.assertEqual(self.cause, {"cause": "none"})
+                self.assertEqual(self.compiled(output), set())
+                self.assertEqual(receipt.read_bytes(), recorded)
+
+    def test_read_files_outside_packages_invalidate_their_readers(self):
+        self.write("docs/data.json", "[1, 2, 3]\n", old=True)
+        self.assertIn("lonely", self.fresh(self.build(guarded=False)))
+        output = self.build()
+        self.assertEqual(self.cause["cause"], "package")
+        self.assertEqual(self.compiled(output), {"lonely"})
+        self.assertTrue({"base", "mid", "app", "extra", "donor", "peer"} <= self.fresh(output))
+
+    def test_unread_edits_during_cargo_keep_the_receipt(self):
+        receipt = self.target / ".kuluu-provenance.json"
+        with provenance.source_session(self.arguments(), self.source):
+            self.write("docs/notes.md", "edited during the build\n", old=True)
+        self.assertTrue(receipt.exists())
+        self.assertEqual(self.compiled(self.build()), set())
+        self.assertEqual(self.cause, {"cause": "none"})
+        with self.assertRaisesRegex(provenance.ProvenanceError, "Sources changed"):
+            with provenance.source_session(self.arguments(), self.source):
+                self.write("docs/data.json", "[4]\n", old=True)
+        self.assertFalse(receipt.exists())
 
     def test_sources_changed_during_cargo_drop_the_receipt(self):
         receipt = self.target / ".kuluu-provenance.json"
