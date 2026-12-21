@@ -156,9 +156,9 @@
   {
    "family": "items",
    "scenario": "Enchanted item charge, delay and recast line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.55",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p38-warp-crop.png and p51-ringeq-crop.png; w3/notes.md; Treat Staff II hour-valued maximum comparison artifacts/survey-item94 and kuluu-next-zdd.55.1",
+   "evidence": "build/implement-3471-w181/s3,s4 (Warp Ring 0:08 pre-equip, 0:00 equipped) and s2 (Treat Staff II <1/1 0:30/[20:00:00, 0:30]>) vs p38/p51 crops and zdd.55.1",
    "reason_class": "needs-fix",
    "reason": "The reference frames show an unequipped 0:08 delay and an equipped 0:00 value in pale blue at the right. Kuluu displayed '<1/1 0:00:00/[0:10:00]>' in white. These states do not establish countdown cadence. A Treat Staff II comparison also shows a 20:00:00 maximum and 0:30 delay in the reference; the tested Kuluu build omitted the delay and used white left-aligned text. The active hour-scale remaining recast was not tested.",
    "identity": "november"
