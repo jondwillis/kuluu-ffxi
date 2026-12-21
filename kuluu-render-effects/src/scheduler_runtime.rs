@@ -4856,6 +4856,14 @@ impl Plugin for SchedulerRuntimePlugin {
                     // firing on the frame it is inserted.
                     .before(tick_active_schedulers),
             );
+            // A rebuilt look publishes its new root before the pose tick enqueues the new
+            // model's `init`, so the replaced root's model routines end first.
+            app.add_systems(
+                Update,
+                crate::particle_sim::end_replaced_model_routines
+                    .after(kuluu_render_actors::ffxi_actor_render::poll_load_actor_tasks)
+                    .before(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors),
+            );
             // The applied battle status counts the routines this frame's actions queued.
             app.configure_sets(
                 Update,

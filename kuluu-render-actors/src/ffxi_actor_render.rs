@@ -2574,6 +2574,12 @@ impl FfxiRenderActor {
         &self.action_assets
     }
 
+    /// A shared handle to the actor's own DAT assets, for a model routine that keeps them after
+    /// the root changes.
+    pub fn action_assets_arc(&self) -> Arc<kuluu_render_gfx::action_assets::ActionAssets> {
+        Arc::clone(&self.action_assets)
+    }
+
     /// The draw and sheathe sound stages this actor's engage machine reached since the last call.
     pub fn take_due_engage_sounds(&mut self) -> Vec<ffxi_dat::scheduler::TimedStage> {
         self.weapon_holds.take_due_sounds()
@@ -7694,10 +7700,16 @@ pub fn tick_live_ffxi_actors(
         // retail; each carries the StopRoutine that stops the other, so the overlap resolves
         // through StopRoutine. The push path leaves the first writer's ActionAssets/ActionTarget
         // alone.
+        // The model routine resolves its generators and sounds against the model DAT it came
+        // from. The wire entity's ActionAssets keeps its first writer, so a rebuilt look would
+        // otherwise resolve the new model's `init` in the old model's directory.
         crate::routine_timeline::enqueue_routine(
             &mut commands,
             wire_e,
-            active.with_target(Some(wire_e)),
+            active
+                .with_target(Some(wire_e))
+                .with_assets(actor.action_assets_arc())
+                .with_model_root(actor_root),
         );
         commands
             .entity(wire_e)
