@@ -1,4 +1,5 @@
 use super::*;
+use crate::nameplate_billboard::scale_for_view_depth;
 use kuluu_render_core::damage_display::DamageDisplayMode;
 use kuluu_snapshot::{BattlePacketKind, BattleResultMeta, BattleResultSlot};
 use std::time::Duration;
@@ -538,17 +539,13 @@ fn numerals_are_about_as_wide_as_they_are_tall() {
 #[test]
 fn popups_size_like_the_name_over_their_target() {
     use NameplateLettering::*;
-    assert_eq!(name_depth_scale(Owned, 3.0, false), Some(1.0));
+    assert_eq!(name_depth_scale(Owned, 3.0), Some(1.0));
+    assert_eq!(name_depth_scale(Owned, 30.0), scale_for_view_depth(30.0));
     assert_eq!(
-        name_depth_scale(Owned, 30.0, false),
-        scale_for_view_depth(30.0)
-    );
-    assert_eq!(name_depth_scale(Owned, 30.0, true), Some(1.0));
-    assert_eq!(
-        name_depth_scale(Legible, 30.0, false),
+        name_depth_scale(Legible, 30.0),
         legibility_scale_for_view_depth(30.0)
     );
-    assert_eq!(name_depth_scale(ShapeGroup, 0.5, false), None);
+    assert_eq!(name_depth_scale(ShapeGroup, 0.5), None);
 }
 
 #[test]
