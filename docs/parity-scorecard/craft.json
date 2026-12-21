@@ -683,7 +683,7 @@
    "family": "craft",
    "scenario": "Crafting Escutcheon: Records of Eminence placeholder names record 57 in the wrapper line (synthetic provider)",
    "status": "different",
-   "bead": "kuluu-next-0x8c.5",
+   "bead": "kuluu-next-0x8c.24",
    "evidence": "Paired 2026-12-03 (survey-f8a8-w81), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference pin 4cb22de baseline profile, Kuluu target/debug/kuluu (menu baseline), game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w81-20261203.json; artifacts/survey-f8a8-w81/ (git-ignored).",
    "identity": "november",
    "reason_class": "needs-fix",

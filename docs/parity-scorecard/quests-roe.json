@@ -129,7 +129,7 @@
    "family": "quests-roe",
    "scenario": "Records of Eminence: limited-time record notice at login",
    "status": "different",
-   "bead": "kuluu-next-0x8c.5",
+   "bead": "kuluu-next-0x8c.24",
    "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/rbp1.png, n3/events.jsonl) | Fresh Kuluu 2026-12-20/21 (implement-846d-w18, commit cec202c1c for completion runs; commit 69fb062f4 for 704/705, binary target/debug/kuluu sha256 21bb5f96a5c41c438b603828b57975c2cb66b8dc82a160d28bdc7824a0c1c440), shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS; worktree build/implement-846d-w18/roe_completion2.png, roe_timed_completion2.png, roe_704_705_fixed.png, roe_704_705_state.json. Reference: pin 4cb22de, game 30261102_0, baseline profile 1280x720, stored frames rbp1.png, ro13.png and worktree roe_704_705_fixed.png/roe_704_705_state.json. Kuluu mode 121 printed 'You have undertaken the limited-time Records of Eminence challenge “Vanquish Undead.”' with orange quoted name; no 705 line arrived at login in the shared-server run.",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -194,7 +194,7 @@
    "family": "quests-roe",
    "scenario": "Records of Eminence: repeatable record completion line names the objective",
    "status": "missing",
-   "bead": "kuluu-next-0x8c.5",
+   "bead": "kuluu-next-0x8c.24",
    "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'quests-roe: Records of Eminence'; frames artifacts/survey-8409-n/{ref,kul}/u01-roe2.png; kpeer/events.jsonl has 0 matches",
    "identity": "november",
    "reason": "Reference prints 'You have completed the following Records of Eminence objective: Vanquish Multiple Enemies I.' on each claim; Kuluu drops it.",
@@ -208,7 +208,7 @@
    "reason": "Reference prints 'Unable to receive special bonus. Make room in your inventory and receive your reward from the Records of Eminence menu.' when the reward item does not fit; Kuluu printed no line in the same trigger. Bag fullness on the Kuluu side was approximate. Re-trial with an exactly full Kuluu bag (Kuluu staging used bag 55 holding 56 items).",
    "reason_class": "needs-fix",
    "identity": "november",
-   "bead": "kuluu-next-0x8c.5"
+   "bead": "kuluu-next-0x8c.24"
   },
   {
    "family": "quests-roe",
