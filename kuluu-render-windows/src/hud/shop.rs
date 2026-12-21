@@ -195,6 +195,11 @@ pub struct ShopScreenState {
 
     /// True selects Buy/Sell; false selects Cancel.
     pub confirm_yes: bool,
+
+    /// The Buy/Sell side last entered this session. Reopening the shop
+    /// restores the picker cursor to it (kuluu-next-5s9k); logout and zone
+    /// changes clear it.
+    pub last_side: Option<ShopMode>,
 }
 
 impl Default for ShopScreenState {
@@ -213,6 +218,7 @@ impl Default for ShopScreenState {
             guild_sell: GuildSellView::default(),
             dismissed: false,
             confirm_yes: CONFIRM_DEFAULT_YES,
+            last_side: None,
         }
     }
 }
@@ -235,7 +241,21 @@ impl ShopScreenState {
         Self::default()
     }
 
+    /// Close the window but keep the Buy/Sell side last entered, so the same
+    /// session reopens on it.
     pub fn reset(&mut self) {
+        let last_side = self.last_side;
+        *self = Self {
+            last_side,
+            ..Self::default()
+        };
+        self.menu_cursor = last_side
+            .and_then(|side| ShopMode::ROWS.iter().position(|m| *m == side))
+            .unwrap_or(0);
+    }
+
+    /// End the shop session: the remembered Buy/Sell side goes with it.
+    pub fn reset_session(&mut self) {
         *self = Self::default();
     }
 
@@ -298,6 +318,13 @@ impl ShopScreenState {
         }
     }
 
+    /// Keep quotes only for items the list still holds. A quote stays on the
+    /// remaining stacks of its item and goes when the last unit sells.
+    pub fn retain_appraisals(&mut self, rows: &[ShopRow]) {
+        self.appraised
+            .retain(|quote| rows.iter().any(|row| row.item_no == quote.item_no));
+    }
+
     /// What the server said one of this row's item is worth, if it has said.
     /// One quote prices every stack of the item.
     pub fn appraised_price(&self, row: &ShopRow) -> Option<u32> {
@@ -320,6 +347,7 @@ impl ShopScreenState {
     /// that collected them, so opening one starts with none.
     pub fn enter_list(&mut self) {
         self.mode = self.menu_mode();
+        self.last_side = Some(self.mode);
         self.focus = ShopFocus::List;
         self.cursor = 0;
         self.viewport = ListViewport::default();
@@ -1113,6 +1141,10 @@ pub(crate) fn update_shop_scrollbar(
 /// Keep every quote the server sends while the list is up, so each row can go on
 /// showing its price the way the reference does (unverified lead).
 pub(crate) fn record_shop_appraisals(state: Res<SceneState>, mut screen: ResMut<ShopScreenState>) {
+    if screen.mode == ShopMode::Sell {
+        let rows = screen_rows(&screen, &state.snapshot);
+        screen.retain_appraisals(&rows);
+    }
     let Some(sale) = state
         .snapshot
         .shop
@@ -1473,6 +1505,59 @@ mod tests {
         assert_eq!(s.menu_mode(), ShopMode::Sell);
         s.enter_list();
         assert_eq!(s.mode, ShopMode::Sell);
+    }
+
+    #[test]
+    fn the_picker_reopens_on_the_last_side_entered() {
+        let mut s = ShopScreenState::opened();
+        s.move_menu_cursor(1);
+        s.enter_list();
+        s.reset();
+        assert_eq!(s.focus, ShopFocus::Menu);
+        assert_eq!(s.menu_cursor, 1);
+        assert_eq!(s.menu_mode(), ShopMode::Sell);
+        s.dismiss();
+        assert_eq!(s.menu_mode(), ShopMode::Sell, "dismiss keeps the side");
+        s.reset_session();
+        assert_eq!(s.menu_mode(), ShopMode::Buy, "a new session opens on Buy");
+    }
+
+    #[test]
+    fn a_quote_goes_when_the_last_stack_of_its_item_is_gone() {
+        let crystals = ShopRow {
+            index: 8,
+            item_no: 4096,
+            price: 0,
+            quantity: 12,
+            sellable: true,
+        };
+        let ore = ShopRow {
+            index: 9,
+            item_no: 640,
+            price: 0,
+            quantity: 3,
+            sellable: true,
+        };
+        let mut s = ShopScreenState::opened();
+        s.mode = ShopMode::Sell;
+        s.record_appraisal(&ShopSale {
+            item_index: crystals.index,
+            item_no: crystals.item_no,
+            unit_price: 1_250,
+            count: 1,
+        });
+        s.record_appraisal(&ShopSale {
+            item_index: ore.index,
+            item_no: ore.item_no,
+            unit_price: 40,
+            count: 1,
+        });
+        s.retain_appraisals(&[crystals, ore]);
+        assert_eq!(s.appraised.len(), 2);
+        s.retain_appraisals(&[crystals]);
+        assert_eq!(s.appraised.len(), 1);
+        assert_eq!(row_price(&crystals, &s, false), "1,250 G");
+        assert_eq!(row_price(&ore, &s, false), "");
     }
 
     #[test]
