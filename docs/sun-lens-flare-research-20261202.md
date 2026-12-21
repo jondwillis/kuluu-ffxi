@@ -293,4 +293,9 @@ Files: `.claude/worktrees/implement-3471-w164/build/implement-3471-w164/` (`draw
 - Kuluu has no full-screen glare. Its lens flare draws only the textured flare chain.
 - Kuluu's additive screen colour (`screen_add.wesl`, stage 0x72) adds in linear light. The reference adds in display encoding.
 - Over dark pixels a linear add of 11/255 lifts the display value by much more than 11 levels. The glare must add in display encoding.
+- Since implement-3471-w170, the lens flare pass (`lens_flare.rs`, `lens_flare.wesl`) adds the glare with the flare chain.
+  It uses the section 4 rule with the default colour 0x80 and the pass's visible count.
+  It adds whole levels to the display value, and the sum saturates at 255.
+  `ScreenAdd` is unchanged. Its stage 0x72 users have no reference evidence for the encoding yet.
+  Kuluu does not apply the 256/255 copy gain. Kuluu's Gamma pass runs before the glare, and the reference copy colour acts after it.
 

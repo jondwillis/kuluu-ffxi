@@ -55,6 +55,10 @@ pub struct LensFlareUniform {
     // x = element count, yzw unused.
     pub flare_params: Vec4,
 
+    /// The full-screen sun glare: rgb = levels added per unit of visible count, from
+    /// [`sun_glare_rate`]; w unused.
+    pub glare: Vec4,
+
     // Per-element: x = offset fraction along sun->opposite; yz = half-size in screen-UV;
     // w unused.
     pub offsets: [Vec4; MAX_FLARE_ELEMENTS],
@@ -79,6 +83,7 @@ impl Default for LensFlareUniform {
             ray_slope: Vec4::ZERO,
             texture_factor: Vec4::ONE,
             flare_params: Vec4::ZERO,
+            glare: Vec4::ZERO,
             offsets: [Vec4::ZERO; MAX_FLARE_ELEMENTS],
             centre: [Vec4::ZERO; MAX_FLARE_ELEMENTS],
             frame_uv: [Vec4::new(0.0, 0.0, 1.0, 1.0); MAX_FLARE_ELEMENTS],
@@ -105,6 +110,43 @@ pub const SUN_BOX_ROWS: u32 = 9;
 /// readers use this function to report the box without reading the shader.
 pub fn sun_box_half_px(size: Vec2) -> Vec2 {
     SUN_BOX_HALF_PX * (size.y / SUN_BOX_REFERENCE_HEIGHT_PX)
+}
+
+/// The glare colour byte when the flare generator's glare colour is zero, as the reference reads
+/// it. Kuluu does not read the generator's own glare colour, so this byte is always used.
+pub const DEFAULT_GLARE_COLOUR: u8 = 0x80;
+
+/// The visible count of a sun box with every sample on sky. The reference counts 64 samples,
+/// each adding 4.
+pub const FULL_SUN_COUNT: u32 = 256;
+
+/// The reference's visible count, 0 to 256 in steps of 4, for a visible fraction of the box.
+/// `lens_flare.wesl` `fs` repeats this rule.
+pub fn sun_box_count(visible: f32) -> u32 {
+    (visible.clamp(0.0, 1.0) * 64.0).floor() as u32 * 4
+}
+
+/// The sun's distance from the screen centre, each axis over its half-size, for a sun at
+/// screen UV `sun` (y down). A sun in a screen corner is at sqrt(2).
+pub fn sun_glare_distance(sun: Vec2) -> f32 {
+    ((sun - Vec2::splat(0.5)) * 2.0).length()
+}
+
+/// The glare levels added per unit of visible count, for each channel of `colour`, with the sun
+/// at distance `r` from the screen centre.
+///
+/// The rule is in docs/sun-lens-flare-research-20261202.md section 4: the glare is
+/// colour x max(0, 1 - 2r/3) x 0.5 x (count / 8) / 128 display levels, truncated.
+/// It is 16 levels at the centre with the default colour and a full count, and 0 from r = 1.5.
+pub fn sun_glare_rate(colour: [u8; 3], r: f32) -> Vec3 {
+    let falloff = (1.0 - r * 2.0 / 3.0).max(0.0);
+    Vec3::from_array(colour.map(f32::from)) * falloff * 0.5 / 8.0 / 128.0
+}
+
+/// The glare one channel adds, in display levels, for a channel `rate` from [`sun_glare_rate`]
+/// and a visible `count`. `lens_flare.wesl` `fs` repeats this rule.
+pub fn sun_glare_level(rate: f32, count: u32) -> u8 {
+    (rate * count.min(FULL_SUN_COUNT) as f32).floor().min(255.0) as u8
 }
 
 // Eye distance from which scene depth counts as sky. The opaque sky dome
@@ -406,7 +448,9 @@ fn lens_flare_pipeline_descriptor(
 /// in gamma space. The reference blends the quads SRC_ALPHA + ONE into its non-sRGB target, so
 /// each quad adds its stored stage output to the stored frame byte. A Bevy blend would add the
 /// linear values instead and leave the flare several times too faint over a lit sky, so the
-/// pass reads the frame and forms the sum itself. Gated to the primary zone view.
+/// pass reads the frame and forms the sum itself. The same sum takes the full-screen sun glare,
+/// which the reference adds to the stored frame bytes before the interface draws. Gated to the
+/// primary zone view.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 fn draw_lens_flare(
     view: ViewQuery<(
@@ -473,6 +517,7 @@ fn draw_lens_flare(
     };
     let mut uniform = data.uniform.clone();
     uniform.sun = Vec4::new(sun.x, sun.y, size.width as f32, size.height as f32);
+    uniform.glare = sun_glare_rate([DEFAULT_GLARE_COLOUR; 3], sun_glare_distance(sun)).extend(0.0);
     // Bevy's perspective is infinite reversed-Z: view depth is near / stored depth.
     let near = ev.clip_from_view.col(3).z;
     uniform.depth = depth_px_per_target_px
@@ -673,6 +718,53 @@ mod tests {
             assert!(!is_sky(depth(2000.0), NEAR, ray_length), "far terrain");
             assert!(!is_sky(depth(5.0), NEAR, ray_length), "character");
         }
+    }
+
+    fn default_glare(sun: Vec2, visible: f32) -> u8 {
+        let rate = sun_glare_rate([DEFAULT_GLARE_COLOUR; 3], sun_glare_distance(sun));
+        sun_glare_level(rate.x, sun_box_count(visible))
+    }
+
+    #[test]
+    fn glare_is_sixteen_levels_with_a_centred_unhidden_sun() {
+        assert_eq!(sun_glare_distance(Vec2::splat(0.5)), 0.0);
+        assert_eq!(sun_box_count(1.0), FULL_SUN_COUNT);
+        assert_eq!(default_glare(Vec2::splat(0.5), 1.0), 16);
+        // A full 0xFF colour gives 31 levels.
+        let full = sun_glare_rate([0xFF; 3], 0.0);
+        assert_eq!(sun_glare_level(full.x, FULL_SUN_COUNT), 31);
+        // Half the box hidden halves the glare.
+        assert_eq!(default_glare(Vec2::splat(0.5), 0.5), 8);
+    }
+
+    #[test]
+    fn glare_at_the_reisenjima_pose_is_ten_levels() {
+        // The w164 frame's sun at (589.2, 188.3) on 1280x720: r = 0.484. The reference
+        // measured 11 there; the rule with the default colour truncates 10.84 to 10.
+        let sun = Vec2::new(589.2 / 1280.0, 188.3 / 720.0);
+        assert!((sun_glare_distance(sun) - 0.484).abs() < 0.001);
+        assert_eq!(default_glare(sun, 1.0), 10);
+    }
+
+    #[test]
+    fn glare_is_zero_with_the_sun_off_screen_or_hidden() {
+        // A sun past the screen edge has no box taps on screen, so its count is 0.
+        let off = Vec2::new(-50.0, 360.0);
+        let visible = on_screen_fraction(off, VIEWPORT_720P);
+        assert_eq!(sun_box_count(visible), 0);
+        assert_eq!(default_glare(off / VIEWPORT_720P, visible), 0);
+        assert_eq!(default_glare(Vec2::splat(0.5), 0.0), 0);
+        // The falloff reaches 0 at r = 1.5, inside the screen corners.
+        assert_eq!(default_glare(Vec2::new(0.5 + 0.75, 0.5), 1.0), 0);
+    }
+
+    #[test]
+    fn visible_count_steps_by_four() {
+        assert_eq!(sun_box_count(0.0), 0);
+        assert_eq!(sun_box_count(1.0 / 144.0), 0);
+        assert_eq!(sun_box_count(3.0 / 144.0), 4);
+        assert_eq!(sun_box_count(143.0 / 144.0), 252);
+        assert_eq!(sun_box_count(2.0), FULL_SUN_COUNT);
     }
 
     #[test]
