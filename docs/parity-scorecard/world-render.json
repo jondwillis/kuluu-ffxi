@@ -2369,12 +2369,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family bomb: Berserk gain (mobskill 510) status tint on the mob",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.112",
-   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json family bomb action; artifacts/survey-a0a0-w14/bomb/ref_action vs kul_action; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main 2869dbfc build sha256 880095df, minimal-ui 30 fps cap, local lock server slot 3 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w14 2026-12-04",
+   "evidence": "build/implement-846d-w60/cap5 paired ScreenCaptureKit capture 2026-12-21 (shared xi-trial West Ronfaure zone 100, Bomb 17187061 staged !mobskill 510; Kuluu implement-846d-w60 a26303889 debug build sha256 3284f7ea, ref pin 4cb22de1 baseline, 30 fps cap, both windows fresh at 35.8 fps); golden docs/trial-goldens/monster-bomb-berserk-status-tint-fk50-112.json; earlier 10 fps reference artifacts/survey-a0a0-w14/bomb/ref_action",
    "identity": "november",
-   "reason": "Both print readies, uses and gains the effect of Berserk. The reference bomb body turns orange and glows; Kuluu keeps it dark red in 5 fps key-drive frames. A status-effect visual is a feature, not remastering.",
-   "reason_class": "needs-fix"
+   "reason": "Paired 36 fps capture: the Kuluu bomb body ramps to the same orange ambient tint and returns to neutral within 0.1 s of the reference (onset 12.22 vs 12.19 s, peak 12.97 vs 13.00 s, return 15.61-15.69 vs 15.64 s after the mobskill line). Peak body colour rgb(177,84,53) vs reference rgb(186,100,68), same hue."
   },
   {
    "family": "world-render",
