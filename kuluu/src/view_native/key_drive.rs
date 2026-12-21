@@ -1659,12 +1659,6 @@ mod tests {
         }
         assert_eq!(KeyMsg::resolve("[").unwrap().0, KeyCode::BracketLeft);
         assert_eq!(KeyMsg::resolve("]").unwrap().0, KeyCode::BracketRight);
-        for name in ["ScrollLock", "scroll_lock"] {
-            assert_eq!(
-                KeyMsg::resolve(name),
-                Some((KeyCode::ScrollLock, Key::ScrollLock))
-            );
-        }
     }
 
     #[test]

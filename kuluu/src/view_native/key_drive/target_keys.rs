@@ -133,3 +133,13 @@ fn standard_scroll_lock_toggles_hud_and_restores_it() {
     app.update();
     assert!(!app.world().resource::<HudHidden>().manual);
 }
+
+#[test]
+fn resolve_scroll_lock_names() {
+    for name in ["ScrollLock", "scroll_lock"] {
+        assert_eq!(
+            KeyMsg::resolve(name),
+            Some((KeyCode::ScrollLock, Key::ScrollLock))
+        );
+    }
+}
