@@ -377,6 +377,12 @@ pub struct ActiveScheduler {
     /// starts while a Stone routine still runs must find its sounds in the Cure DAT.
     pub assets: Option<std::sync::Arc<ActionAssets>>,
 
+    /// The actor root whose model DAT this routine came from, for the `init` and special-pose
+    /// routines [`crate::ffxi_actor_render::tick_live_ffxi_actors`] starts on a tracked entity. A look
+    /// rebuild replaces that root, and the reference releases the old model's routines with it.
+    /// `None` for every other routine.
+    pub model_root: Option<Entity>,
+
     /// The first frame of a looping routine (see [`Self::looping`]), copied back in when a
     /// pass ends. `None` for a routine that runs once.
     loop_start: Option<Box<ActiveScheduler>>,
@@ -436,6 +442,7 @@ impl ActiveScheduler {
             action_result: ActionResultFields::default(),
             motion_suppressed: false,
             assets: None,
+            model_root: None,
             loop_start: None,
             busy: RoutineBusy::None,
         }
@@ -542,6 +549,7 @@ impl ActiveScheduler {
             action_result: ActionResultFields::default(),
             motion_suppressed: true,
             assets: None,
+            model_root: None,
             loop_start: None,
             busy: RoutineBusy::None,
         })
@@ -611,6 +619,7 @@ impl ActiveScheduler {
             action_result,
             motion_suppressed: motion == MotionStages::Suppress,
             assets: None,
+            model_root: None,
             loop_start: None,
             busy: RoutineBusy::None,
         })
@@ -642,6 +651,12 @@ impl ActiveScheduler {
     /// Attaches the asset set of the effect DAT this routine was read from.
     pub fn with_assets(mut self, assets: std::sync::Arc<ActionAssets>) -> Self {
         self.assets = Some(assets);
+        self
+    }
+
+    /// Records the actor root whose model DAT this routine came from (see [`Self::model_root`]).
+    pub fn with_model_root(mut self, root: Entity) -> Self {
+        self.model_root = Some(root);
         self
     }
 
