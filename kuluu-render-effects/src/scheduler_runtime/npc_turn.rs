@@ -31,9 +31,13 @@ impl Plugin for NpcTurnRoutinePlugin {
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             Update,
-            dispatch_npc_turn_routines
-                .after(dispatch_level_up)
-                .before(dispatch_cutscene_motion),
+            (
+                dispatch_npc_turn_routines
+                    .after(dispatch_level_up)
+                    .before(dispatch_cutscene_motion),
+                dispatch_self_turn_routines
+                    .after(crate::cutscene_self_placement::hold_cutscene_self_placement),
+            ),
         );
         #[cfg(target_arch = "wasm32")]
         let _ = app;
@@ -80,6 +84,48 @@ pub fn dispatch_npc_turn_routines(
         );
     }
     headings.retain(|id, _| seen.contains(id));
+    flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// Starts the turn routines that an event look-at queued on the local player
+/// ([`crate::cutscene_self_placement::CutsceneSelfPlacement`]).
+pub fn dispatch_self_turn_routines(
+    placement: Option<ResMut<crate::cutscene_self_placement::CutsceneSelfPlacement>>,
+    global: Option<Res<GlobalEffectDir>>,
+    q_self: Query<Entity, With<IsSelf>>,
+    q_children: Query<&Children>,
+    q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    mut q_scheds: Query<&mut ActiveSchedulers>,
+    mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
+    mut commands: Commands,
+) {
+    let Some(mut placement) = placement else {
+        return;
+    };
+    let routines = placement.take_turn_routines();
+    let Some(entity) = q_self.iter().next() else {
+        return;
+    };
+    for routine in routines {
+        let started = run_routine_on(
+            entity,
+            &routine,
+            None,
+            &q_children,
+            &q_render,
+            &mut q_scheds,
+            &mut pending_inserts,
+            global.as_deref(),
+            &mut commands,
+        );
+        tracing::debug!(
+            target: "kuluu_render::scheduler_runtime",
+            routine = %fourcc(routine),
+            ?started,
+            "self turn routine"
+        );
+    }
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
 }
 

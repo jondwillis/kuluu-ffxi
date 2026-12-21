@@ -718,9 +718,14 @@ fn queue_routine_on_actor_assets(
     pending_inserts: &mut HashMap<Entity, Vec<ActiveScheduler>>,
     commands: &mut Commands,
 ) {
+    // The routine carries its own file's clips. An actor that already runs a routine keeps its
+    // first ActionAssets, so a later event motion such as the player's tlk0 in cs 955 would
+    // otherwise find no clip and play nothing.
     let fresh = queue_active_scheduler(
         actor_entity,
-        active.with_target(target_entity),
+        active
+            .with_target(target_entity)
+            .with_assets(Arc::new(assets.clone())),
         q_scheds,
         pending_inserts,
     );
@@ -3364,6 +3369,7 @@ pub fn apply_cutscene_actor_cues(
                     t.translation = translation;
                     t.rotation = event_heading_to_quat(heading);
                     state.touch(id);
+                    state.record_placement(id);
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",
                         id,
@@ -6010,6 +6016,45 @@ mod tests {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_routine_queued_on_a_busy_actor_carries_its_own_clips() {
+        let mut app = App::new();
+        let owner = app
+            .world_mut()
+            .spawn((
+                ActionAssets::default(),
+                ActiveSchedulers::one(ActiveScheduler::from_scheduler(&make_scheduler(
+                    *b"hold",
+                    Vec::new(),
+                ))),
+            ))
+            .id();
+        let assets = sep_assets(*b"tlk0", 1);
+        app.add_systems(
+            Update,
+            move |mut commands: Commands, mut scheds: Query<&mut ActiveSchedulers>| {
+                let mut pending = HashMap::new();
+                let active = ActiveScheduler::from_scheduler(&make_scheduler(*b"tlk0", Vec::new()));
+                queue_routine_on_actor_assets(
+                    &assets,
+                    active,
+                    owner,
+                    None,
+                    &mut scheds,
+                    &mut pending,
+                    &mut commands,
+                );
+            },
+        );
+        app.update();
+        let scheds = app.world().get::<ActiveSchedulers>(owner).unwrap();
+        let queued = scheds.routines.last().expect("the routine is queued");
+        assert!(
+            queued.assets.as_ref().is_some_and(|a| !a.seps.is_empty()),
+            "the queued routine resolves its clips in its own file"
+        );
+    }
+
     #[test]
     fn overlapping_player_only_sounds_keep_each_routines_target() {
         const OWNER_SOUND: [u8; 4] = *b"ownr";

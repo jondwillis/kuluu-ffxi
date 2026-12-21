@@ -34,6 +34,10 @@ pub struct CutsceneActorState {
     /// Server ids whose current event walk is an 0x5A spatial move. That handler
     /// runs no ground query, so its steps keep their height. Cleared at CutsceneEnded.
     spatial_walk: HashSet<u32>,
+    /// The placement count of each server id that an event placement cue moved.
+    /// A placement is not travel, so the motion sampler drops the step of a
+    /// frame whose count changed. Never cleared, so a count never repeats.
+    placements: HashMap<u32, u32>,
 }
 
 impl CutsceneActorState {
@@ -110,6 +114,17 @@ impl CutsceneActorState {
 
     pub fn is_spatial_walk(&self, id: u32) -> bool {
         self.spatial_walk.contains(&id)
+    }
+
+    /// Records that an event placement cue moved `id` to a new spot at once.
+    pub fn record_placement(&mut self, id: u32) {
+        let count = self.placements.entry(id).or_default();
+        *count = count.wrapping_add(1);
+    }
+
+    /// How many event placements moved `id`; 0 when none did.
+    pub fn placement_count(&self, id: u32) -> u32 {
+        self.placements.get(&id).copied().unwrap_or(0)
     }
 
     /// Whether the event hide flag holds `id`, without the model hold.
