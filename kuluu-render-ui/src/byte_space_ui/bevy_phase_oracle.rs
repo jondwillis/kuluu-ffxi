@@ -3169,7 +3169,8 @@ fn original_numeral_shape(use_hdr: bool) {
                             ByteSpaceUiBlend::Opaque
                             | ByteSpaceUiBlend::Additive
                             | ByteSpaceUiBlend::SourceAlphaReverseSubtract
-                            | ByteSpaceUiBlend::SourceAlphaReplace => {
+                            | ByteSpaceUiBlend::SourceAlphaReplace
+                            | ByteSpaceUiBlend::CoverageAdditive => {
                                 panic!("numeric art must use its authored blend")
                             }
                         };

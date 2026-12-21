@@ -495,6 +495,15 @@ macro_rules! set {
     }};
 }
 
+/// Colour levels as sRGB channels of eight bytes per level, unclamped up to
+/// 504 of 255. The reference adds a log glyph's colour to the pixels under it
+/// before it clamps, so a level above 31 still brightens a partly covered
+/// pixel (docs/font-colors-level-to-pixel-sweep-paired-check-implement-846d-w42-20261220.json).
+pub fn unclamped_rgb(levels: [u16; 3]) -> Color {
+    let [r, g, b] = levels.map(|level| f32::from(level * 8) / 255.0);
+    Color::Srgba(Srgba::rgb(r, g, b))
+}
+
 /// Colour levels as 8-bit sRGB channels. The reference sample brightens
 /// about 8 of 255 for each level and is full from half the bar.
 pub fn rgb(levels: [u16; 3]) -> Color {

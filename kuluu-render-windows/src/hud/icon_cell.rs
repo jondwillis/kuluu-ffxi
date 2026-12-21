@@ -18,12 +18,17 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::text::{LineHeight, RemSize};
 
 use crate::hud::style::theme;
+use kuluu_render_ui::byte_space_ui::ByteSpaceGlyphTint;
 use kuluu_render_ui::ui_font::{ElementIcon, DEJAVU_SANS_MONO};
 
 /// One piece of a line of game text: text in a colour, or an element icon.
 #[derive(Clone, Debug, PartialEq)]
 pub enum LineRun {
     Text(String, Color),
+    /// Text that the byte-space pass adds to the pixels under it. Its root
+    /// needs [`kuluu_render_ui::byte_space_ui::ByteSpaceUiText`]; the span's
+    /// own `TextColor` stays transparent.
+    Lit(String, ByteSpaceGlyphTint),
     Icon(ElementIcon),
 }
 
@@ -183,6 +188,7 @@ pub type RunChild = (
     Option<&'static mut TextSpan>,
     Option<&'static mut TextColor>,
     Option<&'static mut IconCell>,
+    Option<&'static mut ByteSpaceGlyphTint>,
 );
 
 /// Makes the children of `root` that `children` matches draw `runs`, in
@@ -209,19 +215,33 @@ pub fn sync_line_runs<F: QueryFilter>(
     let mut replacing = false;
     let mut placeholder = false;
     for child in children.into_iter().flatten() {
-        let Ok((text, color, icon)) = items.get_mut(*child) else {
+        let Ok((text, color, icon, lit)) = items.get_mut(*child) else {
             continue;
         };
         if !replacing && kept < runs.len() {
-            let reused = match (&runs[kept], text, color, icon) {
-                (LineRun::Text(want, tint), Some(mut text), Some(mut color), None) => {
+            let reused = match (&runs[kept], text, color, icon, lit) {
+                (LineRun::Text(want, tint), Some(mut text), Some(mut color), None, None) => {
                     if text.0 != *want {
                         text.0.clone_from(want);
                     }
                     color.set_if_neq(TextColor(*tint));
                     true
                 }
-                (LineRun::Icon(want), None, _, Some(mut icon)) => {
+                (
+                    LineRun::Lit(want, tint),
+                    Some(mut text),
+                    Some(mut color),
+                    None,
+                    Some(mut lit),
+                ) => {
+                    if text.0 != *want {
+                        text.0.clone_from(want);
+                    }
+                    color.set_if_neq(TextColor(Color::NONE));
+                    lit.set_if_neq(*tint);
+                    true
+                }
+                (LineRun::Icon(want), None, _, Some(mut icon), _) => {
                     icon.set_if_neq(IconCell(*want));
                     true
                 }
@@ -261,6 +281,14 @@ pub fn sync_line_runs<F: QueryFilter>(
                     style.clone(),
                     TextSpan::new(text.clone()),
                     TextColor(*color),
+                ));
+            }
+            LineRun::Lit(text, tint) => {
+                root.with_child((
+                    style.clone(),
+                    TextSpan::new(text.clone()),
+                    TextColor(Color::NONE),
+                    *tint,
                 ));
             }
             LineRun::Icon(icon) => {

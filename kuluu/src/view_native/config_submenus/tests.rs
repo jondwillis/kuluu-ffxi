@@ -2,7 +2,7 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use kuluu_render::hud::config_page::ConfigKey;
 use kuluu_render::hud::config_page::ConfigKeyExt;
 use kuluu_render::hud::config_submenu::{
-    ConfigListId, ConfigSubmenuId, LogWindow, ResetTarget, RowGroup,
+    unclamped_level_color, ConfigListId, ConfigSubmenuId, LogWindow, ResetTarget, RowGroup,
 };
 use kuluu_render::input_mode::{MenuKind, MenuStack};
 use kuluu_render::snapshot::SceneState;
@@ -114,12 +114,12 @@ fn ok_recolours_chat_and_cancel_leaves_it() {
     let palette = app.world().resource::<ChatPalette>().clone();
     assert_eq!(
         palette.color(ChatChannel::Say),
-        Color::srgb_u8(232, 255, 255)
+        unclamped_level_color([29, 32, 32])
     );
     assert_eq!(
         palette.color(ChatChannel::Party),
-        kuluu_render::hud::chat_panel::channel_color(ChatChannel::Party),
-        "an unedited channel keeps its colour"
+        unclamped_level_color([8, 48, 40]),
+        "an unedited channel keeps its default levels"
     );
     // The editor reopens on OK. Left to the G bar, edit it, then Cancel:
     // nothing changes.
@@ -195,7 +195,7 @@ fn default_yes_restores_the_colours_and_returns_to_the_submenu() {
         app.world()
             .resource::<ChatPalette>()
             .color(ChatChannel::Say),
-        kuluu_render::hud::chat_panel::channel_color(ChatChannel::Say)
+        unclamped_level_color([32, 32, 32])
     );
 }
 
@@ -432,8 +432,8 @@ fn effect_rows_recolour_their_own_log_modes_for_self_and_others() {
     app.update();
     app.update();
     let palette = app.world().resource::<ChatPalette>().clone();
-    assert_eq!(palette.color(game(101)), Color::srgb_u8(255, 0, 0));
-    assert_eq!(palette.color(game(111)), Color::srgb_u8(0, 0, 255));
+    assert_eq!(palette.color(game(101)), unclamped_level_color([63, 0, 0]));
+    assert_eq!(palette.color(game(111)), unclamped_level_color([0, 0, 63]));
     assert_ne!(palette.color(game(59)), before.color(game(59)));
     assert_eq!(palette.color(game(69)), before.color(game(69)));
     assert_eq!(palette.color(game(102)), before.color(game(102)));

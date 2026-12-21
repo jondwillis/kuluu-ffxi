@@ -1,0 +1,646 @@
+{
+ "schema_version": 1,
+ "beads": [
+  "kuluu-next-6p36"
+ ],
+ "actor": "implement-846d-w47",
+ "date": "2026-12-21",
+ "host": "MacBookPro.lan",
+ "identity": {
+  "reference": "stored half: docs/font-colors-level-to-pixel-sweep-paired-check-implement-846d-w42-20261220.json (xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline 1280x720, game 30261102_0)",
+  "kuluu": "branch implement-846d-w47 (byte-space additive chat glyphs), binary target/debug/kuluu sha256 5c3911e26b08eba58c7cce025142eaec1b465e5081725efc402edad341421977, baseline profile, --chat-keep-visible, 2560x1440, one launch per level with --config-set font_color_say_r/g/b",
+  "server": "shared xi-trial; account lease jwnat1102 (Shadenative charid 8)"
+ },
+ "method": [
+  "Kuluu launched once per Say level with --config-set; '/say w47 <tag> Say level line' sent through key-drive chat; frame captured with the Say line as the bottom log row.",
+  "Band y 1373..1392, x 40..950; per-row background is the median of x 960..1060; ink is any channel delta of 6 or more (w42 thresholds, background window moved inside the log window).",
+  "The defaults frame adds Tell and Party lines from GM !exec printToPlayer (types 3 and 4) and a battle line from messageBasic(1)."
+ ],
+ "level_sweep": [
+  {
+   "tag": "d32",
+   "reference_stored": {
+    "ink_pixels": 558,
+    "bg_mode": [
+     29,
+     21,
+     60
+    ],
+    "rendered_core_mode": [
+     255,
+     255,
+     255
+    ],
+    "core_delta_mode": [
+     226,
+     234,
+     195
+    ]
+   },
+   "kuluu": {
+    "ink_pixels": 3332,
+    "bg_mode": [
+     34,
+     29,
+     70
+    ],
+    "core_mode": [
+     255,
+     255,
+     255
+    ],
+    "core_delta_mode": [
+     221,
+     226,
+     185
+    ],
+    "mean_coverage_per_channel_unclamped_base": [
+     0.287,
+     0.287,
+     0.287
+    ]
+   },
+   "frame": "build/implement-846d-w47/cap/say_d32_kuluu.png"
+  },
+  {
+   "tag": "r0",
+   "reference_stored": {
+    "ink_pixels": 0,
+    "note": "no ink above threshold: level-0 glyph equals the log background"
+   },
+   "kuluu": {
+    "ink_pixels": 0
+   },
+   "frame": "build/implement-846d-w47/cap/say_r0_kuluu.png"
+  },
+  {
+   "tag": "r16",
+   "reference_stored": {
+    "ink_pixels": 514,
+    "bg_mode": [
+     35,
+     32,
+     58
+    ],
+    "rendered_core_mode": [
+     159,
+     25,
+     63
+    ],
+    "core_delta_mode": [
+     126,
+     -2,
+     0
+    ]
+   },
+   "kuluu": {
+    "ink_pixels": 3177,
+    "bg_mode": [
+     34,
+     29,
+     70
+    ],
+    "core_mode": [
+     162,
+     29,
+     70
+    ],
+    "core_delta_mode": [
+     128,
+     0,
+     0
+    ]
+   },
+   "frame": "build/implement-846d-w47/cap/say_r16_kuluu.png"
+  },
+  {
+   "tag": "r32",
+   "reference_stored": {
+    "ink_pixels": 527,
+    "bg_mode": [
+     31,
+     25,
+     62
+    ],
+    "rendered_core_mode": [
+     255,
+     25,
+     62
+    ],
+    "core_delta_mode": [
+     224,
+     0,
+     0
+    ]
+   },
+   "kuluu": {
+    "ink_pixels": 3247,
+    "bg_mode": [
+     34,
+     29,
+     70
+    ],
+    "core_mode": [
+     255,
+     29,
+     70
+    ],
+    "core_delta_mode": [
+     221,
+     0,
+     0
+    ]
+   },
+   "frame": "build/implement-846d-w47/cap/say_r32_kuluu.png"
+  },
+  {
+   "tag": "r48",
+   "reference_stored": {
+    "ink_pixels": 535,
+    "bg_mode": [
+     31,
+     26,
+     60
+    ],
+    "rendered_core_mode": [
+     255,
+     24,
+     62
+    ],
+    "core_delta_mode": [
+     224,
+     0,
+     0
+    ]
+   },
+   "kuluu": {
+    "ink_pixels": 3304,
+    "bg_mode": [
+     34,
+     29,
+     70
+    ],
+    "core_mode": [
+     255,
+     29,
+     70
+    ],
+    "core_delta_mode": [
+     221,
+     0,
+     0
+    ]
+   },
+   "frame": "build/implement-846d-w47/cap/say_r48_kuluu.png"
+  },
+  {
+   "tag": "r63",
+   "reference_stored": {
+    "ink_pixels": 546,
+    "bg_mode": [
+     32,
+     27,
+     62
+    ],
+    "rendered_core_mode": [
+     255,
+     26,
+     63
+    ],
+    "core_delta_mode": [
+     223,
+     0,
+     0
+    ]
+   },
+   "kuluu": {
+    "ink_pixels": 3311,
+    "bg_mode": [
+     34,
+     29,
+     70
+    ],
+    "core_mode": [
+     255,
+     29,
+     70
+    ],
+    "core_delta_mode": [
+     221,
+     0,
+     0
+    ]
+   },
+   "frame": "build/implement-846d-w47/cap/say_r63_kuluu.png"
+  },
+  {
+   "tag": "midg",
+   "reference_stored": {
+    "ink_pixels": 660,
+    "bg_mode": [
+     32,
+     27,
+     62
+    ],
+    "rendered_core_mode": [
+     255,
+     255,
+     255
+    ],
+    "core_delta_mode": [
+     223,
+     229,
+     192
+    ]
+   },
+   "kuluu": {
+    "ink_pixels": 3480,
+    "bg_mode": [
+     34,
+     29,
+     70
+    ],
+    "core_mode": [
+     255,
+     255,
+     255
+    ],
+    "core_delta_mode": [
+     221,
+     226,
+     185
+    ],
+    "mean_coverage_per_channel_unclamped_base": [
+     0.187,
+     0.188,
+     0.187
+    ]
+   },
+   "frame": "build/implement-846d-w47/cap/say_midg_kuluu.png"
+  },
+  {
+   "tag": "midb",
+   "reference_stored": {
+    "ink_pixels": 642,
+    "bg_mode": [
+     32,
+     27,
+     62
+    ],
+    "rendered_core_mode": [
+     255,
+     255,
+     255
+    ],
+    "core_delta_mode": [
+     223,
+     228,
+     193
+    ]
+   },
+   "kuluu": {
+    "ink_pixels": 3490,
+    "bg_mode": [
+     34,
+     29,
+     70
+    ],
+    "core_mode": [
+     255,
+     255,
+     255
+    ],
+    "core_delta_mode": [
+     221,
+     226,
+     185
+    ],
+    "mean_coverage_per_channel_unclamped_base": [
+     0.162,
+     0.162,
+     0.162
+    ]
+   },
+   "frame": "build/implement-846d-w47/cap/say_midb_kuluu.png"
+  }
+ ],
+ "mid_level_fringe": {
+  "kuluu_delta_ge_20": {
+   "midg": {
+    "ink_pixels_delta_ge_20": 3387,
+    "delta_clusters_step8": [
+     [
+      [
+       224,
+       224,
+       184
+      ],
+      1069
+     ],
+     [
+      [
+       208,
+       208,
+       176
+      ],
+      844
+     ],
+     [
+      [
+       32,
+       56,
+       32
+      ],
+      120
+     ],
+     [
+      [
+       64,
+       120,
+       64
+      ],
+      111
+     ],
+     [
+      [
+       56,
+       112,
+       56
+      ],
+      80
+     ],
+     [
+      [
+       16,
+       32,
+       16
+      ],
+      57
+     ]
+    ],
+    "all_unsaturated_pixels": 885,
+    "tinted_abs_R_minus_B_gt_16": 885,
+    "tinted_fraction": 1.0,
+    "high_to_low_delta_ratio_median": 1.98
+   },
+   "midb": {
+    "ink_pixels_delta_ge_20": 3397,
+    "delta_clusters_step8": [
+     [
+      [
+       224,
+       224,
+       184
+      ],
+      1070
+     ],
+     [
+      [
+       208,
+       208,
+       176
+      ],
+      847
+     ],
+     [
+      [
+       32,
+       32,
+       56
+      ],
+      121
+     ],
+     [
+      [
+       64,
+       64,
+       120
+      ],
+      99
+     ],
+     [
+      [
+       56,
+       56,
+       112
+      ],
+      78
+     ],
+     [
+      [
+       16,
+       16,
+       32
+      ],
+      56
+     ]
+    ],
+    "all_unsaturated_pixels": 756,
+    "tinted_abs_R_minus_B_gt_16": 756,
+    "tinted_fraction": 1.0,
+    "high_to_low_delta_ratio_median": 1.98
+   }
+  },
+  "reference_stored": {
+   "midg": {
+    "delta_clusters_step8": [
+     [
+      [
+       80,
+       160,
+       80
+      ],
+      136
+     ],
+     [
+      [
+       208,
+       208,
+       184
+      ],
+      50
+     ],
+     [
+      [
+       208,
+       200,
+       192
+      ],
+      41
+     ],
+     [
+      [
+       208,
+       208,
+       192
+      ],
+      35
+     ],
+     [
+      [
+       224,
+       232,
+       192
+      ],
+      30
+     ],
+     [
+      [
+       80,
+       168,
+       80
+      ],
+      29
+     ],
+     [
+      [
+       216,
+       224,
+       192
+      ],
+      29
+     ],
+     [
+      [
+       216,
+       216,
+       200
+      ],
+      28
+     ]
+    ],
+    "mean_coverage_per_channel_unclamped_base": [
+     0.291,
+     0.299,
+     0.296
+    ],
+    "mean_coverage_per_channel_clamped_255_base": [
+     0.293,
+     0.591,
+     0.297
+    ],
+    "tinted_fraction": 0.86
+   },
+   "midb": {
+    "delta_clusters_step8": [
+     [
+      [
+       80,
+       80,
+       160
+      ],
+      105
+     ],
+     [
+      [
+       80,
+       80,
+       168
+      ],
+      57
+     ],
+     [
+      [
+       208,
+       208,
+       184
+      ],
+      48
+     ],
+     [
+      [
+       208,
+       200,
+       192
+      ],
+      42
+     ],
+     [
+      [
+       208,
+       208,
+       192
+      ],
+      36
+     ],
+     [
+      [
+       224,
+       224,
+       192
+      ],
+      31
+     ],
+     [
+      [
+       216,
+       216,
+       200
+      ],
+      29
+     ],
+     [
+      [
+       224,
+       232,
+       192
+      ],
+      29
+     ]
+    ],
+    "mean_coverage_per_channel_unclamped_base": [
+     0.299,
+     0.3,
+     0.305
+    ],
+    "mean_coverage_per_channel_clamped_255_base": [
+     0.3,
+     0.302,
+     0.603
+    ],
+    "tinted_fraction": 0.93
+   }
+  },
+  "kuluu_before_fix_tinted_fraction": {
+   "midg": 0.16,
+   "midb": 0.15
+  }
+ },
+ "defaults_recheck": {
+  "frame": "build/implement-846d-w47/cap/defaults_kuluu.png",
+  "core_mode": {
+   "say": [
+    255,
+    255,
+    255
+   ],
+   "tell": [
+    255,
+    157,
+    255
+   ],
+   "party": [
+    98,
+    255,
+    255
+   ],
+   "battle_mode_28": [
+    255,
+    198,
+    186
+   ]
+  },
+  "note": "Say, Tell and Party take the additive path: bg (34,29,70) plus 8 x level unclamped (Tell 320,128,320; Party 64,384,320). The reference rule with its bg (29,21,60) gives Tell (255,149,255) and Party (93,255,255). The battle line keeps the previous path."
+ },
+ "findings": [
+  "Level 0 draws no ink, as in the reference (the glyph adds nothing).",
+  "R16 core delta (128,0,0) against reference (126,-2,0); R32, R48 and R63 saturate R at 255 as in the reference.",
+  "At 32,63,32 and 32,32,63 the fringe pixels add the same coverage on every channel with the unclamped base (0.187 x3 and 0.162 x3), the property the reference shows (0.291/0.299/0.296 and 0.299/0.300/0.305). Fringe deltas such as (64,120,64) and (32,32,56) carry the high channel at about 2x the others (median ratio 1.98), like the reference cluster (80,160,80).",
+  "Tinted fraction of unsaturated ink is 1.0 on both mid levels (reference 0.86 and 0.93; Kuluu before the fix 0.16 and 0.15). The remainder is glyph antialiasing and font shape, a presentation difference inside the 0.9 tolerance."
+ ],
+ "scorecard": {
+  "row": "Config > Font Colors > Chat: Say edited at mid levels (32,63,32 and 32,32,63) tints say lines",
+  "status": "matched"
+ },
+ "restore": "Kuluu runs used isolated profiles seeded by --config-set; no stored setting changed. The reference was not launched for this check."
+}

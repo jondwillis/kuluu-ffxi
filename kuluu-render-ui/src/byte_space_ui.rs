@@ -34,6 +34,9 @@ use bevy::ui::{
 use bevy::ui_render::{TransparentUi, UiCameraMap, UiCameraView, UiViewTarget};
 
 use crate::ui_element_atlas::{tint_loaded_rgba, PreparedUiQuad};
+pub use text::{ByteSpaceGlyphTint, ByteSpaceUiText};
+
+mod text;
 use kuluu_render_core::phase_steps::{phase_steps, PhaseStep};
 pub use kuluu_render_core::schedule_sets::ByteSpaceUiPassSet;
 
@@ -48,6 +51,9 @@ pub enum ByteSpaceUiBlend {
     SourceAlphaReverseSubtract,
     /// Replaces written channels with S * As, including zero-alpha source texels.
     SourceAlphaReplace,
+    /// Adds min(vertex RGB * texture alpha, 1) to destination RGB and leaves destination alpha.
+    /// Vertex RGB may exceed 1, so a partly covered texel can still saturate a channel.
+    CoverageAdditive,
 }
 
 /// Selects the qualified post-MODULATE2X alpha comparison for one quad.
@@ -107,7 +113,9 @@ impl Plugin for ByteSpaceUiPlugin {
             .add_render_command::<TransparentUi, SkipByteSpace>()
             .add_systems(
                 ExtractSchedule,
-                extract_quads.after(bevy::ui_render::RenderUiSystems::ExtractCameraViews),
+                (extract_quads, text::extract_text_glyphs)
+                    .chain()
+                    .after(bevy::ui_render::RenderUiSystems::ExtractCameraViews),
             )
             .add_systems(RenderStartup, init_gpu)
             .add_systems(Render, queue_quads.in_set(RenderSystems::Queue))
@@ -201,7 +209,7 @@ fn replace_owner<S: SystemSet>(
 }
 
 fn sync_camera_usage(
-    nodes: Query<&ComputedUiTargetCamera, With<ByteSpaceUiQuad>>,
+    nodes: Query<&ComputedUiTargetCamera, Or<(With<ByteSpaceUiQuad>, With<ByteSpaceUiText>)>>,
     mut cameras: Query<&mut CameraMainTextureUsages>,
     mut lease: ResMut<UsageLease>,
 ) {
@@ -313,15 +321,20 @@ fn clipped_vertices(
     tint: u32,
     clip: Option<&CalculatedClip>,
 ) -> Vec<Vertex> {
-    if clip.is_some_and(CalculatedClip::is_fully_clipped) {
-        return Vec::new();
-    }
     let uv = [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::ONE];
     let corners: [Vertex; 4] = std::array::from_fn(|i| Vertex {
         position: transform.transform_point2((uv[i] - Vec2::splat(0.5)) * size),
         uv: texture_uvs[i],
         color: Vec4::from_array(tint_loaded_rgba(colors[i], tint).map(|v| f32::from(v) / 255.0)),
     });
+    clip_corners(corners, clip)
+}
+
+/// Two triangles for corners in top-left, top-right, bottom-left, bottom-right order, cut to `clip`.
+fn clip_corners(corners: [Vertex; 4], clip: Option<&CalculatedClip>) -> Vec<Vertex> {
+    if clip.is_some_and(CalculatedClip::is_fully_clipped) {
+        return Vec::new();
+    }
     let mut result = Vec::new();
     for indices in [[0, 2, 1], [1, 2, 3]] {
         let mut polygon = indices.map(|i| corners[i]).to_vec();
@@ -541,9 +554,10 @@ fn pipeline_descriptor_alpha_test(
         fragment: Some(FragmentState {
             shader,
             entry_point: Some(
-                match alpha_test {
-                    None => "fs",
-                    Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte) => {
+                match (blend, alpha_test) {
+                    (ByteSpaceUiBlend::CoverageAdditive, _) => "fs_coverage_additive",
+                    (_, None) => "fs",
+                    (_, Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)) => {
                         "fs_greater_zero_rounded_byte"
                     }
                 }
@@ -599,6 +613,18 @@ fn pipeline_descriptor_alpha_test(
                             src_factor: BlendFactor::SrcAlpha,
                             dst_factor: BlendFactor::One,
                             operation: BlendOperation::ReverseSubtract,
+                        },
+                    }),
+                    ByteSpaceUiBlend::CoverageAdditive => Some(BlendState {
+                        color: BlendComponent {
+                            src_factor: BlendFactor::One,
+                            dst_factor: BlendFactor::One,
+                            operation: BlendOperation::Add,
+                        },
+                        alpha: BlendComponent {
+                            src_factor: BlendFactor::Zero,
+                            dst_factor: BlendFactor::One,
+                            operation: BlendOperation::Add,
                         },
                     }),
                     ByteSpaceUiBlend::SourceAlphaReplace => Some(BlendState {
@@ -847,12 +873,22 @@ pub(crate) fn required_quads_ready(world: &World, camera: Entity, required: &[Ma
         quad.camera == camera
             && images
                 .get(quad.image)
-                .is_some_and(|image| image.texture_descriptor.format == TextureFormat::Rgba8Unorm)
+                .is_some_and(|image| samples_bytes(quad, image))
             && gpu
                 .pipelines
                 .get(&(format, quad.blend, quad.alpha_test))
                 .is_some_and(|id| cache.get_render_pipeline(*id).is_some())
     })
+}
+
+/// Whether the pass reads the bytes `quad` needs from `image`. Colour art must be UNORM, so
+/// sampling does not decode sRGB. A coverage quad reads only alpha, which sRGB leaves linear.
+fn samples_bytes(quad: &ExtractedQuad, image: &GpuImage) -> bool {
+    match image.texture_descriptor.format {
+        TextureFormat::Rgba8Unorm => true,
+        TextureFormat::Rgba8UnormSrgb => quad.blend == ByteSpaceUiBlend::CoverageAdditive,
+        _ => false,
+    }
 }
 
 /// Grow-only GPU buffer that keeps its allocation across frames.
@@ -1018,7 +1054,7 @@ fn prepare_patches(
                     let quad = &quads.0[&phase.items[index].entity.0];
                     let pipeline = *gpu.pipelines.get(&(format, quad.blend, quad.alpha_test))?;
                     let image = images.get(quad.image)?;
-                    if image.texture_descriptor.format != TextureFormat::Rgba8Unorm {
+                    if !samples_bytes(quad, image) {
                         return None;
                     }
                     let rect = patch_rect(&quad.vertices, origin, viewport_size, size)?;
