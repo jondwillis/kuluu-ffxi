@@ -115,6 +115,11 @@ impl SysMesResolver {
                 "synthesis result without an installed line"
             );
         }
+        // The reference prints the critical interruption (0x0E) line alone;
+        // result 2 was not observed separately and keeps the lost lines.
+        if answer.result == result::INTERRUPTED_CRITICAL {
+            return lines;
+        }
         for &item in answer.broken.iter().filter(|&&item| item != 0) {
             lines.extend(self.product_line(MATERIAL_LOST, item, 1));
         }
@@ -301,6 +306,12 @@ mod tests {
             == ChatChannel::GameMessage {
                 log_mode: Some(RESULT_CHAT_MODE)
             }));
+        let mut hit = answer(result::INTERRUPTED_CRITICAL, 0, 0, 0);
+        hit.broken[0] = 16448;
+        assert_eq!(
+            texts(&sysmes.synthesis_lines(&hit)),
+            ["Synthesis interrupted. You lost the crystal and materials you were using."]
+        );
         assert_eq!(
             texts(&sysmes.synthesis_lines(&answer(result::BAD_RECIPE, 0, 0, 0))),
             ["Synthesis canceled. That combination of materials cannot be synthesized."]
