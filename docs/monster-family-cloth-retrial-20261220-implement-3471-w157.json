@@ -1,0 +1,16 @@
+{
+  "bead": "kuluu-next-fk50.165",
+  "actor": "implement-3471-w157",
+  "date": "2026-12-20",
+  "artifact": "fk50-165-retrial (artifact_store fetch fk50-165-retrial)",
+  "method": "Cirdas Caverns (zone 270), local slot 2, synmob per model, Kuluu at 05e01c82b baseline profile, motion_trace per mob, idle and death frames. Reference half: stored rows; model 70 re-captured live on pin 4cb22de1 (mob plays wlk0 for 272 of 272 samples).",
+  "models": {
+    "814-817": "Kuluu clips idl0 only (match) but model_draws shows visible_meshes 0, submitted false for 814 and 817; 815 and 816 frames show no mesh either. Control model 2879 draws at the same spot. Reference draws banner or disc (w312). Different, needs-fix.",
+    "2879, 388, 389": "Kuluu btl0, ded0, cor0 matches the stored reference. Rows stay matched.",
+    "67, 2710": "Kuluu idl0 matches stored idl0. Rows stay matched.",
+    "70, 71, 73, 78": "Kuluu idl0; reference wlk0 (live for 70). Cloth now animates in Kuluu. Clip differs per kuluu-next-w7r7.44. Different, needs-fix.",
+    "66": "Kuluu idl0; reference wlk0. Stays different.",
+    "68": "Still refused for motion in Kuluu (kuluu-next-fk50.164); drawn with 45 meshes. Stays different.",
+    "1500, 2813": "Kuluu draws only a speck now, like the stored reference speck; the old reason text (tall banner, notice) is out of date. Rows left different pending a paired re-check (kuluu-next-w7r7.34)."
+  }
+}

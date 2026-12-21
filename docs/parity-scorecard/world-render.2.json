@@ -4,6 +4,16 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family mit (model 248) (group 94): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 248, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family dumm (model 523) (group 184): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -165,13 +175,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-fk50.165",
    "identity": "november",
    "scenario": "Monster family flag (model 814) (group 237): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same dark red crest banner on a dark pole at the spot; both play idl0 only. Class from the runsheet: object, not a monster.",
-   "reason_class": null
+   "status": "different",
+   "evidence": "docs/monster-family-cloth-retrial-20261220-implement-3471-w157.json | local slot 2 (synthetic provider via synmob, not LSB-produced), Kuluu 05e01c82b baseline, w157 2026-12-20, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu draws no mesh for this model: model_draws shows visible_meshes 0 and submitted false while a control mob (model 2879) draws at the same spot; the reference draws the banner or disc (w312). Kuluu plays idl0 only, so the clip matches but nothing is drawn. Possible link to cloth models admitted to baseline motion in 05e01c82b; not checked on an earlier build (kuluu-next-fk50.165).",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -185,13 +195,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-fk50.165",
    "identity": "november",
    "scenario": "Monster family flag (model 815) (group 238): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same dark blue crest banner on a dark pole at the spot; both play idl0 only. Class from the runsheet: object, not a monster.",
-   "reason_class": null
+   "status": "different",
+   "evidence": "docs/monster-family-cloth-retrial-20261220-implement-3471-w157.json | local slot 2 (synthetic provider via synmob, not LSB-produced), Kuluu 05e01c82b baseline, w157 2026-12-20, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu draws no mesh for this model: model_draws shows visible_meshes 0 and submitted false while a control mob (model 2879) draws at the same spot; the reference draws the banner or disc (w312). Kuluu plays idl0 only, so the clip matches but nothing is drawn. Possible link to cloth models admitted to baseline motion in 05e01c82b; not checked on an earlier build (kuluu-next-fk50.165).",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -205,13 +215,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-fk50.165",
    "identity": "november",
    "scenario": "Monster family flag (model 816) (group 239): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same olive green crest banner on a dark pole at the spot; both play idl0 only. Class from the runsheet: object, not a monster.",
-   "reason_class": null
+   "status": "different",
+   "evidence": "docs/monster-family-cloth-retrial-20261220-implement-3471-w157.json | local slot 2 (synthetic provider via synmob, not LSB-produced), Kuluu 05e01c82b baseline, w157 2026-12-20, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu draws no mesh for this model: model_draws shows visible_meshes 0 and submitted false while a control mob (model 2879) draws at the same spot; the reference draws the banner or disc (w312). Kuluu plays idl0 only, so the clip matches but nothing is drawn. Possible link to cloth models admitted to baseline motion in 05e01c82b; not checked on an earlier build (kuluu-next-fk50.165).",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -225,13 +235,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-fk50.165",
    "identity": "november",
    "scenario": "Monster family flag (model 817) (group 240): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same round target-shaped disc on a stand with a stone base at the spot; both play idl0 only. Class from the runsheet: object, not a monster.",
-   "reason_class": null
+   "status": "different",
+   "evidence": "docs/monster-family-cloth-retrial-20261220-implement-3471-w157.json | local slot 2 (synthetic provider via synmob, not LSB-produced), Kuluu 05e01c82b baseline, w157 2026-12-20, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu draws no mesh for this model: model_draws shows visible_meshes 0 and submitted false while a control mob (model 2879) draws at the same spot; the reference draws the banner or disc (w312). Kuluu plays idl0 only, so the clip matches but nothing is drawn. Possible link to cloth models admitted to baseline motion in 05e01c82b; not checked on an earlier build (kuluu-next-fk50.165).",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
