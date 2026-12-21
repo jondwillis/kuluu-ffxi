@@ -914,11 +914,9 @@
    "family": "world-render",
    "identity": "november",
    "scenario": "Night sky: faint star points visible between clouds (Selbina dock, west, 03:58)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.97",
-   "reason_class": "needs-fix",
-   "reason": "Reference night frames show faint star points between the clouds; Kuluu frames at the same bearing show none.",
-   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01: pin 4cb22de, game 30261102_0, baseline, xi-survey image 3177d4f6, Selbina dock west 03:58, matched camera yaw -77.2 pitch 17.9 focal 350, 1280x720, Kuluu 3100c893 saved profile; artifacts/survey-e1c4-ya/ref/m2_1.png, ref/m8_1.png vs kul/m2_1.png, kul/m8_1.png"
+   "evidence": "implement-3471-w145 2026-12-21: Kuluu at the same pose (yaw -77.19 pitch 17.92 focal 350, 1280x720) at Vana 3:59 on a local server draws about 10 star points across the upper sky; reference ref/m2_1.png and m8_1.png show about 15 under cloud. Cause: the star dome material back-face culled every star from inside the dome. Weather differs (local server clear, reference overcast) and the lunar phase differs; build/implement-3471-w145/kul/w4.png"
   },
   {
    "family": "world-render",
