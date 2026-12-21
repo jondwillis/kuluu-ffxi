@@ -13573,6 +13573,7 @@ mod tests {
                 animation_mode: None,
                 hand: None,
                 turn_toward_step_degrees: None,
+                overlay: None,
                 local_dir: HIT_SPARK_DIR,
                 model_transform: None,
                 follow_points: None,

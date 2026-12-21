@@ -2,11 +2,11 @@
 
 use super::*;
 
-/// The actor id and message number of a 0x029 or 0x02D body.
+/// The target id and message number of a 0x029 or 0x02D body.
 pub(super) fn battle_message_number(data: &[u8]) -> Option<(u32, u16)> {
-    let actor = u32::from_le_bytes(data.get(0..4)?.try_into().ok()?);
+    let target = u32::from_le_bytes(data.get(4..8)?.try_into().ok()?);
     let message = u16::from_le_bytes(data.get(20..22)?.try_into().ok()?);
-    (data.len() >= 24).then_some((actor, message))
+    (data.len() >= 24).then_some((target, message))
 }
 
 pub(super) fn battle_message_audio_event(data: &[u8], is_029: bool) -> Option<AgentEvent> {

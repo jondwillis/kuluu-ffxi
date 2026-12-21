@@ -195,6 +195,13 @@ const DEATH_MOTION_SCOPE_OPCODE: u8 = 0xBE;
 // FFXiMain.dll 4cb22de1 recomp: case 0x9F (jump table 0x1005DC1C index 0x9D, handler 0x1005C739) stores the +8 byte as
 // the actor's nameplate reference id; see `StageKind::PlateReference`.
 const PLATE_REFERENCE_OPCODE: u8 = 0x9F;
+// The body overlay stages of the routine's actor. In the FFXiMain.dll retail-2026-09 jump table
+// (RVA 0x5DC1C, case = byte - 2), 0x42 and 0x43 share handler RVA 0x5BB38, 0x46 goes to RVA
+// 0x5B22B and 0x54 to RVA 0x5BC28. See `StageKind::OverlayTexture`.
+pub const OVERLAY_U_OPCODE: u8 = 0x42;
+pub const OVERLAY_V_OPCODE: u8 = 0x43;
+pub const OVERLAY_COLOUR_OPCODE: u8 = 0x46;
+pub const OVERLAY_TEXTURE_OPCODE: u8 = 0x54;
 
 // research/xim EffectRoutineParser.kt — parseSection2 reads delay(+4) and duration(+6)
 // for EVERY opcode before dispatching, so the shortest stage the encoding admits is 8 bytes.
@@ -459,6 +466,23 @@ pub struct FollowPoints {
     pub flags: u32,
     pub easing: u32,
     pub rotation: f32,
+}
+
+/// The overlay axis a [`StageKind::OverlayOffset`] stage moves: 0x42 is U, 0x43 is V.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OverlayAxis {
+    U,
+    V,
+}
+
+/// The +8 payload of an overlay colour or offset stage.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum OverlayStage {
+    /// [`StageKind::OverlayColour`]: the target colour as `[r, g, b, a]`. The record stores a
+    /// D3DCOLOR, so its bytes are B, G, R, A in memory.
+    Colour([u8; 4]),
+    /// [`StageKind::OverlayOffset`]: the target texture offset on `axis`, an LE f32.
+    Offset { axis: OverlayAxis, value: f32 },
 }
 
 /// Authored orientation for a [`StageKind::ActorRotation`] stage: three angles in degrees at the
@@ -883,6 +907,11 @@ pub struct SchedulerStage {
     /// `Some` exactly for [`StageKind::AnimationMode`]: the +8 dword is the variant value, not a DatId.
     pub animation_mode: Option<AnimationMode>,
 
+    /// `Some` exactly for [`StageKind::OverlayColour`] and [`StageKind::OverlayOffset`]: the +8
+    /// dword is a colour or a float, so `id` is `NO_STAGE_ID` there. A
+    /// [`StageKind::OverlayTexture`] stage keeps its texture name in `id`.
+    pub overlay: Option<OverlayStage>,
+
     /// `Some` for the four hand kinds when their +8 payload names a hand retail can act on: the dword is a hand
     /// (or, for [`StageKind::HandRoutine`], two words), not a DatId.
     pub hand: Option<HandStage>,
@@ -1266,6 +1295,24 @@ pub enum StageKind {
     ActorFadeOnCaster,
     ActorFadeOnTarget,
 
+    /// 0x54 - attach the texture named by [`OverlayStage::Texture`] to the routine's actor as its
+    /// body overlay for `duration_frames`. While a texture is attached, each body mesh is drawn
+    /// again, unlit and additive, with texture coordinates from its view-space normal. At expiry
+    /// the stage removes the overlay only if the actor still holds the texture it attached. The
+    /// 20-byte shipped record has a zero dword and the dword 0x48 after the name; they are not read.
+    OverlayTexture,
+
+    /// 0x46 - move the actor's overlay colour from its current value to
+    /// [`OverlayStage::Colour`] over `duration_frames`, each channel truncated to an integer.
+    /// 0 frames sets it at once. The colour at rest is all zero.
+    OverlayColour,
+
+    /// 0x42 (U) / 0x43 (V) - move the overlay texture offset on one axis from its current value
+    /// to [`OverlayStage::Offset`] over `duration_frames`, wrapped with `fmod(v, 2.0)`. A stage
+    /// with 0 frames does nothing, and nothing resets the offset at expiry. The offset at rest
+    /// is 0.
+    OverlayOffset,
+
     /// 0x04 - drive the camera along the kind 0x06 route named by `id` for the stage's scaled
     /// duration (research/XIClient Game/Scheduler/Tags/0x04.cpp HandleTag0x04 looks the
     /// resource up by the tag's four-char name and calls CameraResource::CreateCameraTask).
@@ -1477,6 +1524,9 @@ impl StageKind {
             MODEL_REDIRECT_OPCODE => Self::ModelRedirect,
             DEATH_MOTION_SCOPE_OPCODE => Self::DeathMotionScope,
             PLATE_REFERENCE_OPCODE => Self::PlateReference,
+            OVERLAY_TEXTURE_OPCODE => Self::OverlayTexture,
+            OVERLAY_COLOUR_OPCODE => Self::OverlayColour,
+            OVERLAY_U_OPCODE | OVERLAY_V_OPCODE => Self::OverlayOffset,
             _ => Self::Unknown,
         }
     }
@@ -1716,6 +1766,21 @@ fn parse_stage_fields(
             f32::from_bits(read_u32(SOUND_NEAR_OFFSET)),
         )
     });
+    let overlay = payload.and_then(|bytes| match kind {
+        StageKind::OverlayColour => {
+            let [b, g, r, a] = bytes;
+            Some(OverlayStage::Colour([r, g, b, a]))
+        }
+        StageKind::OverlayOffset => Some(OverlayStage::Offset {
+            axis: if raw_type == OVERLAY_U_OPCODE {
+                OverlayAxis::U
+            } else {
+                OverlayAxis::V
+            },
+            value: f32::from_le_bytes(bytes),
+        }),
+        _ => None,
+    });
     // Switch-test words are payload, not a DatId.
     let control_flow = (raw_type == CONTROL_FLOW_CONDITION && has_id).then(|| ControlFlowArg {
         op: read_u32(ID_OFFSET),
@@ -1750,6 +1815,7 @@ fn parse_stage_fields(
         || turn_toward_step_degrees.is_some()
         || animation_mode.is_some()
         || control_flow.is_some()
+        || overlay.is_some()
         || matches!(
             kind,
             StageKind::FlinchOnCaster
@@ -1812,6 +1878,7 @@ fn parse_stage_fields(
             actor_rotation,
             turn_toward_step_degrees,
             animation_mode,
+            overlay,
             hand,
             spell_effect,
             hand_off_to,
@@ -3121,6 +3188,68 @@ mod tests {
         b.extend_from_slice(&delay.to_le_bytes());
         b.extend_from_slice(&duration.to_le_bytes());
         b
+    }
+
+    // The overlay stages of the level-up routine `main` (ROM/13/35.DAT), as shipped.
+    #[test]
+    fn overlay_stages_decode_colour_offset_and_texture() {
+        const COLOUR_WORDS: u8 = ARGLESS_STAGE_WORDS + 2;
+        const TEXTURE_WORDS: u8 = ARGLESS_STAGE_WORDS + 3;
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(
+            OVERLAY_COLOUR_OPCODE,
+            COLOUR_WORDS,
+            5,
+            20,
+        ));
+        body.extend_from_slice(&[0x80, 0x63, 0x47, 0x80, 0, 0, 0, 0]);
+        body.extend(timed_stage_bytes(OVERLAY_V_OPCODE, COLOUR_WORDS, 0, 90));
+        body.extend_from_slice(&0.5f32.to_le_bytes());
+        body.extend_from_slice(&0u32.to_le_bytes());
+        body.extend(timed_stage_bytes(OVERLAY_U_OPCODE, COLOUR_WORDS, 0, 0));
+        body.extend_from_slice(&1.25f32.to_le_bytes());
+        body.extend_from_slice(&0u32.to_le_bytes());
+        body.extend(timed_stage_bytes(
+            OVERLAY_TEXTURE_OPCODE,
+            TEXTURE_WORDS,
+            0,
+            90,
+        ));
+        body.extend_from_slice(b"hit3");
+        body.extend_from_slice(&0u32.to_le_bytes());
+        body.extend_from_slice(&0x48u32.to_le_bytes());
+
+        let s = Scheduler::parse(*b"main", &body).unwrap();
+        let stages: Vec<_> = s.stages.iter().map(|t| t.stage).collect();
+        assert_eq!(stages.len(), 4);
+        assert_eq!(stages[0].kind, StageKind::OverlayColour);
+        assert_eq!(stages[0].delay_frames, 5);
+        assert_eq!(stages[0].duration_frames, 20);
+        assert_eq!(
+            stages[0].overlay,
+            Some(OverlayStage::Colour([0x47, 0x63, 0x80, 0x80]))
+        );
+        assert_eq!(stages[0].id, NO_STAGE_ID);
+        assert_eq!(stages[1].kind, StageKind::OverlayOffset);
+        assert_eq!(
+            stages[1].overlay,
+            Some(OverlayStage::Offset {
+                axis: OverlayAxis::V,
+                value: 0.5
+            })
+        );
+        assert_eq!(stages[1].id, NO_STAGE_ID);
+        assert_eq!(
+            stages[2].overlay,
+            Some(OverlayStage::Offset {
+                axis: OverlayAxis::U,
+                value: 1.25
+            })
+        );
+        assert_eq!(stages[3].kind, StageKind::OverlayTexture);
+        assert_eq!(stages[3].duration_frames, 90);
+        assert_eq!(&stages[3].id, b"hit3");
+        assert_eq!(stages[3].overlay, None);
     }
 
     // Opcodes cross-checked against research/xim EffectRoutineParser.kt parseSection2 on a

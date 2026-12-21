@@ -3685,6 +3685,7 @@ fn build_actor_children(
             },
             composite_gain: 0.0,
             light_multiplier: built.light_multiplier,
+            ..default()
         });
         instance_slots.push(instance_slot);
 
@@ -13665,6 +13666,7 @@ mod pose_resolution_tests {
                             id: *clip,
                             actor_rotation: None,
                             turn_toward_step_degrees: None,
+                            overlay: None,
                             animation_mode: None,
                             hand: None,
                             max_loops: 0,
@@ -13731,6 +13733,7 @@ mod pose_resolution_tests {
                             id: *clip,
                             actor_rotation: None,
                             turn_toward_step_degrees: None,
+                            overlay: None,
                             animation_mode: None,
                             hand: None,
                             max_loops: 1,

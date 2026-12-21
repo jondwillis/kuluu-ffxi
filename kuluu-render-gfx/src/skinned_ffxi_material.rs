@@ -10,10 +10,10 @@ use bevy::prelude::*;
 use bevy::render::render_asset::RenderAssets;
 use bevy::render::render_resource::{
     encase, AsBindGroup, AsBindGroupError, BindGroupBuilder, BindGroupLayout, BindGroupLayoutEntry,
-    BindingType, Buffer, BufferBindingType, BufferDescriptor, BufferUsages, ColorWrites,
-    RenderPipelineDescriptor, SamplerBindingType, ShaderStages, ShaderType,
-    SpecializedMeshPipelineError, TextureSampleType, TextureViewDimension,
-    UnpreparedBindingResource,
+    BindingType, BlendComponent, BlendFactor, BlendOperation, BlendState, Buffer,
+    BufferBindingType, BufferDescriptor, BufferUsages, ColorWrites, RenderPipelineDescriptor,
+    SamplerBindingType, ShaderStages, ShaderType, SpecializedMeshPipelineError, TextureSampleType,
+    TextureViewDimension, UnpreparedBindingResource,
 };
 use bevy::render::renderer::{RenderDevice, RenderQueue};
 use bevy::render::texture::{FallbackImage, GpuImage};
@@ -194,6 +194,11 @@ pub struct FfxiInstance {
     /// vertex alpha.
     pub composite_gain: f32,
     pub light_multiplier: f32,
+    /// Body overlay colour as `byte / 255`, read only by the overlay draw
+    /// ([`FfxiSkinnedMaterial::overlay`]). Zero at rest.
+    pub overlay_colour: Vec4,
+    /// Body overlay texture offset (U, V), read only by the overlay draw. Zero at rest.
+    pub overlay_offset: Vec2,
 }
 
 impl Default for FfxiInstance {
@@ -208,6 +213,8 @@ impl Default for FfxiInstance {
             ambient_from_material: 0.0,
             composite_gain: 0.0,
             light_multiplier: 1.0,
+            overlay_colour: Vec4::ZERO,
+            overlay_offset: Vec2::ZERO,
         }
     }
 }
@@ -450,6 +457,10 @@ impl FfxiSkinRegistry {
         &mut self.instances[slot as usize]
     }
 
+    pub fn instance(&self, slot: u32) -> &FfxiInstance {
+        &self.instances[slot as usize]
+    }
+
     pub fn instance_opacity(&self, slot: u32) -> f32 {
         self.instances[slot as usize].opacity
     }
@@ -466,6 +477,17 @@ impl FfxiSkinRegistry {
             self.instances[slot as usize].composite_gain = gain;
             self.instance_meta[slot as usize].epoch = self.next_epoch();
         }
+    }
+
+    /// Sets the overlay colour and offset that the part's overlay draw reads.
+    pub fn set_instance_overlay(&mut self, slot: u32, colour: Vec4, offset: Vec2) {
+        let inst = &mut self.instances[slot as usize];
+        if inst.overlay_colour == colour && inst.overlay_offset == offset {
+            return;
+        }
+        inst.overlay_colour = colour;
+        inst.overlay_offset = offset;
+        self.instance_meta[slot as usize].epoch = self.next_epoch();
     }
 
     pub fn set_instance_reveal(&mut self, slot: u32, reveal: f32) {
@@ -559,17 +581,28 @@ pub struct FfxiSkinnedMaterial {
     /// draw. A whole-actor composite draws this before its blended parts, so each pixel
     /// blends only the nearest actor surface.
     pub depth_only: bool,
+    /// Draws the body overlay of a routine overlay stage instead of the body. The draw is unlit
+    /// and additive with no depth write. `base_color_texture` is the overlay texture, sampled at
+    /// the view-space normal plus [`FfxiInstance::overlay_offset`] and scaled by
+    /// [`FfxiInstance::overlay_colour`].
+    pub overlay: bool,
 }
 
-/// Pipeline variant selected by [`FfxiSkinnedMaterial::depth_only`].
+/// Pipeline variant selected by [`FfxiSkinnedMaterial::depth_only`] and
+/// [`FfxiSkinnedMaterial::overlay`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub struct FfxiSkinnedMaterialKey {
     pub depth_only: bool,
+    pub overlay: bool,
 }
+
+/// Fragment shader def of the overlay variant in `skinned_ffxi.wesl`.
+const BODY_OVERLAY_DEF: &str = "FFXI_BODY_OVERLAY";
 
 #[derive(Resource, Default)]
 pub struct FfxiSkinnedMaterialCache {
     by_texture: HashMap<(Option<AssetId<Image>>, bool, bool), Handle<FfxiSkinnedMaterial>>,
+    overlays: HashMap<AssetId<Image>, Handle<FfxiSkinnedMaterial>>,
 }
 
 impl FfxiSkinnedMaterialCache {
@@ -599,6 +632,28 @@ impl FfxiSkinnedMaterialCache {
         self.get_variant(texture, false, true, materials)
     }
 
+    /// The overlay draw of `texture`, shared by every part that wears it.
+    pub fn get_overlay(
+        &mut self,
+        texture: Handle<Image>,
+        materials: &mut Assets<FfxiSkinnedMaterial>,
+    ) -> Handle<FfxiSkinnedMaterial> {
+        if let Some(h) = self.overlays.get(&texture.id()) {
+            if materials.contains(h) {
+                return h.clone();
+            }
+        }
+        let id = texture.id();
+        let h = materials.add(FfxiSkinnedMaterial {
+            base_color_texture: Some(texture),
+            fading: false,
+            depth_only: false,
+            overlay: true,
+        });
+        self.overlays.insert(id, h.clone());
+        h
+    }
+
     fn get_variant(
         &mut self,
         texture: Option<Handle<Image>>,
@@ -616,17 +671,18 @@ impl FfxiSkinnedMaterialCache {
             base_color_texture: texture,
             fading,
             depth_only,
+            overlay: false,
         });
         self.by_texture.insert(key, h.clone());
         h
     }
 
     pub fn len(&self) -> usize {
-        self.by_texture.len()
+        self.by_texture.len() + self.overlays.len()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.by_texture.is_empty()
+        self.by_texture.is_empty() && self.overlays.is_empty()
     }
 }
 
@@ -651,6 +707,9 @@ fn prune_ffxi_material_cache(
     cache
         .by_texture
         .retain(|(texture, _, _), _| live.contains(texture));
+    cache
+        .overlays
+        .retain(|texture, _| live.contains(&Some(*texture)));
 }
 
 /// Render-world owner of the two shared storage buffers every
@@ -807,6 +866,7 @@ impl AsBindGroup for FfxiSkinnedMaterial {
     fn bind_group_data(&self) -> Self::Data {
         FfxiSkinnedMaterialKey {
             depth_only: self.depth_only,
+            overlay: self.overlay,
         }
     }
 
@@ -896,7 +956,9 @@ impl Material for FfxiSkinnedMaterial {
     }
 
     fn alpha_mode(&self) -> AlphaMode {
-        if self.fading || self.depth_only {
+        if self.overlay {
+            AlphaMode::Add
+        } else if self.fading || self.depth_only {
             AlphaMode::Blend
         } else {
             AlphaMode::Mask(SKINNED_ALPHA_DISCARD)
@@ -943,6 +1005,9 @@ impl Material for FfxiSkinnedMaterial {
         if key.bind_group_data.depth_only {
             make_depth_only_main_pass(descriptor);
         }
+        if key.bind_group_data.overlay {
+            make_overlay_main_pass(descriptor);
+        }
 
         Ok(())
     }
@@ -968,6 +1033,38 @@ fn make_depth_only_main_pass(descriptor: &mut RenderPipelineDescriptor) {
     }
     if let Some(depth) = descriptor.depth_stencil.as_mut() {
         depth.depth_write_enabled = Some(true);
+    }
+}
+
+/// Makes the main-pass draw purely additive: the overlay shader writes its colour already
+/// scaled by its alpha, and alpha 0. Prepass and shadow targets carry no blend state.
+fn make_overlay_main_pass(descriptor: &mut RenderPipelineDescriptor) {
+    let Some(fragment) = descriptor.fragment.as_mut() else {
+        return;
+    };
+    let mut main_pass = false;
+    for target in fragment.targets.iter_mut().flatten() {
+        if target.blend.is_some() {
+            main_pass = true;
+            target.blend = Some(BlendState {
+                color: BlendComponent {
+                    src_factor: BlendFactor::One,
+                    dst_factor: BlendFactor::One,
+                    operation: BlendOperation::Add,
+                },
+                alpha: BlendComponent {
+                    src_factor: BlendFactor::Zero,
+                    dst_factor: BlendFactor::One,
+                    operation: BlendOperation::Add,
+                },
+            });
+        }
+    }
+    if main_pass {
+        fragment.shader_defs.push(BODY_OVERLAY_DEF.into());
+        if let Some(depth) = descriptor.depth_stencil.as_mut() {
+            depth.depth_write_enabled = Some(false);
+        }
     }
 }
 
@@ -1222,12 +1319,12 @@ mod tests {
             (MAX_JOINTS * 64) as u64
         );
         assert_eq!(FfxiSkin::min_size().get(), 9072);
-        assert_eq!(FfxiInstance::min_size().get(), 64);
+        assert_eq!(FfxiInstance::min_size().get(), 96);
 
         assert_eq!(SKIN_STRIDE, 9072);
         assert_eq!(SKIN_JOINTS_BYTES, (MAX_JOINTS * 64) as u64);
         assert_eq!(JOINT_MATRIX_STRIDE, 64);
-        assert_eq!(INSTANCE_STRIDE, 64);
+        assert_eq!(INSTANCE_STRIDE, 96);
     }
 
     fn reference_skin_bytes(reg: &FfxiSkinRegistry) -> Vec<u8> {
@@ -1709,6 +1806,7 @@ mod tests {
                         base_color_texture: None,
                         fading,
                         depth_only: false,
+                        overlay: false,
                     })
             })
             .collect();

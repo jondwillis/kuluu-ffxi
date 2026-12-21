@@ -74,6 +74,8 @@ struct FfxiInstance {
     ambient_from_material: f32,
     composite_gain: f32,
     light_multiplier: f32,
+    overlay_colour: vec4<f32>,
+    overlay_offset: vec2<f32>,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;

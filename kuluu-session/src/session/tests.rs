@@ -180,12 +180,12 @@ fn equipped_npc_partial_packets_preserve_folded_and_published_appearance() {
 fn held_level_up_events(
     opcode: u16,
     body: &[u8],
-    leveller_present: bool,
+    target_present: bool,
 ) -> (Vec<AgentEvent>, Vec<AgentEvent>) {
-    let leveller = u32::from_le_bytes(body[..4].try_into().unwrap());
+    let target = u32::from_le_bytes(body[4..8].try_into().unwrap());
     let mut kinds = std::collections::HashMap::new();
-    if leveller_present {
-        kinds.insert(leveller, CachedEntityKind::from(EntityKind::Pc));
+    if target_present {
+        kinds.insert(target, CachedEntityKind::from(EntityKind::Mob));
     }
     let mut chat = ChatReceiptScope::new(false);
     let immediate = sub_packet_events_in_scope(
@@ -200,7 +200,7 @@ fn held_level_up_events(
     // The hold starts when the packet is handled, so this stamp is no earlier.
     let received = std::time::Instant::now();
     let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
-    let wait = if leveller_present {
+    let wait = if target_present {
         super::level_up_hold::PRESENT_HOLD
     } else {
         super::level_up_hold::ABSENT_HOLD

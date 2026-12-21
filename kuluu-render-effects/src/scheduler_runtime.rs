@@ -62,6 +62,8 @@ use kuluu_render_actors::routine_colour;
 mod routine_colour_tests;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::routine_colour::{RoutineActorColour, RoutineColourSystems};
+#[cfg(not(target_arch = "wasm32"))]
+use kuluu_render_actors::routine_overlay::{self, RoutineOverlaySystems};
 mod npc_turn;
 pub mod routine_tree;
 mod screen_add_stage;
@@ -4881,6 +4883,18 @@ impl Plugin for SchedulerRuntimePlugin {
                     .in_set(RoutineColourSystems)
                     .after(tick_active_schedulers),
             );
+            // The body overlay stages of the same frame, then their draws.
+            app.add_systems(
+                Update,
+                (
+                    routine_overlay::dispatch_routine_overlay_stages,
+                    routine_overlay::tick_routine_overlay,
+                    routine_overlay::apply_routine_overlays,
+                )
+                    .chain()
+                    .in_set(RoutineOverlaySystems)
+                    .after(tick_active_schedulers),
+            );
             app.add_systems(
                 Update,
                 (
@@ -6152,6 +6166,7 @@ mod tests {
                 death_motion_file_scope: None,
                 actor_rotation: None,
                 turn_toward_step_degrees: None,
+                overlay: None,
                 spell_effect: None,
                 sound_range: None,
                 control_flow: None,
