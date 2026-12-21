@@ -219,8 +219,8 @@ pub(super) fn handle_bazaar_key(
         return Some(InputMode::Check);
     };
 
-    // The Buy/Cancel menu answers the purchase prompt. Cancel is the default,
-    // so confirming it sends nothing (ref-sh4/b4.png).
+    // The Buy/Cancel menu answers the purchase prompt. The reference starts
+    // on Cancel, so confirming it sends nothing.
     if let Some(mut buy) = screen.pending {
         if bindings.matches_logical(Action::NavUp, key)
             || bindings.matches_logical(Action::NavDown, key)

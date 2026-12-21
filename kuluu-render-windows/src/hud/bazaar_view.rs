@@ -1,12 +1,11 @@
 //! The wares list of a browsed bazaar (View Wares in the /check window).
 //!
-//! The layout follows the reference frames in
-//! artifacts/parity-survey-20261111/ref-sh4/b3.png and b4.png: a fixed-height
-//! list of `<icon> <name> ....... <price> G` rows, a Current Gil box under its
-//! left end, and the focused item's description panel beside the box. Sizing a
-//! stack swaps the gil box for the quantity picker; confirming a purchase
-//! hides the gil box and opens a Buy/Cancel list over the chat log with Cancel
-//! as the default.
+//! Reference observation (pinned reference 4cb22de, Bazaar browse and confirm
+//! frames): a fixed-height list of `<icon> <name> ....... <price> G` rows, a
+//! Current Gil box under its left end, and the focused item's description
+//! panel beside the box. Sizing a stack swaps the gil box for the quantity
+//! picker; confirming a purchase hides the gil box and opens a Buy/Cancel list
+//! over the chat log with Cancel as the default.
 //!
 //! Rows come straight from the server's s2c 0x105 packets, one per priced
 //! seller slot; the seller's own bazaar is the authority, so this window only
@@ -48,11 +47,11 @@ pub struct BazaarScreenState {
     pub pending: Option<PendingBuy>,
 }
 
-/// The Buy/Cancel menu that answers the purchase prompt (ref-sh4/b4.png).
+/// The Buy/Cancel menu that answers the purchase prompt (reference confirm frame).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum BazaarPurchaseConfirm {
     Buy,
-    /// Retail starts on Cancel, so a stray confirm buys nothing.
+    /// The reference starts on Cancel, so a stray confirm buys nothing.
     #[default]
     Cancel,
 }
@@ -137,9 +136,9 @@ impl BazaarScreenState {
 }
 
 /// The purchase prompt line from system message 94, such as `Purchase a
-/// workshop anvil for 7 gil?` with the item name green (ref-sh4/b4.png;
-/// reference f_100e0a50 fills item slot 0, count and gil). `None` without the
-/// message table or the item's names.
+/// workshop anvil for 7 gil?` with the item name green. Reference observation
+/// (pinned reference 4cb22de, f_100e0a50): item slot 0, count and gil are
+/// filled. `None` without the message table or the item's names.
 pub fn purchase_prompt_line(
     sysmes: &mut SysMesDat,
     table: &ItemTable,
@@ -207,13 +206,13 @@ pub(crate) struct BazaarScrollTrack;
 #[derive(Component)]
 pub(crate) struct BazaarScrollThumb;
 
-/// The wares list window width (ref-sh4/b3.png, x 15..290).
+/// The wares list window width (reference wares frame, x 15..290).
 const BAZAAR_PANEL_WIDTH_PX: f32 = 274.0;
 const PRICE_COL_PX: f32 = 80.0;
-/// The Current Gil box width (ref-sh4/b3.png, x 15..129).
+/// The Current Gil box width (reference wares frame, x 15..129).
 const GIL_BOX_PX: f32 = 114.0;
 const GIL_BOX_MIN_HEIGHT_PX: f32 = 56.0;
-/// The focused item's description panel width (ref-sh4/b3.png, x 131..495).
+/// The focused item's description panel width (reference wares frame, x 131..495).
 const DETAIL_WIDTH_PX: f32 = 360.0;
 /// The gap between the list window, its boxes, and the description panel.
 const LIST_GAP_PX: f32 = 2.0;
@@ -292,21 +291,23 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                             BazaarText(BazaarRole::RowName(i)),
                         )
                         .with_children(|row| {
-                            row.spawn((
-                                BazaarText(BazaarRole::RowPrice(i)),
-                                Text::new(""),
-                                text_font(13.0),
-                                TextColor(theme::TEXT),
-                                TextLayout {
-                                    justify: Justify::Right,
-                                    linebreak: LineBreak::NoWrap,
-                                },
-                                Node {
-                                    width: pt(PRICE_COL_PX),
-                                    flex_shrink: 0.0,
-                                    ..default()
-                                },
-                            ));
+                            // A fixed price column, pinned to the row's right
+                            // edge as in the reference wares frame.
+                            row.spawn(Node {
+                                width: pt(PRICE_COL_PX),
+                                flex_shrink: 0.0,
+                                justify_content: JustifyContent::FlexEnd,
+                                ..default()
+                            })
+                            .with_children(|cell| {
+                                cell.spawn((
+                                    BazaarText(BazaarRole::RowPrice(i)),
+                                    Text::new(""),
+                                    text_font(13.0),
+                                    TextColor(theme::TEXT),
+                                    list_view::row_label_layout(),
+                                ));
+                            });
                         });
                     }
                 });
@@ -324,7 +325,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                     under,
                     pt(GIL_BOX_PX),
                     GIL_BOX_MIN_HEIGHT_PX,
-                    BazaarGilBox,
+                    (BazaarGilBox, Visibility::Inherited),
                     (),
                     |g| {
                         // The quantity picker covers the balance while a purchase is sized.
@@ -441,6 +442,7 @@ struct BazaarWidgets<'w, 's> {
             Without<BazaarText>,
             Without<BazaarGilBox>,
             Without<BazaarQuantityBox>,
+            Without<BazaarRowIcon>,
         ),
     >,
     text_q: Query<
@@ -475,12 +477,13 @@ struct BazaarWidgets<'w, 's> {
             Without<BazaarGilBox>,
             Without<BazaarPanel>,
             Without<BazaarConfirmList>,
+            Without<BazaarRowIcon>,
         ),
     >,
     gil_boxes: Query<
         'w,
         's,
-        &'static mut Node,
+        (&'static mut Node, &'static mut Visibility),
         (
             With<BazaarGilBox>,
             Without<BazaarQuantityBox>,
@@ -489,6 +492,7 @@ struct BazaarWidgets<'w, 's> {
             Without<BazaarText>,
             Without<BazaarRowIcon>,
             Without<BazaarDetailIcon>,
+            Without<BazaarRowBar>,
         ),
     >,
     bars: Query<'w, 's, (&'static BazaarRowBar, &'static mut Visibility)>,
@@ -526,19 +530,23 @@ fn update_bazaar_view(
 
     let gil = current_gil(snap);
     let confirming = screen.pending.is_some();
-    // Retail hides the Current Gil box under the Buy/Cancel menu and keeps the
-    // description panel where it was (ref-sh4/b4.png).
+    // The reference hides the Current Gil box under the Buy/Cancel menu but
+    // keeps its column, so the description panel does not move (reference
+    // confirm frame).
     let purse = if confirming {
-        Display::None
+        Visibility::Hidden
     } else {
-        Display::Flex
+        Visibility::Inherited
     };
-    for mut node in &mut widgets.gil_boxes {
-        if node.display != purse {
-            node.display = purse;
+    for (mut node, mut visibility) in &mut widgets.gil_boxes {
+        if node.display != Display::Flex {
+            node.display = Display::Flex;
+        }
+        if *visibility != purse {
+            *visibility = purse;
         }
     }
-    // Retail swaps the Current Gil box for the quantity picker while a
+    // The reference swaps the Current Gil box for the quantity picker while a
     // purchase is being sized.
     let sizing = if screen.quantity.is_some() {
         Display::Flex
@@ -589,7 +597,7 @@ fn update_bazaar_view(
                     let affordable = entry.total_price(1) <= gil;
                     // Browsing keeps the focused name white under its cursor
                     // bar; the confirm menu moves the orange focus to the name
-                    // (ref-sh4/b3.png, b4.png).
+                    // (reference wares and confirm frames).
                     (
                         item_name(entry.item_no, static_of(entry.item_no).map(|s| s.name)),
                         row_color(focused && confirming, affordable),
@@ -613,7 +621,7 @@ fn update_bazaar_view(
             },
             BazaarRole::DetailName => match focused {
                 Some(entry) => (
-                    item_name(entry.item_no, static_of(entry.item_no).map(|s| s.name)),
+                    crate::hud::item_meta::ItemDisplayName::detail(table.as_deref(), entry.item_no),
                     theme::TITLE,
                 ),
                 None => ("Nothing for sale.".to_string(), theme::MUTED),

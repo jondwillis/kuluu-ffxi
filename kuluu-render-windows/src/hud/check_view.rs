@@ -101,9 +101,9 @@ const UNKNOWN_NAME: &str = "???";
 const GRID_COL_PX: f32 = 176.0;
 /// The focused item card under the window, as wide as the reference frame.
 const CARD_PX: f32 = 360.0;
-/// The empty slot box in the item card (ref-arrow-after.png).
+/// The empty slot box in the item card (reference Check item-card frame).
 const DETAIL_ICON_PX: f32 = 24.0;
-/// The bazaar message bar over the chat log (ref-manual-check.png).
+/// The bazaar message bar over the chat log (reference manual Check frame).
 const MESSAGE_BAR_WIDTH_PX: f32 = 368.0;
 const MESSAGE_BAR_MIN_HEIGHT_PX: f32 = 52.0;
 
@@ -443,7 +443,7 @@ pub(crate) fn update_check_view(
         return;
     };
     // The reference replaces the Check window with the wares list while the
-    // bazaar is browsed (ref-sh4/b3.png).
+    // bazaar is browsed (reference wares frame).
     let Some(target_id) = target
         .target_id
         .filter(|_| target.open && !matches!(*mode, InputMode::Bazaar))
@@ -648,7 +648,7 @@ fn role_value(
         CheckRole::DetailName => {
             if detail_name == item_ui::NO_ITEM_PROMPT {
                 // An empty slot shows only its box; the reference prints no
-                // slot-name placeholder (ref-arrow-after.png).
+                // slot-name placeholder (reference Check item-card frame).
                 (String::new(), theme::TITLE, false)
             } else {
                 (detail_name.to_string(), theme::TITLE, true)

@@ -202,7 +202,8 @@ impl SysMesResolver {
     /// The seller's sale notice: system message 92, such as "Surveynat
     /// bought an onion sword." for one unit or "Surveynat bought 2 onion
     /// swords." for several, with the item name green (s2c 0x10A; reference
-    /// f_100e0500). `None` without the table or the item's names.
+    /// observation f_100e0500 on pinned reference 4cb22de). `None` without the
+    /// table or the item's names.
     pub(super) fn bazaar_sale_line(
         &mut self,
         item_id: u16,
