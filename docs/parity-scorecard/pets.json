@@ -267,11 +267,10 @@
   {
    "family": "pets",
    "scenario": "Battle message actor and target name: no article before an avatar name ('Carbuncle hits the Forest Funguar')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.14",
-   "evidence": "docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json p4-avatar-article; artifacts/implement-c262-w49-pets/k3_assault_kuluu.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 'Carbuncle hits the Forest Funguar', 'The Forest Funguar misses Carbuncle.'; Kuluu: 'The Carbuncle hits ...', '... misses the Carbuncle.'",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit 7cba0deb4, binary sha256 59bbb8363a46954cfd22b7ccaa6a0ee3929161b974335f2967c7d57c381ee0f3, baseline profile, char Surveyfoun (16) on shared xi-trial, zone 100 West Ronfaure, SMN99/WHM49, Carbuncle, Forest Funguar 17187261, /pet \"Assault\" <t>, plus a Wild Rabbit miss at Carbuncle with enmity staged by GM, artifacts/implement-846d-w19-20261220/kuluu-avatar-lines_kuluu.png and build/implement-846d-w19/check-chat.txt; Reference pin 4cb22de, game 30261102_0, baseline, docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json p4-avatar-article",
+   "reason": "Kuluu logs 'Carbuncle hits the Forest Funguar for 462 points of damage.', 'Carbuncle defeats the Forest Funguar.' and 'The Wild Rabbit misses Carbuncle.'; the avatar takes no article as actor or target, and the mob keeps 'the'.",
    "identity": "november"
   },
   {
