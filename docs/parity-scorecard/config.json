@@ -2349,21 +2349,19 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Monster->you and Monster->party ON with Damage Display Screen leave incoming hit and miss popups and keep the log free of battle lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.26",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Miss! popups and red damage numbers over the player, empty log. Kuluu: Miss! popups, red hit flash, no damage number, and hit and miss lines in the log. Effects rows gate neither popups nor lines in either client. Line defect owned by kuluu-next-vxne.38; missing hit number owned by kuluu-next-upt2.",
-   "evidence": "docs/damage-display-effects-incoming-survey-67d9-p52-20261205.json (survey-67d9-p52, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; xi-trial West Ronfaure Forest Hare); frames build/survey-67d9-p52/c1_screen_mon2you"
+   "reason": "Kuluu Screen with Monster->you and Monster->party ON: red numbers over the player (2, 0, 1) including 0, white numbers over the party member, Miss! popups, chat panel empty and lines hidden=true only. Reference: Miss! popups and red numbers (0, 1) over the player, empty log.",
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_screen-on-you2_f074.jpg, f122.jpg, f185.jpg, zoom_scr_on_you2_kuluu_red.png, zoom_scr_on_you2_ref_hits.jpg, run_screen-on-you2.json"
   },
   {
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Monster->you and Monster->party ON with Damage Display Log show incoming hit and miss lines and no popups",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.26",
-   "reason_class": "needs-fix",
-   "reason": "Reference: lines, no popup in 210 frames. Kuluu: lines and Miss! popups in 3 events. Same defect as the Log mode row, owned by kuluu-next-vxne.38.",
-   "evidence": "docs/damage-display-effects-incoming-survey-67d9-p52-20261205.json (survey-67d9-p52, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; xi-trial West Ronfaure Forest Hare); frames build/survey-67d9-p52/c2_log"
+   "reason": "Kuluu Log with Monster->you and Monster->party ON: hit and miss lines visible in the chat panel, no popup in 133 frames (color detector and visual check). Reference: lines printed, no popup in 477 fresh frames (zero Miss! pixels, no hit number).",
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_log-on-you_f082.jpg, zoom_log_you_kuluu_white.png, zoom_log_you_ref.jpg, run_log-on-you.json"
   },
   {
    "family": "config",
@@ -3052,11 +3050,10 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Both shows a damage number over another player hit by a player-vs-player melee action",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ts5s",
-   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a white number over the other PC (5 yalms ahead) and Miss! for a miss. Kuluu draws sparks, the line and Miss! but no number in 12 consecutive frames, although it emits combat_popups Damage for that target."
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_pvp-both_f033.jpg, kuluu_pvp-both_f050.jpg, zoom_pvp_both_kuluu.png, zoom_pvp_both_ref.jpg, run_pvp-both.json; reference half docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json",
+   "reason": "Kuluu Both: white 8 over another party member (Surveyref) hit by !synpvp Surveynat Surveyref hit 8, Miss! for the miss, hit and miss lines visible. Reference: white damage number over the other PC (8) and Miss!."
   },
   {
    "family": "config",
@@ -3418,38 +3415,36 @@
    "family": "config",
    "scenario": "Config > Effects: Monster->party OFF with Damage Display Both shows a monster's Miss! popups and lines on another party member",
    "status": "matched",
-   "reason": "Reference observer: 3 misses on Surveynat, Miss! popups at frames ~62, ~102, ~142 and mode 33 lines. Kuluu observer: 3 misses on Surveyref, Miss! popups at ~66, ~106-110, ~142-146 and visible mode 33 lines. Matched.",
+   "reason": "Recheck on the fixed build (Both, Monster->party OFF): white 3 over Surveyref (other party member) and Miss! over Surveynat with visible lines; fresh reference frames show Miss! popups, red self number and white other number, lines.",
    "bead": "kuluu-next-vxne.26",
-   "evidence": "docs/damage-display-effects-party-r24-20261220.json (implement-846d-r24 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build implement-846d main 68d4ac2c4 sha256 c82e8458, minimal-ui 30 FPS --timing; local LSB slot 0, West Ronfaure; Surveyref char 9 reference and Surveynat char 10 Kuluu in one party, Forest Funguar 17187261/17187262 pinned 1 yalm from the victim); frames artifacts/implement-846d-r24 (artifact_store publish); cell both-off",
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_both-off_f043.jpg, zoom_both_off_ref.jpg, run_both-off.json",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Effects: Monster->party ON with Damage Display Both shows a monster's hit and Miss! popups and lines on another party member",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference observer: 2 misses and 1 hit (2) on Surveynat, Miss! popups at ~62-66 and ~102, white 2 over Surveynat at ~142-146, mode 32 and 33 lines. Kuluu observer: 2 hits (2, 1) and 1 miss on Surveyref, Miss! at ~145-150 and visible mode 32 and 33 lines, but no number over Surveyref for either hit although combat_popups emitted Damage 2 and Damage 1. Kuluu's own-victim hit draws the red 2. Missing damage number on another party member owned by kuluu-next-vxne.66 (shows_on_screen drops Damage for a non-self PC).",
+   "status": "matched",
+   "reason": "Kuluu Both (Monster->party ON): white 2 over Surveyref (other party member) at f77 and red 2 over Surveynat (self) with Miss! popups and visible lines; matches the r24 reference half (white 2 over Surveynat, red 2 over Surveyref, Miss!, lines).",
    "bead": "kuluu-next-vxne.66",
-   "evidence": "docs/damage-display-effects-party-r24-20261220.json (implement-846d-r24 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build implement-846d main 68d4ac2c4 sha256 c82e8458, minimal-ui 30 FPS --timing; local LSB slot 0, West Ronfaure; Surveyref char 9 reference and Surveynat char 10 Kuluu in one party, Forest Funguar 17187261/17187262 pinned 1 yalm from the victim); frames artifacts/implement-846d-r24 (artifact_store publish); cell both-on",
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_both-on_f045.jpg, kuluu_both-on_f077.jpg, zoom_both_on_ref.jpg, run_both-on.json",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Effects: Monster->party OFF with Damage Display Screen shows a monster's Miss! popups on another party member and keeps the log free of battle lines",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference observer: 3 misses on Surveynat, Miss! popups at ~66, ~110, ~142, no battle lines. Kuluu observer: 2 misses and 1 hit (2) on Surveyref, Miss! at ~66-70 and ~146-150, 3 lines all hidden=true (chat panel empty); the hit at ~110 shows the hit spark and no number, although combat_popups emitted Damage 2. Miss! and hidden lines match; the missing number over another party member is kuluu-next-vxne.66. The reference Screen hit number was not captured in this run (reference mob only missed); Both ON shows it.",
+   "status": "matched",
+   "reason": "Kuluu Screen (Monster->party OFF): white 2 over Surveyref (other party member) at f31, red 1 over Surveynat (self) at f43, Miss! popups, chat panel empty and lines hidden=true only; matches the r24 reference half (white 1 over Surveynat, red 2 over Surveyref, Miss!, no battle lines).",
    "bead": "kuluu-next-vxne.66",
-   "evidence": "docs/damage-display-effects-party-r24-20261220.json (implement-846d-r24 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build implement-846d main 68d4ac2c4 sha256 c82e8458, minimal-ui 30 FPS --timing; local LSB slot 0, West Ronfaure; Surveyref char 9 reference and Surveynat char 10 Kuluu in one party, Forest Funguar 17187261/17187262 pinned 1 yalm from the victim); frames artifacts/implement-846d-r24 (artifact_store publish); cell screen-off",
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_screen-off_f031.jpg, kuluu_screen-off_f043.jpg, zoom_screen_off_ref.jpg, run_screen-off.json",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Effects: Monster->party ON with Damage Display Screen shows a monster's Miss! popups on another party member and keeps the log free of battle lines",
    "status": "matched",
-   "reason": "Reference observer: 3 misses on Surveynat, Miss! popups at ~62, ~102, ~142, no battle lines. Kuluu observer: 3 misses on Surveyref, Miss! at ~66, ~106-110, ~146-150, 3 lines all hidden=true (chat panel empty). Matched.",
+   "reason": "Recheck on the fixed build (Screen, Monster->party ON): white 1 over Surveyref (other party member) at f47, red 1 over Surveynat (self) at f58, Miss! popups, chat panel empty and lines hidden=true only; fresh reference frames show Miss! popups and red 1 over self, no battle lines.",
    "bead": "kuluu-next-vxne.26",
-   "evidence": "docs/damage-display-effects-party-r24-20261220.json (implement-846d-r24 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build implement-846d main 68d4ac2c4 sha256 c82e8458, minimal-ui 30 FPS --timing; local LSB slot 0, West Ronfaure; Surveyref char 9 reference and Surveynat char 10 Kuluu in one party, Forest Funguar 17187261/17187262 pinned 1 yalm from the victim); frames artifacts/implement-846d-r24 (artifact_store publish); cell screen-on",
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_screen-on_f047.jpg, kuluu_screen-on_f058.jpg, zoom_scr_on_ref.jpg, run_screen-on.json",
    "identity": "november"
   },
   {

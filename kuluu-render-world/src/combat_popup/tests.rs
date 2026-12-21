@@ -177,15 +177,56 @@ fn a_ranged_finish_shows_at_its_impact_delay() {
 }
 
 #[test]
-fn damage_on_another_player_shows_nothing_but_a_miss_still_shows() {
-    let pc = Some(kuluu_snapshot::EntityKind::Pc);
-    let mob = Some(kuluu_snapshot::EntityKind::Mob);
-    let me = Some(PLAYER);
-    assert!(!shows_on_screen(damage(OTHER, 1), pc, me));
-    assert!(shows_on_screen(miss(OTHER), pc, me));
-    assert!(shows_on_screen(damage(PLAYER, 1), pc, me));
-    assert!(shows_on_screen(damage(HARE, 43), mob, me));
-    assert!(shows_on_screen(damage(HARE, 43), None, me), "kind unknown");
+fn another_players_number_is_near_white_and_the_local_players_is_red() {
+    // Party membership is not an input to the popup path, so a party member and a
+    // non-party player take the same style.
+    assert_eq!(
+        PopupStyle::of(CombatPopupText::Damage(1), OTHER, Some(PLAYER)),
+        PopupStyle::OtherDamage
+    );
+    assert_eq!(
+        PopupStyle::of(CombatPopupText::Damage(1), PLAYER, Some(PLAYER)),
+        PopupStyle::SelfDamage
+    );
+    assert_eq!(
+        PopupStyle::of(CombatPopupText::Miss, OTHER, Some(PLAYER)),
+        PopupStyle::Miss
+    );
+    let (top, bottom) = PopupStyle::OtherDamage.fill();
+    assert!(top.to_srgba().green > 0.9 && bottom.to_srgba().green > 0.7);
+}
+
+#[test]
+fn a_hit_on_another_player_spawns_a_number_over_that_player() {
+    let mut app = popup_app(true);
+    app.world_mut().spawn((
+        Transform::default(),
+        WorldEntity {
+            id: OTHER,
+            act_index: 1025,
+            kind: kuluu_snapshot::EntityKind::Pc,
+        },
+    ));
+    app.world_mut()
+        .resource_mut::<EventLog>()
+        .push(ViewerEvent::CombatPopups {
+            actor_id: PLAYER,
+            action_kind: ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+            results: vec![damage(OTHER, 2), miss(OTHER)],
+        });
+    app.update();
+    advance(&mut app, CALLBACK_FALLBACK_SECS + 0.05);
+    let live = popups(&mut app);
+    assert!(
+        live.iter()
+            .any(|p| p.target_id == OTHER && p.style == PopupStyle::OtherDamage),
+        "{live:?}"
+    );
+    assert!(
+        live.iter()
+            .any(|p| p.target_id == OTHER && p.style == PopupStyle::Miss),
+        "{live:?}"
+    );
 }
 
 fn recovery(target_id: u32, value: u32) -> CombatPopupResult {
@@ -215,8 +256,6 @@ fn log_draws_no_popup_of_any_kind_and_both_and_screen_draw_them() {
 
 #[test]
 fn a_recovery_shows_on_another_player_character_and_is_blue_white() {
-    let pc = Some(kuluu_snapshot::EntityKind::Pc);
-    assert!(shows_on_screen(recovery(OTHER, 33), pc, Some(PLAYER)));
     let style = PopupStyle::of(CombatPopupText::Recovery(33), OTHER, Some(PLAYER));
     assert_eq!(style, PopupStyle::Recovery);
     let (top, bottom) = style.fill();
