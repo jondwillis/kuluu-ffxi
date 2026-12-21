@@ -305,6 +305,29 @@ fn build_mesh(decrypted: &[u8]) -> Option<(Mesh, f32)> {
     Some((mesh, half_xz))
 }
 
+// The mesh a generator link names: the first Mmb of that name in the `weat` container, else
+// the first D3m (Reisenjima's `suny` links). Returns the mesh, its horizontal half-extent
+// and its first texture name.
+fn link_mesh(set: &WeatSet, link: [u8; 4]) -> Option<(Mesh, f32, Option<String>)> {
+    if let Some(chunk) = set.first_named(ChunkKind::Mmb, link) {
+        let decrypted = mmb::decrypt(chunk.chunk.data).ok()?;
+        let (mesh, half_xz) = build_mesh(&decrypted)?;
+        return Some((mesh, half_xz, mmb_texture_name(&decrypted)));
+    }
+    let chunk = set.first_named(ChunkKind::D3m, link)?;
+    let d3m = ffxi_dat::d3m::D3m::parse(chunk.chunk.name, chunk.chunk.data).ok()?;
+    if d3m.vertices.is_empty() {
+        return None;
+    }
+    let half_xz = d3m
+        .vertices
+        .iter()
+        .fold(0.0f32, |m, v| m.max(v.pos[0].abs()).max(v.pos[2].abs()));
+    let mesh = kuluu_render_gfx::dat_d3m::d3m_to_mesh(&d3m);
+    let name = d3m.texture_name_tokens().1;
+    Some((mesh, half_xz, (!name.is_empty()).then_some(name)))
+}
+
 // Generators and colour tracks come from the set's own directory. Meshes and textures
 // resolve by name across the whole `weat` container (WeatSet).
 fn build_cloud_layers(
@@ -342,20 +365,14 @@ fn build_cloud_layers(
             continue;
         };
 
-        let Some(mesh_chunk) = set.first_named(ChunkKind::Mmb, def.linked_id) else {
-            continue;
-        };
-        let Ok(decrypted) = mmb::decrypt(mesh_chunk.chunk.data) else {
-            continue;
-        };
-        let Some((mesh, half_xz)) = build_mesh(&decrypted) else {
+        let Some((mesh, half_xz, texture_name)) = link_mesh(&set, def.linked_id) else {
             continue;
         };
 
         // The mesh's texture name resolves like the mesh itself, first match across `weat`.
         // A name the container does not ship falls back to the set's first Img chunk. No
         // reference observation covers that fallback.
-        let texture = mmb_texture_name(&decrypted)
+        let texture = texture_name
             .and_then(|name| set.first_texture(&name))
             .or_else(|| {
                 weat_type
@@ -653,12 +670,21 @@ fn spawn_cloud_layers(
 }
 
 /// The TEXTUREFACTOR a canopy layer draws with: its own colour track, with the alpha
-/// scaled by the generator's initial alpha and its weather's transition weight. The
+/// track clamped to 0..1, scaled by the generator's initial alpha and its weather's transition weight. The
 /// reference keeps each set's RGB on its own track during a transition and moves only
 /// the alpha.
 fn cloud_tint(layer: &CloudLayer, day_fraction: f32, weight: f32) -> Vec4 {
-    let mut tint = layer.tracks.sample(day_fraction);
-    tint.w *= weight * layer.tfactor_alpha;
+    tint_from_tracks(&layer.tracks, layer.tfactor_alpha, day_fraction, weight)
+}
+
+fn tint_from_tracks(
+    tracks: &CloudColorTracks,
+    tfactor_alpha: f32,
+    day_fraction: f32,
+    weight: f32,
+) -> Vec4 {
+    let mut tint = tracks.sample(day_fraction);
+    tint.w = tint.w.clamp(0.0, 1.0) * weight * tfactor_alpha;
     tint
 }
 
@@ -1150,6 +1176,48 @@ mod tests {
         let haze = generator(*b"fine", *b"cld2");
         assert_eq!((haze.init_color[3] * 255.0).round(), 58.0);
         assert_eq!(haze.blend, ParticleBlend::Additive);
+    }
+
+    /// Reisenjima's `suny` sky links D3m meshes, not Mmb. The reference draws them as four
+    /// alpha-blended sheets with TEXTUREFACTOR alpha 0x44, 0x14, 0x13, 0x13.
+    #[test]
+    fn real_dat_reisenjima_suny_builds_four_d3m_cloud_layers() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(291), None)
+            .and_then(|id| read_zone_dat(&root, id))
+        else {
+            return;
+        };
+        let tree = walk_tree(&bytes);
+        let set = find_weat_set(&tree, *b"suny").expect("suny");
+        let mut meshes = Assets::<Mesh>::default();
+        let mut images = Assets::<Image>::default();
+        let mut materials = Assets::<FfxiZoneMaterial>::default();
+        let layers = build_cloud_layers(
+            set,
+            TextureQuality::default(),
+            &mut meshes,
+            &mut images,
+            &mut materials,
+        );
+        let alphas: Vec<(String, u32)> = layers
+            .iter()
+            .map(|l| (id_str(l.name), (l.tfactor_alpha * 255.0).round() as u32))
+            .collect();
+        // The reference's cld1 TFACTOR alpha stays at the initial 0x44 while its track
+        // runs above 1; cld2..cld4 follow their 0.34 track at 8 h to 0x14, 0x13, 0x13.
+        let tint_alpha = |name: &[u8; 4], hour: f32| {
+            let l = layers.iter().find(|l| &l.name == name).expect("layer");
+            let tint = tint_from_tracks(&l.tracks, l.tfactor_alpha, hour / 24.0, 1.0);
+            (tint.w * 255.0).round() as u32
+        };
+        assert_eq!(tint_alpha(b"cld1", 16.8), 0x44);
+        assert_eq!(tint_alpha(b"cld2", 8.0), 0x14);
+        assert_eq!(tint_alpha(b"cld3", 8.0), 0x13);
+        assert_eq!(tint_alpha(b"cld4", 8.0), 0x13);
+        assert_eq!(layers.len(), 4, "{alphas:?}");
     }
 
     // Pushing the rim out must not move the canopy across the sky: each authored point keeps
