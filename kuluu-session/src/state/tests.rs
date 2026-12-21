@@ -4776,6 +4776,43 @@ fn apply_event_follows_player_trade() {
     assert_eq!(snap.player_trade.close_seq, 3);
 }
 
+/// Case 4: a pending offer ends when its requester leaves view; the next
+/// menu Trade sends a fresh request. Another entity's removal leaves it alone.
+#[test]
+fn requester_despawn_clears_the_pending_offer() {
+    use kuluu_snapshot::TradeParty;
+    let mut state = SessionState::default();
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(8, Some("Shadenative"), EntityKind::Pc),
+        pos_present: true,
+    });
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(9, Some("Bystander"), EntityKind::Pc),
+        pos_present: true,
+    });
+    state.apply_event(&AgentEvent::TradeRequested {
+        id: 8,
+        act_index: 0x401,
+    });
+    assert_eq!(
+        state.player_trade.request_from,
+        Some(TradeParty {
+            id: 8,
+            act_index: 0x401
+        })
+    );
+    assert!(state.apply_event(&AgentEvent::EntityRemoved { id: 9 }));
+    assert_eq!(
+        state.player_trade.request_from,
+        Some(TradeParty {
+            id: 8,
+            act_index: 0x401
+        })
+    );
+    assert!(state.apply_event(&AgentEvent::EntityRemoved { id: 8 }));
+    assert_eq!(state.player_trade.request_from, None);
+}
+
 #[test]
 fn position_update_identity_survives_metadata_and_advances_on_repeated_packets() {
     use kuluu_snapshot::PositionUpdate;

@@ -130,9 +130,43 @@ fn player_target(
         .cloned()
 }
 
-/// Trade on a player: accept a pending offer from that player with c2s 0x033
-/// kind 0, or send a request and post the offer line. The server's trade start
-/// alone opens the pane.
+/// The pending requester while its entity is still in view. The session
+/// clears an offer whose requester leaves view.
+fn pending_requester(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> Option<kuluu_snapshot::TradeParty> {
+    let party = snapshot.player_trade.request_from?;
+    snapshot
+        .entities
+        .iter()
+        .any(|e| e.id == party.id)
+        .then_some(party)
+}
+
+/// Accepts the pending offer with c2s 0x033 kind 0. The server's trade start
+/// alone opens the pane, so this posts no line.
+fn accept_pending_trade(
+    party: kuluu_snapshot::TradeParty,
+    origin: PlayerTradeOrigin,
+    scene_state: &mut SceneState,
+    cmd_tx: &Sender<AgentCommand>,
+    flow: &mut PlayerTradeFlow,
+) {
+    use kuluu_session::state::TradeResponse;
+    let command = AgentCommand::TradeRespond {
+        response: TradeResponse::Start,
+    };
+    if let Err(err) = cmd_tx.try_send(command) {
+        tracing::warn!(error = %err, "player trade command not queued");
+        push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+        return;
+    }
+    flow.origin = Some(origin);
+    flow.partner_name = entity_name(&scene_state.snapshot.entities, party.id).unwrap_or_default();
+}
+
+/// Trade on a player: accept any live pending offer with c2s 0x033 kind 0,
+/// whatever the target, or send a request and post the offer line.
 fn request_player_trade(
     target: &kuluu_snapshot::Entity,
     origin: PlayerTradeOrigin,
@@ -141,22 +175,15 @@ fn request_player_trade(
     cmd_tx: &Sender<AgentCommand>,
     flow: &mut PlayerTradeFlow,
 ) {
-    use kuluu_session::state::TradeResponse;
-    let accepting = !trade_state.open
-        && scene_state
-            .snapshot
-            .player_trade
-            .request_from
-            .is_some_and(|party| party.id == target.id);
-    let command = if accepting {
-        AgentCommand::TradeRespond {
-            response: TradeResponse::Start,
+    if !trade_state.open {
+        if let Some(party) = pending_requester(&scene_state.snapshot) {
+            accept_pending_trade(party, origin, scene_state, cmd_tx, flow);
+            return;
         }
-    } else {
-        AgentCommand::TradeRequest {
-            target_id: target.id,
-            target_index: target.act_index,
-        }
+    }
+    let command = AgentCommand::TradeRequest {
+        target_id: target.id,
+        target_index: target.act_index,
     };
     if let Err(err) = cmd_tx.try_send(command) {
         tracing::warn!(error = %err, "player trade command not queued");
@@ -165,9 +192,7 @@ fn request_player_trade(
     }
     flow.origin = Some(origin);
     flow.partner_name = target.name.clone().unwrap_or_default();
-    if !accepting {
-        push_system_chat_line(scene_state, trade_offer_line(&flow.partner_name));
-    }
+    push_system_chat_line(scene_state, trade_offer_line(&flow.partner_name));
 }
 
 /// A player is in view but farther than the trade range.
@@ -513,9 +538,13 @@ pub(super) fn trade_request_system(
                 }
             }
             // A bare typed `/trade`: offer to the selected player from the
-            // world and stay there while the offer is unanswered.
+            // world and stay there while the offer is unanswered. With an
+            // incoming offer pending the reference sends no trade packet.
             TradeRequest::Typed { target_id } => {
                 if !matches!(*mode, InputMode::World) {
+                    continue;
+                }
+                if pending_requester(&scene_state.snapshot).is_some() {
                     continue;
                 }
                 let player = player_target(&scene_state.snapshot, target_id);
@@ -565,6 +594,20 @@ pub(super) fn answer_root_trade(
     flow: &mut PlayerTradeFlow,
 ) -> Option<InputMode> {
     use kuluu_snapshot::EntityKind;
+    if !trade_state.open {
+        if let Some(party) = pending_requester(&scene_state.snapshot) {
+            accept_pending_trade(
+                party,
+                PlayerTradeOrigin::Root {
+                    cursor: return_root_cursor,
+                },
+                scene_state,
+                cmd_tx,
+                flow,
+            );
+            return Some(InputMode::Menu(stack.clone()));
+        }
+    }
     if current_target.is_none() {
         return open_sub_target(
             kuluu_render::input_mode::SubTargetAction::Trade { return_root_cursor },
@@ -1007,12 +1050,32 @@ mod tests {
     }
 
     const PARTNER: u32 = 0x0100_0003;
+    const OTHER: u32 = 0x0100_0005;
 
     fn partner() -> kuluu_snapshot::Entity {
         let mut pc = sub_target_pick_tests::ent(PARTNER, kuluu_snapshot::EntityKind::Pc, 1.0);
         pc.act_index = 0x403;
         pc.name = Some("Cleanup".into());
         pc
+    }
+
+    fn other_player() -> kuluu_snapshot::Entity {
+        let mut pc = sub_target_pick_tests::ent(OTHER, kuluu_snapshot::EntityKind::Pc, 2.0);
+        pc.act_index = 0x405;
+        pc.name = Some("Shadecheck".into());
+        pc
+    }
+
+    fn commands_mode(app: &App, target: u32) -> InputMode {
+        let snapshot = app.world().resource::<SceneState>().snapshot.clone();
+        let context = kuluu_render::hud::commands_context::CommandsContext::observe(
+            &snapshot,
+            Some(target),
+            false,
+            false,
+        )
+        .expect("the player is in a zone");
+        InputMode::Menu(MenuStack::commands(context))
     }
 
     fn toasts(app: &App) -> Vec<String> {
@@ -1130,6 +1193,7 @@ mod tests {
         // Trade on the pending requester accepts it with c2s 0x033 kind 0 and
         // posts no line; the server's trade start alone opens the pane.
         scene.local_toasts.clear();
+        scene.snapshot.entities = vec![partner()];
         scene.snapshot.player_trade.request_from = Some(kuluu_snapshot::TradeParty {
             id: PARTNER,
             act_index: 0x403,
@@ -1153,6 +1217,31 @@ mod tests {
         );
         assert!(scene.local_toasts.is_empty());
         assert!(!trade.open);
+
+        // Case 5: the pending offer wins over another target, or no target.
+        scene.snapshot.entities = vec![partner(), other_player()];
+        for current_target in [Some(OTHER), None] {
+            answer_root_trade(
+                &stack,
+                row,
+                current_target,
+                &[partner(), other_player()],
+                kuluu_snapshot::Vec3::default(),
+                &mut trade,
+                &mut scene,
+                &cmd_tx,
+                &mut flow,
+            );
+            assert_eq!(
+                dialog_esc_gate_tests::drain(&mut cmd_rx),
+                vec![AgentCommand::TradeRespond {
+                    response: kuluu_session::state::TradeResponse::Start
+                }]
+            );
+            assert!(scene.local_toasts.is_empty());
+            assert_eq!(flow.partner_name, "Cleanup");
+            assert!(!trade.open);
+        }
     }
 
     /// Spec 2 and 4: a request posts the wish line; the start opens the pane.
@@ -1901,6 +1990,127 @@ mod tests {
             app.world().resource::<InputMode>(),
             InputMode::World
         ));
+    }
+
+    /// Case 5: a pending offer wins over the selected target. Commands > Trade
+    /// on another player sends 0x033 Start for the pending requester.
+    #[test]
+    fn a_commands_request_accepts_a_pending_offer_from_another_player() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .push(other_player());
+        player_trade(&mut app).request_from = Some(kuluu_snapshot::TradeParty {
+            id: PARTNER,
+            act_index: 0x403,
+        });
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .local_toasts
+            .clear();
+        let mode = commands_mode(&app, OTHER);
+        app.insert_resource(mode);
+        app.world_mut()
+            .resource_mut::<Messages<TradeRequest>>()
+            .write(TradeRequest::Commands { target_id: OTHER });
+        app.update();
+
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRespond {
+                response: kuluu_session::state::TradeResponse::Start
+            }]
+        );
+        assert_eq!(
+            app.world().resource::<PlayerTradeFlow>().partner_name,
+            "Cleanup"
+        );
+        assert!(toasts(&app).is_empty());
+        assert!(!app.world().resource::<TradeState>().open);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+    }
+
+    /// Case 4: a pending requester that left view no longer accepts. Menu
+    /// Trade sends a fresh request (0x032) to the selected target.
+    #[test]
+    fn a_stale_pending_requester_sends_a_fresh_request() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        player_trade(&mut app).request_from = Some(kuluu_snapshot::TradeParty {
+            id: 99,
+            act_index: 0x499,
+        });
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .local_toasts
+            .clear();
+        app.insert_resource(commands_on(PARTNER));
+        app.world_mut()
+            .resource_mut::<Messages<TradeRequest>>()
+            .write(TradeRequest::Commands { target_id: PARTNER });
+        app.update();
+
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRequest {
+                target_id: PARTNER,
+                target_index: 0x403
+            }]
+        );
+        assert_eq!(toasts(&app), vec!["You offer to trade with Cleanup."]);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+
+        // A typed `/trade` after the stale offer sends the same request.
+        typed_request(&mut app, PARTNER);
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRequest {
+                target_id: PARTNER,
+                target_index: 0x403
+            }]
+        );
+    }
+
+    /// Case 1: typed `/trade` sends no trade packet while an offer is pending.
+    #[test]
+    fn typed_trade_with_a_pending_offer_sends_nothing() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .push(other_player());
+        player_trade(&mut app).request_from = Some(kuluu_snapshot::TradeParty {
+            id: PARTNER,
+            act_index: 0x403,
+        });
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .local_toasts
+            .clear();
+        for target_id in [PARTNER, OTHER] {
+            typed_request(&mut app, target_id);
+            assert!(cmd_rx.try_recv().is_err());
+            assert!(toasts(&app).is_empty());
+            assert!(!app.world().resource::<TradeState>().open);
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+        }
     }
 
     /// A request for a target the list was not opened on, or for the player's
