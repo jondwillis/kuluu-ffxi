@@ -1,20 +1,23 @@
 //! The turn routine an NPC plays when its heading changes (kuluu-next-1wdz). The model's
 //! `turn` directory holds `@tl0` (first half of `wlk?`, once, then `idl?`) and `@tr0` (second
 //! half). The reference picks one from the heading change in 0x00E direction bytes
-//! (256 per turn): a rightward change above 32 and up to 128 plays `@tr0`, a change above
-//! 128 and below 224 plays `@tl0`, and a change of 32 or less either way plays none.
-//! Observed in docs/motion-trace-paired-observations-20261204-w22.json and `-w33.json`.
+//! (256 per turn): a change of 33 to 127 steps plays `@tr0` (turning right), 128 to 223
+//! steps plays `@tl0` (turning left), and a change of 32 or less either way plays none.
+//! A paired live observation at the 128-step boundary shows the reference turns left
+//! (`@tl0`) on a 0 to 128 jump.
+//! Observed in docs/motion-trace-paired-observations-20261204-w22.json, `-w33.json`, and
+//! Bead kuluu-next-4fpc.
 //! The actor-flag and caller gates that the reference tests before the selector are not
 //! modelled, and the routines are not stopped when the actor starts to move.
 
 use super::*;
+use kuluu_render_actors::combat_stance::{heading_turn_direction, TurnDirection};
 
 /// The turn routine a heading change selects, `None` when the change is too small.
 pub fn turn_routine_for(old: u8, new: u8) -> Option<[u8; 4]> {
-    match new.wrapping_sub(old) {
-        33..=128 => Some(*b"@tr0"),
-        129..=223 => Some(*b"@tl0"),
-        _ => None,
+    match heading_turn_direction(old, new)? {
+        TurnDirection::Right => Some(*b"@tr0"),
+        TurnDirection::Left => Some(*b"@tl0"),
     }
 }
 
@@ -92,7 +95,10 @@ mod tests {
         assert_eq!(turn_routine_for(192, 0), Some(*b"@tr0"));
         assert_eq!(turn_routine_for(0, 32), None);
         assert_eq!(turn_routine_for(0, 33), Some(*b"@tr0"));
-        assert_eq!(turn_routine_for(0, 128), Some(*b"@tr0"));
+        assert_eq!(turn_routine_for(0, 127), Some(*b"@tr0"));
+        assert_eq!(turn_routine_for(0, 128), Some(*b"@tl0"));
+        assert_eq!(turn_routine_for(64, 192), Some(*b"@tl0"));
+        assert_eq!(turn_routine_for(192, 64), Some(*b"@tl0"));
         assert_eq!(turn_routine_for(0, 129), Some(*b"@tl0"));
         assert_eq!(turn_routine_for(0, 223), Some(*b"@tl0"));
         assert_eq!(turn_routine_for(0, 224), None);
