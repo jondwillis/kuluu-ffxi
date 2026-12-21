@@ -101,12 +101,12 @@ impl NpcNameResolver {
         }
     }
 
-    fn lookup(&mut self, npc_id: u32) -> Option<&str> {
-        let root = self.root.as_ref()?;
+    fn table_for(&mut self, npc_id: u32) -> Option<&ffxi_dat::NpcNameTable> {
         let (zone, _slot) = ffxi_dat::split_id(npc_id)?;
 
         let zone_matches = self.current.as_ref().is_some_and(|t| t.zone_id() == zone);
         if !zone_matches {
+            let root = self.root.as_ref()?;
             let opened = match self.overlay {
                 Some((overlay_zone, sub_no)) if overlay_zone == zone => {
                     ffxi_dat::NpcNameTable::open_overlay(root, zone, sub_no)
@@ -121,7 +121,21 @@ impl NpcNameResolver {
                 }
             };
         }
-        self.current.as_ref()?.lookup_by_id(npc_id)
+        self.current.as_ref()
+    }
+
+    fn lookup(&mut self, npc_id: u32) -> Option<&str> {
+        self.table_for(npc_id)?.lookup_by_id(npc_id)
+    }
+
+    /// Display name for a static actor (rule E): the zone NPC-list record with
+    /// the actor's embedded id, an empty record name as is, or `NPC` when no
+    /// record carries the id. The reference re-resolves it on every accepted
+    /// 0x00E, so a rule-D rename reverts when a later update lacks the marker.
+    fn static_name(&mut self, npc_id: u32) -> String {
+        self.table_for(npc_id)
+            .and_then(|table| table.lookup_record_by_id(npc_id))
+            .unwrap_or_else(|| "NPC".to_string())
     }
 
     /// Gives every NPC the zone's name list covers its identity and name
