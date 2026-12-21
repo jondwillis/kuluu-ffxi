@@ -26,21 +26,26 @@ Static rule (message manager, executable addresses for the research record only)
   They do not present it at once. Messages 11, 45, 50, 719, 811, and 813 take the same path.
 - The per-frame manager update (`0x100c33d0`, then `0x100c3480`) runs a timer per queued entry.
   The timer counts 60 Hz ticks.
+- The 0x02D handler stores `ActIndexCas` and `ActIndexTar`. The queue entry keeps both
+  (`0x100c3060`: target index at entry `+0x48`, caster index at `+0x4a`).
 - On the first update, the manager reads the entry's message number.
-  For 9, 11, 50, 719, 811, and 813 (and an internal kind 1), it looks up the entry's actor.
-  If the actor exists, the entry waits 600 ticks (10 s). If not, it waits 60 ticks (1 s).
+  For 1, 9, 11, 50, 719, 811, and 813, it looks up the entry's target actor (`ActIndexTar`).
+  If the target exists, the entry waits 600 ticks (10 s). If not, it waits 60 ticks (1 s).
   Other entries, such as message 45, wait 0 ticks.
-- While the 600-tick wait runs, the entry ends early in two cases:
-  - When the actor disappears, the entry releases at once.
-  - When the actor's state word (actor `+0x170`) becomes 2 or 3, the wait drops to 60 ticks.
-- On release, the manager starts the actor's level-up effect routine `main` (ROM/13/35.DAT).
+- While the 600-tick wait runs, the manager looks up the target again each frame:
+  - When the target disappears, the entry releases at once.
+  - When the target's state word (actor `+0x170`) is 2 or 3, the remaining wait becomes 60 ticks from that frame.
+    The word is a copy of the wire `server_status`; 3 is a K.O. or a defeat.
+- On release, the manager starts the caster's level-up effect routine `main` (ROM/13/35.DAT).
   It then posts the chat line. The cues come from that routine, so the sound, banner, and line start together.
 
 Kuluu contract:
 
 - Hold the level-up chat line and the level-up event together from receipt.
-- Hold 10 s when the leveller is a present entity, and 1 s when it is not.
-- Release at once when a held leveller despawns or the zone changes.
+- Key the wait on the packet target (`UniqueNoTar`), and play the presentation on the leveller.
+- Hold 10 s when the target is a present entity, and 1 s when it is not.
+- Hold 1 s from the moment the target's `server_status` is 2 or 3, whether before or during the wait.
+- Release at once when a held target despawns or the zone changes.
 - Hold each entry by itself, and release entries in arrival order.
 
 ## Kill-triggered early release
@@ -54,20 +59,17 @@ Tunnel Worm; `artifacts/parity-o9ra1-combo-20261220`, bead `kuluu-next-zm81.35.1
 - Kuluu starts the banner and both lines 10 s after the message, as `PRESENT_HOLD` does.
 - In `!givexp` trials the reference still waits 10.4 s.
 
-Candidate cause:
+Cause (static research, 2026-12-21, kuluu-next-zm81.35.1):
 
 - LSB sends the LevelUp 0x02D with `UniqueNoCas` = leveller and `UniqueNoTar` = killed mob
   (`charutils.cpp` `AddExperiencePoints`). `!givexp` sends both fields as the leveller.
-- The reference wait lookup may read the packet target entity: the dead mob gives 60 ticks.
+- The wait lookup reads the packet target (`0x100c3480`). The defeated mob has `server_status` 3,
+  so the wait drops to 60 ticks. The living `!givexp` leveller keeps the 600-tick wait.
 - The effect still plays on the leveller.
-- Confirm the lookup field in the recomp message manager before changing `level_up_hold`.
 
 Uncertainty:
 
-- The meaning of actor `+0x170` values 2 and 3 is not established.
-  The same field is also compared with 1, 0x26, and 0x39. It is a candidate copy of the entity status byte.
-  The early-release branch stays unimplemented until the lookup field is confirmed.
-  The kill-triggered release above is the first trial that shows an early release.
+- The meaning of `server_status` 2 is not established. The reference treats it as 3.
 - The observed 10.4 s is about 0.4 s longer than 600 ticks. The cause is not reconciled.
   Candidates are the sequencer submit step and the tick clock.
 - Kuluu implements message 9 only. The other queued messages are not observed.

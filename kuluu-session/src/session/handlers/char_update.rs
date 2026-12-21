@@ -154,6 +154,15 @@ pub(super) fn handle(
                         _ => None,
                     })
                     .flatten();
+                // The level-up wait reads the target's server status, which the reference
+                // copies from this byte.
+                if let Some(state) = npc_state {
+                    chat_receipts.level_ups_mut().note_status(
+                        std::time::Instant::now(),
+                        head.unique_no,
+                        state.animation,
+                    );
+                }
 
                 // Flags4.JobMasterFlag is a CHAR_PC-only byte — in a 0x0E that
                 // offset sits inside the SubKind/Status word, so it decodes to
@@ -173,13 +182,6 @@ pub(super) fn handle(
                     _ => Some(0),
                 }
                 .unwrap_or(0);
-                if op == s2c::CHAR_NPC {
-                    chat_receipts.level_ups_mut().note_status(
-                        std::time::Instant::now(),
-                        head.unique_no,
-                        status,
-                    );
-                }
 
                 // Special-pose wire probe (RUST_LOG=special=debug): raw status/sub for every update
                 // that could drive a transition: sub set while visible, buried ticks (status
