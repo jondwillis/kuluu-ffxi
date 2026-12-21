@@ -755,11 +755,11 @@
   {
    "family": "status",
    "scenario": "Status > Combat Skills capped values drawn blue",
-   "status": "different",
-   "bead": "kuluu-next-ucg3.16",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.9.7",
+   "evidence": "artifacts/implement-3471-w205/capped_kuluu.png (Kuluu build eddc2d9a9; capped Dagger 388 pixel (61,153,203), uncapped (225,227,235); reference capped (64-73,161-218) in artifacts/implement-3471-w204/c1.png)",
    "identity": "november",
-   "reason": "Reference draws capped values (334/265/300) blue; Kuluu draws all values white.",
+   "reason": "Capped value draws the reference blue; uncapped stays pale. Restored frame restored_kuluu.png equals base.",
    "reason_class": "needs-fix"
   },
   {
