@@ -1,0 +1,104 @@
+{
+  "schema": "cs955-player-and-move-speed/1",
+  "beads": ["kuluu-next-dwfc.5.51", "kuluu-next-dwfc.5.52"],
+  "actor": "implement-3471-w225",
+  "date": "2026-12-21",
+  "identity": {
+    "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, run-reference.py --reference-profile baseline --timing, character Surveyfivr (server id 17), control port 54302",
+    "game": "30261102_0",
+    "kuluu": "main da164b04a (includes the 0x7F07 player-race fix d0263f860), debug build with native-window, run-client.py --timing, menu profile baseline, character Surveyfivn (self_char_id 18)",
+    "server": "xi-trial shared server, accounts sv5ref1114 and sv5nat1114, zone:230 lease held",
+    "host": "JonathaMini8044, macOS; host load 37.7 on 8 CPUs, 0 idle cores, 4.8 GiB free (other workers running)",
+    "frame_rate": "reference 3638 samples in 127.2 s = 28.6 fps; Kuluu 2686 samples in 134.1 s = 20.0 fps (the host was oversubscribed)"
+  },
+  "method": {
+    "scenario": "Both characters stand at the zone 230 default spot (159.5, 158.3). The Kuluu run and the reference run were separate runs of the same input: '!cs 955' (no operands), then Enter every 2.5 s for 120 s. The Kuluu run was not concurrent with the final reference run. A '!zone 231' then '!zone 230' preceded each reference run.",
+    "q1_trace": "Kuluu: scripts/motion_trace.py kuluu start --capacity 20000 with no --ids (every actor, 15 actor ids traced), read once at the end. Reference: scripts/motion_trace.py reference install --ids 0,17719327 --max 8000 (the pin caps --max at 8192).",
+    "q2_position": "Reference: scripts/transport_pose_sampler.py reference hook install --ids 17,17719327 and hook follow. It records, every game frame, the three floats at ActorPointer +0x34 (x, height down, north) that the event walk moves. The control 'entities' command and Movement.LocalPosition do not move during an event walk (docs/event-npc-motion-reference-positions-survey-67d9-r4-20261206.json). Kuluu: key-drive model_draws query polled back-to-back on one connection (mean spacing 0.050 s, max 0.27 s; about 20 per second, so a Kuluu duration is good to about 0.05 s). Kuluu pos is the rendered Transform: x, y up, z is minus north.",
+    "time_zero": "Seconds after the '!cs 955' line returned: reference cs_end 518982.588 (monotonic); Kuluu kul_end 518050.466 (the chat line was handed to the agent socket and returned at once). The cs start is not stamped inside the client, so cross-client times align on events, not on absolute time.",
+    "driver_notes": "Two driver faults cost runs and are not evidence: a Kuluu key-drive Enter has no reply, so a readline after it hangs; and reference chat_input kept '/tell Surveyfivn ' after Enter presses with no event running, which made slash_line.py refuse '!cs 955' until chat_input was cleared with the control 'chat_input' command and an empty text.",
+    "artifacts": [
+      "artifacts/implement-3471-w225/cs955-ref-motion-trace.json",
+      "artifacts/implement-3471-w225/cs955-ref-actor-position.jsonl",
+      "artifacts/implement-3471-w225/cs955-ref-drive-times.json",
+      "artifacts/implement-3471-w225/cs955-kuluu-motion-trace-all-actors.json",
+      "artifacts/implement-3471-w225/cs955-kuluu-drive-and-model-draws.json",
+      "artifacts/implement-3471-w225/drive-ref.py",
+      "artifacts/implement-3471-w225/drive-kuluu-and-both.py",
+      "artifacts/implement-3471-w219/cs955-amaura-motion-trace-reference.json (earlier reference half, player server id 7)"
+    ]
+  },
+  "q1_player_event_clips": {
+    "answer": "No Kuluu actor carries them. With no --ids filter, 15 actors were traced for 134 s. No actor id started any tl0x, th0x or run clip. The only actor that started a clip other than idle, tlk0/thk0/th1x/th2x/ta*/wlk0, was Amaura 17719327. The local player (self_char_id 18) started only idl0/idl1/idl2, about 64 times each, on the idle loop. It is not among the actors that start a tl0x or th0x clip. The other player ids in the table (7, 16, 17) are other trial characters in the zone and started only idle clips; 17 is the reference client's own character.",
+    "kuluu_actor_ids_traced": [7, 16, 17, 18, 17719323, 17719327, 17719433, 17719536, 17719605, 17719619, 17719620, 17720018, 17721371, 17721372, 17721374],
+    "kuluu_clip_starts_by_actor": {
+      "18 (local player)": "idl0, idl1, idl2 x64 each",
+      "7, 16, 17": "idl0/idl1/idl2 only",
+      "17719327 (Amaura)": "thk0 x4, th10 x9, th20 x2, ta00 x2, tlk0 x2, ta10 x2, wlk0 x3 (slot 0 counts), idl0 x64",
+      "17719620": "fce6, fcd6, ta00, ta10, ta20, taj0, tak0 (an NPC face and attack clips, not the player)",
+      "others": "idl0 only"
+    },
+    "reference_player_clip_starts_server_id_17": {
+      "this run, seconds after the cs line": [["tl00", 14.64], ["tl10", 16.13], ["tl20", 17.84], ["wlk0", 24.88], ["wlk0", 34.88], ["wlk0", 46.60], ["th00", 48.17], ["th10", 49.04], ["th20", 52.42], ["tl00", 54.68], ["tl10", 56.18], ["tl20", 57.76], ["wlk0", 72.24]],
+      "w219 run (server id 7), for comparison": [["tl00", 9.19], ["tl10", 9.92], ["tl20", 11.58], ["wlk0", 19.31], ["wlk0", 29.16], ["wlk0", 41.28], ["th00", 42.90], ["th10", 43.85], ["th20", 47.15], ["tl00", 49.45], ["tl10", 50.18], ["tl20", 51.76], ["wlk0", 67.18]],
+      "note": "The two reference runs hold the same 13 starts in the same order. Gaps differ because each Enter is a dismissal and the Enter dwell differs: tl00 to tl10 is 1.49 s here and 0.73 s in w219, so the gap is not a fixed clip delay."
+    },
+    "alignment_on_first_tl00_within_0_1_s": "Not computable: Kuluu starts no tl00. All 13 reference player starts (tl00 x2, tl10 x2, tl20 x2, th00, th10, th20, wlk0 x4) are missing in Kuluu.",
+    "same_clip_restart_within_1s_after_a_clip_ends": "None on the reference player (0 restart flags, 0 same-clip starts within 1 s of that clip's end, in both reference runs). Kuluu player 18 has idl0 restarts closer than 1 s apart at 8.64 to 9.35, 41.94 to 42.64, 46.73 to 47.65, 47.65 to 48.48 and 48.48 to 49.64 s; these are idle loop restarts at event beats, not a gait or event clip.",
+    "run0_at_event_start": "Not reproduced. Kuluu player 18 starts no run clip in this run; the w220 blip (run0, 0.03 s, at 2.29 s) did not recur. The reference player has no run clip in either run.",
+    "reconciling_w56": "docs/cs955-player-talk-motion-paired-implement-846d-w56-20261221.json used a different command: '!cs 955 649992904 0 0 0 156286100 19935 0 4' with both characters at (-84.4, 91.1) and a race-specific tlk0 package. This record uses the bare '!cs 955' of the Bead. The w56 build fix (operand 0x7F07 reads the player race) is in this build and did not make the bare-command player clips appear. Whether the w56 tl00/tl10/tl20 came from the player's own trace id or from the camera path is not shown by this run.",
+    "differences": [
+      {"row": "cs 955 player event clips (tl00 tl10 tl20, th00 th10 th20, wlk0 x4)", "reason_class": "needs-fix", "fix_contract": "While event 955 runs, the local player's motion queue starts the 13 reference clips in the reference order: tl00 tl10 tl20, wlk0 x3, th00 th10 th20, tl00 tl10 tl20, wlk0 (one more wlk0 after the second tl20), each as one play with no same-clip restart. In the reference they sit under the player's own server id, so a Kuluu trace of self_char_id must list them. First find why the event stream reaches no motion on the player's actor: the Amaura path starts clips, the self path starts none. Check with motion_trace.py kuluu start with no --ids. The pairing check also needs a paired player position poll, which this record does not have: the reference player's actor position does not change during these clips either."}
+    ]
+  },
+  "q2_amaura_event_move": {
+    "reference_move": {
+      "actor": "Amaura 17719327, model 144, index 31",
+      "start_position_xy": [-84.367, 91.148],
+      "end_position_xy": [-86.160, 91.992],
+      "height": "constant -6.95 (height down; 6.95 up)",
+      "distance_yalm": 1.98,
+      "position_changes_from_to_s": [44.43, 46.25],
+      "duration_s": 1.87,
+      "frames": 54,
+      "step_per_frame_yalm": "0.0366 to 0.0368, constant (no ease in or out)",
+      "speed_yalm_per_s": "1.06 at the measured 28.9 frames per second (0.0367 per frame; 1.10 per second at a nominal 30 fps)",
+      "wlk0": "starts 44.47 s (0.04 s after the first position step), ends 46.66 s: 2.19 s held, 0.41 s after the last step",
+      "w219_for_comparison": "wlk0 38.99 s lasting 2.25 s (same event)"
+    },
+    "kuluu_move_same_run": {
+      "start_position_xy": [-84.367, 91.148],
+      "end_position_xy": [-86.160, 91.992],
+      "distance_yalm": 1.98,
+      "position_changes_from_to_s": [40.51, 40.95],
+      "duration_s": 0.44,
+      "speed_yalm_per_s": "4.5 (poll resolution 0.05 s)",
+      "wlk0": "starts 40.64 s (0.13 s after the move began), ends 41.55 s: 0.91 s held, 0.60 s after the move end",
+      "same_positions": "yes: both clients move the actor between the same two points"
+    },
+    "comparison": {
+      "duration_move": "reference 1.87 s, Kuluu 0.44 s: Kuluu is 4.25 times too fast (1.43 s short)",
+      "duration_wlk0": "reference 2.19 s, Kuluu 0.91 s: 1.28 s short",
+      "wlk0_lead": "reference wlk0 starts 0.04 s after the first step; Kuluu 0.13 s after, so 0.09 s later than the reference lead (inside 0.1 s)",
+      "wlk0_tail": "reference holds wlk0 0.41 s after the last step; Kuluu 0.60 s"
+    },
+    "extra_wlk0_near_60_and_67_s": {
+      "reference": "No. Amaura starts wlk0 only at 9.82 s (0.24 s, no position change, with the event's initial placement: the player is placed at 9.74 s and Amaura's idl0 restarts in the same frame) and at 44.47 s (the move). Between 60 and 72 s Amaura starts thk0 60.34, th10 61.49, th20 66.09 and no walk. The wlk0 at 67 s of the w219 reference run belongs to the player (server id 7 there), 72.24 s here.",
+      "kuluu": "Yes, two: Amaura wlk0 at 63.81 s (0.78 s held) and 70.70 s (0.97 s held). Each follows an instant Amaura position snap (0.05 s for 1.98 yalm) at 63.75 s (end point back to the start point) and 70.65 s (start point to the end point). A third snap at 77.23 s has no wlk0. These are the same three snaps the reference shows without any walk clip, at 70.55 s, 77.50 s and 84.26 s (spacing 6.9 and 6.8 s in the reference, 6.9 and 6.6 s in Kuluu). The last snap in each client is the event end: it coincides with the player's own position reset (reference 84.26 s, Kuluu 77.3 s).",
+      "ids_swapped": "No. The reference trace and position hook key every row by server id (the player 17 and Amaura 17719327). In the 60 to 72 s window the reference player starts wlk0 only at 72.24 s and Amaura none; the Kuluu Amaura wlk0 starts coincide with Amaura's own position changes. The Kuluu trace also lists the actors by their ids, so no swap applies on that side either. The earlier suspicion arose because the w219 reference player wlk0 (67.18 s) is near the Kuluu Amaura wlk0 at 63 to 70 s; they are different actors."
+    },
+    "differences": [
+      {"row": "Amaura event move speed and walk hold", "reason_class": "needs-fix", "fix_contract": "A cutscene MOVE of Amaura (speed byte 50) covers 1.98 yalm in 54 steps of 0.0367 yalm per frame (1.06 yalm/s at 28.9 fps, 1.10 at a nominal 30 fps; time-scaled by the frame step, it is 1.87 s at the measured rate) with no ease. Kuluu must move at that speed, not complete the move in 0.44 s. Start wlk0 at the first step, within 0.1 s, hold it until 0.4 s after the last step, then idl0. Duration tolerance 0.1 s on the 1.87 s move and the 2.19 s clip."},
+      {"row": "Amaura wlk0 on instant position snaps", "reason_class": "needs-fix", "fix_contract": "A position change that is not a MOVE cue with a speed (the three event-beat snaps of Amaura between the two points) must start no gait clip. Kuluu starts wlk0 for two of the three (63.81 s and 70.70 s); the reference starts none."},
+      {"row": "Amaura wlk0 blip at event placement (0.24 s at 9.82 s)", "reason_class": "undecided", "note": "The reference starts wlk0 for 0.24 s with no position change at the moment the event places the actors; it looks like a blend artifact of the placement frame. Kuluu starts none. Small, and uncertain whether the clip was visible. Decide after a rendered frame check."},
+      {"row": "Kuluu player trace id", "reason_class": "needs-fix", "note": "In the Kuluu trace the local player is self_char_id (18 here), not 0 and not the character id of another run. A pairing tool must map reference id 0 or the player's server id to that id."}
+    ]
+  },
+  "uncertainty": [
+    "Kuluu ran at 20 fps with a 20 Hz position poll under load 37.7. Durations are good to 0.05 to 0.1 s. The 4.25 times speed ratio does not depend on that.",
+    "The reference per-frame step is constant, so the per-second speed depends on the frame rate: 1.06 yalm/s at 28.9 fps. Whether the guest scales the step by the frame time is not shown by this run (the w219 run at 28.2 fps gave a 2.25 s clip).",
+    "The reference walk position is the three floats at ActorPointer +0x34, read by the pinned adapter, confirmed to move for Amaura during the event. The player's own position does not move during its wlk0 clips in the reference (only the setpos at event start and reset at the end), so the reference player's wlk0 do not displace the actor.",
+    "The Kuluu run and the reference run were separate runs. Enter pacing and the event beat times differ by run (the same 13 player clips appear in the same order in three runs).",
+    "No rendered frame was inspected, so whether the player visibly plays tl/th/wlk clips in Kuluu through a path other than the motion queue is not excluded; the motion trace shows none."
+  ]
+}
