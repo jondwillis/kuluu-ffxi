@@ -1041,7 +1041,10 @@ mod plugin_tests {
             let entry = PrimerEntry {
                 id: 1,
                 label: "Movement".into(),
+                titles: vec!["Movement".into(); 3],
                 description: String::new(),
+                page_index: 1,
+                page_count: 3,
             };
             let topic = PrimerTopic {
                 label: "Basics".into(),

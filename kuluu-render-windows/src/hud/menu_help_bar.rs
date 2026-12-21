@@ -649,6 +649,7 @@ pub fn update_menu_help_bar(
     auction_inv: Option<Res<crate::hud::auction::AuctionSellInventory>>,
     sources: HelpSources,
     page: Option<Res<crate::hud::status_panel::StatusPageOpen>>,
+    page_view: Option<Res<crate::hud::help_desk_page::PrimerPageView>>,
     mut views: HelpBarViews,
 ) {
     let Ok(mut node) = views.bar.single_mut() else {
@@ -733,6 +734,10 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
+        // A primer page fills the screen and hides the help bar.
+        InputMode::Menu(_) if page_view.as_ref().is_some_and(|view| view.is_open()) => {
+            (None, false)
+        }
         // The Remove All prompt hides the help bar while it is open.
         InputMode::Menu(stack)
             if stack

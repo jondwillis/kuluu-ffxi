@@ -6013,6 +6013,12 @@ fn option_packets_equal_the_reference_bytes() {
             0x0103,
             "dc0a030100000002000000000000000001000000",
         ),
+        (
+            ConfigFlag::CancelNewAdventurer,
+            true,
+            0x006c,
+            "dc0a6c0000000004000000000000000001000000",
+        ),
     ] {
         assert_eq!(
             hex(&codec::build_subpacket_config_flags(

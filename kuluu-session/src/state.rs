@@ -4974,6 +4974,9 @@ pub enum ConfigFlag {
     Request,
     /// Raised while `/displayhead` hides the headgear.
     HideHeadgear,
+    /// Raised when the player cancels New Adventurer status from the Help Desk
+    /// Config menu (docs/help-desk-mentor-primer-observations-20261221.json).
+    CancelNewAdventurer,
 }
 
 impl ConfigFlag {
@@ -4987,6 +4990,7 @@ impl ConfigFlag {
             ConfigFlag::Request => 0x2000_0000,
             ConfigFlag::Mentor => 0x0200_0000,
             ConfigFlag::HideHeadgear => 0x0800_0000,
+            ConfigFlag::CancelNewAdventurer => 0x0400_0000,
         }
     }
 }
