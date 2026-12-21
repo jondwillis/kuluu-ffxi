@@ -3894,10 +3894,9 @@
    "evidence": "docs/sun-glare-box-paired-observations-survey-67d9-p45-20261205.json",
    "identity": "november",
    "scenario": "Sun glare box width at 1024x768 (Selbina 248, weather 0, state readback of the occlusion box)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.101.5",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-05 survey-67d9-p45, local server (synthetic provider): reference 64 px (W/16, ratio 0.800 to 1280x720), Kuluu 85.33 px (scaled by height, ratio 1.067). Fix is in lens_flare::sun_box_half_px (kuluu-next-fk50.101.5)."
+   "reason": "2026-12-21 implement-3471-w191, local server, kuluu 94b402de4 against the stored reference half: both read 64 x 48 px at 1024x768 and 80 x 45 at 1280x720, ratio 0.800 1.067, 5 of 5 readings on the sun each."
   },
   {
    "family": "world-render",
