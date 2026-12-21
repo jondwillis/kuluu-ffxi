@@ -73,3 +73,33 @@ fn despawned_wire_entity_leaves_no_gap_or_root() {
     app.update();
     assert!(app.world().get_entity(wire).is_err());
 }
+
+#[test]
+fn gap_without_a_published_look_clears_after_the_timeout() {
+    let mut app = App::new();
+    app.init_resource::<Time>();
+    app.add_systems(Update, tick_look_change_gap);
+    let wire = app
+        .world_mut()
+        .spawn((LookChangeGap::begin(), LookChangeAbsent))
+        .id();
+    for secs in [
+        LOOK_CHANGE_HOLD_SECS + 0.05,
+        LOOK_CHANGE_ABSENT_SECS + 0.05,
+        1.0,
+    ] {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(secs));
+        app.update();
+    }
+    assert!(app.world().get::<LookChangeAbsent>(wire).is_some());
+    app.world_mut()
+        .resource_mut::<Time>()
+        .advance_by(std::time::Duration::from_secs_f32(
+            LOOK_CHANGE_PUBLISH_TIMEOUT_SECS,
+        ));
+    app.update();
+    assert!(app.world().get::<LookChangeAbsent>(wire).is_none());
+    assert!(app.world().get::<LookChangeGap>(wire).is_none());
+}

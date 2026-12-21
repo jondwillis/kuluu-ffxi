@@ -137,6 +137,10 @@ pub const LOOK_CHANGE_HOLD_SECS: f32 = 0.7;
 /// the 0.4 to 1.0 s acceptance band of kuluu-next-fk50.113.
 pub const LOOK_CHANGE_ABSENT_SECS: f32 = 0.8;
 
+/// Seconds after the gap elapses that a missing new look is waited for. Past it the actor is
+/// shown again without a model change, so a failed load cannot leave it invisible.
+pub const LOOK_CHANGE_PUBLISH_TIMEOUT_SECS: f32 = 5.0;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LookChangePhase {
     /// The old model still shows.
@@ -181,13 +185,18 @@ impl LookChangeGap {
                     self.phase = LookChangePhase::Elapsed;
                 }
             }
-            LookChangePhase::Elapsed => {}
+            LookChangePhase::Elapsed => self.left += dt,
         }
         false
     }
 
     pub fn elapsed(&self) -> bool {
         self.phase == LookChangePhase::Elapsed
+    }
+
+    /// The gap elapsed and no new look published within the timeout.
+    pub fn timed_out(&self) -> bool {
+        self.elapsed() && self.left >= LOOK_CHANGE_PUBLISH_TIMEOUT_SECS
     }
 }
 
@@ -204,7 +213,14 @@ pub fn tick_look_change_gap(
 ) {
     let dt = time.delta_secs();
     for (wire, mut gap, root) in &mut gaps {
-        if !gap.advance(dt) {
+        let vanish = gap.advance(dt);
+        if gap.timed_out() {
+            commands
+                .entity(wire)
+                .try_remove::<(LookChangeGap, LookChangeAbsent)>();
+            continue;
+        }
+        if !vanish {
             continue;
         }
         if let Some(FfxiRenderRoot(old_root)) = root {
@@ -6654,6 +6670,11 @@ pub fn poll_load_actor_tasks(
             }
             Err(e) => {
                 warn!("ffxi actor load failed (entity {entity_id}): {e}");
+                if let Some(&wire) = tracked.by_id.get(&entity_id) {
+                    commands
+                        .entity(wire)
+                        .try_remove::<(LookChangeGap, LookChangeAbsent)>();
+                }
             }
         }
     }
