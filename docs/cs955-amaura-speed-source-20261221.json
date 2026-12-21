@@ -86,7 +86,7 @@
   "uncertainty": [
     "Whether 0x59 case 4 can hit a context other than the executing one was not tested; here the operand names Amaura and her own context changed. No other context's speed changed in that frame.",
     "The writer of the second speed (3.0) at pc 0 -> 629 and the 0.8 factor on the ActorPointer floats were not identified.",
-    "The listener is per frame, so it cannot show whether 0.32 wrote 0.8 before 0x59 case 4 overwrote it. Static reading says the 0x32 stores operand x 0.1.",
+    "The listener is per frame, so it cannot show whether the 0x32 wrote 0.8 before 0x59 case 4 overwrote it. Static reading says the 0x32 stores operand x 0.1.",
     "Run 5 started with Amaura already loaded; her 0x00E was last seen in run 1.",
     "The speed write comes about 35.4 s (runs 2 to 5) or 38.3 s (run 1) after her context appears, because the Enter dwell differs per run."
   ]
