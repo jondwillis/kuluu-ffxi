@@ -1467,6 +1467,7 @@ pub struct AttachQueries<'w, 's> {
     xf: Query<'w, 's, &'static Transform>,
     children: Query<'w, 's, &'static Children>,
     render: Query<'w, 's, &'static FfxiRenderActor>,
+    host_bounds: Query<'w, 's, &'static EffectHostBounds>,
     cam: Query<'w, 's, &'static GlobalTransform, With<ZoneViewCamera>>,
     gate: kuluu_render_core::effect_filter::EffectGate<'w, 's>,
 }
@@ -1545,12 +1546,27 @@ fn render_holder<'a>(
         })
 }
 
+/// The size of an effect host that has no posed actor, for the fit nibbles of its generators.
+/// The reference runs some effects, such as the Geomancer Indi aura, on a prop actor with its
+/// own skeleton and model scale (FFXiMain.dll 30261102_0, static research). Kuluu runs such a
+/// routine on a bare host entity, so the host carries the prop's first bounding box times its
+/// scale here, and the fit reads it as it reads an actor's box.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct EffectHostBounds {
+    /// The box x extent times the model scale.
+    pub width: f32,
+    /// The box y extent times the model scale.
+    pub height: f32,
+}
+
 /// One actor of an attachment: its feet in Bevy world space, its yaw, and the pose its
 /// reference points are read from (None for a door or a model still loading).
 #[derive(Clone, Copy)]
 struct AttachActor<'a> {
     world: Vec3,
     yaw: Quat,
+    /// The fit size of a host with no pose; see [`EffectHostBounds`].
+    host_bounds: Option<EffectHostBounds>,
     pose: Option<AttachPose<'a>>,
 }
 
@@ -1560,6 +1576,7 @@ fn attach_actor<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<Atta
     Some(AttachActor {
         world: xf.translation,
         yaw: pose.as_ref().map_or(xf.rotation, AttachPose::yaw),
+        host_bounds: q.host_bounds.get(entity).ok().copied(),
         pose,
     })
 }
@@ -1654,7 +1671,10 @@ fn actor_fit_scales(actor: &AttachActor<'_>) -> FitScales {
         height: 1.0,
     };
     let Some(pose) = &actor.pose else {
-        return unscaled;
+        return actor.host_bounds.map_or(unscaled, |b| FitScales {
+            width: b.width / FIT_WIDTH_DIVISOR,
+            height: b.height / FIT_HEIGHT_DIVISOR,
+        });
     };
     let Some(b) = pose.skeleton.bounding_boxes.first() else {
         return unscaled;
@@ -1830,6 +1850,7 @@ fn attach_frame(
         let caster = caster.unwrap_or(AttachActor {
             world: Vec3::ZERO,
             yaw: Quat::IDENTITY,
+            host_bounds: None,
             pose: None,
         });
         let target = target
@@ -13494,6 +13515,7 @@ mod tests {
             let victim = AttachActor {
                 world: VICTIM_WORLD,
                 yaw,
+                host_bounds: None,
                 pose: Some(AttachPose {
                     pose: &pose,
                     skeleton: &skeleton,
@@ -13729,6 +13751,7 @@ mod tests {
         let unposed = AttachActor {
             world: FEET,
             yaw: Quat::IDENTITY,
+            host_bounds: None,
             pose: None,
         };
         assert_eq!(
@@ -13738,6 +13761,7 @@ mod tests {
         let posed = AttachActor {
             world: FEET,
             yaw: Quat::IDENTITY,
+            host_bounds: None,
             pose: Some(AttachPose {
                 pose: &pose,
                 skeleton: &skeleton,
@@ -15460,6 +15484,32 @@ mod tests {
         }
     }
 
+    // An Indi aura host at size 1 carries the 8 x 2 prop box at scale 0.75 (kuluu-next-ptu4.1).
+    #[test]
+    fn a_host_without_a_pose_fits_by_its_bounds() {
+        let host = AttachActor {
+            world: Vec3::ZERO,
+            yaw: Quat::IDENTITY,
+            host_bounds: Some(EffectHostBounds {
+                width: 6.0,
+                height: 1.5,
+            }),
+            pose: None,
+        };
+        let FitScales { width, height } = actor_fit_scales(&host);
+        assert!((width - 6.0 / FIT_WIDTH_DIVISOR).abs() < 1e-6, "{width}");
+        assert!((height - 1.5 / FIT_HEIGHT_DIVISOR).abs() < 1e-6, "{height}");
+        assert_eq!(
+            fit_vector(4, &host, &host),
+            Vec3::splat(6.0 / FIT_WIDTH_DIVISOR)
+        );
+        let bare = AttachActor {
+            host_bounds: None,
+            ..host
+        };
+        assert_eq!(fit_vector(4, &bare, &bare), Vec3::ONE);
+    }
+
     // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Scale:
     // the installed Hume M skeleton gives width 0.82 and height 1.00 at scale 1.
     #[test]
@@ -15474,6 +15524,7 @@ mod tests {
         let actor = AttachActor {
             world: Vec3::ZERO,
             yaw: Quat::IDENTITY,
+            host_bounds: None,
             pose: Some(AttachPose {
                 pose: &pose,
                 skeleton: &skeleton,
@@ -15536,6 +15587,7 @@ mod tests {
             let caster = AttachActor {
                 world: Vec3::ZERO,
                 yaw: Quat::IDENTITY,
+                host_bounds: None,
                 pose: Some(AttachPose {
                     pose: &pose,
                     skeleton: &skeleton,

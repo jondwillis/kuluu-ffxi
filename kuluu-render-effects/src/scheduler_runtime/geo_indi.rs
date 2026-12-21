@@ -8,12 +8,16 @@
 //! size while the bit stays set destroys the prop at once, and the next pass builds a new one.
 //!
 //! Kuluu runs each aura on its own host entity, which follows the caster's transform. The
-//! host's generators end when it despawns, as the reference prop's do. Two parts are open:
-//! whether the reference prop follows a moving caster each frame (Kuluu follows), and the
-//! prop scale of 0.37, 0.75, 1.12 or 1.51 by size, which Kuluu does not apply yet. The
-//! Config > Effects admission rule is not applied either.
+//! host's generators end when it despawns, as the reference prop's do. The prop's model scale
+//! is the file's Cib scale for the size (37, 75, 112 or 151 percent in every aura file). The
+//! aura generators fit to the caster, here the prop, so they read the prop skeleton's first
+//! bounding box times that scale. The host carries that box as [`EffectHostBounds`]. Two
+//! parts are open: whether the reference prop follows a moving caster each frame (Kuluu
+//! follows), and the Config > Effects admission rule, which Kuluu does not apply.
 
 use super::*;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::particle_sim::EffectHostBounds;
 
 #[cfg(not(target_arch = "wasm32"))]
 /// The aura file of element 0 (ally fire). Each element and side has its own file: ally
@@ -50,6 +54,58 @@ impl Plugin for GeoIndiAuraPlugin {
         #[cfg(target_arch = "wasm32")]
         let _ = app;
     }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// The model a prop effect file carries: its skeleton's first bounding box and its Cib.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PropModel {
+    /// The box x extent.
+    width: f32,
+    /// The box y extent.
+    height: f32,
+    cib: Option<ffxi_dat::cib::Cib>,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl PropModel {
+    /// The model of the first skeleton in `tree`, or None for a file with no skeleton box.
+    pub fn of_tree(tree: &ffxi_dat::chunk::ChunkNode<'_>) -> Option<Self> {
+        let skeleton = first_chunk(tree, ffxi_dat::kind::ChunkKind::Bone as u8)?;
+        let skeleton = ffxi_dat::skel::parse(
+            ffxi_dat::datid::DatId::from_name(&skeleton.name),
+            skeleton.data,
+        );
+        let b = skeleton.bounding_boxes.first()?;
+        let cib = first_chunk(tree, ffxi_dat::kind::ChunkKind::Cib as u8)
+            .and_then(|c| ffxi_dat::cib::Cib::parse(c.name, c.data).ok());
+        Some(PropModel {
+            width: (b.x_max - b.x_min).abs(),
+            height: (b.y_max - b.y_min).abs(),
+            cib,
+        })
+    }
+
+    /// The box at the model scale for the aura `size`.
+    pub fn host_bounds(&self, size: u8) -> EffectHostBounds {
+        let scale = self.cib.map_or(1.0, |cib| cib.scale_factor(size));
+        EffectHostBounds {
+            width: self.width * scale,
+            height: self.height * scale,
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// The first chunk of `kind` in `tree`, depth first.
+fn first_chunk<'a>(
+    tree: &ffxi_dat::chunk::ChunkNode<'a>,
+    kind: u8,
+) -> Option<ffxi_dat::chunk::Chunk<'a>> {
+    if tree.chunk.kind == kind {
+        return Some(tree.chunk);
+    }
+    tree.children.iter().find_map(|c| first_chunk(c, kind))
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -227,14 +283,14 @@ fn sync_geo_indi_auras(
         }
     }
     // Build the host of each started aura whose file has loaded.
-    let mut waiting: Vec<(u32, u8)> = auras
+    let mut waiting: Vec<(u32, u8, u8)> = auras
         .running
         .iter()
         .filter(|(id, run)| run.retire_at.is_none() && !auras.hosts.contains_key(id))
-        .map(|(&id, run)| (id, run.element))
+        .map(|(&id, run)| (id, run.element, run.size))
         .collect();
     waiting.sort_unstable();
-    for (id, element) in waiting {
+    for (id, element, size) in waiting {
         let Some(&caster) = tracked.by_id.get(&id) else {
             continue;
         };
@@ -249,14 +305,18 @@ fn sync_geo_indi_auras(
         let Some(init) = aura_routine(&parsed, global.as_deref(), &START_ROUTINE) else {
             continue;
         };
-        let host = commands
-            .spawn((
-                Name::new("geo indi aura"),
-                GeoIndiAuraHost { caster_id: id },
-                *caster_xf,
-                ActiveSchedulers::one(init),
-            ))
-            .id();
+        let mut host = commands.spawn((
+            Name::new("geo indi aura"),
+            GeoIndiAuraHost { caster_id: id },
+            *caster_xf,
+            ActiveSchedulers::one(init),
+        ));
+        let bounds = parsed.prop_model.map(|model| model.host_bounds(size));
+        if let Some(bounds) = bounds {
+            host.insert(bounds);
+        }
+        info!("Indi aura start: caster {id:#x} element {element} size {size} bounds {bounds:?}");
+        let host = host.id();
         auras.hosts.insert(id, host);
     }
     for (host, mut xf) in &mut q_host {
@@ -409,6 +469,17 @@ mod geo_indi_dat_tests {
             .collect();
         kinds.sort();
         eprintln!("52211 generators: {}", kinds.join(" "));
+        let model = parsed
+            .prop_model
+            .expect("52211 carries the toum prop skeleton");
+        assert_eq!(
+            model.host_bounds(1),
+            EffectHostBounds {
+                width: 6.0,
+                height: 1.5
+            },
+            "size 1 is the 8 x 2 box at 75 percent"
+        );
         let dead = flattened(&root, geo_indi_file(0), &END_ROUTINE);
         eprintln!("52211 dead:\n{}", dead.join("\n"));
         assert!(!dead.is_empty());
