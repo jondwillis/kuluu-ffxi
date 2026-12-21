@@ -915,6 +915,12 @@ const REFERENCE_INDEX_MASK: u32 = 0x7FFF;
 /// 710 to choose race-specific Gold World Pass item ids
 /// (research/XiEvents/Event VM Functions.md; docs/gold-world-pass-rewards-paired-observations-20261202.json).
 const PLAYER_RACE_OPERAND: u32 = 0x7F87;
+/// `getworkofs` operand for the event entity's race. On the zone player
+/// block that entity is the local player, so it reads [`PLAYER_RACE_OPERAND`]'s
+/// value; zone 230 event 955 derives its player 0x66 talk-motion package from it
+/// (research/XiEvents/Event VM Functions.md;
+/// docs/cs955-player-talk-motion-paired-implement-846d-w56-20261221.json).
+const ENTITY_RACE_OPERAND: u32 = 0x7F07;
 /// QUERYWAIT stores this in `Work_Zone[0]` when the player cancels the menu.
 const CHOICE_CANCELLED: u32 = 254;
 /// QUERYWAIT2 (0x7F) stores 255 for the same cancel and runs on
@@ -4916,7 +4922,13 @@ impl EventVm {
         if let Some(value) = self.scene_operand(val) {
             return value;
         }
-        if val == PLAYER_RACE_OPERAND {
+        if val == PLAYER_RACE_OPERAND
+            || (val == ENTITY_RACE_OPERAND
+                && self
+                    .scene
+                    .as_ref()
+                    .is_some_and(|scene| scene.actor == ffxi_dat::event_dat::ZONE_PLAYER_ACTOR))
+        {
             return self.player_race.map_or(0, i32::from);
         }
         if val & REFERENCE_FLAG != 0 {
@@ -12314,5 +12326,26 @@ mod tests {
         e.dismiss_message();
         assert_eq!(e.step(), StepResult::Idle);
         assert_eq!([e.work_zone(2), e.work_zone(3)], [1, 1]);
+    }
+
+    /// 0x7F07 reads the event entity's race. On the zone player block that
+    /// entity is the local player; zone 230 event 955 builds its player 0x66
+    /// talk-motion package from it.
+    #[test]
+    fn entity_race_operand_reads_the_player_race_on_the_zone_player_block() {
+        let dat = std::sync::Arc::new(ffxi_dat::event_dat::EventDat {
+            blocks: vec![block(vec![OP_END], vec![])],
+        });
+        let mut e = vm(vec![OP_END], vec![]);
+        e.set_player_race(3);
+        assert_eq!(e.operand_value(ENTITY_RACE_OPERAND, &[]), 0, "no scene");
+        e.attach_scene(
+            dat.clone(),
+            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+            crate::vm::scene::EventPosition::default(),
+        );
+        assert_eq!(e.operand_value(ENTITY_RACE_OPERAND, &[]), 3);
+        e.attach_scene(dat, NPC, crate::vm::scene::EventPosition::default());
+        assert_eq!(e.operand_value(ENTITY_RACE_OPERAND, &[]), 0, "NPC block");
     }
 }
