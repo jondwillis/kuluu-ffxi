@@ -464,10 +464,8 @@
   {
    "family": "craft",
    "scenario": "Synthesis interrupted by an attack: interruption line only, no material-lost lines",
-   "status": "different",
-   "evidence": "Paired 2026-12-01 (survey-c8a2-wb), West Ronfaure; reference pin 4cb22de baseline (launch baseline-fe1hpp2u), game 30261102_0; Kuluu 22d82199 exe sha256 3167e954...; artifacts/survey-c8a2/wb (identity.json); ref e2.png, ref/chatlog-engaged.json seq 161; kul g2.png, kul/synthesis-packets.log (0x06F result 14, broken=[16448])",
-   "reason": "The reference prints only 'Synthesis interrupted. You lost the crystal and materials you were using.' Kuluu then adds 'A bronze dagger was lost.' from the broken list.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "Paired 2026-12-21 implement-3471-w184 (kuluu-next-zdd.23.5.9): reference half stored from survey-c8a2/wb (ref e2.png, ref/chatlog-engaged.json seq 161, pin 4cb22de baseline, game 30261102_0, identity november). Kuluu target/debug/kuluu on commit 0eeedfbb7 exe sha256 8ae554332ccb..., baseline minimal-ui, game 30261102_0, account sv3nat1114 Surveythrn West Ronfaure. Lightning crystal + Bronze dagger, interrupted by !exec player:takeDamage(5) during the synthesis (s2c 0x06F result 14, broken=[16448]): Kuluu printed only 'Synthesis interrupted. You lost the crystal and materials you were using.' (mode 121), no lost line. Plain failure (result 1) still printed the crystal line plus 'A bronze dagger was lost.' A mob hit was not used (the spawned Forest Funguar never struck); damage came from takeDamage. Frame build/implement-3471-w184/s/r14_kuluu.png.",
    "identity": "november",
    "bead": "kuluu-next-zdd.23.5.9"
   },
