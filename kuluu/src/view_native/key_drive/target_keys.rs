@@ -107,3 +107,29 @@ fn function_keys_f7_to_f12_select_their_recorded_targets() {
     app.update();
     assert_eq!(app.world().resource::<Target>().id, None);
 }
+
+/// The Standard preset's Hide Windows key toggles the HUD and restores it.
+#[test]
+fn standard_scroll_lock_toggles_hud_and_restores_it() {
+    use kuluu_render::hud_hide::HudHidden;
+    use kuluu_render::keybinds::Preset;
+    let queue = Arc::new(Mutex::new(vec![KeyMsg::Press("ScrollLock".to_owned())]));
+    let mut app = control_handler_app(queue.clone(), Preset::Standard.bindings());
+    app.update();
+    app.update();
+    assert!(app.world().resource::<HudHidden>().manual);
+    queue
+        .lock()
+        .unwrap()
+        .push(KeyMsg::Release("ScrollLock".to_owned()));
+    app.update();
+    app.update();
+    assert!(app.world().resource::<HudHidden>().manual);
+    queue
+        .lock()
+        .unwrap()
+        .push(KeyMsg::Press("scroll_lock".to_owned()));
+    app.update();
+    app.update();
+    assert!(!app.world().resource::<HudHidden>().manual);
+}

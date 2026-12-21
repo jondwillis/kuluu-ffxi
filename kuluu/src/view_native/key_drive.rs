@@ -493,9 +493,9 @@ impl KeyMsg {
             "numpadadd" => (KeyCode::NumpadAdd, Key::Character("+".into())),
             "minus" => (KeyCode::Minus, Key::Character("-".into())),
             "equal" => (KeyCode::Equal, Key::Character("=".into())),
-            // F-keys and PrintScreen: the headless drive's reach into
-            // keybind-only actions (screenshot = Action::Screenshot on
-            // PrintScreen in the default preset).
+            // F-keys, PrintScreen and ScrollLock: the headless drive's reach into
+            // keybind-only actions (screenshot = Action::Screenshot on PrintScreen,
+            // Hide Windows = Action::ToggleHud on ScrollLock in the Standard preset).
             "f1" => (KeyCode::F1, Key::F1),
             "f2" => (KeyCode::F2, Key::F2),
             "f3" => (KeyCode::F3, Key::F3),
@@ -509,6 +509,7 @@ impl KeyMsg {
             "f11" => (KeyCode::F11, Key::F11),
             "f12" => (KeyCode::F12, Key::F12),
             "printscreen" | "prtsc" | "prtscn" => (KeyCode::PrintScreen, Key::PrintScreen),
+            "scrolllock" | "scroll_lock" => (KeyCode::ScrollLock, Key::ScrollLock),
             _ => return punctuation_key(&n),
         };
         Some((kc, lk))
@@ -1644,6 +1645,12 @@ mod tests {
         }
         assert_eq!(KeyMsg::resolve("[").unwrap().0, KeyCode::BracketLeft);
         assert_eq!(KeyMsg::resolve("]").unwrap().0, KeyCode::BracketRight);
+        for name in ["ScrollLock", "scroll_lock"] {
+            assert_eq!(
+                KeyMsg::resolve(name),
+                Some((KeyCode::ScrollLock, Key::ScrollLock))
+            );
+        }
     }
 
     #[test]
