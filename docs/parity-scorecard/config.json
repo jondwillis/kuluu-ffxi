@@ -568,12 +568,11 @@
   {
    "family": "config",
    "scenario": "Term Filter On without prohibited.txt prints the missing-file line and stays Off",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.2",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case term-filter; artifacts/survey-8409-k/cases/cfg-m3/r-term-on.png, artifacts/survey-8409-k/k1/kt2.png; Kuluu artifacts/triage-50cf-fin/tf/i.png (effb0fef)",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case term-filter; reference artifacts/survey-8409-k/cases/cfg-m3/r-term-on.png, r-term-on2.png; Kuluu artifacts/implement-846d-termfilter/kuluu-term-on.png, kuluu-chat-config.json, notes.md",
    "identity": "november",
-   "reason": "Re-trial 2026-11-30: Kuluu now refuses On, keeps Off and prints both lines ('Unable to find prohibited.txt.' and the \\ffxiuser line) with matching help. Only the colour differs: the reference draws these mode 123 lines pink, Kuluu yellow. kuluu-next-0x8c.2 owns the mode 123 colour.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-20 implement-846d (MacBookPro.lan, shared server): Kuluu refuses On, keeps Off (config term_filter 2) and prints both lines in log mode 123, drawn pink as in the reference. The dimmed Term Filter row after the refusal is scored separately (kuluu-next-vxne.67)."
   },
   {
    "family": "config",
@@ -3451,6 +3450,16 @@
    "reason": "Reference observer: 3 misses on Surveynat, Miss! popups at ~62, ~102, ~142, no battle lines. Kuluu observer: 3 misses on Surveyref, Miss! at ~66, ~106-110, ~146-150, 3 lines all hidden=true (chat panel empty). Matched.",
    "bead": "kuluu-next-vxne.26",
    "evidence": "docs/damage-display-effects-party-r24-20261220.json (implement-846d-r24 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build implement-846d main 68d4ac2c4 sha256 c82e8458, minimal-ui 30 FPS --timing; local LSB slot 0, West Ronfaure; Surveyref char 9 reference and Surveynat char 10 Kuluu in one party, Forest Funguar 17187261/17187262 pinned 1 yalm from the victim); frames artifacts/implement-846d-r24 (artifact_store publish); cell screen-on",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config Misc. 4: Term Filter row dims after On is refused without prohibited.txt",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference dims the whole Term Filter row after the refused On (On dark orange under the cursor, Display Name Only and Off grey like disabled Compact); Kuluu keeps all three buttons at normal brightness. Select and persist behaviour of the dimmed row is not yet observed.",
+   "bead": "kuluu-next-vxne.67",
+   "evidence": "reference artifacts/survey-8409-k/cases/cfg-m3/r-misc4.png (before), r-term-on.png and r-term-on2.png (after); Kuluu artifacts/implement-846d-termfilter/kuluu-term-on.png; crops artifacts/implement-846d-termfilter/ref-misc4-before-after-on-crops.png",
    "identity": "november"
   }
  ]
