@@ -316,9 +316,11 @@ pub(super) fn handle(
 /// Publishes one 0x068 PetSync: the own pet state, and the pet entity's name
 /// and HP while the entity is in the scene.
 fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
+    let targid = (pet.pet_targid != 0).then_some(pet.pet_targid);
     let _ = event_tx.send(AgentEvent::OwnPetSynced {
-        pet: (pet.pet_targid != 0).then(|| kuluu_snapshot::PetState {
-            act_index: pet.pet_targid,
+        targid,
+        pet: targid.map(|act_index| kuluu_snapshot::PetState {
+            act_index,
             name: pet.name.as_deref().map(entity_display_name),
             hp_pct: pet.hp_pct,
             mp_pct: pet.mp_pct,

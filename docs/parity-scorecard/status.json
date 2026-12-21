@@ -650,10 +650,11 @@
   {
    "family": "status",
    "scenario": "Merit Points: inside-house Raise/Lower menu and Raise confirmation",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-f6s0.23.1.3",
-   "evidence": "2026-12-15 implement-e684-w2, Kuluu baseline menu profile, local slot 0: Merit Points > Categories > HP/MP > Max HP > Raise opens Raise/Lower; Raise opens vertical Commands Yes/No then the 'Use 1 merit point to raise your \"Max HP\" by one level?' prompt, cursor on No, list kept behind. Frames artifacts/survey-merit-spend-e684w2/n_choice.png, n_sortyn.png, n_q.png vs artifacts/survey-568a-merit ref-lower-open/ref-lower-question. Raise/Lower box replaces rather than stays beside the Yes/No window (presentation, within tolerance).",
-   "identity": "november"
+   "evidence": "Reference: docs/merit-spend-observations-20261122.json; Kuluu: 2026-12-15 implement-e684-w2, Kuluu baseline menu profile, local slot 0: Merit Points > Categories > HP/MP > Max HP > Raise opens Raise/Lower; Raise opens vertical Commands Yes/No then the 'Use 1 merit point to raise your \"Max HP\" by one level?' prompt, cursor on No, list kept behind. Frames artifacts/survey-merit-spend-e684w2/n_choice.png, n_sortyn.png, n_q.png vs artifacts/survey-568a-merit ref-lower-open/ref-lower-question. Raise/Lower box replaces rather than stays beside the Yes/No window (presentation, within tolerance).",
+   "identity": "november",
+   "reason": "Needs a new paired trial for the prompt wording. docs/merit-spend-observations-20261122.json records the Raise steps and both confirmations, but not the prompt text that this row compares."
   },
   {
    "family": "status",
@@ -684,10 +685,11 @@
   {
    "family": "status",
    "scenario": "Merit Points: confirm Raise and spend one point on Max HP",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-f6s0.23.1.3",
-   "evidence": "2026-12-15 implement-e684-w2: Yes then Yes: balance 30 to 29 (DB char_exp), Max HP level 1 NEXT 2 P, Combo 1/75, HP 1225 to 1235, list returns with cursor kept; no spend before the second Yes. Result line text verified after fix: 'Your Max HP modification has risen to level 1' (artifacts/survey-merit-spend-e684w2/n_raised.png).",
-   "identity": "november"
+   "evidence": "Reference: docs/merit-spend-observations-20261122.json; Kuluu: 2026-12-15 implement-e684-w2: Yes then Yes: balance 30 to 29 (DB char_exp), Max HP level 1 NEXT 2 P, Combo 1/75, HP 1225 to 1235, list returns with cursor kept; no spend before the second Yes. Result line text verified after fix: 'Your Max HP modification has risen to level 1' (artifacts/survey-merit-spend-e684w2/n_raised.png).",
+   "identity": "november",
+   "reason": "Needs a new paired trial for the result line. docs/merit-spend-observations-20261122.json records the balance and level change, but not the result line text that this row compares."
   },
   {
    "family": "status",
@@ -700,10 +702,11 @@
   {
    "family": "status",
    "scenario": "Merit Points: confirm Lower without a refund",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-f6s0.23.1.3",
-   "evidence": "2026-12-15 implement-e684-w2: Lower on the Max HP row: question 'Lower your \"Max HP\" by one level? The point(s) used to raise it will not be reimbursed.' (n_lq2.png) then Yes Yes: level 1 to 0, balance stays 28 (no refund), line 'Your Max HP modification has dropped to level 0' (n_lowered.png); Lower stays inert at level 0 (n_lowerdim.png).",
-   "identity": "november"
+   "evidence": "Reference: docs/merit-spend-observations-20261122.json; Kuluu: 2026-12-15 implement-e684-w2: Lower on the Max HP row: question 'Lower your \"Max HP\" by one level? The point(s) used to raise it will not be reimbursed.' (n_lq2.png) then Yes Yes: level 1 to 0, balance stays 28 (no refund), line 'Your Max HP modification has dropped to level 0' (n_lowered.png); Lower stays inert at level 0 (n_lowerdim.png).",
+   "identity": "november",
+   "reason": "Needs a new paired trial for the wording. docs/merit-spend-observations-20261122.json records the level change and the kept balance, but not the question or result line text that this row compares."
   },
   {
    "family": "status",

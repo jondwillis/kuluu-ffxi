@@ -192,8 +192,9 @@ impl WorldInputClaim {
 #[derive(Resource, Default)]
 pub struct MenuTextFocus(pub bool);
 
-// Matches the retail first-person A/D view-rotate rate (about 71 heading
-// units over a 2 s hold, or 0.87 rad/s).
+// The first-person A/D view-rotate rate (about 71 heading units over a 2 s
+// hold, or 0.87 rad/s) follows an unverified lead, video of an unidentified
+// client. The reference rate is not yet observed.
 pub const HEADING_TURN_RATE: f32 = 0.86;
 
 // First-person Q/E (and A/D) view-rotate rate: retail's character-yaw rate of
@@ -476,7 +477,8 @@ pub struct ResolvedMoveInputs {
     pub rotate_dir: i32,
 }
 
-/// Retail 3rd-person movement is camera-relative:
+/// Third-person movement is camera-relative. This follows an unverified lead,
+/// video of an unidentified client:
 /// W/A/S/D pick a run direction in the camera frame and the character turns
 /// into it at full speed — S runs toward the camera, A/D never rotate in place
 /// (that's Q/E, and A/D only in first person), and there is no unlocked

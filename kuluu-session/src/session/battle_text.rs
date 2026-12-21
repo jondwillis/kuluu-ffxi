@@ -9,6 +9,11 @@ pub(super) fn battle_message_number(data: &[u8]) -> Option<(u32, u16)> {
     (data.len() >= 24).then_some((target, message))
 }
 
+/// The target id of a 0x029 or 0x02D body.
+pub(super) fn battle_message_target(data: &[u8]) -> Option<u32> {
+    Some(u32::from_le_bytes(data.get(4..8)?.try_into().ok()?))
+}
+
 pub(super) fn battle_message_audio_event(data: &[u8], is_029: bool) -> Option<AgentEvent> {
     if data.len() < 24 {
         return None;
@@ -460,6 +465,60 @@ pub fn decode_battle2_header(data: &[u8]) -> Option<Battle2Header> {
     })
 }
 
+/// Targets and results per target that the 0x028 walks read, at most.
+const BATTLE2_MAX_TARGETS: usize = 15;
+const BATTLE2_MAX_RESULTS: usize = 8;
+// Field widths of one result block, its optional proc block and its optional
+// react block, in write order
+// (vendor/server/src/map/packets/s2c/0x028_battle2.cpp GP_SERV_COMMAND_BATTLE2::pack).
+const BATTLE2_RESULT_BITS: [u32; 8] = [3, 2, 12, 5, 5, 17, 10, 31];
+const BATTLE2_PROC_BITS: [u32; 4] = [6, 4, 17, 10];
+const BATTLE2_REACT_BITS: [u32; 4] = [6, 4, 14, 10];
+
+fn skip_battle2_result(br: &mut BattleBitReader<'_>) -> Option<()> {
+    for bits in BATTLE2_RESULT_BITS {
+        br.read(bits)?;
+    }
+    for optional in [BATTLE2_PROC_BITS, BATTLE2_REACT_BITS] {
+        if br.read(1)? != 0 {
+            for bits in optional {
+                br.read(bits)?;
+            }
+        }
+    }
+    Some(())
+}
+
+/// The actor id and every target id of a 0x028 body. A truncated body gives
+/// the targets read before the cut.
+pub(super) fn battle2_actor_and_targets(data: &[u8]) -> Option<(u32, Vec<u32>)> {
+    let mut br = BattleBitReader::new(data, 8);
+    let actor_id = br.read(32)? as u32;
+    let trg_sum = br.read(6)? as usize;
+    let mut targets = Vec::new();
+    // res_sum(4), cmd_no(4), cmd_arg(32), info(32).
+    for bits in [4, 4, 32, 32] {
+        if br.read(bits).is_none() {
+            return Some((actor_id, targets));
+        }
+    }
+    for _ in 0..trg_sum.min(BATTLE2_MAX_TARGETS) {
+        let Some(target_id) = br.read(32) else {
+            break;
+        };
+        targets.push(target_id as u32);
+        let Some(result_sum) = br.read(4) else {
+            break;
+        };
+        for _ in 0..(result_sum as usize).min(BATTLE2_MAX_RESULTS) {
+            if skip_battle2_result(&mut br).is_none() {
+                return Some((actor_id, targets));
+            }
+        }
+    }
+    Some((actor_id, targets))
+}
+
 pub(super) fn decode_battle2_action(
     data: &[u8],
     name_cache: &std::collections::HashMap<u32, String>,
@@ -492,7 +551,7 @@ pub(super) fn decode_battle2_action(
     let action = (!is_start_category(cmd_no)).then(next_battle_action);
     let mut result_index: u8 = 0;
 
-    for _t in 0..trg_sum.min(15) {
+    for _t in 0..trg_sum.min(BATTLE2_MAX_TARGETS) {
         let Some(target_id) = br.read(32) else {
             return out;
         };
@@ -500,7 +559,7 @@ pub(super) fn decode_battle2_action(
         let tar_name = name_for_id(target_id as u32, name_cache);
         let tar_articleless = battle_name_is_articleless(target_id as u32, &tar_name, kind_cache);
 
-        for _r in 0..result_sum.min(8) {
+        for _r in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
             let _miss = br.read(3);
             let _kind = br.read(2);
             let _sub_kind = br.read(12);
@@ -1697,8 +1756,9 @@ pub(super) struct CachedEntityKind {
     /// Whether the entity spawned with status `CUTSCENE_ONLY` and has carried
     /// no other status since. The reference builds no model for such an NPC.
     pub(super) cutscene_only: bool,
-    /// Heading byte of the last update that carried a position.
-    pub(super) heading: u8,
+    /// Heading byte of the last update that carried a position, or `None`
+    /// before the first such update.
+    pub(super) heading: Option<u8>,
 }
 
 impl From<crate::state::EntityKind> for CachedEntityKind {
@@ -1709,7 +1769,7 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
             act_index: 0,
             spawn_bits: 0,
             cutscene_only: false,
-            heading: 0,
+            heading: None,
         }
     }
 }
@@ -1730,26 +1790,23 @@ pub(super) fn is_pc(
         .is_some_and(|cached| cached.kind == crate::state::EntityKind::Pc)
 }
 
-/// Kuluu omits the article for these summoned pets. Spawn data does not
-/// distinguish them from jug pets, so the formatter checks names.
+/// The wyvern is a pet that no summoning spell names, so the spell scrape cannot supply it.
+pub(super) const WYVERN_PET_NAME: &str = "Wyvern";
+
+/// Avatar summons from the spell scrape that keep the article. Kuluu had no article exception
+/// for them, and no battle line of them has been compared with the reference.
+pub(super) const ARTICLED_AVATAR_NAMES: &[&str] = &["Atomos"];
+
+/// Kuluu omits the article for the wyvern and for the avatar summons that
+/// `ffxi_vocab::spell_names::SUMMONING_AVATAR_NAMES` scrapes from vendor/server/sql/spell_list.sql.
+/// Spawn data does not distinguish them from jug pets, so the formatter checks names.
 /// Unverified lead: "The HareFamiliar readies ..." suggests jug pets keep
 /// the article. The reference client's full set of exceptions remains unknown.
-pub(super) const ARTICLELESS_PET_NAMES: &[&str] = &[
-    "Wyvern",
-    "Carbuncle",
-    "Ifrit",
-    "Shiva",
-    "Garuda",
-    "Titan",
-    "Ramuh",
-    "Leviathan",
-    "Fenrir",
-    "Diabolos",
-    "Siren",
-    "Cait Sith",
-    "Alexander",
-    "Odin",
-];
+pub(super) fn pet_name_is_articleless(name: &str) -> bool {
+    name == WYVERN_PET_NAME
+        || (ffxi_vocab::spell_names::is_avatar_summon(name)
+            && !ARTICLED_AVATAR_NAMES.contains(&name))
+}
 
 pub(super) fn battle_name_is_articleless(
     id: u32,
@@ -1759,8 +1816,7 @@ pub(super) fn battle_name_is_articleless(
     kind_cache.get(&id).is_some_and(|cached| {
         cached.kind == crate::state::EntityKind::Pc
             || cached.trust
-            || (cached.kind == crate::state::EntityKind::Pet
-                && ARTICLELESS_PET_NAMES.contains(&name))
+            || (cached.kind == crate::state::EntityKind::Pet && pet_name_is_articleless(name))
     })
 }
 
@@ -1828,7 +1884,7 @@ pub(super) fn emote_caster_heading(
     if caster == self_char_id {
         Some(self_heading)
     } else {
-        kind_cache.get(&caster).map(|c| c.heading)
+        kind_cache.get(&caster).and_then(|c| c.heading)
     }
 }
 

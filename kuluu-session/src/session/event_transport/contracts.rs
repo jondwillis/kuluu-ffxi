@@ -224,14 +224,14 @@ impl Host {
         );
     }
     /// Run the session's next event tick when it still owes the readiness update.
-    /// The tick carries no elapsed time, so fixture clocks count from the selected pass.
+    /// The tick carries the production event period, as `drive_event_tick` does.
     async fn ready_with(&mut self, ctx: &mut super::super::MapConnectionContext) {
         if !self.dialog.readiness_pending() {
             return;
         }
         let step = prepare(
             &mut self.dialog,
-            Drive::Tick(0.0),
+            Drive::Tick(super::super::EVENT_TICK_PERIOD.as_secs_f32()),
             ZONE,
             &ctx.pending_event_end,
             &mut self.sequence,
@@ -1046,7 +1046,7 @@ async fn progressing_child_wait_does_not_timeout_contract() {
 async fn owner_child_server_acknowledgement_contract() {
     const OP_WAIT: u8 = 0x1C;
     const OP_SEND_TAG: u8 = 0x43;
-    const WAIT_FRAMES: u32 = 1;
+    const WAIT_FRAMES: u32 = 1 + 2 * READINESS_WAIT_UNITS;
     let mut program = vec![OP_WAIT];
     operand(&mut program, REFERENCE);
     program.extend([OP_SEND_TAG, 0, OP_SEND_TAG, 1]);
@@ -2465,7 +2465,7 @@ async fn initial_event_clock_reaches_the_selected_wait_before_its_first_tick() {
             0x80,
             OP_MESSAGE_WAIT,
         ],
-        vec![2, 99, 1],
+        vec![2 + READINESS_WAIT_UNITS, 99, 1],
     );
     actor.event_ids = vec![0, EVENT];
     actor.event_offsets = vec![0, 3];
@@ -2537,7 +2537,7 @@ async fn message_publication_prepared_step_keeps_earlier_frames_before_the_final
     publication_message(&mut program, 1);
     program.extend([OP_MESSAGE_WAIT, OP_EXECEND]);
     let (mut host, _listener) = pending_outbox_host(EventDat {
-        blocks: vec![block(program, vec![0, 1, 1])],
+        blocks: vec![block(program, vec![0, 1, 1 + 2 * READINESS_WAIT_UNITS])],
     });
     host.begin(FARE).await;
     let release = host.step(Drive::Tick(1.0));

@@ -1394,17 +1394,21 @@ impl EventVm {
         };
         if let Some(scheduler) = self.scene.as_ref().and_then(|scene| scene.scheduler.get()) {
             let scheduler = scheduler.lock().unwrap();
-            staged.sort_by_key(|init| {
+            staged.sort_by_cached_key(|init| {
                 let actor = init.actor();
                 scheduler
                     .publications
                     .get(&actor)
                     .copied()
-                    .unwrap_or_else(|| {
-                        scheduler
-                            .actors
-                            .get(&actor)
-                            .map_or(u16::MAX, |queue| queue.dispatch.table_position)
+                    .unwrap_or_else(|| match scheduler.actors.get(&actor) {
+                        Some(queue) => queue.dispatch.table_position,
+                        None => {
+                            tracing::debug!(
+                                actor,
+                                "staged participant has no table entry; it initializes last"
+                            );
+                            u16::MAX
+                        }
                     })
             });
         }

@@ -751,6 +751,9 @@ pub struct SessionState {
     /// The Records of Eminence log from the last s2c 0x111 of this session.
     #[serde(default)]
     pub roe_active_log: Option<kuluu_snapshot::RoeActiveLog>,
+    /// Counts the s2c 0x111 arrivals of this session, repeats included.
+    #[serde(default)]
+    pub roe_active_log_arrivals: u32,
     /// The Records of Eminence currencies, completed set and readiness;
     /// cleared on zone change and disconnect.
     #[serde(default)]
@@ -760,7 +763,7 @@ pub struct SessionState {
     pub unity_info: kuluu_snapshot::UnityInfoValues,
     #[serde(default)]
     pub progression: kuluu_snapshot::ProgressionValues,
-    /// The map marker registration masks; cleared on disconnect.
+    /// The map marker registration masks; cleared on zone change and disconnect.
     #[serde(default)]
     pub map_marker_masks: Option<kuluu_snapshot::MapMarkerMasks>,
     #[serde(default)]
@@ -2980,8 +2983,11 @@ pub enum AgentEvent {
     /// describes our own pet: `Some` is the up variant carrying the pet's
     /// targid, name and vitals, `None` the despawn shape. The server redirects
     /// PET-flagged actions at this pet (vendor/server/src/map/ai/helpers/targetfind.cpp
-    /// CTargetFind::getValidTarget TARGET_PET).
+    /// CTargetFind::getValidTarget TARGET_PET). `targid` repeats
+    /// `pet.act_index` for consumers of the older event form.
     OwnPetSynced {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        targid: Option<u16>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pet: Option<kuluu_snapshot::PetState>,
     },

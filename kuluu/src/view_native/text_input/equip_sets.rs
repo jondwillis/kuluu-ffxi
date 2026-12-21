@@ -9,16 +9,10 @@ use ffxi_dat::item_dat::ItemTable;
 use kuluu_render::hud::equip_set::{
     apply_plan, default_name, piece_rows, EquipSet, EquipSetAsk, EquipmentSets, NAME_MAX,
 };
+use kuluu_render::hud::macro_menu::equip_set_option::{
+    CHANGE_NAME, COPY, DELETE, EDIT, EQUIP, PASTE, USE_CURRENT,
+};
 use kuluu_render::hud::macro_menu::list_index;
-
-/// Options rows, in the order the reference lists them.
-const EDIT: usize = 0;
-const CHANGE_NAME: usize = 1;
-const COPY: usize = 2;
-const PASTE: usize = 3;
-const DELETE: usize = 4;
-const USE_CURRENT: usize = 5;
-const EQUIP: usize = 6;
 
 /// The equipment set editor: the sets, their store-facing resource and its keys.
 pub struct EquipmentSetPlugin;
@@ -387,7 +381,10 @@ pub(super) fn equip_set(
             scene_state.push_local_toast(not_found_line(name));
         }
         let notice = format!("Set #{} equipped.", u16::from(set) + 1);
-        scene_state.push_local_toast(game_line(202, notice));
+        scene_state.push_local_toast(game_line(
+            crate::view_native::command_surface::EQUIP_SET_NOTICE_CHAT_MODE,
+            notice,
+        ));
     }
 }
 
@@ -408,7 +405,10 @@ fn not_found_line(name: String) -> kuluu_snapshot::ChatLine {
             kind: ChatSpanKind::Text,
         },
     ];
-    let mut line = game_line(123, spans.iter().map(|s| s.text.as_str()).collect());
+    let mut line = game_line(
+        crate::view_native::command_surface::ERROR_MESSAGE_CHAT_MODE,
+        spans.iter().map(|s| s.text.as_str()).collect(),
+    );
     line.spans = spans;
     line
 }

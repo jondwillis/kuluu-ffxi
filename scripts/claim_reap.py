@@ -225,22 +225,40 @@ def parse_worktrees(text):
     return entries
 
 
-IGNORED_NOISE = ("__pycache__", "target/", ".DS_Store", ".pytest_cache", ".beads.gate.lock", ".beads/.local_version",
-                 ".beads/redirect", ".beads/last-touched")
+# Ignored paths that hold no evidence. A name matches any component of a path; a path matches from the worktree root.
+IGNORED_NOISE_NAMES = ("__pycache__", ".DS_Store", ".pytest_cache")
+IGNORED_NOISE_PATHS = ("target", ".beads.gate.lock", ".beads/.local_version", ".beads/redirect", ".beads/last-touched")
 ARCHIVE = "build/worktree-archive"
 # Storage hygiene deletes an idle worktree's whole target/, with this tracked marker inside it.
 TARGET_MARKER = "target/.metadata_never_index"
+STATUS_COMMAND = ["git", "status", "--porcelain=v1", "-z", "--ignored"]
+
+
+def ignored_noise(path):
+    """Report whether an ignored path is build or tool noise rather than possible evidence."""
+    path = path.rstrip("/")
+    if any(part in IGNORED_NOISE_NAMES for part in path.split("/")):
+        return True
+    return any(path == noise or path.startswith(noise + "/") for noise in IGNORED_NOISE_PATHS)
 
 
 def worktree_state(status):
-    """Split `git status --porcelain --ignored` into (dirty, ignored paths that may hold evidence)."""
+    """Split the output of STATUS_COMMAND into (dirty, ignored paths that may hold evidence).
+
+    Each entry is `XY <path>` ended by NUL. A rename or copy entry is followed by its source path.
+    """
     dirty, kept = False, []
-    for line in status.splitlines():
-        if line.startswith("!!"):
-            path = line[3:].strip()
-            if not any(noise in path for noise in IGNORED_NOISE):
+    fields = iter(status.split("\0"))
+    for entry in fields:
+        if not entry:
+            continue
+        code, path = entry[:2], entry[3:]
+        if code[0] in "RC":
+            next(fields, None)
+        if code == "!!":
+            if not ignored_noise(path):
                 kept.append(path)
-        elif line.strip() and line != f" D {TARGET_MARKER}":
+        elif entry != f" D {TARGET_MARKER}":
             dirty = True
     return dirty, kept
 
@@ -260,7 +278,7 @@ def inspect_worktrees(root, runner, busy):
         log = runner(["git", "log", "-1", "--format=%cI%x09%s", head], cwd=root).stdout.strip()
         date, _, subject = log.partition("\t")
         branch = entry.get("branch", "").removeprefix("refs/heads/") or "detached"
-        dirty, ignored = worktree_state(runner(["git", "status", "--porcelain", "--ignored"], cwd=path).stdout)
+        dirty, ignored = worktree_state(runner(STATUS_COMMAND, cwd=path).stdout)
         rows.append({
             "path": entry["worktree"], "branch": branch, "ahead": ahead,
             "unique": sum(1 for line in cherry if line.startswith("+")), "date": date[:10],

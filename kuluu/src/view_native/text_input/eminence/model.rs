@@ -119,8 +119,10 @@ pub fn set_count(snapshot: &SceneSnapshot) -> usize {
 
 /// What Enter on an objective row offers: the question, and whether the
 /// first Enter opens it. The select rules are in
-/// docs/roe-data-sources-20261215.md: a completable objective asks to
-/// claim, slot 63 and 42 objectives and a full log ask nothing. A live
+/// docs/roe-data-sources-20261215.md: on the Current list a completable
+/// objective asks to claim and another asks to remove; slot 63 and 42
+/// objectives and a full log ask nothing. The Objective List offers only
+/// Set, so an objective already in the log asks nothing there. A live
 /// reference trial showed the first Enter on a completable objective open
 /// the detail alone and the next Enter ask to claim.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -130,8 +132,10 @@ pub struct Offer {
 }
 
 impl Offer {
-    pub fn of(status: ObjectiveStatus, required: u32) -> Self {
+    pub fn of(status: ObjectiveStatus, required: u32, list_page: MenuPageId) -> Self {
+        let on_current_list = list_page == CURRENT_PAGE;
         let (question, at_once) = match status {
+            ObjectiveStatus::Current { .. } if !on_current_list => (None, false),
             ObjectiveStatus::Current { count, .. } if count >= required => {
                 (Some(DetailQuestion::Claim), false)
             }

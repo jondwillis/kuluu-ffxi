@@ -58,16 +58,7 @@ impl Keepalive<'_> {
                     pos: self.ctx.self_pos,
                 });
                 if moved {
-                    if let Some(c) = &self.cast_in_flight {
-                        if let Some(bar) = &c.bar {
-                            if bar.started_at.is_some() {
-                                let _ = self
-                                    .event_tx
-                                    .send(AgentEvent::SelfCastEnded { interrupted: true });
-                            }
-                            self.cast_in_flight = None;
-                        }
-                    }
+                    end_cast_on_move(&mut self.cast_in_flight, &self.event_tx);
                 }
             }
             AgentCommand::StopMove => {}
@@ -401,6 +392,7 @@ impl Keepalive<'_> {
                                 record_ms: kind.record_cast_ms(dat_cast_ms).unwrap_or(total_ms),
                                 started_at: None,
                             }),
+                            server_finished: false,
                         });
                     }
                 }

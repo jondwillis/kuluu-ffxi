@@ -2125,6 +2125,7 @@ fn armed_cast(total_ms: u32) -> Option<CastInFlight> {
             record_ms: total_ms,
             started_at: None,
         }),
+        server_finished: false,
     })
 }
 
@@ -2193,6 +2194,107 @@ fn pet_command_stay_encodes_as_the_reference_request() {
         hex,
         "1a0ef800110000000004090049000000000000000000000000000000"
     );
+}
+
+/// Participant cues open no cutscene session. They wait for one, and a begin
+/// that never opens one drops them.
+#[test]
+fn participant_cues_wait_for_an_open_cutscene_session() {
+    use crate::event_dialog::ResolvedCue;
+    use crate::state::CutsceneCue;
+    const ACTOR: u32 = 0x0100_4001;
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let participant = ResolvedCue::Scene(CutsceneCue::EventParticipant { server_id: ACTOR });
+    assert!(is_participant_cue(&participant));
+    assert!(!is_participant_cue(&ResolvedCue::Scene(
+        CutsceneCue::HudHide { hide: true }
+    )));
+    let mut cutscene = crate::event_dialog::CutsceneScope::default();
+    let mut participants = vec![participant];
+    push_participant_cues(&mut cutscene, &mut participants, &tx);
+    assert_eq!(participants.len(), 1);
+    assert!(!cutscene.is_open());
+    assert!(rx.try_recv().is_err(), "a closed scope sends nothing");
+    cutscene.start(ACTOR, &tx);
+    assert!(matches!(
+        rx.try_recv(),
+        Ok(AgentEvent::CutsceneStarted { .. })
+    ));
+    push_participant_cues(&mut cutscene, &mut participants, &tx);
+    assert!(participants.is_empty());
+    assert!(matches!(
+        rx.try_recv(),
+        Ok(AgentEvent::CutsceneCue {
+            cue: CutsceneCue::EventParticipant { server_id: ACTOR }
+        })
+    ));
+}
+
+/// A 0x028 body from `actor` to `targets`, each target with no result.
+fn battle2_body(actor_id: u32, targets: &[u32]) -> Vec<u8> {
+    let mut w = BattleBitWriter::new(8);
+    w.write(u64::from(actor_id), 32);
+    w.write(targets.len() as u64, 6);
+    w.write(0, 4);
+    w.write(0, 4);
+    w.write(0, 32);
+    w.write(0, 32);
+    for target in targets {
+        w.write(u64::from(*target), 32);
+        w.write(0, 4);
+    }
+    w.into_bytes()
+}
+
+/// The defeat line moves ahead of the killer's action or an action on the
+/// defeated character, not ahead of an unrelated action after it.
+#[test]
+fn a_defeat_message_skips_an_unrelated_later_action() {
+    use ffxi_proto::framing::SubPacket;
+    use ffxi_proto::map::s2c;
+    const DEFEATED: u32 = 7;
+    const KILLER: u32 = 0x0100_4001;
+    const HEALER: u32 = 0x0100_4003;
+    const BYSTANDER: u32 = 9;
+    const BYSTANDER_TARGET: u32 = 0x0100_4002;
+    let mut defeat = vec![0u8; 24];
+    defeat[0..4].copy_from_slice(&KILLER.to_le_bytes());
+    defeat[4..8].copy_from_slice(&DEFEATED.to_le_bytes());
+    defeat[20..22].copy_from_slice(&battle_log_mode::MSG_PLAYER_DEFEATED_BY.to_le_bytes());
+    let killing = battle2_body(KILLER, &[DEFEATED]);
+    let on_defeated = battle2_body(HEALER, &[BYSTANDER_TARGET, DEFEATED]);
+    let unrelated = battle2_body(BYSTANDER, &[BYSTANDER_TARGET]);
+    fn sub(opcode: u16, data: &[u8]) -> SubPacket<'_> {
+        SubPacket {
+            opcode,
+            sequence: 0,
+            data,
+        }
+    }
+    let datas = |subs: Vec<SubPacket<'_>>| subs.iter().map(|s| s.data.to_vec()).collect::<Vec<_>>();
+    let ordered = battle_log_mode::defeat_messages_first(vec![
+        sub(s2c::BATTLE2, &killing),
+        sub(s2c::BATTLE2, &unrelated),
+        sub(s2c::BATTLE_MESSAGE, &defeat),
+    ]);
+    assert_eq!(
+        datas(ordered),
+        [defeat.clone(), killing.clone(), unrelated.clone()]
+    );
+    let ordered = battle_log_mode::defeat_messages_first(vec![
+        sub(s2c::BATTLE2, &on_defeated),
+        sub(s2c::BATTLE2, &unrelated),
+        sub(s2c::BATTLE_MESSAGE, &defeat),
+    ]);
+    assert_eq!(
+        datas(ordered),
+        [defeat.clone(), on_defeated, unrelated.clone()]
+    );
+    let ordered = battle_log_mode::defeat_messages_first(vec![
+        sub(s2c::BATTLE2, &unrelated),
+        sub(s2c::BATTLE_MESSAGE, &defeat),
+    ]);
+    assert_eq!(datas(ordered), [unrelated, defeat]);
 }
 
 fn battle2_self(action_kind: u8, cmd_arg: u32) -> Battle2Header {
@@ -2303,6 +2405,40 @@ fn self_cast_bar_ends_on_magic_finish() {
         AgentEvent::SelfCastEnded { interrupted: false }
     ));
     assert!(cast.is_none());
+}
+
+/// A move after the server's MagicFinish ends the running gauge as complete;
+/// a move before it ends the gauge as an interruption.
+#[test]
+fn a_move_after_magic_finish_ends_the_bar_as_complete() {
+    const CAWH: u32 = 0x68776163;
+
+    for finished in [false, true] {
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+        let mut cast = armed_cast(1000);
+        apply_self_battle2_to_cast(
+            0xCAFE,
+            &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_START, CAWH),
+            &mut cast,
+            &tx,
+        );
+        let _started = rx.try_recv().expect("start");
+        if finished {
+            apply_self_battle2_to_cast(
+                0xCAFE,
+                &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
+                &mut cast,
+                &tx,
+            );
+            assert!(rx.try_recv().is_err() && cast.is_some());
+        }
+        end_cast_on_move(&mut cast, &tx);
+        match rx.try_recv().expect("the move ends the bar") {
+            AgentEvent::SelfCastEnded { interrupted } => assert_eq!(interrupted, !finished),
+            other => panic!("expected SelfCastEnded, got {other:?}"),
+        }
+        assert!(cast.is_none());
+    }
 }
 
 #[test]
@@ -2424,6 +2560,7 @@ fn self_cast_bar_receipts_do_not_create_or_release_nonspell_actions() {
         let mut cast = armed.then_some(CastInFlight {
             lock_until: lock,
             bar: None,
+            server_finished: false,
         });
         for (category, argument) in [
             (8, u32::from_le_bytes(*b"cabk")),
@@ -10008,6 +10145,26 @@ fn event_load_does_not_request_present_participants() {
     assert_eq!(requests, [0x400, 142, 143, 144, 145]);
 }
 
+/// Only the request walk takes the place of the periodic datagram. The start
+/// pass, an unknown own index and a load for another zone let it go out.
+#[test]
+fn only_the_request_walk_holds_the_periodic_datagram() {
+    let start = std::time::Instant::now();
+    let zone = load_trigger().event_zone;
+    let mut load = EventActorLoad::new(load_trigger(), vec![None, Some(141)], start);
+    let only_own = |index: u16| index == 0x400;
+    let everyone = |_: u16| true;
+    assert!(load.requests_replace_periodic_datagram(zone, Some(0x400), only_own));
+    assert!(!load.requests_replace_periodic_datagram(zone, None, only_own));
+    assert!(!load.requests_replace_periodic_datagram(zone + 1, Some(0x400), only_own));
+    load.schedule_start_pass(start, 0);
+    assert_eq!(load.step(start, 0x400, everyone), EventLoadStep::Waiting);
+    assert!(!load.requests_replace_periodic_datagram(zone, Some(0x400), everyone));
+    load.zone_in = Some(zone + 1);
+    assert!(load.requests_replace_periodic_datagram(zone + 1, Some(0x400), only_own));
+    assert!(!load.requests_replace_periodic_datagram(zone, Some(0x400), only_own));
+}
+
 /// An event with every participant present needs no request.
 #[test]
 fn event_load_with_everyone_present_needs_no_request() {
@@ -11635,6 +11792,26 @@ fn named_npc_spawn_above_zone_255_takes_the_dat_name_over_the_wire_name() {
 }
 
 #[test]
+fn articleless_pets_are_the_wyvern_and_the_scraped_avatars_less_the_exclusions() {
+    const ARTICLELESS_AVATARS_PINNED_COUNT: usize = 13;
+    let avatars: Vec<&str> = ffxi_vocab::spell_names::SUMMONING_AVATAR_NAMES
+        .iter()
+        .map(|&(_, name)| name)
+        .filter(|name| pet_name_is_articleless(name))
+        .collect();
+    assert_eq!(
+        avatars.len(),
+        ARTICLELESS_AVATARS_PINNED_COUNT,
+        "{avatars:?}"
+    );
+    assert!(pet_name_is_articleless(WYVERN_PET_NAME));
+    for name in ARTICLED_AVATAR_NAMES {
+        assert!(ffxi_vocab::spell_names::is_avatar_summon(name), "{name}");
+        assert!(!pet_name_is_articleless(name), "{name}");
+    }
+}
+
+#[test]
 fn battle_articles_drop_for_wyvern_and_avatar_but_not_jug_pets() {
     let mut kinds = std::collections::HashMap::new();
     for id in [1, 2, 3] {
@@ -11817,10 +11994,12 @@ fn remote_caster_point_heading_is_the_last_cached_heading() {
     kinds.insert(
         20,
         CachedEntityKind {
-            heading: 192,
+            heading: Some(192),
             ..CachedEntityKind::from(EntityKind::Pc)
         },
     );
+    kinds.insert(21, CachedEntityKind::from(EntityKind::Pc));
+    assert_eq!(emote_caster_heading(21, 7, 64, &kinds), None);
     assert_eq!(emote_caster_heading(20, 7, 64, &kinds), Some(192));
     assert_eq!(emote_caster_heading(7, 7, 64, &kinds), Some(64));
     assert_eq!(emote_caster_heading(99, 7, 64, &kinds), None);

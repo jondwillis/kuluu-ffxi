@@ -144,6 +144,39 @@ fn a_distortion_model_ring_sends_its_triangles_to_the_ring_pass() {
     assert!(draws.vertices.is_empty() && draws.elements.is_empty());
 }
 
+// A ring under a hidden owner sends nothing to the ring pass.
+#[test]
+fn a_distortion_ring_under_a_hidden_owner_draws_nothing() {
+    const ONE_FRAME: f32 = 1.0;
+    let mut world = child_test_world(ParticleSimulator::default());
+    world.init_resource::<DistortionRingDraws>();
+    let owner = world
+        .spawn((Visibility::Hidden, InheritedVisibility::HIDDEN))
+        .id();
+    let mut g = live(ring_def(), f32::INFINITY);
+    g.template = ring::ring_template(&GE34);
+    prime(&mut g);
+    advance_generator(&mut g, ONE_FRAME);
+    g.stopped = true;
+    g.entity = world
+        .spawn((
+            Mesh3d(Handle::default()),
+            GlobalTransform::IDENTITY,
+            Visibility::Inherited,
+            ChildOf(owner),
+        ))
+        .id();
+    world.resource_mut::<ParticleSimulator>().generators.push(g);
+    let mut schedule = Schedule::default();
+    schedule.add_systems((tick_particle_simulator, sync_particle_meshes).chain());
+    schedule.run(&mut world);
+    assert!(world.resource::<DistortionRingDraws>().vertices.is_empty());
+
+    world.entity_mut(owner).insert(InheritedVisibility::VISIBLE);
+    schedule.run(&mut world);
+    assert!(!world.resource::<DistortionRingDraws>().vertices.is_empty());
+}
+
 // eis3/ge34 in DAT file 0 carries the ring setup the reference draw log shows. Skips without a
 // retail install.
 #[test]

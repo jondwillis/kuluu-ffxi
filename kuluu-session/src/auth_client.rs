@@ -22,12 +22,13 @@ use ffxi_proto::login::login_result::*;
 #[error("{0}")]
 pub struct AuthRejected(pub String);
 
+/// An auth rejection or a lobby refusal that a retry cannot change.
 pub fn is_auth_rejected(err: &anyhow::Error) -> bool {
     err.chain().any(|cause| {
         cause.downcast_ref::<AuthRejected>().is_some()
             || cause
                 .downcast_ref::<crate::lobby_client::LobbyRefusal>()
-                .is_some()
+                .is_some_and(|refusal| !refusal.is_transient())
     })
 }
 
@@ -817,6 +818,32 @@ mod tests {
             "invalid username or password"
         );
         assert_eq!(describe_login_result(0x7F), "server result 0x7f");
+    }
+
+    #[test]
+    fn only_fatal_lobby_refusals_stop_reconnect() {
+        use crate::lobby_client::LobbyRefusal;
+        use ffxi_proto::login::lobby_error;
+        for code in [
+            lobby_error::CHARACTER_ALREADY_LOGGED_IN,
+            lobby_error::WORLD_IS_FULL,
+            lobby_error::UNABLE_TO_CONNECT_TO_WORLD_SERVER,
+            lobby_error::COULD_NOT_CONNECT_TO_LOBBY_SERVER,
+        ] {
+            let err = anyhow::Error::from(LobbyRefusal { code }).context("lobby select");
+            assert!(!is_auth_rejected(&err), "{code} is transient");
+        }
+        for code in [
+            lobby_error::CHARACTER_NAME_UNAVAILABLE,
+            lobby_error::INCORRECT_WORLD_PASS,
+            lobby_error::WORLD_PASS_EXPIRED,
+            lobby_error::CHARACTERS_PARAMETERS_ARE_INCORRECT,
+            lobby_error::GAMES_DATA_HAS_BEEN_UPDATED,
+            lobby_error::WORLD_PASS_FIRST_CHARACTER_ONLY,
+        ] {
+            let err = anyhow::Error::from(LobbyRefusal { code }).context("lobby select");
+            assert!(is_auth_rejected(&err), "{code} is fatal");
+        }
     }
 
     #[test]

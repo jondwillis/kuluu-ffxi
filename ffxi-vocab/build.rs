@@ -26,6 +26,11 @@ const LSB_ZONE_ENUM_YAML: &str = "../vendor/server/data/enums/zone.yaml";
 const LSB_ZONES_DATA_DIR: &str = "../vendor/server/data/zones";
 const LSB_EMOTE_H: &str = "../vendor/server/src/map/enums/emote.h";
 
+// vendor/server/sql/spell_list.sql `spell_list` column `family`, and the family of the avatar
+// summons; the elemental spirits are a separate family.
+const SPELL_FAMILY_FIELD: usize = 4;
+const SPELL_FAMILY_AVATAR: u16 = 86;
+
 /// Smallest row count each scrape can return and still plausibly have parsed
 /// its source; the argument is the count the pinned vendor tree yields today
 /// (kuluu-m4yk).
@@ -45,6 +50,7 @@ mod floor {
     pub const JOB_NAME: usize = scrape_floor(23);
     pub const SPELL: usize = scrape_floor(890);
     pub const SPELL_SKILL: usize = scrape_floor(771);
+    pub const AVATAR_SPELL: usize = scrape_floor(14);
     pub const SPELL_VALID_TARGET: usize = scrape_floor(891);
     pub const SPELL_ANIMATION: usize = scrape_floor(891);
     pub const SPELL_CAST_TIME: usize = scrape_floor(891);
@@ -248,6 +254,30 @@ fn main() -> Result<()> {
         LSB_SPELL_LIST_SQL,
         spell_entries.len(),
         floor::SPELL,
+    )?;
+
+    let avatar_ids: std::collections::HashSet<u16> =
+        parse_u16_pair_rows(&spell_src, "spell_list", SPELL_FAMILY_FIELD)?
+            .into_iter()
+            .filter(|&(_, family)| family == SPELL_FAMILY_AVATAR)
+            .map(|(id, _)| id)
+            .collect();
+    let avatar_entries: Vec<(u32, String)> = spell_entries
+        .iter()
+        .filter(|(id, _)| u16::try_from(*id).is_ok_and(|id| avatar_ids.contains(&id)))
+        .cloned()
+        .collect();
+    write_u16_table(
+        &out_dir.join("summoning_avatar_names_table.rs"),
+        "SUMMONING_AVATAR_NAMES",
+        LSB_SPELL_LIST_SQL,
+        &avatar_entries,
+    )?;
+    check_scrape_count(
+        "avatar summoning spells",
+        LSB_SPELL_LIST_SQL,
+        avatar_entries.len(),
+        floor::AVATAR_SPELL,
     )?;
 
     let spell_skill_entries = parse_spell_skill_rows(&spell_src)?;

@@ -873,6 +873,13 @@ mod tests {
     }
 }
 
+/// Whole wait units that the readiness tick of the contract fixture charges:
+/// one [`EVENT_TICK_PERIOD`](super::EVENT_TICK_PERIOD) of 34 ms is 2.04
+/// sixtieths, which counts as 2. A 0x1C wait in a program whose scheduler
+/// already started is charged twice.
+#[cfg(test)]
+const READINESS_WAIT_UNITS: u32 = 2;
+
 #[cfg(test)]
 pub(crate) mod contracts;
 #[cfg(test)]

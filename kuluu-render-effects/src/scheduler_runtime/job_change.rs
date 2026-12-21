@@ -90,6 +90,7 @@ pub fn dispatch_job_change_effect(
                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                 cutscene_actor: None,
                 fit_motion: false,
+                motion_key: None,
             },
         );
     }

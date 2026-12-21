@@ -99,9 +99,10 @@ pub(super) fn handle(
                     zones = ?tbl.members.iter().map(|m| (m.unique_no, m.zone_no)).collect::<Vec<_>>(),
                     "0x0C8 GROUP_TBL (party definition)",
                 );
-                chat_receipts
-                    .party_mut()
-                    .replace(tbl.members.iter().map(|m| m.unique_no));
+                chat_receipts.party_mut().replace(
+                    tbl.members.iter().map(|m| (m.unique_no, m.party_no)),
+                    self_char_id,
+                );
                 let _ = event_tx.send(AgentEvent::PartyTableReset {
                     members: tbl.members,
                 });

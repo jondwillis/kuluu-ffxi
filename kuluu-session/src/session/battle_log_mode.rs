@@ -55,9 +55,13 @@ pub(crate) struct PartyRoster {
 }
 
 impl PartyRoster {
-    /// Replaces the roster with the members of a new party table.
-    pub(crate) fn replace(&mut self, ids: impl IntoIterator<Item = u32>) {
-        self.members = ids.into_iter().map(|id| (id, None)).collect();
+    /// Replaces the roster with the `(unique_no, party_no)` pairs of a new
+    /// party table. The entry for `self_id` sets the player's own party.
+    pub(crate) fn replace(&mut self, members: impl IntoIterator<Item = (u32, u8)>, self_id: u32) {
+        self.clear();
+        for (id, party_no) in members {
+            self.set_party(id, party_no, id == self_id);
+        }
     }
 
     /// Adds a member whose party number is not known.
@@ -111,7 +115,7 @@ const MSG_SKILL_DAMAGE_SECONDARY: u16 = 264;
 /// "<caster> defeats <target>."
 const MSG_DEFEATS: u16 = 6;
 /// "<player> was defeated by the <monster>."
-const MSG_PLAYER_DEFEATED_BY: u16 = 97;
+pub(super) const MSG_PLAYER_DEFEATED_BY: u16 = 97;
 /// "<player> falls to the ground." A GM `!hp 0` prints it for the fallen player.
 const MSG_FALLS_TO_GROUND: u16 = 20;
 /// "<target> recovers N HP."
@@ -207,8 +211,61 @@ const MSG_ROE_LINES: [u16; 14] = [
     690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 706, 707, 709, 710,
 ];
 
+// UniqueNoCas and UniqueNoTar of 0x029 and 0x02D
+// (vendor/server/src/map/packets/s2c/0x029_battle_message.h GP_SERV_COMMAND_BATTLE_MESSAGE).
+const BATTLE_MESSAGE_CASTER_OFFSET: usize = 0;
+const BATTLE_MESSAGE_TARGET_OFFSET: usize = 4;
+
+/// Messages that report a kill's reward after its "defeats" line.
+const KILL_REWARD_MESSAGES: [u16; 3] = [MSG_EXP_GAINED, MSG_LIMIT_POINTS, MSG_OBTAINS_GIL];
+/// Targets [`DefeatTags`] remembers before it forgets them all. A target that dies is
+/// forgotten at once, so only targets hit and never killed fill it.
+const REMEMBERED_TARGETS: usize = 512;
+
+/// Tags the lines that report a kill with the 0x028 result that killed, so the viewer
+/// prints them after the killing hit (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json:
+/// hit, "defeats", then EXP). "was defeated by" stays untagged: the reference prints it before
+/// the killing hit (docs/combat-defeat-line-order-paired-f3aa-w16-20261214.json).
+#[derive(Debug, Default)]
+pub(crate) struct DefeatTags {
+    /// The last tagged 0x028 result on each target.
+    last_result: std::collections::HashMap<u32, crate::state::BattleResultTag>,
+    /// The killing result of the latest "defeats" message. Its reward lines take it.
+    kill: Option<crate::state::BattleResultTag>,
+}
+
+impl DefeatTags {
+    /// Remembers the results of one 0x028's lines by target.
+    pub(crate) fn note_action(&mut self, lines: &[ChatLine]) {
+        if self.last_result.len() >= REMEMBERED_TARGETS {
+            self.last_result.clear();
+        }
+        for tag in lines.iter().filter_map(|line| line.result) {
+            self.last_result.insert(tag.target_id, tag);
+        }
+    }
+
+    /// Tags the lines of one battle message about `target`: a "defeats" line takes the last
+    /// result on `target`, and a reward line takes the latest kill's.
+    pub(crate) fn tag_message(&mut self, lines: &mut [ChatLine], message_num: u16, target: u32) {
+        let tag = if message_num == MSG_DEFEATS {
+            self.kill = self.last_result.remove(&target);
+            self.kill
+        } else if KILL_REWARD_MESSAGES.contains(&message_num) {
+            self.kill
+        } else {
+            None
+        };
+        for line in lines.iter_mut().filter(|line| line.result.is_none()) {
+            line.result = tag;
+        }
+    }
+}
+
 /// Moves each "was defeated by" message of one datagram ahead of the nearest
-/// action packet before it, so its log line precedes the killing hit's line.
+/// earlier action packet of the killer, or on the defeated character, so its
+/// log line precedes the killing hit's line. The message's actor is the
+/// killer and its target is the defeated character, as `subject_is_tar` reads it.
 ///
 /// Paired trial 2026-12-14 (docs/combat-defeat-line-order-paired-f3aa-w16-20261214.json):
 /// the reference logs "<player> was defeated by the <monster>." before the
@@ -225,11 +282,26 @@ pub(super) fn defeat_messages_first<'a>(
                 .get(20..22)
                 .is_some_and(|m| u16::from_le_bytes([m[0], m[1]]) == MSG_PLAYER_DEFEATED_BY)
     };
+    let message_id = |data: &[u8], at: usize| {
+        data.get(at..at + 4)
+            .map(|id| u32::from_le_bytes([id[0], id[1], id[2], id[3]]))
+    };
     for index in 0..subs.len() {
         if !is_defeat(&subs[index]) {
             continue;
         }
-        if let Some(action) = subs[..index].iter().rposition(|s| s.opcode == s2c::BATTLE2) {
+        let killer = message_id(subs[index].data, BATTLE_MESSAGE_CASTER_OFFSET);
+        let defeated = message_id(subs[index].data, BATTLE_MESSAGE_TARGET_OFFSET);
+        let killing_action = |sub: &ffxi_proto::framing::SubPacket<'_>| {
+            sub.opcode == s2c::BATTLE2
+                && super::battle_text::battle2_actor_and_targets(sub.data).is_some_and(
+                    |(actor, targets)| {
+                        Some(actor) == killer
+                            || defeated.is_some_and(|defeated| targets.contains(&defeated))
+                    },
+                )
+        };
+        if let Some(action) = subs[..index].iter().rposition(killing_action) {
             let defeat = subs.remove(index);
             subs.insert(action, defeat);
         }
@@ -463,7 +535,7 @@ pub(super) fn battle_log_mode(
     // The player's own death line, pink (mode 38) in the paired trial of
     // kuluu-next-f6s0.19.7.
     if message_num == MSG_PLAYER_DEFEATED_BY && (caster == self_id || on_self) {
-        return Some(38);
+        return Some(kuluu_snapshot::OWN_DEATH_LOG_MODE);
     }
     // Another player's death line (mode 44), observed in the paired trial of
     // kuluu-next-f6s0.19.8.
@@ -475,7 +547,7 @@ pub(super) fn battle_log_mode(
     // kuluu-next-ewrr.1.
     if message_num == MSG_FALLS_TO_GROUND {
         if caster == self_id || on_self {
-            return Some(38);
+            return Some(kuluu_snapshot::OWN_DEATH_LOG_MODE);
         }
         if !matches!(
             kinds.caster,
@@ -626,6 +698,57 @@ mod tests {
     const ALLY: u32 = 9;
 
     #[test]
+    fn a_kill_and_its_rewards_take_the_killing_result() {
+        let hit = crate::state::BattleResultTag {
+            actor_id: ME,
+            target_id: MOB,
+            action: 3,
+            action_kind: 1,
+            index: 1,
+        };
+        let tagged = |tag| ChatLine {
+            result: tag,
+            ..Default::default()
+        };
+        let mut tags = DefeatTags::default();
+        tags.note_action(&[tagged(Some(hit))]);
+        let mut defeat = [tagged(None)];
+        tags.tag_message(&mut defeat, MSG_DEFEATS, MOB);
+        assert_eq!(defeat[0].result, Some(hit));
+        for reward in KILL_REWARD_MESSAGES {
+            let mut lines = [tagged(None)];
+            tags.tag_message(&mut lines, reward, ME);
+            assert_eq!(lines[0].result, Some(hit), "message {reward}");
+        }
+        let mut other = [tagged(None)];
+        tags.tag_message(&mut other, MSG_STATUS_WEARS_OFF, ME);
+        assert_eq!(other[0].result, None);
+    }
+
+    #[test]
+    fn a_player_defeat_and_an_unhit_kill_stay_untagged() {
+        let hit = crate::state::BattleResultTag {
+            actor_id: MOB,
+            target_id: ME,
+            action: 4,
+            action_kind: 11,
+            index: 0,
+        };
+        let mut tags = DefeatTags::default();
+        tags.note_action(&[ChatLine {
+            result: Some(hit),
+            ..Default::default()
+        }]);
+        let mut lines = [ChatLine::default()];
+        tags.tag_message(&mut lines, MSG_PLAYER_DEFEATED_BY, ME);
+        assert_eq!(lines[0].result, None);
+        tags.tag_message(&mut lines, MSG_DEFEATS, ALLY);
+        assert_eq!(lines[0].result, None, "no result hit the ally");
+        tags.tag_message(&mut lines, MSG_EXP_GAINED, ME);
+        assert_eq!(lines[0].result, None, "the latest kill has no result");
+    }
+
+    #[test]
     fn session_printed_lines_take_their_reference_modes() {
         let party = PartyRoster::default();
         let mode = |m| battle_log_mode(m, 0, ME, ME, &party, None);
@@ -700,10 +823,12 @@ mod tests {
         assert_eq!(mode(MSG_SKILL_RISES, ME, ME), Some(129));
         assert_eq!(mode(MSG_SKILL_REACHES_LEVEL, ME, ME), Some(129));
         assert_eq!(mode(MSG_DEFEATS, ME, MOB), Some(36));
-        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ME), Some(38));
-        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, ME, MOB), Some(38));
+        // Guard: the chat log colours this mode by the same constant.
+        let own_death = Some(kuluu_snapshot::OWN_DEATH_LOG_MODE);
+        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ME), own_death);
+        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, ME, MOB), own_death);
         assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ALLY), Some(44));
-        assert_eq!(mode(MSG_FALLS_TO_GROUND, ME, ME), Some(38));
+        assert_eq!(mode(MSG_FALLS_TO_GROUND, ME, ME), own_death);
         assert_eq!(mode(MSG_FALLS_TO_GROUND, ALLY, ALLY), Some(44));
     }
 
@@ -871,7 +996,7 @@ mod tests {
     #[test]
     fn a_party_members_lines_take_the_observer_modes() {
         let mut party = PartyRoster::default();
-        party.replace([ME, ALLY]);
+        party.replace([(ME, 0), (ALLY, 0)], ME);
         let mode =
             |message, caster, target| battle_log_mode(message, caster, target, ME, &party, None);
         assert_eq!(mode(MSG_HIT, ALLY, MOB), Some(25));
@@ -889,7 +1014,7 @@ mod tests {
     #[test]
     fn a_monster_area_skill_takes_the_hit_mode_of_each_target() {
         let mut party = PartyRoster::default();
-        party.replace([ME, ALLY]);
+        party.replace([(ME, 0), (ALLY, 0)], ME);
         let mode =
             |message, caster, target| battle_log_mode(message, caster, target, ME, &party, None);
         assert_eq!(mode(MSG_SKILL_DAMAGE, MOB, ME), Some(28));
@@ -970,7 +1095,7 @@ mod tests {
     fn starts_casting_and_ability_use_lines_take_modes_52_and_65() {
         const STRANGER: u32 = 21;
         let mut party = PartyRoster::default();
-        party.replace([ME, ALLY]);
+        party.replace([(ME, 0), (ALLY, 0)], ME);
         let mode =
             |message, caster, kind| battle_log_mode(message, caster, MOB, ME, &party, Some(kind));
         assert_eq!(mode(MSG_STARTS_CASTING, ME, EntityKind::Pc), Some(52));
@@ -1192,6 +1317,35 @@ mod tests {
             caster: Some(caster),
             target: Some(target),
         }
+    }
+
+    /// A 0x0C8 party table carries each member's party number, so an
+    /// alliance member of another party is an ally and not a party member.
+    #[test]
+    fn a_party_table_tells_alliance_members_from_party_members() {
+        const UNPLACED: u32 = 23;
+        let mut party = PartyRoster::default();
+        party.replace(
+            [
+                (ME, 1),
+                (ALLY, 1),
+                (FRIEND, 0),
+                (UNPLACED, ffxi_proto::decode::NO_PARTY),
+            ],
+            ME,
+        );
+        assert!(party.contains(ALLY));
+        assert!(!party.contains(FRIEND));
+        assert!(party.is_ally(FRIEND));
+        assert!(
+            party.contains(UNPLACED),
+            "an unknown party number counts as party"
+        );
+        party.replace([(ALLY, 2), (FRIEND, 0)], ME);
+        assert!(
+            party.contains(FRIEND),
+            "no own entry leaves no party to compare"
+        );
     }
 
     #[test]

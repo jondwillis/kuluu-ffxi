@@ -7,6 +7,10 @@
 //! - Results still held when the routine context tears down print then.
 //! - Results print on arrival when the caster or the target has no loaded model.
 //! - "starts casting" is never held; the session leaves start packets untagged.
+//! - A "defeats" line and the EXP, limit point and gil lines after it carry the killing result
+//!   and print after it (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json). Once that
+//!   result has printed, they print on arrival. "was defeated by" is untagged and prints first
+//!   (docs/combat-defeat-line-order-paired-f3aa-w16-20261214.json).
 //!
 //! A held line stays in the session history but is hidden at its arrival position. On release
 //! it is drawn again as a local line, so it follows every line that printed while it waited.
@@ -67,6 +71,9 @@ struct HeldAction {
 #[derive(Resource, Default)]
 pub struct HeldBattleLog {
     actors: HashMap<u32, VecDeque<HeldAction>>,
+    /// The newest action held for each caster. A later line of an older action, such as a
+    /// "defeats" or EXP line tagged with the killing result, joins it only while it is held.
+    newest: HashMap<u32, u32>,
     /// Session lines already examined, in absolute history indices.
     scanned: u64,
 }
@@ -76,27 +83,43 @@ impl HeldBattleLog {
         self.actors.is_empty()
     }
 
-    /// Queues line `seq` behind the earlier results of its caster.
-    fn hold(&mut self, seq: u64, tag: BattleResultTag, now: f32) {
+    /// Queues line `seq` with its result, behind the earlier results of its caster. Returns
+    /// false, and holds nothing, when the line's result has already printed.
+    fn hold(&mut self, seq: u64, tag: BattleResultTag, now: f32) -> bool {
+        let newest = self.newest.get(&tag.actor_id).copied();
         let queue = self.actors.entry(tag.actor_id).or_default();
-        if queue.back().is_none_or(|a| a.action != tag.action) {
-            queue.push_back(HeldAction {
-                action: tag.action,
-                results: VecDeque::new(),
-                deadline: now + super::callback_wait(tag.action_kind),
-                armed: false,
-            });
-        }
-        let Some(action) = queue.back_mut() else {
-            return;
+        let position = match queue.iter().position(|a| a.action == tag.action) {
+            Some(position) => position,
+            None if newest.is_none_or(|newest| tag.action > newest) => {
+                queue.push_back(HeldAction {
+                    action: tag.action,
+                    results: VecDeque::new(),
+                    deadline: now + super::callback_wait(tag.action_kind),
+                    armed: false,
+                });
+                self.newest.insert(tag.actor_id, tag.action);
+                queue.len() - 1
+            }
+            None => {
+                if queue.is_empty() {
+                    self.actors.remove(&tag.actor_id);
+                }
+                return false;
+            }
         };
-        match action.results.back_mut() {
-            Some(result) if result.index == tag.index => result.seqs.push(seq),
-            _ => action.results.push_back(HeldResult {
-                index: tag.index,
-                seqs: vec![seq],
-            }),
+        let action = &mut queue[position];
+        if let Some(result) = action.results.iter_mut().find(|r| r.index == tag.index) {
+            result.seqs.push(seq);
+            return true;
         }
+        if action.results.back().is_some_and(|r| r.index > tag.index) {
+            return false;
+        }
+        action.results.push_back(HeldResult {
+            index: tag.index,
+            seqs: vec![seq],
+        });
+        true
     }
 
     /// The caster's routine reached a damage callback: its oldest held result prints.
@@ -154,6 +177,7 @@ impl HeldBattleLog {
         for actor_id in actors {
             self.flush_actor(actor_id, out);
         }
+        self.newest.clear();
     }
 
     /// Actions whose routine never reached its callback in time.
@@ -310,6 +334,7 @@ fn hold_new_lines(
     if total < held.scanned {
         // The history restarted; the held indices name other lines now.
         held.actors.clear();
+        held.newest.clear();
         held.scanned = base;
     }
     for seq in held.scanned.max(base)..total {
@@ -320,12 +345,14 @@ fn hold_new_lines(
         {
             continue;
         }
+        if !held.hold(seq, tag, now) {
+            continue;
+        }
         tracing::debug!(
             target: "kuluu_render::battle_log",
             seq, frame, now, ?tag, "battle-log line held"
         );
         state.chat_hidden.insert(seq);
-        held.hold(seq, tag, now);
     }
     held.scanned = total;
 }

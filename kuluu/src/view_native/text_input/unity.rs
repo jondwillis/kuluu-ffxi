@@ -44,6 +44,12 @@ const PREPARING_LINES: [&str; 2] = ["Preparing data.", "Please wait a moment."];
 /// setting rows.
 const ACTIVE_ROW: usize = 6;
 const INACTIVE_ROW: usize = 7;
+const CURRENT_UNITY_ID: MenuRowId = MenuRowId(10);
+const RANKING_ID: MenuRowId = MenuRowId(11);
+const PARTIAL_RANKING_ID: MenuRowId = MenuRowId(12);
+const PERSONAL_ID: MenuRowId = MenuRowId(13);
+const PARTIAL_PERSONAL_ID: MenuRowId = MenuRowId(14);
+const CHAT_SETTINGS_ID: MenuRowId = MenuRowId(15);
 const ACTIVE_ID: MenuRowId = MenuRowId(16);
 const INACTIVE_ID: MenuRowId = MenuRowId(17);
 const ACTIVE: MenuActionId = MenuActionId(1);
@@ -217,7 +223,8 @@ fn pages(
         ],
         MenuSurface::Generic,
     );
-    let info = |id, label: &str| row(id, label.into(), "", false, MenuRowAction::ReadOnly);
+    let info =
+        |id: MenuRowId, label: &str| row(id.0, label.into(), "", false, MenuRowAction::ReadOnly);
     let setting = |id, label: &str, current: bool, action| {
         let label = match (owned, current) {
             (true, _) => label.to_owned(),
@@ -230,20 +237,20 @@ fn pages(
     // and three blank lines in place of the five information rows.
     let information = if preparing {
         [
-            info(10, PREPARING_LINES[0]),
-            info(11, PREPARING_LINES[1]),
-            info(12, ""),
-            info(13, ""),
-            info(14, ""),
+            info(CURRENT_UNITY_ID, PREPARING_LINES[0]),
+            info(RANKING_ID, PREPARING_LINES[1]),
+            info(PARTIAL_RANKING_ID, ""),
+            info(PERSONAL_ID, ""),
+            info(PARTIAL_PERSONAL_ID, ""),
         ]
     } else {
         [
-            info(10, &format!("Current Unity:  {name}")),
-            info(11, "Ranking Results:"),
-            info(12, "Partial Ranking Results:"),
-            info(13, "Personal Evaluation:"),
+            info(CURRENT_UNITY_ID, &format!("Current Unity:  {name}")),
+            info(RANKING_ID, "Ranking Results:"),
+            info(PARTIAL_RANKING_ID, "Partial Ranking Results:"),
+            info(PERSONAL_ID, "Personal Evaluation:"),
             // The reference draws this label without a colon.
-            info(14, "Partial Personal Evaluation"),
+            info(PARTIAL_PERSONAL_ID, "Partial Personal Evaluation"),
         ]
     };
     let [first, second, third, fourth, fifth] = information;
@@ -255,7 +262,7 @@ fn pages(
             third,
             fourth,
             fifth,
-            info(15, "Unity chat settings:"),
+            info(CHAT_SETTINGS_ID, "Unity chat settings:"),
             setting(ACTIVE_ID.0, "Active", active == Some(true), ACTIVE),
             setting(INACTIVE_ID.0, "Inactive", active == Some(false), INACTIVE),
         ],
@@ -286,11 +293,11 @@ fn info_values(info: &kuluu_snapshot::UnityInfoValues, unity: u8) -> Vec<(MenuRo
             .map(|s| standing_text(s.rank, s.points))
     };
     [
-        (MenuRowId(11), standing(false)),
-        (MenuRowId(12), standing(true)),
-        (MenuRowId(13), info.personal.map(|pt| format!("{pt}pt"))),
+        (RANKING_ID, standing(false)),
+        (PARTIAL_RANKING_ID, standing(true)),
+        (PERSONAL_ID, info.personal.map(|pt| format!("{pt}pt"))),
         (
-            MenuRowId(14),
+            PARTIAL_PERSONAL_ID,
             info.partial_personal.map(|pt| format!("{pt}pt")),
         ),
     ]

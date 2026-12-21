@@ -23,7 +23,7 @@ use ffxi_dat::sysmes::{self, MesBasicDat};
 mod ballista;
 mod battle_log_mode;
 mod battle_text;
-pub(crate) use battle_log_mode::PartyRoster;
+pub(crate) use battle_log_mode::{DefeatTags, PartyRoster};
 use battle_text::*;
 pub use battle_text::{decode_battle2_header, unrendered_battle_message_count, Battle2Header};
 #[cfg(test)]
@@ -839,10 +839,11 @@ async fn run_map_session(
         // c2s 0x076 GROUP_LIST_REQ goes before 0x061 so the roster lands ahead of
         // self's GROUP_ATTR. The server drops it while the character is in an
         // event; the keepalive loop sends it once the event clears.
-        // The reference sends no 0x076 on a zone hop; the server pushes the party
-        // roster itself, so only the first zone-in asks for it.
+        // The reference sends no 0x076 on a zone hop, so only the first zone-in
+        // asks for the roster. Unverified lead: which packet brings the roster
+        // after a hop is not recorded.
         if iteration > 1 {
-            tracing::info!("zone hop; the server pushes the roster, no 0x076 GROUP_LIST_REQ");
+            tracing::info!("zone hop; no 0x076 GROUP_LIST_REQ");
         } else if ctx.pending_event_end.is_empty() && !ctx.mog.zone_in_event_queued() {
             payload.extend(build_subpacket_group_list_req(sub_seq));
             sub_seq = sub_seq.wrapping_add(1);
@@ -1448,6 +1449,29 @@ const EVENT_OVERLAP_WARNING: &str = "Another event was called while current even
 /// Retail chat mode of the overlap warning; it draws white like event dialogue.
 const EVENT_OVERLAP_LOG_MODE: u8 = 191;
 
+fn is_participant_cue(cue: &crate::event_dialog::ResolvedCue) -> bool {
+    matches!(
+        cue,
+        crate::event_dialog::ResolvedCue::Scene(crate::state::CutsceneCue::EventParticipant { .. })
+    )
+}
+
+/// Pushes a begin's participant cues once a cutscene session is open. Every
+/// begin carries them, so they open no session; a begin that ends without
+/// one drops them.
+fn push_participant_cues(
+    cutscene: &mut crate::event_dialog::CutsceneScope,
+    participants: &mut Vec<crate::event_dialog::ResolvedCue>,
+    event_tx: &EventSender,
+) {
+    if !cutscene.is_open() {
+        return;
+    }
+    for cue in participants.drain(..) {
+        cutscene.push(cue, event_tx);
+    }
+}
+
 /// Route a server-initiated event into the event VM: display it when the VM
 /// can drive it (EVENT_END goes out when the script ends), auto-release it
 /// otherwise so the char never sticks server-side InEvent (which rejects
@@ -1536,7 +1560,10 @@ async fn begin_server_event(
         });
         return;
     }
-    let cues = dialog_session.take_cues();
+    let (mut participants, cues): (Vec<_>, Vec<_>) = dialog_session
+        .take_cues()
+        .into_iter()
+        .partition(is_participant_cue);
     let dialogs = dialog_session.take_published_dialogs();
     let published_start = !dialogs.is_empty();
     if published_start {
@@ -1555,9 +1582,10 @@ async fn begin_server_event(
             crate::event_dialog::agent_event_id(unique_no, event_id),
             event_tx,
         );
-        for cue in cues {
-            cutscene.push(cue, event_tx);
-        }
+    }
+    push_participant_cues(cutscene, &mut participants, event_tx);
+    for cue in cues {
+        cutscene.push(cue, event_tx);
     }
     publish_event_dialogs(
         dialogs,
@@ -1570,6 +1598,7 @@ async fn begin_server_event(
     match outcome {
         crate::event_dialog::Begin::Frame(mut dialog) => {
             cutscene.start(dialog.event_id, event_tx);
+            push_participant_cues(cutscene, &mut participants, event_tx);
             if !published_start {
                 let _ = event_tx.send(AgentEvent::EventStart {
                     event_id: dialog.event_id,
@@ -1587,6 +1616,7 @@ async fn begin_server_event(
         crate::event_dialog::Begin::Waiting => {
             let id = crate::event_dialog::agent_event_id(unique_no, event_id);
             cutscene.start(id, event_tx);
+            push_participant_cues(cutscene, &mut participants, event_tx);
             if !published_start {
                 let _ = event_tx.send(AgentEvent::EventStart { event_id: id });
             }
@@ -1664,6 +1694,9 @@ fn datagram_header_id(next_sub_sync: u16) -> u16 {
 struct CastInFlight {
     lock_until: std::time::Instant,
     bar: Option<CastBar>,
+    /// The server sent MagicFinish while the gauge still ran. A move after
+    /// it ends the bar as complete, not as an interruption.
+    server_finished: bool,
 }
 
 /// Armed at send but not started: the bar waits for the server's own
@@ -1730,7 +1763,9 @@ fn apply_self_battle2_to_cast(
                 ffxi_vocab::magic::CATEGORY_MAGIC_FINISH => {
                     // The reference gauge outlasts the server's cast: keep the
                     // gate and bar until the keepalive tick ends them.
-                    if !(started && now < c.lock_until) {
+                    if started && now < c.lock_until {
+                        c.server_finished = true;
+                    } else {
                         end(false);
                         clear = true;
                     }
@@ -1742,6 +1777,23 @@ fn apply_self_battle2_to_cast(
     if clear {
         *cast_in_flight = None;
     }
+}
+
+/// Ends a spell's bar when the player moves. A cast the server already
+/// finished ends as complete; any other started cast ends as interrupted.
+fn end_cast_on_move(cast_in_flight: &mut Option<CastInFlight>, event_tx: &EventSender) {
+    let Some(c) = cast_in_flight.as_ref() else {
+        return;
+    };
+    let Some(bar) = &c.bar else {
+        return;
+    };
+    if bar.started_at.is_some() {
+        let _ = event_tx.send(AgentEvent::SelfCastEnded {
+            interrupted: !c.server_finished,
+        });
+    }
+    *cast_in_flight = None;
 }
 
 /// Releases an armed, not yet started cast when the server refuses it.
@@ -1777,7 +1829,7 @@ struct KeepaliveStart {
     /// No zone-in datagram arrived before the bootstrap would have sent GAMEOK,
     /// 0x076 and 0x061; send them after the first fresh datagram.
     zone_in_requests_deferred: bool,
-    /// A zone hop: the reference sends no 0x076 and the server pushes the roster.
+    /// A zone hop: the reference sends no 0x076 GROUP_LIST_REQ.
     zone_hop: bool,
     event_end: EventEndPolicy,
     /// Published once the self position seed lands, when the bootstrap ended
@@ -3721,6 +3773,22 @@ impl EventActorLoad {
             .iter()
             .filter(|participant| unbuilt(participant.unwrap_or(own)))
             .count()
+    }
+
+    /// Whether the walk still has an absent participant to request in
+    /// `zone`. Those requests take the place of the periodic datagram. The
+    /// start pass, an unknown own index and the zone-in arrival hold send no
+    /// request, so the periodic datagram continues through them.
+    fn requests_replace_periodic_datagram(
+        &self,
+        zone: u16,
+        own: Option<u16>,
+        present: impl Fn(u16) -> bool,
+    ) -> bool {
+        let Some(own) = own else {
+            return false;
+        };
+        self.zone_in.unwrap_or(self.trigger.event_zone) == zone && !self.all_present(own, present)
     }
 
     fn all_present(&self, own: u16, present: impl Fn(u16) -> bool) -> bool {

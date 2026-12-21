@@ -4403,6 +4403,36 @@ fn explicit_pet_master_clear_retires_own_fallback_without_a_master_map_entry() {
     assert!(!s.apply_event(&clear));
 }
 
+/// An explicit master-zero for the own pet's index ends the 0x068 pet state,
+/// also after the pet entity left range.
+#[test]
+fn explicit_pet_master_clear_ends_the_own_pet_state() {
+    let mut s = SessionState::default();
+    let mut pet = make_test_entity(42, Some("Wyvern"), EntityKind::Pet);
+    pet.act_index = 0x0111;
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: pet,
+        pos_present: true,
+    });
+    s.apply_event(&own_pet_sync(0x0111));
+    assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 42 }));
+    assert!(s.own_pet.is_some());
+
+    assert!(!s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0112,
+        master_act_index: None,
+    }));
+    assert!(s.own_pet.is_some());
+
+    assert!(s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0111,
+        master_act_index: None,
+    }));
+    assert_eq!(s.own_pet, None);
+    assert_eq!(s.self_pet_targid, None);
+    assert_eq!(crate::wire_translate::state_to_snapshot(&s).own_pet, None);
+}
+
 #[test]
 fn another_pet_retirement_preserves_own_pet_and_unrelated_masters() {
     let mut s = SessionState::default();
@@ -4434,6 +4464,7 @@ fn another_pet_retirement_preserves_own_pet_and_unrelated_masters() {
 /// A 0x068 up form for the own pet at `act_index`.
 fn own_pet_sync(act_index: u16) -> AgentEvent {
     AgentEvent::OwnPetSynced {
+        targid: Some(act_index),
         pet: Some(kuluu_snapshot::PetState {
             act_index,
             name: Some("Wyvern".into()),
@@ -4458,7 +4489,7 @@ fn own_pet_state_outlives_the_pet_entity_until_the_despawn_form() {
     assert!(s.apply_event(&own_pet_sync(0x0711)));
     assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 42 }));
     let mut hurt = own_pet_sync(0x0711);
-    if let AgentEvent::OwnPetSynced { pet: Some(p) } = &mut hurt {
+    if let AgentEvent::OwnPetSynced { pet: Some(p), .. } = &mut hurt {
         p.name = None;
         p.hp_pct = 40;
     }
@@ -4473,7 +4504,10 @@ fn own_pet_state_outlives_the_pet_entity_until_the_despawn_form() {
         "a nameless sync keeps the name"
     );
 
-    assert!(s.apply_event(&AgentEvent::OwnPetSynced { pet: None }));
+    assert!(s.apply_event(&AgentEvent::OwnPetSynced {
+        targid: None,
+        pet: None,
+    }));
     assert_eq!(s.own_pet, None);
     assert_eq!(s.self_pet_targid, None);
 
@@ -4506,6 +4540,30 @@ fn pet_index_returns_with_the_next_owner_sync() {
     assert!(s.self_pet_targid.is_none());
     assert!(s.apply_event(&own_pet_sync(23)));
     assert_eq!(s.self_pet_targid, Some(23));
+}
+
+/// `targid` stays in the event JSON beside `pet`, and the older form that
+/// carries only `targid` still names the own pet.
+#[test]
+fn own_pet_synced_json_keeps_targid_beside_pet() {
+    let json = serde_json::to_value(own_pet_sync(0x0711)).unwrap();
+    assert_eq!(json["targid"], 0x0711);
+    assert_eq!(json["pet"]["act_index"], 0x0711);
+
+    let despawn = serde_json::to_value(AgentEvent::OwnPetSynced {
+        targid: None,
+        pet: None,
+    })
+    .unwrap();
+    assert!(despawn.get("targid").is_none());
+
+    let older: AgentEvent =
+        serde_json::from_value(serde_json::json!({"type": "own_pet_synced", "targid": 0x0711}))
+            .unwrap();
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&older));
+    assert_eq!(s.self_pet_targid, Some(0x0711));
+    assert_eq!(s.own_pet, None);
 }
 
 /// An open delivery box, its parcels, and the recipient belong to one map
@@ -7171,7 +7229,14 @@ fn roe_active_log_replaces_the_log_and_clears_on_disconnect() {
     let log = kuluu_snapshot::RoeActiveLog { slots };
     let event = AgentEvent::RoeActiveLogReceived { log: log.clone() };
     assert!(state.apply_event(&event));
-    assert!(!state.apply_event(&event), "repeat is unchanged");
+    assert!(
+        state.apply_event(&event),
+        "a repeat still counts as an arrival"
+    );
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).roe_active_log_arrivals,
+        2
+    );
     assert_eq!(
         crate::wire_translate::state_to_snapshot(&state).roe_active_log,
         Some(log)
@@ -7462,6 +7527,7 @@ fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
         posted_unix,
         poster: "Surveyref".into(),
         shell: Some("Surveyls".into()),
+        op_type: 0,
     };
     let mut s = SessionState::default();
     assert!(s.apply_event(&AgentEvent::LinkshellMessage {
@@ -7497,6 +7563,35 @@ fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
             }
         );
     }
+}
+
+/// The s2c 0x0CC result form answers a request with no message, so it prints
+/// nothing. An event from before `op_type` existed reads as a message form.
+#[test]
+fn linkshell_message_result_form_prints_nothing() {
+    use ffxi_proto::decode::LinkshellMessage;
+    let mut s = SessionState::default();
+    assert!(!s.apply_event(&AgentEvent::LinkshellMessage {
+        message: LinkshellMessage {
+            slot: 2,
+            message: String::new(),
+            posted_unix: 0,
+            poster: String::new(),
+            shell: Some("Shell".into()),
+            op_type: LinkshellMessage::OP_RESULT,
+        },
+    }));
+    assert!(s.chat.is_empty());
+
+    let older: AgentEvent = serde_json::from_value(serde_json::json!({
+        "type": "linkshell_message",
+        "message": {"slot": 1, "message": "m", "posted_unix": 0, "poster": "p", "shell": null},
+    }))
+    .unwrap();
+    let AgentEvent::LinkshellMessage { message } = older else {
+        panic!("wrong variant");
+    };
+    assert_eq!(message.op_type, 0);
 }
 
 #[test]
@@ -7544,6 +7639,27 @@ fn own_search_comment_survives_zone_and_clears_on_disconnect_and_new_character()
     assert_eq!(
         state.own_search_comment,
         [String::new(), String::new(), String::new()]
+    );
+}
+
+/// A zone change drops the map marker masks, so the next preview asks again.
+#[test]
+fn zone_change_clears_the_map_marker_masks() {
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&AgentEvent::MapMarkerMasksReceived {
+        words: [1; ffxi_proto::map_marker_masks::MASK_WORDS],
+    }));
+    assert!(s.map_marker_masks.is_some());
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.map_marker_masks, None);
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&s).map_marker_masks,
+        None
     );
 }
 

@@ -7,7 +7,7 @@
 //! Equipment menu lays out its grid and storage list.
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
-use bevy::ecs::system::SystemParam;
+use bevy::ecs::system::{EntityCommands, SystemParam};
 use bevy::prelude::*;
 
 use super::{confirm_on_top, piece_rows, EquipmentSets, SetPiece};
@@ -17,7 +17,7 @@ use crate::hud::item_grid::{spawn_item_cell_sized, CellOverlay, CellSize};
 use crate::hud::item_ui::{self, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::macro_menu::EQUIP_SET_OPTIONS;
-use crate::hud::menu::MainMenuRow;
+use crate::hud::menu::{MainMenuRow, ProviderMenuRow};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style;
 use crate::hud::yes_no_prompt::YesNoPrompt;
@@ -92,6 +92,7 @@ fn titled_list(
     marker: impl Bundle,
     title: &'static str,
     rows: usize,
+    mark: impl FnMut(&mut EntityCommands, usize),
 ) -> Entity {
     let (list, mut node, fill, border) = menu_list::frame();
     node.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
@@ -101,7 +102,7 @@ fn titled_list(
             crate::hud::chrome::spawn_title_row(pane, |row| {
                 style::spawn_title(row, (), title);
             });
-            menu_list::spawn_slots(pane, rows, |_, _| {});
+            menu_list::spawn_slots(pane, rows, mark);
         })
         .id()
 }
@@ -116,6 +117,14 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         ),
         "Options",
         EQUIP_SET_OPTIONS.len(),
+        // A row click reaches the menu as the generic list's press. No
+        // MainMenuRow, because `present_options` anchors on the set list's.
+        |row, slot| {
+            row.insert(ProviderMenuRow {
+                slot,
+                selection: None,
+            });
+        },
     );
     commands
         .entity(options)
@@ -136,6 +145,7 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         ),
         "Storage Options",
         PIECE_ROWS,
+        |_, _| {},
     );
 
     let placeholder = transparent_placeholder(&mut images);
@@ -510,6 +520,19 @@ mod tests {
             .map(|shown| shown.label)
             .collect();
         assert_eq!(labels, EQUIP_SET_OPTIONS);
+        let mut clickable: Vec<usize> = app
+            .world_mut()
+            .query::<(&ProviderMenuRow, &ChildOf)>()
+            .iter(app.world())
+            .filter(|(_, parent)| parent.parent() == window)
+            .map(|(row, _)| row.slot)
+            .collect();
+        clickable.sort_unstable();
+        assert_eq!(
+            clickable,
+            (0..EQUIP_SET_OPTIONS.len()).collect::<Vec<_>>(),
+            "each Options row takes a click"
+        );
     }
 
     #[test]

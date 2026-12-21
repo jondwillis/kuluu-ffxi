@@ -29,10 +29,10 @@
   {
    "family": "commands",
    "scenario": "/help sends Call for Help (and refusal line when not allowed)",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-f6s0.36.1",
    "evidence": "docs/help-call-for-help-observations-20261214.md",
-   "reason": "Refusal line matched earlier; the active-claim line and orange mob colour now match (Kuluu check 2026-12-14, w43).",
+   "reason": "Needs a new paired trial. The reference prints the active-claim line in chat mode 16. Kuluu lists chat mode null, so the mode and colour of that line were not compared (docs/help-call-for-help-observations-20261214.md). Kuluu result: Refusal line matched earlier; the active-claim line and orange mob colour now match (Kuluu check 2026-12-14, w43).",
    "identity": "november"
   },
   {

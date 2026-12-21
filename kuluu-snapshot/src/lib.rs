@@ -255,7 +255,8 @@ pub use self_chat::*;
 // v160: ChatSpanKind::Objective - a Records of Eminence objective name in a battle line.
 // v161: SceneSnapshot.geo_indi_auras - the Indi aura each character shows (s2c 0x037 and 0x00D).
 // v162: ViewerEvent::StyleLockSet - the Style Lock mode of an s2c 0x11B.
-pub const PROTOCOL_VERSION: u32 = 162;
+// v163: SceneSnapshot.roe_active_log_arrivals - the count of s2c 0x111 arrivals.
+pub const PROTOCOL_VERSION: u32 = 163;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -914,6 +915,10 @@ impl Entity {
     }
 }
 
+/// The [`ChatChannel::GameMessage`] log mode of the player's own death and
+/// fall lines. kuluu-session emits it and the chat log colours it.
+pub const OWN_DEATH_LOG_MODE: u8 = 38;
+
 #[derive(Debug, Clone, Copy, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ChatChannel {
@@ -1076,8 +1081,10 @@ pub struct ChatLine {
     pub relation: Option<ActorRelation>,
 
     /// The 0x028 action and result this line reports, so the viewer can hold
-    /// it until the caster's routine reaches that result. `None` on every
-    /// other line, including "starts casting".
+    /// it until the caster's routine reaches that result. A "defeats" line and
+    /// the EXP, limit point and gil lines after it carry the result that
+    /// killed. `None` on every other line, including "starts casting" and
+    /// "was defeated by".
     #[serde(default)]
     pub result: Option<BattleResultTag>,
 
@@ -1993,6 +2000,10 @@ pub struct SceneSnapshot {
     /// difference.
     #[serde(default)]
     pub roe_active_log: Option<RoeActiveLog>,
+    /// Counts the s2c 0x111 arrivals of this session, so the Quests window
+    /// sees a refresh that left the log unchanged. Zero before the first one.
+    #[serde(default)]
+    pub roe_active_log_arrivals: u32,
     /// The Unity Information values received this session.
     #[serde(default)]
     pub unity_info: UnityInfoValues,
@@ -5188,6 +5199,7 @@ mod tests {
             synthesis_result: None,
             zones_visited: Vec::new(),
             roe_active_log: None,
+            roe_active_log_arrivals: 0,
             unity_info: UnityInfoValues::default(),
             containers: Vec::new(),
             furnishings: Vec::new(),
@@ -5500,7 +5512,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 162;
+        const VERSION: u32 = 163;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6010,6 +6022,7 @@ mod tests {
             "synthesis_result",
             "zones_visited",
             "roe_active_log",
+            "roe_active_log_arrivals",
             "roe",
             "unity_info",
             "map_marker_masks",
@@ -6168,7 +6181,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

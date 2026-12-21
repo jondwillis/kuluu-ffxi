@@ -173,6 +173,8 @@ impl SessionState {
                 self.conquest_world = None;
                 self.conquest_points = None;
                 self.clear_roe();
+                // The reference asks for the masks again on each map change.
+                self.map_marker_masks = None;
                 self.cs_mount_armed = false;
                 self.event_status_released = false;
                 self.clear_zone_scoped_interactions();
@@ -689,9 +691,20 @@ impl SessionState {
                 master_act_index,
             } => match master_act_index {
                 Some(master) => self.entity_masters.insert(*act_index, *master) != Some(*master),
-                None => self.clear_entity_master(*act_index),
+                None => {
+                    // Range exit keeps the 0x068 pet state; an explicit
+                    // master-zero for the own pet ends it.
+                    let own_pet_released = self
+                        .own_pet
+                        .as_ref()
+                        .is_some_and(|pet| pet.act_index == *act_index);
+                    if own_pet_released {
+                        self.own_pet = None;
+                    }
+                    self.clear_entity_master(*act_index) || own_pet_released
+                }
             },
-            AgentEvent::OwnPetSynced { pet } => {
+            AgentEvent::OwnPetSynced { targid, pet } => {
                 let mut pet = pet.clone();
                 // A sync without a name slot keeps the name of the same pet.
                 if let (Some(next), Some(prev)) = (pet.as_mut(), self.own_pet.as_ref()) {
@@ -699,7 +712,7 @@ impl SessionState {
                         next.name.clone_from(&prev.name);
                     }
                 }
-                let targid = pet.as_ref().map(|p| p.act_index);
+                let targid = pet.as_ref().map(|p| p.act_index).or(*targid);
                 let changed = self.self_pet_targid != targid || self.own_pet != pet;
                 self.self_pet_targid = targid;
                 self.own_pet = pet;
@@ -1049,6 +1062,9 @@ impl SessionState {
                 }
             }
             AgentEvent::LinkshellMessage { message } => {
+                if message.is_result() {
+                    return false;
+                }
                 for text in linkshell_message_lines(message) {
                     self.push_chat(ChatLine {
                         channel: ChatChannel::GameMessage {

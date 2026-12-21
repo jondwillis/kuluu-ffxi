@@ -2371,13 +2371,21 @@ impl EventVm {
         self.pending_ack = Some(tag);
     }
 
-    fn arm_wait(&mut self, initial: impl FnOnce(&Self) -> f32, advance: usize) -> StepResult {
+    /// `charge_after_scheduler` is true only for 0x1C: the record behind
+    /// [`Self::scheduler_started_in_run`] covers 0x1C alone, so 0x6F keeps
+    /// one delta until a record covers it.
+    fn arm_wait(
+        &mut self,
+        initial: impl FnOnce(&Self) -> f32,
+        advance: usize,
+        charge_after_scheduler: bool,
+    ) -> StepResult {
         let mut remaining = self.task_wait_remaining();
         if remaining < 0.0 {
             remaining = initial(self);
         }
         if let Some(elapsed) = self.step_elapsed.take() {
-            let deltas = if self.scheduler_started_in_run {
+            let deltas = if charge_after_scheduler && self.scheduler_started_in_run {
                 2.0
             } else {
                 1.0
@@ -3104,8 +3112,8 @@ impl EventVm {
                 // is reachable (research/XiEvents/OpCodes/0x0070.md).
                 OP_TURNWAIT => self.exec_pointer += 1,
                 OP_FRAME_TICK => self.op_frame_tick(),
-                OP_SLEEP => return self.arm_wait(|_| SLEEP_WAIT_UNITS, 1),
-                OP_WAIT => return self.arm_wait(|vm| vm.getworkofs(1, 0) as f32, 3),
+                OP_SLEEP => return self.arm_wait(|_| SLEEP_WAIT_UNITS, 1, false),
+                OP_WAIT => return self.arm_wait(|vm| vm.getworkofs(1, 0) as f32, 3, true),
                 // Case 0 sends the pending EVENTEND tag (EndPara = Work_Zone[1])
                 // and sets RecPendingFlag; execution continues into the following
                 // case-1 poll, which yields until the server acks. Case 1 with no
@@ -4792,8 +4800,8 @@ impl EventVm {
 
     /// The marker cue of 0x8B or 0xB8, whose zone operand is at +1 and whose
     /// slot operand is at `slot_ofs`. Both reference handlers rewrite
-    /// underscores in the name to spaces (identified binary, FFXiMain.dll
-    /// 0x100B9490 and 0x100B9600; docs/event-map-page-marker-static-research-implement-ad37-w19-20261216.json).
+    /// underscores in the name to spaces (identified binary,
+    /// docs/event-map-page-marker-static-research-implement-ad37-w19-20261216.json).
     fn map_marker_cue(&self, slot_ofs: usize) -> EventCue {
         let mut name = [0u8; 16];
         for (index, byte) in name.iter_mut().enumerate() {
@@ -8280,6 +8288,30 @@ mod tests {
         assert_eq!(updates_to_finish(after_scheduler), 50 + 1);
         let long = vm(vec![OP_WAIT, 0x00, 0x80, OP_END], vec![150]);
         assert_eq!(updates_to_finish(long), 76 + 1, "a whole 2 units per frame");
+    }
+
+    /// The two-delta record covers 0x1C only, so a 0x6F SLEEP armed after a
+    /// 0x45 in the same run keeps the one-delta charge.
+    #[test]
+    fn a_sleep_armed_after_a_scheduler_keeps_the_one_delta_charge() {
+        /// Under `SLEEP_WAIT_UNITS` but over half of it: a second charge
+        /// would release the sleep in the update that arms it.
+        const UPDATE_UNITS: f32 = 10.0;
+        let updates_to_finish = |mut e: EventVm| {
+            (1..=8)
+                .find(|_| {
+                    e.tick(UPDATE_UNITS / WAIT_UNITS_PER_SEC);
+                    e.step() == StepResult::Done
+                })
+                .expect("the sleep ends")
+        };
+        let plain = vm(vec![OP_SLEEP, OP_END], vec![]);
+        let mut script = vec![OP_LOADEVENTSCHEDULER2];
+        script.extend(fade_operands(*b"s220"));
+        script.extend([OP_SLEEP, OP_END]);
+        let after_scheduler = vm(script, vec![200, 0]);
+
+        assert_eq!(updates_to_finish(after_scheduler), updates_to_finish(plain));
     }
 
     /// Guard for the emitter/matcher contract: 0x45's tag operand is four raw
