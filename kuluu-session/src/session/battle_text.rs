@@ -1423,13 +1423,13 @@ pub(super) const BAZAAR_BROWSE_LOG_MODE: u8 = 121;
 
 /// The seller's line for an s2c 0x108 bazaar-shopping packet: UniqueNo u32 @0,
 /// State u32 @4, HideLevel u8 @8, ActIndex u16 @10, sName[16] @12. State 0 is a
-/// buyer entering, State 1 a buyer leaving; the reference prints a mode 121
-/// line for both (implement-ac78-w1 tap build/implement-ac78-w1/tap-0x108-leave.json).
+/// buyer entering; every other state prints the leaves line. The reference printed
+/// the leaves line in mode 121 for states 1, 2, and 3 (implement-846d-w2 golden
+/// bazaar-seller-end-line-w2; implement-ac78-w1 tap tap-0x108-leave.json).
 pub(super) fn decode_bazaar_shopping_line(data: &[u8]) -> Option<ChatLine> {
     const NAME_OFFSET: usize = 12;
     const NAME_LEN: usize = 16;
     const STATE_ENTER: u32 = 0;
-    const STATE_EXIT: u32 = 1;
     let state = u32::from_le_bytes(data.get(4..8)?.try_into().ok()?);
     let raw = data.get(NAME_OFFSET..NAME_OFFSET + NAME_LEN)?;
     let end = raw.iter().position(|b| *b == 0).unwrap_or(NAME_LEN);
@@ -1437,10 +1437,10 @@ pub(super) fn decode_bazaar_shopping_line(data: &[u8]) -> Option<ChatLine> {
     if name.is_empty() {
         return None;
     }
-    let text = match state {
-        STATE_ENTER => format!("{name} begins to browse the merchandise in your bazaar."),
-        STATE_EXIT => format!("{name} leaves your bazaar."),
-        _ => return None,
+    let text = if state == STATE_ENTER {
+        format!("{name} begins to browse the merchandise in your bazaar.")
+    } else {
+        format!("{name} leaves your bazaar.")
     };
     Some(ChatLine {
         spans: Vec::new(),

@@ -16,9 +16,9 @@ use kuluu_render::hud::menu_navigation::{
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
 use kuluu_render::hud::own_bazaar::{
-    price_rows, OwnBazaarPage, OwnBazaarPresentationReady, OwnBazaarScreen, PriceAnswer,
-    PriceEntry, PriceRow, COMMENT_EDIT_HELP, EDIT_COMMENT_HELP, MENU_TITLE, PRICES_HELP,
-    SET_PRICES_HELP,
+    price_rows, CommentDraft, OwnBazaarPage, OwnBazaarPresentationReady, OwnBazaarScreen,
+    PriceAnswer, PriceEntry, PriceRow, COMMENT_EDIT_HELP, EDIT_COMMENT_HELP, MENU_TITLE,
+    PRICES_HELP, SET_PRICES_HELP,
 };
 use kuluu_render::{Action, Bindings, InputMode, SceneState};
 use kuluu_session::state::AgentCommand;
@@ -32,6 +32,11 @@ use crate::view_native::AppPhase;
 
 const OWNER: MenuProviderId = MenuProviderId("native-bazaar");
 
+/// The last own bazaar comment the screen loaded from the snapshot, so a
+/// local edit is not overwritten by the same stored value.
+#[derive(Resource, Default)]
+struct LoadedBazaarMessage(Option<Option<String>>);
+
 pub struct BazaarPlugin;
 
 impl Plugin for BazaarPlugin {
@@ -43,6 +48,7 @@ impl Plugin for BazaarPlugin {
             .expect("Bazaar requires one route owner");
         app.init_resource::<WorldKeyClaims>()
             .init_resource::<MenuTextFocus>()
+            .init_resource::<LoadedBazaarMessage>()
             .add_message::<ProviderMenuAction>()
             .add_message::<KeyboardInput>()
             .add_message::<PadKeyEvent>()
@@ -50,7 +56,12 @@ impl Plugin for BazaarPlugin {
                 Update,
                 (
                     publish.in_set(MenuNavigationSet::Providers),
-                    (price_keys, comment_keys, hold_comment_focus)
+                    (
+                        price_keys,
+                        comment_keys,
+                        load_stored_comment,
+                        hold_comment_focus,
+                    )
                         .after(handle_input_system)
                         .before(super::text_input_system),
                     (apply_actions, pricing_requests)
@@ -66,13 +77,18 @@ impl Plugin for BazaarPlugin {
 fn reset(
     mut providers: ResMut<MenuProviders>,
     mut focus: ResMut<MenuTextFocus>,
+    mut loaded: Option<ResMut<LoadedBazaarMessage>>,
     screen: Option<ResMut<OwnBazaarScreen>>,
 ) {
     providers.clear_route(MenuRoute::Bazaar);
     focus.0 = false;
+    if let Some(loaded) = loaded.as_deref_mut() {
+        loaded.0 = None;
+    }
     if let Some(mut screen) = screen {
         screen.entry = None;
         screen.rows.clear();
+        screen.comment = CommentDraft::default();
     }
 }
 
@@ -448,6 +464,25 @@ fn comment_keys(
     }
 }
 
+/// Loads the character's stored bazaar comment (the own s2c 0x0CA sent at
+/// zone entry) into the comment box. A value already seen is left alone so a
+/// local edit stays until the server sends a new one.
+fn load_stored_comment(
+    scene: Option<Res<SceneState>>,
+    mut loaded: ResMut<LoadedBazaarMessage>,
+    mut screen: Option<ResMut<OwnBazaarScreen>>,
+) {
+    let (Some(scene), Some(screen)) = (scene, screen.as_deref_mut()) else {
+        return;
+    };
+    let want = scene.snapshot.own_bazaar_message.clone();
+    if loaded.0 == Some(want.clone()) {
+        return;
+    }
+    loaded.0 = Some(want.clone());
+    screen.comment = CommentDraft::from_stored(want.as_deref().unwrap_or(""));
+}
+
 /// Keeps keyboard movement off while the comment box is open.
 /// The box opens with the caret at the end of line 1.
 fn hold_comment_focus(
@@ -524,6 +559,35 @@ mod tests {
             app.insert_resource(OwnBazaarPresentationReady);
         }
         (app, rx)
+    }
+
+    #[test]
+    fn the_stored_bazaar_comment_loads_and_a_local_edit_stays() {
+        let (mut app, _) = fixture(true);
+        app.update();
+        assert_eq!(
+            app.world().resource::<OwnBazaarScreen>().comment,
+            CommentDraft::default()
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .own_bazaar_message = Some(format!("{:<40}{:<40}{:<40}", "Survey goods", "", ""));
+        app.update();
+        let screen = app.world().resource::<OwnBazaarScreen>();
+        assert_eq!(screen.comment.lines, ["Survey goods", "", ""]);
+        assert_eq!(screen.comment.caret_line, 0);
+
+        app.world_mut()
+            .resource_mut::<OwnBazaarScreen>()
+            .comment
+            .type_letter('!');
+        app.update();
+        assert_eq!(
+            app.world().resource::<OwnBazaarScreen>().comment.lines[0],
+            "Survey goods!",
+            "the same stored value does not overwrite a local edit"
+        );
     }
 
     #[test]

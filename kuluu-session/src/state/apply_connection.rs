@@ -25,6 +25,7 @@ impl SessionState {
                     self.chat_filter_words = None;
                     self.config_word = None;
                     self.own_search_comment = Default::default();
+                    self.own_bazaar_message = None;
                     self.clear_learned_receipts();
                     self.received_self_server_status = None;
                 }
@@ -150,6 +151,7 @@ impl SessionState {
                 self.current_weather_transition_minutes = 0;
                 self.check_result = None;
                 self.check_message = None;
+                self.own_bazaar_message = None;
                 // The seller is a zone-local entity, so a bazaar cannot survive
                 // the warp: LSB resolves the browsed bazaar through
                 // `GetEntity(BazaarID.targid)` and drops any request once that
@@ -194,6 +196,7 @@ impl SessionState {
                 let cleared = self.clear_zone_scoped_interactions()
                     | self.chat_filter_words.take().is_some()
                     | self.config_word.take().is_some()
+                    | self.own_bazaar_message.take().is_some()
                     | self.own_search_comment.iter().any(|line| !line.is_empty());
                 self.own_search_comment = Default::default();
                 let learned_cleared = self.clear_learned_receipts();

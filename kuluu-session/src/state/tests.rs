@@ -2430,6 +2430,7 @@ fn check_message_is_kept_beside_the_result_and_cleared_with_it() {
     s.apply_event(&AgentEvent::CheckMessageReceived {
         name: "Aliya".into(),
         message: "Sneak oil 2k".into(),
+        own: false,
     });
     let m = s.check_message.as_ref().expect("message stored");
     assert_eq!(m.name, "Aliya");
@@ -2446,6 +2447,60 @@ fn check_message_is_kept_beside_the_result_and_cleared_with_it() {
 
     s.apply_event(&AgentEvent::CheckCleared);
     assert!(s.check_message.is_none(), "a fresh /check drops it");
+}
+
+#[test]
+fn own_inspect_message_stores_the_bazaar_comment_and_clears_on_zone_change_and_disconnect() {
+    let mut state = SessionState::default();
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 7,
+        char_id: 9,
+        character: "Survey".into(),
+        zone_id: 230,
+    });
+    assert!(state.apply_event(&AgentEvent::CheckMessageReceived {
+        name: "Survey".into(),
+        message: "Survey goods".into(),
+        own: true,
+    }));
+    assert_eq!(state.own_bazaar_message.as_deref(), Some("Survey goods"));
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state)
+            .own_bazaar_message
+            .as_deref(),
+        Some("Survey goods")
+    );
+
+    state.apply_event(&AgentEvent::CheckMessageReceived {
+        name: "Aliya".into(),
+        message: "Sneak oil 2k".into(),
+        own: false,
+    });
+    assert_eq!(
+        state.own_bazaar_message.as_deref(),
+        Some("Survey goods"),
+        "another player's message does not replace our comment"
+    );
+
+    state.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 100,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert!(
+        state.own_bazaar_message.is_none(),
+        "a zone change drops the old comment until the new own packet"
+    );
+    state.apply_event(&AgentEvent::CheckMessageReceived {
+        name: "Survey".into(),
+        message: "Survey goods".into(),
+        own: true,
+    });
+    assert!(state.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    }));
+    assert!(state.own_bazaar_message.is_none());
 }
 
 #[test]

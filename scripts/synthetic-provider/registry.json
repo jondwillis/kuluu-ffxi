@@ -31371,6 +31371,67 @@
       "trials": [],
       "lock_bundle": "",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "bazaar-shopping-0x108-end",
+      "census_gaps": [
+        "bazaar: Seller log line for s2c 0x108 state 2 (End)"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x108",
+        "name": "GP_SERV_COMMAND_BAZAAR_SHOPPING",
+        "size": 36,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (buyer id; any id other than the receiving player)",
+            "value": 16781876
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "State (0 Enter, 1 Exit, 2 End)",
+            "value": 2
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "HideLevel",
+            "value": 0
+          },
+          {
+            "offset": 14,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "cstr",
+            "name": "sName (buyer name)",
+            "value": "Surveyfoun"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x108_bazaar_shopping.h (GP_SERV_COMMAND_BAZAAR_SHOPPING_STATE: Enter=0, Exit=1, End=2; UniqueNo u32 @4, State u32 @8, HideLevel u8 @12, ActIndex u16 @14, sName[16] @16). LSB pushes State 0 from 0x105_bazaar_list.cpp and State 1 from 0x104_bazaar_exit.cpp; State 2 is not sent by LSB, so the client answer needs injection.",
+      "values_note": "State 2 (End). Use render --set 8:u32=<state> for another state and --set 16:cstr=<name> or the base name for another buyer.",
+      "staging": {
+        "zone": 234,
+        "note": "The receiving character owns an open bazaar. Type the inject line in that client while a buyer is browsing or after the buyer leaves.",
+        "gm_commands": [
+          "!inject synthetic/bazaar-shopping-0x108-end.bin"
+        ],
+        "db_rows": "None."
+      },
+      "cleanup": "No server state changes; the packet is client-only.",
+      "limits": "Synthetic provider packet (not LSB-produced behaviour). The line the client prints, if any, is the reference client's answer to state 2 alone; the server does not drive this path.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-tbel.11",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
     }
   ],
   "gaps": [

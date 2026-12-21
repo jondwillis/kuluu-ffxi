@@ -708,13 +708,17 @@ impl SessionState {
                 r.linkshell_icon = *linkshell_icon;
                 changed
             }
-            AgentEvent::CheckMessageReceived { name, message } => {
+            AgentEvent::CheckMessageReceived { name, message, own } => {
                 let next = CheckMessage {
                     name: name.clone(),
                     message: message.clone(),
                 };
-                let changed = self.check_message.as_ref() != Some(&next);
+                let mut changed = self.check_message.as_ref() != Some(&next);
                 self.check_message = Some(next);
+                if *own && self.own_bazaar_message.as_ref() != Some(message) {
+                    self.own_bazaar_message = Some(message.clone());
+                    changed = true;
+                }
                 changed
             }
             AgentEvent::CheckCleared => {

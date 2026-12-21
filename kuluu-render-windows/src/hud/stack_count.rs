@@ -15,6 +15,7 @@ use bevy::prelude::*;
 
 use crate::hud::bazaar_view::group_digits;
 use crate::hud::item_ui::{text_font, theme};
+use crate::hud::style::{self, space};
 
 /// The count a player sets before a purchase or a sale of a stack, or the
 /// unit price of a bazaar item.
@@ -150,8 +151,10 @@ pub enum StackCountPart {
     Value,
     /// The digit under a price's cursor, tinted.
     Cursor,
-    /// The digits after the cursor digit, then the unit.
+    /// The digits after the cursor digit.
     Tail,
+    /// The "G" after a price's value field.
+    Unit,
     Minus,
     Max,
     More,
@@ -162,7 +165,13 @@ const LABEL_TEXT_PX: f32 = 10.0;
 const VALUE_TEXT_PX: f32 = 13.0;
 const ARROW_TEXT_PX: f32 = 9.0;
 const ARROW: Color = Color::srgb(0.93, 0.42, 0.55);
+/// Orange of the price control's cursor digit, sampled from the reference
+/// frame (docs/bazaar-observations.md).
+const CURSOR_DIGIT: Color = Color::srgb_u8(231, 160, 114);
 const VALUE_BG: Color = theme::FIELD_ACTIVE_BG;
+/// Width of the price value field: three quarters of a panel-width unit,
+/// 84 pt at scale 1 (docs/bazaar-observations.md).
+const PRICE_FIELD_WIDTH: f32 = space::PANEL_WIDTH.pt() * 0.75;
 
 /// Spawn the control as flex children of `parent`. The plus and minus arrows
 /// share a column with the number, so they stay over and under it at any
@@ -194,7 +203,7 @@ fn spawn_with<M: Component>(
             BackgroundColor(Color::NONE),
         )
     };
-    let value_column = |row: &mut ChildSpawnerCommands| {
+    let value_column = |row: &mut ChildSpawnerCommands, cap_below: bool| {
         row.spawn(Node {
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
@@ -205,12 +214,40 @@ fn spawn_with<M: Component>(
             column
                 .spawn(Node {
                     flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::Center,
                     ..default()
                 })
                 .with_children(|number| {
-                    number.spawn(text(StackCountPart::Value, VALUE_TEXT_PX));
-                    number.spawn(text(StackCountPart::Cursor, VALUE_TEXT_PX));
-                    number.spawn(text(StackCountPart::Tail, VALUE_TEXT_PX));
+                    if cap_below {
+                        number
+                            .spawn((
+                                Node {
+                                    width: style::pt(PRICE_FIELD_WIDTH),
+                                    flex_direction: FlexDirection::Row,
+                                    align_items: AlignItems::Center,
+                                    justify_content: JustifyContent::FlexEnd,
+                                    padding: UiRect::right(space::GUTTER.val()),
+                                    ..default()
+                                },
+                                BackgroundColor(VALUE_BG),
+                            ))
+                            .with_children(|field| {
+                                field.spawn(text(StackCountPart::Value, VALUE_TEXT_PX));
+                                field.spawn(text(StackCountPart::Cursor, VALUE_TEXT_PX));
+                                field.spawn(text(StackCountPart::Tail, VALUE_TEXT_PX));
+                            });
+                        number.spawn((
+                            text(StackCountPart::Unit, VALUE_TEXT_PX),
+                            Node {
+                                margin: UiRect::left(space::GUTTER.val()),
+                                ..default()
+                            },
+                        ));
+                    } else {
+                        number.spawn(text(StackCountPart::Value, VALUE_TEXT_PX));
+                        number.spawn(text(StackCountPart::Cursor, VALUE_TEXT_PX));
+                        number.spawn(text(StackCountPart::Tail, VALUE_TEXT_PX));
+                    }
                 });
             column.spawn(text(StackCountPart::Minus, ARROW_TEXT_PX));
         });
@@ -239,7 +276,7 @@ fn spawn_with<M: Component>(
                 .with_children(|arrow| {
                     arrow.spawn(text(StackCountPart::Less, ARROW_TEXT_PX));
                 });
-                value_column(row);
+                value_column(row, true);
                 row.spawn(Node {
                     flex_direction: FlexDirection::Column,
                     ..default()
@@ -283,7 +320,7 @@ fn spawn_with<M: Component>(
                 .with_children(|row| {
                     row.spawn(text(StackCountPart::All, LABEL_TEXT_PX));
                     row.spawn(text(StackCountPart::Less, ARROW_TEXT_PX));
-                    value_column(row);
+                    value_column(row, false);
                     row.spawn(text(StackCountPart::Max, VALUE_TEXT_PX));
                     row.spawn(text(StackCountPart::More, ARROW_TEXT_PX));
                     row.spawn(text(StackCountPart::One, LABEL_TEXT_PX));
@@ -301,20 +338,19 @@ pub fn part_style(count: Option<&StackCount>, part: StackCountPart) -> (String, 
         StackCountPart::All => ("All ".into(), theme::TEXT, Color::NONE),
         StackCountPart::Less => ("\u{25c4} ".into(), ARROW, Color::NONE),
         StackCountPart::Plus => ("\u{25b2}+".into(), ARROW, Color::NONE),
-        StackCountPart::Value if count.digitwise => (
-            format!(" {}", count.digit_parts().0),
-            Color::WHITE,
-            VALUE_BG,
-        ),
-        StackCountPart::Cursor if count.digitwise => {
-            (count.digit_parts().1, theme::CURSOR, VALUE_BG)
+        StackCountPart::Value if count.digitwise => {
+            (count.digit_parts().0, Color::WHITE, Color::NONE)
         }
-        StackCountPart::Tail if count.digitwise => (
-            format!("{} G ", count.digit_parts().2),
-            Color::WHITE,
-            VALUE_BG,
-        ),
-        StackCountPart::Cursor | StackCountPart::Tail => (String::new(), Color::WHITE, Color::NONE),
+        StackCountPart::Cursor if count.digitwise => {
+            (count.digit_parts().1, CURSOR_DIGIT, Color::NONE)
+        }
+        StackCountPart::Tail if count.digitwise => {
+            (count.digit_parts().2, Color::WHITE, Color::NONE)
+        }
+        StackCountPart::Unit if count.gil => ("G".into(), Color::WHITE, Color::NONE),
+        StackCountPart::Cursor | StackCountPart::Tail | StackCountPart::Unit => {
+            (String::new(), Color::WHITE, Color::NONE)
+        }
         StackCountPart::Value if count.gil => (
             format!(" {} G ", group_digits(count.value)),
             Color::WHITE,
@@ -368,11 +404,16 @@ mod tests {
             StackCountPart::Value,
             StackCountPart::Cursor,
             StackCountPart::Tail,
+            StackCountPart::Unit,
         ]
         .into_iter()
         .map(|part| part_style(Some(&price), part).0)
         .collect();
-        assert_eq!(drawn, " 3 G ");
+        assert_eq!(drawn, "3G");
+        let (_, cursor, _) = part_style(Some(&price), StackCountPart::Cursor);
+        assert_eq!(cursor, CURSOR_DIGIT, "the cursor digit is orange");
+        let (_, _, bg) = part_style(Some(&price), StackCountPart::Value);
+        assert_eq!(bg, Color::NONE, "the wide field carries the background");
         assert_eq!(
             part_style(Some(&price), StackCountPart::Max).0,
             "/99,999,999 G"

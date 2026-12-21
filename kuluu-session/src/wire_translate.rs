@@ -203,6 +203,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         chat_filter_words: s.chat_filter_words,
         config_word: s.config_word,
         own_search_comment: s.own_search_comment.clone(),
+        own_bazaar_message: s.own_bazaar_message.clone(),
         check: s.check_result.as_ref().map(check_to_wire),
 
         check_message: s.check_message.as_ref().map(|m| wire::CheckMessage {
@@ -2224,6 +2225,7 @@ mod tests {
         s.apply_event(&AgentEvent::CheckMessageReceived {
             name: "Aliya".into(),
             message: "Sneak oil 2k".into(),
+            own: false,
         });
         s.apply_event(&AgentEvent::BazaarOpened {
             seller_id: 0xCAFE,
