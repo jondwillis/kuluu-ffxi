@@ -8334,6 +8334,42 @@ mod tests {
             ));
         }
 
+        // The Reisenjima sun glow sun1 is a textureless zone D3m drawn as a sky layer. The
+        // reference draw log shows vertex rgb 0x80 into MODULATE2X with TFACTOR 58,40,30,
+        // alpha 84, and SRCALPHA / ONE adds about 38,26,20 stored bytes at the mesh centre.
+        // Kuluu's zone-load vertex byte is 0x40 / 128, so the stage output equals TFACTOR.
+        // The sky-layer sum must take that stored output: its linear value adds about a
+        // fifth as much, which left the sky near the sun short of 255.
+        #[test]
+        fn sky_layer_sun_glow_adds_its_stored_stage_output() {
+            let vertex = 0x40 as f32 / 128.0;
+            let f = Vec4::new(58.0, 40.0, 30.0, 84.0) / 255.0;
+            let staged = retail_stages(
+                D3mDrawPath::D3mUntextured,
+                false,
+                Vec4::splat(vertex),
+                Vec4::ONE,
+                f,
+            );
+            for (lane, want) in staged.iter().zip([f.x, f.y, f.z]) {
+                assert!((lane - want).abs() < 1e-6, "{staged:?}");
+            }
+            let added: Vec<f32> = staged[..3].iter().map(|c| c * staged[3] * 255.0).collect();
+            for (got, want) in added.iter().zip([38.2, 26.4, 19.8]) {
+                assert!((got - want).abs() < 0.5, "{added:?}");
+            }
+            assert!(srgb_to_linear(staged[0]) * staged[3] * 255.0 < added[0] / 4.0);
+
+            let compact = include_str!("ffxi_particle.wesl")
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            assert!(compact.contains(
+                "if (linearise) { layer_rgb = encode_srgb(clamp(color.rgb, vec3<f32>(0.0), vec3<f32>(1.0))); }"
+            ));
+            assert!(compact.contains("return sky_layer_add(sky, ray, layer_rgb, color.a);"));
+        }
+
         // At blend byte 0x49 a textured D3m keeps the default table's alpha (8 x Da x Ta x Fa)
         // but draws white, even with the ignore-texture-alpha bit set. Only the textured D3m
         // path takes it.
