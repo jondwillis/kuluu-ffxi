@@ -11,6 +11,11 @@ pub struct ChatInputBar;
 #[derive(Component)]
 pub struct ChatInputText;
 
+/// The flex row that carries the composer text and scrolls under the bar's
+/// clip when the draft is longer than the bar.
+#[derive(Component)]
+pub struct ChatInputLine;
+
 /// The composer's label tab: the channel, a Linkshell pearl and the shell or
 /// Unity name, as the reference composer shows for Linkshell and Unity.
 #[derive(Component)]
@@ -74,6 +79,7 @@ fn chat_input_bar() -> (
             padding: UiRect::axes(pt(4.0), pt(4.0)),
             border: UiRect::all(pt(1.0)),
             align_items: AlignItems::Center,
+            overflow: Overflow::clip(),
             display: Display::None,
             ..default()
         },
@@ -128,11 +134,47 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
         ));
     });
     p.spawn((
-        ChatInputText,
-        Text::new("> _"),
-        style::text_font(style::text_size::BODY),
-        TextColor(theme::TEXT),
-    ));
+        ChatInputLine,
+        Node {
+            display: Display::Flex,
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            flex_shrink: 0.0,
+            position_type: PositionType::Relative,
+            left: pt(0.0),
+            ..default()
+        },
+    ))
+    .with_children(|line| {
+        line.spawn((
+            ChatInputText,
+            Text::new("> _"),
+            style::text_font(style::text_size::BODY),
+            TextLayout {
+                linebreak: bevy::text::LineBreak::NoWrap,
+                ..default()
+            },
+            TextColor(theme::TEXT),
+        ));
+    });
+}
+
+/// Glyph advance of the composer's monospaced body face, in logical pixels.
+fn chat_input_advance() -> f32 {
+    style::text_size::BODY.pt() * style::MONO_ADVANCE_EM
+}
+
+/// Left shift that keeps the caret visible in a clipped composer row. The
+/// caret is one glyph after the prefix and the draft before it; a wider draft
+/// scrolls the row left by exactly the overflow.
+fn caret_follow_offset(
+    prefix_chars: usize,
+    before_chars: usize,
+    visible_width: f32,
+    advance: f32,
+) -> f32 {
+    let caret_right = (prefix_chars + before_chars + 1) as f32 * advance;
+    (caret_right - visible_width).max(0.0)
 }
 
 /// Spawns the input line as the first (bottom) child of the chat stack.
@@ -208,12 +250,24 @@ fn tab_content<'a>(
 pub fn update_chat_input(
     mode: Res<InputMode>,
     details: Option<Res<ChatModeDetails>>,
-    mut bar_q: Query<&mut Node, (With<ChatInputBar>, Without<ChatInputTab>, Without<TabPart>)>,
+    mut bar_q: Query<
+        (&mut Node, Option<&ComputedNode>),
+        (With<ChatInputBar>, Without<ChatInputTab>, Without<TabPart>),
+    >,
+    mut line_q: Query<
+        &mut Node,
+        (
+            With<ChatInputLine>,
+            Without<ChatInputBar>,
+            Without<ChatInputTab>,
+            Without<TabPart>,
+        ),
+    >,
     mut text_q: Query<&mut Text, (With<ChatInputText>, Without<TabPart>)>,
     mut tab_q: TabNodes,
     mut parts: TabParts,
 ) {
-    let Ok(mut node) = bar_q.single_mut() else {
+    let Ok((mut node, computed)) = bar_q.single_mut() else {
         return;
     };
     let Ok(mut text) = text_q.single_mut() else {
@@ -226,13 +280,34 @@ pub fn update_chat_input(
 
             let (before, after) = buffer.text.split_at(buffer.cursor());
             let tab = tab_content(buffer, details.as_deref());
-            let want = match (buffer.channel, &tab) {
-                (_, Some(_)) => format!("{before}_{after}"),
-                (Some(channel), None) => format!("{}> {before}_{after}", channel.label()),
-                (None, None) => format!("> {before}_{after}"),
+            let prefix = match (buffer.channel, &tab) {
+                (_, Some(_)) => String::new(),
+                (Some(channel), None) => format!("{}> ", channel.label()),
+                (None, None) => "> ".to_string(),
             };
+            let want = format!("{prefix}{before}_{after}");
             if **text != want {
                 **text = want;
+            }
+            if let Ok(mut line) = line_q.single_mut() {
+                let offset = computed.map_or(0.0, |computed| {
+                    let scale = computed.inverse_scale_factor;
+                    let chrome = computed.border.min_inset.x
+                        + computed.border.max_inset.x
+                        + computed.padding.min_inset.x
+                        + computed.padding.max_inset.x;
+                    let visible_width = (computed.size.x - chrome) * scale;
+                    caret_follow_offset(
+                        prefix.chars().count(),
+                        before.chars().count(),
+                        visible_width,
+                        chat_input_advance(),
+                    )
+                });
+                let left = pt(-offset);
+                if line.left != left {
+                    line.left = left;
+                }
             }
             show_tab(&mut tab_q, &mut parts, tab);
         }
@@ -483,6 +558,90 @@ mod tests {
             .world_mut()
             .query_filtered::<&Node, With<ChatInputBar>>();
         assert_eq!(bars.single(app.world()).unwrap().display, Display::None);
+    }
+
+    #[test]
+    fn caret_follow_offset_scrolls_the_overflow_left() {
+        let advance = chat_input_advance();
+        // 123 cells ("> ", 120 chars, caret) in a 116-cell bar: the tail stays
+        // visible and the row shifts left by 7 cells.
+        let offset = caret_follow_offset(2, 120, 116.0 * advance, advance);
+        assert!((offset - 7.0 * advance).abs() < 1e-3, "{offset}");
+        // A short draft never scrolls; Home on a long draft reveals the start.
+        assert_eq!(caret_follow_offset(2, 10, 116.0 * advance, advance), 0.0);
+        assert_eq!(caret_follow_offset(2, 0, 116.0 * advance, advance), 0.0);
+        // A caret in the middle scrolls only when its cell passes the edge.
+        let middle = caret_follow_offset(2, 118, 116.0 * advance, advance);
+        assert!((middle - 5.0 * advance).abs() < 1e-3, "{middle}");
+    }
+
+    #[test]
+    fn the_input_bar_clips_a_long_draft_and_follows_the_caret() {
+        let mut app = App::new();
+        app.insert_resource(InputMode::Chat(ChatBuffer::empty()))
+            .add_systems(Startup, spawn_chat_input)
+            .add_systems(Update, update_chat_input);
+        app.update();
+        let bar = app
+            .world_mut()
+            .query_filtered::<Entity, With<ChatInputBar>>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(
+            app.world().get::<Node>(bar).unwrap().overflow,
+            Overflow::clip(),
+            "the bar clips the row it scrolls"
+        );
+        let advance = chat_input_advance();
+        let visible = 12.0 * advance;
+        app.world_mut().entity_mut(bar).insert(ComputedNode {
+            size: Vec2::new(visible, 24.0),
+            inverse_scale_factor: 1.0,
+            ..default()
+        });
+        if let InputMode::Chat(buffer) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            buffer.insert_text(&"0123456789".repeat(12));
+            buffer.insert_text("-./-9");
+        }
+        app.update();
+        let line = app
+            .world_mut()
+            .query_filtered::<Entity, With<ChatInputLine>>()
+            .single(app.world())
+            .unwrap();
+        // 123 cells ("> ", 120 chars, caret) in a 12-cell bar.
+        assert_eq!(
+            app.world().get::<Node>(line).unwrap().left,
+            pt(-111.0 * advance)
+        );
+        let text = app
+            .world_mut()
+            .query_filtered::<&Text, With<ChatInputText>>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(
+            text.0,
+            format!("> {}_", "0123456789".repeat(12)),
+            "overflow characters stay out of the draft"
+        );
+
+        if let InputMode::Chat(buffer) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            buffer.move_home();
+        }
+        app.update();
+        assert_eq!(app.world().get::<Node>(line).unwrap().left, pt(0.0));
+
+        if let InputMode::Chat(buffer) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            for _ in 0..20 {
+                buffer.move_right();
+            }
+        }
+        app.update();
+        // 2 prefix cells + 20 draft cells + caret = 23 cells in a 12-cell bar.
+        assert_eq!(
+            app.world().get::<Node>(line).unwrap().left,
+            pt(-11.0 * advance)
+        );
     }
 
     #[test]

@@ -311,6 +311,38 @@ pub struct CommandsChatReturn {
     pub selection: crate::menu_nav::MenuRowSelection,
 }
 
+/// The longest draft a chat line keeps, counted in Unicode scalar values.
+///
+/// The reference baseline keeps the first 120 typed ASCII characters of a
+/// draft and drops later ones without moving the caret. The unit for wider
+/// characters, paste and command prefixes is unverified. The insertion path
+/// owns the limit, so every inserted character shares it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChatLineLimit(usize);
+
+impl ChatLineLimit {
+    /// The reference baseline's draft limit, in Unicode scalar values.
+    pub const REFERENCE: Self = Self(120);
+
+    pub const fn max_chars(self) -> usize {
+        self.0
+    }
+
+    /// Characters that still fit after `text` is in the buffer.
+    pub fn remaining(self, text: &str) -> usize {
+        self.0.saturating_sub(text.chars().count())
+    }
+}
+
+impl Default for ChatLineLimit {
+    fn default() -> Self {
+        Self::REFERENCE
+    }
+}
+
+/// The active draft limit. One insertion owner reads it.
+pub const CHAT_LINE_LIMIT: ChatLineLimit = ChatLineLimit::REFERENCE;
+
 #[derive(Debug, Clone, Default)]
 pub struct ChatBuffer {
     pub text: String,
@@ -398,10 +430,15 @@ impl ChatBuffer {
     }
 
     pub fn insert_text(&mut self, text: &str) {
+        let mut remaining = CHAT_LINE_LIMIT.remaining(&self.text);
         for c in text.chars().filter(|c| !c.is_control()) {
+            if remaining == 0 {
+                break;
+            }
             let cursor = self.cursor();
             self.text.insert(cursor, c);
             self.cursor = cursor + c.len_utf8();
+            remaining -= 1;
         }
     }
 
@@ -1310,6 +1347,39 @@ mod tests {
         buffer.delete();
         assert_eq!(buffer.text, "é界");
         assert_eq!(buffer.cursor(), buffer.text.len());
+    }
+
+    #[test]
+    fn chat_line_keeps_the_first_120_characters_and_drops_the_rest() {
+        let first_120: String = (0..120)
+            .map(|i| char::from(b'0' + (i % 10) as u8))
+            .collect();
+        let mut buffer = ChatBuffer::empty();
+        buffer.insert_text(&first_120);
+        assert_eq!(buffer.text.chars().count(), 120);
+        assert_eq!(buffer.text, first_120);
+        assert_eq!(buffer.cursor(), 120);
+
+        buffer.insert_text("-./-9");
+        assert_eq!(buffer.text, first_120, "overflow characters are dropped");
+        assert_eq!(buffer.cursor(), 120);
+
+        buffer.backspace();
+        buffer.insert_text("X");
+        assert_eq!(buffer.text.chars().count(), 120);
+        assert!(buffer.text.ends_with('X'), "deleting reopens room");
+    }
+
+    #[test]
+    fn chat_line_limit_counts_unicode_scalar_values() {
+        let mut buffer = ChatBuffer::empty();
+        buffer.insert_text(&"界".repeat(120));
+        buffer.insert_text("x");
+        assert_eq!(buffer.text.chars().count(), 120);
+        assert!(!buffer.text.contains('x'));
+        assert_eq!(CHAT_LINE_LIMIT.remaining(&"界".repeat(119)), 1);
+        assert_eq!(CHAT_LINE_LIMIT.max_chars(), 120);
+        assert_eq!(ChatLineLimit::default(), ChatLineLimit::REFERENCE);
     }
 
     #[test]

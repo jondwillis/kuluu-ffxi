@@ -174,11 +174,10 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Current Time",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-y4cz",
-   "evidence": "November paired run: artifacts/survey-f643-menu/trial.json, reference-profile.json, effective-settings.json; frames ref-current-refrow.png, ref-time1.png, ref-time2.png, retry-current-row.png, retry-time1.png, retry-time2.png. Reference pin 4cb22de, game 30261102_0, baseline, FFXiMain.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; Kuluu source 52e19405, binary sha256 506b4bb50c415a8f0fea020a04392a9b492f02841c0a39e455de7a683ba5e6a2, baseline menus, Minimum 30 FPS, 1280x720.",
-   "reason_class": "needs-fix",
-   "reason": "November paired frames confirm the reference adds a moon line, uses `Vana'diel:` and `Earth:` labels, and gives longer help. Kuluu uses another date format and omits the moon. The earlier 52m46s Earth-time offset did not recur.",
+   "evidence": "artifacts/implement-846d-w20-trial/trial.json, kuluu-current-row.png, kuluu-time1.png, kuluu-time2.png; reference artifacts/survey-f643-menu/ref-time1.png, ref-time2.png (pin 4cb22de, game 30261102_0, baseline, FFXiMain.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb); Kuluu commit 2ea731245d62, binary sha256 9afd9608fe06b589efcc90b61283cd03a49f3206121982cfe1d6fc132e0fc1a5, baseline, West Ronfaure, 2026-12-20",
+   "reason": "Two activations in both clients print the same three lines: Vana'diel date/time, indented moon phase, and Earth civil time equal to the host clock (Kuluu 19:34:25 and 19:34:44 PST, 0 s from host). Help sentence matches in full. Menu stays open on Current Time and the on-screen clock hides on the first activation and returns on the second in both.",
    "identity": "november"
   },
   {
