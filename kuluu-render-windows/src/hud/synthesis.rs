@@ -220,6 +220,9 @@ pub struct SynthesisGrid {
     pub focus: GridFocus,
     /// The material list's cursor while it has the hand.
     pub picker: Option<usize>,
+    /// The list row the hand last rested on. The list reopens there, on the
+    /// page it showed, as the reference does.
+    pub picker_memory: usize,
     /// Some while the count control (No. of Items) has the hand.
     pub quantity: Option<StackCount>,
     pub viewport: ListViewport,
@@ -233,6 +236,7 @@ impl SynthesisGrid {
             slots: [None; SLOTS],
             focus: GridFocus::Slot(0),
             picker: None,
+            picker_memory: 0,
             quantity: None,
             viewport: ListViewport::default(),
         }
@@ -273,11 +277,11 @@ impl SynthesisGrid {
         self.placed_units(index) > 0
     }
 
-    /// Enter on a slot moves the hand to the list's first row.
+    /// Enter on a slot moves the hand to the list row it last rested on, the
+    /// first row on a first visit.
     pub fn open_picker(&mut self) {
         if matches!(self.focus, GridFocus::Slot(_)) {
-            self.picker = Some(0);
-            self.viewport = ListViewport::default();
+            self.picker = Some(self.picker_memory);
         }
     }
 
@@ -286,6 +290,7 @@ impl SynthesisGrid {
         if let Some(cursor) = self.picker.as_mut() {
             *cursor = list_view::step_cursor(*cursor, total, down);
             self.viewport.follow(*cursor, total);
+            self.picker_memory = *cursor;
         }
     }
 
@@ -295,6 +300,7 @@ impl SynthesisGrid {
             *cursor = list_view::page_cursor(*cursor, total, forward);
             self.viewport.page(forward, total);
             self.viewport.follow(*cursor, total);
+            self.picker_memory = *cursor;
         }
     }
 
@@ -1631,6 +1637,37 @@ mod tests {
         grid.open_picker();
         grid.picker_step(rows.len(), false);
         assert_eq!(grid.picker, Some(0));
+    }
+
+    #[test]
+    fn the_list_reopens_on_the_row_last_placed_for_any_row() {
+        let rows: Vec<BagRow> = (1..=6).map(|i| row(i, SWORD, 1, false)).collect();
+        for target in [2usize, 4] {
+            let mut grid = SynthesisGrid::open(row(20, WIND, 1, false));
+            grid.open_picker();
+            for _ in 0..target {
+                grid.picker_step(rows.len(), true);
+            }
+            grid.picker_confirm(&rows);
+            if grid.quantity.is_some() {
+                grid.quantity_confirm(&rows);
+            }
+            assert_eq!(grid.picker, None, "row {target} placed");
+            grid.focus = GridFocus::Slot(1);
+            grid.open_picker();
+            assert_eq!(grid.picker, Some(target), "reopens on row {target}");
+        }
+    }
+
+    #[test]
+    fn the_list_reopens_where_escape_left_the_hand() {
+        let rows = o9_rows();
+        let mut grid = SynthesisGrid::open(rows[1]);
+        grid.open_picker();
+        grid.picker_step(rows.len(), true);
+        grid.picker = None;
+        grid.open_picker();
+        assert_eq!(grid.picker, Some(1));
     }
 
     #[test]
