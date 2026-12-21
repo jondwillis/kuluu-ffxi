@@ -2503,6 +2503,12 @@ impl FfxiRenderActor {
         &self.weapon_effects
     }
 
+    /// Whether the model has ever finished a pose pass. The reference sets this once a motion
+    /// fills the base slot and never clears it; until then bone-attached points are the feet.
+    pub fn pose_evaluated(&self) -> bool {
+        self.motion_slot == MotionSlot::Filled
+    }
+
     /// Whether the body is left undrawn because no motion has played on it yet.
     pub(crate) fn body_without_motion(&self) -> bool {
         self.motion_slot == MotionSlot::Empty

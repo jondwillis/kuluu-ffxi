@@ -1487,6 +1487,9 @@ struct AttachPose<'a> {
     root: bevy::math::Affine3A,
     facing_dir: f32,
     scale: f32,
+    /// Whether the model has ever finished a pose pass ([`FfxiRenderActor::pose_evaluated`]).
+    /// Until then every bone-attached point except the nameplate is the actor's feet.
+    posed: bool,
 }
 
 impl AttachPose<'_> {
@@ -1525,6 +1528,7 @@ fn attach_pose<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<Attac
         root,
         facing_dir: actor.facing_dir,
         scale: actor.scale,
+        posed: actor.pose_evaluated(),
     })
 }
 
@@ -1596,6 +1600,9 @@ fn reference_point(
         return actor.world;
     };
     let reference = resolve_reference_alias(reference);
+    if !pose.posed && reference != ffxi_dat::skel::standard_position::ABOVE_HEAD {
+        return actor.world;
+    }
     if reference == ffxi_dat::skel::standard_position::ABOVE_HEAD {
         return ffxi_actor::skeleton_instance::nameplate_locator_offset(
             pose.skeleton,
@@ -1791,22 +1798,26 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
     let Some(actor) = actor else {
         return (Vec3::ZERO, Quat::IDENTITY);
     };
-    let frame = actor.pose.as_ref().and_then(|pose| {
-        let local = ffxi_actor::look_bend::attach_frame(
-            pose.pose,
-            pose.skeleton,
-            reference_matrix_index(eid),
-        )?;
-        let (_, root_rotation, _) = pose.root.to_scale_rotation_translation();
-        // The pose frame has FFXI axes; `AttachFrame::point` applies the basis to the element
-        // offset first, so the rotation undoes it before the joint turns the offset.
-        Some((
-            pose.root.transform_point3(local.origin),
-            root_rotation
-                * local.rotation
-                * kuluu_render_core::coords::ffxi_to_bevy_basis().inverse(),
-        ))
-    });
+    let frame = actor
+        .pose
+        .as_ref()
+        .filter(|pose| pose.posed)
+        .and_then(|pose| {
+            let local = ffxi_actor::look_bend::attach_frame(
+                pose.pose,
+                pose.skeleton,
+                reference_matrix_index(eid),
+            )?;
+            let (_, root_rotation, _) = pose.root.to_scale_rotation_translation();
+            // The pose frame has FFXI axes; `AttachFrame::point` applies the basis to the element
+            // offset first, so the rotation undoes it before the joint turns the offset.
+            Some((
+                pose.root.transform_point3(local.origin),
+                root_rotation
+                    * local.rotation
+                    * kuluu_render_core::coords::ffxi_to_bevy_basis().inverse(),
+            ))
+        });
     frame.unwrap_or((actor.world, actor.yaw))
 }
 
@@ -13522,6 +13533,7 @@ mod tests {
                     root,
                     facing_dir: 0.0,
                     scale: 1.0,
+                    posed: true,
                 }),
             };
             for bearing in 0..8 {
@@ -13768,10 +13780,66 @@ mod tests {
                 root: bevy::math::Affine3A::from_translation(FEET),
                 facing_dir: 0.0,
                 scale: 1.0,
+                posed: true,
             }),
         };
         assert_eq!(reference_point(&posed, selector, None, None), FEET);
     }
+    /// The reference resolves a bone-attached point to the actor's feet until the model has
+    /// finished a pose pass; after one motion the rest locator applies (model 1287 rests its
+    /// references 28 and 29 at y = -2.83 and -4.51). The nameplate keeps the table offset.
+    #[test]
+    fn bone_points_of_a_never_posed_actor_are_its_feet() {
+        const FEET: Vec3 = Vec3::new(2.0, 1.0, -5.0);
+        use kuluu_render_actors::ffxi_actor_render::test_support::{
+            render_actor_for_test, unposed_render_actor_for_test,
+        };
+        let mut skeleton = synthetic_skeleton();
+        for (reference, y) in [(28, -2.83), (29, -4.51)] {
+            skeleton.references[reference].position_offset = [0.0, y, 0.0];
+        }
+        let world_pose = vec![Mat4::IDENTITY; skeleton.joints.len()];
+        let never = unposed_render_actor_for_test(skeleton.clone(), world_pose.clone());
+        let once = render_actor_for_test(skeleton.clone(), world_pose.clone());
+        assert!(!never.pose_evaluated());
+        assert!(once.pose_evaluated());
+        fn at(actor: &FfxiRenderActor) -> AttachActor<'_> {
+            AttachActor {
+                world: FEET,
+                yaw: Quat::IDENTITY,
+                host_bounds: None,
+                pose: Some(AttachPose {
+                    pose: actor.world_pose(),
+                    skeleton: &actor.skeleton,
+                    root: bevy::math::Affine3A::from_translation(FEET),
+                    facing_dir: 0.0,
+                    scale: 1.0,
+                    posed: actor.pose_evaluated(),
+                }),
+            }
+        }
+        let nameplate = ffxi_dat::skel::standard_position::ABOVE_HEAD as u8;
+        for reference in [28, 29] {
+            assert_eq!(reference_point(&at(&never), reference, None, None), FEET);
+        }
+        assert_eq!(
+            reference_point(&at(&once), 28, None, None),
+            FEET + Vec3::new(0.0, -2.83, 0.0)
+        );
+        assert_eq!(
+            reference_point(&at(&once), 29, None, None),
+            FEET + Vec3::new(0.0, -4.51, 0.0)
+        );
+        assert_eq!(
+            reference_point(&at(&never), nameplate, None, None),
+            reference_point(&at(&once), nameplate, None, None)
+        );
+        assert_eq!(
+            reference_matrix_frame(Some(&at(&never)), 28),
+            (FEET, Quat::IDENTITY)
+        );
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn real_dat_level_up_linked_sparkle_emits_a_rotated_cross_and_bounds_cycles() {
@@ -15531,6 +15599,7 @@ mod tests {
                 root: bevy::math::Affine3A::IDENTITY,
                 facing_dir: 0.0,
                 scale: 1.0,
+                posed: true,
             }),
         };
         let FitScales { width, height } = actor_fit_scales(&actor);
@@ -15594,6 +15663,7 @@ mod tests {
                     root: bevy::math::Affine3A::IDENTITY,
                     facing_dir: 0.0,
                     scale: ACTOR_SCALE,
+                    posed: true,
                 }),
             };
             let fit = fit_axis_blend(
