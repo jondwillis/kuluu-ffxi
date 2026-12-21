@@ -1,11 +1,14 @@
-//! Stage 0x72 from running routines to [`ScreenAdd`]: one owner applies each stage once,
-//! whichever cue started the routine.
+//! Stages 0x72 and 0x0F from running routines to [`ScreenAdd`] and [`ScreenFade`]: one owner
+//! applies each stage once, whichever cue started the routine.
 
 use super::*;
-use crate::cutscene_control::test_support::{screen_add_routine, WHITE_ADD};
+use crate::cutscene_control::test_support::{
+    screen_add_routine, screen_color_routine, FADE_FRAMES, FADE_IN_DEST, WHITE_ADD,
+};
 use crate::cutscene_control::{
-    apply_screen_add_stages, drain_cutscene_events, tick_screen_fade, ScreenAdd, ScreenAddStage,
-    ScreenColourCueKind, ScreenColourCueLog,
+    apply_screen_add_stages, apply_screen_fade_stages, drain_cutscene_events, tick_screen_fade,
+    FadeProgram, FadeStep, ScreenAdd, ScreenAddStage, ScreenColourCueKind, ScreenColourCueLog,
+    ScreenFade, ScreenFadeStage,
 };
 use kuluu_snapshot::{CutsceneActor, CutsceneCue, ViewerEvent};
 
@@ -19,6 +22,7 @@ fn screen_add_app(root: Option<Arc<ffxi_dat::DatRoot>>) -> App {
     app.add_message::<CutsceneMotionDone>()
         .add_message::<SchedulerStageEvent>()
         .add_message::<ScreenAddStage>()
+        .add_message::<ScreenFadeStage>()
         .init_resource::<Time>()
         .init_resource::<kuluu_render_core::snapshot::EventLog>()
         .init_resource::<kuluu_render_core::snapshot::SceneState>()
@@ -62,7 +66,9 @@ fn screen_add_app(root: Option<Arc<ffxi_dat::DatRoot>>) -> App {
             (dispatch_cutscene_motion, poll_action_dat_tasks).chain(),
             tick_active_schedulers,
             screen_add_stage::emit_screen_add_stages,
+            screen_add_stage::emit_screen_fade_stages,
             apply_screen_add_stages,
+            apply_screen_fade_stages,
             tick_screen_fade,
         )
             .chain(),
@@ -226,4 +232,101 @@ fn real_dat_zone_31_scene_routines_drive_the_added_colour() {
         (9..=11).contains(&(hikd[1].0 - hikd[0].0)),
         "the second stage fires 10 frames after the first: {hikd:?}"
     );
+}
+
+/// Latches the screen black, as a departure fade leaves it before a scene's own fade-in.
+fn latch_black(app: &mut App) {
+    app.world_mut()
+        .resource_mut::<ScreenFade>()
+        .start(&FadeProgram {
+            steps: vec![FadeStep {
+                start_secs: 0.0,
+                duration_secs: 0.0,
+                dest: [0.0, 0.0, 0.0, 1.0],
+            }],
+        });
+    step(app);
+    assert!(app.world().resource::<ScreenFade>().opacity() >= 1.0);
+}
+
+fn fade_stage_count(app: &App) -> usize {
+    app.world()
+        .resource::<ScreenColourCueLog>()
+        .entries()
+        .filter(|c| matches!(c.kind, ScreenColourCueKind::FadeStage { .. }))
+        .count()
+}
+
+/// A routine of any DAT but the fade DAT drives the screen tint through its own stage 0x0F.
+#[test]
+fn a_running_routine_with_a_0x0f_fades_the_screen_in() {
+    let mut app = screen_add_app(None);
+    latch_black(&mut app);
+    let player = app
+        .world()
+        .resource::<kuluu_render_actors::scene::TrackedEntities>()
+        .by_id[&SELF_ID];
+    let routine = screen_color_routine(*b"fi60", FADE_IN_DEST);
+    let active = ActiveScheduler::from_routine(
+        &RoutineLookup::new().with_dat(std::slice::from_ref(&routine)),
+        b"fi60",
+    )
+    .expect("routine");
+    app.world_mut()
+        .entity_mut(player)
+        .insert(ActiveSchedulers::one(active));
+    for _ in 0..u32::from(FADE_FRAMES) / 2 {
+        step(&mut app);
+    }
+    let mid = app.world().resource::<ScreenFade>().opacity();
+    assert!(mid > 0.2 && mid < 0.8, "halfway through the fade: {mid}");
+    for _ in 0..u32::from(FADE_FRAMES) {
+        step(&mut app);
+    }
+    assert!(app.world().resource::<ScreenFade>().is_clear());
+    assert_eq!(fade_stage_count(&app), 1, "the stage applies once");
+}
+
+/// Southern San d'Oria [S] cs 155 starts `fi60` out of event DAT 57176 (ROM/231/56) after the
+/// fade DAT's `fdo1` has latched the screen black. Its one 0x0F drives the tint back to identity
+/// over 60 frames, so the scene shots show.
+#[test]
+fn real_dat_cs155_fi60_fades_the_opening_in() {
+    let Some(root) = real_root() else {
+        return;
+    };
+    let mut app = screen_add_app(Some(root));
+    push(&mut app, ViewerEvent::CutsceneStarted { event_id: 155 });
+    latch_black(&mut app);
+    push(
+        &mut app,
+        ViewerEvent::Cutscene {
+            cue: CutsceneCue::Scheduler {
+                dat_id: 57_176,
+                actor: CutsceneActor::LocalPlayer,
+                partner: CutsceneActor::LocalPlayer,
+                tag: *b"fi60",
+                duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
+            },
+        },
+    );
+    for _ in 0..180 {
+        #[cfg(not(target_arch = "wasm32"))]
+        super::tests::await_action_dat_loads(&app);
+        step(&mut app);
+    }
+    let stage = app
+        .world()
+        .resource::<ScreenColourCueLog>()
+        .entries()
+        .find_map(|c| match c.kind {
+            ScreenColourCueKind::FadeStage { duration_secs, .. } => Some(duration_secs),
+            _ => None,
+        })
+        .expect("fi60 applies its 0x0F");
+    assert!(
+        (stage - 60.0 / ROUTINE_FPS).abs() < 1e-4,
+        "60 frames: {stage}"
+    );
+    assert!(app.world().resource::<ScreenFade>().is_clear());
 }

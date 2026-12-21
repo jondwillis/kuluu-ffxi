@@ -1452,22 +1452,21 @@
   {
    "family": "world-render",
    "scenario": "Southern San d'Oria [S] !cs 155 opening: scene camera shots",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.46",
-   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
+   "evidence": "docs/scene-camera-fade-focal-check-implement-846d-w56-20261221.json; docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221; golden docs/trial-goldens/scene-camera-cs155-w310-focal-846d-w56.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 80: 32 of 33 scene-shot poses match the reference (eye_err <= 0.001, mat_err <= 0.0044; at t=28 s Kuluu cuts about 2 s late). Kuluu renders black or near-black frames (mean RGB 0.5 to 2.9 at t=15 to 50 s) while the reference shows the dusk plaza (RGB 37 to 53). The reference proj5 animates per chunk (2.0719 to 2.1122, 2.892 to 3.0451, 2.5541 to 2.4925); Kuluu holds view_focal 350.0. World view t=0.5 to 13 s matches."
+   "reason": "Check 2026-12-21 (implement-846d-w56) against the r50 reference half, shots paired by pose and focal: mean RGB within 6% at w300 and within 2% at w305 and w310; view_focal follows proj5 x 192 within 1%; Kuluu shot lengths fall inside the reference bounds. Event DAT 57176 fi60's stage 0x0F now fades the opening in."
   },
   {
    "family": "world-render",
    "scenario": "Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.49",
-   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
+   "evidence": "docs/scene-camera-fade-focal-check-implement-846d-w56-20261221.json; docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221; golden docs/trial-goldens/scene-camera-cs955-k010-focal-846d-w56.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 230: the 2026-12-02 dark over-the-shoulder observation no longer holds. From t=2.0 s Kuluu holds the same Amaura close-up as the reference (eye (-85.551,-8.553,90.735), yaw -1.3, pitch 0.0062; 17 of 18 shots identical). Remaining differences: the reference zooms proj5 3.2555 to 3.028 while Kuluu holds view_focal 350.0; Kuluu cuts about 1.9 s late; dialog appears all at once with a different speaker prefix; the frame is brighter and washed out. In Enter runs Kuluu plays the same shots one to two presses ahead, roll sign is opposite where nonzero (-0.0142 vs +0.0123), and Kuluu ends the event about 9 s early. Mode-3 chunks j020 and j070 were not reached."
+   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 230: from t=2.0 s Kuluu holds the same Amaura close-up as the reference (eye (-85.551,-8.553,90.735), yaw -1.3, pitch 0.0062; 17 of 18 shots identical). The opening shot is chunk k010, not k020. Check 2026-12-21 (implement-846d-w56): Kuluu's k010 zoom (focal 628.9 to 581.4) follows the reference proj5 x 192 within 0.2%; the r50 view_focal 350.0 was the zoom, not the drawn projection. Remaining differences: Kuluu cuts about 1.9 s late; dialog appears all at once with a different speaker prefix; the frame is brighter and washed out. In Enter runs Kuluu plays the same shots one to two presses ahead, roll sign is opposite where nonzero (-0.0142 vs +0.0123), and Kuluu ends the event about 9 s early. Mode-3 chunks j020 and j070 were not reached."
   },
   {
    "family": "world-render",

@@ -250,6 +250,14 @@ class WorktreesTest(unittest.TestCase):
         self.assertEqual(self.removed(), [self.paths["merged"]])
         self.assertEqual(claim_reap.build_parser().parse_args(["worktrees"]).min_age, 2 * 3600)
 
+    def test_a_dry_run_does_not_list_a_fresh_worktree(self):
+        now = 1_000_000.0
+        lines = []
+        opts = Namespace(prune_merged=False, include_equivalent=False, verbose=False, min_age=3600)
+        claim_reap.worktrees_command(opts, runner=self.runner, root=self.root, busy=set(), out=lines.append,
+                                     owners=set(), activity=lambda path: now - 60, clock=lambda: now)
+        self.assertNotIn(f"would remove {self.paths['merged']}", "\n".join(lines))
+
     def retire(self, idle_days, prune=True, owners=(), **over):
         """Run the unmerged retirement. Every worktree has been idle for `idle_days`."""
         now = 10_000_000.0

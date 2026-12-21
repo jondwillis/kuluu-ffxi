@@ -793,7 +793,7 @@ pub fn key_drive_system(
     mut mode: Option<ResMut<kuluu_render::InputMode>>,
     phase: Option<Res<State<super::AppPhase>>>,
     mut chase: Option<ResMut<kuluu_render::ChaseCamera>>,
-    cameras: Query<&Transform, With<kuluu_render::OperatorCamera>>,
+    cameras: Query<(&Transform, Option<&Projection>), With<kuluu_render::OperatorCamera>>,
 ) {
     let mut primary = windows.single_mut().ok();
     let batch = match queue.0.lock() {
@@ -816,7 +816,8 @@ pub fn key_drive_system(
             let reading = world_input::full_reading(
                 (scene.as_deref(), target.as_deref(), mode.as_deref()),
                 phase.as_deref().map(State::get),
-                view.map(|view| (view, chase.as_deref())),
+                view.map(|(view, _)| (view, chase.as_deref())),
+                view.and_then(|(_, projection)| projection),
                 &controls,
             );
             let _ = reply.send(reading);
@@ -1980,9 +1981,12 @@ mod host_control_tests {
             .init_resource::<Target>()
             .insert_resource(InputMode::World)
             .insert_resource(ChaseCamera::default());
+        // A scene camera route at focal 478.561 (cs 155 `w310`'s end) sets this fov.
+        let fov = 2.0 * (192.0_f32 / 478.561).atan();
         app.world_mut().spawn((
             OperatorCamera,
             Transform::from_rotation(bevy::math::Quat::from_rotation_y(1.0)),
+            Projection::Perspective(PerspectiveProjection { fov, ..default() }),
         ));
         app.update();
         let response = receiver.try_recv().unwrap();
@@ -1990,6 +1994,8 @@ mod host_control_tests {
         assert_eq!(camera["chase_distance"], ChaseCamera::RESTING_STANDOFF);
         let euler = camera["view_euler_yxz"].as_array().unwrap();
         assert!((euler[0].as_f64().unwrap() - 1.0).abs() < 1e-5);
+        let focal = camera["view_focal"].as_f64().unwrap();
+        assert!((focal - 478.561).abs() < 0.01, "the drawn focal: {focal}");
     }
 
     #[test]

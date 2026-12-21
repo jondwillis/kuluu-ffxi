@@ -279,6 +279,7 @@ impl Plugin for CutsceneEventPlugin {
             .init_resource::<FadePrograms>()
             .init_resource::<ScreenColourCueLog>()
             .add_message::<ScreenAddStage>()
+            .add_message::<ScreenFadeStage>()
             .init_resource::<CutsceneFadeDatRoot>()
             .init_resource::<EventNameOverrides>()
             .configure_sets(
@@ -290,6 +291,7 @@ impl Plugin for CutsceneEventPlugin {
                 (
                     drain_cutscene_events,
                     apply_screen_add_stages,
+                    apply_screen_fade_stages,
                     tick_screen_fade,
                     drain_cutscene_clock,
                     apply_cutscene_camera_offset,
@@ -416,6 +418,7 @@ mod tests {
             .init_resource::<ScreenAdd>()
             .init_resource::<ScreenColourCueLog>()
             .add_message::<ScreenAddStage>()
+            .add_message::<ScreenFadeStage>()
             .init_resource::<kuluu_render_core::entity_table::EntityTable>()
             .init_resource::<EventNameOverrides>()
             .insert_resource(synthetic_programs())
@@ -425,6 +428,7 @@ mod tests {
                 (
                     drain_cutscene_events,
                     apply_screen_add_stages,
+                    apply_screen_fade_stages,
                     apply_cutscene_hud_hide,
                     tick_screen_fade,
                     apply_screen_fade,

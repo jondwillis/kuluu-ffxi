@@ -174,7 +174,7 @@ pub(super) struct Scene {
     /// This task's MOVE goal. The actor's current position stays in the shared
     /// actor work state, so preemption keeps the goal and resumes from there.
     motion: Option<EventPosition>,
-    /// Opcode 0x5A advances height with the planar travel; 0x1F snaps it.
+    /// Opcode 0x5A steps along the three-dimensional line; 0x1F and 0x31 snap height.
     motion_spatial: bool,
     /// The SMOVE time budget of this task's walk, in frame-delay units. None
     /// for a MOVE walk, which waits only for arrival.

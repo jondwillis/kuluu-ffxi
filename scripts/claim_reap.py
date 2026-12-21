@@ -348,15 +348,15 @@ def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owne
     rows = inspect_worktrees(root, runner, busy_directories() if busy is None else busy)
     retire_after = getattr(args, "retire_unmerged_after", 0)
     long_activity = (lambda path: last_activity(path, reflog=False)) if activity is last_activity else activity
-    if args.prune_merged or retire_after:
-        owners = lease_owner_names() if owners is None else owners
-        for row in rows:
-            # Unknown lease state (None) keeps every worktree rather than removing one a live session holds.
-            row["leased"] = True if owners is None else bool(leased_by(row, owners))
-            min_age = getattr(args, "min_age", DEFAULT_MIN_AGE)
-            row["idle"] = clock() - activity(row["path"])
-            row["recent"] = min_age > 0 and row["idle"] < min_age
-            row["long_idle"] = clock() - long_activity(row["path"]) if retire_after else 0
+    # A dry run applies the same guards, so it lists only what a real run would remove.
+    owners = lease_owner_names() if owners is None else owners
+    min_age = getattr(args, "min_age", DEFAULT_MIN_AGE)
+    for row in rows:
+        # Unknown lease state (None) keeps every worktree rather than removing one a live session holds.
+        row["leased"] = True if owners is None else bool(leased_by(row, owners))
+        row["idle"] = clock() - activity(row["path"])
+        row["recent"] = min_age > 0 and row["idle"] < min_age
+        row["long_idle"] = clock() - long_activity(row["path"]) if retire_after else 0
     merged = [r for r in rows if not r["ahead"]]
     # Commits ahead of main whose patches main holds, as after a cherry-pick or squash, strand no work.
     equivalent = [r for r in rows if r["ahead"] and not r["unique"]]
