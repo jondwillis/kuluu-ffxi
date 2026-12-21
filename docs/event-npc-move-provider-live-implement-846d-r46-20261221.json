@@ -1,0 +1,149 @@
+{
+ "schema": "event-npc-move-provider-live/1",
+ "actor": "implement-846d-r46",
+ "date": "2026-12-21",
+ "beads": [
+  "kuluu-next-f6s0.18.11.8.2.1.1",
+  "kuluu-next-f6s0.18.11.8.2.1"
+ ],
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "ffximain_sha256_prefix": "d809ebe3",
+  "host": "MacBookPro.lan",
+  "profile": "scripts/run-reference.py --reference-profile baseline --timing (30 FPS presentation, frame divisor 2)",
+  "server": "shared xi-trial map server (LSB), zone leases zone:82 and zone:238",
+  "account": "sv3ref1114, character Surveythrr (charid 13), control port 54460",
+  "adapter_signature": "probe refuses to install unless the MOVE handler and frame-delta getter entry words match the pinned build; both matched on every install"
+ },
+ "method": "Read-only per-frame Lua listener on the reference control port (xi.events.on frame). Each frame it records the frame delta, the zone-resource gate, the projection mode byte and, for each event actor, the VM pc, opcode, selected slot, latched goal, SMOVE budget, the current work record position, yaw and speed, the entity position and flags, and the model position and yaw. Runs 2 to 4 also call the game's NPC terrain query once per frame at the work x/z and record its result and height. The query only reads collision data. Probe and analysers: artifacts/npc-move-provider-live-r46-20261221 (published).",
+ "scenarios": [
+  {
+   "id": "jugner-s-ev200",
+   "setup": "!pos 78 0 278 82 (Jugner Forest [S]), then !exec player:startEvent(200); Enter on every dialog. Event actors 852, 853, 854 (spawned at event start) and root actor 871; player 1024.",
+   "runs": [
+    "run 1: artifacts/npc-move-provider-live-r46-20261221/ev200.jsonl.gz (no terrain probe; character was K.O. by a Biddybug, the event VMs still ran)",
+    "run 2: ev200b.jsonl.gz (terrain probe on, !godmode on)"
+   ]
+  },
+  {
+   "id": "windurst-waters-ev874",
+   "setup": "!zone 238 (Windurst Waters), then !exec player:startEvent(874); Enter on every dialog. Existing NPCs 83, 92, 251, 252, 253, 254.",
+   "runs": [
+    "run 3: ev874.jsonl.gz (terrain probe for MOVE and SMOVE only)",
+    "run 4: ev874c.jsonl.gz (same probe, second play)",
+    "run 5: ev874d.jsonl.gz (terrain probe also on MOVE2 frames)"
+   ]
+  }
+ ],
+ "providers": {
+  "frame_delta": "The movement step uses the game frame delta in 1/60 s units. It is 2.0 on normal frames at 30 FPS. It rose to 3, 4 or 10 on single frames when the probe drain stalled the client, and the step grew with it (run 1 actor 854 SMOVE f3798-3801: delta 4, step 0.2663, budget -4 per frame). So the delta follows real elapsed time, not a fixed tick.",
+  "step_length": "Step per frame = delta x speed / 60. Speed 4.0 (script SPEED 40) gives 0.1333; speed 1.3 (SPEED 13) gives 0.0433. Matched to 4 decimals on every MOVE and SMOVE frame.",
+  "zone_resource_gate": "The loaded-zone resource gate was 1 on every sampled frame of every run. The gate-closed path (instant placement at the goal) was not reached.",
+  "terrain_query": "MOVE and SMOVE: the NPC terrain query succeeded (result 1) on all 1841 MOVE and 313 SMOVE step frames of run 2 and on all 849 MOVE step frames of runs 4 and 5. Its height equals the work height on every one of those frames. A failed query was never observed.",
+  "model_projection": "The projection pass copies the current work position and yaw to the actor model on every frame while the event projection byte is 1, whether or not a movement task is active (also during waits, opcode 00). Model position and yaw equalled work position and yaw in the same sampled frame for every event actor. The projection wraps yaw into one turn: in run 3, 8093 frames had model yaw = work yaw - 2 pi (for example 4.786 against -1.497)."
+ },
+ "phases": [
+  {
+   "phase": "start and latch",
+   "evidence": "run 1 actor 854 pc 27 to 29; run 3 actor 252 f3428 (MOVE2 sub 0, pc 1414 to 1422)",
+   "behavior": "MOVE (0x1F) and MOVE2 (0x5A) each take two frames to start. Frame 1 reads the goal into the selected task slot and advances pc by 8 without moving. From frame 2 the step case runs each frame until arrival. The moving flag (entity +0x124 bit 0x20000) is set on every frame that a move opcode runs, including the arrival frame, and is clear on the next frame."
+  },
+  {
+   "phase": "progress, MOVE 0x1F",
+   "evidence": "run 1 actor 854 f3978-4113, actor 853 f3994-4073; run 2 same actors",
+   "behavior": "The step is planar: x and z move by the step length toward the goal, and yaw faces the goal. Height comes from the terrain query at the new x/z, not from the goal height. Work y differed from goal y on 1671 of 1686 MOVE frames in run 1; the 15 equal frames had ground = goal = 0.0."
+  },
+  {
+   "phase": "progress, SMOVE 0x31",
+   "evidence": "run 1 actor 852 f3665-3796; actors 853 and 854 f3797-3885",
+   "behavior": "Same planar step and terrain height as MOVE. A signed 16-bit budget in the task slot falls by the frame delta every frame (for example 1714 to 1704 over 5 frames at delta 2). All observed SMOVEs arrived before the budget ran out."
+  },
+  {
+   "phase": "progress, MOVE2 0x5A",
+   "evidence": "run 5 actors 252 f3425-3520, 253 f3437-3540, 254 f3464-3560, 83 f3511-3600 (goal -183.94,-4.40,-100.878 from about -184.775,-10.15,-115.15)",
+   "behavior": "The step is 3D: the step length is taken along the line from the current point to the goal, so the planar part shrinks with the height difference (planar 0.1237 and vertical 0.050 for a 0.1334 step at speed 4.0). Height still follows the ground: each frame the work height is reset to the ground under the current point before the step is added. So the sampled work height = terrain height at the previous point + the vertical part of one step (about +0.05 on flat ground; -0.24 to -0.26 at a stair edge, where the new point's ground is higher). On the final flat run to the goal the vertical part is 0 and work height equals ground."
+  },
+  {
+   "phase": "preemption by another task, and speed change",
+   "evidence": "run 1 actor 854 f3976-3978, actor 853 f3992-3994; reproduced in run 2 at actor 854 f1417 and actor 853 f1433",
+   "behavior": "While actor 854 walked (slot 15, pc 29, speed 4.0), a higher-priority task became selected for one frame (slot 14, pc 36). That task set the speed to 1.3 and ended in the same frame. The MOVE did not step on that frame; position stayed 76.7673,0.3942,328.6299. On the next frame slot 15 was selected again at the same pc with the same latched goal 76.087,0.646,334.558, no snap and no restart, and stepped at the new speed (step 0.0434). The speed change takes effect on the first step after it."
+  },
+  {
+   "phase": "resume and retirement",
+   "evidence": "run 1 actor 853 arrival f4074; actor 854 arrival f4114 (pc 29 to 31, next opcode 0x6F waits 9 frames)",
+   "behavior": "On the frame where the remaining distance is at most one step, x and z snap to the goal, pc advances by 2 and the task continues with its next opcode. The arrival height is the ground height at the goal (0.6558 against goal 0.646), not the goal height. MOVE2 arrival snaps all three axes to the goal."
+  },
+  {
+   "phase": "no active task",
+   "evidence": "run 1 root actor 871 all event frames; actors 852-854 before their first move",
+   "behavior": "Event-spawned NPCs start with work position (0, -2.4764, 0) and the model shows that position while no task moves them. The projection still runs each frame and copies the work record. For existing NPCs (event 874) the work record starts at the entity's current position, so model and work agree before any move."
+  },
+  {
+   "phase": "projection mode before the first yield",
+   "evidence": "run 1 frames 219-404 projection byte 0, 405-5592 byte 1; run 3 629 frames",
+   "behavior": "Before the event VM first yields, the projection byte is 0 and the model keeps its own spawn yaw while work yaw is 0. From the first yield to the event end the byte is 1 and the copy runs."
+  },
+  {
+   "phase": "event end",
+   "evidence": "run 1 f5593",
+   "behavior": "The event VMs are freed, the projection byte returns to 0, and event-spawned NPCs lose the event flag and their model. For one frame before removal the model shows (0, -2.4764, 0), not the last walked position."
+  },
+  {
+   "phase": "player actor",
+   "evidence": "run 1 actor 1024 pc 430, speed 1.3, goal -320.228,0,441.146",
+   "behavior": "A MOVE on the player's VM moves the player's work record and model, but not the entity position (it stays 78,0,278). After the event the player model returns to the entity position."
+  }
+ ],
+ "kuluu_differences": [
+  {
+   "difference": "Two Kuluu owners move event NPCs: event_dialog::arm_move_holds stores the predicted arrival as the current position, and SchedulerRuntimePlugin runs a separate render walk. The reference has one per-actor work record that the selected task steps and the actor pass projects every frame.",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-f6s0.18.11.8.2.1"
+  },
+  {
+   "difference": "Kuluu MOVE2 step length: w-pair-2 (2026-12-11) measured Kuluu planar step 0.0411 against reference 0.043 on Jugner ev31 actor 682. The reference takes the 3D step from the regrounded current point, so the planar part depends on the real ground-to-goal height, not on the previous step's height.",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-f6s0.18.11.8.2.1"
+  },
+  {
+   "difference": "Preemption with a speed change mid-walk: reference keeps the latched goal and pc, skips one step, then continues at the new speed. Not checked in Kuluu in this run.",
+   "reason_class": "undecided"
+  },
+  {
+   "difference": "Frame-delta scaling: reference step grows with a long frame (delta 3, 4 or 10). Not checked in Kuluu in this run.",
+   "reason_class": "undecided"
+  },
+  {
+   "difference": "A MOVE on the player's VM moves only the model, not the player entity position. Not checked in Kuluu in this run.",
+   "reason_class": "undecided"
+  },
+  {
+   "difference": "Event-spawned NPC placeholder (0, -2.4764, 0) visible until the first move, and for one frame at event end. Kuluu shows no such placeholder.",
+   "reason_class": "undecided",
+   "note": "Likely invisible in practice (model at the origin under the zone floor); a presentation decision for the owner Bead."
+  }
+ ],
+ "uncertainties": [
+  {
+   "value": "SMOVE budget expiry",
+   "why": "Every observed SMOVE arrived before its budget ran out.",
+   "next_check": "Find an SMOVE whose budget is shorter than its path (candidate: Northern San d'Oria 231 event 49 actor 177, !pos 97 0 88 231) and record the expiry frame and the actor position at it."
+  },
+  {
+   "value": "Which reference pass resets MOVE2 work height to the ground",
+   "why": "The MOVE2 handler has no terrain call, and the event branch of the projection pass only copies. The behaviour is measured (ground at the previous point plus one vertical step part); the owner of the reset is not identified.",
+   "next_check": "Write a sentinel to the work height from the frame listener after a MOVE2 frame and read it on the next frame before and after the VM run, or watch writes to the work record height."
+  },
+  {
+   "value": "Terrain query failure and zone-resource gate closed",
+   "why": "Both were never reached on loaded zones with an in-zone character.",
+   "next_check": "Run a MOVE whose goal lies off the collision mesh, or start an event during zone load, and record the work height and placement."
+  },
+  {
+   "value": "Preemption of MOVE2",
+   "why": "No MOVE2 in event 874 was preempted.",
+   "next_check": "Same listener on Jugner Forest 104 event 31 (actor 685 is placed mid-walk) with --auto."
+  }
+ ]
+}
