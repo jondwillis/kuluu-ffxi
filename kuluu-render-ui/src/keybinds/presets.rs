@@ -81,7 +81,15 @@ fn shared() -> Vec<(Action, KeyBind)> {
         (Action::TargetParty4, KeyBind::new(KeyCode::F4)),
         (Action::TargetParty5, KeyBind::new(KeyCode::F5)),
         (Action::TargetParty6, KeyBind::new(KeyCode::F6)),
+        (Action::TargetSelfF7, KeyBind::new(KeyCode::F7)),
         (Action::TargetNearestNpc, KeyBind::new(KeyCode::F8)),
+        (Action::TargetNearestPartyMember, KeyBind::new(KeyCode::F9)),
+        (Action::TargetNearestNpcF10, KeyBind::new(KeyCode::F10)),
+        (Action::TargetAlliedPartyLeader, KeyBind::new(KeyCode::F11)),
+        (
+            Action::TargetSecondAlliedPartyLeader,
+            KeyBind::new(KeyCode::F12),
+        ),
         (Action::NavUp, KeyBind::new(KeyCode::ArrowUp)),
         (Action::NavDown, KeyBind::new(KeyCode::ArrowDown)),
         (Action::NavLeft, KeyBind::new(KeyCode::ArrowLeft)),
@@ -415,6 +423,23 @@ mod tests {
             assert_eq!(
                 b.get(Action::TargetNearestNpc),
                 Some(KeyBind::new(KeyCode::F8))
+            );
+            assert_eq!(b.get(Action::TargetSelfF7), Some(KeyBind::new(KeyCode::F7)));
+            assert_eq!(
+                b.get(Action::TargetNearestPartyMember),
+                Some(KeyBind::new(KeyCode::F9))
+            );
+            assert_eq!(
+                b.get(Action::TargetNearestNpcF10),
+                Some(KeyBind::new(KeyCode::F10))
+            );
+            assert_eq!(
+                b.get(Action::TargetAlliedPartyLeader),
+                Some(KeyBind::new(KeyCode::F11))
+            );
+            assert_eq!(
+                b.get(Action::TargetSecondAlliedPartyLeader),
+                Some(KeyBind::new(KeyCode::F12))
             );
             assert_eq!(b.get(Action::CycleTarget), Some(KeyBind::new(KeyCode::Tab)));
             assert_eq!(

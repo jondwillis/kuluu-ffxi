@@ -211,6 +211,28 @@ pub fn own_party_row_member(
     party_windows(party, self_id)[0].get(row).map(|m| m.id)
 }
 
+/// The leader of an allied party window, counted from one in drawn order: one
+/// is the first allied window and two the second. The reference's F11 and F12
+/// pick that leader (reference observation:
+/// `docs/alliance-three-client-paired-observations-20261201.json`). The
+/// flagged party leader wins; an unflagged party falls back to its first row.
+pub fn allied_party_leader(
+    party: &[kuluu_snapshot::PartyMember],
+    self_id: Option<u32>,
+    window: usize,
+) -> Option<u32> {
+    if window == 0 {
+        return None;
+    }
+    let windows = party_windows(party, self_id);
+    let members = windows.get(window)?;
+    members
+        .iter()
+        .find(|m| m.is_party_leader)
+        .or_else(|| members.first())
+        .map(|m| m.id)
+}
+
 /// True for a member in another zone than the player. GROUP_LIST sends ZoneNo
 /// 0 for a member in the recipient's zone and GROUP_TBL sends the absolute
 /// zone (0x0dd_group_list.cpp, 0x0c8_group_tbl.cpp), so only a nonzero zone

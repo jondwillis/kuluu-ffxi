@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use bevy::prelude::*;
 use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{ConfigFieldEdited, ConfigFieldValues, ConfigKey};
-use kuluu_render::snapshot::{system_chat_line, SceneState};
+use kuluu_render::snapshot::SceneState;
 use kuluu_render::term_filter::{TermFilterMode, TermFilterRules};
 
 use super::ConfigStoreRes;
@@ -14,6 +14,10 @@ pub(super) const TERM_FILTER: ConfigKey = ConfigKey::new("term_filter");
 const ENABLED: u16 = 0;
 const DISPLAY_NAME_ONLY: u16 = 1;
 const DISABLED: u16 = 2;
+
+/// The reference prints the missing-list lines in log mode 123
+/// (docs/two-client-party-filter-paired-observations-20261128.json, term-filter).
+const MISSING_LIST_LOG_MODE: u8 = 123;
 
 const MISSING_LIST_LINES: [&str; 2] = [
     "Unable to find prohibited.txt.",
@@ -153,7 +157,13 @@ fn apply_term_filter_edits(
                         MISSING_LIST_LINES
                     };
                     for line in lines {
-                        scene.push_local_toast(system_chat_line(line.to_owned()));
+                        scene.push_local_toast(kuluu_snapshot::ChatLine {
+                            channel: kuluu_snapshot::ChatChannel::GameMessage {
+                                log_mode: Some(MISSING_LIST_LOG_MODE),
+                            },
+                            text: line.to_owned(),
+                            ..Default::default()
+                        });
                     }
                 }
             }
@@ -231,10 +241,10 @@ mod tests {
         assert_eq!(scene.local_toasts.len(), 2);
         assert_eq!(scene.local_toasts[0].text, MISSING_LIST_LINES[0]);
         assert_eq!(scene.local_toasts[1].text, MISSING_LIST_LINES[1]);
-        assert!(scene
-            .local_toasts
-            .iter()
-            .all(|line| format!("{:?}", line.channel) == "System"));
+        assert!(scene.local_toasts.iter().all(|line| line.channel
+            == kuluu_snapshot::ChatChannel::GameMessage {
+                log_mode: Some(MISSING_LIST_LOG_MODE)
+            }));
     }
 
     fn write_lists(path: &std::path::Path, allowed: Option<&[u8]>) {
