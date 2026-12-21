@@ -338,6 +338,10 @@ pub struct ParsedActionDat {
     /// The routines a zone or Mog House model DAT starts at load. Empty for any other file.
     /// See [`zone_ambient`].
     pub auto_starts: Vec<ActiveScheduler>,
+
+    /// The file's own prop model, when it carries a skeleton: an effect prop such as the
+    /// Geomancer Indi aura sizes its generators by it.
+    pub prop_model: Option<geo_indi::PropModel>,
 }
 
 // Populated Jeuno fires several casts/WS per second and each re-visits a handful of files, so a
@@ -520,6 +524,7 @@ fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, file_id: u32) -> Parsed
         assets: Arc::new(assets),
         cameras,
         auto_starts,
+        prop_model: geo_indi::PropModel::of_tree(&tree),
     }
 }
 
@@ -5679,6 +5684,7 @@ mod tests {
                 assets: Arc::new(ActionAssets::default()),
                 cameras: Default::default(),
                 auto_starts: Vec::new(),
+                prop_model: None,
             }),
         );
         cache.pending.push((
@@ -5742,6 +5748,7 @@ mod tests {
                 assets: Arc::clone(&lvup_assets),
                 cameras: Default::default(),
                 auto_starts: Vec::new(),
+                prop_model: None,
             }),
         );
         cache.pending.push((
@@ -10312,6 +10319,7 @@ mod tests {
             assets: Arc::default(),
             cameras: ActionDatCameras::new(),
             auto_starts: Vec::new(),
+            prop_model: None,
         })
     }
 
