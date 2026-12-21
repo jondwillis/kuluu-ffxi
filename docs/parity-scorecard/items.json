@@ -38,7 +38,7 @@
    "scenario": "Second-Rare refusal line (text and colour)",
    "status": "matched",
    "bead": "kuluu-next-0x8c.2",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p30-rare-crop.png; Kuluu build/implement-846d-w17/p30-kuluu.png/p30-kuluu_kuluu.png (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline profile, 2026-12-20)",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p30-rare-crop.png; Kuluu artifacts/implement-846d-w17-refusals/p30-kuluu_kuluu.png (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline profile, 2026-12-20)",
    "reason_class": "needs-fix",
    "reason": "Fresh Kuluu prints 'You cannot possess more than one of that item.' as mode 121 in yellow, matching the stored reference crop. 'Obtained: Warp ring.' log case is a separate row (kuluu-next-vvao).",
    "identity": "november"
@@ -141,7 +141,7 @@
    "scenario": "Use an item with a full inventory: refusal line",
    "status": "different",
    "bead": "kuluu-next-0x8c.2",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf-crop.png; Kuluu build/implement-846d-w17/p60-kuluu2.png/p60-kuluu2_kuluu.png; fresh reference 0x029 tap build/implement-846d-w17/ref-tap*.json (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline, 2026-12-20)",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf-crop.png; Kuluu artifacts/implement-846d-w17-refusals/p60-kuluu2_kuluu.png; fresh reference 0x029 tap artifacts/implement-846d-w17-refusals/ref-tap*.json (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline, 2026-12-20)",
    "reason_class": "undecided",
    "reason": "Fresh Kuluu first line is mode 123 pink with a green item span, matching the stored reference. The stored reference also has second line 'Unable to use item.' (mode 122). A fresh reference run on the pinned LSB received one 0x029 message 308 per Use and printed no 122 line; LSB item_state.cpp sends 56 only on the 0x037 busy-container or transaction-start path. Kuluu matches the fresh reference; the stored second line is not reproduced.",
    "identity": "november"
@@ -342,7 +342,7 @@
    "scenario": "GM full-bag and Sparks Rare-duplicate refusal wording",
    "status": "different",
    "bead": "kuluu-next-0x8c.2",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; Kuluu build/implement-846d-w17/p40-kuluu.png/p40-kuluu_kuluu.png and state17.json (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline, 2026-12-20)",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; Kuluu artifacts/implement-846d-w17-refusals/p40-kuluu_kuluu.png and state17.json (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline, 2026-12-20)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "GM full-bag add now prints 'You cannot obtain the brass dagger.' then 'Come back after sorting your inventory.' in lowercase mode 142, matching the reference notes; no dagger delivered. The Sparks Rare-duplicate exchange is a separate scenario and was not re-run; LSB sparkshop.lua uses the same messageSpecial(ITEM_CANNOT_BE_OBTAINED, id) path."
@@ -352,7 +352,7 @@
    "scenario": "Full inventory: Olbergieut quest reward refusal item-name case",
    "status": "matched",
    "bead": "kuluu-next-0x8c.8",
-   "evidence": "artifacts/parity-survey-e366/g17/r1/v4.png n1/z6.png; Kuluu build/implement-846d-w17/p40-kuluu.png/p40-kuluu_kuluu.png (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline, 2026-12-20)",
+   "evidence": "artifacts/parity-survey-e366/g17/r1/v4.png n1/z6.png; Kuluu artifacts/implement-846d-w17-refusals/p40-kuluu_kuluu.png (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline, 2026-12-20)",
    "reason": "Fresh Kuluu prints 'You cannot obtain the cotton cape.' (green lowercase item span) and 'Come back after sorting your inventory.' as two ordered white mode 142 lines, matching the stored reference. Trace: zone 231 entry 6595 opcode 42 nums=[13584]; no item delivered; no stale text after event close.",
    "reason_class": "needs-fix",
    "identity": "november-instrumented-audio"
