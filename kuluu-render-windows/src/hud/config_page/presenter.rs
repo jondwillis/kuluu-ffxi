@@ -14,7 +14,8 @@ use super::ConfigFieldValuesExt;
 use super::ConfigPageIdExt;
 use super::{
     open_field_page, open_page, ChoiceOption, ConfigControl, ConfigField, ConfigFieldValues,
-    ConfigPageCursors, ConfigPageHelp, ConfigPageId, LabelPlacement, LabelTint, PillSize,
+    ConfigPageCursors, ConfigPageHelp, ConfigPageId, DisabledConfigRows, LabelPlacement, LabelTint,
+    PillSize,
 };
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -61,8 +62,15 @@ const SLIDER_MARK_WIDTH: Length = Length::points(24.0);
 
 const PILL_FILL: Color = Color::srgb_u8(102, 110, 168);
 /// The reference fills the pill under the cursor orange.
-const PILL_GREY_FILL: Color = Color::srgb_u8(92, 94, 112);
 const PILL_FOCUS_FILL: Color = Color::srgb_u8(204, 107, 36);
+/// A disabled option keeps the pill's blue hue at about half brightness with
+/// grey text; under the cursor it turns dark orange. Measured on the greyed
+/// Compact and the dimmed Term Filter row
+/// (docs/config-misc4-term-filter-dim-observations-20261220.json).
+const DISABLED_FILL: Color = Color::srgb_u8(51, 56, 78);
+const DISABLED_TEXT: Color = Color::srgb_u8(150, 150, 178);
+const DISABLED_FOCUS_FILL: Color = Color::srgb_u8(44, 29, 17);
+const DISABLED_FOCUS_TEXT: Color = Color::srgb_u8(94, 60, 30);
 const PILL_EDGE: Color = Color::srgb_u8(41, 46, 87);
 const UNDERLINE: Color = Color::srgb_u8(219, 26, 41);
 const TRACK_FILL: Color = Color::srgb_u8(51, 59, 107);
@@ -101,6 +109,7 @@ impl Plugin for ConfigPagePresenterPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ConfigFieldValues>()
             .init_resource::<ConfigPageCursors>()
+            .init_resource::<DisabledConfigRows>()
             .init_resource::<ConfigPageHelp>()
             .init_resource::<ConfigPageText>()
             .init_resource::<crate::hud::menu::DynamicMenu>()
@@ -143,6 +152,13 @@ struct ConfigPageTitle;
 /// A choice pill.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ConfigOptionCell {
+    pub field: usize,
+    pub option: usize,
+}
+
+/// The label inside a choice pill.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConfigOptionLabel {
     pub field: usize,
     pub option: usize,
 }
@@ -482,7 +498,7 @@ fn spawn_pill_cells(
                 .with_children(|pill| {
                     menu_cell_art::spawn_pointer_anchor(pill);
                     let color = if choice.greyed {
-                        theme::FAINT
+                        DISABLED_TEXT
                     } else {
                         theme::TEXT
                     };
@@ -491,7 +507,13 @@ fn spawn_pill_cells(
                     } else {
                         LABEL_SIZE
                     };
-                    pill.spawn(sized_label(choice.label, color, size));
+                    pill.spawn((
+                        ConfigOptionLabel {
+                            field: index,
+                            option,
+                        },
+                        sized_label(choice.label, color, size),
+                    ));
                 });
             if underlined {
                 column.spawn((
@@ -597,8 +619,10 @@ fn style_config_page(
     mode: Res<InputMode>,
     values: Res<ConfigFieldValues>,
     cursors: Res<ConfigPageCursors>,
+    disabled_rows: Res<DisabledConfigRows>,
     key_assign: Res<super::KeyAssignView>,
     mut options: Query<(&ConfigOptionCell, &mut MenuCellCursor, &mut BackgroundColor)>,
+    mut labels: Query<(&ConfigOptionLabel, &mut TextColor)>,
     mut marks: Query<(&ConfigSliderMark, &mut MenuCellCursor), Without<ConfigOptionCell>>,
     mut underlines: Query<(&ConfigOptionUnderline, &mut Visibility)>,
     mut fills: Query<(&ConfigSliderFill, &mut Node)>,
@@ -628,18 +652,29 @@ fn style_config_page(
         if *pointer != want {
             *pointer = want;
         }
-        let greyed = fields
-            .get(cell.field)
-            .and_then(|field| field.control.options())
-            .and_then(|options| options.get(cell.option))
-            .is_some_and(|option| option.greyed);
-        let want_fill = match (here, greyed) {
-            (true, _) => PILL_FOCUS_FILL,
-            (false, true) => PILL_GREY_FILL,
+        let want_fill = match (here, option_disabled(&fields, &disabled_rows, cell)) {
+            (true, true) => DISABLED_FOCUS_FILL,
+            (true, false) => PILL_FOCUS_FILL,
+            (false, true) => DISABLED_FILL,
             (false, false) => PILL_FILL,
         };
         if fill.0 != want_fill {
             fill.0 = want_fill;
+        }
+    }
+    for (label, mut color) in &mut labels {
+        let cell = ConfigOptionCell {
+            field: label.field,
+            option: label.option,
+        };
+        let here = cell.field == cursor.field && cell.option == cursor.option;
+        let want = match (here, option_disabled(&fields, &disabled_rows, &cell)) {
+            (true, true) => DISABLED_FOCUS_TEXT,
+            (false, true) => DISABLED_TEXT,
+            (_, false) => theme::TEXT,
+        };
+        if color.0 != want {
+            color.0 = want;
         }
     }
     for (mark, mut pointer) in &mut marks {
@@ -685,6 +720,23 @@ fn style_config_page(
             node.width = want;
         }
     }
+}
+
+/// A greyed option, or any option of a row its owner disabled for now.
+fn option_disabled(
+    fields: &[&ConfigField],
+    disabled_rows: &DisabledConfigRows,
+    cell: &ConfigOptionCell,
+) -> bool {
+    let Some(field) = fields.get(cell.field) else {
+        return false;
+    };
+    disabled_rows.contains(field.key)
+        || field
+            .control
+            .options()
+            .and_then(|options| options.get(cell.option))
+            .is_some_and(|option| option.greyed)
 }
 
 fn style_slider_values(
@@ -885,5 +937,65 @@ mod tests {
             .query_filtered::<&Node, With<ConfigPageWindow>>();
         assert_eq!(window.single(app.world()).unwrap().display, Display::None);
         assert_eq!(app.world().resource::<ConfigPageHelp>().0, None);
+    }
+
+    fn pill_styles(app: &mut App) -> Vec<((usize, usize), Color, Color)> {
+        let mut labels = app.world_mut().query::<(&ConfigOptionLabel, &TextColor)>();
+        let texts: Vec<_> = labels
+            .iter(app.world())
+            .map(|(label, color)| ((label.field, label.option), color.0))
+            .collect();
+        let mut fills = app
+            .world_mut()
+            .query::<(&ConfigOptionCell, &BackgroundColor)>();
+        let mut out: Vec<_> = fills
+            .iter(app.world())
+            .map(|(cell, fill)| {
+                let at = (cell.field, cell.option);
+                let text = texts.iter().find(|(label, _)| *label == at).unwrap().1;
+                (at, fill.0, text)
+            })
+            .collect();
+        out.sort_by_key(|(at, ..)| *at);
+        out
+    }
+
+    #[test]
+    fn a_disabled_row_draws_every_option_disabled_and_the_cursor_dark_orange() {
+        let mut app = app();
+        let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+        stack.push(MenuKind::ConfigPage(ConfigPageId::Misc4));
+        app.insert_resource(InputMode::Menu(stack));
+        app.world_mut()
+            .resource_mut::<ConfigPageCursors>()
+            .get_mut(ConfigPageId::Misc4)
+            .field = 1;
+        app.update();
+        let normal = pill_styles(&mut app);
+        assert_eq!(normal[1], ((0, 1), PILL_FILL, theme::TEXT));
+        assert_eq!(normal[2], ((0, 2), DISABLED_FILL, DISABLED_TEXT), "greyed");
+        assert_eq!(normal[3], ((1, 0), PILL_FOCUS_FILL, theme::TEXT));
+
+        app.world_mut()
+            .resource_mut::<DisabledConfigRows>()
+            .set(ConfigKey::new("term_filter"), true);
+        app.update();
+        let dimmed = pill_styles(&mut app);
+        assert_eq!(dimmed[..3], normal[..3], "Software Keyboard is untouched");
+        assert_eq!(
+            dimmed[3..],
+            [
+                ((1, 0), DISABLED_FOCUS_FILL, DISABLED_FOCUS_TEXT),
+                ((1, 1), DISABLED_FILL, DISABLED_TEXT),
+                ((1, 2), DISABLED_FILL, DISABLED_TEXT),
+            ]
+        );
+        assert_eq!(underlined(&mut app), [(0, 0), (1, 2)], "underline stays");
+
+        app.world_mut()
+            .resource_mut::<DisabledConfigRows>()
+            .set(ConfigKey::new("term_filter"), false);
+        app.update();
+        assert_eq!(pill_styles(&mut app), normal);
     }
 }
