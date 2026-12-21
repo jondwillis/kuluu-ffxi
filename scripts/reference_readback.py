@@ -1657,8 +1657,29 @@ def listening_pid(port, run=_run_text):
     return None
 
 
+def _reference_processes(run):
+    """Map pid -> command line for processes that run a reference app bundle, from one `ps` call."""
+    found = {}
+    for line in run(["ps", "-axo", "pid=,args="]).splitlines():
+        pid, _, args = line.strip().partition(" ")
+        if pid.isdigit() and APP_MARK + "Contents/MacOS/" in args:
+            found[int(pid)] = args
+    return found
+
+
 def running_reference_root(port, run=_run_text):
-    """The tree whose app listens on control `port`, read from the process; None when unknown."""
+    """The tree whose app listens on control `port`, read from the process; None when unknown.
+
+    A port lookup over every process takes seconds on a busy host, so lsof first checks only reference apps.
+    """
+    candidates = _reference_processes(run)
+    if candidates:
+        listed = ",".join(str(pid) for pid in candidates)
+        for word in run(["lsof", "-nP", "-a", "-p", listed, f"-iTCP:{port}", "-sTCP:LISTEN", "-t"]).split():
+            if word.isdigit() and int(word) in candidates:
+                args = candidates[int(word)]
+                at = args.find(APP_MARK)
+                return args[args.rfind(" /", 0, at) + 1:at]
     pid = listening_pid(port, run)
     if pid is None:
         return None
