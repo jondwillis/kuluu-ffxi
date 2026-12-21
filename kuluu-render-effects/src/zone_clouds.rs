@@ -377,15 +377,17 @@ fn build_cloud_layers(
         // The mesh's texture name resolves like the mesh itself, first match across `weat`.
         // A name the container does not ship falls back to the set's first Img chunk. No
         // reference observation covers that fallback.
+        // A mesh that names no texture, such as the `lf*` glow `sunl`, stays untextured.
         let texture = texture_name
-            .and_then(|name| set.first_texture(&name))
-            .or_else(|| {
-                weat_type
-                    .children
-                    .iter()
-                    .find(|c| c.chunk.kind == ChunkKind::Img as u8)
+            .map(|name| {
+                set.first_texture(&name).or_else(|| {
+                    weat_type
+                        .children
+                        .iter()
+                        .find(|c| c.chunk.kind == ChunkKind::Img as u8)
+                })
             })
-            .and_then(&mut texture_of);
+            .and_then(|chunk| texture_of(chunk?));
         let material = materials.add(cloud_material(
             texture,
             def.fog_enabled,
