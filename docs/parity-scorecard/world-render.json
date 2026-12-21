@@ -4243,12 +4243,11 @@
   {
    "family": "world-render",
    "scenario": "Yahse Hunting Grounds mos6 gnat swarm (!pos 306.55 0.6 300.05 260, Vana 10:30, weather 1): ambient 0x56 cloud with sec3 0x2C factor",
-   "status": "different",
+   "status": "matched",
    "identity": "november",
    "bead": "kuluu-next-eaxi",
-   "evidence": "docs/yahse-mos6-gnat-swarm-survey-131d-w145-20261206.json",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws about 10 dark specks within 10 yalms. The reference shows none at the same time and weather. Kuluu controls (weather 0, Vana 07:11) show none, as the DAT gates predict. Medium confidence: reference camera pitch differs and contrast is low."
+   "evidence": "docs/yahse-mos6-gnat-swarm-drawlog-implement-3471-w142-20261220.json",
+   "reason": "Paired 2026-12-20 (implement-3471-w142): the reference draw log submits the 128x64 sprite batch (13 to 16 elements, six quads each, TEXTUREFACTOR alpha 0x7e) and its crops show about a dozen fly specks of about 8 px on the right slope. Kuluu draws 13 to 15 elements of the same size on the same slope with the same alpha curve (factor alpha is twice the texture factor alpha). The w145 'reference none' came from camera pitch and low contrast."
   },
   {
    "family": "world-render",
@@ -4256,8 +4255,8 @@
    "status": "matched",
    "identity": "november",
    "bead": "kuluu-next-we3d",
-   "evidence": "docs/yahse-mos6-gnat-swarm-survey-131d-w145-20261206.json",
-   "reason": "Neither client shows specks at weather 0 or at Vana 07:11. Same ground scene."
+   "evidence": "docs/yahse-mos6-gnat-swarm-drawlog-implement-3471-w142-20261220.json",
+   "reason": "Both clients fade the swarm after weather 0 and neither cuts it off: reference steady alpha 0.129 at 40 s, Kuluu 0.251 (twice the texture factor, 0.126). Vana 07:11 control from survey-131d-w145 stands."
   },
   {
    "family": "world-render",

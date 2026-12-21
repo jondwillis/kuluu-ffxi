@@ -10759,6 +10759,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Normalized flag motion, Kuluu over reference: horizontal swing SD 0.063 vs 0.026 flag widths (2.4), peak-to-peak 0.18 vs 0.10 (1.8); vertical peak-to-peak 0.050 vs 0.032 (1.5); twist (emblem aspect ratio) SD 0.28 vs 0.15 (1.9), peak-to-peak 0.82 vs 0.43; motion decorrelates in 0.7 s vs 0.5 s (1/e) and the spectral-centroid period is 2.5 s vs 1.6 s. Neither client has a single dominant period (broadband gust-driven). The earlier raw pixel ratio 0.83 hid a Kuluu flag that swings about twice as far and about 1.6 times slower, and crosses behind the pole. Cloth parameter to check: gust strength (GUST_LEVEL_STEP times FORCE_SCALE in actor_cloth.rs), then the pole-sphere push-out."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina sea2 ripple sheet over the sky: dock (46,1.04,-47.5) look-rot 121, pitch 0.36, HUD 18:40, 16:10 HUD: the sheet's edge against the sky",
+   "status": "different",
+   "bead": "kuluu-next-fk50.159",
+   "reason_class": "needs-fix",
+   "evidence": "2026-12-20 (implement-3471-w140), main 545aef098 target/debug/kuluu, local slot 2 (synthetic provider (not LSB-produced behaviour)), paired live reference; frames build/implement-3471-w140/p4/p4_kuluu.png and p4_ref.png",
+   "reason": "Kuluu draws the sheet as a dark parallelogram over the left sky; the reference draws the same sheet at the same screen position (top edge y 80, slanted right edge) but near invisible. Mean RGB inside over outside the sheet (rows 88-122 against 40-74): reference 1.07, 1.07, 1.01 (brightens), Kuluu 0.76-0.80, 0.80-0.85, 0.91 (darkens 20-25 percent). Draw named by the particle draw filter: skip sea2 removes the quad; skip sea1, scol, cld1, cld2, sun1 and kasa leave it. Kuluu draws sea2 with blend byte 0x44 (SRCALPHA/INVSRCALPHA) and the lit term; the reference brightens, which fits additive (0x48) blending of the same lit colour. Not yet confirmed by a reference draw log.",
+   "identity": "november"
   }
  ]
 }
