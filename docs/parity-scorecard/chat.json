@@ -201,12 +201,11 @@
   {
    "family": "chat",
    "scenario": "Chat input: typed ASCII draft limit and caret-following scroll",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.7",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-8); ref1/i6rc.png; nat1/i6c.png",
+   "evidence": "artifacts/implement-846d-w20-trial/trial.json, ref-125-draft.png, ref-125-sent.png (pin 4cb22de, game 30261102_0, baseline, control port 54763), kuluu-125-draft.png, kuluu-125-sent.png, kuluu-narrow-draft.png, kuluu-narrow-home.png; Kuluu commit a27bfa62aa00, binary sha256 9afd9608fe06b589efcc90b61283cd03a49f3206121982cfe1d6fc132e0fc1a5, baseline, West Ronfaure, 2026-12-20",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "For 300 typed ASCII digits, the reference draft readback stops at 120 and the line follows the caret. Kuluu accepts over 130 and clips the tail. Unicode, paste, command prefix and send limits were not established."
+   "reason": "Typing 125 distinguishable ASCII chars keeps the first 120 in both; Kuluu sends Say mode 1 with the first 120 and closes the input. The draft shows the tail with the caret at the end, and Home reveals the start. At 1280 logical width Kuluu's bar fits all 120 chars; at 960 width the line clips at the left and scrolls to the caret."
   },
   {
    "family": "chat",
