@@ -2364,11 +2364,11 @@
   {
    "family": "config",
    "scenario": "Main menu closed on page 2 reopens on page 1 at the same row position",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.52",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the row position but resets to page 1 (Bazaar page 2 row 4 -> Synthesis page 1 row 4). Kuluu reopens on page 2 with Bazaar. Owned by kuluu-next-vxne.52.",
-   "evidence": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json (survey-67d9-p57, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 15 FPS; xi-trial Bastok Mines/Pashhow Marshlands); frames build/survey-67d9-p57/B3_ref.png B3_kuluu.png",
+   "reason": "Kuluu already reopens on page 1 at the remembered row (kuluu-next-vxne.56, commit 555663303; unit test a_page_two_close_reopens_on_page_one_at_the_same_row). Fresh Kuluu check 2026-12-21: open on Items (row 2), Right, Down Down -> Macros (page 2 row 4), Escape, minus -> Abilities (page 1 row 4). Closing on page 1 keeps Abilities. Close on page 2 row 5 (Config), !zone 109, minus -> Party (page 1 row 5). Matches the recorded reference rule (Bazaar page 2 row 4 -> page 1 row 4) and goldens commands-cursor-after-zone-*.",
+   "evidence": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json; docs/trial-goldens/commands-cursor-after-zone-page2-row3-w414.json",
    "identity": "november"
   },
   {
