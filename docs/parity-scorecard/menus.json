@@ -33,11 +33,11 @@
   {
    "family": "menus",
    "scenario": "Main menu help line text for each root row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.90",
-   "evidence": "artifacts/survey-503c-t1/ref/c01-mainmenu.png; kuluu/km-01.png",
+   "evidence": "artifacts/implement-3471-w203/zdd90-root-help-montage.png (Kuluu, all 24 root rows, both pages, baseline menu profile, 2026-12-21, branch implement-3471-w203) vs docs/root-menu-help-observations-20261214.json",
    "identity": "november",
-   "reason": "Status: reference 'View status.', Kuluu 'Check current status.'; Items: reference 'View current inventory.' (frame overwritten), Kuluu 'Use an item.'. Incidental finding, not a register gap.",
+   "reason": "All 24 root help lines equal the recorded reference strings; Status 'View status.', Items 'View current inventory.' (fixed by kuluu-next-zqlo.26).",
    "reason_class": "needs-fix"
   },
   {

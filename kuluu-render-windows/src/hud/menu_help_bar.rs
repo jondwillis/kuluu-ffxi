@@ -2025,6 +2025,14 @@ mod tests {
         assert!(root_entry_help(menu::ROOT_CURRENT_TIME).ends_with("weekday display."));
     }
 
+    /// kuluu-next-zdd.90: Status and Items read the reference lines recorded in
+    /// docs/root-menu-help-observations-20261214.json.
+    #[test]
+    fn status_and_items_root_help_match_reference() {
+        assert_eq!(root_entry_help("Status"), "View status.");
+        assert_eq!(root_entry_help("Items"), "View current inventory.");
+    }
+
     #[test]
     fn root_help_covers_every_root_entry() {
         // A root entry without a help line renders an empty bar segment —
