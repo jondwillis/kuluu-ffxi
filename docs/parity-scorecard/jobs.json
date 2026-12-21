@@ -165,21 +165,19 @@
   {
    "family": "jobs",
    "scenario": "Geomancy: Indi aura particles around the caster",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "Kuluu 71946293f (MacBookPro.lan, 2026-12-21) build/implement-846d-w52/frames indi1 indi2 indi3 geo1 orb_cmp + artifacts/parity-survey-61fc/w4/pairs/g3.png, g4.png, g6.png, g7.png",
-   "reason_class": "needs-fix",
-   "reason": "Glow extent now matches (prop box x Cib fit, about 3.5x); it still reads weaker: about +10 R/+3 G on the floor against an estimated +25 R/+15 G in the reference. Game time differs (2:28 vs 5:12).",
+   "evidence": "Kuluu 74afdaeb6 (JonathaMini8044.lan, 2026-12-21, --timing, Vana 12:05-14:28 matched) paired with reference pin 4cb22de live: artifacts/implement-3471-w224/ptu4.1-geo-pair/fc_*.png, indi1_*.png, indi2_*.png, indi3_*.png, after1_*.png, after2_*.png",
+   "reason": "Time-matched pair (Vana 13:10): warm floor glow and embers spread across the floor in both and end with the status (after2 clean in both). Floor change against the no-aura frame fc, two 340x300 boxes, three frames: reference +8.1 R/-0.4 G, Kuluu +8.8 R/-0.1 G. The earlier strength gap was a game-time difference.",
    "identity": "november"
   },
   {
    "family": "jobs",
    "scenario": "Geomancy: luopan model and effect",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "Kuluu b041b767c (MacBookPro.lan, 2026-12-21) build/implement-846d-w62/census_*.json, frames/geo1.png, frames/orb_cmp.png; reference build/implement-846d-r61/ref_geo.png, census_all2.json + artifacts/parity-survey-61fc/w4/pairs/g6.png, g7.png",
-   "reason_class": "needs-fix",
-   "reason": "Luopan now plays file 53145 gsfa (12 reference generators: gl06 mh01 mh06 gl07 sen1 sen4 sen8 sen9 pk02 rg02 hk01 hk02; gsli 0 running). gl06 drawn scale matches 3.52941*(0.31+0.0021*age) exactly (1.786 at age 93.4; 1.406 at age 42). The filled orb, purple haze and embers draw at the reference size; the core is still dimmer: max luma 225 vs 250, luma>=230 0 vs 275 px in a 240 px box (1280x720). Open: additive particle strength (linear vs gamma, kuluu-next-cpc).",
+   "evidence": "Kuluu 74afdaeb6 (JonathaMini8044.lan, 2026-12-21, --timing, Vana 12:05-14:28 matched) paired with reference pin 4cb22de live: artifacts/implement-3471-w224/ptu4.1-geo-pair/geo1_*.png, geo2_*.png, geo3_*.png, c_geo2_*.png, p_geo2_*.png",
+   "reason": "Time-matched pair: gsfa orb, purple haze and arcs match in size, colour and brightness on own and peer Luopans (orb box max luma 255 both, mean RGB within 8). No Luopan name in either client.",
    "identity": "november"
   },
   {

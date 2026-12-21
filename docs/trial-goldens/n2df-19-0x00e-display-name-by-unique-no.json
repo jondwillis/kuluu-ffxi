@@ -1,0 +1,28 @@
+{
+ "name": "n2df-19-0x00e-display-name-by-unique-no",
+ "specs": [
+  "entities[id=17740776].name",
+  "entities[id=17739778].name",
+  "entities[id=17741808].name",
+  "entities[id=17740777].name",
+  "entities[id=17740779].name",
+  "entities[id=17740781].name",
+  "entities[id=17740778].name",
+  "entities[id=17741807].name"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "kuluu-next-n2df.19 implement-3471-w229: Bastok Markets 235 after injecting w229 packets: 17740776 t697 NPC; 17739778 Horatius id rule D rename Turner; 17741808 V3 Turner; 17740777 D22 22-byte name; 17740779 D16; 17740781 D24 full 24 bytes; 17740778 C no-marker RuleCnomark; 17741807 B no-marker RuleBnomark. V4 (ActIndex 1280) is absent in both; e0 (17740898) is absent from the reference entity list and empty in Kuluu, judged by frame.",
+ "recorded_at": 1797890483,
+ "ref": {
+  "entities[id=17740776].name": "NPC",
+  "entities[id=17739778].name": "Turner",
+  "entities[id=17741808].name": "Turner",
+  "entities[id=17740777].name": "ABCDEFGHIJKLMNOPQRSTUV",
+  "entities[id=17740779].name": "ABCDEFGHIJKLMNOP",
+  "entities[id=17740781].name": "ABCDEFGHIJKLMNOPQRSTUVWX",
+  "entities[id=17740778].name": "RuleCnomark",
+  "entities[id=17741807].name": "RuleBnomark"
+ },
+ "ref_missing": []
+}

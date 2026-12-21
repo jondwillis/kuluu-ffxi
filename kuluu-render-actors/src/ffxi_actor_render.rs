@@ -7705,6 +7705,13 @@ pub fn tick_live_ffxi_actors(
             if let Some(routine) = step.follow_up {
                 special_routines.push((e.id, routine));
             }
+            if let Some(routine) = ffxi_actor::actor_state::special_spawn_routine(
+                &prev,
+                &step,
+                e.char_flags.special_spawn,
+            ) {
+                special_routines.push((e.id, routine));
+            }
             // A trigger changes the pose (ffxi-actor/src/actor_state.rs SpecialPoseStep), so a
             // changed-and-interesting state is the whole log condition: plain visible entities
             // with no sub do not appear here.
@@ -7911,6 +7918,19 @@ pub fn tick_live_ffxi_actors(
         };
         if routine == LOAD_ROUTINE {
             frame_scratch.init_roots.insert(world_id, actor_root);
+        }
+        // The reference builds a spawn-flagged non-PC model transparent; the arrival burst's
+        // caster fade stages then fade it in. A model with no `spop` of its own stays visible.
+        if routine == ffxi_actor::actor_state::SPECIAL_SPAWN_ROUTINE
+            && state
+                .snapshot
+                .entities
+                .iter()
+                .any(|e| e.id == world_id && e.kind != kuluu_snapshot::EntityKind::Pc)
+        {
+            commands
+                .entity(wire_e)
+                .try_insert(crate::routine_colour::RoutineActorColour::transparent());
         }
         // Insert-or-push like the other dispatchers (scheduler_runtime.rs enqueue_routine): a
         // pop-up `init` alongside a still-running dig `ini1` (or vice versa) runs concurrently in
