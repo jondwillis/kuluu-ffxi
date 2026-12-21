@@ -110,6 +110,11 @@ pub struct CensusElement {
     /// The same axes in the camera view basis (x right, y up, z behind the view direction, the
     /// reference view-space convention). `None` before the first draw frame has given a camera.
     pub view_axes: Option<[Vec3; 3]>,
+    /// The entity the starting routine ran on, such as a caster or a Luopan. `None` for a zone
+    /// generator.
+    pub owner: Option<Entity>,
+    /// The generator's model fit, which `scale` already includes.
+    pub model_fit: Vec3,
 }
 
 /// The fade fields of one element, from the same computation the mesh rebuild uses.
@@ -260,6 +265,8 @@ impl ParticleSimulator {
                         factor: draw.factor_rgb.extend(draw.factor_alpha),
                         world_axes: bevy_axes.map(ffxi_frame),
                         view_axes,
+                        owner: g.origin_routine.map(|o| o.owner),
+                        model_fit: g.model_fit,
                     }
                 }));
         }

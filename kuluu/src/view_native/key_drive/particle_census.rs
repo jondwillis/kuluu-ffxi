@@ -62,6 +62,8 @@ fn row_json(row: &GeneratorCensus, elements: bool) -> serde_json::Value {
                     "factor": e.factor.to_array(),
                     "world_axes": e.world_axes.map(|a| a.to_array()),
                     "view_axes": e.view_axes.map(|v| v.map(|a| a.to_array())),
+                    "owner": e.owner.map(|o| o.to_bits()),
+                    "model_fit": e.model_fit.to_array(),
                 })
             })
             .collect();
@@ -115,6 +117,10 @@ fn distortion_rows(
 /// FFXI frame (Bevy `x`, `-y`, `-z`, a rotation, so no handedness flip). `view_axes` are the same
 /// in the camera view basis (x right, y up, z behind), `null` before the first draw frame. Both
 /// match the reference census `--elements` axes and the draw-log `wm` columns.
+///
+/// `owner` is the bits of the entity the starting routine ran on, `null` for a zone generator.
+/// `model_fit` is the fit vector that `scale` already includes, so `scale / model_fit` is the
+/// element scale before the fit.
 pub(super) fn response(
     sim: Option<&ParticleSimulator>,
     distortion: Option<&ActiveDistortion>,
