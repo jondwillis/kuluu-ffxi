@@ -3832,7 +3832,7 @@
    "identity": "november",
    "evidence": "Kuluu-only 2026-12-21 (implement-3471-w170) against the stored reference half w164 cap/c_pair_ref.png (artifact w164-fk50-160); Kuluu branch implement-3471-w170 target/debug/kuluu with the full-screen sun glare; local server slot 2 (synthetic provider, not LSB behaviour); frame build/implement-3471-w170/cap/g1_kuluu.png (git-ignored)",
    "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
-   "bead": "kuluu-next-fk50.160",
+   "bead": "kuluu-next-fk50.168",
    "reason": "2026-12-21 implement-3471-w170: Kuluu now adds the reference full-screen sun glare (10 levels here, display encoded; frame floor 10 vs reference 11). Weather 1, HUD 16:27 (Kuluu hour 16.448), focal 242, look-rot 122.9, sun (581.6,191.0) vs reference (589.2,188.3). Rows 0-60 and 60-100 now saturate to 255 like the reference (254+ share 0.99/1.00 vs 1.00/0.95; was 0.06/0.69). Rows 60-230 full-width 254+ share now 0.413 vs reference 0.322 (was 0.25): over by 1.28, outside 0.9. Median scene-pixel difference after aligning the sun: rows 60-230 +16/+12/+14, 300-450 +4/+2/+6, 450-620 +7/+6/+3. Remaining term: Kuluu's pre-glare scene is about 5-8 levels above the reference pre-glare buffer; the missing glare had hidden it. One-level glare gap (10 vs 11) points to generator +0x19C above 0x80 at this hour."
   },
   {
