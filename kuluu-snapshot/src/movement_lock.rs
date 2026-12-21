@@ -4,9 +4,12 @@
 //!
 //! | Effect | Position | Body turn | Autorun and /follow |
 //! | --- | --- | --- | --- |
-//! | Sleep I (2), petrification (7), stun (10), terror (28) | held | held | kept; travel resumes after removal |
+//! | Sleep I (2), petrification (7), stun (10), Charm (14), terror (28) | held | held | kept; travel resumes after removal |
 //! | Bind (11) | held | free | cleared when Bind lands |
 //! | Sleep II (19) and all others | free | free | kept |
+//!
+//! Charm holds the player for the s02 charm-recheck holds in
+//! `docs/solo-combat-paired-observations-20261128.json`.
 
 /// Whether status effects allow player movement, body turning, and kept travel intent.
 ///
@@ -32,7 +35,7 @@ impl MovementLock {
     /// The strongest hold wins when effects overlap. Bind cancels travel intent even when a hard lock
     /// also holds the player.
     pub fn from_effects(effects: &[u16]) -> Self {
-        let hard = effects.iter().any(|id| matches!(id, 2 | 7 | 10 | 28));
+        let hard = effects.iter().any(|id| matches!(id, 2 | 7 | 10 | 14 | 28));
         let bound = effects.contains(&11);
         Self {
             holds_in_place: hard || bound,
@@ -66,7 +69,7 @@ mod tests {
 
     #[test]
     fn hard_locks_hold_position_and_facing_but_keep_travel_intent() {
-        for id in [2, 7, 10, 28] {
+        for id in [2, 7, 10, 14, 28] {
             for effects in [vec![id], vec![id, 19, 33]] {
                 let lock = MovementLock::from_effects(&effects);
                 assert!(lock.holds_in_place(), "{effects:?}");
@@ -78,7 +81,7 @@ mod tests {
 
     #[test]
     fn hard_locks_override_bind_turning_in_either_order_and_bind_still_cancels() {
-        for id in [2, 7, 10, 28] {
+        for id in [2, 7, 10, 14, 28] {
             for effects in [vec![11, id, 19], vec![id, 11, 19]] {
                 let lock = MovementLock::from_effects(&effects);
                 assert!(lock.holds_in_place());
@@ -94,6 +97,16 @@ mod tests {
         assert!(lock.holds_in_place());
         assert!(lock.allows_turning());
         assert!(lock.cancels_travel_intent());
+    }
+
+    /// Charm (14) joins the hard locks, and its removal releases the lock (kuluu-next-n2df.13).
+    #[test]
+    fn charm_sets_the_lock_and_removal_releases_it() {
+        let charmed = MovementLock::from_effects(&[14]);
+        assert!(charmed.holds_in_place());
+        assert!(!charmed.allows_turning());
+        assert!(charmed.keeps_travel_intent());
+        assert_eq!(MovementLock::from_effects(&[]), MovementLock::NONE);
     }
 
     #[test]
