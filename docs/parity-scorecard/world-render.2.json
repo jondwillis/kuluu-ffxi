@@ -10683,6 +10683,25 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "implement-3471-w116 2026-12-20: reference shows scattered star points across the upper sky, Kuluu shows none at the same camera and time (Vana 0:23), although Kuluu logs the star dome spawned and visible (night 1.0). sta1 is stored 0xFF, so the f33905388 alpha decode is not the cause. Same symptom as the Selbina row owned by kuluu-next-fk50.97."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Beaucedine Glacier trees: vertex-blend sway in gloom, still in fine weather (zone ships no fine or suny set), stationary view",
+   "status": "matched",
+   "bead": "kuluu-next-c739",
+   "evidence": "Paired trial 2026-12-20 implement-3471-w129: pin 4cb22de1 baseline profile, game 30261102_0; Kuluu worktree build at 064ad2a97 (target/debug/kuluu), baseline menu profile, --timing; local server slot 2 (--why weather); both at !pos -247.9 -79.7 260.2 111, camera still, 24 frames (fine) and 16 frames (gloom) 1.5 s apart; frames build/implement-3471-w129/{fine-after,gloom-after}/{ref,kul} (main checkout, not in Git)",
+   "identity": "november",
+   "reason": "fine: trees still in both (0.09% reference, 0.05% Kuluu of pixels change >10 between frames); gloom: trunks sway in both (near trees 13.7% / 16.9%, far trees 4.95% / 4.44%)"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Beaucedine Glacier Conquest Banner: flag cloth twists and swings at idle",
+   "status": "different",
+   "bead": "kuluu-next-c739.1",
+   "evidence": "Paired trial 2026-12-20 implement-3471-w129: pin 4cb22de1 baseline profile, game 30261102_0; Kuluu worktree build at 064ad2a97 (target/debug/kuluu), baseline menu profile, --timing; local server slot 2 (--why weather); both at !pos -247.9 -79.7 260.2 111, camera still, 24 frames (fine) and 16 frames (gloom) 1.5 s apart; frames build/implement-3471-w129/{fine-after,gloom-after}/{ref,kul} (main checkout, not in Git)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "reference flag twists and swings in fine and gloom (7.2-7.4% of banner pixels change per frame); Kuluu flag stays flat while the side bead strings move (0.0-0.07%)"
   }
  ]
 }
