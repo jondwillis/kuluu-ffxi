@@ -1030,6 +1030,13 @@ pub fn clean_display(s: &str, params: &[i32]) -> String {
 /// + n` stands for the text colour code `n` that `{SetColor:n}` set.
 const COLOR_MARK_BASE: u32 = 0xE100;
 
+/// The private-use character that marks the start of a run in text colour
+/// `code`, for text that [`split_color_runs`] splits later. Code 1 restores
+/// the default colour.
+pub fn color_mark(code: u8) -> char {
+    char::from_u32(COLOR_MARK_BASE + u32::from(code)).unwrap_or(char::REPLACEMENT_CHARACTER)
+}
+
 /// The text colour code that restores the default colour.
 const DEFAULT_COLOR_CODE: u8 = 1;
 

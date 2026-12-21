@@ -3129,6 +3129,7 @@ fn frame_to_dialog(
         let text = substitute_entity_names(text, &params, items);
         let text = substitute_event_strings(text, &string_slots);
         let text = substitute_title_names(text, &params, items);
+        let text = substitute_roe_objective_names(text, &params, items);
         let text = substitute_naming_words(text, &params, items);
         let text = substitute_event_names(text, &params, items);
         let text = substitute_mission_names(text, &params, items);
@@ -3503,6 +3504,7 @@ pub struct ItemWording {
     naming_words: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
     missions: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
+    roe_objectives: std::sync::OnceLock<ffxi_dat::roe_objective::RoeObjectiveTable>,
 }
 
 impl std::fmt::Debug for ItemWording {
@@ -3534,7 +3536,29 @@ impl ItemWording {
             naming_words: std::sync::OnceLock::new(),
             missions: std::sync::OnceLock::new(),
             quests: std::sync::OnceLock::new(),
+            roe_objectives: std::sync::OnceLock::new(),
         }
+    }
+
+    /// A wording with the Records of Eminence objectives given, for tests
+    /// without an install.
+    #[cfg(test)]
+    fn with_roe_objectives(table: ffxi_dat::roe_objective::RoeObjectiveTable) -> Self {
+        let wording = Self::default();
+        let _ = wording.roe_objectives.set(table);
+        wording
+    }
+
+    /// The install's name for a Records of Eminence objective id.
+    fn roe_objective_name(&self, id: u16) -> Option<String> {
+        self.roe_objectives
+            .get_or_init(|| match self.root.as_deref() {
+                Some(root) => ffxi_dat::roe_objective::RoeObjectiveTable::open_from_root(root),
+                None => Default::default(),
+            })
+            .get(id)
+            .map(|objective| objective.name.clone())
+            .filter(|name| !name.is_empty())
     }
 
     /// A wording with the title names given, for tests without an install.
@@ -3951,6 +3975,26 @@ pub fn substitute_title_names(text: String, params: &[i32], wording: &ItemWordin
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_TITLE, &|index| {
         let id = (*params.get(index)? as u32 & 0xffff) as u16;
         wording.title_name(id)
+    })
+}
+
+/// Resolve `{RoeObjective:N}`: `params[N]` is a Records of Eminence objective
+/// id and the text is its name, wrapped in the objective colour mark so the
+/// dialogue draws it orange-red (zone 230 entry 16179, event 3526). An
+/// unresolved marker is left as it is.
+pub fn substitute_roe_objective_names(
+    text: String,
+    params: &[i32],
+    wording: &ItemWording,
+) -> String {
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_ROE_OBJECTIVE, &|index| {
+        let id = u16::try_from(*params.get(index)?).ok()?;
+        let name = wording.roe_objective_name(id)?;
+        Some(format!(
+            "{}{name}{}",
+            ffxi_event::color_mark(kuluu_snapshot::CHOICE_RUN_OBJECTIVE),
+            ffxi_event::color_mark(1),
+        ))
     })
 }
 
@@ -9888,6 +9932,43 @@ pub(crate) mod tests {
                 "{Title:0}."
             );
         }
+    }
+
+    #[test]
+    fn roe_objective_marker_names_the_objective_in_the_objective_colour() {
+        let objective = |id: u16, name: &str| ffxi_dat::roe_objective::RoeObjective {
+            id,
+            date: 0,
+            repeatable: true,
+            name: name.to_string(),
+            description: String::new(),
+            required: 1,
+            sparks: 0,
+            exp: 0,
+            capacity_points: 0,
+            accolades: 0,
+        };
+        let wording = ItemWording::with_roe_objectives(
+            ffxi_dat::roe_objective::RoeObjectiveTable::from_objectives([objective(
+                5,
+                "All for One",
+            )]),
+        );
+        let text = substitute_roe_objective_names(
+            "is that {RoeObjective:1} you have set?".to_string(),
+            &[0, 5],
+            &wording,
+        );
+        let (plain, runs) = ffxi_event::split_color_runs(&text);
+        assert_eq!(plain, "is that All for One you have set?");
+        assert_eq!(runs.len(), 1);
+        assert_eq!(&plain[runs[0].start..runs[0].end], "All for One");
+        assert_eq!(runs[0].code, kuluu_snapshot::CHOICE_RUN_OBJECTIVE);
+        assert_eq!(
+            substitute_roe_objective_names("{RoeObjective:1}".to_string(), &[0, 9], &wording),
+            "{RoeObjective:1}",
+            "an unknown objective id stays visible"
+        );
     }
 
     #[test]
