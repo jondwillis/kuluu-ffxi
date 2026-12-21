@@ -1,0 +1,14 @@
+{
+ "name": "bazaar-seller-end-line-w2",
+ "specs": [
+  "chat[text=Surveyfoun leaves your bazaar.].mode"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "implement-846d-w2 2026-12-20 local slot 0 --from trial: reference seller Bazaarr (charid 66) received injected s2c 0x108 State=2 (synthetic/bazaar-shopping-0x108-end.bin, UniqueNo 16781876, sName Surveyfoun); ref printed 'Surveyfoun leaves your bazaar.' in mode 121, menu closed. State=3 rendered copy printed the same line; State=0 is the browse line. Kuluu decoder returns None for states >1 before this fix. Menu closed on both (reference readback ''; Kuluu readback null).",
+ "recorded_at": 1797810472,
+ "ref": {
+  "chat[text=Surveyfoun leaves your bazaar.].mode": 121
+ },
+ "ref_missing": []
+}

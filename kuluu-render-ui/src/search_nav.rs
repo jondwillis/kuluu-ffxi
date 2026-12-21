@@ -431,6 +431,27 @@ impl CommentDraft {
         self.caret_line = (self.caret_line + 1).min(COMMENT_LINES - 1);
     }
 
+    /// Loads the server's stored comment: three lines of forty letters with
+    /// trailing padding removed, and the caret on line 1 (docs/bazaar-observations.md).
+    pub fn from_stored(message: &str) -> Self {
+        let mut lines = [String::new(), String::new(), String::new()];
+        for (index, line) in lines.iter_mut().enumerate() {
+            let start = index * COMMENT_LINE_LETTERS;
+            if start >= message.len() {
+                break;
+            }
+            let end = (start + COMMENT_LINE_LETTERS).min(message.len());
+            let Some(chunk) = message.get(start..end) else {
+                break;
+            };
+            *line = chunk.trim_end().to_string();
+        }
+        Self {
+            lines,
+            caret_line: 0,
+        }
+    }
+
     /// The text the server stores: every line padded with spaces to forty
     /// letters. The reference stored 'Survey goods' as 120 characters.
     pub fn message(&self) -> String {
@@ -556,5 +577,26 @@ impl SearchCommentNav {
             genre: self.genre,
             subtype: self.selected_subtype(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stored_comment_loads_trimmed_with_the_caret_on_line_one() {
+        let stored = format!("{:<40}{:<40}{:<40}", "Survey goods", "line two", "");
+        let draft = CommentDraft::from_stored(&stored);
+        assert_eq!(draft.lines, ["Survey goods", "line two", ""]);
+        assert_eq!(draft.caret_line, 0);
+        assert_eq!(draft.message(), stored);
+    }
+
+    #[test]
+    fn an_empty_or_unpadded_comment_loads_the_lines_it_holds() {
+        assert_eq!(CommentDraft::from_stored("").lines, ["", "", ""]);
+        let draft = CommentDraft::from_stored("only one line");
+        assert_eq!(draft.lines, ["only one line", "", ""]);
     }
 }

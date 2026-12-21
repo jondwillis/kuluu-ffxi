@@ -547,6 +547,10 @@ pub struct SessionState {
     /// The character's own search comment lines, as last set or sent.
     #[serde(default)]
     pub own_search_comment: [String; 3],
+    /// The character's own bazaar comment from the zone-entry s2c 0x0CA
+    /// (MyFlag set). `None` until it arrives or after a zone change.
+    #[serde(default)]
+    pub own_bazaar_message: Option<String>,
     /// Zone-scoped master act index by pet act index, reconciled from entity ownership receipts.
     #[serde(default)]
     pub entity_masters: std::collections::BTreeMap<u16, u16>,
@@ -3759,9 +3763,12 @@ pub enum AgentEvent {
     },
 
     /// s2c 0x0CA INSPECT_MESSAGE: the checked PC's name and bazaar message.
+    /// `own` is the packet's MyFlag, set on the message the server sends a
+    /// player about themselves at zone entry.
     CheckMessageReceived {
         name: String,
         message: String,
+        own: bool,
     },
 
     /// Outbound /check dispatched: drop the previous target's accumulated result.

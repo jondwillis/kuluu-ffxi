@@ -249,7 +249,8 @@ pub use self_chat::*;
 // v154: NetStats.send_health and recv_health are optional; null means no sample yet.
 // v155: ChatSpanKind::PlayerName - the crafter name in an s2c 0x070 line.
 // v156: ViewerEvent::MusicVolumeChanged.fade_frames - the 0x5D ramp length.
-pub const PROTOCOL_VERSION: u32 = 156;
+// v157: SceneSnapshot.own_bazaar_message - the character's own bazaar comment from the zone-entry s2c 0x0CA.
+pub const PROTOCOL_VERSION: u32 = 157;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1818,6 +1819,11 @@ pub struct SceneSnapshot {
     /// The character's own search comment lines, as last set or sent.
     #[serde(default)]
     pub own_search_comment: [String; 3],
+
+    /// The character's own bazaar comment from the s2c 0x0CA packet the
+    /// server sends at zone entry (its MyFlag is set). `None` until it arrives.
+    #[serde(default)]
+    pub own_bazaar_message: Option<String>,
 
     /// Accumulated /check answer (s2c 0x0C9 EQUIP_INSPECT) for the last checked
     /// PC; drives the Check panel grid and job ribbon.
@@ -5183,6 +5189,7 @@ mod tests {
             chat_filter_words: None,
             config_word: None,
             own_search_comment: Default::default(),
+            own_bazaar_message: None,
             check: None,
             check_message: None,
             widescan: WidescanList::default(),
@@ -5446,7 +5453,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 156;
+        const VERSION: u32 = 157;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5854,6 +5861,7 @@ mod tests {
             "chat_filter_words",
             "config_word",
             "own_search_comment",
+            "own_bazaar_message",
             "diagnostics",
             "net_stats",
             "current_goal",
@@ -6112,7 +6120,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

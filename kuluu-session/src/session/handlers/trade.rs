@@ -162,6 +162,7 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::CheckMessageReceived {
                     name: m.name,
                     message: m.message,
+                    own: m.own,
                 });
             }
             Err(e) => warn_decode_err(sub.opcode, &e),

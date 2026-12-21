@@ -226,6 +226,12 @@ pub(super) fn handle_bazaar_key(
         return None;
     }
     let entry = *view.items.get(screen.cursor)?;
+    // Reference observation (docs/two-client-social-paired-observations-20261128.json,
+    // case bazaar): Enter on a row whose single-unit price exceeds Current Gil does nothing.
+    let gil = kuluu_render::hud::delivery::current_gil(&scene_state.snapshot);
+    if entry.total_price(1) > gil {
+        return None;
+    }
     match BazaarScreenState::begin_quantity(&entry) {
         Some(spinner) => screen.quantity = Some(spinner),
         None => {
@@ -293,5 +299,76 @@ mod check_return_tests {
         check.open_from_commands(14, true, &caller);
         check.open(14, true);
         assert!(matches!(check.cancel(), InputMode::World));
+    }
+
+    fn bazaar_scene(gil: u32, price: u32, quantity: u32) -> SceneState {
+        use kuluu_snapshot::{BazaarEntry, BazaarView, ContainerView, InventoryItem};
+        let mut scene = SceneState::default();
+        scene.snapshot.containers = vec![ContainerView {
+            id: 0,
+            capacity: 30,
+            items: vec![InventoryItem {
+                container: 0,
+                index: 0,
+                item_no: 1,
+                quantity: gil,
+                locked: false,
+                unselectable: false,
+                charges_remaining: None,
+                next_use_vana_ts: None,
+                use_delay_end_vana_ts: None,
+                ready: None,
+                bazaar_price: 0,
+            }],
+        }];
+        scene.snapshot.bazaar = Some(BazaarView {
+            seller_id: 14,
+            seller_name: "Seller".into(),
+            items: vec![BazaarEntry {
+                index: 1,
+                item_no: 4096,
+                quantity,
+                price,
+                tax_rate: 0,
+            }],
+        });
+        scene
+    }
+
+    #[test]
+    fn enter_on_an_unaffordable_row_does_nothing() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let bindings = Bindings::default();
+        let mut screen = BazaarScreenState::default();
+        let mut scene = bazaar_scene(100, 500, 2);
+        assert!(handle_bazaar_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx).is_none());
+        assert!(screen.quantity.is_none(), "no quantity control opens");
+        assert!(screen.pending.is_none(), "no purchase prompt is staged");
+        assert!(rx.try_recv().is_err(), "no request reaches the server");
+    }
+
+    #[test]
+    fn enter_on_an_affordable_row_opens_the_quantity_control() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let bindings = Bindings::default();
+        let mut screen = BazaarScreenState::default();
+        let mut scene = bazaar_scene(1000, 500, 2);
+        assert!(handle_bazaar_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx).is_none());
+        let spinner = screen.quantity.expect("affordable stack opens the picker");
+        assert_eq!((spinner.value, spinner.cap), (1, 2));
+        assert!(screen.pending.is_none());
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn enter_on_an_unaffordable_single_item_does_not_stage_a_purchase() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let bindings = Bindings::default();
+        let mut screen = BazaarScreenState::default();
+        let mut scene = bazaar_scene(499, 500, 1);
+        handle_bazaar_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
+        assert!(screen.pending.is_none());
+        assert!(rx.try_recv().is_err());
+        assert!(scene.snapshot.chat.is_empty());
     }
 }
