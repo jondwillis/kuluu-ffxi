@@ -242,14 +242,15 @@ fn is_sky_sheet(name: [u8; 4], stages: &ParticleGeneratorDef) -> bool {
 
 /// Every generator under `dir` with the directory that holds it, in DAT order.
 ///
-/// Subdirectories that another module draws (lens flare, stars, moon) are skipped.
+/// Subdirectories that another module draws (stars, moon, `lens`) are skipped. The `lf*` dirs are
+/// entered: their Sun-attached members fail `is_sky_sheet`, their unattached glows pass it.
 fn sheet_generators<'a>(
     dir: &'a ChunkNode<'a>,
     out: &mut Vec<(&'a ChunkNode<'a>, &'a ChunkNode<'a>)>,
 ) {
     for child in &dir.children {
         if child.chunk.kind == ChunkKind::Rmp as u8 || !child.children.is_empty() {
-            if !crate::weather_particles::owned_elsewhere(child.chunk.name) {
+            if !crate::weather_particles::not_a_sky_sheet_dir(child.chunk.name) {
                 sheet_generators(child, out);
             }
         } else if child.chunk.kind == ChunkKind::Generator as u8 {
@@ -1263,6 +1264,12 @@ mod tests {
         let Some(zhayolm) = real_dat_sky_sheets(61, *b"suny") else {
             return;
         };
+        // The unattached `lf*` glows draw too; real_dat_lf_dirs_draw_only_their_unattached_glows
+        // covers them.
+        let zhayolm: Vec<_> = zhayolm
+            .into_iter()
+            .filter(|(n, ..)| !n.starts_with("sun"))
+            .collect();
         let names: Vec<&str> = zhayolm.iter().map(|(n, ..)| n.as_str()).collect();
         assert_eq!(names, ["bkc2", "wlt1", "bkc1", "ring"]);
         // The reference draws `ring` with a world Y scale of 86.68, 60.68 and 62.22 at
@@ -1289,6 +1296,33 @@ mod tests {
         let la_theine = real_dat_sky_sheets(102, *b"suny").expect("La Theine DAT");
         let names: Vec<&str> = la_theine.iter().map(|(n, ..)| n.as_str()).collect();
         assert_eq!(names, ["cld1", "cld2"]);
+    }
+
+    // The `lf*` dirs hold the Sun-attached lens-flare generators (`sun1`, `sun5`), which stay with
+    // lens_flare.rs and celestial_particles.rs, and the unattached camera-follow glows (`sun2` to
+    // `sun4`), which draw here as sky sheets.
+    #[test]
+    fn real_dat_lf_dirs_draw_only_their_unattached_glows() {
+        let Some(zhayolm) = real_dat_sky_sheets(61, *b"suny") else {
+            return;
+        };
+        let mut glows: Vec<&str> = zhayolm
+            .iter()
+            .map(|(n, ..)| n.as_str())
+            .filter(|n| n.starts_with("sun"))
+            .collect();
+        glows.sort_unstable();
+        assert_eq!(glows, ["sun2", "sun3", "sun4"]);
+    }
+
+    #[test]
+    fn lf_dirs_are_entered_but_star_moon_and_lens_are_not() {
+        use crate::weather_particles::not_a_sky_sheet_dir;
+        assert!(!not_a_sky_sheet_dir(*b"lf02"));
+        assert!(!not_a_sky_sheet_dir(*b"lf00"));
+        for dir in [*b"star", *b"moon", *b"lens"] {
+            assert!(not_a_sky_sheet_dir(dir));
+        }
     }
 
     // Selbina's fine canopy mesh names `fine_a01`. The reference binds the 256x128 DXT3 copy
