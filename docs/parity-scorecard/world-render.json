@@ -999,7 +999,7 @@
    "family": "world-render",
    "scenario": "South San d'Oria lit lamp glass and halo brightness at night",
    "status": "different",
-   "bead": "kuluu-next-ycuz",
+   "bead": "kuluu-next-fk50.161",
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
    "reason_class": "needs-fix",
    "reason": "Reference lit glass bright yellow-white with a wide halo; Kuluu glass dull, halo smaller and dimmer.",
