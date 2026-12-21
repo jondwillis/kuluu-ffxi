@@ -6,6 +6,7 @@ These facts come from past trials. Each one costs a wasted run when you do not k
 ## Contents
 
 - [Shared paired driver](#shared-paired-driver)
+- [Preflight](#preflight)
 - [Shell on the Mac hosts](#shell-on-the-mac-hosts)
 - [Key-drive input](#key-drive-input)
 - [GM lines and chat](#gm-lines-and-chat)
@@ -80,6 +81,26 @@ Put scratch files under `build/<actor>/`, never in the repository root.
 - `capture_windows.py` can give dark Kuluu frames. `pair_drive.py capture` takes Kuluu frames from key-drive screenshots
   and retries a dark, flat, or stale frame. A stale frame equals the previous capture when you expect a change.
   Key-drive frames run at 5 to 12 fps, so they cannot resolve shorter transitions.
+
+## Preflight
+
+Run `pair_drive.py --ref-port P --key-drive K preflight` before the first paired step.
+It prints one line per field with the reference and Kuluu values. It exits 6 when a field differs.
+Fields: zone, camera focal, Vana'diel hour, weekday, Effects word (reference option 0x92), and the anon flag.
+`--time-tol` sets the hour gap in Vana'diel hours (default 0.1). `--focal-tol` sets the focal gap (default 1).
+A field that a side cannot report prints `unavailable`. It fails only with `--strict`.
+Today the weekday and anon flag are unavailable on both sides. The Effects word is unavailable on Kuluu.
+Read those by hand: `!time` on both clients, `/anon` state in the nameplate colours, and Config > Effects.
+Fix a difference before you judge any Kuluu defect. A focal of 242 against 350 scales effects by 1.45.
+
+Rules for `!addtime`:
+
+- It sets an absolute server-wide offset from the real clock. It does not add.
+- Send it only to your own local or lock server. `scripts/world_state_guard.py` refuses it on shared `xi-trial`.
+- A large forward jump drops sessions. Jump before you log in, or relaunch both clients after it.
+- The reference applies the offset only at zone-in. Zone both clients after the jump.
+- A running Kuluu client can ignore it until a fresh launch. Read the hour with `preflight` after the jump.
+- Two local servers keep separate offsets. Compare weekdays, because the weekday changes the sun tint.
 
 ## Shell on the Mac hosts
 
