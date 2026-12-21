@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.20.28",
+ "scope": "Effect-scheduler routine stage opcodes 0x20, 0xB2 and 0x56, as held by the Survival Guide departure routines (DAT 2922 sub0 holds 0x20 at frame 0 with duration 199 and 0xB2 at frame 229; main holds 0x56 at frame 0 with duration 29).",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_build": "30261102_0",
+  "unpacked_sha256": "5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde"
+ },
+ "method": "Static reading of the pinned recomp of FFXiMain.dll (generated/all, evidence only). The jump table at VA 0x1005DC1C, indexed by opcode-2, was read from the unpacked image. No client launched (host has no client slots). No community source used. No recomp text is copied here.",
+ "locators": {
+  "jump_table_cells": {"0x20": "VA 0x1005A367", "0x56": "VA 0x1005A3B4", "0xB2": "VA 0x1005BDF6", "0x1F_reference": "VA 0x1005A31A"},
+  "busy_task_constructor": "VA 0x100601F0 (0x78-byte task, shared with 0x1F)",
+  "routine_target_getter": "VA 0x100627D0",
+  "action_context_getter": "VA 0x1005E510; target count reader VA 0x1005E320; per-index target resolver VA 0x1018DF50",
+  "duration_scale": "VA 0x1005E590"
+ },
+ "opcodes": {
+  "0x20": {
+   "effect": "Holds the routine's target busy for the stage's duration (199 frames in DAT 2922 sub0). It builds the same task as 0x1F, but on the routine's target instead of its actor. The task raises the target's busy count while it lives and drops it at expiry. No drawing, no sound.",
+   "holds_routine": false,
+   "duration_use": "Duration is the lifetime of the busy task, counted on the routine clock. It does not pause later stages of the routine.",
+   "no_target": "With no routine target the handler adds nothing."
+  },
+  "0x56": {
+   "effect": "Per action target, builds the same busy task as 0x20 on that target. The handler loops over every target of the routine's action context. With no action context it falls back to the 0x20 behaviour on the routine's single target. No drawing, no sound.",
+   "holds_routine": false,
+   "duration_use": "Each task takes the routine's scaled duration (29 frames in DAT 2922 main). Scaling is the shared duration-scale reader, so a multi-target action shortens it.",
+   "confirms": "docs/item-use-blocking-observations.json unknown_opcode_resolution 0x56 (actor-busy tasks, no visuals)."
+  },
+  "0xB2": {
+   "effect": "Instantaneous. Resolves the routine's target, then runs a short-lived helper over it. If the target is of entity kind 2 or 3, the helper tells the target's model to take the tint 0x80808080, the neutral tint. This resets any tint left on the target by an earlier colour-drive stage. It draws nothing of its own and plays no sound.",
+   "holds_routine": false,
+   "duration_use": "The handler ignores duration. The scheduler's frame delay (229 in DAT 2922 sub0) only places it.",
+   "context": "In DAT 2922 sub0 it fires 30 frames after the 0x20 busy hold ends (0 + 199 = 199 < 229), so it is cleanup after the departure effect, not a visible event in the departure itself.",
+   "uncertainty": "Entity kinds 2 and 3 are not named in this record. The vtable slot that takes the tint was not matched to a name. Whether a tint was ever applied before frame 229 in 2922 sub0 was not traced. A paired capture of the departing actor's colour at frames 199 to 260 would settle it."
+  }
+ },
+ "kuluu_state": {
+  "0x20": "Implemented: StageKind::TargetBusyFor in ffxi-dat/src/scheduler.rs, mapped to a target busy hold (BusyHold::Target). The Bead text saying Kuluu skips 0x20 is out of date.",
+  "0x56": "Not parsed as busy. It falls to the unknown stage kind and is skipped. Effect on this routine is none visible. It matters only where the target-busy hold gates other behaviour.",
+  "0xB2": "Logged as unhandled. A tint reset on the target is not applied."
+ },
+ "differences": [
+  {
+   "id": "0x56-target-busy",
+   "kuluu": "Skipped as unknown.",
+   "reference": "Busy task per action target for the scaled duration.",
+   "reason_class": "undecided",
+   "note": "No visible output. Matters only if Kuluu gates target actions on the busy count. Fold into the 0x20 target busy path when that gating is checked; no render change."
+  },
+  {
+   "id": "0xB2-tint-reset",
+   "kuluu": "Unhandled, no tint reset.",
+   "reference": "Resets the target model tint to neutral at the stage frame.",
+   "reason_class": "undecided",
+   "note": "Visible only if an earlier stage left a non-neutral tint on the target. None is known for 2922 sub0. Needs the paired colour capture above before it becomes needs-fix."
+  }
+ ],
+ "follow_up": "None required for visuals: neither opcode has a proven visible effect that Kuluu lacks. 0xB2 stays undecided until a live capture is possible."
+}
