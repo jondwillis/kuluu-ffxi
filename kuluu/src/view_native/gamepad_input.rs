@@ -115,11 +115,17 @@ pub struct PadStickIntent {
 pub struct PadPressed {
     fired: BTreeSet<Action>,
     cancel: bool,
+    target_step: Option<super::dpad_target::TargetStep>,
 }
 
 impl PadPressed {
     pub fn just_pressed(&self, action: Action) -> bool {
         self.fired.contains(&action)
+    }
+
+    /// The d-pad Left or Right press that steps the world target this frame.
+    pub fn target_step(&self) -> Option<super::dpad_target::TargetStep> {
+        self.target_step
     }
 
     /// The pad Cancel function went down this frame, in any input mode.
@@ -491,6 +497,7 @@ pub(super) fn gamepad_action_system(
 ) {
     pad_pressed.fired.clear();
     pad_pressed.cancel = false;
+    pad_pressed.target_step = None;
     let Ok(window) = windows.single() else {
         return;
     };
@@ -522,22 +529,27 @@ pub(super) fn gamepad_action_system(
         (
             GamepadButton::DPadLeft,
             Action::NavLeft,
-            Some([Action::CycleTarget, Action::FishingReelLeft]),
+            Some([Action::FishingReelLeft]),
         ),
         (
             GamepadButton::DPadRight,
             Action::NavRight,
-            Some([Action::CycleTarget, Action::FishingReelRight]),
+            Some([Action::FishingReelRight]),
         ),
     ];
     if in_world {
         menu_repeat.0 = LauncherNavRepeat::default();
         menu_repeat.1 = true;
         for (button, _, world_actions) in dpad {
-            if gamepad.just_pressed(button) {
-                if let Some(actions) = world_actions {
-                    pad_pressed.fired.extend(actions);
-                }
+            if !gamepad.just_pressed(button) {
+                continue;
+            }
+            if let Some(actions) = world_actions {
+                pad_pressed.fired.extend(actions);
+                pad_pressed.target_step = Some(match button {
+                    GamepadButton::DPadLeft => super::dpad_target::TargetStep::Left,
+                    _ => super::dpad_target::TargetStep::Right,
+                });
             }
         }
         return;
@@ -578,6 +590,7 @@ pub(super) fn drain_pad_state(mut intent: ResMut<PadStickIntent>, mut pressed: R
     *intent = PadStickIntent::default();
     pressed.fired.clear();
     pressed.cancel = false;
+    pressed.target_step = None;
 }
 
 #[cfg(test)]
