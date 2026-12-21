@@ -86,6 +86,24 @@ class LogScanner:
                 self.inode, self.offset = st.st_ino, st.st_size
             except OSError:
                 pass
+        self.skipped = self.offset
+
+    def matched_before_start(self):
+        """Return the first line in the bytes skipped at the start that matches, or None."""
+        if not self.skipped:
+            return None
+        try:
+            with open(self.path, "rb") as fh:
+                if os.fstat(fh.fileno()).st_ino != self.inode:
+                    return None
+                data = fh.read(self.skipped)
+        except OSError:
+            return None
+        for raw in data.splitlines():
+            line = raw.decode(errors="replace")
+            if self.regex.search(line):
+                return line
+        return None
 
     def find(self):
         try:
@@ -209,6 +227,10 @@ def main(argv=None):
         now = time.monotonic()
         if now - start >= args.timeout:
             print(f"wait_for: timeout after {args.timeout:g}s", file=sys.stderr)
+            early = match_scan.matched_before_start() if match_scan else None
+            if early is not None:
+                print(f"wait_for: a line written before the wait matches: {early!r}. "
+                      "Pass --from-start to accept lines already in the file.", file=sys.stderr)
             return EXIT_TIMEOUT
         if next_beat is not None and now >= next_beat:
             print(f"wait_for: waiting, elapsed {now - start:.0f}s of {args.timeout:g}s",

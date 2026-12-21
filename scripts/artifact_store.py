@@ -1097,6 +1097,7 @@ def main(argv=None):
     parser.add_argument('--wait', type=float, default=LOCK_WAIT_SECONDS,
                         help='seconds to wait for another artifact_store process before refusing (0 refuses at once)')
     publisher.add_argument('--replace', action='store_true', help='overwrite a name that is already published')
+    publisher.add_argument('--wait', type=float, default=argparse.SUPPRESS, help='the same as --wait before the subcommand')
     sub.add_parser('fetch').add_argument('names', nargs='+')
     args = parser.parse_args(argv)
     if args.artifacts:

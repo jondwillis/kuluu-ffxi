@@ -47,6 +47,14 @@ class WaitForTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0)
         self.assertIn("zoned in ok", r.stdout)
 
+    def test_timeout_names_a_match_written_before_the_wait(self):
+        f = self.dir / "log"
+        f.write_text("FFXI_KEY_DRIVE=127.0.0.1:5000\n")
+        r = run("--timeout", "0.3", "--interval", "0.1", "--file-contains", str(f), "FFXI_KEY_DRIVE=")
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("Pass --from-start", r.stderr)
+        self.assertIn("FFXI_KEY_DRIVE=127.0.0.1:5000", r.stderr)
+
     def test_met_cmd(self):
         self.assertEqual(run("--timeout", "2", "--cmd", "true").returncode, 0)
 

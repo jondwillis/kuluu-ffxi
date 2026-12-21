@@ -448,6 +448,15 @@ class SharedIndex(ArtifactStore):
         self.assertEqual(code, 0, err.getvalue())
         self.assertTrue(store.shared_has('case'))
 
+    def test_main_takes_wait_after_the_publish_subcommand(self):
+        self.make()
+        seen = []
+        with patch.object(store, 'publish', lambda name, replace=False, wait_seconds=None: seen.append(wait_seconds) or {'name': name, 'files': 0, 'archive_bytes': 0, 'sha256': ''}), \
+                patch('sys.stdout', io.StringIO()):
+            self.assertEqual(store.main(['publish', 'case', '--wait', '7']), 0)
+            self.assertEqual(store.main(['--wait', '9', 'publish', 'case']), 0)
+        self.assertEqual(seen, [7.0, 9.0])
+
     def test_publish_ignores_idle_age_and_size(self):
         directory = self.make()
         (directory / 'sub' / 'data').write_bytes(b'fresh')
