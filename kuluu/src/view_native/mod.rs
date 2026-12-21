@@ -285,8 +285,10 @@ fn select_motion_producer(
 /// `auto_attack_retarget_system` queues behind the input chain: on the frame
 /// auto_clear drops a dead target, `dispatch_target_change_system` has
 /// already queued the deselect command, and the auto-retarget must land
-/// after it or the deselect undoes the switch. The cutscene camera route
-/// runs after `resolve_camera` so its transform and focal writes win any
+/// after it or the deselect undoes the switch. `auto_target_attacker_system`
+/// runs after auto-clear and before the entity sync and target panel, so an
+/// inbound action targeting self selects its actor on the same frame. The
+/// cutscene camera route runs after `resolve_camera` so its transform and focal writes win any
 /// same-frame collision push while the cutscene owns the operator camera.
 pub fn run(args: NativeRunArgs) -> Result<()> {
     use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
@@ -895,9 +897,16 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 
     app.add_systems(
         Update,
-        auto_target::auto_attack_retarget_system
-            .after(cutscene_session::report_cutscene_motion_done_system)
-            .run_if(in_state(AppPhase::InGame)),
+        (
+            auto_target::auto_attack_retarget_system
+                .after(cutscene_session::report_cutscene_motion_done_system)
+                .run_if(in_state(AppPhase::InGame)),
+            auto_target::auto_target_attacker_system
+                .after(kuluu_render::scene::auto_clear_target_system)
+                .before(kuluu_render::scene::sync_entities_system)
+                .before(kuluu_render::hud::target_panel::TargetPanelSet)
+                .run_if(in_state(AppPhase::InGame)),
+        ),
     );
 
     app.add_systems(Update, crate::graphics_store::persist_graphics_on_change);
