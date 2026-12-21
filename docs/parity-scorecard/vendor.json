@@ -147,11 +147,11 @@
   {
    "family": "vendor",
    "scenario": "Guild shop Buy list: rank column and rank-locked row dimming",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-sir4",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/gs2.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu omits the guild rank column and dimming.",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit beb274d3d, binary sha256 e8e8fe5fe67393b36fb15fc3667ec62486d1161dacf00c473013a74f23c368d2, baseline, Cletae !pos -187.5 -8.8 14.5 230, UI scale 1.0 and 1.5, artifacts/sir4-guild-rank-20261221/kuluu-buy-r0-full.png, kuluu-buy-r3-crop.png, kuluu-buy-r3-buffalo-crop.png, kuluu-buy-r3-buffalo-enter-crop.png, kuluu-buy-r3-end-crop.png, kuluu-buy-r3-scale15-full.png; Reference pin 4cb22de, game 30261102_0, baseline profile, Cletae Buy list at Leathercraft rank 0 and 3, artifacts/sir4-guild-rank-20261221/cletae-buy-r0-crop.png, cletae-buy-r3-crop.png, cletae-buy-r3-buffalo-crop.png, cletae-buy-r3-buffalo-enter-crop.png",
+   "reason_class": null,
+   "reason": "Re-trial from the sir4 paired Cletae capture (same pin, game, baseline and scenario): both draw the guild rank word on Buy rows that need one and dim rows above the player's rank in that craft.",
    "identity": "november"
   },
   {
