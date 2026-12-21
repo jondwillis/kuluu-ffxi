@@ -440,6 +440,14 @@ class SharedIndex(ArtifactStore):
         self.assertEqual(json.loads(out.getvalue())[0]['name'], 'case')
         self.assertRegex(err.getvalue().strip(), r'^published case: \d+ files, \d+ bytes to the first tier$')
 
+    def test_main_publishes_while_an_offload_sweep_holds_the_store_lock(self):
+        self.make()
+        out, err = io.StringIO(), io.StringIO()
+        with store.store_lock(), patch('sys.stdout', out), patch('sys.stderr', err):
+            code = store.main(['--wait', '0', 'publish', 'case'])
+        self.assertEqual(code, 0, err.getvalue())
+        self.assertTrue(store.shared_has('case'))
+
     def test_publish_ignores_idle_age_and_size(self):
         directory = self.make()
         (directory / 'sub' / 'data').write_bytes(b'fresh')

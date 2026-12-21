@@ -726,8 +726,12 @@ def origin_stamp():
     return {'origin_host': socket.gethostname(), 'published': time.time()}
 
 
-def publish(name, *, replace=False):
-    """Archive artifacts/NAME to the kuluu tier now and list it in the shared index. The local copy stays."""
+def publish(name, *, replace=False, wait_seconds=LOCK_WAIT_SECONDS):
+    """Archive artifacts/NAME to the kuluu tier now and list it in the shared index. The local copy stays.
+
+    Only the shared index lock guards it. Publishing changes no local index entry or link, so a long offload
+    sweep that holds the local store lock does not block it.
+    """
     if name in PUBLISH_REFUSED or name.startswith('.') or '/' in name:
         fail(f'{name}: not publishable (credentials or hidden)')
     source = ARTIFACTS / name
@@ -751,7 +755,7 @@ def publish(name, *, replace=False):
         fail(f'{name}: live lease: {leased}')
     root = shared_root()
     destination = root / (name + ARCHIVE)
-    with tier_lock(root):
+    with tier_lock(root, wait_seconds=wait_seconds):
         if (destination.exists() or shared_entry(name, root)) and not replace:
             fail(f'{name}: already published; use --replace')
         started = time.time_ns()
@@ -1103,6 +1107,8 @@ def main(argv=None):
             result = status()
         elif args.command == 'plan':
             result = plan(idle_hours=args.idle_hours)
+        elif args.command == 'publish':
+            result = [publish(n, replace=args.replace, wait_seconds=args.wait) for n in args.names]
         else:
             with store_lock(args.wait):
                 if args.command == 'init':
@@ -1121,8 +1127,6 @@ def main(argv=None):
                     result = share_index()
                 elif args.command == 'stage-workers':
                     result = stage_workers(apply=not args.dry_run, idle_hours=args.idle_hours)
-                elif args.command == 'publish':
-                    result = [publish(n, replace=args.replace) for n in args.names]
                 else:
                     result = [fetch(n) for n in args.names]
         print(json.dumps(result, indent=1))

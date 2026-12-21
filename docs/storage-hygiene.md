@@ -246,10 +246,12 @@ python3 scripts/artifact_store.py share-index                                 # 
   It records `origin_host` and `published` in the entry. A name that is already published needs `--replace`.
 - Run `publish` from a worker worktree. It reads that worktree's `artifacts/NAME` first, then the main checkout's. The index, tier ids and store lock stay in the main checkout.
 - A busy store lock makes any locking command wait up to `--wait` seconds (default 120). `--wait 0` refuses at once. Stdout stays JSON. `publish` also prints one `published NAME: ...` line to stderr.
+- `publish` changes no local index entry or link, so it takes only the shared index lock, for up to `--wait` seconds.
+  An offload sweep that holds the local store lock for many minutes does not block it.
 - The archive is verified against the manifest before its rename. The tool refuses a directory that changes while it is packed, so publish after the run ends.
 - `fetch NAME` with no local `artifacts/NAME` unpacks from the shared index. It checks the archive SHA-256 and then the manifest, and restores modes. It refuses an existing local name.
 - `archive --tier kuluu` also lists its result in the shared index. `share-index` covers entries made before this existed.
-- Writes hold the local store lock and `.store/.index/share.lock`, so two hosts cannot interleave index writes.
+- Writes to the shared index hold `.store/.index/share.lock`, so two hosts cannot interleave them. Writes to the local index also hold the local store lock.
 - Each host runs `init kuluu` once. It records the id from the existing tier marker and does not change the marker.
   Until then, every command on that host refuses the tier. The Mac mini's `/Volumes/Kuluu` is a mounted volume, so the mini needs it too.
 - On a host where `.store` is a plain directory, set `KULUU_ARTIFACT_SHARED_ROOT` to it. The override still needs the tier marker.
