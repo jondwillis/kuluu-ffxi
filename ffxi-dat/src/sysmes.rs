@@ -481,6 +481,12 @@ pub mod treasure {
 pub mod shop {
     /// `You buy <count or article> <item> from the shop.`
     pub const BUY: usize = 230;
+    /// `You sell <count or article> <item> to the shop.` for a sale of more than
+    /// one item (s2c 0x03D Type 1 with Count > 1).
+    pub const SELL: usize = 232;
+    /// `You sell <count or article> <item> to the shop.` for a single-item
+    /// sale (s2c 0x03D Type 1 with Count of 1 or less).
+    pub const SELL_ONE: usize = 233;
 }
 
 /// Entries for guild shop trades. The reference printed "You buy a wolf hide

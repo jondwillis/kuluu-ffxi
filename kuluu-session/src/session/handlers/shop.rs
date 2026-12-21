@@ -14,7 +14,12 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::GUILD_BUY,
     s2c::GUILD_SELL,
     s2c::SHOP_OPEN,
+    s2c::SHOP_CLOSE,
 ];
+
+/// s2c 0x03D Type that answers a SHOP_SELL_REQ appraisal. Any other Type
+/// reports a completed sale.
+const SHOP_SELL_TYPE_APPRAISAL: u8 = 0;
 
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
 pub(super) fn handle(
@@ -27,6 +32,7 @@ pub(super) fn handle(
         event_tx,
         sysmes_resolver: sysmes,
         shop_session: shop,
+        mog,
         ..
     } = ctx;
     match sub.opcode {
@@ -45,27 +51,55 @@ pub(super) fn handle(
             }
         }
         s2c::SHOP_SELL => {
-            if let Some((price, item_index, count)) = decode_shop_sell(sub.data) {
-                let Some(request) = shop.appraisal_request(item_index) else {
+            let Some(sell) = decode_shop_sell(sub.data) else {
+                return true;
+            };
+            if sell.sale_type == SHOP_SELL_TYPE_APPRAISAL {
+                let Some(request) = shop.appraisal_request(sell.item_index) else {
                     return true;
                 };
                 let item_no = request.item_no;
-                let count = if count == 0 { request.quantity } else { count };
+                let count = if sell.count == 0 {
+                    request.quantity
+                } else {
+                    sell.count
+                };
                 let _ = event_tx.send(AgentEvent::ShopSellAppraisal {
-                    price,
-                    item_index,
+                    price: sell.price,
+                    item_index: sell.item_index,
                     count,
                     item_no,
                 });
                 if let Some(open) = shop.open.as_mut() {
                     open.pending_sale = Some(crate::state::ShopSale {
-                        item_index,
+                        item_index: sell.item_index,
                         item_no,
-                        unit_price: price,
+                        unit_price: sell.price,
                         count,
                     });
                 }
                 shop.publish(event_tx);
+                return true;
+            }
+            // A completed-sale report names the inventory slot sold. The
+            // reference prints the sale line from the item in that slot, with
+            // the plural message for a count above one, and opens no appraisal
+            // (docs/census/packet-handlers.json, 0x03D).
+            let item_no = mog
+                .held_items
+                .get(&(ffxi_proto::map::container::LOC_INVENTORY, sell.item_index))
+                .copied();
+            let (message, count) = if sell.count > 1 {
+                (sysmes::shop::SELL, sell.count)
+            } else {
+                (sysmes::shop::SELL_ONE, 1)
+            };
+            for line in item_no
+                .and_then(|item_no| sysmes.trade_line(message, item_no, count))
+                .into_iter()
+                .flatten()
+            {
+                let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
         }
         s2c::SHOP_BUY => {
@@ -102,6 +136,20 @@ pub(super) fn handle(
                     vendor_id: shop.last_talk_target,
                     ..Default::default()
                 });
+                shop.pending_sell = None;
+                shop.publish(event_tx);
+            }
+        }
+        s2c::SHOP_CLOSE => {
+            // The server discards the stock list and leaves the window on its
+            // Buy/Sell menu; the reference keeps the menu open and prints no
+            // line (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json).
+            if let Some(open) = shop.open.as_mut() {
+                open.items.clear();
+                open.offset_index = 0;
+                open.expected_items = 0;
+                open.complete = false;
+                open.pending_sale = None;
                 shop.pending_sell = None;
                 shop.publish(event_tx);
             }

@@ -309,10 +309,9 @@ fn item_search_lines(
     lines
 }
 
-/// The open NPC shop window. The shop has no close packet (research/XiPackets
-/// client 0x0082 GP_CLI_COMMAND_SHOP_REQ is deprecated and GM-only), so the
-/// client owns the window's whole lifetime: it opens on s2c 0x03E, accumulates
-/// s2c 0x03C pages, and closes on a client decision or a zone change.
+/// The open NPC shop window. It opens on s2c 0x03E, accumulates s2c 0x03C
+/// pages, loses its list on s2c 0x040, and closes on a client decision or a
+/// zone change.
 #[derive(Debug, Default)]
 struct ShopSession {
     open: Option<ShopState>,
@@ -2508,6 +2507,15 @@ struct ShopListPage {
 /// (vendor/server/src/map/packets/s2c/0x03c_shop_list.cpp).
 const SHOP_LIST_FLAG_LAST: u8 = 0x01;
 
+/// GP_SERV_COMMAND_SHOP_LIST: ShopItemOffsetIndex u16, Flags u8, padding u8,
+/// then 12-byte rows: Price u32, ItemNo u16, ShopIndex u8, padding u8, Skill
+/// u16, GuildInfo u16 (vendor/server/src/map/packets/s2c/0x03c_shop_list.cpp).
+///
+/// Each row goes into the table at its own ShopIndex byte; the reference
+/// handler copies every row verbatim and never reads ShopItemOffsetIndex
+/// (docs/census/packet-handlers.json, 0x03C; static read of reference handler
+/// 0x100f8c40). A short final page pads with an all-zero row, which decodes
+/// like any other and clears slot 0.
 fn decode_shop_list(data: &[u8]) -> Option<ShopListPage> {
     const HEADER_LEN: usize = 4;
     const ROW_LEN: usize = 12;
@@ -2522,24 +2530,10 @@ fn decode_shop_list(data: &[u8]) -> Option<ShopListPage> {
     for i in 0..row_count {
         let off = i * ROW_LEN;
         let row = &row_bytes[off..off + ROW_LEN];
-        let item_no = u16::from_le_bytes(row[4..6].try_into().unwrap());
-
-        // The packet's ShopIndex is ignored: the retail client derives a row's
-        // index from ShopItemOffsetIndex plus its position in the page
-        // (research/XiPackets server 0x003C, GP_SHOP ShopIndex), and that index
-        // is what c2s 0x083 SHOP_BUY sends back. A zero ItemNo is padding in a
-        // short final page, but it still consumes its slot.
-        let Ok(shop_index) = u8::try_from(offset_index as usize + i) else {
-            break;
-        };
-        if item_no == 0 {
-            continue;
-        }
         rows.push(ShopItem {
             price: u32::from_le_bytes(row[0..4].try_into().unwrap()),
-            item_no,
-            shop_index,
-
+            item_no: u16::from_le_bytes(row[4..6].try_into().unwrap()),
+            shop_index: row[6],
             skill: u16::from_le_bytes(row[8..10].try_into().unwrap()),
             guild_info: u16::from_le_bytes(row[10..12].try_into().unwrap()),
         });
@@ -2551,16 +2545,20 @@ fn decode_shop_list(data: &[u8]) -> Option<ShopListPage> {
     })
 }
 
-/// Fold one 0x03C page into the open shop, placing its rows at their own
-/// indices so a shop wider than a single packet lists in full. Rows past the
-/// client's fixed table (`SHOP_TABLE_CAPACITY`) are dropped, as the retail
-/// client's fixed-size array would.
+/// Fold one 0x03C page into the open shop by each row's ShopIndex, so a page
+/// may arrive out of order and a shop wider than one packet lists in full. A
+/// row past the reference client's fixed table (`SHOP_TABLE_CAPACITY`) is
+/// dropped; a zero-ItemNo row clears its slot.
 /// vendor/server/src/map/packets/s2c/0x03c_shop_list.cpp
 fn merge_shop_page(shop: &mut ShopState, page: ShopListPage) {
     shop.offset_index = page.offset_index;
     shop.complete = page.last;
     for row in page.rows {
         if row.shop_index as usize >= crate::state::SHOP_TABLE_CAPACITY {
+            continue;
+        }
+        if row.item_no == 0 {
+            shop.items.retain(|it| it.shop_index != row.shop_index);
             continue;
         }
         match shop
@@ -2575,26 +2573,33 @@ fn merge_shop_page(shop: &mut ShopState, page: ShopListPage) {
     shop.items.sort_by_key(|it| it.shop_index);
 }
 
-// GP_SERV_COMMAND_SHOP_SELL, vendor/server/src/map/packets/s2c/0x03d_shop_sell.h:
-// Price u32, PropertyItemIndex u8, Type u8, padding u16, Count u32. LSB only emits it
-// as the SHOP_SELL_REQ appraisal answer (Type = 0, 0x03d_shop_sell.cpp); a completed
-// sale is announced via GP_SERV_COMMAND_MESSAGE + ITEM_SAME instead
-// (0x085_shop_sell_set.cpp process). Returns (price, item_index, count) for an
-// appraisal only; a Type = 1 completed-sale packet is not a price to confirm.
-fn decode_shop_sell(data: &[u8]) -> Option<(u32, u8, u32)> {
+/// One decoded s2c 0x03D. `sale_type` 0 answers a SHOP_SELL_REQ appraisal;
+/// any other value reports a completed sale of `count` units from the
+/// inventory slot `item_index`.
+#[derive(Debug, PartialEq, Eq)]
+struct ShopSell {
+    price: u32,
+    item_index: u8,
+    sale_type: u8,
+    count: u32,
+}
+
+/// GP_SERV_COMMAND_SHOP_SELL, vendor/server/src/map/packets/s2c/0x03d_shop_sell.h:
+/// Price u32, PropertyItemIndex u8, Type u8, padding u16, Count u32. The
+/// reference handler stores Type and dispatches on it: 0 shows the appraisal
+/// price, and any other Type prints the shop sale line for the item in the
+/// named inventory slot (docs/census/packet-handlers.json, 0x03D).
+fn decode_shop_sell(data: &[u8]) -> Option<ShopSell> {
     const BODY_LEN: usize = 12;
-    // research/XiPackets server 0x003D Type: 0 = appraisal, 1 = sale.
-    const TYPE_APPRAISAL: u8 = 0;
     if data.len() < BODY_LEN {
         return None;
     }
-    if data[5] != TYPE_APPRAISAL {
-        return None;
-    }
-    let price = u32::from_le_bytes(data[0..4].try_into().unwrap());
-    let item_index = data[4];
-    let count = u32::from_le_bytes(data[8..12].try_into().unwrap());
-    Some((price, item_index, count))
+    Some(ShopSell {
+        price: u32::from_le_bytes(data[0..4].try_into().unwrap()),
+        item_index: data[4],
+        sale_type: data[5],
+        count: u32::from_le_bytes(data[8..12].try_into().unwrap()),
+    })
 }
 
 fn now_unix_secs() -> u64 {

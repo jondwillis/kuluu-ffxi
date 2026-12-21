@@ -6,7 +6,9 @@
 //! character is InEvent (vendor/server/src/map/packets/c2s/0x083_shop_buy.cpp
 //! validate). There is likewise no close-shop packet — c2s 0x082 SHOP_REQ is
 //! deprecated and GM-only (research/XiPackets client 0x0082) — so the window
-//! opens on s2c 0x03E and closes entirely on the client's say-so.
+//! opens on s2c 0x03E and closes entirely on the client's say-so. The server
+//! may discard its stock list with s2c 0x040, which returns the window to the
+//! Buy/Sell picker without closing it.
 //!
 //! Retail splits the window across four menu primitives — `shop`, `shopmain`,
 //! `shopbuy`, `shopsell` (research/XIClient
@@ -337,6 +339,23 @@ impl ShopScreenState {
         self.set_cursor(cursor, len);
     }
 
+    /// Return to the Buy/Sell picker without closing the window. A server
+    /// list discard (s2c 0x040) drops the open list, its quotes and any
+    /// half-made transaction, as the reference menu pop does; the picker
+    /// cursor stays where the player left it.
+    pub fn return_to_menu(&mut self) {
+        self.focus = ShopFocus::Menu;
+        self.cursor = 0;
+        self.viewport = ListViewport::default();
+        self.appraised.clear();
+        self.quantity = None;
+        self.pending_buy = None;
+        self.pending_sell = None;
+        self.sale_vendor = None;
+        self.guild_sell = GuildSellView::Merchandise;
+        self.confirm_yes = CONFIRM_DEFAULT_YES;
+    }
+
     /// Open the answers with the cursor on Cancel.
     pub fn enter_confirm(&mut self) {
         self.focus = ShopFocus::Confirm;
@@ -440,6 +459,13 @@ pub fn holds_empty_list(screen: &ShopScreenState, snap: &SceneSnapshot) -> bool 
 /// Whether a guild merchant opened the window.
 pub fn is_guild(snap: &SceneSnapshot) -> bool {
     snap.shop.as_ref().is_some_and(|shop| shop.guild.is_some())
+}
+
+/// Whether the server discarded the open window's stock list (s2c 0x040): a
+/// regular shop with no rows, no final page, and no count announced for a list
+/// still on its way. A guild window's list arrives by s2c 0x083 instead.
+pub fn list_discarded(shop: &kuluu_snapshot::ShopState) -> bool {
+    shop.guild.is_none() && shop.items.is_empty() && !shop.complete && shop.expected_items == 0
 }
 
 /// A guild's Sell side. On the guild's list, [`INVENTORY_ROW_ITEM`] heads the

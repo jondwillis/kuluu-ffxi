@@ -1819,18 +1819,20 @@ pub enum CutsceneCue {
 /// carried as the same volume on every slot.
 pub const MUSIC_SLOT_COUNT: u8 = 8;
 
-/// Wares an NPC shop can hold. The retail client's shop table is a fixed
-/// 80-entry array (research/XIClient GC_SHOP_SYS `Entries`), and the server
+/// Wares an NPC shop can hold. The reference client's shop table is a fixed
+/// 80-entry array (docs/census/packet-handlers.json, 0x03C), and the server
 /// fills it 19 rows at a time.
 pub const SHOP_TABLE_CAPACITY: usize = 80;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct ShopState {
     /// `ShopItemOffsetIndex` of the most recent s2c 0x03C
-    /// (vendor/server/src/map/packets/s2c/0x03c_shop_list.cpp). Rows accumulate
-    /// at that offset rather than replacing the table, so a shop wider than
-    /// one packet lists in full.
+    /// (vendor/server/src/map/packets/s2c/0x03c_shop_list.cpp). Rows go into
+    /// the table by their own `ShopIndex` byte, not by this offset, so pages
+    /// may arrive in any order.
     pub offset_index: u16,
+    /// Stock in `ShopIndex` order. s2c 0x040 SHOP_CLOSE empties it while the
+    /// window stays open.
     pub items: Vec<ShopItem>,
     /// s2c 0x03E SHOP_OPEN (vendor/server/src/map/packets/s2c/0x03e_shop_open.cpp)
     /// arrived: the window is up even before any row does.
