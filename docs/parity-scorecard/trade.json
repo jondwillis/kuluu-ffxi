@@ -222,13 +222,12 @@
   },
   {
    "family": "trade",
-   "evidence": ".claude/worktrees/implement-846d-w9/build/implement-846d-w9/frames/tbel-crossing-kuluu-second (2026-12-21 implement-846d-w9, shared xi-trial, sv3ref1114/sv3nat1114)",
+   "evidence": "Reference observation 2026-12-21 (implement-846d-w16, reference 4cb22de baseline, shared xi-trial, jwref1102 Shadecheck / jwnat1102 Shadenative, zone 230): Kuluu offered first; reference targeted Kuluu and chose Trade; reference c2s tap recorded 0x033 kind 0 (Start), 12 bytes, hex 33064c050000000000000000, sync 0x054c, no 0x032; server 0x022 Start opened both panes (build/implement-846d-w16/tap_forward.json, frames build/implement-846d-w16/frames/tbel23-forward_ref.png, tbel23-forward_kuluu.png). Kuluu check 2026-12-21 (implement-846d-w16, build worktree target/debug/kuluu, shared xi-trial, jwref1102 Shadecheck / jwnat1102 Shadenative, zone 230, no injected packets): A offered to B via Commands > Trade (B chat: \"Shadecheck wishes to trade with you.\"); B targeted A and chose Commands > Trade; both clients entered InputMode::Trade and opened the trade pane on the server 0x022 Start (frames build/implement-846d-w16/frames/tbel23-accept-kuluuA_kuluu.png, tbel23-accept-kuluuB_kuluu.png).",
    "identity": "november",
    "scenario": "Accepting an incoming trade offer: choosing Trade on the pending requester opens the trade on both sides",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.23",
-   "reason": "Reference offering back to a pending Kuluu requester gets the server 0x022 Start and both windows open; Kuluu offering back sends c2s 0x032 again (it never sends 0x033 Start) and the server ignores it, so Kuluu cannot accept an incoming offer.",
-   "reason_class": "needs-fix"
+   "reason": "Choosing Trade on the pending requester sends c2s 0x033 kind 0 as the reference does; the server's 0x022 Start opens the trade pane on both sides, matching the recorded reference half."
   }
  ]
 }
