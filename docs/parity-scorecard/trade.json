@@ -219,6 +219,16 @@
    "evidence": "docs/two-client-social-paired-observations-20261201-w8.json gap 6; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8)",
    "identity": "november",
    "reason": "In both directions the offerer prints 'You offer to trade with X.' with no refusal and the in-event receiver prints 'X wishes to trade with you.'"
+  },
+  {
+   "family": "trade",
+   "evidence": ".claude/worktrees/implement-846d-w9/build/implement-846d-w9/frames/tbel-crossing-kuluu-second (2026-12-21 implement-846d-w9, shared xi-trial, sv3ref1114/sv3nat1114)",
+   "identity": "november",
+   "scenario": "Accepting an incoming trade offer: choosing Trade on the pending requester opens the trade on both sides",
+   "status": "different",
+   "bead": "kuluu-next-tbel.23",
+   "reason": "Reference offering back to a pending Kuluu requester gets the server 0x022 Start and both windows open; Kuluu offering back sends c2s 0x032 again (it never sends 0x033 Start) and the server ignores it, so Kuluu cannot accept an incoming offer.",
+   "reason_class": "needs-fix"
   }
  ]
 }
