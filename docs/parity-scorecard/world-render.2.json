@@ -10683,6 +10683,32 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "implement-3471-w116 2026-12-20: reference shows scattered star points across the upper sky, Kuluu shows none at the same camera and time (Vana 0:23), although Kuluu logs the star dome spawned and visible (night 1.0). sta1 is stored 0xFF, so the f33905388 alpha decode is not the cause. Same symptom as the Selbina row owned by kuluu-next-fk50.97."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.146",
+   "identity": "november",
+   "scenario": "Attohwa Chasm (zone 7) sky band beside the dark-smoke pit by day, front camera (700..1000, 0..100 of 1280x720), fine weather, Vana 11:30-12:05",
+   "status": "different",
+   "evidence": "build/implement-3471-w127/cap (a/b series Attohwa, d2/e1/e2 Bibiki; w127 worktree, not committed); Kuluu main 9087d0d87 debug (includes 88b1e906c), reference baseline focal 350, local lock-server slot 0 --why time (synthetic provider, not LSB-produced behaviour), Shadecheck/Shadenative",
+   "reason": "implement-3471-w127 2026-12-20. Front camera look-rot 128 pitch -0.05, same framing both clients (frames b1..b6, HUD 11:2x to 12:05). Band mean RGB reference vs Kuluu: b1 (0,11,86) vs (1,11,80); b2 (0,17,95) vs (71,103,176); b3 (0,12,111) vs (28,60,140); b4 (4,13,78) vs (2,22,107); b5 (2,32,121) vs (53,88,172); b6 (1,7,86) vs (1,23,115). Before the sun glow fix Kuluu was (11,35,118)..(46,80,161); with smoke over the sky it now sits within 0-30 levels of the reference, but in 3 of 6 frames (b2, b3, b5) the smoke layer is absent or thin over the band in Kuluu and the sky is 30-70 levels brighter, while the reference band stays dark blue in all 6 frames and the terrain stays dark. The sun glow is no longer the cause. Remaining difference is the dark-smoke emitter (effe/dark bm01..bm20) coverage or phase in Kuluu at times; needs a census of live elements per frame in both clients.",
+   "needs": [
+    "kuluu-next-fk50.146"
+   ],
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-y6mp",
+   "identity": "november",
+   "scenario": "Bibiki Bay (zone 4) clod sky (weather 2) 25-cell grid at 636.755 -19.638 868.74, Vana 13:12 and one Vana hour later",
+   "status": "different",
+   "evidence": "build/implement-3471-w127/cap (a/b series Attohwa, d2/e1/e2 Bibiki; w127 worktree, not committed); Kuluu main 9087d0d87 debug (includes 88b1e906c), reference baseline focal 350, local lock-server slot 0 --why time (synthetic provider, not LSB-produced behaviour), Shadecheck/Shadenative",
+   "reason": "implement-3471-w127 2026-12-20. Third person, look-rot 0, reference dragged to the highest view and Kuluu pitch clamp -0.154; framing identical (rock tops at the same pixels). Grid 5x5 of 36x20 px over x 260..440, y 0..100. Right after zone-in (d2, Vana 13:12): per-cell RGB difference Kuluu minus reference -13..+7, 0 of 25 cells beyond 15, mean (119,130,151) vs (122,133,153). 40 s later (e1): mean (113,124,145) vs (122,134,155), 4 of 25 cells beyond 15 (worst -19). About 1 Vana hour later (e2): mean (111,120,148) vs (115,125,152), 6 of 25 cells beyond 15 (worst -27 at the lower-right, +15 at the right edge). Kuluu is darker by 3-9 levels on average in all three. The first pair passes; the later pairs fail by cloud pattern drift between the clients (they zoned in 25 s apart) or a real darker cloud canopy; not separated. The sun glow fix removed the zenith offset seen before (mean offset was 14 levels).",
+   "needs": [
+    "kuluu-next-y6mp"
+   ],
+   "reason_class": "needs-fix"
   }
  ]
 }
