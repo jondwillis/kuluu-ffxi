@@ -91,6 +91,14 @@ fn cue_row(cue: &ScreenColourCue) -> serde_json::Value {
             row["dest"] = serde_json::json!(dest);
             row["duration_secs"] = duration_secs.into();
         }
+        ScreenColourCueKind::FadeStage {
+            dest,
+            duration_secs,
+        } => {
+            row["kind"] = "fade_stage".into();
+            row["dest"] = serde_json::json!(dest);
+            row["duration_secs"] = duration_secs.into();
+        }
         ScreenColourCueKind::Cleared { reason } => {
             row["kind"] = "cleared".into();
             row["reason"] = reason.into();

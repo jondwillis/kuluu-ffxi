@@ -1,0 +1,14 @@
+{
+ "name": "scene-camera-cs155-w310-focal-846d-w56",
+ "specs": [
+  "camera.view_focal"
+ ],
+ "loose": false,
+ "tol": 9.6,
+ "note": "Southern San d'Oria [S] (zone 80) !cs 155, after the third shot w310 settles (reference t=28-50 s of the r50 run). Reference proj5 2.4925 = focal/192 (docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json); w310's end focal in ROM/231/55.DAT is 478.561. Hand-written from that observation by implement-846d-w56; tol is 2%.",
+ "recorded_at": 1797847089,
+ "ref": {
+  "camera.view_focal": 478.561
+ },
+ "ref_missing": []
+}
