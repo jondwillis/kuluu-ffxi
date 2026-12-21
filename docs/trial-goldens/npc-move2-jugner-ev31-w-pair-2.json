@@ -56,5 +56,20 @@
   "685.leg1.rows": "415 (cut by script placement at z 449.968)",
   "685.leg2.rows": 442
  },
- "ref_missing": []
+ "ref_missing": [],
+ "kuluu_refresh_w51": {
+  "note": "implement-846d-w51 2026-12-21, main ee64ca292 plus test-only changes (MOVE2 3D step from 3cb103f44). Kuluu actor_pos sampled at about 20 Hz (not relay cues), so durations replace row counts. Enter every 1 s; the 685 cut point depends on dialog pacing (two MESWAITs before the placement).",
+  "682.move2.start_xz": [
+   -151.444,
+   471.662
+  ],
+  "682.move2.planar_duration_s": 5.27,
+  "682.move2.planar_duration_s_note": "5.40 in an earlier w51 run on 3cb103f44; reference 5.22. The MOVE2 reground gap is kuluu-next-f6s0.18.11.8.2.4.",
+  "685.leg1": "MOVE2 speed 13 from (-141.262, 466.568), 1.28 yalm/s along the 3D line, cut by the root placement after 10.53 s at z 453.899",
+  "685.placement_xz": [
+   -144.515,
+   467.975
+  ],
+  "685.leg2": "resumes the latched goal from the placed point, no snap or restart; 14.76 s (reference 439 rows, about 14.6 s at 30 Hz) to (-145.508, 449.055, -4.872)"
+ }
 }
