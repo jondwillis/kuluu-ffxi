@@ -143,8 +143,9 @@ pub struct ClothSpec {
     pub gravity: f32,
     /// Share of the actor's own displacement that the free particles do not follow.
     pub movement: f32,
-    /// Joints whose bounding spheres the cloth collides with.
-    pub collision_joints: Vec<u16>,
+    /// The skeleton collision spheres the cloth collides with, as indexes into
+    /// [`crate::skel::collision_spheres`]. An index can repeat.
+    pub collision_spheres: Vec<u16>,
 }
 
 #[derive(Debug, Clone)]
@@ -627,7 +628,7 @@ fn cloth_spec(
         damping: header.damping,
         gravity: header.gravity,
         movement: header.movement,
-        collision_joints: collision_bytes
+        collision_spheres: collision_bytes
             .as_chunks::<2>()
             .0
             .iter()
