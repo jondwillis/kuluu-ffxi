@@ -1138,6 +1138,13 @@ pub(crate) const ACTION_SHORTHAND_COMMANDS: &[Command] = &[
         handler: parse_mount,
     },
     Command {
+        names: &["trade"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "offer to trade with the selected player",
+        handler: parse_trade,
+    },
+    Command {
         names: &["itemsearch"],
         set: CommandSet::Retail,
         usage: "<item>",
@@ -1274,6 +1281,25 @@ fn pet_ability_command(
         }
         Ok(TargetArg::Picker { .. }) | Err(_) => command_error(c),
     }
+}
+
+/// A bare `/trade` offers to trade with the selected player. Every argument
+/// form and a missing or non-player target prints nothing; the 2026-11-11
+/// slash survey recorded those frames on kuluu-next-1fs.
+fn parse_trade(c: &SlashCtx) -> SlashOutcome {
+    if !c.rest.trim().is_empty() {
+        return SILENT;
+    }
+    let Some(id) = c.current_target else {
+        return SILENT;
+    };
+    let Some(target) = c.entities.iter().find(|e| e.id == id) else {
+        return SILENT;
+    };
+    if target.kind != kuluu_snapshot::EntityKind::Pc || Some(id) == c.self_char_id {
+        return SILENT;
+    }
+    SlashOutcome::TradeRequest { target_id: id }
 }
 
 /// The name selects the mount by its place in the install's table. The
@@ -1769,6 +1795,11 @@ pub enum SlashOutcome {
     FishingAttempt(kuluu_render::fishing_spot::FishingGate),
 
     SetTarget(Option<u32>),
+
+    /// `/trade` on the selected player; the trade owner sends the offer.
+    TradeRequest {
+        target_id: u32,
+    },
 
     /// `/lockon`: toggle the camera lock on the selected target, as the H key does.
     ToggleLockOn,
