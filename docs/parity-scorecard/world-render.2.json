@@ -4,18 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family huf (model 229) (group 90): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 10.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (10.7, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family huf (model 229) (group 90): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -10910,6 +10898,15 @@
    "reason": "Reference draws the mesh class copy (returns 10043027, 1004350E/1004351F). Kuluu draws nothing. Barfire not castable in this trial; evidence carried from Paralyze and Bind.",
    "bead": "kuluu-next-fk50.31.2",
    "evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount Zhayolm sky at 04:17 Vana (weather 1, pitch 0.234, look-rot 128)",
+   "status": "matched",
+   "reason": "2026-12-21 paired capture at 04:15, clocks equal: sky bands Kuluu/reference 1.006, 1.039, 1.063 (centre x 0.2-0.8).",
+   "bead": "kuluu-next-q8rp",
+   "evidence": "docs/zhayolm-dusk-sky-paired-retrial-implement-3471-w179-20261221.json | local slot 2 synthetic provider, main ddd28baf2 baseline profile, pin 4cb22de1, implement-3471-w179 2026-12-21",
    "identity": "november"
   }
  ]
