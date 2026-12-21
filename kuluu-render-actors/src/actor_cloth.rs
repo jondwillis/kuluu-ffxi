@@ -2,17 +2,17 @@
 //!
 //! The observable specification is on Bead kuluu-next-c739.1: a Verlet step once per drawn
 //! frame, gravity and a shared gusting wind on the free particles, then four relaxation passes
-//! over the adjacent and diagonal links. Kuluu steps it at [`RETAIL_FPS`] in the actor's own
-//! FFXI axes (y down), where the published joint matrices place the bind pose. The wind blows
-//! along world -x, so the actor's facing turns it before it reaches the particles. Reference
-//! observation: the Beaucedine banner flag stays pushed toward a camera that looks along +x.
-//! Wind along the unturned actor x swung it behind its pole instead.
+//! over the adjacent and diagonal links, then collision with the skeleton spheres the block
+//! lists. Kuluu steps it at [`RETAIL_FPS`] in the actor's own FFXI axes (y down), where the
+//! published joint matrices place the bind pose. The wind blows along world -x, so the actor's
+//! facing turns it before it reaches the particles. Reference observation: the Beaucedine banner
+//! flag stays pushed toward a camera that looks along +x. Wind along the unturned actor x swung
+//! it behind its pole instead.
 //!
-//! Collision with the skeleton spheres the block lists is simplified: after relaxation a free
-//! particle inside a sphere moves out to its surface. The reference instead tests the links
-//! near each sphere against the sphere's sweep since the last step; that rule is not decoded.
-//! Not covered: the share of the actor's own displacement that the free particles keep. A
-//! moving actor carries its cloth rigidly.
+//! The gust timer counts sixtieths of a second, so each 30 FPS step takes two from it.
+//! Collision tests each link near a sphere as a segment, so a link cannot pass through the pole
+//! even when both of its particles stay outside. Not covered: the share of the actor's own
+//! displacement that the free particles keep. A moving actor carries its cloth rigidly.
 
 use std::sync::Arc;
 
@@ -38,9 +38,17 @@ const WIND_CANCEL_SQ: f32 = 0.01;
 const WIND_DIRECTION: Vec3 = Vec3::NEG_X;
 /// Steps run in one frame at most; a longer stall drops the rest.
 const MAX_CATCHUP_STEPS: u32 = 4;
+/// A link joins a sphere when its first particle is within this many squared radii of the centre.
+const SPHERE_REACH_SQ: f32 = 1.5;
+/// A sphere counts as still when its squared travel, or the rest of its sweep, is at most this.
+const SPHERE_STILL: f32 = 1e-6;
+/// The closest point of a link must lie this far along it from the tested particle.
+const SEGMENT_START_MARGIN: f32 = 1e-4;
 
-/// Gust timing in steps: a draw below this bound sets the next phase length.
+/// Gust timing in sixtieths of a second: a draw below this bound sets the next phase length.
 const GUST_PHASE_RANGE: u32 = 60;
+/// Sixtieths of a second that one step at [`RETAIL_FPS`] takes from the gust timer.
+const GUST_TIMER_PER_STEP: f32 = 60.0 / RETAIL_FPS;
 /// A gust phase lasts this much longer than the calm phase drawn with it.
 const GUST_PHASE_STRETCH: f32 = 1.2;
 /// Gust strength is `(draw % GUST_LEVELS + GUST_MIN_LEVEL) * GUST_LEVEL_STEP`, redrawn every step.
@@ -80,7 +88,7 @@ impl ClothWind {
     }
 
     fn advance(&mut self) {
-        self.timer -= 1.0;
+        self.timer -= GUST_TIMER_PER_STEP;
         if self.timer <= 0.0 {
             let phase = (self.draw() % GUST_PHASE_RANGE) as f32;
             self.gust = !self.gust;
@@ -112,12 +120,19 @@ pub struct ClothTemplate {
     particle_of_vertex: Vec<u16>,
     triangles: Vec<[u16; 3]>,
     joint_count: usize,
-    spheres: Vec<CollisionSphere>,
+    spheres: Vec<ListedSphere>,
+}
+
+/// One entry of the sphere list in a cloth block. A repeated entry is tested again.
+#[derive(Debug, Clone, Copy)]
+struct ListedSphere {
+    table_index: usize,
+    sphere: CollisionSphere,
 }
 
 impl ClothTemplate {
     /// `None` for a buffer without cloth. `skeleton_spheres` is the actor skeleton's collision
-    /// sphere table; the cloth keeps the ones its block lists, once each.
+    /// sphere table; the cloth keeps the ones its block lists, in list order.
     pub fn from_buffer(
         buffer: &MeshBuffer,
         joint_count: usize,
@@ -145,19 +160,18 @@ impl ClothTemplate {
             .into_iter()
             .filter(|[a, b, c]| a != b && b != c && a != c)
             .collect();
-        let mut listed: Vec<usize> = cloth
+        let spheres = cloth
             .spec
             .collision_spheres
             .iter()
             .map(|&i| usize::from(i))
-            .filter(|&i| i < skeleton_spheres.len())
-            .collect();
-        listed.sort_unstable();
-        listed.dedup();
-        let spheres = listed
-            .into_iter()
-            .map(|i| skeleton_spheres[i])
-            .filter(|sphere| sphere.joint < joint_count.max(1) && sphere.radius > 0.0)
+            .filter_map(|table_index| {
+                let sphere = *skeleton_spheres.get(table_index)?;
+                (sphere.joint < joint_count.max(1) && sphere.radius > 0.0).then_some(ListedSphere {
+                    table_index,
+                    sphere,
+                })
+            })
             .collect();
         Some(Arc::new(Self {
             spec: Arc::clone(&cloth.spec),
@@ -186,6 +200,14 @@ impl ClothTemplate {
             + m1 * Vec4::new(p.p1[0], p.p1[1], p.p1[2], 1.0 - w))
         .truncate()
     }
+
+    fn sphere_centre(&self, joints: &[Mat4], listed: &ListedSphere) -> Vec3 {
+        joints[listed.sphere.joint].transform_point3(Vec3::from_array(listed.sphere.offset))
+    }
+
+    fn links(&self) -> impl Iterator<Item = &ClothLink> {
+        self.spec.adjacent.iter().chain(&self.spec.diagonal)
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -193,6 +215,8 @@ struct ClothState {
     position: Vec<Vec3>,
     previous: Vec<Vec3>,
     normal: Vec<Vec3>,
+    /// Each listed sphere's centre after the last step.
+    sphere_previous: Vec<Vec3>,
 }
 
 impl ClothState {
@@ -204,6 +228,11 @@ impl ClothState {
             previous: position.clone(),
             normal: vec![Vec3::ZERO; position.len()],
             position,
+            sphere_previous: template
+                .spheres
+                .iter()
+                .map(|listed| template.sphere_centre(joints, listed))
+                .collect(),
         }
     }
 
@@ -258,20 +287,119 @@ impl ClothState {
         }
     }
 
-    /// Moves each free particle inside a collision sphere out to its surface, along the line
-    /// from the centre.
+    /// Each step gives every link to the last listed sphere that its first particle is near.
+    /// Each sphere then tests its links from each free end, and stores its centre for the next
+    /// step.
     fn collide(&mut self, template: &ClothTemplate, joints: &[Mat4]) {
-        for sphere in &template.spheres {
-            let centre = joints[sphere.joint].transform_point3(Vec3::from_array(sphere.offset));
-            for (position, particle) in self.position.iter_mut().zip(&template.spec.particles) {
-                if particle.locked {
+        if template.spheres.is_empty() {
+            return;
+        }
+        let centres: Vec<Vec3> = template
+            .spheres
+            .iter()
+            .map(|listed| template.sphere_centre(joints, listed))
+            .collect();
+        let owner: Vec<Option<usize>> = template
+            .links()
+            .map(|link| {
+                let first = self.position[usize::from(link.a)];
+                template
+                    .spheres
+                    .iter()
+                    .zip(&centres)
+                    .filter(|(listed, centre)| {
+                        let radius = listed.sphere.radius;
+                        first.distance_squared(**centre) <= SPHERE_REACH_SQ * radius * radius
+                    })
+                    .map(|(listed, _)| listed.table_index)
+                    .next_back()
+            })
+            .collect();
+        for (k, listed) in template.spheres.iter().enumerate() {
+            let sphere = MovingSphere {
+                centre: centres[k],
+                radius: listed.sphere.radius,
+            };
+            let mut swept = self.sphere_previous[k];
+            for (link, owner) in template.links().zip(&owner) {
+                if *owner != Some(listed.table_index) {
                     continue;
                 }
-                let out = *position - centre;
-                let distance = out.length();
-                if distance < sphere.radius && distance > MIN_LINK_LENGTH {
-                    *position = centre + out * (sphere.radius / distance);
+                let (a, b) = (usize::from(link.a), usize::from(link.b));
+                if !link.a_fixed {
+                    self.collide_link(a, b, link.b_fixed, &sphere, &mut swept);
                 }
+                if !link.b_fixed {
+                    self.collide_link(b, a, link.a_fixed, &sphere, &mut swept);
+                }
+            }
+            self.sphere_previous[k] = sphere.centre;
+        }
+    }
+
+    /// Tests the link from free particle `moving` to `other` against `sphere`. `swept` is where
+    /// the sphere was last tested this step; a hit moves it toward the centre one radius at a time.
+    fn collide_link(
+        &mut self,
+        moving: usize,
+        other: usize,
+        other_fixed: bool,
+        sphere: &MovingSphere,
+        swept: &mut Vec3,
+    ) {
+        let other_previous = if other_fixed {
+            self.position[other]
+        } else {
+            self.previous[other]
+        };
+        let forward = self.position[moving] - other_previous;
+        let backward = self.position[other] - self.previous[moving];
+        let (link_centre, link_reach) = if forward.length_squared() > backward.length_squared() {
+            (
+                other_previous + forward * 0.5,
+                0.5 * forward.length_squared(),
+            )
+        } else {
+            (
+                self.previous[moving] + backward * 0.5,
+                0.5 * backward.length_squared(),
+            )
+        };
+        let travel = sphere.centre - *swept;
+        let travel_sq = travel.length_squared();
+        let mut sphere_reach = sphere.radius * sphere.radius;
+        if travel_sq > SPHERE_STILL {
+            sphere_reach += travel_sq;
+        }
+        let sphere_mid = *swept + travel * 0.5;
+        if link_centre.distance_squared(sphere_mid) > link_reach + sphere_reach {
+            return;
+        }
+        let direction = travel.normalize_or_zero();
+        let mut remaining = travel_sq.sqrt();
+        loop {
+            let Some(contact) = segment_contact(
+                *swept,
+                sphere.radius,
+                self.position[moving],
+                self.position[other],
+            ) else {
+                return;
+            };
+            if contact.moves_other && !other_fixed {
+                self.position[other] += contact.push;
+            }
+            if contact.moves_tested {
+                self.position[moving] += contact.push;
+            }
+            remaining -= sphere.radius;
+            if remaining > SPHERE_STILL {
+                *swept += direction * sphere.radius;
+            } else {
+                *swept = sphere.centre;
+            }
+            if remaining <= 0.0 {
+                return;
             }
         }
     }
@@ -289,6 +417,72 @@ impl ClothState {
         for n in &mut self.normal {
             *n = n.normalize_or_zero();
         }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+struct MovingSphere {
+    centre: Vec3,
+    radius: f32,
+}
+
+/// How a segment test moves a link out of a sphere.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Contact {
+    push: Vec3,
+    moves_tested: bool,
+    moves_other: bool,
+}
+
+/// Tests the link from `tested` to `other` against the sphere at `centre`. A link with both ends
+/// inside is left alone. A link with both ends outside is pushed as a whole when its closest
+/// point to the centre lies between them and inside the sphere. A link with one end inside
+/// pushes that end, so that the closest point on the link's line reaches the surface.
+fn segment_contact(centre: Vec3, radius: f32, tested: Vec3, other: Vec3) -> Option<Contact> {
+    let radius_sq = radius * radius;
+    let tested_out = tested.distance_squared(centre) > radius_sq;
+    let other_out = other.distance_squared(centre) > radius_sq;
+    let out_of = |point: Vec3| {
+        let offset = point - centre;
+        offset.normalize_or_zero() * (radius - offset.length())
+    };
+    let closest = |from: Vec3, along: Vec3| from + along * (centre - from).dot(along);
+    let along = (other - tested).normalize_or_zero();
+    match (tested_out, other_out) {
+        (false, false) => None,
+        (true, true) => {
+            let point = closest(tested, along);
+            let past_tested =
+                (point - tested).normalize_or_zero().dot(along) > SEGMENT_START_MARGIN;
+            let past_other = (point - other).normalize_or_zero().dot(along) > 0.0;
+            (past_tested && !past_other && point.distance_squared(centre) <= radius_sq).then(|| {
+                Contact {
+                    push: out_of(point),
+                    moves_tested: true,
+                    moves_other: true,
+                }
+            })
+        }
+        (false, true) => Some(Contact {
+            push: one_end_push(tested, along, closest(tested, along), out_of),
+            moves_tested: true,
+            moves_other: false,
+        }),
+        (true, false) => Some(Contact {
+            push: one_end_push(other, -along, closest(other, -along), out_of),
+            moves_tested: false,
+            moves_other: true,
+        }),
+    }
+}
+
+/// The push for the inside end `inside` of a link that leaves it along `along`. `point` is the
+/// closest point to the centre on the link's line.
+fn one_end_push(inside: Vec3, along: Vec3, point: Vec3, out_of: impl Fn(Vec3) -> Vec3) -> Vec3 {
+    if (point - inside).normalize_or_zero().dot(along) > SEGMENT_START_MARGIN {
+        out_of(point)
+    } else {
+        out_of(inside)
     }
 }
 
@@ -485,12 +679,64 @@ mod tests {
             offset: [0.0, 1.2, 0.0],
         };
         let template = square_with(&[sphere]);
-        assert_eq!(template.spheres.len(), 1, "a repeated index is one sphere");
+        assert_eq!(
+            template.spheres.len(),
+            2,
+            "a repeated index is tested again"
+        );
         let mut state = ClothState::at_bind(&template, &[Mat4::IDENTITY]);
         state.step(&template, &[Mat4::IDENTITY], WIND_DIRECTION, 0.0);
         let centre = Vec3::new(0.0, 1.2, 0.0);
         assert!(state.position[2].distance(centre) >= 0.5 - 1e-5);
         assert_eq!(state.position[0], Vec3::ZERO);
+    }
+
+    #[test]
+    fn a_link_across_a_sphere_is_pushed_out_whole() {
+        let centre = Vec3::new(0.5, 0.0, 0.1);
+        let contact = segment_contact(centre, 0.3, Vec3::ZERO, Vec3::X).expect("link crosses");
+        assert!(contact.moves_tested && contact.moves_other);
+        assert!(contact.push.abs_diff_eq(Vec3::new(0.0, 0.0, -0.2), 1e-6));
+    }
+
+    #[test]
+    fn a_link_with_both_ends_inside_or_beside_a_sphere_stays() {
+        assert_eq!(
+            segment_contact(Vec3::ZERO, 1.0, Vec3::X * 0.2, Vec3::Y * 0.2),
+            None
+        );
+        let beyond = Vec3::new(2.0, 0.0, 0.1);
+        assert_eq!(segment_contact(beyond, 0.3, Vec3::ZERO, Vec3::X), None);
+    }
+
+    #[test]
+    fn only_the_inside_end_of_a_link_moves() {
+        let centre = Vec3::new(1.0, 0.0, 0.1);
+        let contact = segment_contact(centre, 0.3, Vec3::ZERO, Vec3::X).expect("end inside");
+        assert!(!contact.moves_tested && contact.moves_other);
+        assert!(contact.push.abs_diff_eq(Vec3::new(0.0, 0.0, -0.2), 1e-6));
+        let behind = Vec3::new(-0.1, 0.0, 0.0);
+        let contact = segment_contact(behind, 0.3, Vec3::ZERO, Vec3::X).expect("end inside");
+        assert!(contact.moves_tested && !contact.moves_other);
+        assert!(contact.push.abs_diff_eq(Vec3::new(0.2, 0.0, 0.0), 1e-6));
+    }
+
+    #[test]
+    fn collision_keeps_the_bottom_link_off_a_sphere_between_its_ends() {
+        let sphere = CollisionSphere {
+            joint: 0,
+            radius: 0.45,
+            offset: [0.5, 1.05, 0.05],
+        };
+        let template = square_with(&[sphere]);
+        let mut state = ClothState::at_bind(&template, &[Mat4::IDENTITY]);
+        state.collide(&template, &[Mat4::IDENTITY]);
+        let (left, right) = (state.position[2], state.position[3]);
+        let centre = Vec3::new(0.5, 1.05, 0.05);
+        let along = (right - left).normalize();
+        let closest = left + along * (centre - left).dot(along);
+        assert!(closest.distance(centre) >= 0.45 - 1e-4);
+        assert!(left.distance(centre) > 0.45 && right.distance(centre) > 0.45);
     }
 
     #[test]
@@ -560,6 +806,18 @@ mod tests {
             }
         }
         assert!(gust_steps > 0 && calm_zero);
+    }
+
+    #[test]
+    fn each_step_takes_two_sixtieths_from_the_gust_timer() {
+        let mut wind = ClothWind {
+            timer: 4.0,
+            ..ClothWind::default()
+        };
+        wind.advance();
+        assert!(!wind.gust && wind.timer == 2.0);
+        wind.advance();
+        assert!(wind.gust, "the timer ran out after two steps");
     }
 
     #[test]
