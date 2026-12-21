@@ -117,23 +117,45 @@ struct PreviewData {
     areas: Vec<String>,
 }
 
-/// A preview request refused for a missing map key item. `request` counts
-/// refusals, so each request prints its notice once.
+/// Why a preview request drew no map.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DenyReason {
+    /// The player lacks the map's key item.
+    MissingKeyItem,
+    /// The marker has no place on any map, so the area has no map to show.
+    NoAreaMap,
+}
+
+/// A preview request that drew no map. `request` counts refusals, so each
+/// request prints its notice once.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DeniedPreview {
     pub zone: u16,
     pub request: u32,
+    pub reason: DenyReason,
 }
 
 impl EventMapPreview {
     /// Records a refused request: no map, one notice per request.
     pub fn refuse(&mut self, zone: u16, key_item: Option<u16>) {
+        self.deny(zone, DenyReason::MissingKeyItem);
+        self.denied_key = key_item;
+    }
+
+    /// Records a request whose marker sits on no map: the reference words it
+    /// as "no map for this area", not as a missing key item.
+    pub fn refuse_no_area_map(&mut self, zone: u16) {
+        self.deny(zone, DenyReason::NoAreaMap);
+        self.denied_key = None;
+    }
+
+    fn deny(&mut self, zone: u16, reason: DenyReason) {
         self.refusals += 1;
         self.denied = Some(DeniedPreview {
             zone,
             request: self.refusals,
+            reason,
         });
-        self.denied_key = key_item;
     }
 
     /// Gaining the refused map's key item re-evaluates the row.
@@ -450,6 +472,14 @@ fn load_preview_map(
     let Some(entry) = data.markers.find(marker.category, marker.id) else {
         return;
     };
+    // Reisenjima's Ethereal Ingress #7 to #9 markers sit at the origin of
+    // sub-map 0, which the zone has no map for. The reference prints the
+    // area refusal for each; the six placed ones print the key item line
+    // (docs/transport-paired-observations-implement-3471-w222-20261221.json).
+    if entry.position == [0.0, 0.0] {
+        preview.refuse_no_area_map(entry.zone);
+        return;
+    }
     let map = (entry.zone, entry.sub_map);
     let record = calib
         .ensure_dll(root.root())
@@ -758,6 +788,7 @@ mod tests {
         preview.refuse(235, Some(402));
         let first = preview.denied().unwrap();
         assert_eq!(first.zone, 235);
+        assert_eq!(first.reason, DenyReason::MissingKeyItem);
         preview.recheck(&[1]);
         assert_eq!(preview.resolved, preview.marker, "still refused");
         // Moving away and back is a new request.
@@ -765,6 +796,17 @@ mod tests {
         assert_ne!(preview.denied().unwrap().request, first.request);
         preview.recheck(&[402]);
         assert_eq!(preview.resolved, None, "owning the map reloads the row");
+    }
+
+    #[test]
+    fn a_marker_without_a_place_is_refused_as_no_area_map() {
+        let mut preview = EventMapPreview::default();
+        preview.refuse(291, Some(2309));
+        preview.refuse_no_area_map(291);
+        let denied = preview.denied().unwrap();
+        assert_eq!(denied.reason, DenyReason::NoAreaMap);
+        preview.recheck(&[2309]);
+        assert_eq!(preview.denied().unwrap().reason, DenyReason::NoAreaMap);
     }
 
     fn app_with_dialog(map_rows: Vec<Option<EventMapMarker>>, cursor: u32) -> App {
