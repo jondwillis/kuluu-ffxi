@@ -57,10 +57,10 @@
    "scenario": "GEO luopan: glow on the luopan (reference bright white-gold orb at the caster; Kuluu orange ribbons and white crescent, no orb)",
    "status": "different",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "Kuluu b6258381c (sha256 5cbe21f1c1b95a2a, MacBookPro.lan, 2026-12-21) build/implement-846d-w48/frames indi1 indi2 geo2 after1 + artifacts/parity-survey-61fc/w4/pairs/g3.png, g4.png, g7.png, w11/pairs/geo02.png",
+   "evidence": "Kuluu 71946293f (MacBookPro.lan, 2026-12-21) build/implement-846d-w52/frames indi1 indi2 indi3 geo1 orb_cmp + artifacts/parity-survey-61fc/w4/pairs/g3.png, g4.png, g6.png, g7.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Orb now present (mh00 generators run); Kuluu orb is a thin ring with star flares and a weaker purple glow, reference a filled soft orb."
+   "reason": "Kuluu ring about 215 px with star flare, cyan arcs; reference filled white-gold orb about 80 px with purple haze. Bright fill 1519 vs 4725-5780 px."
   },
   {
    "family": "pets",
