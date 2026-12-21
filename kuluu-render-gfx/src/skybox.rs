@@ -37,6 +37,22 @@ pub const SKY_SORT_DEPTH_FOGGED_CLOUDS: f32 = SKY_SORT_DEPTH_CLOUDS - SKY_LAYER_
 /// fog class, so the blended sheet darkens what the additive one added.
 pub const SKY_SORT_ADDITIVE_OFFSET: f32 = -SKY_LAYER_SORT_STEP / 4.0;
 
+/// The sun, moon and their glows draw after every canopy sheet, over the clouds. Their authored
+/// op 0x30 offset (20000 in every weather of Bibiki Bay, zone 4) sorts them behind the dome,
+/// so the canopy covered the glow. The reference draws them after the canopy sheets, additive
+/// 5/2 (xi-ref-fog dumps c209/c973 then c40/c140). The element's own view depth (up to
+/// `SUN_DISTANCE`) adds to this, and two steps keep the sum behind every world transparent.
+pub const SKY_SORT_DEPTH_CELESTIAL: f32 = SKY_SORT_DEPTH_CLOUDS + 2.0 * SKY_LAYER_SORT_STEP;
+
+/// The authored op 0x30 offset of a celestial generator that [`celestial_sort_bias`] removes.
+pub const CELESTIAL_AUTHORED_OFFSET: f32 = 20000.0;
+
+/// Sort bias for a celestial element in the sky pass. The authored bias loses its offset, and
+/// the remainder (the chunk order, under 1000) keeps the elements in their authored order.
+pub fn celestial_sort_bias(authored_bias: f32) -> f32 {
+    SKY_SORT_DEPTH_CELESTIAL + (authored_bias + CELESTIAL_AUTHORED_OFFSET).clamp(0.0, 1000.0)
+}
+
 /// The step must outweigh the spread of canopy AABB centres (the sheets sit at different
 /// heights), since the centre rank adds to the bias; a one-unit step lost to it.
 const SKY_LAYER_SORT_STEP: f32 = 1000.0;
@@ -149,6 +165,12 @@ mod frustum_shell_tests {
             );
         }
         const { assert!(SKY_SORT_DEPTH_STARS < SKY_SORT_DEPTH_CLOUDS) };
+        // The sun at 1000 units adds up to -1000 view depth; its glow must still land after the
+        // alpha-blended canopy of both fog classes.
+        for authored in [-19342.643, -19351.652, -19332.615] {
+            assert!(celestial_sort_bias(authored) - 1000.0 > SKY_SORT_DEPTH_CLOUDS);
+            assert!(celestial_sort_bias(authored) < -SKY_LAYER_SORT_STEP);
+        }
         const { assert!(SKY_SORT_DEPTH_STARS < SKY_SORT_DEPTH_FOGGED_CLOUDS + SKY_SORT_ADDITIVE_OFFSET) };
     }
 }

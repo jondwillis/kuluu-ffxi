@@ -202,6 +202,8 @@ pub struct FfxiParticleMaterial {
     lamp_glow: bool,
     soft_glow: bool,
     sky_layer: bool,
+    // The sort bias already sits in the sky band after the canopy (`set_sky_layer`).
+    sky_sorted: bool,
     // Blend byte 0x49 on a textured D3m: the fragment returns a multiplier for the destination.
     dest_color: bool,
     // Blend byte 0x42 on a textured D3m: the blend subtracts the premultiplied source.
@@ -319,6 +321,7 @@ impl FfxiParticleMaterial {
             lamp_glow: false,
             soft_glow: false,
             sky_layer: false,
+            sky_sorted: false,
             dest_color: false,
             reverse_subtract: false,
             byte_space_target: false,
@@ -352,6 +355,10 @@ impl FfxiParticleMaterial {
     pub fn set_sky_layer(&mut self, sky: &kuluu_render_gfx::skybox::SkyBackdrop) {
         self.data.params.y = ParticleFog::Off.selector();
         self.sky_layer = self.alpha_mode == AlphaMode::Add;
+        if !self.sky_sorted {
+            self.sky_sorted = true;
+            self.sort_bias = kuluu_render_gfx::skybox::celestial_sort_bias(self.sort_bias);
+        }
         self.sky = sky.clone();
     }
 
@@ -671,6 +678,32 @@ mod tests {
         assert_eq!(layer(D3mBlendMode::Additive), (true, sky.clone()));
         assert!(!layer(D3mBlendMode::Blended).0);
         assert!(!layer(D3mBlendMode::Subtractive).0);
+    }
+
+    // Bibiki Bay's sun1 authors op 0x30 offset 20000, a bias near -19342 that sorted the glow
+    // behind the canopy sheets. In the sky pass it sorts after them, once however often the
+    // layer is re-marked.
+    #[test]
+    fn a_celestial_sky_layer_sorts_after_the_cloud_canopy() {
+        use kuluu_render_gfx::skybox::{SKY_SORT_DEPTH_CLOUDS, SKY_SORT_DEPTH_FOGGED_CLOUDS};
+        let mut material = FfxiParticleMaterial::new(
+            D3mBlendMode::Additive,
+            None,
+            ParticleFog::Off,
+            -19342.643,
+            false,
+            D3mDrawPath::MmbUntextured,
+            false,
+        );
+        let sky = kuluu_render_gfx::skybox::SkyBackdrop::default();
+        material.set_sky_layer(&sky);
+        let once = material.sort_bias;
+        material.set_sky_layer(&sky);
+        assert_eq!(material.sort_bias, once);
+        // The glow centre is at most one sun distance ahead of the camera.
+        let nearest_rank = once - 1000.0;
+        assert!(nearest_rank > SKY_SORT_DEPTH_CLOUDS);
+        assert!(nearest_rank > SKY_SORT_DEPTH_FOGGED_CLOUDS);
     }
 
     #[test]
