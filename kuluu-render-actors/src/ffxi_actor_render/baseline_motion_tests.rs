@@ -152,8 +152,15 @@ fn an_engaged_stop_without_a_stance_clip_keeps_the_gait_at_its_rate() {
     let (clips, speed) = engaged_chase_then_stop(&mut actor);
     assert_eq!(clips.last().unwrap(), "wlk0");
     assert_eq!(speed, 0.78, "the held gait keeps its last rate");
-    actor.inputs = inputs_for_pose(PoseState::Idle, false);
+    actor.inputs = inputs_for_pose(PoseState::StrafeLeft, true);
     step(&mut actor, 5);
+    assert_eq!(
+        body_clips(&actor).last().unwrap(),
+        "wlk0",
+        "a missing side step keeps the gait"
+    );
+    actor.inputs = inputs_for_pose(PoseState::Idle, false);
+    step(&mut actor, 6);
     assert_eq!(body_clips(&actor).last().unwrap(), "idl0");
     assert_no_native_layers(&actor);
 }

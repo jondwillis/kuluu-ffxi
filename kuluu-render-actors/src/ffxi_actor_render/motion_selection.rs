@@ -22,8 +22,8 @@ pub(super) struct MotionSelection {
     pub(super) engage_overlay: Vec<DatId>,
     pub(super) one_shot_rest: bool,
     pub(super) fishing: Option<actor_state::FishingClip>,
-    /// Whether the pose keeps a gait clip that no tier asked for this frame. Its rate stays at
-    /// the last value it played with, because no new pick updates it.
+    /// Whether a standing actor keeps a gait clip that no tier asked for this frame. Its rate
+    /// stays at the last value it played with, because no new pick updates it.
     pub(super) holds_gait: bool,
 }
 
@@ -608,15 +608,17 @@ pub(super) fn select_motion(
 
     // An engaged actor that stops asks for `btl?`. Reference observation
     // (docs/engaged-stop-held-gait-20261221.json): when the model cannot play it, the actor keeps
-    // the gait clip it last played, at that clip's last rate, until the engage ends.
+    // the gait clip it last played, at that clip's last rate, until the engage ends. A mover whose
+    // side or back step is missing keeps its gait too; the reference keeps the old clip after any
+    // failed pick, but that case is inferred, not observed.
     let held_gait =
         chosen
             .is_none()
             .then_some(*current_clip)
             .flatten()
             .filter(|&(held, held_battle)| {
-                inputs.engage_state.is_battle_idle()
-                    && !inputs.moving
+                !inputs.dead
+                    && (inputs.moving || inputs.engage_state.is_battle_idle())
                     && is_gait_clip(held)
                     && usable(&sets.matches(held_battle, held))
             });
@@ -654,7 +656,7 @@ pub(super) fn select_motion(
         engage_overlay,
         one_shot_rest,
         fishing,
-        holds_gait: held_gait.is_some(),
+        holds_gait: held_gait.is_some() && !inputs.moving,
     }
 }
 
