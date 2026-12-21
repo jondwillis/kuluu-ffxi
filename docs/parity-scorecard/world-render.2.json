@@ -1143,12 +1143,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.95",
    "identity": "november",
    "scenario": "Monster family bas (model 1268) (group 321): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-motionless-body-observations-20261220.json | Kuluu build/implement-e757-w92/kuluu-fix sha256 bda586a2ec079440 (branch implement-e757-w92), live reference pin 4cb22de1 game 30261102_0 in the same launch, local slot 4 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns 270, characters Shadecheck and Shadenative, 2026-12-20",
-   "reason": "Paired re-trial 2026-12-20 (implement-e757-w92): Kuluu no longer draws the teal panels (body without motion), but it draws no orange glow burst and its lantern effects sit high above the mob, where the reference draws glowing white blocks at the mob.",
+   "status": "matched",
+   "evidence": "docs/effect-only-monster-time-gate-observations-20261221.json | Kuluu w176 build (main ae6bfed7a placement fix), live reference pin 4cb22de1 game 30261102_0 in the same launch, local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns 270, Shadecheck and Shadenative, 2026-12-21; frames artifacts/implement-3471-w177/m1268/night_ref.png night_kuluu.png",
+   "reason": "Paired re-trial 2026-12-21 (implement-3471-w177), clock 4:23 on both clients: the orange burst fills the view in both, no body in either. Kuluu spawns 52 of 52 generators as the reference. Time-gated: the red discs, blue orbs and orange burst show only from 20:10 to 5:49 Vana'diel (alpha track 0 from 6:00 to 20:00). Trial at a matched clock: 22:00 (1287), 4:23 (1268). Earlier difference came from the daytime clock. Caveat: the burst saturates the frame, so size is not separable by eye.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.95"
