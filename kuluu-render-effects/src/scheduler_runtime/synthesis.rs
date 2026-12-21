@@ -228,6 +228,7 @@ fn dispatch_synthesis_effects(
                     duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                     cutscene_actor: None,
                     fit_motion: false,
+                    motion_key: None,
                 },
             );
         };
