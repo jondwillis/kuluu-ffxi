@@ -1156,12 +1156,11 @@
   {
    "family": "combat",
    "scenario": "Engaged idle stance between auto-attack swings",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-qt5o",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/e5-crop.png, artifacts/parity-survey-61fc/g2/ref1/sw-00.png, artifacts/parity-survey-61fc/g2/nat1/sw-00.png",
+   "evidence": "artifacts/implement-3471-w226/qt5o-ref-swing-at00.png, artifacts/implement-3471-w226/qt5o-kuluu-swing-at00.png, artifacts/implement-3471-w226/qt5o-ref-engaged-idle.png, artifacts/implement-3471-w226/qt5o-kuluu-engaged-idle.png, artifacts/implement-3471-w226/qt5o-ref-motion-trace.json, artifacts/implement-3471-w226/qt5o-kuluu-motion-trace.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference holds a wide bent-knee battle stance; Kuluu stands upright with straight legs between swings."
+   "reason": "Re-trial 2026-12-21 (implement-3471-w226, Kuluu main 4bf8cf0c6, reference pin 4cb22de baseline, West Ronfaure, held Forest Funguar, Hume male hand-to-hand): both play btl0/btl1 (extent 14) as the engaged idle between swings, fists up with bent knees; both return to idl0/idl1 on /attackoff."
   },
   {
    "family": "combat",
@@ -1337,12 +1336,11 @@
   {
    "family": "combat",
    "scenario": "Attack swing: torso and leg motion during the strike",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-qt5o",
-   "evidence": "artifacts/parity-survey-e366/g1/swing-sheet-ref1.png, swing-sheet-nat1.png (from artifacts/parity-survey-61fc/g2/ref1,nat1 sw-00..09); comment on kuluu-next-qt5o 2026-11-17",
-   "reason": "Frame comparison of the g2 swing bursts: reference shows arm and shoulder motion with the torso turning in a bent-knee stance across ten frames; Kuluu torso, legs and held item stay near-identical with no strike motion visible. Camera framing differs, so only motion is compared; the hit frame was not isolated.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-3471-w226/qt5o-ref-swing-at00.png, artifacts/implement-3471-w226/qt5o-kuluu-swing-at00.png, artifacts/implement-3471-w226/qt5o-ref-engaged-idle.png, artifacts/implement-3471-w226/qt5o-kuluu-engaged-idle.png, artifacts/implement-3471-w226/qt5o-ref-motion-trace.json, artifacts/implement-3471-w226/qt5o-kuluu-motion-trace.json",
+   "reason": "Re-trial 2026-12-21 (implement-3471-w226, main 4bf8cf0c6): same-clip pairs at00 and at10 in both clients: extents 49 and 42, durations 1.65 vs 1.58-1.64 s and 1.41 vs 1.37-1.41 s; frame sheets show crouch, torso turn and arm travel in both. Kuluu also plays the waist slot (btl2/at02/at12) that the reference trace lacks; no visible effect on this unskirted body.",
+   "identity": "november"
   },
   {
    "family": "combat",
