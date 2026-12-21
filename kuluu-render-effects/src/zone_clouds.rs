@@ -735,7 +735,7 @@ struct ZoneStarState {
     // whichever weather happened to be live at zone-in: a later change to a tag that does
     // ship a dome could never rebuild, and one that does not kept the previous tag's.
     key: Option<(u32, WeatherTypeId)>,
-    entity: Option<Entity>,
+    entities: Vec<Entity>,
 }
 
 fn find_star_dir<'a>(weat_type: &'a ChunkNode<'a>) -> Option<&'a ChunkNode<'a>> {
@@ -775,7 +775,7 @@ fn rebuild_zone_stars(
     if key == state.key {
         return;
     }
-    if let Some(e) = state.entity.take() {
+    for e in state.entities.drain(..) {
         commands.entity(e).try_despawn();
     }
     state.key = key;
@@ -798,51 +798,86 @@ fn rebuild_zone_stars(
         return;
     };
 
-    let Some(mesh_chunk) = star_dir
-        .children
-        .iter()
-        .find(|c| c.chunk.kind == ChunkKind::Mmb as u8)
-    else {
+    let quality = settings.texture_quality();
+    let layers = build_star_layers(star_dir);
+    if layers.is_empty() {
         return;
-    };
-    let Ok(decrypted) = mmb::decrypt(mesh_chunk.chunk.data) else {
-        return;
-    };
-    let Some((mesh, half_xz)) = build_mesh(&decrypted) else {
-        return;
-    };
+    }
+    // One shared scale keeps the star meshes of a dome concentric.
+    let half_xz = layers.iter().map(|l| l.half_xz).fold(0.0f32, f32::max);
     let scale = if half_xz > 1.0 {
         STAR_RADIUS / half_xz
     } else {
         1.0
     };
+    for layer in layers {
+        let texture = layer
+            .texture
+            .and_then(|c| decode_texture(c.chunk.data).ok())
+            .map(|t| images.add(decoded_sky_texture_to_image(&t, quality)));
+        let material = materials.add(star_dome_material(texture));
+        // Spawn hidden; drive_zone_stars (chained right after) sets visibility from
+        // the night factor this same frame.
+        let e = commands
+            .spawn((
+                InGameEntity,
+                StarDome,
+                Mesh3d(meshes.add(layer.mesh)),
+                MeshMaterial3d(material),
+                Transform::from_rotation(ffxi_to_bevy_basis()).with_scale(Vec3::splat(scale)),
+                Visibility::Hidden,
+                bevy::light::NotShadowCaster,
+                bevy::light::NotShadowReceiver,
+            ))
+            .id();
+        state.entities.push(e);
+    }
+    info!(
+        file_id,
+        half_xz,
+        scale,
+        domes = state.entities.len(),
+        "zone star dome spawned"
+    );
+}
 
-    let quality = settings.texture_quality();
-    let texture = star_dir
+struct StarLayer<'a> {
+    mesh: Mesh,
+    half_xz: f32,
+    texture: Option<&'a ChunkNode<'a>>,
+}
+
+/// Every mesh of the weather's star directory (sta1 and sta2 in the shipped DATs), each
+/// with the Img chunk whose header name is the mesh's texture name. A name the directory
+/// does not ship falls back to its first Img chunk.
+fn build_star_layers<'a>(star_dir: &'a ChunkNode<'a>) -> Vec<StarLayer<'a>> {
+    let first_img = star_dir
         .children
         .iter()
-        .find(|c| c.chunk.kind == ChunkKind::Img as u8)
-        .and_then(|c| decode_texture(c.chunk.data).ok())
-        .map(|t| images.add(decoded_sky_texture_to_image(&t, quality)));
-
-    let material = materials.add(star_dome_material(texture));
-
-    // Spawn hidden; drive_zone_stars (chained right after) sets visibility from
-    // the night factor this same frame.
-    let e = commands
-        .spawn((
-            InGameEntity,
-            StarDome,
-            Mesh3d(meshes.add(mesh)),
-            MeshMaterial3d(material),
-            Transform::from_rotation(ffxi_to_bevy_basis()).with_scale(Vec3::splat(scale)),
-            Visibility::Hidden,
-            bevy::light::NotShadowCaster,
-            bevy::light::NotShadowReceiver,
-        ))
-        .id();
-    state.entity = Some(e);
-    info!(file_id, half_xz, scale, "zone star dome spawned");
+        .find(|c| c.chunk.kind == ChunkKind::Img as u8);
+    star_dir
+        .children
+        .iter()
+        .filter(|c| c.chunk.kind == ChunkKind::Mmb as u8)
+        .filter_map(|mesh_chunk| {
+            let decrypted = mmb::decrypt(mesh_chunk.chunk.data).ok()?;
+            let (mesh, half_xz) = build_mesh(&decrypted)?;
+            let texture = mmb_texture_name(&decrypted)
+                .and_then(|name| {
+                    star_dir.children.iter().find(|c| {
+                        c.chunk.kind == ChunkKind::Img as u8
+                            && ffxi_dat::texture::extract_texture_name(c.chunk.data).as_deref()
+                                == Some(name.as_str())
+                    })
+                })
+                .or(first_img);
+            Some(StarLayer {
+                mesh,
+                half_xz,
+                texture,
+            })
+        })
+        .collect()
 }
 
 /// Unlit additive: stars are self-luminous points on a black field, so scene lighting must not
@@ -963,6 +998,36 @@ impl Plugin for ZoneCloudsPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    // Selbina's star directory ships two meshes, each with its own texture.
+    #[test]
+    fn real_dat_selbina_star_dome_builds_both_star_meshes_with_their_textures() {
+        const SELBINA: u16 = 248;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(SELBINA), None)
+            .and_then(|id| read_zone_dat(&root, id))
+        else {
+            return;
+        };
+        let tree = walk_tree(&bytes);
+        let weat_type = find_weat_type(&tree, *b"fine").expect("fine set");
+        let star_dir = find_star_dir(weat_type).expect("star dir");
+        let layers = build_star_layers(star_dir);
+        let tris: Vec<usize> = layers
+            .iter()
+            .map(|l| l.mesh.indices().map_or(0, |i| i.len() / 3))
+            .collect();
+        assert_eq!(tris, [172, 330]);
+        let sizes: Vec<(u32, u32)> = layers
+            .iter()
+            .map(|l| {
+                let t = decode_texture(l.texture.expect("texture").chunk.data).unwrap();
+                (t.width, t.height)
+            })
+            .collect();
+        assert_eq!(sizes, [(64, 64), (128, 128)]);
+    }
 
     #[test]
     fn star_dome_draws_both_faces_additively_behind_the_canopy() {
