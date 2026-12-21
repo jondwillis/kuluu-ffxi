@@ -2124,6 +2124,10 @@ pub struct FfxiRenderActor {
     /// keeps the last one.
     corpse_hold: Option<DatId>,
 
+    /// The held Motion stage with no loop limit came from an event cue's routine. Only such a
+    /// hold ends at an event boundary ([`Self::release_unlimited_motion`]).
+    event_hold: bool,
+
     /// The `dead` routine's final Motion stage has played on a living actor, so the actor keeps
     /// [`Self::corpse_hold`] as a dead one does. Cleared with the hold.
     routine_corpse: bool,
@@ -2734,15 +2738,31 @@ impl FfxiRenderActor {
             .map(|prefix| DatId::from_str(&format!("{prefix}?")))
     }
 
+    /// Starts a Motion stage of a routine no event cue started. A loop count of 0 repeats the
+    /// clip without limit in every routine kind; the hold ends when another motion replaces it
+    /// (docs/motion-loop-zero-observations-20261221.json).
     pub fn begin_completion_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        let unlimited = motion.max_loops == 0;
         self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
+        self.hold_unlimited(unlimited, false);
+    }
+
+    fn hold_unlimited(&mut self, unlimited: bool, from_event: bool) {
+        if let Some(action) = self.action.as_mut().filter(|_| unlimited) {
+            action.looping = true;
+            action.num_loops = None;
+            action.remaining = f32::INFINITY;
+            self.event_hold = from_event;
+        }
     }
 
     /// Starts the final Motion stage of the `dead` routine. A dead actor keeps this clip as its
     /// idle after the stage ends, until another routine motion replaces it
     /// ([`actor_state::corpse_idle`]).
     pub fn begin_corpse_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        let unlimited = motion.max_loops == 0;
         self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
+        self.hold_unlimited(unlimited, false);
         self.corpse_hold = Some(clip_id);
         self.routine_corpse = true;
     }
@@ -2761,18 +2781,15 @@ impl FfxiRenderActor {
     pub fn begin_event_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         let unlimited = motion.max_loops == 0;
         self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
-        if let Some(action) = self.action.as_mut().filter(|_| unlimited) {
-            action.looping = true;
-            action.num_loops = None;
-            action.remaining = f32::INFINITY;
-        }
+        self.hold_unlimited(unlimited, true);
     }
 
-    /// Ends a motion held without a loop limit. The next pose pass releases it to idle through
-    /// the same handover as a motion that ran out. Returns whether a hold was released.
+    /// Ends a motion held without a loop limit that an event cue started. A hold of another
+    /// routine kind stays. The next pose pass releases it to idle through the same handover as
+    /// a motion that ran out. Returns whether a hold was released.
     pub fn release_unlimited_motion(&mut self) -> bool {
         match self.action.as_mut() {
-            Some(action) if action.unlimited() => {
+            Some(action) if action.unlimited() && self.event_hold => {
                 action.remaining = 0.0;
                 true
             }
@@ -2783,6 +2800,11 @@ impl FfxiRenderActor {
     /// Whether a Motion stage holds this model's pose without a loop limit.
     pub fn holds_unlimited_motion(&self) -> bool {
         self.action.is_some_and(|a| a.unlimited())
+    }
+
+    /// Whether an event cue's Motion stage holds this model's pose without a loop limit.
+    pub fn holds_event_motion(&self) -> bool {
+        self.event_hold && self.holds_unlimited_motion()
     }
 
     /// Starts an item routine's Motion stage on its authored clock.
@@ -2834,6 +2856,7 @@ impl FfxiRenderActor {
         // A new motion replaces whatever the `dead` routine left on the actor.
         self.corpse_hold = None;
         self.routine_corpse = false;
+        self.event_hold = false;
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance animationDirs — a skill's body motion is
         // resolved against `listOf(localDir) + actor.getAllAnimationDirectories()`: the
         // skill DAT's own clips first, then the caster's. Stash the matching local clips so
@@ -3454,7 +3477,7 @@ impl ActionPlayback {
         self.looping || self.settle.is_some()
     }
 
-    /// An event routine's Motion stage with a loop count of 0 (`begin_event_motion`): no
+    /// A Motion stage with a loop count of 0 (`hold_unlimited`): no
     /// countdown ends it.
     fn unlimited(&self) -> bool {
         self.remaining.is_infinite()
@@ -3862,6 +3885,7 @@ pub fn make_render_actor(
         rest_phase: RestPlayback::Inactive,
         death_phase: actor_state::DeathPhase::Unobserved,
         corpse_hold: None,
+        event_hold: false,
         routine_corpse: false,
         seen_alive: false,
         bodiless_corpse: false,

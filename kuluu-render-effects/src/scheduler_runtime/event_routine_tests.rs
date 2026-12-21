@@ -325,15 +325,15 @@ fn only_an_event_routine_start_releases_the_hold() {
 // keep their one-clip release.
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
-fn an_event_motion_with_no_loop_count_holds_without_limit() {
+fn a_motion_with_no_loop_count_holds_without_limit() {
     let event = routine(*b"mot0", Vec::new(), true);
     let other = routine(*b"skil", Vec::new(), false);
     let (mut app, device, child, instances) = motion_app(vec![event, other]);
     let hold = stage(0, StageKind::Motion, 0x05, HOLD);
     fire(&mut app, device, instances[1], 1, hold);
     assert!(
-        !holds_unlimited(&app, child),
-        "a non-event routine plays once"
+        holds_unlimited(&app, child),
+        "a non-event routine holds a loop count of 0 too"
     );
     fire(&mut app, device, instances[0], 1, hold);
     assert!(holds_unlimited(&app, child));
