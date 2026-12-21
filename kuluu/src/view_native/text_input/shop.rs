@@ -158,6 +158,12 @@ pub fn shop_mode_sync_system(
         return;
     }
 
+    // s2c 0x040 pops the open list to the Buy/Sell picker once; the rows
+    // stay in the snapshot, so a later Buy selection lists them again.
+    if shop.list_reset != screen.seen_list_reset {
+        screen.seen_list_reset = shop.list_reset;
+        screen.return_to_menu();
+    }
     let len = shop::screen_rows(&screen, &state.snapshot).len();
     let hold_empty = shop::holds_empty_list(&screen, &state.snapshot);
     screen.clamp(len, hold_empty);
@@ -1876,6 +1882,122 @@ mod plugin_tests {
         let screen = app.world().resource::<ShopScreenState>();
         assert_eq!(screen.focus, ShopFocus::List);
         assert_eq!(screen.guild_sell, GuildSellView::Item(WOLF_HIDE));
+    }
+
+    fn regular_shop_with_bag(
+        expected_items: u16,
+        list_reset: u32,
+        items: Vec<kuluu_snapshot::ShopItem>,
+    ) -> SceneState {
+        SceneState {
+            snapshot: kuluu_snapshot::SceneSnapshot {
+                zone_id: Some(231),
+                shop: Some(kuluu_snapshot::ShopState {
+                    opened: true,
+                    vendor_id: 0,
+                    expected_items,
+                    list_reset,
+                    items,
+                    ..Default::default()
+                }),
+                containers: vec![kuluu_snapshot::ContainerView {
+                    id: ffxi_proto::map::container::LOC_INVENTORY,
+                    capacity: 80,
+                    items: vec![stack(1, 4148, 3), stack(2, 4149, 1), stack(3, 4150, 1)],
+                }],
+                ..Default::default()
+            },
+            ..Default::default()
+        }
+    }
+
+    fn sync_regular_shop(scene: SceneState) -> ShopScreenState {
+        let (tx, _rx) = tokio::sync::mpsc::channel(8);
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .init_resource::<ShopScreenState>()
+            .insert_resource(CommandTx(tx))
+            .insert_resource(scene);
+        app.add_systems(Update, shop_mode_sync_system);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Shop;
+        {
+            let mut screen = app.world_mut().resource_mut::<ShopScreenState>();
+            screen.move_menu_cursor(1);
+            screen.enter_list();
+            screen.cursor = 2;
+            assert_eq!(
+                (screen.mode, screen.focus),
+                (ShopMode::Sell, ShopFocus::List)
+            );
+        }
+        app.update();
+        app.world().resource::<ShopScreenState>().clone()
+    }
+
+    /// s2c 0x040 pops the open list to the Buy/Sell picker once and leaves
+    /// the window open.
+    #[test]
+    fn a_server_list_reset_returns_to_the_buy_sell_picker() {
+        let screen = sync_regular_shop(regular_shop_with_bag(0, 1, Vec::new()));
+        assert_eq!(screen.focus, ShopFocus::Menu);
+        assert_eq!(screen.menu_cursor, 1, "the picker cursor stays on Sell");
+        assert_eq!(screen.cursor, 0);
+        assert_eq!(screen.seen_list_reset, 1);
+    }
+
+    /// After s2c 0x040 the reference's Buy selection shows the previous rows
+    /// again with no server packet; the reset pops the list only once.
+    #[test]
+    fn a_buy_selection_after_the_list_reset_shows_the_kept_rows() {
+        let item = kuluu_snapshot::ShopItem {
+            price: 80,
+            item_no: 4148,
+            shop_index: 0,
+            skill: 0,
+            guild_info: 0,
+        };
+        let scene = regular_shop_with_bag(1, 1, vec![item]);
+        let (tx, _rx) = tokio::sync::mpsc::channel(8);
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .init_resource::<ShopScreenState>()
+            .insert_resource(CommandTx(tx))
+            .insert_resource(scene);
+        app.add_systems(Update, shop_mode_sync_system);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Shop;
+        app.world_mut()
+            .resource_mut::<ShopScreenState>()
+            .enter_list();
+        app.update();
+        assert_eq!(
+            app.world().resource::<ShopScreenState>().focus,
+            ShopFocus::Menu,
+            "the reset pops the open list"
+        );
+        let tx = app.world().resource::<CommandTx>().0.clone();
+        let mut screen = app.world().resource::<ShopScreenState>().clone();
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+            assert_eq!(screen.focus, ShopFocus::List);
+            assert_eq!(shop::screen_rows(&screen, &scene.snapshot).len(), 1);
+        }
+        *app.world_mut().resource_mut::<ShopScreenState>() = screen;
+        app.update();
+        assert_eq!(
+            app.world().resource::<ShopScreenState>().focus,
+            ShopFocus::List,
+            "the kept rows stay listed"
+        );
+    }
+
+    /// Before the stock list lands, s2c 0x03E has announced its row count; an
+    /// empty table then is still loading and the player may browse Sell.
+    #[test]
+    fn a_shop_list_still_loading_keeps_the_sell_list_open() {
+        let screen = sync_regular_shop(regular_shop_with_bag(5, 0, Vec::new()));
+        assert_eq!(screen.focus, ShopFocus::List);
+        assert_eq!(screen.cursor, 2);
     }
 
     #[test]

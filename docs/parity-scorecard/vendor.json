@@ -684,12 +684,11 @@
   {
    "family": "vendor",
    "scenario": "Server-closed shop (s2c 0x040): the open shop window closes and its list clears without player input",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.18",
-   "evidence": "docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S5; local lock slot 0 (synthetic provider where injected, not LSB-produced behaviour), pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu, survey-131d-w25 2026-12-05",
+   "evidence": "docs/packet-handlers-implement-846d-w4-20261220.json; paired trial implement-846d-w4 2026-12-20, local slot 1 (injected 0x040), pair xssv4ref1114/xssv4nat1114, ref pin 4cb22de1 game 30261102_0, Kuluu 9251a736e; frames artifacts/packet-handlers-implement-846d-w4/s5f_list, s5g_after040, s5h_reopen",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference closes the Buy list to the Buy/Sell menu with no line; Kuluu receives 0x040 and leaves the Buy list open."
+   "reason": "After s2c 0x040 both clients pop the open Buy list to the Buy/Sell menu with no chat line (reference shopmain depth 1; Kuluu Buy/Sell picker). Pressing Buy re-lists the same 10 LSB rows on both with no server packet; Kuluu keeps the rows and pops once per list_reset."
   },
   {
    "family": "vendor",

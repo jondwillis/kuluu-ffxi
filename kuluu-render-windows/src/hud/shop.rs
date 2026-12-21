@@ -6,7 +6,9 @@
 //! character is InEvent (vendor/server/src/map/packets/c2s/0x083_shop_buy.cpp
 //! validate). There is likewise no close-shop packet — c2s 0x082 SHOP_REQ is
 //! deprecated and GM-only (research/XiPackets client 0x0082) — so the window
-//! opens on s2c 0x03E and closes entirely on the client's say-so.
+//! opens on s2c 0x03E and closes entirely on the client's say-so. The server
+//! may pop the list with s2c 0x040, which returns the window to the Buy/Sell
+//! picker without closing it; the rows stay for a later Buy selection.
 //!
 //! Retail splits the window across four menu primitives — `shop`, `shopmain`,
 //! `shopbuy`, `shopsell` (research/XIClient
@@ -245,6 +247,10 @@ pub struct ShopScreenState {
     /// lands. Cleared when the snapshot's shop finally goes away.
     pub dismissed: bool,
 
+    /// The `ShopState::list_reset` count the screen has already answered. A
+    /// newer count returns the screen to the Buy/Sell picker once.
+    pub seen_list_reset: u32,
+
     /// True selects Buy/Sell; false selects Cancel.
     pub confirm_yes: bool,
 
@@ -269,6 +275,7 @@ impl Default for ShopScreenState {
             sale_vendor: None,
             guild_sell: GuildSellView::default(),
             dismissed: false,
+            seen_list_reset: 0,
             confirm_yes: CONFIRM_DEFAULT_YES,
             last_side: None,
         }
@@ -415,6 +422,23 @@ impl ShopScreenState {
         self.cursor = 0;
         self.viewport = ListViewport::default();
         self.set_cursor(cursor, len);
+    }
+
+    /// Return to the Buy/Sell picker without closing the window. A server
+    /// list pop (s2c 0x040) drops the open list's quotes and any half-made
+    /// transaction, as the reference menu pop does; the picker cursor stays
+    /// where the player left it.
+    pub fn return_to_menu(&mut self) {
+        self.focus = ShopFocus::Menu;
+        self.cursor = 0;
+        self.viewport = ListViewport::default();
+        self.appraised.clear();
+        self.quantity = None;
+        self.pending_buy = None;
+        self.pending_sell = None;
+        self.sale_vendor = None;
+        self.guild_sell = GuildSellView::Merchandise;
+        self.confirm_yes = CONFIRM_DEFAULT_YES;
     }
 
     /// Open the answers with the cursor on Cancel.

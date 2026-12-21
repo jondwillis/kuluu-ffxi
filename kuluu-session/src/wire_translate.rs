@@ -435,6 +435,7 @@ pub fn shop_to_wire(s: &ShopState) -> wire::ShopState {
         offset_index: s.offset_index,
         items: s.items.iter().map(shop_item_to_wire).collect(),
         opened: s.opened,
+        list_reset: s.list_reset,
         expected_items: s.expected_items,
         complete: s.complete,
         vendor_id: s.vendor_id,

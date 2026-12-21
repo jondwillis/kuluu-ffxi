@@ -5426,32 +5426,35 @@ fn miscdata_status_icons_truncated_returns_none() {
 }
 
 #[test]
-fn shop_list_decodes_rows_and_skips_zero_padding() {
+fn shop_list_decodes_rows_by_their_own_shop_index() {
     let mut data = vec![0u8; 4 + 12 * 3];
     data[0..2].copy_from_slice(&5u16.to_le_bytes());
 
     data[4..8].copy_from_slice(&100u32.to_le_bytes());
     data[8..10].copy_from_slice(&4096u16.to_le_bytes());
-    data[10] = 0;
+    data[10] = 7;
 
     data[16..20].copy_from_slice(&99999u32.to_le_bytes());
     data[20..22].copy_from_slice(&256u16.to_le_bytes());
-    data[22] = 1;
+    data[22] = 2;
 
     let page = decode_shop_list(&data).expect("decoded");
     assert_eq!(page.offset_index, 5);
     assert!(!page.last, "Flags bit 0 clear means more pages follow");
-    assert_eq!(page.rows.len(), 2);
+    assert_eq!(page.rows.len(), 3, "every wire row is decoded");
     assert_eq!(page.rows[0].price, 100);
     assert_eq!(page.rows[0].item_no, 4096);
     assert_eq!(
-        page.rows[0].shop_index,
-        5,
-        "the row's own ShopIndex byte is ignored: the index is ShopItemOffsetIndex plus the row's position in the page"
+        page.rows[0].shop_index, 7,
+        "the row's own ShopIndex byte places it; ShopItemOffsetIndex is not read"
     );
     assert_eq!(page.rows[1].item_no, 256);
     assert_eq!(page.rows[1].price, 99999);
-    assert_eq!(page.rows[1].shop_index, 6);
+    assert_eq!(page.rows[1].shop_index, 2);
+    assert_eq!(
+        page.rows[2].item_no, 0,
+        "the all-zero padding row still decodes"
+    );
 }
 
 /// Drives the real [`handle_sub_packet`] shop arms over one `ShopSession`, so
@@ -5499,14 +5502,15 @@ fn shop_open_body(expected: u16) -> Vec<u8> {
     body
 }
 
-fn shop_list_body(offset: u16, last: bool, rows: &[(u16, u32)]) -> Vec<u8> {
+fn shop_list_body(offset: u16, last: bool, rows: &[(u16, u32, u8)]) -> Vec<u8> {
     let mut body = vec![0u8; 4 + 12 * rows.len()];
     body[0..2].copy_from_slice(&offset.to_le_bytes());
     body[2] = if last { 0x89 } else { 0x00 };
-    for (i, (item_no, price)) in rows.iter().enumerate() {
+    for (i, (item_no, price, shop_index)) in rows.iter().enumerate() {
         let off = 4 + i * 12;
         body[off..off + 4].copy_from_slice(&price.to_le_bytes());
         body[off + 4..off + 6].copy_from_slice(&item_no.to_le_bytes());
+        body[off + 6] = *shop_index;
     }
     body
 }
@@ -5524,11 +5528,11 @@ fn a_two_page_shop_opens_once_and_lists_every_row() {
         (ffxi_proto::map::s2c::SHOP_OPEN, shop_open_body(3)),
         (
             ffxi_proto::map::s2c::SHOP_LIST,
-            shop_list_body(0, false, &[(4096, 100), (4097, 200)]),
+            shop_list_body(0, false, &[(4096, 100, 0), (4097, 200, 1)]),
         ),
         (
             ffxi_proto::map::s2c::SHOP_LIST,
-            shop_list_body(2, true, &[(SHOP_ITEM_THIRD_NO_PINNED, 300)]),
+            shop_list_body(2, true, &[(SHOP_ITEM_THIRD_NO_PINNED, 300, 2)]),
         ),
     ]);
 
@@ -5568,7 +5572,7 @@ fn a_zone_change_closes_the_shop() {
         (ffxi_proto::map::s2c::SHOP_OPEN, shop_open_body(1)),
         (
             ffxi_proto::map::s2c::SHOP_LIST,
-            shop_list_body(0, true, &[(4096, 100)]),
+            shop_list_body(0, true, &[(4096, 100, 0)]),
         ),
         (ffxi_proto::map::s2c::LOGIN, login),
     ]);
@@ -5581,25 +5585,26 @@ fn a_zone_change_closes_the_shop() {
 }
 
 #[test]
-fn shop_pages_accumulate_at_their_offsets_instead_of_replacing() {
-    let page = |offset: u16, last: bool, rows: &[(u16, u32)]| {
+fn shop_pages_merge_by_shop_index_in_any_order() {
+    let page = |offset: u16, last: bool, rows: &[(u16, u32, u8)]| {
         let mut data = vec![0u8; 4 + 12 * rows.len()];
         data[0..2].copy_from_slice(&offset.to_le_bytes());
         data[2] = if last { 0x89 } else { 0x00 };
-        for (i, (item_no, price)) in rows.iter().enumerate() {
+        for (i, (item_no, price, shop_index)) in rows.iter().enumerate() {
             let off = 4 + i * 12;
             data[off..off + 4].copy_from_slice(&price.to_le_bytes());
             data[off + 4..off + 6].copy_from_slice(&item_no.to_le_bytes());
+            data[off + 6] = *shop_index;
         }
         decode_shop_list(&data).expect("decoded")
     };
 
     let mut shop = ShopState::default();
-    merge_shop_page(&mut shop, page(0, false, &[(4096, 100), (4097, 200)]));
+    merge_shop_page(&mut shop, page(0, false, &[(4097, 200, 4), (4096, 100, 1)]));
     assert!(!shop.complete);
     merge_shop_page(
         &mut shop,
-        page(2, true, &[(SHOP_ITEM_THIRD_NO_PINNED, 300)]),
+        page(2, true, &[(SHOP_ITEM_THIRD_NO_PINNED, 300, 2)]),
     );
 
     assert!(shop.complete, "Flags 0x89 marks the final page");
@@ -5610,17 +5615,33 @@ fn shop_pages_accumulate_at_their_offsets_instead_of_replacing() {
         .collect();
     assert_eq!(
         listed,
-        vec![(0, 4096), (1, 4097), (2, SHOP_ITEM_THIRD_NO_PINNED),]
+        vec![(1, 4096), (2, SHOP_ITEM_THIRD_NO_PINNED), (4, 4097)]
     );
 }
 
 #[test]
+fn a_zero_shop_row_clears_its_slot() {
+    let mut data = vec![0u8; 4 + 12 * 2];
+    data[2] = 0x89;
+    data[4..8].copy_from_slice(&100u32.to_le_bytes());
+    data[8..10].copy_from_slice(&4096u16.to_le_bytes());
+    data[10] = 3;
+    data[4 + 12 + 6] = 3;
+
+    let mut shop = ShopState::default();
+    merge_shop_page(&mut shop, decode_shop_list(&data[..16]).expect("decoded"));
+    assert_eq!(shop.items.len(), 1);
+    merge_shop_page(&mut shop, decode_shop_list(&data).expect("decoded"));
+    assert!(shop.items.is_empty(), "the all-zero row emptied slot 3");
+}
+
+#[test]
 fn shop_rows_past_the_client_table_are_dropped() {
-    let over = crate::state::SHOP_TABLE_CAPACITY as u16;
+    let over = crate::state::SHOP_TABLE_CAPACITY as u8;
     let mut data = vec![0u8; 4 + 12];
-    data[0..2].copy_from_slice(&over.to_le_bytes());
     data[4..8].copy_from_slice(&1u32.to_le_bytes());
     data[8..10].copy_from_slice(&4096u16.to_le_bytes());
+    data[10] = over;
 
     let mut shop = ShopState::default();
     merge_shop_page(&mut shop, decode_shop_list(&data).expect("decoded"));
@@ -5628,15 +5649,116 @@ fn shop_rows_past_the_client_table_are_dropped() {
 }
 
 #[test]
-fn shop_sell_ignores_a_completed_sale_packet() {
+fn shop_sell_decodes_the_type_and_count() {
     let mut body = vec![0u8; 12];
     body[0..4].copy_from_slice(&250u32.to_le_bytes());
     body[4] = 9;
-    // research/XiPackets server 0x003D Type 1 = sale, not a price to confirm.
     body[5] = 1;
-    assert_eq!(decode_shop_sell(&body), None);
+    body[8..12].copy_from_slice(&3u32.to_le_bytes());
+    let sale = decode_shop_sell(&body).expect("decoded");
+    assert_eq!(
+        (sale.price, sale.item_index, sale.sale_type, sale.count),
+        (250, 9, 1, 3)
+    );
     body[5] = 0;
-    assert_eq!(decode_shop_sell(&body), Some((250, 9, 0)));
+    let appraisal = decode_shop_sell(&body).expect("decoded");
+    assert_eq!(
+        (
+            appraisal.price,
+            appraisal.item_index,
+            appraisal.sale_type,
+            appraisal.count
+        ),
+        (250, 9, 0, 3)
+    );
+}
+
+#[test]
+fn a_completed_sale_packet_prints_the_shop_sell_line_for_the_inventory_item() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
+    let mut ctx = MapConnectionContext::for_test(tx, 0);
+    ctx.sysmes_resolver = treasure::SysMesResolver::new(Some(std::sync::Arc::new(root)));
+    ctx.mog
+        .hold(ffxi_proto::map::container::LOC_INVENTORY, 9, 858);
+    let mut send = |sale_type: u8, count: u32| {
+        let mut body = vec![0u8; 12];
+        body[0..4].copy_from_slice(&250u32.to_le_bytes());
+        body[4] = 9;
+        body[5] = sale_type;
+        body[8..12].copy_from_slice(&count.to_le_bytes());
+        handle_sub_packet(
+            &framing::SubPacket {
+                opcode: ffxi_proto::map::s2c::SHOP_SELL,
+                sequence: 0,
+                data: &body,
+            },
+            &mut ctx,
+            &ffxi_dat::autotranslate_names::InstalledNames::default(),
+            &mut ChatReceiptScope::new(false),
+        );
+    };
+    send(1, 1);
+    send(1, 12);
+    let lines: Vec<String> = std::iter::from_fn(|| rx.try_recv().ok())
+        .map(|ev| match ev {
+            AgentEvent::ChatLine { line } => line.text,
+            other => panic!("unexpected event {other:?}"),
+        })
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            "You sell a wolf hide to the shop.",
+            "You sell 12 wolf hides to the shop."
+        ]
+    );
+}
+
+#[test]
+fn a_shop_close_packet_pops_the_list_and_keeps_the_stock() {
+    let (shop, events) = shop_session_events(&[
+        (ffxi_proto::map::s2c::SHOP_OPEN, shop_open_body(2)),
+        (
+            ffxi_proto::map::s2c::SHOP_LIST,
+            shop_list_body(0, true, &[(4096, 100, 0), (4097, 200, 1)]),
+        ),
+        (ffxi_proto::map::s2c::SHOP_CLOSE, vec![0u8; 4]),
+        (ffxi_proto::map::s2c::SHOP_CLOSE, vec![0u8; 4]),
+    ]);
+    let open = shop.open.expect("the window stays open");
+    assert!(open.opened);
+    assert_eq!(
+        open.list_reset, 2,
+        "the screen returns to the picker per packet"
+    );
+    assert_eq!(
+        open.items
+            .iter()
+            .map(|i| (i.shop_index, i.item_no, i.price))
+            .collect::<Vec<_>>(),
+        vec![(0, 4096, 100), (1, 4097, 200)],
+        "the rows stay for a later Buy selection"
+    );
+    assert!(
+        events.iter().any(|e| matches!(
+            e,
+            AgentEvent::ShopUpdated { shop } if shop.list_reset == 2 && shop.items.len() == 2
+        )),
+        "the viewer is told to return to the picker"
+    );
+    assert!(
+        !events.iter().any(|e| matches!(e, AgentEvent::ShopClosed)),
+        "the window is not closed"
+    );
+    assert!(
+        !events
+            .iter()
+            .any(|e| matches!(e, AgentEvent::ChatLine { .. })),
+        "no chat line is printed"
+    );
 }
 
 #[test]
@@ -5766,7 +5888,11 @@ fn shop_sell_decode_reads_price_slot_count() {
     body[0..4].copy_from_slice(&1250u32.to_le_bytes());
     body[4] = 9;
     body[8..12].copy_from_slice(&12u32.to_le_bytes());
-    assert_eq!(decode_shop_sell(&body), Some((1250, 9, 12)));
+    let sell = decode_shop_sell(&body).expect("decoded");
+    assert_eq!(
+        (sell.price, sell.item_index, sell.sale_type, sell.count),
+        (1250, 9, 0, 12)
+    );
     assert_eq!(decode_shop_sell(&body[..11]), None, "short body rejected");
 }
 

@@ -29045,6 +29045,141 @@
       "trials": []
     },
     {
+      "id": "shop-open-0x03e-list-count-3",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-tbel.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x03E",
+        "name": "GP_SERV_COMMAND_SHOP_OPEN",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "ShopListNum",
+            "value": 3
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "padding",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x03e_shop_open.h (server contract): ShopListNum u16, padding u16. Census row 0x03E (docs/census/packet-handlers.json): reference handler f_100f8c20 / f_10210ca0 clears the list and opens menu 'shopmain'.",
+      "values_note": "ShopListNum 3 matches the three rows in shop-list-0x03c-shopindex-order.",
+      "staging": {
+        "zone": 231,
+        "note": "Inject on each client with no shop open; the reference and Kuluu both open the Buy/Sell menu on 0x03E alone. Follow with shop-list-0x03c-shopindex-order."
+      },
+      "cleanup": "Close the shop window with Escape or zone out.",
+      "limits": "Opens the shop window without an NPC; the vendor is unresolved (vendor_id 0).",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trials": []
+    },
+    {
+      "id": "shop-list-0x03c-shopindex-order",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-tbel.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x03C",
+        "name": "GP_SERV_COMMAND_SHOP_LIST",
+        "size": 44,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "ShopItemOffsetIndex",
+            "value": 0
+          },
+          {
+            "offset": 6,
+            "type": "u8",
+            "name": "Flags (0x89 = final page)",
+            "value": 137
+          },
+          {
+            "offset": 7,
+            "type": "u8",
+            "name": "padding",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "bytes",
+            "name": "rows: Price u32, ItemNo u16, ShopIndex u8, padding u8, Skill u16, GuildInfo u16 (wolf hide at index 5, antidote at 2, dhalmel hide at 0)",
+            "value": "780000005a030500000000005000000034100200000000002c0100005903000000000000"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x03c_shop_list.h (server contract): ShopItemOffsetIndex u16, Flags u8, padding u8, then 12-byte rows Price u32, ItemNo u16, ShopIndex u8, padding u8, Skill u16, GuildInfo u16. Census row 0x03C (docs/census/packet-handlers.json): reference handler f_100f8c40 copies item/price/index records into the shop list at their ShopIndex.",
+      "values_note": "Three rows arrive out of ShopIndex order (5, 2, 0) with ShopItemOffsetIndex 0, so a client that places rows by offset+i shows them at 0, 1, 2 in arrival order while the reference places them at slots 0, 2, 5.",
+      "staging": {
+        "zone": 231,
+        "note": "Inject shop-open-0x03e-list-count-3 first, then this page, on each client. Open the Buy list and compare the row order, names and prices."
+      },
+      "cleanup": "Close the shop window with Escape or zone out.",
+      "limits": "Client response only; the packet reaches only the client that types the command.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trials": []
+    },
+    {
+      "id": "shop-sell-0x03d-type1-sale",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-tbel.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x03D",
+        "name": "GP_SERV_COMMAND_SHOP_SELL",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "Price (per unit)",
+            "value": 120
+          },
+          {
+            "offset": 8,
+            "type": "u8",
+            "name": "PropertyItemIndex (inventory slot)",
+            "value": 9
+          },
+          {
+            "offset": 9,
+            "type": "u8",
+            "name": "Type (1 = completed sale)",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "padding",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "u32",
+            "name": "Count",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x03d_shop_sell.h (server contract): Price u32, PropertyItemIndex u8, Type u8, padding u16, Count u32. Census row 0x03D (docs/census/packet-handlers.json): reference handler f_102120b0 branches on Type; Type != 0 prints message 0xE8 when Count > 1, else 0xE9, naming the item in the inventory slot.",
+      "values_note": "Type 1 with Count 1 in inventory slot 9. Render --set 8:u8=<slot> to the slot holding a known item, and --set 12:u32=12 for the plural message.",
+      "staging": {
+        "zone": 231,
+        "note": "Put a known item in the inventory slot the packet names, then inject on each client and compare the chat line."
+      },
+      "cleanup": "None; the packet changes no state.",
+      "limits": "Client response only; the packet reaches only the client that types the command.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trials": []
+    },
+    {
       "id": "music-0x060-fade-0-vol0",
       "census_gaps": [
         "audio: Server music volume fade (s2c 0x060): the playing track fades to the server-given volume"
