@@ -127,6 +127,96 @@ pub struct ActorLookPublished {
 #[derive(Component)]
 pub struct PublishedLookKey(ActorPrepKey);
 
+/// Seconds the old model stays after an in-place model change starts. Paired trial
+/// survey-ak76-w21 (docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json,
+/// look_change): the reference holds the old model about 0.7 s.
+pub const LOOK_CHANGE_HOLD_SECS: f32 = 0.7;
+
+/// Seconds the actor is absent between the old and the new model. The same trial records the
+/// reference absent from about 0.8 s to between 1.5 s and 1.6 s; this takes the low end, inside
+/// the 0.4 to 1.0 s acceptance band of kuluu-next-fk50.113.
+pub const LOOK_CHANGE_ABSENT_SECS: f32 = 0.8;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LookChangePhase {
+    /// The old model still shows.
+    Hold,
+    /// No model and no nameplate.
+    Absent,
+    /// The new look may publish.
+    Elapsed,
+}
+
+/// Phase of an in-place model change on a live wire entity: hold the old model, vanish, then
+/// let the new look publish through [`ActorLookPublished`] so the arrival fade and shimmer run.
+/// A second change during the gap keeps this component and its phase. A despawn removes it.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct LookChangeGap {
+    pub phase: LookChangePhase,
+    left: f32,
+}
+
+impl LookChangeGap {
+    pub fn begin() -> Self {
+        Self {
+            phase: LookChangePhase::Hold,
+            left: LOOK_CHANGE_HOLD_SECS,
+        }
+    }
+
+    /// Advance by `dt` seconds. Returns true on the step the old model must vanish.
+    pub fn advance(&mut self, dt: f32) -> bool {
+        match self.phase {
+            LookChangePhase::Hold => {
+                self.left -= dt;
+                if self.left <= 0.0 {
+                    self.phase = LookChangePhase::Absent;
+                    self.left = LOOK_CHANGE_ABSENT_SECS;
+                    return true;
+                }
+            }
+            LookChangePhase::Absent => {
+                self.left -= dt;
+                if self.left <= 0.0 {
+                    self.phase = LookChangePhase::Elapsed;
+                }
+            }
+            LookChangePhase::Elapsed => {}
+        }
+        false
+    }
+
+    pub fn elapsed(&self) -> bool {
+        self.phase == LookChangePhase::Elapsed
+    }
+}
+
+/// Marks a wire entity in the absent phase of a [`LookChangeGap`]: no model, no nameplate.
+#[derive(Component, Debug, Clone, Copy)]
+pub struct LookChangeAbsent;
+
+/// Despawn the old root when the hold ends; the actor stays without a root until the gap
+/// elapses and the new look publishes.
+pub fn tick_look_change_gap(
+    mut commands: Commands,
+    time: Res<Time>,
+    mut gaps: Query<(Entity, &mut LookChangeGap, Option<&FfxiRenderRoot>)>,
+) {
+    let dt = time.delta_secs();
+    for (wire, mut gap, root) in &mut gaps {
+        if !gap.advance(dt) {
+            continue;
+        }
+        if let Some(FfxiRenderRoot(old_root)) = root {
+            commands.entity(*old_root).try_despawn();
+        }
+        commands
+            .entity(wire)
+            .try_remove::<FfxiRenderRoot>()
+            .try_insert(LookChangeAbsent);
+    }
+}
+
 // The skeleton domain ticks at half the routine clock (research/xim poc/ActorManager.kt updateAll);
 // every `half_frames()`/`* 0.5` conversion in this module is that same 2:1 bridge.
 pub const FRAME_RATE: f32 = kuluu_render_core::frame_clock::ROUTINE_FPS
@@ -758,6 +848,19 @@ pub enum ActorPrepKey {
 }
 
 impl ActorPrepKey {
+    /// An NPC look that swaps to another model file. Only this change runs the hold, absent and
+    /// fade sequence; a PC appearance edit or a quality change swaps in one step.
+    fn is_npc_model_change(&self, other: &Self) -> bool {
+        let file = |key: &Self| match key {
+            Self::Npc { file_id, .. } => Some(*file_id),
+            Self::InitializedNpc {
+                appearance_file_id, ..
+            } => Some(*appearance_file_id),
+            _ => None,
+        };
+        matches!((file(self), file(other)), (Some(a), Some(b)) if a != b)
+    }
+
     /// Both keys describe one PC appearance and differ only in the seat state.
     /// A mounted look omits the weapon models, which are the last entries of
     /// the equipment list, so one list is a prefix of the other.
@@ -6341,7 +6444,11 @@ impl Plugin for ActorLoadPlugin {
                 Update,
                 (
                     crate::look_resolver::dispatch_look_driven_models.in_set(ZoneLoadSet::Looks),
-                    (kick_load_actor_tasks, poll_load_actor_tasks)
+                    (
+                        tick_look_change_gap,
+                        kick_load_actor_tasks,
+                        poll_load_actor_tasks,
+                    )
                         .chain()
                         .in_set(ZoneLoadSet::Actors),
                     (tick_cutscene_transpar, apply_self_body_fade)
@@ -6363,6 +6470,8 @@ pub fn kick_load_actor_tasks(
     actor_root: Res<ActorDatRoot>,
     state: Option<Res<kuluu_render_core::snapshot::SceneState>>,
     positions: Query<&Transform, With<kuluu_render_core::components::WorldEntity>>,
+    published_keys: Query<&PublishedLookKey>,
+    gaps: Query<(), With<LookChangeGap>>,
 ) {
     let quality = settings.texture_quality();
     in_flight.retire_stale(&tracked);
@@ -6371,6 +6480,13 @@ pub fn kick_load_actor_tasks(
         let Some(&owner) = tracked.by_id.get(&req.entity_id) else {
             continue;
         };
+        if !gaps.contains(owner)
+            && published_keys
+                .get(owner)
+                .is_ok_and(|before| prep_key(&req.subject, quality).is_npc_model_change(&before.0))
+        {
+            commands.entity(owner).try_insert(LookChangeGap::begin());
+        }
         commands.entity(owner).remove::<Mesh3d>();
         in_flight.cancel(req.entity_id);
         in_flight.owners.insert(req.entity_id, owner);
@@ -6498,6 +6614,7 @@ pub fn poll_load_actor_tasks(
     mut in_flight: ResMut<ActorLoadInFlight>,
     q_existing: Query<&FfxiRenderRoot>,
     q_published_key: Query<&PublishedLookKey>,
+    q_gap: Query<&LookChangeGap>,
     gpu_assets: Option<Res<kuluu_render_gfx::gpu_assets::GpuAssetResidency>>,
     mut published: MessageWriter<ActorLookPublished>,
 ) {
@@ -6614,6 +6731,20 @@ pub fn poll_load_actor_tasks(
         let Some(&wire_entity) = tracked.by_id.get(&entity_id) else {
             continue;
         };
+        if q_gap.get(wire_entity).is_ok_and(|gap| !gap.elapsed()) {
+            spawned -= 1;
+            in_flight.ready.push_back(PendingActorSpawn {
+                entity_id,
+                key,
+                prepared,
+                images: image_handles,
+                meshes: Some(mesh_handles),
+            });
+            continue;
+        }
+        commands
+            .entity(wire_entity)
+            .try_remove::<(LookChangeGap, LookChangeAbsent)>();
 
         if let Ok(FfxiRenderRoot(old_root)) = q_existing.get(wire_entity) {
             commands.entity(*old_root).try_despawn();
@@ -18297,3 +18428,7 @@ mod entity_hp_death_tests {
 #[cfg(test)]
 #[path = "ffxi_actor_render/dual_wield_tests.rs"]
 mod dual_wield_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/look_change_gap_tests.rs"]
+mod look_change_gap_tests;
