@@ -9,7 +9,8 @@
 //! flag stays pushed toward a camera that looks along +x. Wind along the unturned actor x swung
 //! it behind its pole instead.
 //!
-//! The gust timer counts sixtieths of a second, so each 30 FPS step takes two from it.
+//! The gust timer counts sixtieths of a second, so each 30 FPS step takes two from it. The wind
+//! push follows each particle's normal, which starts from +y before the face normals add to it.
 //! Collision tests each link near a sphere as a segment, so a link cannot pass through the pole
 //! even when both of its particles stay outside. Not covered: the share of the actor's own
 //! displacement that the free particles keep. A moving actor carries its cloth rigidly.
@@ -44,6 +45,10 @@ const SPHERE_REACH_SQ: f32 = 1.5;
 const SPHERE_STILL: f32 = 1e-6;
 /// The closest point of a link must lie this far along it from the tested particle.
 const SEGMENT_START_MARGIN: f32 = 1e-4;
+
+/// Each particle normal starts from this before the face normals add to it, so a particle
+/// normal leans toward +y (down in FFXI axes) and the wind push leans with it.
+const NORMAL_SEED: Vec3 = Vec3::Y;
 
 /// Gust timing in sixtieths of a second: a draw below this bound sets the next phase length.
 const GUST_PHASE_RANGE: u32 = 60;
@@ -405,7 +410,7 @@ impl ClothState {
     }
 
     fn update_normals(&mut self, triangles: &[[u16; 3]]) {
-        self.normal.fill(Vec3::ZERO);
+        self.normal.fill(NORMAL_SEED);
         for &[a, b, c] in triangles {
             let (a, b, c) = (usize::from(a), usize::from(b), usize::from(c));
             let face =
@@ -787,8 +792,11 @@ mod tests {
         let mut state = ClothState::at_bind(&template, &[Mat4::IDENTITY]);
         state.update_normals(&template.triangles);
         let z = state.normal[0].z;
-        assert!(z.abs() > 0.99);
-        assert!(state.normal.iter().all(|n| (n.z - z).abs() < 1e-5));
+        assert!(z.abs() > 0.7, "the faces outweigh the +y seed");
+        assert!(state
+            .normal
+            .iter()
+            .all(|n| n.z.signum() == z.signum() && n.z.abs() > 0.7));
     }
 
     #[test]
@@ -806,6 +814,20 @@ mod tests {
             }
         }
         assert!(gust_steps > 0 && calm_zero);
+    }
+
+    #[test]
+    fn normals_start_from_plus_y_before_the_faces_add() {
+        let template = square_with(&[]);
+        let mut state = ClothState::at_bind(&template, &[Mat4::IDENTITY]);
+        state.update_normals(&[]);
+        assert!(state.normal.iter().all(|n| *n == Vec3::Y));
+        state.update_normals(&template.triangles);
+        let face = state.normal[3];
+        assert!(
+            face.y.abs() < 1.0 && face.y != 0.0,
+            "the seed tilts a face normal: {face}"
+        );
     }
 
     #[test]
