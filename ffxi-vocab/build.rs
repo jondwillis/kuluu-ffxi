@@ -53,7 +53,7 @@ mod floor {
     pub const ABILITY_VALID_TARGET: usize = scrape_floor(616);
     pub const ABILITY_RECAST_ID: usize = scrape_floor(616);
     pub const ABILITY_ANIMATION: usize = scrape_floor(616);
-    pub const TP_MOVE: usize = scrape_floor(2652);
+    pub const TP_MOVE: usize = scrape_floor(240);
     pub const WEAPON_SKILL_NAME: usize = scrape_floor(226);
     pub const ITEM: usize = scrape_floor(23233);
     pub const ITEM_FLAGS: usize = scrape_floor(23187);
@@ -398,9 +398,11 @@ fn main() -> Result<()> {
         floor::WEAPON_SKILL_ANIMATION,
     )?;
 
-    // One id space, two LSB tables: ids < 256 are weapon skills PCs and mobs share
-    // (weapon_skills.name), ids >= 256 are monster-only TP moves (mob_skills.mob_skill_name).
-    // mob_skills mirrors the low ids verbatim but omits some, so both are merged.
+    // Ids below 256 are weapon skills PCs and mobs share (weapon_skills.name);
+    // mob_skills mirrors the low ids but omits some, so both are merged. Monster
+    // TP move names (ids 256 and up) come from the install's ROM/27/80.DAT at
+    // runtime (ffxi_dat::sysmes::MobSkillNameDat); LSB's mob_skill_name
+    // identifiers are not a client name authority.
     let mob_skill_src = fs::read_to_string(LSB_MOB_SKILLS_SQL)
         .with_context(|| format!("reading {LSB_MOB_SKILLS_SQL}"))?;
     // vendor/server/sql/mob_skills.sql field 1 `mob_anim_id`, the FTABLE index
@@ -433,7 +435,11 @@ fn main() -> Result<()> {
         floor::WEAPON_SKILL_NAME,
     )?;
 
-    let mut tp_move_entries = parse_sql_insert_rows(&mob_skill_src, "mob_skills", 0, 2)?;
+    let mut tp_move_entries: Vec<(u32, String)> =
+        parse_sql_insert_rows(&mob_skill_src, "mob_skills", 0, 2)?
+            .into_iter()
+            .filter(|(id, _)| *id < 256)
+            .collect();
     tp_move_entries.extend(ws_name_entries);
     write_u16_table(
         &out_dir.join("tp_move_names_table.rs"),

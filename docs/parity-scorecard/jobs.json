@@ -318,12 +318,11 @@
   {
    "family": "jobs",
    "scenario": "Beastmaster: jug pet Ready readies/uses lines name the TP move",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.13",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h08-bst-call-ready",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit 7cba0deb4, binary sha256 59bbb8363a46954cfd22b7ccaa6a0ee3929161b974335f2967c7d57c381ee0f3, baseline profile, char Surveyfoun (16) on shared xi-trial, zone 100 West Ronfaure, BST99/WAR49, Carrot Broth, HareFamiliar Fight then Foot Kick on a Wild Rabbit, artifacts/implement-846d-w19-20261220/kuluu-bst-ready-footkick_kuluu.png and build/implement-846d-w19/check-chat.txt; Reference pin 4cb22de, game 30261102_0, baseline, docs/job-solo-gm-paired-observations-20261128.json case h08-bst-call-ready",
    "identity": "november",
-   "reason": "Call Beast line matches. Ready: reference 'The HareFamiliar readies Foot Kick.'; Kuluu 'The HareFamiliar readies Foot Kick Jugpet.' (LSB mob_skills name). Reference shows the pet name/HP gauge; Kuluu none.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu logs 'The HareFamiliar readies Foot Kick.' then 'The HareFamiliar uses Foot Kick.' and 'The Wild Rabbit takes 198 points of damage.'; no LSB 'Jugpet' suffix appears. The reference shows the same ready and uses lines. Pet gauge lines are matched on kuluu-next-f6s0.22.3."
   },
   {
    "family": "jobs",
@@ -376,12 +375,11 @@
   {
    "family": "jobs",
    "scenario": "Dragoon: wyvern Healing Breath readies/uses lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.14",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h12-drg",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit 7cba0deb4, binary sha256 59bbb8363a46954cfd22b7ccaa6a0ee3929161b974335f2967c7d57c381ee0f3, baseline profile, char Surveyfoun (16) on shared xi-trial, zone 100 West Ronfaure, DRG99/WHM49, Call Wyvern, player HP 200, Cure, artifacts/implement-846d-w19-20261220/kuluu-drg-healing-breath_kuluu.png and build/implement-846d-w19/check-chat.txt; Reference pin 4cb22de, game 30261102_0, baseline, docs/job-solo-gm-paired-observations-20261128.json case h12-drg",
    "identity": "november",
-   "reason": "Jump and High Jump lines match. Healing Breath: reference 'Wyvern readies/uses Healing Breath IV.'; Kuluu 'The Wyvern readies/uses Healing Breath IV.'",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu logs 'Wyvern readies Healing Breath IV.' and 'Wyvern uses Healing Breath IV.' with no leading article, matching the reference. Jump and High Jump lines stay matched on the separate row."
   },
   {
    "family": "jobs",

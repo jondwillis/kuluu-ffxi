@@ -349,8 +349,12 @@ impl SkillNameDat {
 }
 
 /// The monster TP move name table, `ROM/27/80.DAT` on game 30261102_0.
-/// Entry `n` names action id `n + MOB_SKILL_FIRST_ID`: ids 275 and 4167 read
-/// "Sandblast" and "Ka-thwack", as the reference prints them.
+/// Entry `n` names action id `n + MOB_SKILL_FIRST_ID`, the skill id the
+/// server sends in the battle action packet: ids 275 and 4167 read "Sandblast"
+/// and "Ka-thwack", 259 reads "Whirl Claws", 3840 (a jug pet skill) reads
+/// "Foot Kick" from entry 3584, and 511 reads "Self-Destruct" from entry 255.
+/// LSB's `mob_skills.mob_skill_name` identifiers are server-side labels and do
+/// not name the displayed move.
 pub const MOB_SKILL_NAME_FILE_ID: u32 = 7035;
 /// The first action id the table names; lower ids are weapon skills.
 pub const MOB_SKILL_FIRST_ID: u32 = 256;
@@ -1200,6 +1204,10 @@ mod tests {
         assert_eq!(names.name(275).as_deref(), Some("Sandblast"));
         assert_eq!(names.name(4167).as_deref(), Some("Ka-thwack"));
         assert_eq!(names.name(257).as_deref(), Some("Foot Kick"));
+        // A jug pet skill and an ordinary mob skill take their game-data names.
+        assert_eq!(names.name(3840).as_deref(), Some("Foot Kick"));
+        assert_eq!(names.name(259).as_deref(), Some("Whirl Claws"));
+        assert_eq!(names.name(511).as_deref(), Some("Self-Destruct"));
         // Weapon-skill ids and placeholder entries stay unnamed here.
         assert_eq!(names.name(1), None);
         assert_eq!(names.name(256), None);

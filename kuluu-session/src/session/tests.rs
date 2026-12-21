@@ -4117,47 +4117,84 @@ fn battle_message_43_readies_weaponskill_substitutes_entity() {
     );
 }
 
+/// Monster TP move names come from the install's ROM/27/80.DAT entry
+/// `skill id - 256`, keyed by the action packet's skill id. Self-skips
+/// without game files.
 #[test]
-fn battle2_mob_tp_move_resolves_name_not_damage() {
-    // MobSkillFinish (11) carries the skill id in cmd_arg and the damage in param, so a
-    // Goobbue's Uppercut (mob skill 584) for 160 damage must not log "skill #160".
-    let line = build_battle2_line(
-        185,
-        BattleNames {
-            cas: "Goobbue Farmer",
-            tar: "Oldman",
-            cas_articleless: false,
-            tar_articleless: true,
-        },
-        160,
-        584,
-        11,
-    )
-    .expect("msg 185 must resolve");
+fn battle2_mob_tp_move_names_come_from_the_install_table() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let names = BattleNames {
+        cas: "Goobbue Farmer",
+        tar: "Oldman",
+        cas_articleless: false,
+        tar_articleless: true,
+    };
+    // MobSkillFinish (11) carries the skill id in cmd_arg and the damage in
+    // param, so a Goobbue's Uppercut (mob skill 584) for 160 damage must not
+    // log "skill #160".
+    let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+    numbers[MES_PARAM_ACTION_ID] = 584;
+    numbers[MES_PARAM_MAIN_VALUE] = 160;
+    let lines = super::build_battle2_line(Some(&tables), 185, names, 160, 584, 11, numbers);
+    let text: String = lines.iter().map(|l| l.text.as_str()).collect();
     assert!(
-        line.text.contains("uses Uppercut") && line.text.contains("160 points"),
-        "got: {}",
-        line.text
+        text.contains("uses Uppercut") && text.contains("160 points"),
+        "got: {lines:?}"
+    );
+    // Whirl Claws is mob skill 259 (entry 3).
+    let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+    numbers[MES_PARAM_ACTION_ID] = 259;
+    let lines = super::build_battle2_line(Some(&tables), 185, names, 0, 259, 11, numbers);
+    assert!(
+        lines.iter().any(|l| l.text.contains("uses Whirl Claws")),
+        "got: {lines:?}"
+    );
+    // SkillStart (7) puts the skill id in param instead (mobskill_state.cpp
+    // CState). Jug pet skill 3840 is "Foot Kick" at entry 3584, not LSB's
+    // foot_kick_jugpet.
+    let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+    numbers[MES_PARAM_MAIN_VALUE] = 3840;
+    let lines = super::build_battle2_line(Some(&tables), 43, names, 3840, 0, 7, numbers);
+    assert!(
+        lines.iter().any(|l| l.text.contains("readies Foot Kick")),
+        "got: {lines:?}"
+    );
+    assert!(
+        lines.iter().all(|l| !l.text.contains("Jugpet")),
+        "got: {lines:?}"
     );
 }
 
 #[test]
-fn battle2_mob_readies_resolves_skill_from_param() {
-    // SkillStart (7) puts the skill id in param instead (mobskill_state.cpp CState).
+fn battle2_mob_tp_move_without_an_install_does_not_print_a_server_name() {
+    // Without the install table no game name exists; the server identifier
+    // "Foot Kick Jugpet" must not stand in for it.
     let line = build_battle2_line(
         43,
         BattleNames {
-            cas: "Goobbue Farmer",
-            tar: "Oldman",
+            cas: "HareFamiliar",
+            tar: "Forest Hare",
             cas_articleless: false,
-            tar_articleless: true,
+            tar_articleless: false,
         },
-        584,
+        3840,
         0,
         7,
     )
     .expect("msg 43 must resolve");
-    assert!(line.text.contains("readies Uppercut"), "got: {}", line.text);
+    assert!(
+        line.text.contains("readies skill #3840"),
+        "got: {}",
+        line.text
+    );
+    assert!(!line.text.contains("Jugpet"), "got: {}", line.text);
 }
 
 #[test]
