@@ -225,11 +225,10 @@
   {
    "family": "targeting",
    "scenario": "Two-party alliance: F9 selects an own-party member and F11 selects the other leader",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-m3lx",
-   "evidence": "artifacts/parity-survey-e366p/b18/pairs/al-f9.png, al-f10.png, al-f11.png, al-f11x2.png, al-f9x2.png, al-f12.png; ref2/al-*.png, nat2/al-*.png; pin 4cb22de, game 30261102_0, baseline, Kuluu ec1cc7c5",
-   "reason": "Alliance scene (party Surveyref+Surveynat, party 2 Surveyfivr+Surveyfivn via two headless Kuluu helpers, /acmd add). Reference from no target: F9 selects own party member Surveynat, F11 selects alliance party-2 leader Surveyfivr (alliance box row 1), repeated presses keep the selection; F10 and F12 select nothing in this scene. Kuluu: F9, F10 and F11 select nothing. Unobserved: three-party alliance, F11 to other alliance members.",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/parity-survey-e366p/b18/pairs/al-*.png; artifacts/implement-7934-w6/two-party-live-check.json and two-party-f9.png, two-party-f10.png, two-party-f11.png, two-party-f12.png (commit a06ea7bb4, binary sha256 fa7c2e46)",
+   "reason": "Reference (b18 Selbina alliance): F9 selects own-party member Surveynat, F11 the other party leader Surveyfivr, repeats keep the target, F10 and F12 select nothing. Kuluu live (three-party-capable build a06ea7bb4, two-party alliance Surveysevr+Lobbyrone and Surveysevn+Lobbykone in zone 230 open area): F9 -> Lobbykone 28, repeat keeps 28; F11 -> Surveysevr 22, repeat keeps 22; F10 and F12 nothing; F7/F1 self then F9/F11 replace the target; Escape clears.",
    "identity": "november"
   },
   {
@@ -371,12 +370,11 @@
   {
    "family": "targeting",
    "scenario": "Targeting: F9-F12 in a three-party alliance (own party, two allied parties)",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-m3lx",
    "identity": "november",
-   "evidence": "docs/alliance-three-client-paired-observations-20261201.json cases ref-f-keys and kuluu-f-keys; frames artifacts/survey-e1c4/wb/ref2/tF9.png tF10.png f11.png tF12.png and kuluu/nf9-nf12.png (reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha d52e6bdc, Minimum 30 FPS; 6 characters in zone 230, 2026-12-01 survey-e1c4-wb)",
-   "reason": "Reference: F11 selects the first allied-party leader, F12 the third-party leader (Target window), F10 selected the NPC A.M.A.N. Liaison, F9 selected nothing visible. Kuluu selects nothing on F9-F12; the client has no handler outside the test key driver. Kuluu could not join the alliance (no /acmd), so its keys ran solo with the allies in range."
+   "evidence": "docs/alliance-three-client-paired-observations-20261201.json; artifacts/implement-7934-w6/three-party-live-check.json and three-party-f9.png, three-party-f10.png, three-party-f11.png, three-party-f12.png (commit a06ea7bb4, binary sha256 fa7c2e46)",
+   "reason": "Reference (docs/alliance-three-client-paired-observations-20261201.json): F11 selects first allied-party leader Surveysevr (party A), F12 third-party leader Cleanup (party C), F10 the nearest NPC A.M.A.N. Liaison, F9 selects nothing. Kuluu live (build a06ea7bb4, same six-character three-party alliance in zone 230): F9 nothing, F10 -> A.M.A.N. Liaison 17720018, F11 -> Surveysevr 22 (repeat keeps), F12 -> Cleanup 3, F7 -> self 23, F9 with self target keeps self, F11 with NPC target replaces it; matches entity for entity."
   },
   {
    "family": "targeting",
