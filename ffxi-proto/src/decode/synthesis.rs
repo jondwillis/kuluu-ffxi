@@ -1,5 +1,5 @@
 use super::DecodeError;
-use crate::s2c_layout::{combine_ans as lsb, combine_inf as lsb_inf};
+use crate::s2c_layout::{combine_ans as lsb, combine_inf as lsb_inf, effect as lsb_eff};
 
 /// Slots of a synthesis grid: the materials of one request and one result.
 pub const SYNTHESIS_SLOTS: usize = 8;
@@ -174,9 +174,102 @@ pin_s2c_offset!(
     "GP_SERV_COMMAND_COMBINE_ANS.MaterialNo count"
 );
 
+/// The crafter's element effect, s2c 0x030
+/// (vendor/server/src/map/packets/s2c/0x030_effect.h). The server sends it to
+/// the crafter and to the players near them when it accepts a request, about
+/// 16 s before the result. `effect` names the element (0x10 Water .. 0x17
+/// Dark) and `kind` the result the server already drew: 0 failure, 1 NQ,
+/// 2 and up an HQ tier. `status` is the animation byte the crafter takes
+/// (docs/synthesis-effect-spec-20261221.md).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SynthesisEffect {
+    pub unique_no: u32,
+    pub act_index: u16,
+    pub effect: i16,
+    pub kind: i8,
+    pub status: i8,
+    /// Frames the reference waits before it ends the effect; 0 waits for the
+    /// animation byte to change.
+    pub timer: u16,
+}
+
+impl SynthesisEffect {
+    pub(crate) const UNIQUE_NO_OFFSET: usize = 0;
+    pub(crate) const ACT_INDEX_OFFSET: usize = 4;
+    pub(crate) const EFFECT_OFFSET: usize = 6;
+    pub(crate) const KIND_OFFSET: usize = 8;
+    pub(crate) const STATUS_OFFSET: usize = 9;
+    pub(crate) const TIMER_OFFSET: usize = 10;
+    pub(crate) const SIZE: usize = 12;
+
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        if body.len() < Self::SIZE {
+            return Err(DecodeError::Truncated(Self::SIZE, body.len()));
+        }
+        let rd16 = |o: usize| u16::from_le_bytes([body[o], body[o + 1]]);
+        Ok(Self {
+            unique_no: u32::from_le_bytes(body[..4].try_into().unwrap()),
+            act_index: rd16(Self::ACT_INDEX_OFFSET),
+            effect: rd16(Self::EFFECT_OFFSET) as i16,
+            kind: body[Self::KIND_OFFSET] as i8,
+            status: body[Self::STATUS_OFFSET] as i8,
+            timer: rd16(Self::TIMER_OFFSET),
+        })
+    }
+}
+
+pin_s2c_offset!(
+    SynthesisEffect::UNIQUE_NO_OFFSET,
+    lsb_eff::UNIQUE_NO,
+    "GP_SERV_COMMAND_EFFECT.UniqueNo"
+);
+pin_s2c_offset!(
+    SynthesisEffect::ACT_INDEX_OFFSET,
+    lsb_eff::ACT_INDEX,
+    "GP_SERV_COMMAND_EFFECT.ActIndex"
+);
+pin_s2c_offset!(
+    SynthesisEffect::EFFECT_OFFSET,
+    lsb_eff::EFFECT_NUM,
+    "GP_SERV_COMMAND_EFFECT.EffectNum"
+);
+pin_s2c_offset!(
+    SynthesisEffect::KIND_OFFSET,
+    lsb_eff::TYPE,
+    "GP_SERV_COMMAND_EFFECT.Type"
+);
+pin_s2c_offset!(
+    SynthesisEffect::STATUS_OFFSET,
+    lsb_eff::STATUS,
+    "GP_SERV_COMMAND_EFFECT.Status"
+);
+pin_s2c_offset!(
+    SynthesisEffect::TIMER_OFFSET,
+    lsb_eff::TIMER,
+    "GP_SERV_COMMAND_EFFECT.Timer"
+);
+pin_s2c_offset!(
+    SynthesisEffect::SIZE,
+    lsb_eff::SIZE,
+    "GP_SERV_COMMAND_EFFECT.PacketData size"
+);
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn decodes_a_wind_effect_from_the_server_packet() {
+        // The 0x030 body LSB sends for a Wind synthesis that ends in an NQ product:
+        // unique id 0x01000123, index 0x0145, effect 0x11, type 1, status 44.
+        let body = [0x23, 0x01, 0x00, 0x01, 0x45, 0x01, 0x11, 0x00, 1, 44, 0, 0];
+        let fx = SynthesisEffect::decode(&body).unwrap();
+        assert_eq!(fx.unique_no, 0x0100_0123);
+        assert_eq!(fx.act_index, 0x0145);
+        assert_eq!((fx.effect, fx.kind, fx.status, fx.timer), (0x11, 1, 44, 0));
+        assert_eq!(fx.status as u8, crate::decode::animation::SYNTH);
+        assert!(SynthesisEffect::decode(&body[..11]).is_err());
+    }
 
     #[test]
     fn decodes_a_break_with_its_recipe() {

@@ -73,9 +73,11 @@ mod screen_add_stage;
 mod screen_add_stage_tests;
 pub use npc_turn::{turn_routine_for, NpcTurnRoutinePlugin};
 mod server_routine;
+mod synthesis;
 #[cfg(not(target_arch = "wasm32"))]
 pub use server_routine::dispatch_server_actor_routines;
 pub use server_routine::ServerActorRoutinePlugin;
+pub use synthesis::SynthesisEffectPlugin;
 mod zone_ambient;
 pub use routine_tree::RoutineTree;
 #[cfg(not(target_arch = "wasm32"))]

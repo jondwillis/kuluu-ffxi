@@ -470,6 +470,7 @@ impl SessionState {
             AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
+            | AgentEvent::SynthesisEffectStart { .. }
             | AgentEvent::JobChangeEffectStart { .. } => false,
             _ => unreachable!("apply_base_event routes no other event here"),
         }

@@ -147,5 +147,5 @@ Observed 2026-12-01 (cf72, `artifacts/synthesis-cf72/notes.md`, `ref/e01.png`, `
 - Enter on a filled slot, removal of an ingredient, and Escape in the material list.
 - Persistence of History across login (the reference wrote `cmb0.dat`) and whether interrupted results add rows.
 - Enter on a dim OK.
-- The element effect on the crafter (s2c 0x030). Kuluu does not draw it yet.
+- The element effect on the crafter (s2c 0x030). Kuluu plays it from the effect file (docs/synthesis-effect-spec-20261221.md); the live comparison is on kuluu-next-zdd.23.5.2.
 - A valid synthesis while engaged.

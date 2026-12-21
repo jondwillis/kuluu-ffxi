@@ -53,6 +53,11 @@ const S2C_LAYOUTS: &[(&str, &str, &str)] = &[
         "GP_SERV_COMMAND_GRAP_LIST::PacketData",
     ),
     (
+        "effect",
+        "0x030_effect.h",
+        "GP_SERV_COMMAND_EFFECT::PacketData",
+    ),
+    (
         "schedulor",
         "0x038_schedulor.h",
         "GP_SERV_COMMAND_SCHEDULOR::PacketData",

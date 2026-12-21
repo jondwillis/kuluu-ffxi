@@ -13,6 +13,10 @@ pub const EVENT: u8 = 4;
 
 pub const HEALING: u8 = 33;
 
+/// A crafter at work (`ANIMATIONTYPE` synth). The server sets it with s2c 0x030 and
+/// clears it when the result is ready.
+pub const SYNTH: u8 = 44;
+
 pub const SIT: u8 = 47;
 
 /// A ranged attack in flight (`enum ANIMATIONTYPE`, vendor/server/data/enums/animation.yaml `ranged`).

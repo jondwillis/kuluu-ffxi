@@ -2651,6 +2651,7 @@ impl SessionState {
             | AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
+            | AgentEvent::SynthesisEffectStart { .. }
             | AgentEvent::JobChangeEffectStart { .. }
             | AgentEvent::DeathTimerUpdated { .. }
             | AgentEvent::PlayTimeSynced { .. }
@@ -3230,6 +3231,14 @@ pub enum AgentEvent {
         target_id: u32,
         kind: u8,
         file_num: u16,
+    },
+
+    /// s2c 0x030: the server started the element effect of a crafter's synthesis.
+    SynthesisEffectStart {
+        actor_id: u32,
+        effect: i16,
+        kind: i8,
+        timer: u16,
     },
 
     /// s2c 0x077 with bit 0 set: these ids replace the visibility list.

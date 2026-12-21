@@ -256,7 +256,8 @@ pub use self_chat::*;
 // v161: SceneSnapshot.geo_indi_auras - the Indi aura each character shows (s2c 0x037 and 0x00D).
 // v162: ViewerEvent::StyleLockSet - the Style Lock mode of an s2c 0x11B.
 // v163: SceneSnapshot.roe_active_log_arrivals - the count of s2c 0x111 arrivals.
-pub const PROTOCOL_VERSION: u32 = 163;
+// v164: ViewerEvent::SynthesisEffectStarted - a crafter's element effect (s2c 0x030).
+pub const PROTOCOL_VERSION: u32 = 164;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -4487,6 +4488,16 @@ pub enum ViewerEvent {
     StyleLockSet {
         on: bool,
     },
+    /// A crafter's synthesis began (s2c 0x030): the renderer plays the element effect file
+    /// `0x1330 + effect` on `actor_id` while the actor's animation byte stays at synth, then
+    /// the end routine `kind` names (docs/synthesis-effect-spec-20261221.md). `timer` is the
+    /// wire value: 0 waits for the animation byte to change.
+    SynthesisEffectStarted {
+        actor_id: u32,
+        effect: i16,
+        kind: i8,
+        timer: u16,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -5512,7 +5523,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 163;
+        const VERSION: u32 = 164;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
