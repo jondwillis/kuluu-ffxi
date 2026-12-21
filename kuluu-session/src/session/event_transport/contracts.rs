@@ -14,10 +14,6 @@ pub(super) const INDEX: u16 = 54;
 const EVENT: u16 = 221;
 const TEXT_ZONE: u16 = 230;
 pub(super) const TICK: f32 = 0.2;
-/// Whole wait units that the readiness tick of [`Host::ready_with`] charges:
-/// one `EVENT_TICK_PERIOD` of 34 ms is 2.04 sixtieths, which counts as 2.
-/// A 0x1C wait in a program whose scheduler already started is charged twice.
-const READINESS_WAIT_UNITS: u32 = 2;
 pub(super) const FARE: i32 = 100;
 const SCRIPT_FARE: i32 = 200;
 const INITIAL: Position = Position {
