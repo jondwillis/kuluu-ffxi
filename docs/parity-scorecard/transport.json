@@ -1424,6 +1424,88 @@
    "evidence": "docs/trial-goldens/zone-arrival-ferry-selbina-hold-impl-cc-w-n5-20261213.json",
    "identity": "november",
    "reason": "Matched 2026-12-13 (impl-cc-w-n5): Kuluu frames after GM !zone 220 and the voyage show black with the top bar and chat log for about 5 s, then the docking cutscene, then the beach, as in the reference record (kuluu-next-faa5 golden). Cause fixed: the LOGIN zone-in event started at once in Kuluu while the reference starts it after streaming."
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: 49 silt shows the 50-silt prompt and refuses with not enough escha silt",
+   "status": "matched",
+   "reason": "Both show the 49-silt Traverse the light prompt and print 'You do not have enough escha silt.'; list reopens at #2. Paired local trial 2026-12-21, Kuluu 99dd9ba0e, pin 4cb22de1, game 30261102_0, JonathaMini8044.lan, fixture eschan-portal-mask-blob-reisenjima-droplet. Record: docs/transport-paired-observations-implement-3471-w217-20261221.json.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/b-04_ref.png, artifacts/implement-3471-w217/b-04_kuluu.png, artifacts/implement-3471-w217/b-05_ref.png, artifacts/implement-3471-w217/b-05_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: Droplet in temp inventory at registered Ingress #1 adds no droplet row",
+   "status": "matched",
+   "reason": "Temp item 9202 held: both menus are Nothing for now / Use escha silt. Paired local trial 2026-12-21, Kuluu 99dd9ba0e, pin 4cb22de1, game 30261102_0, JonathaMini8044.lan, fixture eschan-portal-mask-blob-reisenjima-droplet. Record: docs/transport-paired-observations-implement-3471-w217-20261221.json.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/c-02_ref.png, artifacts/implement-3471-w217/c-02_kuluu.png, artifacts/implement-3471-w217/c-03_ref.png, artifacts/implement-3471-w217/c-03_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: Rhapsody tenth-destination confirm 'No, wait!' and Escape cancel without charge or travel",
+   "status": "matched",
+   "reason": "Default row No, wait! returns to the list with #10 selected; Escape closes; position and silt unchanged in both. Paired local trial 2026-12-21, Kuluu 99dd9ba0e, pin 4cb22de1, game 30261102_0, JonathaMini8044.lan, fixture eschan-portal-mask-blob-reisenjima-droplet. Record: docs/transport-paired-observations-implement-3471-w217-20261221.json.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/e-01_ref.png, artifacts/implement-3471-w217/e-01_kuluu.png, artifacts/implement-3471-w217/e-02_ref.png, artifacts/implement-3471-w217/e-02_kuluu.png, artifacts/implement-3471-w217/e-03_ref.png, artifacts/implement-3471-w217/e-03_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: nine registered, no Rhapsody key item, list ends at #9 with no tenth row",
+   "status": "matched",
+   "reason": "Mask 000080FF, silt 200, no key item: both lists Nowhere for now, #2 to #9, cursor stops at #9. Paired local trial 2026-12-21, Kuluu 99dd9ba0e, pin 4cb22de1, game 30261102_0, JonathaMini8044.lan, fixture eschan-portal-mask-blob-reisenjima-droplet. Record: docs/transport-paired-observations-implement-3471-w217-20261221.json.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/a-01-open_ref.png, artifacts/implement-3471-w217/a-01-open_kuluu.png, artifacts/implement-3471-w217/a-05-d9_ref.png, artifacts/implement-3471-w217/a-05-d9_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: map-line sequence on repeated destination previews",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu repeats 'You do not possess a map of Reisenjima.' on every preview; reference prints it once, then 'There is no map for this area.' Fix Bead kuluu-next-f6s0.20.40. Paired local trial 2026-12-21, Kuluu 99dd9ba0e, pin 4cb22de1, game 30261102_0, JonathaMini8044.lan, fixture eschan-portal-mask-blob-reisenjima-droplet. Record: docs/transport-paired-observations-implement-3471-w217-20261221.json.",
+   "bead": "kuluu-next-f6s0.20.40",
+   "evidence": "artifacts/implement-3471-w217/a-03-last_ref.png, artifacts/implement-3471-w217/a-03-last_kuluu.png, artifacts/implement-3471-w217/a-05-d9_ref.png, artifacts/implement-3471-w217/a-05-d9_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Escha Ru’Aun first-ever Eschan Portal touch with zero registrations and no droplet",
+   "status": "matched",
+   "reason": "Both clients print the blinding-light refusal and close with no menu. Registration mask 00000000 before and after, 200 silt unchanged. The portal actor spawns on a full local server only. Kuluu draws a taller chat panel, a presentation difference.",
+   "bead": "kuluu-next-f6s0.20.6",
+   "evidence": "artifacts/implement-3471-w217/h-06-touch_ref.png,artifacts/implement-3471-w217/h-06-touch_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima ??? ethereal droplet pickup and repeat refusal",
+   "status": "matched",
+   "reason": "Both clients print Obtained: Ethereal droplet and the database holds item 9202 in temp items for both characters. A repeat touch prints nothing out of the ordinary in both. The reference frame for the pickup was taken after the chat scrolled; the chat state read-back matches.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/i-05-pickup_kuluu.png,artifacts/implement-3471-w217/l-02-repeat_kuluu.png,artifacts/implement-3471-w217/l-02-repeat_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: droplet row absent at #1 and offered at #10",
+   "status": "matched",
+   "reason": "With item 9202 held, the #1 menu lists only nothing for now and use escha silt in both clients. At #10 both add Teleport using an ethereal droplet. Temp items clear on zone change, which hid the row earlier.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/m-03_ref.png,artifacts/implement-3471-w217/m-03_kuluu.png,artifacts/implement-3471-w217/n-02_ref.png,artifacts/implement-3471-w217/n-02_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: droplet use destination list, confirm and result",
+   "status": "matched",
+   "reason": "Both clients list Nowhere for now and Ethereal Ingress #1, ask Traverse the light, then travel and print You have used an ethereal droplet. Both land at the same destination, item 9202 is consumed, silt stays 200 and the mask stays 00008001.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/n-03_ref.png,artifacts/implement-3471-w217/n-03_kuluu.png,artifacts/implement-3471-w217/n-05_ref.png,artifacts/implement-3471-w217/n-05_kuluu.png,artifacts/implement-3471-w217/n-07_ref.png,artifacts/implement-3471-w217/n-07_kuluu.png",
+   "identity": "november"
   }
  ]
 }
