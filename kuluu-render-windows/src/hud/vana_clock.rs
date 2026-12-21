@@ -3,7 +3,8 @@ use bevy::prelude::*;
 
 use crate::hud::style::{self, theme};
 use kuluu_render_core::vana_time::{
-    format_vana_time, VanaDate, VanaWeekday, EARTH_EPOCH_UNIX, EARTH_SECS_PER_VANA_DAY,
+    format_vana_time, moon_phase_label, HostClock, VanaClock, VanaDate, VanaWeekday,
+    EARTH_EPOCH_UNIX, EARTH_SECS_PER_VANA_DAY,
 };
 
 // Placeholder cell when no map cell is selected: no matching map on native, and
@@ -21,6 +22,16 @@ pub struct VanaClockVisible(pub bool);
 impl Default for VanaClockVisible {
     fn default() -> Self {
         Self(true)
+    }
+}
+
+/// Registers the host wall clock resource that supplies Earth time.
+#[derive(Default)]
+pub struct HostClockPlugin;
+
+impl Plugin for HostClockPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<HostClock>();
     }
 }
 
@@ -182,44 +193,52 @@ pub fn apply_vana_clock_visibility(
     }
 }
 
-// Line wording is provisional pending a reference capture of the Current Time
-// menu output (bead kuluu-y5hq retail_unknowns); correct it here in one place.
-pub const VANA_TIME_LINE_PREFIX: &str = "Vana'diel Time: ";
-pub const EARTH_TIME_LINE_PREFIX: &str = "Earth Time: ";
-const EARTH_TIME_FORMAT: &str = "%Y/%m/%d %H:%M:%S";
+/// Log mode the reference prints the Current Time and `/clock` records in.
+pub const CURRENT_TIME_LOG_MODE: u8 = 140;
+pub const VANA_TIME_LINE_PREFIX: &str = "Vana'diel: ";
+pub const EARTH_TIME_LINE_PREFIX: &str = "Earth: ";
+/// The moon line starts under the date text, not under the "Vana'diel:" label.
+const MOON_LINE_INDENT: &str = "              ";
+const EARTH_TIME_FORMAT: &str = "%Y, %b. %-d %-H:%M:%S";
 
-pub fn vana_time_chat_line(earth_unix_secs: u64) -> String {
-    let date = VanaDate::from_earth_unix(earth_unix_secs);
-    format!(
-        "{VANA_TIME_LINE_PREFIX}{}, {}, {}/{}/{} C.E.",
-        date.weekday.name(),
-        format_vana_time(earth_unix_secs),
-        date.day,
-        date.month,
-        date.year,
-    )
-}
-
-pub fn earth_time_chat_line(earth_unix_secs: u64) -> String {
-    format!(
-        "{EARTH_TIME_LINE_PREFIX}{}",
-        earth_time_text(&chrono::Local, earth_unix_secs)
-    )
-}
-
-fn earth_time_text<Tz: chrono::TimeZone>(tz: &Tz, earth_unix_secs: u64) -> String
+/// The two records the reference prints for Current Time and `/clock`: the
+/// Vana'diel date line with its indented moon line, then the Earth time in
+/// host local time. Vana'diel and the moon come from one `VanaClock` snapshot;
+/// Earth time comes from the host wall clock, not the server-anchored clock.
+pub fn current_time_records<Tz: chrono::TimeZone>(
+    vana_clock: &VanaClock,
+    host: &HostClock,
+    tz: &Tz,
+) -> [String; 2]
 where
     Tz::Offset: std::fmt::Display,
 {
-    match tz.timestamp_opt(earth_unix_secs as i64, 0).single() {
+    let vana_secs = vana_clock.earth_unix_secs_now();
+    let host_secs = host.earth_unix_secs();
+    let date = VanaDate::from_earth_unix(vana_secs);
+    let (phase, percent) = moon_phase_label(vana_secs);
+    let earth = match tz.timestamp_opt(host_secs as i64, 0).single() {
         Some(dt) => dt.format(EARTH_TIME_FORMAT).to_string(),
-        None => format!("unix {earth_unix_secs}"),
-    }
+        None => format!("unix {host_secs}"),
+    };
+    [
+        format!(
+            "{VANA_TIME_LINE_PREFIX}{}/{}/{}, {}, {}\n{MOON_LINE_INDENT}{} ({}%)",
+            date.year,
+            date.month,
+            date.day,
+            date.weekday.name(),
+            format_vana_time(vana_secs),
+            phase,
+            percent,
+        ),
+        format!("{EARTH_TIME_LINE_PREFIX}{earth}"),
+    ]
 }
 
-pub fn current_time_chat_lines(clock: &kuluu_render_core::vana_time::VanaClock) -> [String; 2] {
-    let earth = clock.earth_unix_secs_now();
-    [vana_time_chat_line(earth), earth_time_chat_line(earth)]
+/// [`current_time_records`] in the host's local time zone.
+pub fn current_time_chat_lines(vana_clock: &VanaClock, host: &HostClock) -> [String; 2] {
+    current_time_records(vana_clock, host, &chrono::Local)
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -232,7 +251,10 @@ fn player_grid_cell(map_cell: Option<&crate::minimap::retail::CurrentMapCell>) -
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_render_core::vana_time::{EARTH_SECS_PER_VANA_HOUR, VANA_DAYS_PER_MONTH};
+    use chrono::TimeZone;
+    use kuluu_render_core::vana_time::{
+        ClockHoldOrigin, VANA_BASE_YEAR, VANA_DAYS_PER_MONTH, VANA_DAYS_PER_YEAR,
+    };
 
     #[test]
     fn real_dat_day_orb_reinitializes_after_same_day_hud_recreation() {
@@ -336,34 +358,79 @@ mod tests {
         assert_eq!(player_grid_cell(None), GRID_CELL_UNKNOWN);
     }
 
+    /// The recorded reference answer is Vana'diel 1517/4/10 Windsday 5:42,
+    /// Waxing Gibbous 83%, Earth 2026 Nov 20 15:52:06 local
+    /// (docs/slash-command-november-retrial-observations.json). The host clock
+    /// is injected and the zone is UTC, so the Earth line is deterministic.
     #[test]
-    fn vana_chat_line_snapshot() {
-        let ts = EARTH_EPOCH_UNIX
-            + VANA_DAYS_PER_MONTH * EARTH_SECS_PER_VANA_DAY
-            + 13 * EARTH_SECS_PER_VANA_HOUR
-            + 5 * EARTH_SECS_PER_VANA_HOUR / 60;
-        assert_eq!(
-            vana_time_chat_line(ts),
-            "Vana'diel Time: Lightsday, 13:05, 1/2/886 C.E."
+    fn current_time_records_match_the_reference_format() {
+        let days = (1517 - VANA_BASE_YEAR) * VANA_DAYS_PER_YEAR + 3 * VANA_DAYS_PER_MONTH + 9;
+        // Vana'diel seconds fall between Earth seconds; take the first Earth
+        // second that still prints 5:42.
+        let vana_at = EARTH_EPOCH_UNIX
+            + days * EARTH_SECS_PER_VANA_DAY
+            + (5u64 * 3600 + 42 * 60).div_ceil(25);
+        let clock = VanaClock::frozen_at_unix(vana_at, ClockHoldOrigin::DebugRow);
+        let host = HostClock::pinned(
+            chrono::Utc
+                .with_ymd_and_hms(2026, 11, 20, 15, 52, 6)
+                .unwrap()
+                .timestamp() as u64,
         );
-        assert!(vana_time_chat_line(ts).starts_with(VANA_TIME_LINE_PREFIX));
+        let [vana, earth] = current_time_records(&clock, &host, &chrono::Utc);
+        assert_eq!(
+            vana,
+            "Vana'diel: 1517/4/10, Windsday, 5:42\n              Waxing Gibbous (83%)"
+        );
+        assert_eq!(earth, "Earth: 2026, Nov. 20 15:52:06");
+        assert!(vana.starts_with(VANA_TIME_LINE_PREFIX), "{vana:?}");
+        assert!(earth.starts_with(EARTH_TIME_LINE_PREFIX), "{earth:?}");
+    }
+
+    /// The Earth line follows the host wall clock even when the server clock is
+    /// shifted: a 52-minute Vana'diel offset leaves the Earth time unchanged.
+    #[test]
+    fn earth_time_ignores_a_server_clock_offset() {
+        let host_secs = chrono::Utc
+            .with_ymd_and_hms(2026, 11, 11, 23, 1, 48)
+            .unwrap()
+            .timestamp() as u64;
+        let unshifted = VanaClock::frozen_at_unix(host_secs, ClockHoldOrigin::DebugRow);
+        let shifted =
+            VanaClock::frozen_at_unix(host_secs + 52 * 60 + 46, ClockHoldOrigin::DebugRow);
+        let host = HostClock::pinned(host_secs);
+        let [base_vana, base_earth] = current_time_records(&unshifted, &host, &chrono::Utc);
+        let [shifted_vana, shifted_earth] = current_time_records(&shifted, &host, &chrono::Utc);
+        assert_eq!(base_earth, "Earth: 2026, Nov. 11 23:01:48");
+        assert_eq!(shifted_earth, base_earth);
+        assert_ne!(shifted_vana, base_vana, "game time follows the server");
     }
 
     #[test]
-    fn earth_chat_line_formats_a_civil_datetime() {
+    fn moon_line_names_last_quarter_as_the_reference_does() {
+        // Reference /clock at 1516/8/28, Lightningday, 1:01 printed
+        // "Last Quarter Moon (45%)" (docs/command-sweep-20261111.json).
+        let days = (1516 - VANA_BASE_YEAR) * VANA_DAYS_PER_YEAR + 7 * VANA_DAYS_PER_MONTH + 27;
+        let at = EARTH_EPOCH_UNIX + days * EARTH_SECS_PER_VANA_DAY + 61 * 60 / 25;
+        let (phase, percent) = moon_phase_label(at);
+        assert_eq!(phase, "Last Quarter Moon");
+        assert!((44..=46).contains(&percent), "{percent}");
+    }
+
+    #[test]
+    fn earth_line_formats_a_civil_datetime_in_the_injected_zone() {
         // The Vana'diel epoch is 2001-12-31 15:00:00 UTC (2002-01-01 00:00 JST,
         // vendor/server/src/common/earth_time.h vanadiel_epoch).
-        assert_eq!(
-            earth_time_text(&chrono::Utc, EARTH_EPOCH_UNIX),
-            "2001/12/31 15:00:00"
-        );
-        assert!(earth_time_chat_line(EARTH_EPOCH_UNIX).starts_with(EARTH_TIME_LINE_PREFIX));
+        let clock = VanaClock::frozen_at_unix(EARTH_EPOCH_UNIX, ClockHoldOrigin::DebugRow);
+        let host = HostClock::pinned(EARTH_EPOCH_UNIX);
+        let [_, earth] = current_time_records(&clock, &host, &chrono::Utc);
+        assert_eq!(earth, "Earth: 2001, Dec. 31 15:00:00");
     }
 
     #[test]
-    fn current_time_lines_use_the_exported_prefixes() {
+    fn current_time_chat_lines_sample_the_local_zone() {
         let clock = kuluu_render_core::vana_time::VanaClock::anchored_at_hour(12.0);
-        let [vana, earth] = current_time_chat_lines(&clock);
+        let [vana, earth] = current_time_chat_lines(&clock, &HostClock::default());
         assert!(vana.starts_with(VANA_TIME_LINE_PREFIX), "{vana:?}");
         assert!(earth.starts_with(EARTH_TIME_LINE_PREFIX), "{earth:?}");
     }

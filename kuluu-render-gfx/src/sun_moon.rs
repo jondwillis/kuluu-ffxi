@@ -2,7 +2,10 @@ use std::f32::consts::PI;
 
 use bevy::prelude::*;
 
-use kuluu_render_core::vana_time::EARTH_EPOCH_UNIX;
+pub use kuluu_render_core::vana_time::moon_phase_label;
+use kuluu_render_core::vana_time::{
+    EARTH_EPOCH_UNIX, MOON_CYCLE_VANA_DAYS, MOON_PHASE_NAMES, MOON_PHASE_OFFSET,
+};
 
 #[derive(Component)]
 pub struct IsSun;
@@ -36,9 +39,6 @@ const SUN_DISC_MAX_INTENSITY: f32 = 8.0;
 
 // moon.wesl's `params` is a vec4 for uniform alignment; only xyz carry meaning.
 const MOON_PARAMS_PAD: f32 = 0.0;
-
-const MOON_CYCLE_VANA_DAYS: u64 = 84;
-const MOON_PHASE_OFFSET: u64 = (886u64 * 360 + 26) % MOON_CYCLE_VANA_DAYS;
 
 const LIGHT_DISTANCE: f32 = 200.0;
 
@@ -714,28 +714,6 @@ pub fn moon_color_for_phase(illumination: f32, moon_altitude: f32) -> (Color, f3
 
     let lux = 1500.0 * visibility * (0.3 + 0.7 * elev);
     (Color::srgb(0.62, 0.72, 1.00), lux)
-}
-
-const MOON_PHASE_NAMES: [&str; 8] = [
-    "Full",
-    "Waning Gibbous",
-    "Last Quarter",
-    "Waning Crescent",
-    "New",
-    "Waxing Crescent",
-    "First Quarter",
-    "Waxing Gibbous",
-];
-
-/// The moon phase name and illumination percent at an Earth Unix time, as the
-/// reference `/clock` line prints them.
-pub fn moon_phase_label(earth_unix_secs: u64) -> (&'static str, u32) {
-    let sky = vana_sky_from_unix(earth_unix_secs as f64);
-    let bucket = ((sky.moon_phase * 8.0).floor() as i32).rem_euclid(8) as usize;
-    (
-        MOON_PHASE_NAMES[bucket],
-        (sky.moon_illumination * 100.0).round() as u32,
-    )
 }
 
 fn sun_transition_toast(sun_up: bool) -> kuluu_render_core::snapshot::ToastEvent {

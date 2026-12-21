@@ -230,6 +230,9 @@ pub struct SlashWriters<'w, 's> {
 
     pub vana_clock_visible: ResMut<'w, kuluu_render::hud::vana_clock::VanaClockVisible>,
 
+    /// Host wall clock for the Earth time line; never server-shifted.
+    pub host_clock: Res<'w, kuluu_render::vana_time::HostClock>,
+
     pub minimap_mode: ResMut<'w, kuluu_render::minimap::MinimapMode>,
 
     minimap_widget: Option<MinimapWidgetControls<'w>>,
@@ -349,6 +352,7 @@ pub struct MenuConfirmWriters<'w> {
     /// the clock at confirm time.
     pub vana_clock: ResMut<'w, kuluu_render::vana_time::VanaClock>,
     pub vana_clock_visible: ResMut<'w, kuluu_render::hud::vana_clock::VanaClockVisible>,
+    pub host_clock: Res<'w, kuluu_render::vana_time::HostClock>,
 }
 use tokio::sync::mpsc::Sender;
 
@@ -594,6 +598,7 @@ pub(crate) fn text_input_system(
                     &mut slash_writers.audio_mute,
                     &mut slash_writers.vana_clock,
                     &mut slash_writers.vana_clock_visible,
+                    &slash_writers.host_clock,
                     &mut slash_writers.item_screen_container,
                     &dynamic_menu,
                     current_target,
@@ -2766,6 +2771,7 @@ pub fn mouse_nav_dispatch_system(
                 &mut menu_writers.audio_mute,
                 &mut menu_writers.vana_clock,
                 &mut menu_writers.vana_clock_visible,
+                &menu_writers.host_clock,
                 &dynamic_menu,
                 current_target,
                 self_pos,
@@ -4363,6 +4369,7 @@ mod cs_input_lock_tests {
             crate::view_native::slash_commands::MovementOutcomePlugin,
             crate::view_native::slash_commands::StatusMenuOutcomePlugin,
             crate::view_native::slash_commands::DeliveryBoxCommandsPlugin,
+            kuluu_render::hud::vana_clock::HostClockPlugin,
         ));
         app.add_message::<crate::view_native::slash_commands::StorageCommandIssued>();
         app.insert_resource(crate::view_native::slash_commands::all_plugin_commands());
