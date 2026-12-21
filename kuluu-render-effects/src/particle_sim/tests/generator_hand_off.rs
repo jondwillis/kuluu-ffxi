@@ -204,6 +204,7 @@ fn mode_9_frame_follows_the_joint_rotation_not_the_actor_yaw() {
     let actor = AttachActor {
         world: ACTOR_WORLD,
         yaw,
+        host_bounds: None,
         pose: Some(AttachPose {
             pose: &pose,
             skeleton: &skeleton,

@@ -579,7 +579,7 @@ fn parse_cloth_header(c: &mut Cursor) -> ClothHeader {
     }
 }
 
-/// `None` when a list runs past the mesh body.
+/// `None` when a link list runs past the mesh body or names a missing vertex.
 fn cloth_spec(
     data: &[u8],
     header: &ClothHeader,
@@ -616,12 +616,12 @@ fn cloth_spec(
     if !adjacent.iter().chain(&diagonal).all(in_range) {
         return None;
     }
-    let collision_bytes = data.get(
-        header.collision_offset
-            ..header
-                .collision_offset
-                .checked_add(header.collision_count * 2)?,
-    )?;
+    // Some chunks end one word short of the declared count, so keep the words that exist.
+    let collision_end = header
+        .collision_offset
+        .checked_add(header.collision_count * 2)?
+        .min(data.len());
+    let collision_bytes = data.get(header.collision_offset..collision_end)?;
     let particles = vertices
         .iter()
         .enumerate()

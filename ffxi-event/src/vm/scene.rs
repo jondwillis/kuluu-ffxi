@@ -202,12 +202,12 @@ impl Scene {
         let Some(goal) = self.motion else { return 0.0 };
         let dx = (goal.x - from.x) as f32;
         let dz = (goal.z - from.z) as f32;
-        let planar = dx.hypot(dz);
-        let distance = if self.motion_spatial && planar <= 0.0 {
-            (goal.y - from.y).abs() as f32
+        let dy = if self.motion_spatial {
+            (goal.y - from.y) as f32
         } else {
-            planar
+            0.0
         };
+        let distance = dx.hypot(dz).hypot(dy);
         let travel_per_sec = speed as f32 * EVENT_SPEED_SCALE * EVENT_COORD_UNITS;
         let budget = self
             .smove_budget
@@ -996,26 +996,29 @@ impl EventVm {
                 0.0
             };
             let planar = dx.hypot(dz);
+            let distance = planar.hypot(dy);
             let travel = speed as f32 * EVENT_SPEED_SCALE * dt * EVENT_COORD_UNITS;
             if player || planar > 0.0 {
                 current.heading =
                     ((-dz).atan2(dx) / std::f32::consts::TAU * EVENT_HEADING_UNITS) as i32;
             }
-            // Planar travel runs at full speed. Opcode 0x5A moves height by
-            // the same planar fraction, so it lands with the planar step; a
-            // walk with no planar distance left moves height alone at speed.
-            if planar <= travel && (planar > 0.0 || !spatial || dy.abs() <= travel) {
+            // 0x1F and 0x31 step on the ground plane. 0x5A takes its step
+            // along the three-dimensional line to the goal, so a climb
+            // shortens the planar part, and it arrives on all three axes
+            // (docs/event-npc-move-provider-live-implement-846d-r46-20261221.json,
+            // phase "progress, MOVE2 0x5A"). The reference starts each 0x5A
+            // step from the ground under the current point. This VM has no
+            // terrain, so the step starts from the work height.
+            if distance <= travel {
                 current.x = goal.x;
                 current.z = goal.z;
                 scene.motion = None;
-            } else if planar > 0.0 {
-                current.x += (dx / planar * travel) as i32;
-                current.z += (dz / planar * travel) as i32;
+            } else if distance > 0.0 {
+                current.x += (dx / distance * travel) as i32;
+                current.z += (dz / distance * travel) as i32;
                 if spatial {
-                    current.y += (dy * travel / planar) as i32;
+                    current.y += (dy / distance * travel) as i32;
                 }
-            } else {
-                current.y += (dy.signum() * travel) as i32;
             }
             if !spatial || scene.motion.is_none() {
                 current.y = goal.y;

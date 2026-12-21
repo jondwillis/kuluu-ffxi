@@ -4,6 +4,16 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family tar (model 247) (group 93): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both draw the same small Tarutaru in a beige outfit with a cap beside the player in the same upright pose; both play idl0. Class from the runsheet: player-race, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family tar (model 247) (group 93): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 247, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -221,9 +231,9 @@
    "bead": "kuluu-next-fk50.166",
    "identity": "november",
    "scenario": "Monster family flag (model 815) (group 238): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-cloth-retrial-20261220-implement-3471-w157.json | local slot 2 (synthetic provider via synmob, not LSB-produced), Kuluu 05e01c82b baseline, w157 2026-12-20, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Kuluu draws no mesh for this model: model_draws shows visible_meshes 0 and submitted false while a control mob (model 2879) draws at the same spot; the reference draws the banner or disc (w312). Kuluu plays idl0 only, so the clip matches but nothing is drawn. Possible link to cloth models admitted to baseline motion in 05e01c82b; not checked on an earlier build (kuluu-next-fk50.165).",
+   "status": "matched",
+   "evidence": "docs/monster-motionless-body-observations-20261220.json | fk50.166 w161 2026-12-21: local slot 0 synmob zone 270, Kuluu worktree build baseline; model_draws + frame; stored w312 reference docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json",
+   "reason": "Engaged synmob with no btl0 clip draws no body (the reference motionless-body rule, same as 814 live reference). After disengage Kuluu draws the banner (visible_meshes 6, submitted true) and the frame matches the stored w312 flag. Not caused by cloth admission.",
    "reason_class": "needs-fix"
   },
   {
@@ -241,9 +251,9 @@
    "bead": "kuluu-next-fk50.166",
    "identity": "november",
    "scenario": "Monster family flag (model 816) (group 239): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-cloth-retrial-20261220-implement-3471-w157.json | local slot 2 (synthetic provider via synmob, not LSB-produced), Kuluu 05e01c82b baseline, w157 2026-12-20, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Kuluu draws no mesh for this model: model_draws shows visible_meshes 0 and submitted false while a control mob (model 2879) draws at the same spot; the reference draws the banner or disc (w312). Kuluu plays idl0 only, so the clip matches but nothing is drawn. Possible link to cloth models admitted to baseline motion in 05e01c82b; not checked on an earlier build (kuluu-next-fk50.165).",
+   "status": "matched",
+   "evidence": "docs/monster-motionless-body-observations-20261220.json | fk50.166 w161 2026-12-21: local slot 0 synmob zone 270, Kuluu worktree build baseline; model_draws + frame; stored w312 reference docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json",
+   "reason": "Engaged synmob with no btl0 clip draws no body (the reference motionless-body rule, same as 814 live reference). After disengage Kuluu draws the banner (visible_meshes 12, submitted true) and the frame matches the stored w312 flag. Not caused by cloth admission.",
    "reason_class": "needs-fix"
   },
   {

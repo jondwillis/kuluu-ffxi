@@ -8,8 +8,8 @@ use ffxi_dat::scheduler::StageKind;
 use std::collections::HashMap;
 
 use super::{
-    tick_active_schedulers, ActionDatCache, CompletionExecutor, PendingActionDispatch,
-    SchedulerStageEvent,
+    tick_active_schedulers, ActionDatCache, ActionResultFields, CompletionExecutor,
+    PendingActionDispatch, SchedulerStageEvent,
 };
 
 /// How long an add-effect kind waits on its caster for the routine's additional-effect stage.
@@ -151,6 +151,7 @@ pub fn dispatch_additional_effect_stages(
                 actor_entity: ev.actor,
                 target_id: Some(effect.target_id),
                 executor: CompletionExecutor::Flatten,
+                action_result: ActionResultFields::default(),
             },
         );
     }

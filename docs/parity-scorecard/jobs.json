@@ -167,9 +167,9 @@
    "scenario": "Geomancy: Indi aura particles around the caster",
    "status": "different",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "Kuluu b6258381c (sha256 5cbe21f1c1b95a2a, MacBookPro.lan, 2026-12-21) build/implement-846d-w48/frames indi1 indi2 geo2 after1 + artifacts/parity-survey-61fc/w4/pairs/g3.png, g4.png, g7.png, w11/pairs/geo02.png",
+   "evidence": "Kuluu 71946293f (MacBookPro.lan, 2026-12-21) build/implement-846d-w52/frames indi1 indi2 indi3 geo1 orb_cmp + artifacts/parity-survey-61fc/w4/pairs/g3.png, g4.png, g6.png, g7.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu now draws the Indi aura (52211+element init) and ends it with the status; its ground glow is smaller and dimmer than the reference, the prop scale by size is not applied.",
+   "reason": "Glow extent now matches (prop box x Cib fit, about 3.5x); it still reads weaker: about +10 R/+3 G on the floor against an estimated +25 R/+15 G in the reference. Game time differs (2:28 vs 5:12).",
    "identity": "november"
   },
   {
@@ -177,9 +177,9 @@
    "scenario": "Geomancy: luopan model and effect",
    "status": "different",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "Kuluu b6258381c (sha256 5cbe21f1c1b95a2a, MacBookPro.lan, 2026-12-21) build/implement-846d-w48/frames indi1 indi2 geo2 after1 + artifacts/parity-survey-61fc/w4/pairs/g3.png, g4.png, g7.png, w11/pairs/geo02.png",
+   "evidence": "Kuluu 71946293f (MacBookPro.lan, 2026-12-21) build/implement-846d-w52/frames indi1 indi2 indi3 geo1 orb_cmp + artifacts/parity-survey-61fc/w4/pairs/g3.png, g4.png, g6.png, g7.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu now draws the white-gold orb at the waist and a purple glow, but as a thin ring with star flares; the reference draws a filled soft orb.",
+   "reason": "Kuluu draws a thin ring about 215 px across with a star flare and cyan arcs; the reference a filled orb about 80 px across (1280x720). Luma>=230 pixels in a 240 px box: 1519 Kuluu, 4725-5780 reference.",
    "identity": "november"
   },
   {
