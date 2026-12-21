@@ -474,12 +474,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.8.8",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case software-keyboard; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "artifacts/implement-846d-misc4-check (notes.json; Kuluu e1cf060d7 binary 6d594256, baseline, 2026-12-21); reference docs/config-misc4-term-filter-dim-observations-20261220.json (implement-846d-r31, pin 4cb22de, game 30261102_0); frames 01-compact-cursor, 02-compact-after-enter; earlier docs/config-client-local-paired-observations-20261128.json case software-keyboard",
    "identity": "november",
-   "reason": "Reference draws Compact as a grey pill and Enter does not apply it. Kuluu applies Compact and draws it orange. Full matches (no on-screen keyboard).",
-   "reason_class": "needs-fix"
+   "reason": "Both clients draw Compact disabled and Enter on it leaves the underline on Off (Kuluu config.software_keyboard stays 0); the cursor on Compact draws dark orange in both. Full matches (no on-screen keyboard)."
   },
   {
    "family": "config",
@@ -3455,11 +3454,10 @@
   {
    "family": "config",
    "scenario": "Config Misc. 4: Term Filter row dims after On is refused without prohibited.txt",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference dims the whole Term Filter row after the refused On (On dark orange under the cursor, Display Name Only and Off grey like disabled Compact); Kuluu keeps all three buttons at normal brightness. Select and persist behaviour of the dimmed row is not yet observed.",
+   "status": "matched",
+   "reason": "Both draw the Term Filter row disabled for about 2.5 s after any Enter on it (refused On, refused Display Name Only, or the applied Off): cursor option dark orange, others at half brightness with grey text, underline unchanged, Software Keyboard row unaffected. Kuluu disabled at 1.04 and 2.01 s, normal at 3.62 s; reference disabled through 2.36 s, normal by 2.74 s. Refused On and DNO print the two prohibited.txt lines and stay Off in both. Small residual inside tolerance: the reference also dims the cursor arrow.",
    "bead": "kuluu-next-vxne.67",
-   "evidence": "reference artifacts/survey-8409-k/cases/cfg-m3/r-misc4.png (before), r-term-on.png and r-term-on2.png (after); Kuluu artifacts/implement-846d-termfilter/kuluu-term-on.png; crops artifacts/implement-846d-termfilter/ref-misc4-before-after-on-crops.png",
+   "evidence": "artifacts/implement-846d-misc4-check (notes.json; Kuluu e1cf060d7 binary 6d594256, baseline, 2026-12-21); reference docs/config-misc4-term-filter-dim-observations-20261220.json (implement-846d-r31, pin 4cb22de, game 30261102_0); frames on-0.8s, on-1.8s, on-3.4s, dno-0.6s, 03-05; timing dimtime-on.json",
    "identity": "november"
   }
  ]
