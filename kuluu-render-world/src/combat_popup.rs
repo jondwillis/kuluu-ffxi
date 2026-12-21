@@ -1,9 +1,10 @@
 //! Floating combat text: the damage number or "Miss!" a 0x028 result shows over its target.
 //!
 //! Observable baseline (pinned reference, game 30261102_0, baseline profile, 30 fps bursts):
-//! - One popup per result, centred above the struck actor just under its nameplate. Damage on
-//!   another player character shows nothing, even in the party; a miss on one still shows. A new
-//!   popup on the same actor draws at the same place over an older one; popups do not stack.
+//! - One popup per result, centred above the struck actor just under its nameplate. Damage and
+//!   "Miss!" show over every struck actor: the local player, a party or alliance member, another
+//!   player character and a monster. A new popup on the same actor draws at the same place over an
+//!   older one; popups do not stack.
 //! - HP a spell restores shows as a blue-white number over the one healed, the player or another
 //!   character outside the party, for about 0.6 s; it takes the damage numbers' size and motion.
 //! - Config > Misc. > Damage Display Log draws no popups (`kuluu_render_core::damage_display`).
@@ -34,7 +35,7 @@ use ab_glyph::FontArc;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use ffxi_dat::scheduler::StageKind;
-use kuluu_snapshot::{CombatPopupResult, CombatPopupText, EntityKind, ViewerEvent};
+use kuluu_snapshot::{CombatPopupResult, CombatPopupText, ViewerEvent};
 
 use crate::camera::nameplate_anchor;
 use crate::nameplate_billboard::{
@@ -507,30 +508,7 @@ fn release_combat_popups(
         {
             continue;
         }
-        let target_kind = q_id
-            .iter()
-            .find(|w| w.id == result.target_id)
-            .map(|w| w.kind);
-        if shows_on_screen(result, target_kind, self_id) {
-            spawn_popup(&mut commands, &mut images, &face, result, self_id);
-        }
-    }
-}
-
-/// Whether a released result draws on its target. Damage Display and Chat
-/// Filters are judged before this. Damage on a player character other than the
-/// local player shows nothing, in or out of the party; a miss on that player
-/// still shows "Miss!", and a recovery shows on any target.
-fn shows_on_screen(
-    result: CombatPopupResult,
-    target_kind: Option<EntityKind>,
-    self_id: Option<u32>,
-) -> bool {
-    match result.text {
-        CombatPopupText::Miss | CombatPopupText::Recovery(_) => true,
-        CombatPopupText::Damage(_) => {
-            target_kind != Some(EntityKind::Pc) || self_id == Some(result.target_id)
-        }
+        spawn_popup(&mut commands, &mut images, &face, result, self_id);
     }
 }
 
