@@ -233,6 +233,17 @@ pub(super) fn lock_on_json(lock_on: Option<&kuluu_render::lock_on::LockOn>) -> s
     })
 }
 
+/// The focal length that gives `projection`'s vertical fov, or `None` for an orthographic or
+/// absent projection.
+fn drawn_focal(projection: Option<&bevy::prelude::Projection>) -> Option<f32> {
+    match projection? {
+        bevy::prelude::Projection::Perspective(p) => Some(
+            kuluu_render::camera::ViewFov::focal_for_deg(p.fov.to_degrees()),
+        ),
+        _ => None,
+    }
+}
+
 /// The `world_input` reply with the camera, pose override, lock-on and rumble count merged in.
 pub(super) fn full_reading(
     (scene, target, mode): (
@@ -245,6 +256,7 @@ pub(super) fn full_reading(
         &bevy::transform::components::Transform,
         Option<&kuluu_render::ChaseCamera>,
     )>,
+    projection: Option<&bevy::prelude::Projection>,
     controls: &super::HostControlRequests,
 ) -> serde_json::Value {
     let camera = view.map(|(view, chase)| CameraReading {
@@ -260,9 +272,14 @@ pub(super) fn full_reading(
             "pose_override".into(),
             super::camera_pose::pose_json(controls.pose.as_deref()),
         );
-        // Third-person view focal in reference focal units (350 default, 242..900).
+        // The drawn projection's focal in reference focal units, so a scene camera route's
+        // focal shows here. The reference's proj[5] is this focal over 192
+        // (docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json).
+        camera.insert("view_focal".into(), drawn_focal(projection).into());
+        // The third-person zoom (350 default, 242..900), which the projection follows outside
+        // a scene camera.
         camera.insert(
-            "view_focal".into(),
+            "zoom_focal".into(),
             controls.view_fov.as_ref().map(|f| f.focal_length).into(),
         );
     }

@@ -1,0 +1,14 @@
+{
+ "name": "scene-camera-cs955-k010-focal-846d-w56",
+ "specs": [
+  "camera.view_focal"
+ ],
+ "loose": false,
+ "tol": 11.6,
+ "note": "Southern San d'Oria (zone 230) !pos -84.4 -6.9 91.1, then !cs 955 649992904 0 0 0 156286100 19935 0 4: the opening Amaura close-up k010 after its zoom settles (reference t>=3 s). Reference proj5 3.028 = focal/192 (docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json); k010's end focal in ROM/231/63.DAT is 581.372. Hand-written from that observation by implement-846d-w56; tol is 2%.",
+ "recorded_at": 1797847089,
+ "ref": {
+  "camera.view_focal": 581.372
+ },
+ "ref_missing": []
+}

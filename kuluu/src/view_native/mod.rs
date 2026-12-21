@@ -938,11 +938,13 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 
     // The route runs first: a locked route writes the camera and resolve_camera stays off it, and
     // an unlocked route only seeds resolve_camera's free step through CutsceneCameraOverride.
+    // The route's focal is written after the zoom's, so it is the fov that draws.
     app.add_systems(
         Update,
         kuluu_render::cutscene_camera::advance_cutscene_camera_task
             .before(camera_collision::resolve_camera)
             .after(kuluu_render::camera::camera_transition_system)
+            .after(kuluu_render::camera::apply_view_fov_system)
             .after(kuluu_render::cutscene_self_placement::hold_cutscene_self_placement)
             .before(kuluu_render::near_camera_fade::NearCameraFadeSet)
             .run_if(in_state(AppPhase::InGame)),

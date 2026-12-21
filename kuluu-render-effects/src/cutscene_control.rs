@@ -433,6 +433,47 @@ impl ScreenAddStage {
     }
 }
 
+/// One stage 0x0F (`ScreenColorDrive`) that a running routine of an event or zone DAT fired.
+/// The fade routines of [`SCHEDULER_FADE_DAT_ID`] reach [`ScreenFade`] through
+/// [`FadePrograms`] instead, because no actor runs them. Event DAT 57176 `fi60` (Southern
+/// San d'Oria [S] cs 155) fades the opening in from black this way.
+#[derive(Message, Debug, Clone, Copy, PartialEq)]
+pub struct ScreenFadeStage {
+    /// The name of the routine that fired the stage.
+    pub routine: FourCc,
+
+    /// The tint the stage drives to; see [`ScreenColor::tint`].
+    pub dest: [f32; 4],
+
+    /// The drive length, after the cue's duration operand has scaled it.
+    pub duration_secs: f32,
+}
+
+impl ScreenFadeStage {
+    /// The [`StageKind::ScreenColorDrive`] stage of `timed`, or `None` for any other stage.
+    pub fn of(routine: FourCc, timed: &ffxi_dat::scheduler::TimedStage) -> Option<Self> {
+        if timed.stage.kind != StageKind::ScreenColorDrive {
+            return None;
+        }
+        let color = timed.stage.screen_color?;
+        Some(Self {
+            routine,
+            dest: color.tint(),
+            duration_secs: timed.stage.duration_u32() as f32 / ROUTINE_FPS,
+        })
+    }
+
+    fn program(&self) -> FadeProgram {
+        FadeProgram {
+            steps: vec![FadeStep {
+                start_secs: 0.0,
+                duration_secs: self.duration_secs,
+                dest: self.dest,
+            }],
+        }
+    }
+}
+
 /// The number of entries [`ScreenColourCueLog`] keeps.
 pub const SCREEN_COLOUR_CUE_LOG_LEN: usize = 16;
 
@@ -448,6 +489,9 @@ pub enum ScreenColourCueKind {
     /// A [`ScreenAddStage`] that drove [`ScreenAdd`].
     AddStage { dest: [f32; 3], duration_secs: f32 },
 
+    /// A [`ScreenFadeStage`] that drove [`ScreenFade`].
+    FadeStage { dest: [f32; 4], duration_secs: f32 },
+
     /// An event exit, zone change or disconnect that cleared [`ScreenAdd`].
     Cleared { reason: &'static str },
 }
@@ -462,13 +506,14 @@ pub struct ScreenColourCue {
     /// The routine name, or blank for a clear.
     pub tag: FourCc,
 
-    /// For a cue: whether a later stage 0x72 of the same routine name drove [`ScreenAdd`].
-    /// Always true for an [`ScreenColourCueKind::AddStage`].
+    /// For a cue: whether a later stage 0x72 or 0x0F of the same routine name drove
+    /// [`ScreenAdd`] or [`ScreenFade`].
+    /// Always true for a [`ScreenColourCueKind::AddStage`] or [`ScreenColourCueKind::FadeStage`].
     pub applied: bool,
 }
 
-/// The last [`SCREEN_COLOUR_CUE_LOG_LEN`] scheduler cues, screen-add stages and clears, oldest
-/// first. The key-drive `screen_colour` query reads it to show which cue drove the colour.
+/// The last [`SCREEN_COLOUR_CUE_LOG_LEN`] scheduler cues, screen-add stages, screen-fade stages
+/// and clears, oldest first. The key-drive `screen_colour` query reads it to show which cue drove the colour.
 #[derive(Resource, Debug, Default, Clone)]
 pub struct ScreenColourCueLog {
     entries: std::collections::VecDeque<ScreenColourCue>,
@@ -483,7 +528,10 @@ impl ScreenColourCueLog {
         if self.entries.len() == SCREEN_COLOUR_CUE_LOG_LEN {
             self.entries.pop_front();
         }
-        let applied = matches!(kind, ScreenColourCueKind::AddStage { .. });
+        let applied = matches!(
+            kind,
+            ScreenColourCueKind::AddStage { .. } | ScreenColourCueKind::FadeStage { .. }
+        );
         self.entries.push_back(ScreenColourCue {
             t,
             kind,
@@ -499,7 +547,9 @@ impl ScreenColourCueLog {
                 && c.tag == routine
                 && !matches!(
                     c.kind,
-                    ScreenColourCueKind::AddStage { .. } | ScreenColourCueKind::Cleared { .. }
+                    ScreenColourCueKind::AddStage { .. }
+                        | ScreenColourCueKind::FadeStage { .. }
+                        | ScreenColourCueKind::Cleared { .. }
                 )
         }) {
             cue.applied = true;
@@ -612,6 +662,35 @@ pub fn apply_screen_add_stages(
         log.push(
             now,
             ScreenColourCueKind::AddStage {
+                dest: stage.dest,
+                duration_secs: stage.duration_secs,
+            },
+            stage.routine,
+        );
+    }
+}
+
+/// Drives [`ScreenFade`] from each stage 0x0F that a routine of an event or zone DAT fired.
+/// Each stage drives from the current tint, as one step of a [`FadeProgram`] does.
+pub fn apply_screen_fade_stages(
+    mut stages: MessageReader<ScreenFadeStage>,
+    mut fade: ResMut<ScreenFade>,
+    mut log: ResMut<ScreenColourCueLog>,
+    real: Option<Res<Time<Real>>>,
+) {
+    let now = real.map_or(0.0, |real| real.elapsed_secs_f64());
+    for stage in stages.read() {
+        debug!(
+            routine = %String::from_utf8_lossy(&stage.routine),
+            dest = ?stage.dest,
+            duration_secs = stage.duration_secs,
+            "cutscene: screen colour drive stage"
+        );
+        fade.start(&stage.program());
+        log.mark_applied(stage.routine);
+        log.push(
+            now,
+            ScreenColourCueKind::FadeStage {
                 dest: stage.dest,
                 duration_secs: stage.duration_secs,
             },
