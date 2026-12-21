@@ -631,12 +631,13 @@ const COMBAT_SKILL_IDS: [u8; 19] = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 25, 26, 27, 28, 29, 30, 31,
 ];
 /// Fishing through Synergy.
-const CRAFT_SKILL_IDS: std::ops::RangeInclusive<u8> = 48..=57;
+pub(crate) const CRAFT_SKILL_IDS: std::ops::RangeInclusive<u8> = 48..=57;
 /// CLISTATUS2 bit 15: capped; alone, the job cannot use the skill.
 const SKILL_CAPPED: u16 = 0x8000;
-/// xi.craftRank (vendor/server/scripts/enum/craft_rank.lua). Only Amateur is
-/// observed on screen.
-const CRAFT_RANKS: [&str; 16] = [
+/// xi.craftRank (vendor/server/scripts/enum/craft_rank.lua). The Craft Skills
+/// page and the shop Buy list draw these words (Recruit through Craftsman
+/// observed on the Buy list).
+pub(crate) const CRAFT_RANKS: [&str; 16] = [
     "Amateur",
     "Recruit",
     "Initiate",
@@ -671,6 +672,16 @@ pub fn combat_skill_entries(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<(&'stat
         .collect()
 }
 
+/// The 0-based rank in a raw 0x062 craft entry (bits 0-4).
+pub(crate) fn craft_rank(raw: u16) -> u8 {
+    (raw & 0x1F) as u8
+}
+
+/// The rank word for a 0-based craft rank, Amateur at 0.
+pub(crate) fn craft_rank_name(rank: u8) -> Option<&'static str> {
+    CRAFT_RANKS.get(usize::from(rank)).copied()
+}
+
 /// (name, rank, level) for each craft, such as "Amateur (0)".
 pub fn craft_skill_entries(
     snap: &kuluu_snapshot::SceneSnapshot,
@@ -678,9 +689,9 @@ pub fn craft_skill_entries(
     CRAFT_SKILL_IDS
         .filter_map(|id| {
             let raw = *snap.skill_base.get(id as usize)?;
-            let rank = CRAFT_RANKS.get(usize::from(raw & 0x1F))?;
+            let rank = craft_rank_name(craft_rank(raw))?;
             let level = (raw & !SKILL_CAPPED) >> 5;
-            Some((ffxi_vocab::skill_names::lookup(id)?, *rank, level))
+            Some((ffxi_vocab::skill_names::lookup(id)?, rank, level))
         })
         .collect()
 }
