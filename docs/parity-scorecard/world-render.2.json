@@ -10886,11 +10886,10 @@
   {
    "family": "world-render",
    "scenario": "Distortion fan (0x22) per-fan copy and offset on self-cast: Aquaveil, Barfira, Meditate",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu (953a8aa78) now draws one copy per fan mid-phase like the reference: Aquaveil 3-10, Barfira 1, Meditate 5-45 per frame, right and up shift. Fans and shift run about 1.4x large: Aquaveil 102-224 px and 6-7 px against 75-135 and 4-5; Barfira 388 against 200-257. Start still 4-5 s early (fk50.31.5).",
-   "bead": "kuluu-next-fk50.31.4",
-   "evidence": "docs/screen-distortion-paired-observations-20261221.json",
+   "status": "matched",
+   "reason": "At equal focal 242 (the reference character's saved zoom; reference proj[5] 1.2604) Kuluu fans match the reference per fan. Aquaveil: Kuluu 4-10 fans, 82-144 px, shift +4.6/+4.4 px; reference 6-9, 78-135, +3.5..+4.8/+3.3..+4.5. Barfira ds00 268 px against 200-257. Meditate 86-134 px, up to 44 fans; reference 75-135, 20-39. The 1.4x gap was focal 350 against 242. Start timing: kuluu-next-fk50.31.5.",
+   "bead": "kuluu-next-fk50.31.6",
+   "evidence": "docs/screen-distortion-paired-observations-20261221.json; kuluu-next-fk50.31.6 notes",
    "identity": "november"
   },
   {
