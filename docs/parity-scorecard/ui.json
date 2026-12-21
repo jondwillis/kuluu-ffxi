@@ -44,6 +44,15 @@
    "evidence": "Kuluu-only check on 63a2e5f83, local slot 1, baseline: Willow rod and Little Worm equipped by DB, West Ronfaure bank, Commands (or Items list with Use submenu) open, agent {cmd:fish}: player.status 56 and menu_stack.open false at once; golden interaction-pairs-fishing-menu-blocked-w372 --require-match exit 0. Recorded reference: menus closed at status 56.",
    "reason": "Fixed by WindowLockPlugin (commit 63a2e5f83): windows close at the fishing lock; a target prompt closes when its target is lost.",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Main menu Config list (cursor on Gameplay) draws pill buttons, cursor row orange",
+   "status": "matched",
+   "reason": "2026-12-21 (kuluu-next-zqlo.29): Config list rows are blue pills with an orange cursor row in both clients; the item-style lists Magic, Items and Treasure Pool stay plain as in the reference frames.",
+   "bead": "kuluu-next-zqlo.29",
+   "evidence": "build/implement-3471-w195/r6/pair_kuluu.png vs build/survey-67d9-p63/cfg3_ref.png, cfg5_ref.png",
+   "identity": "november"
   }
  ]
 }

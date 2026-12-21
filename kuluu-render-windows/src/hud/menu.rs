@@ -2249,14 +2249,7 @@ pub(super) fn update_main_menu(
                 underlined: projection.zip(provided).is_some_and(|(projection, row)| {
                     projection.presentation.underlined_row == Some(row.id)
                 }),
-                // The reference draws the root commands, Status, choice and Search rows as pills.
-                pill: matches!(
-                    view.kind,
-                    MenuKind::Root
-                        | MenuKind::Status
-                        | MenuKind::EquipmentChoice
-                        | MenuKind::Search
-                ),
+                pill: menu_kind_draws_pill(&view.kind),
                 ..MenuListRow::new(format_row_body(
                     view.kind,
                     list_idx,
@@ -2442,6 +2435,21 @@ pub fn menu_mouse_click_system(
     }
 }
 
+/// Whether the reference draws this menu list as pill buttons. Pills are the
+/// default for main-menu lists; the denylist names the item-style lists that
+/// the reference draws as plain text rows beside an icon: the Magic List
+/// (`build/survey-8d0c-w63/shots/cmd_magic_ref.png`), the Items window
+/// (`build/survey-8d0c-w58/shots/items_ref.png`) and the Treasure Pool
+/// (`build/survey-8d0c-w69/shots/lootlot_ref.png`). The Config, Commands and
+/// Abilities lists are pills (`build/survey-67d9-p63/cfg3_ref.png`,
+/// `cfg5_ref.png`, `build/survey-8d0c-w63/shots/cmd_abil_ref.png`).
+fn menu_kind_draws_pill(kind: &MenuKind) -> bool {
+    !matches!(
+        kind,
+        MenuKind::Magic | MenuKind::Items | MenuKind::UsableItems | MenuKind::TreasurePool
+    )
+}
+
 fn format_row_body(
     kind: MenuKind,
     slot: usize,
@@ -2558,6 +2566,46 @@ pub fn debug_panel_state(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn menu_lists_draw_pills_except_the_item_style_lists() {
+        use kuluu_render_ui::config_ids::{ConfigPageId, ConfigSubmenuId};
+        let pills = [
+            MenuKind::Root,
+            MenuKind::Config,
+            MenuKind::ConfigPage(ConfigPageId::Gameplay),
+            MenuKind::ConfigSubmenu(ConfigSubmenuId::Windows),
+            MenuKind::Abilities,
+            MenuKind::KeyItemCategories,
+            MenuKind::KeyItems { section: None },
+            MenuKind::ItemAction {
+                container: 0,
+                index: 0,
+                item_no: 1,
+            },
+            MenuKind::TreasureAction {
+                slot: 0,
+                item_no: 1,
+            },
+            MenuKind::SessionExitConfirm {
+                exit: kuluu_render_ui::input_mode::SessionExit::LogOut,
+            },
+            MenuKind::Status,
+            MenuKind::EquipmentChoice,
+            MenuKind::Search,
+        ];
+        for kind in pills {
+            assert!(menu_kind_draws_pill(&kind), "{kind:?} should draw pills");
+        }
+        for kind in [
+            MenuKind::Magic,
+            MenuKind::Items,
+            MenuKind::UsableItems,
+            MenuKind::TreasurePool,
+        ] {
+            assert!(!menu_kind_draws_pill(&kind), "{kind:?} should draw plain");
+        }
+    }
 
     #[test]
     fn flat_abilities_use_skill_names_without_changing_job_abilities_or_membership() {
