@@ -391,6 +391,38 @@ mod synthesis_tests {
         assert_eq!(advance(&ending, 3.0, true, false, false), Step::End);
     }
 
+    /// Runs the machine at `step` seconds a frame, with `res0` lasting `kneel` seconds and `frst`
+    /// `work` seconds once started. Returns the time the end routine is deferred.
+    fn end_routine_start(kneel: f32, work: f32, step: f32) -> f32 {
+        let mut c = crafter(1, Phase::Kneeling { until: kneel });
+        let mut work_end = f32::MAX;
+        let mut now = 0.0;
+        loop {
+            let working = now < work_end && matches!(c.phase, Phase::Working { .. });
+            match advance(&c, now, true, working, false) {
+                Step::Keep(p) => c.phase = p,
+                Step::Defer(p, name) if &name == b"frst" => {
+                    c.phase = p;
+                    work_end = now + work;
+                }
+                Step::Defer(_, name) => {
+                    assert_eq!(&name, b"edmm");
+                    return now;
+                }
+                other => panic!("unexpected {other:?}"),
+            }
+            now += step;
+        }
+    }
+
+    #[test]
+    fn the_end_routine_starts_when_the_kneel_and_the_work_routine_have_run() {
+        // Routine lengths of the Wind file in routine frames: `res0` 145 and `frst` 630.
+        let (kneel, work) = (145.0 / 60.0, 630.0 / 60.0);
+        let start = end_routine_start(kneel, work, 1.0 / 60.0);
+        assert!((start - (kneel + work)).abs() < 0.05, "{start}");
+    }
+
     fn app_with(tracked: &[u32]) -> App {
         bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
         let mut app = App::new();
