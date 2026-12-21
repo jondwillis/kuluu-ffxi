@@ -1,0 +1,18 @@
+{
+ "name": "npc-move-jugner-s-ev200-854-arrival-w51",
+ "specs": [
+  "actor_pos[index=854].pos.x",
+  "actor_pos[index=854].pos.north",
+  "actor_pos[index=854].pos.height"
+ ],
+ "loose": false,
+ "tol": 0.01,
+ "note": "kuluu-next-f6s0.18.11.8.2.1: Jugner Forest [S] (!zone 82, !godmode, !pos 78 0 278 82, !exec player:startEvent(200)), Enter every 3 s; read after actor 854 finishes its preempted MOVE (speed 4.0 then 1.3 after a higher task sets the speed mid-walk) and before the event ends (player status 4, about 75-110 s after the command). Reference values are hand-copied from docs/event-npc-move-provider-live-implement-846d-r46-20261221.json phase 'resume and retirement': goal x/z 76.087/334.558, arrival height = ground 0.6558 down (height -0.6558 up). Not written by pair_drive golden.",
+ "recorded_at": 1797844400,
+ "ref": {
+  "actor_pos[index=854].pos.x": 76.087,
+  "actor_pos[index=854].pos.north": 334.558,
+  "actor_pos[index=854].pos.height": -0.656
+ },
+ "ref_missing": []
+}

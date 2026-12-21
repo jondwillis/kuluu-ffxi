@@ -328,10 +328,11 @@ fn ordinary_move_snaps_height_while_planar_travel_is_incomplete() {
 }
 
 #[test]
-fn code_move2_steps_planar_at_full_speed_and_height_by_planar_fraction() {
+fn code_move2_steps_along_the_three_dimensional_line() {
     let (mut vm, position) = player_move_after_one_tick(OP_CODE_MOVE2);
-    assert_eq!(position.x, 1000);
-    assert_eq!(position.y, 300);
+    let distance = 10000.0_f32.hypot(3000.0);
+    assert_eq!(position.x, (10000.0 / distance * 1000.0) as i32);
+    assert_eq!(position.y, (3000.0 / distance * 1000.0) as i32);
     assert!(position.y > 0 && position.y < 3000);
     assert!(vm.scene.as_ref().unwrap().motion.is_some());
     for _ in 0..20 {
@@ -344,10 +345,10 @@ fn code_move2_steps_planar_at_full_speed_and_height_by_planar_fraction() {
 }
 
 #[test]
-fn code_move2_hold_ignores_height_change_for_planar_duration() {
+fn code_move2_hold_lasts_for_the_three_dimensional_distance() {
     let (planar, _) = player_move_after_one_tick(OP_MOVE);
     let (spatial, _) = player_move_after_one_tick(OP_CODE_MOVE2);
-    assert_eq!(spatial.scene_move_units(), planar.scene_move_units());
+    assert!(spatial.scene_move_units() > planar.scene_move_units());
 }
 
 #[test]
@@ -453,7 +454,7 @@ fn npc_walk_projects_reached_positions_and_never_the_goal_before_arrival() {
 }
 
 #[test]
-fn npc_code_move2_projects_height_with_the_planar_step() {
+fn npc_code_move2_projects_height_with_the_three_dimensional_step() {
     let root = block(
         ACTOR,
         npc_walk(OP_CODE_MOVE2, 1, OP_END),
@@ -464,15 +465,20 @@ fn npc_code_move2_projects_height_with_the_planar_step() {
     assert_eq!(vm.step(), StepResult::Waiting);
     vm.tick(0.1);
     assert_eq!(vm.step(), StepResult::Waiting);
+    let distance = 10000.0_f32.hypot(3000.0);
     assert_eq!(
         transforms(&vm.take_cues()),
-        [(ActorLookup(ACTOR), 1000, 300)]
+        [(
+            ActorLookup(ACTOR),
+            (10000.0 / distance * 1000.0) as i32,
+            (3000.0 / distance * 1000.0) as i32,
+        )]
     );
 }
 
 #[test]
-fn code_move2_finishes_a_height_only_remainder_at_speed() {
-    let (mut vm, _) = player_move_after_one_tick(OP_CODE_MOVE2);
+fn code_move2_climbs_a_steep_remainder_with_the_whole_step() {
+    let (mut vm, first) = player_move_after_one_tick(OP_CODE_MOVE2);
     let scene = vm.scene.as_mut().unwrap();
     scene.motion = Some(EventPosition {
         x: 1000,
@@ -481,8 +487,9 @@ fn code_move2_finishes_a_height_only_remainder_at_speed() {
         heading: 0,
     });
     vm.tick(0.1);
+    let (dx, dy) = ((1000 - first.x) as f32, (3000 - first.y) as f32);
     let y = vm.controlled_position().unwrap().y;
-    assert_eq!(y, 300 + 1000);
+    assert_eq!(y, first.y + (dy / dx.hypot(dy) * 1000.0) as i32);
 }
 
 #[test]
