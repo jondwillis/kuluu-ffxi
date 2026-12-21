@@ -9602,11 +9602,10 @@
   {
    "family": "world-render",
    "scenario": "sun flare: disc above the frame top (pitch -0.32 Kuluu, sun about 515 px above the top at 1440 in both) at Selbina dock HUD 16:23: top-edge glow and sky warmth match",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.94",
-   "reason_class": "needs-fix",
-   "evidence": "docs/sun-flare-residual3-paired-observations-survey-131d-w403-20261208.json branches.disc_above_frame_top_glow",
-   "reason": "Sun readback above the frame in both (reference y -258 of 720, Kuluu y -472 of 1440). Top-left sky strip mean RGB: reference 216,182,163, Kuluu 137,114,103. The reference lights the sun-side sky; Kuluu stays darker. Neither whites out.",
+   "evidence": "docs/sun-flare-residual3-paired-observations-survey-131d-w403-20261208.json branches.disc_above_frame_top_glow; Re-trial 2026-12-20 (implement-3471-w136), main 1cf120f79 target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), Kuluu live against the stored reference half; frames build/implement-3471-w136/sel_g.png",
+   "reason": "Re-trial on main: Selbina dock look-rot 128, Kuluu pitch 0.3588 (disc above frame top), HUD 16:22. Top-left strip (top 6 percent, left half) mean RGB 203,188,179 against reference 216,182,163 recorded by survey-131d-w403 (before the fix 137,114,103); luma 193 against 189. Pose is not pixel-identical (reference pitch 0.4).",
    "identity": "november"
   },
   {
@@ -9616,7 +9615,7 @@
    "bead": "kuluu-next-fk50.94",
    "reason_class": "needs-fix",
    "evidence": "docs/sun-flare-residual3-paired-observations-survey-131d-w403-20261208.json branches.occluder_body_edge",
-   "reason": "Sun x and y match within 3 percent in both clients. Mean luma in a 32 px window at the sun: reference 175, Kuluu 128, and 65 percent of reference pixels above 200 against none in Kuluu. The reference keeps a bright halo at the body edge; Kuluu shows plain sky. The 25/50/100 percent fractions themselves have no readback and stay unpaired.",
+   "reason": "Sun x and y match within 3 percent in both clients. Mean luma in a 32 px window at the sun: reference 175, Kuluu 128, and 65 percent of reference pixels above 200 against none in Kuluu. The reference keeps a bright halo at the body edge; Kuluu shows plain sky. The 25/50/100 percent fractions themselves have no readback and stay unpaired. Re-trial 2026-12-20 (implement-3471-w136): at pitch 0.385 (clamped) look-rot 124, HUD 17:02, Kuluu draws a bright sun glow at the body edge (window luma 254, 32 px) against reference 175 at a different sun position; sun readback not matched (Kuluu (560,460), reference (697,394)). Not scored.",
    "identity": "november"
   },
   {
