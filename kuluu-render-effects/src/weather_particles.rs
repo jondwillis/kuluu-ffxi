@@ -33,6 +33,15 @@ pub const WEAT_DIR: WeatherTypeId = *b"weat";
 const LENS_FLARE_SUBDIR_PREFIX: &[u8] = b"lf";
 const OTHER_MODULE_SUBDIRS: [WeatherTypeId; 3] = [*b"lens", *b"star", *b"moon"];
 
+/// Subdirectories whose generators no sky-sheet path draws: the star dome, the moon set and `lens`.
+///
+/// An `lf*` directory is absent here on purpose. Its Sun-attached members (`sun1`, `sun5`) belong
+/// to the lens flare, but its unattached camera-follow sun glows (`sun2` to `sun4`) are ordinary
+/// sky sheets that `zone_clouds.rs` draws.
+pub(crate) fn not_a_sky_sheet_dir(subdir: WeatherTypeId) -> bool {
+    OTHER_MODULE_SUBDIRS.contains(&subdir)
+}
+
 pub(crate) fn owned_elsewhere(subdir: WeatherTypeId) -> bool {
     subdir.starts_with(LENS_FLARE_SUBDIR_PREFIX) || OTHER_MODULE_SUBDIRS.contains(&subdir)
 }
