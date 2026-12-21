@@ -232,6 +232,8 @@ python3 scripts/artifact_store.py fetch NAME       # bring a copy back to local 
 ### Shared index and publishing
 
 `artifacts/*` is ignored by Git, so a path a runsheet or Bead cites exists only on the host that made it.
+Workers write cited evidence to the main checkout's `artifacts/<actor>/`, so a worktree removal cannot take it.
+`worker_worktree.py` links a worktree's `artifacts/<actor>` to that directory. The bead-cycle skill states the rule.
 The kuluu tier therefore holds a shared index in `.store/.index`, next to the archives. It has one `<name>.json` entry and one gzipped manifest per directory.
 Each host reads it through the mount. The Mac mini reads it as a local path.
 The per-host `artifacts/.index` stays as a local record of directories this host replaced with links.
@@ -240,11 +242,19 @@ The per-host `artifacts/.index` stays as a local record of directories this host
 python3 scripts/artifact_store.py [--wait SECONDS] publish NAME [--replace]   # archive now; keep the local copy
 python3 scripts/artifact_store.py fetch NAME                                  # on any host without NAME
 python3 scripts/artifact_store.py share-index                                 # copy existing local entries to the shared index
+python3 scripts/artifact_store.py evidence-dir [--actor ACTOR]                 # print artifacts/<actor> in the main checkout; link a worktree to it
+python3 scripts/artifact_store.py locate PATH...                              # find where an old cited path went; read-only
 ```
 
 - `publish` ignores idle age and size. It refuses a name that a live lease mentions, a link, a hidden name, and `artifacts/network`, which holds `login.cert`.
   It records `origin_host` and `published` in the entry. A name that is already published needs `--replace`.
 - Run `publish` from a worker worktree. It reads that worktree's `artifacts/NAME` first, then the main checkout's. The index, tier ids and store lock stay in the main checkout.
+- `evidence-dir` takes the actor from `BEADS_ACTOR`. It moves a worktree's real `artifacts/<actor>` to the main checkout once.
+  It refuses when both directories exist; move the files by hand, then rerun.
+- `locate PATH` checks a live worktree, `build/worktree-archive/<branch>`, `artifacts/worktree-archive-<branch>`, then the local and shared indexes.
+  It prints the path, or the store name to `fetch` and the host that published it. It exits 1 when a path is missing.
+- `scorecard_store.py set --evidence` refuses a cited path under `build/` or in a worktree.
+  It also refuses an `artifacts/<name>` path in neither the main checkout nor the shared index, and a missing `docs/` path.
 - A busy store lock makes any locking command wait up to `--wait` seconds (default 120). `--wait 0` refuses at once. Stdout stays JSON. `publish` also prints one `published NAME: ...` line to stderr.
 - `publish` changes no local index entry or link, so it takes only the shared index lock, for up to `--wait` seconds.
   An offload sweep that holds the local store lock for many minutes does not block it.

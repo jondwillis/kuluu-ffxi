@@ -3,6 +3,7 @@
 
 import importlib.util
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,8 +27,9 @@ class WorkerWorktree(unittest.TestCase):
         (self.main / '.beads').mkdir(parents=True)
         (self.main / '.beads' / 'dolt-server.port').write_text('3307')
         (self.main / '.beads' / '.gitignore').write_text('redirect\n')
+        (self.main / '.gitignore').write_text('/artifacts/*\n')
         git(self.main, 'init', '-q', '-b', 'main')
-        git(self.main, 'add', '.beads/.gitignore')
+        git(self.main, 'add', '.beads/.gitignore', '.gitignore')
         git(self.main, 'commit', '-q', '-m', 'one')
         self.path = self.main / '.claude' / 'worktrees' / 'impl-w3'
 
@@ -70,6 +72,35 @@ class WorkerWorktree(unittest.TestCase):
         worker_worktree.ensure('impl-w3', self.main)
         subprocess.run(['rm', '-rf', str(self.path)], check=True)
         self.assertTrue(worker_worktree.ensure('impl-w3', self.main).is_dir())
+
+    def test_the_worktree_links_its_evidence_directory_to_the_main_checkout(self):
+        worker_worktree.ensure('impl-w3', self.main)
+        link, durable = self.path / 'artifacts' / 'impl-w3', self.main / 'artifacts' / 'impl-w3'
+        self.assertTrue(link.is_symlink())
+        (link / 'frame.png').write_bytes(b'x')
+        self.assertEqual((durable / 'frame.png').read_bytes(), b'x')
+        worker_worktree.ensure('impl-w3', self.main)
+        git(self.main, 'worktree', 'remove', str(self.path))
+        self.assertEqual((durable / 'frame.png').read_bytes(), b'x')
+
+    def test_evidence_in_a_worktree_moves_to_the_main_checkout_once(self):
+        checkout_root = sys.modules['checkout_root']
+        worker_worktree.ensure('impl-w3', self.main)
+        (self.path / 'artifacts' / 'impl-w3').unlink()
+        (self.path / 'artifacts' / 'impl-w3').mkdir()
+        (self.path / 'artifacts' / 'impl-w3' / 'trace.json').write_text('{}')
+        (self.main / 'artifacts' / 'impl-w3').rmdir()
+        durable = checkout_root.evidence_dir('impl-w3', self.path)
+        self.assertEqual(durable, self.main / 'artifacts' / 'impl-w3')
+        self.assertEqual((durable / 'trace.json').read_text(), '{}')
+        self.assertTrue((self.path / 'artifacts' / 'impl-w3').is_symlink())
+        (self.path / 'artifacts' / 'impl-w3').unlink()
+        (self.path / 'artifacts' / 'impl-w3').mkdir()
+        with self.assertRaisesRegex(RuntimeError, 'both exist'):
+            checkout_root.evidence_dir('impl-w3', self.path)
+        self.assertEqual(checkout_root.evidence_dir('main-actor', self.main), self.main / 'artifacts' / 'main-actor')
+        with self.assertRaises(RuntimeError):
+            checkout_root.evidence_dir('../escape', self.main)
 
     def test_conflicts_raise(self):
         with self.assertRaises(RuntimeError):
