@@ -730,6 +730,7 @@ pub struct HostControlRequests<'w, 's> {
     lock_on: Option<Res<'w, kuluu_render::lock_on::LockOn>>,
     particles: Option<Res<'w, kuluu_render::particle_sim::ParticleSimulator>>,
     distortion: Option<Res<'w, kuluu_render::distortion_pass::DistortionDrawLog>>,
+    rings: Option<Res<'w, kuluu_render::distortion_ring::RingDrawLog>>,
     live_distortion: Option<Res<'w, kuluu_render::distortion_pass::ActiveDistortion>>,
     frame: Option<Res<'w, bevy::diagnostic::FrameCount>>,
     menu: Option<Res<'w, kuluu_render::hud::menu::DynamicMenu>>,

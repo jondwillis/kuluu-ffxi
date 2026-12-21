@@ -7,6 +7,7 @@
 //! them. Kuluu draws no mesh-class distortion copies, so that class never appears.
 
 use kuluu_render::distortion_pass::DistortionDrawLog;
+use kuluu_render::distortion_ring::RingDrawLog;
 use kuluu_render::particle_sim::ParticleSimulator;
 
 fn text(id: [u8; 4]) -> String {
@@ -84,6 +85,30 @@ pub(super) fn response(
     })
 }
 
+/// Adds the ring elements of the last frame that queued any, with class `screen-copy-ring`, and
+/// `ring_draw_seq`, which shows whether that frame advanced.
+fn with_rings(mut value: serde_json::Value, rings: Option<&RingDrawLog>) -> serde_json::Value {
+    let Some(frame) = rings.and_then(RingDrawLog::snapshot) else {
+        return value;
+    };
+    value["ring_draw_seq"] = frame.draw_seq.into();
+    if let Some(elements) = value["elements"].as_array_mut() {
+        elements.extend(frame.elements.iter().map(|ring| {
+            serde_json::json!({
+                "class": "screen-copy-ring",
+                "vertices": ring.vertices,
+                "view_z": ring.distance,
+                "box_px": ring.box_px,
+                "phase_slot": ring.phase_slot.map(|slot| {
+                    serde_json::json!({ "before": slot.before, "items": slot.items })
+                }),
+                "drawn": ring.phase_slot.is_some(),
+            })
+        }));
+    }
+    value
+}
+
 /// Which render-state reading a `ReadDistortionDraws` message asks for.
 #[derive(Debug, Clone, Copy)]
 pub enum Read {
@@ -100,9 +125,12 @@ pub enum Read {
 pub(super) fn reading(read: Read, controls: &super::HostControlRequests) -> serde_json::Value {
     match read {
         Read::Haze => super::distortion_draws::response(controls.distortion.as_deref()),
-        Read::Effects => response(
-            controls.distortion.as_deref(),
-            controls.particles.as_deref(),
+        Read::Effects => with_rings(
+            response(
+                controls.distortion.as_deref(),
+                controls.particles.as_deref(),
+            ),
+            controls.rings.as_deref(),
         ),
         Read::SunScreen => super::sun_screen::reading(controls),
         Read::ModelDraws => super::model_draws::reading(&controls.models),
@@ -137,6 +165,16 @@ mod tests {
         let log = DistortionDrawLog::default();
         let idle = response(Some(&log), None);
         assert_eq!(idle["status"], "ok");
+        assert!(idle["elements"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn ring_log_adds_its_sequence_and_elements() {
+        let none = with_rings(response(None, None), None);
+        assert!(none.get("ring_draw_seq").is_none());
+        let log = RingDrawLog::default();
+        let idle = with_rings(response(None, None), Some(&log));
+        assert_eq!(idle["ring_draw_seq"], 0);
         assert!(idle["elements"].as_array().unwrap().is_empty());
     }
 }

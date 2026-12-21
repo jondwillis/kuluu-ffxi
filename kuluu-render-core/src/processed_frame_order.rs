@@ -25,8 +25,6 @@ pub enum ProcessedFramePass {
     SceneGamma,
     /// Flips the main texture: copies the frame and adds the flare.
     LensFlare,
-    /// Draws the distortion-model rings, which brighten the frame behind them.
-    DistortionRing,
     /// Draws the nameplates over the finished scene.
     Nameplates,
     /// Mixes the previous displayed frame over this one for scheduler stage 0x0E, nameplates
@@ -42,7 +40,6 @@ fn chain() -> ScheduleConfigs<InternedSystemSet> {
     (
         ProcessedFramePass::SceneGamma,
         ProcessedFramePass::LensFlare,
-        ProcessedFramePass::DistortionRing,
         ProcessedFramePass::Nameplates,
         ProcessedFramePass::Afterimage,
         ProcessedFramePass::ShotDissolve,
@@ -91,7 +88,6 @@ mod tests {
             record(ProcessedFramePass::ShotDissolve).in_set(ProcessedFramePass::ShotDissolve),
             record(ProcessedFramePass::Afterimage).in_set(ProcessedFramePass::Afterimage),
             record(ProcessedFramePass::Nameplates).in_set(ProcessedFramePass::Nameplates),
-            record(ProcessedFramePass::DistortionRing).in_set(ProcessedFramePass::DistortionRing),
             record(ProcessedFramePass::LensFlare).in_set(ProcessedFramePass::LensFlare),
             record(ProcessedFramePass::SceneGamma).in_set(ProcessedFramePass::SceneGamma),
         ));
@@ -103,7 +99,6 @@ mod tests {
                 [
                     ProcessedFramePass::SceneGamma,
                     ProcessedFramePass::LensFlare,
-                    ProcessedFramePass::DistortionRing,
                     ProcessedFramePass::Nameplates,
                     ProcessedFramePass::Afterimage,
                     ProcessedFramePass::ShotDissolve,

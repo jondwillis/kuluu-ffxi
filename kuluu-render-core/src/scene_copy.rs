@@ -35,6 +35,9 @@ use crate::phase_steps::PhaseStep;
 pub enum SceneCopyClass {
     /// The 0x22 fan: a copy of the fan's screen box, then the fan drawn shifted over it.
     Fan,
+    /// The distortion-model ring (0x24 with the distortion bit): a copy of the whole scene, then
+    /// the ring strips drawn over it sampling that copy.
+    Ring,
 }
 
 /// One queued draw over a scene copy.

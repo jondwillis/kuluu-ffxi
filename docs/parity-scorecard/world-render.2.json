@@ -10883,11 +10883,10 @@
   {
    "family": "world-render",
    "scenario": "Distortion ring class on self-use: Chakra full-scene copy sampled by ring strips",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference copies the full scene to 256x256 and draws ring strips (radius 0.6..1.6) sampling it. Kuluu draws a 380x360 rect copy.",
+   "status": "matched",
+   "reason": "At focal 242 Kuluu draws Chakra as the reference does: a scene copy sampled by two ring strips (192 vertices) at view z 4.27 (reference 4.37), box 334-389 px wide (reference outer radius 1.6, about 332 px). The ring draws mid-phase (36 of 40 items before it); the later rune quads are drawn after it and stay out of the copy. No fan-class rect is drawn (reference 10042afc: 0 hits). Frames show the brightened ring disk.",
    "bead": "kuluu-next-fk50.31.3",
-   "evidence": "docs/screen-distortion-paired-observations-20261221.json",
+   "evidence": "docs/screen-distortion-paired-observations-20261221.json ring_class; kuluu-next-fk50.31.3 notes (Kuluu run chakra242d, focal 242)",
    "identity": "november"
   },
   {

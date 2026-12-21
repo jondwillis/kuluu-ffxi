@@ -8,7 +8,7 @@ use bevy::prelude::*;
 use ffxi_dat::particle_gen::RingSetup;
 
 use super::{rebuild_mesh, CameraView, CelestialClock, LiveGenerator, SpriteTemplate};
-use kuluu_render_gfx::distortion_ring::RingVertex;
+use kuluu_render_gfx::distortion_ring::{DistortionRingDraws, RingVertex};
 
 /// Builds the ring as a triangle list in the element's own frame.
 ///
@@ -80,7 +80,8 @@ pub(super) fn reference_diffuse(ring: Vec4, element: Vec4) -> [f32; 4] {
     out
 }
 
-/// Appends the element's ring triangles in world space with the reference vertex colour.
+/// Appends the element's ring triangles in world space with the reference vertex colour, as one
+/// element of `out`.
 ///
 /// The mesh is placed and scaled exactly as `rebuild_mesh` places a drawn element. The pass
 /// adds colour times alpha, so a triangle whose three vertices all have zero alpha, or all have
@@ -89,7 +90,7 @@ pub(super) fn collect(
     g: &LiveGenerator,
     view: CameraView,
     clock: &CelestialClock,
-    out: &mut Vec<RingVertex>,
+    out: &mut DistortionRingDraws,
 ) {
     if g.template.indices.is_empty() || g.particles.is_empty() {
         return;
@@ -122,6 +123,7 @@ pub(super) fn collect(
             diffuse: reference_diffuse(Vec4::from_array(colors[i]), Vec4::from_array(factors[i])),
         }
     };
+    let mut triangles = Vec::new();
     for tri in indices.as_chunks::<3>().0 {
         let verts = [vertex(tri[0]), vertex(tri[1]), vertex(tri[2])];
         let clear = verts.iter().all(|v| v.diffuse[3] == 0.0)
@@ -129,6 +131,7 @@ pub(super) fn collect(
         if clear {
             continue;
         }
-        out.extend(verts);
+        triangles.extend(verts);
     }
+    out.push_element(triangles);
 }
