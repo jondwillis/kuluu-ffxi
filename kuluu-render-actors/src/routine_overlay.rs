@@ -8,8 +8,9 @@
 //! The state sits on the wire entity, so it outlives a look publication that replaces the
 //! render root. While a texture is attached, each body part gets an overlay draw: a child
 //! entity that shares the part's mesh and instance record, with the additive overlay variant
-//! of [`FfxiSkinnedMaterial`]. Fades and corpse material swaps change only the part, so they
-//! leave the overlay draw alone. A detach despawns the draws, and they despawn with their part.
+//! of [`FfxiSkinnedMaterial`]. That variant also binds the part's body texture, because it
+//! shades the body again to add the overlay in gamma space. A detach despawns the draws, and
+//! they despawn with their part.
 //! The state ends when the wire entity despawns, as on a zone change.
 
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
@@ -319,10 +320,11 @@ pub fn tick_routine_overlay(time: Res<Time>, mut overlays: Query<&mut RoutineBod
     }
 }
 
-/// A body part: its instance slot, mesh and view layers.
+/// A body part: its instance slot, mesh, material and view layers.
 type PartData = (
     &'static FfxiInstanceSlot,
     &'static Mesh3d,
+    Option<&'static MeshMaterial3d<FfxiSkinnedMaterial>>,
     Option<&'static RenderLayers>,
 );
 
@@ -354,14 +356,17 @@ pub fn apply_routine_overlays(
         let Ok(root_children) = children.get(root.0) else {
             continue;
         };
-        let material = overlay.attached.as_ref().map(|a| {
-            res.material_cache
-                .get_overlay(a.texture.clone(), &mut res.materials)
-        });
         for &part in root_children {
-            let Ok((slot, mesh, layers)) = parts.get(part) else {
+            let Ok((slot, mesh, part_material, layers)) = parts.get(part) else {
                 continue;
             };
+            let material = overlay.attached.as_ref().map(|a| {
+                let body = part_material
+                    .and_then(|m| res.materials.get(&m.0))
+                    .and_then(|m| m.base_color_texture.clone());
+                res.material_cache
+                    .get_overlay(body, a.texture.clone(), &mut res.materials)
+            });
             let mut drawn = false;
             for &child in children.get(part).into_iter().flatten() {
                 let Ok((draw_mesh, draw_material, draw_layers)) = draws.get(child) else {
