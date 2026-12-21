@@ -1,0 +1,114 @@
+{
+ "record": "transport-paired-observations-implement-3471-w217-20261221",
+ "beads": [
+  "kuluu-next-f6s0.20.5",
+  "kuluu-next-f6s0.20.6"
+ ],
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "host": "JonathaMini8044.lan",
+  "reference_profile": "baseline --timing (30 fps)",
+  "kuluu_commit": "99dd9ba0e",
+  "kuluu_launch": "run-client.py --menu-profile baseline --timing",
+  "window": "1280x720",
+  "server": "local slot 1, --why overlay, fixture eschan-portal-mask-blob-reisenjima-droplet",
+  "accounts": [
+   "xssv3ref1114 (Surveythrr, reference)",
+   "xssv3nat1114 (Surveythrn, Kuluu)"
+  ],
+  "start": "Reisenjima 291 at Ethereal Ingress #1, eschan_portals 000080FF, silt 200, no key item"
+ },
+ "cases": [
+  {
+   "id": "A",
+   "setup": "nine bits, no key item 2893",
+   "inputs": "/targetnpc, Enter, Enter, Down x8, Escape",
+   "reference": "Travel to where? Nowhere, #2..#9; cursor stops at #9",
+   "kuluu": "same list and cursor stop",
+   "result": "matched",
+   "frames": [
+    "artifacts/implement-3471-w217/a-01-open",
+    "artifacts/implement-3471-w217/a-02",
+    "artifacts/implement-3471-w217/a-03-last",
+    "artifacts/implement-3471-w217/a-04-d8",
+    "artifacts/implement-3471-w217/a-05-d9",
+    "artifacts/implement-3471-w217/a-06-esc"
+   ],
+   "difference": "map line: Kuluu repeats 'You do not possess a map of Reisenjima.' (mode 121) on each of 8 previews; reference prints it once and then 'There is no map for this area.' (mode 123). Fix Bead kuluu-next-f6s0.20.40 (map ownership itself stays on kuluu-next-f6s0.20.9)."
+  },
+  {
+   "id": "B",
+   "setup": "silt 49 via player:delCurrency('escha_silt',151)",
+   "inputs": "select #2, positive row",
+   "reference": "Traverse the light? (49 silt) / Let's do it. (50 silt) / Do not go into the light!; then 'You do not have enough escha silt.'; list reopens at #2",
+   "kuluu": "same",
+   "result": "matched",
+   "frames": [
+    "artifacts/implement-3471-w217/b-01",
+    "artifacts/implement-3471-w217/b-02",
+    "artifacts/implement-3471-w217/b-03",
+    "artifacts/implement-3471-w217/b-04",
+    "artifacts/implement-3471-w217/b-05",
+    "artifacts/implement-3471-w217/b-06"
+   ]
+  },
+  {
+   "id": "C",
+   "setup": "temp item 9202 added with player:addTempItem(9202), at registered Ingress #1",
+   "reference": "What do you do? Nothing for now. / Use escha silt. (no droplet row); Nothing for now closes",
+   "kuluu": "same",
+   "result": "matched",
+   "frames": [
+    "artifacts/implement-3471-w217/c-01",
+    "artifacts/implement-3471-w217/c-02",
+    "artifacts/implement-3471-w217/c-03"
+   ]
+  },
+  {
+   "id": "D",
+   "setup": "key item 2893 plus droplet",
+   "inputs": "menu, Rhapsody row, #10, confirm",
+   "reference": "Nothing / Use escha silt / Teleport using a Scintillating Rhapsody; list Nowhere, #8, #10; confirm Traverse the light? Let's do this. / No, wait! (default No, wait!); Enter returns to list at #10; Escape closes; position and silt unchanged",
+   "kuluu": "same",
+   "result": "matched",
+   "frames": [
+    "artifacts/implement-3471-w217/d-01",
+    "artifacts/implement-3471-w217/d-02",
+    "artifacts/implement-3471-w217/d-03",
+    "artifacts/implement-3471-w217/e-01",
+    "artifacts/implement-3471-w217/e-02",
+    "artifacts/implement-3471-w217/e-03"
+   ]
+  },
+  {
+   "id": "E",
+   "setup": "same, confirm 'Let's do this.'",
+   "reference": "Both arrive at Ethereal Ingress #10 (-390.22, -835.13, -439.76 in state order); silt unchanged. Menu at #10 with the droplet held shows Nothing / Use escha silt / Rhapsody, no droplet row",
+   "kuluu": "same arrival position and menu",
+   "result": "matched",
+   "frames": [
+    "artifacts/implement-3471-w217/f-01",
+    "artifacts/implement-3471-w217/g-01"
+   ],
+   "note": "The droplet row at #10 was not shown in either client with item 9202 in temp inventory; the earlier survey observed it only after the silt branch. Not scored."
+  }
+ ],
+ "not_rerun": [
+  "Ru'Aun first-ever touch (20.6): the Ru'Aun portal did not spawn on this local slot (zone 289 entity list held only the two players). The matched rows from docs/synthetic-provider-paired-observations-20261201b.json stand.",
+  "Zi'Tah and Ru'Aun registration, 50-silt paid hop, droplet pickup and droplet use: existing matched rows stand; not re-paired."
+ ],
+ "readback": {
+  "mask_both_chars": "000080FF",
+  "silt_both_chars": 49,
+  "restore": "ephemeral local database, discarded at lock release"
+ },
+ "rows": [
+  "Reisenjima Ingress: nine registered, no Rhapsody key item, list ends at #9 with no tenth row (matched)",
+  "Reisenjima Ingress: 49 silt shows the 50-silt prompt and refuses with not enough escha silt (matched)",
+  "Reisenjima Ingress: Droplet in temp inventory at registered Ingress #1 adds no droplet row (matched)",
+  "Reisenjima Ingress: Rhapsody tenth-destination confirm 'No, wait!' and Escape cancel without charge or travel (matched)",
+  "Reisenjima Ingress: map-line sequence on repeated destination previews (different, needs-fix, kuluu-next-f6s0.20.40)"
+ ],
+ "golden": "not recorded: the deciding state is chat and menu text, which the frames hold."
+}
