@@ -185,6 +185,7 @@ fn chat_input_system(
         .as_mut()
         .and_then(|handoff| handoff.consumed.take())
         .unwrap_or(0);
+    let chord_text_suppressed = super::chord_text_suppressed(events.held.as_deref());
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let current: Vec<KeyboardInput> = events
         .keyboard
@@ -250,6 +251,7 @@ fn chat_input_system(
             &bindings,
             buffer,
             &slash_writers.chat_history,
+            chord_text_suppressed,
         );
         let entities = scene_state.snapshot.entities.clone();
         let self_pos = scene_state.snapshot.self_pos.pos;
@@ -343,6 +345,23 @@ mod plugin_tests {
             InputMode::Chat(buffer) => Some(buffer.text.clone()),
             _ => None,
         }
+    }
+
+    /// The chat input system reads the held modifiers, so a Ctrl chord keeps the draft.
+    #[test]
+    fn a_ctrl_chord_keeps_the_chat_draft_unchanged() {
+        use bevy::input::keyboard::KeyCode;
+        let (mut app, _rx) = app(true);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Chat(ChatBuffer::with_prefix("abc"));
+        app.world_mut()
+            .insert_resource(ButtonInput::<KeyCode>::default());
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::ControlLeft);
+        write(&mut app, Key::Character("v".into()));
+        app.update();
+        assert_eq!(chat_text(&app).as_deref(), Some("abc"));
     }
 
     #[test]

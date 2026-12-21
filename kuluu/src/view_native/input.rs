@@ -541,7 +541,8 @@ fn qe_sweep(rotate_dir: i32, first_person: bool, distance: f32, dt: f32) -> f32 
 }
 
 /// Whether a Q/E sweep turns a player that `lock` holds in place. The reference turns the body under
-/// Bind (11) in chase view, while Sleep I, petrification, stun and terror hold it (kuluu-next-f6s0.35.6).
+/// Bind (11) in chase view, while Sleep I, petrification, stun, Charm and terror hold it
+/// (kuluu-next-f6s0.35.6, kuluu-next-n2df.13).
 fn held_qe_turns_body(
     lock: kuluu_render::movement_lock::MovementLock,
     dead: bool,
@@ -550,8 +551,8 @@ fn held_qe_turns_body(
     lock.holds_in_place() && lock.allows_turning() && !dead && !first_person
 }
 
-/// Whether autorun survives a frame that holds the player in place. Sleep I, petrification, stun and
-/// terror suspend the run, which resumes without input once they lift; Bind ends it. Death and rest
+/// Whether autorun survives a frame that holds the player in place. Sleep I, petrification, stun,
+/// Charm and terror suspend the run, which resumes without input once they lift; Bind ends it. Death and rest
 /// also end it; the reference observation (kuluu-next-f6s0.35.6) covers the status effects only.
 fn held_keeps_autorun(lock: kuluu_render::movement_lock::MovementLock, dead: bool) -> bool {
     lock.holds_in_place() && lock.keeps_travel_intent() && !dead
@@ -7026,7 +7027,7 @@ mod tests {
 
     #[test]
     fn status_locks_hold_real_input_and_restore_movement_after_removal() {
-        for effect in [2, 7, 10, 11, 28] {
+        for effect in [2, 7, 10, 11, 14, 28] {
             let mut drive = MoveDrive::new();
             drive
                 .app
@@ -7052,7 +7053,7 @@ mod tests {
 
     #[test]
     fn status_locks_distinguish_stationary_facing_from_translation() {
-        for effect in [2, 7, 10, 11, 28] {
+        for effect in [2, 7, 10, 11, 14, 28] {
             let mut drive = MoveDrive::new();
             drive
                 .app
@@ -7087,6 +7088,7 @@ mod tests {
             (&[2][..], false),
             (&[7][..], false),
             (&[10][..], false),
+            (&[14][..], false),
             (&[28][..], false),
             (&[11, 2][..], false),
             (&[][..], false),
@@ -7110,7 +7112,7 @@ mod tests {
     /// hard locks keep heading and position, and the camera owes each sweep in every case.
     #[test]
     fn held_qe_turns_a_bound_body_in_place_and_hard_locks_hold_it() {
-        for effect in [2u16, 7, 10, 11, 28] {
+        for effect in [2u16, 7, 10, 11, 14, 28] {
             let mut drive = MoveDrive::new();
             drive
                 .app
@@ -7290,10 +7292,10 @@ mod tests {
     }
 
     /// A holding effect stops a held W in the tick it is published, for each
-    /// effect the reference held at 0.00 yalms (kuluu-next-f6s0.35.4).
+    /// effect the reference held at 0.00 yalms (kuluu-next-f6s0.35.4, kuluu-next-n2df.13).
     #[test]
     fn a_holding_effect_stops_a_held_run_in_the_same_tick() {
-        for effect in [7u16, 10, 11, 28] {
+        for effect in [7u16, 10, 11, 14, 28] {
             let mut drive = MoveDrive::new();
             drive.press(KeyCode::KeyW);
             let running = drive.run(SETTLE_TICKS);
@@ -7360,11 +7362,11 @@ mod tests {
     }
 
     /// Autorun under each effect, as the reference recorded it (kuluu-next-f6s0.35.6 autorun.json):
-    /// Sleep I, petrification, stun and terror hold position but keep the run, which resumes without
-    /// input after removal; Bind ends it at once; Sleep II keeps running throughout.
+    /// Sleep I, petrification, stun, Charm and terror hold position but keep the run, which resumes
+    /// without input after removal; Bind ends it at once; Sleep II keeps running throughout.
     #[test]
     fn autorun_survives_hard_locks_ends_under_bind_and_runs_through_sleep_ii() {
-        for effect in [2u16, 7, 10, 11, 19, 28] {
+        for effect in [2u16, 7, 10, 11, 14, 19, 28] {
             let mut drive = MoveDrive::new();
             drive.engage_autorun();
             drive.run(SETTLE_TICKS);

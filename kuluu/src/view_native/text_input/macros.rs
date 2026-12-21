@@ -137,6 +137,7 @@ fn macro_list_confirm_system(
     mut claims: ResMut<WorldKeyClaims>,
     mut library: ResMut<MacroLibrary>,
 ) {
+    let chord_text_suppressed = super::chord_text_suppressed(events.held.as_deref());
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -153,7 +154,15 @@ fn macro_list_confirm_system(
         if !stack.current().is_some_and(|l| owns_macro_list(l.kind)) {
             break;
         }
-        if macro_list_key(&key, &bindings, stack, &dynamic, &mut library) == MacroKey::Claimed {
+        if macro_list_key(
+            &key,
+            &bindings,
+            stack,
+            &dynamic,
+            &mut library,
+            chord_text_suppressed,
+        ) == MacroKey::Claimed
+        {
             claims.claim(&key);
         }
     }
@@ -182,12 +191,13 @@ fn macro_list_key(
     stack: &mut MenuStack,
     dynamic: &kuluu_render::hud::menu::DynamicMenu,
     library: &mut MacroLibrary,
+    chord_text_suppressed: bool,
 ) -> MacroKey {
     let Some((kind, _)) = stack.current().map(|l| (l.kind, l.cursor)) else {
         return MacroKey::Passed;
     };
     if library.naming.is_some() && matches!(kind, MenuKind::MacroBooks { .. }) {
-        macro_book_name_key(key, bindings, library);
+        macro_book_name_key(key, bindings, library, chord_text_suppressed);
         return MacroKey::Claimed;
     }
     let confirm_key = bindings.matches_logical(Action::NavConfirm, key);
@@ -228,7 +238,12 @@ fn macro_list_nav_step(key: &Key, bindings: &Bindings) -> (i32, i32) {
 /// Typing into a book row, after its old name as the reference showed it
 /// (frames r83, r84). Enter keeps the text, or "BookNN" when it is empty;
 /// Escape keeps the old name (unobserved).
-fn macro_book_name_key(key: &Key, bindings: &Bindings, library: &mut MacroLibrary) {
+fn macro_book_name_key(
+    key: &Key,
+    bindings: &Bindings,
+    library: &mut MacroLibrary,
+    chord_text_suppressed: bool,
+) {
     let Some((book, mut text)) = library.naming.take() else {
         return;
     };
@@ -237,6 +252,10 @@ fn macro_book_name_key(key: &Key, bindings: &Bindings, library: &mut MacroLibrar
         return;
     }
     if bindings.matches_logical_outside_text(Action::NavCancel, key) {
+        return;
+    }
+    if chord_text_suppressed && matches!(key, Key::Space | Key::Character(_)) {
+        library.naming = Some((book, text));
         return;
     }
     match key {
@@ -542,6 +561,7 @@ fn macro_edit_input_system(
     mut focus: ResMut<MacroOptionsFocus>,
     mut clipboard: ResMut<MacroClipboard>,
 ) {
+    let chord_text_suppressed = super::chord_text_suppressed(events.held.as_deref());
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -577,9 +597,14 @@ fn macro_edit_input_system(
             continue;
         }
         if draft.editing.is_some() {
-            edit_field_key(&key, &bindings, &mut draft, field, |next| {
-                move_to(&mut mode, next)
-            });
+            edit_field_key(
+                &key,
+                &bindings,
+                &mut draft,
+                field,
+                chord_text_suppressed,
+                |next| move_to(&mut mode, next),
+            );
             continue;
         }
         let grid_key = [
@@ -797,6 +822,7 @@ fn edit_field_key(
     bindings: &Bindings,
     draft: &mut MacroEditDraft,
     field: usize,
+    chord_text_suppressed: bool,
     mut move_to: impl FnMut(usize),
 ) {
     let Some(buffer) = draft.editing.as_mut() else {
@@ -816,6 +842,9 @@ fn edit_field_key(
     }
     if bindings.matches_logical_outside_text(Action::NavCancel, key) {
         draft.editing = None;
+        return;
+    }
+    if chord_text_suppressed && matches!(key, Key::Space | Key::Character(_)) {
         return;
     }
     let max = if field == FIELD_NAME {
@@ -909,18 +938,65 @@ mod tests {
                 &bindings,
                 &mut draft,
                 FIELD_NAME,
+                false,
                 |_| {},
             );
         }
         assert_eq!(draft.editing.as_ref().unwrap().text, "KTé", "Latin-1 only");
-        edit_field_key(&Key::Enter, &bindings, &mut draft, FIELD_NAME, |f| {
+        edit_field_key(&Key::Enter, &bindings, &mut draft, FIELD_NAME, false, |f| {
             moved = Some(f)
         });
         assert_eq!(draft.draft.name, "KTé");
         assert_eq!(moved, Some(FIELD_LINE1));
         assert_eq!(draft.editing.as_ref().unwrap().text, "/echo kuluu macro");
-        edit_field_key(&Key::Escape, &bindings, &mut draft, FIELD_LINE1, |_| {});
+        edit_field_key(
+            &Key::Escape,
+            &bindings,
+            &mut draft,
+            FIELD_LINE1,
+            false,
+            |_| {},
+        );
         assert!(draft.editing.is_none());
+    }
+
+    /// A Ctrl chord types no letter into the macro line editor, as the
+    /// reference showed for Ctrl+V (docs/macro-chat-draft-survey-8d0c-w135-20261209.json).
+    #[test]
+    fn chord_text_does_not_insert_into_the_line_editor() {
+        use kuluu_render::hud::macro_editor::FIELD_LINE1;
+        use kuluu_render::input_mode::ChatBuffer;
+        let bindings = Bindings::default();
+        let mut draft = MacroEditDraft {
+            editing: Some(ChatBuffer::with_prefix("abc")),
+            ..MacroEditDraft::default()
+        };
+        edit_field_key(
+            &Key::Character("v".into()),
+            &bindings,
+            &mut draft,
+            FIELD_LINE1,
+            true,
+            |_| {},
+        );
+        edit_field_key(
+            &Key::Space,
+            &bindings,
+            &mut draft,
+            FIELD_LINE1,
+            true,
+            |_| {},
+        );
+        assert_eq!(draft.editing.as_ref().unwrap().text, "abc");
+        edit_field_key(
+            &Key::Character("v".into()),
+            &bindings,
+            &mut draft,
+            FIELD_LINE1,
+            false,
+            |_| {},
+        );
+        assert_eq!(draft.editing.as_ref().unwrap().text, "abcv");
     }
 
     /// Enter on each line in turn keeps all six; the sixth ends the edit on
@@ -942,10 +1018,11 @@ mod tests {
                 &bindings,
                 &mut draft,
                 field,
+                false,
                 |_| {},
             );
             let mut moved = None;
-            edit_field_key(&Key::Enter, &bindings, &mut draft, field, |f| {
+            edit_field_key(&Key::Enter, &bindings, &mut draft, field, false, |f| {
                 moved = Some(f)
             });
             field = moved.unwrap_or(field);
