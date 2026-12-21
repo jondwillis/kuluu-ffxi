@@ -556,6 +556,7 @@ fn open_mentor_search(
             continue;
         }
         stack.push(MenuKind::Search);
+        stack.search_mentor = true;
         submits.write(PlayerSearchSubmit {
             scope: PlayerSearchScope::World,
             origin: SearchOrigin::Menu,
@@ -1180,6 +1181,7 @@ mod tests {
             panic!("expected a menu stack");
         };
         assert_eq!(stack.current().unwrap().kind, MenuKind::Search);
+        assert!(stack.search_mentor);
         let submits: Vec<_> = app
             .world()
             .resource::<Messages<PlayerSearchSubmit>>()
