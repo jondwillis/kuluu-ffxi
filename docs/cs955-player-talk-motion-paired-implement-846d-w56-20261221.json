@@ -1,0 +1,547 @@
+{
+ "bead": "kuluu-next-dwfc.5.49",
+ "date": "2026-12-21",
+ "actor": "implement-846d-w56",
+ "scenario": "zone 230 Amaura's house, both characters at !pos -84.4 -6.9 91.1; GM line '!cs 955 649992904 0 0 0 156286100 19935 0 4'; 22 Enter presses 4 s apart after the opening.",
+ "clients": {
+  "reference": "xi-on-anything, Surveyfour, 30 FPS (--timing), control port 54303",
+  "kuluu": "Surveyfoun (race 1), 30 FPS (--timing), branch implement-846d-w56"
+ },
+ "method": "build/implement-846d-w56/tools/timeline.py polls the reference camera (Lua eye, focal) and Kuluu world_input camera every frame-ish, plus chat_after on both. Times are seconds from the GM line or from the first Enter press of the run.",
+ "note_r50": "The r50 record (docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json) ran both clients at 15 FPS without --timing; each yielding VM op costs a frame there, so its timing is not used.",
+ "cause": {
+  "finding": "The zone player block (actor 0x7ffffff0, event entry at 0xd165) runs 03 2a 00 07 7f (Work[0x2a] = getworkofs 0x7F07), a race-to-package subroutine at 0xcfca into Work[0x2b], then 66 2b 00 ... 'tlk0' and 53 ... 'tlk0'. Kuluu read 0x7F07 as 0, the package came out >= 0x118, the 0x66 armed no motion and the 0x53 WAITSCHEDULOR fell through. The reference holds at that wait for the player's talk motion.",
+  "operand_source": "research/XiEvents/Event VM Functions.md getworkofs: 0x7F07 returns the event entity race (EntityTargetIndex[1]; the player on the zone player block).",
+  "kuluu_fix": "ffxi-event getworkofs reads 0x7F07 as the player race on the zone player block. Race 1 gives package A 32721 (0x7FD1) for tlk0/tlk1/thk1/thk2."
+ },
+ "reference_enter_run": {
+  "presses": [
+   0.537,
+   4.562,
+   8.604
+  ],
+  "events": [
+   {
+    "t": 0.59,
+    "shot_eye_x": -85.55,
+    "focal": 581.4
+   },
+   {
+    "t": 3.664,
+    "shot_eye_x": -90.16,
+    "focal": 616.2
+   },
+   {
+    "t": 5.751,
+    "chat_mode": 150,
+    "text": "Amaura : Eh? Ye're seekin' a fiery-haired lass c"
+   },
+   {
+    "t": 6.469,
+    "shot_eye_x": -89.85,
+    "focal": 616.2
+   },
+   {
+    "t": 10.505,
+    "shot_eye_x": -89.44,
+    "focal": 616.2
+   },
+   {
+    "t": 14.126,
+    "shot_eye_x": -89.13,
+    "focal": 616.2
+   },
+   {
+    "t": 15.769,
+    "shot_eye_x": -83.83,
+    "focal": 688.1
+   },
+   {
+    "t": 18.982,
+    "shot_eye_x": -87.22,
+    "focal": 626.9
+   },
+   {
+    "t": 23.83,
+    "shot_eye_x": -85.55,
+    "focal": 627.0
+   },
+   {
+    "t": 26.127,
+    "chat_mode": 150,
+    "text": "Amaura : Those be strange words ye speak...and w"
+   },
+   {
+    "t": 28.842,
+    "shot_eye_x": -88.6,
+    "focal": 544.6
+   },
+   {
+    "t": 28.946,
+    "chat_mode": 150,
+    "text": "Amaura : But folk hereabouts know all too well t"
+   },
+   {
+    "t": 33.387,
+    "chat_mode": 150,
+    "text": "Amaura : A couple painted in heaven, they were, "
+   },
+   {
+    "t": 37.431,
+    "chat_mode": 150,
+    "text": "Amaura : One can only imagine the lil' angels th"
+   },
+   {
+    "t": 39.411,
+    "shot_eye_x": -88.86,
+    "focal": 544.6
+   },
+   {
+    "t": 40.778,
+    "shot_eye_x": -86.29,
+    "focal": 625.8
+   },
+   {
+    "t": 40.884,
+    "chat_mode": 150,
+    "text": "Amaura : Ah, ye must forgive me. This old woman'"
+   },
+   {
+    "t": 44.85,
+    "shot_eye_x": -90.1,
+    "focal": 557.1
+   },
+   {
+    "t": 44.955,
+    "chat_mode": 150,
+    "text": "Amaura : Goin' back to your question, I'm afraid"
+   },
+   {
+    "t": 53.03,
+    "chat_mode": 150,
+    "text": "Amaura : Hm? A friend of yours suffers from an a"
+   },
+   {
+    "t": 56.864,
+    "chat_mode": 150,
+    "text": "Amaura : And it be your wish to see him healed.."
+   },
+   {
+    "t": 56.965,
+    "shot_eye_x": -90.36,
+    "focal": 557.1
+   },
+   {
+    "t": 60.694,
+    "chat_mode": 150,
+    "text": "Amaura : Back in the day, a simple brew to relie"
+   },
+   {
+    "t": 60.796,
+    "shot_eye_x": -86.29,
+    "focal": 628.0
+   },
+   {
+    "t": 64.634,
+    "shot_eye_x": -89.98,
+    "focal": 628.9
+   },
+   {
+    "t": 64.737,
+    "chat_mode": 150,
+    "text": "Amaura : I've been told there's a physician in J"
+   },
+   {
+    "t": 73.159,
+    "shot_eye_x": -83.63,
+    "focal": 627.9
+   },
+   {
+    "t": 83.321,
+    "shot_eye_x": -88.4,
+    "focal": 587.8
+   }
+  ]
+ },
+ "kuluu_enter_run_before": {
+  "presses": [
+   0.537,
+   4.562,
+   8.604
+  ],
+  "events": [
+   {
+    "t": 0.643,
+    "shot_eye_x": -85.55,
+    "focal": 581.4
+   },
+   {
+    "t": 1.465,
+    "shot_eye_x": -90.16,
+    "focal": 616.2
+   },
+   {
+    "t": 2.598,
+    "chat_mode": 9,
+    "text": "Amaura : Eh? Ye're seekin' a fiery-haired lass c"
+   },
+   {
+    "t": 4.68,
+    "shot_eye_x": -89.81,
+    "focal": 616.2
+   },
+   {
+    "t": 8.718,
+    "shot_eye_x": -89.4,
+    "focal": 616.2
+   },
+   {
+    "t": 11.793,
+    "shot_eye_x": -89.14,
+    "focal": 616.2
+   },
+   {
+    "t": 12.748,
+    "shot_eye_x": -83.83,
+    "focal": 680.4
+   },
+   {
+    "t": 15.211,
+    "shot_eye_x": -87.22,
+    "focal": 628.3
+   },
+   {
+    "t": 20.809,
+    "shot_eye_x": -85.55,
+    "focal": 616.1
+   },
+   {
+    "t": 22.551,
+    "chat_mode": 9,
+    "text": "Amaura : Those be strange words ye speak...and w"
+   },
+   {
+    "t": 25.261,
+    "shot_eye_x": -88.6,
+    "focal": 544.6
+   },
+   {
+    "t": 25.36,
+    "chat_mode": 9,
+    "text": "Amaura : But folk hereabouts know all too well t"
+   },
+   {
+    "t": 29.819,
+    "chat_mode": 9,
+    "text": "Amaura : A couple painted in heaven, they were, "
+   },
+   {
+    "t": 33.652,
+    "chat_mode": 9,
+    "text": "Amaura : One can only imagine the lil' angels th"
+   },
+   {
+    "t": 35.811,
+    "shot_eye_x": -88.86,
+    "focal": 544.6
+   },
+   {
+    "t": 36.771,
+    "shot_eye_x": -86.29,
+    "focal": 627.6
+   },
+   {
+    "t": 37.281,
+    "chat_mode": 9,
+    "text": "Amaura : Ah, ye must forgive me. This old woman'"
+   },
+   {
+    "t": 41.351,
+    "chat_mode": 9,
+    "text": "Amaura : Goin' back to your question, I'm afraid"
+   },
+   {
+    "t": 41.452,
+    "shot_eye_x": -90.1,
+    "focal": 557.1
+   },
+   {
+    "t": 45.631,
+    "chat_mode": 9,
+    "text": "Amaura : Hm? A friend of yours suffers from an a"
+   },
+   {
+    "t": 48.841,
+    "chat_mode": 9,
+    "text": "Amaura : And it be your wish to see him healed.."
+   },
+   {
+    "t": 53.189,
+    "shot_eye_x": -86.29,
+    "focal": 628.5
+   },
+   {
+    "t": 53.296,
+    "chat_mode": 9,
+    "text": "Amaura : Back in the day, a simple brew to relie"
+   },
+   {
+    "t": 56.813,
+    "shot_eye_x": -89.97,
+    "focal": 628.9
+   },
+   {
+    "t": 56.919,
+    "chat_mode": 9,
+    "text": "Amaura : I've been told there's a physician in J"
+   },
+   {
+    "t": 65.509,
+    "shot_eye_x": -83.63,
+    "focal": 626.8
+   },
+   {
+    "t": 75.682,
+    "shot_eye_x": -89.76,
+    "focal": 350.0
+   }
+  ]
+ },
+ "kuluu_enter_run_after": {
+  "presses": [
+   0.177,
+   4.264,
+   8.23
+  ],
+  "events": [
+   {
+    "t": 0.23,
+    "shot_eye_x": -85.55,
+    "focal": 581.4
+   },
+   {
+    "t": 3.49,
+    "shot_eye_x": -90.18,
+    "focal": 616.2
+   },
+   {
+    "t": 5.668,
+    "chat_mode": 9,
+    "text": "Amaura : Eh? Ye're seekin' a fiery-haired lass c"
+   },
+   {
+    "t": 6.374,
+    "shot_eye_x": -89.85,
+    "focal": 616.2
+   },
+   {
+    "t": 10.456,
+    "shot_eye_x": -89.44,
+    "focal": 616.2
+   },
+   {
+    "t": 13.871,
+    "shot_eye_x": -89.14,
+    "focal": 616.2
+   },
+   {
+    "t": 15.71,
+    "shot_eye_x": -83.83,
+    "focal": 688.1
+   },
+   {
+    "t": 18.834,
+    "shot_eye_x": -87.22,
+    "focal": 628.6
+   },
+   {
+    "t": 23.782,
+    "shot_eye_x": -85.55,
+    "focal": 628.3
+   },
+   {
+    "t": 26.211,
+    "chat_mode": 9,
+    "text": "Amaura : Those be strange words ye speak...and w"
+   },
+   {
+    "t": 28.801,
+    "chat_mode": 9,
+    "text": "Amaura : But folk hereabouts know all too well t"
+   },
+   {
+    "t": 28.855,
+    "shot_eye_x": -88.6,
+    "focal": 544.6
+   },
+   {
+    "t": 33.324,
+    "chat_mode": 9,
+    "text": "Amaura : A couple painted in heaven, they were, "
+   },
+   {
+    "t": 37.288,
+    "chat_mode": 9,
+    "text": "Amaura : One can only imagine the lil' angels th"
+   },
+   {
+    "t": 39.393,
+    "shot_eye_x": -88.86,
+    "focal": 544.6
+   },
+   {
+    "t": 40.324,
+    "shot_eye_x": -86.29,
+    "focal": 628.3
+   },
+   {
+    "t": 40.808,
+    "chat_mode": 9,
+    "text": "Amaura : Ah, ye must forgive me. This old woman'"
+   },
+   {
+    "t": 44.784,
+    "shot_eye_x": -90.1,
+    "focal": 557.1
+   },
+   {
+    "t": 44.835,
+    "chat_mode": 9,
+    "text": "Amaura : Goin' back to your question, I'm afraid"
+   },
+   {
+    "t": 52.919,
+    "chat_mode": 9,
+    "text": "Amaura : Hm? A friend of yours suffers from an a"
+   },
+   {
+    "t": 56.297,
+    "chat_mode": 9,
+    "text": "Amaura : And it be your wish to see him healed.."
+   },
+   {
+    "t": 56.78,
+    "shot_eye_x": -90.36,
+    "focal": 557.1
+   },
+   {
+    "t": 60.714,
+    "shot_eye_x": -86.29,
+    "focal": 628.7
+   },
+   {
+    "t": 60.769,
+    "chat_mode": 9,
+    "text": "Amaura : Back in the day, a simple brew to relie"
+   },
+   {
+    "t": 64.261,
+    "shot_eye_x": -89.96,
+    "focal": 628.9
+   },
+   {
+    "t": 64.313,
+    "chat_mode": 9,
+    "text": "Amaura : I've been told there's a physician in J"
+   },
+   {
+    "t": 73.045,
+    "shot_eye_x": -83.63,
+    "focal": 628.6
+   },
+   {
+    "t": 83.302,
+    "shot_eye_x": -89.76,
+    "focal": 350.0
+   }
+  ]
+ },
+ "comparison_after_fix": {
+  "press_offsets": "reference presses start 0.537 s, Kuluu 0.177 s; values below are seconds after the first press.",
+  "k100_cut_after_press_1": {
+   "reference": 3.12,
+   "kuluu_before": 0.93,
+   "kuluu_after": 3.31
+  },
+  "message_2_after_press_1": {
+   "reference": 5.21,
+   "kuluu_before": 2.06,
+   "kuluu_after": 5.49
+  },
+  "message_9_after_press_1": {
+   "reference": 52.49,
+   "kuluu_after": 52.74
+  },
+  "event_end_after_press_1": {
+   "reference": 82.78,
+   "kuluu_before": "about 75",
+   "kuluu_after": 83.12
+  },
+  "shot_sequence": "same 12 shots in the same order on both sides (-85.55, -90.16, -83.83, -87.22, -85.55, -88.6, -86.29, -90.1, -86.29, -89.98, -83.63, world).",
+  "dialog_state": "each Enter dismisses the same message on both sides after the fix; no press is ahead."
+ },
+ "opening": {
+  "reference": {
+   "presses": [],
+   "events": [
+    {
+     "t": 0.148,
+     "shot_eye_x": -88.4,
+     "focal": 494.0
+    },
+    {
+     "t": 5.038,
+     "shot_eye_x": -85.55,
+     "focal": 628.3
+    },
+    {
+     "t": 7.193,
+     "chat_mode": 150,
+     "text": "Amaura : Hello, young man!\nWhat brings ye to my "
+    }
+   ]
+  },
+  "kuluu_before": {
+   "presses": [],
+   "events": [
+    {
+     "t": 0.207,
+     "shot_eye_x": -88.4,
+     "focal": 350.0
+    },
+    {
+     "t": 4.131,
+     "shot_eye_x": -85.55,
+     "focal": 628.3
+    },
+    {
+     "t": 5.814,
+     "chat_mode": 9,
+     "text": "Amaura : Hello, young man!\nWhat brings ye to my "
+    }
+   ]
+  },
+  "kuluu_after": {
+   "presses": [],
+   "events": [
+    {
+     "t": 0.207,
+     "shot_eye_x": -88.4,
+     "focal": 350.0
+    },
+    {
+     "t": 4.047,
+     "shot_eye_x": -85.55,
+     "focal": 628.3
+    }
+   ]
+  },
+  "difference": "first k010 cut: reference 5.04 s after the GM line, Kuluu 4.05-4.13 s (about 0.9 s early). The zoom after it (focal 628 to 581) lasts 3.84 s on Kuluu and 3.9 s on the reference. The gap is before the first scene frame, in event start and participant load; it is not split yet."
+ },
+ "remaining": [
+  "Post-event camera: reference returns to eye (-88.4, 9.59, -91.1) focal 494 (the pre-event view); Kuluu returns behind the player at (-84.4, 91.1) but with chase yaw -1.31 rad, eye (-89.76, 9.64, -89.68), focal 350. The focal 350 vs 494 also differs before the event.",
+  "Chat mode: both print 'Amaura : ' prefixed lines; the reference prints mode 150 once plus mode 152 twice, Kuluu mode 9 once (kuluu-next-f6s0.67.19).",
+  "Typewriter: not measured. The reference chat line arrives 0.16-0.37 s after a press on back-to-back messages, so the log push is at message start, not at the end of typing."
+ ],
+ "frames_and_raw": "build/implement-846d-w56/t30/{open1,enter1,open2,enter2}.json (scratch, not in Git)"
+}

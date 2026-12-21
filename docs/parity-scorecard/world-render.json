@@ -1463,10 +1463,10 @@
    "scenario": "Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.49",
-   "evidence": "docs/scene-camera-fade-focal-check-implement-846d-w56-20261221.json; docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221; golden docs/trial-goldens/scene-camera-cs955-k010-focal-846d-w56.json",
+   "evidence": "docs/cs955-player-talk-motion-paired-implement-846d-w56-20261221.json; docs/scene-camera-fade-focal-check-implement-846d-w56-20261221.json; docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221; golden docs/trial-goldens/scene-camera-cs955-k010-focal-846d-w56.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 230: from t=2.0 s Kuluu holds the same Amaura close-up as the reference (eye (-85.551,-8.553,90.735), yaw -1.3, pitch 0.0062; 17 of 18 shots identical). The opening shot is chunk k010, not k020. Check 2026-12-21 (implement-846d-w56): Kuluu's k010 zoom (focal 628.9 to 581.4) follows the reference proj5 x 192 within 0.2%; the r50 view_focal 350.0 was the zoom, not the drawn projection. Remaining differences: Kuluu cuts about 1.9 s late; dialog appears all at once with a different speaker prefix; the frame is brighter and washed out. In Enter runs Kuluu plays the same shots one to two presses ahead, roll sign is opposite where nonzero (-0.0142 vs +0.0123), and Kuluu ends the event about 9 s early. Mode-3 chunks j020 and j070 were not reached."
+   "reason": "Opening chunk is k010, not k020 (scenario text kept as the row key). 30 FPS paired check 2026-12-21 (implement-846d-w56): after the 0x7F07 entity-race fix the Enter run matches the reference: same 12 shots in order, k100 cut 3.31 vs 3.12 s after press 1, message 2 at 5.49 vs 5.21 s, message 9 at 52.74 vs 52.49 s, event end 83.12 vs 82.78 s; no press ahead. The r50 timing ran at 15 FPS and is superseded. Remaining: first k010 cut 4.05-4.13 s after the GM line vs 5.04 s on the reference (0.9 s early, before the first scene frame); dialog typewriter not modelled; event chat lines mode 9 vs 150+152 (f6s0.67.19); post-event camera yaw -1.31 and focal 350 vs the reference pre-event view focal 494; brightness not re-measured."
   },
   {
    "family": "world-render",
