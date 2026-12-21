@@ -67,7 +67,6 @@ const NOTICE_CANCEL_QUESTION: u16 = 212;
 const MENTOR_UNLOCKED: u32 = 0x0100_0000;
 const MENTOR_ACTIVE: u32 = 0x0200_0000;
 const NEW_ADVENTURER_CANCELED: u32 = 0x0400_0000;
-const NEW_ADVENTURER_ACTIVE: u32 = 0x0800_0000;
 
 /// The page of the six topics.
 pub const PRIMER_TOPICS: MenuPageId = MenuPageId(1);
@@ -432,7 +431,7 @@ fn config_page(data: &HelpDeskData, word: u32) -> Option<Page> {
     let enabled = [
         word & MENTOR_UNLOCKED != 0 && word & MENTOR_ACTIVE == 0,
         word & MENTOR_ACTIVE != 0,
-        word & NEW_ADVENTURER_ACTIVE != 0 && word & NEW_ADVENTURER_CANCELED == 0,
+        word & NEW_ADVENTURER_CANCELED == 0,
     ];
     let rows = [enable, disable, cancel]
         .into_iter()
@@ -626,9 +625,7 @@ fn apply_config_action(
                     },
                 );
             }
-            CONFIG_CANCEL_ACTION
-                if word & NEW_ADVENTURER_ACTIVE != 0 && word & NEW_ADVENTURER_CANCELED == 0 =>
-            {
+            CONFIG_CANCEL_ACTION if word & NEW_ADVENTURER_CANCELED == 0 => {
                 config.prompt = Some(1);
             }
             _ => {}
@@ -1005,6 +1002,12 @@ mod tests {
         assert_eq!(
             rows.iter().map(|r| r.2).collect::<Vec<_>>(),
             [false, false, false]
+        );
+        // Bit 27 is the headgear display flag, so it leaves the Cancel row alone.
+        let rows = config_rows(0x0000_0004);
+        assert_eq!(
+            rows.iter().map(|r| r.2).collect::<Vec<_>>(),
+            [false, false, true]
         );
     }
 
