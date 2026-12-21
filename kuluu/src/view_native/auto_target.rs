@@ -1,10 +1,10 @@
-//! `/autotarget`: when the main target dies, re-engage a mob that is hitting
-//! self.
+//! Auto-target: select an attacking monster when the player has no target, and
+//! re-engage after the main target dies.
 
-use bevy::prelude::{Local, Res, Resource};
-use kuluu_render::{InputMode, SceneState, Target};
+use bevy::prelude::{Local, Res, ResMut, Resource};
+use kuluu_render::{EventLog, InputMode, SceneState, Target};
 use kuluu_session::state::{ActionKind, AgentCommand};
-use kuluu_snapshot::{Entity, EntityKind, PartyMember, Vec3};
+use kuluu_snapshot::{Entity, EntityKind, PartyMember, Vec3, ViewerEvent};
 
 use super::engage::{claimed_by_other, claimed_by_party, in_engage_range};
 use super::input::CommandTx;
@@ -108,6 +108,54 @@ pub fn auto_attack_retarget_system(
         target_index: pick.act_index,
         kind: ActionKind::ChangeTarget,
     });
+}
+
+/// Select the monster whose action targets the local player while no target is
+/// set. The reference observations
+/// `docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json` (route
+/// `aggro`) and
+/// `docs/targeting-attacker-config-off-reference-observation-20261220.json`
+/// show the switch with an empty target and keep it with an existing or self
+/// target; Config Auto-target OFF and `/autotarget off` do not suppress it.
+pub fn auto_target_attacker_system(
+    events: Res<EventLog>,
+    state: Res<SceneState>,
+    mut target: ResMut<Target>,
+    mut cursor: Local<u64>,
+) {
+    let total = events.pushed_total;
+    let first = total.saturating_sub(events.recent.len() as u64);
+    let start = (*cursor).max(first);
+    *cursor = total;
+
+    if target.id.is_some() {
+        return;
+    }
+    let Some(self_id) = state.snapshot.self_char_id else {
+        return;
+    };
+    for g in start..total {
+        let ViewerEvent::ActionStarted {
+            actor_id,
+            target_id: Some(victim),
+            ..
+        } = &events.recent[(g - first) as usize]
+        else {
+            continue;
+        };
+        let actor_id = *actor_id;
+        if *victim != self_id || actor_id == self_id {
+            continue;
+        }
+        let Some(actor) = state.snapshot.entities.iter().find(|e| e.id == actor_id) else {
+            continue;
+        };
+        if !matches!(actor.kind, EntityKind::Mob | EntityKind::Pet) || !actor.is_targetable() {
+            continue;
+        }
+        target.id = Some(actor_id);
+        return;
+    }
 }
 
 #[cfg(test)]
@@ -369,5 +417,116 @@ mod tests {
         app.world_mut().resource_mut::<Target>().id = None;
         app.update();
         assert!(rx.try_recv().is_err());
+    }
+
+    fn attacker_app() -> bevy::prelude::App {
+        let mut app = bevy::prelude::App::new();
+        app.init_resource::<EventLog>()
+            .init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<AutoAttack>()
+            .add_systems(bevy::prelude::Update, auto_target_attacker_system);
+        let mut state = app.world_mut().resource_mut::<SceneState>();
+        state.snapshot.self_char_id = Some(SELF);
+        state.snapshot.entities = vec![
+            mob(MOB_A, EntityKind::Mob, 5.0, 0.0, 0, 0),
+            mob(MOB_B, EntityKind::Mob, 6.0, 0.0, 0, 0),
+        ];
+        app
+    }
+
+    fn attack(app: &mut bevy::prelude::App, actor: u32, target: Option<u32>) {
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::ActionStarted {
+                actor_id: actor,
+                action_id: 0,
+                action_kind: 1,
+                target_id: target,
+                result: None,
+                animation: None,
+                outcome: None,
+                first_value: None,
+            });
+    }
+
+    #[test]
+    fn an_attack_on_self_sets_the_actor_target() {
+        let mut app = attacker_app();
+        attack(&mut app, MOB_A, Some(SELF));
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(MOB_A));
+    }
+
+    #[test]
+    fn an_existing_target_is_kept() {
+        let mut app = attacker_app();
+        app.world_mut().resource_mut::<Target>().id = Some(MOB_B);
+        attack(&mut app, MOB_A, Some(SELF));
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(MOB_B));
+    }
+
+    #[test]
+    fn a_self_target_is_kept() {
+        let mut app = attacker_app();
+        app.world_mut().resource_mut::<Target>().id = Some(SELF);
+        attack(&mut app, MOB_A, Some(SELF));
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(SELF));
+    }
+
+    #[test]
+    fn a_non_monster_actor_is_ignored() {
+        let mut app = attacker_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities[0]
+            .kind = EntityKind::Pc;
+        attack(&mut app, MOB_A, Some(SELF));
+        app.update();
+        assert!(app.world().resource::<Target>().id.is_none());
+    }
+
+    #[test]
+    fn config_auto_target_off_is_ignored() {
+        let mut app = attacker_app();
+        app.world_mut().resource_mut::<AutoAttack>().enabled = false;
+        attack(&mut app, MOB_A, Some(SELF));
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(MOB_A));
+    }
+
+    #[test]
+    fn an_attack_on_another_actor_is_ignored() {
+        let mut app = attacker_app();
+        attack(&mut app, MOB_A, Some(MOB_B));
+        app.update();
+        assert!(app.world().resource::<Target>().id.is_none());
+    }
+
+    #[test]
+    fn a_dead_monster_is_ignored() {
+        let mut app = attacker_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities[0]
+            .hp_pct = Some(0);
+        attack(&mut app, MOB_A, Some(SELF));
+        app.update();
+        assert!(app.world().resource::<Target>().id.is_none());
+    }
+
+    #[test]
+    fn an_old_event_does_not_fire_after_the_target_clears() {
+        let mut app = attacker_app();
+        attack(&mut app, MOB_A, Some(SELF));
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(MOB_A));
+        app.world_mut().resource_mut::<Target>().id = None;
+        app.update();
+        assert!(app.world().resource::<Target>().id.is_none());
     }
 }

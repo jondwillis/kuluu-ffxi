@@ -1,0 +1,40 @@
+{
+ "bead": "kuluu-next-n2df.21",
+ "actor": "implement-846d-w27",
+ "date": "2026-12-20",
+ "identity": "Reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile.",
+ "purpose": "Settle whether the reference idle attacked auto-target switch depends on Config Auto-target, and what /autotarget off changes in the reference.",
+ "config_readback": {
+  "method": "scripts/reference_readback.py --port 54350 --option 0x07",
+  "baseline_default": 0,
+  "autotarget_command": {
+   "line": "/autotarget off",
+   "chat_mode": 121,
+   "chat_text": "yAuto-target: OFF.",
+   "option_0x07_after": 0,
+   "note": "The chat command prints OFF but leaves Config option 0x07 (auto_target) unchanged at ON."
+  },
+  "menu_toggle": {
+   "path": "Main menu -> Config -> Gameplay -> Auto-target during battle (row 0) -> Enter",
+   "option_0x07_before": 0,
+   "option_0x07_after": 1,
+   "label_screenshot": "Gameplay page help: 'Automatically lock on to target at the start of battle.' The ON/OFF row shows OFF selected after the toggle."
+  },
+  "persistence": "The option 0x07 = 1 value persisted across a fresh reference launch on local slot 1 (read 1 before the trial and 0 after toggling back to ON)."
+ },
+ "live_test": {
+  "server": "Local slot 1 (synthetic provider, lazy stack, --why inject; not LSB-produced behaviour).",
+  "character": "Reference Surveythrr (xssv3ref1114, charid 13), West Ronfaure zone 100, position (-126,-62,273).",
+  "inputs": "!zone 100; !mobhere 17186849; !exec GetMobByID(17186849):setPos(-122,-62,273,128); !exec GetMobByID(17186849):updateEnmity(player).",
+  "option_0x07_during_test": 1,
+  "reference_chat": [
+   "The Wild Rabbit misses Surveythrr.",
+   "The Wild Rabbit hits Surveythrr for 1 point of damage."
+  ],
+  "reference_target": {"id": 17186849, "name": "Wild Rabbit", "hpp": 100},
+  "player_status": 0,
+  "result": "With Config Auto-target during battle OFF (option 0x07 = 1), the idle untargeted reference player still switched its Target box to the attacking Wild Rabbit. The switch is not gated by the Config Auto-target value.",
+  "screenshot": "artifacts/targeting-attacker-n2df21-w27/ref-config-off.png"
+ },
+ "conclusion": "The idle attacked auto-target rule must not be gated on Config Auto-target (AutoAttack.enabled). Both /autotarget off and Config Auto-target during battle OFF still switch the reference target to the attacking monster. Restored option 0x07 = 0 (ON) after the test."
+}
