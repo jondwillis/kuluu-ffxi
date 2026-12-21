@@ -2154,6 +2154,22 @@ pub(crate) enum MotionSlot {
     Filled,
 }
 
+/// Marks the body of a model rebuilt in place by a look change as having held a motion.
+///
+/// An actor that was already moving rebuilds into its current state, such as an engaged mob.
+/// Run as a deferred world edit so it lands after the spawn commands that insert the actor.
+/// A reference paired run drew the rebuilt body of model 2704, which ships no `btl?` clip,
+/// on an engaged mob (docs/synmob-body-removal-paired-observations-implement-3471-w213-20261221.json).
+/// The reference rule for a model built engaged (docs/monster-motionless-body-observations-20261220.json)
+/// would hide it. The mechanism that fills the slot on a rebuild is an unverified lead.
+fn keep_body_drawn_after_rebuild(commands: &mut Commands, root: Entity) {
+    commands.queue(move |world: &mut World| {
+        if let Some(mut actor) = world.get_mut::<FfxiRenderActor>(root) {
+            actor.motion_slot = MotionSlot::Filled;
+        }
+    });
+}
+
 impl MotionSlot {
     /// The slot after one selection that did or did not resolve to a clip.
     pub(crate) fn after_selection(self, resolved: bool) -> Self {
@@ -6793,6 +6809,7 @@ pub fn poll_load_actor_tasks(
             });
             continue;
         }
+        let model_rebuilt = q_gap.contains(wire_entity);
         commands
             .entity(wire_entity)
             .try_remove::<(LookChangeGap, LookChangeAbsent)>();
@@ -6814,6 +6831,9 @@ pub fn poll_load_actor_tasks(
             prepared.scale,
         );
 
+        if model_rebuilt {
+            keep_body_drawn_after_rebuild(&mut commands, root);
+        }
         commands.entity(wire_entity).remove::<Mesh3d>();
         commands
             .entity(wire_entity)
