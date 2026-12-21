@@ -130,10 +130,10 @@
    "scenario": "Records of Eminence: limited-time record notice at login",
    "status": "different",
    "bead": "kuluu-next-0x8c.5",
-   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/rbp1.png, n3/events.jsonl)",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/rbp1.png, n3/events.jsonl) | Fresh Kuluu 2026-12-20/21 (implement-846d-w18, commit cec202c1c for completion runs; commit 69fb062f4 for 704/705, binary target/debug/kuluu sha256 21bb5f96a5c41c438b603828b57975c2cb66b8dc82a160d28bdc7824a0c1c440), shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS; worktree build/implement-846d-w18/roe_completion2.png, roe_timed_completion2.png, roe_704_705_fixed.png, roe_704_705_state.json. Reference: pin 4cb22de, game 30261102_0, baseline profile 1280x720, stored frames rbp1.png, ro13.png and worktree roe_704_705_fixed.png/roe_704_705_state.json. Kuluu mode 121 printed 'You have undertaken the limited-time Records of Eminence challenge “Vanquish Undead.”' with orange quoted name; no 705 line arrived at login in the shared-server run.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference names the record in 'You have undertaken the limited-time Records of Eminence challenge'; Kuluu prints 'the timed record 0.'"
+   "reason": "Fresh build names record 4017 on mode 121 with the reference curly quotes and orange name when 705 arrives (rbp1.png). The shared server sent no 705 line at login in the fresh run, so the login notice itself remains unverified."
   },
   {
    "family": "quests-roe",
@@ -146,12 +146,11 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: completion line for a timed record",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.5",
-   "evidence": "artifacts/parity-survey-61fc/g8/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md | Fresh Kuluu 2026-12-20/21 (implement-846d-w18, commit cec202c1c for completion runs; commit 69fb062f4 for 704/705, binary target/debug/kuluu sha256 21bb5f96a5c41c438b603828b57975c2cb66b8dc82a160d28bdc7824a0c1c440), shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS; worktree build/implement-846d-w18/roe_completion2.png, roe_timed_completion2.png, roe_704_705_fixed.png, roe_704_705_state.json. Reference: pin 4cb22de, game 30261102_0, baseline profile 1280x720, stored frames g8/notes.md and worktree roe_timed_completion2.png. Kuluu printed mode 127 'You have completed the following Records of Eminence objective: Vanquish Undead.' followed by sparks, reward, voucher and cleared line.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu omits 'You have completed the following Records of Eminence objective' line."
+   "reason": "Fresh Kuluu build printed the mode 127 timed-record completion line naming Vanquish Undead in the reference g8 order."
   },
   {
    "family": "quests-roe",
