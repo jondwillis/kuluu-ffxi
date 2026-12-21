@@ -1831,9 +1831,15 @@ pub struct ShopState {
     /// the table by their own `ShopIndex` byte, not by this offset, so pages
     /// may arrive in any order.
     pub offset_index: u16,
-    /// Stock in `ShopIndex` order. s2c 0x040 SHOP_CLOSE empties it while the
-    /// window stays open.
+    /// Stock in `ShopIndex` order. s2c 0x040 SHOP_CLOSE keeps the rows while
+    /// the window pops back to its Buy/Sell picker.
     pub items: Vec<ShopItem>,
+
+    /// Incremented by each s2c 0x040 SHOP_CLOSE. The window returns to its
+    /// Buy/Sell picker once per change; a later Buy selection shows the rows
+    /// again (paired trial implement-846d-w4, S5).
+    #[serde(default)]
+    pub list_reset: u32,
     /// s2c 0x03E SHOP_OPEN (vendor/server/src/map/packets/s2c/0x03e_shop_open.cpp)
     /// arrived: the window is up even before any row does.
     pub opened: bool,

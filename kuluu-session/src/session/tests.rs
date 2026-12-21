@@ -5718,7 +5718,7 @@ fn a_completed_sale_packet_prints_the_shop_sell_line_for_the_inventory_item() {
 }
 
 #[test]
-fn a_shop_close_packet_discards_the_stock_and_keeps_the_window() {
+fn a_shop_close_packet_pops_the_list_and_keeps_the_stock() {
     let (shop, events) = shop_session_events(&[
         (ffxi_proto::map::s2c::SHOP_OPEN, shop_open_body(2)),
         (
@@ -5726,17 +5726,28 @@ fn a_shop_close_packet_discards_the_stock_and_keeps_the_window() {
             shop_list_body(0, true, &[(4096, 100, 0), (4097, 200, 1)]),
         ),
         (ffxi_proto::map::s2c::SHOP_CLOSE, vec![0u8; 4]),
+        (ffxi_proto::map::s2c::SHOP_CLOSE, vec![0u8; 4]),
     ]);
     let open = shop.open.expect("the window stays open");
     assert!(open.opened);
-    assert!(open.items.is_empty(), "the stock list is discarded");
-    assert!(!open.complete);
-    assert_eq!(open.expected_items, 0);
-    assert!(
-        events
+    assert_eq!(
+        open.list_reset, 2,
+        "the screen returns to the picker per packet"
+    );
+    assert_eq!(
+        open.items
             .iter()
-            .any(|e| matches!(e, AgentEvent::ShopUpdated { shop } if shop.items.is_empty())),
-        "the viewer is told the list is gone"
+            .map(|i| (i.shop_index, i.item_no, i.price))
+            .collect::<Vec<_>>(),
+        vec![(0, 4096, 100), (1, 4097, 200)],
+        "the rows stay for a later Buy selection"
+    );
+    assert!(
+        events.iter().any(|e| matches!(
+            e,
+            AgentEvent::ShopUpdated { shop } if shop.list_reset == 2 && shop.items.len() == 2
+        )),
+        "the viewer is told to return to the picker"
     );
     assert!(
         !events.iter().any(|e| matches!(e, AgentEvent::ShopClosed)),

@@ -7,8 +7,8 @@
 //! validate). There is likewise no close-shop packet — c2s 0x082 SHOP_REQ is
 //! deprecated and GM-only (research/XiPackets client 0x0082) — so the window
 //! opens on s2c 0x03E and closes entirely on the client's say-so. The server
-//! may discard its stock list with s2c 0x040, which returns the window to the
-//! Buy/Sell picker without closing it.
+//! may pop the list with s2c 0x040, which returns the window to the Buy/Sell
+//! picker without closing it; the rows stay for a later Buy selection.
 //!
 //! Retail splits the window across four menu primitives — `shop`, `shopmain`,
 //! `shopbuy`, `shopsell` (research/XIClient
@@ -195,6 +195,10 @@ pub struct ShopScreenState {
     /// lands. Cleared when the snapshot's shop finally goes away.
     pub dismissed: bool,
 
+    /// The `ShopState::list_reset` count the screen has already answered. A
+    /// newer count returns the screen to the Buy/Sell picker once.
+    pub seen_list_reset: u32,
+
     /// True selects Buy/Sell; false selects Cancel.
     pub confirm_yes: bool,
 }
@@ -214,6 +218,7 @@ impl Default for ShopScreenState {
             sale_vendor: None,
             guild_sell: GuildSellView::default(),
             dismissed: false,
+            seen_list_reset: 0,
             confirm_yes: CONFIRM_DEFAULT_YES,
         }
     }
@@ -340,9 +345,9 @@ impl ShopScreenState {
     }
 
     /// Return to the Buy/Sell picker without closing the window. A server
-    /// list discard (s2c 0x040) drops the open list, its quotes and any
-    /// half-made transaction, as the reference menu pop does; the picker
-    /// cursor stays where the player left it.
+    /// list pop (s2c 0x040) drops the open list's quotes and any half-made
+    /// transaction, as the reference menu pop does; the picker cursor stays
+    /// where the player left it.
     pub fn return_to_menu(&mut self) {
         self.focus = ShopFocus::Menu;
         self.cursor = 0;
@@ -459,13 +464,6 @@ pub fn holds_empty_list(screen: &ShopScreenState, snap: &SceneSnapshot) -> bool 
 /// Whether a guild merchant opened the window.
 pub fn is_guild(snap: &SceneSnapshot) -> bool {
     snap.shop.as_ref().is_some_and(|shop| shop.guild.is_some())
-}
-
-/// Whether the server discarded the open window's stock list (s2c 0x040): a
-/// regular shop with no rows, no final page, and no count announced for a list
-/// still on its way. A guild window's list arrives by s2c 0x083 instead.
-pub fn list_discarded(shop: &kuluu_snapshot::ShopState) -> bool {
-    shop.guild.is_none() && shop.items.is_empty() && !shop.complete && shop.expected_items == 0
 }
 
 /// A guild's Sell side. On the guild's list, [`INVENTORY_ROW_ITEM`] heads the

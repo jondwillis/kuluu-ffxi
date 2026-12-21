@@ -141,14 +141,12 @@ pub(super) fn handle(
             }
         }
         s2c::SHOP_CLOSE => {
-            // The server discards the stock list and leaves the window on its
-            // Buy/Sell menu; the reference keeps the menu open and prints no
-            // line (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json).
+            // The reference pops the open shop menu back to its Buy/Sell
+            // picker, keeps the stock rows for a later Buy selection, and
+            // prints no line (docs/packet-handlers-paired-observations-
+            // 20261205-survey-131d-w25.json S5; paired trial implement-846d-w4).
             if let Some(open) = shop.open.as_mut() {
-                open.items.clear();
-                open.offset_index = 0;
-                open.expected_items = 0;
-                open.complete = false;
+                open.list_reset = open.list_reset.wrapping_add(1);
                 open.pending_sale = None;
                 shop.pending_sell = None;
                 shop.publish(event_tx);

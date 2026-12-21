@@ -249,7 +249,8 @@ pub use self_chat::*;
 // v154: NetStats.send_health and recv_health are optional; null means no sample yet.
 // v155: ChatSpanKind::PlayerName - the crafter name in an s2c 0x070 line.
 // v156: ViewerEvent::MusicVolumeChanged.fade_frames - the 0x5D ramp length.
-pub const PROTOCOL_VERSION: u32 = 156;
+// v157: ShopState.list_reset - the s2c 0x040 counter that pops the shop window to its picker.
+pub const PROTOCOL_VERSION: u32 = 157;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3796,6 +3797,11 @@ pub struct ShopState {
 
     pub opened: bool,
 
+    /// Counts s2c 0x040 SHOP_CLOSE events: the window returns to its Buy/Sell
+    /// picker once per change, while the rows stay for a reopen.
+    #[serde(default)]
+    pub list_reset: u32,
+
     /// How many rows s2c 0x03E SHOP_OPEN said to expect.
     /// vendor/server/src/map/packets/s2c/0x03e_shop_open.cpp
     #[serde(default)]
@@ -5446,7 +5452,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 156;
+        const VERSION: u32 = 157;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
