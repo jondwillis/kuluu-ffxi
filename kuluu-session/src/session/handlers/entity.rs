@@ -67,6 +67,7 @@ pub(super) fn handle(
                             away: None,
                             gm_level: None,
                             gm_icon: None,
+                            job_master_display: None,
                         });
                     }
                 }
@@ -202,6 +203,7 @@ pub(super) fn handle(
                         away: Some(cs.away),
                         gm_level: Some(cs.gm_level),
                         gm_icon: Some(cs.gm_icon),
+                        job_master_display: Some(cs.job_master_display),
                     });
                 }
             }
@@ -341,6 +343,7 @@ fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
             away: None,
             gm_level: None,
             gm_icon: None,
+            job_master_display: None,
         });
     }
 }

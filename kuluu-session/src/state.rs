@@ -3062,6 +3062,11 @@ pub enum AgentEvent {
         /// Self GM-badge-hidden flag out of 0x037 `Flags1.GmIconFlag`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         gm_icon: Option<bool>,
+        /// Self job-master display flag out of 0x037 `Flags4.JobMasterFlag`,
+        /// the self counterpart of 0x0D's flag; it selects the three-star
+        /// crown above the player's own nameplate.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        job_master_display: Option<bool>,
     },
     ChatLine {
         line: ChatLine,

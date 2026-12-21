@@ -780,13 +780,14 @@ pub fn update_target_panel_system(
     }
 
     if let Ok((mut text, mut color)) = header_q.single_mut() {
-        use kuluu_render_ui::nameplate_color::NameColorResolve;
-        let want_color = kuluu_render_ui::nameplate_color::name_color_choice(
+        use kuluu_render_ui::nameplate_color::{NameColorResolve, NameColorSurface};
+        let want_color = kuluu_render_ui::nameplate_color::name_color_choice_for(
             ent,
             kuluu_render_ui::nameplate_color::SelfContext {
                 self_id: snap.self_char_id,
                 party: &snap.party,
             },
+            NameColorSurface::TargetHeader,
         )
         .resolve(&name_colors);
         if color.0 != want_color {
