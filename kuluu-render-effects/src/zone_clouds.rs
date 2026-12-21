@@ -20,9 +20,7 @@ use kuluu_render_gfx::ffxi_zone_material::{zone_fog_flag, FfxiZoneMaterial, SkyC
 use kuluu_render_gfx::weather_transition::{WeatherTransition, WeatherTransitionSet};
 // The reference adds the UV velocity once per 1/60 s of frame time (docs/cloud-uv-scroll-time-base-research-20261203.md).
 use crate::scheduler_runtime::ROUTINE_FPS;
-use kuluu_render_gfx::zone_texture::{
-    decoded_canopy_texture_to_image, decoded_sky_texture_to_image, TextureQuality,
-};
+use kuluu_render_gfx::zone_texture::{decoded_canopy_texture_to_image, TextureQuality};
 
 // research/xim EnvironmentManager.kt updateWeatherEffects reads weat/<type>/.
 // The persistent camera-follow sky sheets are drawn here (see `is_sky_sheet`); the sun
@@ -112,6 +110,8 @@ struct CloudLayer {
     tracks: CloudColorTracks,
     /// The generator id, which the diagnostic draw filter matches.
     name: [u8; 4],
+    /// A `weat/<type>/star` generator, which the sky box's stars checkbox hides.
+    star: bool,
 }
 
 /// A canopy generator's rotation about the vertical axis: the DAT start yaw and its
@@ -146,6 +146,7 @@ impl CanopyYaw {
 // teardown never runs — see MEMORY zone-change-not-clean-lifecycle).
 struct CloudLayerBuild {
     name: [u8; 4],
+    star: bool,
     mesh: Handle<Mesh>,
     material: Handle<FfxiZoneMaterial>,
     placement: CloudPlacement,
@@ -259,7 +260,10 @@ fn sheet_generators<'a>(
 
 // The f32 is the mesh's horizontal half-extent (max |x|,|z|), used for rim scaling.
 fn build_mesh(decrypted: &[u8]) -> Option<(Mesh, f32)> {
-    let models = parse_models(decrypted);
+    build_mesh_of(&parse_models(decrypted))
+}
+
+fn build_mesh_of(models: &[mmb::MmbModel]) -> Option<(Mesh, f32)> {
     let mut positions: Vec<[f32; 3]> = Vec::new();
     let mut normals: Vec<[f32; 3]> = Vec::new();
     let mut uvs: Vec<[f32; 2]> = Vec::new();
@@ -267,7 +271,7 @@ fn build_mesh(decrypted: &[u8]) -> Option<(Mesh, f32)> {
     let mut indices: Vec<u32> = Vec::new();
     let mut half_xz = 0.0f32;
 
-    for m in &models {
+    for m in models {
         if m.vertices.is_empty() || m.indices.is_empty() {
             continue;
         }
@@ -400,6 +404,7 @@ fn build_cloud_layers(
         };
         out.push(CloudLayerBuild {
             name: c.chunk.name,
+            star: false,
             mesh: meshes.add(mesh),
             material,
             placement,
@@ -409,7 +414,95 @@ fn build_cloud_layers(
             tracks: resolve_color_tracks(parent, &def, stages.init_color),
         });
     }
+    if let Some(star_dir) = find_star_dir(weat_type) {
+        for c in star_dir
+            .children
+            .iter()
+            .filter(|c| c.chunk.kind == ChunkKind::Generator as u8)
+        {
+            build_star_generator(c, star_dir, quality, meshes, images, materials, &mut out);
+        }
+    }
     out
+}
+
+/// The TEXTUREFACTOR rgb of a star generator is its initial colour and its alpha is the
+/// initial alpha times the `ksta` track, so the canopy tint carries both unchanged.
+/// A star generator draws like an additive canopy layer: fixed at its yaw, offset by
+/// `base_position`, one mesh per model of its linked Mmb so a textureless glow model
+/// is not drawn under the star texture. A generator that links no mesh (`pole`, a
+/// sprite sheet) draws nothing here.
+fn build_star_generator(
+    c: &ChunkNode,
+    star_dir: &ChunkNode,
+    quality: TextureQuality,
+    meshes: &mut Assets<Mesh>,
+    images: &mut Assets<Image>,
+    materials: &mut Assets<FfxiZoneMaterial>,
+    out: &mut Vec<CloudLayerBuild>,
+) {
+    let Ok(Some(stages)) = ParticleGeneratorDef::parse(c.chunk.data) else {
+        return;
+    };
+    let Ok(Some(def)) = Generator::parse_cloud_generator(c.chunk.name, c.chunk.data) else {
+        return;
+    };
+    let Some(mesh_chunk) = star_dir
+        .children
+        .iter()
+        .find(|m| m.chunk.kind == ChunkKind::Mmb as u8 && m.chunk.name == def.linked_id)
+    else {
+        return;
+    };
+    let Ok(decrypted) = mmb::decrypt(mesh_chunk.chunk.data) else {
+        return;
+    };
+    let models = parse_models(&decrypted);
+    let half_xz = models
+        .iter()
+        .flat_map(|m| &m.vertices)
+        .fold(0.0f32, |h, v| h.max(v.pos[0].abs()).max(v.pos[2].abs()));
+    let placement = CloudPlacement {
+        scale: Vec3::from_array(def.scale),
+        base_position: def_base_to_vec(&def),
+        half_xz,
+        scale_tracks: Default::default(),
+    };
+    let tracks = resolve_color_tracks(star_dir, &def, stages.init_color);
+    for model in &models {
+        let Some((mesh, _)) = build_mesh_of(std::slice::from_ref(model)) else {
+            continue;
+        };
+        let texture = star_dir
+            .children
+            .iter()
+            .find(|t| {
+                t.chunk.kind == ChunkKind::Img as u8
+                    && !model.texture_name.is_empty()
+                    && ffxi_dat::texture::extract_texture_name(t.chunk.data).as_deref()
+                        == Some(model.texture_name.as_str())
+            })
+            .and_then(|t| decode_texture(t.chunk.data).ok())
+            .map(|t| images.add(decoded_canopy_texture_to_image(&t, quality)));
+        let material = materials.add(
+            cloud_material(texture, def.fog_enabled, ParticleBlend::Additive, false)
+                .with_sort_depth_bias(kuluu_render_gfx::skybox::SKY_SORT_DEPTH_STARS),
+        );
+        out.push(CloudLayerBuild {
+            name: c.chunk.name,
+            star: true,
+            mesh: meshes.add(mesh),
+            material,
+            placement: placement.clone(),
+            tfactor_alpha: stages.init_color[3],
+            uv_scroll: Vec2::ZERO,
+            yaw: CanopyYaw {
+                start: stages.init_rotation[1],
+                per_frame: 0.0,
+            },
+            tracks: tracks.clone(),
+        });
+    }
 }
 
 fn def_base_to_vec(def: &CloudGeneratorDef) -> Vec3 {
@@ -656,6 +749,7 @@ fn spawn_cloud_layers(
                         spawned_at: now_secs,
                         tracks: layer.tracks,
                         name: layer.name,
+                        star: layer.star,
                     },
                     Mesh3d(layer.mesh),
                     MeshMaterial3d(layer.material),
@@ -674,7 +768,13 @@ fn spawn_cloud_layers(
 /// reference keeps each set's RGB on its own track during a transition and moves only
 /// the alpha.
 fn cloud_tint(layer: &CloudLayer, day_fraction: f32, weight: f32) -> Vec4 {
-    tint_from_tracks(&layer.tracks, layer.tfactor_alpha, day_fraction, weight)
+    tint_from_tracks(
+        &layer.tracks,
+        layer.tfactor_alpha,
+        day_fraction,
+        weight,
+        layer.star,
+    )
 }
 
 fn tint_from_tracks(
@@ -682,9 +782,17 @@ fn tint_from_tracks(
     tfactor_alpha: f32,
     day_fraction: f32,
     weight: f32,
+    star: bool,
 ) -> Vec4 {
     let mut tint = tracks.sample(day_fraction);
-    tint.w = tint.w.clamp(0.0, 1.0) * weight * tfactor_alpha;
+    // The `ksta` track peaks at 1.34 and the reference multiplies the initial alpha by
+    // all of it (0x80 x 1.10 = 0x8C at 1:43), so a star's track is not clamped to 1.
+    let track = if star {
+        tint.w.max(0.0)
+    } else {
+        tint.w.clamp(0.0, 1.0)
+    };
+    tint.w = track * weight * tfactor_alpha;
     tint
 }
 
@@ -709,7 +817,9 @@ fn drive_zone_clouds(
         &CloudLayer,
         &MeshMaterial3d<FfxiZoneMaterial>,
     )>,
+    sky_fx: Option<Res<kuluu_render_gfx::sun_moon::SkyFxOverride>>,
 ) {
+    let stars_off = sky_fx.is_some_and(|ov| ov.stars);
     let cam_pos = cam_q.single().map(|t| t.translation).unwrap_or(Vec3::ZERO);
     let basis = ffxi_to_bevy_basis();
     let day_fraction =
@@ -719,7 +829,8 @@ fn drive_zone_clouds(
     let weights = state.set_weights(&transition);
 
     for (mut xf, mut visibility, layer, mat) in &mut clouds {
-        let shown = crate::particle_sim::draw_filter::filter_allows(layer.name, layer.name);
+        let shown = crate::particle_sim::draw_filter::filter_allows(layer.name, layer.name)
+            && !(layer.star && stars_off);
         visibility.set_if_neq(if shown {
             Visibility::Inherited
         } else {
@@ -744,24 +855,12 @@ fn drive_zone_clouds(
     }
 }
 
-// Star dome (weat/<type>/star/ sta1 mesh + sta2 texture). Placed just inside the
-// skybox sphere so it reads as the farthest sky layer, behind the cloud canopy.
-const STAR_RADIUS: f32 = 5000.0;
-
-// Sun-altitude (radians below the horizon) over which the star field fades fully in.
-const STAR_TWILIGHT_BAND_RAD: f32 = 0.30;
-
-#[derive(Component)]
-struct StarDome;
-
 #[derive(Resource, Default)]
-struct ZoneStarState {
-    // The dome is read out of the CURRENT weather's weat/<tag>/star, and 123 shipped zone
-    // DATs carry one under only some of their tags, so keying on the file id alone latched
-    // whichever weather happened to be live at zone-in: a later change to a tag that does
-    // ship a dome could never rebuild, and one that does not kept the previous tag's.
+struct ZoneMoonState {
+    // The moon flag is read out of the CURRENT weather's weat/<tag>, and shipped zone DATs
+    // carry the moon directory under only some tags, so the key holds the weather as well
+    // as the file id.
     key: Option<(u32, WeatherTypeId)>,
-    entities: Vec<Entity>,
 }
 
 fn find_star_dir<'a>(weat_type: &'a ChunkNode<'a>) -> Option<&'a ChunkNode<'a>> {
@@ -779,17 +878,11 @@ fn weather_set_has_moon(weat_type: &ChunkNode<'_>) -> bool {
         .any(|c| c.chunk.kind == ChunkKind::Rmp as u8 && c.chunk.name == *b"moon")
 }
 
-#[allow(clippy::too_many_arguments)]
-fn rebuild_zone_stars(
+fn update_weather_moon(
     scene_state: Res<kuluu_render_core::snapshot::SceneState>,
     current_weather: Res<kuluu_render_gfx::weather_fx::CurrentWeather>,
-    settings: kuluu_render_gfx::graphics::enhanced::GraphicsLevers,
-    mut state: ResMut<ZoneStarState>,
+    mut state: ResMut<ZoneMoonState>,
     mut weather_moon: ResMut<kuluu_render_gfx::sun_moon::WeatherMoon>,
-    mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut images: ResMut<Assets<Image>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
 ) {
     let Some(root) = dat_root.get() else {
@@ -801,206 +894,14 @@ fn rebuild_zone_stars(
     if key == state.key {
         return;
     }
-    for e in state.entities.drain(..) {
-        commands.entity(e).try_despawn();
-    }
     state.key = key;
     weather_moon.0 = None;
-
-    let Some(file_id) = file_id else {
+    let Some(bytes) = file_id.and_then(|f| read_zone_dat(root, f)) else {
         return;
     };
-    let Some(bytes) = read_zone_dat(root, file_id) else {
-        return;
-    };
-
     let tree = walk_tree(&bytes);
-    let weat_type = match find_weat_type(&tree, want) {
-        Some(n) => n,
-        None => return,
-    };
-    weather_moon.0 = Some(weather_set_has_moon(weat_type));
-    let Some(star_dir) = find_star_dir(weat_type) else {
-        return;
-    };
-
-    let quality = settings.texture_quality();
-    let layers = build_star_layers(star_dir);
-    if layers.is_empty() {
-        return;
-    }
-    // One shared scale keeps the star meshes of a dome concentric.
-    let half_xz = layers.iter().map(|l| l.half_xz).fold(0.0f32, f32::max);
-    let scale = if half_xz > 1.0 {
-        STAR_RADIUS / half_xz
-    } else {
-        1.0
-    };
-    for layer in layers {
-        let texture = layer
-            .texture
-            .and_then(|c| decode_texture(c.chunk.data).ok())
-            .map(|t| images.add(decoded_sky_texture_to_image(&t, quality)));
-        let material = materials.add(star_dome_material(texture));
-        // Spawn hidden; drive_zone_stars (chained right after) sets visibility from
-        // the night factor this same frame.
-        let e = commands
-            .spawn((
-                InGameEntity,
-                StarDome,
-                Mesh3d(meshes.add(layer.mesh)),
-                MeshMaterial3d(material),
-                Transform::from_rotation(ffxi_to_bevy_basis()).with_scale(Vec3::splat(scale)),
-                Visibility::Hidden,
-                bevy::light::NotShadowCaster,
-                bevy::light::NotShadowReceiver,
-            ))
-            .id();
-        state.entities.push(e);
-    }
-    info!(
-        file_id,
-        half_xz,
-        scale,
-        domes = state.entities.len(),
-        "zone star dome spawned"
-    );
-}
-
-struct StarLayer<'a> {
-    mesh: Mesh,
-    half_xz: f32,
-    texture: Option<&'a ChunkNode<'a>>,
-}
-
-/// Every mesh of the weather's star directory (sta1 and sta2 in the shipped DATs), each
-/// with the Img chunk whose header name is the mesh's texture name. A name the directory
-/// does not ship falls back to its first Img chunk.
-fn build_star_layers<'a>(star_dir: &'a ChunkNode<'a>) -> Vec<StarLayer<'a>> {
-    let first_img = star_dir
-        .children
-        .iter()
-        .find(|c| c.chunk.kind == ChunkKind::Img as u8);
-    star_dir
-        .children
-        .iter()
-        .filter(|c| c.chunk.kind == ChunkKind::Mmb as u8)
-        .filter_map(|mesh_chunk| {
-            let decrypted = mmb::decrypt(mesh_chunk.chunk.data).ok()?;
-            let (mesh, half_xz) = build_mesh(&decrypted)?;
-            let texture = mmb_texture_name(&decrypted)
-                .and_then(|name| {
-                    star_dir.children.iter().find(|c| {
-                        c.chunk.kind == ChunkKind::Img as u8
-                            && ffxi_dat::texture::extract_texture_name(c.chunk.data).as_deref()
-                                == Some(name.as_str())
-                    })
-                })
-                .or(first_img);
-            Some(StarLayer {
-                mesh,
-                half_xz,
-                texture,
-            })
-        })
-        .collect()
-}
-
-/// Unlit additive: stars are self-luminous points on a black field, so scene lighting must not
-/// dim them and the black background must add nothing. Bevy applies `DistanceFog` to unlit
-/// `StandardMaterial`s too, and the star generators clear fog in the DAT (measured star/sta1 =
-/// 0x02440204). The camera sits inside the dome and the DAT quads wind away from it under the
-/// mesh basis, so back-face culling removed every star; the dome draws both faces.
-fn star_dome_material(texture: Option<Handle<Image>>) -> StandardMaterial {
-    StandardMaterial {
-        base_color_texture: texture,
-        unlit: true,
-        alpha_mode: AlphaMode::Add,
-        fog_enabled: false,
-        cull_mode: None,
-        depth_bias: kuluu_render_gfx::skybox::SKY_SORT_DEPTH_STARS,
-        ..default()
-    }
-}
-
-#[allow(clippy::type_complexity)]
-fn drive_zone_stars(
-    vana_clock: Res<kuluu_render_core::vana_time::VanaClock>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-    cam_q: Query<
-        &Transform,
-        (
-            With<kuluu_render_gfx::weather::ZoneViewCamera>,
-            Without<StarDome>,
-        ),
-    >,
-    mut stars: Query<
-        (
-            &mut Transform,
-            &mut Visibility,
-            &MeshMaterial3d<StandardMaterial>,
-        ),
-        With<StarDome>,
-    >,
-    sky_fx: Option<Res<kuluu_render_gfx::sun_moon::SkyFxOverride>>,
-    mut prev_visible: Local<Option<bool>>,
-    mut prev_night: Local<Option<f32>>,
-) {
-    // iter_mut, not single_mut: the InGame lifecycle can leave orphaned StarDome
-    // entities (OnExit bulk-despawn races the rebuild), and single_mut() silently
-    // returns Err on >1, leaving every dome stuck at its spawn-time Hidden.
-    let count = stars.iter().count();
-    if count == 0 {
-        return;
-    }
-    let cam_pos = cam_q.single().map(|t| t.translation).unwrap_or(Vec3::ZERO);
-    let sky = kuluu_render_gfx::sun_moon::vana_sky_from_clock(&vana_clock);
-
-    // Stars fade in as the sun drops below the horizon, in both sky styles (both
-    // share the gradient dome now).
-    let night = (-sky.sun_altitude / STAR_TWILIGHT_BAND_RAD).clamp(0.0, 1.0);
-    // The box's stars checkbox kills the dome whatever the sky says (the clamp in
-    // sun_moon_system can't reach it: this fade reads its own raw sky copy).
-    let fx_off = sky_fx.is_some_and(|ov| ov.stars);
-    let want = if night > 0.0 && !fx_off {
-        Visibility::Inherited
-    } else {
-        Visibility::Hidden
-    };
-    if *prev_visible != Some(night > 0.0) {
-        info!(
-            sun_altitude = sky.sun_altitude,
-            night,
-            visible = night > 0.0,
-            dome_count = count,
-            "zone stars visibility"
-        );
-        *prev_visible = Some(night > 0.0);
-    }
-
-    // Sub-8-bit brightness steps are invisible; skipping them keeps the per-frame
-    // StandardMaterial Modified churn (bind-group rebuilds) out of the twilight fade.
-    const STAR_NIGHT_STEP: f32 = 1.0 / 255.0;
-    let write_night = prev_night.is_none_or(|p| (night - p).abs() >= STAR_NIGHT_STEP);
-    if write_night {
-        *prev_night = Some(night);
-    }
-
-    // One slow celestial roll per Vana day.
-    let frac = kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_secs_now());
-    for (mut xf, mut vis, mat) in stars.iter_mut() {
-        if *vis != want {
-            *vis = want;
-        }
-        let scale = xf.scale;
-        xf.translation = cam_pos;
-        xf.rotation = Quat::from_rotation_y(frac * std::f32::consts::TAU) * ffxi_to_bevy_basis();
-        xf.scale = scale;
-        if write_night {
-            if let Some(mut m) = materials.get_mut(&mat.0) {
-                m.base_color = Color::linear_rgb(night, night, night);
-            }
-        }
+    if let Some(weat_type) = find_weat_type(&tree, want) {
+        weather_moon.0 = Some(weather_set_has_moon(weat_type));
     }
 }
 
@@ -1009,7 +910,7 @@ pub struct ZoneCloudsPlugin;
 impl Plugin for ZoneCloudsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ZoneCloudState>()
-            .init_resource::<ZoneStarState>()
+            .init_resource::<ZoneMoonState>()
             .init_resource::<kuluu_render_gfx::sun_moon::WeatherMoon>()
             .add_systems(
                 Update,
@@ -1017,51 +918,85 @@ impl Plugin for ZoneCloudsPlugin {
                     .chain()
                     .after(WeatherTransitionSet),
             )
-            .add_systems(Update, (rebuild_zone_stars, drive_zone_stars).chain());
+            .add_systems(Update, update_weather_moon);
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    // Selbina's star directory ships two meshes, each with its own texture.
-    #[test]
-    fn real_dat_selbina_star_dome_builds_both_star_meshes_with_their_textures() {
-        const SELBINA: u16 = 248;
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
-            return;
-        };
-        let Some(bytes) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(SELBINA), None)
-            .and_then(|id| read_zone_dat(&root, id))
-        else {
-            return;
-        };
+    const RIVERNE_B01_ZONE: u16 = 29;
+
+    fn real_dat_star_layers() -> Option<Vec<CloudLayerBuild>> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        let bytes = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(RIVERNE_B01_ZONE), None)
+            .and_then(|id| read_zone_dat(&root, id))?;
         let tree = walk_tree(&bytes);
-        let weat_type = find_weat_type(&tree, *b"fine").expect("fine set");
-        let star_dir = find_star_dir(weat_type).expect("star dir");
-        let layers = build_star_layers(star_dir);
-        let tris: Vec<usize> = layers
-            .iter()
-            .map(|l| l.mesh.indices().map_or(0, |i| i.len() / 3))
-            .collect();
-        assert_eq!(tris, [172, 330]);
-        let sizes: Vec<(u32, u32)> = layers
-            .iter()
-            .map(|l| {
-                let t = decode_texture(l.texture.expect("texture").chunk.data).unwrap();
-                (t.width, t.height)
-            })
-            .collect();
-        assert_eq!(sizes, [(64, 64), (128, 128)]);
+        let set = find_weat_set(&tree, *b"fine")?;
+        let layers = build_cloud_layers(
+            set,
+            TextureQuality::default(),
+            &mut Assets::default(),
+            &mut Assets::default(),
+            &mut Assets::default(),
+        );
+        Some(layers.into_iter().filter(|l| l.star).collect())
+    }
+
+    /// Riverne B01 `fine/star`: `sta1` links the `star` mesh (the star01 sprites and a
+    /// textureless glow, one mesh each) and `star` links `sta1`. The `pole` sprite sheet
+    /// links no mesh.
+    #[test]
+    fn real_dat_riverne_star_generators_build_one_mesh_per_model() {
+        let Some(layers) = real_dat_star_layers() else {
+            return;
+        };
+        let mut names: Vec<String> = layers.iter().map(|l| id_str(l.name)).collect();
+        names.sort();
+        assert_eq!(names, ["sta1", "sta1", "star"]);
     }
 
     #[test]
-    fn star_dome_draws_both_faces_additively_behind_the_canopy() {
-        let m = star_dome_material(None);
-        assert_eq!(m.cull_mode, None);
-        assert!(matches!(m.alpha_mode, AlphaMode::Add));
-        assert!(m.unlit && !m.fog_enabled);
-        assert_eq!(m.depth_bias, kuluu_render_gfx::skybox::SKY_SORT_DEPTH_STARS);
+    fn real_dat_star_generators_keep_the_generator_colour_yaw_and_base_position() {
+        let Some(layers) = real_dat_star_layers() else {
+            return;
+        };
+        let sta1 = layers.iter().find(|l| l.name == *b"sta1").unwrap();
+        assert!((sta1.yaw.start + 0.873).abs() < 0.01);
+        assert_eq!(sta1.yaw.per_frame, 0.0);
+        assert_eq!(sta1.placement.base_position, Vec3::new(0.0, -174.0, 0.0));
+        let star = layers.iter().find(|l| l.name == *b"star").unwrap();
+        assert!((star.yaw.start + 0.785).abs() < 0.01);
+        assert_eq!(star.placement.base_position, Vec3::new(0.0, -144.0, 0.0));
+        let tint = tint_from_tracks(&sta1.tracks, sta1.tfactor_alpha, 0.5, 1.0, true);
+        assert_eq!((tint.x * 255.0).round(), 98.0);
+        let tint = tint_from_tracks(&star.tracks, star.tfactor_alpha, 0.5, 1.0, true);
+        assert_eq!((tint.x * 255.0).round(), 128.0);
+    }
+
+    /// The `ksta` track is the whole star fade: 0 through the day, 1.34 at midnight, and
+    /// the tint alpha is the generator's initial alpha times it.
+    #[test]
+    fn real_dat_star_alpha_follows_the_ksta_track() {
+        let Some(layers) = real_dat_star_layers() else {
+            return;
+        };
+        let sta1 = layers.iter().find(|l| l.name == *b"sta1").unwrap();
+        let alpha = |day: f32| tint_from_tracks(&sta1.tracks, sta1.tfactor_alpha, day, 1.0, true).w;
+        assert_eq!(alpha(0.5), 0.0);
+        // The track is not clamped to 1: the initial alpha scales its whole 1.34 peak.
+        assert!((alpha(0.0) - 0x80 as f32 / 255.0 * 1.34).abs() < 0.005);
+        let mid = alpha(0.125);
+        assert!(mid > 0.0 && mid < 0x80 as f32 / 255.0);
+    }
+
+    #[test]
+    fn star_sheet_yaw_is_fixed_for_all_time() {
+        let yaw = CanopyYaw {
+            start: -0.873,
+            per_frame: 0.0,
+        };
+        assert_eq!(yaw.at(0.0), yaw.at(5000.0));
     }
 
     #[test]
@@ -1210,14 +1145,14 @@ mod tests {
         // runs above 1; cld2..cld4 follow their 0.34 track at 8 h to 0x14, 0x13, 0x13.
         let tint_alpha = |name: &[u8; 4], hour: f32| {
             let l = layers.iter().find(|l| &l.name == name).expect("layer");
-            let tint = tint_from_tracks(&l.tracks, l.tfactor_alpha, hour / 24.0, 1.0);
+            let tint = tint_from_tracks(&l.tracks, l.tfactor_alpha, hour / 24.0, 1.0, false);
             (tint.w * 255.0).round() as u32
         };
         assert_eq!(tint_alpha(b"cld1", 16.8), 0x44);
         assert_eq!(tint_alpha(b"cld2", 8.0), 0x14);
         assert_eq!(tint_alpha(b"cld3", 8.0), 0x13);
         assert_eq!(tint_alpha(b"cld4", 8.0), 0x13);
-        assert_eq!(layers.len(), 4, "{alphas:?}");
+        assert_eq!(layers.iter().filter(|l| !l.star).count(), 4, "{alphas:?}");
     }
 
     // Pushing the rim out must not move the canopy across the sky: each authored point keeps
@@ -1469,6 +1404,7 @@ mod tests {
             spawned_at: 0.0,
             tracks: CloudColorTracks::default(),
             name: *b"cld1",
+            star: false,
         };
         let tint = cloud_tint(&layer, 0.5, weights[&clod]);
         assert_eq!(
