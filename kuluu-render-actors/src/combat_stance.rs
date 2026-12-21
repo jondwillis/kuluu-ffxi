@@ -1314,6 +1314,28 @@ pub fn heading_byte_for_rad(rad: f32) -> u8 {
     (turns * 256.0).round().rem_euclid(256.0) as u8
 }
 
+/// The direction an actor turns to reach a new heading.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TurnDirection {
+    /// Toward decreasing heading bytes: the reference's left turn.
+    Left,
+    /// Toward increasing heading bytes: the reference's right turn.
+    Right,
+}
+
+/// The direction an actor turns from `old` to `new` heading, or `None` when the change is
+/// within the 32-step dead zone (PI/4) where no turn clip plays.
+/// An exact half-turn (128 steps) turns left, as the reference shows on a 0 to 128 jump.
+/// The turn clip choice and the rendered facing both read this function, so they cannot
+/// disagree about the direction.
+pub fn heading_turn_direction(old: u8, new: u8) -> Option<TurnDirection> {
+    match new.wrapping_sub(old) {
+        33..=127 => Some(TurnDirection::Right),
+        128..=223 => Some(TurnDirection::Left),
+        _ => None,
+    }
+}
+
 /// World-space direction an entity with this heading faces, in Bevy space.
 ///
 /// vendor/server/src/common/utils.cpp worldAngle (pinned vendor/server) writes the rotation byte
@@ -1368,8 +1390,6 @@ pub fn expected_step_yalms(speed: u8, speed_base: u8) -> f32 {
 /// leaving the tween nothing left to cover for this update. Frames without a
 /// consumed update count as idle: the client is chasing on its own.
 fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (Vec3, f32) {
-    use std::f32::consts::{PI, TAU};
-
     s.sample_age += dt;
 
     let mut outcome: Option<UpdateOutcome> = None;
@@ -1485,11 +1505,16 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
     }
 
     let target = heading_to_rad(s.target_heading);
-    let mut dh = target - s.rendered_heading_rad;
-    dh = dh.rem_euclid(TAU);
-    if dh > PI {
-        dh -= TAU;
-    }
+    let rightward = (target - s.rendered_heading_rad).rem_euclid(std::f32::consts::TAU);
+    let dh = match heading_turn_direction(
+        heading_byte_for_rad(s.rendered_heading_rad),
+        s.target_heading,
+    ) {
+        Some(TurnDirection::Right) => rightward,
+        Some(TurnDirection::Left) => rightward - std::f32::consts::TAU,
+        None if rightward > std::f32::consts::PI => rightward - std::f32::consts::TAU,
+        None => rightward,
+    };
     let alpha_h = 1.0 - (-dt / EntityPrediction::HEADING_TAU).exp();
     s.rendered_heading_rad += dh * alpha_h;
 
@@ -2754,6 +2779,41 @@ mod tests {
             dist(s.rendered_heading_rad) < 1e-3,
             "converges on the target heading"
         );
+    }
+
+    #[test]
+    fn prediction_heading_half_turn_eases_left() {
+        // Reference observation (Bead kuluu-next-4fpc): a 0 to 128 heading jump turns left
+        // through heading 192, and 64 to 192 turns left through heading 0. The exact half-turn
+        // delta is -PI, so the eased heading moves below its start.
+        for (start, target) in [(0u8, 128u8), (64, 192)] {
+            let mut s = PredictSample::seed(Vec3::ZERO, start, 40, 40, Mover::Server);
+            s.target_heading = target;
+            let start_rad = s.rendered_heading_rad;
+            advance_prediction(&mut s, 1.0 / 60.0, true);
+            assert!(
+                s.rendered_heading_rad < start_rad,
+                "{start}->{target}: a half-turn eases toward decreasing heading"
+            );
+        }
+        let mut right = PredictSample::seed(Vec3::ZERO, 0, 40, 40, Mover::Server);
+        right.target_heading = 64;
+        advance_prediction(&mut right, 1.0 / 60.0, true);
+        assert!(
+            right.rendered_heading_rad > 0.0,
+            "a quarter turn still eases right"
+        );
+    }
+
+    #[test]
+    fn heading_turn_direction_matches_the_half_turn_rule() {
+        assert_eq!(heading_turn_direction(0, 128), Some(TurnDirection::Left));
+        assert_eq!(heading_turn_direction(64, 192), Some(TurnDirection::Left));
+        assert_eq!(heading_turn_direction(0, 127), Some(TurnDirection::Right));
+        assert_eq!(heading_turn_direction(0, 33), Some(TurnDirection::Right));
+        assert_eq!(heading_turn_direction(0, 192), Some(TurnDirection::Left));
+        assert_eq!(heading_turn_direction(0, 32), None);
+        assert_eq!(heading_turn_direction(0, 224), None);
     }
 
     /// Port of vendor/server/src/common/utils.cpp worldAngle (pinned vendor/server), byte for

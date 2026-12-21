@@ -1820,12 +1820,11 @@
   {
    "family": "combat",
    "identity": "november",
-   "evidence": "artifacts/implement-846d-w7 (turn128/, turn192/, turn64/, map2/, turn0_poll.json) | shared server zone 100, ref xi-on-anything baseline --timing 30 fps, Kuluu build implement-846d target/debug/kuluu 03e865d97 --timing, Wild Sheep 17187012 held NO_MOVE+setUnkillable, setPos(-208.5,-29.3,-29.75,rot), implement-846d-w7 2026-12-20",
+   "evidence": "artifacts/implement-846d-w7 (turn128/, turn192/, turn64/, map2/, turn0_poll.json) | shared server zone 100, ref xi-on-anything baseline --timing 30 fps, Kuluu build implement-846d target/debug/kuluu 03e865d97 --timing, Wild Sheep 17187012 held NO_MOVE+setUnkillable, setPos(-208.5,-29.3,-29.75,rot), implement-846d-w7 2026-12-20 | artifacts/implement-846d-w11 (check.json, turn128_paired_0/1.png, turn128_kul_tight.png, turn64_192d_tight.png, burst timestamps, test logs) | shared server zone 100, Kuluu build implement-846d-w11 (target/debug/kuluu from branch implement-846d-w11, --timing 30 fps) vs recorded ref frames, Wild Sheep 17187012 held NO_MOVE+setUnkillable, setPos(-208.5,-29.3,-29.75,rot), implement-846d-w11 2026-12-20",
    "scenario": "Motion stage turn clips: 180 degree heading change (heading 0 to 128) on an injected NPC starts @tl0 (first half), turning left through heading 192",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-4fpc",
-   "reason": "Reference turns left through heading 192 (@tl0 first half); Kuluu turns right through heading 64 (@tr0 second half). Both end facing camera at heading 128, about 0.45-0.50 s. 64 to 192 in the reference also turns left (via heading 0). Kuluu turn_routine_for maps wrapping_sub 128 to @tr0 and combat_stance yaw smoothing keeps +PI. Child Bead kuluu-next-4fpc."
+   "notes": "Live paired check implement-846d-w11 (2026-12-20), Kuluu-only frames against the recorded reference frames: 0>128 plays @tl0 (first half), turning left through heading 192; Kuluu frames match the reference sequence frame for frame (head sweeps screen-left at ref +1.31..+1.39 s) and reach heading 128 in about 0.36 s against the reference 0.39 s. 64>192 (also delta 128) turns left via heading 0 (faces away at the midpoint) and reaches heading 192 in about 0.27-0.33 s at 15 fps. One owner heading_turn_direction (wrapping_sub 33..=127 Right, 128..=223 Left, else none) drives both the clip choice and the yaw smoothing direction; 0>64 @tr0 and 0>192 @tl0 are unchanged in the rule table test."
   },
   {
    "family": "combat",

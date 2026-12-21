@@ -74,12 +74,13 @@ fn shop_input_system(
     }
 }
 
-/// The shop window and its dismissal latch do not survive logout.
+/// The shop window, its dismissal latch, and the remembered Buy/Sell side do
+/// not survive logout or disconnect.
 fn reset_shop_screen(mut mode: ResMut<InputMode>, mut screen: ResMut<ShopScreenState>) {
     if matches!(*mode, InputMode::Shop) {
         *mode = InputMode::World;
     }
-    screen.reset();
+    screen.reset_session();
 }
 
 /// Keeps the shop window in step with the world around it. The shop has no
@@ -113,7 +114,7 @@ pub fn shop_mode_sync_system(
     }
 
     if zoned {
-        screen.reset();
+        screen.reset_session();
         if matches!(*mode, InputMode::Shop) {
             *mode = InputMode::World;
         }
@@ -772,6 +773,80 @@ mod tests {
         assert_eq!(screen.focus, ShopFocus::List);
     }
 
+    /// The last unit of a stack sells: the row leaves the list at once, the
+    /// cursor moves to the row above, and that row carries no quote.
+    #[test]
+    fn selling_the_last_unit_moves_the_cursor_to_the_row_above() {
+        let (tx, _rx) = tokio::sync::mpsc::channel(8);
+        let item = |index, item_no| kuluu_snapshot::InventoryItem {
+            container: ffxi_proto::map::container::LOC_INVENTORY,
+            index,
+            item_no,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+            bazaar_price: 0,
+        };
+        let mut scene = shop_scene(231, Some(0));
+        scene.snapshot.containers = vec![kuluu_snapshot::ContainerView {
+            id: ffxi_proto::map::container::LOC_INVENTORY,
+            capacity: 30,
+            items: vec![item(1, 4096), item(2, 17024)],
+        }];
+        let rows = [
+            ShopRow {
+                index: 1,
+                item_no: 4096,
+                price: 0,
+                quantity: 1,
+                sellable: true,
+            },
+            ShopRow {
+                index: 2,
+                item_no: 17024,
+                price: 0,
+                quantity: 1,
+                sellable: true,
+            },
+        ];
+        let mut screen = sell_screen(1);
+        quote(&mut screen, &rows[1], 25);
+        assert_eq!(shop::screen_rows(&screen, &scene.snapshot).len(), 2);
+
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .insert_resource(CommandTx(tx))
+            .insert_resource(scene)
+            .insert_resource(screen);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Shop;
+        app.add_systems(Update, shop_mode_sync_system);
+        app.update();
+        assert_eq!(app.world().resource::<ShopScreenState>().cursor, 1);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .containers[0]
+            .items
+            .retain(|it| it.index != 2);
+        app.update();
+        let screen = app.world().resource::<ShopScreenState>();
+        assert_eq!(screen.cursor, 0, "the cursor moves to the row above");
+        assert_eq!(screen.focus, ShopFocus::List);
+        let snap = &app.world().resource::<SceneState>().snapshot;
+        let rows = shop::screen_rows(screen, snap);
+        assert_eq!(rows.len(), 1, "the sold row is gone");
+        assert_eq!(
+            screen.appraised_price(&rows[0]),
+            None,
+            "the row above shows no price"
+        );
+    }
+
     #[test]
     fn the_count_keys_set_the_sale_and_only_the_answer_sends_it() {
         let bindings = Bindings::default();
@@ -1372,7 +1447,11 @@ mod plugin_tests {
     #[test]
     fn logout_releases_the_mode_and_the_dismissal_latch() {
         let (mut app, _rx) = app(true);
-        app.world_mut().resource_mut::<ShopScreenState>().dismiss();
+        {
+            let mut screen = app.world_mut().resource_mut::<ShopScreenState>();
+            screen.last_side = Some(ShopMode::Sell);
+            screen.dismiss();
+        }
         app.world_mut()
             .resource_mut::<NextState<AppPhase>>()
             .set(AppPhase::Launcher);
@@ -1381,7 +1460,67 @@ mod plugin_tests {
             *app.world().resource::<InputMode>(),
             InputMode::World
         ));
-        assert!(!app.world().resource::<ShopScreenState>().dismissed);
+        let screen = app.world().resource::<ShopScreenState>();
+        assert!(!screen.dismissed);
+        assert_eq!(screen.last_side, None, "logout clears the remembered side");
+    }
+
+    #[test]
+    fn reopening_a_shop_in_the_same_session_keeps_the_last_side() {
+        let (mut app, mut rx) = app(true);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        {
+            let screen = app.world().resource::<ShopScreenState>();
+            assert_eq!(screen.focus, ShopFocus::List);
+            assert_eq!(screen.mode, ShopMode::Sell);
+        }
+        press(&mut app, Key::Escape);
+        press(&mut app, Key::Escape);
+        assert_eq!(drain(&mut rx), vec![AgentCommand::CloseShop]);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        app.world_mut().resource_mut::<SceneState>().snapshot.shop = None;
+        app.update();
+        app.world_mut().resource_mut::<SceneState>().snapshot.shop =
+            Some(kuluu_snapshot::ShopState {
+                opened: true,
+                ..Default::default()
+            });
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::Shop
+        ));
+        let screen = app.world().resource::<ShopScreenState>();
+        assert_eq!(screen.focus, ShopFocus::Menu);
+        assert_eq!(screen.menu_mode(), ShopMode::Sell);
+    }
+
+    #[test]
+    fn a_zone_change_clears_the_remembered_side() {
+        let (mut app, _rx) = app(true);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(231);
+        app.update();
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            app.world().resource::<ShopScreenState>().mode,
+            ShopMode::Sell
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(232);
+        app.update();
+        let screen = app.world().resource::<ShopScreenState>();
+        assert_eq!(screen.last_side, None);
+        assert_eq!(screen.menu_cursor, 0);
     }
 
     #[test]
