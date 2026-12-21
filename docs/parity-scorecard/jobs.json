@@ -165,11 +165,11 @@
   {
    "family": "jobs",
    "scenario": "Geomancy: Indi aura particles around the caster",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g3.png, artifacts/parity-survey-61fc/w4/pairs/g4.png",
+   "evidence": "Kuluu b6258381c (sha256 5cbe21f1c1b95a2a, MacBookPro.lan, 2026-12-21) build/implement-846d-w48/frames indi1 indi2 geo2 after1 + artifacts/parity-survey-61fc/w4/pairs/g3.png, g4.png, g7.png, w11/pairs/geo02.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws no Indi aura.",
+   "reason": "Kuluu now draws the Indi aura (52211+element init) and ends it with the status; its ground glow is smaller and dimmer than the reference, the prop scale by size is not applied.",
    "identity": "november"
   },
   {
@@ -177,9 +177,9 @@
    "scenario": "Geomancy: luopan model and effect",
    "status": "different",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g6.png, artifacts/parity-survey-61fc/w4/pairs/g7.png",
+   "evidence": "Kuluu b6258381c (sha256 5cbe21f1c1b95a2a, MacBookPro.lan, 2026-12-21) build/implement-846d-w48/frames indi1 indi2 geo2 after1 + artifacts/parity-survey-61fc/w4/pairs/g3.png, g4.png, g7.png, w11/pairs/geo02.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws an orange ring and white crescent instead of the luopan glow.",
+   "reason": "Kuluu now draws the white-gold orb at the waist and a purple glow, but as a thin ring with star flares; the reference draws a filled soft orb.",
    "identity": "november"
   },
   {

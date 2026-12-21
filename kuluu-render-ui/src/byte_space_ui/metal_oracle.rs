@@ -45,14 +45,27 @@ fn cpu_pixel_alpha_test(
     let lower = coordinate.floor() as usize;
     let fraction = coordinate.fract();
     let color = tint_loaded_rgba(loaded, tint);
-    let mut source: [f64; 4] = std::array::from_fn(|channel| {
-        let sample = if minified {
+    let texel = |channel: usize| {
+        if minified {
             f64::from(TEXELS[lower][channel]) * (1.0 - fraction)
                 + f64::from(TEXELS[lower + 1][channel]) * fraction
         } else {
             f64::from(TEXELS[coordinate.round() as usize][channel])
-        };
-        (sample / 255.0 * f64::from(color[channel]) / 255.0 * 2.0).min(1.0)
+        }
+    };
+    if blend == ByteSpaceUiBlend::CoverageAdditive {
+        let coverage = texel(3) / 255.0;
+        return std::array::from_fn(|channel| match channel {
+            3 => destination[3],
+            _ => {
+                let lit = (f64::from(color[channel]) / 255.0 * coverage).min(1.0);
+                let value = lit + f64::from(destination[channel]) / 255.0;
+                (value.clamp(0.0, 1.0) * 255.0).round() as u8
+            }
+        });
+    }
+    let mut source: [f64; 4] = std::array::from_fn(|channel| {
+        (texel(channel) / 255.0 * f64::from(color[channel]) / 255.0 * 2.0).min(1.0)
     });
     if let Some(case) = alpha_case {
         source[3] =
@@ -76,6 +89,7 @@ fn cpu_pixel_alpha_test(
                 f64::from(destination[channel]) / 255.0 - source[channel] * source[3]
             }
             ByteSpaceUiBlend::SourceAlphaReplace => source[channel] * source[3],
+            ByteSpaceUiBlend::CoverageAdditive => unreachable!("returned above"),
         };
         (value.clamp(0.0, 1.0) * 255.0).round() as u8
     })

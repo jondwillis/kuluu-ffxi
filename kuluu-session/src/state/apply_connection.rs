@@ -621,6 +621,9 @@ impl SessionState {
                     self.clear_spell_recasts();
                 }
                 let tracking_ended = self.end_widescan_tracking_on_nearby_despawn(*id);
+                // The snapshot lists auras of visible characters only, so a removal needs no
+                // other change mark.
+                self.geo_indi.remove(id);
                 if let Some(act_index) = self
                     .entities
                     .iter()
@@ -700,6 +703,23 @@ impl SessionState {
                 self.self_pet_targid = targid;
                 self.own_pet = pet;
                 changed
+            }
+            AgentEvent::GeoIndiUpdated {
+                id,
+                element,
+                size,
+                active,
+            } => {
+                if *active {
+                    let aura = kuluu_snapshot::GeoIndiAura {
+                        id: *id,
+                        element: *element,
+                        size: *size,
+                    };
+                    self.geo_indi.insert(*id, aura) != Some(aura)
+                } else {
+                    self.geo_indi.remove(id).is_some()
+                }
             }
             AgentEvent::NameExtractionMiss { miss } => {
                 self.name_misses.push_back(miss.clone());

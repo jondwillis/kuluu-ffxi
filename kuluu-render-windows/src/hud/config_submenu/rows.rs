@@ -53,9 +53,8 @@ pub struct LogRow {
     /// them. Chat rows leave this empty: their channel does the routing.
     /// Unlisted game-message modes have no row and stay in Window 1.
     pub log_modes: &'static [ChatChannel],
-    /// The initial R, G and B levels, each 0 to [`COLOR_LEVELS`]. Chat rows
-    /// take the reference defaults read after Font Colors Default. The other
-    /// rows are estimates from the reference editor's bar lengths.
+    /// The initial R, G and B levels, each 0 to [`COLOR_LEVELS`]: the
+    /// reference defaults read in each row's editor after Font Colors Default.
     pub initial: [u16; 3],
     /// Whether the row shows in log Window 1 and Window 2.
     pub log: [ConfigKey; 2],
@@ -281,9 +280,11 @@ log_rows!(
     ]
 );
 
-// Levels follow the reference editor's bar lengths: about 1 px of the 66 px
-// track for each level. The log modes are the ones the reference gave the
-// lines that took each row's colour; rows with none were not observed.
+// Levels of the For Self, For Others and System rows are the reference
+// defaults read in each editor after Font Colors Default, recorded in
+// docs/font-color-defaults-message-rows-implement-846d-w47-20261221.json.
+// The log modes are the ones the reference gave the lines that took each
+// row's colour; rows with none were not observed.
 log_rows!(
     SELF_ROWS,
     SELF_FIELDS,
@@ -298,7 +299,7 @@ log_rows!(
             "Player recovers 10 HP.",
             &[game(31)],
             &[game(31)],
-            [26, 38, 50]
+            [24, 36, 48]
         ),
         (
             "self_lose",
@@ -307,7 +308,7 @@ log_rows!(
             "Enemy hits Player for 1 point of damage.",
             &[game(28)],
             &[game(28)],
-            [42, 20, 20]
+            [40, 16, 16]
         ),
         (
             "self_beneficial",
@@ -316,7 +317,7 @@ log_rows!(
             "Player gains beneficial effect.",
             &[game(101)],
             &[game(56), game(101)],
-            [34, 34, 34]
+            [32, 32, 32]
         ),
         (
             "self_detrimental",
@@ -325,7 +326,7 @@ log_rows!(
             "Player receives detrimental effect.",
             &[],
             &[game(102)],
-            [34, 34, 34]
+            [32, 32, 32]
         ),
         (
             "self_resist",
@@ -334,7 +335,7 @@ log_rows!(
             "No effect on Player.",
             &[game(59)],
             &[game(59)],
-            [34, 34, 34]
+            [32, 32, 20]
         ),
         (
             "self_evade",
@@ -343,7 +344,7 @@ log_rows!(
             "Enemy misses Player.",
             &[game(29)],
             &[game(29)],
-            [34, 34, 34]
+            [32, 32, 32]
         ),
     ]
 );
@@ -362,7 +363,7 @@ log_rows!(
             "Ally recovers 10 HP.",
             &[],
             &[game(24), game(43)],
-            [38, 50, 61]
+            [36, 48, 60]
         ),
         (
             "others_lose",
@@ -371,7 +372,7 @@ log_rows!(
             "Enemy hits Ally for 10 points of damage.",
             &[game(20)],
             &[game(20), game(25), game(32), game(40)],
-            [50, 34, 34]
+            [48, 32, 32]
         ),
         (
             "others_beneficial",
@@ -380,7 +381,7 @@ log_rows!(
             "Ally gains beneficial effect.",
             &[game(111)],
             &[game(64), game(111)],
-            [34, 34, 34]
+            [32, 32, 32]
         ),
         (
             "others_detrimental",
@@ -389,7 +390,7 @@ log_rows!(
             "Ally receives detrimental effect.",
             &[],
             &[game(107)],
-            [34, 34, 34]
+            [32, 32, 32]
         ),
         (
             "others_resist",
@@ -398,7 +399,7 @@ log_rows!(
             "No effect on Enemy.",
             &[game(69)],
             &[game(63), game(69)],
-            [30, 30, 18]
+            [40, 32, 16]
         ),
         (
             "others_evade",
@@ -407,7 +408,7 @@ log_rows!(
             "Enemy misses Ally.",
             &[game(21)],
             &[game(21), game(33), game(41)],
-            [31, 31, 31]
+            [28, 28, 28]
         ),
     ]
 );
@@ -436,7 +437,7 @@ log_rows!(
                 game(122),
                 game(177)
             ],
-            [34, 34, 9]
+            [32, 32, 4]
         ),
         (
             "system_help",
@@ -445,7 +446,7 @@ log_rows!(
             "Player calls for help!",
             &[game(16)],
             &[game(16)],
-            [50, 27, 53]
+            [48, 24, 52]
         ),
         (
             "system_basic",
@@ -456,7 +457,7 @@ log_rows!(
             // 140); whether this colour applies to them is unobserved.
             &[game(129), game(133), game(140)],
             &[game(121), game(127), game(129), game(133), game(140)],
-            [50, 50, 24]
+            [48, 48, 20]
         ),
     ]
 );

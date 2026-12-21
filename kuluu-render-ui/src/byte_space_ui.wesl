@@ -33,3 +33,9 @@ fn fs_greater_zero_rounded_byte(in: VertexOut) -> @location(0) vec4<f32> {
     }
     return source;
 }
+
+@fragment
+fn fs_coverage_additive(in: VertexOut) -> @location(0) vec4<f32> {
+    let coverage = textureSample(sprite, sprite_sampler, in.uv).a;
+    return vec4<f32>(min(in.color.rgb * coverage, vec3<f32>(1.0)), 0.0);
+}
