@@ -2991,6 +2991,7 @@ fn event_speech_spans(
     for run in colors {
         let kind = match run.code {
             5 => ChatSpanKind::Highlight,
+            kuluu_snapshot::CHOICE_RUN_OBJECTIVE => ChatSpanKind::Objective,
             _ => continue,
         };
         let (start, end) = (run.start as usize, run.end as usize);

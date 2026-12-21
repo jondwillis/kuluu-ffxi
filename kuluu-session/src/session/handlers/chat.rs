@@ -6,6 +6,7 @@ use ffxi_proto::map::s2c;
 /// Opcodes this module owns.
 pub(super) const OPCODES: &[u16] = &[
     s2c::EMOTE_LIST,
+    ffxi_proto::map::style_lock::S2C_STATE,
     s2c::MESSAGE,
     s2c::CHAT,
     ffxi_proto::translate::S2C_REPLY,
@@ -51,6 +52,11 @@ pub(super) fn handle(
                     job_bits: e.job_bits,
                     chair_bits: e.chair_bits,
                 });
+            }
+        }
+        ffxi_proto::map::style_lock::S2C_STATE => {
+            if let Some(on) = ffxi_proto::map::style_lock::decode_state(sub.data) {
+                let _ = event_tx.send(AgentEvent::StyleLockSet { on });
             }
         }
         s2c::MESSAGE => {

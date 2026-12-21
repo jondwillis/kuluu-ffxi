@@ -590,6 +590,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         AgentEvent::TargetChanged { target_id } => {
             Some(wire::ViewerEvent::TargetChanged { target_id })
         }
+        AgentEvent::StyleLockSet { on } => Some(wire::ViewerEvent::StyleLockSet { on }),
         AgentEvent::TellReceived { from, text } => {
             Some(wire::ViewerEvent::TellReceived { from, text })
         }

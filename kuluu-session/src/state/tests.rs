@@ -3596,6 +3596,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PartyMemberLowHp { .. } => (),
         AgentEvent::EngagedBy { .. } => (),
         AgentEvent::TargetChanged { .. } => (),
+        AgentEvent::StyleLockSet { .. } => (),
         AgentEvent::ForcedMove { .. } => (),
         AgentEvent::ZoneLineEntered { .. } => (),
         AgentEvent::ZoneLineRefused { .. } => (),
@@ -7660,4 +7661,10 @@ fn zone_change_clears_the_map_marker_masks() {
         crate::wire_translate::state_to_snapshot(&s).map_marker_masks,
         None
     );
+}
+
+#[test]
+fn a_style_lock_set_changes_no_session_state() {
+    let mut state = SessionState::default();
+    assert!(!state.apply_event(&AgentEvent::StyleLockSet { on: true }));
 }

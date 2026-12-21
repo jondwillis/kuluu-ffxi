@@ -1036,6 +1036,34 @@ fn event_speech_colours_the_item_it_names() {
     .is_empty());
 }
 
+/// Unity join dialogue (zone 230 entry 16179): the objective name logs as an
+/// Objective span (kuluu-next-yxn4.130).
+#[test]
+fn event_speech_colours_the_objective_it_names() {
+    let text = "Why, sweetie--is that All for One you have set there?";
+    let start = text.find("All").unwrap() as u32;
+    let colors = [kuluu_snapshot::ChoiceColorRun {
+        start,
+        end: start + "All for One".len() as u32,
+        code: kuluu_snapshot::CHOICE_RUN_OBJECTIVE,
+    }];
+    let spans = event_speech_spans(
+        text,
+        &[0, 5],
+        &crate::event_dialog::ItemWording::default(),
+        &colors,
+    );
+    let kinds: Vec<_> = spans.iter().map(|s| (s.text.as_str(), s.kind)).collect();
+    assert_eq!(
+        kinds[1],
+        ("All for One", crate::state::ChatSpanKind::Objective)
+    );
+    assert_eq!(
+        spans.iter().map(|s| s.text.as_str()).collect::<String>(),
+        text
+    );
+}
+
 /// Keturah's keyword runs: each `{SetColor:5}` run becomes a Highlight span,
 /// and the spans still cover the plain text (kuluu-next-yxn4.84).
 #[test]
@@ -11975,4 +12003,17 @@ fn remote_caster_point_heading_is_the_last_cached_heading() {
     assert_eq!(emote_caster_heading(20, 7, 64, &kinds), Some(192));
     assert_eq!(emote_caster_heading(7, 7, 64, &kinds), Some(64));
     assert_eq!(emote_caster_heading(99, 7, 64, &kinds), None);
+}
+
+#[test]
+fn style_lock_packet_sets_the_mode_and_nothing_else() {
+    use ffxi_proto::map::style_lock::S2C_STATE;
+    for (byte, on) in [(1u8, true), (0, false)] {
+        let events = sub_packet_events(S2C_STATE, &[byte, 0, 0, 0]);
+        assert!(
+            matches!(events.as_slice(), [AgentEvent::StyleLockSet { on: got }] if *got == on),
+            "{events:?}"
+        );
+    }
+    assert!(sub_packet_events(S2C_STATE, &[2, 0, 0, 0]).is_empty());
 }

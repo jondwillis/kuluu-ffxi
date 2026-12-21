@@ -59,16 +59,62 @@ fn real_dat_event_hold_loops_past_ten_clip_lengths_until_released() {
     );
 }
 
-// Outside event routines, Kuluu keeps the one-clip release for a loop count of 0 until combat
-// and model routines have their own observation.
 #[test]
-fn real_dat_a_non_event_motion_with_no_loop_count_still_plays_once() {
+fn real_dat_a_non_event_hold_outlasts_ten_clip_lengths() {
+    let Some((mut actor, clips)) = waypoint() else {
+        return;
+    };
+    let clip = DatId::from_name(&HOLD);
+    actor.begin_completion_motion(clip, hold(&clips, 0));
+    assert!(actor.holds_unlimited_motion());
+    advance(&mut actor, HELD_CLIP_LENGTHS * HOLD_SKELETON_FRAMES);
+    assert_eq!(actor.active_action_clip(), Some(&clip));
+}
+
+#[test]
+fn real_dat_event_releases_skip_a_non_event_hold() {
     let Some((mut actor, clips)) = waypoint() else {
         return;
     };
     actor.begin_completion_motion(DatId::from_name(&HOLD), hold(&clips, 0));
+    assert!(!actor.holds_event_motion());
+    assert!(!actor.release_unlimited_motion());
+    advance(&mut actor, 3.0 * HOLD_SKELETON_FRAMES);
+    assert!(actor.holds_unlimited_motion());
+}
+
+#[test]
+fn real_dat_a_later_stage_replaces_a_non_event_hold() {
+    let Some((mut actor, clips)) = waypoint() else {
+        return;
+    };
+    actor.begin_completion_motion(DatId::from_name(&HOLD), hold(&clips, 0));
+    actor.begin_completion_motion(DatId::from_name(&HOLD), hold(&clips, 1));
     assert!(!actor.holds_unlimited_motion());
     advance(&mut actor, 2.0 * HOLD_SKELETON_FRAMES);
+    assert!(!actor.has_action());
+}
+
+#[test]
+fn real_dat_a_corpse_stage_with_no_loop_count_holds() {
+    let Some((mut actor, clips)) = waypoint() else {
+        return;
+    };
+    let clip = DatId::from_name(&HOLD);
+    actor.begin_corpse_motion(clip, hold(&clips, 0));
+    assert!(actor.holds_unlimited_motion());
+    advance(&mut actor, HELD_CLIP_LENGTHS * HOLD_SKELETON_FRAMES);
+    assert_eq!(actor.active_action_clip(), Some(&clip));
+}
+
+#[test]
+fn real_dat_a_counted_non_event_motion_plays_its_count_then_ends() {
+    let Some((mut actor, clips)) = waypoint() else {
+        return;
+    };
+    actor.begin_completion_motion(DatId::from_name(&HOLD), hold(&clips, 2));
+    assert!(!actor.holds_unlimited_motion());
+    advance(&mut actor, 3.0 * HOLD_SKELETON_FRAMES);
     assert!(!actor.has_action());
 }
 

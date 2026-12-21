@@ -1,0 +1,1194 @@
+{
+ "bead": "kuluu-next-kva4.14",
+ "actor": "implement-3471-w201",
+ "date": "2026-12-21",
+ "supersedes_open_points_of": "docs/gamepad-hold-repeat-and-dpad-target-observations-implement-3471-w196-20261221.json",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "build": "xi-ref-vpad (virtual-gamepad.patch)",
+  "game": "30261102_0",
+  "platform": "macOS Metal",
+  "launch": "baseline profile; --virtual-gamepad --controller-trial-seed --padmode-xinput 1 --timing (30 FPS); local slot 1 server, --why empty-zone, --zones 100; character Shadecheck (account on pair pool), GM level 5",
+  "host": "JonathaMini8044"
+ },
+ "fixture": {
+  "zone": "West Ronfaure (100), player at (-432,368) server x,z, heading 0, camera facing east (compass E up), focal default, 1280x720",
+  "mobs": "Forest Hares 17186878 idx62 (dist 5.39, 22 deg left of east), 17186877 idx61 (dist 9.49, 18 deg right), 17186876 idx60 (dist 14.04, 4 deg left). Placed with !mobhere then setPos from the player pose, NO_MOVE and unkillable. All three confirmed rendered: set_target_index returns called=true for each.",
+  "why_the_w196_fixture_failed": "At (147,116) the ground rises ahead, and mobs set at the player's own Y sank into the slope. NO_MOVE mobs there were never drawn and set_target_index returned called=false. At (-432,368) the ground is flat and all three draw. !pos re-zones the character, and a re-zone drops mobs placed earlier; stage the mobs last.",
+  "confounders": "Natural field mobs and NPCs roam this area (Carrion Worm, Orcish Fodder, Tunnel Worm, Orcish Grappler, rabbits, Aaveleon idx674, Signpost idx691). !despawnmob did not remove them from the client list. They are candidates when on screen, so each result is annotated. Orcish Fodder idx70 walked up to 1.2 yalms in run 4.",
+  "state_restore": "chars row of charid 7 saved to build/implement-3471-w201/chars7-before.txt, moved to zone 100 by UPDATE for the trial (zone 102 was not loaded in the slot), restored by UPDATE to zone 102 pos (-559,0,680) rot 73, verified. The slot was ephemeral and was released."
+ },
+ "method": "Virtual pad attached on one control connection. Each press: gamepad_button down, 0.12 s, up, 0.8 s settle, read xi.game.target_window Name and ServerId. Idle start cleared with Escape (Name empty). A start target set with xi.game.set_target_index(index), which needs a rendered actor and works for self (1024). Camera turned with held Left/Right arrow (0.9 s is about 86 degrees).",
+ "result": {
+  "rule": "Pad d-pad Left and Right do not cycle one list. They step along the on-screen targets sorted by horizontal angle from the camera forward direction, left side to right side, with the player (self) as the home slot. Left moves toward the screen left, Right toward the screen right. Self is a member, not a start-only case.",
+  "details": [
+   "From idle (no target) the first press of either direction selects self.",
+   "From self, Left selects the left-side target nearest the screen centre, then moves outward left on each Left press, then returns to self after the leftmost, then repeats. Right mirrors this on the right side.",
+   "From a target on the left side, Right moves toward the centre and then crosses to the right side targets (62 -> 60 -> 61). Left from a right-side target crosses to the left side (61 -> 60). A press past the outer end on a side goes to self, not to the opposite side.",
+   "Only on-screen targets are candidates. Facing west (180 degrees from the hares) the three hares were never selected; only self and one far hare (idx63, 39 yalms) were.",
+   "Distance does not order the cycle: with near, middle and far hares the order was far-left (14), near-left (5.4), then right (9.5). Range reaches at least 45 yalms for targets on screen.",
+   "No camera, heading or movement change from d-pad Left or Right."
+  ],
+  "tab_and_shift_tab": "Tab and Shift+Tab cycle the same on-screen line with no self: Tab goes leftmost to rightmost (62, 60, 61, 70) and wraps to 62; Shift+Tab is the exact reverse. The first Tab from idle selects the leftmost (62), not self. Tab from 62 gives 60, 61, 70, 62. F8 always selected the nearest target (62) and did not cycle."
+ },
+ "runs_east_facing": [
+  {
+   "start": "idle",
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    1024,
+    61,
+    70,
+    1024,
+    61,
+    70,
+    1024
+   ],
+   "distance_after_each_press": [
+    0,
+    9.49,
+    1.22,
+    0,
+    9.49,
+    1.22,
+    0
+   ],
+   "names": [
+    "Shadecheck",
+    "Forest Hare",
+    "Orcish Fodder",
+    "Shadecheck",
+    "Forest Hare",
+    "Orcish Fodder",
+    "Shadecheck"
+   ]
+  },
+  {
+   "start": "idle",
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    1024,
+    60,
+    62,
+    1024,
+    70,
+    1024,
+    60
+   ],
+   "distance_after_each_press": [
+    0,
+    14.04,
+    5.39,
+    0,
+    1.22,
+    0,
+    14.04
+   ],
+   "names": [
+    "Shadecheck",
+    "Forest Hare",
+    "Forest Hare",
+    "Shadecheck",
+    "Orcish Fodder",
+    "Shadecheck",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 1024,
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    61,
+    1024,
+    61,
+    1024,
+    61,
+    1024,
+    61
+   ],
+   "distance_after_each_press": [
+    9.49,
+    0,
+    9.49,
+    0,
+    9.49,
+    0,
+    9.49
+   ],
+   "names": [
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 1024,
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    60,
+    62,
+    70,
+    1024,
+    60,
+    62,
+    70
+   ],
+   "distance_after_each_press": [
+    14.04,
+    5.39,
+    1.22,
+    0,
+    14.04,
+    5.39,
+    1.22
+   ],
+   "names": [
+    "Forest Hare",
+    "Forest Hare",
+    "Orcish Fodder",
+    "Shadecheck",
+    "Forest Hare",
+    "Forest Hare",
+    "Orcish Fodder"
+   ]
+  },
+  {
+   "start": 62,
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    60,
+    61,
+    70,
+    1024,
+    61,
+    1024,
+    61
+   ],
+   "distance_after_each_press": [
+    14.04,
+    9.49,
+    1.22,
+    0,
+    9.49,
+    0,
+    9.49
+   ],
+   "names": [
+    "Forest Hare",
+    "Forest Hare",
+    "Orcish Fodder",
+    "Shadecheck",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 62,
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    70,
+    1024,
+    60,
+    62,
+    1024,
+    60,
+    62
+   ],
+   "distance_after_each_press": [
+    1.22,
+    0,
+    14.04,
+    5.39,
+    0,
+    14.04,
+    5.39
+   ],
+   "names": [
+    "Orcish Fodder",
+    "Shadecheck",
+    "Forest Hare",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 61,
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    1024,
+    61,
+    1024,
+    61,
+    1024,
+    61,
+    1024
+   ],
+   "distance_after_each_press": [
+    0,
+    9.49,
+    0,
+    9.49,
+    0,
+    9.49,
+    0
+   ],
+   "names": [
+    "Shadecheck",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Shadecheck"
+   ]
+  },
+  {
+   "start": 61,
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    60,
+    62,
+    1024,
+    60,
+    62,
+    1024,
+    60
+   ],
+   "distance_after_each_press": [
+    14.04,
+    5.39,
+    0,
+    14.04,
+    5.39,
+    0,
+    14.04
+   ],
+   "names": [
+    "Forest Hare",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 60,
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    61,
+    1024,
+    61,
+    1024,
+    61,
+    1024,
+    61
+   ],
+   "distance_after_each_press": [
+    9.49,
+    0,
+    9.49,
+    0,
+    9.49,
+    0,
+    9.49
+   ],
+   "names": [
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 60,
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    62,
+    1024,
+    60,
+    62,
+    1024,
+    60,
+    62
+   ],
+   "distance_after_each_press": [
+    5.39,
+    0,
+    14.04,
+    5.39,
+    0,
+    14.04,
+    5.39
+   ],
+   "names": [
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Forest Hare"
+   ]
+  }
+ ],
+ "runs_east_facing_earlier_roaming_mob_present": [
+  {
+   "start": "idle",
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    1024,
+    61,
+    674,
+    674,
+    1024,
+    61,
+    675,
+    674
+   ],
+   "distance_after_each_press": [
+    0,
+    9.49,
+    25.74,
+    25.74,
+    0,
+    9.49,
+    35.26,
+    25.74
+   ],
+   "names": [
+    "Shadecheck",
+    "Forest Hare",
+    "Aaveleon",
+    "Signpost",
+    "Shadecheck",
+    "Forest Hare",
+    "Palcomondau",
+    "Aaveleon"
+   ]
+  },
+  {
+   "start": "idle",
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    1024,
+    60,
+    38,
+    62,
+    1024,
+    60,
+    38,
+    62
+   ],
+   "distance_after_each_press": [
+    0,
+    14.04,
+    45.13,
+    5.39,
+    0,
+    14.04,
+    45.13,
+    5.39
+   ],
+   "names": [
+    "Shadecheck",
+    "Forest Hare",
+    "Tunnel Worm",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Tunnel Worm",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 1024,
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    61,
+    674,
+    674,
+    1024,
+    61,
+    674,
+    674,
+    1024
+   ],
+   "distance_after_each_press": [
+    9.49,
+    25.74,
+    25.74,
+    0,
+    9.49,
+    25.74,
+    25.74,
+    0
+   ],
+   "names": [
+    "Forest Hare",
+    "Aaveleon",
+    "Signpost",
+    "Shadecheck",
+    "Forest Hare",
+    "Aaveleon",
+    "Signpost",
+    "Shadecheck"
+   ]
+  },
+  {
+   "start": 1024,
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    60,
+    38,
+    62,
+    1024,
+    60,
+    38,
+    62,
+    1024
+   ],
+   "distance_after_each_press": [
+    14.04,
+    45.13,
+    5.39,
+    0,
+    14.04,
+    45.13,
+    5.39,
+    0
+   ],
+   "names": [
+    "Forest Hare",
+    "Tunnel Worm",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Tunnel Worm",
+    "Forest Hare",
+    "Shadecheck"
+   ]
+  },
+  {
+   "start": 62,
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    60,
+    null,
+    1024,
+    61,
+    674,
+    674,
+    1024,
+    61
+   ],
+   "distance_after_each_press": [
+    14.04,
+    null,
+    0,
+    9.49,
+    25.74,
+    25.74,
+    0,
+    9.49
+   ],
+   "names": [
+    "Forest Hare",
+    "",
+    "Shadecheck",
+    "Forest Hare",
+    "Aaveleon",
+    "Signpost",
+    "Shadecheck",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 62,
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    1024,
+    38,
+    60,
+    62,
+    1024,
+    38,
+    60,
+    62
+   ],
+   "distance_after_each_press": [
+    0,
+    45.13,
+    14.04,
+    5.39,
+    0,
+    45.13,
+    14.04,
+    5.39
+   ],
+   "names": [
+    "Shadecheck",
+    "Tunnel Worm",
+    "Forest Hare",
+    "Forest Hare",
+    "Shadecheck",
+    "Tunnel Worm",
+    "Forest Hare",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 61,
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    674,
+    674,
+    1024,
+    61,
+    674,
+    674,
+    1024,
+    61
+   ],
+   "distance_after_each_press": [
+    25.74,
+    25.74,
+    0,
+    9.49,
+    25.74,
+    25.74,
+    0,
+    9.49
+   ],
+   "names": [
+    "Aaveleon",
+    "Signpost",
+    "Shadecheck",
+    "Forest Hare",
+    "Aaveleon",
+    "Signpost",
+    "Shadecheck",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 61,
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    38,
+    60,
+    62,
+    1024,
+    38,
+    60,
+    62,
+    1024
+   ],
+   "distance_after_each_press": [
+    45.13,
+    14.04,
+    5.39,
+    0,
+    45.13,
+    14.04,
+    5.39,
+    0
+   ],
+   "names": [
+    "Tunnel Worm",
+    "Forest Hare",
+    "Forest Hare",
+    "Shadecheck",
+    "Tunnel Worm",
+    "Forest Hare",
+    "Forest Hare",
+    "Shadecheck"
+   ]
+  },
+  {
+   "start": 60,
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    38,
+    61,
+    674,
+    674,
+    1024,
+    61,
+    674,
+    674
+   ],
+   "distance_after_each_press": [
+    45.13,
+    9.49,
+    25.74,
+    25.74,
+    0,
+    9.49,
+    25.74,
+    25.74
+   ],
+   "names": [
+    "Tunnel Worm",
+    "Forest Hare",
+    "Aaveleon",
+    "Signpost",
+    "Shadecheck",
+    "Forest Hare",
+    "Aaveleon",
+    "Signpost"
+   ]
+  },
+  {
+   "start": 60,
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    62,
+    1024,
+    38,
+    60,
+    62,
+    1024,
+    38,
+    60
+   ],
+   "distance_after_each_press": [
+    5.39,
+    0,
+    45.13,
+    14.04,
+    5.39,
+    0,
+    45.13,
+    14.04
+   ],
+   "names": [
+    "Forest Hare",
+    "Shadecheck",
+    "Tunnel Worm",
+    "Forest Hare",
+    "Forest Hare",
+    "Shadecheck",
+    "Tunnel Worm",
+    "Forest Hare"
+   ]
+  }
+ ],
+ "runs_west_facing": [
+  {
+   "start": "idle",
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024
+   ],
+   "distance_after_each_press": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "names": [
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck"
+   ]
+  },
+  {
+   "start": "idle",
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024
+   ],
+   "distance_after_each_press": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "names": [
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck"
+   ]
+  },
+  {
+   "start": 1024,
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024
+   ],
+   "distance_after_each_press": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "names": [
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck"
+   ]
+  },
+  {
+   "start": 1024,
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024
+   ],
+   "distance_after_each_press": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "names": [
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck"
+   ]
+  },
+  {
+   "start": 62,
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024
+   ],
+   "distance_after_each_press": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "names": [
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck"
+   ]
+  },
+  {
+   "start": 62,
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024
+   ],
+   "distance_after_each_press": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "names": [
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck"
+   ]
+  },
+  {
+   "start": 61,
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    1024,
+    1024,
+    63,
+    1024,
+    63,
+    1024,
+    63
+   ],
+   "distance_after_each_press": [
+    0,
+    0,
+    39.0,
+    0,
+    39.0,
+    0,
+    39.0
+   ],
+   "names": [
+    "Shadecheck",
+    "Shadecheck",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 61,
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024
+   ],
+   "distance_after_each_press": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "names": [
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck"
+   ]
+  },
+  {
+   "start": 60,
+   "button": "dpad_right",
+   "selected_index_after_each_press": [
+    63,
+    1024,
+    63,
+    1024,
+    63,
+    1024,
+    63
+   ],
+   "distance_after_each_press": [
+    39.0,
+    0,
+    39.0,
+    0,
+    39.0,
+    0,
+    39.0
+   ],
+   "names": [
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare",
+    "Shadecheck",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 60,
+   "button": "dpad_left",
+   "selected_index_after_each_press": [
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024
+   ],
+   "distance_after_each_press": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "names": [
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck",
+    "Shadecheck"
+   ]
+  }
+ ],
+ "keyboard_runs": {
+  "tab:idle": [
+   [
+    62,
+    5.39
+   ],
+   [
+    60,
+    14.04
+   ],
+   [
+    61,
+    9.49
+   ],
+   [
+    136,
+    19.03
+   ],
+   [
+    70,
+    8.4
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    60,
+    14.04
+   ]
+  ],
+  "tab:62": [
+   [
+    60,
+    14.04
+   ],
+   [
+    61,
+    9.49
+   ],
+   [
+    70,
+    8.4
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    60,
+    14.04
+   ],
+   [
+    61,
+    9.49
+   ],
+   [
+    70,
+    8.4
+   ]
+  ],
+  "shift+tab:idle": [
+   [
+    62,
+    5.39
+   ],
+   [
+    70,
+    8.4
+   ],
+   [
+    61,
+    9.49
+   ],
+   [
+    60,
+    14.04
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    70,
+    8.4
+   ],
+   [
+    61,
+    9.49
+   ]
+  ],
+  "shift+tab:62": [
+   [
+    70,
+    8.4
+   ],
+   [
+    61,
+    9.49
+   ],
+   [
+    60,
+    14.04
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    70,
+    8.4
+   ],
+   [
+    61,
+    9.49
+   ],
+   [
+    60,
+    14.04
+   ]
+  ],
+  "f8:idle": [
+   [
+    62,
+    5.39
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    62,
+    5.39
+   ]
+  ],
+  "f8:62": [
+   [
+    62,
+    5.39
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    62,
+    5.39
+   ],
+   [
+    62,
+    5.39
+   ]
+  ]
+ },
+ "kuluu_current": "Both DPadLeft and DPadRight map to forward CycleTarget (view_native/gamepad_input.rs). Differs.",
+ "difference": "differs",
+ "reason_class": "needs-fix",
+ "paired_scenario": "d-pad Left/Right with three rendered hares at 22 deg left (5.4), 4 deg left (14.0) and 18 deg right (9.5); idle and from each target, 7 presses each way; score the sequence of target ids, including self, under docs/parity-scorecard/input.json.",
+ "uncertain": [
+  "Candidate filter edge: only on-screen entities seem to qualify, but the horizontal angle limit was not measured. Aaveleon and Signpost about 92 degrees right of east entered the Right list in one run, so the camera may have pointed a little south of east.",
+  "Targets within a few degrees of each other (idx60 and Tunnel Worm idx38, both 4.1 degrees) changed order between runs.",
+  "Camera yaw was not read back (no motion log); angles use east as the forward direction, from the compass and screenshots.",
+  "Roaming natural mobs (Orcish Fodder to 1.2 yalms) made later runs noisier; two Right-from-62 steps read as blank in run 2.",
+  "NPCs and non-hostile entities are in the Right list (Aaveleon, Signpost), so the list is not mob-only.",
+  "Self is in both lists as home slot; behavior with a party member or pet was not tested."
+ ]
+}

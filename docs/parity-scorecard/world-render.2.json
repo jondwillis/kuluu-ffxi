@@ -10907,6 +10907,15 @@
    "bead": "kuluu-next-q8rp",
    "evidence": "docs/zhayolm-dusk-sky-paired-retrial-implement-3471-w179-20261221.json | local slot 2 synthetic provider, main ddd28baf2 baseline profile, pin 4cb22de1, implement-3471-w179 2026-12-21",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 key sit0, then sit1) ends in si1? held with loop_limit null until the next motion (synthetic provider, Tarutaru NPC)",
+   "status": "matched",
+   "reason": "sit0: si00 then si10-12 loop_limit null held to the 14.8 s trace end, as the reference. sit1: si10-12 loop_limit null held 13.2 s. corp then replaces it with cor0 held. Kuluu logs wraps as restart starts; the reference logs loop events.",
+   "bead": "kuluu-next-fk50.80",
+   "evidence": "docs/motion-loop-zero-observations-20261221.json | ref 4cb22de1 baseline profile, game 30261102_0, stored half build-survey-131d-w546 out/k-369-sit0-ref.json; Kuluu 9371113ad build/implement-3471-w194, local slot 2 zone 238, Taru NPC 17752369, motion_trace 15 s; implement-3471-w194 2026-12-21",
+   "identity": "november"
   }
  ]
 }

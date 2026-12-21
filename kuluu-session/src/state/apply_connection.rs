@@ -358,7 +358,8 @@ impl SessionState {
                 self.current_goal = Some(goal.clone());
                 changed
             }
-            AgentEvent::LowHp { .. }
+            AgentEvent::StyleLockSet { .. }
+            | AgentEvent::LowHp { .. }
             | AgentEvent::PartyMemberLowHp { .. }
             | AgentEvent::EngagedBy { .. }
             | AgentEvent::TellReceived { .. }
