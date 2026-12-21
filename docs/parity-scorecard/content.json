@@ -1806,11 +1806,10 @@
   {
    "family": "content",
    "scenario": "Limbus furnace item legs: the selected item card (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.94",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synSettle, synProbe)",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the item card on the furnace item rows; Kuluu shows none.",
+   "evidence": "artifacts/implement-846d-w32/evidence/furnace_1033_card_{ref,kuluu}.png furnace_1035_card_{ref,kuluu}.png furnace_1036_card_{ref,kuluu}.png furnace_1037_card_{ref,kuluu}.png furnace_1038_card_{ref,kuluu}.png furnace_1038_end_{ref,kuluu}.png furnace_synsettle_card_{ref,kuluu}.png furnace_synsettle_query_{ref,kuluu}.png | MacBookPro 2026-12-20 implement-846d-w32: Kuluu main 51b30938c (target/debug/kuluu sha256 023b6c72275d8342a3e3781599f3ac085e0bf9a0dbffc62f0784aa96f095e54f), --menu-profile baseline, local synthetic provider slot 0, zone 37, char Surveythrn, fixture limbus-furnace-temenos-1033-1039 (synProbe 1033,1035-1038; synSettle 1); reference 4cb22de1 baseline 1280x720 captured fresh in the same hold",
+   "reason": "Re-trial 2026-12-20 implement-846d-w32 on main 51b30938c (build sha256 023b6c72275d8342a3e3781599f3ac085e0bf9a0dbffc62f0784aa96f095e54f): with the landed 0x93/0xCC item-card decode, Kuluu draws the same item card as the reference on every furnace item leg: 1033 Agoge mask +1 (synSettle 16138,42,16139: Dancer's tiara) with the fusing line, 1035 Agoge mask +2, 1036 Alabaster core (0x93 path), 1037 Alabaster core with its description, 1038 Agoge mask +2 with the carry-over and consume lines. Same icon, name, R/E badges, race/level lines, stats, item level where shown and chat text; Kuluu card is slightly narrower and at 2560x1440 versus reference 1280x720. Within tolerance. Proceed? Yes./No. (default No) and What will you do? Create./Do not create. (default Do not create) also match. (synthetic provider, not LSB-produced behaviour; implement-846d-w32)",
    "identity": "november"
   },
   {
@@ -1856,11 +1855,10 @@
   {
    "family": "content",
    "scenario": "Voidwatch Riftworn Pyxis reward menu: the selected item row shows the item card (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.94",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (Q2)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the Anhur robe item card with Obtain this item?; Kuluu draws none.",
+   "evidence": "artifacts/implement-846d-w32/evidence/q2_talk2_menu_{ref,kuluu}.png q2_anhur_selected_{ref,kuluu}.png q2_anhur_card_{ref,kuluu}.png q2_anhur_prompt_{ref,kuluu}.png | MacBookPro 2026-12-20 implement-846d-w32: Kuluu main 51b30938c (target/debug/kuluu sha256 023b6c72275d8342a3e3781599f3ac085e0bf9a0dbffc62f0784aa96f095e54f), --menu-profile baseline, local synthetic provider slot 0, zone 126, Riftworn Pyxis 17293811, char Surveythrr, voidwatch-riftworn-pyxis-6003 fixture Q2; reference 4cb22de1 baseline 1280x720 captured fresh in the same hold",
+   "reason": "Re-trial 2026-12-20 implement-846d-w32 on main 51b30938c (build sha256 023b6c72275d8342a3e3781599f3ac085e0bf9a0dbffc62f0784aa96f095e54f): on Q2 talk 2 (event 6003 p0=11856 p1=4112), pressing Enter on the selected star Anhur robe row shows the Anhur robe item card in both clients with chat \"Obtain this item?\", then \"Obtain the anhur robe?\" Yes./No./Obtain as pulse cell. Same icon, name, R/E badges, [Body]All Races line, DEF:48 INT+14 CHR+14, Enhancing/Elemental/Summoning magic skill +12, Enhances \"Fast Cast\" effect, Sphere: \"Magic Atk. Bonus\"+5, Set: Magic Accuracy+5 and Lv.90 jobs line. Kuluu card is slightly narrower and at 2560x1440 versus reference 1280x720. Within tolerance. (synthetic provider, not LSB-produced behaviour; implement-846d-w32)",
    "identity": "november"
   },
   {
