@@ -18,7 +18,10 @@ the last commit date, and whether the tree is clean. `--prune-merged` removes ea
 is clean, unlocked, unused, and fully merged into main. It first moves the worktree's ignored files to
 build/worktree-archive/<branch> in the main checkout. It never forces and never deletes a branch.
 
-The goal loop in scripts/goal runs `worktrees --prune-merged` about hourly, so the manual run is a fallback.
+The goal loop in scripts/goal runs `worktrees --prune-merged --include-equivalent --retire-unmerged-after 7d` about hourly,
+so the manual run is a fallback. `--include-equivalent` also prunes worktrees whose commits main holds as equal patches.
+`--retire-unmerged-after` removes a clean, unlocked, unused worktree with unmerged commits after that idle time. It keeps
+the branch, skips a detached HEAD, and appends a note to the Bead named in the last commit subject.
 `--prune-merged` also keeps a worktree whose path or branch names the owner of a live lease, and one with
 activity within `--min-age` (default 2 h): the newest mtime of the directory and of HEAD, index, and logs/HEAD
 in its git directory.
@@ -222,22 +225,40 @@ def parse_worktrees(text):
     return entries
 
 
-IGNORED_NOISE = ("__pycache__", "target/", ".DS_Store", ".pytest_cache", ".beads.gate.lock", ".beads/.local_version",
-                 ".beads/redirect", ".beads/last-touched")
+# Ignored paths that hold no evidence. A name matches any component of a path; a path matches from the worktree root.
+IGNORED_NOISE_NAMES = ("__pycache__", ".DS_Store", ".pytest_cache")
+IGNORED_NOISE_PATHS = ("target", ".beads.gate.lock", ".beads/.local_version", ".beads/redirect", ".beads/last-touched")
 ARCHIVE = "build/worktree-archive"
 # Storage hygiene deletes an idle worktree's whole target/, with this tracked marker inside it.
 TARGET_MARKER = "target/.metadata_never_index"
+STATUS_COMMAND = ["git", "status", "--porcelain=v1", "-z", "--ignored"]
+
+
+def ignored_noise(path):
+    """Report whether an ignored path is build or tool noise rather than possible evidence."""
+    path = path.rstrip("/")
+    if any(part in IGNORED_NOISE_NAMES for part in path.split("/")):
+        return True
+    return any(path == noise or path.startswith(noise + "/") for noise in IGNORED_NOISE_PATHS)
 
 
 def worktree_state(status):
-    """Split `git status --porcelain --ignored` into (dirty, ignored paths that may hold evidence)."""
+    """Split the output of STATUS_COMMAND into (dirty, ignored paths that may hold evidence).
+
+    Each entry is `XY <path>` ended by NUL. A rename or copy entry is followed by its source path.
+    """
     dirty, kept = False, []
-    for line in status.splitlines():
-        if line.startswith("!!"):
-            path = line[3:].strip()
-            if not any(noise in path for noise in IGNORED_NOISE):
+    fields = iter(status.split("\0"))
+    for entry in fields:
+        if not entry:
+            continue
+        code, path = entry[:2], entry[3:]
+        if code[0] in "RC":
+            next(fields, None)
+        if code == "!!":
+            if not ignored_noise(path):
                 kept.append(path)
-        elif line.strip() and line != f" D {TARGET_MARKER}":
+        elif entry != f" D {TARGET_MARKER}":
             dirty = True
     return dirty, kept
 
@@ -257,7 +278,7 @@ def inspect_worktrees(root, runner, busy):
         log = runner(["git", "log", "-1", "--format=%cI%x09%s", head], cwd=root).stdout.strip()
         date, _, subject = log.partition("\t")
         branch = entry.get("branch", "").removeprefix("refs/heads/") or "detached"
-        dirty, ignored = worktree_state(runner(["git", "status", "--porcelain", "--ignored"], cwd=path).stdout)
+        dirty, ignored = worktree_state(runner(STATUS_COMMAND, cwd=path).stdout)
         rows.append({
             "path": entry["worktree"], "branch": branch, "ahead": ahead,
             "unique": sum(1 for line in cherry if line.startswith("+")), "date": date[:10],
@@ -300,15 +321,18 @@ def busy_directories():
     return {os.path.realpath(line[1:]) for line in output.splitlines() if line.startswith("n")}
 
 
-def last_activity(path, clock=time.time):
-    """Newest mtime of the worktree directory and of its HEAD, index, and logs/HEAD, or `clock()` if unreadable."""
+def last_activity(path, clock=time.time, reflog=True):
+    """Newest mtime of the worktree directory and of its HEAD, index, and logs/HEAD, or `clock()` if unreadable.
+
+    A repository-wide reflog expiry rewrites every `logs/HEAD`. Pass `reflog=False` to measure days of idle time.
+    """
     try:
         git_dir = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=path, capture_output=True,
                                  text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return clock()  # an unknown age keeps the worktree
     times = []
-    for item in (path, f"{git_dir}/HEAD", f"{git_dir}/index", f"{git_dir}/logs/HEAD"):
+    for item in (path, f"{git_dir}/HEAD", f"{git_dir}/index", *([f"{git_dir}/logs/HEAD"] if reflog else [])):
         try:
             times.append(os.stat(item).st_mtime)
         except OSError:
@@ -340,13 +364,17 @@ def leased_by(row, owners):
 def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owners=None, activity=last_activity,
                       clock=time.time, archive=archive_ignored):
     rows = inspect_worktrees(root, runner, busy_directories() if busy is None else busy)
-    if args.prune_merged:
-        owners = lease_owner_names() if owners is None else owners
-        for row in rows:
-            # Unknown lease state (None) keeps every worktree rather than removing one a live session holds.
-            row["leased"] = True if owners is None else bool(leased_by(row, owners))
-            min_age = getattr(args, "min_age", DEFAULT_MIN_AGE)
-            row["recent"] = min_age > 0 and clock() - activity(row["path"]) < min_age
+    retire_after = getattr(args, "retire_unmerged_after", 0)
+    long_activity = (lambda path: last_activity(path, reflog=False)) if activity is last_activity else activity
+    # A dry run applies the same guards, so it lists only what a real run would remove.
+    owners = lease_owner_names() if owners is None else owners
+    min_age = getattr(args, "min_age", DEFAULT_MIN_AGE)
+    for row in rows:
+        # Unknown lease state (None) keeps every worktree rather than removing one a live session holds.
+        row["leased"] = True if owners is None else bool(leased_by(row, owners))
+        row["idle"] = clock() - activity(row["path"])
+        row["recent"] = min_age > 0 and row["idle"] < min_age
+        row["long_idle"] = clock() - long_activity(row["path"]) if retire_after else 0
     merged = [r for r in rows if not r["ahead"]]
     # Commits ahead of main whose patches main holds, as after a cherry-pick or squash, strand no work.
     equivalent = [r for r in rows if r["ahead"] and not r["unique"]]
@@ -383,9 +411,50 @@ def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owne
             if done.returncode:
                 failed += 1
                 out(f"    failed: {(done.stderr or '').strip()[-200:]}")
-    if removable and not args.prune_merged:
+    if retire_after:
+        failed += retire_unmerged(stranded, args, retire_after, runner, root, out, archive)
+    if (removable or retire_after) and not args.prune_merged:
         out("Report only. Re-run with --prune-merged to remove these worktrees. Branches stay.")
     return 3 if failed else 0
+
+
+def retire_unmerged(stranded, args, retire_after, runner, root, out, archive):
+    """Remove each stale unmerged worktree and keep its branch. Return the number of failures.
+
+    A detached HEAD has no branch to hold its commits, so that worktree stays.
+    """
+    stale = [r for r in stranded if r["branch"] != "detached" and r["clean"] and not r["locked"] and not r["busy"]
+             and not r.get("leased") and r["long_idle"] >= retire_after]
+    out(f"Clean, unlocked, unused, and idle {retire_after / 86400:.1f} days with unmerged work: {len(stale)}")
+    failed = 0
+    for row in stale:
+        beads = BEAD_ID.findall(row["hint"])
+        label = (f"[{row['branch']}], {row['ahead']} commits, "
+                 f"{'Bead ' + ', '.join(beads) if beads else 'no Bead id'}; the branch stays")
+        out(f"  {'retiring' if args.prune_merged else 'would retire'} {row['path']}  {label}")
+        if not args.prune_merged:
+            continue
+        if row["ignored"]:
+            try:
+                archive(row, root)
+            except OSError as error:
+                failed += 1
+                out(f"    kept: archive failed: {error}")
+                continue
+        runner(["git", "checkout", "--", TARGET_MARKER], cwd=row["path"])
+        done = runner(["git", "worktree", "remove", row["path"]], cwd=root)
+        if done.returncode:
+            failed += 1
+            out(f"    failed: {(done.stderr or '').strip()[-200:]}")
+            continue
+        note = (f"Worktree {row['path']} was retired by claim_reap.py after {row['long_idle'] / 86400:.0f} days idle. "
+                f"Branch {row['branch']} keeps {row['ahead']} commits. Check it out again to continue.")
+        for bead in beads:
+            try:
+                runner(["bd", "update", bead, "--append-notes", note], cwd=root)
+            except OSError:  # the note is a courtesy; the prune goes on
+                out(f"    no note on {bead}: bd not available")
+    return failed
 
 
 def seconds(text):
@@ -412,6 +481,9 @@ def build_parser():
                        help="With --prune-merged, keep a worktree with activity within this time (default 2h).")
     trees.add_argument("--include-equivalent", action="store_true",
                        help="Also prune clean worktrees whose every commit has an equal patch in main. The branch stays.")
+    trees.add_argument("--retire-unmerged-after", type=seconds, default=0,
+                       help="Also remove clean, unlocked, unused worktrees with unmerged commits and no activity for this "
+                            "long, for example 7d. The branch stays. 0 disables (default).")
     trees.add_argument("--verbose", action="store_true", help="List the worktrees with equivalent patches too.")
     return parser
 

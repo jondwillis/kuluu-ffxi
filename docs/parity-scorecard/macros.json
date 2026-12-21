@@ -46,12 +46,12 @@
   {
    "family": "macros",
    "scenario": "Macro palette: visible Ctrl labels in Book01 Set1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w53c",
-   "evidence": "docs/macro-palette-paired-observations-20261122.json; artifacts/parity-survey-61fc/g1/notes.md (b1-6), mb1c.png (held bar) and km4c.png (editor)",
+   "evidence": "docs/macro-palette-paired-observations-20261122.json and artifacts/parity-survey-61fc/g1/mb1c.png (reference pin 4cb22de, game 30261102_0, baseline); Kuluu implement-2660-w55 cdf067a71 build sha256 82bc2d67e8f2 baseline menu profile 15 FPS, shared xi-trial, Shadenative 8, shadow install with only mcr.ttl and mcr_2.ttl, 2026-12-19; frames build/implement-2660-w55/palette-ctrl.png and editor-grid.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Find, Pos, Help, Link, (blank), NameSW, InviteSW, AnonSW, NoMP, TP; Kuluu shows empty Ctrl slots in this fixture. Execution, editing and other sets were not tested by this pair."
+   "reason_class": null,
+   "reason": "Held Ctrl in Book01 Set1 shows Find, Pos, Help, Link, (blank), NameSW, InviteSW, AnonSW, NoMP, TP with help title 'Find | Macro Set Book01 (#1)'; the editor grid shows the same ten names over the Alt row. The default set now loads at login when mcr.sys and mcr.dat are absent."
   },
   {
    "family": "macros",
@@ -144,31 +144,27 @@
   {
    "family": "macros",
    "scenario": "Macro books: Copy, Paste with confirmation, Change Name and Delete with confirmation",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case macro-books; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "reference artifacts/survey-8409-c/ref1 r70-books.png r71-book-options.png r74-copy-cursor.png r75-copy-done.png r76-paste-cursor.png r77-paste-done.png r80-paste-yes-cursor.png r81-paste-yes.png r83-rename-open.png r84-rename-typed.png r85-rename-done.png r86-rename-help.png r87-delete-confirm.png r88-delete-done.png r90-book03-after-delete.png (ref 4cb22de baseline, 2026-11-28) vs Kuluu commit 51f0ee2dd target/debug/kuluu sha256 13edbb44c4ea7a295bf519d96badf5b6ebdf4fc57870baad4bfe222b49ca91e9, minimal-ui baseline, Shadenative (USER/8 shadow install), xi-trial, 2026-12-19: build/implement-2660-w44/frames/c70-books_kuluu.png c71-options_kuluu.png c73-copy-cursor_kuluu.png c75-copy-done_kuluu.png c76-paste-cursor_kuluu.png c77-paste-confirm_kuluu.png c80-paste-yes-cursor_kuluu.png c81-paste-yes_kuluu.png c83-rename-open_kuluu.png c84-rename-typed_kuluu.png c86-rename-done_kuluu.png c87-delete-confirm_kuluu.png c88-delete-done_kuluu.png c90-book03-editor_kuluu.png; file checks mcr.ttl and mcr20..22.dat",
    "identity": "november",
-   "reason": "Reference Copy and Paste copy the macros and name after Yes/No. Change Name appends typed text. Delete clears the macros and set titles after Yes/No and keeps the book name. Kuluu Copy and Change Name do nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Paired: Copy closes Options and leaves the cursor on Book01; Paste on Book03 opens the Yes/No prompt \"This macro book will be overwritten. Do you still wish to paste?\" with the cursor on No, and Yes copies the macros and the name Book01; Change Name opens an editable row \"Book01_\" and appends typed text (\"Book01Test\", stored in mcr.ttl); Delete opens \"Do you really wish to delete this macro book?\" with Yes/No, and Yes clears the macros and set titles and resets the name to Book03, whose editor shows \"Edit Macros | Macro Set Book03 (#1)\". Kuluu updates the top-left book label while typing, while the reference updates it at commit; layout, order and final state match."
   },
   {
    "family": "macros",
    "scenario": "Macro editor opens after an in-app relog",
-   "status": "different",
-   "evidence": "artifacts/survey-c8a2/wl frames 56, 65, 66, 68 (relog, no windows) and 75-77 (fresh process); Kuluu 22d82199 sha256 3167e954..., 2026-11-30",
-   "reason": "After /logout and relog in one Kuluu process the macro editor draws no windows although its help bar and key modes advance; a fresh process draws them. The reference opens the macro editor normally after relog (re-confirm in the paired re-trial).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-18 implement-8129-w3: Kuluu commit a6ec56095, binary target/debug/kuluu sha256 336ffe1c5df3d14e5deaad230aa19ea91766be615417af94aa6c8fdd856a4bd6, minimal-ui 15 FPS, baseline menus, xi-trial, sv3nat1114 Surveythrn (char 14). In-app /logout then relog in one process: grid build/implement-8129-w3/relog/grid_kuluu.png, edit window build/implement-8129-w3/relog/edit_kuluu.png; second cycle with Settings Management Save then Load slot A: grid build/implement-8129-w3/load/grid_after_load2_kuluu.png. Kuluu frames match the recorded editor layout from artifacts/survey-c8a2/wl frames 75-77; reference editor opens after relog as ordinary behaviour (reference not relaunched; appearance matches recorded editor frames).",
    "identity": "november",
    "bead": "kuluu-next-yxn4.57"
   },
   {
    "family": "macros",
    "scenario": "Macro set corruption: a 0 to 24 byte set file reached by /macro set prints 'Macro Book 1 Set 2 contains invalid data and has been reset.' to the chat log, clears the set and rewrites the file",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "docs/macro-corruption-text-paired-observations-20261201.json; ref ref_set2.png, chat_log seq 6 mode 123, k1.log; Kuluu k_set2.png; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (run-reference.py baseline, 1280x720), Kuluu target/debug/kuluu sha256 a626c108 (repo 31f66651) minimal-ui 30 FPS; chars Shadecheck(7)/Shadenative(8), xi-trial, 2026-12-01; artifacts under artifacts/survey-485f/w31/",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 0-byte mcr1.dat, '/macro set 2' printed the notice at once (chat_log mode 123), Set 2 palette empty, mcr1.dat rewritten to 7624 bytes and mcr.dat re-saved. Kuluu: same file and command; no chat line appeared, mcr1.dat stayed 0 bytes, only a warn! 'skipped set file' in the log (macro_store.rs load_library has no corruption branch).",
+   "evidence": "reference docs/macro-corruption-text-paired-observations-20261201.json (ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, 2026-12-01, frames artifacts/survey-485f/w31/ref/) vs Kuluu commit 51f0ee2dd target/debug/kuluu sha256 13edbb44c4ea7a295bf519d96badf5b6ebdf4fc57870baad4bfe222b49ca91e9, minimal-ui baseline, Shadenative (USER/8 shadow install), xi-trial, 2026-12-19: build/implement-2660-w44/frames/r2-login-clean_kuluu.png r1-set2-editor_kuluu.png r2-default-editor_kuluu.png; logs build/implement-2660-w44/client3.log and client5.log; file checks mcr.dat, mcr1.dat and mcr.ttl",
+   "reason": "Paired: R1 with a 0-byte mcr1.dat, \"/macro set 2\" prints mode 123 \"Macro Book 1 Set 2 contains invalid data and has been reset.\" at once, shows an empty Set 2 palette (\"Edit Macros | Macro Set Book01 (#2)\"), rewrites mcr1.dat to 7624 bytes and re-saves mcr.dat to 7624 bytes. R2 login with a 0-byte mcr.dat prints mode 123 \"Macro Book 1 Set 1 contains invalid data and has been reset.\" before the Welcome lines, shows the default set palette (Find Pos Help Link blank NameSW InviteSW AnonSW NoMP TP) and leaves mcr.dat at 0 bytes. Kuluu prints the R2 notice above the Area line, where the reference prints it below Area and above Welcome.",
    "identity": "november"
   },
   {

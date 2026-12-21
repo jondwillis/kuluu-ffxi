@@ -110,7 +110,32 @@ class Transcripts(unittest.TestCase):
         self.assertEqual(flow_report.weighted(tokens, 'claude-sonnet-5-5', fast=True), (2 * 7300, True))
         self.assertEqual(flow_report.weighted(tokens, 'gpt-6.2-sol'), (7300, False))
         self.assertEqual(flow_report.rates('claude-fable-5')['cr'], 0.5)
+        self.assertEqual(flow_report.rates('accounts/fireworks/models/glm-5p3')['out'], 2.2)
+        self.assertEqual(flow_report.rates('glm-flash-latest[1m]')['in'], 0.075)
         self.assertEqual(flow_report.dollars(1_000_000), 2.0)
+
+    def test_ultrafast_uses_standard_rates_on_a_pro_plan_and_requested_router_wins(self):
+        tokens = {'in': 1000, 'cw': 1000, 'cr': 1000, 'out': 1000}
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Path(tmp) / 'catalog-cache.json'
+            catalog.write_text(json.dumps({'snapshot': {'planTier': 'PRO', 'planState': 'ACTIVE'}}))
+            with mock.patch.dict(os.environ, {'KULUU_NEXUS_CATALOG': str(catalog)}):
+                flow_report._nexus_plan.cache_clear()
+                flow_report.rates.cache_clear()
+                self.assertAlmostEqual(flow_report.weighted(tokens, 'deepseek-v4p1-flash-1214-ultrafast')[0], 470.25)
+            flow_report._nexus_plan.cache_clear()
+            flow_report.rates.cache_clear()
+        with mock.patch.dict(os.environ, {'KULUU_NEXUS_CATALOG': '/nonexistent/catalog-cache.json'}):
+            flow_report._nexus_plan.cache_clear()
+            flow_report.rates.cache_clear()
+            self.assertAlmostEqual(flow_report.weighted(tokens, 'deepseek-v4p1-flash-1214-ultrafast')[0], 1175.625)
+        flow_report._nexus_plan.cache_clear()
+        flow_report.rates.cache_clear()
+        self.assertEqual(flow_report.billed_model({'requestedModel': 'auto[1m]'}, {'model': 'deepseek-v4p1-flash-1214-ultrafast'}),
+                         'deepseek-v4p1-flash-1214-ultrafast')
+        self.assertEqual(flow_report.billed_model({'requestedModel': 'deepseek-v4p1-flash-1214-ultrafast'},
+                                                 {'model': 'deepseek-v4p1-flash-1214'}),
+                         'deepseek-v4p1-flash-1214-ultrafast')
 
     def test_a_claude_message_is_priced_by_its_model_and_usage_details(self):
         sink = self.sink()
@@ -409,15 +434,15 @@ class FrictionTest(unittest.TestCase):
             self.assertEqual(len(friction.notes()), 1)
 
 class Buckets(unittest.TestCase):
-    def meta(self, scratch, name, description):
+    def meta(self, scratch, name, description, extra=None):
         path = Path(scratch) / f'{name}.jsonl'
-        path.with_suffix('.meta.json').write_text(json.dumps({'description': description}))
+        path.with_suffix('.meta.json').write_text(json.dumps({'description': description, **(extra or {})}))
         return path
 
-    def worker(self, state, session, name, description, lines):
+    def worker(self, state, session, name, description, lines, extra=None):
         with tempfile.TemporaryDirectory() as scratch:
             entry = {}
-            flow_report.worker_meta(self.meta(scratch, name, description), entry)
+            flow_report.worker_meta(self.meta(scratch, name, description, extra), entry)
         flow_report.parse_claude(lines, session, True, entry, flow_report.Sink(state))
         return entry
 
@@ -430,6 +455,48 @@ class Buckets(unittest.TestCase):
         self.assertEqual((other['bucket'], other['ids']), ('untagged', []))
         cell = state['buckets']['2026-12-10']['deep']
         self.assertEqual((cell['workers'], cell['turns']), (1, 1))
+
+    def test_a_no_build_worker_fills_its_own_cell_and_is_flagged_when_it_compiles(self):
+        state = {}
+        entry = self.worker(state, 's1', 'agent-n', '[standard] no-build: repair Bead abcd.1',
+                            [claude_line('n1', '2026-12-10T20:00:00Z', (1, 0, 10, 1))])
+        self.worker(state, 's1', 'agent-b', '[standard] build abcd.2', [claude_line('b1', '2026-12-10T20:00:00Z', (1, 0, 10, 1))])
+        cells = state['buckets']['2026-12-10']
+        self.assertTrue(entry['nobuild'])
+        self.assertEqual((cells['standard']['workers'], cells['no-build']['workers']), (1, 1))
+        at = 1796933100.0  # 2026-12-10T20:05:00Z
+        actors = {'n': {'actor': 'implement-1-w1'}, 'b': {'actor': 'implement-1-w2'}}
+        with tempfile.TemporaryDirectory() as folder:
+            rows = [{'at': at, 'actor': 'implement-1-w1', 'waited_s': 60, 'ran_s': 120}, {'at': at, 'actor': 'implement-1-w2', 'ran_s': 9}]
+            Path(folder, 'build-times.jsonl').write_text(''.join(json.dumps(row) + '\n' for row in rows))
+            found = flow_report.no_build_compilations(state, flow_report.local_day(at), folder, actors)
+        self.assertEqual(found, {'implement-1-w1': [1, 180.0]})
+
+    def test_researchers_and_no_build_workers_leave_the_bucket_rates(self):
+        state = {}
+        day = '2026-12-10T20:00:00Z'
+        notes = [claude_line('r1', day, (1, 0, 10, 1), command='bd update abcd.1 --append-notes "found"'),
+                 tool_result('2026-12-10T20:00:01Z', 'Updated', 'tu-r1'),
+                 claude_line('r2', '2026-12-10T20:01:00Z', (1, 0, 10, 1), command='bd update abcd.1 --notes x'),
+                 tool_result('2026-12-10T20:01:01Z', 'Error', 'tu-r2', error=True)]
+        self.worker(state, 's1', 'agent-r', '[deep] research abcd.1', notes, {'agentType': 'reference-researcher'})
+        self.worker(state, 's1', 'agent-n', '[standard] no-build: fix abcd.2', [claude_line('n1', day, (1, 0, 10, 1))])
+        self.worker(state, 's1', 'agent-w', '[deep] fix abcd.3', [
+            claude_line('w1', day, (1, 0, 10, 1), command='bd update abcd.3 --append-notes "x"'),
+            tool_result('2026-12-10T20:00:01Z', 'Updated', 'tu-w1')])
+        cells = state['buckets']['2026-12-10']
+        self.assertEqual((cells['deep']['workers'], cells['deep'].get('noted', 0), cells['deep'].get('either', 0)), (1, 0, 0))
+        self.assertNotIn('standard', cells)
+        self.assertEqual([cells['researcher'][key] for key in ('workers', 'noted', 'either')], [1, 1, 1])
+        self.assertEqual((cells['no-build']['workers'], cells['no-build'].get('noted', 0)), (1, 0))
+        self.assertGreater(cells['researcher']['cost'], 0)
+        days = flow_report.bucket_days(state)['2026-12-10']
+        self.assertEqual(days['deep'].get('escalated', 0), 0)
+
+    def test_stored_days_without_the_new_fields_still_load(self):
+        state = {'buckets': {'2026-12-01': {'deep': {'workers': 2, 'landed': 1, 'either': 1}}},
+                 'agents': {'a': {'session': 's', 'bucket': 'deep', 'ids': [], 'at': 1.0, 'day': '2026-12-01'}}}
+        self.assertEqual(flow_report.bucket_days(state)['2026-12-01']['deep']['workers'], 2)
 
     def test_a_commit_or_close_counts_only_when_its_result_succeeds(self):
         state = {}
@@ -595,6 +662,17 @@ class PeerDataTest(unittest.TestCase):
             with mock.patch.dict('os.environ', {'KULUU_FLOW_DIR': scratch, 'KULUU_FLOW_PEERS': ''}):
                 self.assertEqual(flow_report.peer_dirs(), [Path(scratch) / 'peers' / 'mini'])
                 self.assertEqual(flow_report.sync_peers(), [])
+
+    def test_peer_dirs_skip_ssh_copies_while_every_peer_folder_is_readable(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            own, peer, missing = Path(scratch) / 'own', Path(scratch) / 'peer', Path(scratch) / 'missing'
+            (own / 'peers' / 'mini').mkdir(parents=True)
+            peer.mkdir()
+            with mock.patch.dict('os.environ', {'KULUU_FLOW_DIR': str(own), 'KULUU_FLOW_PEERS': str(peer)}):
+                self.assertEqual(flow_report.peer_dirs(), [peer])
+            peers = f'{peer}{flow_report.os.pathsep}{missing}'
+            with mock.patch.dict('os.environ', {'KULUU_FLOW_DIR': str(own), 'KULUU_FLOW_PEERS': peers}):
+                self.assertEqual(flow_report.peer_dirs(), [peer, own / 'peers' / 'mini'])
 
 if __name__ == '__main__':
     unittest.main()

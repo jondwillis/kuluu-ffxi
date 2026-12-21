@@ -7,8 +7,10 @@ It does not change focus and works for occluded windows. Writes
 No pyobjc or Quartz is needed: the Swift helper also lists windows (compiled once with swiftc,
 cached in ~/.cache/kuluu-capture). Targets may be labelled, for example: ref=pid:123 kuluu=pid:456.
 Both clients record in one helper process. List windows with --list. A target is a window id, pid:N, or an owner name.
+Exits 4 when a window is off screen, has no frames, or gives blank frames. --allow-blank only warns;
+--allow-blank-for LABEL only warns for that target.
 """
-import argparse, contextlib, fcntl, json, os, re, signal, subprocess, sys, time
+import argparse, contextlib, fcntl, hashlib, json, os, re, signal, subprocess, sys, time
 
 LOCK_PATH = os.path.expanduser("~/.cache/kuluu-capture/helper.lock")
 
@@ -129,6 +131,54 @@ def blank_report(files, samples=8):
     return {"sampled": len(picked), "blank": blank}
 
 
+def unchanged_report(files, min_frames=4):
+    """Hash every frame and report whether all of them are byte-identical.
+
+    A window that is hidden, minimised or behind the lock screen delivers one stale image again and again.
+    A static scene gives the same result, so a hit is a warning to compare with another source, not proof.
+    Returns {"hashed", "unique", "unchanged"}; `unchanged` needs at least `min_frames` readable frames.
+    """
+    digests = []
+    for f in files:
+        try:
+            with open(f, "rb") as fh:
+                digests.append(hashlib.sha1(fh.read()).hexdigest())
+        except OSError:
+            continue
+    unique = len(set(digests))
+    return {"hashed": len(digests), "unique": unique, "unchanged": len(digests) >= min_frames and unique == 1}
+
+
+def capture_problems(label, win, frame_count, blank, unchanged):
+    """Split cause-bearing lines for one capture into (failures, warnings).
+
+    Failures (exit 4 unless --allow-blank): off-screen window, no frames, blank frames.
+    Identical frames only warn, since a static scene is legitimate.
+    `win` is the resolved window record, `blank` a `blank_report` result or None, `unchanged` an `unchanged_report`.
+    """
+    out = []
+    if not win.get("onscreen", True):
+        out.append(f"{label}: window {win['id']} is not on screen (hidden, minimised or on another Space); "
+                   "frames are gray, black or stale. Show the window and rerun.")
+    if frame_count == 0:
+        out.append(f"{label}: no frames were captured; the window may be hidden or closed, or the helper failed")
+    if blank and blank["sampled"] and blank["blank"]:
+        out.append(f'{label}: {blank["blank"]}/{blank["sampled"]} sampled frames are blank; '
+                   "causes: locked or asleep display, occluded or hidden window, client not rendering, wrong window id. "
+                   "Fallback: scripts/capture_keydrive.py (verify skill)")
+    soft = []
+    if unchanged and unchanged["unchanged"]:
+        soft.append(f'{label}: all {unchanged["hashed"]} frames are byte-identical; the window is not updating '
+                    "(hidden, occluded, frozen) or the scene is static. Compare with another source before trusting it.")
+    return out, soft
+
+
+def capture_warnings(label, win, frame_count, blank, unchanged):
+    """All cause-bearing lines for one capture (failures then warnings). Empty when nothing looks wrong."""
+    fail, soft = capture_problems(label, win, frame_count, blank, unchanged)
+    return fail + soft
+
+
 def helper_binary():
     """Compile the Swift helper into the build cache when missing or stale."""
     src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "capture_windows_sck.swift")
@@ -149,6 +199,11 @@ def main():
     ap.add_argument("--seconds", type=float, default=10)
     ap.add_argument("--quality", type=float, default=0.6, help="JPEG quality 0-1")
     ap.add_argument("--scale", type=float, default=1.0)
+    ap.add_argument("--allow-blank", action="store_true",
+                    help="warn only: do not exit 4 for an off-screen window, no timestamps or frames, or blank frames")
+    ap.add_argument("--allow-blank-for", action="append", default=[], metavar="LABEL",
+                    help="warn only for this target label; other labels still exit 4 (repeatable)")
+    ap.add_argument("--fail-on-blank", action="store_true", help="no-op; exit 4 on these conditions is the default")
     ap.add_argument("--lock-timeout", type=float, default=60, help="seconds to wait for another helper to finish")
     a = ap.parse_args()
     if a.list:
@@ -186,11 +241,12 @@ def main():
         sys.exit("ScreenCaptureKit was denied (TCC -3801). Grant Screen Recording to the app that runs this script "
                  "(Terminal, iTerm, or the agent host) in System Settings > Privacy & Security, then restart that app. "
                  "Fallback: key-drive {\"screenshot\":\"frame.png\"} gives about 5 fps.")
-    result = {}
+    result, missing = {}, []
     for label, win in wins:
         f = os.path.join(a.out, label, "timestamps.json")
         if not os.path.exists(f):
             print(f"{label}: no timestamps (helper failed)")
+            missing.append(label)
             continue
         t = json.load(open(f))
         fr = sorted(t["frames"], key=lambda x: x["t_mono"])
@@ -200,18 +256,29 @@ def main():
                          "achieved_fps": (len(fr) - 1) / span if span else 0,
                          "max_gap_s": max((y["t_mono"] - x["t_mono"] for x, y in zip(fr, fr[1:])), default=0),
                          "blank_check": blank_report([os.path.join(a.out, label, x["file"]) for x in fr]),
+                         "unchanged_check": unchanged_report([os.path.join(a.out, label, x["file"]) for x in fr]),
                          "frames": fr}
     doc = {"host_clock": "t_mono is host uptime seconds (same clock as time.monotonic on macOS); t_wall is receive time", "start_wall": t_wall0,
            "target_fps": a.fps, "requested_fps": a.fps * 1.25, "seconds": a.seconds, "jpeg_quality": a.quality, "scale": a.scale,
            "method": "ScreenCaptureKit, one helper process", "captures": result}
     json.dump(doc, open(os.path.join(a.out, "capture.json"), "w"), indent=1)
+    failures, warnings = [], []
+    for label in missing:
+        (warnings if label in a.allow_blank_for else failures).append(f"{label}: helper wrote no timestamps; no frames exist")
     for l, r in result.items():
         print(f'{l}: window {r["window_id"]} {r["owner"]} frames={r["frame_count"]} '
               f'fps={r["achieved_fps"]:.1f} max_gap={r["max_gap_s"]*1000:.0f}ms')
-        bc = r["blank_check"]
-        if bc and bc["blank"]:
-            print(f'{l}: WARNING {bc["blank"]}/{bc["sampled"]} sampled frames are blank; '
-                  "check the window id, display lock, and that the client renders; fallback: scripts/capture_keydrive.py (verify skill)")
+        win = next(w for lab, w in wins if lab == l)
+        fail, soft = capture_problems(l, dict(win, id=r["window_id"]), r["frame_count"], r["blank_check"], r["unchanged_check"])
+        if l in a.allow_blank_for:
+            fail, soft = [], fail + soft
+        failures += fail
+        warnings += soft
+    for line in failures + warnings:
+        print("WARNING " + line, file=sys.stderr)
+    if failures and not a.allow_blank:
+        print("capture failed (exit 4): " + "; ".join(failures) + " Pass --allow-blank to accept.", file=sys.stderr)
+        sys.exit(4)
 
 
 if __name__ == "__main__":

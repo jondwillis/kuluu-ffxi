@@ -1,0 +1,476 @@
+{
+ "bead": "kuluu-next-w7r7.106",
+ "actor": "implement-e757-w93",
+ "date": "2026-12-20",
+ "build": "build/implement-e757/kuluu-d24691e19/kuluu",
+ "note": "Second pass on 1d9618828: race rows through scripts/synmob_death_batch.py --races (local slot 3, gear words 0x6082/0x60C1/0x6138/0x6200 for row 52 are unvalidated weapon words; removal timing does not depend on them).",
+ "counts": {
+  "matched": 59,
+  "different": 4,
+  "not-done": 2
+ },
+ "rows": [
+  {
+   "index": 0,
+   "scenario": "Monster family wanderer (Wanderer model 1106): model, idle and melee (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z18_1106/idle*_kuluu.png",
+   "reason": "Round grey body with legs and a small purple glint; no blue ice-spike shards (db_18 death plate pass 19.31 s)."
+  },
+  {
+   "index": 1,
+   "scenario": "Monster family seether (Seether model 1117): model, idle and melee (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z18_1117/idle*_kuluu.png",
+   "reason": "Same green long-legged body with the speckled purple belly glint as the reference sheet (survey-131d-w193 keep/seether_ref.jpg); no blue shards."
+  },
+  {
+   "index": 2,
+   "scenario": "Monster family moogle (Riko_Kupenreich model 2366): model, idle and melee (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z165_2366/idle*_kuluu.png",
+   "reason": "Cream moogle with orange ball and bat wings; no blue and white ribbons."
+  },
+  {
+   "index": 3,
+   "scenario": "Monster family moogle (Riko_Kupenreich model 2366): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z165_2366/d0*_kuluu.png; db_165.json",
+   "reason": "Body falls and stays to 14.4 s, gone at 20.9 s, no swirl, no plate left (batch plate end 18.85 s = server end)."
+  },
+  {
+   "index": 4,
+   "scenario": "Monster family humes Morimar (model 2671): chase-in and damage (10 fps, mob released from NO_MOVE then engaged) (Cirdas Caverns 270 stand-in for instance-only Rala Waterways [U], synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "different",
+   "frames": "artifacts/implement-e757-w93/r4_2671/c0_kuluu.png",
+   "reason": "Kuluu draws no body for model 2671: the entity reads back as race 10 and model_draws has no actor, while the reference draws an armoured figure. The dark quad of w7r7.25 is not seen.",
+   "follow_up": "kuluu-next-w7r7.112"
+  },
+  {
+   "index": 5,
+   "scenario": "Monster family orc_statue (Serjeant_Tombstone model 1056): model, idle and melee (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z134_1056/idle*_kuluu.png",
+   "reason": "Dark dome body, no flat black quad beside it."
+  },
+  {
+   "index": 6,
+   "scenario": "Monster family yagudo_statue (Avatar_Icon model 1060): model, idle and melee (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z134_1060/idle*_kuluu.png",
+   "reason": "Winged horned dark statue, no flat black quad."
+  },
+  {
+   "index": 7,
+   "scenario": "Monster family goblin_statue (Goblin_Replica model 1062): model, idle and melee (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z134_1062/idle*_kuluu.png",
+   "reason": "Dark statue with the curved arm shape with a round end, as the reference; no dome-plus-quad."
+  },
+  {
+   "index": 8,
+   "scenario": "Monster family goblin_statue (Goblin_Replica model 1062): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z134_1062/d0*_kuluu.png; db_134.json",
+   "reason": "Body removed by 9.7 s; plate end 19.31 s = server end. Second Synmob plate in frames is a spare live mob of the zone."
+  },
+  {
+   "index": 9,
+   "scenario": "Monster family omega (Omega model 1077): model, idle and melee (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/p32_1077/idle1_kuluu.png",
+   "reason": "No body is drawn for Omega 1077 (model_draws actor submitted false, 0 visible meshes; frames show the player alone), as in the reference."
+  },
+  {
+   "index": 10,
+   "scenario": "Monster family omega (Omega model 1077): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/p32_1077/idle1_kuluu.png",
+   "reason": "No body before or after the death line, as in the reference; the batch earlier showed the plate ending with the server end."
+  },
+  {
+   "index": 11,
+   "scenario": "Monster family humes (Ealdnarche_Apoc_Nigh model 779): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "different",
+   "frames": "artifacts/implement-e757-w93/e779n/idle0_kuluu.png",
+   "reason": "Kuluu still draws a pink and purple aura with radial rays around the robed mob; the reference draws none.",
+   "follow_up": "kuluu-next-w7r7.110"
+  },
+  {
+   "index": 12,
+   "scenario": "Monster family belfrys (Seed_Crystal model 2351): model and idle (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z179_2351/idle*_kuluu.png",
+   "reason": "Pink crystal with lightning veins and a pulsing glow; no black wedge or green and violet shafts."
+  },
+  {
+   "index": 13,
+   "scenario": "Monster family belfrys (Seed_Crystal model 2351): death reaction and body removal (setHP 0, captures about 2 s apart, 20 s) (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z179_2351/d0*_kuluu.png; db_179.json",
+   "reason": "Crystal gone by 9.7 s, no wedge, no plate stub; plate end 19.32 s = server end."
+  },
+  {
+   "index": 14,
+   "scenario": "Monster family trol (troll model 1784): model, idle, melee and death (Al Zahbi, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z48_1784/*_kuluu.png",
+   "reason": "Armoured troll with spiked clubs, collapse, no white wedge; body gone by 17.3 s. db_48 pass 19.3 s."
+  },
+  {
+   "index": 15,
+   "scenario": "Monster family knuk (Bastion Gate model 1869): model, idle and death (Al Zahbi, synthetic provider via synmob, not LSB-produced behaviour)",
+   "verdict": "different",
+   "frames": "artifacts/implement-e757-w93/z48_1869/*_kuluu.png",
+   "reason": "Kuluu removes the gate panel by 2.1 s after setHP 0 and draws no dust burst in the later frames; the reference keeps the panel and draws a brown dust burst. White-out flash is no longer drawn.",
+   "follow_up": "kuluu-next-w7r7.109"
+  },
+  {
+   "index": 16,
+   "scenario": "Monster family trol (model 1705) (group 417): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1705/idle*_kuluu.png",
+   "reason": "Brown troll, green shoulder plate, no white polygon over legs."
+  },
+  {
+   "index": 17,
+   "scenario": "Monster family riz (model 1600) (group 411): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1600/idle*_kuluu.png",
+   "reason": "Insect-like body with a normal dark blade; no white blade polygon."
+  },
+  {
+   "index": 18,
+   "scenario": "Monster family riz (model 1600) (group 411): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1600d/d0*_kuluu.png; db_270.json",
+   "reason": "Collapsed body at 9 s without white polygon, gone at 17 s; plate end 18.87 s = server end."
+  },
+  {
+   "index": 19,
+   "scenario": "Monster family cats (model 28) (group 20): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "different",
+   "frames": "artifacts/implement-e757-w93/cat28_trace.json",
+   "reason": "Kuluu now plays gh00 then gh10 like the reference, but replays btl0 from +4.6 s and keeps the body drawn until the server end at about 19 s; the reference removes the body by about 3 s.",
+   "follow_up": "kuluu-next-w7r7.111"
+  },
+  {
+   "index": 20,
+   "scenario": "Monster family unio (model 2314) (group 546): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_2314/d0*_kuluu.png; db_p2314.json",
+   "reason": "No gold glow or pole after 17 s, plate gone by 22 s (batch 19.29 s)."
+  },
+  {
+   "index": 21,
+   "scenario": "Monster family brut (model 2316) (group 548): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_2316/d0*_kuluu.png; db_270.json",
+   "reason": "Ring gone by 17 s, plate gone by 22 s."
+  },
+  {
+   "index": 22,
+   "scenario": "Monster family shan (model 3110) (group 766): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_3110/d0*_kuluu.png; db_270.json",
+   "reason": "Orbs still around the figure at 17.0 s, all gone with the body and plate by 22.1 s (entity end 18.8 s)."
+  },
+  {
+   "index": 23,
+   "scenario": "Monster family uzak (model 1107) (group 292): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1107/idle*_kuluu.png",
+   "reason": "Body drawn with no large blue blade or ice-spike geometry."
+  },
+  {
+   "index": 24,
+   "scenario": "Monster family vaz (model 1119, seether) (group 294): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1119/idle*_kuluu.png",
+   "reason": "Body drawn with no large blue blade or ice-spike geometry."
+  },
+  {
+   "index": 25,
+   "scenario": "Monster family vaz (model 1119, seether) (group 294): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1119/idle*_kuluu.png; db_270.json",
+   "reason": "No blue shards; plate end 18.84 s = server end."
+  },
+  {
+   "index": 26,
+   "scenario": "Monster family vaz (model 3624) (group 294): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_3624/idle*_kuluu.png",
+   "reason": "Body drawn with no large blue blade or ice-spike geometry."
+  },
+  {
+   "index": 27,
+   "scenario": "Monster family vaz (model 3624) (group 294): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_3624/idle*_kuluu.png; db_270.json",
+   "reason": "No blue shards; plate end 18.79 s = server end."
+  },
+  {
+   "index": 28,
+   "scenario": "Monster family utur (model 1130, gorger) (group 296): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1130/idle*_kuluu.png",
+   "reason": "Body drawn with no large blue blade or ice-spike geometry."
+  },
+  {
+   "index": 29,
+   "scenario": "Monster family hora (model 1124, thinker) (group 295): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1124/idle*_kuluu.png",
+   "reason": "Body drawn with no large blue blade or ice-spike geometry."
+  },
+  {
+   "index": 30,
+   "scenario": "Monster family utur (model 1135, craver) (group 297): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1135/idle*_kuluu.png",
+   "reason": "Body drawn with no large blue blade or ice-spike geometry."
+  },
+  {
+   "index": 31,
+   "scenario": "Monster family vaz (model 1120) (group 294): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1120/idle*_kuluu.png",
+   "reason": "Body drawn with no large blue blade or ice-spike geometry."
+  },
+  {
+   "index": 32,
+   "scenario": "Monster family uzak (model 1108) (group 292): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1108/idle*_kuluu.png",
+   "reason": "Body drawn with no large blue blade or ice-spike geometry."
+  },
+  {
+   "index": 33,
+   "scenario": "Monster family utur (model 1131) (group 296): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1131/idle*_kuluu.png",
+   "reason": "Body drawn with no large blue blade or ice-spike geometry."
+  },
+  {
+   "index": 34,
+   "scenario": "Monster family trol (model 1705) (group 417): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1705/idle*_kuluu.png",
+   "reason": "Same as row 16 (no white polygon)."
+  },
+  {
+   "index": 35,
+   "scenario": "Monster family trol (model 1705) (group 417): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1705d/d0*_kuluu.png; db_270.json",
+   "reason": "No white quad at the corpse spot; body gone by 17 s; plate end 18.79 s."
+  },
+  {
+   "index": 36,
+   "scenario": "Monster family garg (model 2147) (group 491): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_2147/d0*_kuluu.png; db_270.json",
+   "reason": "Body falls by 9 s, gone at 17.1 s, no starburst at 17.1 s and 22.0 s; no plate."
+  },
+  {
+   "index": 37,
+   "scenario": "Monster family tren (model 390) (group 155): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_390/d0*_kuluu.png; db_270.json",
+   "reason": "No white glow patch at 17 or 22 s; plate gone with the entity (18.75 s)."
+  },
+  {
+   "index": 38,
+   "scenario": "Monster family uzak (model 3614) (group 292): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_3614/idle*_kuluu.png",
+   "reason": "Body drawn with no large blue blade or ice-spike geometry."
+  },
+  {
+   "index": 39,
+   "scenario": "Monster family warp (model 2826) (group 724): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_2826/d0*_kuluu.png; db_270.json",
+   "reason": "Crystal gone by 17 s, no purple glow after; plate end 18.82 s."
+  },
+  {
+   "index": 40,
+   "scenario": "Monster family warp (model 2827) (group 725): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "db_270.json",
+   "reason": "Plate end 18.82 s = server end, body removal by the entity end; frames not taken for 2827 (batch only)."
+  },
+  {
+   "index": 41,
+   "scenario": "Player-race skeleton race 1 (Hume M): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 42,
+   "scenario": "Player-race skeleton race 2 (Hume F): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 43,
+   "scenario": "Player-race skeleton race 3 (Elvaan M): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 44,
+   "scenario": "Player-race skeleton race 4 (Elvaan F): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 45,
+   "scenario": "Player-race skeleton race 5 (Tarutaru M): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 46,
+   "scenario": "Player-race skeleton race 6 (Tarutaru F): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 47,
+   "scenario": "Player-race skeleton race 7 (Mithra): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 48,
+   "scenario": "Player-race skeleton race 8 (Galka): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_bare.json",
+   "reason": "Race look bare: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 49,
+   "scenario": "Player-race look with gear, race 3 Elvaan M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 50,
+   "scenario": "Player-race look with gear, race 8 Galka: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 51,
+   "scenario": "Player-race look with gear, race 1 Hume M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 52,
+   "scenario": "Player-race look Hume M holding a sword, great axe, staff or bow: death reaction and body removal (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 53,
+   "scenario": "Player-race look with gear, race 2 Hume F: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 54,
+   "scenario": "Player-race look with gear, race 4 Elvaan F: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 55,
+   "scenario": "Player-race look with gear, race 5 Tarutaru M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 56,
+   "scenario": "Player-race look with gear, race 7 Mithra: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races."
+  },
+  {
+   "index": 57,
+   "scenario": "Monster family gglo (model 2820) (group 718): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 718, model 2820)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/p270_2820/idle1_kuluu.png",
+   "reason": "No body drawn for gglo 2820 (actor submitted false, 0 visible meshes), as in the reference."
+  },
+  {
+   "index": 58,
+   "scenario": "Monster family gglo (model 2821) (group 719): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 719, model 2821)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/p270_2821/idle1_kuluu.png",
+   "reason": "No body drawn for gglo 2821 (actor submitted false, 0 visible meshes), as in the reference."
+  },
+  {
+   "index": 59,
+   "scenario": "Monster family gbst (model 1063) (group 281): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "verdict": "matched",
+   "frames": "artifacts/implement-e757-w93/z270_1063/idle*_kuluu.png",
+   "reason": "Dark armoured statue with the curved arm shape; no flat black gradient quad."
+  },
+  {
+   "index": 60,
+   "scenario": "Monster family clea (model 996) (group 271): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 271, model 996)",
+   "verdict": "matched",
+   "frames": "db_270.json",
+   "reason": "Plate end 18.82 s = server end, no body (batch)."
+  },
+  {
+   "index": 61,
+   "scenario": "Monster family orks (model 1057) (group 275): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 275, model 1057)",
+   "verdict": "matched",
+   "frames": "db_270.json",
+   "reason": "Plate end 19.3 s = server end, body removed."
+  },
+  {
+   "index": 62,
+   "scenario": "Monster family yags (model 1061) (group 279): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 279, model 1061)",
+   "verdict": "matched",
+   "frames": "db_270.json",
+   "reason": "Plate end 19.3 s = server end, body removed."
+  },
+  {
+   "index": 63,
+   "scenario": "Monster pursuit locomotion at 18 yalms (model 1012, ork family): draw and clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
+   "verdict": "not-done",
+   "reason": "Needs a live reference at 18 yalms; not run (no paired reference session fitted the budget)."
+  },
+  {
+   "index": 64,
+   "scenario": "Monster closer view: framing at zone-in zoom (mob 3 yalms ahead, 2 yalms off axis) (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
+   "verdict": "not-done",
+   "reason": "Needs a paired capture at equal restored focal (ray3 saves focal; Kuluu default 350 vs the reference far limit). Kuluu measure now: player about 37 percent of frame height at focal 350, chase distance 4; no reference half taken."
+  }
+ ],
+ "builds": [
+  "build/implement-e757/kuluu-d24691e19/kuluu (first pass)",
+  "build/implement-e757/kuluu-1d9618828/kuluu (second pass: rows 4,9,10,11,19,41-58)"
+ ],
+ "server": "local slot 2 (first pass) and slot 3 (second pass), synmob zones 32, 36, 270 and others"
+}

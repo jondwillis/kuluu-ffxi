@@ -1,0 +1,20 @@
+{
+ "name": "crackler-self-use-implement-2660-w37",
+ "specs": [
+  "particles.hana.tex2.live",
+  "particles.hana.tex5.live",
+  "particles.hana.text.live",
+  "particles.hana.tex4.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference Crackler (item 4250) use census: hana tex2/tex4/tex5 (rocket and glyph) and text carry live elements.",
+ "recorded_at": 1797675245,
+ "ref": {
+  "particles.hana.tex2.live": true,
+  "particles.hana.tex5.live": true,
+  "particles.hana.text.live": true,
+  "particles.hana.tex4.live": true
+ },
+ "ref_missing": []
+}

@@ -1,4 +1,3 @@
-use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
 use bevy::ecs::system::SystemParam;
@@ -134,13 +133,6 @@ impl DispatchLocals {
     }
 }
 
-/// Target acquisition state: the Tab cycle history and the NPC a talk released.
-#[derive(SystemParam)]
-pub struct TargetAcquireParams<'w> {
-    tab_stack: ResMut<'w, TabCycleStack>,
-    last_talk: Option<ResMut<'w, kuluu_render::LastTalkTarget>>,
-}
-
 #[derive(SystemParam)]
 pub struct HudCaptureParams<'w> {
     pub hud_hidden: ResMut<'w, kuluu_render::hud_hide::HudHidden>,
@@ -164,25 +156,52 @@ pub struct CameraInputParams<'w> {
     pub lock_on: ResMut<'w, LockOn>,
     pub transition: ResMut<'w, CameraTransition>,
 }
+
+/// Messages the world input system sends. Bundled to stay within Bevy's
+/// system-parameter ceiling.
+#[derive(SystemParam)]
+pub struct WorldOutputParams<'w> {
+    pub exit: MessageWriter<'w, AppExit>,
+    /// Present in the client app; test apps without command feedback skip it.
+    pub feedback: Option<MessageWriter<'w, super::command_feedback::CommandFeedbackEmitted>>,
+}
 use kuluu_render::{
     heading_for_yaw, yaw_for_heading, Action, Bindings, CameraMode, CameraTransition, ChaseCamera,
     ChatBuffer, CursorLockRequest, InputMode, IsSelf, LockOn, LockOnToggle, MenuKind, MenuStack,
     OperatorCamera, PassiveCursorState, SceneState, Target, ViewFov, WorldEntity, ZoomArm,
 };
-use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
+use kuluu_snapshot::EntityKind;
 use tokio::sync::mpsc;
 
 use kuluu_session::state::{ActionKind, AgentCommand};
 
+pub use super::target_selection::model::{build_tab_candidates, tab_cycle_next, TabCycleStack};
+
 /// Set by a modal world-input owner (e.g. `FishingInputPlugin`) that ran
 /// before [`handle_input_system`] and consumed this frame's world keys.
 /// `handle_input_system` clears it every frame and skips world actions.
+/// Target selection reads the claim after the handler, so it also skips them.
 #[derive(Resource, Default)]
-pub struct WorldInputClaim(bool);
+pub struct WorldInputClaim {
+    claimed: bool,
+    seen_by_input: bool,
+}
 
 impl WorldInputClaim {
     pub fn claim(&mut self) {
-        self.0 = true;
+        self.claimed = true;
+    }
+
+    /// Clears the pending claim and records it as this frame's world-input state.
+    pub fn take(&mut self) -> bool {
+        let claimed = std::mem::take(&mut self.claimed);
+        self.seen_by_input = claimed;
+        claimed
+    }
+
+    /// Whether the world input handler saw a modal claim this frame.
+    pub fn claimed_this_frame(&self) -> bool {
+        self.seen_by_input
     }
 }
 
@@ -192,8 +211,9 @@ impl WorldInputClaim {
 #[derive(Resource, Default)]
 pub struct MenuTextFocus(pub bool);
 
-// Matches the retail first-person A/D view-rotate rate (about 71 heading
-// units over a 2 s hold, or 0.87 rad/s).
+// The first-person A/D view-rotate rate (about 71 heading units over a 2 s
+// hold, or 0.87 rad/s) follows an unverified lead, video of an unidentified
+// client. The reference rate is not yet observed.
 pub const HEADING_TURN_RATE: f32 = 0.86;
 
 // First-person Q/E (and A/D) view-rotate rate: retail's character-yaw rate of
@@ -476,7 +496,8 @@ pub struct ResolvedMoveInputs {
     pub rotate_dir: i32,
 }
 
-/// Retail 3rd-person movement is camera-relative:
+/// Third-person movement is camera-relative. This follows an unverified lead,
+/// video of an unidentified client:
 /// W/A/S/D pick a run direction in the camera frame and the character turns
 /// into it at full speed — S runs toward the camera, A/D never rotate in place
 /// (that's Q/E, and A/D only in first person), and there is no unlocked
@@ -539,7 +560,8 @@ fn qe_sweep(rotate_dir: i32, first_person: bool, distance: f32, dt: f32) -> f32 
 }
 
 /// Whether a Q/E sweep turns a player that `lock` holds in place. The reference turns the body under
-/// Bind (11) in chase view, while Sleep I, petrification, stun and terror hold it (kuluu-next-f6s0.35.6).
+/// Bind (11) in chase view, while Sleep I, petrification, stun, Charm and terror hold it
+/// (kuluu-next-f6s0.35.6, kuluu-next-n2df.13).
 fn held_qe_turns_body(
     lock: kuluu_render::movement_lock::MovementLock,
     dead: bool,
@@ -548,8 +570,8 @@ fn held_qe_turns_body(
     lock.holds_in_place() && lock.allows_turning() && !dead && !first_person
 }
 
-/// Whether autorun survives a frame that holds the player in place. Sleep I, petrification, stun and
-/// terror suspend the run, which resumes without input once they lift; Bind ends it. Death and rest
+/// Whether autorun survives a frame that holds the player in place. Sleep I, petrification, stun,
+/// Charm and terror suspend the run, which resumes without input once they lift; Bind ends it. Death and rest
 /// also end it; the reference observation (kuluu-next-f6s0.35.6) covers the status effects only.
 fn held_keeps_autorun(lock: kuluu_render::movement_lock::MovementLock, dead: bool) -> bool {
     lock.holds_in_place() && lock.keeps_travel_intent() && !dead
@@ -928,20 +950,18 @@ pub fn handle_input_system(
     mut state: ResMut<SceneState>,
     cmd_tx: Res<CommandTx>,
     mut mode: ResMut<InputMode>,
-    mut target: ResMut<Target>,
+    target: Res<Target>,
     mut autorun: ResMut<AutoRun>,
     mut camera: CameraInputParams,
-    cam_q: Query<(&Camera, &Transform), With<OperatorCamera>>,
-    mut exit: MessageWriter<AppExit>,
+    mut output: WorldOutputParams,
     mut rest_stance: ResMut<kuluu_render::combat_stance::RestStance>,
     mut walk_mode: ResMut<kuluu_render::combat_stance::WalkMode>,
-    mut acquire: TargetAcquireParams,
     mut hud_capture: HudCaptureParams,
     mut world_claim: ResMut<WorldInputClaim>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
 ) {
     // Taken first so a claim never outlives its frame.
-    let world_claimed = std::mem::take(&mut world_claim.0);
+    let world_claimed = world_claim.take();
     let camera_mode = &mut camera.mode;
     let chase = &mut camera.chase;
     let cursor_lock = &mut camera.cursor_lock;
@@ -960,7 +980,7 @@ pub fn handle_input_system(
     let os_close = window_close.read().next().is_some();
     if close_shortcut || os_close {
         let _ = cmd_tx.0.try_send(AgentCommand::Disconnect);
-        exit.write_default();
+        output.exit.write_default();
         return;
     }
 
@@ -1025,100 +1045,6 @@ pub fn handle_input_system(
         return;
     }
 
-    let engaged = matches!(
-        state.snapshot.current_goal,
-        Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
-    );
-    let target_pinned = kuluu_render::suppresses_retarget(engaged, lock_on);
-
-    if !target_pinned && just(Action::ClearTarget) {
-        target.id = None;
-    }
-
-    let tab = just(Action::CycleTarget);
-
-    let mut enter_acquire = just(Action::ConfirmAction)
-        && target.id.is_none()
-        && !kuluu_render::hud::death_prompt::is_dead(&state);
-    // After a talk released the target, confirm selects that NPC again.
-    if enter_acquire && !target_pinned {
-        let reselect = acquire
-            .last_talk
-            .as_deref_mut()
-            .and_then(|last| last.take_reselect(&state.snapshot.entities));
-        if let Some(npc) = reselect {
-            target.id = Some(npc);
-            enter_acquire = false;
-        }
-    }
-    if tab && !target_pinned {
-        if let Ok((camera, cam_t)) = cam_q.single() {
-            let cam_global = GlobalTransform::from(*cam_t);
-
-            let party_ids: Vec<u32> = state.snapshot.party.iter().map(|p| p.id).collect();
-            let owner = state.snapshot.self_char_id.unwrap_or(0);
-            let owned_pet_ids: Vec<u32> = state
-                .snapshot
-                .entities
-                .iter()
-                .filter(|e| matches!(e.kind, EntityKind::Pet) && e.claim_id == owner)
-                .map(|e| e.id)
-                .collect();
-
-            if let Some(next) = tab_cycle_next(
-                &mut acquire.tab_stack,
-                &state.snapshot.entities,
-                state.snapshot.self_pos.pos,
-                target.id,
-                state.snapshot.self_char_id,
-                &party_ids,
-                &owned_pet_ids,
-                |world_pos| camera.world_to_ndc(&cam_global, world_pos),
-            ) {
-                target.id = Some(next);
-            }
-        }
-    }
-
-    let nearest = if just(Action::TargetNearestNpc) || just(Action::ChordTargetNpc) {
-        Some(super::nearest_target::Candidates::F8)
-    } else if enter_acquire {
-        Some(super::nearest_target::Candidates::Everyone)
-    } else {
-        None
-    };
-    if let Some(candidates) = nearest.filter(|_| !target_pinned) {
-        if let Ok((camera, cam_t)) = cam_q.single() {
-            if let Some(id) =
-                super::nearest_target::nearest_in_view(&state.snapshot, candidates, camera, cam_t)
-            {
-                target.id = Some(id);
-            }
-        }
-    }
-
-    // The keys follow the rows of the party list: the player, then the
-    // other members as drawn.
-    let party_row = [
-        Action::TargetSelf,
-        Action::TargetParty2,
-        Action::TargetParty3,
-        Action::TargetParty4,
-        Action::TargetParty5,
-        Action::TargetParty6,
-    ]
-    .into_iter()
-    .position(|action| bindings.just_pressed(action, keys));
-    if let Some(row) = party_row.filter(|_| !target_pinned) {
-        let snapshot = &state.snapshot;
-        if let Some(id) = kuluu_render::hud::party_frame::own_party_row_member(
-            &snapshot.party,
-            snapshot.self_char_id,
-            row,
-        ) {
-            target.id = Some(id);
-        }
-    }
     autorun.phantom_forward = autorun_after_toggle(
         autorun.phantom_forward,
         just(Action::ToggleAutorun),
@@ -1156,11 +1082,11 @@ pub fn handle_input_system(
         };
         rest_stance.kind = next;
     }
-    if bindings.just_pressed(Action::Heal, keys) || just(Action::ChordHeal) {
-        toggle_heal(&mut rest_stance, &cmd_tx);
-    }
-
-    if just(Action::ToggleLockOn) {
+    // Compact H is the lock-or-heal key: it locks on while a target is set and
+    // heals with no target (docs/config-client-local-paired-observations-20261128.json,
+    // compact2-h). The Full layout binds H to ToggleLockOn, which resolves the
+    // same way. Ctrl or Alt with H is always the heal toggle.
+    if just(Action::ToggleLockOn) || bindings.just_pressed(Action::Heal, keys) {
         let result = lock_on.toggle(target.id);
         let toast = match result {
             LockOnToggle::Locked(id) => {
@@ -1183,17 +1109,23 @@ pub fn handle_input_system(
             }
         };
         if let Some(text) = toast {
-            state.push_local_toast(kuluu_snapshot::ChatLine {
-                spans: Vec::new(),
-                channel: kuluu_snapshot::ChatChannel::Debug,
-                sender: "client".into(),
-                text,
-                server_ts: 0,
-                local_seq: 0,
-                stamp: String::new(),
-                relation: None,
-                result: None,
-            });
+            state.push_local_toast(kuluu_render::snapshot::debug_chat_line(text));
+        }
+    }
+    if just(Action::ChordHeal) {
+        toggle_heal(&mut rest_stance, &cmd_tx);
+    }
+
+    // Ctrl or Alt with A is the Attack command. A non-attackable NPC target
+    // gets the reference's refusal line and no engage is sent; an attackable
+    // target or no target sends nothing.
+    if just(Action::ChordAttack) {
+        let refusal = target
+            .id
+            .and_then(|id| state.snapshot.entities.iter().find(|e| e.id == id))
+            .and_then(super::engage::cannot_attack_feedback);
+        if let (Some(feedback), Some(line)) = (output.feedback.as_mut(), refusal) {
+            feedback.write(super::command_feedback::CommandFeedbackEmitted(line));
         }
     }
 
@@ -1572,9 +1504,9 @@ pub fn dispatch_movement_system(
         }
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
-        // A floorless hold lasts through the event. When control returns, the placement is
-        // grounded again, so a seat with no floor in reach keeps the server height instead of
-        // integrating gravity from the seed.
+        // A placement hold lasts through the event. When control returns, the placement is
+        // grounded again, so a floorless seat or a column with no surface keeps its server
+        // height instead of integrating gravity from the seed.
         locals.ground_seed = !snapshot_driven;
         locals.floorless_hold &= snapshot_driven;
         locals.grounding_failure = None;
@@ -1656,9 +1588,23 @@ pub fn dispatch_movement_system(
     // when the actor's free-run byte holds (RVA 0x1EFC8), and no key reaches the tilt. The analog axes,
     // pad stick and mouse, keep turning a locked camera.
     let camera_keys = !in_picker && lock_on.target_id.is_none();
+    // During the fight a reel-bound key drives only the reel: it turns neither the camera nor
+    // the character. The reference Full layout reels on Numpad4/6 with a still eye
+    // (docs/fishing-paired-observations-implement-2660-w50-20261219.json). Other keys keep working.
+    let reel_only: &[Action] = if state
+        .snapshot
+        .self_fishing
+        .is_some_and(|fishing| fishing.phase == 1)
+    {
+        &[Action::FishingReelLeft, Action::FishingReelRight]
+    } else {
+        &[]
+    };
     let axes = env.camera_axes.as_deref().copied().unwrap_or_default();
-    let pitch_up = camera_keys && bindings.pressed_with_ctrl_alt(Action::CameraPitchUp, keys);
-    let pitch_down = camera_keys && bindings.pressed_with_ctrl_alt(Action::CameraPitchDown, keys);
+    let pitch_up = camera_keys
+        && bindings.pressed_with_ctrl_alt_except(Action::CameraPitchUp, keys, reel_only);
+    let pitch_down = camera_keys
+        && bindings.pressed_with_ctrl_alt_except(Action::CameraPitchDown, keys, reel_only);
     let aim_rig = matches!(*camera_mode, CameraMode::Chase).then_some(chase.orbit_radius());
     // The right stick shares the camera keys' axis choices: stick right acts as the right key and
     // stick up as the up key, so each Mouse/Cam. axis reverses both together.
@@ -1671,8 +1617,8 @@ pub fn dispatch_movement_system(
     };
     let pad_cam_signed = pad_cam * signs;
     if first_person_aim {
-        let left = camera_keys && bindings.pressed(Action::CameraYawLeft, keys);
-        let right = camera_keys && bindings.pressed(Action::CameraYawRight, keys);
+        let left = camera_keys && bindings.pressed_except(Action::CameraYawLeft, keys, reel_only);
+        let right = camera_keys && bindings.pressed_except(Action::CameraYawRight, keys, reel_only);
         env.first_person_aim.as_deref_mut().unwrap().keyboard_pad = Vec2::new(
             (i32::from(left) - i32::from(right)) as f32 * signs.x - pad_cam_signed.x,
             (i32::from(pitch_up) - i32::from(pitch_down)) as f32 * signs.y + pad_cam_signed.y,
@@ -1698,8 +1644,10 @@ pub fn dispatch_movement_system(
             camera_orbit_yaw_rate_rad_per_sec(1.0, FOLLOW_ACTOR_FREE_RUN_DEFAULT, aim_rig)
                 * time.delta_secs();
         // The eye orbits toward +yaw, which turns the view left: a normal left key turns it right.
-        let yaw_left = camera_keys && bindings.pressed(Action::CameraYawLeft, keys);
-        let yaw_right = camera_keys && bindings.pressed(Action::CameraYawRight, keys);
+        let yaw_left =
+            camera_keys && bindings.pressed_except(Action::CameraYawLeft, keys, reel_only);
+        let yaw_right =
+            camera_keys && bindings.pressed_except(Action::CameraYawRight, keys, reel_only);
         let key_yaw = (i32::from(yaw_right) - i32::from(yaw_left)) as f32 * signs.x;
         let yaw_d = (key_yaw + pad_cam_signed.x) * yaw_step;
         if yaw_d != 0.0 {
@@ -1834,8 +1782,9 @@ pub fn dispatch_movement_system(
                 pad_move.y,
             );
             let steer = pick_mag(
-                (i32::from(bindings.pressed(Action::TurnRight, keys))
-                    - i32::from(bindings.pressed(Action::TurnLeft, keys))) as f32,
+                (i32::from(bindings.pressed_except(Action::TurnRight, keys, reel_only))
+                    - i32::from(bindings.pressed_except(Action::TurnLeft, keys, reel_only)))
+                    as f32,
                 pad_move.x,
             );
             let pos = state.snapshot.self_pos;
@@ -1907,17 +1856,17 @@ pub fn dispatch_movement_system(
         autorun.strafe_held_since = None;
     }
 
-    let turn_left = bindings.pressed(Action::TurnLeft, keys);
-    let turn_right = bindings.pressed(Action::TurnRight, keys);
+    let turn_left = bindings.pressed_except(Action::TurnLeft, keys, reel_only);
+    let turn_right = bindings.pressed_except(Action::TurnRight, keys, reel_only);
     let pad_steer_x = pad_move.x;
 
     let mut resolved = resolve_move_inputs(
-        bindings.pressed(Action::MoveForward, keys),
-        bindings.pressed(Action::MoveBackward, keys),
+        bindings.pressed_except(Action::MoveForward, keys, reel_only),
+        bindings.pressed_except(Action::MoveBackward, keys, reel_only),
         turn_left,
         turn_right,
-        bindings.pressed(Action::StrafeLeft, keys),
-        bindings.pressed(Action::StrafeRight, keys),
+        bindings.pressed_except(Action::StrafeLeft, keys, reel_only),
+        bindings.pressed_except(Action::StrafeRight, keys, reel_only),
         rotate_left,
         rotate_right,
         autorun.phantom_forward,
@@ -2879,158 +2828,6 @@ fn wrap_signed_pi(x: f32) -> f32 {
     (x + PI).rem_euclid(TAU) - PI
 }
 
-#[derive(Resource, Default)]
-pub struct TabCycleStack {
-    ids: VecDeque<u32>,
-
-    idle_secs: f32,
-
-    last_emitted: Option<u32>,
-}
-
-impl TabCycleStack {
-    pub fn pending_len(&self) -> usize {
-        self.ids.len()
-    }
-
-    pub fn idle_secs(&self) -> f32 {
-        self.idle_secs
-    }
-}
-
-pub fn build_tab_candidates<F>(
-    entities: &[WireEntity],
-    from: WireVec3,
-    self_id: Option<u32>,
-    party_ids: &[u32],
-    owned_pet_ids: &[u32],
-    project: F,
-) -> Vec<u32>
-where
-    F: Fn(Vec3) -> Option<Vec3>,
-{
-    struct Cand {
-        id: u32,
-        tier: u8,
-        score: f32,
-        tie_rank: u8,
-    }
-
-    let mut candidates: Vec<Cand> = entities
-        .iter()
-        .filter(|e| Some(e.id) != self_id)
-        .filter(|e| e.is_cycle_candidate())
-        .filter_map(|e| {
-            let ground = kuluu_render::ffxi_to_bevy(e.pos);
-            let mut center_off: Option<f32> = None;
-            for h in TAB_SAMPLE_HEIGHTS {
-                let Some(ndc) = project(ground + Vec3::Y * h) else {
-                    continue;
-                };
-                if ndc.z < 0.0 || ndc.z > 1.0 {
-                    continue;
-                }
-                if ndc.x.abs() > CYCLE_NDC_X_LIMIT || ndc.y.abs() > CYCLE_NDC_Y_LIMIT {
-                    continue;
-                }
-                let off = ndc.x.abs();
-                if center_off.is_none_or(|m| off < m) {
-                    center_off = Some(off);
-                }
-            }
-            // The reference's Tab reaches the Mog House exit door from the room
-            // centre although it stands behind the default camera, between the
-            // Moogle and itself (docs/mog-house-exit-destinations-observations-20261215.json).
-            let center_off = if e.id == kuluu_snapshot::MH_DOOR_NPC_ID {
-                center_off.unwrap_or(MH_DOOR_OFF_VIEW_NDC)
-            } else {
-                center_off?
-            };
-
-            let dx = e.pos.x - from.x;
-            let dy = e.pos.y - from.y;
-            let dz = e.pos.z - from.z;
-            let dist = (dx * dx + dy * dy + dz * dz).sqrt();
-            let tier = u8::from(party_ids.contains(&e.id) || owned_pet_ids.contains(&e.id));
-            Some(Cand {
-                id: e.id,
-                tier,
-                score: dist + NDC_PENALTY_YALMS * center_off,
-                tie_rank: match e.kind {
-                    EntityKind::Mob => 0,
-                    EntityKind::Pc => 1,
-                    _ => 2,
-                },
-            })
-        })
-        .collect();
-
-    // At an equal score a mob comes first, then a player, then an NPC. Snapshot
-    // order must not decide this tie: the session appends a respawned mob after
-    // every player already present. The reference chose a Forest Funguar standing
-    // on the other player (holy_ii in
-    // docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json), and
-    // chose the player over the NPC Fulchia at the same point
-    // (docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json).
-    // Only coincident cases are observed; a near tie still orders by score.
-    candidates.sort_by(|a, b| {
-        a.tier.cmp(&b.tier).then_with(|| {
-            a.score
-                .partial_cmp(&b.score)
-                .unwrap_or(std::cmp::Ordering::Equal)
-                .then_with(|| a.tie_rank.cmp(&b.tie_rank))
-        })
-    });
-    candidates.into_iter().map(|c| c.id).collect()
-}
-
-#[allow(clippy::too_many_arguments)]
-pub fn tab_cycle_next<F>(
-    stack: &mut TabCycleStack,
-    entities: &[WireEntity],
-    from: WireVec3,
-    current: Option<u32>,
-    self_id: Option<u32>,
-    party_ids: &[u32],
-    owned_pet_ids: &[u32],
-    project: F,
-) -> Option<u32>
-where
-    F: Fn(Vec3) -> Option<Vec3>,
-{
-    stack
-        .ids
-        .retain(|id| Some(*id) != current && entities.iter().any(|e| e.id == *id));
-
-    if stack.ids.is_empty() {
-        let order =
-            build_tab_candidates(entities, from, self_id, party_ids, owned_pet_ids, &project);
-        stack.ids = order
-            .into_iter()
-            .filter(|id| Some(*id) != current)
-            .collect();
-    }
-    let next = stack.ids.pop_front()?;
-    stack.idle_secs = 0.0;
-    stack.last_emitted = Some(next);
-    Some(next)
-}
-
-pub fn tab_cycle_invalidate_system(
-    target: Res<Target>,
-    time: Res<Time>,
-    mut stack: ResMut<TabCycleStack>,
-) {
-    stack.idle_secs += time.delta_secs();
-    if stack.idle_secs > TAB_CYCLE_IDLE_RESET_SECS {
-        stack.ids.clear();
-    }
-    if target.is_changed() && target.id != stack.last_emitted {
-        stack.ids.clear();
-        stack.last_emitted = target.id;
-    }
-}
-
 const FP_LOCK_PITCH_RATE: f32 = 3.0;
 
 const TARGET_HEAD_OFFSET_Y: f32 = 1.5;
@@ -3105,18 +2902,6 @@ pub fn camera_polish_system(
     let step = diff.clamp(-max_step, max_step);
     chase.pitch += step;
 }
-
-const CYCLE_NDC_X_LIMIT: f32 = 1.1;
-
-const CYCLE_NDC_Y_LIMIT: f32 = 1.6;
-
-const TAB_CYCLE_IDLE_RESET_SECS: f32 = 2.0;
-
-const NDC_PENALTY_YALMS: f32 = 10.0;
-/// Screen offset scored for the exit door while it is out of view.
-const MH_DOOR_OFF_VIEW_NDC: f32 = 1.0;
-
-const TAB_SAMPLE_HEIGHTS: [f32; 5] = [0.0, 0.5, 1.0, 1.5, 2.0];
 
 #[cfg(test)]
 mod tests {
@@ -4785,6 +4570,153 @@ mod tests {
             .is_none());
     }
 
+    /// Opens an event text-entry frame (the casket's "Enter number:" bar) as the
+    /// dialog systems would, so the walker reads a running event.
+    fn open_text_entry(drive: &mut MoveDrive) {
+        let scene = &mut drive.app.world_mut().resource_mut::<SceneState>().snapshot;
+        scene.dialog = Some(kuluu_snapshot::DialogState {
+            prompt: Some("Enter number:".into()),
+            text_entry: true,
+            ..Default::default()
+        });
+        drive
+            .app
+            .insert_resource(InputMode::Dialog(kuluu_render::DialogCursor::default()));
+    }
+
+    /// The submitted number ends the event: the frame closes and input returns to the world.
+    fn submit_text_entry(drive: &mut MoveDrive) {
+        let scene = &mut drive.app.world_mut().resource_mut::<SceneState>().snapshot;
+        scene.dialog = None;
+        drive.app.insert_resource(InputMode::World);
+    }
+
+    /// kuluu-next-yxn4.105: the casket number was submitted over a column with no surface
+    /// (`GroundingFailed` at zone-in). The event cleared the hold, so the body fell from the
+    /// first free tick, the free eye kept its height and the pitch went to near top-down.
+    /// Keys held at the bar must not move the body, and the hold must outlast the event.
+    #[test]
+    fn a_text_entry_event_keeps_an_empty_column_hold_after_submit() {
+        use kuluu_render::dat_mzb::{MzbCollisionBlock, MzbCollisionGeometry};
+        let mut drive = MoveDrive::new();
+        let file_id = kuluu_render::snapshot::effective_zone_file_id(
+            &drive.app.world().resource::<SceneState>().snapshot,
+        );
+        let mut empty = MzbCollisionBlock::default();
+        empty.source_file_id = file_id;
+        drive
+            .app
+            .insert_resource(MzbCollisionGeometry::from_block(empty));
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .z = -14.0;
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::new(0.0, 0.0, -14.0), 0));
+        drive.tick();
+        assert!(drive
+            .app
+            .world()
+            .resource::<DispatchLocals>()
+            .grounding_failure
+            .is_some());
+        let pitch = drive.app.world().resource::<ChaseCamera>().pitch;
+
+        open_text_entry(&mut drive);
+        drive.press(KeyCode::KeyW);
+        drive.press(KeyCode::KeyD);
+        for (_, xy) in drive.run(RETAIL_MOVE_TICKS_PER_SEC as usize) {
+            assert_eq!(
+                xy,
+                Vec2::ZERO,
+                "keys at the input bar must not move the body"
+            );
+        }
+        drive.release(KeyCode::KeyW);
+        drive.release(KeyCode::KeyD);
+
+        submit_text_entry(&mut drive);
+        let moves = drive.moves_over((2.0 * RETAIL_MOVE_TICKS_PER_SEC) as usize);
+        assert!(
+            moves.is_empty(),
+            "the held body must send no Move: {moves:?}"
+        );
+        let pos = drive
+            .app
+            .world()
+            .resource::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos;
+        assert_eq!((pos.x, pos.y, pos.z), (0.0, 0.0, -14.0));
+        assert_eq!(
+            drive.app.world().resource::<LocalPlayerPrediction>().pos,
+            Vec3::new(0.0, 0.0, -14.0)
+        );
+        assert!(drive
+            .app
+            .world()
+            .resource::<DispatchLocals>()
+            .grounding_failure
+            .is_some());
+        assert_eq!(drive.app.world().resource::<ChaseCamera>().pitch, pitch);
+    }
+
+    /// The floorless hold also outlasts a text-entry event, and a key held after it still
+    /// moves nothing.
+    #[test]
+    fn a_text_entry_event_keeps_a_floorless_hold_after_submit() {
+        let mut drive = MoveDrive::new();
+        let file_id = kuluu_render::snapshot::effective_zone_file_id(
+            &drive.app.world().resource::<SceneState>().snapshot,
+        );
+        drive
+            .app
+            .insert_resource(zone_slab_collision(-FLOORLESS_SLAB_BELOW_SEED, file_id));
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::ZERO, 0));
+        drive.tick();
+        assert!(drive
+            .app
+            .world()
+            .resource::<DispatchLocals>()
+            .placement_holds_travel());
+
+        open_text_entry(&mut drive);
+        drive.run(RETAIL_MOVE_TICKS_PER_SEC as usize);
+        submit_text_entry(&mut drive);
+        drive.press(KeyCode::KeyW);
+        let travel = drive
+            .moves_over((2.0 * RETAIL_MOVE_TICKS_PER_SEC) as usize)
+            .into_iter()
+            .find(|command| {
+                matches!(command, AgentCommand::Move { x, y, z, .. } if (*x, *y, *z) != (0.0, 0.0, 0.0))
+            });
+        assert!(
+            travel.is_none(),
+            "the held body must not travel: {travel:?}"
+        );
+        assert_eq!(
+            drive.app.world().resource::<LocalPlayerPrediction>().pos,
+            Vec3::ZERO
+        );
+        assert!(drive
+            .app
+            .world()
+            .resource::<DispatchLocals>()
+            .placement_holds_travel());
+    }
+
     /// A [`LoadMzbInFlight`] holding one outstanding zone-geometry load, as the
     /// window where `sub_area_activation` has retired a block and its
     /// replacement has not installed yet.
@@ -6026,6 +5958,103 @@ mod tests {
         }
     }
 
+    /// Under every preset, a reel-bound key turns neither the camera nor the character during
+    /// the fight, and a camera key outside the reel binds still turns the camera
+    /// (docs/fishing-paired-observations-implement-2660-w50-20261219.json).
+    #[test]
+    fn reel_keys_leave_the_camera_alone_during_a_fish_fight() {
+        use kuluu_render::keybinds::Preset;
+
+        let fighting = kuluu_snapshot::SelfFishing {
+            phase: 1,
+            fish_max: 0,
+            fish_hp: 0,
+            arrow: None,
+            size: None,
+        };
+        let aim = |drive: &MoveDrive| {
+            let chase = drive.app.world().resource::<ChaseCamera>();
+            (chase.yaw, chase.pitch)
+        };
+        let hold = |drive: &mut MoveDrive, key: KeyCode| {
+            drive.press(key);
+            let first = drive.tick().0;
+            let second = drive.tick().0;
+            drive.release(key);
+            let third = drive.tick().0;
+            (first, second, third)
+        };
+
+        for preset in [Preset::Compact1, Preset::Compact2, Preset::Standard] {
+            let bindings = preset.bindings();
+            let mut drive = MoveDrive::new();
+            drive.app.world_mut().insert_resource(bindings.clone());
+
+            let reel_left = bindings.get(Action::FishingReelLeft).expect("reel left");
+            let reel_right = bindings.get(Action::FishingReelRight).expect("reel right");
+            if bindings.matches_keycode(Action::CameraYawLeft, reel_left.key)
+                || bindings.matches_keycode(Action::CameraYawRight, reel_left.key)
+            {
+                let free = aim(&drive);
+                hold(&mut drive, reel_left.key);
+                assert_ne!(
+                    aim(&drive),
+                    free,
+                    "{preset:?} {reel_left:?} turns the free camera"
+                );
+            }
+
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .self_fishing = Some(fighting);
+            let before = aim(&drive);
+            let before_heading = drive
+                .app
+                .world()
+                .resource::<SceneState>()
+                .snapshot
+                .self_pos
+                .heading;
+            for key in [reel_left.key, reel_right.key] {
+                let headings = hold(&mut drive, key);
+                assert_eq!(
+                    aim(&drive),
+                    before,
+                    "{preset:?} reel key {key:?} moved the camera during the fight"
+                );
+                assert_eq!(
+                    headings,
+                    (before_heading, before_heading, before_heading),
+                    "{preset:?} reel key {key:?} turned the character during the fight"
+                );
+            }
+
+            let camera_key = [
+                Action::CameraYawLeft,
+                Action::CameraYawRight,
+                Action::CameraPitchUp,
+                Action::CameraPitchDown,
+            ]
+            .into_iter()
+            .find_map(|action| {
+                let key = bindings.get(action)?.key;
+                (!bindings.matches_keycode(Action::FishingReelLeft, key)
+                    && !bindings.matches_keycode(Action::FishingReelRight, key))
+                .then_some(key)
+            })
+            .expect("a camera key outside the reel binds");
+            hold(&mut drive, camera_key);
+            assert_ne!(
+                aim(&drive),
+                before,
+                "{preset:?} camera key {camera_key:?} stayed still during the fight"
+            );
+        }
+    }
+
     /// The camera keys follow the Mouse/Cam. axis choices. A normal left arrow turns the view
     /// right (the eye orbits toward -yaw) and a normal up arrow lifts the eye; inverted, each turns
     /// the other way. A fresh character's inverted third-person axes are the default.
@@ -6622,6 +6651,7 @@ mod tests {
             stamp: String::new(),
             relation: None,
             result: None,
+            battle: None,
         }
     }
 
@@ -6675,7 +6705,7 @@ mod tests {
 
     #[test]
     fn status_locks_hold_real_input_and_restore_movement_after_removal() {
-        for effect in [2, 7, 10, 11, 28] {
+        for effect in [2, 7, 10, 11, 14, 28] {
             let mut drive = MoveDrive::new();
             drive
                 .app
@@ -6701,7 +6731,7 @@ mod tests {
 
     #[test]
     fn status_locks_distinguish_stationary_facing_from_translation() {
-        for effect in [2, 7, 10, 11, 28] {
+        for effect in [2, 7, 10, 11, 14, 28] {
             let mut drive = MoveDrive::new();
             drive
                 .app
@@ -6736,6 +6766,7 @@ mod tests {
             (&[2][..], false),
             (&[7][..], false),
             (&[10][..], false),
+            (&[14][..], false),
             (&[28][..], false),
             (&[11, 2][..], false),
             (&[][..], false),
@@ -6759,7 +6790,7 @@ mod tests {
     /// hard locks keep heading and position, and the camera owes each sweep in every case.
     #[test]
     fn held_qe_turns_a_bound_body_in_place_and_hard_locks_hold_it() {
-        for effect in [2u16, 7, 10, 11, 28] {
+        for effect in [2u16, 7, 10, 11, 14, 28] {
             let mut drive = MoveDrive::new();
             drive
                 .app
@@ -6939,10 +6970,10 @@ mod tests {
     }
 
     /// A holding effect stops a held W in the tick it is published, for each
-    /// effect the reference held at 0.00 yalms (kuluu-next-f6s0.35.4).
+    /// effect the reference held at 0.00 yalms (kuluu-next-f6s0.35.4, kuluu-next-n2df.13).
     #[test]
     fn a_holding_effect_stops_a_held_run_in_the_same_tick() {
-        for effect in [7u16, 10, 11, 28] {
+        for effect in [7u16, 10, 11, 14, 28] {
             let mut drive = MoveDrive::new();
             drive.press(KeyCode::KeyW);
             let running = drive.run(SETTLE_TICKS);
@@ -7009,11 +7040,11 @@ mod tests {
     }
 
     /// Autorun under each effect, as the reference recorded it (kuluu-next-f6s0.35.6 autorun.json):
-    /// Sleep I, petrification, stun and terror hold position but keep the run, which resumes without
-    /// input after removal; Bind ends it at once; Sleep II keeps running throughout.
+    /// Sleep I, petrification, stun, Charm and terror hold position but keep the run, which resumes
+    /// without input after removal; Bind ends it at once; Sleep II keeps running throughout.
     #[test]
     fn autorun_survives_hard_locks_ends_under_bind_and_runs_through_sleep_ii() {
-        for effect in [2u16, 7, 10, 11, 19, 28] {
+        for effect in [2u16, 7, 10, 11, 14, 19, 28] {
             let mut drive = MoveDrive::new();
             drive.engage_autorun();
             drive.run(SETTLE_TICKS);

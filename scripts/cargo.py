@@ -8,6 +8,7 @@ import sys
 from build_cache import (apply_daemon_size, build_statistics, environment as cache_environment, events_mark, low_hit_notice,
                          measurement, target_is_fresh)
 import build_storage
+import checkout_root
 from build_slots import light_slot_count, needs_slot, other_slots_idle, slot_count, target_directory
 from build_slots import session as slot_session
 from storage_hygiene import ROOT, managed_session
@@ -54,6 +55,22 @@ def absolute_game_path(environment):
         print(f"cargo.py: FFXI_DAT_PATH made absolute: {environment['FFXI_DAT_PATH']}", file=sys.stderr)
 
 
+def baseline_test_game(environment, options, root=ROOT):
+    """Point a test run without FFXI_DAT_PATH at the reference baseline game.
+
+    Real-DAT tests assert that game's content. Without the variable they open the host's default
+    install, which can be another game (HorizonXI on one host), and fail there.
+    """
+    if environment.get("FFXI_DAT_PATH") or not any(name in options for name in ("test", "t")):
+        return
+    game = checkout_root.baseline_resources(root).get("game install")
+    path = checkout_root.resolve(game, root) if game else None
+    if path and path.is_dir():
+        environment["FFXI_DAT_PATH"] = str(path.resolve())
+        print(f"cargo.py: FFXI_DAT_PATH set to the reference baseline game {environment['FFXI_DAT_PATH']}",
+              file=sys.stderr)
+
+
 def main():
     if not sys.argv[1:]:
         raise SystemExit("Usage: python3 scripts/cargo.py <cargo arguments>")
@@ -71,6 +88,8 @@ def main():
                 slot_session(options if enabled else [], extras=extras) as environment:
             environment = cache_environment(environment)
             absolute_game_path(environment)
+            if enabled:
+                baseline_test_game(environment, options)
             measured = enabled and needs_slot(options)
             fresh = measured and target_is_fresh(target_directory(options, environment))
             if measured and slot_count(environment):
@@ -80,7 +99,9 @@ def main():
             mark = events_mark(environment) if measured else 0
             try:
                 if guarded:
-                    with source_session(sys.argv[1:], ROOT):
+                    with source_session(sys.argv[1:], ROOT) as guard:
+                        if isinstance(guard, dict):
+                            extras["guard"] = guard
                         return subprocess.call(["cargo", *sys.argv[1:]], cwd=ROOT, env=environment)
                 return subprocess.call(["cargo", *sys.argv[1:]], cwd=ROOT, env=environment)
             finally:

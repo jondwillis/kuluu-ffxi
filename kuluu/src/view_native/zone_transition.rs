@@ -300,6 +300,7 @@ impl Plugin for ZoneTransitionOverlayPlugin {
                 (
                     drive_zone_overlay_fade,
                     publish_zone_arrival,
+                    hold_self_for_zone_in_event,
                     report_zone_arrival_ready,
                     apply_zone_overlay_alpha,
                 )
@@ -405,6 +406,23 @@ fn publish_zone_arrival(
         }
         ZoneArrivalPhase::Ready => {}
     }
+}
+
+/// Keeps the own character undrawn while a zone-in event is queued or running. A session that
+/// opens at the first zone frame marks the event; its end releases the character, which then
+/// fades in as an ordinary arrival. The own model reappears after the ferry arrival cutscene
+/// that way, as the reference draws it.
+fn hold_self_for_zone_in_event(
+    time: Res<Time>,
+    cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
+    mut arrival: ResMut<ZoneArrivalState>,
+) {
+    if cutscene.active {
+        arrival.hold_self_for_event();
+    } else {
+        arrival.release_self_event();
+    }
+    arrival.advance_event_release(time.delta());
 }
 
 /// How long an arrival's own position may stay unplaced, with a cutscene running, before the

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["ffxi-actor", "ffxi-audio", "ffxi-dat", "ffxi-event", "ffxi-install", "ffxi-nav-recast", "ffxi-pol", "ffxi-proto", "ffxi-vocab", "ffxi-zone", "kuluu", "kuluu-dlss-nr", "kuluu-nav", "kuluu-render", "kuluu-session", "kuluu-snapshot", "kuluu-viewer-wasm", "lsb-scrape"]
+members = ["ffxi-actor", "ffxi-audio", "ffxi-dat", "ffxi-event", "ffxi-install", "ffxi-nav-recast", "ffxi-pol", "ffxi-proto", "ffxi-vocab", "ffxi-zone", "kuluu", "kuluu-dlss-nr", "kuluu-nav", "kuluu-render", "kuluu-render-actors", "kuluu-render-core", "kuluu-render-effects", "kuluu-render-gfx", "kuluu-render-ui", "kuluu-render-windows", "kuluu-render-world", "kuluu-session", "kuluu-snapshot", "kuluu-viewer-wasm", "lsb-scrape"]
 default-members = ["kuluu"]
 
 [patch.crates-io]
@@ -15,6 +15,15 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 opt-level = 3
+
+# A music start decodes the whole ATRAC3 track on the main thread; keep dev builds fast.
+[profile.dev.package.ffxi-audio]
+opt-level = 3
+
+# The client crate compiles in about half the time at opt-level 0.
+# Render crates and dependencies keep their own levels, so the per-frame cost stays small.
+[profile.dev.package.kuluu]
+opt-level = 0
 
 [workspace.package]
 version = "0.8.0"

@@ -1,0 +1,38 @@
+{
+  "bead": "kuluu-next-2z6w.9.18",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "unpacked_FFXiMain_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "trace": "build/implement-3e9d-w5/ref/attack.json, MacBookPro, motion_trace.py",
+    "scenario": "WAR 10, West Ronfaure. Engage Forest Funguar 17187262 in melee.",
+    "observations": [
+      {"actor": 13, "clip": "dfi6", "slot": 5, "loops": 2, "seconds_approx": 0.48},
+      {"actor": 13, "clip": "gdi6", "slot": 6, "loops": 4, "seconds_approx": 0.41},
+      {"actor": 17187262, "clip": "dbi0", "slot": 5, "loops": 2, "seconds_approx": 0.48}
+    ],
+    "scope": "The trace distinguishes clips and roles. It does not identify which packet result triggered gdi6."
+  },
+  "binary": {
+    "damage": "RVAs 0x5A734, 0xCE180 and 0xCDD60. The default i-family selector uses dfi? for a source ahead of the victim and dbi? otherwise.",
+    "guard": "RVAs 0x5A798 and 0xCDE70. Guard takes the signed word at +12 and the duration at +20. The i-family clip is gdi?.",
+    "limits": "These observations do not identify all model variants or establish parry behavior."
+  },
+  "data": {
+    "Hume_M": "File 7075 contains dfi6, dbi6 and gdi6. The final digit of a clip need not equal its playback role.",
+    "damg": "File 7072 damage stage has count 2 at +16 and duration 24 at +24.",
+    "gurd_gur1": "File 7072 guard stages have count 4 at +12 and duration 16 at +20.",
+    "timing": "At 30 FPS, two or four one-frame loops plus half the duration predict about 0.47 and 0.40 seconds respectively."
+  },
+  "kuluu": {
+    "host": "MacBookPro, local slot 0, private character 10, WAR 10, baseline menu, 30 FPS",
+    "base": "d494ee9fa",
+    "binary_sha256": "2a5475963a67fe93f7a5eba575922d32ebfb77c0f4ac45d131c232ecffba7f16",
+    "traces": "build/implement-6f84-w52 in the worker worktree. Durations count first through last visible sample, including one frame.",
+    "pass2.json": "At (-126,-62,273), !mobhere 17187262 then attack. Six dbi0 mob reactions on slot 5 with two loops lasted 0.439 to 0.445 s.",
+    "facing.json": "Place the same Funguar at (-124,-62,273) before attack. Three dfi6 player reactions on slot 5 with two loops lasted 0.438 to 0.444 s.",
+    "guard.json": "Trigger gurd then gur1 via player:entityAnimationPacket. Both yielded gdi6 on slot 6 with four loops, lasting 0.375 and 0.373 s.",
+    "native.json": "Native produced dfm1 slot 1 and dfi0 slot 0, one loop each. Direct guard routines still produced gdm1 slot 1, one loop in nativeguard.json.",
+    "limits": "The baseline overlay lasted about one frame less than the reference. Guard dispatch was tested separately because the melee rounds did not exercise it."
+  }
+}

@@ -550,34 +550,19 @@ pub(super) fn spell_cost(
         snapshot.received_self_status_effects.as_ref()?,
     )
 }
+/// Reconciles a retained ability order with the known ids in one pass:
+/// ids no longer known leave and later entries close the gap, and newly
+/// known ids join at the end in ascending id. A manual move survives.
 pub(super) fn reconcile_order(order: &mut Vec<u16>, ids: &[u16]) {
     order.retain(|id| ids.contains(id));
-    for id in ids {
-        if !order.contains(id) {
-            order.push(*id);
-        }
-    }
-}
-
-/// Keeps a session order of ability ids and files each newly known id by
-/// ability id: after the nearest lower id already listed, or first. A
-/// manual move survives, and a late-learned row lands where a fresh build
-/// of the list would put it.
-pub(super) fn reconcile_id_order(order: &mut Vec<u16>, ids: &[u16]) {
-    order.retain(|id| ids.contains(id));
-    let mut sorted = ids.to_vec();
-    sorted.sort_unstable();
-    sorted.dedup();
-    for (at, id) in sorted.iter().enumerate() {
-        if order.contains(id) {
-            continue;
-        }
-        let after = sorted[..at]
-            .iter()
-            .rev()
-            .find_map(|lower| order.iter().position(|listed| listed == lower));
-        order.insert(after.map_or(0, |index| index + 1), *id);
-    }
+    let mut fresh: Vec<u16> = ids
+        .iter()
+        .copied()
+        .filter(|id| !order.contains(id))
+        .collect();
+    fresh.sort_unstable();
+    fresh.dedup();
+    order.extend(fresh);
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -840,8 +825,8 @@ pub(super) fn pet_ordinal_action(ordinal: u16) -> MenuRowAction {
 /// Magico2w holds at frames 86 and 87, while Magiconw holds spell art there
 /// (docs/mount-petcommand-observation-implement-0013-w32-20261212.json,
 /// `row_icons_identified`). The reference was observed with the alternate
-/// icon option only; the primary selector repeats the frame number without
-/// evidence for that option.
+/// icon option only, so the primary selector stays absent and the row keeps
+/// its alternate icon under Icon Type 1 until that case is observed.
 pub(super) fn mount_rows<'a>(
     text: impl Fn(u8) -> Option<(&'a str, &'a str)>,
     icon: impl Fn(u8) -> Option<u16>,
@@ -862,11 +847,9 @@ pub(super) fn mount_rows<'a>(
             MenuRowAction::Domain(MenuActionId(u64::from(mount_id))),
         );
         let base = ffxi_dat::catalogue_icons::MAGICO2W_SELECTOR_BASE;
-        if let Some((frame, alternate)) =
-            icon(mount_id).and_then(|frame| Some((frame, base.checked_add(frame)?)))
-        {
+        if let Some(alternate) = icon(mount_id).and_then(|frame| base.checked_add(frame)) {
             let selectors = ffxi_dat::catalogue_icons::CatalogueIconSelectors {
-                primary: frame,
+                primary: ffxi_dat::catalogue_icons::NO_PRIMARY_SELECTOR,
                 alternate,
             };
             icons.insert(entry_row.id, selectors);

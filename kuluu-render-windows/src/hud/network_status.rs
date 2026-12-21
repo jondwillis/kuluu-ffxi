@@ -1,0 +1,948 @@
+use crate::hud::style::pt;
+use bevy::prelude::*;
+
+use crate::hud::art::HudCursorArt;
+use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::style::{self, theme};
+use kuluu_render_core::snapshot::SceneState;
+
+const ARROW_PHASE_COUNT: usize = 4;
+const ARROW_PHASE_HZ: f64 = 30.0;
+
+/// The network indicator: send and receive arrows, rates, and link health.
+/// It reads `SceneState` counters and the shared [`NetStatusVisible`]
+/// preference. Without this plugin no indicator spawns.
+pub struct NetworkStatusPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl NetworkStatusPlugin {
+    /// `schedule` spawns the indicator; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for NetworkStatusPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<NetStatusVisible>()
+            .add_systems(self.spawn_schedule, spawn_network_status)
+            .add_systems(
+                Update,
+                (
+                    update_network_status,
+                    (
+                        reset_arrow_provider,
+                        load_owned_arrow_art,
+                        load_network_arrow_art,
+                        update_network_arrow_art,
+                        update_owned_arrow_art,
+                    )
+                        .chain(),
+                    apply_net_status_visibility,
+                ),
+            );
+    }
+}
+
+/// Whether the player wants the network indicator shown.
+#[derive(Resource, Debug, Clone, Copy)]
+pub struct NetStatusVisible(pub bool);
+
+impl Default for NetStatusVisible {
+    fn default() -> Self {
+        Self(true)
+    }
+}
+
+#[derive(Component)]
+pub struct NetworkStatusPanel;
+
+#[derive(Component)]
+pub struct NetSendArrow;
+
+#[derive(Component)]
+pub struct NetRecvArrow;
+
+#[derive(Component)]
+pub struct NetPercentLabel;
+
+#[derive(Component)]
+pub struct NetworkTitle;
+
+#[derive(Component)]
+pub(super) struct NetRatePrefix;
+
+#[derive(Component)]
+pub struct NetSendLabel;
+
+#[derive(Component)]
+pub struct NetRecvLabel;
+
+#[derive(Component)]
+pub(super) struct ArrowArtSlot {
+    send: bool,
+}
+
+#[derive(Component)]
+pub(super) struct ArrowArtReady;
+
+#[derive(Component)]
+struct ArrowProvider(HudCursorArt);
+
+#[derive(Component)]
+struct ArrowProviderChild;
+
+fn reset_arrow_provider(
+    mut commands: Commands,
+    art: Option<Res<HudCursorArt>>,
+    slots: Query<(Entity, &Children, &ArrowProvider), With<ArrowArtReady>>,
+    provider_children: Query<(), With<ArrowProviderChild>>,
+) {
+    let selected = art.as_deref().copied().unwrap_or_default();
+    for (entity, children, provider) in &slots {
+        if provider.0 == selected {
+            continue;
+        }
+        for child in children.iter() {
+            if provider_children.contains(child) {
+                commands.entity(child).despawn();
+            } else {
+                commands.entity(child).insert(Visibility::Inherited);
+            }
+        }
+        commands
+            .entity(entity)
+            .remove::<(ArrowArtReady, ArrowProvider)>();
+    }
+}
+
+#[derive(Component)]
+pub(super) struct ArrowArtLayer {
+    send: bool,
+    stroke: bool,
+    phases: [Handle<Image>; ARROW_PHASE_COUNT],
+}
+
+fn spawn_arrow(parent: &mut ChildSpawnerCommands, send: bool) {
+    parent
+        .spawn((
+            ArrowArtSlot { send },
+            Node {
+                width: pt(21.0),
+                height: pt(8.0),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                flex_shrink: 0.0,
+                ..default()
+            },
+        ))
+        .with_children(|slot| {
+            if send {
+                style::spawn_outlined(
+                    slot,
+                    Node::default(),
+                    NetSendArrow,
+                    "→",
+                    9.0,
+                    health_color(100),
+                );
+            } else {
+                style::spawn_outlined(
+                    slot,
+                    Node::default(),
+                    NetRecvArrow,
+                    "←",
+                    9.0,
+                    health_color(100),
+                );
+            }
+        });
+}
+
+#[derive(Component)]
+struct OwnedArrowSegment {
+    send: bool,
+    segment: usize,
+}
+
+fn load_owned_arrow_art(
+    mut commands: Commands,
+    art: Option<Res<HudCursorArt>>,
+    slots: Query<(Entity, &ArrowArtSlot, &Children), Without<ArrowArtReady>>,
+) {
+    if art.as_deref().copied().unwrap_or_default() != HudCursorArt::Owned {
+        return;
+    }
+    for (entity, slot, children) in &slots {
+        for child in children.iter() {
+            commands.entity(child).insert(Visibility::Hidden);
+        }
+        commands
+            .entity(entity)
+            .insert((ArrowArtReady, ArrowProvider(HudCursorArt::Owned)))
+            .with_children(|arrow| {
+                arrow
+                    .spawn((
+                        ArrowProviderChild,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Percent(if slot.send { 4.0 } else { 24.0 }),
+                            top: Val::Percent(25.0),
+                            width: Val::Percent(72.0),
+                            height: Val::Percent(50.0),
+                            border: UiRect::all(Val::Rem(0.5 / style::ROOT_SIZE)),
+                            ..default()
+                        },
+                        BorderColor::all(Color::BLACK),
+                        BackgroundColor(health_color(100)),
+                    ))
+                    .with_children(|shaft| {
+                        for segment in 0..4 {
+                            shaft.spawn((
+                                Node {
+                                    width: Val::Percent(25.0),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(health_color(100)),
+                                OwnedArrowSegment {
+                                    send: slot.send,
+                                    segment,
+                                },
+                            ));
+                        }
+                    });
+                arrow
+                    .spawn((
+                        ArrowProviderChild,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Percent(if slot.send { 73.0 } else { 7.0 }),
+                            top: Val::Percent(0.0),
+                            width: Val::Percent(19.0),
+                            height: Val::Percent(100.0),
+                            overflow: Overflow::clip(),
+                            ..default()
+                        },
+                    ))
+                    .with_children(|head| {
+                        head.spawn((
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: Val::Percent(if slot.send { -100.0 } else { 0.0 }),
+                                width: Val::Percent(200.0),
+                                height: Val::Percent(100.0),
+                                border: UiRect::all(Val::Rem(0.5 / style::ROOT_SIZE)),
+                                ..default()
+                            },
+                            UiTransform::from_rotation(Rot2::radians(std::f32::consts::FRAC_PI_4)),
+                            BorderColor::all(Color::BLACK),
+                            BackgroundColor(health_color(100)),
+                            OwnedArrowSegment {
+                                send: slot.send,
+                                segment: 4,
+                            },
+                        ));
+                    });
+            });
+    }
+}
+
+fn update_owned_arrow_art(
+    time: Res<Time>,
+    state: Res<SceneState>,
+    mut segments: Query<(&OwnedArrowSegment, &mut BackgroundColor)>,
+) {
+    let phase = arrow_phase(time.elapsed_secs_f64());
+    for (segment, mut color) in &mut segments {
+        let health = shown_health(if segment.send {
+            state.snapshot.net_stats.send_health
+        } else {
+            state.snapshot.net_stats.recv_health
+        });
+        let base = health_color(health);
+        let shaft_phase = if segment.send { phase } else { 3 - phase };
+        let highlighted =
+            segment.segment == shaft_phase || (segment.segment == 4 && phase % 2 == 1);
+        color.set_if_neq(BackgroundColor(if highlighted {
+            base.mix(&Color::WHITE, 0.35)
+        } else {
+            base
+        }));
+    }
+}
+
+fn load_network_arrow_art(
+    mut commands: Commands,
+    art: Option<Res<HudCursorArt>>,
+    atlas: Option<ResMut<kuluu_render_ui::ui_element_atlas::UiElementAtlas>>,
+    root: Option<Res<kuluu_render_ui::ui_element_atlas::UiElementDatRoot>>,
+    mut images: ResMut<Assets<Image>>,
+    slots: Query<(Entity, &ArrowArtSlot, &Children), Without<ArrowArtReady>>,
+) {
+    if slots.is_empty() || art.as_deref().copied().unwrap_or_default() != HudCursorArt::ClientDat {
+        return;
+    }
+    let (Some(mut atlas), Some(root)) = (atlas, root) else {
+        return;
+    };
+    let Some(phases) = (0..ARROW_PHASE_COUNT)
+        .map(|phase| atlas.ensure_element("menu    netmeter", phase, &root, &mut images))
+        .collect::<Option<Vec<_>>>()
+    else {
+        return;
+    };
+    if phases.iter().any(|quads| quads.len() != 4) {
+        return;
+    }
+    let quads = &phases[0];
+    for (entity, slot, children) in &slots {
+        for child in children.iter() {
+            commands.entity(child).insert(Visibility::Hidden);
+        }
+        commands
+            .entity(entity)
+            .insert((ArrowArtReady, ArrowProvider(HudCursorArt::ClientDat)))
+            .with_children(|holder| {
+                for (dx, dy) in style::OUTLINE_OFFSETS
+                    .into_iter()
+                    .chain(std::iter::once((0.0, 0.0)))
+                {
+                    let stroke = dx != 0.0 || dy != 0.0;
+                    holder
+                        .spawn((
+                            ArrowProviderChild,
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: pt(dx),
+                                top: pt(dy),
+                                width: pt(21.0),
+                                height: pt(8.0),
+                                ..default()
+                            },
+                        ))
+                        .with_children(|arrow| {
+                            let indices = if slot.send { [0, 2] } else { [1, 3] };
+                            let y = if slot.send { 8.0 } else { 17.0 };
+                            for index in indices {
+                                let quad = &quads[index];
+                                arrow.spawn((
+                                    Node {
+                                        position_type: PositionType::Absolute,
+                                        left: pt(quad.rect.min.x),
+                                        top: pt(quad.rect.min.y - y),
+                                        width: pt(quad.rect.width()),
+                                        height: pt(quad.rect.height()),
+                                        ..default()
+                                    },
+                                    quad.transform(),
+                                    ArrowArtLayer {
+                                        send: slot.send,
+                                        stroke,
+                                        phases: std::array::from_fn(|phase| {
+                                            phases[phase][index].image.clone()
+                                        }),
+                                    },
+                                    ImageNode {
+                                        color: if stroke {
+                                            Color::BLACK
+                                        } else {
+                                            health_color(100)
+                                        },
+                                        ..ImageNode::new(quad.image.clone())
+                                    },
+                                ));
+                            }
+                        });
+                }
+            });
+    }
+}
+
+fn update_network_arrow_art(
+    time: Res<Time>,
+    state: Res<SceneState>,
+    mut layers: Query<(&ArrowArtLayer, &mut ImageNode)>,
+) {
+    let phase = arrow_phase(time.elapsed_secs_f64());
+    for (layer, mut image) in &mut layers {
+        if image.image != layer.phases[phase] {
+            image.image = layer.phases[phase].clone();
+        }
+        let health = shown_health(if layer.send {
+            state.snapshot.net_stats.send_health
+        } else {
+            state.snapshot.net_stats.recv_health
+        });
+        let color = if layer.stroke {
+            Color::BLACK
+        } else {
+            health_color(health)
+        };
+        if image.color != color {
+            image.color = color;
+        }
+    }
+}
+
+fn arrow_phase(seconds: f64) -> usize {
+    ((seconds * ARROW_PHASE_HZ) as u64 % ARROW_PHASE_COUNT as u64) as usize
+}
+
+fn spawn_network_status(mut commands: Commands) {
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            NetworkStatusPanel,
+            crate::hud::chrome::PanelChrome::FOLLOWS_HELP_BAR,
+            // The reference frames Network beside Help, at the end of the row.
+            HudPlace::at(HudRegion::TopBar).order(1),
+            Node {
+                width: style::space::PANEL_WIDTH.val(),
+                flex_shrink: 0.0,
+                padding: UiRect::axes(pt(2.0), pt(0.0)),
+                // The title above the top rule stays outside the clip.
+                overflow: Overflow::clip_x(),
+                border: UiRect::all(pt(1.0)),
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                column_gap: pt(1.0),
+                ..default()
+            },
+            BackgroundColor(theme::FRAME_BG),
+            BorderColor::all(theme::FRAME_EDGE),
+            GlobalZIndex(style::WINDOW_Z + 1),
+        ))
+        .with_children(|p| {
+            // Panel chrome shows the title only while the panel is framed.
+            crate::hud::chrome::spawn_title_row(p, |row| {
+                style::spawn_title(row, NetworkTitle, "Network")
+            });
+            p.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                row_gap: pt(1.0),
+                ..default()
+            })
+            .with_children(|col| {
+                spawn_arrow(col, true);
+                spawn_arrow(col, false);
+            });
+
+            p.spawn(Node {
+                width: pt(PERCENT_BOX_W),
+                justify_content: JustifyContent::FlexEnd,
+                ..default()
+            })
+            .with_children(|b| {
+                style::spawn_outlined(
+                    b,
+                    Node::default(),
+                    NetPercentLabel,
+                    "100%",
+                    13.0,
+                    PERCENT_TEXT_COLOR,
+                );
+            });
+
+            p.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexStart,
+                ..default()
+            })
+            .with_children(|col| {
+                spawn_baud_row(col, "S", NetSendLabel);
+                spawn_baud_row(col, "R", NetRecvLabel);
+            });
+        });
+}
+
+const PERCENT_BOX_W: f32 = 32.0;
+const BAUD_BOX_W: f32 = 38.0;
+
+fn spawn_baud_row<M: Component>(col: &mut ChildSpawnerCommands, prefix: &str, value_marker: M) {
+    col.spawn(Node {
+        flex_direction: FlexDirection::Row,
+        align_items: AlignItems::Center,
+        column_gap: pt(3.0),
+        ..default()
+    })
+    .with_children(|row| {
+        style::spawn_outlined(
+            row,
+            Node::default(),
+            NetRatePrefix,
+            prefix,
+            11.0,
+            theme::MUTED,
+        );
+        row.spawn(Node {
+            width: pt(BAUD_BOX_W),
+            justify_content: JustifyContent::FlexStart,
+            ..default()
+        })
+        .with_children(|b| {
+            style::spawn_outlined(b, Node::default(), value_marker, "0", 11.0, theme::TEXT);
+        });
+    });
+}
+
+#[allow(clippy::type_complexity)]
+fn update_network_status(
+    time: Res<Time>,
+    state: Res<SceneState>,
+    mut send_arrow: Query<
+        &mut TextColor,
+        (
+            With<NetSendArrow>,
+            Without<NetRecvArrow>,
+            Without<NetPercentLabel>,
+        ),
+    >,
+    mut recv_arrow: Query<
+        &mut TextColor,
+        (
+            With<NetRecvArrow>,
+            Without<NetSendArrow>,
+            Without<NetPercentLabel>,
+        ),
+    >,
+    mut percent: Query<
+        (&mut Text, &mut TextColor),
+        (
+            With<NetPercentLabel>,
+            Without<NetSendArrow>,
+            Without<NetRecvArrow>,
+        ),
+    >,
+    mut send_label: Query<
+        &mut Text,
+        (
+            With<NetSendLabel>,
+            Without<NetPercentLabel>,
+            Without<NetRecvLabel>,
+        ),
+    >,
+    mut recv_label: Query<
+        &mut Text,
+        (
+            With<NetRecvLabel>,
+            Without<NetPercentLabel>,
+            Without<NetSendLabel>,
+        ),
+    >,
+) {
+    let net = state.snapshot.net_stats;
+    let send_health = shown_health(net.send_health);
+    let recv_health = shown_health(net.recv_health);
+    let overall = send_health.min(recv_health);
+
+    let t = time.elapsed_secs();
+
+    if let Ok(mut tc) = send_arrow.single_mut() {
+        tc.0 = animated_arrow_color(send_health, t);
+    }
+    if let Ok(mut tc) = recv_arrow.single_mut() {
+        tc.0 = animated_arrow_color(recv_health, t);
+    }
+    if let Ok((mut text, _)) = percent.single_mut() {
+        let want = format!("{overall}%");
+        if **text != want {
+            **text = want;
+        }
+    }
+    if let Ok(mut text) = send_label.single_mut() {
+        let want = net.send_bps.to_string();
+        if **text != want {
+            **text = want;
+        }
+    }
+    if let Ok(mut text) = recv_label.single_mut() {
+        let want = net.recv_bps.to_string();
+        if **text != want {
+            **text = want;
+        }
+    }
+}
+
+fn apply_net_status_visibility(
+    visible: Res<NetStatusVisible>,
+    spawned: Query<(), Added<NetworkStatusPanel>>,
+    mut q: Query<&mut Visibility, With<NetworkStatusPanel>>,
+) {
+    // A panel spawned at re-entry must take the standing preference.
+    if !visible.is_changed() && spawned.is_empty() {
+        return;
+    }
+    let want = if visible.0 {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    };
+    for mut v in q.iter_mut() {
+        if *v != want {
+            *v = want;
+        }
+    }
+}
+
+/// The reference draws the percentage in one grey at every health; only the arrows change.
+const PERCENT_TEXT_COLOR: Color = Color::Srgba(Srgba::new(0.8, 0.8, 0.8, 1.0));
+
+/// Health shown before the first sample of a map connection arrives. Each
+/// map connection resets the meter to 100
+/// (`docs/network-indicator-research-20261202.md` 1.2), so the first visible
+/// frame reads 100 rather than a placeholder zero.
+const NO_SAMPLE_HEALTH: u8 = 100;
+
+fn shown_health(health: Option<u8>) -> u8 {
+    health.unwrap_or(NO_SAMPLE_HEALTH)
+}
+
+pub fn health_color(pct: u8) -> Color {
+    let good = Color::srgb(0.0, 0.85, 0.0);
+    let warn = Color::srgb(1.0, 0.85, 0.0);
+    let bad = crate::hud::style::theme::HEALTH_LOW;
+    let f = (pct as f32 / 100.0).clamp(0.0, 1.0);
+    if f >= 0.5 {
+        warn.mix(&good, (f - 0.5) * 2.0)
+    } else {
+        bad.mix(&warn, f * 2.0)
+    }
+}
+
+fn animated_arrow_color(health: u8, t: f32) -> Color {
+    let base = health_color(health);
+    let speed = 1.5 + (health as f32 / 100.0) * 4.5;
+    let pulse = 0.5 + 0.5 * (t * speed).sin();
+    let alpha = 0.45 + 0.55 * pulse;
+    base.with_alpha(alpha)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+    struct EnterGame;
+
+    fn indicator_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<Assets<Image>>()
+            .init_schedule(EnterGame)
+            .add_plugins(NetworkStatusPlugin::new(EnterGame));
+        app
+    }
+
+    fn panel_visibility(app: &mut App) -> Vec<Visibility> {
+        let world = app.world_mut();
+        let mut panels = world.query_filtered::<&Visibility, With<NetworkStatusPanel>>();
+        panels.iter(world).copied().collect()
+    }
+
+    #[test]
+    fn the_indicator_spawns_only_on_its_spawn_schedule() {
+        let mut app = indicator_app();
+        app.update();
+        assert!(panel_visibility(&mut app).is_empty());
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        assert_eq!(panel_visibility(&mut app), [Visibility::Inherited]);
+    }
+
+    #[test]
+    fn owned_provider_spawns_geometric_arrows_without_dat() {
+        let mut app = indicator_app();
+        app.insert_resource(HudCursorArt::Owned);
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        let world = app.world_mut();
+        let mut arrows = world.query::<&OwnedArrowSegment>();
+        assert_eq!(arrows.iter(world).count(), 10);
+        let mut sprites = world.query::<&ArrowArtLayer>();
+        assert_eq!(sprites.iter(world).count(), 0);
+    }
+
+    #[test]
+    fn dat_provider_does_not_spawn_owned_geometry() {
+        let mut app = indicator_app();
+        app.insert_resource(HudCursorArt::ClientDat);
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        let world = app.world_mut();
+        let mut arrows = world.query::<&OwnedArrowSegment>();
+        assert_eq!(arrows.iter(world).count(), 0);
+    }
+
+    #[test]
+    #[ignore = "requires an installed game via FFXI_DAT_PATH"]
+    fn dat_provider_loads_installed_network_arrow_art() {
+        let path = std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH explicitly");
+        let root = ffxi_dat::DatRoot::open(path).unwrap();
+        let mut app = indicator_app();
+        app.insert_resource(HudCursorArt::ClientDat)
+            .insert_resource(kuluu_render_ui::ui_element_atlas::UiElementDatRoot(Some(
+                std::sync::Arc::new(root),
+            )))
+            .init_resource::<kuluu_render_ui::ui_element_atlas::UiElementAtlas>();
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        let world = app.world_mut();
+        let mut layers = world.query::<&ArrowArtLayer>();
+        assert!(layers.iter(world).count() > 0);
+        let mut owned = world.query::<&OwnedArrowSegment>();
+        assert_eq!(owned.iter(world).count(), 0);
+    }
+
+    #[test]
+    fn changing_provider_removes_owned_art_and_restores_fallback_until_dat_loads() {
+        let mut app = indicator_app();
+        app.insert_resource(HudCursorArt::Owned);
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::ClientDat;
+        app.update();
+        let world = app.world_mut();
+        let mut arrows = world.query::<&OwnedArrowSegment>();
+        assert_eq!(arrows.iter(world).count(), 0);
+        let mut fallback = world.query_filtered::<&Visibility, With<NetSendArrow>>();
+        assert!(fallback
+            .iter(world)
+            .all(|visibility| *visibility == Visibility::Inherited));
+        *world.resource_mut::<HudCursorArt>() = HudCursorArt::Owned;
+        app.update();
+        let world = app.world_mut();
+        let mut arrows = world.query::<&OwnedArrowSegment>();
+        assert_eq!(arrows.iter(world).count(), 10);
+    }
+
+    #[test]
+    fn a_respawned_indicator_keeps_the_hidden_preference() {
+        let mut app = indicator_app();
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        app.world_mut().resource_mut::<NetStatusVisible>().0 = false;
+        app.update();
+        assert_eq!(panel_visibility(&mut app), [Visibility::Hidden]);
+
+        let panels: Vec<Entity> = {
+            let world = app.world_mut();
+            let mut q = world.query_filtered::<Entity, With<NetworkStatusPanel>>();
+            q.iter(world).collect()
+        };
+        for panel in panels {
+            app.world_mut().entity_mut(panel).despawn();
+        }
+        // Clear the change tick of the preference before the re-entry.
+        app.update();
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        assert_eq!(panel_visibility(&mut app), [Visibility::Hidden]);
+    }
+
+    fn percent_text(app: &mut App) -> String {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Text, With<NetPercentLabel>>()
+            .single(world)
+            .unwrap()
+            .0
+            .clone()
+    }
+
+    #[test]
+    fn percentage_shows_reset_health_until_the_first_sample_and_keeps_a_measured_zero() {
+        let mut app = indicator_app();
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        assert_eq!(percent_text(&mut app), "100%");
+
+        let stats = &mut app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .net_stats;
+        stats.send_health = Some(0);
+        stats.recv_health = Some(0);
+        app.update();
+        assert_eq!(percent_text(&mut app), "0%");
+
+        let stats = &mut app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .net_stats;
+        stats.send_health = Some(88);
+        stats.recv_health = Some(88);
+        app.update();
+        assert_eq!(percent_text(&mut app), "88%");
+    }
+
+    fn rgb(c: Color) -> (f32, f32, f32) {
+        let s = c.to_srgba();
+        (s.red, s.green, s.blue)
+    }
+
+    #[test]
+    fn dat_phase_clock_is_independent_of_render_rate() {
+        let cases: &[(f64, &[usize])] = &[
+            (30.0, &[0, 1, 2, 3, 0, 1, 2, 3]),
+            (60.0, &[0, 0, 1, 1, 2, 2, 3, 3, 0, 0, 1, 1]),
+            (
+                144.0,
+                &[0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 0],
+            ),
+        ];
+        for &(fps, expected) in cases {
+            for (frame, &phase) in expected.iter().enumerate() {
+                assert_eq!(arrow_phase((frame as f64 + 0.5) / fps), phase);
+            }
+        }
+        assert_eq!(arrow_phase(36000.0), 0);
+        assert_eq!(arrow_phase(36000.0 + 1.5 / 30.0), 1);
+    }
+
+    #[test]
+    fn dat_layers_and_outlines_advance_together_without_alpha_pulsing() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<Assets<Image>>()
+            .add_systems(Update, update_network_arrow_art);
+        let phases: [Handle<Image>; 4] = std::array::from_fn(|_| {
+            app.world_mut()
+                .resource_mut::<Assets<Image>>()
+                .add(Image::default())
+        });
+        let entities = [true, false]
+            .into_iter()
+            .flat_map(|send| [true, false].map(|stroke| (send, stroke)))
+            .map(|(send, stroke)| {
+                app.world_mut()
+                    .spawn((
+                        ArrowArtLayer {
+                            send,
+                            stroke,
+                            phases: phases.clone(),
+                        },
+                        ImageNode::default(),
+                    ))
+                    .id()
+            })
+            .collect::<Vec<_>>();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .net_stats
+            .send_health = Some(100);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .net_stats
+            .recv_health = Some(50);
+        for tick in 0..12 {
+            let mut time = Time::<()>::default();
+            time.advance_by(std::time::Duration::from_secs_f64(
+                (tick as f64 + 0.5) / 30.0,
+            ));
+            app.world_mut().insert_resource(time);
+            app.update();
+            for &entity in &entities {
+                let world = app.world();
+                let layer = world.get::<ArrowArtLayer>(entity).unwrap();
+                let image = world.get::<ImageNode>(entity).unwrap();
+                assert_eq!(image.image, phases[tick % 4]);
+                assert_eq!(
+                    image.color,
+                    if layer.stroke {
+                        Color::BLACK
+                    } else {
+                        health_color(if layer.send { 100 } else { 50 })
+                    }
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn full_health_is_green() {
+        let (r, g, b) = rgb(health_color(100));
+        assert!(g > 0.8 && r < 0.05 && b < 0.05);
+    }
+
+    #[test]
+    fn zero_health_is_red() {
+        let (r, g, b) = rgb(health_color(0));
+        assert!(r > 0.8 && g < 0.25 && b < 0.25);
+    }
+
+    #[test]
+    fn mid_health_is_yellowish() {
+        let (r, g, b) = rgb(health_color(50));
+        assert!(r > 0.8 && g > 0.8 && b < 0.05);
+    }
+
+    #[test]
+    fn arrow_pulse_stays_within_alpha_band() {
+        for i in 0..64 {
+            let t = i as f32 * 0.1;
+            let a = animated_arrow_color(100, t).to_srgba().alpha;
+            assert!((0.44..=1.01).contains(&a), "alpha out of band: {a}");
+        }
+    }
+
+    /// Help and Network share the top row: the help bar fills it and Network
+    /// ends it at the column width (docs/hud-reference-baseline.md).
+    #[test]
+    fn help_bar_and_network_share_the_top_row_without_overlap() {
+        use crate::hud::layout::{HudLayoutPlugin, HudPlace, HudRegion};
+
+        let mut app = App::new();
+        app.add_plugins(HudLayoutPlugin::new(Startup));
+        app.add_systems(
+            Startup,
+            (
+                spawn_network_status,
+                crate::hud::menu_help_bar::spawn_menu_help_bar,
+            ),
+        );
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let (net, net_node) = world
+            .query_filtered::<(Entity, &Node), With<NetworkStatusPanel>>()
+            .single(world)
+            .map(|(entity, node)| (entity, node.clone()))
+            .unwrap();
+        let (help, help_node) = world
+            .query_filtered::<(Entity, &Node), With<crate::hud::menu_help_bar::MenuHelpBar>>()
+            .single(world)
+            .map(|(entity, node)| (entity, node.clone()))
+            .unwrap();
+        let (top_bar, row) = world
+            .query::<(Entity, &HudRegion, &Children)>()
+            .iter(world)
+            .find(|(_, region, _)| **region == HudRegion::TopBar)
+            .map(|(entity, _, children)| (entity, children.iter().collect::<Vec<_>>()))
+            .expect("top bar has surfaces");
+        assert_eq!(row, vec![help, net], "the help bar comes first");
+        assert_eq!(
+            world.get::<HudPlace>(net).map(|p| p.region),
+            Some(HudRegion::TopBar)
+        );
+        assert_eq!(help_node.flex_grow, 1.0, "the help bar fills the row");
+        assert_eq!(net_node.width, style::space::PANEL_WIDTH.val());
+        assert_eq!(net_node.flex_shrink, 0.0);
+        assert_eq!(
+            world.get::<Node>(top_bar).map(|node| node.column_gap),
+            Some(style::space::GUTTER.val()),
+            "one gutter separates them"
+        );
+    }
+}

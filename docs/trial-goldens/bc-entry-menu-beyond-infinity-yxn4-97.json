@@ -1,0 +1,20 @@
+{
+ "name": "bc-entry-menu-beyond-infinity-yxn4-97",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.length",
+  "menu_stack.top.row",
+  "menu_stack.top.label"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Burning Circle entry menu for Beyond Infinity (Waughroon Shrine BC_Entrance 17367784, quest JEUNO BEYOND_INFINITY, key item Soul gem clasp 2053). Reference values from artifacts/survey-5ef9-w17/ref/m5.png: prompt 'Which battlefield will you enter?', rows None. / Beyond Infinity., cursor None. Reference-only record. Live Kuluu check implement-2660-w6 2026-12-18 on w3 build 386027cba: fixture aman-trove-horlais-139 on local slot 0, staging in Waughroon, cap/t7-bi shows exactly None. / Beyond Infinity. with no filler row, matching the reference frame. See docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json.",
+ "recorded_at": 1797647547,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.length": 2,
+  "menu_stack.top.row": 0,
+  "menu_stack.top.label": "None."
+ },
+ "ref_missing": []
+}

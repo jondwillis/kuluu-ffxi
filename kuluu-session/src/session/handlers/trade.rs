@@ -18,6 +18,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::BAZAAR_BUY,
     s2c::BAZAAR_CLOSE,
     s2c::BAZAAR_SELL,
+    s2c::BAZAAR_SALE,
 ];
 
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
@@ -119,7 +120,11 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::CheckEquipReceived {
                     target_id: eq.unique_no,
                     act_index: eq.act_index,
-                    items: eq.items.iter().map(|i| (i.equip_kind, i.item_no)).collect(),
+                    items: eq
+                        .items
+                        .iter()
+                        .map(|i| (i.equip_kind, i.item_no, i.augment_header))
+                        .collect(),
                 });
             }
             Ok(decode::EquipInspect::General(g)) => {
@@ -158,6 +163,7 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::CheckMessageReceived {
                     name: m.name,
                     message: m.message,
+                    own: m.own,
                 });
             }
             Err(e) => warn_decode_err(sub.opcode, &e),
@@ -178,13 +184,14 @@ pub(super) fn handle(
             Ok(buy) => {
                 let _ = event_tx.send(AgentEvent::BazaarBuyResult {
                     ok: buy.state == decode::BazaarBuyState::Ok,
+                    seller: buy.seller,
                 });
             }
             Err(e) => warn_decode_err(sub.opcode, &e),
         },
         s2c::BAZAAR_CLOSE => match decode::BazaarClose::decode(sub.data) {
             Ok(_) => {
-                let _ = event_tx.send(AgentEvent::BazaarClosed);
+                let _ = event_tx.send(AgentEvent::BazaarClosed { server: true });
             }
             Err(e) => warn_decode_err(sub.opcode, &e),
         },
@@ -195,6 +202,19 @@ pub(super) fn handle(
                     index: sell.index,
                     quantity: sell.quantity,
                 });
+            }
+            Err(e) => warn_decode_err(sub.opcode, &e),
+        },
+        s2c::BAZAAR_SALE => match decode::BazaarSale::decode(sub.data) {
+            Ok(sale) => {
+                // The seller's sale notice is system message 92, composed
+                // from the install's table so the item name stays green.
+                for line in sysmes
+                    .bazaar_sale_line(sale.item_no, sale.quantity, &sale.buyer)
+                    .unwrap_or_default()
+                {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
             }
             Err(e) => warn_decode_err(sub.opcode, &e),
         },

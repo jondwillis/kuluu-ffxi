@@ -179,13 +179,13 @@ fn chat_input_system(
     session_gates: SessionGates,
     mut slash_writers: SlashWriters,
     mut outcomes: FeatureOutcomes,
-    cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
 ) {
     let skip = slash_writers
         .chat_handoff
         .as_mut()
         .and_then(|handoff| handoff.consumed.take())
         .unwrap_or(0);
+    let chord_text_suppressed = super::chord_text_suppressed(events.held.as_deref());
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let current: Vec<KeyboardInput> = events
         .keyboard
@@ -233,10 +233,9 @@ fn chat_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
-        let over_choices = matches!(&*mode, InputMode::Chat(b) if b.dialog_return.is_some());
-        if dialog::cutscene_input_locked(&cutscene_mode, &scene_state) && !over_choices {
-            continue;
-        }
+        // An open chat line over an event frame keeps its keys: the line
+        // opened over the frame or the event started under the line. Closing
+        // the line returns to the event frame.
         if let InputMode::Chat(buffer) = &mut *mode {
             if buffer.swallow_key == Some(ev.key_code) {
                 buffer.swallow_key = None;
@@ -252,6 +251,7 @@ fn chat_input_system(
             &bindings,
             buffer,
             &slash_writers.chat_history,
+            chord_text_suppressed,
         );
         let entities = scene_state.snapshot.entities.clone();
         let self_pos = scene_state.snapshot.self_pos.pos;
@@ -345,6 +345,23 @@ mod plugin_tests {
             InputMode::Chat(buffer) => Some(buffer.text.clone()),
             _ => None,
         }
+    }
+
+    /// The chat input system reads the held modifiers, so a Ctrl chord keeps the draft.
+    #[test]
+    fn a_ctrl_chord_keeps_the_chat_draft_unchanged() {
+        use bevy::input::keyboard::KeyCode;
+        let (mut app, _rx) = app(true);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Chat(ChatBuffer::with_prefix("abc"));
+        app.world_mut()
+            .insert_resource(ButtonInput::<KeyCode>::default());
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::ControlLeft);
+        write(&mut app, Key::Character("v".into()));
+        app.update();
+        assert_eq!(chat_text(&app).as_deref(), Some("abc"));
     }
 
     #[test]
@@ -676,7 +693,8 @@ mod plugin_tests {
     }
 
     /// A defeated player's `/heal`, `/ma` and say text print the unconscious
-    /// refusal and send nothing (kuluu-next-ewrr.1).
+    /// refusal and send nothing. Other chat modes still send, because the
+    /// paired trial covered only say.
     #[test]
     fn a_defeated_player_is_refused_heal_magic_and_say() {
         use crate::test_support::SELF_ID;
@@ -716,6 +734,31 @@ mod plugin_tests {
             );
         }
         assert!(sent(&mut rx).is_empty());
+
+        submit_line(&mut app, "/shout hello");
+        let mut shout_buffer = ChatBuffer::with_prefix("hello");
+        shout_buffer.channel = Some(kuluu_render::input_mode::ChatComposeChannel::Shout);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Chat(shout_buffer);
+        write(&mut app, Key::Enter);
+        app.update();
+        let shout = ffxi_proto::map::chat_kind::SHOUT;
+        let commands = sent(&mut rx);
+        assert!(
+            matches!(
+                commands.as_slice(),
+                [
+                    AgentCommand::Chat { kind: a, text: first },
+                    AgentCommand::Chat { kind: b, text: second },
+                ] if *a == shout && *b == shout && first == "hello" && second == "hello"
+            ),
+            "{commands:?}"
+        );
+        assert!(
+            !emitted_feedback(&mut app).contains(&CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::WHILE_UNCONSCIOUS
+            ))
+        );
     }
 
     #[test]
@@ -849,9 +892,8 @@ mod plugin_tests {
 
     #[test]
     fn text_dispatch_works_without_minimap_widget_or_topdown_backend() {
-        use kuluu_render::minimap::{
-            topdown::TopdownCullPolicy, MinimapView, MinimapVisible, MinimapZoom,
-        };
+        use kuluu_render::minimap::{MinimapView, MinimapVisible, MinimapZoom};
+        use kuluu_render::minimap_bake::TopdownCullPolicy;
         let (mut app, mut rx) = app(true);
         app.world_mut().remove_resource::<MinimapView>();
         app.world_mut().remove_resource::<MinimapVisible>();
@@ -950,6 +992,7 @@ mod plugin_tests {
                 'h' => KeyCode::KeyH,
                 'l' => KeyCode::KeyL,
                 'u' => KeyCode::KeyU,
+                'g' => KeyCode::KeyG,
                 _ => panic!("test command key not specified: {c}"),
             };
             map_key(app, code, Key::Character(c.to_string().into()));
@@ -1031,6 +1074,71 @@ mod plugin_tests {
                 "{word}"
             );
             assert!(sent(&mut rx).is_empty(), "{word}");
+        }
+    }
+
+    #[test]
+    fn guide_and_primer_open_the_primer_directly_and_escape_to_world() {
+        use ffxi_dat::primer::{PrimerEntry, PrimerTables, PrimerTopic};
+        use kuluu_render::hud::menu_navigation::MenuRoute;
+        for word in ["guide", "primer"] {
+            let (mut app, mut rx) = help_desk_app();
+            let entry = PrimerEntry {
+                id: 1,
+                label: "Movement".into(),
+                titles: vec!["Movement".into(); 3],
+                description: String::new(),
+                page_index: 1,
+                page_count: 3,
+            };
+            let topic = PrimerTopic {
+                label: "Basics".into(),
+                description: String::new(),
+                entries: vec![1],
+            };
+            let mut data = super::super::help_desk_pages::HelpDeskData::default();
+            data.primer = Some(PrimerTables::from_parts(vec![topic], vec![entry]));
+            app.add_plugins(super::super::help_desk_pages::HelpDeskPagesPlugin);
+            // The plugin's first frame reloads the data from the absent install.
+            app.update();
+            app.insert_resource(data);
+            let entries = [word]
+                .into_iter()
+                .map(|name| ffxi_dat::main_dll::ClientCommand {
+                    name: name.into(),
+                    id: 43,
+                    flags: 0,
+                })
+                .collect();
+            app.insert_resource(crate::view_native::command_surface::CommandSurface::new(
+                ffxi_dat::main_dll::CommandTable::from_entries(entries),
+            ));
+            app.update();
+            app.update();
+            assert!(app
+                .world()
+                .resource::<kuluu_render::hud::menu_navigation::MenuProviders>()
+                .projection(
+                    MenuRoute::HelpDesk,
+                    super::super::help_desk_pages::PRIMER_TOPICS
+                )
+                .is_some());
+            type_menu_command(&mut app, word);
+            assert_eq!(
+                menu_kinds(&app),
+                [MenuKind::Provided {
+                    route: MenuRoute::HelpDesk,
+                    page: super::super::help_desk_pages::PRIMER_TOPICS
+                }],
+                "{word}"
+            );
+            map_key(&mut app, KeyCode::Escape, Key::Escape);
+            assert!(
+                matches!(app.world().resource::<InputMode>(), InputMode::World),
+                "{word}"
+            );
+            assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+            assert!(sent(&mut rx).is_empty());
         }
     }
 

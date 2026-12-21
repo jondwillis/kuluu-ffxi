@@ -102,10 +102,35 @@ pub(crate) fn cutscene_input_locked(
     cutscene_mode.active && scene_state.snapshot.dialog.is_some()
 }
 
-/// The chat keys open the line over an event choice menu, which stays on
-/// screen with its cursor row (`docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json`,
-/// G5). `/` starts the line with the slash its key would have typed.
-pub(crate) fn open_chat_over_choices(
+/// Whether the event dialogue frame lets the chat keys open a line over it.
+///
+/// A waiting message page and a choice menu both accept the chat keys
+/// (`docs/event-chat-over-message-observations-20261219.json`;
+/// `docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json` G5). A
+/// text-entry page owns its typing, and a Mog House frame keeps its own keys.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum EventChatPolicy {
+    Allowed,
+    Blocked,
+}
+
+/// Reads the chat policy of the event frame under `cursor`.
+pub(crate) fn event_chat_policy(
+    dialog: Option<&kuluu_snapshot::DialogState>,
+    cursor: &DialogCursor,
+) -> EventChatPolicy {
+    let frame_allows = dialog.is_some_and(|dialog| !dialog.text_entry);
+    if frame_allows && cursor.mog_house_origin.is_none() {
+        EventChatPolicy::Allowed
+    } else {
+        EventChatPolicy::Blocked
+    }
+}
+
+/// The chat keys open the line over an allowed event frame, which stays on
+/// screen with its cursor row. `/` starts the line with the slash its key
+/// would have typed.
+pub(crate) fn open_chat_over_event(
     mode: &mut InputMode,
     scene_state: &SceneState,
     ev: &KeyboardInput,
@@ -114,12 +139,7 @@ pub(crate) fn open_chat_over_choices(
     let InputMode::Dialog(cursor) = &*mode else {
         return false;
     };
-    let choice_menu = scene_state
-        .snapshot
-        .dialog
-        .as_ref()
-        .is_some_and(|dialog| !dialog.text_entry && !dialog.choices.is_empty());
-    if !choice_menu || cursor.mog_house_origin.is_some() {
+    if event_chat_policy(scene_state.snapshot.dialog.as_ref(), cursor) != EventChatPolicy::Allowed {
         return false;
     }
     let mut buffer = if bindings.matches_logical(Action::OpenChat, &ev.logical_key) {
@@ -866,6 +886,62 @@ mod plugin_tests {
         press_repeat(&mut app, Key::Character("a".into()));
         press_repeat(&mut app, Key::Character("a".into()));
         assert!(matches!(mode(&app), InputMode::Dialog(ref c) if c.entry.as_deref() == Some("aa")));
+    }
+
+    /// An event text-entry frame's Escape follows the event cancel enable:
+    /// armed cancels the input through the event path, disarmed keeps the
+    /// typed line and sends nothing.
+    #[test]
+    fn event_text_entry_escape_follows_the_cancel_enable() {
+        for (armed, expected) in [(true, vec![AgentCommand::EndEventBack]), (false, vec![])] {
+            let (mut app, mut rx) = app(true);
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+                npc_id: 17,
+                prompt: Some("Password:".into()),
+                text_entry: true,
+                text_max_len: Some(16),
+                cancel_armed: armed,
+                ..Default::default()
+            });
+            app.update();
+            press(&mut app, Key::Character("a".into()));
+            press(&mut app, Key::Escape);
+            assert_eq!(sent(&mut rx), expected, "armed {armed}");
+            let typed = match mode(&app) {
+                InputMode::Dialog(cursor) => cursor.entry,
+                other => panic!("unexpected mode {other:?}"),
+            };
+            if armed {
+                assert_eq!(typed, None);
+            } else {
+                assert_eq!(typed.as_deref(), Some("a"));
+            }
+        }
+    }
+
+    /// The 0x71 window limit caps the typed line.
+    #[test]
+    fn event_text_entry_stops_at_the_window_length_limit() {
+        let (mut app, _rx) = app(true);
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            npc_id: 17,
+            prompt: Some("Password:".into()),
+            text_entry: true,
+            text_max_len: Some(4),
+            ..Default::default()
+        });
+        app.update();
+        for c in ["a", "b", "c", "d", "e", "f"] {
+            press(&mut app, Key::Character(c.into()));
+        }
+        assert!(
+            matches!(mode(&app), InputMode::Dialog(ref c) if c.entry.as_deref() == Some("abcd"))
+        );
+        press(&mut app, Key::Backspace);
+        press(&mut app, Key::Character("z".into()));
+        assert!(
+            matches!(mode(&app), InputMode::Dialog(ref c) if c.entry.as_deref() == Some("abcz"))
+        );
     }
 
     #[test]

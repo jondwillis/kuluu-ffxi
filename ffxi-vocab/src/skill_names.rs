@@ -17,7 +17,7 @@ const SKILL_NAMES: &[(u8, &str)] = &[
     (25, "Archery"),
     (26, "Marksmanship"),
     (27, "Throwing"),
-    (28, "Guard"),
+    (28, "Guarding"),
     (29, "Evasion"),
     (30, "Shield"),
     (31, "Parrying"),
@@ -64,6 +64,7 @@ mod tests {
         assert_eq!(lookup(1), Some("Hand-to-Hand"));
         assert_eq!(lookup(48), Some("Fishing"));
         assert_eq!(lookup(33), Some("Healing Magic"));
+        assert_eq!(lookup(28), Some("Guarding"));
     }
 
     #[test]

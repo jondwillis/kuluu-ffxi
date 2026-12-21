@@ -285,6 +285,14 @@ class ZoneSelection(unittest.TestCase):
             with self.assertRaises(ValueError):
                 provider.zone_command_lines()
 
+    def test_an_empty_zone_choice_ignores_a_stale_stage_zone_file(self):
+        stage = Path(tempfile.mkdtemp())
+        (stage / 'zones').write_text('100,231')
+        with mock.patch.dict(os.environ, {'XI_SURVEY_ZONES': '', 'XI_SURVEY_LAZY': '1'}), \
+                mock.patch.object(provider, 'STAGE', stage):
+            self.assertIsNone(provider.selected_zones())
+            self.assertTrue(provider.lazy_zones())
+
     def test_bad_zone_list_is_refused(self):
         for text in ('abc', '1,-2', '70000'):
             with mock.patch.dict(os.environ, {'XI_SURVEY_ZONES': text}):
@@ -4518,6 +4526,7 @@ class SynmobDynamicMob(unittest.TestCase):
             "local out={} xi={objType={MOB=0}} "
             "local function mk() local m={} "
             "for _,n in ipairs({'setSpawn','setDropID','spawn'}) do m[n]=function() out[#out+1]=n end end "
+            "m.setModelId=function(_,id) out[#out+1]='model '..id end "
             "m.addEnmity=function(_,p,a,b) out[#out+1]='enmity '..a..' '..b end "
             "m.getID=function() return 900002 end return m end "
             "function DespawnMob(id) out[#out+1]='despawn '..id end "
@@ -4542,7 +4551,14 @@ class SynmobDynamicMob(unittest.TestCase):
         self.assertIn('despawn 900002', out)
         self.assertEqual(out[-1], 'Despawned 1 mobs.')
         self.assertTrue(any('returned nil' in line for line in self.run_synmob([''], insert_nil=True)))
-        self.assertEqual('|'.join(self.run_synmob(['bogus'])), '!synmob [off]')
+        self.assertEqual('|'.join(self.run_synmob(['bogus'])), '!synmob [off|<model>]')
+
+    def test_numeric_argument_sets_the_model_before_the_spawn(self):
+        out = self.run_synmob(['368'])
+        self.assertLess(out.index('model 368'), out.index('spawn'))
+        self.assertEqual(out[-1], 'Spawned model 368; mobs: 1.')
+        self.assertNotIn('model', '|'.join(self.run_synmob([''])).replace('Spawned mobs', ''))
+        self.assertIn('0..65535', self.run_synmob(['70000'])[-1])
 
     def test_lua_syntax(self):
         luac = shutil.which('luac')
@@ -4661,6 +4677,29 @@ class PinnedMobFixtures(unittest.TestCase):
             self.assertIn(needle, text)
         self.assertTrue((ROOT / 'scripts/headless_partner.py').is_file())
         self.assertTrue((ROOT / 'scripts/provision_trial_pair.py').is_file())
+
+
+class StageFixture(unittest.TestCase):
+    def test_sql_staging_selection_returns_registry_statements(self):
+        registry = {'fixtures': [{'id': 'a', 'sql_staging': ['X', 'Y']}, {'id': 'b'}]}
+        self.assertEqual(provider.fixture_sql_staging(registry, 'a'), ['X', 'Y'])
+        with self.assertRaises(SystemExit):
+            provider.fixture_sql_staging(registry, 'b')
+        with self.assertRaises(SystemExit):
+            provider.fixture_sql_staging(registry, 'missing')
+
+    def test_trove_fixture_has_item_flag_statement(self):
+        statements = provider.fixture_sql_staging(provider.load_registry(), 'aman-trove-horlais-139')
+        self.assertEqual(len(statements), 3)
+        self.assertTrue(statements[2].startswith('UPDATE item_basic'))
+
+    def test_target_check_refuses_shared_server_and_other_holders(self):
+        check = provider.stage_fixture_target_error
+        self.assertIsNone(check(True, 'xi-local-1', 'w', 'w'))
+        self.assertIn('local slot', check(False, 'xi-trial', 'w', 'w'))
+        self.assertIn('local slot', check(True, 'xi-trial', 'w', 'w'))
+        self.assertIn('held by other', check(True, 'xi-local-1', 'other', 'w'))
+        self.assertIn('held by nobody', check(True, 'xi-local-1', None, 'w'))
 
 
 if __name__ == '__main__':

@@ -58,16 +58,7 @@ impl Keepalive<'_> {
                     pos: self.ctx.self_pos,
                 });
                 if moved {
-                    if let Some(c) = &self.cast_in_flight {
-                        if let Some(bar) = &c.bar {
-                            if bar.started_at.is_some() {
-                                let _ = self
-                                    .event_tx
-                                    .send(AgentEvent::SelfCastEnded { interrupted: true });
-                            }
-                            self.cast_in_flight = None;
-                        }
-                    }
+                    end_cast_on_move(&mut self.cast_in_flight, &self.event_tx);
                 }
             }
             AgentCommand::StopMove => {}
@@ -136,20 +127,17 @@ impl Keepalive<'_> {
                 let _ = self.event_tx.send(AgentEvent::PositionChanged {
                     pos: self.ctx.self_pos,
                 });
-                let _ =
-                    self.event_tx.send(AgentEvent::Diagnostics {
-                        diagnostics: Diagnostics {
-                            stage: Some(stage),
-                            blowfish_status: Some(BlowfishStatus::Accepted),
-                            sync_in: Some(self.server_last_seq),
-                            sync_out: Some(datagram_header_id(self.sub_seq)),
-                            last_server_packet_age_ms: Some(
-                                self.last_recv.elapsed().as_millis() as u64
-                            ),
-                            cert_sha256: None,
-                            map_server_addr: Some(self.map.server_addr().to_string()),
-                        },
-                    });
+                let _ = self.event_tx.send(AgentEvent::Diagnostics {
+                    diagnostics: Diagnostics {
+                        stage: Some(stage),
+                        blowfish_status: Some(BlowfishStatus::Accepted),
+                        sync_in: Some(self.server_last_seq),
+                        sync_out: Some(datagram_header_id(self.sub_seq)),
+                        last_server_packet_age_ms: Some(self.receive.elapsed().as_millis() as u64),
+                        cert_sha256: None,
+                        map_server_addr: Some(self.map.server_addr().to_string()),
+                    },
+                });
             }
             _ => unreachable!("on_command routes no other command here"),
         }
@@ -172,31 +160,13 @@ impl Keepalive<'_> {
                             server_ts: 0,
                             relation: None,
                             result: None,
+                            battle: None,
                         },
                     });
                     return Ok(Flow::Continue);
                 }
                 report_chat_truncation(&text, &self.event_tx);
-                let payload = build_subpacket_chat(self.sub_seq, kind, &text);
-                tracing::info!(
-                    kind,
-                    len = text.len(),
-                    self.sub_seq,
-                    payload_bytes = payload.len(),
-                    "chat send (0x0B5)"
-                );
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
-                {
-                    tracing::warn!(error = %e, "chat send failed");
-                }
+                self.queued_chat.push((kind, text));
             }
             AgentCommand::Tell { to, text } => {
                 report_chat_truncation(&text, &self.event_tx);
@@ -324,6 +294,7 @@ impl Keepalive<'_> {
                                     server_ts: 0,
                                     relation: None,
                                     result: None,
+                                    battle: None,
                                 },
                             });
                             return Ok(Flow::Continue);
@@ -350,6 +321,7 @@ impl Keepalive<'_> {
                                 server_ts: 0,
                                 relation: None,
                                 result: None,
+                                battle: None,
                             },
                         });
                         return Ok(Flow::Continue);
@@ -420,6 +392,7 @@ impl Keepalive<'_> {
                                 record_ms: kind.record_cast_ms(dat_cast_ms).unwrap_or(total_ms),
                                 started_at: None,
                             }),
+                            server_finished: false,
                         });
                     }
                 }
@@ -810,6 +783,7 @@ impl Keepalive<'_> {
                                 server_ts: 0,
                                 relation: None,
                                 result: None,
+                                battle: None,
                             },
                         });
                     }

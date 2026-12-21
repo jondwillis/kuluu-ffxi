@@ -198,9 +198,12 @@ def _control_port(call):
 
 
 def _default_menu_pin(call=None):
+    """The menu pin of the running reference's stamp: its commit and the game version of its build."""
     import reference_menu as rm
-    commit = rm.read_stamp_commit(None, _control_port(call))
-    return rm.lookup_pin(commit, "30261102_0")
+    import reference_readback as rb
+    port = _control_port(call)
+    commit = rm.read_stamp_commit(None, port)
+    return rm.lookup_pin(commit, rb.read_stamp_game(None, port))
 
 
 def ref_menu_stack(call, pin=None):

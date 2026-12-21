@@ -108,6 +108,42 @@ jobs:
           name: linux
           path: dist/*
 
+  # ubuntu-22.04 ships glibc 2.35, the SteamOS floor. The runner builds the
+  # binary itself; appimage.sh then fails the job if any GLIBC need exceeds 2.35.
+  appimage:
+    name: Build (x86_64 AppImage, glibc 2.35 floor)
+    needs: [setup, ci]
+    runs-on: ubuntu-22.04
+    env:
+      CXXFLAGS: ""
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-build
+        with:
+          cache-key: release-appimage
+
+      - name: Install AppImage tool dependencies
+        run: sudo apt-get install -y --no-install-recommends file desktop-file-utils
+
+      - name: Unit-test the glibc floor check
+        run: python3 -m unittest discover -s scripts -p test_check_glibc_floor.py
+
+      - name: Build binary
+        run: python3 scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
+
+      - name: Package AppImage and check the glibc floor
+        env:
+          TAG: ${{ needs.setup.outputs.tag }}
+        run: |
+          mkdir -p dist
+          strip target/release/kuluu
+          bash packaging/linux/appimage.sh target/release/kuluu "dist/Kuluu-${TAG}-x86_64.AppImage"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-appimage
+          path: dist/*
+
   linux-arm:
     name: Build (aarch64 Linux)
     needs: [setup, ci]

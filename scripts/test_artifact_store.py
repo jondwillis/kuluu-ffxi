@@ -1,6 +1,8 @@
+import io
 import json
 import os
 from pathlib import Path
+import shutil
 import tempfile
 import time
 import unittest
@@ -12,7 +14,9 @@ import artifact_store as store
 REAL_LEASE_CONFLICT = store.lease_conflict
 
 
-class ArtifactStore(unittest.TestCase):
+class StoreCase(unittest.TestCase):
+    """One host with two tiers, an artifacts directory, and a build directory."""
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -30,6 +34,7 @@ class ArtifactStore(unittest.TestCase):
             tiers.append({'name': name, 'mount': str(mount), 'root': str(mount / 'store')})
         self.tiers = tiers
         self.enterContext(patch.object(store, 'ARTIFACTS', self.artifacts))
+        self.enterContext(patch.object(store, 'WORKTREE_ARTIFACTS', self.artifacts))
         self.enterContext(patch.object(store, 'BUILD', self.build))
         self.enterContext(patch.object(store, 'DEFAULT_TIERS', tiers))
         self.enterContext(patch.object(store, 'mounted', lambda mount: self.volumes[Path(mount).name]))
@@ -51,6 +56,8 @@ class ArtifactStore(unittest.TestCase):
             os.utime(path, (old, old), follow_symlinks=False)
         return directory
 
+
+class ArtifactStore(StoreCase):
     def test_offload_replaces_directory_with_link_and_frees_the_source(self):
         self.make()
         entry = store.offload('case', 'first')
@@ -289,6 +296,53 @@ class ArtifactStore(unittest.TestCase):
         with patch.object(store, 'lease_conflict', lambda name, owner=None: 'slot:paired-1'):
             self.assertEqual(store.stage_workers(), [])
 
+    def retired(self, name, size=512, age_hours=48, target=False):
+        directory = self.build / 'worktree-archive' / name / 'build' / 'impl-w1'
+        directory.mkdir(parents=True)
+        (directory / 'f.png').write_bytes(b'p' * size)
+        if target:
+            (directory.parent / 'target').mkdir()
+        old = time.time() - age_hours * 3600
+        for path in [self.build / 'worktree-archive' / name, *(self.build / 'worktree-archive' / name).rglob('*')]:
+            os.utime(path, (old, old), follow_symlinks=False)
+
+    def test_retired_entries_stage_largest_first_and_keep_a_link(self):
+        self.retired('small', 100)
+        self.retired('big', 5000)
+        self.retired('fresh', 9000, age_hours=1)
+        self.retired('built', 9000, target=True)
+        self.retired('live-branch', 9000)
+        with patch.object(store, 'live_worktree_names', lambda: {'live-branch'}), \
+                patch.object(store, 'open_handles', lambda path: None):
+            self.assertEqual(store.stage_retired(apply=False, idle_hours=6), ['big', 'small'])
+            self.assertFalse((self.build / 'worktree-archive' / 'big').is_symlink())
+            self.assertEqual(store.stage_retired(idle_hours=6), ['big', 'small'])
+        link = self.build / 'worktree-archive' / 'big'
+        self.assertTrue(link.is_symlink())
+        self.assertEqual((link / 'build' / 'impl-w1' / 'f.png').read_bytes(), b'p' * 5000)
+        self.assertTrue((self.artifacts / 'worktree-archive-big').is_dir())
+        for kept in ('fresh', 'built', 'live-branch'):
+            self.assertFalse((self.build / 'worktree-archive' / kept).is_symlink(), kept)
+
+    def test_retired_entry_with_a_lease_or_open_handle_stays(self):
+        self.retired('leased')
+        self.retired('held')
+        with patch.object(store, 'live_worktree_names', lambda: set()), \
+                patch.object(store, 'lease_conflict', lambda name, owner=None: 'slot:x' if name == 'leased' else None), \
+                patch.object(store, 'open_handles', lambda path: 'vim pid 1' if path.name == 'held' else None):
+            self.assertEqual(store.stage_retired(), [])
+
+    def test_tier_until_archives_staged_retired_entries(self):
+        self.retired('old-branch')
+        with self.small_plan(), patch.object(store, 'live_worktree_names', lambda: set()), \
+                patch.object(store, 'open_handles', lambda path: None):
+            planned = store.tier_until(2 ** 60, apply=False, tier_name='first', idle_hours=0, jobs=1, minutes=5)
+            self.assertEqual(planned['retired_entries'], 1)
+            done = store.tier_until(2 ** 60, apply=True, tier_name='first', idle_hours=0, jobs=1, minutes=5)
+        self.assertEqual((done['staged_retired'], done['archived']), (1, 1))
+        self.assertTrue((self.artifacts / 'worktree-archive-old-branch').is_symlink())
+        self.assertTrue((self.build / 'worktree-archive' / 'old-branch').is_symlink())
+
     def test_tier_until_archives_staged_worker_directories(self):
         self.worker('survey-131d-w22')
         with self.small_plan():
@@ -313,7 +367,37 @@ class ArtifactStore(unittest.TestCase):
         self.assertIn('another artifact_store', result['unavailable'])
 
 
-class SharedIndex(ArtifactStore):
+class StoreLockWait(unittest.TestCase):
+    def test_lock_waits_for_a_holder_then_refuses_after_the_bound(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(store, 'ARTIFACTS', Path(temp)):
+                with store.store_lock():
+                    with patch.object(store.time, 'sleep'):
+                        with self.assertRaisesRegex(RuntimeError, 'waited 0.2 s'):
+                            with store.store_lock(0.2):
+                                pass
+                with store.store_lock(1):
+                    pass
+
+    def test_lock_acquires_once_the_holder_releases_inside_the_wait(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(store, 'ARTIFACTS', Path(temp)):
+                holder = store.store_lock()
+                holder.__enter__()
+                released = []
+
+                def release(_seconds):
+                    if not released:
+                        released.append(True)
+                        holder.__exit__(None, None, None)
+
+                with patch.object(store.time, 'sleep', release):
+                    with store.store_lock(30):
+                        pass
+                self.assertTrue(released)
+
+
+class SharedCase(StoreCase):
     """Two hosts share the first tier; each has its own artifacts directory and local index."""
 
     def setUp(self):
@@ -329,6 +413,8 @@ class SharedIndex(ArtifactStore):
         self.addCleanup(patcher.stop)
         store.init_tier('first')
 
+
+class SharedIndex(SharedCase, ArtifactStore):
     def test_publish_keeps_the_local_copy_and_lists_it_in_the_shared_index(self):
         directory = self.make()
         before = store.manifest_of(directory)
@@ -341,6 +427,42 @@ class SharedIndex(ArtifactStore):
         self.assertTrue(store.shared_has('case'))
         self.assertEqual(store.comparable(store.shared_manifest('case')), store.comparable(before))
         self.assertIsNone(store.load_entry('case'))
+
+    def test_publish_from_a_worktree_reads_the_worktree_artifacts(self):
+        worktree = Path(self.temp.name).resolve() / 'worktree-artifacts'
+        directory = worktree / 'case'
+        directory.mkdir(parents=True)
+        (directory / 'frame').write_bytes(b'x')
+        with patch.object(store, 'WORKTREE_ARTIFACTS', worktree):
+            entry = store.publish('case')
+        self.assertEqual(entry['files'], 1)
+        self.assertTrue(store.shared_has('case'))
+
+    def test_main_runs_publish_under_a_wait_and_prints_one_summary_line(self):
+        self.make()
+        out, err = io.StringIO(), io.StringIO()
+        with patch('sys.stdout', out), patch('sys.stderr', err):
+            code = store.main(['--wait', '3', 'publish', 'case'])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out.getvalue())[0]['name'], 'case')
+        self.assertRegex(err.getvalue().strip(), r'^published case: \d+ files, \d+ bytes to the first tier$')
+
+    def test_main_publishes_while_an_offload_sweep_holds_the_store_lock(self):
+        self.make()
+        out, err = io.StringIO(), io.StringIO()
+        with store.store_lock(), patch('sys.stdout', out), patch('sys.stderr', err):
+            code = store.main(['--wait', '0', 'publish', 'case'])
+        self.assertEqual(code, 0, err.getvalue())
+        self.assertTrue(store.shared_has('case'))
+
+    def test_main_takes_wait_after_the_publish_subcommand(self):
+        self.make()
+        seen = []
+        with patch.object(store, 'publish', lambda name, replace=False, wait_seconds=None: seen.append(wait_seconds) or {'name': name, 'files': 0, 'archive_bytes': 0, 'sha256': ''}), \
+                patch('sys.stdout', io.StringIO()):
+            self.assertEqual(store.main(['publish', 'case', '--wait', '7']), 0)
+            self.assertEqual(store.main(['--wait', '9', 'publish', 'case']), 0)
+        self.assertEqual(seen, [7.0, 9.0])
 
     def test_publish_ignores_idle_age_and_size(self):
         directory = self.make()
@@ -367,6 +489,10 @@ class SharedIndex(ArtifactStore):
         (self.artifacts / 'gone').symlink_to(self.root)
         with self.assertRaisesRegex(RuntimeError, 'not a local directory'):
             store.publish('gone')
+        stranded = self.artifacts.parent / '.claude/worktrees/w9/artifacts/kept'
+        stranded.mkdir(parents=True)
+        with self.assertRaisesRegex(RuntimeError, f'no directory .*found it in {stranded}'):
+            store.publish('kept')
         self.assertFalse((self.root / 'network.tar.zst').exists())
 
     def test_tier_lock_excludes_by_exclusive_create_and_takes_over_a_stale_holder(self):
@@ -513,6 +639,119 @@ class SharedIndex(ArtifactStore):
             self.assertTrue(store.shared_has('case'))
         with patch.dict(os.environ, {'KULUU_ARTIFACT_SHARED_ROOT': str(self.root / 'nowhere')}):
             self.assertFalse(store.shared_has('case'))
+
+
+class Evidence(SharedCase):
+    """Cited evidence paths: the durability check for scorecard rows and the read-only locate route."""
+
+    def setUp(self):
+        super().setUp()
+        self.main = self.artifacts.parent
+        self.worktree = self.main / '.claude/worktrees/impl-w1'
+        (self.main / 'docs').mkdir()
+        (self.main / 'docs/obs.json').write_text('{}')
+
+    def problems(self, text):
+        return store.durability_problems(text, self.main)
+
+    def test_cited_paths_drop_sections_line_numbers_and_punctuation(self):
+        text = ('docs/obs.json#cases.a; frames artifacts/case/sub/data, ./build/w1/x.png. '
+                'see scripts/x.py:12 and docs/obs.json:40 (kuluu-next-2jj0.17) /tmp/a/build/b.')
+        self.assertEqual(store.cited_paths(text), ['docs/obs.json', 'artifacts/case/sub/data', 'build/w1/x.png',
+                                                    'docs/obs.json', '/tmp/a/build/b'])
+
+    def test_text_without_paths_and_durable_paths_pass(self):
+        self.make()
+        for text in ('kuluu-next-2jj0.17', 'commit 51b30938c, reference pin 4cb22de1', 'REVIEW.md section 2',
+                     'docs/obs.json#cases.galka', 'artifacts/case/sub/data and artifacts/case/{link,script.sh}',
+                     'docs/*.json', '/Volumes/Kuluu/src/xi-ref-audio', 'target/debug/kuluu sha b7f0114a'):
+            self.assertEqual(self.problems(text), [], text)
+
+    def test_scratch_worktree_and_absent_paths_are_refused(self):
+        self.make()
+        cited = [path for path, _ in self.problems(
+            f'build/w1/f/ref.png; .claude/worktrees/impl-w1/build/impl-w1/a.png; {self.worktree}/artifacts/x/b.png; '
+            f'/Volumes/Kuluu/src/kuluu/.claude/worktrees/impl-w2/build/o/k.png; {self.main}/build/w1/c.png; '
+            'docs/missing.json; artifacts/case/sub/missing; artifacts/nowhere/a.png')]
+        self.assertEqual(cited, ['build/w1/f/ref.png', '.claude/worktrees/impl-w1/build/impl-w1/a.png',
+                                 f'{self.worktree}/artifacts/x/b.png',
+                                 '/Volumes/Kuluu/src/kuluu/.claude/worktrees/impl-w2/build/o/k.png',
+                                 f'{self.main}/build/w1/c.png', 'docs/missing.json', 'artifacts/case/sub/missing',
+                                 'artifacts/nowhere/a.png'])
+
+    def test_an_artifact_in_the_shared_index_or_the_local_index_passes(self):
+        self.make('old')
+        store.archive('old', 'first')
+        self.assertEqual(self.problems('artifacts/old/sub/data'), [])
+        self.make()
+        store.publish('case')
+        self.on_other_host()
+        self.assertEqual(self.problems('artifacts/case/sub/data'), [])
+
+    def test_an_artifact_only_in_the_worktree_names_the_worktree_and_the_index_state(self):
+        (self.worktree / 'artifacts/impl-w1').mkdir(parents=True)
+        [(_, reason)] = store.durability_problems('artifacts/impl-w1/a.png', self.worktree)
+        self.assertIn(f'only in {self.worktree}/artifacts/impl-w1', reason)
+        self.volumes['first'] = False
+        [(_, reason)] = store.durability_problems('artifacts/impl-w1/a.png', self.worktree)
+        self.assertIn('shared index is not reachable', reason)
+
+    def test_evidence_dir_links_the_worktree_to_the_main_checkout(self):
+        (self.worktree / 'artifacts').mkdir(parents=True)
+        out = io.StringIO()
+        with patch.object(store.build_storage, 'ROOT', self.worktree), patch('sys.stdout', out):
+            self.assertEqual(store.main(['evidence-dir', '--actor', 'impl-w1']), 0)
+        self.assertEqual(out.getvalue().strip(), str(self.artifacts / 'impl-w1'))
+        self.assertEqual((self.worktree / 'artifacts/impl-w1').resolve(), self.artifacts / 'impl-w1')
+        with patch.dict(os.environ, {'BEADS_ACTOR': ''}), patch('sys.stderr', io.StringIO()):
+            self.assertEqual(store.main(['evidence-dir', '--actor', '']), 1)
+
+    def test_locate_finds_a_live_worktree_and_a_retired_one(self):
+        live = self.worktree / 'build/impl-w1/f.png'
+        live.parent.mkdir(parents=True)
+        live.write_bytes(b'x')
+        found = store.locate('.claude/worktrees/impl-w1/build/impl-w1/f.png')
+        self.assertEqual((found['status'], found['path']), ('here', str(live)))
+        self.assertEqual(store.locate('build/impl-w1/f.png')['path'], str(live))
+        retired = self.build / store.RETIRED / 'impl-w2/build/impl-w2/g.png'
+        retired.parent.mkdir(parents=True)
+        retired.write_bytes(b'x')
+        found = store.locate(f'/Volumes/Kuluu/src/kuluu/.claude/worktrees/impl-w2/build/impl-w2/g.png')
+        self.assertEqual((found['status'], found['path']), ('here', str(retired)))
+
+    def test_locate_names_the_store_entry_to_fetch(self):
+        retired = self.make(f'{store.RETIRED}-impl-w3')
+        (retired / 'build').mkdir()
+        (retired / 'sub').rename(retired / 'build/impl-w3')
+        old = time.time() - 30 * 86400
+        for path in [retired, *retired.rglob('*')]:
+            os.utime(path, (old, old), follow_symlinks=False)
+        store.archive(f'{store.RETIRED}-impl-w3', 'first')
+        found = store.locate('.claude/worktrees/impl-w3/build/impl-w3/data')
+        self.assertEqual((found['status'], found['name']), ('archived', f'{store.RETIRED}-impl-w3'))
+        self.assertIn('fetch worktree-archive-impl-w3', '\n'.join(store.locate_lines(found)))
+        self.make('case')
+        store.publish('case')
+        shutil.rmtree(self.artifacts / 'case')  # the hosts share a parent here, so only the other copy may exist
+        self.on_other_host()
+        with patch.object(store.socket, 'gethostname', lambda: 'mini'):
+            found = store.locate('artifacts/case/sub/data')
+            self.assertEqual((found['status'], found['name'], found['path']),
+                             ('shared', 'case', str(self.other / 'case/sub/data')))
+            self.assertIn('the other host', store.locate_lines(found)[0])
+        found = store.locate('build/impl-w3/data')
+        self.assertEqual((found['status'], found['name']), ('shared', f'{store.RETIRED}-impl-w3'))
+
+    def test_locate_reports_a_missing_path_with_the_places_searched(self):
+        found = store.locate('build/impl-w9/none.png')
+        self.assertEqual(found['status'], 'missing')
+        self.assertIn(str(self.build / store.RETIRED / '*' / 'build/impl-w9/none.png'), found['searched'])
+        self.volumes['first'] = False
+        found = store.locate('build/impl-w9/none.png')
+        self.assertIn('not reachable', found['shared_index'])
+        with patch('sys.stdout', io.StringIO()) as out:
+            self.assertEqual(store.main(['locate', 'build/impl-w9/none.png']), 1)
+        self.assertIn('mount Kuluu', out.getvalue())
 
 
 if __name__ == '__main__':

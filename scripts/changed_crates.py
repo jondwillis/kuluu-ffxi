@@ -9,9 +9,12 @@ The batch pass runs unit tests only: building every integration test binary took
 and hub CI and the wrap-up pass run those tests.
 It is `--workspace --lib` when the change can alter other crates' test results: a workspace manifest,
 the lock file, a vendored crate, or a crate in WIDE. It is empty, with exit 3, when no crate changed.
+A changed render layer crate also adds the crates that use it, read from the "may_use" table of
+scripts/render-layers.json, and kuluu-render, which composes them all.
 No batch pass runs the full `test --workspace`: hub CI is green and runs it on each push.
 """
 
+import json
 import subprocess
 import sys
 import tomllib
@@ -23,6 +26,8 @@ DEFAULT_BASE = "origin/kuluu-main"
 WIDE = {"kuluu-snapshot", "ffxi-proto"}
 WORKSPACE_FILES = {"Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo/config.toml"}
 NO_CHANGE = 3
+LAYER_MAP = "scripts/render-layers.json"
+RENDER_TOP = "kuluu-render"
 
 
 def members(root=ROOT):
@@ -35,8 +40,26 @@ def changed_files(base, root=ROOT):
     return [line for line in result.stdout.splitlines() if line]
 
 
-def arguments(files, crates):
-    """Return the Cargo arguments for the changed `files`, given the workspace `crates`."""
+def render_dependents(root=ROOT):
+    """Return {layer crate: the render crates that use it}, from the may_use table of the layer map."""
+    path = Path(root) / LAYER_MAP
+    if not path.is_file():
+        return {}
+    layers = json.loads(path.read_text())["layers"]
+    package = {name: entry["package"] for name, entry in layers.items()}
+    out = {entry["package"]: {RENDER_TOP} for entry in layers.values()}
+    for name, entry in layers.items():
+        for used in entry["may_use"]:
+            out[package[used]].add(entry["package"])
+    return out
+
+
+def arguments(files, crates, dependents=None):
+    """Return the Cargo arguments for the changed `files`, given the workspace `crates`.
+
+    `dependents` maps a render layer crate to the crates that use it; the default reads the layer map.
+    """
+    dependents = render_dependents() if dependents is None else dependents
     changed = set()
     for name in files:
         top = name.split("/", 1)[0]
@@ -46,6 +69,8 @@ def arguments(files, crates):
             changed.add(top)
     if changed & WIDE:
         return ["--workspace", "--lib"]
+    for crate in sorted(changed):
+        changed |= dependents.get(crate, set()) & crates
     packages = [part for crate in sorted(changed) for part in ("-p", crate)]
     return packages + ["--lib"] if packages else []
 

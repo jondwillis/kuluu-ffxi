@@ -107,7 +107,7 @@ python3 scripts/reference_menu.py --port $XI_CONTROL_PORT
 
 Use `levels[-1].row` (1-based, as the tool prints) and the row text. A step is done only when the title or row matches. `pair_drive.py menu-goto LABEL --mirror-ref` does this on Kuluu with readback and sends the reference the same presses (`unchecked` for the Items and synthesis levels). Where text is missing, send one key, read, send the next.
 
-Open the synthesis (both sides): Main menu, Items, move to Fire Crystal, Enter, choose Use. This opens the synthesis grid. Place Millioncorn: the picker, then a quantity control for stacks. Move Right 4 times from slot 1 to OK (route recorded in `kuluu-render/src/hud/synthesis.rs`; Slot(7) Right reaches Cancel; Cancel Up reaches OK).
+Open the synthesis (both sides): Main menu, Items, move to Fire Crystal, Enter, choose Use. This opens the synthesis grid. Place Millioncorn: the picker, then a quantity control for stacks. Move Right 4 times from slot 1 to OK (route recorded in `kuluu-render-windows/src/hud/synthesis.rs`; Slot(7) Right reaches Cancel; Cancel Up reaches OK).
 
 Kuluu Escape (w375): Escape on the grid moves the cursor to Cancel first. A second Escape on Cancel, or Enter on Cancel, closes it. Escape on the count control returns to the grid and places nothing. `unchecked`: whether the second Escape closes the grid. Read `state --path menu` after each Escape. Do not chat while the Kuluu grid is open: the line failed twice in w375.
 

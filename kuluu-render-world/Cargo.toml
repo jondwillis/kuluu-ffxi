@@ -1,0 +1,41 @@
+[package]
+name = "kuluu-render-world"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+# Exports the test fixtures that the tests of other crates use.
+test-support = ["kuluu-render-core/test-support", "kuluu-render-gfx/test-support", "kuluu-render-ui/test-support", "kuluu-render-actors/test-support", "kuluu-render-effects/test-support"]
+
+# Enhanced (non-retail) mob/pet HP readout on nameplates: the green bar under
+# the billboard plate plus the "{name} {pct}%" suffix in the UI plates. Retail
+# shows no mob HP; without this feature a persisted `mob_hp_under` can never
+# light either, and the Debug -> Retail+ row does not exist.
+enhanced-mob-hp-under = []
+
+[dependencies]
+# kuluu-render/Cargo.toml gives the reason for each external dependency.
+bevy = { workspace = true, features = ["serialize", "bevy_audio"] }
+kuluu-snapshot = { path = "../kuluu-snapshot" }
+ffxi-dat = { path = "../ffxi-dat" }
+ffxi-event = { path = "../ffxi-event" }
+ffxi-proto = { path = "../ffxi-proto" }
+ffxi-vocab = { path = "../ffxi-vocab" }
+tracing = { workspace = true }
+ab_glyph = "0.2"
+kuluu-render-core = { path = "../kuluu-render-core" }
+kuluu-render-gfx = { path = "../kuluu-render-gfx" }
+kuluu-render-ui = { path = "../kuluu-render-ui" }
+kuluu-render-actors = { path = "../kuluu-render-actors" }
+kuluu-render-effects = { path = "../kuluu-render-effects" }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+kuluu-render-core = { path = "../kuluu-render-core", features = ["test-support"] }
+kuluu-render-gfx = { path = "../kuluu-render-gfx", features = ["test-support"] }
+kuluu-render-ui = { path = "../kuluu-render-ui", features = ["test-support"] }
+kuluu-render-actors = { path = "../kuluu-render-actors", features = ["test-support"] }
+kuluu-render-effects = { path = "../kuluu-render-effects", features = ["test-support"] }

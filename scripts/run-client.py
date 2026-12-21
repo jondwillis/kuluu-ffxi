@@ -53,7 +53,7 @@ def log_launch(side, auth_port, **fields):
         pass
 
 
-def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None, config_values=None):
+def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None, config_values=None, keybinds_file=None):
     """Isolate UI verification settings without changing the player's files.
 
     chat_char_id seeds Config > Windows so the chat log box stays visible for that character."""
@@ -96,7 +96,10 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='S
         settings['chat_layout'] = chat_layout
     keybinds = config / 'keybinds.json'
     # Without this file the client loads the Compact 2 first-run layout, so numpad keys do nothing.
-    if keyboard and not keybinds.exists():
+    if keybinds_file:
+        keybinds.write_text(Path(keybinds_file).read_text())
+        keybinds.chmod(0o600)
+    elif keyboard and not keybinds.exists():
         keybinds.write_text(json.dumps({'preset': keyboard}) + '\n')
         keybinds.chmod(0o600)
     if chat_char_id is not None:
@@ -168,12 +171,13 @@ def main():
     parser.add_argument('--game', type=Path, default=None, help='Local game install (default: the reference baseline game in reference/baseline.json).')
     parser.add_argument('--sound', action='store_true', help='Enable game audio; muted by default.')
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
-    parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'enhanced'), help='Command menu composition; enhanced retains native Graphics/Debug access.')
-    parser.add_argument('--motion-producer', choices=['native', 'baseline'], default=os.environ.get('KULUU_MOTION_PRODUCER', 'native'), help='Actor motion producer: native clip chooser, or the baseline seven-role queue (default: KULUU_MOTION_PRODUCER or native).')
+    parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'baseline'), help='Command menu composition; enhanced adds native Graphics/Debug access. Set KULUU_MENU_PROFILE=enhanced for play.')
+    parser.add_argument('--motion-producer', choices=['native', 'baseline'], default=os.environ.get('KULUU_MOTION_PRODUCER'), help='Actor motion producer: native clip chooser, or the baseline seven-role queue (default: KULUU_MOTION_PRODUCER, else baseline for the baseline menu profile and native for enhanced).')
     parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Reference Minimum graphics at 15 FPS (30 with --timing); saved retains caller settings for matched graphics/timing tests.')
     parser.add_argument('--show-agreement', action='store_true', help='Show the user agreement after sign-in, as the reference does. Kuluu skips it by default.')
     parser.add_argument('--focus', action='store_true', default=os.environ.get('KULUU_LAUNCH_FOCUS') == '1', help='Let the window take keyboard focus at launch (default: KULUU_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
     parser.add_argument('--keyboard', default='Standard', help="Keyboard preset seeded into a fresh minimal-ui settings directory (default Standard, the Full layout); 'none' seeds nothing, so the client keeps its first-run layout. The saved profile never gets a seeded file.")
+    parser.add_argument('--keybinds', metavar='FILE', help='Seed the isolated profile with this keybinds.json (preset plus Key Assignment rows, for example {"preset": "Compact2", "assignments": {"movement": {"target_cursor_up": "KeyT"}}}). Replaces --keyboard.')
     parser.add_argument('--ui-scale', type=float, default=1.0, help='UI Scale for the minimal-ui profile, 0.5 to 2.0 (default 1.0); for layout checks at another scale.')
     parser.add_argument('--chat-keep-visible', action='store_true', help='Seed the isolated profile with Config > Windows Window 1 Reactive OFF and Minimum lines 4, so chat-reading captures see the log box after the line idles out. Without it the box hides about 5 s per line after the last line.')
     parser.add_argument('--chat-layout', choices=['Unified', 'Tabbed', 'Vertical', 'SideBySide'], help='Seed the isolated profile with this Multi-window layout (Vertical gives two log windows).')
@@ -226,7 +230,10 @@ def main():
         parser.error('Game install not found; supply --game with your local FFXI directory.')
     env = os.environ.copy()
     env['KULUU_MENU_PROFILE'] = args.menu_profile
-    env['KULUU_MOTION_PRODUCER'] = args.motion_producer
+    if args.motion_producer:
+        env['KULUU_MOTION_PRODUCER'] = args.motion_producer
+    else:
+        env.pop('KULUU_MOTION_PRODUCER', None)
     if args.show_agreement:
         env['KULUU_SHOW_AGREEMENT'] = '1'
     else:
@@ -251,17 +258,17 @@ def main():
         command.extend(['--character', args.character])
     if not args.focus:
         command.append('--unfocused')
-    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id, args.chat_layout, config_values)
+    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id, args.chat_layout, config_values, args.keybinds)
     if runtime:
         print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     # Paired captures must state this: the enhanced profile adds Kuluu-only presentation, such as the target highlight pulse.
-    print(f'[run-client] menu profile: {args.menu_profile}' + ('' if args.menu_profile == 'baseline' else '; use --menu-profile baseline for paired trials'), flush=True)
-    print(f'[run-client] motion producer: {args.motion_producer}', flush=True)
+    print(f'[run-client] menu profile: {args.menu_profile}' + ('' if args.menu_profile == 'baseline' else '; not for paired trials'), flush=True)
+    print(f'[run-client] motion producer: {args.motion_producer or "profile default"}', flush=True)
     default_sockets(env)
     record_pacing(env, launch_fps)
     if args.credentials:
         # Wait until the server times out a stale session on the account, so the login does not meet FFXI-3201.
-        prepare_login(int(auth), credentials_user(args.credentials))
+        prepare_login(int(auth), credentials_user(args.credentials), character=args.character)
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
     admit('kuluu')
     if args.focus:

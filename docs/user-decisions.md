@@ -35,4 +35,4 @@ Standing decisions from the user. Each entry gives the decision and the reason. 
 - Use one contextual menu path. Separate "no target selected" and "target selected" implementations were called "pretty terrible engineering"; there "should only be one".
   Unify the contextual presenter, navigation, and input, with state-dependent actions. Match reference behavior with Kuluu shared styling.
 - Drop per-row pills everywhere. Menus use modern Bevy menu rows with outlined labels, one soft focus bar, and a side pointer. Do not revive the superseded pill design.
-  `menu_list::MenuListPlugin` (`kuluu-render/src/hud/menu_list.rs`) owns shared row drawing. Features keep their semantic navigation and row-hit contracts.
+  `menu_list::MenuListPlugin` (`kuluu-render-windows/src/hud/menu_list.rs`) owns shared row drawing. Features keep their semantic navigation and row-hit contracts.

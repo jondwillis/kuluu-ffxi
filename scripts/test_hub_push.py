@@ -141,6 +141,38 @@ class HubRepoTest(unittest.TestCase):
         self.assertEqual((self.here / "d.txt").read_text(), "untracked work\n")
         self.assertFalse((self.here / ".git" / "MERGE_HEAD").exists())
 
+    def shard_rows(self, clone, scenarios):
+        rows = [{"family": "menus", "scenario": name, "status": status} for name, status in scenarios]
+        hub_push.scorecard_store.save({"version": 1, "rows": rows}, root=clone)
+        sh(clone, "add", hub_push.scorecard_store.SHARD_DIR)
+        sh(clone, "commit", "-q", "-m", "score rows")
+
+    def test_sync_joins_rows_that_each_host_added_to_one_shard(self):
+        self.shard_rows(self.here, [("base", "matched")])
+        sh(self.here, "push", "-q", "origin", f"{hub_push.LOCAL}:{hub_push.HUB}")
+        sh(self.there, "pull", "-q", "origin", hub_push.HUB)
+        self.shard_rows(self.there, [("base", "matched"), ("theirs", "matched")])
+        sh(self.there, "push", "-q", "origin", f"HEAD:{hub_push.HUB}")
+        self.shard_rows(self.here, [("base", "matched"), ("ours", "different")])
+        self.assertIn("joined scorecard rows", self.quietly(hub_push.sync))
+        rows = hub_push.scorecard_store.load_at("HEAD", self.here)["rows"]
+        self.assertEqual(sorted(row["scenario"] for row in rows), ["base", "ours", "theirs"])
+        self.assertFalse((self.here / ".git" / "MERGE_HEAD").exists())
+
+    def test_sync_stops_when_both_hosts_changed_one_row(self):
+        self.shard_rows(self.here, [("base", "different")])
+        sh(self.here, "push", "-q", "origin", f"{hub_push.LOCAL}:{hub_push.HUB}")
+        sh(self.there, "pull", "-q", "origin", hub_push.HUB)
+        self.shard_rows(self.there, [("base", "matched")])
+        sh(self.there, "push", "-q", "origin", f"HEAD:{hub_push.HUB}")
+        self.shard_rows(self.here, [("base", "missing")])
+        head = sh(self.here, "rev-parse", "HEAD")
+        with self.assertRaises(SystemExit) as stop:
+            self.quietly(hub_push.sync)
+        self.assertIn("base", str(stop.exception.code))
+        self.assertEqual(sh(self.here, "rev-parse", "HEAD"), head)
+        self.assertFalse((self.here / ".git" / "MERGE_HEAD").exists())
+
     def test_sync_refuses_to_overwrite_an_uncommitted_file(self):
         self.push_there("a.txt", "theirs\n")
         (self.here / "a.txt").write_text("uncommitted\n")

@@ -1,0 +1,20 @@
+{
+ "name": "bc-entry-menu-balga-dais-yxn4-118",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.title",
+  "menu_stack.top.length",
+  "menu_stack.top.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Balga's Dais Burning Circle entry menu after trading a Cloudy Orb (item 1551) to BC_Entrance 17375822 (event 32000). Reference values from fresh-state paired trial implement-2660-w25 2026-12-18 (cap-ref12): prompt 'Which battlefield will you enter?', 3 rows, cursor row 0 None. Reference menu label path is null in the control readback, so the label path is omitted; Kuluu live check showed label 'None.' at row 0. Timing evidence: 0x034 to full menu reference +4.37 s vs Kuluu +4.46 s, within 1 s.",
+ "recorded_at": 1797666847,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.title": "query",
+  "menu_stack.top.length": 3,
+  "menu_stack.top.row": 0
+ },
+ "ref_missing": []
+}

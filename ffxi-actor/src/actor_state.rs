@@ -252,6 +252,10 @@ pub struct ActorAnimInputs {
     /// Whether this model ships a `dead` routine. A dead actor whose model has none, and no
     /// [`Self::corpse_hold`], keeps its living idle selection; see [`corpse_idle`].
     pub ships_death_routine: bool,
+
+    /// A `dead` routine, started by the server on a live actor, ended on its corpse pose. The
+    /// actor holds [`Self::corpse_hold`] as a dead one does, until a new motion replaces it.
+    pub routine_corpse: bool,
 }
 
 impl Default for ActorAnimInputs {
@@ -279,6 +283,7 @@ impl Default for ActorAnimInputs {
             special: SpecialPose::default(),
             corpse_hold: None,
             ships_death_routine: true,
+            routine_corpse: false,
         }
     }
 }
@@ -545,7 +550,7 @@ pub fn corpse_pose_id() -> DatId {
 /// die, a model with a `dead` routine falls back to `cor?`. The reference pose for that
 /// unwatched case is not yet observed.
 pub fn corpse_idle(inputs: &ActorAnimInputs) -> Option<Vec<DatId>> {
-    if !(inputs.dead && inputs.owner_is_none) {
+    if !((inputs.dead || inputs.routine_corpse) && inputs.owner_is_none) {
         return None;
     }
     if let Some(hold) = inputs.corpse_hold {
@@ -1102,6 +1107,19 @@ mod tests {
             phase = next_death_phase(phase, true, HUME_M_COLLAPSE_FRAMES, 1.0);
             assert_eq!(phase, DeathPhase::Corpse);
         }
+    }
+
+    #[test]
+    fn a_routine_corpse_holds_its_pose_on_a_live_actor() {
+        let hold = DatId::from_str("cor0");
+        let mut i = ActorAnimInputs {
+            corpse_hold: Some(hold),
+            ..Default::default()
+        };
+        assert_eq!(corpse_idle(&i), None, "a living actor idles");
+        i.routine_corpse = true;
+        assert_eq!(corpse_idle(&i), Some(vec![hold]));
+        assert_eq!(idle_animation_id(&i), vec![hold]);
     }
 
     #[test]

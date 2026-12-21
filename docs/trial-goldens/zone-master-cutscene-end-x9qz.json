@@ -1,0 +1,38 @@
+{
+ "name": "zone-master-cutscene-end-x9qz",
+ "specs": [
+  {
+   "name": "cs17 dialog line present",
+   "path": "chat",
+   "contains": "your father has just passed away"
+  },
+  {
+   "name": "cs17 last dialog line present",
+   "path": "chat",
+   "contains": "Yes, sir!"
+  },
+  {
+   "name": "no cutscene error line",
+   "path": "chat",
+   "contains": "Cutscene error"
+  },
+  "player.status",
+  "zone_id",
+  "input_mode",
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Zone-master cutscenes cs 70 (zone 231), cs 22 and cs 17 (zone 232) on xi-trial after kuluu-next-x9qz (MOVE arrival hold removed). Reference side from the stored observation docs/cutscene-music-paired-observations-20261201.json and docs/cutscene-music-paired-rerun-20261202.json: events end and the zone song returns (tracks 107,126,107 for cs 70 and cs 22; 107,126,159,107 for cs 17). Chat lines are the server-sent cs 17 dialog text; the end state is after cs 17 closed with exit=ScriptEnded. Timing comparison is in docs/cutscene-move-hold-retrial-20261218-x9qz.json. Live Kuluu check on implement-2660-w4 build c6481ffa1, Surveynat char 10, zone 232.",
+ "recorded_at": 1797645421,
+ "ref": {
+  "cs17 dialog line present": true,
+  "cs17 last dialog line present": true,
+  "no cutscene error line": false,
+  "player.status": 0,
+  "input_mode": "world",
+  "menu_stack.open": false,
+  "zone_id": 232
+ },
+ "ref_missing": []
+}

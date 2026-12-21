@@ -329,8 +329,8 @@ pub struct SkeletonAnimationContext {
     completed: bool,
     loop_counter: u32,
     sampling_role: usize,
-    /// Positive key extent that replaces the authored extent for clock selection and wrapping.
-    clock_limit: Option<f32>,
+    /// Explicit key extent and playable slice `[start, end)` for clock selection and wrapping.
+    extent: clip_range::CycleExtent,
 }
 
 /// One clock update for native motion contexts.
@@ -376,13 +376,17 @@ impl SkeletonAnimationContext {
             completed: false,
             loop_counter: 0,
             sampling_role,
-            clock_limit: None,
+            extent: clip_range::CycleExtent::NONE,
         }
     }
 
     /// Selects a positive explicit key extent. Other values keep the authored extent.
     pub fn with_clock_limit(mut self, keys: f32) -> Self {
-        self.clock_limit = (keys > 0.0 && keys.is_finite()).then_some(keys);
+        self.extent.limit = if keys > 0.0 && keys.is_finite() {
+            keys
+        } else {
+            0.0
+        };
         self
     }
 
@@ -418,7 +422,7 @@ impl SkeletonAnimationContext {
         }
 
         if self.loop_params.loop_duration == Some(0.0) {
-            self.current_frame = 0.0;
+            self.current_frame = self.cycle_bounds().0;
             self.completed = true;
             return;
         }
@@ -463,17 +467,17 @@ impl SkeletonAnimationContext {
 
     /// Original updates advance one key when the effective extent is two keys at unit key rate.
     fn steps_one_key(&self) -> bool {
-        let extent = self
-            .clock_limit
-            .unwrap_or(self.animation.num_frames.saturating_sub(1) as f32);
+        let extent = if self.extent.limit > 0.0 {
+            self.extent.limit
+        } else {
+            self.animation.num_frames.saturating_sub(1) as f32
+        };
         extent == 2.0 && self.animation.key_frame_duration == 1.0
     }
 
     fn cycle_frames(&self) -> f32 {
-        match self.clock_limit {
-            Some(keys) => keys / self.animation.key_frame_duration,
-            None => self.animation.length_in_frames(),
-        }
+        let (start, end) = self.cycle_bounds();
+        end - start
     }
 
     pub fn get_joint_transform(&self, joint: usize) -> Option<KeyFrameTransform> {
@@ -534,13 +538,14 @@ impl SkeletonAnimationContext {
 
     /// Whether an explicit key extent replaces the authored extent.
     pub fn has_clock_limit(&self) -> bool {
-        self.clock_limit.is_some()
+        self.extent.limit > 0.0
     }
 
     fn apply_loop_bounds(&mut self, previous_sample: f32) -> f32 {
         let max_loops = self.loop_params.num_loops.unwrap_or(0);
-        let length = self.cycle_frames();
-        if !(length > 0.0 && (self.current_frame >= length || self.current_frame < 0.0)) {
+        let (start, end) = self.cycle_bounds();
+        let length = end - start;
+        if !(length > 0.0 && (self.current_frame >= end || self.current_frame < start)) {
             return self.current_frame;
         }
         // One update consumes one finite count, however many cycles it crosses.
@@ -550,7 +555,8 @@ impl SkeletonAnimationContext {
             self.completed = true;
             return previous_sample;
         }
-        f64::from(self.current_frame).rem_euclid(f64::from(length)) as f32
+        let relative = f64::from(self.current_frame - start).rem_euclid(f64::from(length));
+        start + relative as f32
     }
 }
 
@@ -1101,6 +1107,10 @@ impl SkeletonAnimator {
             } else {
                 in_step_start(current, &ctx.animation, transition_duration)
             };
+            if let Some((start, end)) = ctx.extent.range() {
+                let length = end - start;
+                ctx.current_frame = start + ctx.current_frame.rem_euclid(length);
+            }
         }
 
         if self.animation_slot != 5 {
@@ -1226,9 +1236,12 @@ fn fresh_copy(ctx: &SkeletonAnimationContext) -> SkeletonAnimationContext {
     copy.current_frame = ctx.current_frame;
     copy.playback_rate = ctx.playback_rate;
     copy.sampling_role = ctx.sampling_role;
-    copy.clock_limit = ctx.clock_limit;
+    copy.extent = ctx.extent;
     copy
 }
+
+mod clip_range;
+pub use clip_range::clip_range_bounds;
 
 #[derive(Default)]
 pub struct SkeletonAnimationCoordinator {
@@ -1387,6 +1400,24 @@ impl SkeletonAnimationCoordinator {
         transition_params: Option<TransitionParams>,
         override_condition: impl Fn(&SkeletonAnimator) -> bool,
     ) -> bool {
+        self.register_animation_with_range(
+            animation,
+            loop_params,
+            transition_params,
+            None,
+            override_condition,
+        )
+    }
+
+    /// Like [`Self::register_animation`], with an optional skeleton-frame slice to play and wrap.
+    pub fn register_animation_with_range(
+        &mut self,
+        animation: SkeletonAnimation,
+        loop_params: LoopParams,
+        transition_params: Option<TransitionParams>,
+        frame_range: Option<(f32, f32)>,
+        override_condition: impl Fn(&SkeletonAnimator) -> bool,
+    ) -> bool {
         let Some(slot) = self.admitted_slot(animation.id) else {
             return false;
         };
@@ -1400,8 +1431,11 @@ impl SkeletonAnimationCoordinator {
         let animator = self.get_or_put(slot);
 
         if override_condition(animator) {
-            let ctx =
+            let mut ctx =
                 SkeletonAnimationContext::new(animation, loop_params, transition_params.clone());
+            if let Some((start, end)) = frame_range {
+                ctx = ctx.with_frame_range(start, end);
+            }
             animator.set_next_animation(ctx, transition_params.as_ref());
             true
         } else {

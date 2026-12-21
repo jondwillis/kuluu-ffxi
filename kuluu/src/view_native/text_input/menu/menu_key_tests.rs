@@ -4,6 +4,7 @@ use bevy::ecs::world::World;
 use kuluu_render::hud::map_screen::{
     ChangeMapCatalog, MapMarkers, MapScreenState, MapSubMode, MapView,
 };
+use kuluu_render::hud::party_menu::PartyRoleRows;
 use kuluu_render::input_mode::Pane;
 use kuluu_render::minimap::MinimapAabb;
 
@@ -17,6 +18,7 @@ struct Harness {
     audio_mute: kuluu_render::audio::AudioMuteState,
     vana_clock: kuluu_render::vana_time::VanaClock,
     vana_clock_visible: kuluu_render::hud::vana_clock::VanaClockVisible,
+    host_clock: kuluu_render::vana_time::HostClock,
     sort_options: kuluu_render::hud::item_detail::SortOptions,
     item_menu_focus: kuluu_render::hud::item_detail::ItemMenuFocus,
     item_bag: kuluu_render::hud::item_screen::ItemScreenContainer,
@@ -47,6 +49,7 @@ impl Harness {
             audio_mute: Default::default(),
             vana_clock: kuluu_render::vana_time::VanaClock::anchored_at_hour(12.0),
             vana_clock_visible: Default::default(),
+            host_clock: kuluu_render::vana_time::HostClock::pinned(1_800_000_000),
             sort_options: Default::default(),
             item_menu_focus: Default::default(),
             item_bag: Default::default(),
@@ -134,6 +137,7 @@ impl Harness {
             &mut self.audio_mute,
             &mut self.vana_clock,
             &mut self.vana_clock_visible,
+            &self.host_clock,
             &mut self.item_bag,
             &self.dynamic,
             None,
@@ -724,6 +728,7 @@ fn item_use_from_the_items_window_returns_to_its_list() {
     let mut after_zone = picker.clone();
 
     let entities = harness.scene_state.snapshot.entities.clone();
+    let mut target = Target::default();
     let next = handle_sub_target_key(
         &Key::Enter,
         &harness.bindings,
@@ -732,10 +737,16 @@ fn item_use_from_the_items_window_returns_to_its_list() {
         &entities,
         &harness.cmd_tx,
         Some(&crate::view_native::slash_commands::ItemSubmissionBoundary::default()),
+        &mut target,
     );
     let Some(InputMode::Menu(list)) = next else {
         panic!("the confirm returns to the Items list: {next:?}");
     };
+    assert_eq!(
+        target.id,
+        Some(SELF),
+        "the pick stays the target on the Items list"
+    );
     assert_eq!(
         list.current().map(|level| (level.kind, level.cursor)),
         Some((MenuKind::Items, 3))
@@ -761,6 +772,7 @@ fn item_use_from_the_items_window_returns_to_its_list() {
         &entities,
         &harness.cmd_tx,
         None,
+        &mut Target::default(),
     );
     assert!(matches!(next, Some(InputMode::World)), "{next:?}");
 }
@@ -1358,6 +1370,41 @@ fn non_map_menu_key_does_not_flag_markers_changed() {
     assert!(
         !world.is_resource_changed::<MapMarkers>(),
         "menu navigation must not dirty MapMarkers"
+    );
+}
+
+#[test]
+fn print_pos_reports_to_the_debug_channel() {
+    use kuluu_render::hud::menu::DEBUG_PRINT_POS;
+    let mut hud_panels = kuluu_render::hud::HudPanels::default();
+    let mut net_status = kuluu_render::hud::network_status::NetStatusVisible(false);
+    let mut audio_mute = kuluu_render::audio::AudioMuteState::default();
+    let mut scene_state = SceneState::default();
+    let mut clock = kuluu_render::vana_time::VanaClock::default();
+    toggle_debug_panel(
+        DEBUG_PRINT_POS,
+        &mut hud_panels,
+        &mut net_status,
+        &mut audio_mute,
+        &mut clock,
+        kuluu_snapshot::Vec3 {
+            x: 1.0,
+            y: 2.0,
+            z: 3.0,
+        },
+        &mut scene_state,
+    );
+    let toasts: Vec<_> = scene_state
+        .local_toasts
+        .iter()
+        .map(|l| (l.text.as_str(), l.channel))
+        .collect();
+    assert_eq!(
+        toasts,
+        vec![(
+            "[debug] pos: x=1.000 y=2.000 z=3.000",
+            kuluu_snapshot::ChatChannel::Debug
+        )]
     );
 }
 

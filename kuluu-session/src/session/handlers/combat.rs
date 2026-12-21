@@ -36,7 +36,7 @@ pub(super) fn handle(
     match sub.opcode {
         op @ (s2c::BATTLE_MESSAGE | s2c::BATTLE_MESSAGE2) => {
             let is_029 = op == s2c::BATTLE_MESSAGE;
-            let mut events: Vec<AgentEvent> = decode_battle_message(
+            let mut lines = decode_battle_message(
                 sub.data,
                 name_cache,
                 kind_cache,
@@ -44,17 +44,26 @@ pub(super) fn handle(
                 mes_basic.table(),
                 self_char_id,
                 chat_receipts.party(),
-            )
-            .into_iter()
-            .map(|line| AgentEvent::ChatLine { line })
-            .collect();
+            );
+            if let (Some((_, message_num)), Some(target)) = (
+                battle_message_number(sub.data),
+                battle_message_target(sub.data),
+            ) {
+                chat_receipts
+                    .defeat_tags_mut()
+                    .tag_message(&mut lines, message_num, target);
+            }
+            let mut events: Vec<AgentEvent> = lines
+                .into_iter()
+                .map(|line| AgentEvent::ChatLine { line })
+                .collect();
             events.extend(battle_message_audio_event(sub.data, is_029));
             match battle_message_number(sub.data) {
-                Some((actor_id, level_up_hold::LEVEL_UP_MESSAGE)) => {
+                Some((target_id, level_up_hold::LEVEL_UP_MESSAGE)) => {
                     chat_receipts.level_ups_mut().hold(
                         std::time::Instant::now(),
-                        actor_id,
-                        kind_cache.contains_key(&actor_id),
+                        target_id,
+                        kind_cache.contains_key(&target_id),
                         events,
                     )
                 }
@@ -92,14 +101,16 @@ pub(super) fn handle(
                     std::time::Instant::now(),
                 );
             }
-            for line in decode_battle2_action(
+            let lines = decode_battle2_action(
                 sub.data,
                 name_cache,
                 kind_cache,
                 mes_basic.table(),
                 self_char_id,
                 chat_receipts.party(),
-            ) {
+            );
+            chat_receipts.defeat_tags_mut().note_action(&lines);
+            for line in lines {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
             if let Some((actor_id, target_id, swings)) = decode_battle2_follow_up_swings(sub.data) {

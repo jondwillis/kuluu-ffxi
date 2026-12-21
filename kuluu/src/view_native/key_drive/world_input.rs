@@ -130,6 +130,7 @@ pub(super) fn world_input_response(
         "target": target.map(|target| serde_json::json!({"id": target.id})),
         "input_mode": mode.map(input_mode_name),
         "menu": mode.and_then(log_menu_name),
+        "sub_target": mode.and_then(|mode| sub_target_json(mode, snapshot)),
         "selected_entity_status": selected_status,
         "selected_entity": selected.map(|entity| serde_json::json!({
             "id": entity.id, "act_index": entity.act_index, "name": entity.name,
@@ -142,6 +143,25 @@ pub(super) fn world_input_response(
         "player": player_json(snapshot),
         "camera": camera.map(camera_json),
     })
+}
+
+/// The `<st>` cursor's candidate id and name while a sub-target pick is open. Null otherwise.
+fn sub_target_json(
+    mode: &kuluu_render::InputMode,
+    snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
+) -> Option<serde_json::Value> {
+    let kuluu_render::InputMode::SubTarget(st) = mode else {
+        return None;
+    };
+    let entity = st
+        .candidate
+        .zip(snapshot)
+        .and_then(|(id, snapshot)| snapshot.entities.iter().find(|e| e.id == id));
+    Some(serde_json::json!({
+        "candidate": st.candidate,
+        "candidate_name": entity.and_then(|e| e.name.clone()),
+        "typed_spell": st.typed_spell,
+    }))
 }
 
 /// The local player's status byte. `status` is the last genuine self 0x037 byte (0 idle, 33
@@ -213,6 +233,17 @@ pub(super) fn lock_on_json(lock_on: Option<&kuluu_render::lock_on::LockOn>) -> s
     })
 }
 
+/// The focal length that gives `projection`'s vertical fov, or `None` for an orthographic or
+/// absent projection.
+fn drawn_focal(projection: Option<&bevy::prelude::Projection>) -> Option<f32> {
+    match projection? {
+        bevy::prelude::Projection::Perspective(p) => Some(
+            kuluu_render::camera::ViewFov::focal_for_deg(p.fov.to_degrees()),
+        ),
+        _ => None,
+    }
+}
+
 /// The `world_input` reply with the camera, pose override, lock-on and rumble count merged in.
 pub(super) fn full_reading(
     (scene, target, mode): (
@@ -225,6 +256,7 @@ pub(super) fn full_reading(
         &bevy::transform::components::Transform,
         Option<&kuluu_render::ChaseCamera>,
     )>,
+    projection: Option<&bevy::prelude::Projection>,
     controls: &super::HostControlRequests,
 ) -> serde_json::Value {
     let camera = view.map(|(view, chase)| CameraReading {
@@ -239,6 +271,16 @@ pub(super) fn full_reading(
         camera.insert(
             "pose_override".into(),
             super::camera_pose::pose_json(controls.pose.as_deref()),
+        );
+        // The drawn projection's focal in reference focal units, so a scene camera route's
+        // focal shows here. The reference's proj[5] is this focal over 192
+        // (docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json).
+        camera.insert("view_focal".into(), drawn_focal(projection).into());
+        // The third-person zoom (350 default, 242..900), which the projection follows outside
+        // a scene camera.
+        camera.insert(
+            "zoom_focal".into(),
+            controls.view_fov.as_ref().map(|f| f.focal_length).into(),
         );
     }
     let self_id = scene.and_then(|scene| scene.snapshot.self_char_id);

@@ -8,6 +8,8 @@ Baseline layout (scripts/source-shape-baseline.json):
   {"version": 1, "metrics": {<metric>: {"description": str,
      "crates": {<crate>: total}, "files": {<path>: count}}}}
 A new ratchet adds one entry to METRICS. It shares this file and entry point.
+render_layer_forbidden_refs comes from scripts/render_layers.py, which needs every
+kuluu-render file before it can count one.
 """
 
 import argparse
@@ -17,18 +19,32 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import render_layers  # noqa: E402
+
 EXCLUDED = ("reference/", "vendor/", "artifacts/", "build/")
 EXCLUDED_PREFIX = ("target",)
 BASELINE = Path(__file__).resolve().parent / "source-shape-baseline.json"
 
 FN_LINE_LIMIT = 300
 FILE_LINE_LIMIT = 3000
-LINT_CRATES = ("kuluu", "kuluu-render", "kuluu-session")
+LINT_CRATES = (
+    "kuluu",
+    "kuluu-render",
+    "kuluu-render-actors",
+    "kuluu-render-core",
+    "kuluu-render-effects",
+    "kuluu-render-gfx",
+    "kuluu-render-ui",
+    "kuluu-render-windows",
+    "kuluu-render-world",
+    "kuluu-session",
+)
 LINTS = ("too_many_arguments", "too_many_lines", "type_complexity")
 REGISTRATION_FILES = (
     "kuluu/src/view_native/mod.rs",
     "kuluu/src/view_native/text_input/mod.rs",
-    "kuluu-render/src/hud/mod.rs",
+    "kuluu-render-windows/src/hud/mod.rs",
     "kuluu-render/src/lib.rs",
 )
 REGISTRATION_RE = re.compile(
@@ -202,17 +218,30 @@ def tracked_sources(root):
             yield path, top
 
 
-def measure(root):
+def measure(root, problems=None):
+    """Count every metric. Layer map errors are added to `problems` when a list is given."""
     result = {name: {"description": d, "crates": {}, "files": {}} for name, (d, _) in METRICS.items()}
+    layers = render_layers.Layers.for_root(root)
     for path, crate in tracked_sources(root):
         text = (root / path).read_text(encoding="utf-8", errors="replace")
         masked = mask(text)
+        if layers:
+            layers.feed(path, masked)
         for name, (_, fn) in METRICS.items():
             count = fn(path, crate, text, masked)
             if count:
                 entry = result[name]
                 entry["files"][path] = count
                 entry["crates"][crate] = entry["crates"].get(crate, 0) + count
+    if layers:
+        if problems is not None:
+            problems.extend(layers.problems())
+        for name, (description, files) in layers.metrics().items():
+            crates = {}
+            for path, count in files.items():
+                crate = path.split("/", 1)[0]
+                crates[crate] = crates.get(crate, 0) + count
+            result[name] = {"description": description, "crates": crates, "files": files}
     for entry in result.values():
         entry["crates"] = dict(sorted(entry["crates"].items()))
         entry["files"] = dict(sorted(entry["files"].items()))
@@ -248,7 +277,12 @@ def main(argv=None):
     parser.add_argument("--update", action="store_true", help="rewrite the baseline from the current tree")
     args = parser.parse_args(argv)
     root = args.root.resolve()
-    current = measure(root)
+    problems = []
+    current = measure(root, problems)
+    if problems:
+        for problem in problems:
+            print(f"error: {problem}", file=sys.stderr)
+        return 1
     if args.update:
         args.baseline.write_text(json.dumps({"version": 1, "metrics": current}, indent=1) + "\n")
         print(f"Wrote {args.baseline}")

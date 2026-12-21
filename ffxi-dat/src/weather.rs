@@ -748,57 +748,53 @@ fn push_weather_records(dir: &ChunkNode, out: &mut Vec<WeatherRecord>) {
     }
 }
 
-// research/xim EnvironmentManager.kt computeInterpolatedEnvResource currentHour: env resources are keyed by whole
-// hour buckets; floorEntry is the max key <= current hour, ceilEntry the min key
-// > current hour (wrapping to the first), and the blend spans [floorKey*60,
-// (ceilKey==0 ? 24 : ceilKey)*60].
+// FFXiMain 30261102_0 (kuluu-next-fk50.168): keys are the record names as HHMM (0x10072180).
+// The lower key is the latest at or before now (0x1018B400), the upper the earliest after now,
+// wrapping (0x1018B6C0). The weight is (now - lower) / (upper - lower) at tick resolution, with
+// the day added across midnight (0x1018B910). A lone key is used as is. Zone 291 light 0 matched
+// this rule at 17 live points from 15:59 to 16:50.
+/// Samples a weather keyframe set at `time_minutes` (0..1440, whole minutes).
+///
+/// Same as [`sample_weather_at`] with a whole-minute time.
 pub fn sample_weather(records: &[WeatherRecord], time_minutes: u32) -> Option<WeatherRecord> {
+    sample_weather_at(records, time_minutes as f32)
+}
+
+/// Samples a weather keyframe set at `time_minutes`, a time of day in minutes that may
+/// carry a fraction.
+///
+/// The lower key is the one with the latest time at or before now. The upper key is the
+/// next one, wrapping past midnight. The weight is linear in minutes over that span.
+pub fn sample_weather_at(records: &[WeatherRecord], time_minutes: f32) -> Option<WeatherRecord> {
     if records.is_empty() {
         return None;
     }
     if records.len() == 1 {
         return Some(with_tinted_diffuse(records[0]));
     }
-    let t = time_minutes % 1440;
-    let cur_hour = (t / 60) % 24;
+    let now = time_minutes.rem_euclid(1440.0);
+    let key = |r: &WeatherRecord| (r.time_minutes % 1440) as f32;
+    // Minutes from `from` forward to `to`, in 0..1440.
+    let ahead = |from: f32, to: f32| (to - from).rem_euclid(1440.0);
 
-    let hour_key = |r: &WeatherRecord| (r.time_minutes / 60) % 24;
-
-    let upper_idx = records
+    let lower = records
         .iter()
-        .position(|r| hour_key(r) > cur_hour)
-        .unwrap_or(0);
-    let lower_idx = if upper_idx == 0 {
-        records.len() - 1
-    } else {
-        upper_idx - 1
+        .min_by(|a, b| ahead(key(a), now).total_cmp(&ahead(key(b), now)))?;
+    let upper = records
+        .iter()
+        .filter(|r| key(r) != key(lower))
+        .min_by(|a, b| ahead(now, key(a)).total_cmp(&ahead(now, key(b))));
+    let Some(upper) = upper else {
+        return Some(with_tinted_diffuse(*lower));
     };
-    let lower = &records[lower_idx];
-    let upper = &records[upper_idx];
-
-    let lower_hour = hour_key(lower);
-    let upper_hour = hour_key(upper);
-
-    let lower_t = (lower_hour * 60) as i32;
-    let upper_t = if upper_hour > lower_hour {
-        (upper_hour * 60) as i32
-    } else {
-        let ceil_hour = if upper_hour == 0 { 24 } else { upper_hour };
-        (ceil_hour * 60) as i32 + if ceil_hour == 24 { 0 } else { 1440 }
-    };
-    let now_t = if (t as i32) >= lower_t {
-        t as i32
-    } else {
-        t as i32 + 1440
-    };
-    let span = (upper_t - lower_t).max(1) as f32;
-    let alpha = ((now_t - lower_t) as f32 / span).clamp(0.0, 1.0);
+    let span = ahead(key(lower), key(upper));
+    let alpha = (ahead(key(lower), now) / span).clamp(0.0, 1.0);
 
     Some(with_tinted_diffuse(lerp_records(
         lower,
         upper,
         alpha,
-        time_minutes,
+        time_minutes.rem_euclid(1440.0) as u32,
     )))
 }
 
@@ -1600,6 +1596,32 @@ mod tests {
 
         let r = sample_weather(&records, 540).unwrap();
         assert!((r.diffuse_mul_entity - 0.5).abs() < 1e-5);
+    }
+
+    #[test]
+    fn sample_blends_keys_at_their_exact_minutes() {
+        // Zone 291 suny: keys at 15:00, 16:30 and 18:00; the reference weight at 16:50.5 is 0.227.
+        let records = vec![mk_rec(900, 2.0), mk_rec(990, 0.0), mk_rec(1080, 1.0)];
+        let r = sample_weather_at(&records, 1010.5).unwrap();
+        assert!((r.diffuse_mul_entity - 20.5 / 90.0).abs() < 1e-5);
+        assert!((r.diffuse_mul_entity - 0.227).abs() < 1e-3);
+    }
+
+    #[test]
+    fn sample_before_an_off_hour_key_blends_from_the_previous_key() {
+        let records = vec![mk_rec(900, 2.0), mk_rec(990, 0.0), mk_rec(1080, 1.0)];
+        // 16:15 sits between 15:00 and 16:30, not on the 16:30 key.
+        let r = sample_weather(&records, 975).unwrap();
+        assert!((r.diffuse_mul_entity - 2.0 * 15.0 / 90.0).abs() < 1e-5);
+    }
+
+    #[test]
+    fn sample_wraps_off_hour_keys_across_midnight() {
+        let records = vec![mk_rec(90, 1.0), mk_rec(1350, 0.0)];
+        let at_midnight = sample_weather(&records, 0).unwrap();
+        assert!((at_midnight.diffuse_mul_entity - 0.5).abs() < 1e-5);
+        let before = sample_weather_at(&records, 1400.0).unwrap();
+        assert!((before.diffuse_mul_entity - 50.0 / 180.0).abs() < 1e-5);
     }
 
     #[test]

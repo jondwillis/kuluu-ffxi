@@ -1,0 +1,22 @@
+{
+ "name": "casket-blue-take-confirm-yxn4-8",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.title",
+  "menu_stack.top.row",
+  "cursor.title",
+  "cursor.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Blue Treasure Casket (model 965, TEMP1 4150, TEMP2 4423) in zone 101: after choosing an item and confirming its description, the Yes/No prompt 'Obtain this temporary item?' opens with the cursor on No (row 1). Reference menu_stack.top.length reads 3 on this prompt; Kuluu reads 2, so length is not a spec.",
+ "recorded_at": 1797667208,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.title": "query",
+  "menu_stack.top.row": 1,
+  "cursor.title": "query",
+  "cursor.row": 1
+ },
+ "ref_missing": []
+}

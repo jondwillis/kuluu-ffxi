@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 import scorecard_store as store
 
@@ -55,6 +56,74 @@ class ScorecardStoreTest(unittest.TestCase):
             path = Path(tmp) / 'old.json'
             path.write_text(json.dumps({'rows': [row('a', '1')]}), encoding='utf-8')
             self.assertEqual(len(store.load(path)['rows']), 1)
+
+    def test_merge_rows_takes_each_sides_change_and_keeps_new_rows(self):
+        base = [row('a', '1'), row('a', '2'), row('b', '3')]
+        ours = [row('a', '1'), dict(row('a', '2'), status='different'), row('b', '3'), row('a', 'ours-new')]
+        theirs = [dict(row('a', '1'), status='missing'), row('a', '2'), row('a', 'theirs-new')]
+        rows, conflicts = store.merge_rows(base, ours, theirs)
+        self.assertEqual(conflicts, [])
+        self.assertEqual([(r['scenario'], r['status']) for r in rows],
+                         [('1', 'missing'), ('2', 'different'), ('ours-new', 'matched'), ('theirs-new', 'matched')])
+
+    def test_merge_rows_reports_rows_both_sides_changed(self):
+        base = [row('a', '1'), row('a', '2')]
+        ours = [dict(row('a', '1'), status='different'), dict(row('a', '2'), status='missing')]
+        theirs = [dict(row('a', '1'), status='missing')]
+        rows, conflicts = store.merge_rows(base, ours, theirs)
+        self.assertEqual(conflicts, [('a', '1'), ('a', '2')])
+        self.assertEqual([r['status'] for r in rows], ['different', 'missing'])
+
+
+
+class SetRowTest(unittest.TestCase):
+    def test_sets_fields_by_exact_scenario_and_removes_empty_values(self):
+        doc = {'rows': [dict(row('a', 'x'), reason='old'), row('b', 'y')]}
+        changed = store.set_row(doc, 'x', status='different', reason_class='needs-fix', reason='', bead='k-1')
+        self.assertEqual(changed['status'], 'different')
+        self.assertEqual(changed['bead'], 'k-1')
+        self.assertNotIn('reason', changed)
+        self.assertEqual(doc['rows'][1], row('b', 'y'))
+
+    def test_shared_scenario_needs_a_family(self):
+        doc = {'rows': [row('a', 'x'), row('b', 'x')]}
+        with self.assertRaisesRegex(ValueError, 'pass --family'):
+            store.set_row(doc, 'x', status='missing')
+        self.assertEqual(store.set_row(doc, 'x', family='b', status='missing')['family'], 'b')
+
+    def test_unknown_scenario_needs_add_and_family(self):
+        doc = {'rows': [row('a', 'x')]}
+        with self.assertRaisesRegex(ValueError, 'no row'):
+            store.set_row(doc, 'z', status='matched')
+        with self.assertRaisesRegex(ValueError, 'needs --family'):
+            store.set_row(doc, 'z', add=True, status='matched')
+        added = store.set_row(doc, 'z', family='a', add=True, status='matched', evidence='e')
+        self.assertEqual(added, {'family': 'a', 'scenario': 'z', 'status': 'matched', 'evidence': 'e'})
+        self.assertEqual(len(doc['rows']), 2)
+
+
+class EvidenceCheckTest(unittest.TestCase):
+    def test_bead_ids_commits_and_existing_docs_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'docs').mkdir()
+            (Path(tmp) / 'docs/obs.json').write_text('{}')
+            for text in ('kuluu-next-2jj0.17', 'Kuluu 51b30938c, ref pin 4cb22de1 baseline',
+                         'docs/obs.json#cases.a (survey-131d-w534)', 'REVIEW.md section Scope'):
+                self.assertIsNone(store.evidence_problem(text, tmp), text)
+
+    def test_a_scratch_or_worktree_path_is_refused_with_the_fix(self):
+        problem = store.evidence_problem('frames build/impl-w1/f/ref.png and .claude/worktrees/impl-w1/build/a.png')
+        self.assertIn('build/impl-w1/f/ref.png: under build/', problem)
+        self.assertIn('.claude/worktrees/impl-w1/build/a.png: inside a worktree', problem)
+        self.assertIn('artifact_store.py evidence-dir', problem)
+        self.assertIn('artifact_store.py locate', problem)
+
+    def test_set_refuses_before_it_loads_or_saves(self):
+        with mock.patch.object(store, 'load', side_effect=AssertionError('loaded')), \
+                mock.patch.object(store, 'save', side_effect=AssertionError('saved')):
+            with self.assertRaises(SystemExit) as stop:
+                store._set_cli(['scenario', '--status', 'matched', '--evidence', 'build/impl-w1/f.png'])
+        self.assertIn('not saved', str(stop.exception.code))
 
 
 if __name__ == '__main__':

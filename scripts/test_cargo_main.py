@@ -26,6 +26,28 @@ class CargoMain(unittest.TestCase):
         self.assertEqual(fixed, {"FFXI_DAT_PATH": "/abs/x"})
         cargo.absolute_game_path({})
 
+    def test_a_test_run_without_a_game_path_reads_the_baseline_game(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "reference").mkdir()
+            (root / "reference/baseline.json").write_text(json.dumps({"game": "build/game-installs/g"}))
+            (root / "build/game-installs/g").mkdir(parents=True)
+            environment = {}
+            with contextlib.redirect_stderr(io.StringIO()) as note:
+                cargo.baseline_test_game(environment, ["test", "-p", "x", "--lib"], root)
+            self.assertEqual(environment["FFXI_DAT_PATH"], str((root / "build/game-installs/g").resolve()))
+            self.assertIn("baseline game", note.getvalue())
+            chosen = {"FFXI_DAT_PATH": "/abs/other"}
+            cargo.baseline_test_game(chosen, ["test"], root)
+            self.assertEqual(chosen, {"FFXI_DAT_PATH": "/abs/other"})
+            built = {}
+            cargo.baseline_test_game(built, ["build", "-p", "kuluu"], root)
+            self.assertEqual(built, {})
+            missing = {}
+            (root / "build/game-installs/g").rmdir()
+            cargo.baseline_test_game(missing, ["test"], root)
+            self.assertEqual(missing, {})
+
     def test_extras_filled_after_the_build_reach_record_times(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory, "cache")

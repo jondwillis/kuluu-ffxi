@@ -26,6 +26,13 @@ const SCROLL_LINE_PX: f32 = 24.0;
 
 const GRAPH_BG: Color = Color::srgb(0.08, 0.08, 0.10);
 
+/// `FFXI_PERF_TRACE` logs one `perf: frame` line per frame, independent of the
+/// coalesced spike warnings, and turns on main-thread CPU timing without the panel.
+fn trace_frames_enabled() -> bool {
+    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ENABLED.get_or_init(|| std::env::var_os("FFXI_PERF_TRACE").is_some())
+}
+
 #[derive(Component)]
 pub struct PerfPanel;
 
@@ -105,6 +112,9 @@ pub struct PerfMonitor {
     summary_max_rgraph_us: u64,
     summary_max_rtotal_us: u64,
     summary_max_rspans_us: [u64; 5],
+
+    trace_frames: bool,
+    trace_seq: u64,
 }
 
 impl Default for PerfMonitor {
@@ -166,6 +176,8 @@ impl Default for PerfMonitor {
             summary_max_rgraph_us: 0,
             summary_max_rtotal_us: 0,
             summary_max_rspans_us: [0; 5],
+            trace_frames: trace_frames_enabled(),
+            trace_seq: 0,
         }
     }
 }
@@ -227,8 +239,7 @@ pub fn mark_frame_start(
     _main_thread: bevy::ecs::system::NonSendMarker,
 ) {
     m.frame_start = Some(std::time::Instant::now());
-    m.thread_cpu_start = panels
-        .perf
+    m.thread_cpu_start = (panels.perf || trace_frames_enabled())
         .then(|| cpu_time::ThreadTime::try_now().ok())
         .flatten()
         .map(|clock| clock.as_duration());
@@ -392,6 +403,25 @@ pub fn update_perf_monitor(
     }
     m.prev_churn = churn_now;
     m.last_d_churn = d_churn;
+
+    if m.trace_frames {
+        let frame_us = (dt_ms * 1000.0) as u64;
+        let main_us = m.last_main_us.min(frame_us);
+        let post_us = m.last_cpu_us.min(main_us);
+        let cpu_thread_us = m.last_thread_cpu_us.unwrap_or(0).min(main_us);
+        let seq = m.trace_seq;
+        m.trace_seq += 1;
+        info!(
+            target: "perf",
+            "frame seq={seq} t={:.6} dt={frame_us} main={main_us} post={post_us} late={} cpu={cpu_thread_us} sched={} gap={} rprep={d_rprep_us} rgraph={d_rgraph_us} rtotal={d_rtotal_us} model={d_model} plate={d_rasters} mesh={} img={}",
+            time.elapsed_secs_f64(),
+            main_us.saturating_sub(post_us),
+            main_us.saturating_sub(cpu_thread_us),
+            frame_us.saturating_sub(main_us),
+            d_churn[2],
+            d_churn[0],
+        );
+    }
 
     m.summary_s += dt;
     m.summary_frames += 1;

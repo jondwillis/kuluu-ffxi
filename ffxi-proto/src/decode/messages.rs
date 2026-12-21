@@ -88,19 +88,20 @@ impl TalkNumWork {
             .unwrap_or(Self::NAME_LEN);
         (end > 0).then(|| String::from_utf8_lossy(&self.name[..end]).into_owned())
     }
+
+    pub fn chat_mode(&self) -> u8 {
+        talk_chat_mode(self.kind)
+    }
 }
 
 /// Retail's `Type` → chat-mode lookup, shared by the whole TALKNUM family.
-/// Every member indexes the same 8-entry table and falls back to entry 0 for
-/// anything `>= 8`. research/XiPackets/world/server/0x0036/README.md (identical
-/// tables documented under 0x0027, 0x002A and 0x0043).
+/// Every member indexes the same 8-entry table for `Type < 8`; a larger
+/// `Type` stores mode 0 (docs/reference-citation-protocol-decode-contracts.json,
+/// `ffxi-proto/src/decode/messages.rs` talk_chat_mode).
 const TALK_CHAT_MODES: [u8; 8] = [0x8E, 0xA1, 0x90, 0x91, 0x92, 0xA1, 0x94, 0x95];
 
 pub fn talk_chat_mode(ty: u8) -> u8 {
-    TALK_CHAT_MODES
-        .get(usize::from(ty))
-        .copied()
-        .unwrap_or(TALK_CHAT_MODES[0])
+    TALK_CHAT_MODES.get(usize::from(ty)).copied().unwrap_or(0)
 }
 
 /// Added to `MesNum` when the entity name must not be prefixed to the message;
@@ -361,7 +362,7 @@ mod talk_num_family_tests {
         assert_eq!(t.message_index(), 7269);
         assert!(!t.hide_name());
         assert_eq!(t.actor_name().as_deref(), Some("Kuluu"));
-        assert_eq!(t.chat_mode(), 0x8E, "out-of-table Type defaults to entry 0");
+        assert_eq!(t.chat_mode(), 0, "out-of-table Type stores mode 0");
     }
 
     #[test]
@@ -371,7 +372,7 @@ mod talk_num_family_tests {
             assert_eq!(talk_chat_mode(ty as u8), *mode, "Type {ty}");
         }
         for ty in 8..=u8::MAX {
-            assert_eq!(talk_chat_mode(ty), 0x8E, "Type {ty} defaults to entry 0");
+            assert_eq!(talk_chat_mode(ty), 0, "Type {ty} stores mode 0");
         }
     }
 }

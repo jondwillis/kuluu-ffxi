@@ -1,0 +1,274 @@
+{
+ "bead": "kuluu-next-zdd.7",
+ "actor": "implement-2660-w46",
+ "date": "2026-12-19",
+ "host": "MacBookPro.lan",
+ "worktree": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w46",
+ "branch": "implement-2660-w46",
+ "base_commit": "170ab7f7621ce1c538388e50e1cacb4c6e95340d",
+ "source": {
+  "new_files": [
+   "kuluu-render/src/hud/search_criteria.rs",
+   "kuluu/src/view_native/text_input/search_criteria.rs"
+  ],
+  "changed_files": [
+   "kuluu-render/src/hud/menu.rs",
+   "kuluu-render/src/hud/menu_help_bar.rs",
+   "kuluu-render/src/hud/mod.rs",
+   "kuluu-render/src/hud/player_search.rs",
+   "kuluu-render/src/hud/presentation.rs",
+   "kuluu-render/src/input_mode.rs",
+   "kuluu/src/view_native/text_input/menu.rs",
+   "kuluu/src/view_native/text_input/mod.rs",
+   "kuluu/src/view_native/text_input/player_search.rs",
+   "kuluu/src/view_native/text_input/provider_menu.rs",
+   "kuluu/src/view_native/text_input/search_menu.rs"
+  ]
+ },
+ "identities": {
+  "kuluu_binary": "target/debug/kuluu",
+  "kuluu_binary_sha256": "d3bc29cea29cb28551c865ef994d090c9a3fb660d400221b86038a31bef034d9",
+  "game_install": "30261102_0",
+  "game_install_path": "/Users/jon/src/kuluu/build/game-installs/30261102_0",
+  "reference": "4cb22de baseline (stored frames and survey observations; no live reference launched)",
+  "server": "xi-trial shared server",
+  "account_lease": "account:sv5nat1114",
+  "character": "Surveyfivn",
+  "character_id": 18,
+  "zone": 230,
+  "jobs": "RDM99/RDM49",
+  "launch": "scripts/run-client.py --menu-profile baseline, 15 fps, credentials file survey5-nat-login.json"
+ },
+ "reference_evidence": {
+  "notes": "/Users/jon/src/kuluu/artifacts/parity-survey-61fc/g1/notes.md (b1-20)",
+  "frames": [
+   "/Users/jon/src/kuluu/artifacts/parity-survey-61fc/g1/se3c.png",
+   "/Users/jon/src/kuluu/artifacts/parity-survey-61fc/g1/sn1c.png",
+   "/Users/jon/src/kuluu/artifacts/parity-survey-61fc/g1/sk2c.png",
+   "/Users/jon/src/kuluu/artifacts/parity-survey-61fc/g1/sk4c.png",
+   "/Volumes/Kuluu/src/kuluu/build/survey-8d0c-w66/shots/s4_ref.png",
+   "/Volumes/Kuluu/src/kuluu/build/survey-8d0c-w66/shots/x_country_ref.png",
+   "/Volumes/Kuluu/src/kuluu/build/survey-8d0c-w66/shots/x_race_ref.png",
+   "/Volumes/Kuluu/src/kuluu/build/survey-8d0c-w66/shots/x_level_ref.png",
+   "/Volumes/Kuluu/src/kuluu/build/survey-8d0c-w66/shots/x_mlevel_ref.png",
+   "/Volumes/Kuluu/src/kuluu/build/survey-8d0c-w66/shots/y_rank_ref.png",
+   "/Volumes/Kuluu/src/kuluu/build/survey-8d0c-w72/shots/srch3_ref.png",
+   "/Volumes/Kuluu/src/kuluu/build/survey-8d0c-w72/shots/srch4_ref.png"
+  ],
+  "docs": [
+   "docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json",
+   "docs/static-alias-reaudit-b0c-survey-8d0c-w72-20261208.json"
+  ]
+ },
+ "dat_provenance": {
+  "MENU_HELP_FILE_ID": 55651,
+  "help_file": "ROM/165/75.DAT",
+  "help_indices": {
+   "job": [
+    [
+     110,
+     120
+    ],
+    [
+     439,
+     442
+    ],
+    [
+     634,
+     636
+    ],
+    [
+     657,
+     658
+    ],
+    [
+     691,
+     692
+    ]
+   ],
+   "country": [
+    131,
+    132,
+    133
+   ],
+   "race": [
+    134,
+    135,
+    136,
+    137,
+    138
+   ],
+   "rank": [
+    443,
+    444,
+    445,
+    446,
+    447,
+    448,
+    449,
+    450,
+    451,
+    452
+   ],
+   "name": 425,
+   "begin": 420,
+   "cancel": 421,
+   "level_min": 418,
+   "level_max": 419,
+   "master_level_min": 1056,
+   "master_level_max": 1057,
+   "refine": [
+    429,
+    430,
+    431,
+    432,
+    433,
+    434,
+    1055,
+    435,
+    968,
+    890,
+    436,
+    437,
+    913,
+    603,
+    438
+   ]
+  },
+  "MENU_ROW_LABEL_FILE_ID": 55652,
+  "country_names_file": "ROM/165/76.DAT",
+  "country_name_entries": [
+   21,
+   22,
+   23
+  ],
+  "JOB_NAME_FILE_ID": 55467,
+  "job_names_file": "ROM/165/86.DAT",
+  "job_name_entries": "1..22",
+  "race_names": "fallback to observed labels; no DAT table entry found"
+ },
+ "live_results": {
+  "search_rows": "17 pill rows Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Monstrosity, Comment, Edit Comment; cursor Area; help 'Search for people by area.'; Friend, Linkshell, Linkshell 2 and Ballista dimmed.",
+  "name_editor": "Opens empty field focused with help 'Enter name to search.'; Enter enters editing with red active field and caret; typing 'Readability' works; Enter commits; Down selects OK with help 'Begin search.'; Escape returns to Search rows with Name selected; OK submits Name search, closes form and leaves Search rows with Name selected and results open.",
+  "name_self_query": "Submitting 'Surveyfivn' returns [RDM99/RDM49]Hum 1 Surveyfivn and chat 'Search result: Only one person found in this area.'.",
+  "name_reopen": "Reopening Name after a query retains the name and OK focus.",
+  "job_list": "22 pill rows Warrior..Rune Fencer; help 'Search for warriors.'; Enter submits job WAR directly and closes the list; Escape returns to Search rows with Job selected.",
+  "country_list": "3 rows San d'Oria, Bastok, Windurst; help 'Search for San d'Orians.'; Enter inert because request bytes are unobserved.",
+  "race_list": "5 rows Hume, Elvaan, Tarutaru, Mithra, Galka; help 'Search for Humes.'; Enter inert because request bytes are unobserved.",
+  "rank_list": "10 rows Rank 1..Rank 10; help 'Search for people with mission rank one.'; Enter inert because request bytes are unobserved.",
+  "level_form": "Title Search, header Level, 'Min ~ Max', default self main level 99/99, OK/Cancel. Min help 'Enter the minimum level to search.'; max help 'Enter the maximum level to search.'. Up on min raises min and coupled max (clamp 99); Right selects max; Down on max lowers max and coupled min (clamp 1); Up on max increments max alone; Enter in numeric exits without submit; Escape exits numeric retaining values and focus, second Escape closes. Navigation Down min->OK, Down max->Cancel, Left Cancel->OK, Right OK->Cancel. OK submits levels 97/98, closes form, leaves refine menu with Level selected and chat 'Search result: 0 people found in this area.'; reopen retains 97/98 and Max focus.",
+  "master_level_form": "Title Search, header Master Level, 0/0, OK/Cancel; help min 'Enter the minimum master level to search.' and max 'Enter the maximum master level to search.'; OK submit inert because request bytes are unobserved.",
+  "refine_menu": "With results open, Enter on Search rows opens 15 pill rows Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Comment; cursor Area; help 'Refine search by area.'; results stay left; Monstrosity and Edit Comment absent. Down moves to Name with help 'Refine search by character name.'. Enter opens criterion while retaining refine behind; Escape returns to refine; Escape from refine returns to Search rows. Normal Search with results open shows 17 rows and help 'Add condition to search.'."
+ },
+ "wire_bytes": {
+  "encoder": "existing ffxi-proto PlayerSearchRequest path",
+  "name_type_byte": "0x00",
+  "condition_hex": {
+   "name_Readability": "02ba5970e4c38b4ecd3d3c80",
+   "name_Surveyfoun": "02aa7d7976cbe736febb80",
+   "name_Surveyfivn": "02aa7d7976cbe7369edb80",
+   "job_WAR_zone_102": "003421466080",
+   "job_WAR_zone_230": "0034214e6080",
+   "levels_40_60_zone_102": "0044a0f028cc10",
+   "levels_99_99_zone_230": "00458d8c29cc10",
+   "levels_1_1_zone_230": "0044040429cc10",
+   "levels_97_98_zone_230": "0045858829cc10"
+  },
+  "live_submitted": [
+   "Level 97/98 zone 230: 0045858829cc10",
+   "Job WAR zone 230: 0034214e6080"
+  ],
+  "recorded_reference_captures_compared": [
+   "ffxi-proto/testdata/search/player_search_area_230.hex: area header matches; no criterion bytes in that capture",
+   "ffxi-proto/testdata/search/player_search_job_war.hex: zone 102 job WAR condition matches existing replay test",
+   "ffxi-proto/testdata/search/player_search_levels_40_60.hex: zone 102 levels 40-60 condition matches existing replay test",
+   "ffxi-proto/testdata/search/player_search_link_name.hex: Link-menu Name 'Surveyfoun' condition matches existing replay test"
+  ],
+  "differences_from_recorded_captures": [
+   "No recorded reference capture exists for a Search-menu Name request with type byte 0x00; the Name condition layout matches the recorded Link-menu name capture.",
+   "No recorded reference capture exists for Level 97/98 or 99/99 in zone 230, or for Job WAR in zone 230; values are computed by the captured encoder and live submitted.",
+   "No recorded reference request bytes exist for Country, Race, Rank or Master Level; Enter is inert for those windows.",
+   "Recorded captures for zone 102 differ in zone and values from the zone 230 trial; the condition layout and field order match."
+  ]
+ },
+ "frames": {
+  "search_rows": {
+   "kuluu": "build/implement-2660-w46/final_search_rows.png/pair_kuluu.png",
+   "sha1": "98d6d87d8deb1281c42d211f388128f7bd823981",
+   "reference": "artifacts/parity-survey-61fc/g1/se3c.png"
+  },
+  "name_form": {
+   "kuluu": "build/implement-2660-w46/final_name.png/pair_kuluu.png",
+   "sha1": "294f642a8b7a79794b7a8d201454b8df567a50da",
+   "reference": "artifacts/parity-survey-61fc/g1/sn1c.png"
+  },
+  "name_editing": {
+   "kuluu": "build/implement-2660-w46/final_name_edit.png/pair_kuluu.png",
+   "sha1": "5b659b938b61dbb4439c778ce2aa9b4777f6168a",
+   "reference": "artifacts/parity-survey-61fc/g1/notes.md (b1-20)"
+  },
+  "job_list": {
+   "kuluu": "build/implement-2660-w46/final_job.png/pair_kuluu.png",
+   "sha1": "21c815b2bd9430a26102f46d61f315052ec4fb4d",
+   "reference": "build/survey-8d0c-w66/shots/s4_ref.png"
+  },
+  "level_form": {
+   "kuluu": "build/implement-2660-w46/final_level.png/pair_kuluu.png",
+   "sha1": "a0532083d1a43d702eebbc5a26daf099547d4ce0",
+   "reference": "build/survey-8d0c-w66/shots/x_level_ref.png"
+  },
+  "master_level_form": {
+   "kuluu": "build/implement-2660-w46/final_mlevel.png/pair_kuluu.png",
+   "sha1": "ab21054553bc6b3d4daab3b21c630b0465de3b1a",
+   "reference": "build/survey-8d0c-w66/shots/x_mlevel_ref.png"
+  },
+  "country_list": {
+   "kuluu": "build/implement-2660-w46/final_country.png/pair_kuluu.png",
+   "sha1": "b97ac64ceac6ef2421367e632dd74484148bea09",
+   "reference": "build/survey-8d0c-w66/shots/x_country_ref.png"
+  },
+  "race_list": {
+   "kuluu": "build/implement-2660-w46/final_race.png/pair_kuluu.png",
+   "sha1": "cbae467b83c492bbd9b96269d0eb1a657c835f60",
+   "reference": "build/survey-8d0c-w66/shots/x_race_ref.png"
+  },
+  "rank_list": {
+   "kuluu": "build/implement-2660-w46/final_rank.png/pair_kuluu.png",
+   "sha1": "33045ca1e7277da448ec7ca3b205566e3d47ac67",
+   "reference": "build/survey-8d0c-w66/shots/y_rank_ref.png"
+  },
+  "results_with_search_rows": {
+   "kuluu": "build/implement-2660-w46/final_results.png/pair_kuluu.png",
+   "sha1": "e6945ff69fc4f1cd4fca937fd4633111e7a0ae75",
+   "reference": "artifacts/parity-survey-61fc/g1/notes.md (b1-20)"
+  },
+  "refine_menu": {
+   "kuluu": "build/implement-2660-w46/final_refine.png/pair_kuluu.png",
+   "sha1": "f7332139e0635228c03654b8c0d2f81620d5c098",
+   "reference": "build/survey-8d0c-w72/shots/srch3_ref.png"
+  }
+ },
+ "unobserved_gaps": [
+  "Request row",
+  "Unity row",
+  "Friend row",
+  "Linkshell row",
+  "Linkshell 2 row",
+  "Ballista row",
+  "Monstrosity row",
+  "Comment display of another player",
+  "Country, Race, Rank and Master Level request bytes and server result behavior",
+  "Master Level editing bounds and submit outcome",
+  "Name Cancel activation and exact name length cap",
+  "Refine submission semantics beyond the observed menu open and criterion return"
+ ],
+ "goldens": {
+  "recorded": false,
+  "reason": "No live reference was launched because the stored reference frames cover the observed cases. pair_drive golden requires an attached reference control port. The recorded reference observations are in the Bead notes and referenced survey docs."
+ },
+ "rows_scored": [
+  "Search: criteria menu rows and the Name editor (field with OK and Cancel)",
+  "Search: Job, Country, Race, Level, Master Level and Rank rows open their criteria windows",
+  "Search: after results, the Search menu refines the search (15 rows, help \"Refine search by area.\")"
+ ]
+}

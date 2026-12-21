@@ -128,6 +128,13 @@ pub(crate) const CHAT_COMMANDS: &[Command] = &[
         handler: |c| chat_channel_or_error(c, kuluu_render::input_mode::ChatComposeChannel::Unity),
     },
     Command {
+        names: &["translate"],
+        set: CommandSet::Retail,
+        usage: "<term> [en|ja]",
+        summary: "add an Auto-Translate term to your dictionary",
+        handler: parse_translate,
+    },
+    Command {
         names: &["tell"],
         set: CommandSet::Retail,
         usage: "<name> <text>",
@@ -173,6 +180,28 @@ pub(super) fn chat_channel_or_error(
             text: c.rest.into(),
         }
     }
+}
+
+/// `/translate <term> [language]`. One extra word names the language of the
+/// term, `en` or `english` (the default) or `ja` or `japanese`. No term and
+/// two or more extra words get the command error
+/// (docs/packet-handlers-paired-observations-survey-67d9-p25-20261205.json).
+/// A different language word was not observed and gets the command error too.
+pub(super) fn parse_translate(c: &SlashCtx) -> SlashOutcome {
+    use ffxi_proto::translate::TermLanguage;
+    let mut words = c.rest.split_whitespace();
+    let (Some(term), language, None) = (words.next(), words.next(), words.next()) else {
+        return command_error(c);
+    };
+    let from = match language.map(str::to_ascii_lowercase).as_deref() {
+        None | Some("en" | "english") => TermLanguage::English,
+        Some("ja" | "japanese") => TermLanguage::Japanese,
+        Some(_) => return command_error(c),
+    };
+    SlashOutcome::Command(AgentCommand::Translate {
+        term: term.to_owned(),
+        from,
+    })
 }
 
 /// The reference refuses `/tell` without a name and without text.

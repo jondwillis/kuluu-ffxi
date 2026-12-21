@@ -1,0 +1,20 @@
+{
+ "name": "shisai-kaboku-item-use-implement-2660-w43",
+ "specs": [
+  "particles.senk.skm2.live",
+  "particles.senk.snk2.live",
+  "particles.senk.ghi2.live",
+  "particles.senk.grh2.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Shisai Kaboku (item 5881) item use on West Ronfaure 100: stick mesh skm2 and glow sheets snk2/grh2 live during the blue-white glow phase (paired implement-2660-w43, shared xi-trial; recorded after polling the reference census). The cast picks one generator branch at random per client, so a paired Kuluu check at the same instant can report a sibling branch (skm1/3/4).",
+ "recorded_at": 1797682923,
+ "ref": {
+  "particles.senk.skm2.live": true,
+  "particles.senk.snk2.live": true,
+  "particles.senk.ghi2.live": false,
+  "particles.senk.grh2.live": true
+ },
+ "ref_missing": []
+}

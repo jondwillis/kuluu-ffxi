@@ -66,6 +66,13 @@ class ReasonClassTests(unittest.TestCase):
         self.assertEqual([r['bead'] for r in queue], ['b'])
         self.assertEqual([r['bead'] for r in unknown], ['gone'])
 
+    def test_rows_whose_needed_fixes_all_closed_join_the_retrial_queue_under_an_open_owner(self):
+        rows = [self.different(reason_class='needs-fix', bead='epic', needs=['fix1']),
+                self.different(reason_class='needs-fix', bead='epic', needs=['fix1', 'fix2']),
+                self.different(reason_class='needs-fix', bead='epic')]
+        queue, _ = SCORECARD['retrial_queue'](rows, {'epic': 'open', 'fix1': 'closed', 'fix2': 'open'})
+        self.assertEqual([r['needs'] for r in queue], [['fix1']])
+
     def test_cited_open_beads_form_the_landed_queue_with_their_unsettled_rows(self):
         rows = [self.different(reason_class='needs-fix', bead='kuluu-next-work'),
                 self.different(reason_class='needs-fix', bead='kuluu-next-work'),

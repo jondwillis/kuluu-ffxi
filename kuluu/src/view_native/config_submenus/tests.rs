@@ -1,7 +1,8 @@
 use bevy::input::keyboard::{Key, KeyboardInput};
 use kuluu_render::hud::config_page::ConfigKey;
+use kuluu_render::hud::config_page::ConfigKeyExt;
 use kuluu_render::hud::config_submenu::{
-    ConfigListId, ConfigSubmenuId, LogWindow, ResetTarget, RowGroup,
+    unclamped_level_color, ConfigListId, ConfigSubmenuId, LogWindow, ResetTarget, RowGroup,
 };
 use kuluu_render::input_mode::{MenuKind, MenuStack};
 use kuluu_render::snapshot::SceneState;
@@ -113,12 +114,12 @@ fn ok_recolours_chat_and_cancel_leaves_it() {
     let palette = app.world().resource::<ChatPalette>().clone();
     assert_eq!(
         palette.color(ChatChannel::Say),
-        Color::srgb_u8(232, 255, 255)
+        unclamped_level_color([29, 32, 32])
     );
     assert_eq!(
         palette.color(ChatChannel::Party),
-        kuluu_render::hud::chat_panel::channel_color(ChatChannel::Party),
-        "an unedited channel keeps its colour"
+        unclamped_level_color([8, 48, 40]),
+        "an unedited channel keeps its default levels"
     );
     // The editor reopens on OK. Left to the G bar, edit it, then Cancel:
     // nothing changes.
@@ -194,7 +195,7 @@ fn default_yes_restores_the_colours_and_returns_to_the_submenu() {
         app.world()
             .resource::<ChatPalette>()
             .color(ChatChannel::Say),
-        kuluu_render::hud::chat_panel::channel_color(ChatChannel::Say)
+        unclamped_level_color([32, 32, 32])
     );
 }
 
@@ -364,10 +365,26 @@ fn a_message_row_routes_and_recolours_its_own_log_modes() {
     let log = chat_log_settings(&values);
     assert!(!log.route(LogWindow::One).shows(game(122)));
     assert!(!log.route(LogWindow::One).shows(game(90)));
+    assert!(!log.route(LogWindow::One).shows(game(110)));
+    assert!(!log.route(LogWindow::One).shows(game(112)));
     assert!(log.route(LogWindow::One).shows(game(129)));
-    assert!(log.route(LogWindow::One).shows(game(123)), "no row: others");
+    assert!(log.route(LogWindow::One).shows(game(40)));
+    assert!(log.route(LogWindow::One).shows(game(41)));
+    assert!(log.route(LogWindow::One).shows(game(69)));
+    assert!(
+        log.route(LogWindow::One).shows(game(123)),
+        "no row: Window 1"
+    );
+    assert!(!log.route(LogWindow::Two).shows(game(123)));
     assert!(log.route(LogWindow::One).shows(ChatChannel::Battle));
     assert!(log.route(LogWindow::Two).shows(game(16)));
+    // Basic system messages OFF in Window 1 hides the /clock lines (mode
+    // 140); echo and errors (mode 123) stay.
+    values.set(ConfigKey::new("log_window1_system_basic"), 0);
+    let log = chat_log_settings(&values);
+    assert!(!log.route(LogWindow::One).shows(game(140)));
+    assert!(log.route(LogWindow::One).shows(game(123)));
+    assert!(log.route(LogWindow::One).shows(ChatChannel::Echo));
 
     let mut app = list_app(ConfigListId::FontColors(RowGroup::System), None);
     let before = app.world().resource::<ChatPalette>().color(game(129));
@@ -390,7 +407,43 @@ fn a_message_row_routes_and_recolours_its_own_log_modes() {
 }
 
 #[test]
+fn effect_rows_recolour_their_own_log_modes_for_self_and_others() {
+    let game = |log_mode| ChatChannel::GameMessage {
+        log_mode: Some(log_mode),
+    };
+    let mut app = list_app(ConfigListId::FontColors(RowGroup::ForSelf), None);
+    let before = app.world().resource::<ChatPalette>().clone();
+    for (key, value) in [
+        ("font_color_self_beneficial_r", 63),
+        ("font_color_self_beneficial_g", 0),
+        ("font_color_self_beneficial_b", 0),
+        ("font_color_others_beneficial_r", 0),
+        ("font_color_others_beneficial_g", 0),
+        ("font_color_others_beneficial_b", 63),
+        ("font_color_self_resist_r", 0),
+    ] {
+        app.world_mut()
+            .resource_mut::<Messages<ConfigFieldEdited>>()
+            .write(ConfigFieldEdited {
+                key: ConfigKey::new(key),
+                value,
+            });
+    }
+    app.update();
+    app.update();
+    let palette = app.world().resource::<ChatPalette>().clone();
+    assert_eq!(palette.color(game(101)), unclamped_level_color([63, 0, 0]));
+    assert_eq!(palette.color(game(111)), unclamped_level_color([0, 0, 63]));
+    assert_ne!(palette.color(game(59)), before.color(game(59)));
+    assert_eq!(palette.color(game(69)), before.color(game(69)));
+    assert_eq!(palette.color(game(102)), before.color(game(102)));
+}
+
+#[test]
 fn log_rows_route_each_window() {
+    let game = |log_mode| ChatChannel::GameMessage {
+        log_mode: Some(log_mode),
+    };
     let mut values = ConfigFieldValues::default();
     values.set(ConfigKey::new("log_window1_say"), 1);
     let log = chat_log_settings(&values);
@@ -400,7 +453,7 @@ fn log_rows_route_each_window() {
     assert!(log.route(LogWindow::One).shows(ChatChannel::Battle));
     assert!(!log.route(LogWindow::Two).shows(ChatChannel::Battle));
 
-    // Window 1 keeps the other lines while any of its three groups has a row ON.
+    // Lines with no Log row stay in Window 1 under every row setting.
     for group in [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System] {
         for row in group.rows() {
             values.set(row.log[LogWindow::One.index()], 0);
@@ -412,8 +465,67 @@ fn log_rows_route_each_window() {
         .shows(ChatChannel::System));
     values.set(ConfigKey::new("log_window1_system_help"), 0);
     let log = chat_log_settings(&values);
-    assert!(!log.route(LogWindow::One).shows(ChatChannel::System));
-    assert!(!log.route(LogWindow::One).shows(ChatChannel::Echo));
+    assert!(log.route(LogWindow::One).shows(ChatChannel::System));
+    assert!(log.route(LogWindow::One).shows(ChatChannel::Echo));
+    assert!(!log.route(LogWindow::Two).shows(ChatChannel::System));
+    assert!(!log.route(LogWindow::Two).shows(ChatChannel::Echo));
+    assert!(log.route(LogWindow::One).shows(game(123)));
+    assert!(!log.route(LogWindow::Two).shows(game(123)));
+}
+
+#[test]
+fn log_window_routes_modes_by_their_rows_and_log_default_resets_them() {
+    let game = |log_mode| ChatChannel::GameMessage {
+        log_mode: Some(log_mode),
+    };
+    let mut values = ConfigFieldValues::default();
+    // Window 1: For Others resist and evade ON, lose OFF, System all OFF.
+    // Window 2: For Others lose ON, resist and evade OFF, System all ON.
+    for (key, value) in [
+        ("log_window1_others_lose", 0),
+        ("log_window1_others_resist", 1),
+        ("log_window1_others_evade", 1),
+        ("log_window1_system_battle", 0),
+        ("log_window1_system_help", 0),
+        ("log_window1_system_basic", 0),
+        ("log_window2_others_lose", 1),
+        ("log_window2_others_resist", 0),
+        ("log_window2_others_evade", 0),
+        ("log_window2_system_battle", 1),
+        ("log_window2_system_help", 1),
+        ("log_window2_system_basic", 1),
+    ] {
+        values.set(ConfigKey::new(key), value);
+    }
+    let log = chat_log_settings(&values);
+    let one = |mode| log.route(LogWindow::One).shows(game(mode));
+    let two = |mode| log.route(LogWindow::Two).shows(game(mode));
+    for mode in [69, 41] {
+        assert!(one(mode), "mode {mode} stays in Window 1");
+        assert!(!two(mode), "mode {mode} stays out of Window 2");
+    }
+    for mode in [40, 110, 112, 122] {
+        assert!(!one(mode), "mode {mode} leaves Window 1");
+        assert!(two(mode), "mode {mode} goes to Window 2");
+    }
+    for mode in [123, 157, 200, 206] {
+        assert!(one(mode), "unrouted mode {mode} stays in Window 1");
+        assert!(!two(mode), "unrouted mode {mode} stays out of Window 2");
+    }
+    // Log > Default > Yes restores every Log row to its initial switch.
+    for row in all_rows() {
+        for key in row.log {
+            values.set(key, key.initial());
+        }
+    }
+    let log = chat_log_settings(&values);
+    assert_eq!(log, ChatLogSettings::default());
+    for mode in [40, 41, 59, 69, 110, 112, 122] {
+        assert!(log.route(LogWindow::One).shows(game(mode)));
+        assert!(!log.route(LogWindow::Two).shows(game(mode)));
+    }
+    assert!(!log.route(LogWindow::One).shows(ChatChannel::Say));
+    assert!(log.route(LogWindow::Two).shows(ChatChannel::Say));
 }
 
 #[test]

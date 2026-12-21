@@ -6823,6 +6823,7 @@
             "python3 scripts/synthetic_provider.py local N synmob --zone 270 --model 276 [--pool 2385] [--pos x,y,z]    # seeds the rows and restarts the map",
             "python3 scripts/synthetic_provider.py local N synmob --zone 270 --race 3 --face 12 [--gear 0x1000,0x2026]    # player-race look instead of a model: race 1..8 Hume M/F, Elvaan M/F, Taru M/F, Mithra, Galka",
             "!zone 270 then !synmob    # inserts one aggressive level 1 mob 4 yalms east of the GM",
+            "!synmob 368    # the same with model 368 set before the spawn: many models from one seeded group, no map restart",
             "!synmob off    # DespawnMob on every mob this command inserted"
         ],
         "layout_source": "Dynamic mob parameters follow scripts/commands/fafnir.lua of LSB 73e01519 and the synaggro-mob-231 fixture. The tool seeds mob_groups group 990000+zone and a mob_pools copy with the chosen model: bytes 2 and 3 of modelid hold the model id, little endian. Not run live yet.",
@@ -29044,6 +29045,141 @@
       "trials": []
     },
     {
+      "id": "shop-open-0x03e-list-count-3",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-tbel.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x03E",
+        "name": "GP_SERV_COMMAND_SHOP_OPEN",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "ShopListNum",
+            "value": 3
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "padding",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x03e_shop_open.h (server contract): ShopListNum u16, padding u16. Census row 0x03E (docs/census/packet-handlers.json): reference handler f_100f8c20 / f_10210ca0 clears the list and opens menu 'shopmain'.",
+      "values_note": "ShopListNum 3 matches the three rows in shop-list-0x03c-shopindex-order.",
+      "staging": {
+        "zone": 231,
+        "note": "Inject on each client with no shop open; the reference and Kuluu both open the Buy/Sell menu on 0x03E alone. Follow with shop-list-0x03c-shopindex-order."
+      },
+      "cleanup": "Close the shop window with Escape or zone out.",
+      "limits": "Opens the shop window without an NPC; the vendor is unresolved (vendor_id 0).",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trials": []
+    },
+    {
+      "id": "shop-list-0x03c-shopindex-order",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-tbel.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x03C",
+        "name": "GP_SERV_COMMAND_SHOP_LIST",
+        "size": 44,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "ShopItemOffsetIndex",
+            "value": 0
+          },
+          {
+            "offset": 6,
+            "type": "u8",
+            "name": "Flags (0x89 = final page)",
+            "value": 137
+          },
+          {
+            "offset": 7,
+            "type": "u8",
+            "name": "padding",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "bytes",
+            "name": "rows: Price u32, ItemNo u16, ShopIndex u8, padding u8, Skill u16, GuildInfo u16 (wolf hide at index 5, antidote at 2, dhalmel hide at 0)",
+            "value": "780000005a030500000000005000000034100200000000002c0100005903000000000000"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x03c_shop_list.h (server contract): ShopItemOffsetIndex u16, Flags u8, padding u8, then 12-byte rows Price u32, ItemNo u16, ShopIndex u8, padding u8, Skill u16, GuildInfo u16. Census row 0x03C (docs/census/packet-handlers.json): reference handler f_100f8c40 copies item/price/index records into the shop list at their ShopIndex.",
+      "values_note": "Three rows arrive out of ShopIndex order (5, 2, 0) with ShopItemOffsetIndex 0, so a client that places rows by offset+i shows them at 0, 1, 2 in arrival order while the reference places them at slots 0, 2, 5.",
+      "staging": {
+        "zone": 231,
+        "note": "Inject shop-open-0x03e-list-count-3 first, then this page, on each client. Open the Buy list and compare the row order, names and prices."
+      },
+      "cleanup": "Close the shop window with Escape or zone out.",
+      "limits": "Client response only; the packet reaches only the client that types the command.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trials": []
+    },
+    {
+      "id": "shop-sell-0x03d-type1-sale",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-tbel.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x03D",
+        "name": "GP_SERV_COMMAND_SHOP_SELL",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "Price (per unit)",
+            "value": 120
+          },
+          {
+            "offset": 8,
+            "type": "u8",
+            "name": "PropertyItemIndex (inventory slot)",
+            "value": 9
+          },
+          {
+            "offset": 9,
+            "type": "u8",
+            "name": "Type (1 = completed sale)",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "padding",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "u32",
+            "name": "Count",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x03d_shop_sell.h (server contract): Price u32, PropertyItemIndex u8, Type u8, padding u16, Count u32. Census row 0x03D (docs/census/packet-handlers.json): reference handler f_102120b0 branches on Type; Type != 0 prints message 0xE8 when Count > 1, else 0xE9, naming the item in the inventory slot.",
+      "values_note": "Type 1 with Count 1 in inventory slot 9. Render --set 8:u8=<slot> to the slot holding a known item, and --set 12:u32=12 for the plural message.",
+      "staging": {
+        "zone": 231,
+        "note": "Put a known item in the inventory slot the packet names, then inject on each client and compare the chat line."
+      },
+      "cleanup": "None; the packet changes no state.",
+      "limits": "Client response only; the packet reaches only the client that types the command.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trials": []
+    },
+    {
       "id": "music-0x060-fade-0-vol0",
       "census_gaps": [
         "audio: Server music volume fade (s2c 0x060): the playing track fades to the server-given volume"
@@ -31367,6 +31503,112 @@
       "cleanup": "Close the Full Map and open it again: the client sends c2s 0x114 and the real reply restores the bytes. Zone out and back in if it does not.",
       "limits": "Which draw parameter the registered bit changes is the question; the reference result is not yet observed for Telepoint and Atmos(S). Kuluu does not handle 0x063 type 6 yet.",
       "owner_bead": "kuluu-next-9vam",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "bazaar-shopping-0x108-end",
+      "census_gaps": [
+        "bazaar: Seller log line for s2c 0x108 state 2 (End)"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x108",
+        "name": "GP_SERV_COMMAND_BAZAAR_SHOPPING",
+        "size": 36,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (buyer id; any id other than the receiving player)",
+            "value": 16781876
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "State (0 Enter, 1 Exit, 2 End)",
+            "value": 2
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "HideLevel",
+            "value": 0
+          },
+          {
+            "offset": 14,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "cstr",
+            "name": "sName (buyer name)",
+            "value": "Surveyfoun"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x108_bazaar_shopping.h (GP_SERV_COMMAND_BAZAAR_SHOPPING_STATE: Enter=0, Exit=1, End=2; UniqueNo u32 @4, State u32 @8, HideLevel u8 @12, ActIndex u16 @14, sName[16] @16). LSB pushes State 0 from 0x105_bazaar_list.cpp and State 1 from 0x104_bazaar_exit.cpp; State 2 is not sent by LSB, so the client answer needs injection.",
+      "values_note": "State 2 (End). Use render --set 8:u32=<state> for another state and --set 16:cstr=<name> or the base name for another buyer.",
+      "staging": {
+        "zone": 234,
+        "note": "The receiving character owns an open bazaar. Type the inject line in that client while a buyer is browsing or after the buyer leaves.",
+        "gm_commands": [
+          "!inject synthetic/bazaar-shopping-0x108-end.bin"
+        ],
+        "db_rows": "None."
+      },
+      "cleanup": "No server state changes; the packet is client-only.",
+      "limits": "Synthetic provider packet (not LSB-produced behaviour). The line the client prints, if any, is the reference client's answer to state 2 alone; the server does not drive this path.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-tbel.11",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "eschan-portal-mask-blob-reisenjima-droplet",
+      "kind": "content-overlay",
+      "census_gaps": [
+        "Reisenjima Ethereal Ingress tenth destination and nine-destination registration",
+        "Reisenjima Ethereal Droplet pickup, single-item limit and use at an Ingress"
+      ],
+      "owner_bead": "kuluu-next-f6s0.20.16",
+      "zone": {
+        "id": 291,
+        "name": "Reisenjima"
+      },
+      "actor": {
+        "id": 17969989,
+        "name": "??? (droplet)",
+        "script": "qm",
+        "source": "image /server/data/zones/reisenjima/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/reisenjima-droplet-qm/qm.lua",
+        "mount": "/server/scripts/zones/Reisenjima/npcs/qm.lua"
+      },
+      "events": {
+        "trigger": "Droplet ??? 17969989 Talk: the overlay binds the image qm_ethereal_droplet body to the generic script name `qm`, so the touch gives item 9202 or prints NOTHING_OUT_OF_ORDINARY. The registration mask needs `local N stage-fixture eschan-portal-mask-blob-reisenjima-droplet` after acquire.",
+        "params": "none"
+      },
+      "layout_source": "LSB data/zones/reisenjima/npcs.yaml of the pinned image lists 17969989 with script `qm` while the droplet actors 17969990 and later use qm_ethereal_droplet; the image has no Reisenjima/npcs/qm.lua. charutils.cpp SaveTeleport binds the uint32 eschanPortal to the blob column char_unlocks.eschan_portals as text, while extractFromBlob reads raw bytes (LSB build/lsb-server at 73e015192696e3208d0e3af46215db8fc79fb49c). The sql_staging trigger rewrites a digit-only text value to the 4-byte little-endian blob on every UPDATE; the real fix is a C++ blob bind in SaveTeleport.",
+      "sql_staging": [
+        "CREATE OR REPLACE TRIGGER eschan_portals_blob BEFORE UPDATE ON char_unlocks FOR EACH ROW SET NEW.eschan_portals = IF(NEW.eschan_portals REGEXP '^[0-9]+$', UNHEX(CONCAT(LPAD(HEX(CAST(NEW.eschan_portals AS UNSIGNED) & 255),2,'0'),LPAD(HEX((CAST(NEW.eschan_portals AS UNSIGNED) >> 8) & 255),2,'0'),LPAD(HEX((CAST(NEW.eschan_portals AS UNSIGNED) >> 16) & 255),2,'0'),LPAD(HEX((CAST(NEW.eschan_portals AS UNSIGNED) >> 24) & 255),2,'0'))), NEW.eschan_portals)"
+      ],
+      "staging": {
+        "zone": 291,
+        "pos": [
+          221.5,
+          -66.4,
+          182.0,
+          0
+        ],
+        "note": "Droplet ??? 17969989 at (220, -66.4, 181). Existing corrupt eschan_portals rows are not repaired: rewrite them with UPDATE char_unlocks SET eschan_portals = UNHEX('<8 hex digits, little-endian>')."
+      },
+      "limits": "Provider fix for the trial database only: the shared server keeps the text bind. Overlay mounts apply to every local hold; the trigger needs stage-fixture. A binary mask already in digit-only bytes would be rewritten, but the unpatched server never writes binary.",
       "trials": [],
       "lock_bundle": "",
       "provenance": "synthetic provider (not LSB-produced behaviour)"

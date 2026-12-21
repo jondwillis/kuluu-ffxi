@@ -377,6 +377,9 @@ PINS = {
         },
     },
 }
+# The december candidate (cee185c, upstream v0.4.28 with the fork patches) maps the same game DLL at the
+# same base. A live probe on 2026-12-19 matched every signature above and read sane values (kuluu-next-kva4.2).
+PINS[("cee185c448bb2f2b0b2b3991d84532d819d8b327", "30261102_0")] = PINS[("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "30261102_0")]
 
 FORBIDDEN = ("write_", "alloc", "ffi.cast", "ffi.", "os.", "io.", "require", "load")
 
@@ -1654,8 +1657,29 @@ def listening_pid(port, run=_run_text):
     return None
 
 
+def _reference_processes(run):
+    """Map pid -> command line for processes that run a reference app bundle, from one `ps` call."""
+    found = {}
+    for line in run(["ps", "-axo", "pid=,args="]).splitlines():
+        pid, _, args = line.strip().partition(" ")
+        if pid.isdigit() and APP_MARK + "Contents/MacOS/" in args:
+            found[int(pid)] = args
+    return found
+
+
 def running_reference_root(port, run=_run_text):
-    """The tree whose app listens on control `port`, read from the process; None when unknown."""
+    """The tree whose app listens on control `port`, read from the process; None when unknown.
+
+    A port lookup over every process takes seconds on a busy host, so lsof first checks only reference apps.
+    """
+    candidates = _reference_processes(run)
+    if candidates:
+        listed = ",".join(str(pid) for pid in candidates)
+        for word in run(["lsof", "-nP", "-a", "-p", listed, f"-iTCP:{port}", "-sTCP:LISTEN", "-t"]).split():
+            if word.isdigit() and int(word) in candidates:
+                args = candidates[int(word)]
+                at = args.find(APP_MARK)
+                return args[args.rfind(" /", 0, at) + 1:at]
     pid = listening_pid(port, run)
     if pid is None:
         return None
@@ -1695,6 +1719,24 @@ def read_stamp_commit(reference_root, port=None):
         raise ReadbackError(
             f"no runtime stamp in reference tree {root} ({err}); pass --reference-root "
             "with the tree the reference on this port runs from") from err
+
+
+# Build metadata of the pinned layout, then of the upstream layout from v0.4.28.
+BUILDS_METADATA = ("meta/builds.json", "recomp/meta/builds.json")
+DEFAULT_GAME = "30261102_0"
+
+
+def read_stamp_game(reference_root, port=None, default=DEFAULT_GAME):
+    """Game version of the build stamped in the tree, from its build metadata; `default` when unreadable."""
+    root = Path(resolve_reference_root(reference_root, port))
+    try:
+        build = json.loads((root / "build/Final Fantasy XI.app/Contents/Resources/runtime.json").read_text())["build"]
+        for name in BUILDS_METADATA:
+            if (root / name).is_file():
+                return json.loads((root / name).read_text())["builds"][build]["version"]
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return default
 
 
 def readback(ctl, pin, options, models=True):

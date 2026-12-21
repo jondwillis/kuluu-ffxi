@@ -129,13 +129,6 @@ pub(super) fn server_ack_matches(
     use ffxi_event::PendingTag;
     use ffxi_proto::{decode, map};
     match sub.opcode {
-        map::s2c::PBX_RESULT => decode::PbxResult::decode(sub.data).is_ok_and(|result| {
-            matches!(
-                result.command,
-                map::pbx::command::DELI_OPEN | map::pbx::command::POST_OPEN
-            ) && result.result == map::pbx::result::OK
-                && dialog.pending_tag() == Some(PendingTag::DeliveryOpen)
-        }),
         map::s2c::REGISTRATION => decode::Registration::decode(sub.data).is_ok_and(|result| {
             if !matches!(dialog.pending_tag(), Some(PendingTag::Registration { .. }))
                 || !dialog
@@ -325,6 +318,7 @@ pub(super) fn receive(
     match sub.opcode {
         map::s2c::LOGIN => {
             dialog.reset_cancel_enable();
+            dialog.drop_event_motions();
             if let Ok(login) = decode::ServerLogin::decode(sub.data) {
                 if let Some(game_time) = login.game_time {
                     dialog.sync_game_clock(ffxi_event::vm::ClientGameClock::synced(
@@ -429,6 +423,9 @@ pub(super) fn receive(
             Some(control) if control.case == ffxi_event::SERVER_CANCEL_CASE => {
                 dialog.receive_server_cancel(control.key);
             }
+            Some(control) if u32::from(control.case) == map::eventucoff_mode::CANCEL_INPUT => {
+                dialog.acknowledge_text_server_wait();
+            }
             Some(control) if u32::from(control.case) == map::eventucoff_mode::RELEASE => {
                 dialog.release_cancel();
             }
@@ -487,7 +484,7 @@ fn encode_scene_actions(
     sequence: &mut u16,
     position: &mut Position,
     events: &EventSender,
-    dialog: &DialogSession,
+    dialog: &mut DialogSession,
 ) -> Vec<u8> {
     let mut payload = Vec::new();
     for action in actions {
@@ -504,6 +501,32 @@ fn encode_scene_actions(
             }
             SceneAction::RecipeRequest(request) => {
                 Some(super::build_subpacket_recipe(*sequence, &request))
+            }
+            SceneAction::TextReply(text) => Some(super::codec::build_subpacket_passwards(
+                *sequence, identity.0, identity.1, &text,
+            )),
+            SceneAction::WorldPassRequest(request) => {
+                Some(super::build_subpacket_world_pass(*sequence, &request))
+            }
+            SceneAction::RankingRequest(request) => {
+                dialog.start_fish_ranking(&request);
+                Some(super::codec::build_subpacket_fish_ranking_request(
+                    *sequence,
+                    super::codec::FishRankingPacket {
+                        command: request.kind,
+                        selector: request.selector,
+                        argument: request.argument,
+                        timestamp: 0,
+                        size_total: 0,
+                        offset: 0,
+                        data_size: crate::fish_ranking::chunk_size(request.selector),
+                    },
+                ))
+            }
+            SceneAction::RankingView(view) => {
+                let view = view.as_ref().map(|view| fish_ranking_view(view.clone()));
+                let _ = events.send(AgentEvent::FishRankingView { view });
+                None
             }
             SceneAction::PlayerSnap(next) => {
                 dialog.set_snap_shown(true);
@@ -560,6 +583,38 @@ fn encode_scene_actions(
     payload
 }
 
+fn fish_ranking_view(view: ffxi_event::RankingView) -> kuluu_snapshot::FishRankingView {
+    let rows = view
+        .rows
+        .iter()
+        .enumerate()
+        .map(|(index, entry)| kuluu_snapshot::FishRankingRow {
+            rank: if entry.contest_rank == 0 {
+                index as u32 + 1
+            } else {
+                u32::from(entry.contest_rank)
+            },
+            name: fish_ranking_name(entry),
+            score: entry.score,
+        })
+        .collect();
+    kuluu_snapshot::FishRankingView {
+        title: view.title,
+        rows,
+    }
+}
+
+fn fish_ranking_name(entry: &ffxi_event::RankingEntry) -> String {
+    let end = entry
+        .name
+        .iter()
+        .position(|&byte| byte == 0)
+        .unwrap_or(entry.name.len());
+    String::from_utf8_lossy(&entry.name[..end])
+        .trim()
+        .to_string()
+}
+
 /// Encode native pending-request payloads for the prepared-action transport owner.
 /// Wire history: vendor/server/src/map/packets/c2s/0x05b_eventend.cpp and 0x05c_eventendxzy.cpp.
 fn encode_pending_tag(
@@ -596,11 +651,6 @@ fn encode_pending_tag(
             [*x, *y, *z],
             *dir,
         ),
-        // 0xB2 case 1: the delivery-mode request is the 0x04D PBX open, not an
-        // event-end subpacket (vendor/server/src/map/packets/c2s/0x04d_pbx.cpp).
-        PendingTag::DeliveryOpen => {
-            super::build_subpacket_pbx(sequence, &crate::state::DeliveryBoxOp::DeliOpen)
-        }
         // 0xA6 case 0: the header-only 0x0EB sub-map request; the 0x10E s2c is
         // its answer (vendor/server/src/map/packets/c2s/0x0eb_reqsubmapnum.cpp).
         PendingTag::SubMapNum => super::build_subpacket_reqsubmapnum(sequence),
@@ -823,5 +873,14 @@ mod tests {
     }
 }
 
+/// Whole wait units that the readiness tick of the contract fixture charges:
+/// one [`EVENT_TICK_PERIOD`](super::EVENT_TICK_PERIOD) of 34 ms is 2.04
+/// sixtieths, which counts as 2. A 0x1C wait in a program whose scheduler
+/// already started is charged twice.
+#[cfg(test)]
+const READINESS_WAIT_UNITS: u32 = 2;
+
 #[cfg(test)]
 pub(crate) mod contracts;
+#[cfg(test)]
+mod string_input;

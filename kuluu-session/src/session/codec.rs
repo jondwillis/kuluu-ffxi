@@ -590,6 +590,16 @@ pub fn build_subpacket_recipe(sync: u16, request: &ffxi_event::RecipeRequest) ->
     buf
 }
 
+/// c2s 0x01B GP_CLI_COMMAND_FRIENDPASS (vendor/server/src/map/enums/
+/// packet_c2s.h): 28 bytes. Event opcodes 0x87/0x88 write only the u16 mode at
+/// +0x04; the server answers with s2c 0x059.
+pub fn build_subpacket_world_pass(sync: u16, request: &ffxi_event::WorldPassRequest) -> Vec<u8> {
+    let mut buf = build_subpacket_header(ffxi_proto::map::c2s::FRIENDPASS, 7, sync).to_vec();
+    buf.resize(28, 0);
+    buf[4..6].copy_from_slice(&request.mode.to_le_bytes());
+    buf
+}
+
 pub fn build_subpacket_reqlogout(sync: u16, mode: u16, kind: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(
@@ -647,6 +657,34 @@ pub fn build_subpacket_search_comment(
     lines: &[String; 3],
     session_started_unix: u32,
 ) -> Vec<u8> {
+    build_subpacket_search_comment_for(
+        sync,
+        lines,
+        session_started_unix,
+        ffxi_proto::map::search_comment::Origin::Slash,
+    )
+    .expect("the slash origin has a wire form")
+}
+
+/// c2s 0x0E0 for a typed origin. The Search > Edit Comment flow with EXP Party
+/// and Seek Party sends `WIN\x08` at 136 and 0x11 at 148 in the recorded
+/// reference packet. Other genre and subtype origins have no observed wire form
+/// yet.
+pub fn build_subpacket_search_comment_for(
+    sync: u16,
+    lines: &[String; 3],
+    session_started_unix: u32,
+    origin: ffxi_proto::map::search_comment::Origin,
+) -> Option<Vec<u8>> {
+    use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
+    let (tail, kind) = match origin {
+        Origin::Slash => (b"WIN\x01", 0x73_u32),
+        Origin::Menu {
+            genre: Genre::ExpParty,
+            subtype: Subtype::SeekParty,
+        } => (b"WIN\x08", 0x11_u32),
+        Origin::Menu { .. } => return None,
+    };
     let mut buf = vec![0u8; 152];
     buf[0..4].copy_from_slice(&build_subpacket_header(
         ffxi_proto::map::c2s::SEARCH_COMMENT,
@@ -667,11 +705,11 @@ pub fn build_subpacket_search_comment(
         }
     }
     buf[132..136].copy_from_slice(&session_started_unix.to_le_bytes());
-    buf[136..140].copy_from_slice(b"WIN\x01");
+    buf[136..140].copy_from_slice(tail);
     buf[140..144].copy_from_slice(&0x0fff_u32.to_le_bytes());
     buf[144..148].copy_from_slice(&0x0fff_u32.to_le_bytes());
-    buf[148..152].copy_from_slice(&0x73_u32.to_le_bytes());
-    buf
+    buf[148..152].copy_from_slice(&kind.to_le_bytes());
+    Some(buf)
 }
 
 /// c2s 0x11B as the reference sent it for `/jobmasterdisp`: `01 00 01 00` to
@@ -947,6 +985,39 @@ pub fn build_subpacket_server_message_request(sync: u16, timestamp: i32, offset:
     buf[7] = LANGUAGE_ENGLISH;
     buf[8..12].copy_from_slice(&timestamp.to_le_bytes());
     buf[16..20].copy_from_slice(&offset.to_le_bytes());
+    buf
+}
+
+/// GP_CLI_COMMAND_FRAGMENTS (c2s 0x04B) Fish Ranking request: 24 bytes with
+/// the command at +4, result 0 at +5, selector at +6, argument at +7, then the
+/// echoed timestamp, size total, offset and chunk size. Event opcode 0xB3
+/// sends it; the server answers with s2c 0x04D kind 2 fragments.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FishRankingPacket {
+    pub command: u8,
+    pub selector: u8,
+    pub argument: u8,
+    pub timestamp: i32,
+    pub size_total: i32,
+    pub offset: i32,
+    pub data_size: i32,
+}
+
+pub fn build_subpacket_fish_ranking_request(sync: u16, packet: FishRankingPacket) -> Vec<u8> {
+    let mut buf = vec![0u8; 24];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::FRAGMENTS,
+        6,
+        sync,
+    ));
+    buf[4] = packet.command;
+    buf[5] = 0;
+    buf[6] = packet.selector;
+    buf[7] = packet.argument;
+    buf[8..12].copy_from_slice(&packet.timestamp.to_le_bytes());
+    buf[12..16].copy_from_slice(&packet.size_total.to_le_bytes());
+    buf[16..20].copy_from_slice(&packet.offset.to_le_bytes());
+    buf[20..24].copy_from_slice(&packet.data_size.to_le_bytes());
     buf
 }
 
@@ -1433,10 +1504,9 @@ pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16
                 }
             }
         }
-        AgentCommand::LinkshellEquip { index, second } => vec![
-            build_subpacket_linkshell_equip(sync, *index, *second, true),
-            build_subpacket_linkshell_slot_request(sync.wrapping_add(1), *index, *second),
-        ],
+        AgentCommand::LinkshellEquip { index, second } => {
+            vec![build_subpacket_linkshell_equip(sync, *index, *second, true)]
+        }
         AgentCommand::LinkshellUnequip { index, second } => {
             vec![build_subpacket_linkshell_equip(
                 sync, *index, *second, false,
@@ -1445,8 +1515,13 @@ pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16
         AgentCommand::LinkshellCreatePearl { second } => {
             vec![build_subpacket_linkshell_create_pearl(sync, *second)]
         }
-        AgentCommand::LinkshellMessage { index } => {
-            vec![build_subpacket_linkshell_slot_request(sync, *index, false)]
+        AgentCommand::Translate { term, from } => {
+            vec![build_subpacket_translate(sync, term, *from)]
+        }
+        AgentCommand::LinkshellMessage { index, second } => {
+            vec![build_subpacket_linkshell_slot_request(
+                sync, *index, *second,
+            )]
         }
         AgentCommand::LinkshellSetMessage { index, text } => {
             vec![build_subpacket_linkshell_set_message(sync, *index, text)]
@@ -1457,6 +1532,22 @@ pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16
         AgentCommand::LinkshellKick { name } => vec![build_subpacket_linkshell_kick(sync, name)],
         _ => Vec::new(),
     }
+}
+
+/// c2s 0x02B, 72 bytes: the language bytes and the 64-byte term.
+pub(crate) fn build_subpacket_translate(
+    sync: u16,
+    term: &str,
+    from: ffxi_proto::translate::TermLanguage,
+) -> Vec<u8> {
+    let mut buf = vec![0u8; 4];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::translate::C2S_REQUEST,
+        18,
+        sync,
+    ));
+    buf.extend_from_slice(&ffxi_proto::translate::encode_request_body(term, from));
+    buf
 }
 
 /// c2s 0x0C3, 8 bytes. Body byte 1 is the slot number of the equipped shell.
@@ -1553,6 +1644,24 @@ pub(crate) fn build_subpacket_link_request_cancel(sync: u16, target_id: u32) -> 
     buf
 }
 
+/// c2s 0x11C for `/partyrequestcmd add`: the leader's character id, their
+/// entity index, then kind 0 (docs/party-request-packets-20261220.json).
+pub(crate) fn build_subpacket_party_request(
+    sync: u16,
+    target_id: u32,
+    target_index: u16,
+) -> Vec<u8> {
+    let mut buf = vec![0u8; 12];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::LINK_REQUEST_CANCEL,
+        3,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&target_id.to_le_bytes());
+    buf[8..10].copy_from_slice(&target_index.to_le_bytes());
+    buf
+}
+
 // c2s 0x076 GP_CLI_COMMAND_GROUP_LIST_REQ: Kind u8 @4 (validated == 0).
 // Requests the full party table; the server answers with GROUP_TBL (0x0C8) +
 // GROUP_LIST (0x0DD) for every member.
@@ -1574,6 +1683,36 @@ pub(crate) fn build_subpacket_group_list_req(sync: u16) -> Vec<u8> {
 /// `78 02 52 37`). Party > Member List sends it; s2c 0x0E1 answers.
 pub(crate) fn build_subpacket_group_checkid(sync: u16) -> Vec<u8> {
     build_subpacket_header(ffxi_proto::map::c2s::GROUP_CHECKID, 1, sync).to_vec()
+}
+
+/// Pad `body` after the 4-byte header to a multiple of 4 bytes, keeping at
+/// least one NUL after the text.
+fn build_poll_packet(opcode: u16, sync: u16, first: u8, text: &[u8]) -> Vec<u8> {
+    let len = (5 + text.len() + 1).div_ceil(4) * 4;
+    let mut buf = vec![0u8; len];
+    buf[0..4].copy_from_slice(&build_subpacket_header(opcode, (len / 4) as u16, sync));
+    buf[4] = first;
+    buf[5..5 + text.len()].copy_from_slice(text);
+    buf
+}
+
+/// c2s 0x0A0 for `/nominate` and `/propose`: kind byte 5, then the argument
+/// text unparsed. Bare, it is 8 bytes (reference capture, kuluu-next-1yjl.12).
+pub(crate) fn build_subpacket_poll_propose(sync: u16, text: &str) -> Vec<u8> {
+    let bytes = text.as_bytes();
+    let bytes = &bytes[..bytes.len().min(400)];
+    build_poll_packet(ffxi_proto::map::c2s::POLL_PROPOSE, sync, 5, bytes)
+}
+
+/// c2s 0x0A1 for `/vote`: the choice byte, then the remembered proposer name.
+/// With no name it is 8 bytes (reference capture, kuluu-next-1yjl.12).
+pub(crate) fn build_subpacket_poll_vote(sync: u16, choice: u8, proposer: &str) -> Vec<u8> {
+    build_poll_packet(
+        ffxi_proto::map::c2s::POLL_VOTE,
+        sync,
+        choice,
+        proposer.as_bytes(),
+    )
 }
 
 pub(crate) fn build_subpacket_zone_transition(sync: u16) -> Vec<u8> {
@@ -1685,6 +1824,31 @@ pub(crate) fn build_subpacket_event_end(
 
     buf[16..18].copy_from_slice(&event_zone.to_le_bytes());
     buf[18..20].copy_from_slice(&event_id.to_le_bytes());
+    buf
+}
+
+// GP_CLI_COMMAND_PASSWARDS (vendor/server/src/map/enums/packet_c2s.h, 0x060;
+// docs/census/packet-handlers.json): UniqueNo u32, ActIndex u16, padding u16,
+// String[16]. The reference builds the same 28-byte packet from 0x71 case
+// 0x01 with the event's unique id and act index and the window's 16-byte text
+// buffer.
+pub(crate) fn build_subpacket_passwards(
+    sync: u16,
+    unique_no: u32,
+    act_index: u16,
+    text: &[u8; 16],
+) -> Vec<u8> {
+    const PACKET_BYTES: usize = 28;
+    const PACKET_WORDS: u16 = (PACKET_BYTES / 4) as u16;
+    let mut buf = vec![0u8; PACKET_BYTES];
+    buf[..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::PASSWARDS,
+        PACKET_WORDS,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&unique_no.to_le_bytes());
+    buf[8..10].copy_from_slice(&act_index.to_le_bytes());
+    buf[12..28].copy_from_slice(text);
     buf
 }
 
@@ -1946,6 +2110,35 @@ pub(crate) fn build_subpacket_pos(
 
 #[cfg(test)]
 mod tests {
+
+    /// c2s 0x04B Fish Ranking request: 24 bytes, 6-word fragment header,
+    /// command, zero result, selector, argument and four little-endian words.
+    #[test]
+    fn fish_ranking_request_matches_the_observed_bytes() {
+        let packet = super::build_subpacket_fish_ranking_request(
+            0x011c,
+            super::FishRankingPacket {
+                command: 1,
+                selector: 2,
+                argument: 4,
+                timestamp: 0x0102_0304,
+                size_total: 72,
+                offset: 36,
+                data_size: 180,
+            },
+        );
+        let mut want = vec![0u8; 24];
+        want[..4].copy_from_slice(&[0x4b, 0x0c, 0x1c, 0x01]);
+        want[4] = 1;
+        want[5] = 0;
+        want[6] = 2;
+        want[7] = 4;
+        want[8..12].copy_from_slice(&0x0102_0304i32.to_le_bytes());
+        want[12..16].copy_from_slice(&72i32.to_le_bytes());
+        want[16..20].copy_from_slice(&36i32.to_le_bytes());
+        want[20..24].copy_from_slice(&180i32.to_le_bytes());
+        assert_eq!(packet, want);
+    }
 
     /// The Gardening requests of the reference run with the pot in Mog Safe
     /// slot 1 and Herb Seeds in slot 2
@@ -2212,6 +2405,21 @@ mod tests {
     }
 
     #[test]
+    fn world_pass_request_places_the_mode_at_wire_offset_four() {
+        let buf = build_subpacket_world_pass(9, &ffxi_event::WorldPassRequest { mode: 3 });
+        assert_eq!(buf.len(), 28);
+        assert_eq!(buf[0], 0x1B);
+        assert_eq!(buf[1] >> 1, 7, "seven 4-byte words");
+        let word = |ofs: usize| u16::from_le_bytes([buf[ofs], buf[ofs + 1]]);
+        assert_eq!(word(2), 9, "sync");
+        assert_eq!(word(4), 3, "+0x04 mode");
+        assert!(
+            buf[6..].iter().all(|&b| b == 0),
+            "the handler writes no other bytes"
+        );
+    }
+
+    #[test]
     fn submapchange_no_sub_area_sentinel_is_zero() {
         let buf = build_subpacket_submapchange(
             1,
@@ -2240,10 +2448,24 @@ mod tests {
     #[test]
     fn linkshell_message_requests_match_the_reference_capture() {
         use crate::state::AgentCommand;
-        let ask = linkshell_requests(&AgentCommand::LinkshellMessage { index: 9 }, 0x02ee);
+        let ask = linkshell_requests(
+            &AgentCommand::LinkshellMessage {
+                index: 9,
+                second: false,
+            },
+            0x02ee,
+        );
         assert_eq!(ask.len(), 1);
         assert_eq!(ask[0].len(), 144);
         assert_eq!(&ask[0][..8], &[0xe1, 0x48, 0xee, 0x02, 0, 0, 0, 9]);
+        let ask_second = linkshell_requests(
+            &AgentCommand::LinkshellMessage {
+                index: 12,
+                second: true,
+            },
+            0x0206,
+        );
+        assert_eq!(&ask_second[0][..8], hex("e14806020040000c"));
         let set = linkshell_requests(
             &AgentCommand::LinkshellSetMessage {
                 index: 9,
@@ -2254,6 +2476,22 @@ mod tests {
         assert_eq!(&set[0][..8], &[0xe2, 0x48, 0xf7, 0x02, 0x40, 0, 0, 9]);
         assert_eq!(&set[0][16..27], b"second text");
         assert!(set[0][27..].iter().all(|b| *b == 0));
+    }
+
+    /// The capture of `/translate Cure` (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json).
+    #[test]
+    fn translate_request_matches_the_reference_capture() {
+        use crate::state::AgentCommand;
+        let sent = linkshell_requests(
+            &AgentCommand::Translate {
+                term: "Cure".into(),
+                from: ffxi_proto::translate::TermLanguage::English,
+            },
+            0x011e,
+        );
+        let mut want = hex("2b241e010101000043757265");
+        want.resize(72, 0);
+        assert_eq!(sent, vec![want]);
     }
 
     #[test]
@@ -2290,6 +2528,8 @@ mod tests {
             build_subpacket_linkshell_create_pearl(1, false)[4..],
             [0, 1, 0, 0]
         );
+        // The equip command sends only 0x0C4. The reference requests the
+        // message with c2s 0x0E1 in answer to the server's s2c 0x0E0.
         let equip = linkshell_requests(
             &crate::state::AgentCommand::LinkshellEquip {
                 index: 12,
@@ -2297,8 +2537,8 @@ mod tests {
             },
             0x0205,
         );
-        assert_eq!(equip.len(), 2);
-        assert_eq!(&equip[1][..8], hex("e14806020040000c"));
+        assert_eq!(equip.len(), 1);
+        assert_eq!(&equip[0][..8], hex("c40e050200f00c00"));
         let unnamed = crate::state::AgentCommand::LinkshellName {
             index: 12,
             name: "a b".into(),
@@ -2339,6 +2579,28 @@ mod tests {
         // The party commands keep the party kind byte.
         assert_eq!(build_subpacket_group_kick(0x073d, "Surveyfivr")[10], 0);
         assert_eq!(build_subpacket_group_leader(1, "Surveyfivr")[20..], [0; 4]);
+    }
+
+    #[test]
+    fn poll_requests_match_the_reference_capture() {
+        assert_eq!(
+            build_subpacket_poll_propose(0x00f2, ""),
+            [0xa0, 0x04, 0xf2, 0x00, 5, 0, 0, 0]
+        );
+        let text = "\"Pick one\" Red Blue Green";
+        let request = build_subpacket_poll_propose(0x012e, text);
+        assert_eq!(request.len(), 32);
+        assert_eq!(request[..2], [0xa0, 0x10]);
+        assert_eq!(request[4], 5);
+        assert_eq!(&request[5..5 + text.len()], text.as_bytes());
+        assert_eq!(
+            build_subpacket_poll_vote(0x00f2, 0, ""),
+            [0xa1, 0x04, 0xf2, 0x00, 0, 0, 0, 0]
+        );
+        let vote = build_subpacket_poll_vote(0x012e, 1, "Shadecheck");
+        assert_eq!(vote.len(), 16);
+        assert_eq!(vote[..5], [0xa1, 0x08, 0x2e, 0x01, 1]);
+        assert_eq!(&vote[5..15], b"Shadecheck");
     }
 
     #[test]

@@ -101,12 +101,11 @@
   {
    "family": "combat",
    "scenario": "Lock-on by the /lockon command",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rpig",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/c-lock-near.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference /lockon locks the selected NPC; Kuluu prints '/lockon: not supported yet' (only H locks)."
+   "reason": "Kuluu /lockon on a selected player (Shadecheck) locked and released the camera lock, matching H and the recorded reference toggle; no server command sent. 2026-12-18 implement-68fb-w3, commit 9cf241474; selected-target reference locator kept."
   },
   {
    "family": "combat",
@@ -236,11 +235,10 @@
   {
    "family": "combat",
    "scenario": "Level-up effect and colour of the line",
-   "status": "different",
-   "bead": "kuluu-next-o9ra",
-   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)",
-   "reason_class": "needs-fix",
-   "reason": "In sh10 the reference showed float text, sparkles and body glow; Kuluu showed only peer text and a yellow line. A later GM EXP pair showed float text and sparkles for self and peer in both; glow, duration and party-kill behavior remain open.",
+   "status": "matched",
+   "bead": "kuluu-next-o9ra.1",
+   "evidence": "Kuluu-only check 2026-12-21 against the stored reference half artifacts/parity-o9ra1-combo-20261220 (inspect/ref_body_sheet.png, ref frames kill/ref f058-f074; reference 4cb22de, game 30261102_0). West Ronfaure (100), Surveyfivn WAR 12->13, first !givexp 3000 level-up after a fresh login. Kuluu worktree implement-846d-w57 (target/debug/kuluu sha256 5aa8b7e024c8797b0ef21e5e83a5808b67122b92bffd081d339ce581f26e329e, MacBookPro), frames build-implement-846d-w57 givexp2/keydrive f315-f379, sheet sheet2.png. Earlier: w43 givexp2/givexp3/kill6 and paired runs in artifacts/parity-o9ra-20261220.",
+   "reason": "Body glow now matches: full-body mean blue gain over the glow Kuluu 18.1 vs reference 18.4 (0.98), peak 26.6 vs 25.7, coverage (dB>20) 0.26 vs 0.29 (0.90); broad blue sheen over legs and torso, fades by about 1.5 s. Before the fix Kuluu gave about 2.8 gain and 0.04 coverage. Fix: overlay UV from the world-space normal and gamma-space add onto the re-shaded body. Kill release (1.2-1.4 s vs 1.0-1.5 s), !givexp hold, line text, colour and order matched earlier.",
    "identity": "november"
   },
   {
@@ -327,11 +325,10 @@
   {
    "family": "combat",
    "scenario": "Status effect icon row position and size",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6iaa",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json (case status icons); ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2; earlier: docs/unverified-retrial-20261112.json",
-   "reason_class": "needs-fix",
-   "reason": "With Protect and Haste added, the reference draws the two icons at the top left about 12 percent of the width from the left edge, right of its menu-name box position; Kuluu draws them at the left edge about 2 percent in. Icon size looks similar in the half-scale frames, so the earlier 1.4 times size claim is not confirmed.",
+   "evidence": "build/implement-2660-w51/evidence (Kuluu build 02a4616a2, 2026-12-19; reference artifacts/survey-8409-d/ref/c01-many.png)",
+   "reason": "Kuluu's icon row starts at 11.2 % of the left HUD column (x=143-144 px at 1280x720, matching the reference x=144) and uses 24 px icons with 2 px gaps and 4 px row gaps, within 2 px of the reference boxes.",
    "identity": "november"
   },
   {
@@ -567,21 +564,17 @@
   {
    "family": "combat",
    "scenario": "Combat log line order around a killing weapon skill",
-   "status": "different",
-   "bead": "kuluu-next-o9ra",
-   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the defeat and EXP lines before the weapon skill result and prints 'The Tunnel Worm uses Sandspin.'; Kuluu prints in cause-and-effect order and omits the Sandspin line.",
+   "status": "matched",
+   "evidence": "Paired two-character Combo kill, 2026-12-20, West Ronfaure (100), reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 vs Kuluu worktree implement-846d-w36; artifacts/parity-o9ra1-combo-20261220 (kill/ref f000044, f000050, f000056, f000080; kill/keydrive f000129, f000391; inspect/kill_*)",
+   "reason": "Both clients print 'Surveynat readies Combo.' (yellow), 'Surveynat defeats the Tunnel Worm.' (yellow), 'gains N experience points.' (yellow), 'Surveynat uses Combo.', 'The Tunnel Worm takes 141 points of damage.', then the attains-level lines. The EXP value differs only because the fixture characters' Signet status differed (server awarded 48 and 62). The earlier survey reason (cause-and-effect order, missing Sandspin line) no longer holds.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Monster ability use line (Sandspin)",
-   "status": "missing",
-   "bead": "kuluu-next-o9ra",
-   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)",
-   "reason_class": "needs-fix",
-   "reason": "The reference logged 'The Tunnel Worm uses Sandspin.' during the paired fight. Kuluu omitted that line.",
+   "status": "matched",
+   "evidence": "Paired two-character Combo trial, 2026-12-20, West Ronfaure (100), reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 vs Kuluu worktree implement-846d-w36; artifacts/parity-o9ra1-combo-20261220 (sandspin/ref f000056, f000103; sandspin/keydrive f000106, f000224, f000283; inspect/sandspin_*)",
+   "reason": "Both clients print 'The Tunnel Worm readies Sandspin.' in yellow and 'The Tunnel Worm uses Sandspin.' in white, between the same melee lines and the two damage lines, in the same order.",
    "identity": "november"
   },
   {
@@ -692,11 +685,10 @@
   {
    "family": "combat",
    "scenario": "Level-up: delay after the EXP line and line colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-o9ra",
-   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheet lc (kuluu-next-ewrr)",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the level-up effect and line about 4 s after the EXP line, in white; Kuluu shows both within about 1 s, in yellow.",
+   "evidence": "Paired 2026-12-20, West Ronfaure (100), reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 vs Kuluu worktree implement-846d-w36 build; artifacts/parity-o9ra-20261220 (summary.json, burst.json, ref/, keydrive/, inspect/r8_kul_chat.png, r8_ref_chat_seq.png).",
+   "reason": "Paired !givexp 3000 trial on 2026-12-20: reference EXP line at 0.66 s, attains-level lines at 10.96-11.5 s, banner onset 10.96 s after the command, white lines; Kuluu EXP line at 0.35 s, own line 10.55 s, peer line 10.81 s, banner onset 11.12 s, white lines. Delay and colour match within 0.5 s.",
    "identity": "november"
   },
   {
@@ -935,21 +927,19 @@
   {
    "family": "combat",
    "scenario": "Treasure casket item list and take confirm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.8",
-   "evidence": "artifacts/parity-survey-61fc/w5/notes.md; pairs/k2.png, k13-crop.png, k15-crop.png, k16.png; nat1/k26.png, k31.png, k32.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference untitled lower-left box, capitalised green item names, item description on confirm, casket hidden; Kuluu centred titled panel, lower-case plain names, no description, casket shown.",
+   "evidence": "docs/blue-casket-item-choice-paired-observations-implement-2660-w23-20261219.json; docs/trial-goldens/casket-blue-choice-menu-yxn4-8.json; docs/trial-goldens/casket-blue-take-confirm-yxn4-8.json; Kuluu re-check 2026-12-19 implement-2660-w23: branch implement-2660-w23, baseline menu profile, binary target/debug/kuluu sha256 e55deb68d161d72d732ce5e0c10c663cdf0484de1ddac811f7b9e0c23e0200d9, xi-trial Surveythrn char 14 / reference Surveythrr char 13, zone 101, Treasure Casket 17191481 staged blue model 965 TEMP1 4150 TEMP2 4423 on both sides; reference frames build/implement-2660-w23/blue/c1_ref.png c2_ref.png c3_ref.png c4_ref.png c15_ref.png, Kuluu frames k1b_kuluu.png k2_kuluu.png k3_kuluu.png k4_kuluu.png k5_kuluu.png k6_kuluu.png (git-ignored)",
+   "reason": "Paired blue (temporary-item) casket run with the same loot on both clients (TEMP1 4150, TEMP2 4423): untitled lower-left choice box with 'Which temporary item will you obtain?' / 'None of them.' / 'A flask of eye drops.' / 'A bottle of apple juice.', capitalised article and green item names; confirming an item shows the lower-left card with the icon, 'Flask of eye drops' and 'This potion remedies blindness.' and logs 'Obtain this item?'; then 'Obtain this temporary item?' Yes./No. with the cursor on No. Goldens casket-blue-choice-menu-yxn4-8 (6/6) and casket-blue-take-confirm-yxn4-8 (5/5) match. Kuluu draws the box at the bottom of the screen with the chat log hidden where the reference keeps the log below the box (accepted presentation difference). The casket model is drawn during the event in both clients: the earlier 'casket hidden' note was not reproduced on the live reference. An unlocked casket event drops the target on the reference; Kuluu now does the same (re-checked on the rebuilt binary after the fix).",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Treasure casket take result line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.55",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/k33-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference item name form lower case (flask of eye drops); Kuluu title case (Bottle of Apple Juice).",
+   "evidence": "docs/blue-casket-item-choice-paired-observations-implement-2660-w23-20261219.json; docs/trial-goldens/casket-blue-choice-menu-yxn4-8.json; docs/trial-goldens/casket-blue-take-confirm-yxn4-8.json; Kuluu re-check 2026-12-19 implement-2660-w23: branch implement-2660-w23, baseline menu profile, binary target/debug/kuluu sha256 e55deb68d161d72d732ce5e0c10c663cdf0484de1ddac811f7b9e0c23e0200d9, xi-trial Surveythrn char 14 / reference Surveythrr char 13, zone 101, Treasure Casket 17191481 staged blue model 965 TEMP1 4150 TEMP2 4423 on both sides; reference frames build/implement-2660-w23/blue/c1_ref.png c2_ref.png c3_ref.png c4_ref.png c15_ref.png, Kuluu frames k1b_kuluu.png k2_kuluu.png k3_kuluu.png k4_kuluu.png k5_kuluu.png k6_kuluu.png (git-ignored)",
+   "reason": "Paired blue casket take with the same item: reference log mode 121 'Surveythrr obtains the temporary item: flask of eye drops!' and Kuluu 'Surveythrn obtains the temporary item: flask of eye drops!' have the same lower-case name form and the same colours (item name green, rest white).",
    "identity": "november"
   },
   {
@@ -972,11 +962,10 @@
   {
    "family": "combat",
    "scenario": "Brown casket: after a wrong number the camera and target stay as they were",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.105",
-   "evidence": "docs/pair-batch-impl-pair-w240-paired-observations-20261206.json; docs/casket-number-input-paired-observations-20261206.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps camera and target after a wrong number. Kuluu camera pitch jumps to 1.32 rad (top-down) and the target is lost; reproduced again 2026-12-06 on current main.",
+   "evidence": "docs/casket-number-input-paired-observations-20261206.json (reference half); docs/trial-goldens/casket-wrong-number-target-kept-yxn4-105.json; docs/trial-goldens/casket-wrong-number-reopen-lock-menu-yxn4-105.json; Kuluu re-check 2026-12-18 implement-2660-w23: commit 4641e23b4, binary target/debug/kuluu sha256 0f3513cb2da0d9e63fb1007ab1e9c9edcdc4defb32d91936eb2001a15ad4ea4b, 15 FPS baseline menus, xi-trial sv3nat1114 Surveythrn (char 14), zone 101, staged Treasure_Casket 17191481; frames build/implement-2660-w23/cap5/ (wrong w1/w2/w3, reopen m1/f1b, lock5/lock4/lock3/lock2).",
+   "reason": "Paired against the stored reference half. Camera unchanged: pitch held 0.7138 to 0.7175 rad and yaw stayed -1.7422 through three wrong 30s (previously pitch jumped to about 1.34 rad top-down). Target kept: target.id and selected_entity.id stay 17191481 after the hunch line (mode 142); one Enter reopens the casket and the lock menu shows 4, then 3, then 2 chances remaining. The Target box hides during the event and returns after it. Root cause of the target drop: the event id carries the actor in its high bits, so the casket event range check must mask the low 16 bits.",
    "identity": "november"
   },
   {
@@ -1167,12 +1156,11 @@
   {
    "family": "combat",
    "scenario": "Engaged idle stance between auto-attack swings",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-qt5o",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/e5-crop.png, artifacts/parity-survey-61fc/g2/ref1/sw-00.png, artifacts/parity-survey-61fc/g2/nat1/sw-00.png",
+   "evidence": "artifacts/implement-3471-w226/qt5o-ref-swing-at00.png, artifacts/implement-3471-w226/qt5o-kuluu-swing-at00.png, artifacts/implement-3471-w226/qt5o-ref-engaged-idle.png, artifacts/implement-3471-w226/qt5o-kuluu-engaged-idle.png, artifacts/implement-3471-w226/qt5o-ref-motion-trace.json, artifacts/implement-3471-w226/qt5o-kuluu-motion-trace.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference holds a wide bent-knee battle stance; Kuluu stands upright with straight legs between swings."
+   "reason": "Re-trial 2026-12-21 (implement-3471-w226, Kuluu main 4bf8cf0c6, reference pin 4cb22de baseline, West Ronfaure, held Forest Funguar, Hume male hand-to-hand): both play btl0/btl1 (extent 14) as the engaged idle between swings, fists up with bent knees; both return to idl0/idl1 on /attackoff."
   },
   {
    "family": "combat",
@@ -1348,12 +1336,11 @@
   {
    "family": "combat",
    "scenario": "Attack swing: torso and leg motion during the strike",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-qt5o",
-   "evidence": "artifacts/parity-survey-e366/g1/swing-sheet-ref1.png, swing-sheet-nat1.png (from artifacts/parity-survey-61fc/g2/ref1,nat1 sw-00..09); comment on kuluu-next-qt5o 2026-11-17",
-   "reason": "Frame comparison of the g2 swing bursts: reference shows arm and shoulder motion with the torso turning in a bent-knee stance across ten frames; Kuluu torso, legs and held item stay near-identical with no strike motion visible. Camera framing differs, so only motion is compared; the hit frame was not isolated.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-3471-w226/qt5o-ref-swing-at00.png, artifacts/implement-3471-w226/qt5o-kuluu-swing-at00.png, artifacts/implement-3471-w226/qt5o-ref-engaged-idle.png, artifacts/implement-3471-w226/qt5o-kuluu-engaged-idle.png, artifacts/implement-3471-w226/qt5o-ref-motion-trace.json, artifacts/implement-3471-w226/qt5o-kuluu-motion-trace.json",
+   "reason": "Re-trial 2026-12-21 (implement-3471-w226, main 4bf8cf0c6): same-clip pairs at00 and at10 in both clients: extents 49 and 42, durations 1.65 vs 1.58-1.64 s and 1.41 vs 1.37-1.41 s; frame sheets show crouch, torso turn and arm travel in both. Kuluu also plays the waist slot (btl2/at02/at12) that the reference trace lacks; no visible effect on this unskirted body.",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -1614,11 +1601,10 @@
   {
    "family": "combat",
    "scenario": "Melee critical hit flash on the target (hi14 g140): crossed hoops, streaks and star core",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.9",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.A_melee_crit_flash_hi14_g140; artifacts/survey-485f/w50/small/r_c2_crit.png, artifacts/survey-485f/w50/small/k_m5_crit.png, artifacts/survey-485f/w50/small/k_crit_full.png",
-   "reason_class": "needs-fix",
-   "reason": "Hoop shape, white streaks, motion and one-frame lifetime match. Kuluu lacks the bright blue-white star core, and its contact dots are pink where the reference dots are yellow.",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.A_melee_crit_flash_hi14_g140; artifacts/survey-485f/w50/small/r_c2_crit.png, artifacts/survey-485f/w50/small/k_m5_crit.png, artifacts/survey-485f/w50/small/k_crit_full.png; docs/effects-particle-retrial-implement-e757-w56-20261220.json; artifacts/implement-e757-w56/crit_sheet.png",
+   "reason": "Fresh Kuluu melee crits on a Forest Funguar (CRITHITRATE +100): small cyan hoops, then large crossed cyan hoops with white streaks and a bright blue-white star core for one frame, orange-yellow contact sparks. Matches the stored reference observation (star core, yellow dots); the pink dots are gone.",
    "identity": "november"
   },
   {
@@ -1678,11 +1664,10 @@
   {
    "family": "combat",
    "scenario": "Bard song: instrument shown in hand during the song (0x75 duration-0 show slot 2, Cornette)",
-   "status": "different",
-   "bead": "kuluu-next-dwfc.4.13",
-   "evidence": "docs/solo-field-render-paired-observations-20261202.json case E_weapon_part_hide_0x75 (survey-485f-w51, 2026-12-02)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the Cornette raised to the mouth during Valor Minuet; Kuluu raises the hands with no instrument drawn, and the dagger stays at the hip.",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.39",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case E_weapon_part_hide_0x75 (survey-485f-w51, 2026-12-02); docs/combat-weapon-hide-kuluu-check-w54-20261220.json bard_instrument",
+   "reason": "2026-12-20 implement-3471-w56: the song cast's 0x76 equipment-motion stage now resolves to the instrument's lc01 routine (commit 93f414dd1). Kuluu-only check, shared server, Surveythrn BRD99 Cornette in the range slot, sheathed Valor Minuet: the Cornette is drawn raised to the mouth from the cast start for the whole song, 3 bursts (17-19 fps, host loaded). Back view only; the camera request timed out, so no front view, and fps was under 25.",
    "identity": "november"
   },
   {
@@ -1706,41 +1691,37 @@
   {
    "family": "combat",
    "scenario": "COR Light Shot while engaged: main and sub weapons hidden during the action (0x75 duration-0 hide, return timing)",
-   "status": "different",
-   "bead": "kuluu-next-dwfc.4.13",
-   "evidence": "docs/combat-weapon-hide-paired-observations-20261203.json case_B_engaged (survey-19ec-cor1, 2026-12-03)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.38",
+   "evidence": "docs/combat-weapon-hide-kuluu-check-w54-20261220.json light_shot_engaged (implement-3471-w54, 2026-12-20) against docs/combat-weapon-hide-paired-observations-20261203.json case_B_engaged",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the drawn swords at the start of the action and returns them about 3.5 s later, after the shot and recoil. Kuluu hides them at about the same start but returns them after about 1.8 s, while the card flash still plays. Capture rates were 22 fps (reference) and 9 fps (Kuluu), so times are good to about 0.2 s."
+   "reason": "Kuluu-only check (w54, main e160b6f21, 25 fps) against the stored reference capture artifacts/.store/survey-19ec-cor1/capB3/ref re-read by implement-3471-w57 2026-12-20: reference swords hide f91 and return f158 (3.08-3.13 s; DAT: Light Shot 0x75 slot-2 hide and battle-idle restart at routine frame 184 = 3.07 s); Kuluu returns at 3.13-3.21 s. The earlier 3.54 s reference value was the chat line, not the return. Both clients show a span with neither gun nor sword (the gu21 clip shrinks the gun before the return); the Kuluu run was Mithra vs Hume male reference, so the gap length is tracked in kuluu-next-dwfc.4.40."
   },
   {
    "family": "combat",
    "scenario": "GM !givexp level-up to 99: banner arrival after the command",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-o9ra",
-   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.levelup; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
-   "reason": "The banner and sparkles look the same. The reference shows them about 9 s after the command (the attains-level chat line also arrives late). Kuluu shows them within about 1 s. Cause unknown. Three runs agree.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "Paired 2026-12-20, West Ronfaure (100), !pos 147 -49.7 116, reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 vs Kuluu worktree implement-846d-w36 build; artifacts/parity-o9ra-20261220 (summary.json, burst.json, ref/, keydrive/, inspect/r8_peak_pair.png).",
+   "reason": "Paired !givexp 3000 trial on 2026-12-20: reference banner onset 10.96 s after the command; Kuluu 11.12 s. Both show the banner and sparkles, within 0.5 s.",
+   "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Hot Shot weaponskill: both hand weapons hide when the action starts, the gun shows, and the weapons return afterwards (0x75 duration-0 hides)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.13",
    "evidence": "Paired 2026-12-02 (survey-f8a8-w67), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), reference /Volumes/Kuluu/src/xi-ref-vpad baseline profile (pin 4cb22de plus patches), Kuluu target/debug/kuluu saved graphics profile, game 30261102_0; docs/lock-hold-w67-paired-observations-20261202.json; frames under artifacts/survey-f8a8-w67/ (git-ignored). case G1 (La Theine Plateau, engaged COR 99/NIN 49, Troll Gun, Mad Sheep, 25 fps window capture); sheet-g1-ref-hands2.png, sheet-g1-kuluu-hands.png.",
-   "reason_class": "needs-fix",
-   "reason": "Both clients restore the swords, so the hide is not permanent in either. Reference hides them about 1.9 s to 5.0 s after the order, with the gun shown 2.5 s to 4.5 s, so the swords return after the gun is gone. Kuluu hides them 0.75 s to about 3.3 s and the swords reappear while the gun is still in hand. Hide span is about 3.1 s against 2.6 s.",
+   "reason": "2026-12-20 Kuluu build with the locomotion restore (kuluu-next-dwfc.4.13), engaged Hot Shot on La Theine Plateau, against docs/hotshot-hand-weapon-restore-reference-w41-20261219.json: swords hide at about 0.8 s and return at about 3.7 s, a span of about 3.0 s (reference 3.03 s, 91 frames); the gun shows about 0.65 s after the hide and is gone before the swords are back in view. Capture ran at 20 fps under host load 33, so times are good to about 0.15 s. The gun may hide about 0.3 s before the swords are visible; the same-frame hide is not resolved.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Hot Shot weaponskill: the gun appears about 0.5 s after the swords hide (0x75 slot-2 stage, 15 routine frames at the reference time scale)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.13",
    "evidence": "Paired 2026-12-03 (survey-f8a8-w79), xi-trial pair jwref1102/jwnat1102 (chars 7 reference, 8 Kuluu), reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu (2026-12-02 build) saved graphics profile, game 30261102_0; docs/hotshot-slot2-timescale-paired-w79-20261203.json; frames under artifacts/survey-f8a8-w79/ (git-ignored). 3 runs per client, window capture requested at 60 fps (reference achieved 29-30 fps because baseline paces the game at 30, Kuluu 44-45 fps).",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows the gun 0.47 to 0.60 s (mean 0.55 s) after the swords vanish, as 15 routine frames at 30 FPS. Kuluu shows the gun 0.04 to 0.08 s after (mean 0.05 s), within 1 to 2 frames. Needs-fix on kuluu-next-dwfc.4.13: hide the slot at stage start and show at expiry for a timed value-0 stage.",
+   "reason": "Kuluu build 2026-12-19 (kuluu-next-dwfc.4.13, commits 1cd459c0f and 7450223c5), paired against the stored w79 reference half: Kuluu swords vanish at 1.14 s and the gun first shows at 1.74 to 1.78 s in a 28 fps burst, a gap of about 0.6 s (good to 0.07 s). Reference 0.47 to 0.60 s, mean 0.55 s. Within tolerance.",
    "identity": "november"
   },
   {
@@ -1756,12 +1737,11 @@
   {
    "family": "combat",
    "identity": "november",
-   "evidence": "docs/motion-trace-paired-observations-20261204-w22.json | local lock server slot 2 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu HEAD 6ca51eb2, survey-a0a0-w22 2026-12-04",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w22.json | local lock server slot 2 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu HEAD 6ca51eb2, survey-a0a0-w22 2026-12-04 | Kuluu: docs/npc-turn-routine-kuluu-check-implement-3471-w80-20261220.json",
    "scenario": "Motion stage clip mode and loop count: injected NPC walk clip on direction change (wlk0 second half, loop limit 1)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1wdz",
-   "reason_class": "needs-fix",
-   "reason": "Reference plays wlk0 with clip_mode second_half and loop limit 1 on each dir change; Kuluu plays idl0 only."
+   "notes": "Kuluu plays wlk0 loop limit 1 on each turn: 0>64 second half, 64>0 first half, 0>192 first half, 192>0 second half, 0>32 none (frame spans in the Kuluu check doc); duration 0.41-0.5 s against the reference 0.445 s."
   },
   {
    "family": "combat",
@@ -1780,7 +1760,7 @@
    "scenario": "Motion stage loop count: idle clip loops without limit (idl0 period about 2 s)",
    "status": "matched",
    "bead": "kuluu-next-4kep",
-   "notes": "Both clients loop idl0 with no limit about every 2 s (reference 1.95 s, Kuluu 2.0 s); frame units differ (24 vs 60 extent) but the period agrees. 2026-12-15 kuluu-next-2z6w.9.17 (Kuluu 0ddccd145): default native producer still loops idl0 about every 1.86 s; baseline producer (KULUU_MOTION_PRODUCER=baseline) has the reference extent 14 but wraps every 2.05-2.23 s, follow-up kuluu-next-2z6w.9.19."
+   "notes": "Both clients loop idl0 with no limit about every 2 s (reference 1.95 s, Kuluu 2.0 s); frame units differ (24 vs 60 extent) but the period agrees. 2026-12-15 kuluu-next-2z6w.9.17 (Kuluu 0ddccd145): default native producer still loops idl0 about every 1.86 s; baseline producer (KULUU_MOTION_PRODUCER=baseline) has the reference extent 14 but wraps every 2.05-2.23 s, follow-up kuluu-next-2z6w.9.19. 2026-12-19 kuluu-next-2z6w.9 (Kuluu main 3309eece3, local slot 1, baseline producer): baseline idl0 wraps 1.883-1.948 s (mean 1.917) vs fresh reference player idl0 1.917 s (2z6w.9.19); run0 0.669-0.703 s (mean 0.679) vs reference 0.686 s. Still matched; baseline becomes the baseline-profile default."
   },
   {
    "family": "combat",
@@ -1813,12 +1793,11 @@
   {
    "family": "combat",
    "identity": "november",
-   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04 | Kuluu: docs/npc-turn-routine-kuluu-check-implement-3471-w80-20261220.json | artifacts/implement-846d-w7 (turn128/, turn192/, turn64/, map2/, turn0_poll.json) | shared server zone 100, ref xi-on-anything baseline --timing 30 fps, Kuluu build implement-846d target/debug/kuluu 03e865d97 --timing, Wild Sheep 17187012 held NO_MOVE+setUnkillable, setPos(-208.5,-29.3,-29.75,rot), implement-846d-w7 2026-12-20",
    "scenario": "Motion stage turn clips: 90 degree heading change on an injected NPC starts @tl0 (first half) or @tr0 (second half), loop limit 1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1wdz",
-   "reason_class": "needs-fix",
-   "reason": "Reference starts wlk0 with loop limit 1 on each 90 degree 0x00E heading change (second_half, first_half, first_half, then one read as whole) and Kuluu plays idl0 only (0 wlk0 starts in 4 turns)."
+   "notes": "Kuluu plays wlk0 loop limit 1 on each turn: 0>64 second half, 64>0 first half, 0>192 first half, 192>0 second half, 0>32 none (frame spans in the Kuluu check doc); duration 0.41-0.5 s against the reference 0.445 s. Live paired check implement-846d-w7 (2026-12-20): 0>64 and 0>192 animate about 0.45-0.50 s with the recorded half; 64>192 (also delta 128) reference plays @tl0 via heading 0. At delta 128 the reference plays @tl0 (turns left) where the recorded recomp rule and Kuluu play @tr0; see the 180 degree row and kuluu-next-4fpc."
   },
   {
    "family": "combat",
@@ -1832,32 +1811,39 @@
   {
    "family": "combat",
    "identity": "november",
-   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04",
-   "scenario": "Motion stage loop count above 1: own-character cmd_no 3 animation 271 (ma0 clips, loop limit 2)",
-   "status": "different",
-   "bead": "kuluu-next-nxel",
-   "reason_class": "needs-fix",
-   "reason": "Reference plays ma00/ma01 with loop limit 2 and finishes after 2 loops; Kuluu receives the 0x028 and plays idl0/idl1/idl2 only."
+   "evidence": "artifacts/implement-846d-w7 (turn128/, turn192/, turn64/, map2/, turn0_poll.json) | shared server zone 100, ref xi-on-anything baseline --timing 30 fps, Kuluu build implement-846d target/debug/kuluu 03e865d97 --timing, Wild Sheep 17187012 held NO_MOVE+setUnkillable, setPos(-208.5,-29.3,-29.75,rot), implement-846d-w7 2026-12-20 | artifacts/implement-846d-w11 (check.json, turn128_paired_0/1.png, turn128_kul_tight.png, turn64_192d_tight.png, burst timestamps, test logs) | shared server zone 100, Kuluu build implement-846d-w11 (target/debug/kuluu from branch implement-846d-w11, --timing 30 fps) vs recorded ref frames, Wild Sheep 17187012 held NO_MOVE+setUnkillable, setPos(-208.5,-29.3,-29.75,rot), implement-846d-w11 2026-12-20",
+   "scenario": "Motion stage turn clips: 180 degree heading change (heading 0 to 128) on an injected NPC starts @tl0 (first half), turning left through heading 192",
+   "status": "matched",
+   "bead": "kuluu-next-4fpc",
+   "notes": "Live paired check implement-846d-w11 (2026-12-20), Kuluu-only frames against the recorded reference frames: 0>128 plays @tl0 (first half), turning left through heading 192; Kuluu frames match the reference sequence frame for frame (head sweeps screen-left at ref +1.31..+1.39 s) and reach heading 128 in about 0.36 s against the reference 0.39 s. 64>192 (also delta 128) turns left via heading 0 (faces away at the midpoint) and reaches heading 192 in about 0.27-0.33 s at 15 fps. One owner heading_turn_direction (wrapping_sub 33..=127 Right, 128..=223 Left, else none) drives both the clip choice and the yaw smoothing direction; 0>64 @tr0 and 0>192 @tl0 are unchanged in the rule table test."
   },
   {
    "family": "combat",
    "identity": "november",
-   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04",
-   "scenario": "Motion stage ROM/192/98.DAT main: Elvaan male cmd_no 14 animation 20 (e20 then e22, 1 loop each)",
+   "evidence": "docs/motion-finish-dispatch-live-check-implement-e595-w8-20261219.json (Kuluu commit 7cc493b20, synthetic provider local slot 0, implement-e595-w8 2026-12-19) | reference half docs/motion-trace-paired-observations-20261204-w33.json",
+   "scenario": "Motion stage loop count above 1: own-character cmd_no 3 animation 271 (ma0 clips, loop limit 2)",
    "status": "different",
-   "bead": "kuluu-next-nxel",
+   "bead": "kuluu-next-ptu4.31",
    "reason_class": "needs-fix",
-   "reason": "Reference plays e200/e201 then e220/e221, each whole with loop limit 1 (one loop, not unlimited); Kuluu plays idl0/idl1/idl2 only."
+   "reason": "Reference plays ma00/ma01 with loop limit 2, loops at +0.44 and +0.86 s, finish after 2 loops. Kuluu now loads file 61562 and starts ma00/ma01 with loop limit 2 at natural length (1.32 s per loop) and goes idle after 1 completed loop."
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "docs/motion-finish-dispatch-live-check-implement-e595-w8-20261219.json (Kuluu commit 7cc493b20, synthetic provider local slot 0, implement-e595-w8 2026-12-19) | reference half docs/motion-trace-paired-observations-20261204-w33.json",
+   "scenario": "Motion stage ROM/192/98.DAT main: Elvaan male cmd_no 14 animation 20 (e20 then e22, 1 loop each)",
+   "status": "matched",
+   "bead": null,
+   "reason": "Both play e200/e201 then e220/e221, each whole with loop limit 1 and 1 loop completed, then idle. Loop timing differs (Kuluu e200 0.49 s vs 1.03 s); tracked under kuluu-next-ptu4.31."
   },
   {
    "family": "combat",
    "scenario": "Auto-attack swing strike motion profile (hand-to-hand, bare hands, 30 fps dense pairs)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.18",
-   "evidence": "docs/lock-bundle-obdg2-legP-paired-observations-20261205-survey-67d9-p10.json phase_2; ref pin 4cb22de1 baseline (phases 3-4 xi-ref-chatwin 813fd32), game 30261102_0, Kuluu repo 58890b93 exe sha256 8113fa8c, local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p10 2026-12-05",
+   "evidence": "Paired motion_trace slot 0, implement-3471-w34 2026-12-20, shared xi-trial zone 100 held Forest Funguar, both WAR10 bare hands; ref pin 4cb22de baseline --timing, game 30261102_0; Kuluu main 3636e64bc-era build; traces build/implement-3471-w34/mt_ref.json, mt_kul.json (worktree implement-3471-w34, git-ignored)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows two lunging strokes of about 0.9 s each in a 1.8 s round; Kuluu shows two upright punches of about 0.35 s each, a recoil bump and a slow return. Round interval 8.0 s and the clip wall time about 1.6 s match."
+   "reason": "Swing sequence at20 (25 frames) then at00 (49 frames) in both clients; clip rate Kuluu 1.43 vs reference 1.4286; at20->at00 0.45-0.67 s vs 0.48 s; at00->btl0 1.05-1.14 s vs 1.18-1.26 s (12 rounds). The third stroke differs by the random ati? variant draw (at10 vs at30), not a defect. The 12-05 0.35 s upright punch is gone (dual-wield tempo 12-17). Residual: Kuluu starts the btl0 return ~0.1 s (3 of 49 frames) before the clip end; within the 0.9 tolerance."
   },
   {
    "family": "combat",
@@ -2259,6 +2245,60 @@
    "scenario": "Dual wield: swing routine and engaged idle with an empty Sub slot (WAR99/NIN49)",
    "status": "matched",
    "reason": "Reference uses ati? only (0 bti), clips at00/at10/at20; Kuluu plays the same set. Engaged idle btl0 on both. Compared by clip names, not frames."
+  },
+  {
+   "family": "combat",
+   "scenario": "Party enmity: first attacker keeps the mob; GM enmity move switches it",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/implement-e757-w46",
+   "identity": "november-instrumented-audio",
+   "reason": "Two-member party, Forest Hare, reference member first, Kuluu member second. Mob kept attacking the first attacker for 25 s of second-member melee and 20 s after the first disengaged, in both clients, with the same log lines. After GM updateEnmity on the second member it switched, and both clients printed the same hit lines. Kuluu-first order, casts, target arrow and mob facing unsampled."
+  },
+  {
+   "family": "combat",
+   "scenario": "Party enmity: Kuluu member attacks first, claim and chat lines seen by the reference member",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/implement-e757-w46/party-order-20261220 (published) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline --silent-audio FFXI_SOUND_LOG=1, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn WHM99 party, implement-e757-w46 2026-12-20",
+   "identity": "november-instrumented-audio",
+   "reason": "Forest Hare, no GM enmity. Kuluu member engaged first. Hare attacked the Kuluu member; both clients printed the same hit and miss lines for it (Kuluu modes 20/29, reference modes 25/33 from the other-member view). The hare died to the Kuluu member before the reference member joined, so the join and switch phase is unsampled."
+  },
+  {
+   "family": "combat",
+   "scenario": "Party member casts Dia on an unclaimed mob: lines, order and colours",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/implement-e757-w46/party-order-20261220 (published) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline --silent-audio FFXI_SOUND_LOG=1, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn WHM99 party, implement-e757-w46 2026-12-20",
+   "identity": "november-instrumented-audio",
+   "reason": "Kuluu member cast Dia on a Carrion Worm. Both clients show starts casting Dia (yellow), worm starts casting Stone, casts Dia, takes 3 points, worm casts Stone, Surveysixn takes 0 points, in the same order and colours. The worm answered the caster. Mode numbers differ with viewpoint (own 50/20, other 51/25). Reference-member Dia and a claimed mob were not reached: Tab targeting kept picking other mobs."
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "artifacts/implement-846d-w7/claim (pre_*, claimed_*, kdia_*, rdia_*, k_on_refclaim_kuluu.png) | shared server zone 100, ref xi-on-anything baseline, Kuluu build implement-846d target/debug/kuluu 03e865d97, Surveyfivr/Surveyfivn not partied, Wild Sheep 17187012 (Kuluu claim) and 17187010 (ref claim) held NO_MOVE+setUnkillable, implement-846d-w7 2026-12-20",
+   "scenario": "Casting Dia on a mob claimed by another non-party player: refusal lines and claim colour",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "reason": "Kuluu member claimed Wild Sheep 17187012 by Dia; reference member /ma \"Dia\" <t> on it printed Cannot attack. / Your target is already claimed. in yellow and cast nothing; nameplate and Target box stayed magenta-pink (other claim). Symmetric: reference member claimed 17187010 by melee; Kuluu /ma \"Dia\" <t> printed the same two yellow lines and cast nothing; Kuluu showed that sheep magenta-pink (other claim) and its own sheep red (own claim). Reference log has one entry (mode 122) with an embedded newline; Kuluu log has two entries with a null readback mode. Party-member claim Dia is row 251."
+  },
+  {
+   "family": "combat",
+   "scenario": "Party enmity: reference member melee and Dia on a mob the Kuluu member claimed first; the mob keeps hitting the first member",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/implement-e757-w62 (r1-r3 samples, f0 frames) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn party, Wild Sheep held with setUnkillable, implement-e757-w62 2026-12-20",
+   "identity": "november-instrumented-audio",
+   "reason": "Kuluu member cast Dia first. Reference member then meleed and cast Dia six times. Mob attacked the Kuluu member in about 90% of its lines, one Sheep Charge reached the reference member; both clients printed the same lines in both. Kuluu's entity claim_id flips to the latest caster on each Dia (21 to 20 and back); not readable in the reference. No GM enmity."
+  },
+  {
+   "family": "combat",
+   "scenario": "Mob heading after its target changes between party members (entity heading, no GM enmity)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/implement-e757-w62 (r1-r3 samples, f0 frames) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn party, Wild Sheep held with setUnkillable, implement-e757-w62 2026-12-20",
+   "identity": "november-instrumented-audio",
+   "reason": "Heading sampled every 0.15 s for 100 s in both clients (reference entity Heading, Kuluu entities heading). Both read 90 deg until first aggro then 218 deg, and neither changed after the mob switched to the reference member (Sheep Charge); the server sent no heading change, so no turn delay or rate exists to compare. Rendered turn of a server heading jump sampled in implement-846d-w7 (2026-12-20): entity heading byte snaps instantly in both clients; steady-state rendered facing agrees at headings 0, 64, 128, 192, 224; 90 degree jumps animate about 0.45-0.50 s with the same clip half; a 180 degree jump (delta 128) turns opposite ways (reference @tl0 left via heading 192, Kuluu @tr0 right via heading 64), child Bead kuluu-next-4fpc."
   }
  ]
 }

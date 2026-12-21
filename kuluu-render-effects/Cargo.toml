@@ -1,0 +1,45 @@
+[package]
+name = "kuluu-render-effects"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+# Exports the test fixtures that the tests of other crates use.
+test-support = ["kuluu-render-core/test-support", "kuluu-render-gfx/test-support", "kuluu-render-actors/test-support"]
+
+# Enhanced (non-retail): lifts every particle's final alpha by 20% (clamped to 1.0) — a
+# brightness tuning for the hit flashes retail authors at ~50%. Applied once, at the end of
+# particle_draw's alpha chain.
+enhanced-particle-alpha-20 = []
+
+# Enhanced (non-retail): the player character ignores knockback travel (the
+# flinch, facing and movement lock still play). Retail knocks players back;
+# without this feature a persisted `ignore_knockback_self` can never take effect,
+# and the Debug -> Retail+ Knockback row does not exist.
+enhanced-ignore-knockback-self = []
+
+[dependencies]
+# kuluu-render/Cargo.toml gives the reason for each external dependency.
+bevy = { workspace = true, features = ["serialize", "bevy_audio"] }
+kuluu-snapshot = { path = "../kuluu-snapshot" }
+ffxi-dat = { path = "../ffxi-dat" }
+ffxi-event = { path = "../ffxi-event" }
+ffxi-actor = { path = "../ffxi-actor" }
+ffxi-proto = { path = "../ffxi-proto" }
+ffxi-vocab = { path = "../ffxi-vocab" }
+tracing = { workspace = true }
+kuluu-render-core = { path = "../kuluu-render-core" }
+kuluu-render-gfx = { path = "../kuluu-render-gfx" }
+kuluu-render-actors = { path = "../kuluu-render-actors" }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ffxi-audio = { path = "../ffxi-audio" }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+kuluu-render-core = { path = "../kuluu-render-core", features = ["test-support"] }
+kuluu-render-gfx = { path = "../kuluu-render-gfx", features = ["test-support"] }
+kuluu-render-actors = { path = "../kuluu-render-actors", features = ["test-support"] }

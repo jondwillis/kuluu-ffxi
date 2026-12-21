@@ -1,0 +1,18 @@
+{
+ "name": "quake-g003-g004-implement-2660-w37",
+ "specs": [
+  "particles.pkue.g003.live",
+  "particles.pkue.g004.live",
+  "particles.pkue.g005.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference Quake (spell 210, BLM 99) on a pinned target: pkue g003/g004 (5 elements each) and g005 (up to 18) carry live elements. Kuluu-only re-check: changejob 4 99, target a mob, cast spell 210 and run the golden within about 2 s of the hit.",
+ "recorded_at": 1797675245,
+ "ref": {
+  "particles.pkue.g003.live": true,
+  "particles.pkue.g004.live": true,
+  "particles.pkue.g005.live": true
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,262 @@
+{
+ "beads": [
+  "kuluu-next-dwfc.5.12",
+  "kuluu-next-fk50.109"
+ ],
+ "actor": "implement-08ef-w18",
+ "date": "2026-12-19",
+ "setup": "local slot 0 synthetic provider (--why time --full, not LSB-produced behaviour), reference pin 4cb22de1 game 30261102_0, Kuluu worktree implement-08ef-w18 at 86289de31 target/debug/kuluu, baseline menu profile, --timing, pair_drive capture 1280x720. Server clock: !addtime to 15:55 then both clients re-zoned (Selbina and back) so both re-read the clock; both clients show matching clock after zone-in. !pos 682 -24 363 61, setPos rot 128, !setweather 1 sent about 12 s before each capture. Reference pitch 0.24 closed loop (within tolerance), Kuluu chase pitch -0.233 (camera_view kuluu --pitch 0.234; the sign is reference convention).",
+ "lesson": "A running client does not re-read a backward !addtime; a first run with a stale client clock showed 20:00 at server 16:51. Re-zone after every jump.",
+ "bands": "Rec.709 luma of rows y 0-0.15, 0.15-0.30, 0.30-0.45; full width ('full') and x 0.2-0.8 ('centre', no HUD).",
+ "captures_vana": "16:43 16:51 17:15 17:43 18:15 18:43 18:57 (capture started at the target Vana minute, up to 1 minute late)",
+ "luma_full": {
+  "1643": {
+   "ref": [
+    64.84,
+    63.51,
+    29.81
+   ],
+   "kuluu": [
+    78.44,
+    67.99,
+    31.15
+   ]
+  },
+  "1651": {
+   "ref": [
+    77.3,
+    63.37,
+    28.36
+   ],
+   "kuluu": [
+    76.66,
+    67.35,
+    30.54
+   ]
+  },
+  "1715": {
+   "ref": [
+    61.06,
+    56.16,
+    28.72
+   ],
+   "kuluu": [
+    67.0,
+    61.06,
+    30.72
+   ]
+  },
+  "1743": {
+   "ref": [
+    42.16,
+    43.33,
+    33.15
+   ],
+   "kuluu": [
+    48.27,
+    46.75,
+    34.14
+   ]
+  },
+  "1815": {
+   "ref": [
+    37.94,
+    41.01,
+    38.71
+   ],
+   "kuluu": [
+    37.7,
+    38.57,
+    37.56
+   ]
+  },
+  "1843": {
+   "ref": [
+    32.9,
+    34.02,
+    37.63
+   ],
+   "kuluu": [
+    33.31,
+    33.69,
+    35.09
+   ]
+  },
+  "1857": {
+   "ref": [
+    27.53,
+    30.56,
+    34.99
+   ],
+   "kuluu": [
+    32.11,
+    31.05,
+    33.71
+   ]
+  }
+ },
+ "luma_centre": {
+  "1643": {
+   "ref": [
+    63.98,
+    62.0,
+    32.34
+   ],
+   "kuluu": [
+    78.16,
+    68.24,
+    34.38
+   ]
+  },
+  "1651": {
+   "ref": [
+    77.62,
+    63.08,
+    31.08
+   ],
+   "kuluu": [
+    76.24,
+    67.36,
+    33.79
+   ]
+  },
+  "1715": {
+   "ref": [
+    64.11,
+    56.84,
+    31.0
+   ],
+   "kuluu": [
+    66.78,
+    60.49,
+    33.98
+   ]
+  },
+  "1743": {
+   "ref": [
+    43.19,
+    45.27,
+    35.28
+   ],
+   "kuluu": [
+    48.33,
+    47.38,
+    37.58
+   ]
+  },
+  "1815": {
+   "ref": [
+    36.72,
+    43.26,
+    40.94
+   ],
+   "kuluu": [
+    37.39,
+    40.22,
+    41.47
+   ]
+  },
+  "1843": {
+   "ref": [
+    31.98,
+    35.72,
+    39.86
+   ],
+   "kuluu": [
+    33.36,
+    35.68,
+    38.9
+   ]
+  },
+  "1857": {
+   "ref": [
+    27.98,
+    33.62,
+    37.33
+   ],
+   "kuluu": [
+    32.67,
+    33.62,
+    37.28
+   ]
+  }
+ },
+ "fall_vs_1651_full": {
+  "ref": {
+   "1643": [
+    0.839,
+    1.002,
+    1.051
+   ],
+   "1651": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "1715": [
+    0.79,
+    0.886,
+    1.013
+   ],
+   "1743": [
+    0.545,
+    0.684,
+    1.169
+   ],
+   "1815": [
+    0.491,
+    0.647,
+    1.365
+   ],
+   "1843": [
+    0.426,
+    0.537,
+    1.327
+   ],
+   "1857": [
+    0.356,
+    0.482,
+    1.234
+   ]
+  },
+  "kuluu": {
+   "1643": [
+    1.023,
+    1.01,
+    1.02
+   ],
+   "1651": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "1715": [
+    0.874,
+    0.907,
+    1.006
+   ],
+   "1743": [
+    0.63,
+    0.694,
+    1.118
+   ],
+   "1815": [
+    0.492,
+    0.573,
+    1.23
+   ],
+   "1843": [
+    0.435,
+    0.5,
+    1.149
+   ],
+   "1857": [
+    0.419,
+    0.461,
+    1.104
+   ]
+  }
+ },
+ "result": "Kuluu to reference luma ratio, centre bands: top 0.98-1.22, middle 0.93-1.10, lower 0.98-1.09 at every hour. Fall 16:51 to 18:57 in the middle band: reference 0.482 (old survey 0.48), Kuluu 0.461 (was 0.28). Top band: reference 0.356, Kuluu 0.419. Whole-sky mean luma ratio 1.12, 1.03, 1.09, 1.09, 0.97, 0.98, 1.04. Both curves ease: flat to 17:15, steepest 17:15-18:15, equal after 18:15. Reference top band reads 64.8 at 16:43 against 77.3 at 16:51 (weather blend after the re-sent setweather likely); Kuluu 78.4 then 76.7.",
+ "residual": "Top band is up to 22 percent brighter in Kuluu at 16:43 and 17 percent at 18:57 (about 5 levels of 255); hue and glow differences stay under kuluu-next-fk50.109."
+}

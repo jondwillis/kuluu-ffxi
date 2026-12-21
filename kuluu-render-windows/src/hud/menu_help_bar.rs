@@ -1,0 +1,2592 @@
+//! Top menu bar (kuluu-5ndh): whenever a menu is open, a bar spans the
+//! top of the game window — menu title, an inventory used/capacity counter for
+//! item lists, a one-line help string for the highlighted entry, and a "Help"
+//! label at the far right. Unverified lead: seen on a private-server client
+//! (horizonxi-2023); no pinned-executable observation is recorded. The counter
+//! is bag fill, NOT cursor position.
+
+mod marquee;
+
+use crate::hud::style::pt;
+use bevy::prelude::*;
+
+pub use marquee::MenuHelpScrollSet;
+
+use crate::hud::item_detail::{ItemMenuFocus, SortOptionId};
+use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::menu::{self, DynamicMenu, DynamicMenuAction};
+use crate::hud::party_menu::PartyRoleRows;
+use crate::hud::style::{self, theme};
+use kuluu_render_ui::input_mode::{InputMode, MenuKind, PassiveCursorFocus};
+
+#[derive(Component)]
+#[require(crate::hud::chrome::HelpRowSurface)]
+pub struct MenuHelpBar;
+
+#[derive(Component)]
+pub struct MenuHelpTitle;
+
+/// Numerator of the title segment's optional count.
+#[derive(Component)]
+pub struct MenuHelpCounter;
+
+#[derive(Component)]
+struct MenuHelpCapacity;
+
+#[derive(Component)]
+struct MenuHelpCounterGroup;
+
+#[derive(Component)]
+pub struct MenuHelpCaption;
+
+/// Resolve toolbar content after the active menu's rows are fresh.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct MenuHelpContentSet;
+
+/// Own toolbar content and scrolling for the caller's session spawn schedule.
+/// Session cleanup removes its `InGameEntity` root and linked children.
+pub struct MenuHelpBarPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl MenuHelpBarPlugin {
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for MenuHelpBarPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.spawn_schedule, spawn_menu_help_bar)
+            .add_systems(
+                Update,
+                update_menu_help_bar
+                    .in_set(MenuHelpContentSet)
+                    .after(menu::refresh_dynamic_menu_rows),
+            );
+        marquee::install(app);
+    }
+}
+
+#[derive(Component)]
+pub struct MenuHelpHint;
+
+/// The enhanced-profile "- : page" segment. The reference help bar draws no page hint, so baseline hides it.
+/// Provider-managed pages consume that key without a transition, so their hint stays hidden.
+#[derive(Component)]
+pub struct MenuHelpPaneSwitch;
+
+const PANE_SWITCH_HINT: &str = "- : page";
+
+// The bazaar window titles the bar itself, not the window. Unverified lead:
+// seen on a private-server client (horizonxi-2023), not on the pinned executable.
+const BAZAAR_TITLE: &str = "Bazaar";
+const BAZAAR_HINT: &str = "Purchase merchandise.";
+
+/// Retail frames the active menu title in its own boxed segment, flush left.
+pub const TITLE_BOX_W: f32 = 113.0;
+
+/// Single-line text that truncates instead of wrapping when the bar is narrow.
+fn text_nowrap() -> TextLayout {
+    TextLayout {
+        linebreak: LineBreak::NoWrap,
+        ..default()
+    }
+}
+
+pub fn spawn_menu_help_bar(mut commands: Commands) {
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            MenuHelpBar,
+            crate::hud::chrome::PanelChrome::HELP_BAR,
+            HudPlace::at(HudRegion::TopBar),
+            Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::Stretch,
+                ..help_row_node()
+            },
+            BackgroundColor(theme::FRAME_BG),
+            BorderColor::all(theme::FRAME_EDGE),
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|p| {
+            p.spawn((
+                Node {
+                    min_width: pt(TITLE_BOX_W),
+                    max_width: Val::Percent(50.0),
+                    overflow: Overflow::clip_x(),
+                    flex_shrink: 0.0,
+                    padding: UiRect::axes(pt(2.0), pt(2.0)),
+                    border: UiRect::right(pt(1.0)),
+                    align_items: AlignItems::Center,
+                    column_gap: pt(6.0),
+                    ..default()
+                },
+                BorderColor::all(theme::FRAME_EDGE),
+            ))
+            .with_children(|title| {
+                title.spawn((
+                    MenuHelpTitle,
+                    Text::new(""),
+                    text_nowrap(),
+                    style::text_font(14.0),
+                    TextColor(theme::TITLE),
+                ));
+                title
+                    .spawn((
+                        MenuHelpCounterGroup,
+                        Node {
+                            display: Display::None,
+                            height: pt(20.0),
+                            margin: UiRect::left(Val::Auto),
+                            flex_shrink: 0.0,
+                            ..default()
+                        },
+                    ))
+                    .with_children(|count| {
+                        count.spawn((
+                            MenuHelpCounter,
+                            Text::new(""),
+                            text_nowrap(),
+                            style::text_font(10.0),
+                            TextColor(theme::TEXT),
+                            Node {
+                                align_self: AlignSelf::FlexStart,
+                                flex_shrink: 0.0,
+                                ..default()
+                            },
+                        ));
+                        count.spawn((
+                            MenuHelpCapacity,
+                            Text::new(""),
+                            text_nowrap(),
+                            style::text_font(10.0),
+                            TextColor(theme::TEXT),
+                            Node {
+                                align_self: AlignSelf::FlexEnd,
+                                flex_shrink: 0.0,
+                                ..default()
+                            },
+                        ));
+                    });
+            });
+            p.spawn(Node {
+                flex_grow: 1.0,
+                flex_shrink: 1.0,
+                flex_basis: pt(0.0),
+                min_width: pt(0.0),
+                padding: UiRect::horizontal(pt(6.0)),
+                align_items: AlignItems::Stretch,
+                ..default()
+            })
+            .with_children(marquee::spawn_hint);
+            p.spawn((
+                MenuHelpPaneSwitch,
+                Node {
+                    flex_shrink: 0.0,
+                    align_items: AlignItems::Center,
+                    margin: UiRect::right(pt(12.0)),
+                    ..default()
+                },
+            ))
+            .with_children(|seg| {
+                seg.spawn((
+                    Text::new(PANE_SWITCH_HINT),
+                    text_nowrap(),
+                    style::text_font(12.0),
+                    TextColor(theme::MUTED),
+                ));
+            });
+            spawn_help_caption(p);
+        });
+}
+
+/// The hidden root node of a help-row surface. The surface takes the row that the network
+/// panel leaves. The 1 px border is the geometry that the panel chrome draws over.
+pub fn help_row_node() -> Node {
+    Node {
+        flex_grow: 1.0,
+        min_width: Val::ZERO,
+        border: UiRect::all(pt(1.0)),
+        display: Display::None,
+        ..default()
+    }
+}
+
+/// Spawns the "Help" caption on the top rule of a help-row surface, over its right end.
+/// Captions share the panel-title outline, including over transparent scenes.
+pub fn spawn_help_caption(surface: &mut ChildSpawnerCommands) {
+    surface
+        .spawn(Node {
+            position_type: PositionType::Absolute,
+            top: (-style::space::TITLE_RULE_OFFSET).val(),
+            right: pt(0.0),
+            width: style::space::PANEL_WIDTH.val(),
+            justify_content: JustifyContent::Center,
+            ..default()
+        })
+        .with_children(|caption| style::spawn_title(caption, MenuHelpCaption, "Help"));
+}
+
+/// One-line help for the highlighted entry. "Use an item." / "Select an item."
+/// are reference-confirmed (kuluu-5ndh capture); the rest are provisional
+/// provisional phrasing pending captures (tracked on kuluu-5ndh).
+fn root_entry_help(label: &str) -> &'static str {
+    // Greyed rows still show a help line in the reference; only observed
+    // texts are listed, so unobserved greyed rows stay empty.
+    match label {
+        // docs/root-menu-help-observations-20261214.json.
+        "Magic" => "View spell and song lists.",
+        // docs/mighty-strikes-menu-observations.json, capture 07.
+        "Abilities" => "View job abilities, weapon skills, etc.",
+        // docs/config-client-local-paired-observations-20261130.json.
+        "Items" => "View current inventory.",
+        "Key Items" => "View list of key items. Key items cannot be traded or dropped.",
+        "Equipment" => "Equip weapons and armor.",
+        // docs/config-client-local-paired-observations-20261130.json.
+        "Status" => "View status.",
+        "Party" => "Organize party settings.",
+        // 17f frame 03.
+        "Trade" => "Trade items or money with current target.",
+        "Search" => "Search for other players according to various conditions.",
+        "Map" => "View map of current area.",
+        // build/implement-6f5f-w11/r2/pair_ref.png (root page 2, cursor on Missions).
+        "Missions" => "View list of current missions.",
+        "Quests" => "View list of current quests.",
+        "Bazaar" => super::own_bazaar::ROOT_HELP,
+        "Mog House" => "Open the Mog House menu.",
+        menu::ROOT_COMMUNICATION => "Display the Friend List and the Emote List.",
+        "Macros" => crate::hud::macro_menu::MACROS_ROOT_HELP,
+        "Graphics" => "Adjust graphics settings.",
+        // artifacts/rmo-config-20261030 frame 04.
+        "Config" => "Change the game's options.",
+        menu::ROOT_CURRENT_TIME => {
+            "Display current time in Vana'diel and on Earth. \
+             Also toggles the on-screen clock and weekday display."
+        }
+        "Debug" => "Toggle debug panels.",
+        // The reference shows one help line for both rows (kuluu-next-vtci).
+        menu::ROOT_LOG_OUT => LOG_OUT_HELP,
+        menu::ROOT_SHUT_DOWN => SHUT_DOWN_HELP,
+        _ => "",
+    }
+}
+
+fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
+    match kind {
+        MenuKind::Provided { .. } => dynamic
+            .provider_projection(kind)
+            .and_then(|projection| projection.rows.get(cursor))
+            .map(|row| row.help.clone())
+            .unwrap_or_default(),
+        MenuKind::Root => {
+            if !dynamic.root_entry_disabled_at(cursor)
+                && dynamic.root_provider_route(cursor)
+                    == Some(super::menu_navigation::MenuRoute::ViewHouse)
+            {
+                "View contents of Mog House, Mog Case, and other such storage.".into()
+            } else if !dynamic.root_entry_disabled_at(cursor)
+                && dynamic.root_provider_route(cursor)
+                    == Some(super::menu_navigation::MenuRoute::Linkshell)
+            {
+                super::linkshell::ROOT_HELP.into()
+            } else if !dynamic.root_entry_disabled_at(cursor)
+                && dynamic.root_provider_route(cursor)
+                    == Some(super::menu_navigation::MenuRoute::HelpDesk)
+            {
+                super::help_desk::ROOT_HELP.into()
+            } else if !dynamic.root_entry_disabled_at(cursor)
+                && dynamic.root_provider_route(cursor)
+                    == Some(super::menu_navigation::MenuRoute::RegionInfo)
+            {
+                super::conquest_map::ROOT_HELP.into()
+            } else if !dynamic.root_entry_disabled_at(cursor)
+                && dynamic.root_provider_route(cursor)
+                    == Some(super::menu_navigation::MenuRoute::Bazaar)
+            {
+                super::own_bazaar::ROOT_HELP.into()
+            } else if !dynamic.root_entry_disabled_at(cursor)
+                && dynamic.root_provider_route(cursor)
+                    == Some(super::menu_navigation::MenuRoute::Synthesis)
+            {
+                super::synthesis::ROOT_HELP.into()
+            } else {
+                root_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string()
+            }
+        }
+        MenuKind::Items | MenuKind::UsableItems => crate::hud::item_ui::NO_ITEM_PROMPT.to_string(),
+        // Menu help entries 300-302 of the install's help table.
+        MenuKind::TreasurePool => "Cast lots on the treasure you want.".to_string(),
+        MenuKind::TreasureAction { .. } => match menu::entry_label(kind, cursor, dynamic) {
+            menu::TREASURE_CAST_LOT => "Cast lots to decide who receives this treasure.",
+            menu::TREASURE_PASS => {
+                "Forfeit claim on this treasure. Even if you cast lots on a treasure, you can still pass on it afterwards."
+            }
+            _ => "",
+        }
+        .to_string(),
+        MenuKind::Magic => "Select a spell.".to_string(),
+        MenuKind::Abilities => "Select an ability.".to_string(),
+        // Blank on the category page and item lists (kuluu-next-zdd.4 frames
+        // 04-12), as on the examine panes below.
+        MenuKind::KeyItemCategories | MenuKind::KeyItems { .. } => String::new(),
+        MenuKind::Equipment => crate::hud::equipment_screen::slot_help(
+            kuluu_render_core::equip_slot::EquipmentIndex::from_index(cursor as u8)
+                .unwrap_or(kuluu_render_core::equip_slot::EquipmentIndex::Main),
+        )
+        .to_string(),
+        MenuKind::EquipSlot(_) | MenuKind::EquipInventory
+            if cursor == 0 || dynamic.rows.is_empty() =>
+        {
+            crate::hud::item_ui::NO_ITEM_PROMPT.to_string()
+        }
+        MenuKind::EquipSlot(_) | MenuKind::EquipInventory => {
+            crate::hud::equipment_screen::CANDIDATE_HELP.to_string()
+        }
+        MenuKind::EquipmentStorage => format!(
+            "Display equipment in your {}.",
+            if cursor == 0 {
+                "inventory"
+            } else {
+                menu::EQUIPMENT_STORAGE_LABELS
+                    .get(cursor)
+                    .copied()
+                    .unwrap_or("Mog Wardrobe")
+            }
+        ),
+        // Use / Drop wording per docs/items-window-observations.md;
+        // the move rows have no reference counterpart in that capture's bag layout.
+        MenuKind::ItemAction { .. } => match menu::entry_action(kind, cursor, dynamic) {
+            Some(DynamicMenuAction::UseItem { .. }) => "Use an item.".to_string(),
+            Some(DynamicMenuAction::DropItem { .. }) => ITEM_DROP_HELP.to_string(),
+            Some(DynamicMenuAction::MoveItem { .. }) => "Move this item.".to_string(),
+            _ => "Select an action.".to_string(),
+        },
+        MenuKind::ItemDropConfirm { .. } => ITEM_DROP_CONFIRM_HELP.to_string(),
+        // The reference help bar is blank on the examine confirm and detail
+        // screens.
+        MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => String::new(),
+        // The help text on the prompt was not recorded.
+        MenuKind::SessionExitConfirm { .. } => String::new(),
+        MenuKind::Party(role) => role.row(cursor).map_or("", |row| row.help).to_string(),
+        MenuKind::PartyDistribution => crate::hud::party_menu::DISTRIBUTION_ROWS
+            .get(cursor)
+            .map_or("", |row| row.help)
+            .to_string(),
+        MenuKind::PartyAlliance => crate::hud::party_menu::ALLIANCE_ROWS
+            .get(cursor)
+            .map_or("", |row| row.help)
+            .to_string(),
+        MenuKind::Search => search_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
+        MenuKind::ConfigCategories => {
+            config_category_help(menu::entry_label(kind, cursor, dynamic)).to_string()
+        }
+        MenuKind::EmoteList => "Select an emote.".to_string(),
+        MenuKind::Status => status_help(None, cursor).to_string(),
+        _ => "Select an option.".to_string(),
+    }
+}
+
+fn provider_bar_content(
+    kind: MenuKind,
+    cursor: usize,
+    dynamic: &DynamicMenu,
+) -> Option<BarContent> {
+    let projection = dynamic.provider_projection(kind)?;
+    // The Bazaar side menu is titled "Bazaar"; the help bar reads "Set Bazaar"
+    // on every Bazaar page.
+    let title = match kind {
+        MenuKind::Provided {
+            route: super::menu_navigation::MenuRoute::Bazaar,
+            ..
+        } => super::own_bazaar::HELP_TITLE.to_string(),
+        _ => projection.title.clone(),
+    };
+    Some(BarContent {
+        title,
+        counter: projection.presentation.counter,
+        hint: if projection.rows.is_empty()
+            && matches!(
+                kind,
+                MenuKind::Provided {
+                    route: super::menu_navigation::MenuRoute::Linkshell,
+                    page: super::menu_navigation::MenuPageId::ROOT,
+                }
+            ) {
+            super::linkshell::EMPTY_HELP.into()
+        } else {
+            projection
+                .rows
+                .get(cursor)
+                .map(|row| row.help.clone())
+                .unwrap_or_default()
+        },
+    })
+}
+
+pub const ITEM_DROP_HELP: &str = "Dispose of item. Most items will be placed in the recycle bin. \
+                                  If the recycle bin is full, the oldest item in the recycle bin \
+                                  will be deleted.";
+
+/// Help-bar text of the reference Root menu Log Out row.
+const LOG_OUT_HELP: &str = "Quit FINAL FANTASY XI and return to title screen.";
+
+/// Help-bar text of the reference Root menu Shut Down row.
+const SHUT_DOWN_HELP: &str = "Log out from FINAL FANTASY XI and PlayOnline.";
+
+pub const ITEM_DROP_CONFIRM_HELP: &str = "Dispose of item?";
+
+/// Help-bar title and hint of the reference Recycle Bin window.
+pub const RECYCLE_BIN_TITLE: &str = "Recycle Bin";
+pub const RECYCLE_BIN_HINT: &str = "Move an item to your inventory.";
+
+/// Help-bar hint while an Items window use waits for its target.
+const ITEM_TARGET_HINT: &str = "Select target to use item on.";
+
+/// Help-bar title and hint while the Items window's Options box has focus
+/// (docs/items-window-observations.md).
+const SORT_CONFIRM_HINT: &str = "Sort items?";
+const MOVE_ITEM_HINT: &str = "Select item to move.";
+
+pub fn option_help(id: SortOptionId) -> (&'static str, &'static str) {
+    match id {
+        SortOptionId::Auto => ("Auto-sort", "Automatically rearrange items."),
+        SortOptionId::Manual => ("Manual Sort", "Manually rearrange items."),
+        SortOptionId::RecycleBin => (
+            "Recycling Bin",
+            "Display thrown-away items. They will disappear for good when you change \
+             areas, log out, or disconnect.",
+        ),
+    }
+}
+
+/// The help line of the Status row at `cursor`, from the install's help
+/// table when [`StatusText`](crate::hud::status_text::StatusText) is loaded.
+fn status_help(text: Option<&crate::hud::status_text::StatusText>, cursor: usize) -> &str {
+    let Some(entry) = crate::hud::status_panel::STATUS_ENTRIES.get(cursor) else {
+        return "";
+    };
+    match text {
+        Some(text) => text.help(entry.kind),
+        None => crate::hud::status_text::default_help(entry.kind),
+    }
+}
+
+/// Settled reference help for the Search rows (kuluu-next-cfv).
+/// Settled reference help for the Config categories (kuluu-next-rmo.1,
+/// artifacts/rmo-config-20261030 frames 06 and 101-113).
+fn config_category_help(label: &str) -> &'static str {
+    match label {
+        "Graphics" => "Adjust graphics settings.",
+        "Gameplay" => "Adjust in-game settings exclusive to FINAL FANTASY XI.",
+        "Chat Filters" => "Adjust the filter settings for text in the log window.",
+        "Font Colors" => "Adjust the color of different types of text in the log window.",
+        "Windows" => "Adjust log window settings.",
+        "Log" => {
+            "Designate which messages appear in which window. Only active when multiple log \
+             windows are displayed."
+        }
+        "Misc." => "Adjust miscellaneous settings for FINAL FANTASY XI.",
+        "Misc. 2" => "Adjust other miscellaneous settings for FINAL FANTASY XI.",
+        "Misc. 3" => "Adjust further miscellaneous settings for FINAL FANTASY XI.",
+        "Misc. 4" => "Adjust yet more miscellaneous settings for FINAL FANTASY XI.",
+        "Effects" => "Remove onscreen battle effects to improve frame rate.",
+        "Mouse/Cam." => "Adjust the mouse and camera settings.",
+        "Global" => "Adjust global options that affect all of PlayOnline.",
+        "Gamepad" => "Boots up the FINAL FANTASY XI GAMEPAD Config program.",
+        menu::CONFIG_ADVANCED => {
+            "Display, graphics, shadows, lighting, atmosphere, water, the interface and addons."
+        }
+        _ => "",
+    }
+}
+
+fn search_entry_help(label: &str) -> &'static str {
+    match label {
+        "Area" => "Search for people by area.",
+        "Name" => "Search for people by name.",
+        "Job" => "Search for people by job.",
+        "Country" => "Search for people by allegiance.",
+        "Race" => "Search for people by race.",
+        "Level" => "Search for people by level.",
+        "Master Level" => "Search for people by master level.",
+        "Rank" => "Search for people by mission rank.",
+        "Request" => "Search for players currently requesting to join.",
+        "Unity" => "Designate a Unity and perform a search.",
+        "Friend" => "Search for people on your Friend List.",
+        "Linkshell" => "Search for people in your current linkshell group.",
+        "Linkshell 2" => "Search for people in your current linkshell 2 group.",
+        "Ballista" => {
+            "Search for people who have entered, or are currently participating in Ballista."
+        }
+        "Monstrosity" => "Search for monipulators ready to be engaged in belligerency.",
+        "Comment" => "Search for people by comment.",
+        "Edit Comment" => "Edit your search comment.",
+        _ => "",
+    }
+}
+
+/// At Root the reference titles the bar with the highlighted row ("Party",
+/// "Key Items"; Bazaar reads "Set Bazaar"), artifacts/dif-root-20261030 and
+/// artifacts/yxy-party-20261030. Other rows follow the same rule unobserved.
+fn root_help_title(label: &str) -> &str {
+    match label {
+        "Bazaar" => "Set Bazaar",
+        // docs/root-menu-help-observations-20261214.json: the bar title is
+        // "Magic List" while the menu row reads "Magic".
+        "Magic" => "Magic List",
+        "Macros" => crate::hud::macro_menu::MACRO_HELP_TITLE,
+        label => label,
+    }
+}
+
+/// The bar keeps the list's title while the per-item submenu is up (unverified lead:
+/// `Items | Use an item.`), even though the submenu pane itself says "Item".
+/// The Cast Lot / Pass submenu likewise keeps "Treasure Pool".
+fn help_bar_title(kind: MenuKind) -> &'static str {
+    if matches!(kind, MenuKind::TreasureAction { .. }) {
+        menu::menu_title(MenuKind::TreasurePool)
+    } else if matches!(
+        kind,
+        MenuKind::Equipment
+            | MenuKind::EquipmentChoice
+            | MenuKind::Automaton
+            | MenuKind::EquipSlot(_)
+            | MenuKind::EquipInventory
+            | MenuKind::EquipmentStorage
+    ) {
+        menu::menu_title(MenuKind::Equipment)
+    } else if crate::hud::item_screen::is_item_submenu(kind) {
+        menu::menu_title(MenuKind::Items)
+    } else if let MenuKind::Party(role) = kind {
+        role.title()
+    } else if kind == MenuKind::PartyDistribution {
+        crate::hud::party_menu::DISTRIBUTION_TITLE
+    } else if kind == MenuKind::PartyAlliance {
+        crate::hud::party_menu::ALLIANCE_TITLE
+    } else if matches!(kind, MenuKind::Blacklist | MenuKind::BlacklistOptions) {
+        crate::hud::blacklist::help_for(kind).0
+    } else if matches!(kind, MenuKind::FriendList | MenuKind::FriendView(_)) {
+        crate::hud::friend_list::help_for(kind, 0).0
+    } else {
+        menu::menu_title(kind)
+    }
+}
+
+/// The bag whose fill the Items title shows: the temporary bag while the
+/// cursor is on a temporary row, else the shown bag. The reference reads
+/// 2/50 on a temporary row and 38/40 on an inventory row
+/// (docs/items-window-observations.md).
+fn counter_bag(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu, active_bag: u8) -> u8 {
+    let temporary =
+        kind == MenuKind::Items && dynamic.rows.get(cursor).is_some_and(menu::is_temporary_row);
+    if temporary {
+        ffxi_proto::map::container::LOC_TEMPITEMS
+    } else {
+        active_bag
+    }
+}
+
+/// Retail shows bag fill (used/capacity, not cursor position) beside the title
+/// for item lists (kuluu-5ndh: "20/58" fixed while the cursor scrolled), and
+/// drops it while the per-item submenu is up.
+fn bag_counter(
+    kind: MenuKind,
+    snap: &kuluu_snapshot::SceneSnapshot,
+    active_bag: u8,
+) -> Option<(usize, usize)> {
+    let container = match kind {
+        MenuKind::Items => active_bag,
+        MenuKind::UsableItems => ffxi_proto::map::container::LOC_INVENTORY,
+        _ => return None,
+    };
+    // Gil rides slot 0 but is not an item: 6 items read "6/30".
+    if container == ffxi_proto::map::container::LOC_MOGLOCKER
+        && snap.container(container).is_none_or(|c| c.capacity == 0)
+        && crate::hud::item_screen::locker_opened_without_lease(snap, container)
+    {
+        // The unleased Locker reads its legacy display capacity, empty.
+        let facts = snap.storage_access.as_ref()?;
+        let capacity = facts
+            .legacy_display_capacities
+            .get(usize::from(container))?;
+        return Some((0, usize::from(*capacity)));
+    }
+    snap.container(container)
+        .filter(|c| c.capacity > 0 || !c.items.is_empty())
+        .map(|c| {
+            let used = c
+                .items
+                .iter()
+                .filter(|i| i.item_no != ffxi_proto::map::GIL_ITEM_NO)
+                .count();
+            if kind == MenuKind::UsableItems {
+                // Usable over carried: four usable of nine carried read "4/9"
+                // (docs/quick-commands-observations.json usable_items).
+                (crate::hud::menu::usable_item_rows(snap).len(), used)
+            } else {
+                (used, usize::from(c.capacity))
+            }
+        })
+}
+
+/// The /check window is titled with the target's name and their jobs.
+/// Unverified lead: seen on a private-server client (horizonxi-2023), not on
+/// the pinned executable.
+#[allow(clippy::type_complexity)]
+pub fn update_menu_help_bar(
+    mode: Res<InputMode>,
+    dynamic: Res<DynamicMenu>,
+    scene: Res<kuluu_render_core::snapshot::SceneState>,
+    active_bag: Res<crate::hud::item_screen::ItemScreenContainer>,
+    item_focus: Res<ItemMenuFocus>,
+    check: Res<crate::hud::check_view::CheckTarget>,
+    auction_screen: Option<Res<crate::hud::auction::AuctionScreenState>>,
+    shop_screen: Res<crate::hud::shop::ShopScreenState>,
+    auction_inv: Option<Res<crate::hud::auction::AuctionSellInventory>>,
+    sources: HelpSources,
+    page: Option<Res<crate::hud::status_panel::StatusPageOpen>>,
+    page_view: Option<Res<crate::hud::help_desk_page::PrimerPageView>>,
+    mut views: HelpBarViews,
+) {
+    let Ok(mut node) = views.bar.single_mut() else {
+        return;
+    };
+
+    // The help line follows the active pane's level: at Root the left column,
+    // after a drill the right column, and the parent again once focus toggles.
+    let presented = mode.menu_presentation();
+    let (content, is_menu) = match presented {
+        // The bar stays drawn and empty while the party-list member picker is
+        // open (docs/party-menu-observations.json `member_picker`).
+        InputMode::Menu(stack) if stack.party_pick.is_some() => (
+            Some(BarContent {
+                title: String::new(),
+                counter: None,
+                hint: String::new(),
+            }),
+            false,
+        ),
+        mode if crate::hud::party_member_list::window_open(mode) => (
+            Some(BarContent {
+                title: "Party".to_string(),
+                counter: None,
+                hint: String::new(),
+            }),
+            false,
+        ),
+        // The Search title stays while a criterion window or the refine menu
+        // owns the keys, with the window's own line.
+        mode if crate::hud::search_criteria::active(mode) => (
+            Some(BarContent {
+                title: crate::hud::search_criteria::HELP_TITLE.to_string(),
+                counter: None,
+                hint: crate::hud::search_criteria::active_help(
+                    mode,
+                    sources.search_criteria.as_deref(),
+                ),
+            }),
+            false,
+        ),
+        // The Search title stays while the area list or the results window
+        // owns the keys, with the window's own line.
+        mode if crate::hud::player_search::area_list_open(mode) => (
+            Some(BarContent {
+                title: "Search".to_string(),
+                counter: None,
+                hint: crate::hud::player_search::AREA_HELP.to_string(),
+            }),
+            false,
+        ),
+        mode if crate::hud::player_search::results_open(mode) => (
+            Some(BarContent {
+                title: "Search".to_string(),
+                counter: None,
+                hint: crate::hud::player_search::results_help(mode).to_string(),
+            }),
+            false,
+        ),
+        mode if crate::hud::search_comment::open(mode).is_some() => (
+            Some(BarContent {
+                title: crate::hud::search_comment::HELP_TITLE.to_string(),
+                counter: None,
+                hint: crate::hud::search_comment::open(mode)
+                    .map(|nav| {
+                        crate::hud::search_comment::help_line(
+                            nav,
+                            sources.search_comment.as_deref(),
+                        )
+                        .to_string()
+                    })
+                    .unwrap_or_default(),
+            }),
+            false,
+        ),
+        // The Link menu titles the bar "Link" and helps the row under its cursor.
+        mode if crate::hud::link_menu::open_row(mode).is_some() => (
+            crate::hud::link_menu::open_row(mode).map(|row| BarContent {
+                title: crate::hud::link_menu::LINK_TITLE.to_string(),
+                counter: None,
+                hint: crate::hud::link_menu::LINK_ROWS[row].help.to_string(),
+            }),
+            false,
+        ),
+        // A primer page fills the screen and hides the help bar.
+        InputMode::Menu(_) if page_view.as_ref().is_some_and(|view| view.is_open()) => {
+            (None, false)
+        }
+        // The Remove All prompt hides the help bar while it is open.
+        InputMode::Menu(stack)
+            if stack
+                .active_level()
+                .is_some_and(|l| l.kind == MenuKind::Automaton)
+                && sources
+                    .automaton_screen
+                    .as_ref()
+                    .is_some_and(|screen| screen.0.prompt.is_some()) =>
+        {
+            (None, false)
+        }
+        InputMode::Menu(stack) => (
+            stack.active_level().map(|l| {
+                let items = l.kind == MenuKind::Items;
+                let option = items.then(|| item_focus.sort_selection()).flatten();
+                match option {
+                    Some(id) => {
+                        let (title, hint) = option_help(id);
+                        BarContent {
+                            title: title.to_string(),
+                            counter: None,
+                            hint: hint.to_string(),
+                        }
+                    }
+                    // The Auto prompt shows its own hint.
+                    None if items && matches!(*item_focus, ItemMenuFocus::SortConfirm { .. }) => {
+                        BarContent {
+                            title: help_bar_title(l.kind).to_string(),
+                            counter: None,
+                            hint: SORT_CONFIRM_HINT.to_string(),
+                        }
+                    }
+                    // The macro editor shows its own hint.
+                    None if matches!(
+                        l.kind,
+                        MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. }
+                    ) =>
+                    {
+                        let (title, hint) = sources
+                            .macro_editor
+                            .as_ref()
+                            .and_then(|help| help.0.clone())
+                            .unwrap_or_default();
+                        BarContent {
+                            title,
+                            counter: None,
+                            hint,
+                        }
+                    }
+                    // The page names its category and helps the field or
+                    // option under its own cursor.
+                    // Config submenus and lists read their help from the
+                    // install's menu help table.
+                    None if matches!(
+                        l.kind,
+                        MenuKind::ConfigSubmenu(_) | MenuKind::ConfigList(_)
+                    ) =>
+                    {
+                        let (title, hint) = sources
+                            .config_submenu
+                            .as_ref()
+                            .and_then(|help| help.0.clone())
+                            .unwrap_or_default();
+                        BarContent {
+                            title,
+                            counter: None,
+                            hint,
+                        }
+                    }
+                    None if matches!(l.kind, MenuKind::ConfigPage(_)) => {
+                        let (title, hint) = sources
+                            .config_page
+                            .as_ref()
+                            .and_then(|help| help.0.clone())
+                            .unwrap_or_default();
+                        BarContent {
+                            title,
+                            counter: None,
+                            hint,
+                        }
+                    }
+                    None => match (
+                        provider_bar_content(l.kind, l.cursor, &dynamic),
+                        crate::hud::macro_menu::macro_help(
+                            l.kind,
+                            l.cursor,
+                            sources.macro_library.as_deref(),
+                        ),
+                    ) {
+                        (Some(content), _) => content,
+                        (None, Some((title, hint))) => BarContent {
+                            title,
+                            counter: None,
+                            hint,
+                        },
+                        (None, None) => BarContent {
+                            title: if l.kind == MenuKind::Root {
+                                root_help_title(menu::entry_label(l.kind, l.cursor, &dynamic))
+                                    .to_string()
+                            } else if l.kind == MenuKind::Map && sources.map_event_view() {
+                                // An event-opened map has an empty title cell
+                                // (reference-v15-mines-shots 40-adv-25).
+                                String::new()
+                            } else if let Some(title) = (l.kind == MenuKind::Map)
+                                .then(|| sources.map_submode_title())
+                                .flatten()
+                            {
+                                title.to_string()
+                            } else if let Some(title) = (l.kind == MenuKind::Automaton)
+                                .then(|| sources.automaton.as_ref().and_then(|help| help.title))
+                                .flatten()
+                            {
+                                title.to_string()
+                            } else if l.kind == MenuKind::Items
+                                && active_bag.0 == ffxi_proto::map::container::LOC_RECYCLEBIN
+                            {
+                                RECYCLE_BIN_TITLE.to_string()
+                            } else if l.kind == MenuKind::Items
+                                && crate::hud::item_screen::unleased_locker_pane(
+                                    &scene.snapshot,
+                                    active_bag.0,
+                                )
+                            {
+                                "Locker".to_string()
+                            } else if l.kind == MenuKind::BlueSpells {
+                                sources
+                                    .blue_spells
+                                    .as_ref()
+                                    .map_or("Blue Magic", |view| {
+                                        crate::hud::blue_spell_editor::title_text(view)
+                                    })
+                                    .to_string()
+                            } else {
+                                help_bar_title(l.kind).to_string()
+                            },
+                            counter: bag_counter(
+                                l.kind,
+                                &scene.snapshot,
+                                counter_bag(l.kind, l.cursor, &dynamic, active_bag.0),
+                            )
+                            .filter(|_| {
+                                l.kind != MenuKind::Items
+                                    || active_bag.0 != ffxi_proto::map::container::LOC_RECYCLEBIN
+                            }),
+                            hint: match l.kind {
+                                MenuKind::Items
+                                    if active_bag.0
+                                        == ffxi_proto::map::container::LOC_RECYCLEBIN
+                                        && !matches!(*item_focus, ItemMenuFocus::Move { .. }) =>
+                                {
+                                    RECYCLE_BIN_HINT.to_string()
+                                }
+                                MenuKind::Currencies { page } => sources
+                                    .currency_text
+                                    .as_deref()
+                                    .map(|t| {
+                                        crate::hud::currencies::currency_help(t, page, l.cursor)
+                                    })
+                                    .unwrap_or_default(),
+                                MenuKind::Blacklist | MenuKind::BlacklistOptions => {
+                                    crate::hud::blacklist::help_for(l.kind).1.to_string()
+                                }
+                                MenuKind::FriendList | MenuKind::FriendView(_) => {
+                                    crate::hud::friend_list::help_for(l.kind, l.cursor).1
+                                }
+                                MenuKind::Status => match page.as_deref() {
+                                    Some(crate::hud::status_panel::StatusPageOpen::Profile) => {
+                                        let fallback =
+                                            crate::hud::status_text::StatusText::default();
+                                        crate::hud::status_panel::profile_help(
+                                            &scene.snapshot,
+                                            sources.status_text.as_deref().unwrap_or(&fallback),
+                                        )
+                                    }
+                                    _ => status_help(sources.status_text.as_deref(), l.cursor)
+                                        .to_string(),
+                                },
+                                MenuKind::EquipmentChoice => {
+                                    crate::hud::automaton_equipment::choice_help(l.cursor)
+                                        .to_string()
+                                }
+                                MenuKind::BlueSpells => sources
+                                    .blue_spells
+                                    .as_ref()
+                                    .map(|view| crate::hud::blue_spell_editor::help_text(view))
+                                    .unwrap_or_default(),
+                                MenuKind::Automaton => sources
+                                    .automaton
+                                    .as_ref()
+                                    .map(|help| help.text.clone())
+                                    .unwrap_or_default(),
+                                MenuKind::Items
+                                    if matches!(*item_focus, ItemMenuFocus::Move { .. }) =>
+                                {
+                                    MOVE_ITEM_HINT.to_string()
+                                }
+                                // The reference titles the map with its zone
+                                // (reference-v23-map 84-pos0-a).
+                                MenuKind::Map => sources
+                                    .map_zone_name(scene.snapshot.zone_id)
+                                    .unwrap_or_default(),
+                                // The reference names the open category.
+                                MenuKind::KeyItems {
+                                    section: section @ Some(_),
+                                } => menu::key_item_section_title(
+                                    sources.key_items.as_deref(),
+                                    section,
+                                ),
+                                // The examine prompt and detail keep the item's category.
+                                MenuKind::KeyItemExamine { id }
+                                | MenuKind::KeyItemDetail { id } => {
+                                    let texts = sources.key_items.as_deref();
+                                    texts
+                                        .and_then(|t| t.0.get(id))
+                                        .map(|t| menu::key_item_section_title(texts, t.section))
+                                        .unwrap_or_default()
+                                }
+                                _ => entry_help(l.kind, l.cursor, &dynamic),
+                            },
+                        },
+                    },
+                }
+            }),
+            true,
+        ),
+        // The reference titles the F-selected log window and points at the full log.
+        InputMode::PassiveCursor(s) if s.focus == PassiveCursorFocus::Chat && !s.chat_expanded => (
+            Some(BarContent {
+                title: crate::hud::log_view::LOG_WINDOW_TITLE.to_string(),
+                counter: None,
+                hint: crate::hud::log_view::LOG_WINDOW_HELP.to_string(),
+            }),
+            false,
+        ),
+        InputMode::PassiveCursor(s) if s.focus == PassiveCursorFocus::StatusIcons => (
+            buff_bar_content(
+                &scene.snapshot,
+                s.status_cursor,
+                sources.status_icons.as_deref(),
+            ),
+            false,
+        ),
+        InputMode::Check => (
+            check.target_id.map(|id| BarContent {
+                title: crate::hud::check_view::target_name(&scene.snapshot, id),
+                counter: None,
+                hint: crate::hud::check_view::job_ribbon(
+                    scene.snapshot.check.as_ref().filter(|c| c.target_id == id),
+                ),
+            }),
+            false,
+        ),
+        // The player pane is titled like the Items window, with its bag fill;
+        // the NPC pane reads "Trade".
+        InputMode::Trade if sources.trade.as_ref().is_some_and(|t| t.open) => (
+            Some(BarContent {
+                title: if sources.trade.as_ref().is_some_and(|t| t.player) {
+                    "Items".to_string()
+                } else {
+                    "Trade".to_string()
+                },
+                counter: sources.trade.as_ref().filter(|t| t.player).and_then(|_| {
+                    bag_counter(
+                        MenuKind::Items,
+                        &scene.snapshot,
+                        ffxi_proto::map::container::LOC_INVENTORY,
+                    )
+                }),
+                hint: sources
+                    .trade
+                    .as_ref()
+                    .map_or("", |t| crate::hud::trade::help_hint(t))
+                    .to_string(),
+            }),
+            false,
+        ),
+        InputMode::SubTarget(st)
+            if st.provider_origin.as_ref().is_some_and(|origin| {
+                matches!(
+                    origin.selection.projection.route,
+                    super::menu_navigation::MenuRoute::Magic
+                        | super::menu_navigation::MenuRoute::Abilities
+                )
+            }) =>
+        {
+            (
+                catalogue_target_help(
+                    st,
+                    sources.providers.as_deref(),
+                    &scene.snapshot,
+                    sources.provider_input.is_some(),
+                ),
+                false,
+            )
+        }
+        // A use from the Items window keeps the window title and asks for the
+        // target (docs/items-window-observations.md).
+        InputMode::SubTarget(st)
+            if st
+                .item_origin
+                .as_ref()
+                .is_some_and(|origin| origin.is_current(&scene.snapshot)) =>
+        {
+            (
+                Some(BarContent {
+                    title: help_bar_title(MenuKind::Items).to_string(),
+                    counter: None,
+                    hint: ITEM_TARGET_HINT.to_string(),
+                }),
+                false,
+            )
+        }
+        // The usable list keeps its title and shows no help while the target is picked
+        // (docs/quick-commands-observations.json usable_items).
+        InputMode::SubTarget(st)
+            if matches!(
+                st.action,
+                kuluu_render_ui::input_mode::SubTargetAction::Item { .. }
+            ) && matches!(&*st.return_to, InputMode::Menu(stack) if stack.current().is_some_and(|l| l.kind == MenuKind::UsableItems)) =>
+        {
+            (
+                Some(BarContent {
+                    title: help_bar_title(MenuKind::UsableItems).to_string(),
+                    counter: None,
+                    hint: String::new(),
+                }),
+                false,
+            )
+        }
+        InputMode::SubTarget(st)
+            if matches!(
+                st.action,
+                kuluu_render_ui::input_mode::SubTargetAction::Trade { .. }
+            ) =>
+        {
+            (
+                Some(BarContent {
+                    title: "Trade".to_string(),
+                    counter: None,
+                    hint: crate::hud::trade::TRADE_PICK_HINT.to_string(),
+                }),
+                false,
+            )
+        }
+        InputMode::Bazaar => (
+            Some(BarContent {
+                title: BAZAAR_TITLE.to_string(),
+                counter: None,
+                hint: BAZAAR_HINT.to_string(),
+            }),
+            false,
+        ),
+        InputMode::Shop => (
+            crate::hud::shop::help_bar_content(&shop_screen, &scene.snapshot).map(
+                |(title, hint)| BarContent {
+                    title,
+                    counter: None,
+                    hint,
+                },
+            ),
+            false,
+        ),
+        // The bar stays empty when the profile omits the auction owners.
+        InputMode::Auction => (
+            auction_screen
+                .as_deref()
+                .zip(auction_inv.as_deref())
+                .map(|(screen, inv)| {
+                    let (title, hint) = crate::hud::auction::help_bar_content(
+                        screen,
+                        &scene.snapshot,
+                        inv,
+                        sources.status_text.as_deref().map(|text| &text.help),
+                    );
+                    BarContent {
+                        title,
+                        counter: None,
+                        hint,
+                    }
+                }),
+            false,
+        ),
+        // The held Ctrl/Alt bar. The K.O. prompt
+        // owns the bar while the player is down (kuluu-next-ehv). An s2c 0x075
+        // objective line shows when neither does (reference case 09-help).
+        InputMode::World => (
+            {
+                let other = || {
+                    sources
+                        .macro_bar
+                        .as_ref()
+                        .and_then(|help| help.0.clone())
+                        .or_else(|| sources.objective.as_ref().and_then(|help| help.0.clone()))
+                };
+                match sources.death.as_deref() {
+                    Some(death) => death.bar_or_else(other),
+                    None => other(),
+                }
+            }
+            .map(|(title, hint)| BarContent {
+                title,
+                counter: None,
+                hint,
+            }),
+            false,
+        ),
+        // reference-v30-mh 13-enter: the bar names the focused Mog House row.
+        InputMode::Dialog(_) => (
+            sources
+                .mog_house
+                .as_ref()
+                .and_then(|help| help.0.clone())
+                // The exit door's destination list names the area choice.
+                .or_else(|| {
+                    scene
+                        .snapshot
+                        .dialog
+                        .as_ref()
+                        .filter(|dialog| dialog.is_exit_destinations())
+                        .map(|_| {
+                            let (title, hint) = kuluu_snapshot::MH_EXIT_DESTINATIONS_HELP;
+                            (title.to_string(), hint.to_string())
+                        })
+                })
+                // The bar of an event's map preview has an empty title cell
+                // and names the area of the map, as an event-opened map does.
+                .or_else(|| Some((String::new(), sources.event_map_zone_name()?)))
+                .map(|(title, hint)| BarContent {
+                    title,
+                    counter: None,
+                    hint,
+                }),
+            false,
+        ),
+        InputMode::DeliveryBox => (
+            sources
+                .delivery
+                .as_ref()
+                .and_then(|state| {
+                    crate::hud::delivery::help_bar_content(
+                        state,
+                        scene.snapshot.delivery_box.as_ref(),
+                    )
+                })
+                .map(|(title, hint)| BarContent {
+                    title: title.into(),
+                    counter: None,
+                    hint: hint.into(),
+                }),
+            false,
+        ),
+        _ => (None, false),
+    };
+
+    let Some(content) = content else {
+        if node.display != Display::None {
+            node.display = Display::None;
+        }
+        return;
+    };
+    if node.display != Display::Flex {
+        node.display = Display::Flex;
+    }
+
+    let no_page_action = !dynamic.root.page_hint()
+        || matches!(presented, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::BlueSpells | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
+    for (mut node, page, counter) in &mut views.controls {
+        let shown = if page {
+            is_menu && !no_page_action
+        } else {
+            counter && content.counter.is_some()
+        };
+        let want = if shown { Display::Flex } else { Display::None };
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    let (used, capacity) = content.counter.map_or_else(
+        || (String::new(), String::new()),
+        |(used, capacity)| (used.to_string(), format!("/{capacity}")),
+    );
+    for (mut text, title, counter, denominator, hint) in &mut views.texts {
+        let want = if title {
+            content.title.as_str()
+        } else if counter {
+            used.as_str()
+        } else if denominator {
+            capacity.as_str()
+        } else if hint {
+            content.hint.as_str()
+        } else {
+            continue;
+        };
+        if text.0 != want {
+            text.0 = want.to_string();
+        }
+    }
+}
+
+#[derive(bevy::ecs::system::SystemParam)]
+#[allow(clippy::type_complexity)]
+pub struct HelpBarViews<'w, 's> {
+    bar: Query<'w, 's, &'static mut Node, With<MenuHelpBar>>,
+    controls: Query<
+        'w,
+        's,
+        (
+            &'static mut Node,
+            Has<MenuHelpPaneSwitch>,
+            Has<MenuHelpCounterGroup>,
+        ),
+        (
+            Without<MenuHelpBar>,
+            Or<(With<MenuHelpPaneSwitch>, With<MenuHelpCounterGroup>)>,
+        ),
+    >,
+    texts: Query<
+        'w,
+        's,
+        (
+            &'static mut Text,
+            Has<MenuHelpTitle>,
+            Has<MenuHelpCounter>,
+            Has<MenuHelpCapacity>,
+            Has<MenuHelpHint>,
+        ),
+        Or<(
+            With<MenuHelpTitle>,
+            With<MenuHelpCounter>,
+            With<MenuHelpCapacity>,
+            With<MenuHelpHint>,
+        )>,
+    >,
+}
+
+/// Optional help providers, grouped to keep the system under Bevy's
+/// parameter limit.
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct HelpSources<'w> {
+    providers: Option<Res<'w, super::menu_navigation::MenuProviders>>,
+    provider_input: Option<Res<'w, super::menu_navigation::ProviderMenuInputAvailable>>,
+    currency_text: Option<Res<'w, crate::hud::currencies::CurrencyText>>,
+    status_text: Option<Res<'w, crate::hud::status_text::StatusText>>,
+    trade: Option<Res<'w, crate::hud::trade::TradeState>>,
+    macro_bar: Option<Res<'w, crate::hud::macro_bar::MacroBarHelp>>,
+    macro_editor: Option<Res<'w, crate::hud::macro_editor::MacroEditorHelp>>,
+    macro_library: Option<Res<'w, crate::hud::macro_bar::MacroLibrary>>,
+    config_page: Option<Res<'w, crate::hud::config_page::ConfigPageHelp>>,
+    config_submenu: Option<Res<'w, crate::hud::config_submenu::ConfigSubmenuHelp>>,
+    death: Option<Res<'w, crate::hud::death_prompt::DeathPromptHelp>>,
+    objective: Option<Res<'w, crate::hud::objective_utility::ObjectiveHelpText>>,
+    // Map presentation providers are not installed on wasm.
+    #[cfg(not(target_arch = "wasm32"))]
+    map: Option<Res<'w, crate::hud::map_screen::MapScreenState>>,
+    #[cfg(not(target_arch = "wasm32"))]
+    zone_names: Option<Res<'w, crate::hud::zone_flash::ZoneNameResolver>>,
+    mog_house: Option<Res<'w, crate::hud::mog_house_menu::MogHouseMenuHelp>>,
+    delivery: Option<Res<'w, crate::hud::delivery::DeliveryScreenState>>,
+    #[cfg(not(target_arch = "wasm32"))]
+    event_map: Option<Res<'w, crate::hud::event_map_preview::EventMapPreview>>,
+    key_items: Option<Res<'w, crate::hud::key_item_detail::KeyItemDescriptions>>,
+    automaton: Option<Res<'w, crate::hud::automaton_equipment::AutomatonHelp>>,
+    automaton_screen: Option<Res<'w, crate::hud::automaton_equipment::AutomatonScreen>>,
+    blue_spells: Option<Res<'w, crate::hud::blue_spell_editor::BlueSpellView>>,
+    search_comment: Option<Res<'w, crate::hud::search_comment::SearchCommentText>>,
+    search_criteria: Option<Res<'w, crate::hud::search_criteria::SearchCriteriaText>>,
+    status_icons: Option<Res<'w, crate::hud::status_ribbon::StatusIconCache>>,
+}
+
+impl HelpSources<'_> {
+    fn map_event_view(&self) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.map.as_ref().is_some_and(|map| map.event_view)
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            false
+        }
+    }
+
+    fn map_submode_title(&self) -> Option<&'static str> {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.map.as_ref()?.help_title()
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            None
+        }
+    }
+
+    fn event_map_zone_name(&self) -> Option<String> {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let preview = self.event_map.as_ref()?;
+            let zone = preview.zone()?;
+            match preview.area_name() {
+                Some(name) => Some(name.to_string()),
+                None => Some((self.zone_names.as_ref()?.0)(zone)?.replace('_', " ")),
+            }
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            None
+        }
+    }
+
+    fn map_zone_name(&self, live_zone: Option<u16>) -> Option<String> {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.map
+                .as_ref()?
+                .viewed_zone_name(live_zone, self.zone_names.as_ref()?)
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = live_zone;
+            None
+        }
+    }
+}
+
+/// Help for the target step of a spell, job ability or weapon skill picked from its list:
+/// the row's name and the line the reference shows
+/// (docs/mighty-strikes-menu-observations.json; the weapon skill line is the
+/// reference's ws3 frame). Other actions have no observed line and get no help.
+fn catalogue_target_help(
+    state: &kuluu_render_ui::input_mode::SubTargetState,
+    providers: Option<&super::menu_navigation::MenuProviders>,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    input_available: bool,
+) -> Option<BarContent> {
+    use super::menu_navigation::{MenuActionId, MenuRoute, MenuRowAction};
+    let origin = state.provider_origin.as_ref()?;
+    let (route, id, hint) = match state.action {
+        kuluu_render_ui::input_mode::SubTargetAction::Spell(id) => {
+            (MenuRoute::Magic, id, "Select target of spell.")
+        }
+        kuluu_render_ui::input_mode::SubTargetAction::Ability(id)
+        | kuluu_render_ui::input_mode::SubTargetAction::WeaponSkill(id) => {
+            (MenuRoute::Abilities, id, "Select target of ability.")
+        }
+        _ => return None,
+    };
+    if !input_available
+        || origin.selection.projection.route != route
+        || snapshot.stage != kuluu_snapshot::Stage::InZone
+        || snapshot.self_char_id != Some(origin.self_id)
+        || snapshot.zone_generation != origin.zone_generation
+    {
+        return None;
+    }
+    let row = providers?.resolve(origin.selection).ok()?;
+    if row.action != MenuRowAction::Domain(MenuActionId(u64::from(id))) {
+        return None;
+    }
+    Some(BarContent {
+        title: row.label.clone(),
+        counter: None,
+        hint: hint.into(),
+    })
+}
+
+struct BarContent {
+    title: String,
+    counter: Option<(usize, usize)>,
+    hint: String,
+}
+
+/// The reference titles the bar with the highlighted effect's name and prints
+/// its description beneath, with no position counter. The description comes
+/// from the status DAT the ribbon already loaded; until then the hint is empty.
+/// Returns `None` when the player has no active effects.
+fn buff_bar_content(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    cursor: usize,
+    icons_dat: Option<&crate::hud::status_ribbon::StatusIconCache>,
+) -> Option<BarContent> {
+    let icons = &snap.status_icons;
+    if icons.is_empty() {
+        return None;
+    }
+    let cursor = cursor.min(icons.len() - 1);
+    let icon = icons[cursor];
+    let name = ffxi_vocab::status_names::lookup(icon).unwrap_or("(Unknown effect)");
+    Some(BarContent {
+        title: name.to_string(),
+        counter: None,
+        hint: icons_dat
+            .and_then(|cache| cache.description(icon))
+            .unwrap_or_default(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// No help line, for any Root row, carries development status or a
+    /// tracker identifier.
+    #[test]
+    fn root_help_lines_carry_no_placeholder_text() {
+        let dynamic = DynamicMenu::default();
+        for cursor in 0..menu::root_entries().len() {
+            let help = entry_help(MenuKind::Root, cursor, &dynamic).to_lowercase();
+            for banned in ["yet", "not available", "not implemented", "kuluu-"] {
+                assert!(!help.contains(banned), "row {cursor}: {help}");
+            }
+        }
+    }
+
+    #[test]
+    fn view_house_root_help_requires_an_available_provider() {
+        use super::super::menu_navigation::{
+            MenuPageId, MenuProviderId, MenuProviders, MenuRoute, MenuVerticalPolicy,
+        };
+        let mut providers = MenuProviders::default();
+        let route = MenuRoute::ViewHouse;
+        let owner = MenuProviderId("root-help-test");
+        providers.register(route, owner).unwrap();
+        let key = providers
+            .publish(
+                route,
+                owner,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Clamp,
+                "View House".into(),
+                Vec::new(),
+            )
+            .unwrap();
+        let mut dynamic = DynamicMenu::default();
+        assert_eq!(entry_help(MenuKind::Root, 15, &dynamic), "");
+        dynamic.provider_owners.insert(route, owner);
+        dynamic.provider_roots.insert(route, key);
+        assert_eq!(
+            entry_help(MenuKind::Root, 15, &dynamic),
+            "View contents of Mog House, Mog Case, and other such storage."
+        );
+        assert_eq!(
+            entry_help(MenuKind::Root, 8, &dynamic),
+            "Search for other players according to various conditions."
+        );
+        dynamic.provider_roots.clear();
+        assert_eq!(dynamic.root_provider_route(15), Some(route));
+        assert_eq!(entry_help(MenuKind::Root, 15, &dynamic), "");
+        dynamic.provider_owners.clear();
+        assert_eq!(entry_help(MenuKind::Root, 15, &dynamic), "");
+    }
+
+    #[test]
+    fn help_desk_root_help_requires_ready_root_not_only_installed_owner() {
+        use super::super::menu_navigation::{
+            MenuPageId, MenuProviderId, MenuProviders, MenuRoute, MenuVerticalPolicy,
+        };
+        let route = MenuRoute::HelpDesk;
+        let owner = MenuProviderId("help-readiness-test");
+        let mut providers = MenuProviders::default();
+        providers.register(route, owner).unwrap();
+        let key = providers
+            .publish(
+                route,
+                owner,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Clamp,
+                "Help Desk".into(),
+                Vec::new(),
+            )
+            .unwrap();
+        let mut dynamic = DynamicMenu::default();
+        dynamic.provider_owners.insert(route, owner);
+        assert_eq!(entry_help(MenuKind::Root, 19, &dynamic), "");
+        dynamic.provider_roots.insert(route, key);
+        assert_eq!(
+            entry_help(MenuKind::Root, 19, &dynamic),
+            super::super::help_desk::ROOT_HELP
+        );
+        dynamic.provider_roots.clear();
+        assert_eq!(dynamic.root_provider_route(19), Some(route));
+        assert_eq!(entry_help(MenuKind::Root, 19, &dynamic), "");
+    }
+
+    #[test]
+    fn provider_header_uses_only_the_projected_page_title_help_and_counter() {
+        use crate::hud::menu_navigation::{
+            MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId, MenuProviderRow,
+            MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
+        };
+        let mut providers = MenuProviders::default();
+        let route = MenuRoute::ViewHouse;
+        let owner = MenuProviderId("header-test");
+        providers.register(route, owner).unwrap();
+        providers
+            .publish_presented(
+                route,
+                owner,
+                MenuPageId::ROOT,
+                MenuPageContent {
+                    title: "Storage header".into(),
+                    rows: vec![MenuProviderRow {
+                        note: None,
+                        id: MenuRowId(1),
+                        label: "Entry".into(),
+                        help: "Browse details.".into(),
+                        enabled: true,
+                        action: MenuRowAction::ReadOnly,
+                    }],
+                    vertical: MenuVerticalPolicy::Clamp,
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        retain_root_backdrop: false,
+                        counter: Some((1, 50)),
+                        underlined_row: None,
+                    },
+                },
+            )
+            .unwrap();
+        let dynamic = DynamicMenu {
+            provider: providers.projection(route, MenuPageId::ROOT).cloned(),
+            ..Default::default()
+        };
+        let kind = MenuKind::Provided {
+            route,
+            page: MenuPageId::ROOT,
+        };
+        let header = provider_bar_content(kind, 0, &dynamic).unwrap();
+        assert_eq!(header.title, "Storage header");
+        assert_eq!(header.counter, Some((1, 50)));
+        assert_eq!(header.hint, "Browse details.");
+        assert!(provider_bar_content(MenuKind::Root, 0, &dynamic).is_none());
+        assert!(provider_bar_content(
+            MenuKind::Provided {
+                route,
+                page: MenuPageId(1)
+            },
+            0,
+            &dynamic
+        )
+        .is_none());
+        assert_eq!(provider_bar_content(kind, 1, &dynamic).unwrap().hint, "");
+    }
+
+    #[test]
+    fn empty_linkshell_provider_keeps_its_help_without_a_selected_row() {
+        use crate::hud::menu_navigation::{
+            MenuPageId, MenuProviderId, MenuProviders, MenuRoute, MenuVerticalPolicy,
+        };
+        let mut providers = MenuProviders::default();
+        let route = MenuRoute::Linkshell;
+        let owner = MenuProviderId("empty-linkshell-test");
+        providers.register(route, owner).unwrap();
+        providers
+            .publish(
+                route,
+                owner,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Clamp,
+                "Linkshell".into(),
+                Vec::new(),
+            )
+            .unwrap();
+        let dynamic = DynamicMenu {
+            provider: providers.projection(route, MenuPageId::ROOT).cloned(),
+            ..Default::default()
+        };
+        let kind = MenuKind::Provided {
+            route,
+            page: MenuPageId::ROOT,
+        };
+        assert_eq!(
+            provider_bar_content(kind, 0, &dynamic).unwrap().hint,
+            super::super::linkshell::EMPTY_HELP
+        );
+    }
+
+    #[test]
+    fn a_temporary_row_counts_the_temporary_bag() {
+        use ffxi_proto::map::container as c;
+        let row = |container| crate::hud::menu::DynamicMenuRow {
+            label: String::new(),
+            action: DynamicMenuAction::OpenItemAction {
+                container,
+                index: 1,
+                item_no: 5431,
+            },
+        };
+        let dynamic = DynamicMenu {
+            rows: vec![row(c::LOC_TEMPITEMS), row(c::LOC_INVENTORY)],
+            ..Default::default()
+        };
+        let inv = c::LOC_INVENTORY;
+        assert_eq!(
+            counter_bag(MenuKind::Items, 0, &dynamic, inv),
+            c::LOC_TEMPITEMS
+        );
+        assert_eq!(counter_bag(MenuKind::Items, 1, &dynamic, inv), inv);
+        assert_eq!(counter_bag(MenuKind::UsableItems, 0, &dynamic, inv), inv);
+    }
+
+    #[test]
+    fn usable_items_list_hides_the_page_hint_and_titles_its_target_step() {
+        use kuluu_render_ui::input_mode::{MenuStack, SubTargetAction, SubTargetState};
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .init_resource::<InputMode>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::auction::AuctionScreenState>()
+            .init_resource::<crate::hud::auction::AuctionSellInventory>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .add_plugins(MenuHelpBarPlugin::new(Startup));
+        let list = InputMode::Menu(MenuStack::direct(MenuKind::UsableItems));
+        app.insert_resource(list.clone());
+        app.update();
+        let world = app.world_mut();
+        let page = world
+            .query_filtered::<&Node, With<MenuHelpPaneSwitch>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(page.display, Display::None);
+
+        let action = SubTargetAction::Item {
+            container: 0,
+            index: 6,
+            item_no: 4148,
+        };
+        app.insert_resource(InputMode::SubTarget(SubTargetState::open(action, 0, list)));
+        app.update();
+        let world = app.world_mut();
+        let bar = world
+            .query_filtered::<&Node, With<MenuHelpBar>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(bar.display, Display::Flex);
+        let title = world
+            .query_filtered::<&Text, With<MenuHelpTitle>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(title.0, "Items");
+        let hint = world
+            .query_filtered::<&Text, With<MenuHelpHint>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(hint.0, "");
+
+        // An item target step entered from another menu has no observed bar.
+        let other = InputMode::Menu(MenuStack::direct(MenuKind::Items));
+        app.insert_resource(InputMode::SubTarget(SubTargetState::open(
+            action,
+            0,
+            other.clone(),
+        )));
+        app.update();
+        let world = app.world_mut();
+        let bar = world
+            .query_filtered::<&Node, With<MenuHelpBar>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(bar.display, Display::None);
+
+        // A use from the Items window keeps its title and asks for the target
+        // until the zone changes.
+        let snapshot = &mut world
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot;
+        snapshot.stage = kuluu_snapshot::Stage::InZone;
+        snapshot.self_char_id = Some(7);
+        let snapshot = snapshot.clone();
+        let mut picker = SubTargetState::open(action, 0, other);
+        picker.item_origin = kuluu_render_ui::input_mode::ItemListOrigin::new(
+            MenuStack::direct(MenuKind::Items),
+            &snapshot,
+        );
+        app.insert_resource(InputMode::SubTarget(picker));
+        app.update();
+        let world = app.world_mut();
+        let title = world
+            .query_filtered::<&Text, With<MenuHelpTitle>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(title.0, "Items");
+        let hint = world
+            .query_filtered::<&Text, With<MenuHelpHint>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(hint.0, "Select target to use item on.");
+        world
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        app.update();
+        let world = app.world_mut();
+        let bar = world
+            .query_filtered::<&Node, With<MenuHelpBar>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(bar.display, Display::None);
+    }
+
+    #[test]
+    fn bazaar_pages_keep_the_set_bazaar_title_over_their_menu_title() {
+        use crate::hud::menu_navigation::{
+            MenuPageId, MenuProviderId, MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction,
+            MenuRowId, MenuVerticalPolicy,
+        };
+        use crate::hud::own_bazaar;
+        let mut providers = MenuProviders::default();
+        let route = MenuRoute::Bazaar;
+        let owner = MenuProviderId("bazaar-title-test");
+        providers.register(route, owner).unwrap();
+        providers
+            .publish(
+                route,
+                owner,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Wrap,
+                own_bazaar::MENU_TITLE.into(),
+                vec![MenuProviderRow {
+                    note: None,
+                    id: MenuRowId(0),
+                    label: "Set Prices".into(),
+                    help: own_bazaar::SET_PRICES_HELP.into(),
+                    enabled: true,
+                    action: MenuRowAction::ReadOnly,
+                }],
+            )
+            .unwrap();
+        let dynamic = DynamicMenu {
+            provider: providers.projection(route, MenuPageId::ROOT).cloned(),
+            ..Default::default()
+        };
+        let bar =
+            provider_bar_content(own_bazaar::OwnBazaarPage::Root.kind(), 0, &dynamic).unwrap();
+        assert_eq!(bar.title, "Set Bazaar");
+        assert_eq!(bar.hint, own_bazaar::SET_PRICES_HELP);
+    }
+
+    #[test]
+    fn provider_page_hint_is_hidden_without_changing_header_or_legacy_controls() {
+        use crate::hud::menu_navigation::{
+            MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId, MenuProviderRow,
+            MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuVerticalPolicy,
+        };
+        use kuluu_render_ui::input_mode::MenuStack;
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .init_resource::<InputMode>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::auction::AuctionScreenState>()
+            .init_resource::<crate::hud::auction::AuctionSellInventory>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .add_plugins(MenuHelpBarPlugin::new(Startup));
+        let page_display = |world: &mut World| {
+            world
+                .query_filtered::<&Node, With<MenuHelpPaneSwitch>>()
+                .single(world)
+                .unwrap()
+                .display
+        };
+        for route in MenuRoute::ALL {
+            let owner = MenuProviderId("hint-policy-test");
+            let mut providers = MenuProviders::default();
+            providers.register(route, owner).unwrap();
+            providers
+                .publish_presented(
+                    route,
+                    owner,
+                    MenuPageId::ROOT,
+                    MenuPageContent {
+                        title: "Owned header".into(),
+                        rows: vec![MenuProviderRow {
+                            note: None,
+                            id: MenuRowId(1),
+                            label: "Entry".into(),
+                            help: "Owned help.".into(),
+                            enabled: true,
+                            action: MenuRowAction::ReadOnly,
+                        }],
+                        vertical: MenuVerticalPolicy::Clamp,
+                        presentation: MenuPresentation {
+                            counter: Some((7, 50)),
+                            ..Default::default()
+                        },
+                    },
+                )
+                .unwrap();
+            app.world_mut().resource_mut::<DynamicMenu>().provider =
+                providers.projection(route, MenuPageId::ROOT).cloned();
+            let kind = MenuKind::Provided {
+                route,
+                page: MenuPageId::ROOT,
+            };
+            for root_origin in [false, true] {
+                let stack = if root_origin {
+                    let mut stack = MenuStack::root();
+                    stack.push(kind);
+                    stack
+                } else {
+                    MenuStack::direct(kind)
+                };
+                app.insert_resource(InputMode::Menu(stack));
+                app.update();
+                let world = app.world_mut();
+                assert_eq!(page_display(world), Display::None);
+                assert_eq!(
+                    world
+                        .query_filtered::<&Text, With<MenuHelpTitle>>()
+                        .single(world)
+                        .unwrap()
+                        .0,
+                    if route == MenuRoute::Bazaar {
+                        crate::hud::own_bazaar::HELP_TITLE
+                    } else {
+                        "Owned header"
+                    }
+                );
+                assert_eq!(
+                    world
+                        .query_filtered::<&Text, With<MenuHelpHint>>()
+                        .single(world)
+                        .unwrap()
+                        .0,
+                    "Owned help."
+                );
+                assert_eq!(
+                    world
+                        .query_filtered::<&Text, With<MenuHelpCounter>>()
+                        .single(world)
+                        .unwrap()
+                        .0,
+                    "7"
+                );
+                assert_eq!(
+                    world
+                        .query_filtered::<&Text, With<MenuHelpCapacity>>()
+                        .single(world)
+                        .unwrap()
+                        .0,
+                    "/50"
+                );
+                assert_eq!(
+                    world
+                        .query_filtered::<&Node, With<MenuHelpCounterGroup>>()
+                        .single(world)
+                        .unwrap()
+                        .display,
+                    Display::Flex
+                );
+            }
+            app.world_mut().resource_mut::<DynamicMenu>().provider = None;
+            app.update();
+            assert_eq!(
+                page_display(app.world_mut()),
+                Display::None,
+                "provider loss must not advertise a transition"
+            );
+        }
+        for (kind, expected) in [
+            (MenuKind::Root, Display::None),
+            // The reference Map help bar carries no page key hint
+            // (artifacts/parity-survey-20261111/ref-sh104/ws-a.png).
+            (MenuKind::Map, Display::None),
+            (MenuKind::Equipment, Display::None),
+            (MenuKind::EquipSlot(0), Display::None),
+            (MenuKind::EquipInventory, Display::None),
+            (MenuKind::EquipmentStorage, Display::None),
+        ] {
+            app.insert_resource(InputMode::Menu(MenuStack::direct(kind)));
+            app.update();
+            assert_eq!(
+                page_display(app.world_mut()),
+                expected,
+                "legacy policy for {kind:?}"
+            );
+        }
+        app.insert_resource(InputMode::World);
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(
+            world
+                .query_filtered::<&Node, With<MenuHelpBar>>()
+                .single(world)
+                .unwrap()
+                .display,
+            Display::None
+        );
+    }
+
+    #[test]
+    fn enhanced_profile_keeps_the_page_hint_on_root() {
+        use crate::hud::command_menu::{CommandMenuProfile, RootMenuModel};
+        use kuluu_render_ui::input_mode::MenuStack;
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .init_resource::<InputMode>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::auction::AuctionScreenState>()
+            .init_resource::<crate::hud::auction::AuctionSellInventory>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .add_plugins(MenuHelpBarPlugin::new(Startup));
+        app.world_mut().resource_mut::<DynamicMenu>().root =
+            RootMenuModel::new(CommandMenuProfile::Enhanced);
+        app.insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Root)));
+        app.update();
+        let world = app.world_mut();
+        let page = world
+            .query_filtered::<&Node, With<MenuHelpPaneSwitch>>()
+            .single(world)
+            .unwrap()
+            .display;
+        assert_eq!(page, Display::Flex);
+    }
+
+    #[test]
+    fn the_treasure_decision_keeps_the_pool_title_in_the_bar() {
+        let decision = MenuKind::TreasureAction {
+            slot: 0,
+            item_no: 4096,
+        };
+        assert_eq!(help_bar_title(decision), "Treasure Pool");
+        assert_eq!(help_bar_title(MenuKind::TreasurePool), "Treasure Pool");
+        let item = MenuKind::ItemAction {
+            container: 0,
+            index: 1,
+            item_no: 4096,
+        };
+        assert_eq!(help_bar_title(item), "Items");
+    }
+
+    #[test]
+    fn equipment_help_tracks_internal_slot_indices_and_candidate_focus() {
+        let dynamic = DynamicMenu::default();
+        assert_eq!(help_bar_title(MenuKind::Equipment), "Equipment");
+        assert_eq!(help_bar_title(MenuKind::EquipSlot(6)), "Equipment");
+        assert_eq!(
+            entry_help(MenuKind::Equipment, 6, &dynamic),
+            "Hands (Gauntlets, gloves, etc.)"
+        );
+        assert_eq!(
+            entry_help(MenuKind::Equipment, 8, &dynamic),
+            "Feet (Greaves, boots, and other footwear)"
+        );
+        assert_eq!(
+            entry_help(MenuKind::EquipSlot(6), 0, &dynamic),
+            "Select an item."
+        );
+        assert_eq!(entry_help(MenuKind::Items, 0, &dynamic), "Select an item.");
+    }
+
+    /// kuluu-next-rmo.1: every observed Config category has its settled help.
+    #[test]
+    fn every_config_category_has_reference_help() {
+        for label in menu::CONFIG_CATEGORY_ENTRIES {
+            assert!(!config_category_help(label).is_empty(), "{label}");
+        }
+        assert_eq!(
+            config_category_help("Windows"),
+            "Adjust log window settings."
+        );
+        assert_eq!(root_entry_help("Config"), "Change the game's options.");
+        assert_eq!(
+            root_entry_help("Missions"),
+            "View list of current missions."
+        );
+        assert_eq!(root_help_title("Magic"), "Magic List");
+        assert_eq!(root_help_title("Bazaar"), "Set Bazaar");
+        assert_eq!(root_help_title("Macros"), "MacroPalette");
+        assert_eq!(root_help_title("Quests"), "Quests");
+        assert_eq!(root_entry_help("Quests"), "View list of current quests.");
+        assert_eq!(
+            root_entry_help("Bazaar"),
+            "Select merchandise from your inventory to place on sale in your bazaar."
+        );
+        assert_eq!(root_entry_help("Magic"), "View spell and song lists.");
+        assert_eq!(root_entry_help("Map"), "View map of current area.");
+        assert_eq!(
+            root_entry_help(menu::ROOT_COMMUNICATION),
+            "Display the Friend List and the Emote List."
+        );
+        assert!(root_entry_help(menu::ROOT_CURRENT_TIME).ends_with("weekday display."));
+    }
+
+    /// kuluu-next-zdd.90: Status and Items read the reference lines recorded in
+    /// docs/root-menu-help-observations-20261214.json.
+    #[test]
+    fn status_and_items_root_help_match_reference() {
+        assert_eq!(root_entry_help("Status"), "View status.");
+        assert_eq!(root_entry_help("Items"), "View current inventory.");
+    }
+
+    #[test]
+    fn root_help_covers_every_root_entry() {
+        // A root entry without a help line renders an empty bar segment —
+        // catch new entries that forget to add one.
+        let dynamic = DynamicMenu::default();
+        for idx in 0..menu::entry_count(MenuKind::Root, &dynamic, true) {
+            let label = menu::entry_label(MenuKind::Root, idx, &dynamic);
+            // A greyed row has no help line until one is observed.
+            if menu::root_entry_disabled(label) {
+                continue;
+            }
+            assert!(
+                !root_entry_help(label).is_empty(),
+                "root entry {label:?} has no help line"
+            );
+        }
+    }
+
+    #[test]
+    fn known_zero_capacity_empty_bag_keeps_legacy_header_omission() {
+        let snap = kuluu_snapshot::SceneSnapshot {
+            containers: vec![kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 0,
+                items: Vec::new(),
+            }],
+            ..default()
+        };
+        assert_eq!(bag_counter(MenuKind::Items, &snap, 0), None);
+        assert_eq!(bag_counter(MenuKind::UsableItems, &snap, 0), None);
+    }
+
+    #[test]
+    fn item_lists_count_bag_fill_not_cursor() {
+        use kuluu_snapshot::{ContainerView, InventoryItem, SceneSnapshot};
+        let inv = ffxi_proto::map::container::LOC_INVENTORY;
+        let item = |index: u8, item_no: u16| InventoryItem {
+            container: inv,
+            index,
+            item_no,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+            bazaar_price: 0,
+        };
+        let snap = SceneSnapshot {
+            containers: vec![ContainerView {
+                id: inv,
+                capacity: 58,
+                // Gil in slot 0 is not counted.
+                items: vec![
+                    item(0, ffxi_proto::map::GIL_ITEM_NO),
+                    item(1, 4096),
+                    item(2, 4097),
+                ],
+            }],
+            ..Default::default()
+        };
+        assert_eq!(bag_counter(MenuKind::Items, &snap, inv), Some((2, 58)));
+        // The usable list counts usable over carried.
+        assert_eq!(
+            bag_counter(MenuKind::UsableItems, &snap, inv),
+            Some((crate::hud::menu::usable_item_rows(&snap).len(), 2))
+        );
+        assert_eq!(bag_counter(MenuKind::Root, &snap, inv), None);
+    }
+
+    /// The Mog Menu opens the Locker without a lease as an empty bag; the
+    /// reference counts it against the legacy display capacity.
+    #[test]
+    fn unleased_locker_counts_against_its_display_capacity() {
+        let locker = ffxi_proto::map::container::LOC_MOGLOCKER;
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            myroom: Some(kuluu_snapshot::MyRoom {
+                model: 1,
+                sub_map: 0,
+            }),
+            storage_access: Some(kuluu_snapshot::StorageAccessFacts {
+                legacy_display_capacities: vec![30; 18],
+                satchel_selectable: true,
+                locker_access: false,
+            }),
+            ..default()
+        };
+        assert_eq!(bag_counter(MenuKind::Items, &snap, locker), Some((0, 30)));
+        snap.myroom = None;
+        assert_eq!(bag_counter(MenuKind::Items, &snap, locker), None);
+    }
+
+    #[test]
+    fn unleased_locker_pane_stands_alone() {
+        let locker = ffxi_proto::map::container::LOC_MOGLOCKER;
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            myroom: Some(kuluu_snapshot::MyRoom {
+                model: 1,
+                sub_map: 0,
+            }),
+            storage_access: Some(kuluu_snapshot::StorageAccessFacts {
+                legacy_display_capacities: vec![0; 18],
+                satchel_selectable: true,
+                locker_access: false,
+            }),
+            ..default()
+        };
+        assert!(crate::hud::item_screen::unleased_locker_pane(&snap, locker));
+        assert!(!crate::hud::item_screen::unleased_locker_pane(
+            &snap,
+            ffxi_proto::map::container::LOC_INVENTORY
+        ));
+        snap.myroom = None;
+        assert!(!crate::hud::item_screen::unleased_locker_pane(
+            &snap, locker
+        ));
+    }
+
+    #[test]
+    fn buff_bar_names_the_cursor_slot() {
+        use kuluu_snapshot::SceneSnapshot;
+        // 40 = Protect, 41 = Shell (status_names scrape).
+        let snap = SceneSnapshot {
+            status_icons: vec![40, 41],
+            ..Default::default()
+        };
+        let c = buff_bar_content(&snap, 1, None).expect("has effects");
+        assert_eq!(c.title, "Shell");
+        assert_eq!(c.counter, None, "the baseline bar prints no N/M counter");
+        assert_eq!(c.hint, "");
+    }
+
+    #[test]
+    fn ribbon_focus_drives_the_live_bar_system() {
+        use crate::hud::item_screen::ItemScreenContainer;
+        use kuluu_render_core::snapshot::SceneState;
+        use kuluu_render_ui::input_mode::{PassiveCursorFocus, PassiveCursorState};
+        use kuluu_snapshot::SceneSnapshot;
+
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::auction::AuctionScreenState>()
+            .init_resource::<crate::hud::auction::AuctionSellInventory>()
+            .init_resource::<crate::hud::shop::ShopScreenState>();
+
+        let scene = SceneState {
+            snapshot: SceneSnapshot {
+                status_icons: vec![40, 41],
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        app.insert_resource(scene);
+        app.insert_resource(InputMode::PassiveCursor(PassiveCursorState {
+            focus: PassiveCursorFocus::StatusIcons,
+            status_cursor: 1,
+            chat_expanded: false,
+            full_log_tab: 0,
+            full_log_cursor: 0,
+            link_menu: None,
+            link_row: 0,
+            link_speaker: None,
+            link_action: None,
+        }));
+
+        app.add_systems(Startup, spawn_menu_help_bar);
+        app.add_systems(Update, update_menu_help_bar);
+        app.update();
+
+        // The bar unhides and its title/counter/hint reflect the highlighted buff.
+        let bar_shown = app
+            .world_mut()
+            .query_filtered::<&Node, With<MenuHelpBar>>()
+            .single(app.world())
+            .map(|n| n.display == Display::Flex)
+            .unwrap();
+        assert!(
+            bar_shown,
+            "bar must be visible while ribbon holds the cursor"
+        );
+
+        let title = app
+            .world_mut()
+            .query_filtered::<&Text, With<MenuHelpTitle>>()
+            .single(app.world())
+            .unwrap()
+            .0
+            .clone();
+        let hint = app
+            .world_mut()
+            .query_filtered::<&Text, With<MenuHelpHint>>()
+            .single(app.world())
+            .unwrap()
+            .0
+            .clone();
+        assert_eq!(title, "Shell", "cursor 1 names the second effect");
+        assert_eq!(hint, "", "no status DAT loaded, so no description");
+    }
+
+    /// A profile without the auction owners leaves no auction state; the bar
+    /// still runs in auction mode and stays hidden.
+    #[test]
+    fn auction_mode_without_auction_owners_hides_the_bar() {
+        let mut app = App::new();
+        app.init_resource::<DynamicMenu>()
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .insert_resource(InputMode::Auction);
+        app.add_systems(Startup, spawn_menu_help_bar);
+        app.add_systems(Update, update_menu_help_bar);
+        app.update();
+
+        let display = app
+            .world_mut()
+            .query_filtered::<&Node, With<MenuHelpBar>>()
+            .single(app.world())
+            .unwrap()
+            .display;
+        assert_eq!(display, Display::None);
+    }
+
+    #[test]
+    fn buff_bar_clamps_stale_cursor_and_hides_when_empty() {
+        use kuluu_snapshot::SceneSnapshot;
+        let snap = SceneSnapshot {
+            status_icons: vec![40],
+            ..Default::default()
+        };
+        // Cursor past the end (e.g. a buff expired) clamps to the last slot.
+        assert_eq!(buff_bar_content(&snap, 9, None).unwrap().title, "Protect");
+        let empty = SceneSnapshot::default();
+        assert!(buff_bar_content(&empty, 0, None).is_none());
+    }
+    #[test]
+    fn plugin_owns_one_toolbar_and_updates_capacity_without_stale_content() {
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .init_resource::<InputMode>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::auction::AuctionScreenState>()
+            .init_resource::<crate::hud::auction::AuctionSellInventory>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .add_plugins(MenuHelpBarPlugin::new(Startup));
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .containers
+            .push(kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 30,
+                items: vec![],
+            });
+        let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+        stack.push(MenuKind::Items);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(
+            world
+                .query_filtered::<Entity, With<MenuHelpBar>>()
+                .iter(world)
+                .count(),
+            1
+        );
+        let count = world
+            .query_filtered::<(&Text, &ChildOf), With<MenuHelpCounter>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(count.0 .0, "0");
+        let group = count.1.parent();
+        assert!(world.get::<MenuHelpCounterGroup>(group).is_some());
+        let title_segment = world.get::<ChildOf>(group).unwrap().parent();
+        let title = world
+            .query_filtered::<&ChildOf, With<MenuHelpTitle>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(title.parent(), title_segment);
+        assert_eq!(
+            world
+                .query_filtered::<&Text, With<MenuHelpCapacity>>()
+                .single(world)
+                .unwrap()
+                .0,
+            "/30"
+        );
+        world
+            .resource_mut::<crate::hud::item_screen::ItemScreenContainer>()
+            .0 = 1;
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(world.get::<Node>(group).unwrap().display, Display::None);
+        assert!(world
+            .query_filtered::<&Text, With<MenuHelpCounter>>()
+            .single(world)
+            .unwrap()
+            .0
+            .is_empty());
+        app.insert_resource(InputMode::World);
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(
+            world
+                .query_filtered::<&Node, With<MenuHelpBar>>()
+                .single(world)
+                .unwrap()
+                .display,
+            Display::None
+        );
+        let root = world
+            .query_filtered::<Entity, With<MenuHelpBar>>()
+            .single(world)
+            .unwrap();
+        assert!(world
+            .get::<kuluu_render_core::components::InGameEntity>(root)
+            .is_some());
+        world.despawn(root);
+        assert_eq!(
+            world
+                .query_filtered::<Entity, With<MenuHelpHint>>()
+                .iter(world)
+                .count(),
+            0
+        );
+        assert_eq!(
+            world
+                .query_filtered::<Entity, With<MenuHelpCaption>>()
+                .iter(world)
+                .count(),
+            0
+        );
+    }
+
+    #[test]
+    fn owned_spell_picker_help_uses_the_current_qualified_row_only() {
+        use super::super::menu_navigation::{
+            MenuActionId, MenuPageId, MenuProviderId, MenuProviderRow, MenuProviders, MenuRoute,
+            MenuRowAction, MenuRowId, MenuRowSelection, MenuVerticalPolicy,
+        };
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            stage: kuluu_snapshot::Stage::InZone,
+            self_char_id: Some(7),
+            ..default()
+        };
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("target-help-test");
+        providers.register(MenuRoute::Magic, owner).unwrap();
+        let key = providers
+            .publish(
+                MenuRoute::Magic,
+                owner,
+                MenuPageId(1),
+                MenuVerticalPolicy::Wrap,
+                "Magic List".into(),
+                vec![MenuProviderRow {
+                    note: None,
+                    id: MenuRowId(1),
+                    label: "Cure".into(),
+                    help: "Restores HP.".into(),
+                    enabled: true,
+                    action: MenuRowAction::Domain(MenuActionId(1)),
+                }],
+            )
+            .unwrap();
+        let mut picker = kuluu_render_ui::input_mode::SubTargetState::open(
+            kuluu_render_ui::input_mode::SubTargetAction::Spell(1),
+            0,
+            InputMode::World,
+        );
+        assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, true).is_none());
+        picker.provider_origin = Some(kuluu_render_ui::input_mode::ProviderTargetOrigin {
+            selection: MenuRowSelection {
+                projection: key,
+                row: MenuRowId(1),
+            },
+            self_id: 7,
+            zone_generation: 0,
+            confirm_to: None,
+        });
+        let content = catalogue_target_help(&picker, Some(&providers), &snapshot, true).unwrap();
+        assert_eq!(content.title, "Cure");
+        assert_eq!(content.hint, "Select target of spell.");
+        assert_eq!(content.counter, None);
+        assert!(catalogue_target_help(&picker, None, &snapshot, true).is_none());
+        assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, false).is_none());
+        let mut replaced = snapshot.clone();
+        replaced.self_char_id = Some(8);
+        assert!(catalogue_target_help(&picker, Some(&providers), &replaced, true).is_none());
+
+        picker.action = kuluu_render_ui::input_mode::SubTargetAction::Spell(2);
+        assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, true).is_none());
+        picker.action = kuluu_render_ui::input_mode::SubTargetAction::Spell(1);
+        providers.clear_page(MenuRoute::Magic, MenuPageId(1));
+        assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, true).is_none());
+    }
+    /// The reference shows the ability's name and this line in the target
+    /// step of Mighty Strikes (docs/mighty-strikes-menu-observations.json).
+    #[test]
+    fn a_job_ability_target_step_names_the_ability() {
+        use crate::hud::menu_navigation::{
+            MenuActionId, MenuPageId, MenuProviderId, MenuProviderRow, MenuProviders, MenuRoute,
+            MenuRowAction, MenuRowId, MenuRowSelection, MenuVerticalPolicy,
+        };
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            stage: kuluu_snapshot::Stage::InZone,
+            self_char_id: Some(7),
+            ..default()
+        };
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("ability-target-help-test");
+        providers.register(MenuRoute::Abilities, owner).unwrap();
+        let key = providers
+            .publish(
+                MenuRoute::Abilities,
+                owner,
+                MenuPageId(2),
+                MenuVerticalPolicy::Wrap,
+                "Abilities".into(),
+                vec![MenuProviderRow {
+                    note: None,
+                    id: MenuRowId(528),
+                    label: "Mighty Strikes".into(),
+                    help: "Turns all melee attacks into critical hits.".into(),
+                    enabled: true,
+                    action: MenuRowAction::Domain(MenuActionId(16)),
+                }],
+            )
+            .unwrap();
+        let mut picker = kuluu_render_ui::input_mode::SubTargetState::open(
+            kuluu_render_ui::input_mode::SubTargetAction::Ability(16),
+            0,
+            InputMode::World,
+        );
+        picker.provider_origin = Some(kuluu_render_ui::input_mode::ProviderTargetOrigin {
+            selection: MenuRowSelection {
+                projection: key,
+                row: MenuRowId(528),
+            },
+            self_id: 7,
+            zone_generation: 0,
+            confirm_to: None,
+        });
+        let content = catalogue_target_help(&picker, Some(&providers), &snapshot, true).unwrap();
+        assert_eq!(content.title, "Mighty Strikes");
+        assert_eq!(content.hint, "Select target of ability.");
+
+        // A weapon skill shows its row's name and the same line.
+        picker.action = kuluu_render_ui::input_mode::SubTargetAction::WeaponSkill(16);
+        let content = catalogue_target_help(&picker, Some(&providers), &snapshot, true).unwrap();
+        assert_eq!(content.hint, "Select target of ability.");
+        picker.action = kuluu_render_ui::input_mode::SubTargetAction::WeaponSkill(17);
+        assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, true).is_none());
+    }
+
+    fn ordinary_help_fixture() -> App {
+        let mut app = App::new();
+        super::super::catalogue_menu::tests::synthetic_art(&mut app);
+        app.add_plugins(super::super::catalogue_menu::CatalogueOrdinaryTypographyPlugin)
+            .init_resource::<Time<Real>>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::auction::AuctionScreenState>()
+            .init_resource::<crate::hud::auction::AuctionSellInventory>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .add_plugins(MenuHelpBarPlugin::new(Startup));
+        app.world_mut().spawn((
+            Window {
+                resolution: (1280, 720).into(),
+                ..default()
+            },
+            bevy::window::PrimaryWindow,
+        ));
+        set_ordinary_help_page(&mut app, "Magic List", "Restores target's HP.");
+        app
+    }
+    fn set_ordinary_help_page(app: &mut App, title: &str, hint: &str) {
+        use super::super::menu_navigation::*;
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("ordinary-help-fixture");
+        providers.register(MenuRoute::Magic, owner).unwrap();
+        providers
+            .publish(
+                MenuRoute::Magic,
+                owner,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Clamp,
+                title.into(),
+                vec![MenuProviderRow {
+                    note: None,
+                    id: MenuRowId(1),
+                    label: "White Magic".into(),
+                    help: hint.into(),
+                    enabled: true,
+                    action: MenuRowAction::ReadOnly,
+                }],
+            )
+            .unwrap();
+        app.world_mut().resource_mut::<DynamicMenu>().provider = providers
+            .projection(MenuRoute::Magic, MenuPageId::ROOT)
+            .cloned();
+        app.insert_resource(InputMode::Menu(
+            kuluu_render_ui::input_mode::MenuStack::direct(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MenuPageId::ROOT,
+            }),
+        ));
+    }
+    fn help_texts(world: &mut World) -> Vec<String> {
+        world
+            .query_filtered::<&Text, Or<(With<MenuHelpTitle>, With<MenuHelpHint>)>>()
+            .iter(world)
+            .map(|text| text.0.clone())
+            .collect()
+    }
+
+    /// A provider page writes its title and help into the bar's own text
+    /// nodes, which stay displayed. No second surface draws over the bar.
+    #[test]
+    fn provider_help_draws_in_the_bar_text_nodes() {
+        let mut app = ordinary_help_fixture();
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let texts = help_texts(world);
+        assert!(texts.iter().any(|t| t == "Magic List"), "{texts:?}");
+        assert!(
+            texts.iter().any(|t| t == "Restores target's HP."),
+            "{texts:?}"
+        );
+        let title = world
+            .query_filtered::<&Node, With<MenuHelpTitle>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(title.display, Display::Flex);
+    }
+}

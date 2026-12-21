@@ -1,11 +1,12 @@
 pub mod adpcm;
+pub mod atrac3;
 pub mod header;
 pub mod music_catalog;
 pub mod path;
 pub mod pcm;
 pub mod stream;
 
-pub use header::{parse_any, parse_bgw, parse_spw, AudioHeader, SampleFormat};
+pub use header::{parse_any, parse_bgw, parse_spw, Atrac3Layout, AudioHeader, SampleFormat};
 pub use path::{find_audio, AudioKind};
 
 use std::path::{Path, PathBuf};
@@ -28,8 +29,15 @@ pub enum AudioError {
     #[error("unknown SampleFormat value: {0}")]
     UnknownFormat(u32),
 
-    #[error("ATRAC3 not supported (file id may be one of the rare ATRAC3 cutscene tracks)")]
-    Atrac3Unsupported,
+    #[error("ATRAC3 codec mode {0} not supported")]
+    Atrac3UnsupportedMode(u8),
+
+    #[error("malformed ATRAC3 frame {frame} channel {channel}: {reason}")]
+    Atrac3Frame {
+        frame: usize,
+        channel: usize,
+        reason: &'static str,
+    },
 
     #[error("truncated audio block at byte {offset}: need {need}, have {have}")]
     TruncatedBlock {
@@ -88,18 +96,23 @@ pub fn decode_bytes(bytes: &[u8]) -> Result<DecodedAudio> {
             }
         }
         SampleFormat::Pcm => pcm::decode_interleaved(data, &header)?,
-        SampleFormat::Atrac3 => return Err(AudioError::Atrac3Unsupported),
+        SampleFormat::Atrac3 => {
+            let layout = header.atrac3.ok_or(AudioError::UnknownFormat(3))?;
+            atrac3::decode_stereo(data, layout)?
+        }
     };
 
-    let loop_start_sample = if header.loop_start > 0 {
-        let zero_indexed = (header.loop_start - 1) as u32;
-        Some(match header.format {
-            SampleFormat::Adpcm => zero_indexed.saturating_mul(header.block_size),
-            SampleFormat::Pcm => zero_indexed,
-            SampleFormat::Atrac3 => unreachable!(),
-        })
-    } else {
-        None
+    let loop_start_sample = match header.format {
+        // ATRAC3 loop starts count samples from zero; -1 means no loop.
+        SampleFormat::Atrac3 => u32::try_from(header.loop_start).ok(),
+        _ if header.loop_start > 0 => {
+            let zero_indexed = (header.loop_start - 1) as u32;
+            Some(match header.format {
+                SampleFormat::Adpcm => zero_indexed.saturating_mul(header.block_size),
+                _ => zero_indexed,
+            })
+        }
+        _ => None,
     };
 
     Ok(DecodedAudio {

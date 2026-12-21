@@ -13,12 +13,11 @@
   {
    "family": "render",
    "scenario": "Synergy furnace: pre-operation open lid and appearance",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.5",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf1.png sf2.png",
+   "evidence": "docs/synergy-furnace-states-effects-paired-implement-08ef-w25-20261219.json; build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the furnace open with the lid raised; Kuluu shows it closed with a base glow and a dark floor plate."
+   "reason": "Paired 2026-12-19 implement-08ef-w25: sub 5 shows the open cylinder with the lid raised above, no base glow, no floor plate, in both clients; no source change needed."
   },
   {
    "family": "render",

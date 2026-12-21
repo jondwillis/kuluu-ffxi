@@ -1,0 +1,292 @@
+{
+ "schema": "camera-route-attach-paired-retrial/1",
+ "date": "2026-12-21",
+ "actor": "implement-846d-r50",
+ "bead": "kuluu-next-dwfc.5.1",
+ "status_scope": "Paired re-trial of the four scorecard rows owned by kuluu-next-dwfc.5.1: reference and Kuluu cameras read live at fixed times after each GM !cs line. No Kuluu source change; no build.",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, build/reference-november, control port 54301 (XI_CONTROL_PORT)",
+  "kuluu": "build/implement-846d/target/debug/kuluu built from 10ab880a4 (build-head.log exit=0), sha256 prefix 7eab183ddfe6f363, launched by scripts/run-client.py baseline profile at 15 FPS",
+  "server": "shared LSB xi-trial; GM !zone and !cs on leased characters only",
+  "host": "MacBookPro.lan via host_capacity.py reserve --actor implement-846d-r50 --pair",
+  "driver": "capture.py, seq_capture.py, enter_capture.py, cs175_run.py, analyze.py, datdump.py (artifact dwfc-5-1-retrial-846d-r50-20261221)"
+ },
+ "artifact": "dwfc-5-1-retrial-846d-r50-20261221 (published to the kuluu tier 2026-12-21)",
+ "method": {
+  "reference_camera": "xi.memory Lua read: eye = 3 f32 at cam+0x44 where cam = read_u32(read_u32(0x10457AAC)+0x50); view = 16 f32 at read_u32(0x1047CD64)+0x10; proj = 16 f32 at read_u32(0x1047D158)+0xB10",
+  "kuluu_camera": "agent-socket query world_input: camera.view_translation (x, height, -horizontal), view_rotation_matrix_cols (3 columns: right, up, back), view_euler_yxz [yaw, pitch, roll], view_focal",
+  "frame_map": "reference memory frame (x, -height, horizontal) -> Kuluu frame by diag(1,-1,-1): Kuluu eye = (mem.x, -mem.y, -mem.z)",
+  "view_matrix_convention": "v_view = v_world * R + t (row-vector, row 3 = translation); the camera axes in world are the COLUMNS of R: right = (v0,v4,v8), up = (v1,v5,v9), -forward = (v2,v6,v10). Earlier fits that read the rows were transposed; they gave the wrong Euler order."
+ },
+ "rotation_fit": {
+  "reference": "In every scene shot of all captures the reference view rotation equals Ry(yaw) * Rx(pitch) (column-vector matrices, roll-free: right.y = 0) with max element error 0.00000. Alternatives: Rx(pitch)*Ry(yaw) error 0.0013-0.63; Ry(yaw)*Rz(pitch) error 0.005-0.63.",
+  "exceptions": "Nonzero roll appears only on the world/chase camera and the opening cs5 camera path before scene chunks take over (cs5 t=2..10 roll +0.076..-0.057; cs8/cs11 similar), and on the cs955 k070 mode-3 shot (roll 0.0123, Kuluu roll 0.0123).",
+  "kuluu_agreement": "Kuluu view_rotation_matrix_cols equals the reference rotation within 0.0004-0.0067 at matched scene shots (0.0 at cs955 k020), and within 0.0052-0.054 at the cs175 toward-frame shots.",
+  "stats": {
+   "frames2/cs5.json": {
+    "shots": 24,
+    "ref_scene_shots": 19,
+    "pose_matched": 0,
+    "max_ref_err_RyRx": 0.07526,
+    "max_pose_mat_err": null,
+    "max_pose_eye_err": null
+   },
+   "frames2/cs6.json": {
+    "shots": 12,
+    "ref_scene_shots": 12,
+    "pose_matched": 0,
+    "max_ref_err_RyRx": 0.0,
+    "max_pose_mat_err": null,
+    "max_pose_eye_err": null
+   },
+   "frames2/cs7.json": {
+    "shots": 9,
+    "ref_scene_shots": 9,
+    "pose_matched": 0,
+    "max_ref_err_RyRx": 0.0,
+    "max_pose_mat_err": null,
+    "max_pose_eye_err": null
+   },
+   "frames2/cs8.json": {
+    "shots": 22,
+    "ref_scene_shots": 15,
+    "pose_matched": 0,
+    "max_ref_err_RyRx": 0.53815,
+    "max_pose_mat_err": null,
+    "max_pose_eye_err": null
+   },
+   "frames2/cs9.json": {
+    "shots": 13,
+    "ref_scene_shots": 13,
+    "pose_matched": 0,
+    "max_ref_err_RyRx": 0.0,
+    "max_pose_mat_err": null,
+    "max_pose_eye_err": null
+   },
+   "frames2/cs10.json": {
+    "shots": 9,
+    "ref_scene_shots": 9,
+    "pose_matched": 0,
+    "max_ref_err_RyRx": 0.0,
+    "max_pose_mat_err": null,
+    "max_pose_eye_err": null
+   },
+   "frames2/cs11.json": {
+    "shots": 24,
+    "ref_scene_shots": 17,
+    "pose_matched": 0,
+    "max_ref_err_RyRx": 0.1492,
+    "max_pose_mat_err": null,
+    "max_pose_eye_err": null
+   },
+   "frames3/cs12.json": {
+    "shots": 13,
+    "ref_scene_shots": 13,
+    "pose_matched": 0,
+    "max_ref_err_RyRx": 0.0,
+    "max_pose_mat_err": null,
+    "max_pose_eye_err": null
+   },
+   "frames3/cs13.json": {
+    "shots": 19,
+    "ref_scene_shots": 19,
+    "pose_matched": 0,
+    "max_ref_err_RyRx": 0.0,
+    "max_pose_mat_err": null,
+    "max_pose_eye_err": null
+   },
+   "frames4/cs155.json": {
+    "shots": 33,
+    "ref_scene_shots": 33,
+    "pose_matched": 32,
+    "max_ref_err_RyRx": 0.0,
+    "max_pose_mat_err": 0.0044,
+    "max_pose_eye_err": 0.433
+   },
+   "frames5/cs955.json": {
+    "shots": 18,
+    "ref_scene_shots": 18,
+    "pose_matched": 17,
+    "max_ref_err_RyRx": 0.0,
+    "max_pose_mat_err": 0.0,
+    "max_pose_eye_err": 0.0
+   },
+   "frames5/enter/cs955e.json": {
+    "shots": 14,
+    "ref_scene_shots": 8,
+    "pose_matched": 6,
+    "max_ref_err_RyRx": 0.01232,
+    "max_pose_mat_err": 0.0565,
+    "max_pose_eye_err": 0.392
+   },
+   "frames5/enter2/cs955f.json": {
+    "shots": 20,
+    "ref_scene_shots": 19,
+    "pose_matched": 0,
+    "max_ref_err_RyRx": 0.01239,
+    "max_pose_mat_err": null,
+    "max_pose_eye_err": null
+   },
+   "frames6/cs175.json": {
+    "shots": 24,
+    "ref_scene_shots": 24,
+    "pose_matched": 17,
+    "max_ref_err_RyRx": 0.0,
+    "max_pose_mat_err": 0.054,
+    "max_pose_eye_err": 2.7
+   }
+  }
+ },
+ "toward_frame_euler_order": {
+  "question": "Where a shot has a height difference between partner and caster locators, does the reference toward frame apply yaw then pitch?",
+  "answer": "Yes. The reference toward frame applies yaw about the vertical axis first, then pitch about the camera's lateral axis: view rotation = Ry(yaw) * Rx(pitch), roll 0. The chunk roll is not applied (the call passes roll = 0).",
+  "code_evidence": "Generated translation of the 2026-11-02 FFXiMain.dll (build/reference-november/generated/all): f_1003b980 (frame toward point, funcs_004.c line 8482-8556) computes yaw = -atan2(dz,dx), pitch = atan2(dy, hypot(dx,dz)) from the two locator points and calls [vtable+0x58](this, 0, yaw, pitch) with roll = 0. The camera-task vtable at 0x1032D298 (funcs_007.c ~line 22280) slot +0x58 is 0x1006fae0 (funcs_007.c line 38081): it builds the axis rotations from (a1=0, a2=yaw, a3=pitch) and composes them.",
+  "frame_evidence": [
+   {
+    "frame": "frames6/cs175_e3_ref.png",
+    "ref_yaw_rad": 0.457,
+    "ref_pitch_rad": -0.4368,
+    "ref_roll_rad": 0.0,
+    "err_RyRx": 0.0,
+    "kuluu_euler_yxz": [
+     0.4628,
+     -0.4357,
+     0.0
+    ],
+    "kuluu_mat_err": 0.0052,
+    "note": "cs175 shot e3; eye (91.072,-2.169,113.482); no mode-0 chunk segment within 1.32; matches mode-6 chunk e161 offset pitch -25.85 deg with a small locator height difference (+0.02), or mode-3 e167 (-27.48 deg, +0.06). Measured roll is 0 although e161/e167 carry roll 0.029."
+   },
+   {
+    "frame": "frames6/cs175_e5_ref.png",
+    "ref_yaw_rad": -1.0839,
+    "ref_pitch_rad": -0.1116,
+    "ref_roll_rad": 0.0,
+    "err_RyRx": 0.0,
+    "kuluu_euler_yxz": [
+     -1.121,
+     -0.1159,
+     0.0
+    ],
+    "kuluu_mat_err": 0.0331,
+    "note": "cs175 e5/e6; eye (86.727,-0.595,115.769); matches mode-6 chunk e098/e099 offset pitch 27.28 deg with locator height difference about -0.6 memory units."
+   },
+   {
+    "frame": "frames6/cs175_e10_ref.png",
+    "ref_yaw_rad": -1.0035,
+    "ref_pitch_rad": -0.1444,
+    "ref_roll_rad": 0.0,
+    "err_RyRx": 0.0,
+    "kuluu_euler_yxz": [
+     -1.0662,
+     -0.1342,
+     0.0
+    ],
+    "kuluu_mat_err": 0.054,
+    "note": "cs175 e10/e11; eye (86.827,-0.625,115.601); matches mode-6 chunk e093/e094 offset pitch 6.80 deg with locator height difference about -0.23."
+   },
+   {
+    "frame": "frames6/cs175_e8_ref.png",
+    "ref_yaw_rad": -2.7372,
+    "ref_pitch_rad": -0.2002,
+    "ref_roll_rad": 0.0,
+    "err_RyRx": 0.0,
+    "note": "cs175 e8; eye (87.505,-0.776,117.137); matches mode-3 chunk e068/e069 (offset pitch 15.62 deg) or e060/e061 (9.14 deg); Kuluu was on a different shot at that capture."
+   },
+   {
+    "frame": "frames6/cs175_e14_ref.png",
+    "ref_yaw_rad": -1.3471,
+    "ref_pitch_rad": -0.5558,
+    "ref_roll_rad": 0.0,
+    "err_RyRx": 0.0,
+    "kuluu_euler_yxz": [
+     -1.3402,
+     -0.556,
+     0.0
+    ],
+    "kuluu_mat_err": 0.0067,
+    "note": "Largest observed pitch; mode-0 chunk e111."
+   }
+  ],
+  "identification_caveat": "The chunk-to-shot mapping of e3/e5/e6/e8/e10/e11 is inferred from eye offsets and pitch, not proven from a cue-name trace. The rotation fit itself is measured directly from the reference view matrix."
+ },
+ "scenarios": [
+  {
+   "row": "content | Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays",
+   "zone": 48,
+   "lines": [
+    "!cs 5",
+    "!cs 6",
+    "!cs 7",
+    "!cs 8",
+    "!cs 9",
+    "!cs 10",
+    "!cs 11"
+   ],
+   "captures": "frames2/cs5.json .. cs11.json; sheets frames2/cs5_a.png .. cs11_b.png",
+   "finding": "Kuluu now shows scene cameras (no longer black-only) but they do not match the reference. Kuluu plays the same camera path with a cue-time offset of several seconds: cs5 reference is on the opening path at t=2 s while Kuluu is still on the world camera until t=12 s; cs6 reference holds eye (48.61,-2.64,-51.86) for 22 s while Kuluu cuts to the interior at t=10 s; cs8 Kuluu interior at t=6 s vs reference t=18 s; cs11 Kuluu at t=4 s vs reference t=10 s. Kuluu inserts or skips shots (cs5 t=4 (-90.91,-7.09,90.29), t=6 (45.83,-0.40,23.83) absent from the reference at the same times; cs8 t=36, cs11 t=20, t=44 differ). Kuluu's rendered scene is wrong: grey fog with placeholder billboard icons instead of the textured Al Zahbi models (cs5_t20_kuluu.png vs cs5_t20_ref.png), and its scene camera shots render black in cs13 (cs13_t3_kuluu.png). At matching camera positions the rotation matches (cs5 ref t=10 yaw -3.0408 pitch 0.2093 vs Kuluu t=20 yaw -3.0427 pitch 0.2124; cs12 ref t=22 = Kuluu t=16). Where roll is nonzero on the cs5 opening path Kuluu's roll has the opposite sign of the reference (+0.0566 vs -0.0571 at the same position; the roll curve follows the reference path shifted 10 s and negated).",
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "row": "content | Al Zahbi siege cutscenes 12 and 13: scene view at the first frame",
+   "zone": 48,
+   "lines": [
+    "!cs 12",
+    "!cs 13"
+   ],
+   "captures": "frames3/cs12.json, frames3/cs13.json; sheets frames3/cs12_a.png, cs13_a.png, cs13_b.png; frames3/cs13_t0.3_{ref,kuluu}.png",
+   "finding": "cs13 at t=0.3 s after !cs 13 the reference is already on a scene shot (eye (-69.826,1.043,31.299), proj0 1.9219, fov_y 34.3 deg: the exterior guards at the gate) while Kuluu is still on the world chase camera (eye (54.033,-2.64,123.501), euler [-3.0925,-0.3587,0]). Kuluu's first scene shot comes at t=3.0 s and renders black (cs13_t3_kuluu.png); the reference cuts to that interior path at t=9 s. cs12: the reference holds the exterior shot (-28.755,-2.64,-138.666) for the first 16 s; Kuluu stays on the world camera until t=12 s then plays the interior path 6 s early. Earlier observation (2026-12-03: Kuluu first frame a scene camera with an orange object, reference normal world view) is superseded: on build 10ab880a4 the reference first frame is a scene shot and Kuluu's first frame is the world view.",
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "row": "world-render | Southern San d'Oria [S] !cs 155 opening: scene camera shots",
+   "zone": 80,
+   "lines": [
+    "!zone 80",
+    "!cs 155"
+   ],
+   "captures": "frames4/cs155.json (33 shots t=0.5..50 s), frames4/enter/enter.json (8 Enter pairs), sheets frames4/cs155_a.png, cs155_b.png, cs155_c.png, frames4/enter/sheet.png",
+   "finding": "Camera poses match: 32 of 33 shots have the reference and Kuluu eye and rotation equal (mat_err <= 0.0044, eye_err <= 0.001 for the scene shots; the one mismatch at t=28 s is Kuluu cutting about 2 s after the reference: ref w310 at 28 s, Kuluu at 30 s). Kuluu renders every scene shot black or near black (mean RGB 0.5-2.9 on the 15..50 s frames) while the reference renders the dusk plaza/fountain with Lilisette, Mayakov and the player (mean RGB 37-53); the world view before the event (t=0.5..13 s) matches. Reference projection animates per chunk (proj5 2.0719 -> 2.1122 at 15-20 s, 2.892 -> 3.0451 at 22-26 s, 2.5541 -> 2.4925 at 28-32 s; fov_y 36-52 deg) while Kuluu holds view_focal 350.0.",
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "row": "world-render | Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots",
+   "zone": 230,
+   "lines": [
+    "!zone 230",
+    "!pos -84.4 -6.9 91.1",
+    "!cs 955 649992904 0 0 0 156286100 19935 0 4"
+   ],
+   "captures": "frames5/cs955.json (18 shots t=0.3..20 s), frames5/enter/cs955e.json (14 Enter pairs), frames5/enter2/cs955f.json (20 Enter pairs), sheets frames5/cs955_a.png, cs955_b.png, enter/cs955e_a.png, cs955e_b.png, enter2/cs955f_a.png, cs955f_b.png",
+   "finding": "The earlier observation (Kuluu keeps one dark over-the-shoulder frame behind the player) no longer holds on build 10ab880a4. From t=2.0 s Kuluu holds the same Amaura close-up as the reference: eye (-85.551,-8.553,90.735), yaw -1.3, pitch 0.0062, roll 0, identical to the reference (eye_err 0.0, mat_err 0.0 at 17 of 18 shots). Remaining differences: (1) framing/FOV: the reference zooms in from proj5 3.2555 (fov_y 34.15 deg) at t=1.5 s to proj5 3.028 (fov_y 36.55 deg) at t=3 s, while Kuluu holds view_focal 350.0, so Amaura is smaller and the view wider (frames5/cs955_t4_ref.png vs cs955_t4_kuluu.png); (2) Kuluu cuts about 1.9 s later (world view through t=1.5 s, close-up by t=2.0 s vs reference close-up at t=1.5 s); (3) the dialog line appears all at once in Kuluu vs typed out in the reference, and the speaker prefix differs; (4) Kuluu's frame is brighter and washed out; (5) in the two Enter runs (frames5/enter/cs955e.json, frames5/enter2/cs955f.json) Kuluu plays the same shot sequence as the reference (k025 eye (-85.27,-8.47,90.70), k030 (-89.75,-8.95,94.18), (-87.22,-8.08,91.86), k020, (-88.66,-8.14,95.67), (-86.30,-8.53,90.95), (-90.16,-10.51,87.85), (-90.26,-10.51,88.01)) with the same poses (eye_err 0.10-0.39, mat_err 0.015-0.057 when both are on the same shot) but Kuluu runs one to two shots ahead at each press (e.g. at press e3 Kuluu is on the reference's e4 shot; at e6 on the reference's e7 shot; at e10 on the reference's e11 shot), and Kuluu's event ends at 08:57:23 (ScriptEnded) about 9 s before the reference ends at 08:57:32 (the reference returns to the world camera at enter2 e6; Kuluu stays on a scene shot). The mode-3 chunks j020 and j070 (locator 3 to locator 1) were not reached by either client in this run.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "roll_note": "Where roll is nonzero Kuluu's roll has the opposite sign of the reference in the Kuluu frame: at eye (-90.16,-10.51,87.85) reference roll -0.0142 rad vs Kuluu +0.0123 rad; at cs5 opening path position (-68.463,1.385,116.022) reference roll -0.0571 vs Kuluu +0.0566."
+  }
+ ],
+ "other_observation": "cs175 (zone 80, !cs 175 80 72, event 655535): both clients play the event and the camera poses match at 17 of 24 captures including the mode-3/6 toward shots (see toward_frame_euler_order). After the event Kuluu player self_pose is (x 87.88, horizontal 115.98, vertical 1.0) while the reference player is at (x 147.242, horizontal 116, vertical -2): the event end position still differs. The cs175 row is not owned by this Bead.",
+ "rows_scored": [
+  {
+   "scenario": "Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays",
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "Al Zahbi siege cutscenes 12 and 13: scene view at the first frame",
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "Southern San d'Oria [S] !cs 155 opening: scene camera shots",
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots",
+   "status": "different",
+   "reason_class": "needs-fix"
+  }
+ ]
+}

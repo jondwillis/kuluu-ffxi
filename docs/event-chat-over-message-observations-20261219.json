@@ -1,0 +1,438 @@
+{
+ "title": "Event chat line over a waiting NPC dialogue message page (reference observation)",
+ "date": "2026-12-19",
+ "actor": "implement-2660-w22",
+ "beads": [
+  "kuluu-next-yxn4.49",
+  "kuluu-next-yxn4.122"
+ ],
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "resolution": "1280x720"
+  },
+  "characters": {
+   "reference": {
+    "account": "jwref1102",
+    "name": "Shadecheck",
+    "char_id": 7
+   },
+   "kuluu": {
+    "account": "jwnat1102",
+    "name": "Shadenative",
+    "char_id": 8
+   }
+  },
+  "server": "shared xi-trial",
+  "fixture": "Southern San d'Oria (zone 230), Namonutice fame event 31 after !setfamelevel 0 9 (fame_sandoria 613)"
+ },
+ "fixture_steps": [
+  "On both clients: !setfamelevel 0 9",
+  "Reference: !pos 0 1 -50 230, wait for zone 230, then !gotoname Namonutice",
+  "Talk to Namonutice with Enter until event 31 page 1 waits for Enter"
+ ],
+ "reference_control_notes": [
+  "The control `keys` command injects DirectInput state. It advances or targets events (Enter, Escape) but does not open the chat line or type text into it.",
+  "Opening the chat line and inserting text need SDL key and text events: scripts/reference_text.py with run(port, 'text', text_items(s), True) for keys plus text, and run(port, 'keys', key_items(['enter'|'space'|'escape'])) for special keys.",
+  "A real Space press needs both the key event and the text event ' ' (text_items(' ') with with_keys=True); the key event alone does not open the line.",
+  "Reference state `menu` is `rem4li2` while an event message page waits, `inline` while the chat input line is open, and empty in the world. State `chat_input` holds only the typed text and is empty both for a closed line and an open empty line.",
+  "Reference state `chat_input` keeps the last submitted text after the line closes; it is not cleared on submit."
+ ],
+ "event_pages": {
+  "page_1": "Namonutice : Sir Shadecheck! There isn't a soul in the Kingdom that doesn't consider you a hero!",
+  "page_2": "Namonutice : As a representative of the people of San d'Oria, I humbly ask you to continue your efforts for the good of the country. May the light of the Goddess shine upon you!"
+ },
+ "states": [
+  {
+   "id": "g01-event-waiting",
+   "inputs": [
+    "talk to Namonutice"
+   ],
+   "reference": {
+    "menu": "rem4li2",
+    "chat_input": "",
+    "login_status": 2
+   },
+   "observation": "Event 31 page 1 waits for Enter. No chat line is open.",
+   "frame": "artifacts/event-chat-over-message-20261219/ref/g01-event-waiting_ref.png"
+  },
+  {
+   "id": "g02-chat-open",
+   "inputs": [
+    "Space (SDL key + text ' ')"
+   ],
+   "reference": {
+    "menu": "inline",
+    "chat_input": "",
+    "login_status": 2
+   },
+   "observation": "The chat line opens under the waiting dialogue line; the event page stays on screen and does not advance. The input bar shows the default Say channel.",
+   "frame": "artifacts/event-chat-over-message-20261219/ref/g02-chat-open_ref.png"
+  },
+  {
+   "id": "g03-wave-typed",
+   "inputs": [
+    "type /wave (SDL keys + text)"
+   ],
+   "reference": {
+    "menu": "inline",
+    "chat_input": "/wave",
+    "login_status": 2
+   },
+   "observation": "The typed text shows in the input bar as `/wave|`; the event page still waits.",
+   "frame": "artifacts/event-chat-over-message-20261219/ref/g03-wave-typed_ref.png"
+  },
+  {
+   "id": "g04-wave-refused",
+   "inputs": [
+    "Enter (SDL key)"
+   ],
+   "reference": {
+    "menu": "rem4li2",
+    "chat_input": "/wave",
+    "login_status": 2,
+    "new_chat_lines": [
+     {
+      "seq": 10,
+      "mode": 123,
+      "text": "You cannot use that command at this time."
+     }
+    ]
+   },
+   "observation": "The chat line closes and the client prints the pink error line mode 123 `You cannot use that command at this time.`. Event 31 page 1 still waits; the Enter does not advance the event.",
+   "frame": "artifacts/event-chat-over-message-20261219/ref/g04-wave-refused_ref.png"
+  },
+  {
+   "id": "g05-logout-typed",
+   "inputs": [
+    "Space (SDL key + text ' ')",
+    "type /logout (SDL keys + text)"
+   ],
+   "reference": {
+    "menu": "inline",
+    "chat_input": "/logout",
+    "login_status": 2
+   },
+   "observation": "The chat line reopens over the waiting page and shows `/logout|`.",
+   "frame": "artifacts/event-chat-over-message-20261219/ref/g05-logout-typed_ref.png"
+  },
+  {
+   "id": "g06-logout-result",
+   "inputs": [
+    "Enter (SDL key)"
+   ],
+   "reference": {
+    "menu": "rem4li2",
+    "chat_input": "/logout",
+    "login_status": 2,
+    "new_chat_lines": [
+     {
+      "seq": 11,
+      "mode": 123,
+      "text": "You cannot use that command at this time."
+     }
+    ]
+   },
+   "observation": "`/logout` during the waiting event page is refused with the same mode 123 line. No logout countdown starts, login_status stays 2, and event 31 page 1 still waits. The account is not logged out.",
+   "frame": "artifacts/event-chat-over-message-20261219/ref/g06-logout-result_ref.png"
+  },
+  {
+   "id": "g07-chat-open-before-esc",
+   "inputs": [
+    "Space (SDL key + text ' ')"
+   ],
+   "reference": {
+    "menu": "inline",
+    "chat_input": "",
+    "login_status": 2
+   },
+   "observation": "Before Escape: the chat line is open and empty over the waiting event page. The reference input mode is chat (`menu` inline).",
+   "frame": "artifacts/event-chat-over-message-20261219/ref/g07-chat-open-before-esc_ref.png"
+  },
+  {
+   "id": "g08-after-esc",
+   "inputs": [
+    "Escape (SDL key)"
+   ],
+   "reference": {
+    "menu": "rem4li2",
+    "chat_input": "",
+    "login_status": 2
+   },
+   "observation": "After Escape: the chat line closes and the event page still waits. The Namonutice dialogue line remains in the chat log. The reference input mode returns to the event page (`menu` rem4li2).",
+   "frame": "artifacts/event-chat-over-message-20261219/ref/g08-after-esc_ref.png"
+  },
+  {
+   "id": "g09-text-before-esc",
+   "inputs": [
+    "Space (SDL key + text ' ')",
+    "type /wave (SDL keys + text)"
+   ],
+   "reference": {
+    "menu": "inline",
+    "chat_input": "/wave",
+    "login_status": 2
+   },
+   "observation": "The chat line is open with typed text `/wave` over the waiting event page.",
+   "frame": "artifacts/event-chat-over-message-20261219/ref/g09-text-before-esc_ref.png"
+  },
+  {
+   "id": "g10-esc-clears-text",
+   "inputs": [
+    "Escape (SDL key)"
+   ],
+   "reference": {
+    "menu": "inline",
+    "chat_input": "",
+    "login_status": 2
+   },
+   "observation": "The first Escape clears the typed text and leaves the chat line open and empty. The event page still waits.",
+   "frame": "artifacts/event-chat-over-message-20261219/ref/g10-esc-clears-text_ref.png"
+  },
+  {
+   "id": "g11-esc-closes",
+   "inputs": [
+    "Escape (SDL key)"
+   ],
+   "reference": {
+    "menu": "rem4li2",
+    "chat_input": "",
+    "login_status": 2
+   },
+   "observation": "The second Escape closes the empty chat line. The event page still waits.",
+   "frame": "artifacts/event-chat-over-message-20261219/ref/g11-esc-closes_ref.png"
+  }
+ ],
+ "extra_observations": [
+  "Enter on an empty open chat line closes the line and prints nothing; the event page still waits.",
+  "Plain text `hello` then Enter sends the Say line `Shadecheck : hello` (mode 1) and the event page still waits.",
+  "With the chat line open over the waiting page, Enter submits or closes the line and never advances the event.",
+  "A waiting message page (choices empty, text_entry false) accepts Space and `/` to open the chat line, like a choice menu. This is the reference policy; the prior p12 interaction note (docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json) recorded no chat line on '/' during a dialogue event because it drove the reference with control DI keys, which do not open the chat line."
+ ],
+ "kuluu_check": {
+  "date": "2026-12-18",
+  "actor": "implement-2660-w22",
+  "branch": "implement-2660-w22",
+  "executable": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w22/target/debug/kuluu",
+  "sha256": "de9db9c3b1b74434f35dd4d0c3e7e7744543a37bf58be4589909deaca13c5ed4",
+  "profile": "baseline",
+  "window": "1280x720",
+  "character": "Shadenative (charid 8, account jwnat1102, lease account:jwnat1102)",
+  "control": "key-drive port 61144, agent socket /var/folders/9x/lqc5hqgn2tn053q8k0q04w080000gn/T/kuluu-16446.sock",
+  "fixture": "Same shared xi-trial fixture and inputs as the reference observation: Southern San d'Oria (zone 230), Namonutice fame event 31 after !setfamelevel 0 9 (fame_sandoria 613).",
+  "result": "matches the recorded reference states and frames for g01-g11 within the 0.9 tolerance",
+  "states": {
+   "g01_event_waiting": {
+    "input_mode": "dialog",
+    "menu_stack": {
+     "open": true,
+     "depth": 2,
+     "levels": [
+      "rem4line",
+      "rem4li2"
+     ],
+     "top": "rem4li2",
+     "top_row": null
+    }
+   },
+   "g02_chat_open": {
+    "input_mode": "chat",
+    "menu_stack": {
+     "open": true,
+     "depth": 3,
+     "levels": [
+      "rem4line",
+      "rem4li2",
+      "inline"
+     ],
+     "top": "inline"
+    }
+   },
+   "g03_wave_typed": {
+    "input_mode": "chat",
+    "input": "Say> /wave_"
+   },
+   "g04_wave_refused": {
+    "input_mode": "dialog",
+    "menu_stack": {
+     "open": true,
+     "depth": 2,
+     "levels": [
+      "rem4line",
+      "rem4li2"
+     ],
+     "top": "rem4li2"
+    },
+    "chat_line": {
+     "mode": 123,
+     "text": "You cannot use that command at this time."
+    }
+   },
+   "g05_logout_typed": {
+    "input_mode": "chat",
+    "menu_stack": {
+     "open": true,
+     "depth": 3,
+     "levels": [
+      "rem4line",
+      "rem4li2",
+      "inline"
+     ],
+     "top": "inline"
+    }
+   },
+   "g06_logout_result": {
+    "input_mode": "dialog",
+    "menu_stack": {
+     "open": true,
+     "depth": 2,
+     "levels": [
+      "rem4line",
+      "rem4li2"
+     ],
+     "top": "rem4li2"
+    },
+    "chat_line": {
+     "mode": 123,
+     "text": "You cannot use that command at this time."
+    },
+    "session": {
+     "status": "in_zone",
+     "zone_id": 230
+    }
+   },
+   "g07_chat_open_before_esc": {
+    "input_mode": "chat",
+    "menu_stack": {
+     "open": true,
+     "depth": 3,
+     "levels": [
+      "rem4line",
+      "rem4li2",
+      "inline"
+     ],
+     "top": "inline"
+    }
+   },
+   "g08_after_esc": {
+    "input_mode": "dialog",
+    "menu_stack": {
+     "open": true,
+     "depth": 2,
+     "levels": [
+      "rem4line",
+      "rem4li2"
+     ],
+     "top": "rem4li2"
+    }
+   },
+   "g09_text_before_esc": {
+    "input_mode": "chat",
+    "menu_stack": {
+     "open": true,
+     "depth": 3,
+     "levels": [
+      "rem4line",
+      "rem4li2",
+      "inline"
+     ],
+     "top": "inline"
+    }
+   },
+   "g10_esc_clears_text": {
+    "input_mode": "chat",
+    "menu_stack": {
+     "open": true,
+     "depth": 3,
+     "levels": [
+      "rem4line",
+      "rem4li2",
+      "inline"
+     ],
+     "top": "inline"
+    }
+   },
+   "g11_esc_closes": {
+    "input_mode": "dialog",
+    "menu_stack": {
+     "open": true,
+     "depth": 2,
+     "levels": [
+      "rem4line",
+      "rem4li2"
+     ],
+     "top": "rem4li2"
+    }
+   }
+  },
+  "goldens": [
+   {
+    "file": "docs/trial-goldens/event-chat-over-message-chat-open-yxn4-122.json",
+    "check": {
+     "mode": "check",
+     "match": true,
+     "paths": 8,
+     "diffs": []
+    }
+   },
+   {
+    "file": "docs/trial-goldens/event-chat-over-message-refused-yxn4-49.json",
+    "check": {
+     "mode": "check",
+     "match": true,
+     "paths": 9,
+     "diffs": []
+    }
+   }
+  ],
+  "frames": {
+   "g01": [
+    "artifacts/event-chat-over-message-20261219/ref/g01-event-waiting_ref.png",
+    "artifacts/event-chat-over-message-20261219/kul/g01-event-waiting_kul.png"
+   ],
+   "g02": [
+    "artifacts/event-chat-over-message-20261219/ref/g02-chat-open_ref.png",
+    "artifacts/event-chat-over-message-20261219/kul/g02-chat-open_kul.png"
+   ],
+   "g03": [
+    "artifacts/event-chat-over-message-20261219/ref/g03-wave-typed_ref.png",
+    "artifacts/event-chat-over-message-20261219/kul/g03-wave-typed_kul.png"
+   ],
+   "g04": [
+    "artifacts/event-chat-over-message-20261219/ref/g04-wave-refused_ref.png",
+    "artifacts/event-chat-over-message-20261219/kul/g04-wave-refused_kul.png"
+   ],
+   "g05": [
+    "artifacts/event-chat-over-message-20261219/ref/g05-logout-typed_ref.png",
+    "artifacts/event-chat-over-message-20261219/kul/g05-logout-typed_kul.png"
+   ],
+   "g06": [
+    "artifacts/event-chat-over-message-20261219/ref/g06-logout-result_ref.png",
+    "artifacts/event-chat-over-message-20261219/kul/g06-logout-result_kul.png"
+   ],
+   "g07": [
+    "artifacts/event-chat-over-message-20261219/ref/g07-chat-open-before-esc_ref.png",
+    "artifacts/event-chat-over-message-20261219/kul/g07-chat-open-before-esc_kul.png"
+   ],
+   "g08": [
+    "artifacts/event-chat-over-message-20261219/ref/g08-after-esc_ref.png",
+    "artifacts/event-chat-over-message-20261219/kul/g08-after-esc_kul.png"
+   ],
+   "g09": [
+    "artifacts/event-chat-over-message-20261219/ref/g09-text-before-esc_ref.png",
+    "artifacts/event-chat-over-message-20261219/kul/g09-text-before-esc_kul.png"
+   ],
+   "g10": [
+    "artifacts/event-chat-over-message-20261219/ref/g10-esc-clears-text_ref.png",
+    "artifacts/event-chat-over-message-20261219/kul/g10-esc-clears-text_kul.png"
+   ],
+   "g11": [
+    "artifacts/event-chat-over-message-20261219/ref/g11-esc-closes_ref.png",
+    "artifacts/event-chat-over-message-20261219/kul/g11-esc-closes_kul.png"
+   ]
+  },
+  "notes": "Kuluu baseline draws the waiting event line in the unified chat log with its speaker prefix and continue marker, where the reference draws it in a separate event box above the log. Text, order (event line above the Say line), Say prompt, refusal line colour and placement, Escape clearing text then closing, and the waiting event page after close match. The Kuluu event message page also reports menu_stack levels rem4line, rem4li2 and (when the chat line is open) inline, matching the reference menu_stack."
+ }
+}

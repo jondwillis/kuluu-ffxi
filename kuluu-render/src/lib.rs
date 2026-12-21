@@ -3,206 +3,257 @@
 #![allow(clippy::type_complexity, clippy::too_many_arguments)]
 
 #[cfg(not(target_arch = "wasm32"))]
-pub mod actor_arrival;
+pub use kuluu_render_actors::actor_arrival;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod actor_diag;
+pub use kuluu_render_actors::actor_diag;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod actor_draw_budget;
+pub use kuluu_render_actors::actor_draw_budget;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod actor_motion;
+pub use kuluu_render_actors::actor_motion;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod actor_pose;
-pub mod atmosphere;
+pub use kuluu_render_actors::actor_pose;
+pub use kuluu_render_actors::combat_stance;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod audio;
+pub use kuluu_render_core::audio_state;
+pub use kuluu_render_core::battle_tables;
+pub use kuluu_render_core::chat_filter;
+pub use kuluu_render_core::components;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod byte_space_particles;
-pub mod byte_space_ui;
-pub mod camera;
-pub mod catalogue_art;
-pub mod catalogue_panel_gate;
-pub mod catalogue_text;
+pub use kuluu_render_effects::actor_attachment_release;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod celestial_particles;
+pub use kuluu_render_effects::audio;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod character_shadow;
-pub mod chat_filter;
+pub use kuluu_render_effects::byte_space_particles;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod combat_popup;
-pub mod combat_stance;
-pub mod command_text;
-pub mod components;
+pub use kuluu_render_effects::celestial_particles;
+pub use kuluu_render_gfx::action_assets;
+pub use kuluu_render_ui::byte_space_ui;
+pub use kuluu_render_ui::catalogue_art;
+pub use kuluu_render_ui::catalogue_panel_gate;
+pub use kuluu_render_ui::commands_context;
+pub use kuluu_render_windows::catalogue_text;
+pub use kuluu_render_windows::command_text;
+pub use kuluu_render_world::afterimage;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod corpse_fade;
-pub mod cursor;
-pub mod cutscene;
+pub use kuluu_render_world::area_effect_indicator;
+pub use kuluu_render_world::atmosphere;
+pub use kuluu_render_world::camera;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod cutscene_camera;
+pub use kuluu_render_world::camera_shake;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod cutscene_self_placement;
-pub mod damage_display;
+pub use kuluu_render_world::character_shadow;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod dat_d3m;
+pub use kuluu_render_world::combat_popup;
+#[cfg(test)]
+mod composition_tests;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod dat_mmb;
+pub use kuluu_render_actors::corpse_fade;
+pub use kuluu_render_actors::cutscene_actor_state;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod dat_mzb;
-pub mod dat_root;
+pub use kuluu_render_actors::dat_vos2;
+pub use kuluu_render_actors::defeat_latch;
+pub use kuluu_render_actors::despawn_sequence;
+pub use kuluu_render_actors::event_other_pcs;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod dat_vos2;
-pub mod debug_chat;
-pub mod despawn_sequence;
+pub use kuluu_render_actors::ffxi_actor_render;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod distortion_pass;
-pub mod distortion_ring;
-pub mod effect_filter;
-pub mod element_sort;
-pub mod entity_table;
-pub mod env_flags;
-pub mod equip_slot;
+pub use kuluu_render_actors::fishing_nudge;
 #[cfg(not(target_arch = "wasm32"))]
-mod event_head_look;
-pub mod event_other_pcs;
+pub use kuluu_render_actors::fishing_rod;
+pub use kuluu_render_actors::look_at_gates;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod ffxi_actor_render;
+pub use kuluu_render_actors::look_resolver;
+pub use kuluu_render_actors::melee_swing;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod ffxi_particle_material;
+pub use kuluu_render_actors::model_slot_visibility;
+pub use kuluu_render_actors::motion_facing;
+pub use kuluu_render_actors::mount_departure;
+pub use kuluu_render_actors::near_camera_fade;
+pub use kuluu_render_actors::npc_arrival_timing;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod ffxi_zone_material;
-pub mod first_person_aim;
+pub use kuluu_render_actors::npc_presentation_adapter;
+pub use kuluu_render_actors::npc_presentation_motion;
+pub use kuluu_render_actors::pose_update_gate;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod fishing_nudge;
+pub use kuluu_render_actors::rotation_drives;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod fishing_rod;
-pub mod fishing_spot;
-pub mod game_pointer;
-pub mod gpu_assets;
-pub mod graphics;
+pub use kuluu_render_actors::routine_colour;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod local_mount_view_visibility;
+pub use kuluu_render_actors::routine_overlay;
+pub use kuluu_render_actors::routine_timeline;
+pub use kuluu_render_actors::scene;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod model_slot_visibility;
-pub mod mount_departure;
-pub mod movement_lock;
-pub mod npc_arrival_timing;
+pub use kuluu_render_actors::skeleton_authority;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod npc_presentation_adapter;
-pub mod npc_presentation_motion;
-pub mod original_numeric_art;
-pub mod spell_catalog;
+pub use kuluu_render_actors::teleport_body;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod teleport_body;
-pub mod term_filter;
+pub use kuluu_render_actors::weapon_routines;
+pub use kuluu_render_core::config_values;
+pub use kuluu_render_core::coords;
+pub use kuluu_render_core::cutscene_mode;
+pub use kuluu_render_core::damage_display;
+pub use kuluu_render_core::dat_root;
+pub use kuluu_render_core::debug_panels;
+pub use kuluu_render_core::effect_filter;
+pub use kuluu_render_core::element_sort;
+pub use kuluu_render_core::entity_table;
+pub use kuluu_render_core::env_flags;
+pub use kuluu_render_core::equip_slot;
+pub use kuluu_render_core::frame_clock;
+pub use kuluu_render_core::graphics_settings;
+pub use kuluu_render_core::launcher_filter;
+pub use kuluu_render_core::lcg;
+pub use kuluu_render_core::lock_on;
+pub use kuluu_render_core::logout_flow;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod weapon_effect;
-pub use graphics::settings as graphics_settings;
+pub use kuluu_render_core::map_state;
+pub use kuluu_render_core::mog_view_state;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod actor_attachment_release;
-pub mod afterimage;
+pub use kuluu_render_core::motion_clock;
+pub use kuluu_render_core::movement_lock;
+pub use kuluu_render_core::name_claim;
+pub use kuluu_render_core::nameplate_locator;
+pub use kuluu_render_core::nameplate_overlay;
+pub use kuluu_render_core::perf_probe;
+pub use kuluu_render_core::phase_steps;
+pub use kuluu_render_core::pointer_state;
+pub use kuluu_render_core::processed_frame_order;
+pub use kuluu_render_core::rest_stance;
+pub use kuluu_render_core::schedule_sets;
+pub use kuluu_render_core::snapshot;
+pub use kuluu_render_core::source;
+pub use kuluu_render_core::source_receipts;
+pub use kuluu_render_core::spell_catalog;
+pub use kuluu_render_core::target_state;
+pub use kuluu_render_core::term_filter;
+pub use kuluu_render_core::vana_time;
+pub use kuluu_render_core::view_camera;
+pub use kuluu_render_core::zone_arrival;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod area_effect_indicator;
+pub use kuluu_render_effects::cutscene_camera;
+pub use kuluu_render_effects::cutscene_control;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod camera_shake;
-pub mod elevators;
-pub mod entity_typography;
-pub mod footmark;
-pub mod hud;
-pub mod hud_hide;
-pub mod input_mode;
-pub mod journal_metadata;
-pub mod keybinds;
-pub mod launcher_filter;
-pub mod lens_flare;
+pub use kuluu_render_effects::cutscene_self_placement;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod light_clustering;
-pub mod lock_on;
-pub mod logout_flow;
-/// Retail's gates on an actor's look-at pass and the `0x89` LockLookAt tasks that suppress it.
-pub mod look_at_gates;
+pub use kuluu_render_effects::ffxi_particle_material;
+pub use kuluu_render_effects::footmark;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod look_resolver;
+pub use kuluu_render_effects::particle_sim;
+pub use kuluu_render_effects::scheduler_runtime;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod mesh_link;
+pub use kuluu_render_effects::water_ripple;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod minimap;
+pub use kuluu_render_effects::weapon_effect;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod mog_gardening_view;
+pub use kuluu_render_effects::weather_particles;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod mog_layout;
-pub mod mog_layout_view;
-pub mod moon_material;
-pub mod motion_facing;
-pub mod mouse;
-pub mod nameplate;
-pub mod nameplate_billboard;
-pub mod nameplate_color;
-pub mod nameplate_final_pass;
-pub mod nameplate_icons;
-pub mod nameplate_marker;
-pub mod nameplate_overlay;
-pub mod near_camera_fade;
+pub use kuluu_render_effects::zone_clouds;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod particle_sim;
-pub mod perf_probe;
-pub mod picking;
-pub mod pose_update_gate;
-pub mod processed_frame_order;
-mod ranged_motion;
+pub use kuluu_render_effects::zone_particles;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod rotation_drives;
+pub use kuluu_render_gfx::dat_d3m;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod rumble;
-pub mod scene;
+pub use kuluu_render_gfx::dat_mmb;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod scene_map_camera;
-pub mod scheduler_runtime;
-pub mod screen_add_view;
-pub mod shot_dissolve;
+pub use kuluu_render_gfx::dat_mzb;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod skeleton_authority;
+pub use kuluu_render_gfx::distortion_pass;
+pub use kuluu_render_gfx::distortion_ring;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod skeleton_instance;
+pub use kuluu_render_gfx::ffxi_zone_material;
+pub use kuluu_render_gfx::gpu_assets;
+pub use kuluu_render_gfx::graphics;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod skinned_ffxi_material;
-pub mod skybox;
-pub mod snapshot;
-pub mod source;
-pub mod source_receipts;
+pub use kuluu_render_gfx::light_clustering;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod sub_area_activation;
-pub mod sub_target;
-pub mod sun_moon;
-pub mod target_cursor;
-pub mod target_ring;
+pub use kuluu_render_gfx::mesh_link;
+pub use kuluu_render_gfx::moon_material;
+pub use kuluu_render_gfx::scene_gamma;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod target_strobe;
-pub mod ui_element_atlas;
-pub mod ui_font;
-pub mod vana_time;
+pub use kuluu_render_gfx::skeleton_instance;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod water_ripple;
-pub mod weather;
-pub mod weather_fx;
+pub use kuluu_render_gfx::skinned_ffxi_material;
+pub use kuluu_render_gfx::skybox;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod weather_particles;
-pub mod weather_transition;
-pub mod zone_arrival;
+pub use kuluu_render_gfx::sub_area_activation;
+pub use kuluu_render_gfx::sun_moon;
+pub use kuluu_render_gfx::weather;
+pub use kuluu_render_gfx::weather_fx;
+pub use kuluu_render_gfx::weather_transition;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod zone_clouds;
+pub use kuluu_render_gfx::zone_lifts;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod zone_doors;
-pub mod zone_line_hold;
-pub mod zone_lines;
+pub use kuluu_render_gfx::zone_lod_readout;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod zone_lod_readout;
+pub use kuluu_render_gfx::zone_point_lights;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod zone_particles;
+pub use kuluu_render_gfx::zone_spawn_tags;
+pub use kuluu_render_gfx::zone_texture;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod zone_point_lights;
+pub use kuluu_render_gfx::zone_vegetation_sway;
+pub use kuluu_render_ui::config_ids;
+pub use kuluu_render_ui::entity_typography;
+pub use kuluu_render_ui::hud_hide;
+pub use kuluu_render_ui::input_mode;
+pub use kuluu_render_ui::keybinds;
+pub use kuluu_render_ui::list_cursor;
+pub use kuluu_render_ui::menu_nav;
+pub use kuluu_render_ui::nameplate_color;
+pub use kuluu_render_ui::nameplate_marker;
+pub use kuluu_render_ui::original_numeric_art;
+pub use kuluu_render_ui::search_nav;
+pub use kuluu_render_ui::ui_element_atlas;
+pub use kuluu_render_ui::ui_font;
+pub use kuluu_render_ui::ui_layout;
+pub use kuluu_render_ui::ui_style;
+pub use kuluu_render_windows::debug_chat;
+pub use kuluu_render_windows::hud;
+pub use kuluu_render_windows::journal_metadata;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod zone_sfx;
-pub mod zone_texture;
-pub mod zone_vegetation_sway;
+pub use kuluu_render_windows::minimap;
+pub use kuluu_render_world::cursor;
+pub use kuluu_render_world::cutscene;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::elevators;
+pub use kuluu_render_world::event_target;
+pub use kuluu_render_world::first_person_aim;
+pub use kuluu_render_world::fishing_spot;
+pub use kuluu_render_world::game_pointer;
+pub use kuluu_render_world::lens_flare;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::local_mount_view_visibility;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::minimap_bake;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::mog_gardening_view;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::mog_layout;
+pub use kuluu_render_world::mog_layout_view;
+pub use kuluu_render_world::mouse;
+pub use kuluu_render_world::nameplate;
+pub use kuluu_render_world::nameplate_billboard;
+pub use kuluu_render_world::nameplate_final_pass;
+pub use kuluu_render_world::nameplate_icons;
+pub use kuluu_render_world::picking;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::rumble;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::scene_map_camera;
+pub use kuluu_render_world::screen_add_view;
+pub use kuluu_render_world::shot_dissolve;
+pub use kuluu_render_world::sub_target;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::system_sound;
+pub use kuluu_render_world::target_cursor;
+pub use kuluu_render_world::target_ring;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::target_strobe;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::zone_doors;
+pub use kuluu_render_world::zone_line_hold;
+pub use kuluu_render_world::zone_lines;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::zone_sfx;
 
 pub use camera::{
     camera_transition_system, chase_camera_system, configure_gizmo_render_layer,
@@ -248,6 +299,7 @@ pub use scene::{
     sync_aggro_system, sync_entities_system, sync_entity_looks_system, Aggroing, BakedActor,
     EntityMaterials, EntityMesh, LastTalkTarget, Target, TrackedEntities,
 };
+pub use schedule_sets::ActorPresentationSet;
 pub use snapshot::{
     apply_delta, drain_toast_events, ingest_system, EventLog, SceneState, ToastEvent,
     CHAT_HISTORY_CAP,
@@ -261,14 +313,6 @@ pub use zone_lines::{
 use std::marker::PhantomData;
 
 use bevy::prelude::*;
-
-/// Camera placement precedes projecting nameplates and target attachments to prevent first-person jitter.
-/// World and weather sampling stay outside this chain so motion can publish before drawing.
-#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum ActorPresentationSet {
-    Camera,
-    Attachments,
-}
 
 /// Default viewer composition with selectable view and lighting features.
 /// The default includes every graphics enhancement plugin; [`Self::reference`]
@@ -363,16 +407,17 @@ impl PluginGroup for WorldPresentationPlugins {
 }
 
 /// Self-contained viewer features that read shared scene state and that no
-/// other system needs: lens flare, the scheduler afterimage, and on native
-/// also camera rumble, the DAT celestial particles, weather particles, zone
-/// clouds and retail character ground shadows. Disable a member to omit it; the zone particle,
-/// zone sound and debug chat owners stay in [`ViewerCorePlugin`] because the
-/// native teardown resets their state.
+/// other system needs: the gameplay gamma pass, lens flare, the scheduler
+/// afterimage, and on native also camera rumble, the DAT celestial particles,
+/// weather particles, zone clouds and retail character ground shadows. Disable
+/// a member to omit it; the zone particle, zone sound and debug chat owners
+/// stay in [`ViewerCorePlugin`] because the native teardown resets their state.
 pub struct ViewerFeaturePlugins;
 
 impl PluginGroup for ViewerFeaturePlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(scene_gamma::SceneGammaPlugin)
             .add(lens_flare::LensFlarePlugin)
             .add(afterimage::AfterimagePlugin)
             .add(fishing_spot::FishingEligibilityPlugin);
@@ -413,13 +458,14 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         let core = core.with_motion_producer(self.motion_producer);
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(core)
+            .add(scheduler_runtime::BaselineRoutineClockPlugin)
             .add_group(WorldPresentationPlugins)
             .add_group(ViewerFeaturePlugins)
             .add_group(graphics::enhanced::EnhancedGraphicsPlugins);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
-            .add_group(minimap::MapPlugins)
-            .add_group(audio::AudioPlugins)
+            .add_group(viewer_map_plugins())
+            .add_group(system_sound::AudioPlugins)
             .add(local_mount_view_visibility::LocalMountViewVisibilityPlugin)
             .add(actor_draw_budget::ActorDrawBudgetPlugin)
             .add(mount_departure::BaselineMountDeparturePlugin)
@@ -448,6 +494,17 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             omit_graphics_enhancements(group)
         }
     }
+}
+
+/// `minimap::MapPlugins` with the world-layer top-down bake and floor map number
+/// writer, which the map group cannot name from its layer. The bake keeps its
+/// place right after `MapDataPlugin`.
+#[cfg(not(target_arch = "wasm32"))]
+fn viewer_map_plugins() -> bevy::app::PluginGroupBuilder {
+    minimap::MapPlugins
+        .build()
+        .add_after::<minimap::MapDataPlugin>(minimap_bake::TopdownBackendPlugin)
+        .add_after::<minimap_bake::TopdownBackendPlugin>(minimap_bake::SelfFloorMapPlugin)
 }
 
 /// Disables every graphics enhancement plugin in a viewer composition.
@@ -643,6 +700,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins((
             dat_mmb::DatOverlayPlugin,
+            ffxi_actor_render::ActorLoadPlugin,
             corpse_fade::BaselineCorpseFadePlugin,
             model_slot_visibility::ModelSlotVisibilityPlugin,
             teleport_body::BaselineTeleportBodyPlugin,
@@ -650,6 +708,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             static_look_model::StaticLookModelPlugin,
             combat_popup::CombatPresentationPlugins,
             mog_house::MogHousePlugins,
+            kuluu_render_actors::self_battle_status::SelfBattleStatusPlugin,
         ));
 
         // Menus, Config pages and the audio store read the mute and volume
@@ -667,7 +726,10 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.add_plugins((
             scheduler_runtime::SchedulerRuntimePlugin,
             scheduler_runtime::ServerActorRoutinePlugin,
+            scheduler_runtime::SynthesisEffectPlugin,
+            scheduler_runtime::NpcTurnRoutinePlugin,
             scheduler_runtime::ZoneAmbientRoutinePlugin,
+            scheduler_runtime::GeoIndiAuraPlugin,
         ));
 
         #[cfg(not(target_arch = "wasm32"))]
@@ -718,14 +780,14 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .init_resource::<CameraMode>()
             .add_plugins((
                 lock_on::LockOnPlugin,
-                scene::EventTargetPlugin,
+                event_target::EventTargetPlugin,
                 zone_line_hold::ZoneLineHoldPlugin,
             ))
             .init_resource::<ZoneLineState>()
             .init_resource::<GraphicsSettings>()
-            .init_resource::<graphics_settings::FullscreenOverride>()
-            .init_resource::<graphics_settings::MsaaCaps>()
-            .add_systems(PreStartup, graphics_settings::init_msaa_caps_system)
+            .init_resource::<graphics::settings::FullscreenOverride>()
+            .init_resource::<graphics::settings::MsaaCaps>()
+            .add_systems(PreStartup, graphics::settings::init_msaa_caps_system)
             .init_resource::<atmosphere::ZoneAtmosphereProvider>()
             .init_resource::<atmosphere::LastAtmosphereZone>()
             .init_resource::<sun_moon::VanaSky>()
@@ -855,10 +917,13 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.configure_sets(
             Update,
             (
-                ActorPresentationSet::Camera,
-                ActorPresentationSet::Attachments,
-            )
-                .chain(),
+                (
+                    ActorPresentationSet::Camera,
+                    ActorPresentationSet::Attachments,
+                )
+                    .chain(),
+                schedule_sets::ChatFeedSet::Source.before(schedule_sets::ChatFeedSet::Sink),
+            ),
         );
 
         app.init_resource::<combat_stance::EntityPrediction>();
@@ -939,37 +1004,37 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.add_systems(
             Update,
             (
-                graphics_settings::apply_shadow_map_size_system,
-                graphics_settings::apply_cascade_config_system,
-                graphics_settings::apply_projection_system,
-                graphics_settings::apply_vsync_system,
-                graphics_settings::apply_fullscreen_system,
-                graphics_settings::apply_anti_aliasing_system,
-                graphics_settings::apply_tonemapping_system,
+                graphics::settings::apply_shadow_map_size_system,
+                graphics::settings::apply_cascade_config_system,
+                graphics::settings::apply_projection_system,
+                graphics::settings::apply_vsync_system,
+                graphics::settings::apply_fullscreen_system,
+                graphics::settings::apply_anti_aliasing_system,
+                graphics::settings::apply_tonemapping_system,
             )
                 .chain()
                 .run_if(resource_changed::<GraphicsSettings>),
         );
 
-        app.add_systems(Update, graphics_settings::apply_ui_scale_system);
+        app.add_systems(Update, graphics::settings::apply_ui_scale_system);
 
         // Runs every frame (not gated on settings changes) so the DepthPrepass
         // self-heals across the AA camera despawn/respawn.
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             Update,
-            graphics_settings::apply_camera_prepass_system
-                .after(graphics_settings::apply_anti_aliasing_system),
+            graphics::settings::apply_camera_prepass_system
+                .after(graphics::settings::apply_anti_aliasing_system),
         );
     }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub mod mog_house;
+pub use kuluu_render_world::mog_house;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod static_look_model;
+pub use kuluu_render_world::static_look_model;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod transport;
+pub use kuluu_render_world::transport;
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod rider_transform_tests {
@@ -1115,8 +1180,8 @@ mod position_derived_sub_area_composition_tests {
     }
 }
 
-#[cfg(test)]
-mod test_support;
+#[cfg(any(test, feature = "test-support"))]
+pub use kuluu_render_core::test_support;
 
 #[cfg(test)]
 mod world_presentation_tests {
@@ -1165,6 +1230,7 @@ mod world_presentation_tests {
     #[test]
     fn viewer_features_are_members_that_can_be_disabled_alone() {
         let group = ViewerFeaturePlugins.build();
+        assert!(group.enabled::<scene_gamma::SceneGammaPlugin>());
         assert!(group.enabled::<lens_flare::LensFlarePlugin>());
         assert!(group.enabled::<afterimage::AfterimagePlugin>());
         #[cfg(not(target_arch = "wasm32"))]

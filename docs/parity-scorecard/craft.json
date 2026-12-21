@@ -48,10 +48,10 @@
   {
    "family": "craft",
    "scenario": "Gathering: point effect and tool prop during the motion",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-f6s0.29.1",
    "evidence": "docs/gathering-event-emote-observations-20261215.json, paired trial on local slot 3 (implement-6f5f-w77, 2026-12-15)",
-   "reason": "Both draw a hatchet in the hand during the chop and no dome at the point. The Kuluu hatchet is darker in a darker Vana'diel hour.",
+   "reason": "Needs a new paired trial. docs/gathering-event-emote-observations-20261215.json records the hatchet in the hand, but nothing about a point effect or dome on either client. Kuluu result: Both draw a hatchet in the hand during the chop and no dome at the point. The Kuluu hatchet is darker in a darker Vana'diel hour.",
    "identity": "november"
   },
   {
@@ -155,11 +155,10 @@
   {
    "family": "craft",
    "scenario": "Mounted NPC talk refusal 'You cannot use that command while mounted.'",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.5",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl1.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints nothing.",
+   "evidence": "docs/npc-talk-refusals-and-event-commands-paired-observations-implement-2660-w40-20261219.json + docs/trial-goldens/mounted-npc-talk-refusal-yxn4-5.json; paired live trial 2026-12-19 implement-2660-w40: Kuluu branch implement-2660-w40 at f6c242870 (fix 173105d96 / cd9d77094, target/debug/kuluu sha256 07592fe6ac52, baseline menu profile, 15 FPS), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, host MacBookPro.lan, shared xi-trial chars Surveyref 9 / Surveynat 10; stored reference artifacts/parity-survey-61fc/w4/pairs/cl1.png",
+   "reason": "Within tolerance: in Bibiki Bay mounted on a chocobo both print pink mode 123 'You cannot use that command while mounted.' after Enter on Toh Zonikki, stay mounted (status 5), and open no menu or event; golden matches.",
    "identity": "november"
   },
   {
@@ -465,10 +464,8 @@
   {
    "family": "craft",
    "scenario": "Synthesis interrupted by an attack: interruption line only, no material-lost lines",
-   "status": "different",
-   "evidence": "Paired 2026-12-01 (survey-c8a2-wb), West Ronfaure; reference pin 4cb22de baseline (launch baseline-fe1hpp2u), game 30261102_0; Kuluu 22d82199 exe sha256 3167e954...; artifacts/survey-c8a2/wb (identity.json); ref e2.png, ref/chatlog-engaged.json seq 161; kul g2.png, kul/synthesis-packets.log (0x06F result 14, broken=[16448])",
-   "reason": "The reference prints only 'Synthesis interrupted. You lost the crystal and materials you were using.' Kuluu then adds 'A bronze dagger was lost.' from the broken list.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "Paired 2026-12-21 implement-3471-w184 (kuluu-next-zdd.23.5.9): reference half stored from survey-c8a2/wb (ref e2.png, ref/chatlog-engaged.json seq 161, pin 4cb22de baseline, game 30261102_0, identity november). Kuluu target/debug/kuluu on commit 0eeedfbb7 exe sha256 8ae554332ccb..., baseline minimal-ui, game 30261102_0, account sv3nat1114 Surveythrn West Ronfaure. Lightning crystal + Bronze dagger, interrupted by !exec player:takeDamage(5) during the synthesis (s2c 0x06F result 14, broken=[16448]): Kuluu printed only 'Synthesis interrupted. You lost the crystal and materials you were using.' (mode 121), no lost line. Plain failure (result 1) still printed the crystal line plus 'A bronze dagger was lost.' A mob hit was not used (the spawned Forest Funguar never struck); damage came from takeDamage. Frame build/implement-3471-w184/s/r14_kuluu.png.",
    "identity": "november",
    "bead": "kuluu-next-zdd.23.5.9"
   },
@@ -683,12 +680,11 @@
   {
    "family": "craft",
    "scenario": "Crafting Escutcheon: Records of Eminence placeholder names record 57 in the wrapper line (synthetic provider)",
-   "status": "different",
-   "bead": "kuluu-next-0x8c.5",
-   "evidence": "Paired 2026-12-03 (survey-f8a8-w81), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference pin 4cb22de baseline profile, Kuluu target/debug/kuluu (menu baseline), game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w81-20261203.json; artifacts/survey-f8a8-w81/ (git-ignored).",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.24",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w81-20261203.json escutcheon-wrapper-lines; docs/lock-bundle-4y3c-paired-observations-w98-20261203.json w6-synthesis-at-customer | Fresh Kuluu 2026-12-20/21 implement-846d-w18, branch a43e8746b, binary target/debug/kuluu sha256 b8703bd956807ccfd8c51999c29fbf4af25015d4e5ed969f90f1f297a395ce22, shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS; worktree artifacts/implement-846d-w18-8c24/row4_state.json and row4.png. !exec player:setEminenceProgress(57,1,30) (same server setEminenceProgress path as the synthesis trigger). Kuluu printed mode 127 'Records of Eminence: Total Successful Synthesis Attempts.' then 'Progress: 1/30.'. Reference half stored; no reference launch. Fixture restored.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference prints 'Records of Eminence: Total Successful Synthesis Attempts.'. Kuluu prints 'Records of Eminence: <record>.' with the record name unresolved. Owner 0x8c.5 (record name resolution)."
+   "reason": "Record 57 resolves to Total Successful Synthesis Attempts in the wrapper line and Progress: 1/30. follows, matching the stored reference half. Trigger was GM setEminenceProgress, not a live synthesis craft."
   },
   {
    "family": "craft",
@@ -1064,42 +1060,38 @@
   {
    "family": "craft",
    "scenario": "Fishing: camera stays still while reeling, Standard keyboard preset",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.21",
-   "evidence": "docs/fishing-release-delay-paired-survey-131d-w236-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w236/kuluu-bin sha256 895d5bdb, Standard keyboard preset, local slot 0, Hume M, West Ronfaure bank, survey-131d-w236 2026-12-06",
-   "reason": "One natural cast per client. Reference camera eye identical in 147 samples over 70 s through cast, fight (arrow plan c150, Enter) and result; the eye probe moved 2 yalms after a Left arrow, so it reads the live camera. Kuluu chase_yaw moved from -3.996 to -3.828 rad (0.17 rad) and chase_pitch up to 0.137 rad during the fight while the bot tapped Left and Right arrows, and ended 0.02 rad off its start. The Standard preset orbits the camera with the same arrows that steer the fight. n=1 per client. needs-fix, owner kuluu-next-f6s0.29.21.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-paired-observations-implement-2660-w50-20261219.json; reference pin 4cb22de baseline, game 30261102_0, Keyboard Size Full (option 0x42 = 0), runs e2a_numpad and e2a_numpad2; Kuluu build/implement-2660-w50/kuluu-post2 sha256 806c666f, Standard preset, run e2_post2_numpad_c; shared trial server, Hume M, West Ronfaure bank, MacBookPro, implement-2660-w50 2026-12-19",
+   "reason": "Reference Full layout reels on Numpad4/6 (7 of 8 arrows correct) with the camera eye identical in 288 and 178 samples; the arrows score nothing and orbit the camera. Kuluu Standard now reels on Numpad4/6: holding them in the fight left chase_yaw and chase_pitch within 3e-6 rad over 147 samples, and the arrows still orbit the camera (0.056 rad), as in the reference. Pre-fix Kuluu arrows reeled and orbited the camera 0.084 rad.",
+   "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Another player's synthesis success line (s2c 0x070 result 0): crafter name and item (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.2",
-   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
-   "reason": "Text and mode 121 match. The reference draws the crafter name yellow; Kuluu draws it white.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240; Kuluu recheck 2026-12-20 implement-e757-w69, build target/debug/kuluu on branch implement-e757-w69, local slot 0, golden check text and mode, frame build/implement-e757-w69/cap/break.png",
+   "reason": "Text, mode 121 and name colour match: Kuluu draws the crafter name in a yellow PlayerName span; golden check differs only by the reference's leading 0x79 mode byte 'y'.",
+   "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Another player's desynthesis line (s2c 0x070 result 0x0C): 'obtained' with item (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.2",
-   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
-   "reason": "Text matches; crafter name colour differs (yellow vs white). 0x0C is a desynthesis success, not an interruption.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240; Kuluu recheck 2026-12-20 implement-e757-w69, build target/debug/kuluu on branch implement-e757-w69, local slot 0, golden check text and mode, frame build/implement-e757-w69/cap/break.png",
+   "reason": "Same as success for the 'obtained' line.",
+   "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Another player's synthesis break (s2c 0x070 result 1): one lost-material line per item (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.2",
-   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
-   "reason": "Reference prints one line per lost item; Kuluu prints nothing.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240; Kuluu recheck 2026-12-20 implement-e757-w69, build target/debug/kuluu on branch implement-e757-w69, local slot 0, golden check text and mode, frame build/implement-e757-w69/cap/break.png",
+   "reason": "Kuluu prints one 'lost a <item>.' line per BreakNo (fire crystal, copper ore, tin ore), mode 121, yellow name, as the observation records.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -1209,6 +1201,15 @@
    "bead": "kuluu-next-dwfc.2.15",
    "evidence": "docs/fishing-restart-retrial-survey-131d-w517-20261209.json (Kuluu half: build/survey-131d-w515/kuluu-bin from main db24ca13e, motion_trace.py from ac75fcf56, local slot 0, 17 casts, 14 fights); reference half reused from the w499 data (pin 4cb22de baseline, game 30261102_0). Genuine starts (loops_completed 0, seen_at_start false): fh10 once in 17 of 17 casts, fhb0 once in 14 of 14 fights, 0 restart:true events.",
    "reason": "The earlier second fh10 and fhb0 starts were read-boundary trace artifacts (kuluu-next-dwfc.2.15), not Kuluu restarts.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Guild recipe advice: full Amateur recipe list for Woodworking 8 rank 0 (Ramua), View more recipes page and item-name colour",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.102",
+   "evidence": "Reference: implement-2b65-w4 2026-12-19, pin 4cb22de1, game 30261102_0, baseline, Surveyref (9) Woodworking 8 rank 0 Guild_Member 2, artifact f6s0-102-guild-advice-ref (list1, s4..t17, p2a..p2c). Kuluu: implement-2b65 2026-12-19, target/debug/kuluu at 170b7ad38 baseline, JonathaMini8044, shared xi-trial, Surveythrn (14) same fixture, key-drive cursor rows and frames artifacts/f6s0.102-kuluu-2b65/{R1,R2}_kuluu.png.",
+   "reason": "Both list page 1 as None, Banquet tables, Flutes, arrowwood lumber x2, lauan lumber x2, Stone arrows, Wooden arrows, Padded boxes x2, maple lumber x2, Maple wands, Lauan shields, Workbenches, Ash poles, View more recipes; page 2 as None, ash lumber x2, bewitched ash lumber. The whole plural item name draws green (fixed in 170b7ad38).",
    "identity": "november"
   }
  ]

@@ -130,6 +130,7 @@ fn debug_pathto_line(text: String) -> ChatLine {
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     }
 }
 
@@ -333,6 +334,7 @@ impl Reactor {
     }
 
     pub fn set_dat_root(&mut self, root: Option<std::sync::Arc<ffxi_dat::DatRoot>>) {
+        self.state.item_wording = crate::event_dialog::ItemWording::new(root.clone());
         self.dat_root = root;
     }
 

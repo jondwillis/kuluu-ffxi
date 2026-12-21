@@ -123,10 +123,10 @@ impl SessionState {
                 changed
             }
             AgentEvent::RoeActiveLogReceived { log } => {
-                let changed = self.roe_active_log.as_ref() != Some(log);
                 self.roe_active_log = Some(log.clone());
+                self.roe_active_log_arrivals = self.roe_active_log_arrivals.wrapping_add(1);
                 self.refresh_roe_ready();
-                changed
+                true
             }
             AgentEvent::RoeCurrenciesReceived { currencies } => {
                 let changed = self.roe.currencies != Some(*currencies);
@@ -663,10 +663,14 @@ impl SessionState {
             } => {
                 let r = self.check_result_mut(*target_id, *act_index);
                 let mut changed = false;
-                for &(slot, item_no) in items {
+                for &(slot, item_no, augment_header) in items {
                     if let Some(cell) = r.equipped.get_mut(slot as usize) {
                         changed |= *cell != Some(item_no);
                         *cell = Some(item_no);
+                    }
+                    if let Some(header) = r.equipped_augment_headers.get_mut(slot as usize) {
+                        changed |= *header != augment_header;
+                        *header = augment_header;
                     }
                 }
                 changed
@@ -704,13 +708,17 @@ impl SessionState {
                 r.linkshell_icon = *linkshell_icon;
                 changed
             }
-            AgentEvent::CheckMessageReceived { name, message } => {
+            AgentEvent::CheckMessageReceived { name, message, own } => {
                 let next = CheckMessage {
                     name: name.clone(),
                     message: message.clone(),
                 };
-                let changed = self.check_message.as_ref() != Some(&next);
+                let mut changed = self.check_message.as_ref() != Some(&next);
                 self.check_message = Some(next);
+                if *own && self.own_bazaar_message.as_ref() != Some(message) {
+                    self.own_bazaar_message = Some(message.clone());
+                    changed = true;
+                }
                 changed
             }
             AgentEvent::CheckCleared => {
@@ -756,25 +764,59 @@ impl SessionState {
                 }
                 view.items != before
             }
-            AgentEvent::BazaarClosed => {
+            AgentEvent::BazaarClosed { server } => {
+                // Reference (paired survey-8409-e case B and survey-131d-w352):
+                // a server close while the buyer browses prints the
+                // closed-midway line in mode 121. Our own exit prints nothing.
+                if *server {
+                    if let Some(view) = self.bazaar.as_ref() {
+                        let seller = view.seller_name.clone();
+                        self.push_chat(ChatLine {
+                            spans: Vec::new(),
+                            channel: ChatChannel::GameMessage {
+                                log_mode: Some(121),
+                            },
+                            sender: "<bazaar>".into(),
+                            text: format!(
+                                "{seller}'s bazaar was closed midway through your transaction."
+                            ),
+                            server_ts: 0,
+                            relation: None,
+                            result: None,
+                            battle: None,
+                        });
+                    }
+                }
                 let changed = self.bazaar.is_some();
                 self.bazaar = None;
                 changed
             }
-            AgentEvent::BazaarBuyResult { ok } => {
+            AgentEvent::BazaarBuyResult { ok, seller } => {
+                // Reference observation (pinned reference 4cb22de,
+                // f_101dcc90): a successful purchase prints the bazaar-line
+                // message "You made a purchase from <seller>'s bazaar." in the
+                // bazaar log mode (table 9 id 0x28). The failure line is the
+                // reference's error path (0x7c).
                 let text = if *ok {
-                    "Purchased.".to_string()
+                    format!("You made a purchase from {seller}'s bazaar.")
                 } else {
                     "The purchase failed.".to_string()
                 };
                 self.push_chat(ChatLine {
                     spans: Vec::new(),
-                    channel: ChatChannel::System,
+                    channel: if *ok {
+                        ChatChannel::GameMessage {
+                            log_mode: Some(121),
+                        }
+                    } else {
+                        ChatChannel::System
+                    },
                     sender: "<bazaar>".into(),
                     text,
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 });
                 true
             }
@@ -783,20 +825,80 @@ impl SessionState {
                 index,
                 quantity,
             } => {
-                let item = self
+                // Reference system message 93 (paired w350/w352 and the w1
+                // re-trial): one unit prints the article and singular log
+                // name, several print the count and plural log name, and an
+                // empty seller slot prints 'X bought .'. The sale empties the
+                // row at zero; when no rows remain the reference closes the
+                // list with the closed-midway line BEFORE the sale line.
+                let item_no = self
                     .bazaar
                     .as_ref()
                     .and_then(|v| v.items.iter().find(|it| it.index == *index))
-                    .and_then(|it| ffxi_vocab::item_names::lookup(it.item_no))
-                    .unwrap_or("an item");
+                    .map(|it| it.item_no);
+                let text = match item_no {
+                    Some(id) if *quantity <= 1 => {
+                        let name = self
+                            .item_wording
+                            .item_log_name(id)
+                            .or_else(|| ffxi_vocab::item_names::lookup(id).map(str::to_string));
+                        match name {
+                            Some(name) => {
+                                let article = self.item_wording.item_log_article(id).unwrap_or("a");
+                                format!("{buyer} bought {article} {name}.")
+                            }
+                            None => format!("{buyer} bought ."),
+                        }
+                    }
+                    Some(id) => {
+                        let name = self
+                            .item_wording
+                            .item_log_plural_name(id)
+                            .or_else(|| self.item_wording.item_log_name(id))
+                            .or_else(|| ffxi_vocab::item_names::lookup(id).map(str::to_string));
+                        match name {
+                            Some(name) => format!("{buyer} bought {quantity} {name}."),
+                            None => format!("{buyer} bought ."),
+                        }
+                    }
+                    None => format!("{buyer} bought ."),
+                };
+                if let Some(view) = self.bazaar.as_mut() {
+                    let had_rows = !view.items.is_empty();
+                    if let Some(row) = view.items.iter_mut().find(|it| it.index == *index) {
+                        row.quantity = row.quantity.saturating_sub(*quantity);
+                    }
+                    view.items.retain(|it| it.quantity != 0);
+                    if had_rows && view.items.is_empty() {
+                        let seller = view.seller_name.clone();
+                        self.push_chat(ChatLine {
+                            spans: Vec::new(),
+                            channel: ChatChannel::GameMessage {
+                                log_mode: Some(121),
+                            },
+                            sender: "<bazaar>".into(),
+                            text: format!(
+                                "{seller}'s bazaar was closed midway through your transaction."
+                            ),
+                            server_ts: 0,
+                            relation: None,
+                            result: None,
+                            battle: None,
+                        });
+                        self.bazaar = None;
+                    }
+                }
                 self.push_chat(ChatLine {
                     spans: Vec::new(),
-                    channel: ChatChannel::System,
+                    channel: ChatChannel::GameMessage {
+                        log_mode: Some(138),
+                    },
                     sender: "<bazaar>".into(),
-                    text: format!("{buyer} purchased {quantity}x {item}."),
+                    text,
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 });
                 true
             }
@@ -909,7 +1011,9 @@ impl SessionState {
                     || self.event_scene_zone.is_some()
                     || self.event_scene_sub_area.is_some()
                     || self.event_wind.is_some()
-                    || self.event_weather.is_some();
+                    || self.event_weather.is_some()
+                    || self.fish_ranking.is_some();
+                self.fish_ranking = None;
                 self.cs_mount_armed = false;
                 self.event_wind = None;
                 self.event_weather = None;
@@ -926,6 +1030,11 @@ impl SessionState {
             AgentEvent::EventDialog { dialog } => {
                 let changed = self.dialog.as_ref() != Some(dialog);
                 self.dialog = Some(dialog.clone());
+                changed
+            }
+            AgentEvent::FishRankingView { view } => {
+                let changed = self.fish_ranking != *view;
+                self.fish_ranking = view.clone();
                 changed
             }
             AgentEvent::EventCancelPolicyChanged {
@@ -962,8 +1071,9 @@ impl SessionState {
                 // (a vendor runs `showText` + `sendMenu`, not `startEvent` —
                 // vendor/server/scripts/globals/shop.lua), and the server even
                 // refuses SHOP_BUY while InEvent. `ShopClosed` owns its close.
-                let changed = self.dialog.is_some();
+                let changed = self.dialog.is_some() | self.fish_ranking.is_some();
                 self.dialog = None;
+                self.fish_ranking = None;
                 changed
             }
             _ => unreachable!("apply_base_event routes no other event here"),

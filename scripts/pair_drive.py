@@ -10,7 +10,9 @@ Connections (flags, or the environment variable in brackets):
   --key-drive PORT     Kuluu key-drive TCP port [FFXI_KEY_DRIVE]
 
 Verbs (--side ref|kuluu|both, default both):
-  key KEY...           tap keys; --hold S holds each one
+  key KEY...           tap keys; --hold S holds each one. The walk key is numpad8, not W.
+                       To walk to a point, use scripts/waypoint_walk.py (pass a negative waypoint as --wp=-2,140).
+                       Zone-line rectangles: ffxi-zone zone_lines_for(zone), generated as zonelines_table.rs.
   chat LINE            send a chat or GM line by the route that works on that side
   slash LINE           close menus, send LINE, print only the chat lines it caused per side (--timeout, --settle)
   face X Y Z TX TZ     put each leased character at X Y Z (setPos coordinates) turned toward TX TZ (!exec player:setPos
@@ -21,7 +23,10 @@ Verbs (--side ref|kuluu|both, default both):
   state [--path P]     print the side state as JSON; --scene adds entities, chat and config
   wait EXPR            wait until a state predicate holds, with a required --timeout
   capture              capture a matched pair of frames and check they are fresh
-  compare --path P...  diff state paths across both sides; P or REF_PATH=KULUU_PATH
+  compare --path P...  diff state paths across both sides; P, REF_PATH=KULUU_PATH, or a JSON spec
+  preflight            first step of a paired trial: print zone, camera focal, Vana hour, weekday, Effects word and anon
+                       flag for both sides, and exit 6 when a field differs (--time-tol, --focal-tol, --strict).
+                       Unavailable: weekday and anon on both sides, the Effects word on Kuluu
   golden NAME          with the reference attached, record its values for --path into
                        docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it
   menu-seek LABEL      seek a row label on both sides, paging with Left when it is not on the page
@@ -30,6 +35,8 @@ Verbs (--side ref|kuluu|both, default both):
                        (--no-reset keeps the cursor; --mirror-ref sends the same presses to the reference)
   font-color-set CHANNEL R G B   with the Font Colors list open, edit row CHANNEL to R G B (0 to 255)
                        key by key with readback on both sides; --apply presses OK at the end
+  pad BUTTON [SECONDS] hold a synthetic Kuluu gamepad button (dpad_up, south, ...) for SECONDS (default 0.1), then release.
+                       Connects the pad first; the Kuluu side only
   reset                release held keys
   norm KEY...          show how each side spells a key
   script FILE|-        run JSON-line steps on one or both sides
@@ -95,7 +102,7 @@ optional "side". Fields by verb:
       the status and stop pose. Add "require_arrival":true to fail the step unless every side arrives)
 Add "optional":true to a step to continue after its failure. Each step prints one result line.
 
-Exit codes: 0 ok, 1 drive error, 2 usage, 3 wait timeout, 4 producer died, 5 capture not fresh.
+Exit codes: 0 ok, 1 drive error, 2 usage, 3 wait timeout, 4 producer died, 5 capture not fresh, 6 state mismatch or failed preflight.
 """
 import argparse
 import hashlib
@@ -120,6 +127,7 @@ import pair_state  # noqa: E402
 import reference_text  # noqa: E402
 import slash_line  # noqa: E402
 import trial_timing  # noqa: E402
+import world_state_guard  # noqa: E402
 import wait_for  # noqa: E402
 
 EXIT_OK, EXIT_ERROR, EXIT_USAGE, EXIT_TIMEOUT, EXIT_DEAD, EXIT_STALE = 0, 1, 2, wait_for.EXIT_TIMEOUT, wait_for.EXIT_DEAD, 5
@@ -190,7 +198,7 @@ MODIFIERS = {"ctrl": "ctrl", "control": "ctrl", "shift": "shift", "alt": "alt", 
 COMMON = (["enter", "escape", "tab", "space", "backspace", "delete", "home", "end", "pageup", "pagedown",
            "up", "down", "left", "right", "numpadenter", "numpad-", "numpad+"]
           + [f"numpad{i}" for i in range(10)] + [f"f{i}" for i in range(1, 13)])
-KULUU_NAMES = set(COMMON) | {"insert", "printscreen"}
+KULUU_NAMES = set(COMMON) | {"insert", "printscreen", "scrolllock"}
 KULUU_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789/,.-[]=;'`\\")
 REF_NAMES = set(COMMON) | {"insert", "numpad.", "numpad/", "numpad*", "printscreen"}
 REF_CHARS = KULUU_CHARS
@@ -253,7 +261,14 @@ PREDICATE = re.compile(r"^\s*(?P<neg>!)?(?P<path>[A-Za-z_](?:[\w.]|\[[^\]]*\])*)
 def lookup(state, path):
     """Follow a dotted path with [i] indexes; MISSING when any step is absent."""
     cur = state
-    for part in path.split("."):
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(path):  # a "." inside [] belongs to a selector value, not the path
+        depth += (ch == "[") - (ch == "]")
+        if ch == "." and depth == 0:
+            parts.append(path[start:i])
+            start = i + 1
+    parts.append(path[start:])
+    for part in parts:
         m = re.match(r"^([^\[]*)((?:\[[^\]]*\])*)$", part)
         if not m:
             return MISSING
@@ -300,6 +315,23 @@ def parse_path_spec(spec):
         if ch == "=" and depth == 0:
             return text[:i], text[:i], text[i + 1:] or text[:i]
     return text, text, text
+
+
+def cli_path_specs(values):
+    """Turn --path values into specs. A value that starts with '{' is a JSON spec, such as one with "contains"."""
+    specs = []
+    for value in values or []:
+        if value.lstrip().startswith("{"):
+            try:
+                spec = json.loads(value)
+            except json.JSONDecodeError as error:
+                raise DriveError(f"--path {value!r} is not valid JSON: {error}") from error
+            if not isinstance(spec, dict) or not (spec.get("path") or spec.get("ref") or spec.get("kuluu")):
+                raise DriveError(f"--path {value!r} needs \"path\", or \"ref\" and \"kuluu\"")
+            specs.append(spec)
+        else:
+            specs.append(value)
+    return specs or None
 
 
 def contains_text(rows, fragment):
@@ -490,6 +522,18 @@ def png_stats(data, col_step=8, row_step=4):
             "spread": high - low if count else 0.0}
 
 
+# Where a reference root keeps xi_mcp.py: the pinned layout, then the upstream layout from v0.4.28.
+XI_MCP_DIRS = ("tools", "tools/debug")
+
+
+def xi_mcp_dir(root):
+    """The folder of `root` that holds xi_mcp.py, or None."""
+    for name in XI_MCP_DIRS:
+        if (Path(root) / name / "xi_mcp.py").is_file():
+            return Path(root) / name
+    return None
+
+
 def find_xi_mcp():
     """Import the reference host's frame converter; it needs only the standard library."""
     roots = [os.environ.get("XI_REFERENCE_ROOT"), ROOT / "reference/xi-on-anything"]
@@ -497,12 +541,13 @@ def find_xi_mcp():
     if ".claude" in parts and "worktrees" in parts:
         roots.append(Path(*parts[:parts.index(".claude")]) / "reference/xi-on-anything")
     for root in roots:
-        tools = Path(root) / "tools" if root else None
-        if tools and (tools / "xi_mcp.py").is_file():
+        tools = xi_mcp_dir(root) if root else None
+        if tools:
             sys.path.insert(0, str(tools))
             import xi_mcp
             return xi_mcp
-    raise DriveError("reference tools/xi_mcp.py not found; set XI_REFERENCE_ROOT to the reference checkout")
+    raise DriveError("reference xi_mcp.py not found under tools/ or tools/debug/; "
+                     "set XI_REFERENCE_ROOT to the reference checkout")
 
 
 def reference_capture_path():
@@ -546,6 +591,8 @@ class Reference:
         self.port, self.timeout = int(port), timeout
 
     def call(self, cmd, args=None):
+        if cmd in ("chat_send", "chat_input"):
+            guard_line((args or {}).get("line") or (args or {}).get("text"), self.port)
         try:
             with socket.create_connection(("127.0.0.1", self.port), timeout=self.timeout) as s:
                 s.sendall((json.dumps({"id": 1, "cmd": cmd, "args": args or {}}) + "\n").encode())
@@ -578,6 +625,7 @@ class Reference:
         """Send `line`. `send` is the control chat_send; `input` sets the chat line then presses Enter;
         `type` pushes key events, which the closed chat line needs for commands chat_send ignores."""
         check_line(line)
+        guard_line(line, self.port)
         if route == "auto":
             route = "type" if line.split(" ")[0].lower() in KEY_ONLY_COMMANDS else "send"
         if route == "send":
@@ -644,6 +692,8 @@ class Kuluu:
         The socket serves one peer at a time, so the connection closes before this returns."""
         if not self.agent:
             raise DriveError("no Kuluu agent socket (--agent or FFXI_AGENT_LISTEN)")
+        if msg.get("cmd") == "chat":
+            guard_line(msg.get("text"), self.key_port)
         s = socket.socket(socket.AF_UNIX)
         s.settimeout(self.timeout)
         try:
@@ -742,6 +792,7 @@ class Kuluu:
         """Send `line`. GM and plain lines go through the agent `chat` action: typed `!` text acts as hotkeys.
         A `/` line is typed through key-drive, which opens the chat line itself."""
         check_line(line)
+        guard_line(line, self.key_port)
         if route == "auto":
             route = "type" if line.startswith("/") and self.key_port else "agent"
         if route == "agent":
@@ -859,6 +910,14 @@ def check_line(line, limit=MAX_LINE_BYTES):
         raise DriveError(f"chat line is {size} bytes; the GM server rejects 129 and takes 115. Split the line")
 
 
+def guard_line(line, port):
+    """Refuse a world-state GM line for a client on shared xi-trial; see world_state_guard."""
+    try:
+        world_state_guard.check(line, port)
+    except world_state_guard.WorldStateRefused as err:
+        raise DriveError(str(err))
+
+
 # --- the pair ----------------------------------------------------------------------------------
 
 COLOR_LEVELS = 63
@@ -871,9 +930,12 @@ FONT_COLOR_ROWS = ("Say", "Tell", "Party", "Linkshell", "Linkshell 2", "Assist J
 
 
 def font_color_row(row):
-    """The 0-based Font Colors list row for a label from FONT_COLOR_ROWS or a number."""
+    """The 0-based Font Colors list row for a label from FONT_COLOR_ROWS or a number.
+
+    A number also reaches rows of the For Self, For Others and System lists, which have no labels here.
+    """
     text = str(row).strip()
-    if text.isdigit() and int(text) < len(FONT_COLOR_ROWS):
+    if text.isdigit():
         return int(text)
     for index, name in enumerate(FONT_COLOR_ROWS):
         if name.lower() == text.lower():
@@ -902,6 +964,153 @@ def focus_keys(current, target):
     if delta:
         keys.append("down" if delta == 1 else "up")
     return keys
+
+
+# Preflight fields, in print order. Each side reads a field through an existing route or reports it unavailable.
+PREFLIGHT_FIELDS = ("zone", "focal", "vana_hour", "weekday", "effects", "anon")
+EFFECTS_OPTION = 0x92
+# The reference projection value m22 is the focal over 192, so Kuluu view_focal equals m22 times this.
+FOCAL_PER_PROJECTION = 192.0
+
+
+class Unavailable(Exception):
+    """A preflight field that a side has no read route for, or whose read failed. The text is the reason."""
+
+
+def _readable(read):
+    """Run one field read. Any failure to read becomes Unavailable, so the other fields still print."""
+    import reference_readback as rb
+    try:
+        return read()
+    except Unavailable:
+        raise
+    except (DriveError, pair_state.SceneUnavailable, rb.ReadbackError, OSError, KeyError, IndexError, ValueError,
+            TypeError) as err:
+        raise Unavailable(str(err) or type(err).__name__) from err
+
+
+def _no_route(why):
+    def read():
+        raise Unavailable(why)
+    return read
+
+
+def _ref_lua(ref, build, pin):
+    reply = ref.call("lua", {"code": build(pin)})
+    return json.loads(reply) if isinstance(reply, str) else reply
+
+
+def ref_preflight(ref):
+    """{field: value or Unavailable} for the reference, from the control port and reference_readback."""
+    import reference_readback as rb
+    pins = []
+
+    def pin():
+        if not pins:
+            pins.append(pair_state._default_pin(ref.call))
+        return pins[0]
+
+    def zone():
+        value = ref.state().get("zone")
+        if value is None:
+            raise Unavailable("state has no zone")
+        return value
+
+    def focal():
+        reply = _ref_lua(ref, rb.build_moon_code, pin())
+        rb.check_sun_signature(pin(), reply["sig"])
+        rb.check_moon_signature(pin(), reply["moonsig"])
+        if reply.get("error"):
+            raise Unavailable(f"moon template: {reply['error']}")
+        return round(float(reply["proj"][5]) * FOCAL_PER_PROJECTION, 2)
+
+    def vana_hour():
+        clock = rb.clock_of(_ref_lua(ref, rb.build_clock_code, pin()), pin())
+        return round(clock["hour"] + clock["minute"] / 60.0, 3)
+
+    def effects():
+        reply = _ref_lua(ref, lambda p: rb.build_code(p, [EFFECTS_OPTION]), pin())
+        rb.check_signature(pin(), reply["sig"])
+        return int({int(k): v for k, v in reply["options"].items()}[EFFECTS_OPTION])
+
+    return _read_all({
+        "zone": zone, "focal": focal, "vana_hour": vana_hour, "effects": effects,
+        "weekday": _no_route("the scene clock holds ticks of one day only"),
+        "anon": _no_route("no reference route reads the anon flag"),
+    })
+
+
+def kuluu_preflight(kuluu):
+    """{field: value or Unavailable} for Kuluu, from the world_input and sun_screen key-drive queries."""
+    cache = {}
+
+    def query(name):
+        if name not in cache:
+            cache[name] = kuluu.query(name)
+        if cache[name].get("status", "ok") != "ok":
+            raise Unavailable(f"{name} query status {cache[name].get('status')!r}")
+        return cache[name]
+
+    def zone():
+        value = query("world_input").get("zone_id")
+        if value is None:
+            raise Unavailable("world_input has no zone_id")
+        return value
+
+    def focal():
+        value = (query("world_input").get("camera") or {}).get("view_focal")
+        if value is None:
+            raise Unavailable("world_input has no camera.view_focal")
+        return round(float(value), 2)
+
+    def vana_hour():
+        value = query("sun_screen").get("hour")
+        if value is None:
+            raise Unavailable("sun_screen has no hour")
+        return round(float(value), 3)
+
+    return _read_all({
+        "zone": zone, "focal": focal, "vana_hour": vana_hour,
+        "weekday": _no_route("no key-drive query reports the Vana'diel weekday"),
+        "effects": _no_route("the config query has no Effects word"),
+        "anon": _no_route("no key-drive query reports the anon flag"),
+    })
+
+
+def _read_all(reads):
+    out = {}
+    for name in PREFLIGHT_FIELDS:
+        try:
+            out[name] = _readable(reads[name])
+        except Unavailable as err:
+            out[name] = err
+    return out
+
+
+def _hour_gap(a, b):
+    gap = abs(a - b) % 24.0
+    return min(gap, 24.0 - gap)
+
+
+def _shown(value):
+    return f"unavailable ({value})" if isinstance(value, Unavailable) else value
+
+
+def preflight_rows(ref_values, kuluu_values, time_tol, focal_tol):
+    """One row per field: {"field", "ref", "kuluu", "status"} with status match, differ or unavailable."""
+    rows = []
+    for name in PREFLIGHT_FIELDS:
+        ref, kul = ref_values[name], kuluu_values[name]
+        if isinstance(ref, Unavailable) or isinstance(kul, Unavailable):
+            status = "unavailable"
+        elif name == "vana_hour":
+            status = "match" if _hour_gap(ref, kul) <= time_tol else "differ"
+        elif name == "focal":
+            status = "match" if abs(ref - kul) <= focal_tol else "differ"
+        else:
+            status = "match" if ref == kul else "differ"
+        rows.append({"field": name, "ref": _shown(ref), "kuluu": _shown(kul), "status": status})
+    return rows
 
 
 class Pair:
@@ -1327,6 +1536,18 @@ class Pair:
             values[path[0]] = value
         return values
 
+    def preflight(self, time_tol=0.1, focal_tol=1.0, strict=False):
+        """Read the setup fields that most often differ between the sides and compare them.
+
+        `time_tol` is Vana'diel hours; `focal_tol` is reference focal units. A field a side cannot read is
+        `unavailable`, which fails only with `strict`. Both sides must be attached.
+        """
+        if not (self.ref and self.kuluu):
+            raise DriveError("preflight needs both sides attached (--ref-port and --agent or --key-drive)")
+        rows = preflight_rows(ref_preflight(self.ref), kuluu_preflight(self.kuluu), time_tol, focal_tol)
+        bad = [r["field"] for r in rows if r["status"] == "differ" or (strict and r["status"] == "unavailable")]
+        return {"ok": not bad, "failed": bad, "rows": rows}
+
     def compare(self, specs, loose=False, require_match=False, tol=0.0):
         """Read each path on both sides now and report the differences. `tol` is the allowed numeric gap."""
         diffs = diff_values(self.side_values("ref", specs), self.side_values("kuluu", specs), loose, tol)
@@ -1592,6 +1813,8 @@ def build_parser():
     common.add_argument("--ref-port", type=int, default=argparse.SUPPRESS)
     common.add_argument("--agent", default=argparse.SUPPRESS)
     common.add_argument("--key-drive", type=int, default=argparse.SUPPRESS)
+    common.add_argument(world_state_guard.OVERRIDE_FLAG, action="store_true", default=argparse.SUPPRESS,
+                        help="send !addtime, !setweather and SetTimeOffset lines to a client on shared xi-trial")
     common.add_argument("--side", choices=("ref", "kuluu", "both"), default=argparse.SUPPRESS)
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, parents=[common])
     sub = p.add_subparsers(dest="verb", required=True)
@@ -1634,13 +1857,18 @@ def build_parser():
     cp.add_argument("--expect-change", action="store_true")
     cp.add_argument("--max-skew", type=float, help="seconds between side midpoints; default max(0.3, slowest side latency + 0.1)")
     cm = sub.add_parser("compare", parents=[common], help="diff state paths across both sides")
-    cm.add_argument("--path", action="append", required=True, help="P, or REF_PATH=KULUU_PATH; repeatable")
+    cm.add_argument("--path", action="append", required=True,
+                    help='P, REF_PATH=KULUU_PATH, or a JSON spec such as {"name":"n","path":"chat","contains":"text"}; repeatable')
     cm.add_argument("--loose", action="store_true", help="fold case and whitespace in strings")
     cm.add_argument("--require-match", action="store_true")
     cm.add_argument("--tol", type=float, default=0.0, help="numbers differing by at most this match")
+    pf = sub.add_parser("preflight", parents=[common], help="compare setup fields of both sides before a paired trial")
+    pf.add_argument("--time-tol", type=float, default=0.1, help="Vana'diel hours the clocks may differ (default 0.1, about 15 s)")
+    pf.add_argument("--focal-tol", type=float, default=1.0, help="reference focal units the cameras may differ")
+    pf.add_argument("--strict", action="store_true", help="fail on a field a side cannot report")
     g = sub.add_parser("golden", parents=[common], help="record reference state, or check Kuluu against it")
     g.add_argument("name")
-    g.add_argument("--path", action="append", help="needed to record; ignored on check")
+    g.add_argument("--path", action="append", help="as for compare; needed to record; ignored on check")
     g.add_argument("--loose", action="store_true")
     g.add_argument("--require-match", action="store_true")
     g.add_argument("--tol", type=float, default=0.0)
@@ -1662,6 +1890,9 @@ def build_parser():
     fc.add_argument("rgb", type=int, nargs=3, metavar=("R", "G", "B"))
     fc.add_argument("--apply", action="store_true", help="press OK at the end")
     fc.add_argument("--no-reset", action="store_true", help="start from the current list row")
+    pd = sub.add_parser("pad", parents=[common], help="hold a synthetic Kuluu gamepad button, then release it")
+    pd.add_argument("button")
+    pd.add_argument("seconds", type=float, nargs="?", default=0.1)
     sub.add_parser("reset", parents=[common])
     sub.add_parser("norm", parents=[common]).add_argument("keys", nargs="+")
     sc = sub.add_parser("script", parents=[common])
@@ -1677,6 +1908,8 @@ def main(argv=None):
         args = build_parser().parse_args(argv)
     except SystemExit as exc:
         return EXIT_USAGE if exc.code else 0
+    if getattr(args, "allow_shared_world_state", False):
+        world_state_guard.allow_shared_world_state()
     for name, default in (("ref_port", None), ("agent", None), ("key_drive", None), ("side", "both")):
         setattr(args, name, getattr(args, name, default))
     if args.verb == "norm":
@@ -1721,9 +1954,16 @@ def _run_verb(args):
                 print("pair_drive: " + "; ".join(report["problems"]), file=sys.stderr)
                 return EXIT_STALE
         elif args.verb == "compare":
-            print(json.dumps(pair.compare(args.path, args.loose, args.require_match, args.tol)))
+            print(json.dumps(pair.compare(cli_path_specs(args.path), args.loose, args.require_match, args.tol)))
+        elif args.verb == "preflight":
+            result = pair.preflight(args.time_tol, args.focal_tol, args.strict)
+            for row in result["rows"]:
+                print(f"{row['field']}: ref={row['ref']} kuluu={row['kuluu']} {row['status']}")
+            if not result["ok"]:
+                print("pair_drive: preflight failed: " + ", ".join(result["failed"]), file=sys.stderr)
+                return EXIT_MISMATCH
         elif args.verb == "golden":
-            print(json.dumps(pair.golden(args.name, args.path, args.loose, args.require_match, args.dir, args.note, args.tol)))
+            print(json.dumps(pair.golden(args.name, cli_path_specs(args.path), args.loose, args.require_match, args.dir, args.note, args.tol)))
         elif args.verb == "menu-goto":
             print(json.dumps(pair.menu_goto(args.label, not args.no_reset, args.max_steps, args.mirror_ref)))
         elif args.verb == "menu-seek":
@@ -1731,6 +1971,10 @@ def _run_verb(args):
                                             kuluu_label=args.kuluu_label, reference_label=args.reference_label)))
         elif args.verb == "font-color-set":
             print(json.dumps(pair.font_color_set(args.row, args.rgb, args.apply, not args.no_reset)))
+        elif args.verb == "pad":
+            pair.kuluu.drive([{"gamepad": {"connection": "connect"}},
+                              {"gamepad": {"button": args.button, "value": 1}}, args.seconds,
+                              {"gamepad": {"button": args.button, "value": 0}}])
         elif args.verb == "reset":
             pair.reset(args.side)
         elif args.verb == "script":

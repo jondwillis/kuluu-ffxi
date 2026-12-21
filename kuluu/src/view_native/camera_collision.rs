@@ -15,6 +15,8 @@ use kuluu_render::mouse::{
     CAMERA_EYE_RISE_YALMS_PER_SEC,
 };
 
+use kuluu_render::cutscene_camera::{CameraFrame, CutsceneCameraOverride, FreeCameraSeed};
+
 use super::collision_bvh::{CameraDoorBoxes, CollisionBvh, ZoneCollisionBvh};
 use super::locked_camera::{
     follow_share, lock_focal, short_of_wall, LockedCamera, LockedWorld, PLAYER_POINT_SLOT,
@@ -249,8 +251,9 @@ fn band_seconds(dt: f32, carry: &mut f32) -> f32 {
 /// nothing holds it, so the outer pull lifts it toward the focus. An inner push or a tilt
 /// (`tilted`) suspends the hold for [`FREE_HEIGHT_HOLDOFF_TICKS`]. While `freeze` ticks remain,
 /// the eye holds still and its height hold waits; each tick spends one.
+#[cfg(test)]
 fn follow_free_eye(
-    mut eye: Vec3,
+    eye: Vec3,
     focus: Vec3,
     dt: f32,
     fallback: Vec3,
@@ -258,6 +261,36 @@ fn follow_free_eye(
     tilted: bool,
     freeze: &mut f32,
 ) -> (Vec3, EyeHeight) {
+    let band = FreeBand {
+        tilted,
+        outer_pull: true,
+    };
+    follow_free_eye_band(eye, focus, dt, fallback, height, band, freeze)
+}
+
+/// Which parts of the free eye's band run this frame.
+#[derive(Clone, Copy)]
+struct FreeBand {
+    /// The player tilted the camera: the height hold waits [`FREE_HEIGHT_HOLDOFF_TICKS`].
+    tilted: bool,
+    /// The pull toward [`FREE_OUTER_DISTANCE`] runs. Reference observation
+    /// (docs/event-route-free-camera-cs15-observations-20261220.json): in an event that holds the
+    /// player, the eye stayed 100.00 yalms from the look point for 93 s, and the clipped route eyes
+    /// kept their distance. So the outer pull does not run then.
+    outer_pull: bool,
+}
+
+/// [`follow_free_eye`] with the band parts that `band` selects.
+fn follow_free_eye_band(
+    mut eye: Vec3,
+    focus: Vec3,
+    dt: f32,
+    fallback: Vec3,
+    height: Option<EyeHeight>,
+    band: FreeBand,
+    freeze: &mut f32,
+) -> (Vec3, EyeHeight) {
+    let FreeBand { tilted, outer_pull } = band;
     let ticks = dt.max(0.0) * super::input::RETAIL_MOVE_TICKS_PER_SEC;
     let mut holdoff = height.map_or(0.0, |h| (h.holdoff - ticks).max(0.0));
     if tilted {
@@ -279,7 +312,7 @@ fn follow_free_eye(
         let reach = to_focus.length();
         if reach > FREE_FAR_DISTANCE {
             eye += to_focus / reach * (reach - FREE_FAR_DISTANCE) * 0.5 * share;
-        } else if reach > FREE_OUTER_DISTANCE {
+        } else if outer_pull && reach > FREE_OUTER_DISTANCE {
             eye += to_focus * (reach - FREE_OUTER_DISTANCE) * FREE_OUTER_PULL * share;
         }
         if reach < FREE_INNER_DISTANCE {
@@ -475,11 +508,21 @@ const TURN_OWED_SETTLED_RAD: f32 = 1e-3;
 ///
 /// While a running event holds the camera (CutsceneMode::camera_locked) this
 /// system writes nothing: the cutscene camera route (kuluu-render's
-/// advance_cutscene_camera_task, registered after this one) owns the operator
-/// camera, and a chase write would pull the scripted view back behind the
-/// player every frame. The leash resets while held, so on release the chase
-/// re-seats behind the player from a clean state (retail's DEFCAMERA release
-/// re-seats the chase the same way).
+/// advance_cutscene_camera_task) owns the operator camera, and a chase write
+/// would pull the scripted view back behind the player every frame. The leash
+/// resets while held, so on release the chase re-seats behind the player from
+/// a clean state (retail's DEFCAMERA release re-seats the chase the same way).
+///
+/// An event without that lock leaves this camera running. Reference observation
+/// (docs/event-route-free-camera-cs15-observations-20261220.json): a route frame
+/// or a MAPLOAD only re-seats the eye and look point at the start of the frame
+/// ([`CutsceneCameraOverride`], filled by advance_cutscene_camera_task before
+/// this system). The normal free step then runs from there: the look point eases
+/// toward the player, the eye keeps its band and is clipped against the active
+/// map collision. While the event holds the player, the band's outer pull does
+/// not run: the reference eye stayed 100.00 yalms out for 93 s with the player
+/// still. While a route frame is pending, the drawn view is that frame itself:
+/// the free step is not drawn until the route stops seeding it.
 ///
 /// The camera is a world point (the eye) on a leash from a focus point. The
 /// focus is what the camera looks at: it eases after the player's anchor
@@ -538,7 +581,10 @@ pub fn resolve_camera(
     step: Res<kuluu_render::camera::CameraStepSmoothing>,
     time: Res<Time>,
     scene_state: Res<SceneState>,
-    cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
+    (cutscene, route_seed): (
+        Res<kuluu_render::cutscene::CutsceneMode>,
+        Option<Res<CutsceneCameraOverride>>,
+    ),
     (zone_bvh, door_boxes, elevators): (
         Res<ZoneCollisionBvh>,
         Option<Res<CameraDoorBoxes>>,
@@ -642,7 +688,7 @@ pub fn resolve_camera(
     let anchor_y = Vec3::Y * (anchor_rise - step.offset);
     let player_anchor = player_pos + anchor_y;
     let pivot_xz = Vec2::new(player_pos.x, player_pos.z);
-    let dt = time.delta_secs().max(1e-4);
+    let mut dt = time.delta_secs().max(1e-4);
 
     // The return from first person hands the free camera that view: the eye stays where first
     // person put it, and the focus restarts from the first-person look point. The eye then holds
@@ -667,6 +713,29 @@ pub fn resolve_camera(
             ..Default::default()
         };
     }
+
+    let seed = route_seed
+        .as_deref()
+        .and_then(|seed| seed.0)
+        .filter(|_| !chase.snap_to_anchor);
+    let route_frame = seed.and_then(FreeCameraSeed::drawn);
+    if let Some(frame) = seed.map(FreeCameraSeed::frame) {
+        seed_route_frame(
+            &mut leash_state,
+            &mut chase,
+            frame,
+            player_anchor,
+            anchor_rise,
+        );
+        // A seeded frame starts again from the route, so the free state is one frame's step.
+        // Reference observation (docs/event-route-free-camera-cs15-observations-20261220.json,
+        // scene_640): the free eye holds 68 to 73 yalms behind the route eye, the two-tick step of
+        // a baseline 30 FPS frame. Every seeded frame runs exactly those ticks: a frame that a scene
+        // load slowed would pull the free state toward the player, and a short frame would leave it
+        // on the route.
+        dt = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    }
+    let outer_pull = !cutscene.holds_player();
 
     let yaw_dir = |yaw: f32| Vec2::new(yaw.sin(), yaw.cos());
     let boom_dir = |yaw: f32, pitch: f32| {
@@ -933,13 +1002,16 @@ pub fn resolve_camera(
                 );
                 let rise = (chase.pitch - last_pitch) / tilt_rate * CAMERA_EYE_RISE_YALMS_PER_SEC;
                 let fallback = boom_dir(chase.yaw, chase.pitch);
-                let (eye, height) = follow_free_eye(
+                let (eye, height) = follow_free_eye_band(
                     e + Vec3::Y * rise,
                     pivot,
                     dt,
                     fallback,
                     leash_state.eye_height,
-                    true,
+                    FreeBand {
+                        tilted: true,
+                        outer_pull,
+                    },
                     &mut freeze,
                 );
                 eye_holdoff = height.holdoff;
@@ -967,13 +1039,16 @@ pub fn resolve_camera(
                 // Recovery replaces the band for the frame. The terrain test waits until it ends.
                 keep_clearance(e, trail.recover(e, pivot, dt), pivot, &terrain)
             } else {
-                let (eye, height) = follow_free_eye(
+                let (eye, height) = follow_free_eye_band(
                     e,
                     pivot,
                     band_seconds(dt, &mut band_carry),
                     boom_dir(chase.yaw, chase.pitch),
                     leash_state.eye_height,
-                    false,
+                    FreeBand {
+                        tilted: false,
+                        outer_pull,
+                    },
                     &mut freeze,
                 );
                 eye_holdoff = height.holdoff;
@@ -1059,8 +1134,18 @@ pub fn resolve_camera(
         (None, Some(h)) => (rig_eye + h.eye, pivot + h.look),
         (None, None) => (rig_eye, pivot),
     };
-    cam_t.translation = view_eye;
-    cam_t.look_at(view_look, Vec3::Y);
+    // While a route is pending the reference draws the route frame itself, with its roll. The free
+    // step above runs underneath and is drawn from the first frame without a route.
+    let (drawn_eye, drawn_look, roll) = match route_frame {
+        Some(frame) => (frame.eye, frame.target, frame.roll),
+        None => (view_eye, view_look, 0.0),
+    };
+    let up = match (drawn_look - drawn_eye).try_normalize() {
+        Some(dir) if roll != 0.0 => Quat::from_axis_angle(dir, roll) * Vec3::Y,
+        _ => Vec3::Y,
+    };
+    cam_t.translation = drawn_eye;
+    cam_t.look_at(drawn_look, up);
     tracing::trace!(
         target: "chase_cam",
         elapsed = time.elapsed_secs_f64(),
@@ -1101,6 +1186,45 @@ pub fn resolve_camera(
         feet: Some(player_pos),
     };
     chase.snap_to_anchor = false;
+}
+
+/// Re-seat the free camera on an unlocked route frame: the eye at the route eye, the focus and look
+/// point at the route target, and the lead focus on the player anchor. The chase yaw and pitch are
+/// recorded from that pair, so the next step does not read the seed as a turn, a tilt or a zoom,
+/// and the player's position as of now, so a scripted walk does not start a Chase Cam swing.
+/// The trail is camera state the override does not touch. The band's tick carry restarts.
+fn seed_route_frame(
+    state: &mut LeashState,
+    chase: &mut ChaseCamera,
+    frame: CameraFrame,
+    anchor: Vec3,
+    anchor_rise: f32,
+) {
+    let to_eye = frame.eye - frame.target;
+    let ground = Vec2::new(to_eye.x, to_eye.z);
+    if ground.length_squared() > f32::EPSILON {
+        chase.yaw = continuous_yaw(chase.yaw, ground.x.atan2(ground.y));
+    }
+    chase.pitch = to_eye.y.atan2(ground.length());
+    chase.turn_owed = 0.0;
+    *state = LeashState {
+        lead_focus: Some(anchor),
+        focus: Some(frame.target),
+        eye: Some(frame.eye),
+        eye_height: Some(EyeHeight {
+            gap: (frame.eye.y - frame.target.y).abs(),
+            holdoff: 0.0,
+        }),
+        anchor_rise: Some(anchor_rise),
+        distance: Some(chase.distance),
+        yaw: Some(chase.yaw),
+        pitch: Some(chase.pitch),
+        look: Some(frame.target),
+        trail: state.trail,
+        player: Some(Vec2::new(anchor.x, anchor.z)),
+        feet: state.feet,
+        ..Default::default()
+    };
 }
 
 /// The reference's terrain test on the free eye, after its band and height steps. An eye that the
@@ -1326,5 +1450,7 @@ pub fn draw_camera_collision_debug(
     }
 }
 
+#[cfg(test)]
+mod route_seed_tests;
 #[cfg(test)]
 mod tests;

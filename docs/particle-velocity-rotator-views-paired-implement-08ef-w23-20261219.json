@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-19",
+ "worker": "implement-08ef-w23",
+ "host": "JonathaMini8044.lan",
+ "server": "shared",
+ "zone": "La Theine Plateau (102)",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "flags": "--timing"
+ },
+ "pair": "svref1111 Surveyref (reference, charid 9) and svnat1111 Surveynat (Kuluu, charid 10), Hume male, RDM75/BLM37 at (383,41.7,272)",
+ "beads": [
+  "kuluu-next-fk50.104",
+  "kuluu-next-fk50.42"
+ ],
+ "kuluu": "main 200a7b0c9 (includes 7018c5b94), target/debug/kuluu of worktree implement-08ef-w23, run-client.py --timing",
+ "capture": "scripts/cast_capture.py, 30 fps requested, self-cast, cast start stamped from the chat line. Frames after send: Barpoison side ref 256 / Kuluu 257 at 28.5 / 28.5 fps; front 258 / 257 at 28.7 / 28.6; Ice Spikes top 343 / 339 at 28.6 / 28.3. Kuluu held 27.7-28.6 fps (perf summary) before each capture. Pairs on the 0.1 s grid with both frames within tolerance: side 89/96, front 95/96, top 112/126.",
+ "cameras": "Kuluu camera_view.py kuluu (pitch, look-rot, distance 4.5). Reference open loop (no motion log): camera_view.py reference arrows for yaw plus raw drags for pitch, matched by eye from a still pair. Reference pitch ran 0.1-0.2 rad higher than Kuluu in side and front; top pitch about -1.0 in both.",
+ "cases": {
+  "barpoison_side_look_rot_192": "Gold 0x26 arcs form a near-vertical ellipse round the torso, expanding then contracting, in both clients. Then purple swirl, pink ring and bubble, white sparkles in the same order. Kuluu gold phase about 0.4 s later than the reference by the chat stamps (stamp lag, not an effect delay). Matched.",
+  "barpoison_front_look_rot_128": "Gold ring is a tilted ellipse, wide from the front, with the same purple swirl, pink ring and bubble order in both clients. Matched.",
+  "ice_spikes_from_above": "Cast job BLM75 (!changejob 4 75, spell 250 already learned, zone round trip to West Ronfaure and back). Charge glow, 3-5 pink orbs circling over the head, ice shards in a ring, then white burst, same order in both. Matched.",
+  "swirl_sense": "Angular cross-correlation of bright pink pixels about the ring centre (scratch swirl.py), top view, frames 4 apart. Both clients turn counter-clockwise on screen. Kuluu median -4.5 deg per captured frame (steady stretch -4.5 to -5.0 for 0.7 s); reference median -3.5 deg per captured frame (n 23, noisier: the reference shows more, smaller orbs). Capture rate 28.5 fps, so about 5 percent more per 30 FPS frame. The world rate is 8 deg per update; the screen angle is foreshortened by the top camera. Sense matches. Rate agrees within the estimate noise (one gold arc head was not isolable; the pink orbs were tracked instead)."
+ },
+ "frames": "build/implement-08ef-w23/{bp_side,bp_front,is_top}/ (git-ignored); montages m1.png and m2.png in each",
+ "result": "Barpoison side, Barpoison front, Ice Spikes top and swirl sense all match. No sign flip; no code change in kuluu-render."
+}

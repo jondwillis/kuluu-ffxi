@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-19",
+ "bead": "kuluu-next-dwfc.5.38",
+ "worker": "implement-2660-w43",
+ "scope": "Observed element expiry rule and continuous routine generator window rule for Pso'Xja b164 brmn (negative element life, bound 50).",
+ "reference_evidence": {
+  "executable": "FFXiMain.dll 30261102_0 translated in reference/xi-on-anything (read as evidence only)",
+  "generator_aging": "generated/all/funcs_004.c 0x10044af7: total life [esi+0x114] is compared to 0.0; a total life of 0 skips aging. Otherwise remaining life [esi+0x110] loses the global delta time and is compared to 1.0. When remaining life is below 1.0, ElemDie f_1004e720 runs, then the caller reloads remaining life and re-checks it; a value still below 1.0 ends the element.",
+  "elem_die_case5_relife": "generated/all/funcs_005.c f_1004e720 case 5 (0x1004e799): copies total life [ebx+0x114] into remaining life [ebx+0x110] and returns.",
+  "expiry_rule": "A negative total life stays below the 1.0 threshold after the relife handler, so the caller ends the element on its first update. A relife handler cannot keep a negative-life element alive.",
+  "window_rule": "docs/routine-auto-run-generator-observations-20261129.json rule 1: the stage duration is not applied when the template is continuous (0x400) or has element life 0; the clone keeps its source window. A generator with window 0 has no window end and emits while its running bit is set.",
+  "dat": "ROM3/0/8.DAT file 109 directory brmn: b164 is continuous (0x400), source window 0, frames_per_emission 198, particles_per_emission 0, emission_variance 50, max_life_frames -32268, life_variance_frames 50, relife_on_expiry true. b2xx siblings have positive life 500 and relife true."
+ },
+ "kuluu_before": "reap_expired_within returned early for relife generators after age.rem_euclid(life); with negative life the positive age was unchanged, so the alpha-0 element aged forever. routine_emit_window applied the stage duration (0) to continuous templates with nonzero life, so the generator stopped after one tick and was reaped once the element died.",
+ "kuluu_after": "reap_expired_within resets age only for expired particles with positive life and then sweeps every particle still expired, including relife generators. routine_emit_window keeps the source window for continuous templates, and emit_window_end treats a Legacy continuous generator with window 0 as having no window end.",
+ "tests": [
+  "particle_sim::tests::negative_life_relife_element_dies_on_its_first_update",
+  "particle_sim::tests::continuous_routine_generator_with_zero_source_window_keeps_running",
+  "particle_sim::tests::negative_life_element_expires_on_its_first_update_after_sec4",
+  "particle_sim::tests::relife_keeps_the_particle_and_its_accumulated_rotation",
+  "particle_sim::tests::zero_base_life_with_bound_one_stays_a_singleton",
+  "particle_sim::tests::routine_life_zero_singleton_stands_until_dampened",
+  "particle_sim::tests::real_dat_level_up_zero_window_emits_and_rises_in_bevy_space",
+  "haze::tests::negative_life_haze_ends_each_element_on_its_first_update"
+ ],
+ "checks": {
+  "cargo_test_filters": "life: 31 passed, 0 failed, 9 ignored; routine: 131 passed, 0 failed; continuous: 5 passed; window: 142 passed",
+  "build": "python3 scripts/cargo.py build -p kuluu finished",
+  "live_kuluu_check": "not run: the permission system denied scripts/run-client.py launch for the live check on 2026-12-19. No retry or workaround was attempted.",
+  "golden": "docs/trial-goldens/psoxja-b164-brmn-implement-2660-w37.json (brmp live true, brmn live false) - Kuluu-only check not run because the client launch was denied"
+ },
+ "next_check": "Launch Kuluu at Pso'Xja b164 (!pos 123.5 16 -288 9, !entityvisual brmn), poll particle_census id b164: brmn row instances 1, emitting 1, live 0 in every sample and brmp row live 1 (life 800). Then run the Kuluu-only golden check for psoxja-b164-brmn-implement-2660-w37 and score world-render row 'Pso'Xja b164 generator census after !entityvisual brmn...' if it matches."
+}

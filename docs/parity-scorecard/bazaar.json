@@ -5,8 +5,8 @@
    "scenario": "Bazaar: Set Prices list, price control and Sell confirmation",
    "status": "matched",
    "bead": "kuluu-next-rutj",
-   "evidence": "artifacts/rtbaz/b2-set-prices-list.png, b3-price-control.png, b4-sell-cancel.png, b7-after-sell.png, ref-sheet-w9.png",
-   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/parity-survey-61fc/w9/ref1 bz4-bz13, kuluu-next-rutj). Within tolerance: Set Prices lists the inventory at the upper left with equipped gear dim, the Current Gil box and item card below, the Bazaar side menu at the upper right, the price control in place of the card (All < 0 G > 0, /99,999,999 G), a Sell / Cancel menu at the lower left with the cursor on Cancel, and '3 G' on the row after Sell; server row bazaar=3 for slot 5. Widget sizes and fonts are owned art.",
+   "evidence": "artifacts/rtbaz/b2-set-prices-list.png, b3-price-control.png, b4-sell-cancel.png, b7-after-sell.png, ref-sheet-w9.png; re-check implement-846d-w2 2026-12-20: build/implement-846d-w2/cap/price-control-open_kuluu.png, price-control-100000_kuluu.png; outbound trace build/implement-846d-w2/sellerk.log",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/parity-survey-61fc/w9/ref1 bz4-bz13, kuluu-next-rutj). Within tolerance: Set Prices lists the inventory at the upper left with equipped gear dim, the Current Gil box and item card below, the Bazaar side menu at the upper right, the price control in place of the card (All < 0 G > 0, /99,999,999 G), a Sell / Cancel menu at the lower left with the cursor on Cancel, and '3 G' on the row after Sell; server row bazaar=3 for slot 5. Widget sizes and fonts are owned art. Re-check implement-846d-w2 2026-12-20 (Kuluu seller Bazaark, local slot 0): price value field 84 pt wide with right-aligned digits and orange cursor digit RGB (231,160,114); live outbound order 0x10B on entering Set Prices, 0x10A slot 25 price 100000 on Sell, 0x109 on leaving Set Prices with a priced row.",
    "identity": "november"
   },
   {
@@ -14,8 +14,8 @@
    "scenario": "Bazaar: Edit Comment",
    "status": "matched",
    "bead": "kuluu-next-tbel.9",
-   "evidence": "artifacts/parity-survey-e366/g12/n1/u8.png vs artifacts/parity-survey-20261111/ref-sh21/x5r.png",
-   "reason": "Kuluu 2e58a82a (saved graphics, baseline menu, Surveynat seller) Edit Comment: help line, three-line box with bar caret at lower left, and the Bazaar side menu drawn at upper right with the cursor colour on Edit Comment while the box is open; same as stored reference frame x5r (pin 4cb22de, game 30261102_0, baseline). Fix a2ca6f8f confirmed live.",
+   "evidence": "artifacts/parity-survey-e366/g12/n1/u8.png vs artifacts/parity-survey-20261111/ref-sh21/x5r.png; re-check implement-846d-w2 2026-12-20: build/implement-846d-w2/cap/edit-comment_kuluu.png; outbound trace build/implement-846d-w2/sellerk.log",
+   "reason": "Kuluu 2e58a82a (saved graphics, baseline menu, Surveynat seller) Edit Comment: help line, three-line box with bar caret at lower left, and the Bazaar side menu drawn at upper right with the cursor colour on Edit Comment while the box is open; same as stored reference frame x5r (pin 4cb22de, game 30261102_0, baseline). Fix a2ca6f8f confirmed live. Re-check implement-846d-w2 2026-12-20 (Kuluu seller Bazaark, local slot 0): the stored comment 'Survey goods' (120-byte padded char_stats.bazaar_message) loaded into the box with the caret at the end of line 1; Escape sent one 0x0DE of 128 bytes with the message padded by spaces.",
    "identity": "november"
   },
   {
@@ -64,31 +64,28 @@
   {
    "family": "bazaar",
    "scenario": "Check window: placement and cursor start row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3bnz",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3bnz); docs/bazaar-movement-paired-20261202.json and paired frames under artifacts/implement-d353-bazaar/",
-   "reason_class": "needs-fix",
-   "reason": "Both clients start on View Wares for a listed player. The reference places Check at the upper left. Kuluu centers the grid.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh4/b5.png, b6.png vs build/implement-846d-w6/frames2/k-check/pair_kuluu.png, k-bought/pair_kuluu.png",
+   "reason": "Kuluu trial 2026-12-20 (branch implement-846d-w6, cfc431bec + 6825634b3, baseline 1280x720, shared xi-trial, Surveynat seller / Surveyref buyer, item 2144 Workshop Anvil bazaar price 7, reference pin 4cb22de game 30261102_0): Check window sits at the upper left under the title bar (16..192, y 47..249 vs reference 16..198, y 49..241) with the cursor on View Wares and the Target panel visible; matches reference b5/b6.",
    "identity": "november"
   },
   {
    "family": "bazaar",
    "scenario": "Bazaar browse: wares list drawn without the Check grid behind it",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3bnz",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3bnz)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu's bazaar wares list shows the Check grid slot labels faintly through it; the reference draws the list alone.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh4/b3.png vs build/implement-846d-w6/frames2/k-wares/pair_kuluu.png",
+   "reason": "Kuluu trial 2026-12-20 (branch implement-846d-w6, cfc431bec + 6825634b3, baseline 1280x720, shared xi-trial, Surveynat seller / Surveyref buyer, item 2144 Workshop Anvil bazaar price 7, reference pin 4cb22de game 30261102_0): View Wares replaces the Check window; the wares list is drawn alone with no Check grid slot labels behind it, matching reference b3.",
    "identity": "november"
   },
   {
    "family": "bazaar",
    "scenario": "Bazaar browse: purchase confirmation menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3bnz",
-   "evidence": "Survey trials ref-sh3/nat-sh3 and ref-sh4/nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Buy / Cancel with Cancel focused, hides Current Gil and highlights the selected ware. Kuluu writes 'Purchase 1 Onion Sword for 3 gil?' to the chat line, changes Current Gil to '3 G?' and buys on a second Enter. The captured items and prices differ.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh4/b4.png vs build/implement-846d-w6/frames2/k-confirm/pair_kuluu.png, k-confirm_menu.png, k-cancel/pair_kuluu.png",
+   "reason": "Kuluu trial 2026-12-20 (branch implement-846d-w6, cfc431bec + 6825634b3, baseline 1280x720, shared xi-trial, Surveynat seller / Surveyref buyer, item 2144 Workshop Anvil bazaar price 7, reference pin 4cb22de game 30261102_0): Enter on the ware hides Current Gil, colours the ware name orange, keeps the description card at the same x (132..492 vs reference 130..496) and opens Buy above Cancel with the cursor on Cancel. Prompt line 'Purchase a workshop anvil for 7 gil?' has the item name green. Default Cancel returns to the wares list with gil and inventory unchanged (buyer 6,384, seller 12,709, ware 2144 bazaar 7); Buy moves the item and 7 gil. Matches reference b4.",
    "identity": "november"
   },
   {
@@ -102,11 +99,10 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar purchase: buyer and seller chat lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3bnz",
-   "evidence": "Survey trials ref-sh3/nat-sh3 and ref-sh4/nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
-   "reason_class": "needs-fix",
-   "reason": "In the earlier trial the reference buyer saw 'You made a purchase from <name>’s bazaar.' while Kuluu showed 'Purchased.' The earlier seller capture omitted the sale notification. Browse-start notification was matched in a later independent trial; recheck sale with the same item and price.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh4/b6.png, sheets/z5.png vs build/implement-846d-w6/frames2/k-bought/pair_kuluu.png and pair_drive state chat for both clients",
+   "reason": "Kuluu trial 2026-12-20 (branch implement-846d-w6, cfc431bec + 6825634b3, baseline 1280x720, shared xi-trial, Surveynat seller / Surveyref buyer, item 2144 Workshop Anvil bazaar price 7, reference pin 4cb22de game 30261102_0): Buyer log after Buy: 'You made a purchase from Surveynat's bazaar.' then 'Surveynat's bazaar was closed midway through your transaction.' (mode 121, white). Seller log: 'Surveyref examines you.', 'Surveyref begins to browse the merchandise in your bazaar.', then 'Surveyref bought a workshop anvil.' (mode 138, item name green). Matches reference buyer lines in b6 and the reference seller notice form (survey comment 2026-11-13, sheets/z5.png). Browse-start line preserved.",
    "identity": "november"
   },
   {
@@ -120,11 +116,10 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar browse: wares list placement",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3bnz",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
-   "reason_class": "needs-fix",
-   "reason": "The reference buyer view places the wares list at the upper left; Kuluu centres it. The purchase prompt and result lines are tracked separately.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh4/b3.png vs build/implement-846d-w6/frames2/k-wares/pair_kuluu.png",
+   "reason": "Kuluu trial 2026-12-20 (branch implement-846d-w6, cfc431bec + 6825634b3, baseline 1280x720, shared xi-trial, Surveynat seller / Surveyref buyer, item 2144 Workshop Anvil bazaar price 7, reference pin 4cb22de game 30261102_0): Wares list at the upper left (16..290, y 47..249 vs reference 16..290, y 49..241), row 'Workshop Anvil' with price '7 G' right-aligned at 255..274 as in reference, Current Gil box below its left end, description card at 132..492 vs reference 130..496 titled 'Workshop anvil' with the matching body text.",
    "identity": "november"
   },
   {
@@ -148,22 +143,20 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar purchase with insufficient gil",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.14",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case bazaar; frames artifacts/survey-8409-e/cases/baz-k-buy2, baz2-r-buy1, baz2-r-buy-rich (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case bazaar; reference frames artifacts/survey-8409-e/cases/baz2-r-buy1, baz2-r-buy-rich; fresh Kuluu check implement-846d-w2 2026-12-20: build/implement-846d-w2/cap/unaffordable-enter_kuluu.png, quantity-open_kuluu.png, wares-100000_kuluu.png, wares-50_kuluu.png; outbound trace build/implement-846d-w2/buyerk.log",
    "identity": "november",
-   "reason": "Reference Enter on an unaffordable row does nothing; with enough gil it opens the quantity control. Kuluu sends a purchase that the server refuses, with no line on either side.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial implement-846d-w2 2026-12-20, local slot 0 --from trial, Kuluu buyer Surveyfoun (charid 16, 4,484 G) on Kuluu seller Bazaark (charid 67, ware slot 25 Fire Crystal x12): with price 100,000 G, Enter on the row did nothing (wares list stayed, no quantity control, no line, no c2s 0x106 in the trace). After the seller set 50 G and a fresh View Wares showed 50 G, Enter opened the quantity control (All 1/12) and sent no 0x106. Reference: Enter on an unaffordable row does nothing; with enough gil it opens the quantity control. Affordability gate in kuluu/src/view_native/text_input/check.rs."
   },
   {
    "family": "bazaar",
    "scenario": "Seller opens Set Prices while the buyer is inside: buyer line and return to Check",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.14",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case bazaar; frames artifacts/survey-8409-e/cases/baz-stale-sellerwin, baz2-k-repricing (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case bazaar; reference frames artifacts/survey-8409-e/cases/baz-stale-sellerwin, baz2-k-repricing; fresh Kuluu check implement-846d-w2 2026-12-20: build/implement-846d-w2/cap/quantity-open_kuluu.png, case-b-closed-midway_kuluu.png; buyer chat readback build/implement-846d-w2/buyerk.log",
    "identity": "november",
-   "reason": "Reference buyer prints \"Surveyref's bazaar was closed midway through your transaction.\" and returns to Check. Kuluu buyer returns to Check silently.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial implement-846d-w2 2026-12-20, local slot 0 --from trial: Kuluu buyer Surveyfoun had the quantity control open on Bazaark's 50 G Fire Crystal; Kuluu seller Bazaark entered Set Prices and opened the item price control (c2s 0x10B, one s2c 0x107 to the buyer). Buyer chat readback shows \"Bazaark's bazaar was closed midway through your transaction.\" in mode 121 and the Check window is back with View Wares highlighted, as the reference does."
   },
   {
    "family": "bazaar",
@@ -186,21 +179,19 @@
   {
    "family": "bazaar",
    "scenario": "Seller zoning out closes the buyer's open bazaar window silently",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.15",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case bazaar-removal-and-seller-zone; artifacts/survey-8409-k/cases/baz-zone-k, baz-zone-r, baz-zone-kbuy, baz-zone-kbuy2",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case bazaar-removal-and-seller-zone; artifacts/survey-8409-k/cases/baz-zone-k; build/implement-846d-w1 (local slot 0, seller Bazaarr zoned out during View Wares)",
    "identity": "november",
-   "reason": "Reference buyer's window closes without a line; Kuluu keeps the wares open and the purchase confirm does nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu check implement-846d-w1 2026-12-20, Kuluu d36d6142e (worktree target/debug/kuluu), local slot 0 viewer Surveyfoun: opened View Wares on seller Bazaarr and staged the purchase prompt \"Purchase 12 Fire Crystal for 600 gil?\"; seller sent !zone 230; viewer left bazaar for Check, dropped the prompt, and logged no line. Pre-fix launch kept the wares window open. Reference observation: seller zoning closes the buyer's wares window silently (case baz-zone-k)."
   },
   {
    "family": "bazaar",
    "scenario": "Bazaar: seller sees the other-buyer sale notice (s2c 0x109) in chat",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.19",
-   "reason_class": "needs-fix",
-   "evidence": "docs/trial-goldens/bazaar-other-buyer-0x109-w350.json; build/survey-131d-w350/cap/inj25",
-   "reason": "Paired 2026-12-08 survey-131d-w350, three clients, local server seeded from trial. Reference: mode 138 'Wavebuyer bought a fire crystal.'; Kuluu: mode null 'Wavebuyer purchased 1x Fire Crystal.'. Text and chat mode differ; Kuluu wording is not the reference message string, so needs-fix.",
+   "evidence": "docs/trial-goldens/bazaar-other-buyer-0x109-w350.json; build/implement-846d-w1 (local slot 0, injected 0x109 index 25)",
+   "reason": "Kuluu check implement-846d-w1 2026-12-20, Kuluu main 03e865d97 (worktree target/debug/kuluu), local slot 0 viewer Surveyfoun: injected synthetic 0x109 (Wavebuyer, index 25) printed mode 138 \"Wavebuyer bought a fire crystal.\"; golden bazaar-other-buyer-0x109-w350 matched (2 paths, exit 0). Reference: docs/trial-goldens/bazaar-other-buyer-0x109-w350.json.",
    "identity": "november"
   },
   {
@@ -215,11 +206,10 @@
   {
    "family": "bazaar",
    "scenario": "Other buyer takes the last unit: closed-midway notice before the sale line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.20",
-   "reason_class": "needs-fix",
-   "evidence": "docs/trial-goldens/bazaar-last-unit-other-buyer-w352.json; build/survey-131d-w352/cap/r2buy_kuluu.png, r3buy_ref.png",
-   "reason": "Reference viewer prints mode 121 \"Bazaark's bazaar was closed midway through your transaction.\" then mode 138 the sale line. Kuluu viewer prints only the sale line.",
+   "evidence": "docs/trial-goldens/bazaar-last-unit-closed-midway-w1.json; build/implement-846d-w1 (local slot 0, real purchase of all 12 fire crystals)",
+   "reason": "Kuluu check implement-846d-w1 2026-12-20, Kuluu main 03e865d97 (worktree target/debug/kuluu), local slot 0 buyer Bazaarr bought all 12 fire crystals from seller Bazaark while viewer Surveyfoun had View Wares open: viewer left wares for Check, chat showed mode 121 \"Bazaark's bazaar was closed midway through your transaction.\" then mode 138 \"Bazaarr bought 12 fire crystals.\"; golden bazaar-last-unit-closed-midway-w1 matched (4 paths, exit 0).",
    "identity": "november"
   },
   {
@@ -243,11 +233,11 @@
   {
    "family": "bazaar",
    "scenario": "Seller log line 'X leaves your bazaar.' when a browsing buyer leaves",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.21",
    "reason_class": "needs-fix",
-   "evidence": "docs/trial-goldens/bazaar-sale-seller-in-set-prices-w373.json (note); build/survey-131d-w373/cap/ (seller chat read with pair_drive state chat, 2026-12-08)",
-   "reason": "Over 6 browse-and-leave cycles per seller, the reference seller log printed 'Trialuk leaves your bazaar.' (mode 121) after each begins-to-browse line. The Kuluu seller log printed the begins-to-browse line each time and never the leaves line.",
+   "evidence": "docs/trial-goldens/bazaar-sale-seller-in-set-prices-w373.json (note); build/survey-131d-w373/cap/ (seller chat read with pair_drive state chat, 2026-12-08) Re-trial 2026-12-18 implement-ac78-w1, commit ff71ae850: packet tap build/implement-ac78-w1/tap-0x108-leave.json confirms s2c 0x108 State=1 (Exit) carries the leave; Kuluu seller chat tail shows the leaves line in mode 121; golden docs/trial-goldens/bazaar-buyer-leaves-seller-log-w1.json, Kuluu-only --require-match exit 0. Re-check implement-846d-w2 2026-12-20: docs/trial-goldens/bazaar-seller-end-line-w2.json; Kuluu seller Bazaark injected s2c 0x108 State=2 (synthetic/bazaar-shopping-0x108-end.bin) printed 'Surveyfoun leaves your bazaar.' in mode 121; Kuluu-only golden check exit 0.",
+   "reason": "Fixed in ff71ae850: s2c 0x108 State 1 prints the leaves line in mode 121. Paired golden check exit 0 on 2026-12-18. State 2 (End) and state 3 print the same mode 121 leaves line in the reference and in Kuluu (decode_bazaar_shopping_line).",
    "identity": "november"
   }
  ]

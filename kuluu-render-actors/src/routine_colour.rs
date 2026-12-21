@@ -1,0 +1,227 @@
+//! The caster and target colour stages of routines, held as one typed colour per actor.
+//!
+//! Opcodes `0x29` (caster) and `0x2A` (target) start a colour task that moves the actor's
+//! colour to the stage's RGBA over the stage's frames; 0 frames means at once. The task
+//! outlives the routine that started it. A later stage on the same actor replaces it, and the
+//! new task starts from the colour the old one had reached. The alpha byte scales the body
+//! opacity: [`crate::actor_arrival::BaselineActorFadePlugin`] multiplies it with its own fades.
+//! The RGB bytes scale only the ambient lighting term of the body ([`RoutineActorColour::ambient_multiplier`]).
+//!
+//! The component sits on the wire entity, which survives a look publication that replaces
+//! the render root. A revival, the entity's removal and a zone teardown end it. Mount
+//! departures keep their own presentation and are not given a colour.
+//! Rule sources: `docs/synmob-dead-routine-fade-research-20261211.md` and
+//! `docs/actor-colour-tint-reference-observations-20261221.md`.
+
+use std::collections::HashMap;
+
+use bevy::prelude::*;
+use ffxi_dat::scheduler::StageKind;
+use kuluu_snapshot::EntityKind;
+
+use crate::defeat_latch::DeadFromAction;
+use crate::ffxi_actor_render::FfxiRenderRoot;
+use crate::routine_timeline::SchedulerStageEvent;
+use crate::scene::mount_actor_rider;
+use kuluu_render_core::components::WorldEntity;
+use kuluu_render_core::entity_table::EntityTable;
+use kuluu_render_core::frame_clock::ROUTINE_FPS;
+
+/// The channel value that leaves an actor's colour unchanged.
+const NEUTRAL_CHANNEL: f32 = 128.0;
+
+/// The colour an actor has before any stage ran. Its alpha is 255, above the 128 the draw
+/// clamps at, so a fade to 0 stays opaque until its value falls below 128: the first half.
+const INITIAL_COLOUR: [f32; 4] = [NEUTRAL_CHANNEL, NEUTRAL_CHANNEL, NEUTRAL_CHANNEL, 255.0];
+
+/// Orders the colour systems: stage consumption, then the colour update.
+/// The actor fade composition runs after this set in the same frame.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct RoutineColourSystems;
+
+/// The colour task an actor carries, on its wire entity.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct RoutineActorColour {
+    /// The colour when the task started, in the DAT byte scale (128 is neutral).
+    pub from: [f32; 4],
+    /// The colour the task moves to.
+    pub to: [u8; 4],
+    /// Task length in routine frames. 0 means the colour changes at once.
+    pub frames: u16,
+    /// Routine frames since the task started.
+    pub elapsed_frames: f32,
+    /// The actor was dead when the task started. A revival then ends the task.
+    pub set_while_dead: bool,
+}
+
+impl RoutineActorColour {
+    pub fn starting(from: [f32; 4], to: [u8; 4], frames: u16, set_while_dead: bool) -> Self {
+        Self {
+            from,
+            to,
+            frames,
+            elapsed_frames: 0.0,
+            set_while_dead,
+        }
+    }
+
+    /// The colour now, in the DAT byte scale. Each byte truncates to an integer.
+    pub fn current(&self) -> [f32; 4] {
+        let progress = if self.frames == 0 {
+            1.0
+        } else {
+            (self.elapsed_frames / f32::from(self.frames)).clamp(0.0, 1.0)
+        };
+        std::array::from_fn(|i| {
+            (self.from[i] + (f32::from(self.to[i]) - self.from[i]) * progress).floor()
+        })
+    }
+
+    /// The multiplier of the body ambient lighting term: the RGB bytes over 128.
+    pub fn ambient_multiplier(&self) -> Vec3 {
+        let colour = self.current();
+        Vec3::new(colour[0], colour[1], colour[2]) / NEUTRAL_CHANNEL
+    }
+
+    /// The opacity the colour gives the body: 0 is invisible, 1 is the model's own.
+    pub fn alpha(&self) -> f32 {
+        (self.current()[3] / NEUTRAL_CHANNEL).clamp(0.0, 1.0)
+    }
+
+    /// Whether the body is not drawn at all.
+    pub fn hides_body(&self) -> bool {
+        self.alpha() <= 0.0
+    }
+}
+
+/// Starts or replaces the colour task of each actor a routine stage names.
+pub fn dispatch_routine_colour_stages(
+    mut events: MessageReader<SchedulerStageEvent>,
+    mut commands: Commands,
+    table: Option<Res<EntityTable>>,
+    worlds: Query<(&WorldEntity, Option<&FfxiRenderRoot>)>,
+    current: Query<&RoutineActorColour>,
+    latched: Query<(), With<DeadFromAction>>,
+) {
+    let mut started: HashMap<Entity, RoutineActorColour> = HashMap::new();
+    for ev in events.read() {
+        let stage = &ev.stage.stage;
+        let owner = match stage.kind {
+            StageKind::ActorFadeOnCaster => Some(ev.actor),
+            StageKind::ActorFadeOnTarget => ev.target,
+            _ => None,
+        };
+        let (Some(owner), Some(to)) = (owner, stage.actor_fade) else {
+            continue;
+        };
+        let Ok((world, root)) = worlds.get(owner) else {
+            continue;
+        };
+        if mount_actor_rider(world.id).is_some() {
+            continue;
+        }
+        let from = started
+            .get(&owner)
+            .copied()
+            .or_else(|| current.get(owner).ok().copied())
+            .map_or(INITIAL_COLOUR, |task| task.current());
+        let dead = is_dead(table.as_deref(), world, root, &latched);
+        started.insert(
+            owner,
+            RoutineActorColour::starting(from, to, stage.duration_u16(), dead),
+        );
+    }
+    for (owner, task) in started {
+        commands.entity(owner).try_insert(task);
+    }
+}
+
+/// The actor is dead by its death latch or by the entity table.
+fn is_dead(
+    table: Option<&EntityTable>,
+    world: &WorldEntity,
+    root: Option<&FfxiRenderRoot>,
+    latched: &Query<(), With<DeadFromAction>>,
+) -> bool {
+    root.is_some_and(|root| latched.contains(root.0)) || table_dead(table, world)
+}
+
+fn table_dead(table: Option<&EntityTable>, world: &WorldEntity) -> bool {
+    world.kind == EntityKind::Mob
+        && table
+            .and_then(|table| table.get(world.id))
+            .is_some_and(|record| record.entity.hp_pct == Some(0))
+}
+
+/// Advances every colour task by the frame time.
+pub fn tick_routine_colour(time: Res<Time>, mut tasks: Query<&mut RoutineActorColour>) {
+    let frames = time.delta_secs() * ROUTINE_FPS;
+    for mut task in &mut tasks {
+        if task.elapsed_frames < f32::from(task.frames) {
+            task.elapsed_frames += frames;
+        }
+    }
+}
+
+/// Ends the task of an actor that was dead when it started and is alive again.
+///
+/// A replacement render root carries no death latch for a moment, while the entity table
+/// still reports the death, so both must agree before the task ends.
+pub fn clear_revived_routine_colour(
+    mut commands: Commands,
+    table: Option<Res<EntityTable>>,
+    tasks: Query<(
+        Entity,
+        &RoutineActorColour,
+        &WorldEntity,
+        Option<&FfxiRenderRoot>,
+    )>,
+    latched: Query<(), With<DeadFromAction>>,
+) {
+    for (wire, task, world, root) in &tasks {
+        if task.set_while_dead && !is_dead(table.as_deref(), world, root, &latched) {
+            commands.entity(wire).remove::<RoutineActorColour>();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fade_to_zero_from_the_initial_colour_stays_opaque_for_its_first_half() {
+        let mut task = RoutineActorColour::starting(INITIAL_COLOUR, [128, 128, 128, 0], 100, true);
+        task.elapsed_frames = 49.0;
+        assert_eq!(task.alpha(), 1.0);
+        task.elapsed_frames = 75.0;
+        assert!((task.alpha() - 0.5).abs() < 0.01, "{}", task.alpha());
+        task.elapsed_frames = 100.0;
+        assert!(task.hides_body());
+    }
+
+    #[test]
+    fn a_colour_stage_scales_the_body_ambient_term() {
+        let mut task =
+            RoutineActorColour::starting(INITIAL_COLOUR, [0xF0, 0x80, 0x80, 0x80], 52, false);
+        task.elapsed_frames = 1.0;
+        assert_eq!(
+            task.current()[0],
+            130.0,
+            "each byte truncates to an integer"
+        );
+        task.elapsed_frames = 52.0;
+        let rgb = task.current();
+        assert_eq!([rgb[0], rgb[1], rgb[2]], [240.0, 128.0, 128.0]);
+        assert!(
+            task.ambient_multiplier()
+                .abs_diff_eq(Vec3::new(1.875, 1.0, 1.0), 1e-6),
+            "{}",
+            task.ambient_multiplier()
+        );
+        let mut neutral =
+            RoutineActorColour::starting(INITIAL_COLOUR, [0x80, 0x80, 0x80, 0x80], 52, false);
+        neutral.elapsed_frames = 52.0;
+        assert_eq!(neutral.ambient_multiplier(), Vec3::ONE);
+    }
+}

@@ -147,6 +147,7 @@ pub use kuluu_snapshot::speed::{
 };
 
 pub use kuluu_snapshot::ActorRelation;
+pub use kuluu_snapshot::BattleResultMeta;
 pub use kuluu_snapshot::BattleResultTag;
 
 fn merge_kind(existing: EntityKind, incoming: EntityKind) -> EntityKind {
@@ -255,6 +256,13 @@ pub enum ChatSpanKind {
     Text,
     Item,
     KeyItem,
+    /// A keyword run an event string set with `{SetColor:5}`, drawn in the
+    /// reference highlight colour.
+    Highlight,
+    /// Another player's name in a system line, drawn yellow.
+    PlayerName,
+    /// A Records of Eminence objective name in a battle line, drawn orange.
+    Objective,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
@@ -284,6 +292,10 @@ pub struct ChatLine {
     /// The 0x028 action and result a battle-log line reports.
     #[serde(default)]
     pub result: Option<BattleResultTag>,
+
+    /// The battle result packet, message and actors this line decodes from.
+    #[serde(default)]
+    pub battle: Option<BattleResultMeta>,
 }
 
 /// Whether the local player has acted on a pool item
@@ -433,12 +445,15 @@ pub struct Diagnostics {
     pub map_server_addr: Option<String>,
 }
 
+/// Published network rates and link health. A `None` health field means the
+/// current map connection has not published a sample yet; a measured zero is
+/// `Some(0)`.
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct NetStats {
     pub send_bps: u32,
     pub recv_bps: u32,
-    pub send_health: u8,
-    pub recv_health: u8,
+    pub send_health: Option<u8>,
+    pub recv_health: Option<u8>,
 }
 
 /// Self-character stat block, folded from s2c 0x061 (CLISTATUS). `bonus`/`resist`
@@ -460,6 +475,12 @@ pub struct CharStatsRaw {
     pub su_level: u8,
     pub nation: u8,
     pub rank: u16,
+    /// Earned title id; zero is no title.
+    pub title_id: u16,
+    /// Rank points drawn by the Profile gauge.
+    pub rank_points: u16,
+    /// Home point zone id.
+    pub home_point_zone: u16,
     /// Master level block of s2c 0x061: job, level, flags (bit 0 unlocked,
     /// bit 1 highlight), exemplar points and points to the next level.
     pub mastery_job: u8,
@@ -492,6 +513,9 @@ pub struct JobInfoState {
     /// Equipment slots the server has locked, bit N for equipment slot N.
     #[serde(default)]
     pub equip_lock_slots: u16,
+    /// Mastery rank shown on the Profile page; zero when not sent.
+    #[serde(default)]
+    pub mastery_rank: u8,
 }
 
 impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
@@ -503,6 +527,7 @@ impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
             sub_job_unlocked: j.sub_job_unlocked,
             job_levels: j.job_levels,
             equip_lock_slots: j.equip_lock_slots,
+            mastery_rank: j.mastery_rank,
         }
     }
 }
@@ -521,9 +546,20 @@ pub struct SessionState {
     /// update range and clears on the despawn form, a zone change or logout.
     #[serde(default)]
     pub own_pet: Option<kuluu_snapshot::PetState>,
+    /// The character's own search comment lines, as last set or sent.
+    #[serde(default)]
+    pub own_search_comment: [String; 3],
+    /// The character's own bazaar comment from the zone-entry s2c 0x0CA
+    /// (MyFlag set). `None` until it arrives or after a zone change.
+    #[serde(default)]
+    pub own_bazaar_message: Option<String>,
     /// Zone-scoped master act index by pet act index, reconciled from entity ownership receipts.
     #[serde(default)]
     pub entity_masters: std::collections::BTreeMap<u16, u16>,
+    /// The Indi aura of each character whose aura bit is set, by server id. The latest
+    /// s2c 0x037 (self) or 0x00D General block (other players) sets it.
+    #[serde(default)]
+    pub geo_indi: std::collections::BTreeMap<u32, kuluu_snapshot::GeoIndiAura>,
     pub character: Option<String>,
     pub zone_id: Option<u16>,
     pub entities: Vec<Entity>,
@@ -604,6 +640,11 @@ pub struct SessionState {
     #[serde(default)]
     pub item_augments: Vec<kuluu_snapshot::ItemAugments>,
 
+    /// Augment kind and sub-kind of container items with an augment header,
+    /// in container and slot order. Follows the item like `item_augments`.
+    #[serde(default)]
+    pub item_augment_headers: Vec<kuluu_snapshot::ItemAugmentHeader>,
+
     #[serde(default)]
     pub item_escutcheons: Vec<kuluu_snapshot::ItemEscutcheon>,
 
@@ -621,6 +662,9 @@ pub struct SessionState {
 
     #[serde(default)]
     pub dialog: Option<DialogState>,
+
+    #[serde(default)]
+    pub fish_ranking: Option<kuluu_snapshot::FishRankingView>,
 
     #[serde(default)]
     pub shop: Option<ShopState>,
@@ -707,6 +751,9 @@ pub struct SessionState {
     /// The Records of Eminence log from the last s2c 0x111 of this session.
     #[serde(default)]
     pub roe_active_log: Option<kuluu_snapshot::RoeActiveLog>,
+    /// Counts the s2c 0x111 arrivals of this session, repeats included.
+    #[serde(default)]
+    pub roe_active_log_arrivals: u32,
     /// The Records of Eminence currencies, completed set and readiness;
     /// cleared on zone change and disconnect.
     #[serde(default)]
@@ -716,7 +763,7 @@ pub struct SessionState {
     pub unity_info: kuluu_snapshot::UnityInfoValues,
     #[serde(default)]
     pub progression: kuluu_snapshot::ProgressionValues,
-    /// The map marker registration masks; cleared on disconnect.
+    /// The map marker registration masks; cleared on zone change and disconnect.
     #[serde(default)]
     pub map_marker_masks: Option<kuluu_snapshot::MapMarkerMasks>,
     #[serde(default)]
@@ -808,6 +855,12 @@ pub struct SessionState {
     #[serde(skip)]
     pub chat_receipts: crate::chat_sources::ChatReceiptState,
 
+    /// The install's item wording for lines the client composes itself, such
+    /// as the bazaar other-buyer sale notice. `None` without an install; the
+    /// line then falls back to the built-in display name.
+    #[serde(skip)]
+    pub item_wording: crate::event_dialog::ItemWording,
+
     /// Complete subtype-five per-job words; None remains unknown.
     #[serde(default)]
     pub received_miscdata_job_operands: Option<[u16; 24]>,
@@ -851,6 +904,8 @@ pub struct SessionState {
     #[serde(default)]
     pub self_casting: Option<SelfCasting>,
 
+    /// Mog House interior from the last 0x00A. Set on zone change and cleared
+    /// on the next zone change or disconnect; drives `self_in_mog_house`.
     #[serde(default)]
     pub myroom: Option<MyRoomInfo>,
 
@@ -859,6 +914,11 @@ pub struct SessionState {
     /// event's own zone, event end and zone change.
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
+
+    /// The zone whose model DAT the terrain comes from, when the 0x00A `MapNumber`
+    /// names another zone than `zone_id`. Cleared on zone change.
+    #[serde(default)]
+    pub area_zone: Option<u16>,
 
     /// The sub-area interior an event opened (opcode 0x75 case 0), shown in
     /// place of its shell. Cleared with the scene map: by any 0x34 or 0x35
@@ -939,6 +999,11 @@ pub struct SessionState {
     #[serde(default)]
     pub chat_filter_words: Option<[u32; 2]>,
 
+    /// The character's config word from the last s2c 0x0B4 or login
+    /// ConfData. The solo Party rows and the own seek marker read it.
+    #[serde(default)]
+    pub config_word: Option<u32>,
+
     /// s2c 0x0CA answer to the same /check: the target's bazaar message. The
     /// packet carries no target id, only `sName`, so it is kept beside
     /// `check_result` rather than merged into it.
@@ -957,9 +1022,6 @@ pub struct SessionState {
     #[serde(default)]
     pub party_member_list: PartyMemberList,
     pub linkshell_roster: LinkshellRoster,
-    /// A `/lsmes` request awaits its s2c 0x0CC answer. Other 0x0CC packets print nothing.
-    #[serde(skip)]
-    pub linkshell_message_wanted: bool,
     /// The player search of this zone. A zone change or a disconnect drops it.
     #[serde(default)]
     pub player_search: PlayerSearch,
@@ -1340,6 +1402,9 @@ pub struct CheckResult {
     pub act_index: u16,
     #[serde(default = "default_check_equipped")]
     pub equipped: [Option<u16>; EQUIPMENT_SLOTS],
+    /// Extdata bytes 0 and 1 (augment kind and sub-kind) of each equipped slot.
+    #[serde(default = "default_check_equipped_augment_headers")]
+    pub equipped_augment_headers: [[u8; 2]; EQUIPMENT_SLOTS],
     pub main_job: u8,
     pub sub_job: u8,
     pub main_job_lv: u8,
@@ -1359,6 +1424,7 @@ impl CheckResult {
             target_id,
             act_index,
             equipped: default_check_equipped(),
+            equipped_augment_headers: default_check_equipped_augment_headers(),
             main_job: 0,
             sub_job: 0,
             main_job_lv: 0,
@@ -1372,6 +1438,10 @@ impl CheckResult {
 
 fn default_check_equipped() -> [Option<u16>; EQUIPMENT_SLOTS] {
     [None; EQUIPMENT_SLOTS]
+}
+
+fn default_check_equipped_augment_headers() -> [[u8; 2]; EQUIPMENT_SLOTS] {
+    [[0; 2]; EQUIPMENT_SLOTS]
 }
 
 pub const EQUIPMENT_SLOTS: usize = 16;
@@ -1421,6 +1491,10 @@ pub struct DialogState {
     /// answers with `AgentCommand::TextInput` instead of a menu choice.
     #[serde(default)]
     pub text_entry: bool,
+    /// Most characters an event text-entry frame accepts, from the 0x71
+    /// window limit clamped to 16. `None` for the Mog House recipient prompt.
+    #[serde(default)]
+    pub text_max_len: Option<u16>,
     /// Grid presentation metadata for a choice frame (delivery-box 2x4 slot
     /// grid). Cells are row-major; each active cell maps back to an index in
     /// `choices`, so answering works identically to a plain list frame.
@@ -1455,6 +1529,15 @@ pub struct DialogState {
     /// The session counts it down and advances exactly like a key press.
     #[serde(default)]
     pub auto_advance: Option<u8>,
+    /// Byte offset in `prompt` where the segment the frame just added starts;
+    /// 0 for a frame that opens a message. The chat log takes the text from
+    /// there on.
+    #[serde(default)]
+    pub appended_from: u32,
+    /// Where the event line asks to be drawn, from its entry's `0x02`/`0x03`
+    /// codes; `None` keeps the default narration position.
+    #[serde(default)]
+    pub placement: Option<kuluu_snapshot::DialogPlacement>,
     /// Row an event selection opens on, from the script's QUERY instruction.
     /// `None` for frames no event script authored; those keep the client's
     /// remembered row.
@@ -1470,11 +1553,34 @@ pub struct DialogState {
     /// Empty when no row has an item.
     #[serde(default)]
     pub item_rows: Vec<Option<u16>>,
+    /// The item the event's item-information card shows (opcode 0x93 and 0xCC
+    /// cases 0, 1 and 3), or `None` when the card is closed.
+    #[serde(default)]
+    pub item_card: Option<u16>,
+    /// For each choice row whose label carries an item tag, the item it names;
+    /// `None` for a row without one. The query window draws that item's name
+    /// in the item colour. Empty when no row has an item tag.
+    #[serde(default)]
+    pub choice_item_tags: Vec<Option<u16>>,
+    /// The item a prompt's text names through an item tag, if any. The query
+    /// window draws that item's name in the item colour. `None` when the
+    /// prompt carries no item tag.
+    #[serde(default)]
+    pub prompt_item_tag: Option<u16>,
     /// For each choice row, the runs drawn in a text colour other than the
     /// default, as `{SetColor:n}` set them in the event string. Empty when no
     /// row has a coloured run; otherwise one entry per choice.
     #[serde(default)]
     pub choice_colors: Vec<Vec<kuluu_snapshot::ChoiceColorRun>>,
+    /// The prompt runs drawn in a text colour other than the default, as
+    /// `{SetColor:n}` set them in the event string. Empty when the prompt
+    /// carries no coloured run.
+    #[serde(default)]
+    pub prompt_colors: Vec<kuluu_snapshot::ChoiceColorRun>,
+    /// The chat-log message type of the event string, which colours the line
+    /// the speech logs as. `None` when the entry carries none.
+    #[serde(default)]
+    pub log_mode: Option<std::num::NonZeroU8>,
     /// Counts the selections the event script has opened. A script can open
     /// the same question again, and the viewer then starts on the authored
     /// row. Zero for frames no event script authored.
@@ -1726,19 +1832,27 @@ pub enum CutsceneCue {
 /// carried as the same volume on every slot.
 pub const MUSIC_SLOT_COUNT: u8 = 8;
 
-/// Wares an NPC shop can hold. The retail client's shop table is a fixed
-/// 80-entry array (research/XIClient GC_SHOP_SYS `Entries`), and the server
+/// Wares an NPC shop can hold. The reference client's shop table is a fixed
+/// 80-entry array (docs/census/packet-handlers.json, 0x03C), and the server
 /// fills it 19 rows at a time.
 pub const SHOP_TABLE_CAPACITY: usize = 80;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct ShopState {
     /// `ShopItemOffsetIndex` of the most recent s2c 0x03C
-    /// (vendor/server/src/map/packets/s2c/0x03c_shop_list.cpp). Rows accumulate
-    /// at that offset rather than replacing the table, so a shop wider than
-    /// one packet lists in full.
+    /// (vendor/server/src/map/packets/s2c/0x03c_shop_list.cpp). Rows go into
+    /// the table by their own `ShopIndex` byte, not by this offset, so pages
+    /// may arrive in any order.
     pub offset_index: u16,
+    /// Stock in `ShopIndex` order. s2c 0x040 SHOP_CLOSE keeps the rows while
+    /// the window pops back to its Buy/Sell picker.
     pub items: Vec<ShopItem>,
+
+    /// Incremented by each s2c 0x040 SHOP_CLOSE. The window returns to its
+    /// Buy/Sell picker once per change; a later Buy selection shows the rows
+    /// again (paired trial implement-846d-w4, S5).
+    #[serde(default)]
+    pub list_reset: u32,
     /// s2c 0x03E SHOP_OPEN (vendor/server/src/map/packets/s2c/0x03e_shop_open.cpp)
     /// arrived: the window is up even before any row does.
     pub opened: bool,
@@ -1896,6 +2010,9 @@ pub enum InventoryUpdate {
         words: Option<[u16; 5]>,
         #[serde(default)]
         escutcheon: Option<kuluu_snapshot::EscutcheonProgress>,
+        /// Extdata bytes 0 and 1 (augment kind and sub-kind) for kinds 2 and 3.
+        #[serde(default)]
+        augment_header: Option<[u8; 2]>,
     },
 }
 
@@ -2333,11 +2450,13 @@ impl SessionState {
     fn clear_zone_scoped_interactions(&mut self) -> bool {
         let trade = &self.player_trade;
         let changed = self.dialog.is_some()
+            || self.fish_ranking.is_some()
             || self.player_search != PlayerSearch::Idle
             || self.shop.is_some()
             || self.self_pet_targid.is_some()
             || self.own_pet.is_some()
             || !self.entity_masters.is_empty()
+            || !self.geo_indi.is_empty()
             || trade.partner.is_some()
             || trade.request_from.is_some();
         let changed = self.clear_event_actor_overrides() | changed;
@@ -2348,12 +2467,14 @@ impl SessionState {
             | changed;
         self.event_actor_flags.clear();
         self.dialog = None;
+        self.fish_ranking = None;
         // The search answers a query of the zone being left.
         self.player_search = PlayerSearch::Idle;
         self.shop = None;
         self.self_pet_targid = None;
         self.own_pet = None;
         self.entity_masters.clear();
+        self.geo_indi.clear();
         // A trade cannot survive a zone change; the counters stay so
         // presentation never mistakes the reset for a new close.
         self.player_trade = kuluu_snapshot::PlayerTrade {
@@ -2505,7 +2626,9 @@ impl SessionState {
             | AgentEvent::ReactorGoalChanged { .. }
             | AgentEvent::VoyageSynced { .. }
             | AgentEvent::SubAreaSynced { .. }
+            | AgentEvent::ZoneAreaSynced { .. }
             | AgentEvent::WeatherUpdated { .. }
+            | AgentEvent::StyleLockSet { .. }
             | AgentEvent::LowHp { .. }
             | AgentEvent::PartyMemberLowHp { .. }
             | AgentEvent::EngagedBy { .. }
@@ -2528,6 +2651,7 @@ impl SessionState {
             | AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
+            | AgentEvent::SynthesisEffectStart { .. }
             | AgentEvent::JobChangeEffectStart { .. }
             | AgentEvent::DeathTimerUpdated { .. }
             | AgentEvent::PlayTimeSynced { .. }
@@ -2536,11 +2660,14 @@ impl SessionState {
             | AgentEvent::BlacklistAnswered { .. }
             | AgentEvent::DeathMenuUpdated { .. }
             | AgentEvent::ObjectiveUtilityReceived { .. }
-            | AgentEvent::ChatFilterWordsReceived { .. } => self.apply_client_event(event),
+            | AgentEvent::ChatFilterWordsReceived { .. }
+            | AgentEvent::ConfigWordReceived { .. }
+            | AgentEvent::SearchCommentUpdated { .. } => self.apply_client_event(event),
             AgentEvent::EntityUpserted { .. }
             | AgentEvent::EntityRemoved { .. }
             | AgentEvent::EntityPetSet { .. }
             | AgentEvent::EntityMasterSet { .. }
+            | AgentEvent::GeoIndiUpdated { .. }
             | AgentEvent::OwnPetSynced { .. }
             | AgentEvent::NameExtractionMiss { .. } => self.apply_entity_event(event),
             AgentEvent::EntityPatched { .. }
@@ -2553,7 +2680,6 @@ impl SessionState {
             | AgentEvent::PartyMemberUpdated { .. }
             | AgentEvent::PartyGroupId { .. }
             | AgentEvent::PartyMemberListRequested
-            | AgentEvent::LinkshellMessageRequested
             | AgentEvent::LinkshellMessage { .. }
             | AgentEvent::PartyMemberListResults { .. }
             | AgentEvent::PartyMemberListUnavailable { .. } => self.apply_party_event(event),
@@ -2621,7 +2747,7 @@ impl SessionState {
             | AgentEvent::ShopSellAppraisal { .. } => self.apply_inventory_event(event),
             AgentEvent::BazaarOpened { .. }
             | AgentEvent::BazaarItemReceived { .. }
-            | AgentEvent::BazaarClosed
+            | AgentEvent::BazaarClosed { .. }
             | AgentEvent::BazaarBuyResult { .. }
             | AgentEvent::BazaarSoldToOther { .. }
             | AgentEvent::CheckEquipReceived { .. }
@@ -2642,6 +2768,7 @@ impl SessionState {
             | AgentEvent::EventActorScale { .. }
             | AgentEvent::CutsceneEnded
             | AgentEvent::EventDialog { .. }
+            | AgentEvent::FishRankingView { .. }
             | AgentEvent::EventCancelPolicyChanged { .. }
             | AgentEvent::DialogDismissed
             | AgentEvent::EventStatusReleased
@@ -2695,6 +2822,9 @@ pub struct AdditionalEffect {
     pub kind: u8,
 }
 
+// `EventDialog` holds the dialog inline: boxing it changes every producer and
+// consumer of the most frequent event, for no gain on the hot path.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
@@ -2783,6 +2913,12 @@ pub enum AgentEvent {
     SubAreaSynced {
         sub_area: Option<u16>,
     },
+    /// `MapNumber` out of 0x00A LOGIN when it names another zone's area than
+    /// `ZoneNo`, emitted right after the [`AgentEvent::ZoneChanged`] that clears
+    /// it. The terrain follows this; the dialog and NPC tables follow `ZoneNo`.
+    ZoneAreaSynced {
+        area_zone: u16,
+    },
     PositionChanged {
         pos: Position,
     },
@@ -2848,8 +2984,11 @@ pub enum AgentEvent {
     /// describes our own pet: `Some` is the up variant carrying the pet's
     /// targid, name and vitals, `None` the despawn shape. The server redirects
     /// PET-flagged actions at this pet (vendor/server/src/map/ai/helpers/targetfind.cpp
-    /// CTargetFind::getValidTarget TARGET_PET).
+    /// CTargetFind::getValidTarget TARGET_PET). `targid` repeats
+    /// `pet.act_index` for consumers of the older event form.
     OwnPetSynced {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        targid: Option<u16>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pet: Option<kuluu_snapshot::PetState>,
     },
@@ -2871,6 +3010,15 @@ pub enum AgentEvent {
 
     NameExtractionMiss {
         miss: NameExtractionMiss,
+    },
+
+    /// The Indi aura byte of one character, from s2c 0x037 for self or the 0x00D General
+    /// block for another player. The aura shows while `active` is set.
+    GeoIndiUpdated {
+        id: u32,
+        element: u8,
+        size: u8,
+        active: bool,
     },
 
     /// Partial field patch: resolved by wire id first (the common case — the
@@ -2915,6 +3063,11 @@ pub enum AgentEvent {
         /// Self GM-badge-hidden flag out of 0x037 `Flags1.GmIconFlag`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         gm_icon: Option<bool>,
+        /// Self job-master display flag out of 0x037 `Flags4.JobMasterFlag`,
+        /// the self counterpart of 0x0D's flag; it selects the three-star
+        /// crown above the player's own nameplate.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        job_master_display: Option<bool>,
     },
     ChatLine {
         line: ChatLine,
@@ -2925,6 +3078,11 @@ pub enum AgentEvent {
 
     EventDialog {
         dialog: DialogState,
+    },
+
+    /// The Fish Ranking list window opened with its rows, or closed with `None`.
+    FishRankingView {
+        view: Option<kuluu_snapshot::FishRankingView>,
     },
 
     /// The running event's displayed frame is down again without the session
@@ -3080,6 +3238,14 @@ pub enum AgentEvent {
         file_num: u16,
     },
 
+    /// s2c 0x030: the server started the element effect of a crafter's synthesis.
+    SynthesisEffectStart {
+        actor_id: u32,
+        effect: i16,
+        kind: i8,
+        timer: u16,
+    },
+
     /// s2c 0x077 with bit 0 set: these ids replace the visibility list.
     VisibilityListReplaced {
         ids: Vec<u32>,
@@ -3189,10 +3355,8 @@ pub enum AgentEvent {
         members: Vec<ffxi_proto::decode::GroupTblEntry>,
     },
 
-    /// A `/lsmes` request left the client; the next linkshell message prints.
-    LinkshellMessageRequested,
-
-    /// s2c 0x0CC: the linkshell message. It prints only after a request.
+    /// s2c 0x0CC: the linkshell message for the slot in `message`. It prints
+    /// as the two linkshell message lines.
     LinkshellMessage {
         message: ffxi_proto::decode::LinkshellMessage,
     },
@@ -3284,6 +3448,11 @@ pub enum AgentEvent {
     /// target went away rather than moved.
     TargetChanged {
         target_id: Option<u32>,
+    },
+
+    /// s2c 0x11B: the server set the Style Lock mode, true for Static.
+    StyleLockSet {
+        on: bool,
     },
 
     ForcedMove {
@@ -3430,6 +3599,9 @@ pub enum AgentEvent {
     MusicVolumeChanged {
         slot: u8,
         volume: u8,
+        /// 60 Hz frames an event script's 0x5D takes to reach `volume`; 0 applies it at once.
+        #[serde(default)]
+        fade_frames: u16,
     },
 
     /// Open a zone map. Older events and zone-only openers omit the submap.
@@ -3604,16 +3776,26 @@ pub enum AgentEvent {
     FishingEnded,
 
     /// One s2c 0x0C9 EQUIP_INSPECT EQUIPMENT batch (OptionFlag 0x03): up to 8
-    /// `(slot, item_no)` pairs of the checked PC's gear; slot ids follow
-    /// SAVE_EQUIP_KIND (0 = Main .. 15 = Back).
+    /// `(slot, item_no, augment_header)` triples of the checked PC's gear;
+    /// slot ids follow SAVE_EQUIP_KIND (0 = Main .. 15 = Back).
     CheckEquipReceived {
         target_id: u32,
         act_index: u16,
-        items: Vec<(u8, u16)>,
+        items: Vec<(u8, u16, [u8; 2])>,
     },
 
     ChatFilterWordsReceived {
         words: [u32; 2],
+    },
+
+    /// The session's own search comment lines changed.
+    SearchCommentUpdated {
+        lines: [String; 3],
+    },
+
+    /// The character's config word from login ConfData or s2c 0x0B4.
+    ConfigWordReceived {
+        word: u32,
     },
 
     /// s2c 0x0C9 EQUIP_INSPECT GENERAL (OptionFlag 0x01): the checked PC's jobs
@@ -3633,9 +3815,12 @@ pub enum AgentEvent {
     },
 
     /// s2c 0x0CA INSPECT_MESSAGE: the checked PC's name and bazaar message.
+    /// `own` is the packet's MyFlag, set on the message the server sends a
+    /// player about themselves at zone entry.
     CheckMessageReceived {
         name: String,
         message: String,
+        own: bool,
     },
 
     /// Outbound /check dispatched: drop the previous target's accumulated result.
@@ -3660,12 +3845,16 @@ pub enum AgentEvent {
         seller_name: String,
     },
 
-    /// s2c 0x107, or our own exit: the browsed bazaar is gone.
-    BazaarClosed,
+    /// s2c 0x107, or our own exit: the browsed bazaar is gone. `server` marks
+    /// the s2c form; only that one prints the closed-midway line.
+    BazaarClosed {
+        server: bool,
+    },
 
-    /// s2c 0x106: result of our purchase attempt.
+    /// s2c 0x106: result of our purchase attempt, with the bazaar owner's name.
     BazaarBuyResult {
         ok: bool,
+        seller: String,
     },
 
     /// s2c 0x109: another customer bought `quantity` of row `index` while we
@@ -3870,6 +4059,10 @@ fn apply_trade_result(trade: &mut kuluu_snapshot::PlayerTrade, id: u32, act_inde
         }
         // MakeCancell: LSB never sends it.
         3 => return,
+        // ErrNowReq prints no line.
+        6 => TradeClose::Silent,
+        // ErrEtc, ErrNoSearchYou, ErrYouTrade and ErrLogout are refusals.
+        4 | 5 | 7 | 8 => TradeClose::Refused,
         9 => TradeClose::Completed,
         _ => TradeClose::Cancelled,
     };
@@ -4056,6 +4249,14 @@ pub enum AgentCommand {
         slot: u8,
         value: u8,
         previous: u8,
+        sub: bool,
+        opaque_prefix: [u8; 2],
+    },
+
+    /// Clear every attachment slot in one request. `attachments` holds each attachment
+    /// slot's current value, from slot 2 to slot 13.
+    RemoveAllAutomatonAttachments {
+        attachments: [u8; 12],
         sub: bool,
         opaque_prefix: [u8; 2],
     },
@@ -4414,6 +4615,12 @@ pub enum AgentCommand {
         name: String,
     },
 
+    /// Ask a party leader to let you join (`/partyrequestcmd add <name>`,
+    /// c2s 0x11C kind 0). The name resolves like [`AgentCommand::PartyInvite`].
+    PartyRequest {
+        name: String,
+    },
+
     /// Answer the pending party invitation (c2s 0x074): `/join` or `/decline`.
     PartyRespond {
         accept: bool,
@@ -4435,6 +4642,19 @@ pub enum AgentCommand {
     /// server as typed.
     PartyLeader {
         name: String,
+    },
+
+    /// `/nominate` and `/propose`: open a poll with the argument text, or
+    /// close the active one when the text is empty (c2s 0x0A0). The server
+    /// decides which; the client does not parse the text.
+    PartyPollPropose {
+        text: String,
+    },
+
+    /// `/vote [n]`: cast choice `n` (0 asks for the current poll) (c2s 0x0A1).
+    /// The request names the proposer of the last s2c 0x078 received.
+    PartyPollVote {
+        choice: u8,
     },
 
     /// Party > Member List: ask the map server for the party id (c2s 0x078).
@@ -4589,6 +4809,8 @@ pub enum AgentCommand {
     SetChatFilters {
         low: u32,
         high: u32,
+        /// The System level (0 to 3). It lives in the config word, bits 11 and 12.
+        system: u8,
     },
 
     /// Set one line (0 to 2) of the search comment the session keeps. Nothing
@@ -4600,6 +4822,12 @@ pub enum AgentCommand {
 
     /// Send the search comment (c2s 0x0E0).
     RegisterSearchComment,
+
+    /// Send one typed search comment from the Edit Comment menu (c2s 0x0E0).
+    SubmitSearchComment {
+        origin: ffxi_proto::map::search_comment::Origin,
+        lines: [String; 3],
+    },
 
     /// Ask the server for its message again (c2s 0x04B, command 1). The
     /// reply prints the lines as at login. `/servmes`.
@@ -4652,9 +4880,18 @@ pub enum AgentCommand {
     },
 
     /// Ask for the message of the shell at inventory `index`, equipped as No.1
-    /// (c2s 0x0E1). The reply prints as the `/lsmes` lines.
+    /// or as No.2 when `second` (c2s 0x0E1). The reply prints as the two
+    /// linkshell message lines.
     LinkshellMessage {
         index: u8,
+        second: bool,
+    },
+
+    /// Ask the server to add the Auto-Translate term `term` to the dictionary
+    /// (c2s 0x02B). The reply prints as a chat line.
+    Translate {
+        term: String,
+        from: ffxi_proto::translate::TermLanguage,
     },
 
     /// Store `text` as the message of the shell at inventory `index`,
@@ -4766,23 +5003,36 @@ impl AgentCommand {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ConfigFlag {
+    /// Raised while the player seeks a party (the solo Seek Party row).
+    Seek,
     Away,
     Anonymous,
     /// Raised while `/autotarget` is off.
     NoAutoTarget,
+    /// Raised while the player accepts automatic party formation (Autogroup).
+    AutoParty,
     Mentor,
+    /// Raised while the player accepts party requests (Party > Request).
+    Request,
     /// Raised while `/displayhead` hides the headgear.
     HideHeadgear,
+    /// Raised when the player cancels New Adventurer status from the Help Desk
+    /// Config menu (docs/help-desk-mentor-primer-observations-20261221.json).
+    CancelNewAdventurer,
 }
 
 impl ConfigFlag {
     pub fn bits(self) -> u32 {
         match self {
+            ConfigFlag::Seek => 0x0000_0001,
             ConfigFlag::Away => 0x0000_0002,
             ConfigFlag::Anonymous => 0x0000_0004,
             ConfigFlag::NoAutoTarget => 0x0000_4000,
+            ConfigFlag::AutoParty => 0x0000_8000,
+            ConfigFlag::Request => 0x2000_0000,
             ConfigFlag::Mentor => 0x0200_0000,
             ConfigFlag::HideHeadgear => 0x0800_0000,
+            ConfigFlag::CancelNewAdventurer => 0x0400_0000,
         }
     }
 }

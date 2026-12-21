@@ -1,0 +1,18 @@
+{
+ "bead": "kuluu-next-w7r7.95",
+ "actor": "implement-3471-w177",
+ "date": "2026-12-21",
+ "reference": "pin 4cb22de1, game 30261102_0, baseline profile; Kuluu: w176 build (placement fix ae6bfed7a); local server, Cirdas Caverns 270, engaged synmob (synthetic provider, not LSB-produced behaviour)",
+ "finding": "Both clients spawn the same generators for synmobs 1287 (11 of 11) and 1268 (52 of 52). The red discs, blue orbs and orange burst carry a time-of-day alpha track and show only at night and dawn.",
+ "time_gate": {
+  "model_1287_track": "alpha 0.91 from 0:00 to 5:49 and from 20:10 to 24:00, 0.0 from 6:00 to 20:00",
+  "affected": "1287 alt2-alt7 and bom1-bom3; all 52 generators of 1268 (alpha channel driven)",
+  "trial_clocks": "22:00 for 1287, 4:23 for 1268; both clients showed the same clock in the chat readback and the HUD"
+ },
+ "generators_1287": {"alt1": "orbit centre, no TOD alpha", "alt2-alt7": "blue side orbs", "bom1-bom3": "red discs", "fire": "blue flame, 1-5 short-lived elements"},
+ "generators_1268": {"dlff,alff,clff,blff": "long streaks", "df/bf/af/cf 01-09": "orange burst", "adf/bdf/cdf/ddf 1-3": "small glow"},
+ "kuluu_census_22h": "alt1 alpha 0.31; alt2-7, bom1-3 alpha 0.46; world positions ring the mob within 0.7 yalm; reference census gives raw DAT colour (0x80) and ring offsets",
+ "frames": ["artifacts/implement-3471-w177/m1287b/night_ref.png", "artifacts/implement-3471-w177/m1287b/night_kuluu.png", "artifacts/implement-3471-w177/m1268/night_ref.png", "artifacts/implement-3471-w177/m1268/night_kuluu.png"],
+ "result_1287": "Three red discs, six blue orbs and a blue flame at the mob in both frames; Kuluu discs about 1.1 times larger against the player, inside tolerance.",
+ "result_1268": "Orange burst fills the view in both frames at 4:23; no body in either."
+}

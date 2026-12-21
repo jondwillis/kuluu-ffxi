@@ -1,0 +1,762 @@
+//! Pose selection shared by both motion producers. Selection steps the actor's own
+//! selection state (action timer, death and rest phases, side-step latch) and names one pose;
+//! each producer then plays that pose its own way.
+
+use super::*;
+
+/// The pose one frame selects, before a producer turns it into playback. It holds plain values
+/// only, so either producer can consume it after the actor's fields are free again.
+#[derive(Debug, Clone, PartialEq)]
+pub(super) struct MotionSelection {
+    pub(super) id: DatId,
+    pub(super) is_idle: bool,
+    pub(super) tier: PoseTier,
+    /// Whether the battle clip set joins the lookup.
+    pub(super) use_battle: bool,
+    /// The frame an action's clip loses the pose; its slots hand over to idle at once.
+    pub(super) action_just_ended: bool,
+    /// Travel as the side-step flip latch shows it this frame.
+    pub(super) travel: actor_state::Direction,
+    pub(super) special_clip_id: Option<DatId>,
+    /// Every motion the draw or sheathe has started by now, in start order.
+    pub(super) engage_overlay: Vec<DatId>,
+    pub(super) one_shot_rest: bool,
+    pub(super) fishing: Option<actor_state::FishingClip>,
+    /// Whether a standing actor keeps a gait clip that no tier asked for this frame. Its rate
+    /// stays at the last value it played with, because no new pick updates it.
+    pub(super) holds_gait: bool,
+}
+
+/// The clip sets a selection resolves against.
+#[derive(Clone, Copy)]
+pub(super) struct ClipSets<'a> {
+    pub(super) animations: &'a [SkeletonAnimation],
+    pub(super) battle_clips: &'a [SkeletonAnimation],
+    pub(super) action_clips: &'a [SkeletonAnimation],
+    pub(super) role_admission: AnimationRoleAdmission,
+}
+
+impl<'a> ClipSets<'a> {
+    /// Skill-DAT (localDir) clips win over the actor's own pose set, per XIM resolution order.
+    /// The battle set joins them only while the selection uses it.
+    pub(super) fn matches(self, use_battle: bool, id: DatId) -> Vec<&'a SkeletonAnimation> {
+        let overlay: &[SkeletonAnimation] = if use_battle { self.battle_clips } else { &[] };
+        let matches = if !self.action_clips.is_empty() {
+            pose_clip_matches(
+                self.animations,
+                self.action_clips.iter().chain(overlay.iter()),
+                id,
+            )
+        } else {
+            pose_clip_matches(self.animations, overlay.iter(), id)
+        };
+        matches
+            .into_iter()
+            .filter(|clip| self.role_admission.animation_slot(clip.id).is_some())
+            .collect()
+    }
+}
+
+impl MotionSelection {
+    /// The clips this selection plays, one per admitted slot.
+    pub(super) fn clips<'a>(&self, sets: ClipSets<'a>) -> Vec<&'a SkeletonAnimation> {
+        let resolve = |id: DatId| sets.matches(self.use_battle, id);
+
+        // A chosen tier resolved to a usable chunk above, so this is non-empty unless we fell
+        // through every tier and the idle family itself (ffxi-actor/src/actor_state.rs
+        // idle_animation_id) is missing from the model.
+        let mut matches: Vec<&SkeletonAnimation> = resolve(self.id);
+        // Every motion the draw or sheathe has started plays at once, a later start taking the slots it shares with an
+        // earlier one, the way each Motion stage registers its own clips when it fires.
+        if matches!(self.tier, PoseTier::EngageOverlay) && self.engage_overlay.len() > 1 {
+            let slot_of = |clip: &SkeletonAnimation| {
+                sets.role_admission
+                    .animation_slot(clip.id)
+                    .expect("admitted clip")
+            };
+            let mut layers: Vec<&SkeletonAnimation> = Vec::new();
+            for &id in &self.engage_overlay {
+                for clip in resolve(id) {
+                    layers.retain(|held| slot_of(held) != slot_of(clip));
+                    layers.push(clip);
+                }
+            }
+            matches = layers;
+        }
+        matches
+    }
+
+    /// The finite pass count this selection plays, or None for a loop. An action's own count
+    /// wins; death, special, engage, resolved fishing and one-shot rest poses play once and hold.
+    pub(super) fn finite_loops(&self, action: Option<&ActionPlayback>) -> Option<u32> {
+        let one_shot_fishing = matches!(self.tier, PoseTier::Fishing)
+            && matches!(self.fishing, Some(fc) if !fc.looping);
+        action.and_then(|a| a.num_loops).or((one_shot_fishing
+            || self.one_shot_rest
+            || matches!(self.tier, PoseTier::Death)
+            || matches!(self.tier, PoseTier::Special)
+            || matches!(self.tier, PoseTier::EngageOverlay))
+        .then_some(1))
+    }
+}
+
+/// Whether a one-shot action that ended on a dying actor replaced its base clip, so the corpse
+/// starts `cor?` (hebi at10 over btl0: cor0 one frame after at10 finished). An action in another
+/// slot (at45) leaves the base clip playing under it, and the corpse keeps that clip. A model
+/// whose `dead` routine plays a clip keeps that routine's pose.
+pub(super) fn replaced_base_at_death(
+    action_slot: Option<usize>,
+    base_slot: Option<usize>,
+    ships_death_routine: bool,
+) -> bool {
+    !ships_death_routine && action_slot.is_some() && action_slot == base_slot
+}
+
+/// Selection state stepped before the tier chain runs.
+struct SteppedSelection {
+    action_id: Option<DatId>,
+    action_just_ended: bool,
+    engage_overlay: Vec<DatId>,
+    fishing: Option<actor_state::FishingClip>,
+    special_clip_id: Option<DatId>,
+    dead: bool,
+    collapse_id: Option<DatId>,
+}
+
+fn step_selection_state(
+    actor: &mut FfxiRenderActor,
+    elapsed_frames: f32,
+    animation_locked: bool,
+    name: Option<&str>,
+) -> SteppedSelection {
+    let FfxiRenderActor {
+        animations,
+        battle_clips,
+        routines,
+        inputs,
+        current_clip,
+        death_phase,
+        coordinator,
+        corpse_hold,
+        routine_corpse,
+        death_deferred,
+        deferred_action_slot,
+        dead_motion_by_mode,
+        dead_effect_by_mode,
+        seen_alive,
+        bodiless_corpse,
+        engage,
+        action,
+        action_clips,
+        engage_routines,
+        rejected_routines,
+        model_dat,
+        ..
+    } = actor;
+    let animations: &[SkeletonAnimation] = animations;
+    let battle_clips: &[SkeletonAnimation] = battle_clips;
+
+    // A model whose `dead` routine plays no clip has nothing to replace its pose at death, so it
+    // keeps the idle of its last living frame (actor_state::corpse_idle). That covers a model
+    // with no `dead` routine and one whose branches fall away for its mode (hebi 1151, hen- 1554).
+    // The update that reports the death can also drop the engage state, so the hold is taken
+    // before that update applies.
+    let mode = usize::from(inputs.special.sub & 3);
+    inputs.ships_death_routine = *dead_motion_by_mode[mode].get_or_insert_with(|| {
+        routines.contains_key(&actor_state::death_routine_id())
+            && crate::routine_timeline::routine_plays_motion(
+                routines,
+                &actor_state::death_routine_id().0,
+                mode as u8,
+            )
+    });
+    *bodiless_corpse = apply_built_dead(inputs, seen_alive, corpse_hold, animations, battle_clips);
+    if !inputs.ships_death_routine && !inputs.dead && !*routine_corpse {
+        *corpse_hold = actor_state::idle_animation_id(inputs).first().copied();
+    }
+    // A one-shot that replaced the base clip, ended on an actor whose death waited for it, and
+    // left no `dead` routine clip behind: the reference starts `cor?` at frame 0. A base clip
+    // that still plays under the action (a different slot) stays.
+    if inputs.dead {
+        // A `dead` routine that plays its clips from a spell-effect DAT (cats 28: gh00, gh10) holds
+        // no living idle. Once those clips end, `btl?` would replay under the faded body.
+        let effect_driven = *dead_effect_by_mode[mode].get_or_insert_with(|| {
+            routines.contains_key(&actor_state::death_routine_id())
+                && crate::routine_timeline::routine_plays_spell_effect(
+                    routines,
+                    &actor_state::death_routine_id().0,
+                    mode as u8,
+                )
+        });
+        if effect_driven && !inputs.ships_death_routine {
+            *corpse_hold = Some(actor_state::corpse_pose_id());
+        }
+        let base_slot =
+            corpse_hold.and_then(|hold| coordinator.role_admission().animation_slot(hold));
+        if replaced_base_at_death(
+            deferred_action_slot.take(),
+            base_slot,
+            inputs.ships_death_routine,
+        ) {
+            *corpse_hold = Some(actor_state::corpse_pose_id());
+        }
+    } else if !*death_deferred {
+        *deferred_action_slot = None;
+    }
+    inputs.corpse_hold = *corpse_hold;
+    inputs.routine_corpse = *routine_corpse;
+
+    let action_pre = action.is_some();
+    // Moving ends an item preparation at once, before the server's interruption arrives. The
+    // reference shows running 0.07-0.14 s after key down and receives `spit` 0.72 s after it
+    // (docs/item-use-precision-observations.json `interrupt`). The pose does not come back
+    // when the actor stops; the later `spit` finds nothing to drop.
+    if inputs.moving && action.as_ref().is_some_and(|a| a.item_preparation) {
+        *action = None;
+        action_clips.clear();
+    }
+    let action_id = match action.as_mut() {
+        Some(act) => {
+            act.remaining -= elapsed_frames;
+            act.elapsed += elapsed_frames;
+            advance_swing_chain(act, battle_clips, animations);
+            // While an AnimationLock is held (StageKind::AnimationLock, ffxi-dat/src/scheduler.rs),
+            // the routine's Motion stage owns the clip: keep it selected past its own length
+            // instead of releasing to idle. One-shots pin their end frame in the coordinator
+            // (num_loops = 1), so this is what holds a buried/emerged pose until the lock lapses.
+            if act.remaining <= 0.0 && !animation_locked {
+                match act.settle {
+                    Some(settled) => {
+                        act.clip_id = settled;
+                        act.settle = None;
+                        act.looping = true;
+                        act.num_loops = None;
+                        act.remaining = CAST_TIMEOUT_FRAMES;
+                        Some(settled)
+                    }
+                    None => {
+                        if *death_deferred {
+                            *deferred_action_slot =
+                                coordinator.role_admission().animation_slot(act.clip_id);
+                        }
+                        *action = None;
+                        action_clips.clear();
+                        None
+                    }
+                }
+            } else {
+                Some(act.clip_id)
+            }
+        }
+        None => None,
+    };
+    // The frame the action's clip loses the pose: its slot must hand over to
+    // the idle selection at once (below) instead of waiting for the clip to
+    // finish looping, which a hold loop never does on its own.
+    let action_just_ended = action_pre && action.is_none();
+
+    // The draw or sheathe owns the pose with every motion its routine has started by now, the routines it starts
+    // included ([`engage_timeline`]): with a weapon in each hand, both hands' routines at once. A routine that yields no
+    // motion at all names its miss.
+    let engage_overlay: Vec<DatId> = match *engage {
+        EngageMachine::Drawing { remaining } | EngageMachine::Sheathing { remaining } => {
+            let routine = if matches!(*engage, EngageMachine::Drawing { .. }) {
+                engage_routines.draw
+            } else {
+                engage_routines.sheathe
+            };
+            let timeline = engage_timeline(routine, routines, *engage_routines);
+            if timeline.motions.is_empty() {
+                if let Err(miss) =
+                    routine_motion_lookup(routines, rejected_routines, routine, false)
+                {
+                    routine_motion_miss(
+                        actor.world_id,
+                        name.unwrap_or("-"),
+                        model_dat,
+                        routine,
+                        &miss,
+                    );
+                }
+                Vec::new()
+            } else {
+                let elapsed =
+                    (engage_window(&timeline, battle_clips, animations) - remaining).max(0.0);
+                timeline
+                    .motions
+                    .iter()
+                    .filter(|&&(start, _)| start <= elapsed)
+                    .map(|&(_, clip)| clip)
+                    .collect()
+            }
+        }
+        _ => Vec::new(),
+    };
+
+    // research/xim Actor.kt (updateFishingState) — the fishing macro-pose overrides
+    // locomotion/idle/rest. fsh0 (cast/wait) and fsh1 (fighting) loop; fsh2..fsh6
+    // (resolution) play once and hold (see the one-shot handling below).
+    //
+    // `fsh<n>` is a routine, not a clip: retail enqueues it as a model routine and
+    // the routine's first Motion stage names the real `fh<n>?` animation. Looking
+    // the routine id up in `animations` directly matches nothing, which is why the
+    // pose never played.
+    //
+    // The tier only follows a fishing routine; it never starts the pose. A cast queues `fsh0`
+    // before this pass, and its first Motion stage `fh0?` starts after it. Taking the tier
+    // from idle would show the wait clip `fh1?` for a few frames before `fh00`. The reference
+    // goes from idle straight to `fh00`
+    // (docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w513-20261209.json). A model that
+    // has just loaded has no clip yet and takes the tier at once.
+    let follows_fishing_routine =
+        current_clip.is_none_or(|(held, _)| is_fishing_routine_motion(routines, held));
+    let fishing = inputs
+        .fishing_phase
+        .filter(|_| follows_fishing_routine)
+        .and_then(actor_state::fishing_clip)
+        .and_then(|fc| {
+            // crate::fishing_rod queues the whole `fsh<n>` routine on the angler and its rod,
+            // so this tier only holds what follows it: the routine's last Motion stage, looped
+            // for cast/wait and fighting, played once and held for a result.
+            let motion = match routine_motion_lookup(routines, rejected_routines, fc.id, true) {
+                Ok(clip) => clip,
+                Err(miss) => {
+                    routine_motion_miss(
+                        actor.world_id,
+                        name.unwrap_or("-"),
+                        model_dat,
+                        fc.id,
+                        &miss,
+                    );
+                    None
+                }
+            };
+            motion.map(|id| actor_state::FishingClip {
+                id,
+                looping: fc.looping,
+            })
+        });
+
+    // Special-pose override: the wire's animationsub names a routine
+    // (init/ini1/ini2/ini3) and retail plays it on this model through its named-play slots; the
+    // resolver walks the model DAT, so a name the model does not ship is a no-op. The pose pass
+    // asks for that routine's first Motion stage clip; models without the routine (or without a
+    // usable chunk for it) fall through to locomotion like any other miss. No per-mob
+    // interpretation: what the sub value does on this model is defined by its DAT alone (the
+    // wire-state machine is ffxi-actor/src/actor_state.rs next_special_pose).
+    //
+    // The pose is held by whichever retail mechanism is active: the wire slot (a sub change on a
+    // live actor - the dig's buried pose, held until the sub clears or the resurface) or the
+    // routine's own AnimationLock (the resurface's 'init' on retail's slot-less fresh actor).
+    // Once both lapse the pose falls to idle even if the server keeps the sub set: the wire
+    // carries no stop-animation signal, so nothing here waits for one.
+    //
+    // The wire slot holds only a routine whose lead motion is also its last one. In a routine
+    // with a later Motion stage, that later stage is the settled pose: Om'yovra's
+    // `ini2` follows `dwn?` with the down idle `1dl?` and sets idle and battle mode 1. Its pose
+    // falls to locomotion when the lock lapses, which resolves the same down family. The
+    // reference's hand-over frame between the two motions is not yet observed.
+    let special_held = |routine: DatId| {
+        animation_locked
+            || (inputs.special.slot_held && routine_ends_on_lead_motion(routines, routine))
+    };
+    let special_clip_id = inputs
+        .special
+        .active_routine
+        .filter(|&routine_name| special_held(DatId::from_name(&routine_name)))
+        .and_then(|routine_name| {
+            let routine = DatId::from_name(&routine_name);
+            match routine_motion_lookup(routines, rejected_routines, routine, false) {
+                Ok(clip) => clip,
+                Err(miss) => {
+                    routine_motion_miss(
+                        actor.world_id,
+                        name.unwrap_or("-"),
+                        model_dat,
+                        routine,
+                        &miss,
+                    );
+                    None
+                }
+            }
+        });
+
+    // Retail's `dead` routine outranks locomotion and any in-flight action, so the collapse
+    // heads the selection chain; when its timer expires the held `cor?` takes over through the
+    // locomotion tier (ffxi-actor/src/actor_state.rs next_death_phase). A missing collapse clip
+    // would stall the corpse in Collapsing behind a pose that does not draw, so the clip is
+    // filtered to what this model ships: a dead actor without `ded?` settles straight to the
+    // held `cor?`.
+    let dead = actor_state::corpse_pose_selected(inputs);
+    let collapse = (dead && inputs.dead)
+        .then(|| death_collapse_clip(routines))
+        .flatten()
+        .filter(|(id, _)| {
+            animations
+                .iter()
+                .any(|clip| clip.id.parameterized_match(id))
+        });
+    *death_phase = actor_state::next_death_phase(
+        *death_phase,
+        dead,
+        collapse.map_or(0.0, |(_, frames)| frames),
+        elapsed_frames,
+    );
+    let collapse_id = match *death_phase {
+        actor_state::DeathPhase::Collapsing { .. } => collapse.map(|(id, _)| id),
+        _ => None,
+    };
+    SteppedSelection {
+        action_id,
+        action_just_ended,
+        engage_overlay,
+        fishing,
+        special_clip_id,
+        dead,
+        collapse_id,
+    }
+}
+
+/// A swing routine that authors several Motion stages plays each in turn, once: the next stage
+/// takes the clip when the action's elapsed frames reach its start, fitted to its duration.
+fn advance_swing_chain(
+    act: &mut ActionPlayback,
+    battle_clips: &[SkeletonAnimation],
+    animations: &[SkeletonAnimation],
+) {
+    let Some(next) = act.chain[0].filter(|c| act.elapsed >= c.start) else {
+        return;
+    };
+    act.clip_id = next.clip;
+    act.chain = [act.chain[1], None];
+    match fitted_clip_rate(
+        battle_clips,
+        animations,
+        next.clip,
+        next.duration * next.speed,
+    ) {
+        Some(rate) => {
+            act.authored_rate = Some(rate * next.speed);
+            act.remaining = (next.duration * 0.5).max(1.0);
+        }
+        None => {
+            act.authored_rate = None;
+            act.remaining = rest_clip_len_frames(battle_clips, next.clip)
+                .max(rest_clip_len_frames(animations, next.clip))
+                .max(1.0);
+        }
+    }
+}
+
+/// An actor built while its status is dead has no alive-to-dead transition. It starts no `dead`
+/// routine and holds only the base `cor?` clip. Returns whether its family lacks that clip, so it
+/// has no motion layer and draws no body.
+fn apply_built_dead(
+    inputs: &mut ActorAnimInputs,
+    seen_alive: &mut bool,
+    corpse_hold: &mut Option<DatId>,
+    animations: &[SkeletonAnimation],
+    battle_clips: &[SkeletonAnimation],
+) -> bool {
+    if !inputs.dead {
+        *seen_alive = true;
+    }
+    let built_dead = inputs.dead && !*seen_alive && inputs.owner_is_none;
+    if built_dead {
+        inputs.ships_death_routine = true;
+        *corpse_hold = None;
+    }
+    built_dead && {
+        let corpse = actor_state::corpse_idle(inputs).unwrap_or_default();
+        !corpse.iter().any(|id| {
+            animations
+                .iter()
+                .chain(battle_clips)
+                .any(|clip| clip.id.parameterized_match(id))
+        })
+    }
+}
+
+/// Steps this frame's selection state and names the pose. Both producers call it once per pose
+/// pass, so the state machines advance the same way whichever producer plays the result.
+pub(super) fn select_motion(
+    actor: &mut FfxiRenderActor,
+    elapsed_frames: f32,
+    animation_locked: bool,
+    name: Option<&str>,
+) -> MotionSelection {
+    let SteppedSelection {
+        action_id,
+        action_just_ended,
+        engage_overlay,
+        fishing,
+        special_clip_id,
+        dead,
+        collapse_id,
+    } = step_selection_state(actor, elapsed_frames, animation_locked, name);
+    let FfxiRenderActor {
+        animations,
+        battle_clips,
+        coordinator,
+        inputs,
+        current_clip,
+        rest_phase,
+        engage,
+        action,
+        event_idle,
+        action_clips,
+        side_step_latch,
+        rejected_clips,
+        model_dat,
+        motion_slot,
+        ..
+    } = actor;
+    let sets = ClipSets {
+        animations,
+        battle_clips,
+        action_clips,
+        role_admission: coordinator.role_admission(),
+    };
+    let animations: &[SkeletonAnimation] = animations;
+
+    let mut use_battle = action.is_some()
+        || !matches!(*engage, EngageMachine::NotEngaged)
+        || inputs.engage_state.is_battle_idle();
+    // The collapse keeps the clip set it started on. A battle-set flip while `ded?` plays, such as
+    // the death action ending a tick before the phase timer, re-registers every collapse layer.
+    // The layer that has played out restarts, and replays the fall under the corpse pose.
+    if let (Some(collapse), Some((held, held_battle))) = (collapse_id, *current_clip) {
+        if held == collapse {
+            use_battle = held_battle;
+        }
+    }
+    // A held corpse pose keeps its clip set too. A model without a `dead` routine holds `btl?`
+    // after the death drops the engage state, and its battle set is what draws it.
+    if let (Some(hold), Some((held, held_battle))) =
+        (inputs.corpse_hold.filter(|_| dead), *current_clip)
+    {
+        if held == hold {
+            use_battle = held_battle;
+        }
+    }
+    // The fishing tier keeps the clip set of the Motion stage it follows, for the same reason.
+    // When a result routine's action ends, the set flips but the tier asks for the same clip.
+    // A one-shot that has already played out would then replay a whole second pass.
+    if let (Some(fc), Some((held, held_battle))) = (fishing, *current_clip) {
+        if held == fc.id {
+            use_battle = held_battle;
+        }
+    }
+    let resolve = |id: DatId| sets.matches(use_battle, id);
+    let usable = |matches: &[&SkeletonAnimation]| matches.iter().any(|a| is_usable_clip(a));
+
+    let mut one_shot_rest = false;
+    let try_tier = |id: DatId, is_idle: bool, tier: PoseTier| {
+        if usable(&resolve(id)) {
+            Some((id, is_idle, tier))
+        } else {
+            clip_miss(
+                actor.world_id,
+                name.unwrap_or("-"),
+                model_dat,
+                &id,
+                rejected_clips,
+                tier,
+            );
+            None
+        }
+    };
+    // The chooser reads travel through the side-step flip latch, which steps every frame whatever tier ends
+    // up owning the pose. It counts retail's rendered frames, so the skeleton-frame step is converted.
+    let travel = side_step_latch.advance(
+        inputs.travel(),
+        elapsed_frames * kuluu_render_core::frame_clock::RETAIL_FPS / FRAME_RATE,
+    );
+    let chosen = collapse_id
+        .and_then(|id| try_tier(id, false, PoseTier::Death))
+        .or_else(|| action_id.and_then(|id| try_tier(id, false, PoseTier::Action)))
+        // The latest motion the draw or sheathe has started names the pose, so a start re-registers its layers.
+        .or_else(|| {
+            engage_overlay
+                .iter()
+                .rev()
+                .find_map(|&id| try_tier(id, false, PoseTier::EngageOverlay))
+        })
+        .or_else(|| fishing.and_then(|fc| try_tier(fc.id, fc.looping, PoseTier::Fishing)))
+        .or_else(|| special_clip_id.and_then(|id| try_tier(id, false, PoseTier::Special)))
+        .or_else(|| {
+            // SAFETY (ffxi-actor/src/actor_state.rs RestPhase): the rest state machine advances
+            // only once selection reaches the Rest tier; a higher-priority override that
+            // resolved above leaves it untouched.
+            let id = advance_rest_phase(rest_phase, inputs.rest, animations, elapsed_frames)?;
+            let looping = matches!(rest_phase, RestPlayback::Looping { .. });
+            let chosen = try_tier(id, looping, PoseTier::Rest)?;
+            one_shot_rest = !looping;
+            Some(chosen)
+        })
+        .or_else(|| {
+            let s = actor_state::selected_animation(inputs, travel);
+            s.idle
+                .then_some(*event_idle)
+                .flatten()
+                .and_then(|id| try_tier(id, true, PoseTier::Locomotion))
+                .or_else(|| try_tier(s.id, s.idle, PoseTier::Locomotion))
+                .or_else(|| {
+                    // A model that ships only one gait family plays it for either pick.
+                    let other = other_gait_family(s.id).filter(|_| !s.idle)?;
+                    try_tier(other, false, PoseTier::Locomotion)
+                })
+        });
+
+    // The body draws once any tier has resolved; the terminal fallback below does not count.
+    *motion_slot = motion_slot.after_selection(chosen.is_some());
+
+    // An engaged actor that stops asks for `btl?`. Reference observation
+    // (docs/engaged-stop-held-gait-20261221.json): when the model cannot play it, the actor keeps
+    // the gait clip it last played, at that clip's last rate, until the engage ends. A mover whose
+    // side or back step is missing keeps its gait too; the reference keeps the old clip after any
+    // failed pick, but that case is inferred, not observed.
+    let held_gait =
+        chosen
+            .is_none()
+            .then_some(*current_clip)
+            .flatten()
+            .filter(|&(held, held_battle)| {
+                !inputs.dead
+                    && (inputs.moving || inputs.engage_state.is_battle_idle())
+                    && is_gait_clip(held)
+                    && usable(&sets.matches(held_battle, held))
+            });
+
+    // Terminal fallback: even the lowest tier resolved to nothing, so fall back to the idle family
+    // (ffxi-actor/src/actor_state.rs idle_animation_id; retail's behavior). If that too is empty
+    // there is genuinely no usable clip in this model and current_clip stays untouched; that is
+    // the frozen-mob signature CLIP_WARN reports.
+    let (id, is_idle, tier) = match (chosen, held_gait) {
+        (Some(c), _) => c,
+        (None, Some((held, _))) => (held, false, PoseTier::Locomotion),
+        (None, None) => {
+            let fallback = fallback_idle_id(inputs, |id| usable(&resolve(id)));
+            clip_warn_once(
+                actor.world_id,
+                name.unwrap_or("-"),
+                model_dat,
+                &DatId::from_str("idl?"),
+                "not_found",
+            );
+            (fallback, true, PoseTier::Locomotion)
+        }
+    };
+    if let Some((_, held_battle)) = held_gait {
+        use_battle = held_battle;
+    }
+    MotionSelection {
+        id,
+        is_idle,
+        tier,
+        use_battle,
+        action_just_ended,
+        travel,
+        special_clip_id,
+        engage_overlay,
+        one_shot_rest,
+        fishing,
+        holds_gait: held_gait.is_some() && !inputs.moving,
+    }
+}
+
+/// The other straight-gait family of a walk or run pick, or `None` for any other clip. A model
+/// that lacks the picked family plays the other one (Amaura, model 144, has `wlk?` and no `run?`).
+fn other_gait_family(id: DatId) -> Option<DatId> {
+    let name = id.as_str();
+    match name.get(..3)? {
+        "run" => Some(DatId::from_str("wlk?")),
+        "wlk" => Some(DatId::from_str("run?")),
+        _ => None,
+    }
+}
+
+/// Whether a clip id names a gait family: walk, run, or a side or back step, in any mode variant.
+fn is_gait_clip(id: DatId) -> bool {
+    let name = id.as_str();
+    name.get(1..3)
+        .is_some_and(|stem| matches!(stem, "lk" | "un"))
+        || name.starts_with("mv")
+}
+
+/// The clip an actor keeps when its chosen locomotion clip is missing: the first idle of its
+/// current state that the model ships (`btl?` while engaged), else the plain `idl?`. A model with
+/// no gait clips (mob model 1012 pursuing at 18 yalms) keeps its battle idle in the reference.
+fn fallback_idle_id(
+    inputs: &actor_state::ActorAnimInputs,
+    usable: impl Fn(DatId) -> bool,
+) -> DatId {
+    actor_state::idle_animation_id(inputs)
+        .into_iter()
+        .find(|&id| usable(id))
+        .unwrap_or_else(|| DatId::from_str("idl?"))
+}
+
+/// Starts or advances the weapon-hold routines. The engage machine stepped before this pass: a
+/// flip onto the engaged side started the draw, a flip off it the sheathe, and that routine's
+/// hold changes, and a draw's engaged flag, run from here ([`WeaponHolds`]).
+pub(super) fn step_weapon_holds(actor: &mut FfxiRenderActor, elapsed_frames: f32) {
+    let FfxiRenderActor {
+        routines,
+        engage,
+        weapon_holds,
+        engage_routines,
+        ..
+    } = actor;
+
+    let engaged_side = matches!(
+        *engage,
+        EngageMachine::Drawing { .. } | EngageMachine::Engaged
+    );
+    if engaged_side != weapon_holds.drawn {
+        let routine = if engaged_side {
+            engage_routines.draw
+        } else {
+            engage_routines.sheathe
+        };
+        weapon_holds.start(
+            engaged_side,
+            engage_timeline(routine, routines, *engage_routines),
+        );
+    } else {
+        weapon_holds.advance(elapsed_frames);
+    }
+}
+
+#[cfg(test)]
+mod fallback_idle_tests {
+    use super::*;
+
+    #[test]
+    fn engaged_mover_without_gait_clips_keeps_battle_idle() {
+        let inputs = actor_state::ActorAnimInputs {
+            moving: true,
+            engage_state: actor_state::EngageAnimationState::Engaged,
+            ..Default::default()
+        };
+        let btl = DatId::from_str("btl?");
+        let id = fallback_idle_id(&inputs, |id| id == btl);
+        assert_eq!(id, btl);
+        let id = fallback_idle_id(&inputs, |_| false);
+        assert_eq!(id, DatId::from_str("idl?"));
+    }
+
+    #[test]
+    fn a_missing_gait_family_falls_to_the_other_one() {
+        assert_eq!(
+            other_gait_family(DatId::from_str("run?")),
+            Some(DatId::from_str("wlk?"))
+        );
+        assert_eq!(
+            other_gait_family(DatId::from_str("wlk0")),
+            Some(DatId::from_str("run?"))
+        );
+        assert_eq!(other_gait_family(DatId::from_str("mvl?")), None);
+        assert_eq!(other_gait_family(DatId::from_str("idl?")), None);
+    }
+}

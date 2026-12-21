@@ -2,14 +2,15 @@ use std::sync::{Arc, Mutex};
 
 use ffxi_dat::event_dat::{EventBlock, EventDat, ZONE_PLAYER_ACTOR};
 
-use crate::cue::{EventActorFlag, EventCue};
+use crate::cue::{EventActorFlag, EventCue, FourCc};
 use crate::opcode_meta::OP_REQRESET;
 
 use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT_UNITS_PER_SEC};
 
 mod group;
 mod scheduler;
-use group::MemberSelector;
+mod smove;
+pub(crate) use group::MemberSelector;
 pub use group::{GroupMember, GroupRoster};
 pub use scheduler::ActorDispatch;
 pub(super) use scheduler::RequestPhase;
@@ -134,6 +135,17 @@ pub enum SceneAction {
     /// Opcode 0x8C asks for a recipe with c2s 0x058; s2c 0x031 answers it
     /// through [`EventVm::apply_recipe_reply`].
     RecipeRequest(super::RecipeRequest),
+    /// 0x71 case 0x01 sends the typed event reply as c2s 0x060 PASSWARDS. The
+    /// bytes are the 16-byte NUL-padded text window buffer.
+    TextReply([u8; 16]),
+    /// Opcodes 0x87/0x88 ask for a World Pass with c2s 0x01B; s2c 0x059
+    /// answers through [`EventVm::apply_world_pass_reply`].
+    WorldPassRequest(super::WorldPassRequest),
+    /// Opcode 0xB3 asks for a Fish Ranking list with c2s 0x04B; s2c 0x04D
+    /// fragments answer through [`EventVm::apply_ranking_reply`].
+    RankingRequest(super::RankingRequest),
+    /// The Fish Ranking list window opens with its rows, or closes with `None`.
+    RankingView(Option<super::RankingView>),
 }
 
 const OWNER_REQUEST_PRIORITY: u8 = 16;
@@ -162,8 +174,11 @@ pub(super) struct Scene {
     /// This task's MOVE goal. The actor's current position stays in the shared
     /// actor work state, so preemption keeps the goal and resumes from there.
     motion: Option<EventPosition>,
-    /// Opcode 0x5A advances height with the planar travel; 0x1F snaps it.
+    /// Opcode 0x5A steps along the three-dimensional line; 0x1F and 0x31 snap height.
     motion_spatial: bool,
+    /// The SMOVE time budget of this task's walk, in frame-delay units. None
+    /// for a MOVE walk, which waits only for arrival.
+    smove_budget: Option<i16>,
     pending_position: bool,
     pending_event: bool,
     controls_position: bool,
@@ -187,17 +202,20 @@ impl Scene {
         let Some(goal) = self.motion else { return 0.0 };
         let dx = (goal.x - from.x) as f32;
         let dz = (goal.z - from.z) as f32;
-        let planar = dx.hypot(dz);
-        let distance = if self.motion_spatial && planar <= 0.0 {
-            (goal.y - from.y).abs() as f32
+        let dy = if self.motion_spatial {
+            (goal.y - from.y) as f32
         } else {
-            planar
+            0.0
         };
+        let distance = dx.hypot(dz).hypot(dy);
         let travel_per_sec = speed as f32 * EVENT_SPEED_SCALE * EVENT_COORD_UNITS;
+        let budget = self
+            .smove_budget
+            .map_or(f32::INFINITY, |b| f32::from(b.max(0)));
         if travel_per_sec <= 0.0 {
-            return 0.0;
+            return if budget.is_finite() { budget } else { 0.0 };
         }
-        distance / travel_per_sec * WAIT_UNITS_PER_SEC
+        (distance / travel_per_sec * WAIT_UNITS_PER_SEC).min(budget)
     }
 }
 
@@ -325,6 +343,7 @@ impl EventVm {
         vm.entity_positions = self.entity_positions.clone();
         vm.weather_forecast = self.weather_forecast.clone();
         vm.game_clock = self.game_clock;
+        vm.player_race = self.player_race;
         vm.casting_time = self.casting_time.clone();
         vm.event_data_entry_67 = self.event_data_entry_67;
         vm.zone_rects = self.zone_rects.clone();
@@ -468,6 +487,7 @@ impl EventVm {
             actor,
             motion: None,
             motion_spatial: false,
+            smove_budget: None,
             pending_position: false,
             pending_event: false,
             controls_position: false,
@@ -788,6 +808,8 @@ impl EventVm {
         let elapsed = scheduler.lock().unwrap().elapsed.take();
         let mut after = None;
         let mut surfaced = None;
+        let mut root_message_ack = false;
+        let mut pass_action_starts: Vec<(ActorLookup, FourCc)> = Vec::new();
         loop {
             let next = scheduler.lock().unwrap().next_actor(after);
             let Some(next) = next else { break };
@@ -810,10 +832,18 @@ impl EventVm {
                 }
                 TaskBody::Vm(vm) => {
                     vm.action_holds = self.action_holds.clone();
+                    vm.pending_action_holds = self.pending_action_holds.clone();
+                    vm.sibling_action_starts = self
+                        .pending_action_starts
+                        .iter()
+                        .chain(&pass_action_starts)
+                        .cloned()
+                        .collect();
                     vm.move_holds = self.move_holds.clone();
                     vm.step_elapsed = elapsed;
                     let from = vm.exec_pointer;
                     let result = vm.step();
+                    pass_action_starts.extend(vm.pending_action_starts.iter().cloned());
                     tracing::trace!(
                         target: "event_trace",
                         actor = key.actor,
@@ -865,6 +895,10 @@ impl EventVm {
                 StepResult::AwaitServerAck(_) if surfaced.is_none() => {
                     surfaced = Some(result.clone())
                 }
+                // The runner dismisses the shared message marker on this result and
+                // runs the root again; dropping it leaves the script parked on the
+                // open message until the event is cancelled.
+                StepResult::AwaitMessageAck if root => root_message_ack = true,
                 StepResult::Cancelled => surfaced = Some(result.clone()),
                 StepResult::Unimplemented(_) | StepResult::Spun(_) if root => {
                     surfaced = Some(result.clone())
@@ -888,19 +922,21 @@ impl EventVm {
                 break;
             }
         }
-        surfaced.unwrap_or_else(|| {
-            if scheduler
-                .lock()
-                .unwrap()
-                .actors
-                .values()
-                .any(|queue| queue.active())
-            {
-                StepResult::Waiting
-            } else {
-                StepResult::Idle
-            }
-        })
+        surfaced
+            .or_else(|| root_message_ack.then_some(StepResult::AwaitMessageAck))
+            .unwrap_or_else(|| {
+                if scheduler
+                    .lock()
+                    .unwrap()
+                    .actors
+                    .values()
+                    .any(|queue| queue.active())
+                {
+                    StepResult::Waiting
+                } else {
+                    StepResult::Idle
+                }
+            })
     }
 
     pub(super) fn tick_tasks(&mut self, dt: f32) {
@@ -911,6 +947,9 @@ impl EventVm {
     /// host clock. The caller runs this only for the actor's selected record,
     /// so a suspended goal does not move the actor.
     ///
+    /// An SMOVE walk moves only while its budget is positive. Each movement
+    /// step spends one frame delay of the budget, so a suspended task keeps it.
+    ///
     /// Each step writes the shared actor work position. The player publishes
     /// it as a scene action. Another actor publishes it as
     /// [`EventCue::ActorTransform`], the only transform source for its walk.
@@ -920,11 +959,21 @@ impl EventVm {
             return;
         }
         let Some(goal) = scene.motion else { return };
+        if scene.smove_budget.is_some_and(|budget| budget <= 0) {
+            return;
+        }
+        // Each selected movement poll spends the SMOVE budget, arrival included.
+        if let Some(budget) = scene.smove_budget {
+            scene.smove_budget = Some(smove::budget_after_delay(
+                budget,
+                super::whole_wait_units(dt),
+            ));
+        }
         let player = scene.actor == ZONE_PLAYER_ACTOR;
         let position = {
             let mut actor = self.actor_state.lock().unwrap();
             let speed = actor.movement.speed;
-            if !player && speed <= 0 {
+            if !player && speed <= 0 && scene.smove_budget.is_none() {
                 // A zero-speed walk never arrives. Abandon it so the poll
                 // falls through instead of stalling the event.
                 scene.motion = None;
@@ -947,26 +996,29 @@ impl EventVm {
                 0.0
             };
             let planar = dx.hypot(dz);
+            let distance = planar.hypot(dy);
             let travel = speed as f32 * EVENT_SPEED_SCALE * dt * EVENT_COORD_UNITS;
             if player || planar > 0.0 {
                 current.heading =
                     ((-dz).atan2(dx) / std::f32::consts::TAU * EVENT_HEADING_UNITS) as i32;
             }
-            // Planar travel runs at full speed. Opcode 0x5A moves height by
-            // the same planar fraction, so it lands with the planar step; a
-            // walk with no planar distance left moves height alone at speed.
-            if planar <= travel && (planar > 0.0 || !spatial || dy.abs() <= travel) {
+            // 0x1F and 0x31 step on the ground plane. 0x5A takes its step
+            // along the three-dimensional line to the goal, so a climb
+            // shortens the planar part, and it arrives on all three axes
+            // (docs/event-npc-move-provider-live-implement-846d-r46-20261221.json,
+            // phase "progress, MOVE2 0x5A"). The reference starts each 0x5A
+            // step from the ground under the current point. This VM has no
+            // terrain, so the step starts from the work height.
+            if distance <= travel {
                 current.x = goal.x;
                 current.z = goal.z;
                 scene.motion = None;
-            } else if planar > 0.0 {
-                current.x += (dx / planar * travel) as i32;
-                current.z += (dz / planar * travel) as i32;
+            } else if distance > 0.0 {
+                current.x += (dx / distance * travel) as i32;
+                current.z += (dz / distance * travel) as i32;
                 if spatial {
-                    current.y += (dy * travel / planar) as i32;
+                    current.y += (dy / distance * travel) as i32;
                 }
-            } else {
-                current.y += (dy.signum() * travel) as i32;
             }
             if !spatial || scene.motion.is_none() {
                 current.y = goal.y;
@@ -1161,9 +1213,18 @@ impl EventVm {
         }
     }
 
+    /// A cue's member selector, replaced by the identity it names through the
+    /// same roster path as request admission. A miss keeps the selector, which
+    /// the host reads as no actor; it never becomes the owner.
+    pub(crate) fn resolve_member_lookup(&self, lookup: ActorLookup) -> ActorLookup {
+        MemberSelector::from_lookup(lookup.0)
+            .and_then(|selector| self.member_actor(selector))
+            .map_or(lookup, ActorLookup::member)
+    }
+
     /// A member resolves only while the entity table holds its full identity at
     /// the roster's table position. A missing or replaced entity yields no actor.
-    fn member_actor(&self, selector: MemberSelector) -> Option<u32> {
+    pub(crate) fn member_actor(&self, selector: MemberSelector) -> Option<u32> {
         let scheduler = self.scene.as_ref()?.scheduler.get()?;
         let scheduler = scheduler.lock().unwrap();
         let zone = u16::try_from(self.current_zone).ok()?;
@@ -1333,17 +1394,21 @@ impl EventVm {
         };
         if let Some(scheduler) = self.scene.as_ref().and_then(|scene| scene.scheduler.get()) {
             let scheduler = scheduler.lock().unwrap();
-            staged.sort_by_key(|init| {
+            staged.sort_by_cached_key(|init| {
                 let actor = init.actor();
                 scheduler
                     .publications
                     .get(&actor)
                     .copied()
-                    .unwrap_or_else(|| {
-                        scheduler
-                            .actors
-                            .get(&actor)
-                            .map_or(u16::MAX, |queue| queue.dispatch.table_position)
+                    .unwrap_or_else(|| match scheduler.actors.get(&actor) {
+                        Some(queue) => queue.dispatch.table_position,
+                        None => {
+                            tracing::debug!(
+                                actor,
+                                "staged participant has no table entry; it initializes last"
+                            );
+                            u16::MAX
+                        }
                     })
             });
         }
@@ -1661,34 +1726,7 @@ impl EventVm {
                     return Some(StepResult::Unimplemented(op));
                 }
             }
-            // 0x31 SMOVE on the player: the same scene-latched walk as 0x1F —
-            // case 0 latches the goal into the session's position lerp, case 1
-            // holds until the walk lands. The MoveTime operand is a budget the
-            // DAT sets to the walk's own duration (this CS: 90 frames against a
-            // 4.4-yalm walk at 2.7 yalms/s), so the arrival hold is the
-            // faithful wait; a budget-capped hold lets the next beat race ahead
-            // of the body (research/XiEvents/OpCodes/0x0031.md: SMOVE is 0x1F
-            // with the MoveTime control). The non-player path keeps the default
-            // arm's ActorMove cue.
-            OP_SMOVE if self.scene.as_ref().unwrap().actor == ZONE_PLAYER_ACTOR => {
-                if self.byte_at(1) == 0 {
-                    let goal = self.position_operands(2, false);
-                    let scene = self.scene.as_mut().unwrap();
-                    scene.motion = Some(goal);
-                    scene.motion_spatial = false;
-                    scene.controls_position = true;
-                    self.exec_pointer += 10;
-                } else if self.byte_at(1) == 1 {
-                    if self.scene.as_ref().unwrap().motion.is_some() {
-                        self.scene.as_mut().unwrap().held = true;
-                        return Some(StepResult::Waiting);
-                    }
-                    self.scene.as_mut().unwrap().held = false;
-                    self.exec_pointer += 2;
-                } else {
-                    return Some(StepResult::Unimplemented(op));
-                }
-            }
+            OP_SMOVE => return self.smove_opcode(op),
             // `OP_SET_EVENT_POS` on a non-player actor: set the event entity's
             // position (research/XiEvents/OpCodes/0x0037.md).
             // The actor work position takes the placement too, so a later MOVE
@@ -2444,3 +2482,9 @@ mod request_slot_tests;
 
 #[cfg(test)]
 mod map_load_tests;
+
+#[cfg(test)]
+mod smove_budget_tests;
+
+#[cfg(test)]
+mod nested_request_tests;

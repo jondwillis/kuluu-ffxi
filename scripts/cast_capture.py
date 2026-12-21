@@ -37,6 +37,7 @@ import capture_keydrive  # noqa: E402
 import client_pacing  # noqa: E402
 import pair_drive  # noqa: E402
 import reference_packet_tap  # noqa: E402
+import world_state_guard  # noqa: E402
 from focus_cue import hold  # noqa: E402
 
 CAPTURE = HERE / "capture_windows.py"
@@ -212,6 +213,13 @@ def stop(proc, timeout=30):
             proc.kill()
 
 
+def check_capture_exit(proc):
+    """Exit with the cause when capture_windows.py ended with exit 4 (blank, off-screen or missing frames)."""
+    if proc.returncode == 4:
+        sys.exit("capture_windows.py exited 4: blank, off-screen or missing reference frames (see its WARNING lines); "
+                 "the capture is not evidence. Show the window or use capture_keydrive.py, then rerun.")
+
+
 def tap_lua(port, code):
     """Run one tap Lua chunk on a connection that closes after the reply.
 
@@ -265,6 +273,7 @@ def run(a):
     ref = pair_drive.Reference(a.ref_port, timeout=10.0)
     kul = pair_drive.Kuluu(agent=a.agent_socket, key_port=a.key_drive, timeout=5.0)
     pair_drive.check_line(a.ref_line)
+    pair_drive.guard_line(a.ref_line, a.ref_port)
     kul_fps = a.kuluu_fps or a.fps
     count = burst_count(kul_fps, a.lead, a.window)
     sck_seconds = a.ready_timeout + a.lead + a.window + 5.0
@@ -317,6 +326,7 @@ def run(a):
                 tap_lua(a.ref_port, reference_packet_tap.REMOVE.replace("@TAP@", reference_packet_tap.TAP))
             except (OSError, RuntimeError):
                 print("warning: reference packet tap not removed; run reference_packet_tap.py remove", file=sys.stderr)
+    check_capture_exit(sck)
     report.update(sends=sends, burst_request_mono=burst_req, mono_minus_wall_s=offset, chat_watch=chat)
     return report, burst, tap
 
@@ -418,8 +428,11 @@ def main(argv=None):
     ap.add_argument("--ref-caster", type=int, help="reference caster id to match in the tap (default any)")
     ap.add_argument("--ready-timeout", type=float, default=30.0)
     ap.add_argument("--kuluu-pid", type=int, help="Kuluu pid: raise its window before the burst (an occluded window gives blank frames)")
+    ap.add_argument(world_state_guard.OVERRIDE_FLAG, action="store_true", help="send world-state GM lines to a client on shared xi-trial")
     ap.add_argument("--no-focus", action="store_true", help="do not hold the focus lease")
     a = ap.parse_args(argv)
+    if a.allow_shared_world_state:
+        world_state_guard.allow_shared_world_state()
     client_pacing.require([a.ref_port], a.fps, "cast_capture")
     client_pacing.require([a.key_drive, a.agent_socket], a.kuluu_fps or a.fps, "cast_capture")
     # A burst drops frames when the Kuluu window is occluded, so the host stays hands-off during the run.

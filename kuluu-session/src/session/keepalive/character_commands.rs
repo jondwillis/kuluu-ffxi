@@ -2,6 +2,10 @@
 
 use super::*;
 
+/// The System level in the config word: a 2-bit value at bits 11 and 12.
+const CHAT_SYSTEM_LEVEL_SHIFT: u32 = 11;
+const CHAT_SYSTEM_LEVEL_MASK: u32 = 3 << CHAT_SYSTEM_LEVEL_SHIFT;
+
 impl Keepalive<'_> {
     /// Configuration flags, chat filters and search comments.
     pub(super) async fn settings_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
@@ -22,9 +26,10 @@ impl Keepalive<'_> {
                     tracing::warn!(error = %e, ?flag, raise, "config flag send failed");
                 }
             }
-            AgentCommand::SetChatFilters { low, high } => {
-                let payload =
-                    build_subpacket_chat_filters(self.sub_seq, self.config_flags, low, high);
+            AgentCommand::SetChatFilters { low, high, system } => {
+                let config = (self.config_flags & !CHAT_SYSTEM_LEVEL_MASK)
+                    | (u32::from(system.min(3)) << CHAT_SYSTEM_LEVEL_SHIFT);
+                let payload = build_subpacket_chat_filters(self.sub_seq, config, low, high);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
@@ -39,6 +44,10 @@ impl Keepalive<'_> {
                 } else {
                     // The reference filters from the words it just set; the
                     // server's echo is not awaited.
+                    self.config_flags = config;
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::ConfigWordReceived { word: config });
                     let _ = self
                         .event_tx
                         .send(AgentEvent::ChatFilterWordsReceived { words: [low, high] });
@@ -51,6 +60,9 @@ impl Keepalive<'_> {
                         .filter(char::is_ascii)
                         .take(codec::SEARCH_COMMENT_LINE_LEN)
                         .collect();
+                    let _ = self.event_tx.send(AgentEvent::SearchCommentUpdated {
+                        lines: self.search_comment.clone(),
+                    });
                 }
             }
             AgentCommand::RequestServerMessage => {
@@ -91,7 +103,45 @@ impl Keepalive<'_> {
                         tracing::warn!(error = %e, "search comment send failed");
                     } else {
                         self.search_comment_sent = Some(self.search_comment.clone());
+                        let _ = self.event_tx.send(AgentEvent::SearchCommentUpdated {
+                            lines: self.search_comment.clone(),
+                        });
                     }
+                }
+            }
+            AgentCommand::SubmitSearchComment { origin, lines } => {
+                let lines = lines.map(|line| {
+                    line.chars()
+                        .filter(char::is_ascii)
+                        .take(codec::SEARCH_COMMENT_LINE_LEN)
+                        .collect::<String>()
+                });
+                let Some(payload) = build_subpacket_search_comment_for(
+                    self.sub_seq,
+                    &lines,
+                    self.session_started_unix,
+                    origin,
+                ) else {
+                    tracing::warn!(?origin, "search comment origin has no observed wire form");
+                    return Ok(Flow::Next);
+                };
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, ?origin, "search comment send failed");
+                } else {
+                    self.search_comment = lines.clone();
+                    self.search_comment_sent = Some(lines.clone());
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::SearchCommentUpdated { lines });
                 }
             }
             AgentCommand::SetJobMasteryDisplay { shown } => {
@@ -119,12 +169,15 @@ impl Keepalive<'_> {
         match cmd {
             command @ (AgentCommand::PartyInvite { .. }
             | AgentCommand::AllianceInvite { .. }
+            | AgentCommand::PartyRequest { .. }
             | AgentCommand::PartyRespond { .. }
             | AgentCommand::PartyLeave
             | AgentCommand::PartyBreakup
             | AgentCommand::PartyKick { .. }
             | AgentCommand::PartyLeader { .. }
-            | AgentCommand::PartyMemberList) => {
+            | AgentCommand::PartyMemberList
+            | AgentCommand::PartyPollPropose { .. }
+            | AgentCommand::PartyPollVote { .. }) => {
                 // Party commands (kuluu-next-5te). The wire layouts and the
                 // silent unknown-name case follow the reference capture.
                 let payload = match &command {
@@ -158,6 +211,28 @@ impl Keepalive<'_> {
                             }
                         }
                     }
+                    AgentCommand::PartyRequest { name } => {
+                        let target = party_invite_target(
+                            name,
+                            &self.ctx.name_cache,
+                            Some(self.self_char_id),
+                        );
+                        match target {
+                            Some(id) => {
+                                let index = self
+                                    .ctx
+                                    .target_cache
+                                    .iter()
+                                    .find_map(|(index, known)| (*known == id).then_some(*index))
+                                    .unwrap_or(0);
+                                Some(build_subpacket_party_request(self.sub_seq, id, index))
+                            }
+                            None => {
+                                tracing::info!(%name, "party request: name not known; nothing sent");
+                                None
+                            }
+                        }
+                    }
                     AgentCommand::PartyRespond { accept } => {
                         Some(build_subpacket_group_response(self.sub_seq, *accept))
                     }
@@ -171,6 +246,14 @@ impl Keepalive<'_> {
                     AgentCommand::PartyMemberList => {
                         Some(build_subpacket_group_checkid(self.sub_seq))
                     }
+                    AgentCommand::PartyPollPropose { text } => {
+                        Some(build_subpacket_poll_propose(self.sub_seq, text))
+                    }
+                    AgentCommand::PartyPollVote { choice } => Some(build_subpacket_poll_vote(
+                        self.sub_seq,
+                        *choice,
+                        self.ctx.party_poll.proposer(),
+                    )),
                     _ => Some(build_subpacket_group_breakup(self.sub_seq)),
                 };
                 if let Some(payload) = payload {
@@ -188,6 +271,10 @@ impl Keepalive<'_> {
                         let _ = self.event_tx.send(AgentEvent::Error {
                             message: format!("party command send: {e}"),
                         });
+                    } else if let AgentCommand::PartyRequest { name } = &command {
+                        let _ = self.event_tx.send(AgentEvent::ChatLine {
+                            line: party_request_line(name),
+                        });
                     } else if matches!(command, AgentCommand::PartyRespond { .. }) {
                         let _ = self
                             .event_tx
@@ -200,18 +287,12 @@ impl Keepalive<'_> {
             command @ (AgentCommand::LinkshellName { .. }
             | AgentCommand::LinkshellEquip { .. }
             | AgentCommand::LinkshellUnequip { .. }
+            | AgentCommand::Translate { .. }
             | AgentCommand::LinkshellCreatePearl { .. }
             | AgentCommand::LinkshellMessage { .. }
             | AgentCommand::LinkshellSetMessage { .. }
             | AgentCommand::LinkshellSetRank { .. }
             | AgentCommand::LinkshellKick { .. }) => {
-                if matches!(
-                    command,
-                    AgentCommand::LinkshellMessage { .. }
-                        | AgentCommand::LinkshellSetMessage { .. }
-                ) {
-                    let _ = self.event_tx.send(AgentEvent::LinkshellMessageRequested);
-                }
                 for payload in linkshell_requests(&command, self.sub_seq) {
                     self.sub_seq = self.sub_seq.wrapping_add(1);
                     if let Err(error) = self
@@ -651,6 +732,34 @@ impl Keepalive<'_> {
                         tracing::warn!(error = %e, "automaton set edit failed");
                         let _ = self.event_tx.send(AgentEvent::Error {
                             message: format!("automaton set edit: {e}"),
+                        });
+                    }
+                }
+            }
+            AgentCommand::RemoveAllAutomatonAttachments {
+                attachments,
+                sub,
+                opaque_prefix,
+            } => {
+                if let Some(edit) = ffxi_proto::automaton::SetEditRequest::remove_all(
+                    sub,
+                    opaque_prefix,
+                    attachments,
+                ) {
+                    let payload = build_subpacket_automaton_edit(self.sub_seq, &edit);
+                    self.sub_seq = self.sub_seq.wrapping_add(1);
+                    if let Err(e) = self
+                        .map
+                        .send_encrypted(
+                            &payload,
+                            datagram_header_id(self.sub_seq),
+                            self.server_last_seq,
+                        )
+                        .await
+                    {
+                        tracing::warn!(error = %e, "automaton remove all failed");
+                        let _ = self.event_tx.send(AgentEvent::Error {
+                            message: format!("automaton remove all: {e}"),
                         });
                     }
                 }

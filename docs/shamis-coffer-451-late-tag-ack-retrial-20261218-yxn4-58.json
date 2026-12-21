@@ -1,0 +1,98 @@
+{
+ "bead": "kuluu-next-yxn4.58",
+ "date": "2026-12-18",
+ "actor": "implement-2660-w5",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "build": {
+  "path": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w4/target/debug/kuluu",
+  "branch": "implement-2660-w4",
+  "commit": "c6481ffa1",
+  "base": "fc9299264",
+  "fix_commits": [
+   "e12e57a05",
+   "c6481ffa1"
+  ]
+ },
+ "server": {
+  "kind": "local overlay server",
+  "slot": 2,
+  "fixture": "shamis-trove-talk-451-453",
+  "zone": 246,
+  "character": {
+   "name": "Surveythrn",
+   "charid": 14
+  },
+  "note": "synthetic_provider.py local 2 place Surveythrn shamis-trove-talk-451-453; chests 17784990, 17784991, 17784992 revealed with !exec GetNPCByID(id):setStatus(0); !zone 246; !pos -57 0 8 246"
+ },
+ "delay_wrapper": {
+  "target": "xi.zones.Port_Jeuno.npcs.Shamis_Coffer.onEventUpdate",
+  "command": "!exec xi.zones.Port_Jeuno.npcs.Shamis_Coffer.onEventUpdate=function() local t=_G.os.time()+8 while _G.os.time()<t do end end",
+  "seconds": 8,
+  "note": "The !exec sandbox blocks the global os, so the busy-wait uses _G.os.time(). LSB caches the resolved onEventUpdate function on first call, so the wrapper must be installed after a map restart and before any talk."
+ },
+ "runs": [
+  {
+   "run": "talk1",
+   "events": "build/implement-2660-w5/ev_58e.jsonl",
+   "client_log": "build/implement-2660-w5/launch58b.log",
+   "event_id": "1620967875",
+   "event_start": "02:08:02.351Z (epoch 1797646082.351)",
+   "event_status_released": "02:08:10.004Z (epoch 1797646090.004, +7.653 s)",
+   "event_ended": "02:08:11.578Z (epoch 1797646091.578, +9.227 s)",
+   "session_opened": "02:08:01.838399Z",
+   "session_closed": "02:08:11.577494Z",
+   "exit": "ScriptEnded",
+   "duration_s": 9.739,
+   "cues": [
+    "EventParticipant 17784990",
+    "ActorMotion 17784990 open"
+   ]
+  },
+  {
+   "run": "talk2",
+   "events": "build/implement-2660-w5/ev_58f.jsonl",
+   "client_log": "build/implement-2660-w5/launch58b.log",
+   "event_id": "1620967875",
+   "event_start": "02:09:20.477Z (epoch 1797646160.477)",
+   "event_status_released": "02:09:29.001Z (epoch 1797646169.001, +8.524 s)",
+   "event_ended": "02:09:30.577Z (epoch 1797646170.577, +10.100 s)",
+   "session_opened": "02:09:20.390137Z",
+   "session_closed": "02:09:30.576793Z",
+   "exit": "ScriptEnded",
+   "duration_s": 10.187,
+   "cues": [
+    "EventParticipant 17784990",
+    "ActorMotion 17784990 open"
+   ]
+  }
+ ],
+ "errors": {
+  "cutscene_error_lines": 0,
+  "event_stalled_lines": 0,
+  "move_hold_lines": 0,
+  "map_lua_errors_after_restart": 0
+ },
+ "reference": {
+  "source": "docs/synthetic-provider-paired-observations-20261201b.json proposed_rows[7]; artifacts/synthetic-provider-ww/ref-st-03.png, ref-st-06-1.png..ref-st-06-4.png",
+  "observation": "Reference plays event 451 with no visible text and ends it with option 0 (outgoing 0x05B) after about 7.4 s.",
+  "old_kuluu": "Stalled at op 0x43 ep 19 after about 5.6 s with 'server did not answer', cancelled with EVENT_CANCELLED_END_PARA and printed a Cutscene error line (artifacts/synthetic-provider-ww/nat-launch.log)."
+ },
+ "comparison": {
+  "match": true,
+  "note": "Both delayed talks held event 451 past the 5 s TAG_ACK_GRACE until the server answered the 0x43 SENDTAG, then ended with exit=ScriptEnded and no error line. Kuluu shows no text, as in the reference. Kuluu sends 0x43 about 0.2 s after the event opens and waits the injected 8 s; the reference reaches its tag at about 5.6 s naturally. The 9.2-10.1 s Kuluu duration against the reference's 7.4 s therefore reflects the injected server delay, not the wait behavior; the reference-timing of the tag send is a separate question.",
+  "deciding_states": {
+   "chat contains 'Cutscene error'": false,
+   "input_mode": "world",
+   "player.status": 0,
+   "menu_stack.open": false,
+   "zone_id": 246
+  }
+ },
+ "golden": "docs/trial-goldens/shamis-coffer-451-late-tag-ack-yxn4-58.json",
+ "golden_check": {
+  "match": true,
+  "paths": 5,
+  "diffs": []
+ },
+ "droplet_9100": "Not run live. Zone 291 event 9100 is covered by the kuluu-session unit test installed_shami_coffer_waits_for_a_late_tag_ack (DAT bytes 43 00 43 01 at 5998 for 9100) from w4; no scorecard row exists for the droplet event."
+}

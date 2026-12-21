@@ -1,0 +1,16 @@
+{
+ "name": "psoxja-b164-brmn-implement-2660-w37",
+ "specs": [
+  "particles.brmp.b164.live",
+  "particles.brmn.b164.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference Pso'Xja b164 after !entityvisual brmn: brmp instance 1 live 1 (blmp life 800); brmn instance 1 running 1 live 0 in 26 of 26 samples. Kuluu matches brmp but keeps one alpha-0 brmn element, so the brmn live path fails until kuluu-next-dwfc.5.38 is fixed.",
+ "recorded_at": 1797675245,
+ "ref": {
+  "particles.brmp.b164.live": true,
+  "particles.brmn.b164.live": false
+ },
+ "ref_missing": []
+}

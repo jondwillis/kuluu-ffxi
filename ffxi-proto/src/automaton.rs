@@ -115,6 +115,24 @@ impl SetEditRequest {
         Some(Self { body })
     }
 
+    /// Builds the single Remove All request: value zero with every occupied attachment's
+    /// current value in slot order. The head and frame bytes stay zero.
+    pub fn remove_all(
+        sub: bool,
+        opaque_prefix: [u8; 2],
+        attachments: [u8; ATTACHMENT_SLOTS],
+    ) -> Option<Self> {
+        if attachments.iter().all(|&value| value == 0) {
+            return None;
+        }
+        let mut body = [0u8; SLOT_EDIT_BODY_BYTES];
+        body[4] = PUP_JOB;
+        body[5] = u8::from(sub);
+        body[6..8].copy_from_slice(&opaque_prefix);
+        body[10..10 + ATTACHMENT_SLOTS].copy_from_slice(&attachments);
+        Some(Self { body })
+    }
+
     pub fn body(&self) -> &[u8; SLOT_EDIT_BODY_BYTES] {
         &self.body
     }
@@ -171,5 +189,21 @@ mod tests {
         assert_eq!(remove.body()[..12], [0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 1, 0]);
         assert!(edit(2, 1, 1).is_none());
         assert!(edit(SET_SLOTS, 0, 1).is_none());
+    }
+
+    #[test]
+    fn remove_all_request_matches_the_reference_bytes() {
+        // Captured from the reference on Bead kuluu-next-zdd.103 with attachments
+        // 0x21, 0x24 and 0x27 in slots 2, 3 and 4.
+        let mut attachments = [0u8; ATTACHMENT_SLOTS];
+        attachments[0] = 0x21;
+        attachments[1] = 0x24;
+        attachments[2] = 0x27;
+        let remove = SetEditRequest::remove_all(false, [0, 0], attachments).unwrap();
+        assert_eq!(
+            remove.body()[..16],
+            [0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 0x21, 0x24, 0x27, 0, 0, 0]
+        );
+        assert!(SetEditRequest::remove_all(false, [0, 0], [0; ATTACHMENT_SLOTS]).is_none());
     }
 }

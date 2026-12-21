@@ -14,7 +14,7 @@
    "scenario": "Equip. Set > Change Name edits the set row inline",
    "status": "matched",
    "bead": "kuluu-next-kdo9",
-   "evidence": "Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
+   "evidence": "Reference: artifacts/parity-survey-61fc/w9/notes.md + pairs/sl1.png; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
    "reason": "t22-rename, t23-renamed: Change Name types inline on the row ('Set001Heal_' then 'Set001Heal'), as the reference.",
    "identity": "november"
   },
@@ -23,7 +23,7 @@
    "scenario": "Equip. Set > Style Lock with an empty set returns to the list",
    "status": "matched",
    "bead": "kuluu-next-kdo9",
-   "evidence": "Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
+   "evidence": "Reference: artifacts/parity-survey-61fc/w9/notes.md + pairs/sl5.png, ref1/sl8.png; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
    "reason": "t27-style6: Style Lock on empty Set006 returns to the set list with no log line, as the reference.",
    "identity": "november"
   },
@@ -32,7 +32,7 @@
    "scenario": "Equip. Set > Equip on empty set 6 prints 'Set #6 equipped.'",
    "status": "matched",
    "bead": "kuluu-next-kdo9",
-   "evidence": "Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
+   "evidence": "Reference: artifacts/parity-survey-61fc/w9/notes.md + pairs/sl1.png; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
    "reason": "t26-equip6: Equip on empty Set006 prints 'Set #6 equipped.' (mode 202), as the reference.",
    "identity": "november"
   },
@@ -92,12 +92,11 @@
   {
    "family": "equipment",
    "scenario": "Equipment list names for Judge’s Bow, Judge’s Arrow and Willow Fishing Rod",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ikm2",
-   "evidence": "artifacts/parity-survey-61fc/w2/notes.md and pairs/c-gun-equip.png",
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md and pairs/c-gun-equip.png (reference); docs/equipment-list-sidebar-status-kuluu-check-implement-e595-w2-20261219.json (Kuluu check 2026-12-19: build/implement-e595-w2/trialA/cor-equip_kuluu.png, sch-equip_kuluu.png)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference list retains the apostrophes and displays Willow Fish. Rod. Kuluu omits the apostrophes and displays Willow Fishing Rod."
+   "reason": "Fresh Kuluu Equipment list draws Judge's Bow, Judge's Arrow and Willow Fish. Rod with the reference apostrophes and abbreviation, in the reference row order."
   },
   {
    "family": "equipment",

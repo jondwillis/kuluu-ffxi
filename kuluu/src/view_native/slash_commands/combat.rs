@@ -10,7 +10,7 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "[on|off|name]",
         summary: "engage, switch targets, or disengage",
-        handler: parse_attack,
+        handler: |c| refuse_with_sub_target(c).unwrap_or_else(|| parse_attack(c)),
     },
     // The install's command table has no such word, so it is Kuluu's.
     Command {
@@ -72,13 +72,35 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
         handler: |c| {
             if c.rest.is_empty() {
                 SlashOutcome::SetTarget(None)
+            } else if c.rest.eq_ignore_ascii_case("<stnpc>")
+                && (c.facts.attack_stance || c.battle_target.is_some())
+            {
+                // Engaged, the reference starts the sub-target cursor; Tab cycles the
+                // other mobs and Escape returns to the battle target (kuluu-next-uttd).
+                SlashOutcome::OpenSubTarget {
+                    action: kuluu_render::input_mode::SubTargetAction::TypedAttack,
+                    narrow: Some(STNPC_FLAGS),
+                }
+            } else if c.rest.starts_with(TARGET_TOKEN_OPEN) && c.rest.ends_with(TARGET_TOKEN_CLOSE)
+            {
+                match resolve_target_token(c.rest, c) {
+                    Ok((id, _)) => SlashOutcome::SetTarget(Some(id)),
+                    Err(_) => SILENT,
+                }
             } else {
-                match resolve_name(c.rest, c.entities, c.self_pos) {
+                match resolve_player_name(c.rest, c.entities, c.self_pos) {
                     Some(ent) => SlashOutcome::SetTarget(Some(ent.id)),
                     None => SILENT,
                 }
             }
         },
+    },
+    Command {
+        names: &["lockon"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "lock the camera on the selected target; again to release",
+        handler: |c| refuse_with_sub_target(c).unwrap_or(SlashOutcome::ToggleLockOn),
     },
     Command {
         names: &["focustarget"],
@@ -91,15 +113,15 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
         names: &["targetpc"],
         set: CommandSet::Retail,
         usage: "",
-        summary: "select the next player",
-        handler: target_player_word,
+        summary: "select the nearest player ahead",
+        handler: target_nearest_player,
     },
     Command {
         names: &["targetopp"],
         set: CommandSet::Retail,
         usage: "",
         summary: "select the next opposing player",
-        handler: target_player_word,
+        handler: target_opponent,
     },
     Command {
         names: &["targetnpc"],
@@ -293,32 +315,58 @@ pub(super) fn parse_raw(
     }
 }
 
-/// `/focustarget`. The reference focuses a party member and refuses the
-/// player and anyone outside the party (kuluu-next-f6s0.57). A bare command
-/// with focus enabled clears it; a bare command with nothing to focus is a
-/// command error.
-/// `/targetpc` and `/targetopp`. The reference printed nothing and kept the
-/// selection with no other player in view (docs/slash-command-november-retrial-observations.json).
-/// With a candidate, or with an argument, no order is observed, so the command
-/// stays a logged no-op that leaves the selection alone.
-fn target_player_word(c: &SlashCtx) -> SlashOutcome {
-    let candidate = c
-        .entities
+/// `/target <name>` names a player only: the reference selected a player by
+/// name, and an NPC or mob name selected nothing and printed nothing
+/// (docs/solo-items-commands-paired-observations-20261128.json).
+fn resolve_player_name<'a>(
+    name: &str,
+    entities: &'a [WireEntity],
+    self_pos: WireVec3,
+) -> Option<&'a WireEntity> {
+    let needle = name.to_ascii_lowercase();
+    entities
         .iter()
-        .any(|e| e.kind == kuluu_snapshot::EntityKind::Pc && Some(e.id) != c.self_char_id);
-    if c.rest.trim().is_empty() && !candidate {
-        SILENT
-    } else {
-        unsupported(c)
+        .filter(|e| e.kind == kuluu_snapshot::EntityKind::Pc)
+        .filter(|e| {
+            e.name
+                .as_deref()
+                .is_some_and(|n| n.to_ascii_lowercase().starts_with(&needle))
+        })
+        .min_by(|a, b| sq_dist(a.pos, self_pos).total_cmp(&sq_dist(b.pos, self_pos)))
+}
+
+/// `/targetpc` selects the nearest other player ahead of the player and
+/// ignores any argument. With two players in view, a nearer one behind the
+/// player was skipped and the selection stayed (docs/targetpc-targetopp-observation-implement-68fb-w7-20261218.md).
+fn target_nearest_player(c: &SlashCtx) -> SlashOutcome {
+    match c.facts.nearest_player {
+        Some(id) => SlashOutcome::SetTarget(Some(id)),
+        None => SILENT,
     }
 }
 
+/// `/targetopp`. With two players in view and no opposition between them, the
+/// reference printed nothing and kept the selection. What makes a player an
+/// opponent is unobserved.
+fn target_opponent(_: &SlashCtx) -> SlashOutcome {
+    SILENT
+}
+
+/// `/focustarget`. The reference focuses a party member and refuses the
+/// player and anyone outside the party (kuluu-next-f6s0.57). With focus on,
+/// the command clears it, named or with a current target; a bare command with
+/// nothing to focus is a command error whatever the focus state, except that
+/// a solo player gets the refusal line first
+/// (docs/focustarget-search-paired-observations-20261201.json).
 pub(super) fn focus_target_command(c: &SlashCtx) -> SlashOutcome {
     use crate::view_native::focus_target::{
         disabled_feedback, enabled_feedback, refused_feedback, FocusChange,
     };
     let arg = c.rest.trim();
-    if arg.is_empty() && c.facts.focus_target.is_some() {
+    if c.facts.focus_target.is_some() {
+        if arg.is_empty() && c.current_target.is_none() {
+            return command_error(c);
+        }
         return SlashOutcome::FocusTarget {
             change: Some(FocusChange::Clear),
             feedback: disabled_feedback(),
@@ -341,6 +389,13 @@ pub(super) fn focus_target_command(c: &SlashCtx) -> SlashOutcome {
             .or_else(|| resolve_name(arg, c.entities, c.self_pos).map(|e| e.id))
     };
     let Some(id) = picked else {
+        let solo = !c.party.iter().any(|m| Some(m.id) != c.self_char_id);
+        if arg.is_empty() && solo {
+            return SlashOutcome::FocusTarget {
+                change: None,
+                feedback: refused_feedback(),
+            };
+        }
         return command_error(c);
     };
     let member = c
@@ -434,6 +489,18 @@ pub(super) fn parse_weaponskill(ctx: &SlashCtx) -> SlashOutcome {
     })
 }
 
+/// With a sub-target cursor up, `/attack` and `/lockon` print this refusal in
+/// chat mode 123 and change nothing (reference, docs/combat-attack-spell-aura-paired-observations-20261201.json,
+/// cases attack-second-mob-substarget and lockon).
+fn refuse_with_sub_target(c: &SlashCtx) -> Option<SlashOutcome> {
+    c.facts.sub_target_open.then(|| {
+        SlashOutcome::Feedback(CommandFeedback::ModeLine {
+            log_mode: 123,
+            text: "You cannot perform that action on the selected sub-target.".into(),
+        })
+    })
+}
+
 pub(super) fn parse_attack(c: &SlashCtx) -> SlashOutcome {
     let engaged = c.facts.attack_stance || c.battle_target.is_some();
     if c.rest == "off" || (engaged && c.rest.is_empty()) {
@@ -500,12 +567,22 @@ pub(super) fn parse_ranged_attack(ctx: &SlashCtx) -> SlashOutcome {
     })
 }
 
+/// A job ability typed by number or by name. An install that names its
+/// abilities accepts only those names ("Corsair's Roll"), as the reference
+/// does; the built-in names serve a run with no readable install.
+fn job_ability_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
+    match ctx.surface.pet_commands() {
+        Some(vocabulary) => word
+            .parse::<u32>()
+            .ok()
+            .or_else(|| vocabulary.job_ability_id(word).map(u32::from)),
+        None => action_id(word, ffxi_vocab::ability_names::id_for),
+    }
+}
+
 pub(super) fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(ctx.rest);
-    let Some(ability_id) = args
-        .first()
-        .and_then(|name| action_id(name, ffxi_vocab::ability_names::id_for))
-    else {
+    let Some(ability_id) = args.first().and_then(|name| job_ability_id(ctx, name)) else {
         return command_error(ctx);
     };
     let ((target_id, target_index), _) = match resolve_command_target(&args[1..], ctx) {

@@ -4,8 +4,9 @@
 use std::time::Duration;
 
 use ffxi_dat::dmsg::{
-    plain_marker, DialogPrompt, StringDat, AUTO_MARKER_PREFIX, CHOICE_MARKER_PREFIX,
-    MARKER_PLAYER_GENDER, PLURAL_MARKER_PREFIX, SET_COLOR_MARKER_PREFIX,
+    plain_marker, DialogPrompt, SegmentWait, StringDat, TextPlacement, AUTO_MARKER_PREFIX,
+    CHOICE_MARKER_PREFIX, MARKER_PLAYER_GENDER, MESSAGE_CUE_MARKER_PREFIX, PLURAL_MARKER_PREFIX,
+    SET_COLOR_MARKER_PREFIX,
 };
 use ffxi_dat::event_dat::EventBlock;
 
@@ -38,6 +39,18 @@ pub struct DialogFrame {
     /// is a branch the player must pick, and the zone-235 census found no
     /// auto-prompt menu among its 560.
     pub prompt: DialogPrompt,
+    /// The prompt segments of the entry, in order. Empty for a frame with no
+    /// entry text (a menu, or one built by hand). `text` and `prompt` describe
+    /// the segment at `segment`.
+    pub segments: Vec<FrameSegment>,
+    /// Index into `segments` of the segment this frame shows.
+    pub segment: usize,
+    /// Byte offset in `text` of the row break before the segment the frame
+    /// just appended; `None` when the frame shows its first rows.
+    pub appended_from: Option<usize>,
+    /// Where the entry's `0x02`/`0x03` codes place the text; `None` for an
+    /// entry without them and for choice frames.
+    pub placement: Option<TextPlacement>,
     /// Row the selection opens on: the QUERY instruction's authored default
     /// when that option is shown, else the first row. Zero for a frame with
     /// no choices.
@@ -51,6 +64,9 @@ pub struct DialogFrame {
     /// For an item-aware query, the item of each shown row, `None` for a row
     /// without one. Empty when no shown row has an item.
     pub item_rows: Vec<Option<u16>>,
+    /// The item the event's item-information card shows (opcode 0x93 and
+    /// 0xCC cases 0/1/3), or `None` when the card is closed.
+    pub item_card: Option<u16>,
     /// Counts the selections this event has opened, from 1. A script can
     /// open the same question again; the count tells the two apart. Zero for
     /// a frame with no choices.
@@ -59,6 +75,73 @@ pub struct DialogFrame {
     /// up to its first NUL. A `{ChocoboName:N}` marker (text code `<1c><N>`)
     /// prints slot N.
     pub string_slots: [String; 4],
+    /// The chat-log message type (`0x1F <mode>`) of the entry the frame shows.
+    /// `None` for an entry without one and for choice frames.
+    pub log_mode: Option<u8>,
+}
+
+/// One prompt segment of a message entry, cleaned for display
+/// (docs/event-prompt-codes-research-20261202.md).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FrameSegment {
+    pub text: String,
+    pub wait: SegmentWait,
+    pub clear_after: bool,
+}
+
+impl DialogFrame {
+    /// The wait that ends the segment this frame shows. A frame without
+    /// segments waits as its `prompt` says.
+    pub fn wait(&self) -> SegmentWait {
+        match self.segments.get(self.segment) {
+            Some(segment) => segment.wait,
+            None => match self.prompt {
+                DialogPrompt::Manual => SegmentWait::Confirm,
+                DialogPrompt::Unprompted => SegmentWait::TicksOrConfirm(0),
+                DialogPrompt::Auto { seconds } => SegmentWait::Ticks(u32::from(seconds) * 60),
+            },
+        }
+    }
+
+    /// Whether a segment follows the one this frame shows.
+    pub fn has_next_segment(&self) -> bool {
+        self.segment + 1 < self.segments.len()
+    }
+
+    /// The frame as it looks while segment `index` waits: the rows since the
+    /// last clear, each segment on its own row. `None` past the last segment.
+    pub fn at_segment(&self, index: usize) -> Option<DialogFrame> {
+        let shown = self.segments.get(index)?;
+        let first = self.segments[..index]
+            .iter()
+            .rposition(|segment| segment.clear_after)
+            .map_or(0, |cleared| cleared + 1);
+        let mut text = String::new();
+        let mut appended_from = None;
+        for segment in &self.segments[first..=index] {
+            if !text.is_empty() {
+                appended_from = Some(text.len());
+                text.push('\n');
+            }
+            text.push_str(&segment.text);
+        }
+        Some(DialogFrame {
+            text,
+            prompt: shown.wait.prompt(),
+            segment: index,
+            appended_from,
+            ..self.clone()
+        })
+    }
+
+    /// The frame with every segment shown: how a message the script ran past
+    /// reads in the log.
+    pub fn finished(self) -> DialogFrame {
+        match self.segments.len().checked_sub(1) {
+            Some(last) if last > 0 => self.at_segment(last).unwrap_or(self),
+            _ => self,
+        }
+    }
 }
 
 /// Result of advancing the dialog one step. Not `Eq`: [`PendingTag::SendXzy`]
@@ -85,7 +168,7 @@ pub enum DialogStep {
     /// The script opened a text-input window and holds until the player
     /// answers. Pass the typed text to [`DialogRunner::submit_text`];
     /// [`DialogRunner::cancel`] answers with no text, which the script reads
-    /// as 0.
+    /// as 0 or as an empty string.
     TextInput(EventTextInput),
 }
 
@@ -264,6 +347,12 @@ impl DialogRunner {
         self.vm.acknowledge_event();
     }
 
+    /// s2c 0x052 case 3 clears the string text-input server wait; see
+    /// [`EventVm::acknowledge_text_server_wait`].
+    pub fn acknowledge_text_server_wait(&mut self) {
+        self.vm.acknowledge_text_server_wait();
+    }
+
     /// Apply the player's response to the previous frame and run to the next one.
     /// `choice` is the selected option index for a menu frame (`None` cancels);
     /// it is ignored for a message frame and on the first call.
@@ -373,6 +462,12 @@ impl DialogRunner {
         self.vm.set_game_clock(clock);
     }
 
+    /// Install the local player's race code for the VM's player-data operand;
+    /// see [`EventVm::set_player_race`].
+    pub fn set_player_race(&mut self, race: u8) {
+        self.vm.set_player_race(race);
+    }
+
     /// Install the Casting Time pane readout; see
     /// [`EventVm::set_casting_time_readout`].
     pub fn set_casting_time_readout(&mut self, readout: crate::CastingTimeReadout) {
@@ -475,6 +570,18 @@ impl DialogRunner {
         self.vm.apply_recipe_reply(reply);
     }
 
+    /// s2c 0x059's World Pass reply into Work_Zone and event string slot 0;
+    /// releases the 0x87/0x88 poll on the next step.
+    pub fn apply_world_pass_reply(&mut self, reply: &crate::vm::WorldPassReply) {
+        self.vm.apply_world_pass_reply(reply);
+    }
+
+    /// s2c 0x04D's Fish Ranking reply into the descriptor and row buffer;
+    /// releases the 0xB3 poll on the next step.
+    pub fn apply_ranking_reply(&mut self, reply: &crate::vm::RankingReply) {
+        self.vm.apply_ranking_reply(reply);
+    }
+
     /// s2c PENDINGSTR's four strings into the VM's event string table; lands
     /// before the next step even while a tag is held, like
     /// [`Self::apply_pending_num`].
@@ -500,6 +607,29 @@ impl DialogRunner {
 
     pub fn progress_stamp(&self) -> u64 {
         self.vm.progress_stamp()
+    }
+
+    /// Publish the integer delivery clock for the next event pass; see
+    /// [`EventVm::set_delivery_clock`].
+    pub fn set_delivery_clock(&mut self, ticks: crate::vm::DeliveryClockTicks) {
+        self.vm.set_delivery_clock(ticks);
+    }
+
+    /// Publish the delivery readiness for the next event pass; see
+    /// [`EventVm::set_delivery_readiness`].
+    pub fn set_delivery_readiness(&mut self, readiness: crate::vm::DeliveryReadiness) {
+        self.vm.set_delivery_readiness(readiness);
+    }
+
+    /// Supply this update's motion residency; see [`EventVm::set_motion_residency`].
+    pub fn set_motion_residency(&mut self, residency: crate::vm::MotionResidency) {
+        self.vm.set_motion_residency(residency);
+    }
+
+    /// Drain the loads that found their motion not resident; see
+    /// [`EventVm::take_motion_requests`].
+    pub fn take_motion_requests(&mut self) -> Vec<crate::ExtSchedulerMotion> {
+        self.vm.take_motion_requests()
     }
 
     /// Why the VM is not advancing right now, for the host's liveness check;
@@ -593,6 +723,10 @@ impl DialogRunner {
     /// cancel selection, a message invalidates the open dialog; either way the
     /// VM ends the event with [`EVENT_CANCELLED_END_PARA`].
     pub fn cancel(&mut self, strings: &StringDat) -> DialogStep {
+        if self.pending == Pending::TextInput {
+            self.vm.submit_text_input(None);
+            return self.run(strings);
+        }
         if self.vm.controls_player_position() && self.vm.is_waiting() {
             self.vm.cancel_message();
             return self.run(strings);
@@ -617,20 +751,25 @@ impl DialogRunner {
             let published = !messages.is_empty();
             let string_slots = self.vm.event_strings().map(|slot| slot_text(&slot));
             self.published_frames.extend(messages.into_iter().map(|m| {
+                let (text, prompt, segments) = message_segments(strings, m.message_id, &m.params);
                 DialogFrame {
                     speaker_index: m.speaker_index,
-                    text: message_text(strings, m.message_id, &m.params),
+                    text,
                     choices: Vec::new(),
-                    prompt: strings
-                        .prompt(m.message_id as usize)
-                        .unwrap_or(DialogPrompt::Manual),
+                    prompt,
+                    segments,
+                    segment: 0,
+                    appended_from: None,
+                    placement: strings.placement(m.message_id as usize),
                     params: m.params,
                     default_choice: 0,
                     choice_ids: Vec::new(),
                     map_rows: Vec::new(),
                     item_rows: Vec::new(),
+                    item_card: self.vm.item_card(),
                     query_serial: 0,
                     string_slots: string_slots.clone(),
+                    log_mode: strings.log_mode(m.message_id as usize),
                 }
             }));
             if published {
@@ -647,20 +786,26 @@ impl DialogRunner {
             match result {
                 StepResult::AwaitMessage(m) => {
                     self.pending = Pending::Message;
+                    let (text, prompt, segments) =
+                        message_segments(strings, m.message_id, &m.params);
                     return DialogStep::Frame(Box::new(DialogFrame {
                         speaker_index: m.speaker_index,
-                        text: message_text(strings, m.message_id, &m.params),
+                        text,
                         choices: Vec::new(),
                         params: m.params,
-                        prompt: strings
-                            .prompt(m.message_id as usize)
-                            .unwrap_or(DialogPrompt::Manual),
+                        prompt,
+                        segments,
+                        segment: 0,
+                        appended_from: None,
+                        placement: strings.placement(m.message_id as usize),
                         default_choice: 0,
                         choice_ids: Vec::new(),
                         map_rows: Vec::new(),
                         item_rows: Vec::new(),
+                        item_card: self.vm.item_card(),
                         query_serial: 0,
                         string_slots,
+                        log_mode: strings.log_mode(m.message_id as usize),
                     }));
                 }
                 StepResult::AwaitMessageAck
@@ -717,12 +862,18 @@ impl DialogRunner {
                         choices,
                         params: c.params,
                         prompt: DialogPrompt::Manual,
+                        segments: Vec::new(),
+                        segment: 0,
+                        appended_from: None,
+                        placement: None,
                         default_choice,
                         choice_ids,
                         map_rows,
                         item_rows,
+                        item_card: self.vm.item_card(),
                         query_serial,
                         string_slots,
+                        log_mode: None,
                     };
                     self.shown_choice = Some(frame.clone());
                     return DialogStep::Frame(Box::new(frame));
@@ -764,8 +915,39 @@ fn slot_text(slot: &[u8; 16]) -> String {
     String::from_utf8_lossy(&slot[..len]).into_owned()
 }
 
+/// The text, wait and segments a message frame opens with. A one-segment
+/// entry keeps the whole entry text; a longer one opens on its first segment.
+fn message_segments(
+    strings: &StringDat,
+    message_id: u32,
+    params: &[i32],
+) -> (String, DialogPrompt, Vec<FrameSegment>) {
+    let id = message_id as usize;
+    let cut = strings.prompt_segments(id).unwrap_or_default();
+    let mut segments: Vec<FrameSegment> = cut
+        .into_iter()
+        .map(|segment| FrameSegment {
+            text: clean_display_marked(&segment.text, params),
+            wait: segment.wait,
+            clear_after: segment.clear_after,
+        })
+        .collect();
+    let prompt = segments
+        .first()
+        .map_or(DialogPrompt::Manual, |segment| segment.wait.prompt());
+    if segments.len() > 1 {
+        let text = segments[0].text.clone();
+        return (text, prompt, segments);
+    }
+    let text = message_text(strings, message_id, params);
+    if let Some(only) = segments.first_mut() {
+        only.text = text.clone();
+    }
+    (text, prompt, segments)
+}
+
 fn message_text(strings: &StringDat, message_id: u32, params: &[i32]) -> String {
-    clean_display(
+    clean_display_marked(
         &strings.text(message_id as usize).unwrap_or_default(),
         params,
     )
@@ -829,7 +1011,8 @@ fn choice_text(
 }
 
 /// Strip the formatting markers the dmsg decoder emits (`{Auto:N}` layout
-/// terminators, `{SetColor:N}` text-color codes) and resolve `{Choice:N}[a/b/…]`
+/// terminators, `{SetColor:N}` text-color codes, `{MessageCue:N}` sound cues)
+/// and resolve `{Choice:N}[a/b/…]`
 /// and `{Plural:N}[a/b]` alternatives (see [`resolve_choice_brackets`] and
 /// [`resolve_plural_brackets`]). The remaining substitution
 /// placeholders (`{PlayerName}`, `{SpeakerName}`, `{Num:N}`, …) are left for the
@@ -837,6 +1020,7 @@ fn choice_text(
 pub fn clean_display(s: &str, params: &[i32]) -> String {
     let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
     let stripped = strip_marker(&stripped, SET_COLOR_MARKER_PREFIX);
+    let stripped = strip_marker(&stripped, MESSAGE_CUE_MARKER_PREFIX);
     resolve_plural_brackets(&resolve_choice_brackets(&stripped, params), params)
         .trim()
         .to_string()
@@ -845,6 +1029,13 @@ pub fn clean_display(s: &str, params: &[i32]) -> String {
 /// First private-use character of the text-colour marks. Mark `COLOR_MARK_BASE
 /// + n` stands for the text colour code `n` that `{SetColor:n}` set.
 const COLOR_MARK_BASE: u32 = 0xE100;
+
+/// The private-use character that marks the start of a run in text colour
+/// `code`, for text that [`split_color_runs`] splits later. Code 1 restores
+/// the default colour.
+pub fn color_mark(code: u8) -> char {
+    char::from_u32(COLOR_MARK_BASE + u32::from(code)).unwrap_or(char::REPLACEMENT_CHARACTER)
+}
 
 /// The text colour code that restores the default colour.
 const DEFAULT_COLOR_CODE: u8 = 1;
@@ -860,11 +1051,13 @@ pub struct ColorRun {
     pub code: u8,
 }
 
-/// [`clean_display`] for a menu option, keeping each `{SetColor:n}` as a
-/// private-use colour mark. [`split_color_runs`] turns the marks into runs.
-/// The marks survive the name and number substitutions that follow.
+/// [`clean_display`] for speech and menu option text, keeping each
+/// `{SetColor:n}` as a private-use colour mark. [`split_color_runs`] turns
+/// the marks into runs. The marks survive the name and number substitutions
+/// that follow.
 fn clean_display_marked(s: &str, params: &[i32]) -> String {
     let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
+    let stripped = strip_marker(&stripped, MESSAGE_CUE_MARKER_PREFIX);
     let marked = mark_set_color(&stripped);
     resolve_plural_brackets(&resolve_choice_brackets(&marked, params), params)
         .trim()
@@ -1129,7 +1322,8 @@ mod tests {
             0x71, 0x12, 0x00, 0x80, 0x01, 0x80, 0x71, 0x11, 0x01, 0x10, 0x21,
         ];
         let request = crate::EventTextInput {
-            kind: 1,
+            kind: crate::EventTextInputKind::Number,
+            window: 1,
             max_len: 3,
         };
         let block = one_event_block(data, vec![0, 3]);
@@ -1211,7 +1405,7 @@ mod tests {
     fn message_frames_carry_the_entry_prompt() {
         let strings = strings_with(&[
             b"The year is 1156.\x7f\x34\x05\x00",
-            b"Will you come with me?\x7f\x31\x00",
+            b"\x02\x50\x00\x03\x54\x01Will you come with me?\x7f\x31\x00",
             b"no prompt code at all\x00",
         ]);
         let data = vec![
@@ -1224,10 +1418,12 @@ mod tests {
             panic!("the auto-prompt line should be a frame");
         };
         assert_eq!(frame.prompt, DialogPrompt::Auto { seconds: 5 });
+        assert_eq!(frame.placement, None);
         let DialogStep::Frame(frame) = r.advance(None, &strings) else {
             panic!("the manual line should be a frame");
         };
         assert_eq!(frame.prompt, DialogPrompt::Manual);
+        assert_eq!(frame.placement, Some(TextPlacement { x: 80, y: 340 }));
         let DialogStep::Frame(frame) = r.advance(None, &strings) else {
             panic!("the prompt-less line should be a frame");
         };
@@ -1236,6 +1432,44 @@ mod tests {
             finish_after_input(&mut r, &strings),
             DialogStep::Ended { .. }
         ));
+    }
+
+    /// A message line whose plural marker has a zero operand still ends on its
+    /// manual prompt. The frame holds for one confirm, and the query behind it
+    /// opens only after that confirm.
+    #[test]
+    fn a_plural_zero_operand_keeps_the_message_holding_before_its_query() {
+        let strings = strings_with(&[
+            b"You have 400 credits\x7f\x92\x00[credit/credits].\x7f\x31\x00",
+            b"Spend them?\x07\x0bNo.\x07Yes.\x7f\x31\x00",
+        ]);
+        let data = vec![
+            OP_MESSAGE,
+            0x00,
+            0x80,
+            OP_MESWAIT,
+            OP_QUERY,
+            0x01,
+            0x80,
+            0x00,
+            0x80,
+            0x00,
+            0x00,
+            OP_QUERYWAIT,
+            0x21,
+        ];
+        let mut r = DialogRunner::start(&one_event_block(data, vec![0, 1]), 1, 0, vec![]).unwrap();
+        let DialogStep::Frame(message) = r.advance(None, &strings) else {
+            panic!("the message is the first frame");
+        };
+        assert_eq!(message.prompt, DialogPrompt::Manual);
+        assert!(message.choices.is_empty());
+        assert_eq!(r.tick(1.0, &strings), DialogStep::Waiting);
+        let DialogStep::Frame(query) = r.advance(None, &strings) else {
+            panic!("the query opens after one confirm");
+        };
+        assert_eq!(query.text, "Spend them?");
+        assert_eq!(query.choices, ["No.", "Yes."]);
     }
 
     /// One input answers one waiting line. An input that arrives while the
@@ -1342,6 +1576,47 @@ mod tests {
         assert_eq!(frame.choices, ["A", "C"]);
         assert_eq!(frame.item_rows, [None, Some(4181)]);
         assert!(frame.map_rows.is_empty());
+    }
+
+    /// A Burning Circle entry menu with "." filler rows past the real rows
+    /// shows only the rows its hide mask leaves clear (survey-5ef9-w17).
+    #[test]
+    fn a_battlefield_menu_with_dot_fillers_shows_only_the_unmasked_rows() {
+        let strings = strings_with(&[
+            b"Which battlefield?\x0bNone.\x07Beyond Infinity.\x07.\x07.\x07.\x07.\x00",
+        ]);
+        let (prompt, options) = choice_text(&strings, 0, &[]);
+        assert_eq!(prompt, "Which battlefield?");
+        assert_eq!(options.len(), 6);
+        assert_eq!(
+            shown_rows(options, !((1u32 << 0) | (1 << 1))),
+            vec![
+                (0, "None.".to_string()),
+                (1, "Beyond Infinity.".to_string())
+            ]
+        );
+    }
+
+    /// Menu 12941 has 21 rows and a full 32-bit hide mask: a zero mask shows
+    /// every row, bit 5 hides row 5 and bit 20 hides row 20 (survey-e1c4).
+    #[test]
+    fn a_twenty_one_row_menu_filters_a_full_u32_hide_mask() {
+        let rows: Vec<String> = (0..21).map(|i| format!("Row {i}.")).collect();
+        let menu = format!("Which list?\x0b{}\x00", rows.join("\x07"));
+        let strings = strings_with(&[menu.as_bytes()]);
+        let (_, options) = choice_text(&strings, 0, &[]);
+        assert_eq!(options.len(), 21);
+        let shown = shown_rows(options.clone(), 0);
+        assert_eq!(shown.len(), 21);
+        assert_eq!(shown[20], (20, "Row 20.".to_string()));
+        let hidden5 = shown_rows(options.clone(), 1 << 5);
+        assert_eq!(hidden5.len(), 20);
+        assert!(hidden5.iter().all(|(id, _)| *id != 5));
+        assert_eq!(hidden5[5], (6, "Row 6.".to_string()));
+        let hidden20 = shown_rows(options, 1 << 20);
+        assert_eq!(hidden20.len(), 20);
+        assert!(hidden20.iter().all(|(id, _)| *id != 20));
+        assert_eq!(hidden20[19], (19, "Row 19.".to_string()));
     }
 
     /// Entry zero runs before the selected event on the same actor context.
@@ -1505,11 +1780,36 @@ mod tests {
     }
 
     #[test]
+    fn message_text_keeps_its_colour_runs() {
+        // Keturah's Chocobo Hot and Cold line in zone 234: `\x1e\x05` is
+        // {SetColor:5}, `\x1e\x01` is {SetColor:1}.
+        let strings = strings_with(&[
+            b"the all \x1e\x05new\x1e\x01, completely \x1e\x05original\x1e\x01 game\x00",
+        ]);
+        let (text, runs) = split_color_runs(&message_text(&strings, 0, &[]));
+        assert_eq!(text, "the all new, completely original game");
+        let run = |word: &str| {
+            let start = text.find(word).unwrap();
+            ColorRun {
+                start,
+                end: start + word.len(),
+                code: 5,
+            }
+        };
+        assert_eq!(runs, [run("new"), run("original")]);
+    }
+
+    #[test]
     fn clean_display_strips_formatting_but_keeps_substitutions() {
         assert_eq!(clean_display("Nothing.{Auto:49}", &[]), "Nothing.");
         assert_eq!(clean_display("a{Auto:1}b{Auto:2}c", &[]), "abc");
         // {SetColor:N} is a text-color code, not visible text.
         assert_eq!(clean_display("red{SetColor:5}text", &[]), "redtext");
+        // {MessageCue:N} is a sound cue, not visible text.
+        assert_eq!(
+            clean_display("You hear{MessageCue:0} a thud", &[]),
+            "You hear a thud"
+        );
         // Name substitutions are the caller's job (runtime names); left intact.
         assert_eq!(
             clean_display("Hello, {PlayerName}.", &[]),
@@ -1752,6 +2052,86 @@ mod tests {
 
     fn install() -> Option<DatRoot> {
         ffxi_dat::archive::open_test_install()
+    }
+
+    #[test]
+    fn installed_herd_slot_names() {
+        let Some(root) = install() else { return };
+        let eloc = root
+            .resolve(ffxi_dat::event_locate::event_dat_file_id(100))
+            .unwrap();
+        let edat = EventDat::parse(&std::fs::read(eloc.path_under(&root)).unwrap()).unwrap();
+        let sloc = root
+            .resolve(ffxi_dat::zone_dat::string_dat_file_id(100))
+            .unwrap();
+        let strings = StringDat::parse(&std::fs::read(sloc.path_under(&root)).unwrap()).unwrap();
+        let (block, _) = crate::EventVm::driving_block(&edat, 17187573, 76).unwrap();
+        let mut runner = DialogRunner::start(block, 76, 757, vec![0, 0, 0, 0, 0, 0, 1, 2]).unwrap();
+        runner.set_current_zone(100);
+        let mut step = runner.advance(None, &strings);
+        let mut names = Vec::new();
+        for _ in 0..12 {
+            step = match step {
+                DialogStep::Frame(f) => {
+                    if !f.choices.is_empty() {
+                        break;
+                    }
+                    if f.text.contains("{ChocoboName:0}") {
+                        names.push(
+                            f.text
+                                .replace("{ChocoboName:0}", &f.string_slots[0])
+                                .replace("{ChocoboName:1}", &f.string_slots[1]),
+                        );
+                    }
+                    runner.advance(None, &strings)
+                }
+                DialogStep::Waiting => runner.tick(0.5, &strings),
+                _ => break,
+            };
+        }
+        assert_eq!(names, ["Cow [Herd1]", "Bull [Herd1]."]);
+    }
+
+    /// Runic Portal event 101 (zone 50): the destination menu opens, and its
+    /// Azouph answer shows the Imperial Standing cost line with its manual
+    /// prompt. The spend query waits for one confirm after the cost line.
+    #[test]
+    fn installed_runic_portal_cost_line_holds_until_one_confirm() {
+        let Some(root) = install() else { return };
+        let eloc = root
+            .resolve(ffxi_dat::event_locate::event_dat_file_id(50))
+            .unwrap();
+        let edat = EventDat::parse(&std::fs::read(eloc.path_under(&root)).unwrap()).unwrap();
+        let sloc = root
+            .resolve(ffxi_dat::zone_dat::string_dat_file_id(50))
+            .unwrap();
+        let strings = StringDat::parse(&std::fs::read(sloc.path_under(&root)).unwrap()).unwrap();
+        let Some((block, _)) = edat.block_for_event(16982076, 101) else {
+            return;
+        };
+        let mut runner =
+            DialogRunner::start(block, 101, 60, vec![0, 2, 0, 400, 0, 1, 0, 0]).unwrap();
+        runner.set_current_zone(50);
+        let DialogStep::Frame(menu) = runner.advance(None, &strings) else {
+            panic!("the destination menu is the first frame");
+        };
+        assert_eq!(menu.text, "Choose your destination.");
+        assert_eq!(
+            menu.choices,
+            ["I've changed my mind.", "Azouph Isle (Leujaoam Sanctum)."]
+        );
+        let DialogStep::Frame(cost) = runner.advance(Some(1), &strings) else {
+            panic!("the cost line follows the destination choice");
+        };
+        assert_eq!(cost.prompt, DialogPrompt::Manual);
+        assert!(cost.choices.is_empty());
+        assert!(cost.text.contains("Proceed?"));
+        assert_eq!(runner.tick(1.0, &strings), DialogStep::Waiting);
+        let DialogStep::Frame(query) = runner.advance(None, &strings) else {
+            panic!("the spend query opens after one confirm");
+        };
+        assert_eq!(query.text, "Spend Imperial Standing?");
+        assert_eq!(query.choices, ["No, cancel.", "Yes, proceed."]);
     }
 
     /// The zone's dialog entry at `index`, when the install's DAT has one
@@ -2471,5 +2851,64 @@ mod tests {
             finish_after_input(&mut runner, &strings),
             DialogStep::Ended { .. }
         ));
+    }
+
+    /// An outbox MESSAGE opens the shared message marker, then a 0xD4 menu
+    /// follows. On the choice, QUERYWAIT reports AwaitMessageAck while the
+    /// marker is still open. A scene root must surface that result so the
+    /// runner dismisses the marker and runs on to SENDTAG instead of parking.
+    #[test]
+    fn a_scene_root_dismisses_an_open_message_before_querywait_sends_the_choice() {
+        use crate::vm::scene::{EventPosition, SceneAction};
+        use crate::vm::OP_SENDTAG;
+
+        let strings = strings_with(&[b"Trade?\x0bYes.\x07No.\x00"]);
+        let data = vec![
+            OP_MESSAGE,
+            0x00,
+            0x80,
+            0xD4,
+            0x02,
+            0x00,
+            0x80,
+            0x00,
+            0x80,
+            0x00,
+            0x80,
+            OP_QUERYWAIT,
+            OP_SENDTAG,
+            0x00,
+            OP_SENDTAG,
+            0x01,
+            OP_END,
+        ];
+        let init = [OP_END];
+        let selected_offset = init.len() as u16;
+        let mut block = one_event_block([init.as_slice(), &data].concat(), vec![0]);
+        block.event_ids = vec![0, 1];
+        block.event_offsets = vec![0, selected_offset];
+        let dat = std::sync::Arc::new(EventDat {
+            blocks: vec![block.clone()],
+        });
+        let mut runner =
+            DialogRunner::start_staged(&block, 1, 0, vec![], std::time::Duration::ZERO, |runner| {
+                runner.attach_scene(dat, ZONE_PLAYER_ACTOR, EventPosition::default());
+            })
+            .unwrap();
+        runner.finish_bootstrap();
+        assert_eq!(runner.advance(None, &strings), DialogStep::Waiting);
+        let DialogStep::Frame(confirm) = runner.tick(1.0 / 30.0, &strings) else {
+            panic!("the confirm menu should be a frame");
+        };
+        assert_eq!(confirm.choices, ["Yes.", "No."]);
+        assert!(runner.frame_displayed());
+
+        let tag = PendingTag::SendTag { end_para: 0 };
+        assert_eq!(
+            runner.advance(Some(0), &strings),
+            DialogStep::AwaitServerAck(tag.clone())
+        );
+        assert_eq!(runner.pending_tag(), Some(tag.clone()));
+        assert_eq!(runner.take_scene_actions(), [SceneAction::PendingTag(tag)]);
     }
 }

@@ -121,12 +121,40 @@ def build_slot(directory, slots, *, poll=2.0, notice=None, stream=sys.stderr, la
                 now = time.monotonic()
                 if reported is None or (now - reported >= notice):
                     name = "build slots" if lane == BUILD_LANE else "check slots"
-                    print(f"{name}: all {slots} busy; waited {now - started:.0f} s", file=stream, flush=True)
+                    forecast = queue_forecast(directory, lane) if reported is None else ""
+                    print(f"{name}: all {slots} busy; waited {now - started:.0f} s{forecast}", file=stream, flush=True)
                     reported = now
                 time.sleep(poll)
                 continue
             break
         yield
+
+
+def queue_forecast(directory, lane, sample=40):
+    """Text for the first queue line: the median slot wait of the last `sample` queued compilations of `lane`.
+
+    Empty when the log holds no queued compilation. The caller can then plan other work for about that long.
+    """
+    try:
+        lines = (directory / TIMES).read_text(encoding="utf-8").splitlines()[-400:]
+    except OSError:
+        return ""
+    waits = []
+    for line in reversed(lines):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        if (entry.get("lane") == "light") != (lane == LIGHT_LANE) or entry.get("slot_wait_s", 0) < 5:
+            continue
+        waits.append(entry["slot_wait_s"])
+        if len(waits) == sample:
+            break
+    if not waits:
+        return ""
+    waits.sort()
+    return (f"; recent queued builds waited a median {waits[len(waits) // 2]:.0f} s and at most {waits[-1]:.0f} s."
+            " Do work that needs no build while this one waits")
 
 
 @contextlib.contextmanager
@@ -253,6 +281,7 @@ def record_times(directory, options, environment, waited, ran, *, load_wait=0.0,
     `available_mb` and `swap_mb` are the host's readings when the compilation ended.
     `extras` adds fields. The compiler cache adds `cache_hits`, `cache_misses`, `cache_hit_rate` (null with no
     cacheable crate), `cache_miss_compile_s`, and `fresh_target` (the target directory was empty at the start).
+    The source guard adds `guard`: why it invalidated fingerprints (`cargo_provenance.invalidation_cause`).
     """
     entry = {
         "at": round(time.time()), "actor": environment.get("BEADS_ACTOR", ""),

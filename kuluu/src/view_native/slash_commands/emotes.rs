@@ -22,8 +22,8 @@ pub(crate) const EMOTE_COMMANDS: &[Command] = &[
     Command {
         names: &["bell"],
         set: CommandSet::Retail,
-        usage: "<c4..c6|6..30> [motion|text]",
-        summary: "ring an equipped bell at a note (two octaves from c4)",
+        usage: "<c3..c5|1..8> [motion|text]",
+        summary: "ring an equipped bell at a note (C3..C5, or 1..8)",
         handler: parse_bell,
     },
     Command {
@@ -76,64 +76,24 @@ pub(super) fn resolve_job_id(arg: &str) -> Option<u16> {
     })
 }
 
-/// The reference prints nothing for `/bell` alone and refuses a word that is
-/// not a note.
+/// `/bell` with no argument rings the default C4 note (Param 6); the
+/// reference refuses a word that is not one of its note spellings.
 pub(super) fn parse_bell(ctx: &SlashCtx) -> SlashOutcome {
     use ffxi_proto::map::emote;
     let mut parts = ctx.rest.split_whitespace();
-    let Some(note_arg) = parts.next() else {
-        return SILENT;
-    };
+    let note_arg = parts.next();
     let mode_arg = parts.next().unwrap_or("");
-    let Some(param) = parse_bell_note(note_arg) else {
-        return command_error(ctx);
+    let param = match note_arg {
+        None => emote::BELL_NOTE_MIN,
+        Some(arg) => match parse_bell_note(arg) {
+            Some(param) => param,
+            None => return command_error(ctx),
+        },
     };
     emote_outcome(ctx, emote::BELL, mode_arg, param)
 }
 
-/// A bell note as its wire Param: raw 6..=30, or a note name over the
-/// two-octave c4..c6 range (c4 = 6, chromatic; the retail parser's exact
-/// syntax is a retail unknown, bead kuluu-d4u).
+/// A bell note spelling as its wire Param (the reference's 51-entry table).
 pub(super) fn parse_bell_note(arg: &str) -> Option<u16> {
-    use ffxi_proto::map::emote::{BELL_NOTE_MAX, BELL_NOTE_MIN};
-    let in_range = |p: u16| (BELL_NOTE_MIN..=BELL_NOTE_MAX).contains(&p).then_some(p);
-    if let Ok(raw) = arg.parse::<u16>() {
-        return in_range(raw);
-    }
-    let lower = arg.to_ascii_lowercase();
-    let mut chars = lower.chars();
-    let letter = chars.next()?;
-    let semitone: i16 = match letter {
-        'c' => 0,
-        'd' => 2,
-        'e' => 4,
-        'f' => 5,
-        'g' => 7,
-        'a' => 9,
-        'b' => 11,
-        _ => return None,
-    };
-    let mut next = chars.next()?;
-    let accidental = match next {
-        '#' => {
-            next = chars.next()?;
-            1
-        }
-        'b' => {
-            next = chars.next()?;
-            -1
-        }
-        _ => 0,
-    };
-    if chars.next().is_some() {
-        return None;
-    }
-    let octave = next.to_digit(10)? as i16;
-    const BASE_OCTAVE: i16 = 4;
-    const SEMITONES_PER_OCTAVE: i16 = 12;
-    let param = BELL_NOTE_MIN as i16
-        + (octave - BASE_OCTAVE) * SEMITONES_PER_OCTAVE
-        + semitone
-        + accidental;
-    u16::try_from(param).ok().and_then(in_range)
+    ffxi_proto::map::emote::bell_note_param(arg)
 }

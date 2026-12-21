@@ -1,0 +1,46 @@
+{
+ "bead": "kuluu-next-zm81.11",
+ "actor": "implement-e757-w110",
+ "date": "2026-12-20",
+ "question": "Where does the per-clip release frame of a melee swing's busy hold (docs/battle-end-busy-gate-solo-kill-paired-observations-20261220-r103.json, end_rule_followup) come from in game data?",
+ "identity": {
+  "binary": "FFXiMain.dll 30261102_0 (reference pin 4cb22de1, generated recomp read as evidence only)",
+  "game": "build/game-installs/30261102_0",
+  "kuluu": "branch implement-e757-w110, target/debug/kuluu (native-window), run-client.py baseline minimal-ui --timing (30 FPS)"
+ },
+ "static": [
+  "The scheduler stage executor (VA 0x10057FB0) dispatches through the table at VA 0x1005DC1C, index opcode - 2.",
+  "0x1F (handler VA 0x1005A31A) and 0x20 (handler VA 0x1005A367) build the same 0x78-byte task (constructor VA 0x100601F0). 0x1F attaches it to the routine's actor (VA 0x10062770), 0x20 to the routine's target (VA 0x100627D0).",
+  "0x59 (handler VA 0x1005C907) builds the lock task (constructor VA 0x10062650) on the routine's actor. 0x07 (handler VA 0x1005A280) builds a different lock task (constructor VA 0x100607E0).",
+  "The 0x1F/0x20 task and the 0x59 task raise the attached actor's busy count when built (VA 0x10083300 -> VA 0x100A4140, inc word +0x11C) and lower it when they end (VA 0x10083310 -> VA 0x100A4160; the 0x59 destructor path VA 0x10062600). Each counts its stage duration down per update. The 0x07 task does not touch the busy count.",
+  "The applied battle status copies the wire status only while that count is zero (r103 rule_static)."
+ ],
+ "rule": "A melee swing holds its actor's busy count through its 0x59 and 0x1F stages and its target's busy count through its 0x20 stages, each for the stage's duration from the stage's fire frame on the routine clock. A swing of a multi-swing round runs its routine clock and its clips at the same tempo, so the hold ends on the same clip frame at either tempo.",
+ "check_against_r103_release_frames": {
+  "method": "Stage frames from ffxi-dat/examples/swing-routine-scan.rs over the game install. Clip frame at release = hold end in routine frames / 2 (routine 60 per second, clips 30 per second, both at the swing tempo). The reference samples one frame after the count reaches zero.",
+  "player_hume_unarmed_dat": "9672 + 2 = 9674 (the only hm_b block with bti1, bti0 and ati2 and these lock lengths)",
+  "rows": [
+   {"actor": "player", "routine": "bti1", "clip": "at40", "stage": "0x59 frame 0 duration 56", "predicted_clip_frame": 28.0, "observed": [28.57, 28.5, 29.0]},
+   {"actor": "player", "routine": "bti0", "clip": "at20", "stage": "0x59 frame 0 duration 40", "predicted_clip_frame": 20.0, "observed": [20.0]},
+   {"actor": "player", "routine": "ati1", "clip": "at10", "stage": "0x59 frame 0 duration 54", "predicted_clip_frame": 27.0, "observed": [25.71], "note": "second swing of the round; its clip started one frame after its routine"},
+   {"actor": "player", "routine": "ati2", "clip": "at30", "stage": "0x59 frame 0 duration 54", "predicted_clip_frame": 27.0, "observed": [25.71], "note": "as at10"},
+   {"actor": "Forest Hare (player is target)", "routine": "usa_ ati0", "clip": "at00", "stage": "0x20 frame 0 duration 36", "predicted_clip_frame": 18.0, "observed": [19.0, 19.0]},
+   {"actor": "Forest Hare (player is target)", "routine": "usa_ ati1", "clip": "at10", "stage": "0x20 frame 0 duration 34", "predicted_clip_frame": 17.0, "observed": [18.0, 18.0]}
+  ],
+  "rejected": "A field of the motion clip (the skeleton animation chunk has joints, frame count and speed only) and a clip keyframe marker."
+ },
+ "follow_up_swing_start": "Not changed. In r103 R6 the second swing started 0.17 s after the first hold ended, on the frame the first swing routine ended (bti1 ran 0.820 s at tempo 1/0.7). The existing rule (start when the previous swing routine ends) fits R6 and R7.",
+ "kuluu_after_fix": {
+  "hold_lengths": "Each Kuluu hold ended within 2 routine frames of its logged busy end frame (COMBAT_ARM busy_end_frames), 8 player swings and 3 hare swings.",
+  "hare_clips_player_as_target": [
+   {"clip": "at00", "kuluu_clip_frame": 18.66, "reference": 19.0},
+   {"clip": "at10", "kuluu_clip_frame": 16.94, "reference": 18.0}
+  ],
+  "one_swing_kills_seconds_after_killing_0x028": [
+   {"run": "K3", "swing": "ati1", "apply": 1.075},
+   {"run": "K4", "swing": "ati1", "apply": 1.071, "sheathe_se006084_request": 1.675, "bgm_transition": 1.071, "bgm_109_started": 2.542}
+  ],
+  "reference_one_swing_kills": "apply 0.984-1.029, sheathe play 1.646-1.668, battle track fade 1.056-1.080, music109 open 2.333-2.344 (r103 R2, R4, R5, R6, R7)",
+  "open": "Kuluu loads hm_b block 9682 (main animation byte 10) for this character where the reference plays 9674 (byte 2). Its ati0 holds 76 frames (1.29 s) and its ati1 60 frames, against the reference bti1 56. No multi-swing round occurred in Kuluu, so the two-swing kill was not measured."
+ }
+}

@@ -132,6 +132,7 @@ pub(super) fn confirm_menu_at_cursor(
     audio_mute: &mut kuluu_render::audio::AudioMuteState,
     vana_clock: &mut kuluu_render::vana_time::VanaClock,
     vana_clock_visible: &mut kuluu_render::hud::vana_clock::VanaClockVisible,
+    host_clock: &kuluu_render::vana_time::HostClock,
     dynamic: &kuluu_render::hud::menu::DynamicMenu,
     target_id: Option<u32>,
     self_pos: kuluu_snapshot::Vec3,
@@ -179,7 +180,7 @@ pub(super) fn confirm_menu_at_cursor(
         && kuluu_render::hud::menu::entry_label(kind, cursor, dynamic)
             == kuluu_render::hud::menu::ROOT_CURRENT_TIME
     {
-        activate_current_time(vana_clock, vana_clock_visible, scene_state);
+        activate_current_time(vana_clock, host_clock, vana_clock_visible, scene_state);
         // Mirrors the Debug toggles: the menu stays open (provisional pending
         // retail capture, bead kuluu-y5hq retail_unknowns).
         return None;
@@ -291,12 +292,22 @@ pub(super) fn confirm_menu_at_cursor(
 
 fn activate_current_time(
     vana_clock: &kuluu_render::vana_time::VanaClock,
+    host_clock: &kuluu_render::vana_time::HostClock,
     vana_clock_visible: &mut kuluu_render::hud::vana_clock::VanaClockVisible,
     scene_state: &mut SceneState,
 ) {
+    use kuluu_render::hud::vana_clock::{current_time_chat_lines, CURRENT_TIME_LOG_MODE};
     vana_clock_visible.0 = !vana_clock_visible.0;
-    for line in kuluu_render::hud::vana_clock::current_time_chat_lines(vana_clock) {
-        push_system_chat_line(scene_state, line);
+    // The reference prints both records in log mode 140, the same mode `/clock`
+    // answers in; the chat filter treats them as system messages.
+    for text in current_time_chat_lines(vana_clock, host_clock) {
+        scene_state.push_local_toast(kuluu_snapshot::ChatLine {
+            channel: kuluu_snapshot::ChatChannel::GameMessage {
+                log_mode: Some(CURRENT_TIME_LOG_MODE),
+            },
+            text,
+            ..Default::default()
+        });
     }
 }
 
@@ -405,9 +416,9 @@ fn toggle_debug_panel(
     };
 
     // Print Pos is a button, not a toggle: fire and return before the
-    // on/off banner below. Prints self wire coords to the system chat.
+    // on/off banner below. Prints self wire coords to the Debug chat.
     if label == DEBUG_PRINT_POS {
-        push_system_chat_line(
+        push_debug_chat_line(
             scene_state,
             format!(
                 "[debug] pos: x={:.3} y={:.3} z={:.3}",
@@ -531,6 +542,7 @@ pub(super) fn handle_menu_key(
     audio_mute: &mut kuluu_render::audio::AudioMuteState,
     vana_clock: &mut kuluu_render::vana_time::VanaClock,
     vana_clock_visible: &mut kuluu_render::hud::vana_clock::VanaClockVisible,
+    host_clock: &kuluu_render::vana_time::HostClock,
     item_bag: &mut kuluu_render::hud::item_screen::ItemScreenContainer,
     dynamic: &kuluu_render::hud::menu::DynamicMenu,
     target_id: Option<u32>,
@@ -561,11 +573,7 @@ pub(super) fn handle_menu_key(
     // PartyMenuInputPlugin owns the keys while the member picker or the
     // member list is open, and PlayerSearchUiPlugin while the Search area
     // list or results window is; without them they stay inert.
-    if stack.party_pick.is_some()
-        || stack.party_member_list.is_some()
-        || stack.search_area.is_some()
-        || stack.search_results.is_some()
-    {
+    if stack.party_pick.is_some() || stack.party_member_list.is_some() || stack.search_flow_open() {
         return None;
     }
 
@@ -794,6 +802,7 @@ pub(super) fn handle_menu_key(
             audio_mute,
             vana_clock,
             vana_clock_visible,
+            host_clock,
             dynamic,
             target_id,
             self_pos,
@@ -1019,6 +1028,7 @@ mod menu_dispatch_tests {
                 &mut kuluu_render::audio::AudioMuteState::default(),
                 &mut kuluu_render::vana_time::VanaClock::anchored_at_hour(12.0),
                 &mut kuluu_render::hud::vana_clock::VanaClockVisible::default(),
+                &kuluu_render::vana_time::HostClock::pinned(1_800_000_000),
                 &kuluu_render::hud::menu::DynamicMenu::default(),
                 None,
                 kuluu_snapshot::Vec3::default(),
@@ -1075,13 +1085,14 @@ mod menu_dispatch_tests {
     #[test]
     fn current_time_toggles_widget_and_prints_both_time_lines() {
         use kuluu_render::hud::vana_clock::{
-            VanaClockVisible, EARTH_TIME_LINE_PREFIX, VANA_TIME_LINE_PREFIX,
+            VanaClockVisible, CURRENT_TIME_LOG_MODE, EARTH_TIME_LINE_PREFIX, VANA_TIME_LINE_PREFIX,
         };
         let clock = kuluu_render::vana_time::VanaClock::anchored_at_hour(12.0);
+        let host = kuluu_render::vana_time::HostClock::pinned(1_800_000_000);
         let mut visible = VanaClockVisible::default();
         let mut scene_state = SceneState::default();
 
-        activate_current_time(&clock, &mut visible, &mut scene_state);
+        activate_current_time(&clock, &host, &mut visible, &mut scene_state);
         assert!(
             !visible.0,
             "default-visible widget hides on first activation"
@@ -1094,8 +1105,16 @@ mod menu_dispatch_tests {
         assert_eq!(lines.len(), 2, "{lines:?}");
         assert!(lines[0].starts_with(VANA_TIME_LINE_PREFIX), "{lines:?}");
         assert!(lines[1].starts_with(EARTH_TIME_LINE_PREFIX), "{lines:?}");
+        for toast in &scene_state.local_toasts {
+            assert_eq!(
+                toast.channel,
+                kuluu_snapshot::ChatChannel::GameMessage {
+                    log_mode: Some(CURRENT_TIME_LOG_MODE)
+                }
+            );
+        }
 
-        activate_current_time(&clock, &mut visible, &mut scene_state);
+        activate_current_time(&clock, &host, &mut visible, &mut scene_state);
         assert!(visible.0, "second activation shows the widget again");
     }
 

@@ -6,6 +6,7 @@ These facts come from past trials. Each one costs a wasted run when you do not k
 ## Contents
 
 - [Shared paired driver](#shared-paired-driver)
+- [Preflight](#preflight)
 - [Shell on the Mac hosts](#shell-on-the-mac-hosts)
 - [Key-drive input](#key-drive-input)
 - [GM lines and chat](#gm-lines-and-chat)
@@ -81,6 +82,26 @@ Put scratch files under `build/<actor>/`, never in the repository root.
   and retries a dark, flat, or stale frame. A stale frame equals the previous capture when you expect a change.
   Key-drive frames run at 5 to 12 fps, so they cannot resolve shorter transitions.
 
+## Preflight
+
+Run `pair_drive.py --ref-port P --key-drive K preflight` before the first paired step.
+It prints one line per field with the reference and Kuluu values. It exits 6 when a field differs.
+Fields: zone, camera focal, Vana'diel hour, weekday, Effects word (reference option 0x92), and the anon flag.
+`--time-tol` sets the hour gap in Vana'diel hours (default 0.1). `--focal-tol` sets the focal gap (default 1).
+A field that a side cannot report prints `unavailable`. It fails only with `--strict`.
+Today the weekday and anon flag are unavailable on both sides. The Effects word is unavailable on Kuluu.
+Read those by hand: `!time` on both clients, `/anon` state in the nameplate colours, and Config > Effects.
+Fix a difference before you judge any Kuluu defect. A focal of 242 against 350 scales effects by 1.45.
+
+Rules for `!addtime`:
+
+- It sets an absolute server-wide offset from the real clock. It does not add.
+- Send it only to your own local or lock server. `scripts/world_state_guard.py` refuses it on shared `xi-trial`.
+- A large forward jump drops sessions. Jump before you log in, or relaunch both clients after it.
+- The reference applies the offset only at zone-in. Zone both clients after the jump.
+- A running Kuluu client can ignore it until a fresh launch. Read the hour with `preflight` after the jump.
+- Two local servers keep separate offsets. Compare weekdays, because the weekday changes the sun tint.
+
 ## Shell on the Mac hosts
 
 - macOS has no `timeout` binary. Use `scripts/wait_for.py --timeout SECONDS` or a socket timeout in Python.
@@ -94,7 +115,7 @@ Put scratch files under `build/<actor>/`, never in the repository root.
 - The baseline keyboard is the reference Full layout (since `7ab6bc47`). `run-client.py` seeds `keybinds.json` with `{"preset":"Standard"}` in its private minimal-ui settings directory (`--keyboard none` opts out). A `--graphics-profile saved` launch uses the real HOME and gets no seeded file. Walk with `numpad8`, `numpad2`, `numpad4`, `numpad6`, not W/A/S/D.
   A character that does not move on W in a baseline trial is expected, not a regression.
 - Reach Config in the Kuluu Commands menu (checked 2026-12-13, impl-cc-w-c). Enter with a target near you runs a check, not the menu: use `numpad -` (`key --hold 0.08 subtract`) to open it.
-  `key --hold 0.1 minus` pages to Commands 2/2. `menu-goto Config` homes the cursor to page 1 and then fails; run `menu-goto --no-reset Config` after paging. `menu-seek` pages with Left and does not fit this menu.
+  `key left` pages to Commands 2/2 (`minus` did not page on 2026-12-20). `menu-goto Config` homes the cursor to page 1 and then fails; run `menu-goto --no-reset Config` after paging. `menu-seek` pages with Left and does not fit this menu.
   Chat Filters list rows have no label text in `menu_stack`, so `menu-goto` cannot find them. Enter opens the page at the last row it held; count with Up and Down, and read the row from a screenshot.
   A row value reaches `config` only after you leave the page with Escape.
 - Key names are exact. Use `-` or `NumpadSubtract` for the menu key, `Up`/`Down`/`Left`/`Right` for arrows, and `NumpadAdd` for Select active window (compact preset).

@@ -69,6 +69,29 @@ pub struct D3m {
     pub vertices: Vec<D3mVertex>,
 }
 
+/// The 16 raw bytes of the first material name of a D3m chunk body, the name a texture link
+/// compares. All zero when the chunk lists no material. A marker below 5 keeps its name at
+/// payload +0x10, which [`D3m::parse`] does not decode. `None` for an unknown marker or a
+/// short body.
+pub fn raw_texture_name(body: &[u8]) -> Option<[u8; 16]> {
+    if body.len() < D3M_COUNT_TABLE_OFFSET {
+        return None;
+    }
+    let marker = u16::from_le_bytes([body[0], body[1]]) & D3M_MARKER_MASK;
+    if marker < 5 {
+        return body.get(0x10..0x20)?.try_into().ok();
+    }
+    if !D3M_VERTEX_ARRAY_MARKERS.contains(&marker) {
+        return None;
+    }
+    let mat_count = body[D3M_MAT_COUNT_OFFSET] as usize;
+    if mat_count == 0 {
+        return Some([0; 16]);
+    }
+    let at = material_table_offset(mat_count, body[D3M_EXTRA_COUNT_OFFSET] as usize);
+    body.get(at..at + D3M_MATERIAL_LEN)?.try_into().ok()
+}
+
 impl D3m {
     pub fn parse(name: [u8; 4], body: &[u8]) -> Result<Self> {
         if body.len() < D3M_COUNT_TABLE_OFFSET {

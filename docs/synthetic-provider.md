@@ -544,3 +544,22 @@ fsh7-9 are arrow-phase nudge motions with no result status. A provider cannot fo
 Status: the `mob-row` route was staged by survey-67d9-w25 (commit 0caa30a9) and seen live by survey-131d-w16 and survey-67d9-p21. The `monster`, `rodbreak` and `prep` targets (2026-12-08, survey-8d0c-w97) are unit-tested only; no slot has run them, and the shim image with `synthetic_fish_result.cpp` is not built.
 
 - 2026-12-07 Michaela event 405 option fix (kuluu-next-f6s0.27.19.5): the c2s 0x05B EndPara is 0 for the Yes row and 1 for the No row in both clients. `SETTLE_CONFIRM_OPTION` is now 0. The Esc value is uncaptured and cancels. Paired re-check: trade a same-type trophy and stand, choose Yes (expect the Delta line and inventory -2), then repeat with No (expect "Engraving cancelled", no change).
+
+## Escha and Reisenjima portal fixtures (kuluu-next-f6s0.20.16)
+
+Three server defects blocked the portal trials on the shared server. A local hold fixes them without touching `xi-trial`:
+
+```sh
+python3 scripts/synthetic_provider.py local any lock acquire --why overlay --note <bead>
+python3 scripts/synthetic_provider.py local N stage-fixture eschan-portal-mask-blob-reisenjima-droplet
+```
+
+The overlays mount on every local hold. Only the SQL trigger needs `stage-fixture`.
+
+| Defect | Cause | Fix |
+|---|---|---|
+| Ru'Aun portal: no text, map log error at `eschan_portals.lua:118` | Image `Escha_RuAun/IDs.lua` lacks `BLINDING_LIGHT_OBSCURES_YOUR_VISION` and `YOU_HAVE_USED` | Overlay fixture `escha-ruaun-ids-text` |
+| Reisenjima droplet ??? 17969989 fires nothing | `npcs.yaml` binds script `qm`, and the image has no `Reisenjima/npcs/qm.lua` | Overlay `fixtures/reisenjima-droplet-qm/qm.lua`, a copy of the image `qm_ethereal_droplet.lua` |
+| `char_unlocks.eschan_portals` saved as ASCII text, read back wrong | C++ `charutils::SaveTeleport` binds a `uint32` to a blob column as text, while `extractFromBlob` reads raw bytes | `BEFORE UPDATE` trigger `eschan_portals_blob` rewrites digit-only text to 4 little-endian bytes. The real fix is a blob bind in `SaveTeleport` (LSB `73e0151`) |
+
+The trigger does not repair rows that are already corrupt. Stage them with `UPDATE char_unlocks SET eschan_portals = UNHEX('<8 hex digits, little-endian>')`.

@@ -5,13 +5,17 @@
 
 use super::*;
 
+use crate::view_native::command_feedback::CommandFeedbackEmitted;
+use crate::view_native::command_surface::{CommandFeedback, ERROR_MESSAGE_CHAT_MODE};
+use bevy::ecs::system::SystemParam;
 use bevy::picking::{
     events::{PointerPress, PointerRelease},
     hover::Hovered,
     pointer::PointerButton,
 };
 use kuluu_render::hud::trade::{
-    TradeCell, TradeFocus, TradePanelPlugin, TradeRequest, TradeState, TRADE_OUT_OF_RANGE,
+    PlayerTradeOrigin, TradeCell, TradeFocus, TradePanelPlugin, TradeRequest, TradeState,
+    TRADE_OUT_OF_RANGE,
 };
 
 /// The Trade owner. Without it the root Trade row keeps its menu stub and the
@@ -66,7 +70,7 @@ fn cancel_trade_on_ko_system(
         };
         if let Err(err) = cmd_tx.0.try_send(cancel) {
             tracing::warn!(error = %err, "player trade cancel not queued");
-            push_system_chat_line(&mut scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+            push_debug_chat_line(&mut scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
         }
     }
     trade.reset();
@@ -75,13 +79,16 @@ fn cancel_trade_on_ko_system(
 /// Player trade bookkeeping between the session snapshot and the pane.
 #[derive(Resource, Debug, Clone, Default)]
 pub struct PlayerTradeFlow {
-    /// The root row to reopen when the pane closes: the Trade row that sent
-    /// the request or the acceptance.
-    pub return_root_cursor: Option<usize>,
+    /// Where the pane returns when it closes: the route of the request that
+    /// opened the trade.
+    pub origin: Option<PlayerTradeOrigin>,
     /// The partner whose pane is open, with the close count it opened at.
     pub opened: Option<(u32, u32)>,
     /// The partner's name, kept for close lines after they leave view.
     pub partner_name: String,
+    /// The player moved since the pane opened, so a range cancel returns to
+    /// the origin menu instead of closing the stayer's pane to the world.
+    pub moved_since_open: bool,
     pub slot_seq: u32,
     pub close_seq: u32,
 }
@@ -107,41 +114,128 @@ fn entity_name(entities: &[kuluu_snapshot::Entity], id: u32) -> Option<String> {
         .and_then(|e| e.name.clone())
 }
 
-/// Trade on a player: accept a pending request from them
-/// with Start, otherwise send a request and post the offer line. Neither opens
-/// the pane; the server's trade start does.
-fn request_player_trade(
-    target: &kuluu_snapshot::Entity,
-    return_root_cursor: usize,
+/// Another player entity by id; the player's own character does nothing.
+fn player_target(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    target_id: u32,
+) -> Option<kuluu_snapshot::Entity> {
+    snapshot
+        .entities
+        .iter()
+        .find(|e| {
+            e.id == target_id
+                && e.kind == kuluu_snapshot::EntityKind::Pc
+                && Some(e.id) != snapshot.self_char_id
+        })
+        .cloned()
+}
+
+/// The pending requester while its entity is still in view. The session
+/// clears an offer whose requester leaves view.
+fn pending_requester(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> Option<kuluu_snapshot::TradeParty> {
+    let party = snapshot.player_trade.request_from?;
+    snapshot
+        .entities
+        .iter()
+        .any(|e| e.id == party.id)
+        .then_some(party)
+}
+
+/// Accepts the pending offer with c2s 0x033 kind 0. The server's trade start
+/// alone opens the pane, so this posts no line.
+fn accept_pending_trade(
+    party: kuluu_snapshot::TradeParty,
+    origin: PlayerTradeOrigin,
     scene_state: &mut SceneState,
     cmd_tx: &Sender<AgentCommand>,
     flow: &mut PlayerTradeFlow,
 ) {
     use kuluu_session::state::TradeResponse;
-    let accepting = scene_state
-        .snapshot
-        .player_trade
-        .request_from
-        .is_some_and(|p| p.id == target.id);
-    let command = if accepting {
-        AgentCommand::TradeRespond {
-            response: TradeResponse::Start,
-        }
-    } else {
-        AgentCommand::TradeRequest {
-            target_id: target.id,
-            target_index: target.act_index,
-        }
+    let command = AgentCommand::TradeRespond {
+        response: TradeResponse::Start,
     };
     if let Err(err) = cmd_tx.try_send(command) {
-        tracing::warn!(error = %err, "player trade request not queued");
+        tracing::warn!(error = %err, "player trade command not queued");
         push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
         return;
     }
-    flow.return_root_cursor = Some(return_root_cursor);
+    flow.origin = Some(origin);
+    flow.partner_name = entity_name(&scene_state.snapshot.entities, party.id).unwrap_or_default();
+}
+
+/// Trade on a player: accept any live pending offer with c2s 0x033 kind 0,
+/// whatever the target, or send a request and post the offer line.
+fn request_player_trade(
+    target: &kuluu_snapshot::Entity,
+    origin: PlayerTradeOrigin,
+    scene_state: &mut SceneState,
+    trade_state: &TradeState,
+    cmd_tx: &Sender<AgentCommand>,
+    flow: &mut PlayerTradeFlow,
+) {
+    if !trade_state.open {
+        if let Some(party) = pending_requester(&scene_state.snapshot) {
+            accept_pending_trade(party, origin, scene_state, cmd_tx, flow);
+            return;
+        }
+    }
+    let command = AgentCommand::TradeRequest {
+        target_id: target.id,
+        target_index: target.act_index,
+    };
+    if let Err(err) = cmd_tx.try_send(command) {
+        tracing::warn!(error = %err, "player trade command not queued");
+        push_debug_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+        return;
+    }
+    flow.origin = Some(origin);
     flow.partner_name = target.name.clone().unwrap_or_default();
-    if !accepting {
-        push_system_chat_line(scene_state, trade_offer_line(&flow.partner_name));
+    push_system_chat_line(scene_state, trade_offer_line(&flow.partner_name));
+}
+
+/// A player is in view but farther than the trade range.
+fn partner_out_of_range(snapshot: &kuluu_snapshot::SceneSnapshot, id: u32) -> bool {
+    snapshot
+        .entities
+        .iter()
+        .find(|e| e.id == id)
+        .is_some_and(|e| {
+            !kuluu_render::hud::trade::within_trade_range(snapshot.self_pos.pos, e.pos)
+        })
+}
+
+/// The row the request opened from, kept for the untargeted Commands list.
+fn origin_commands_row(origin: Option<PlayerTradeOrigin>) -> usize {
+    use kuluu_render::hud::world_commands::{command_rows, WorldCommand};
+    match origin {
+        Some(PlayerTradeOrigin::Root { cursor }) => cursor,
+        Some(PlayerTradeOrigin::Commands(context)) => command_rows(&context)
+            .iter()
+            .position(|row| row.command == WorldCommand::Trade)
+            .unwrap_or(0),
+        _ => 0,
+    }
+}
+
+/// The quick Commands list with no target, for a close after the partner left.
+/// The cursor keeps the origin row, clamped to the shorter list.
+fn untargeted_commands_mode(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    origin_row: usize,
+) -> InputMode {
+    use kuluu_render::hud::world_commands::command_rows;
+    match kuluu_render::commands_context::CommandsContext::observe(snapshot, None, false, false) {
+        Some(context) => {
+            let last = command_rows(&context).len().saturating_sub(1);
+            let mut stack = MenuStack::commands(context);
+            if let Some(level) = stack.current_mut() {
+                level.cursor = origin_row.min(last);
+            }
+            InputMode::Menu(stack)
+        }
+        None => InputMode::World,
     }
 }
 
@@ -156,12 +250,17 @@ fn root_trade_row(dynamic: Option<&kuluu_render::hud::menu::DynamicMenu>) -> usi
 
 /// Follows the session's player trade: request lines, the pane opening on the
 /// server's start, own and partner slot updates, and closes with their lines.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn player_trade_sync_system(
     mut scene_state: ResMut<SceneState>,
     mut trade: ResMut<TradeState>,
     mut mode: ResMut<InputMode>,
+    mut target: ResMut<Target>,
     mut flow: ResMut<PlayerTradeFlow>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
     mut last_request: Local<Option<u32>>,
+    mut last_generation: Local<Option<u64>>,
+    mut prev_self_pos: Local<Option<kuluu_snapshot::Vec3>>,
     dynamic: Option<Res<kuluu_render::hud::menu::DynamicMenu>>,
 ) {
     let player_trade = scene_state.snapshot.player_trade.clone();
@@ -174,25 +273,98 @@ pub(super) fn player_trade_sync_system(
         }
     }
 
+    let self_pos = scene_state.snapshot.self_pos.pos;
+    let moved = prev_self_pos.replace(self_pos).is_some_and(|p| {
+        let (dx, dy, dz) = (self_pos.x - p.x, self_pos.y - p.y, self_pos.z - p.z);
+        dx * dx + dy * dy + dz * dz > 0.01
+    });
+    if moved && trade.open && trade.player {
+        flow.moved_since_open = true;
+    }
+    let generation = scene_state.snapshot.zone_generation;
+    let zoned = last_generation
+        .replace(generation)
+        .is_some_and(|g| g != generation);
+    if zoned && trade.open && trade.player {
+        let name = flow.partner_name.clone();
+        feedback.write(CommandFeedbackEmitted(CommandFeedback::ModeLine {
+            log_mode: ERROR_MESSAGE_CHAT_MODE,
+            text: trade_refused_line(&name),
+        }));
+        trade.reset();
+        flow.opened = None;
+        flow.moved_since_open = false;
+        target.id = None;
+        *mode = untargeted_commands_mode(&scene_state.snapshot, origin_commands_row(flow.origin));
+    }
+
     if player_trade.close_seq != flow.close_seq {
         flow.close_seq = player_trade.close_seq;
         let pane_open = trade.open && trade.player;
-        if pane_open {
-            *mode = kuluu_render::hud::trade::close_to_return_mode(&mut trade);
-        }
-        flow.opened = None;
+        let close_party = player_trade.last_close.map(|(party, _)| party);
+        let out_of_range =
+            close_party.is_some_and(|party| partner_out_of_range(&scene_state.snapshot, party.id));
+        let present = close_party.is_some_and(|party| {
+            scene_state
+                .snapshot
+                .entities
+                .iter()
+                .any(|e| e.id == party.id)
+        });
         match player_trade.last_close {
             // The session's own cancel has no close; the canceller gets no line.
             None => {}
+            Some((_, kuluu_snapshot::TradeClose::Silent)) => {}
             Some((_, kuluu_snapshot::TradeClose::Completed)) => {
                 push_system_chat_line(&mut scene_state, TRADE_COMPLETE.into());
             }
-            Some((party, kuluu_snapshot::TradeClose::Cancelled)) => {
-                let name = entity_name(&scene_state.snapshot.entities, party.id)
-                    .unwrap_or_else(|| flow.partner_name.clone());
-                push_system_chat_line(&mut scene_state, trade_refused_line(&name));
+            Some((
+                party,
+                kuluu_snapshot::TradeClose::Cancelled | kuluu_snapshot::TradeClose::Refused,
+            )) => {
+                // An active trade cancelled in range closes without a line
+                // (20261122 observation). A pending offer, a server refusal,
+                // range loss and a vanished partner print the red line.
+                let refused = matches!(
+                    player_trade.last_close,
+                    Some((_, kuluu_snapshot::TradeClose::Refused))
+                );
+                let line = !pane_open || refused || out_of_range || !present;
+                if line {
+                    let text = if pane_open && out_of_range {
+                        TRADE_OUT_OF_RANGE.to_string()
+                    } else {
+                        let name = entity_name(&scene_state.snapshot.entities, party.id)
+                            .unwrap_or_else(|| flow.partner_name.clone());
+                        trade_refused_line(&name)
+                    };
+                    feedback.write(CommandFeedbackEmitted(CommandFeedback::ModeLine {
+                        log_mode: ERROR_MESSAGE_CHAT_MODE,
+                        text,
+                    }));
+                }
             }
         }
+        if pane_open {
+            if out_of_range && !flow.moved_since_open {
+                // The stayer's pane closes to the world; the mover returns to
+                // the menu it offered from.
+                trade.reset();
+                *mode = InputMode::World;
+            } else if !present {
+                // The partner zoned or left view: reopen the untargeted
+                // Commands list on the origin row, as the reference does
+                // (20261128 trade_cancel zone case).
+                let origin_row = origin_commands_row(flow.origin);
+                target.id = None;
+                trade.reset();
+                *mode = untargeted_commands_mode(&scene_state.snapshot, origin_row);
+            } else {
+                *mode = kuluu_render::hud::trade::close_to_return_mode(&mut trade);
+            }
+        }
+        flow.opened = None;
+        flow.moved_since_open = false;
     }
 
     if let Some(partner) = player_trade.partner {
@@ -202,11 +374,12 @@ pub(super) fn player_trade_sync_system(
             if let Some(name) = entity_name(&scene_state.snapshot.entities, partner.id) {
                 flow.partner_name = name;
             }
-            let row = flow
-                .return_root_cursor
-                .unwrap_or_else(|| root_trade_row(dynamic.as_deref()));
-            *trade = TradeState::open_player(partner.id, row);
+            let origin = flow.origin.unwrap_or_else(|| PlayerTradeOrigin::Root {
+                cursor: root_trade_row(dynamic.as_deref()),
+            });
+            *trade = TradeState::open_player(partner.id, origin);
             *mode = InputMode::Trade;
+            flow.moved_since_open = false;
             flow.slot_seq = player_trade.slot_seq.wrapping_sub(1);
         }
     }
@@ -296,17 +469,29 @@ pub(super) fn trade_key_system(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
+/// The trade owner's state that answers a request.
+#[derive(SystemParam)]
+pub(super) struct TradeRequestParams<'w> {
+    scene_state: ResMut<'w, SceneState>,
+    trade: ResMut<'w, TradeState>,
+    cmd_tx: Res<'w, CommandTx>,
+    flow: ResMut<'w, PlayerTradeFlow>,
+    feedback: MessageWriter<'w, CommandFeedbackEmitted>,
+}
+
 pub(super) fn trade_request_system(
     mut requests: MessageReader<TradeRequest>,
     mut mode: ResMut<InputMode>,
     target: Res<Target>,
-    mut scene_state: ResMut<SceneState>,
-    mut trade: ResMut<TradeState>,
-    cmd_tx: Res<CommandTx>,
-    mut flow: ResMut<PlayerTradeFlow>,
-    dynamic: Option<Res<kuluu_render::hud::menu::DynamicMenu>>,
+    params: TradeRequestParams,
 ) {
+    let TradeRequestParams {
+        mut scene_state,
+        mut trade,
+        cmd_tx,
+        mut flow,
+        mut feedback,
+    } = params;
     for request in requests.read() {
         match *request {
             TradeRequest::Root { return_root_cursor } => {
@@ -333,25 +518,55 @@ pub(super) fn trade_request_system(
             // A request to another player closes the list. Trade with the
             // player's own character is not observed and does nothing.
             TradeRequest::Commands { target_id } => {
-                let listed = matches!(
-                    &*mode,
-                    InputMode::Menu(stack)
-                        if stack.commands.is_some_and(|context| context.target == Some(target_id))
-                );
-                let player = scene_state
-                    .snapshot
-                    .entities
-                    .iter()
-                    .find(|e| {
-                        e.id == target_id
-                            && e.kind == kuluu_snapshot::EntityKind::Pc
-                            && Some(e.id) != scene_state.snapshot.self_char_id
-                    })
-                    .cloned();
-                if let (true, Some(player)) = (listed, player) {
-                    let row = root_trade_row(dynamic.as_deref());
-                    request_player_trade(&player, row, &mut scene_state, &cmd_tx.0, &mut flow);
+                let context = match &*mode {
+                    InputMode::Menu(stack) => stack
+                        .commands
+                        .filter(|context| context.target == Some(target_id)),
+                    _ => None,
+                };
+                let player = player_target(&scene_state.snapshot, target_id);
+                if let (Some(context), Some(player)) = (context, player) {
+                    request_player_trade(
+                        &player,
+                        PlayerTradeOrigin::Commands(context),
+                        &mut scene_state,
+                        &trade,
+                        &cmd_tx.0,
+                        &mut flow,
+                    );
                     *mode = InputMode::World;
+                }
+            }
+            // A bare typed `/trade`: offer to the selected player from the
+            // world and stay there while the offer is unanswered. With an
+            // incoming offer pending the reference sends no trade packet.
+            TradeRequest::Typed { target_id } => {
+                if !matches!(*mode, InputMode::World) {
+                    continue;
+                }
+                if pending_requester(&scene_state.snapshot).is_some() {
+                    continue;
+                }
+                let player = player_target(&scene_state.snapshot, target_id);
+                if let Some(player) = player {
+                    if !kuluu_render::hud::trade::within_trade_range(
+                        scene_state.snapshot.self_pos.pos,
+                        player.pos,
+                    ) {
+                        feedback.write(CommandFeedbackEmitted(CommandFeedback::ModeLine {
+                            log_mode: ERROR_MESSAGE_CHAT_MODE,
+                            text: TRADE_OUT_OF_RANGE.into(),
+                        }));
+                        continue;
+                    }
+                    request_player_trade(
+                        &player,
+                        PlayerTradeOrigin::World,
+                        &mut scene_state,
+                        &trade,
+                        &cmd_tx.0,
+                        &mut flow,
+                    );
                 }
             }
         }
@@ -379,6 +594,20 @@ pub(super) fn answer_root_trade(
     flow: &mut PlayerTradeFlow,
 ) -> Option<InputMode> {
     use kuluu_snapshot::EntityKind;
+    if !trade_state.open {
+        if let Some(party) = pending_requester(&scene_state.snapshot) {
+            accept_pending_trade(
+                party,
+                PlayerTradeOrigin::Root {
+                    cursor: return_root_cursor,
+                },
+                scene_state,
+                cmd_tx,
+                flow,
+            );
+            return Some(InputMode::Menu(stack.clone()));
+        }
+    }
     if current_target.is_none() {
         return open_sub_target(
             kuluu_render::input_mode::SubTargetAction::Trade { return_root_cursor },
@@ -398,7 +627,16 @@ pub(super) fn answer_root_trade(
     // A player request keeps the root open on Trade.
     if target.kind == EntityKind::Pc {
         let target = target.clone();
-        request_player_trade(&target, return_root_cursor, scene_state, cmd_tx, flow);
+        request_player_trade(
+            &target,
+            PlayerTradeOrigin::Root {
+                cursor: return_root_cursor,
+            },
+            scene_state,
+            trade_state,
+            cmd_tx,
+            flow,
+        );
         return Some(InputMode::Menu(stack.clone()));
     }
     *trade_state = TradeState {
@@ -474,7 +712,16 @@ pub(super) fn handle_trade_pick_key(
     }
     if ent.kind == kuluu_snapshot::EntityKind::Pc {
         let ent = ent.clone();
-        request_player_trade(&ent, return_root_cursor, scene_state, cmd_tx, flow);
+        request_player_trade(
+            &ent,
+            PlayerTradeOrigin::Root {
+                cursor: return_root_cursor,
+            },
+            scene_state,
+            trade_state,
+            cmd_tx,
+            flow,
+        );
         return Some(root_on_trade());
     }
     *trade_state = kuluu_render::hud::trade::TradeState {
@@ -526,7 +773,7 @@ fn confirm_cancel(
             response: TradeResponse::Cancel,
         }) {
             tracing::warn!(error = %err, "player trade command not queued");
-            push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+            push_debug_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
             return None;
         }
     }
@@ -597,7 +844,7 @@ pub(super) fn handle_trade_key(
             Ok(()) => true,
             Err(err) => {
                 tracing::warn!(error = %err, "player trade command not queued");
-                push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+                push_debug_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
                 false
             }
         }
@@ -749,7 +996,7 @@ pub(super) fn handle_trade_key(
                 };
                 if let Err(err) = cmd_tx.try_send(command) {
                     tracing::warn!(error = %err, "npc trade not queued");
-                    push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+                    push_debug_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
                     return None;
                 }
                 // The reference closes the pane at once, with no pending state or
@@ -759,7 +1006,12 @@ pub(super) fn handle_trade_key(
             TradeFocus::Cancel => confirm_cancel(trade_state, scene_state, cmd_tx),
         }
     } else if bindings.matches_logical(Action::NavCancel, key) {
-        // Escape parks on Cancel and never closes the pane (17f); Enter on Cancel closes.
+        // An active trade parks on Cancel (17f); a local player pane with no
+        // server partner has nothing to cancel, so Escape drops it.
+        if trade_state.player && scene_state.snapshot.player_trade.partner.is_none() {
+            trade_state.reset();
+            return Some(InputMode::World);
+        }
         trade::cancel_focus(trade_state);
         None
     } else {
@@ -798,12 +1050,32 @@ mod tests {
     }
 
     const PARTNER: u32 = 0x0100_0003;
+    const OTHER: u32 = 0x0100_0005;
 
     fn partner() -> kuluu_snapshot::Entity {
         let mut pc = sub_target_pick_tests::ent(PARTNER, kuluu_snapshot::EntityKind::Pc, 1.0);
         pc.act_index = 0x403;
         pc.name = Some("Cleanup".into());
         pc
+    }
+
+    fn other_player() -> kuluu_snapshot::Entity {
+        let mut pc = sub_target_pick_tests::ent(OTHER, kuluu_snapshot::EntityKind::Pc, 2.0);
+        pc.act_index = 0x405;
+        pc.name = Some("Shadecheck".into());
+        pc
+    }
+
+    fn commands_mode(app: &App, target: u32) -> InputMode {
+        let snapshot = app.world().resource::<SceneState>().snapshot.clone();
+        let context = kuluu_render::hud::commands_context::CommandsContext::observe(
+            &snapshot,
+            Some(target),
+            false,
+            false,
+        )
+        .expect("the player is in a zone");
+        InputMode::Menu(MenuStack::commands(context))
     }
 
     fn toasts(app: &App) -> Vec<String> {
@@ -823,10 +1095,12 @@ mod tests {
 
     fn player_app(cmd_tx: tokio::sync::mpsc::Sender<AgentCommand>) -> App {
         let mut app = trade_app(cmd_tx);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .entities = vec![partner()];
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            scene.snapshot.self_char_id = Some(1);
+            scene.snapshot.entities = vec![partner()];
+        }
         app.update();
         app
     }
@@ -914,10 +1188,12 @@ mod tests {
         );
         let lines: Vec<_> = scene.local_toasts.iter().map(|l| l.text.clone()).collect();
         assert_eq!(lines, vec!["You offer to trade with Cleanup.".to_string()]);
-        assert_eq!(flow.return_root_cursor, Some(row));
+        assert_eq!(flow.origin, Some(PlayerTradeOrigin::Root { cursor: row }));
 
-        // Spec 3: Trade on the requester accepts with Start and posts nothing.
+        // Trade on the pending requester accepts it with c2s 0x033 kind 0 and
+        // posts no line; the server's trade start alone opens the pane.
         scene.local_toasts.clear();
+        scene.snapshot.entities = vec![partner()];
         scene.snapshot.player_trade.request_from = Some(kuluu_snapshot::TradeParty {
             id: PARTNER,
             act_index: 0x403,
@@ -940,6 +1216,32 @@ mod tests {
             }]
         );
         assert!(scene.local_toasts.is_empty());
+        assert!(!trade.open);
+
+        // Case 5: the pending offer wins over another target, or no target.
+        scene.snapshot.entities = vec![partner(), other_player()];
+        for current_target in [Some(OTHER), None] {
+            answer_root_trade(
+                &stack,
+                row,
+                current_target,
+                &[partner(), other_player()],
+                kuluu_snapshot::Vec3::default(),
+                &mut trade,
+                &mut scene,
+                &cmd_tx,
+                &mut flow,
+            );
+            assert_eq!(
+                dialog_esc_gate_tests::drain(&mut cmd_rx),
+                vec![AgentCommand::TradeRespond {
+                    response: kuluu_session::state::TradeResponse::Start
+                }]
+            );
+            assert!(scene.local_toasts.is_empty());
+            assert_eq!(flow.partner_name, "Cleanup");
+            assert!(!trade.open);
+        }
     }
 
     /// Spec 2 and 4: a request posts the wish line; the start opens the pane.
@@ -1030,9 +1332,8 @@ mod tests {
     fn cancel_sends_and_closes_without_a_line() {
         let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
         let mut app = player_app(cmd_tx);
-        app.world_mut()
-            .resource_mut::<PlayerTradeFlow>()
-            .return_root_cursor = Some(7);
+        app.world_mut().resource_mut::<PlayerTradeFlow>().origin =
+            Some(PlayerTradeOrigin::Root { cursor: 7 });
         open_player_pane(&mut app);
         app.world_mut().resource_mut::<TradeState>().focus = TradeFocus::Cancel;
         press(&mut app, bevy::input::keyboard::KeyCode::Enter, Key::Enter);
@@ -1057,25 +1358,33 @@ mod tests {
         assert!(toasts(&app).is_empty());
     }
 
-    /// Spec 10-11: a partner cancel and a completion close with their lines.
+    /// A partner cancel in range closes without a line; a completion posts
+    /// its line; a cancel after the partner left view still names them.
     #[test]
     fn server_closes_post_their_lines() {
-        for (close, line) in [
+        for (close, clear_entities, expected) in [
+            (kuluu_snapshot::TradeClose::Cancelled, false, None),
             (
                 kuluu_snapshot::TradeClose::Cancelled,
-                "You cannot trade with Cleanup at this time.",
+                true,
+                Some("You cannot trade with Cleanup at this time."),
             ),
-            (kuluu_snapshot::TradeClose::Completed, "Trade complete."),
+            (
+                kuluu_snapshot::TradeClose::Completed,
+                true,
+                Some("Trade complete."),
+            ),
         ] {
             let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
             let mut app = player_app(cmd_tx);
             open_player_pane(&mut app);
-            // The partner leaves view first; the line still names them.
-            app.world_mut()
-                .resource_mut::<SceneState>()
-                .snapshot
-                .entities
-                .clear();
+            if clear_entities {
+                app.world_mut()
+                    .resource_mut::<SceneState>()
+                    .snapshot
+                    .entities
+                    .clear();
+            }
             {
                 let mut trade = player_trade(&mut app);
                 trade.partner = None;
@@ -1089,12 +1398,16 @@ mod tests {
                 trade.close_seq += 1;
             }
             app.update();
+            app.update();
             assert!(!app.world().resource::<TradeState>().open);
             assert!(matches!(
                 app.world().resource::<InputMode>(),
                 InputMode::Menu(_)
             ));
-            assert_eq!(toasts(&app), vec![line.to_string()]);
+            match expected {
+                Some(line) => assert_eq!(toasts(&app), vec![line.to_string()]),
+                None => assert!(toasts(&app).is_empty(), "in-range cancel prints no line"),
+            }
         }
     }
 
@@ -1169,9 +1482,15 @@ mod tests {
             .resource::<SceneState>()
             .local_toasts
             .iter()
-            .map(|l| l.text.clone())
+            .map(|l| (l.text.clone(), l.channel))
             .collect();
-        assert_eq!(toasts, vec![TRADE_SUBMIT_NOT_QUEUED.to_string()]);
+        assert_eq!(
+            toasts,
+            vec![(
+                TRADE_SUBMIT_NOT_QUEUED.to_string(),
+                kuluu_snapshot::ChatChannel::Debug
+            )]
+        );
     }
 
     fn open_pane(focus: TradeFocus, gil: u32) -> App {
@@ -1273,9 +1592,8 @@ mod tests {
     fn pointer_release_on_cancel_cancels_like_enter() {
         let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
         let mut app = player_app(cmd_tx);
-        app.world_mut()
-            .resource_mut::<PlayerTradeFlow>()
-            .return_root_cursor = Some(7);
+        app.world_mut().resource_mut::<PlayerTradeFlow>().origin =
+            Some(PlayerTradeOrigin::Root { cursor: 7 });
         open_player_pane(&mut app);
         app.insert_resource(InputMode::Trade);
         let ok = spawn_cell(&mut app, TradeFocus::Ok);
@@ -1645,6 +1963,162 @@ mod tests {
         ));
     }
 
+    /// Trade in the Commands list on the pending requester accepts the offer
+    /// with c2s 0x033 kind 0, posts no line, and closes the list.
+    #[test]
+    fn a_commands_request_accepts_the_pending_requester() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        player_trade(&mut app).request_from = Some(kuluu_snapshot::TradeParty {
+            id: PARTNER,
+            act_index: 0x403,
+        });
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .local_toasts
+            .clear();
+        app.insert_resource(commands_on(PARTNER));
+        app.world_mut()
+            .resource_mut::<Messages<TradeRequest>>()
+            .write(TradeRequest::Commands { target_id: PARTNER });
+        app.update();
+
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRespond {
+                response: kuluu_session::state::TradeResponse::Start
+            }]
+        );
+        assert!(toasts(&app).is_empty());
+        assert!(!app.world().resource::<TradeState>().open);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+    }
+
+    /// Case 5: a pending offer wins over the selected target. Commands > Trade
+    /// on another player sends 0x033 Start for the pending requester.
+    #[test]
+    fn a_commands_request_accepts_a_pending_offer_from_another_player() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .push(other_player());
+        player_trade(&mut app).request_from = Some(kuluu_snapshot::TradeParty {
+            id: PARTNER,
+            act_index: 0x403,
+        });
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .local_toasts
+            .clear();
+        let mode = commands_mode(&app, OTHER);
+        app.insert_resource(mode);
+        app.world_mut()
+            .resource_mut::<Messages<TradeRequest>>()
+            .write(TradeRequest::Commands { target_id: OTHER });
+        app.update();
+
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRespond {
+                response: kuluu_session::state::TradeResponse::Start
+            }]
+        );
+        assert_eq!(
+            app.world().resource::<PlayerTradeFlow>().partner_name,
+            "Cleanup"
+        );
+        assert!(toasts(&app).is_empty());
+        assert!(!app.world().resource::<TradeState>().open);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+    }
+
+    /// Case 4: a pending requester that left view no longer accepts. Menu
+    /// Trade sends a fresh request (0x032) to the selected target.
+    #[test]
+    fn a_stale_pending_requester_sends_a_fresh_request() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        player_trade(&mut app).request_from = Some(kuluu_snapshot::TradeParty {
+            id: 99,
+            act_index: 0x499,
+        });
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .local_toasts
+            .clear();
+        app.insert_resource(commands_on(PARTNER));
+        app.world_mut()
+            .resource_mut::<Messages<TradeRequest>>()
+            .write(TradeRequest::Commands { target_id: PARTNER });
+        app.update();
+
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRequest {
+                target_id: PARTNER,
+                target_index: 0x403
+            }]
+        );
+        assert_eq!(toasts(&app), vec!["You offer to trade with Cleanup."]);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+
+        // A typed `/trade` after the stale offer sends the same request.
+        typed_request(&mut app, PARTNER);
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRequest {
+                target_id: PARTNER,
+                target_index: 0x403
+            }]
+        );
+    }
+
+    /// Case 1: typed `/trade` sends no trade packet while an offer is pending.
+    #[test]
+    fn typed_trade_with_a_pending_offer_sends_nothing() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .push(other_player());
+        player_trade(&mut app).request_from = Some(kuluu_snapshot::TradeParty {
+            id: PARTNER,
+            act_index: 0x403,
+        });
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .local_toasts
+            .clear();
+        for target_id in [PARTNER, OTHER] {
+            typed_request(&mut app, target_id);
+            assert!(cmd_rx.try_recv().is_err());
+            assert!(toasts(&app).is_empty());
+            assert!(!app.world().resource::<TradeState>().open);
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+        }
+    }
+
     /// A request for a target the list was not opened on, or for the player's
     /// own character, sends nothing and leaves the list open.
     #[test]
@@ -1674,5 +2148,270 @@ mod tests {
                 InputMode::Menu(_)
             ));
         }
+    }
+
+    fn typed_request(app: &mut App, target_id: u32) {
+        app.insert_resource(InputMode::World);
+        app.world_mut()
+            .resource_mut::<Messages<TradeRequest>>()
+            .write(TradeRequest::Typed { target_id });
+        app.update();
+    }
+
+    /// A bare `/trade` on the selected player offers from the world and stays
+    /// there; another player or a non-player target does nothing.
+    #[test]
+    fn typed_trade_offers_to_the_selected_player() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        typed_request(&mut app, PARTNER);
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRequest {
+                target_id: PARTNER,
+                target_index: 0x403
+            }]
+        );
+        assert_eq!(toasts(&app), vec!["You offer to trade with Cleanup."]);
+        assert!(!app.world().resource::<TradeState>().open);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+
+        let mut npc = npc_at(9, 1.0);
+        npc.name = Some("Anieuvansand".into());
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .push(npc);
+        typed_request(&mut app, 9);
+        assert!(cmd_rx.try_recv().is_err());
+        assert_eq!(
+            app.world()
+                .resource::<SceneState>()
+                .local_toasts
+                .iter()
+                .map(|l| l.text.as_str())
+                .collect::<Vec<_>>(),
+            vec!["You offer to trade with Cleanup."]
+        );
+    }
+
+    /// The server's kind 4-8 refusal prints the red refusal line and opens no
+    /// window; kind 6 prints nothing.
+    #[test]
+    fn a_refused_offer_prints_the_refusal_and_opens_no_window() {
+        for (close, expected) in [
+            (
+                kuluu_snapshot::TradeClose::Refused,
+                Some("You cannot trade with Cleanup at this time."),
+            ),
+            (kuluu_snapshot::TradeClose::Silent, None),
+        ] {
+            let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+            let mut app = player_app(cmd_tx);
+            typed_request(&mut app, PARTNER);
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .local_toasts
+                .clear();
+            {
+                let mut trade = player_trade(&mut app);
+                trade.last_close = Some((
+                    kuluu_snapshot::TradeParty {
+                        id: PARTNER,
+                        act_index: 0x403,
+                    },
+                    close,
+                ));
+                trade.close_seq += 1;
+            }
+            app.update();
+            app.update();
+            assert!(!app.world().resource::<TradeState>().open);
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            let lines = toasts(&app);
+            match expected {
+                Some(line) => assert_eq!(lines, vec![line.to_string()]),
+                None => assert!(lines.is_empty(), "kind 6 prints nothing, got {lines:?}"),
+            }
+        }
+    }
+
+    /// Cancel away from the partner: the mover returns to its menu with the
+    /// range line, the stayer's pane closes to the world with the same line.
+    #[test]
+    fn an_out_of_range_cancel_returns_to_the_world_or_menu() {
+        for mover in [true, false] {
+            let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+            let mut app = player_app(cmd_tx);
+            app.world_mut().resource_mut::<PlayerTradeFlow>().origin =
+                Some(PlayerTradeOrigin::Root { cursor: 7 });
+            open_player_pane(&mut app);
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                if mover {
+                    scene.snapshot.self_pos.pos = kuluu_snapshot::Vec3 {
+                        x: 10.0,
+                        y: 0.0,
+                        z: 0.0,
+                    };
+                } else {
+                    scene.snapshot.entities[0].pos = kuluu_snapshot::Vec3 {
+                        x: 10.0,
+                        y: 0.0,
+                        z: 0.0,
+                    };
+                }
+            }
+            app.update();
+            {
+                let mut trade = player_trade(&mut app);
+                trade.partner = None;
+                trade.last_close = Some((
+                    kuluu_snapshot::TradeParty {
+                        id: PARTNER,
+                        act_index: 0x403,
+                    },
+                    kuluu_snapshot::TradeClose::Cancelled,
+                ));
+                trade.close_seq += 1;
+            }
+            app.update();
+            app.update();
+            assert!(!app.world().resource::<TradeState>().open);
+            if mover {
+                assert!(matches!(
+                    app.world().resource::<InputMode>(),
+                    InputMode::Menu(s) if s.current().unwrap().kind == MenuKind::Root
+                        && s.current().unwrap().cursor == 7
+                ));
+            } else {
+                assert!(matches!(
+                    app.world().resource::<InputMode>(),
+                    InputMode::World
+                ));
+            }
+            assert_eq!(toasts(&app), vec!["Target out of range.".to_string()]);
+        }
+    }
+
+    fn commands_on_partner(app: &App) -> PlayerTradeOrigin {
+        let snapshot = app.world().resource::<SceneState>().snapshot.clone();
+        let context = kuluu_render::hud::commands_context::CommandsContext::observe(
+            &snapshot,
+            Some(PARTNER),
+            false,
+            false,
+        )
+        .expect("the player is in a zone");
+        PlayerTradeOrigin::Commands(context)
+    }
+
+    fn commands_cursor(app: &App) -> usize {
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => {
+                assert!(stack.commands.is_some());
+                stack.current().unwrap().cursor
+            }
+            other => panic!("expected the Commands menu, got {other:?}"),
+        }
+    }
+
+    /// A zone change during a trade prints the red refusal and returns to the
+    /// untargeted Commands list on the origin row, clamped to the shorter
+    /// list: targeted Trade row 5 lands on Items, row 4 (20261128 trade_cancel
+    /// zone case; paired check 2026-12-20).
+    #[test]
+    fn a_zone_change_during_a_trade_refuses_and_reopens_commands() {
+        for (origin, expected_row) in [("commands", 4), ("root", 4)] {
+            let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+            let mut app = player_app(cmd_tx);
+            let origin = if origin == "commands" {
+                commands_on_partner(&app)
+            } else {
+                PlayerTradeOrigin::Root { cursor: 7 }
+            };
+            app.world_mut().resource_mut::<PlayerTradeFlow>().origin = Some(origin);
+            open_player_pane(&mut app);
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.zone_generation += 1;
+                scene.snapshot.player_trade.partner = None;
+            }
+            app.update();
+            app.update();
+            assert!(!app.world().resource::<TradeState>().open);
+            assert_eq!(commands_cursor(&app), expected_row);
+            assert_eq!(
+                toasts(&app),
+                vec!["You cannot trade with Cleanup at this time.".to_string()]
+            );
+        }
+    }
+
+    /// The partner zoning closes the pane to the untargeted Commands list on
+    /// the clamped origin row (paired check 2026-12-20).
+    #[test]
+    fn a_partner_zone_during_a_trade_keeps_the_origin_commands_row() {
+        for (origin, expected_row) in [("commands", 4), ("root", 4)] {
+            let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+            let mut app = player_app(cmd_tx);
+            let origin = if origin == "commands" {
+                commands_on_partner(&app)
+            } else {
+                PlayerTradeOrigin::Root { cursor: 7 }
+            };
+            app.world_mut().resource_mut::<PlayerTradeFlow>().origin = Some(origin);
+            open_player_pane(&mut app);
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.entities.clear();
+                let mut trade = player_trade(&mut app);
+                trade.partner = None;
+                trade.last_close = Some((
+                    kuluu_snapshot::TradeParty {
+                        id: PARTNER,
+                        act_index: 0x403,
+                    },
+                    kuluu_snapshot::TradeClose::Cancelled,
+                ));
+                trade.close_seq += 1;
+            }
+            app.update();
+            app.update();
+            assert!(!app.world().resource::<TradeState>().open);
+            assert_eq!(commands_cursor(&app), expected_row);
+            assert_eq!(
+                toasts(&app),
+                vec!["You cannot trade with Cleanup at this time.".to_string()]
+            );
+        }
+    }
+
+    /// A player pane with no server partner is stale: Escape drops it to the
+    /// world instead of parking on Cancel.
+    #[test]
+    fn escape_drops_a_stale_player_pane() {
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        *app.world_mut().resource_mut::<TradeState>() =
+            TradeState::open_player(PARTNER, PlayerTradeOrigin::World);
+        app.insert_resource(InputMode::Trade);
+        press(
+            &mut app,
+            bevy::input::keyboard::KeyCode::Escape,
+            Key::Escape,
+        );
+        assert!(!app.world().resource::<TradeState>().open);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
     }
 }

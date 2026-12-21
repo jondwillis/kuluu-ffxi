@@ -46,7 +46,7 @@ pub(super) fn from_pad(nav: &LauncherNav) -> Option<LobbyKey> {
         LauncherNav::Move(NavDir::Right) => Some(LobbyKey::Right),
         LauncherNav::Confirm => Some(LobbyKey::Confirm),
         LauncherNav::Cancel => Some(LobbyKey::Cancel),
-        LauncherNav::Page(_) => None,
+        LauncherNav::Page(_) | LauncherNav::Secondary => None,
     }
 }
 

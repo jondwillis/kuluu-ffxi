@@ -98,6 +98,7 @@ pub(super) fn handle(
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
                 let _ = event_tx.send(AgentEvent::StorageAccessUpdated {
@@ -143,6 +144,7 @@ pub(super) fn handle(
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
                 if n.quantity == 0 {
@@ -174,6 +176,7 @@ pub(super) fn handle(
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
                 mog.hold(l.category, l.index, l.item_no);
@@ -201,25 +204,15 @@ pub(super) fn handle(
             if let Ok(a) =
                 decode::ItemAttr::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
-                let price_tag = if a.price != 0 {
-                    format!(" price={}", a.price)
-                } else {
-                    String::new()
-                };
-                let _ = event_tx.send(AgentEvent::ChatLine {
-                    line: ChatLine {
-                        spans: Vec::new(),
-                        channel: ChatChannel::Debug,
-                        sender: "client".into(),
-                        text: format!(
-                            "📦 Attr: cat={} slot={} item=#{} qty={}{}",
-                            a.category, a.index, a.item_no, a.quantity, price_tag,
-                        ),
-                        server_ts: 0,
-                        relation: None,
-                        result: None,
-                    },
-                });
+                tracing::debug!(
+                    target: "inventory",
+                    category = a.category,
+                    index = a.index,
+                    item = a.item_no,
+                    quantity = a.quantity,
+                    price = a.price,
+                    "item attribute"
+                );
                 mog.hold(a.category, a.index, a.item_no);
                 let ci = a.charge_info();
                 let _ = event_tx.send(AgentEvent::InventoryUpdated {
@@ -252,6 +245,11 @@ pub(super) fn handle(
                                 objective: data.objective,
                             },
                         ),
+                        augment_header: {
+                            let header = decode::AugmentHeader::decode(&a.extdata);
+                            matches!(header.kind, 0x02 | 0x03)
+                                .then_some([header.kind, header.sub_kind])
+                        },
                     },
                 });
                 if crate::furnishing::is_furnishing_item(a.item_no) {

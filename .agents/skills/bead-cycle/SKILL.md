@@ -104,7 +104,12 @@ Run it on an ephemeral local server.
 
 Kuluu clients, reference clients, and builds share each host's cores and memory. An overloaded host slows every client and spoils timing evidence.
 Launch clients through the gated runners. They wait for room and exit 75 when none appears; treat 75 as a queue, not a failure.
-Publish each `artifacts/<name>` that a Bead or runsheet cites when your run ends: `python3 scripts/artifact_store.py publish NAME`. Other hosts fetch it from the shared index ([storage hygiene](../../../docs/storage-hygiene.md#shared-index-and-publishing)). Never publish `artifacts/network`.
+Write evidence that a Bead, runsheet, or scorecard row cites to `artifacts/<actor>/`. Scratch stays in `build/<actor>/`.
+`artifacts/<actor>` is in the main checkout, so removing a worktree cannot take it. `worker_worktree.py` links a worktree's `artifacts/<actor>` to it.
+`python3 scripts/artifact_store.py evidence-dir` prints that directory and makes the link.
+Cite `artifacts/<actor>/...`. Never cite a `build/` or `.claude/worktrees/` path; name a Kuluu build by its commit. `scorecard_store.py set` refuses such evidence.
+`python3 scripts/artifact_store.py locate PATH` finds where an old cited path went, on this host or in the shared index.
+Publish each `artifacts/<name>` that a Bead or runsheet cites when your run ends: `python3 scripts/artifact_store.py publish NAME`. Run it from your worktree. It waits up to 120 s for a busy shared index by default; `--wait SECONDS` goes before `publish`. Other hosts fetch it from the shared index ([storage hygiene](../../../docs/storage-hygiene.md#shared-index-and-publishing)). Never publish `artifacts/network`.
 Shut down each client when its checks finish. Record the host with every measurement, because hosts differ.
 Stage fixture changes only on leased accounts. Save the original state first, and verify restoration before you release the account.
 In a shared working tree, stage only your own files and never run repository-wide formatters. Other sessions' edits live there.
@@ -146,7 +151,8 @@ Implement mode owns re-trials, landed Kuluu checks, and `survey-request` Beads.
    Then run `python3 scripts/hub_push.py` from the `main` worktree, so other hosts receive the commit.
 6. Keep your build. When the stored reference half covers the scenario, run the Kuluu check and score the rows in the same launch.
    A worker records `Ready to close:` on the Bead; the coordinator, the session that dispatches workers, closes it after merge and push.
-   On a shard conflict at merge, keep both sides' rows.
+   On a shard conflict at merge, keep both sides' rows: `python3 scripts/scorecard_store.py merge` merges them by scenario.
+   For a row that both sides changed, compare the two versions and rerun it with `--take ours` or `--take theirs`.
    Leave a row to the [re-trial pass](#re-trial-pass) only if it needs a live reference or no slot is free.
    Without the check, record `Build: <path>` and `Next check: <command>`.
    A landed Bead that stays open after its check gets a note `<actor> <YYYY-MM-DD> landed check ...` with the reason.
@@ -157,6 +163,9 @@ Launch it when the observation is missing, stale against the pin, or too thin to
 
 Merge worker branches as a batch. Each worker already ran its filtered test, so do not test after each merge.
 1. Merge every ready worker branch into `main` first.
+   Run `python3 scripts/check_protocol_version.py --branches main <branch>...` first. Exit 1 means two branches changed `kuluu-snapshot` `PROTOCOL_VERSION`, or one took a number `main` already has.
+   Merge those one at a time. Renumber each later one to the next free number: its `// vN:` line, the constant, and the pin test `VERSION`.
+   After the merges, `python3 scripts/check_protocol_version.py` confirms the three agree without a build.
 2. Then run `python3 scripts/ci_gate.py` and one `cargo.py test` pass for the batch, in the background.
    The gate runs the CI format, shape, Clippy, and wasm checks and stamps them, so `hub_push.py` does not repeat them.
    Test only the unit tests of the crates the batch changed. `python3 scripts/changed_crates.py` prints the arguments for `cargo.py test`.
@@ -173,6 +182,7 @@ Merge worker branches as a batch. Each worker already ran its filtered test, so 
 Closing a Bead does not change a scorecard row. A row moves to matched only after a paired comparison.
 Run `python3 scripts/parity_scorecard.py --check-beads` for counts by family after Bead closures or scorecard changes, and at completion.
 The scorecard lives in `docs/parity-scorecard/<family>.json`. Add a row to its family's shard and edit rows by `scenario` text. Scripts use `scripts/scorecard_store.py`.
+Score one row with `python3 scripts/scorecard_store.py set "<scenario>" --status ... --evidence ...`. It validates the row before it saves.
 Lease `retrial:<bead-id>` for the Bead that owns the queued rows, with `scripts/lease.py`. Refresh those rows before starting work.
 Do not lease a whole family. Families span hosts and thousands of rows, and row edits by `scenario` text merge through Git.
 Use one build, fixture, and launch for compatible scenarios. Take rows of another Bead when a worker holds this one.
@@ -207,13 +217,13 @@ Group work that shares a build, account, fixture, or integration boundary.
 Give workers Bead IDs, evidence locators, acceptance checks, worktree and file boundaries, actor, and known resource exclusions.
 Assign integration and closure explicitly. The worker reports commits, checks, evidence, remaining gaps, and released leases once.
 Tell each worker to record friction outside its Bead with `scripts/friction.py add`: waits, slow tools, unclear rules, and redone work.
-Point paired workers at `scripts/pair_drive.py`. Forbid driver files in the repository root; scratch goes to `build/<actor>/`.
+Point paired workers at `scripts/pair_drive.py`. Forbid driver files in the repository root; scratch goes to `build/<actor>/`, evidence to `artifacts/<actor>/`.
 Concurrent code edits need separate files or a private worktree.
 Claude Code: spawn `kuluu-worker` without `isolation`; a hook denies `isolation: worktree`.
 The worker makes its worktree with `python3 scripts/worker_worktree.py --actor <actor>`, on branch `<actor>`. Merge that branch.
 Codex and pi: give the worker a worktree, or tell it to run the same script.
 Wait for running subagents to report before you close a Bead.
-Keep a worker's worktree until its Beads close. A resumed worker continues there, and its ignored files hold evidence.
+Keep a worker's worktree until its Beads close. A resumed worker continues there, and its ignored files hold scratch.
 After two dispatches of a Bead without a verified fix, stop. Record the cause and the next check on it and take other work.
 A later dispatch must ask one measurable question, such as a value to read in both clients. It must not ask for a fix.
 `next_batch.py --mode implement` lists a Bead under `Held` after two workers in three days with no commit on `main`.

@@ -12,6 +12,13 @@ use super::*;
 pub(super) const MENU_ANSWER_DELAY: std::time::Duration =
     std::time::Duration::from_micros(13 * 1_000_000 / 30);
 
+/// Whether a job pick starts the job-change effect with its request. The
+/// reference was observed only on a Main Job pick in the player's own Mog
+/// House, so a Nomad Moogle pick and a Support Job pick play none.
+fn plays_job_change_effect(in_own_mog_house: bool, main_job: Option<u8>) -> bool {
+    in_own_mog_house && main_job.is_some()
+}
+
 /// A menu choice held until [`MENU_ANSWER_DELAY`] has run.
 pub(super) struct DeferredChoice {
     due: std::time::Instant,
@@ -437,6 +444,7 @@ impl Keepalive<'_> {
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
                 let _ = self
@@ -499,6 +507,7 @@ impl Keepalive<'_> {
                             server_ts: 0,
                             relation: None,
                             result: None,
+                            battle: None,
                         },
                     });
                 }
@@ -514,9 +523,7 @@ impl Keepalive<'_> {
                 let _ = self
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
-                // The reference starts the effect with the request. It was observed
-                // in the player's own Mog House only, so a Nomad Moogle pick plays none.
-                if self.ctx.mog.myroom.is_some() {
+                if plays_job_change_effect(self.ctx.mog.myroom.is_some(), main_job) {
                     let _ = self.event_tx.send(AgentEvent::JobChangeEffectStart {
                         player_id: self.self_char_id,
                     });
@@ -638,6 +645,7 @@ impl Keepalive<'_> {
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 },
             });
         }
@@ -648,5 +656,22 @@ impl Keepalive<'_> {
         let _ = self
             .event_tx
             .send(AgentEvent::EventDialog { dialog: step.frame });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::plays_job_change_effect;
+
+    const PICKED_JOB: u8 = 1;
+
+    #[test]
+    fn only_a_main_job_pick_at_home_plays_the_job_change_effect() {
+        assert!(plays_job_change_effect(true, Some(PICKED_JOB)));
+        assert!(!plays_job_change_effect(true, None), "a Support Job pick");
+        assert!(
+            !plays_job_change_effect(false, Some(PICKED_JOB)),
+            "a Nomad Moogle pick"
+        );
     }
 }

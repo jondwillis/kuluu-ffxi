@@ -68,22 +68,7 @@ const SELF_TARGET_TOKEN: &str = "<me>";
 const CURRENT_TARGET_TOKEN: &str = "<t>";
 const STNPC_FLAGS: TargetFlags = TargetFlags(TargetFlags::NPC | TargetFlags::ENEMY);
 
-/// Party and alliance target tokens, in the one index space the client keeps
-/// them in: `<p0>`..`<p5>` are the player's own party, then the two alliance
-/// parties. FFXiMain.dll carries the token list in .data as 8-byte records
-/// (char* name, u32 packed kind and slot index), and the slot index runs
-/// straight through all eighteen without restarting per party (KNOWN_CLIENTS
-/// retail-2026-09, RVA 0x00357860).
-const PARTY_TARGET_TOKENS: &[&str] = &[
-    "<p0>", "<p1>", "<p2>", "<p3>", "<p4>", "<p5>", "<a10>", "<a11>", "<a12>", "<a13>", "<a14>",
-    "<a15>", "<a20>", "<a21>", "<a22>", "<a23>", "<a24>", "<a25>",
-];
-
-/// vendor/server/src/map/packets/s2c/0x0dd_group_list.cpp — an alliance is
-/// three parties of this many.
-const PARTY_SLOTS: usize = 6;
-
-/// Retail's sub-target tokens: the bare form opens the cursor on the action's
+/// The reference's sub-target tokens: the bare form opens the cursor on the action's
 /// own TARGETTYPE mask, the suffixed forms narrow the candidate set.
 const SUB_TARGET_TOKENS: &[(&str, Option<u16>)] = &[
     ("<st>", None),
@@ -118,7 +103,7 @@ const PET_TARGET_TOKEN: &str = "<pet>";
 
 /// Retail target tokens Kuluu parses but has no state to answer with yet, kept
 /// apart from a typo so the two report differently.
-const UNRESOLVED_TARGET_TOKENS: &[&str] = &["<ft>", "<ht>", "<r>", "<scan>", "<lastst>"];
+const UNRESOLVED_TARGET_TOKENS: &[&str] = &["<ht>", "<r>", "<scan>"];
 
 struct SlashCtx<'a> {
     /// The submitted line, which a command error echoes as typed.
@@ -156,11 +141,15 @@ pub struct SlashFacts<'a> {
     /// The entity picked for a held line's `<st>`. A check's sub-target
     /// token resolves to it; without it the check holds for a pick.
     pub sub_target_pick: Option<u32>,
+    /// The last confirmed sub-target pick in this zone (`<lastst>`).
+    pub last_sub_target: Option<u32>,
     /// The player's job and pet abilities. `None` until the server's lists
     /// arrive; `/pet` and `/bstpet` then name nothing.
     pub abilities: Option<AbilityFacts<'a>>,
     /// The server reports the drawn-weapon stance even when the battle target has disappeared.
     pub attack_stance: bool,
+    /// A sub-target cursor is up (`SceneState::sub_target_open`).
+    pub sub_target_open: bool,
     /// The player rides a mount, as the server's own status reports it.
     pub mounted: bool,
     /// An event frame is up.
@@ -171,6 +160,8 @@ pub struct SlashFacts<'a> {
     pub focus_target: Option<u32>,
     /// The non-player the F8 rule picks now, which `/targetnpc` selects.
     pub nearest_non_player: Option<u32>,
+    /// The other player the same rule picks now, which `/targetpc` selects.
+    pub nearest_player: Option<u32>,
     /// The session play time in seconds. `None` until the server reports it.
     pub play_time_s: Option<u64>,
     /// The chat editor's default channel as its command prefix, such as
@@ -318,9 +309,9 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
     Command {
         names: &["alliancecmd", "acmd"],
         set: CommandSet::Retail,
-        usage: "",
-        summary: "alliance command (no-argument form only)",
-        handler: bare_party_word,
+        usage: "add <name>",
+        summary: "invite a party leader into an alliance",
+        handler: parse_alliance_command,
     },
     Command {
         names: &["autogroup", "ag"],
@@ -337,11 +328,29 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
         handler: bare_party_word,
     },
     Command {
+        names: &["nominate", "propose"],
+        set: CommandSet::Retail,
+        usage: "[question and choices]",
+        summary: "open a poll, or close the active one",
+        handler: |c| {
+            SlashOutcome::Command(AgentCommand::PartyPollPropose {
+                text: c.rest.trim().to_owned(),
+            })
+        },
+    },
+    Command {
+        names: &["vote"],
+        set: CommandSet::Retail,
+        usage: "<choice>",
+        summary: "vote in the active poll",
+        handler: parse_vote_command,
+    },
+    Command {
         names: &["partyrequestcmd", "prcmd"],
         set: CommandSet::Retail,
         usage: "",
-        summary: "party request command (no-argument form only)",
-        handler: bare_party_word,
+        summary: "ask a party leader to let you join (add <name>)",
+        handler: parse_party_request_command,
     },
 ];
 
@@ -353,6 +362,47 @@ fn bare_party_word(c: &SlashCtx) -> SlashOutcome {
         SILENT
     } else {
         unsupported(c)
+    }
+}
+
+/// `/acmd add <name>` sends the alliance invite (c2s 0x06E, kind 5). The
+/// bare form is silent. Other operations are unobserved: they stay
+/// unsupported and send nothing (kuluu-next-1yjl.12).
+fn parse_alliance_command(c: &SlashCtx) -> SlashOutcome {
+    let mut args = c.rest.split_whitespace();
+    match (args.next(), args.next(), args.next()) {
+        (Some(op), Some(name), None) if op.eq_ignore_ascii_case("add") => {
+            SlashOutcome::Command(AgentCommand::AllianceInvite { name: name.into() })
+        }
+        _ => bare_party_word(c),
+    }
+}
+
+/// `/partyrequestcmd add <name>` asks that leader to let you join (c2s 0x11C).
+/// The bare form is silent; other operations stay unsupported and send
+/// nothing (kuluu-next-1yjl.12.2).
+fn parse_party_request_command(c: &SlashCtx) -> SlashOutcome {
+    let mut args = c.rest.split_whitespace();
+    match (args.next(), args.next(), args.next()) {
+        (Some(op), Some(name), None) if op.eq_ignore_ascii_case("add") => {
+            SlashOutcome::Command(AgentCommand::PartyRequest { name: name.into() })
+        }
+        _ => bare_party_word(c),
+    }
+}
+
+/// `/vote` sends one request with the choice (0 when bare); the server
+/// answers. A literal `?` is a local command error on the reference.
+fn parse_vote_command(c: &SlashCtx) -> SlashOutcome {
+    match c.rest.trim() {
+        "" => SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 0 }),
+        "?" => SlashOutcome::Feedback(CommandFeedback::CommandError {
+            echo: c.line.to_owned(),
+        }),
+        word => match word.parse::<u8>() {
+            Ok(choice @ 1..=8) => SlashOutcome::Command(AgentCommand::PartyPollVote { choice }),
+            _ => unsupported(c),
+        },
     }
 }
 
@@ -892,6 +942,14 @@ pub struct StorageCommandIssued {
     pub line: String,
 }
 
+/// A typed `/mailbox` or `/deliverybox`. The Delivery Box owner decides
+/// whether the box opens or the command is refused.
+#[derive(bevy::prelude::Message, Debug, Clone, PartialEq, Eq)]
+pub struct DeliveryBoxCommandIssued {
+    /// The typed line, which a command error repeats.
+    pub line: String,
+}
+
 macro_rules! storage_commands {
     ($(($name:literal, $container:ident, $summary:literal)),* $(,)?) => {
         &[$(Command {
@@ -946,6 +1004,77 @@ impl Plugin for StorageCommandsPlugin {
     }
 }
 
+macro_rules! conflict_commands {
+    ($(($name:literal, $summary:literal)),* $(,)?) => {
+        &[$(Command {
+            names: &[$name],
+            set: CommandSet::Retail,
+            usage: "",
+            summary: $summary,
+            // Kuluu has no Conflict state, so every form is outside Conflict.
+            // The in-Conflict actions stay with kuluu-next-1yjl.14.
+            handler: |_| SlashOutcome::Feedback(CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::ONLY_IN_CONFLICT,
+            )),
+        }),*]
+    };
+}
+
+/// The Ballista commands. Outside Conflict the reference refuses each with
+/// one local line and sends nothing
+/// (docs/slash-command-november-retrial-observations.json).
+pub(crate) const CONFLICT_COMMANDS: &[Command] = conflict_commands![
+    ("quarry", "Conflict: mark a quarry"),
+    ("scout", "Conflict: scout"),
+    ("sprint", "Conflict: sprint"),
+];
+
+/// Owns the Conflict-only words: registers [`CONFLICT_COMMANDS`] with the
+/// shared dispatcher. The plugin holds no state; with it omitted the words
+/// are unclaimed.
+pub struct ConflictCommandsPlugin;
+
+impl Plugin for ConflictCommandsPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Conflict", CONFLICT_COMMANDS)
+            .unwrap_or_else(|e| panic!("ConflictCommandsPlugin: {e}"));
+    }
+}
+
+/// The words that open the Delivery Box. The reference gave both the same
+/// command id and ignored any argument (docs/storage-command-observations.json).
+pub(crate) const DELIVERY_BOX_COMMANDS: &[Command] = &[Command {
+    names: &["mailbox", "deliverybox"],
+    set: CommandSet::Retail,
+    usage: "",
+    summary: "open your Delivery Box",
+    handler: |c| {
+        SlashOutcome::OpenDeliveryBox(DeliveryBoxCommandIssued {
+            line: c.line.to_owned(),
+        })
+    },
+}];
+
+/// Owns the Delivery Box words: registers [`DELIVERY_BOX_COMMANDS`] with the
+/// shared dispatcher, which writes one [`DeliveryBoxCommandIssued`] for each.
+/// Omitting the plugin leaves only these words unclaimed.
+pub struct DeliveryBoxCommandsPlugin;
+
+impl Plugin for DeliveryBoxCommandsPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<DeliveryBoxCommandIssued>();
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Delivery Box", DELIVERY_BOX_COMMANDS)
+            .unwrap_or_else(|e| panic!("DeliveryBoxCommandsPlugin: {e}"));
+    }
+}
+
 /// Short forms of actions and of the player's saved sets
 /// (docs/action-shorthand-observations.json).
 pub(crate) const ACTION_SHORTHAND_COMMANDS: &[Command] = &[
@@ -992,6 +1121,13 @@ pub(crate) const ACTION_SHORTHAND_COMMANDS: &[Command] = &[
         usage: "<name>",
         summary: "call a mount",
         handler: parse_mount,
+    },
+    Command {
+        names: &["trade"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "offer to trade with the selected player",
+        handler: parse_trade,
     },
     Command {
         names: &["itemsearch"],
@@ -1132,6 +1268,25 @@ fn pet_ability_command(
     }
 }
 
+/// A bare `/trade` offers to trade with the selected player. Every argument
+/// form and a missing or non-player target prints nothing; the 2026-11-11
+/// slash survey recorded those frames on kuluu-next-1fs.
+fn parse_trade(c: &SlashCtx) -> SlashOutcome {
+    if !c.rest.trim().is_empty() {
+        return SILENT;
+    }
+    let Some(id) = c.current_target else {
+        return SILENT;
+    };
+    let Some(target) = c.entities.iter().find(|e| e.id == id) else {
+        return SILENT;
+    };
+    if target.kind != kuluu_snapshot::EntityKind::Pc || Some(id) == c.self_char_id {
+        return SILENT;
+    }
+    SlashOutcome::TradeRequest { target_id: id }
+}
+
 /// The name selects the mount by its place in the install's table. The
 /// reference sends the request without checking that the player owns the
 /// mount; the server answers.
@@ -1217,14 +1372,32 @@ fn is_trust_id(id: u32) -> bool {
     id >= 0x0100_0000
 }
 
-/// `book N` and `set N` print nothing in the reference for N of 1 or more.
-/// Kuluu has no macro palette to turn, so the accepted forms do nothing.
+/// `book N` (1..40) and `set N` (1..10) switch the active macro palette
+/// without a chat line (survey-485f-h23). Numbers past the range print
+/// nothing and change nothing.
 fn macro_palette(c: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(c.rest);
     match (args.first().map(String::as_str), args.get(1)) {
-        (Some("book" | "set"), Some(number)) if number.parse::<u32>().is_ok_and(|n| n >= 1) => {
-            SILENT
-        }
+        (Some("book"), Some(number)) => match number.parse::<u32>() {
+            Ok(n) if (1..=u32::from(kuluu_render::hud::macro_bar::BOOKS)).contains(&n) => {
+                SlashOutcome::MacroPalette {
+                    book: Some((n - 1) as u8),
+                    set: None,
+                }
+            }
+            Ok(n) if n >= 1 => SILENT,
+            _ => command_error(c),
+        },
+        (Some("set"), Some(number)) => match number.parse::<u32>() {
+            Ok(n) if (1..=u32::from(kuluu_render::hud::macro_bar::SETS_PER_BOOK)).contains(&n) => {
+                SlashOutcome::MacroPalette {
+                    book: None,
+                    set: Some((n - 1) as u8),
+                }
+            }
+            Ok(n) if n >= 1 => SILENT,
+            _ => command_error(c),
+        },
         _ => command_error(c),
     }
 }
@@ -1281,6 +1454,19 @@ pub(crate) const HELP_DESK_COMMANDS: &[Command] = &[Command {
     handler: |_| SlashOutcome::OpenProviderDirect {
         route: kuluu_render::hud::menu_navigation::MenuRoute::HelpDesk,
         page: kuluu_render::hud::menu_navigation::MenuPageId::ROOT,
+    },
+}];
+
+/// `/guide` and `/primer`, registered by `HelpDeskPagesPlugin`. They open the
+/// Primer topic list directly, so the final close returns to the world.
+pub(crate) const PRIMER_COMMANDS: &[Command] = &[Command {
+    names: &["guide", "primer"],
+    set: CommandSet::Retail,
+    usage: "",
+    summary: "open the Adventuring Primer",
+    handler: |_| SlashOutcome::OpenProviderDirect {
+        route: kuluu_render::hud::menu_navigation::MenuRoute::HelpDesk,
+        page: crate::view_native::text_input::help_desk_pages::PRIMER_TOPICS,
     },
 }];
 
@@ -1372,8 +1558,8 @@ fn equip_set_command(c: &SlashCtx) -> SlashOutcome {
     let mut words = c.rest.split_whitespace();
     let set = words
         .next()
-        .and_then(|w| w.parse::<u16>().ok())
-        .filter(|n| (1..=200).contains(n));
+        .and_then(|w| w.parse::<usize>().ok())
+        .filter(|n| (1..=kuluu_render::hud::equip_set::SET_COUNT).contains(n));
     let echo = match words.next() {
         None => Some(false),
         Some(w) if w.eq_ignore_ascii_case("echo") => Some(true),
@@ -1401,26 +1587,15 @@ fn unsupported(c: &SlashCtx) -> SlashOutcome {
 const COMMANDS: &[(&str, &[Command])] = &[
     (
         "Help",
-        &[
-            Command {
-                names: &["?"],
-                set: CommandSet::Retail,
-                usage: "",
-                summary: "list the retail commands this client answers",
-                handler: |c| {
-                    extension_text(render_help_with(c.surface, c.registry, Surface::Retail))
-                },
+        &[Command {
+            names: EXTENSION_HELP_NAMES,
+            set: CommandSet::Core,
+            usage: "",
+            summary: "list Kuluu's own commands",
+            handler: |c| {
+                extension_text(render_help_with(c.surface, c.registry, Surface::Extension))
             },
-            Command {
-                names: EXTENSION_HELP_NAMES,
-                set: CommandSet::Core,
-                usage: "",
-                summary: "list Kuluu's own commands",
-                handler: |c| {
-                    extension_text(render_help_with(c.surface, c.registry, Surface::Extension))
-                },
-            },
-        ],
+        }],
     ),
     (
         "Session",
@@ -1584,6 +1759,12 @@ pub enum SlashOutcome {
         echo: bool,
         line: String,
     },
+    /// `/macro book N` or `/macro set N`: switch the active zero-based book
+    /// and/or set, saving the old set and reading the new file.
+    MacroPalette {
+        book: Option<u8>,
+        set: Option<u8>,
+    },
     /// The make words. A held shell makes the pearl; otherwise the command is silent.
     LinkshellMake {
         slot: usize,
@@ -1599,6 +1780,14 @@ pub enum SlashOutcome {
     FishingAttempt(kuluu_render::fishing_spot::FishingGate),
 
     SetTarget(Option<u32>),
+
+    /// `/trade` on the selected player; the trade owner sends the offer.
+    TradeRequest {
+        target_id: u32,
+    },
+
+    /// `/lockon`: toggle the camera lock on the selected target, as the H key does.
+    ToggleLockOn,
 
     /// `/focustarget`: change the focus, if it changes, and print the line.
     FocusTarget {
@@ -1642,6 +1831,9 @@ pub enum SlashOutcome {
 
     /// A storage container command; the storage window's owner answers it.
     OpenStorage(StorageCommandIssued),
+
+    /// `/mailbox` or `/deliverybox`; the Delivery Box owner answers it.
+    OpenDeliveryBox(DeliveryBoxCommandIssued),
 
     /// `/friendlist`: the Friend List window, opened from the world.
     OpenFriendList,
@@ -1710,6 +1902,9 @@ pub enum SlashOutcome {
     SetNoClip(Option<bool>),
 
     SetVanaClock(Option<bool>),
+
+    /// The reference `/clock`: print the Vana'diel and Earth time lines.
+    ClockQuery,
 
     /// `Some(scale)` sets the 3D render scale (0.25-2.0); `None` reports it.
     SetRenderScale(Option<f32>),
@@ -2030,10 +2225,41 @@ fn parse_party_response(rest: &str, accept: bool) -> SlashOutcome {
     }
 }
 
+/// Retail commands the reference leaves available while an event frame is
+/// up. Chat channels stay open with the chat line; `/logout`, `/attack` and
+/// the canned emotes (`/wave`) print message 67 and leave the event open
+/// (docs/event-chat-over-message-observations-20261219.json,
+/// artifacts/survey-e1c4-xf/). Which other commands the reference allows is
+/// not observed.
+const EVENT_ALLOWED_COMMANDS: &[&str] = &[
+    "echo",
+    "say",
+    "yell",
+    "party",
+    "shout",
+    "linkshell",
+    "linkshell2",
+    "assistj",
+    "assiste",
+    "unity",
+    "tell",
+    "emote",
+];
+
+/// The reference's dispatcher checks a command's class before its handler
+/// runs, so an event-locked player gets message 67 for every retail command
+/// outside [`EVENT_ALLOWED_COMMANDS`].
+fn refused_during_event(word: &str, ctx: &SlashCtx) -> bool {
+    ctx.facts.in_event && !EVENT_ALLOWED_COMMANDS.contains(&word)
+}
+
 fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> SlashOutcome {
     if let Some(command) =
         commands(ctx.registry).find(|c| c.set.is_retail() && c.names.contains(&word))
     {
+        if refused_during_event(word, ctx) {
+            return not_at_this_time();
+        }
         return (command.handler)(ctx);
     }
     // Every emote is a command of its own (/wave, /bow, ...). The scraped names
@@ -2051,7 +2277,6 @@ fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Slas
 /// command gains a handler.
 const BARE_COMMAND_ERRORS: &[&str] = &[
     "volunteer",
-    "translate",
     "befriend",
     "mailbox",
     "layout",
@@ -2070,6 +2295,9 @@ const BARE_COMMAND_ERRORS: &[&str] = &[
 fn retail_miss(surface: &CommandSurface, ctx: &SlashCtx) -> SlashOutcome {
     let word = ctx.cmd;
     if surface.id_for(word).is_some() {
+        if refused_during_event(word, ctx) {
+            return not_at_this_time();
+        }
         return if ctx.rest.is_empty() && BARE_COMMAND_ERRORS.contains(&word) {
             command_error(ctx)
         } else {
@@ -2139,14 +2367,27 @@ fn emote_outcome(ctx: &SlashCtx, emote_id: u8, mode_arg: &str, param: u16) -> Sl
     })
 }
 
+/// The refusal for a command the reference blocks while an event frame is up
+/// (`docs/event-chat-over-message-observations-20261219.json`).
+fn not_at_this_time() -> SlashOutcome {
+    SlashOutcome::Feedback(CommandFeedback::game_message(
+        MessageResource::Errors,
+        error_message::NOT_AT_THIS_TIME,
+    ))
+}
+
 /// A bare `/wave`-style command: the word is a scraped emote name. `None` when
-/// it isn't one (falls through to unknown-command).
+/// it isn't one (falls through to unknown-command). The reference refused
+/// `/wave` during a waiting event page with message 67 and kept the page.
 fn parse_canned_emote(cmd: &str, rest: &str, ctx: &SlashCtx) -> Option<SlashOutcome> {
     use ffxi_proto::map::emote;
     let id = ffxi_vocab::emote_names::id_for_command(cmd)?;
     if emote::HELM_ONLY.contains(&id) || id == emote::BELL || id == emote::JOB {
         // HELM ids are server-initiated; Bell/Job have their own commands.
         return None;
+    }
+    if ctx.facts.in_event {
+        return Some(not_at_this_time());
     }
     Some(emote_outcome(ctx, id, rest, 0))
 }
@@ -2195,10 +2436,7 @@ fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
     // and fight phases, and fishing ran on (docs/fishing-branches-paired-
     // observations-20261202.json C3, C4).
     if arms && (c.facts.in_event || c.facts.fishing) {
-        return SlashOutcome::Feedback(CommandFeedback::game_message(
-            MessageResource::Errors,
-            error_message::NOT_AT_THIS_TIME,
-        ));
+        return not_at_this_time();
     }
     // The reference's /logout handler sends its request only for a resting
     // player; typed while engaged it prints nothing and starts nothing. The
@@ -2225,8 +2463,13 @@ fn split_command_args(rest: &str) -> Vec<String> {
     let mut started = false;
     for ch in rest.chars() {
         match ch {
+            ARG_QUOTE if open => {
+                open = false;
+                args.push(std::mem::take(&mut current));
+                started = false;
+            }
             ARG_QUOTE => {
-                open = !open;
+                open = true;
                 started = true;
             }
             _ if ch.is_whitespace() && !open => {
@@ -2255,14 +2498,25 @@ fn action_id(word: &str, by_name: fn(&str) -> Option<u16>) -> Option<u32> {
         .or_else(|| by_name(word).map(u32::from))
 }
 
-/// The party/alliance member in one of retail's eighteen `<pN>`/`<aNN>` slots.
-fn party_slot_target(slot: usize, party: &[kuluu_snapshot::PartyMember]) -> Option<(u32, u16)> {
-    let party_no = (slot / PARTY_SLOTS) as u8;
-    party
-        .iter()
-        .filter(|m| m.party_no == party_no)
-        .nth(slot % PARTY_SLOTS)
-        .map(|m| (m.id, m.act_index))
+/// The member in one of the eighteen `<pN>`/`<aNN>` slots, in the same order
+/// as the chat text tokens.
+fn party_slot_target(slot: usize, ctx: &SlashCtx) -> Option<(u32, u16)> {
+    let occupants = crate::view_native::party_slots::slot_occupants(ctx.party, ctx.self_char_id);
+    match (*occupants.get(slot)?)? {
+        crate::view_native::party_slots::SlotOccupant::Member(member) => {
+            Some((member.id, member.act_index))
+        }
+        crate::view_native::party_slots::SlotOccupant::SelfPlayer => {
+            let id = ctx.self_char_id?;
+            let index = ctx
+                .entities
+                .iter()
+                .find(|e| e.id == id)
+                .map(|e| e.act_index)
+                .unwrap_or(0);
+            Some((id, index))
+        }
+    }
 }
 
 fn resolve_target_token(token: &str, ctx: &SlashCtx) -> Result<(u32, u16), String> {
@@ -2306,7 +2560,18 @@ fn resolve_target_token(token: &str, ctx: &SlashCtx) -> Result<(u32, u16), Strin
                 .map(|e| (e.id, e.act_index))
                 .ok_or_else(|| format!("{token}: pet not in view"))
         }
-        "<focust>" => {
+        "<lastst>" => {
+            let id = ctx
+                .facts
+                .last_sub_target
+                .ok_or_else(|| format!("{token}: no sub-target pick"))?;
+            ctx.entities
+                .iter()
+                .find(|e| e.id == id)
+                .map(|e| (e.id, e.act_index))
+                .ok_or_else(|| format!("{token}: last sub-target not in view"))
+        }
+        "<ft>" | "<focust>" => {
             let id = ctx
                 .facts
                 .focus_target
@@ -2317,9 +2582,10 @@ fn resolve_target_token(token: &str, ctx: &SlashCtx) -> Result<(u32, u16), Strin
                 .map(|e| (e.id, e.act_index))
                 .ok_or_else(|| format!("{token}: focus target not in view"))
         }
-        _ => match PARTY_TARGET_TOKENS.iter().position(|t| *t == lower) {
-            Some(slot) => party_slot_target(slot, ctx.party)
-                .ok_or_else(|| format!("{token}: nobody in that slot")),
+        _ => match crate::view_native::party_slots::token_slot(&lower) {
+            Some(slot) => {
+                party_slot_target(slot, ctx).ok_or_else(|| format!("{token}: nobody in that slot"))
+            }
             None if UNRESOLVED_TARGET_TOKENS.contains(&lower.as_str()) => {
                 kuluu_session::unimplemented::note(&format!("target token {token}"));
                 Err(format!("{token}: unresolved"))
@@ -2423,7 +2689,8 @@ fn parse_cast_of_kind(ctx: &SlashCtx, kind: MagicType) -> SlashOutcome {
 
 /// A spell typed by number or by name. The install's names come first: they
 /// keep the punctuation the player types ("Utsusemi: Ichi"), which the
-/// built-in names drop.
+/// built-in names drop. With an install, the built-in forms ("Utsusemi Ichi")
+/// no longer resolve, as in the reference.
 fn spell_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
     word.parse::<u32>()
         .ok()
@@ -2433,7 +2700,14 @@ fn spell_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
                 .and_then(|v| v.by_name(word))
                 .map(|e| u32::from(e.id))
         })
-        .or_else(|| action_id(word, ffxi_vocab::spell_names::id_for))
+        .or_else(|| {
+            // An install that names its spells accepts only those names.
+            ctx.surface
+                .spells()
+                .is_none()
+                .then(|| action_id(word, ffxi_vocab::spell_names::id_for))
+                .flatten()
+        })
 }
 
 /// Every form the reference could not use printed the command error: no
@@ -3608,6 +3882,57 @@ pub(crate) mod tests {
         assert!(is_command_error(&refused, "/song \"Utsusemi Ichi\" <me>"));
     }
 
+    /// With the install's names loaded, the typed forms are the install's own
+    /// ("Utsusemi: Ichi", "Corsair's Roll") and the built-in symbol forms stop
+    /// resolving, as in the reference.
+    #[test]
+    fn typed_names_follow_the_install_tables() {
+        use crate::view_native::command_surface::PetCommandEntry;
+        let surface =
+            test_surface()
+                .with_spells(test_spells())
+                .with_pet_commands(PetCommandVocabulary::new(vec![PetCommandEntry {
+                    ordinal: 512 + 114,
+                    kind: 1,
+                    name: "Corsair's Roll".into(),
+                }]));
+        let entities = vec![ent(9, "Me", EntityKind::Pc, 0.0, 0.0)];
+        let run = |line: &str| {
+            parse_slash(
+                line,
+                &surface,
+                &entities,
+                origin(),
+                None,
+                None,
+                Some(9),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+            )
+        };
+        for line in ["/ma \"Utsusemi: Ichi\" <me>", "/ma \"utsusemi: ichi\" <me>"] {
+            assert!(
+                matches!(
+                    run(line),
+                    SlashOutcome::Command(AgentCommand::Action {
+                        kind: ActionKind::CastMagic { spell_id: 338, .. },
+                        ..
+                    })
+                ),
+                "{line}"
+            );
+        }
+        let old = "/ma \"Utsusemi Ichi\" <me>";
+        assert!(is_command_error(&run(old), old));
+        for line in ["/ja \"Corsair's Roll\" <me>", "/ja \"corsair's roll\" <me>"] {
+            assert_eq!(ability_action(run(line)).0, 114, "{line}");
+        }
+        let old = "/ja \"Corsairs Roll\" <me>";
+        assert!(is_command_error(&run(old), old));
+    }
+
     /// The reference refused a learned spell of the other kind under
     /// `/ninjutsu` and `/song`, and a white spell under either.
     #[test]
@@ -3672,13 +3997,30 @@ pub(crate) mod tests {
         for line in [
             "/returntrust all",
             "/returnfaith all",
-            "/macro book 1",
             "/macro book 41",
-            "/macro set 2",
             "/macro set 11",
         ] {
             let out = parse_knowing(line, None);
             assert!(is_silent(&out), "{line}: {out:?}");
+        }
+    }
+
+    /// `/macro book N` and `/macro set N` switch the active zero-based book
+    /// or set; a number past the range prints nothing and switches nothing.
+    #[test]
+    fn macro_book_and_set_switch_the_palette() {
+        for (line, want_book, want_set) in [
+            ("/macro book 1", Some(0), None),
+            ("/macro book 40", Some(39), None),
+            ("/macro set 1", None, Some(0)),
+            ("/macro set 10", None, Some(9)),
+        ] {
+            match parse_knowing(line, None) {
+                SlashOutcome::MacroPalette { book, set } => {
+                    assert_eq!((book, set), (want_book, want_set), "{line}")
+                }
+                other => panic!("{line}: {other:?}"),
+            }
         }
     }
 
@@ -4167,6 +4509,27 @@ pub(crate) mod tests {
         ));
     }
 
+    /// Outside Conflict each Ballista word prints the one refusal line.
+    #[test]
+    fn conflict_words_refuse_outside_conflict() {
+        let mut app = App::new();
+        app.add_plugins(ConflictCommandsPlugin);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        for line in ["/quarry", "/scout", "/sprint", "/sprint now"] {
+            assert!(
+                matches!(
+                    parse_with_registry(line, registry),
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        resource: MessageResource::Errors,
+                        index: error_message::ONLY_IN_CONFLICT,
+                        ..
+                    })
+                ),
+                "{line}"
+            );
+        }
+    }
+
     /// A second owner for the same party words is rejected.
     #[test]
     fn duplicate_party_command_owner_is_rejected() {
@@ -4228,6 +4591,67 @@ pub(crate) mod tests {
                 SlashOutcome::Feedback(CommandFeedback::Silent)
             ));
         }
+    }
+
+    #[test]
+    fn alliance_add_sends_the_invite_and_other_forms_stay_unsupported() {
+        assert!(matches!(
+            parse_slash_t("/acmd add Other", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::AllianceInvite { name }) if name == "Other"
+        ));
+        assert!(matches!(
+            parse_slash_t("/alliancecmd ADD Other", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::AllianceInvite { .. })
+        ));
+        for input in ["/acmd breakup", "/acmd add", "/acmd add A B"] {
+            assert!(matches!(
+                parse_slash_t(input, &[], origin(), None, None),
+                SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
+            ));
+        }
+    }
+
+    #[test]
+    fn party_request_add_sends_the_request() {
+        assert!(matches!(
+            parse_slash_t("/partyrequestcmd add Other", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyRequest { name }) if name == "Other"
+        ));
+        assert!(matches!(
+            parse_slash_t("/prcmd ADD Other", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyRequest { .. })
+        ));
+        assert!(matches!(
+            parse_slash_t("/prcmd add", &[], origin(), None, None),
+            SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
+        ));
+    }
+
+    #[test]
+    fn poll_commands_send_requests_and_vote_question_mark_is_local() {
+        for input in ["/nominate", "/propose"] {
+            assert!(matches!(
+                parse_slash_t(input, &[], origin(), None, None),
+                SlashOutcome::Command(AgentCommand::PartyPollPropose { text }) if text.is_empty()
+            ));
+        }
+        assert!(matches!(
+            parse_slash_t("/nominate \"Pick one\" Red Blue", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyPollPropose { text })
+                if text == "\"Pick one\" Red Blue"
+        ));
+        assert!(matches!(
+            parse_slash_t("/vote", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 0 })
+        ));
+        assert!(matches!(
+            parse_slash_t("/vote 2", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 2 })
+        ));
+        assert!(matches!(
+            parse_slash_t("/vote ?", &[], origin(), None, None),
+            SlashOutcome::Feedback(CommandFeedback::CommandError { echo }) if echo == "/vote ?"
+        ));
     }
 
     #[test]
@@ -4577,6 +5001,36 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn translate_takes_one_term_and_at_most_one_language() {
+        use ffxi_proto::translate::TermLanguage;
+        for (line, from) in [
+            ("/translate Cure", TermLanguage::English),
+            ("/translate cure en", TermLanguage::English),
+            ("/translate cure english", TermLanguage::English),
+            ("/translate cure ja", TermLanguage::Japanese),
+            ("/translate cure Japanese", TermLanguage::Japanese),
+        ] {
+            let outcome = parse_slash_t(line, &[], origin(), None, None);
+            assert!(
+                matches!(&outcome, SlashOutcome::Command(AgentCommand::Translate { term, from: f })
+                    if term.eq_ignore_ascii_case("cure") && *f == from),
+                "{line}: {outcome:?}"
+            );
+        }
+        for line in [
+            "/translate",
+            "/translate cure en ja",
+            "/translate cure japanese english",
+            "/translate cure e",
+        ] {
+            assert!(
+                is_command_error(&parse_slash_t(line, &[], origin(), None, None), line),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
     fn party_chat_with_text() {
         let out = parse_slash_t(
             "/party hello world",
@@ -4899,12 +5353,131 @@ pub(crate) mod tests {
                 "{line}: {out:?}"
             );
         }
+        // The dispatcher checks the command class before the handler reads
+        // its argument, so the off form is refused too.
+        let out = parse("/logout off");
+        assert!(
+            matches!(
+                out,
+                SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                    resource: MessageResource::Errors,
+                    index: error_message::NOT_AT_THIS_TIME,
+                    ..
+                })
+            ),
+            "/logout off: {out:?}"
+        );
+    }
+
+    /// The dispatcher refuses world and action commands during an event with
+    /// message 67, while chat channels still go out.
+    #[test]
+    fn attack_and_world_commands_are_refused_during_an_event() {
+        let parse = |line: &str| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    in_event: true,
+                    ..Default::default()
+                },
+            )
+        };
+        let refused = |out: &SlashOutcome| {
+            matches!(
+                out,
+                SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                    resource: MessageResource::Errors,
+                    index: error_message::NOT_AT_THIS_TIME,
+                    ..
+                })
+            )
+        };
+        for line in [
+            "/attack",
+            "/a",
+            "/attackoff",
+            "/logout",
+            "/shutdown",
+            "/sit",
+            "/item Potion",
+            "/targetnpc",
+            "/check",
+            "/help",
+            "/clock",
+        ] {
+            let out = parse(line);
+            assert!(refused(&out), "{line}: {out:?}");
+        }
         assert!(matches!(
-            parse("/logout off"),
-            SlashOutcome::Command(AgentCommand::ReqLogout {
-                kind: ReqLogoutKind::LogoutOff
-            })
+            parse("/echo hello"),
+            SlashOutcome::Echo(text) if text == "hello"
         ));
+        assert!(matches!(
+            parse("/say hello"),
+            SlashOutcome::Command(AgentCommand::Chat { kind: 0, .. })
+        ));
+        assert!(matches!(
+            parse("/p hello"),
+            SlashOutcome::Command(AgentCommand::Chat { kind: 4, .. })
+        ));
+    }
+
+    /// The reference refused `/wave` while a waiting event page was up with
+    /// message 67 and kept the page (docs/event-chat-over-message-observations-20261219.json).
+    #[test]
+    fn emotes_are_refused_during_an_event() {
+        let parse = |line: &str, in_event: bool| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    in_event,
+                    ..Default::default()
+                },
+            )
+        };
+        for line in ["/wave", "/bow", "/dance"] {
+            let out = parse(line, true);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        resource: MessageResource::Errors,
+                        index: error_message::NOT_AT_THIS_TIME,
+                        ..
+                    })
+                ),
+                "{line}: {out:?}"
+            );
+            assert!(
+                matches!(
+                    parse(line, false),
+                    SlashOutcome::Command(AgentCommand::Emote { .. })
+                ),
+                "{line} outside an event"
+            );
+        }
     }
 
     #[test]
@@ -5563,6 +6136,13 @@ pub(crate) mod tests {
                 }
             ));
             assert!(matches!(
+                parse("/target <STNPC>", Some(42)),
+                SlashOutcome::OpenSubTarget {
+                    action: kuluu_render::input_mode::SubTargetAction::TypedAttack,
+                    narrow: Some(_),
+                }
+            ));
+            assert!(matches!(
                 parse("/attack <T>", Some(42)),
                 SlashOutcome::Command(AgentCommand::Action {
                     target_id: 42,
@@ -5576,6 +6156,46 @@ pub(crate) mod tests {
                 SlashOutcome::Command(AgentCommand::Cancel)
             ));
         }
+    }
+
+    #[test]
+    fn attack_and_lockon_refuse_while_a_sub_target_is_open() {
+        let mob = ent(42, "Wild Sheep", EntityKind::Mob, 5.0, 0.0);
+        let parse = |line, sub_target_open| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                std::slice::from_ref(&mob),
+                origin(),
+                Some(42),
+                None,
+                Some(7),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                Some(42),
+                None,
+                SlashFacts {
+                    attack_stance: true,
+                    sub_target_open,
+                    ..Default::default()
+                },
+            )
+        };
+        for line in ["/attack <t>", "/attack", "/lockon"] {
+            assert!(
+                matches!(
+                    parse(line, true),
+                    SlashOutcome::Feedback(CommandFeedback::ModeLine { log_mode: 123, ref text })
+                        if text == "You cannot perform that action on the selected sub-target."
+                ),
+                "{line}"
+            );
+        }
+        assert!(matches!(
+            parse("/lockon", false),
+            SlashOutcome::ToggleLockOn
+        ));
     }
 
     #[test]
@@ -6191,6 +6811,56 @@ pub(crate) mod tests {
         ));
     }
 
+    /// Solo, a bare command with no target prints the refusal line, not a
+    /// command error (re-observed in kuluu-next-f6s0.100).
+    #[test]
+    fn focustarget_bare_solo_refuses() {
+        use crate::view_native::focus_target::refused_feedback;
+        for party in [vec![], vec![named_member(1, "Selfy")]] {
+            let (change, feedback) = focus_parts(focus_line("/focustarget", &party, None, None));
+            assert_eq!((change, feedback), (None, refused_feedback()));
+        }
+    }
+
+    /// With focus on, the reference disables it on a named command and keeps
+    /// it on when a bare command has no target to use
+    /// (docs/focustarget-search-paired-observations-20261201.json).
+    #[test]
+    fn focustarget_while_on_disables_and_bare_without_target_errors() {
+        use crate::view_native::focus_target::disabled_feedback;
+        let party = [named_member(1, "Selfy"), named_member(2, "Friend")];
+        assert_eq!(
+            focus_parts(focus_line("/focustarget Friend", &party, None, Some(2))),
+            (
+                Some(crate::view_native::focus_target::FocusChange::Clear),
+                disabled_feedback()
+            )
+        );
+        let bare = focus_line("/focustarget", &party, None, Some(2));
+        assert!(is_command_error(&bare, "/focustarget"), "{bare:?}");
+    }
+
+    /// `<ft>` is the focus target as a command target token. With focus off it
+    /// is a command error; with focus on `/check <ft>` checks that member.
+    #[test]
+    fn check_resolves_the_focus_target_token() {
+        let party = [named_member(1, "Selfy"), named_member(2, "Friend")];
+        let on = focus_line("/check <ft>", &party, None, Some(2));
+        match on {
+            SlashOutcome::Command(AgentCommand::CheckTarget {
+                target_id,
+                target_index,
+                kind,
+            }) => {
+                assert_eq!((target_id, target_index), (2, 2));
+                assert_eq!(kind, CheckKind::Check);
+            }
+            other => panic!("expected CheckTarget, got {other:?}"),
+        }
+        let off = focus_line("/check <ft>", &party, None, None);
+        assert!(is_command_error(&off, "/check <ft>"), "{off:?}");
+    }
+
     fn ability_action(out: SlashOutcome) -> (u32, u32, u16) {
         match out {
             SlashOutcome::Command(AgentCommand::Action {
@@ -6333,6 +7003,109 @@ pub(crate) mod tests {
         ));
     }
 
+    /// The own party is `<p0>`..`<p5>` whatever its server party number, and
+    /// slash targets pick the same members as the chat tokens (paired
+    /// observations of 2026-12-20).
+    #[test]
+    fn party_slot_targets_follow_the_players_own_party_like_the_chat_tokens() {
+        let named = |id: u32, name: &str, party_no: u8| kuluu_snapshot::PartyMember {
+            name: Some(name.into()),
+            ..party_member(id, id as u16 * 10, party_no)
+        };
+        // The player is in party 1; party 0 is the other alliance party.
+        let party = vec![
+            named(1, "OtherLead", 0),
+            named(2, "OtherMate", 0),
+            named(5, "Mate", 1),
+            named(4, "Me", 1),
+        ];
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(4),
+            party: party.clone(),
+            ..Default::default()
+        };
+        let values = crate::view_native::text_input::text_tokens::TokenValues::from_scene(
+            &snapshot, None, None,
+        );
+        let (text, _) =
+            crate::view_native::text_input::text_tokens::expand("<p0> <p1> <a10> <a11>", &values);
+        assert_eq!(text, "Me Mate OtherLead OtherMate");
+        let cure = u32::from(ffxi_vocab::spell_names::id_for("Cure").expect("Cure present"));
+        for (token, want) in [
+            ("<p0>", (4, 40)),
+            ("<p1>", (5, 50)),
+            ("<a10>", (1, 10)),
+            ("<a11>", (2, 20)),
+        ] {
+            match parse_slash_as(
+                &format!("/ma \"Cure\" {token}"),
+                &empty_entities(),
+                None,
+                Some(4),
+                &party,
+                None,
+                None,
+            ) {
+                SlashOutcome::Command(AgentCommand::Action {
+                    target_id,
+                    target_index,
+                    kind: ActionKind::CastMagic { spell_id, .. },
+                }) => {
+                    assert_eq!(spell_id, cure);
+                    assert_eq!((target_id, target_index), want, "{token}");
+                }
+                other => panic!("{token}: expected CastMagic, got {other:?}"),
+            }
+        }
+        // `/target` resolves the same tokens as the action commands.
+        for (token, want) in [
+            ("<p0>", 4),
+            ("<p1>", 5),
+            ("<a10>", 1),
+            ("<a11>", 2),
+            ("<me>", 4),
+        ] {
+            match parse_slash_as(
+                &format!("/target {token}"),
+                &empty_entities(),
+                None,
+                Some(4),
+                &party,
+                None,
+                None,
+            ) {
+                SlashOutcome::SetTarget(Some(id)) => assert_eq!(id, want, "{token}"),
+                other => panic!("{token}: expected SetTarget, got {other:?}"),
+            }
+        }
+        assert!(is_silent(&parse_slash_as(
+            "/target <p2>",
+            &empty_entities(),
+            None,
+            Some(4),
+            &party,
+            None,
+            None,
+        )));
+        // Solo, `<p0>` is the player.
+        match parse_slash_as(
+            "/ma \"Cure\" <p0>",
+            &empty_entities(),
+            None,
+            Some(4),
+            &[],
+            None,
+            None,
+        ) {
+            SlashOutcome::Command(AgentCommand::Action {
+                target_id,
+                target_index,
+                kind: ActionKind::CastMagic { .. },
+            }) => assert_eq!((target_id, target_index), (4, 0)),
+            other => panic!("solo <p0>: expected CastMagic, got {other:?}"),
+        }
+    }
+
     /// `<st>` and its suffixed forms open retail's sub-target cursor instead of
     /// resolving a target here.
     #[test]
@@ -6399,6 +7172,38 @@ pub(crate) mod tests {
             ),
             "{picked:?}"
         );
+    }
+
+    #[test]
+    fn check_with_the_last_sub_target_examines_it() {
+        let entities = vec![ent(9, "Pugil", EntityKind::Mob, 3.0, 0.0)];
+        let parse = |last_sub_target| {
+            parse_slash_with(
+                "/check <lastst>",
+                &all_plugin_commands(),
+                &test_surface(),
+                &entities,
+                origin(),
+                None,
+                None,
+                None,
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    last_sub_target,
+                    ..Default::default()
+                },
+            )
+        };
+        assert!(matches!(
+            parse(Some(9)),
+            SlashOutcome::Command(AgentCommand::CheckTarget { target_id: 9, .. })
+        ));
+        for outcome in [parse(None), parse(Some(10))] {
+            assert!(is_command_error(&outcome, "/check <lastst>"));
+        }
     }
 
     #[test]
@@ -6499,7 +7304,7 @@ pub(crate) mod tests {
     #[test]
     fn unresolved_and_unknown_target_tokens_are_command_errors() {
         let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
-        for line in ["/ws \"Fast Blade\" <ft>", "/ws \"Fast Blade\" <nope>"] {
+        for line in ["/ws \"Fast Blade\" <ht>", "/ws \"Fast Blade\" <nope>"] {
             let out = parse_slash_as(line, &entities, Some(7), None, &[], Some(7), None);
             assert!(is_command_error(&out, line), "{line}: {out:?}");
         }
@@ -6696,6 +7501,35 @@ pub(crate) mod tests {
             "/item \"Antidote\" <me> extra",
         ] {
             assert!(is_command_error(&parse_equipping(line), line));
+        }
+    }
+
+    /// Reference trial of /item: a whole name, ASCII case-folded, in quotes
+    /// when it holds a space; the closing quote ends the argument.
+    #[test]
+    fn named_item_accepts_the_reference_spellings() {
+        for line in [
+            "/item \"antidote\" <me>",
+            "/item \"ANTIDOTE\" <me>",
+            "/item Antidote <me>",
+            "/item antidote <me>",
+            "/item \"Antidote\"<me>",
+            "/item \"willow FISHING rod\" <me>",
+            "/item \"Willow Fish. Rod\" <me>",
+        ] {
+            let outcome = parse_equipping(line);
+            assert!(
+                matches!(outcome, SlashOutcome::Command(AgentCommand::UseItem { .. })),
+                "{line}"
+            );
+        }
+        for line in [
+            "/item \"Antid\" <me>",
+            "/item \"Antidote \" <me>",
+            "/item willow fishing rod <me>",
+            "/item \"Antidote\" extra <me>",
+        ] {
+            assert!(is_command_error(&parse_equipping(line), line), "{line}");
         }
     }
 
@@ -6995,16 +7829,41 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn help_command_returns_multiline_listing() {
-        let slash = "/?";
-        let out = parse_slash_t(slash, &empty_entities(), origin(), None, None);
+    fn question_mark_lists_the_install_table_in_order_in_mode_157() {
+        let surface = test_surface();
+        let out = parse_slash_t("/?", &empty_entities(), origin(), None, None);
+        let SlashOutcome::Feedback(CommandFeedback::ModeLines { log_mode, lines }) = out else {
+            panic!("expected mode lines from /?, got {out:?}");
+        };
+        assert_eq!(log_mode, 157);
+        let want: Vec<String> = std::iter::once("/?".to_owned())
+            .chain(surface.command_names().map(|n| format!("/{n}")))
+            .collect();
+        assert_eq!(lines, want);
+        assert_eq!(&lines[..3], ["/?", "/say", "/s"]);
+        assert!(lines.iter().all(|l| !l.contains(" -- ")));
+    }
+
+    #[test]
+    fn question_mark_without_an_install_table_keeps_the_grouped_listing() {
+        let out = parse_slash(
+            "/?",
+            &CommandSurface::default(),
+            &empty_entities(),
+            origin(),
+            None,
+            None,
+            None,
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+        );
         match out {
             SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
-                assert!(s.starts_with("=== Retail commands"), "{slash}: {s}");
-                assert!(s.contains("/follow"), "{slash} missing /follow");
-                assert!(s.contains("/help"), "{slash} missing /help self-reference");
+                assert!(s.starts_with("=== Retail commands"), "{s}");
             }
-            other => panic!("expected SystemMessage from {slash}, got {other:?}"),
+            other => panic!("expected the grouped listing, got {other:?}"),
         }
     }
 
@@ -7207,38 +8066,83 @@ pub(crate) mod tests {
         }
     }
 
-    /// Observed with no other player in view: `/targetpc` and `/targetopp` print
-    /// nothing and keep the selection. An argument or a candidate has no
-    /// observed order, so it stays a logged no-op that never selects.
+    fn parse_with_facts(line: &str, entities: &[WireEntity], facts: SlashFacts) -> SlashOutcome {
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            &test_surface(),
+            entities,
+            origin(),
+            None,
+            None,
+            None,
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            facts,
+        )
+    }
+
+    /// Observed with two players in view (kuluu-next-1yjl.10.1): `/targetpc`
+    /// selects the nearest player ahead and ignores its argument, and prints
+    /// nothing. With no player ahead it keeps the selection.
     #[test]
-    fn targetpc_and_targetopp_are_silent_without_candidates_and_never_select() {
-        for line in ["/targetpc", "/targetopp"] {
-            let out = parse_slash_t(line, &empty_entities(), origin(), Some(9), None);
-            assert!(is_silent(&out), "{line}: {out:?}");
-            let one = vec![ent(5, "Other", EntityKind::Pc, 1.0, 1.0)];
-            let out = parse_slash_t(line, &one, origin(), Some(9), None);
+    fn targetpc_selects_the_nearest_player_ahead_and_ignores_its_argument() {
+        let entities = vec![
+            ent(5, "Near", EntityKind::Pc, 4.0, 0.0),
+            ent(6, "Far", EntityKind::Pc, 18.0, 0.0),
+        ];
+        for line in ["/targetpc", "/targetpc Far", "/targetpc zzz"] {
+            let facts = SlashFacts {
+                nearest_player: Some(5),
+                ..Default::default()
+            };
+            let out = parse_with_facts(line, &entities, facts);
             assert!(
-                matches!(
-                    out,
-                    SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
-                ),
-                "{line} with a candidate: {out:?}"
+                matches!(out, SlashOutcome::SetTarget(Some(5))),
+                "{line}: {out:?}"
             );
-            let out = parse_slash_t(
-                &format!("{line} zzz"),
-                &empty_entities(),
-                origin(),
-                None,
-                None,
-            );
-            assert!(
-                matches!(
-                    out,
-                    SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
-                ),
-                "{line} zzz: {out:?}"
-            );
+            let none = parse_with_facts(line, &entities, SlashFacts::default());
+            assert!(is_silent(&none), "{line}: {none:?}");
         }
+    }
+
+    /// With two players in view and no opposition, `/targetopp` printed
+    /// nothing and kept the selection.
+    #[test]
+    fn targetopp_prints_nothing_and_keeps_the_selection() {
+        let entities = vec![
+            ent(5, "Near", EntityKind::Pc, 4.0, 0.0),
+            ent(6, "Far", EntityKind::Pc, 18.0, 0.0),
+        ];
+        let facts = SlashFacts {
+            nearest_player: Some(5),
+            ..Default::default()
+        };
+        for line in ["/targetopp", "/targetopp Far"] {
+            let out = parse_with_facts(line, &entities, facts);
+            assert!(is_silent(&out), "{line}: {out:?}");
+        }
+    }
+
+    /// `/target <name>` names a player only: an NPC or mob name selects
+    /// nothing (kuluu-next-1yjl.49).
+    #[test]
+    fn target_name_selects_only_players() {
+        let entities = vec![
+            ent(1, "Aaveleon", EntityKind::Npc, 1.0, 1.0),
+            ent(2, "Forest Hare", EntityKind::Mob, 2.0, 1.0),
+            ent(3, "Aaveleona", EntityKind::Pc, 9.0, 1.0),
+        ];
+        for line in ["/target Forest Hare", "/ta Signpost"] {
+            let out = parse_slash_t(line, &entities, origin(), Some(9), None);
+            assert!(is_silent(&out), "{line}: {out:?}");
+        }
+        let out = parse_slash_t("/target Aaveleon", &entities, origin(), Some(9), None);
+        assert!(matches!(out, SlashOutcome::SetTarget(Some(3))), "{out:?}");
+        let out = parse_slash_t("/ta aaveleona", &entities, origin(), Some(9), None);
+        assert!(matches!(out, SlashOutcome::SetTarget(Some(3))), "{out:?}");
     }
 
     /// `/automove` parses to the latch request; an argument is unobserved.
@@ -7260,9 +8164,9 @@ pub(crate) mod tests {
     /// to do. A word that is no command prints nothing, as in the reference.
     #[test]
     fn a_retail_command_kuluu_lacks_says_so_and_an_unknown_word_does_not() {
-        match parse_slash_t("/targetpc zzz", &empty_entities(), origin(), None, None) {
+        match parse_slash_t("/automove zzz", &empty_entities(), origin(), None, None) {
             SlashOutcome::Feedback(CommandFeedback::Unimplemented { feature }) => {
-                assert_eq!(feature, "/targetpc");
+                assert_eq!(feature, "/automove");
                 let feedback = || CommandFeedback::Unimplemented {
                     feature: feature.clone(),
                 };
@@ -7337,7 +8241,6 @@ pub(crate) mod tests {
             "/partycmd add",
             "/join zzz",
             "/decline zzz",
-            "/bell",
             "/nosuchword",
             "/me tests the list.",
             "/yl hello",
@@ -7350,11 +8253,6 @@ pub(crate) mod tests {
     /// Retail commands whose own lines are the subject of other open work.
     /// Remove a name when its command prints only what the reference prints.
     const NATIVE_TEXT_EXEMPTIONS: &[(&str, &str)] = &[
-        ("?", "kuluu-next-1yjl.2"),
-        (
-            "clock",
-            "kuluu-next-1yjl.2: /clock toggles a widget instead of printing the time",
-        ),
         ("logout", "kuluu-next-vtci: logout prompt and status lines"),
         ("shutdown", "kuluu-next-vtci"),
     ];
@@ -7782,28 +8680,35 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn bell_notes_span_the_two_octave_wire_range() {
+    fn bell_notes_follow_the_reference_table() {
         use ffxi_proto::map::emote;
-        assert_eq!(parse_bell_note("c4"), Some(emote::BELL_NOTE_MIN));
-        assert_eq!(parse_bell_note("c#4"), Some(emote::BELL_NOTE_MIN + 1));
-        assert_eq!(parse_bell_note("db4"), Some(emote::BELL_NOTE_MIN + 1));
-        assert_eq!(parse_bell_note("c5"), Some(emote::BELL_NOTE_MIN + 12));
-        assert_eq!(parse_bell_note("c6"), Some(emote::BELL_NOTE_MAX));
-        assert_eq!(parse_bell_note("6"), Some(emote::BELL_NOTE_MIN));
-        assert_eq!(parse_bell_note("30"), Some(emote::BELL_NOTE_MAX));
-        assert_eq!(parse_bell_note("c#6"), None, "past the top octave");
-        assert_eq!(parse_bell_note("31"), None);
-        assert_eq!(parse_bell_note("h4"), None);
-
-        let (id, _, param, ..) = expect_emote(parse_slash_t(
-            "/bell e4",
-            &[],
-            WireVec3::default(),
-            None,
-            None,
-        ));
-        assert_eq!(id, emote::BELL);
-        assert_eq!(param, emote::BELL_NOTE_MIN + 4);
+        for &(name, param) in emote::BELL_NOTES {
+            assert_eq!(parse_bell_note(name), Some(param), "{name}");
+            let upper = name.to_ascii_uppercase();
+            assert_eq!(parse_bell_note(&upper), Some(param), "{upper}");
+        }
+        for bad in ["c6", "c#4", "db4", "0", "9", "31", "30", "18", "h4"] {
+            assert_eq!(parse_bell_note(bad), None, "{bad}");
+            let line = format!("/bell {bad}");
+            let out = parse_slash_t(&line, &[], WireVec3::default(), None, None);
+            assert!(is_command_error(&out, &line), "{line}: {out:?}");
+        }
+        let cases = [
+            ("/bell", 6, emote::mode::ALL),
+            ("/bell C4", 6, emote::mode::ALL),
+            ("/bell c5", 13, emote::mode::ALL),
+            ("/bell 1", 6, emote::mode::ALL),
+            ("/bell 8", 13, emote::mode::ALL),
+            ("/bell A3+", 30, emote::mode::ALL),
+            ("/bell a3+ motion", 30, emote::mode::MOTION),
+        ];
+        for (line, want_param, want_mode) in cases {
+            let (id, mode, param, ..) =
+                expect_emote(parse_slash_t(line, &[], WireVec3::default(), None, None));
+            assert_eq!(id, emote::BELL, "{line}");
+            assert_eq!(mode, want_mode, "{line}");
+            assert_eq!(param, want_param, "{line}");
+        }
     }
 
     /// The emote fallback runs after the COMMANDS lookup, so an alias equal to

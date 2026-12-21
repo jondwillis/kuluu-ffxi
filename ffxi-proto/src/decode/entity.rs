@@ -212,10 +212,6 @@ impl PosHead {
                 .is_some_and(|mask| mask & Self::UPDATE_DESPAWN != 0)
     }
 
-    /// `PacketNameLength` (vendor/server/src/common/utils.h) — 15 chars plus
-    /// the terminator, the cap on every name LSB copies into 0x0D/0x0E.
-    const NAME_LEN: usize = 16;
-
     /// `sendflags_t.Name` — `UPDATE_NAME`, the ordinary "a name follows" bit
     /// (vendor/server/src/map/entities/base_entity.h UPDATETYPE UPDATE_NAME).
     const SEND_NAME: u8 = 0x08;
@@ -223,6 +219,34 @@ impl PosHead {
     /// spawn, which is why it alone does not imply a name is present.
     const SEND_NAME2: u8 = 0x40;
 
+    /// Body offsets of the 0x00E header and name block (packet offset minus the
+    /// 4-byte sub-packet header).
+    const NPC_ACT_INDEX_OFFSET: usize = 0x08 - 4;
+    const NPC_LOOK_KIND_OFFSET: usize = 0x30 - 4;
+    const NPC_STANDARD_NAME_OFFSET: usize = 0x34 - 4;
+    const NPC_RENAMED_NAME_OFFSET: usize = 0x35 - 4;
+    const NPC_LONG_NAME_OFFSET: usize = 0x44 - 4;
+
+    /// Rule D copies up to 24 bytes from the renamed slot; rules A..C copy at
+    /// most the 15-byte `PacketNameLength` name
+    /// (vendor/server/src/common/utils.h).
+    const NPC_RENAMED_NAME_MAX: usize = 24;
+    const NPC_PACKET_NAME_MAX: usize = 15;
+
+    /// Whether the reference accepts a 0x00E `CHAR_NPC` update at all.
+    /// It ignores `SendFlg` 0 and every `ActIndex` outside the static range
+    /// below 0x400 and the dynamic range 0x700..=0x8FF
+    /// (docs/npc-0x00e-name-selection-research-20261204-w12.json).
+    pub fn accepts_char_npc(act_index: u16, send_flag: u8) -> bool {
+        send_flag != 0 && (act_index < 0x400 || (0x700..=0x8FF).contains(&act_index))
+    }
+
+    /// Extracts the packet name of a 0x00E `CHAR_NPC` under reference rules
+    /// A..D (docs/npc-0x00e-name-selection-research-20261204-w12.json).
+    /// `None` means no packet name applies: static actors (ActIndex below
+    /// 0x400) then take the zone NPC-list name or `NPC` (rule E), and dynamic
+    /// actors keep their previous name (rule F). Both are resolved by the
+    /// session, which owns the DAT and the name cache.
     pub fn try_extract_name(opcode: u16, body: &[u8]) -> Option<String> {
         use crate::map::s2c;
 
@@ -238,52 +262,75 @@ impl PosHead {
             return None;
         }
 
-        // Two layouts, and they are flagged by different bits
-        // (vendor/server/src/map/packets/entity_update.cpp CEntityUpdatePacket::updateWith).
-        //
-        // A renamed dynamic entity (targid >= 0x700) spawning with an equipment
-        // model grows the packet, memcpy's `look_t` over 0x30 and puts the name
-        // at 0x44. Its mask is a literal 0x57 — Name2|Look|HP|Status|Pos, with
-        // UPDATE_NAME *clear* — so gating on UPDATE_NAME alone drops it. Name2
-        // rides every equipped spawn though, so the real discriminator is the
-        // `ref<uint8>(0x18) = 0x01` marker plus the growth: a plain equipped
-        // spawn is `setSize(0x48)` (entity_update.cpp CEntityUpdatePacket::updateWith) and stops short of
-        // the name field.
-        //
-        // Every other rename writes 0x34, shifted to 0x35 for targid < 1024, and
-        // does set UPDATE_NAME. All offsets are packet-relative, so they land 4
-        // bytes lower here.
-        const LONG_NAME_MARKER: usize = 0x18 - 4;
-        const LONG_NAME_START: usize = 0x44 - 4;
-        const STANDARD_START: usize = 0x34 - 4;
-        const RENAMED_START: usize = 0x35 - 4;
-        /// Body length of a plain `setSize(0x48)` equipped spawn — anything at
-        /// or below this never carries the long name.
-        const PLAIN_EQUIPPED_BODY_LEN: usize = 0x48 - 4;
+        let act_index = u16::from_le_bytes([
+            *body.get(Self::NPC_ACT_INDEX_OFFSET)?,
+            *body.get(Self::NPC_ACT_INDEX_OFFSET + 1)?,
+        ]);
+        if !Self::accepts_char_npc(act_index, send_flag) {
+            return None;
+        }
+        let look_kind = u16::from_le_bytes([
+            *body.get(Self::NPC_LOOK_KIND_OFFSET)?,
+            *body.get(Self::NPC_LOOK_KIND_OFFSET + 1)?,
+        ]) & 7;
+        let dynamic = act_index >= 0x700;
 
-        let long_name = send_flag & Self::SEND_NAME2 != 0
-            && body.get(LONG_NAME_MARKER) == Some(&0x01)
-            && body.len() > PLAIN_EQUIPPED_BODY_LEN;
-        let standard = (send_flag & Self::SEND_NAME != 0).then(|| {
-            if body.get(STANDARD_START) == Some(&0x01) {
-                RENAMED_START
-            } else {
-                STANDARD_START
-            }
-        });
-
-        // The 0x18 marker shares its offset with `loc.p.moving`, which UPDATE_POS
-        // writes first, so a moving entity can raise it by accident. Ordering
-        // rather than branching keeps a false hit costing one failed parse
-        // instead of the name.
-        [long_name.then_some(LONG_NAME_START), standard]
-            .into_iter()
-            .flatten()
-            .find_map(|start| {
-                let end = body.len().min(start + Self::NAME_LEN);
-                read_name_slot(body.get(start..end)?)
-            })
+        // A: a dynamic spawn or rename of look kinds 0, 1, 5, 6, 7 carries its
+        // name at 0x34.
+        if dynamic && matches!(look_kind, 0 | 1 | 5 | 6 | 7) && send_flag & Self::SEND_NAME != 0 {
+            return read_npc_name(
+                body,
+                Self::NPC_STANDARD_NAME_OFFSET,
+                Self::NPC_PACKET_NAME_MAX,
+            );
+        }
+        // B: a dynamic equipped spawn puts its name after the look block at 0x44.
+        // The 0x18 marker is not required
+        // (docs/lock-bundle-ak76-0x00e-long-name-paired-observations-20261204-w48.json).
+        if dynamic && look_kind == 1 && send_flag & Self::SEND_NAME2 != 0 {
+            return read_npc_name(body, Self::NPC_LONG_NAME_OFFSET, Self::NPC_PACKET_NAME_MAX);
+        }
+        // C: a static equipped update uses the same 0x44 field when it starts with
+        // a printable byte.
+        if !dynamic
+            && look_kind == 1
+            && send_flag & Self::SEND_NAME2 != 0
+            && body
+                .get(Self::NPC_LONG_NAME_OFFSET)
+                .is_some_and(|&b| b > 0x20)
+        {
+            return read_npc_name(body, Self::NPC_LONG_NAME_OFFSET, Self::NPC_PACKET_NAME_MAX);
+        }
+        // D: a static rename marks byte 0x34 with 0x01 and puts the text at 0x35.
+        if !dynamic
+            && send_flag & Self::SEND_NAME != 0
+            && body.get(Self::NPC_STANDARD_NAME_OFFSET) == Some(&0x01)
+            && body
+                .get(Self::NPC_RENAMED_NAME_OFFSET)
+                .is_some_and(|&b| b > 0x20)
+        {
+            return read_npc_name(
+                body,
+                Self::NPC_RENAMED_NAME_OFFSET,
+                Self::NPC_RENAMED_NAME_MAX,
+            );
+        }
+        None
     }
+}
+
+/// Reads a bounded packet name field: up to `max` bytes, stopping at NUL and
+/// at the packet end. An empty field yields `Some("")`; non-printable bytes
+/// yield `None`.
+fn read_npc_name(body: &[u8], start: usize, max: usize) -> Option<String> {
+    let slot = body.get(start..)?;
+    let slot = &slot[..slot.len().min(max)];
+    let end = slot.iter().position(|&b| b == 0).unwrap_or(slot.len());
+    let bytes = &slot[..end];
+    if !bytes.iter().all(|&b| (0x20..=0x7E).contains(&b)) {
+        return None;
+    }
+    Some(String::from_utf8_lossy(bytes).into_owned())
 }
 
 /// The `Flags1`/`Flags2`/`Flags3` bitfields shared by `CHAR_PC` (0x0D) and
@@ -1335,6 +1382,37 @@ mod look_data_tests {
         );
     }
 
+    /// The synthetic provider fixture fellow-0x00e-spawn-zone102 sends a Hume female with slot-tagged gear words
+    /// (slot nibble over model 0). The decoder keeps the words as sent; the resolver strips the tag. The pinned
+    /// reference and Kuluu draw the same gear for it (docs/fellow-marker-lock-paired-observations-zz73-20261202.json).
+    #[test]
+    fn fellow_spawn_fixture_look_decodes_to_slot_tagged_words() {
+        let mut body = vec![0u8; 0x48 - 4];
+        body[6] = 0x57;
+        body[0x2C..0x2E].copy_from_slice(&1u16.to_le_bytes());
+        body[0x2E] = 1;
+        body[0x2F] = 2;
+        for slot in 1..=8u16 {
+            let at = 0x30 + 2 * (usize::from(slot) - 1);
+            body[at..at + 2].copy_from_slice(&(slot << 12).to_le_bytes());
+        }
+        assert_eq!(
+            LookData::decode_char_npc(&body),
+            Some(LookData::Equipped {
+                face: 1,
+                race: 2,
+                head: 0x1000,
+                body: 0x2000,
+                hands: 0x3000,
+                legs: 0x4000,
+                feet: 0x5000,
+                main: 0x6000,
+                sub: 0x7000,
+                ranged: 0x8000,
+            })
+        );
+    }
+
     /// The stable Chocobo (server id 17719586) in zone 230 event 821 sends this kind 7 look. The pinned
     /// reference stores race 32 and draws a yellow chocobo (docs/event-visibility-retrial-w-f18-20261213.json).
     #[test]
@@ -1655,6 +1733,7 @@ mod npc_state_tests {
 #[cfg(test)]
 mod pos_head_tests {
     use super::*;
+    use crate::map::s2c;
 
     #[test]
     fn pos_head_minimal_decode() {
@@ -1822,36 +1901,97 @@ mod pos_head_tests {
         assert_eq!(h.bt_target_id, 0);
     }
 
-    #[test]
-    fn try_extract_name_recovers_char_npc_with_update_name() {
-        use crate::map::s2c;
-
-        let mut buf = vec![0u8; 64];
-        buf[6] = 0x08;
-        buf[0x30..0x30 + 9].copy_from_slice(b"Sigli-Sea");
-        let name = PosHead::try_extract_name(s2c::CHAR_NPC, &buf);
-        assert_eq!(name.as_deref(), Some("Sigli-Sea"));
+    fn char_npc_body(act_index: u16, send_flag: u8, look_kind: u16, len: usize) -> Vec<u8> {
+        let mut buf = vec![0u8; len];
+        buf[4..6].copy_from_slice(&act_index.to_le_bytes());
+        buf[6] = send_flag;
+        buf[0x2C..0x2E].copy_from_slice(&look_kind.to_le_bytes());
+        buf
     }
 
     #[test]
-    fn try_extract_name_returns_none_without_update_name() {
-        use crate::map::s2c;
+    fn char_npc_gate_rejects_send_flag_zero_and_ignored_act_index_ranges() {
+        for act_index in [0, 0x3FF, 0x700, 0x8FF] {
+            assert!(PosHead::accepts_char_npc(act_index, 0x08), "{act_index:#x}");
+        }
+        assert!(!PosHead::accepts_char_npc(0x100, 0));
+        for act_index in [0x400, 0x500, 0x6FF, 0x900, 0xFFF] {
+            assert!(
+                !PosHead::accepts_char_npc(act_index, 0x08),
+                "{act_index:#x}"
+            );
+        }
 
-        let mut buf = vec![0u8; 64];
-        buf[0x30..0x30 + 5].copy_from_slice(b"Junk!");
+        let mut buf = char_npc_body(0x500, 0x08, 0, 0x40);
+        buf[0x30..0x36].copy_from_slice(b"Turner");
         assert!(PosHead::try_extract_name(s2c::CHAR_NPC, &buf).is_none());
     }
 
     #[test]
-    fn try_extract_name_char_npc_renamed_low_targid_shift() {
-        use crate::map::s2c;
+    fn try_extract_name_rule_a_reads_the_dynamic_standard_name() {
+        for kind in [0u16, 1, 5, 6, 7] {
+            let mut buf = char_npc_body(0x7D0, 0x08, kind, 0x40);
+            buf[0x30..0x30 + 9].copy_from_slice(b"Sigli-Sea");
+            assert_eq!(
+                PosHead::try_extract_name(s2c::CHAR_NPC, &buf).as_deref(),
+                Some("Sigli-Sea"),
+                "kind {kind}"
+            );
+        }
+        let mut door = char_npc_body(0x7D0, 0x08, 2, 0x40);
+        door[0x30..0x36].copy_from_slice(b"Turner");
+        assert!(PosHead::try_extract_name(s2c::CHAR_NPC, &door).is_none());
+    }
 
-        let mut buf = vec![0u8; 68];
-        buf[6] = 0x08;
+    #[test]
+    fn try_extract_name_rule_a_empty_field_is_an_empty_name() {
+        let buf = char_npc_body(0x7D0, 0x08, 0, 0x40);
+        assert_eq!(
+            PosHead::try_extract_name(s2c::CHAR_NPC, &buf).as_deref(),
+            Some("")
+        );
+    }
+
+    #[test]
+    fn try_extract_name_rule_d_renames_a_static_actor_from_the_marker_slot() {
+        let mut buf = char_npc_body(0x3E8, 0x08, 0, 68);
         buf[0x30] = 0x01;
         buf[0x31..0x31 + 12].copy_from_slice(b"Big Bad Bee\0");
-        let name = PosHead::try_extract_name(s2c::CHAR_NPC, &buf);
-        assert_eq!(name.as_deref(), Some("Big Bad Bee"));
+        assert_eq!(
+            PosHead::try_extract_name(s2c::CHAR_NPC, &buf).as_deref(),
+            Some("Big Bad Bee")
+        );
+    }
+
+    #[test]
+    fn try_extract_name_rule_d_keeps_up_to_24_bytes() {
+        let name = b"ABCDEFGHIJKLMNOPQRSTUVWX";
+        let mut buf = char_npc_body(0x3E9, 0x08, 0, 0x60);
+        buf[0x30] = 0x01;
+        buf[0x31..0x31 + name.len()].copy_from_slice(name);
+        assert_eq!(
+            PosHead::try_extract_name(s2c::CHAR_NPC, &buf).as_deref(),
+            Some(std::str::from_utf8(name).unwrap())
+        );
+        buf[0x31 + name.len()] = b'Y';
+        assert_eq!(
+            PosHead::try_extract_name(s2c::CHAR_NPC, &buf).as_deref(),
+            Some(std::str::from_utf8(name).unwrap())
+        );
+    }
+
+    #[test]
+    fn try_extract_name_ignores_a_plain_static_name_at_0x34() {
+        let mut buf = char_npc_body(0x3E8, 0x08, 0, 0x40);
+        buf[0x30..0x36].copy_from_slice(b"Turner");
+        assert!(PosHead::try_extract_name(s2c::CHAR_NPC, &buf).is_none());
+    }
+
+    #[test]
+    fn try_extract_name_returns_none_without_update_name() {
+        let mut buf = char_npc_body(0x3E8, 0, 0, 0x40);
+        buf[0x30..0x35].copy_from_slice(b"Junk!");
+        assert!(PosHead::try_extract_name(s2c::CHAR_NPC, &buf).is_none());
     }
 
     #[test]
@@ -1875,70 +2015,53 @@ mod pos_head_tests {
         assert!(PosHead::try_extract_name(s2c::CHAR_PC, &buf).is_none());
     }
 
-    /// entity_update.cpp CEntityUpdatePacket::updateWith — a renamed dynamic entity (targid >= 0x700)
-    /// spawning with an equipment model grows to `setSize(0x56)`, gets `look_t`
-    /// memcpy'd over packet 0x30 and its name pushed to packet 0x44, flagged by
-    /// `ref<uint8>(0x18) = 0x01`. Its mask is the literal 0x57, which carries
-    /// Name2 but NOT UPDATE_NAME.
-    fn dynamic_spawn_body(name: &[u8]) -> Vec<u8> {
-        let mut buf = vec![0u8; 0x54];
-        buf[6] = 0x57;
-        buf[0x18 - 4] = 0x01;
-        buf[0x30..0x44].copy_from_slice(&[0x11u8; 0x14]);
-        buf[0x44 - 4..0x44 - 4 + name.len()].copy_from_slice(name);
+    /// Rule B and C layout: a look kind 1 (equipped) update carries its name at
+    /// packet 0x44, after the look block, without requiring the 0x18 marker
+    /// (docs/lock-bundle-ak76-0x00e-long-name-paired-observations-20261204-w48.json).
+    fn equipped_name_body(act_index: u16, name: &[u8]) -> Vec<u8> {
+        let mut buf = char_npc_body(act_index, 0x57, 1, 0x54);
+        buf[0x30..0x40].copy_from_slice(&[0x11u8; 0x10]);
+        buf[0x40..0x40 + name.len()].copy_from_slice(name);
         buf
     }
 
     #[test]
-    fn try_extract_name_reads_the_dynamic_entity_spawn_slot() {
-        use crate::map::s2c;
-
-        let buf = dynamic_spawn_body(b"Ranger Trust\0");
+    fn try_extract_name_rule_b_reads_the_dynamic_equipped_slot_without_a_marker() {
+        let buf = equipped_name_body(0x7F0, b"Ranger Trust\0");
         assert_eq!(
             PosHead::try_extract_name(s2c::CHAR_NPC, &buf).as_deref(),
-            Some("Ranger Trust"),
-            "0x57 carries Name2, not UPDATE_NAME — gating on UPDATE_NAME drops it"
+            Some("Ranger Trust")
         );
     }
 
     #[test]
-    fn try_extract_name_dynamic_slot_needs_the_name2_flag() {
-        use crate::map::s2c;
-
-        let mut buf = dynamic_spawn_body(b"Ranger Trust\0");
+    fn try_extract_name_rule_b_needs_the_name2_flag() {
+        let mut buf = equipped_name_body(0x7F0, b"Ranger Trust\0");
         buf[6] &= !PosHead::SEND_NAME2;
         assert!(PosHead::try_extract_name(s2c::CHAR_NPC, &buf).is_none());
     }
 
-    // The 0x18 marker shares its offset with loc.p.moving, so an ordinary
-    // moving entity can raise it. That must reorder the candidates, never
-    // discard the name sitting in the standard slot.
     #[test]
-    fn try_extract_name_falls_back_when_the_long_name_marker_is_moving_data() {
-        use crate::map::s2c;
-
-        let mut buf = vec![0u8; 0x54];
-        buf[6] = PosHead::SEND_NAME | PosHead::SEND_NAME2;
-        buf[0x18 - 4] = 0x01;
-        buf[0x30..0x30 + 9].copy_from_slice(b"Sigli-Sea");
+    fn try_extract_name_rule_c_reads_a_static_equipped_name_at_0x44() {
+        let buf = equipped_name_body(0x3E8, b"RuleCname\0");
         assert_eq!(
             PosHead::try_extract_name(s2c::CHAR_NPC, &buf).as_deref(),
-            Some("Sigli-Sea")
+            Some("RuleCname")
         );
+
+        let mut empty = equipped_name_body(0x3E8, b"\0");
+        empty[0x40] = 0x20;
+        assert!(PosHead::try_extract_name(s2c::CHAR_NPC, &empty).is_none());
     }
 
-    // A plain equipped spawn also flies Name2 and stops at setSize(0x48), so
-    // look bytes must never be mined for a name that was never sent — this is
-    // the packet an unnamed private-server NPC arrives on.
     #[test]
-    fn try_extract_name_ignores_look_bytes_on_a_plain_equipped_spawn() {
-        use crate::map::s2c;
+    fn try_extract_name_rule_f_leaves_dynamic_updates_without_a_name_unchanged() {
+        let mut door = char_npc_body(0x7D1, 0x08, 2, 0x40);
+        door[0x30..0x36].copy_from_slice(b"Turner");
+        assert!(PosHead::try_extract_name(s2c::CHAR_NPC, &door).is_none());
 
-        let mut buf = vec![0u8; 0x48 - 4];
-        buf[6] = 0x57;
-        buf[0x18 - 4] = 0x01;
-        buf[0x30..0x44].copy_from_slice(b"ABCDEFGHIJKLMNOPQRST");
-        assert!(PosHead::try_extract_name(s2c::CHAR_NPC, &buf).is_none());
+        let plain = char_npc_body(0x7D1, 0x01, 0, 0x40);
+        assert!(PosHead::try_extract_name(s2c::CHAR_NPC, &plain).is_none());
     }
 }
 

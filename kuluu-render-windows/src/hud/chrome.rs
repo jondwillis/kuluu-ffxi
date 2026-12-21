@@ -1,0 +1,1031 @@
+//! Panel chrome owner (kuluu-next-q7y.6).
+//!
+//! The reference draws HUD panels without side borders: a fading light rule
+//! along the top (which stops at a centered title), a light violet rule along
+//! the bottom, and a translucent navy fill that darkens downward under 2 px
+//! scanlines (docs/hud-reference-baseline.md).
+//!
+//! Panels opt in with [`PanelChrome`]; [`apply_panel_chrome`] is the only
+//! system that writes their fill, frame, and chrome layers. Systems that
+//! recolor a frame for state (chat focus, engaged target) take their resting
+//! edge from [`PANEL_EDGE`], so they never restore a box frame under the
+//! reference chrome.
+
+use crate::hud::style::pt;
+use bevy::asset::RenderAssetUsages;
+use bevy::prelude::*;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+
+use crate::hud::style::{space, Length};
+use crate::hud::window_pattern::{
+    dotted_edge_image, overlay_image, ChromeShape, FrameEdge, WindowPattern, WindowType,
+};
+use kuluu_render_ui::ui_element_atlas::{UiAdditiveMaterial, UiAlphaMaterial};
+
+/// Measured reference fill: about half opaque under the top rule, near
+/// opaque at the bottom. The color is the bright scanline row.
+const FILL_TOP: Color = Color::srgba(45.0 / 255.0, 44.0 / 255.0, 83.0 / 255.0, 0.55);
+const FILL_BOTTOM: Color = Color::srgba(45.0 / 255.0, 44.0 / 255.0, 83.0 / 255.0, 1.0);
+/// The reference fill is near opaque from about 60% of the panel height down.
+const FILL_OPAQUE_AT_PERCENT: f32 = 60.0;
+/// Menu windows (`menu    newtex` under the frames#14 vertex gradient): a
+/// dark navy that brightens toward the bottom. It is translucent only in the
+/// top 31%, solved from the Items list over two backdrops (kuluu-next-swr).
+const MENU_FILL_TOP: Color = Color::srgba(22.0 / 255.0, 22.0 / 255.0, 52.0 / 255.0, 0.73);
+const MENU_FILL_OPAQUE: Color = Color::srgb_u8(25, 24, 60);
+const MENU_FILL_BOTTOM: Color = Color::srgb_u8(37, 36, 89);
+/// Unfocused menu windows (the trade partner box): the same texture under a
+/// gray vertex gradient, 0x31414141 to 0x91808080 against the focused
+/// 0x61313141 to 0xC0616180. The stops scale the menu fill by that ratio.
+const UNFOCUSED_FILL_TOP: Color = Color::srgba(29.0 / 255.0, 29.0 / 255.0, 52.0 / 255.0, 0.37);
+const UNFOCUSED_FILL_MID: Color = Color::srgba(33.0 / 255.0, 32.0 / 255.0, 60.0 / 255.0, 0.59);
+const UNFOCUSED_FILL_OPAQUE: Color = Color::srgb_u8(46, 45, 84);
+const UNFOCUSED_FILL_BOTTOM: Color = Color::srgb_u8(49, 48, 89);
+/// Dark scanline row overlay; over the bright row it gives the measured
+/// (31, 22, 68) of the reference Solo frame.
+const SCANLINE: [u8; 4] = [17, 0, 53, 128];
+const TOP_RULE: Color = Color::srgb_u8(196, 196, 200);
+const BOTTOM_RULE: Color = Color::srgb_u8(206, 206, 247);
+/// Room between a title and the top rule on each side. The reference Solo
+/// rule breaks for 34 of 112 px; this room gives the native Solo title about
+/// the same break.
+const TITLE_RULE_GAP: Length = Length::points(5.0);
+/// Rule thickness in UI pixels.
+const RULE_HEIGHT: f32 = 2.0;
+
+/// A surface in the help bar's place on the top row: the menu help bar, or the zone streaming
+/// banner. While one is displayed, panels that follow the help bar take their frame and title.
+#[derive(Component, Default)]
+pub struct HelpRowSurface;
+
+/// Chrome for one HUD panel root.
+#[derive(Component, Clone, Copy, Debug)]
+pub struct PanelChrome {
+    /// Draw no chrome and no title while no [`HelpRowSurface`] is displayed,
+    /// as the reference network readout does.
+    pub follows_help_bar: bool,
+    /// Tile shift above the top rule, in UI pixels (see `SCANLINE_SHIFT`).
+    pub scanline_shift: f32,
+    /// Fill gradient stops: colour and position in percent of the height.
+    /// Type 1 fill, which is the reference default and keeps its measured
+    /// stops; other types derive theirs from `shape`.
+    fill: &'static [(Color, f32)],
+    shape: ChromeShape,
+    applied: Option<(ChromeState, WindowType)>,
+}
+
+impl PanelChrome {
+    pub const PLAIN: Self = Self {
+        follows_help_bar: false,
+        scanline_shift: SCANLINE_SHIFT,
+        fill: &[(FILL_TOP, 0.0), (FILL_BOTTOM, FILL_OPAQUE_AT_PERCENT)],
+        shape: ChromeShape::Plain,
+        applied: None,
+    };
+    /// A menu window body rather than a HUD panel.
+    pub const MENU: Self = Self {
+        fill: &[
+            (MENU_FILL_TOP, 0.0),
+            (MENU_FILL_OPAQUE, 31.0),
+            (MENU_FILL_BOTTOM, 100.0),
+        ],
+        shape: ChromeShape::Menu,
+        ..Self::PLAIN
+    };
+    /// A menu window body drawn unfocused, which is translucent to 87%.
+    pub const MENU_UNFOCUSED: Self = Self {
+        fill: &[
+            (UNFOCUSED_FILL_TOP, 0.0),
+            (UNFOCUSED_FILL_MID, 31.0),
+            (UNFOCUSED_FILL_OPAQUE, 87.0),
+            (UNFOCUSED_FILL_BOTTOM, 100.0),
+        ],
+        shape: ChromeShape::MenuUnfocused,
+        ..Self::PLAIN
+    };
+    /// The help bar's reference top rule is two rows tall, so its scanline
+    /// period starts one row later than on other panels.
+    pub const HELP_BAR: Self = Self {
+        scanline_shift: 0.0,
+        ..Self::PLAIN
+    };
+    pub const FOLLOWS_HELP_BAR: Self = Self {
+        follows_help_bar: true,
+        ..Self::PLAIN
+    };
+}
+
+impl PanelChrome {
+    /// Whether this chrome is a menu window body, the windows that open with
+    /// the Window Effect.
+    pub(crate) fn is_menu_window(&self) -> bool {
+        matches!(self.shape, ChromeShape::Menu | ChromeShape::MenuUnfocused)
+    }
+
+    fn stops(&self, kind: WindowType) -> Vec<(Color, f32)> {
+        if kind == WindowType::BlueStripes {
+            self.fill.to_vec()
+        } else {
+            kind.fill_stops(self.shape)
+        }
+    }
+
+    /// Gamma-encoded mean of the bright and dark scanline rows at `frac` of
+    /// the height, ignoring fill translucency.
+    fn mean_body(&self, kind: WindowType, frac: f32) -> Vec3 {
+        let gamma = |c: Color| {
+            let c = c.to_srgba();
+            Vec3::new(c.red, c.green, c.blue)
+        };
+        let stops = self.stops(kind);
+        let at = frac * 100.0;
+        let bright = match stops.iter().position(|&(_, p)| p >= at) {
+            Some(0) => gamma(stops[0].0),
+            None => gamma(stops[stops.len() - 1].0),
+            Some(i) => {
+                let ((a, pa), (b, pb)) = (stops[i - 1], stops[i]);
+                gamma(a).lerp(gamma(b), (at - pa) / (pb - pa))
+            }
+        };
+        // The other types' measured colours already average their texture.
+        if kind != WindowType::BlueStripes {
+            return bright;
+        }
+        let overlay = Color::srgba_u8(SCANLINE[0], SCANLINE[1], SCANLINE[2], SCANLINE[3]);
+        let share = overlay.alpha();
+        let linear = |g: Vec3| {
+            Vec3::from_array(
+                Color::srgb(g.x, g.y, g.z)
+                    .to_linear()
+                    .to_f32_array_no_alpha(),
+            )
+        };
+        let dark = linear(bright) * (1.0 - share) + linear(gamma(overlay)) * share;
+        let dark = Color::linear_rgb(dark.x, dark.y, dark.z);
+        (bright + gamma(dark)) / 2.0
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ChromeState {
+    Reference,
+    Bare,
+}
+
+/// Children spawned by the chrome; removed when the state changes.
+#[derive(Component)]
+pub struct ChromeLayer;
+
+/// The textures the chrome tiles over its fill: the reference scanline tile
+/// and one overlay per textured Window Type.
+#[derive(Resource)]
+pub struct ScanlineTexture {
+    scanlines: Handle<Image>,
+    overlays: [Option<Handle<Image>>; 8],
+    /// Dotted edge tiles per type, laid along x and along y.
+    dotted: [Option<(Handle<Image>, Handle<Image>)>; 8],
+}
+
+impl ScanlineTexture {
+    fn tile(&self, kind: WindowType) -> Option<Handle<Image>> {
+        match kind {
+            WindowType::BlueStripes => Some(self.scanlines.clone()),
+            _ => self.overlays[kind.index()].clone(),
+        }
+    }
+
+    fn dotted(&self, kind: WindowType) -> Option<(Handle<Image>, Handle<Image>)> {
+        self.dotted[kind.index()].clone()
+    }
+}
+
+impl FromWorld for ScanlineTexture {
+    fn from_world(world: &mut World) -> Self {
+        // Two clear rows, then two overlay rows: the reference 4 px period.
+        let mut data = vec![0u8; 8];
+        data.extend_from_slice(&SCANLINE);
+        data.extend_from_slice(&SCANLINE);
+        let mut image = Image::new(
+            Extent3d {
+                width: 1,
+                height: SCANLINE_PERIOD as u32,
+                depth_or_array_layers: 1,
+            },
+            TextureDimension::D2,
+            data,
+            TextureFormat::Rgba8UnormSrgb,
+            RenderAssetUsages::default(),
+        );
+        // Whole-pixel rows: linear filtering would blur the period.
+        image.sampler = bevy::image::ImageSampler::nearest();
+        let mut images = world.resource_mut::<Assets<Image>>();
+        let scanlines = images.add(image);
+        let overlays = WindowType::ALL.map(|kind| overlay_image(kind).map(|i| images.add(i)));
+        let dotted = WindowType::ALL.map(|kind| match kind.frame_edge() {
+            Some(FrameEdge::Dotted(colour)) => Some((
+                images.add(dotted_edge_image(colour, true)),
+                images.add(dotted_edge_image(colour, false)),
+            )),
+            _ => None,
+        });
+        Self {
+            scanlines,
+            overlays,
+            dotted,
+        }
+    }
+}
+
+/// A menu window box under the reference chrome: [`window_frame`]'s node and
+/// fill, its border bundled with [`PanelChrome::MENU`] (kuluu-next-zdd.22).
+///
+/// [`window_frame`]: crate::hud::style::window_frame
+pub fn menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
+    let (node, fill, border) = crate::hud::style::window_frame();
+    (node, fill, (border, PanelChrome::MENU))
+}
+
+/// [`menu_frame`] with the unfocused window body.
+pub fn unfocused_menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
+    let (node, fill, border) = crate::hud::style::window_frame();
+    (node, fill, (border, PanelChrome::MENU_UNFOCUSED))
+}
+
+/// Resting frame edge for panels that recolor their frame for state. The
+/// reference chrome draws its edge with layers, so the border stays clear.
+pub const PANEL_EDGE: Color = Color::NONE;
+
+fn desired(chrome: &PanelChrome, help_visible: bool) -> ChromeState {
+    if chrome.follows_help_bar && !help_visible {
+        ChromeState::Bare
+    } else {
+        ChromeState::Reference
+    }
+}
+
+fn rule(color: Color) -> BackgroundGradient {
+    let clear = color.with_alpha(0.0);
+    LinearGradient::to_right(vec![
+        ColorStop::percent(clear, 0.0),
+        ColorStop::percent(color, 4.0),
+        ColorStop::percent(color, 96.0),
+        ColorStop::percent(clear, 100.0),
+    ])
+    .into()
+}
+
+fn title_rule_gradient(color: Color, from: f32, to: f32) -> BackgroundGradient {
+    let clear = color.with_alpha(0.0);
+    LinearGradient::to_right(vec![
+        ColorStop::percent(clear, 0.0),
+        ColorStop::percent(color, from),
+        ColorStop::percent(color, to),
+        ColorStop::percent(clear, 100.0),
+    ])
+    .into()
+}
+
+/// A panel title on the top rule. The row draws the rule on each side of the
+/// title, so the rule stops at the title whatever the title's length. The
+/// chrome then draws no top rule of its own.
+#[derive(Component)]
+pub struct TitleRow;
+
+/// One side of the top rule in a [`TitleRow`]. It shows under the reference
+/// chrome only.
+#[derive(Component)]
+pub struct TitleRule {
+    from: f32,
+    to: f32,
+}
+
+/// The full-width top rule of a [`TitleRow`]. A panel with no title shows it
+/// instead of the two sides, so the rule has no gap at the centre.
+#[derive(Component)]
+pub struct TitleRuleFull;
+
+/// Spawns a [`TitleRow`] in a panel that has [`PanelChrome`]. `title` spawns
+/// the title text, for example with `style::spawn_title`. Returns the row
+/// entity so a panel can tag it.
+pub fn spawn_title_row(
+    panel: &mut ChildSpawnerCommands,
+    title: impl FnOnce(&mut ChildSpawnerCommands),
+) -> Entity {
+    // Each side is clear at both ends and solid between `from` and `to`
+    // percent of its length. The outer end has the longer fade.
+    let side = |margin: UiRect, from: f32, to: f32| {
+        (
+            TitleRule { from, to },
+            Node {
+                flex_grow: 1.0,
+                flex_basis: Val::ZERO,
+                height: pt(RULE_HEIGHT),
+                margin,
+                ..default()
+            },
+            title_rule_gradient(TOP_RULE, from, to),
+        )
+    };
+    let gap = TITLE_RULE_GAP.val();
+    panel
+        .spawn((
+            TitleRow,
+            Pickable::IGNORE,
+            Node {
+                position_type: PositionType::Absolute,
+                top: (-space::TITLE_RULE_OFFSET).val(),
+                // The rule covers the panel's 1 px border, as the chrome
+                // layers do.
+                left: px(-1),
+                right: px(-1),
+                align_items: AlignItems::Center,
+                ..default()
+            },
+        ))
+        .with_children(|row| {
+            row.spawn((
+                TitleRuleFull,
+                Visibility::Hidden,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: px(0),
+                    right: px(0),
+                    top: px(0),
+                    height: pt(RULE_HEIGHT),
+                    ..default()
+                },
+                rule(TOP_RULE),
+            ));
+            row.spawn(side(UiRect::right(gap), 35.0, 88.0));
+            title(row);
+            row.spawn(side(UiRect::left(gap), 12.0, 65.0));
+        })
+        .id()
+}
+
+/// Reference scanline period in UI pixels: two bright rows, two dark rows.
+const SCANLINE_PERIOD: f32 = 4.0;
+/// Shift of the tile above the panel's top rule. Tile rows 2 and 3 are dark,
+/// so dark rows fall 1 and 2 rows (mod 4) below the top rule, as on every
+/// reference panel (docs/hud-reference-baseline.md, kuluu-next-tzx).
+const SCANLINE_SHIFT: f32 = 1.0;
+
+/// An additive quad drawn over its own backdrop rather than the window fill,
+/// such as a choice bar over its shadow. [`sync_additive_body`] keeps the
+/// body its owner set.
+#[derive(Component)]
+pub struct OwnAdditiveBody;
+
+/// Gives each additive quad the mean body behind it, so the shader forms its
+/// gamma-space sum against the window fill at the quad's height
+/// (kuluu-next-swr). Quads outside a reference-chrome panel keep their body.
+#[allow(clippy::type_complexity)]
+pub fn sync_additive_body(
+    quads: Query<
+        (
+            Entity,
+            &MaterialNode<UiAdditiveMaterial>,
+            &UiGlobalTransform,
+        ),
+        Without<OwnAdditiveBody>,
+    >,
+    ancestors: Query<&ChildOf>,
+    panels: Query<(&PanelChrome, &ComputedNode, &UiGlobalTransform)>,
+    mut materials: ResMut<Assets<UiAdditiveMaterial>>,
+) {
+    for (entity, material, quad) in &quads {
+        let Some(body) = mean_body_at(entity, quad, &ancestors, &panels) else {
+            continue;
+        };
+        let unchanged = materials
+            .get(&material.0)
+            .is_none_or(|m| (m.body - body).abs().max_element() < 0.5 / 255.0);
+        if !unchanged {
+            if let Some(mut m) = materials.get_mut(&material.0) {
+                m.body = body;
+            }
+        }
+    }
+}
+
+fn mean_body_at(
+    entity: Entity,
+    quad: &UiGlobalTransform,
+    ancestors: &Query<&ChildOf>,
+    panels: &Query<(&PanelChrome, &ComputedNode, &UiGlobalTransform)>,
+) -> Option<Vec4> {
+    let (chrome, node, panel) = ancestors
+        .iter_ancestors(entity)
+        .find_map(|parent| panels.get(parent).ok())?;
+    let Some((ChromeState::Reference, kind)) = chrome.applied else {
+        return None;
+    };
+    if node.size().y <= 0.0 {
+        return None;
+    }
+    let top = panel.translation.y - node.size().y / 2.0;
+    let frac = ((quad.translation.y - top) / node.size().y).clamp(0.0, 1.0);
+    Some(chrome.mean_body(kind, frac).extend(1.0))
+}
+
+pub fn sync_alpha_body(
+    quads: Query<(Entity, &MaterialNode<UiAlphaMaterial>, &UiGlobalTransform)>,
+    ancestors: Query<&ChildOf>,
+    panels: Query<(&PanelChrome, &ComputedNode, &UiGlobalTransform)>,
+    mut materials: ResMut<Assets<UiAlphaMaterial>>,
+) {
+    for (entity, handle, quad) in &quads {
+        let Some(body) = mean_body_at(entity, quad, &ancestors, &panels) else {
+            continue;
+        };
+        if let Some(mut material) = materials.get_mut(&handle.0) {
+            if (material.body - body).abs().max_element() >= 0.5 / 255.0 {
+                material.body = body;
+            }
+        }
+    }
+}
+
+/// Width of the bright outer bevel line and the corner radius, in logical
+/// pixels. The reference rim reads as a thicker line with softened corners.
+const BEVEL_LIGHT_WIDTH: f32 = 3.0;
+const BEVEL_RADIUS: f32 = 4.0;
+
+/// A node over the panel and its 1 px border.
+fn covering_layer() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: px(-1),
+        right: px(-1),
+        top: px(-1),
+        bottom: px(-1),
+        ..default()
+    }
+}
+
+/// Chrome children are inserted first, so they draw beneath panel content.
+fn layer(node: Node) -> (ChromeLayer, Node) {
+    (ChromeLayer, node)
+}
+
+#[allow(clippy::type_complexity)]
+pub fn apply_panel_chrome(
+    mut commands: Commands,
+    pattern: Option<Res<WindowPattern>>,
+    scanlines: Res<ScanlineTexture>,
+    help: Query<&Node, With<HelpRowSurface>>,
+    mut panels: Query<(
+        Entity,
+        &mut PanelChrome,
+        &mut BackgroundColor,
+        &mut BorderColor,
+        Option<&Children>,
+    )>,
+    layers: Query<(), With<ChromeLayer>>,
+    title_rows: Query<&Children, With<TitleRow>>,
+    title_rules: Query<&TitleRule>,
+    title_full: Query<(), With<TitleRuleFull>>,
+) {
+    let help_visible = help.iter().any(|node| node.display != Display::None);
+    let kind = pattern.map(|p| p.kind).unwrap_or_default();
+    for (entity, mut chrome, mut fill, mut border, children) in &mut panels {
+        let want = desired(&chrome, help_visible);
+        if chrome.applied == Some((want, kind)) {
+            continue;
+        }
+        chrome.applied = Some((want, kind));
+        let mut titled = false;
+        for child in children.into_iter().flatten() {
+            if layers.contains(*child) {
+                commands.entity(*child).despawn();
+            }
+            // The bare chrome hides the title and its rule.
+            if title_rows.contains(*child) {
+                commands
+                    .entity(*child)
+                    .insert(if want == ChromeState::Bare {
+                        Visibility::Hidden
+                    } else {
+                        Visibility::Inherited
+                    });
+            }
+            for rule in title_rows.get(*child).into_iter().flatten() {
+                // The panel's own title text decides whether the full rule shows.
+                if title_full.contains(*rule) {
+                    if want == ChromeState::Bare {
+                        commands.entity(*rule).insert(Visibility::Hidden);
+                    }
+                    continue;
+                }
+                if let Ok(side) = title_rules.get(*rule) {
+                    titled = true;
+                    let color = kind.rule_colour().unwrap_or(TOP_RULE);
+                    commands.entity(*rule).insert((
+                        if want == ChromeState::Reference {
+                            Visibility::Inherited
+                        } else {
+                            Visibility::Hidden
+                        },
+                        title_rule_gradient(color, side.from, side.to),
+                    ));
+                }
+            }
+        }
+        match want {
+            ChromeState::Bare => {
+                fill.0 = Color::NONE;
+                *border = BorderColor::all(Color::NONE);
+            }
+            ChromeState::Reference => {
+                fill.0 = Color::NONE;
+                // The 1 px border stays for geometry. Layers start 1 px outside
+                // the padding box so fill and rules cover the border too.
+                *border = BorderColor::all(Color::NONE);
+                let backing = commands
+                    .spawn((
+                        layer(covering_layer()),
+                        BackgroundGradient::from(LinearGradient::to_bottom(
+                            chrome
+                                .stops(kind)
+                                .into_iter()
+                                .map(|(color, at)| ColorStop::percent(color, at))
+                                .collect(),
+                        )),
+                    ))
+                    .id();
+                let scan = commands
+                    .spawn((layer(Node {
+                        overflow: Overflow::clip(),
+                        ..covering_layer()
+                    }),))
+                    .with_children(|wrapper| {
+                        let Some(tile) = scanlines.tile(kind) else {
+                            return;
+                        };
+                        wrapper.spawn((
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: px(0),
+                                right: px(0),
+                                top: pt(-chrome.scanline_shift),
+                                bottom: px(0),
+                                ..default()
+                            },
+                            ImageNode {
+                                image: tile,
+                                image_mode: NodeImageMode::Tiled {
+                                    tile_x: true,
+                                    tile_y: true,
+                                    stretch_value: 1.0,
+                                },
+                                ..default()
+                            },
+                        ));
+                    })
+                    .id();
+                let bottom = commands
+                    .spawn((
+                        layer(Node {
+                            position_type: PositionType::Absolute,
+                            left: px(-1),
+                            right: px(-1),
+                            bottom: px(-1),
+                            height: pt(RULE_HEIGHT),
+                            ..default()
+                        }),
+                        rule(kind.rule_colour().unwrap_or(BOTTOM_RULE)),
+                    ))
+                    .id();
+                let mut added = vec![backing, scan, bottom];
+                // Types that tint the rules also frame the window in that colour.
+                if let Some(edge) = kind.rule_colour() {
+                    added.push(
+                        commands
+                            .spawn((
+                                layer(Node {
+                                    border: UiRect::all(px(1)),
+                                    ..covering_layer()
+                                }),
+                                BorderColor::all(edge),
+                            ))
+                            .id(),
+                    );
+                }
+                match kind.frame_edge() {
+                    Some(FrameEdge::Bevel { light, shade }) => {
+                        added.push(
+                            commands
+                                .spawn((
+                                    layer(Node {
+                                        border: UiRect::all(px(BEVEL_LIGHT_WIDTH)),
+                                        border_radius: BorderRadius::all(px(BEVEL_RADIUS)),
+                                        ..covering_layer()
+                                    }),
+                                    BorderColor::all(light),
+                                ))
+                                .id(),
+                        );
+                        added.push(
+                            commands
+                                .spawn((
+                                    layer(Node {
+                                        border: UiRect::all(px(1)),
+                                        border_radius: BorderRadius::all(px(BEVEL_RADIUS - 1.0)),
+                                        position_type: PositionType::Absolute,
+                                        left: px(0),
+                                        right: px(0),
+                                        top: px(0),
+                                        bottom: px(0),
+                                        ..default()
+                                    }),
+                                    BorderColor::all(shade),
+                                ))
+                                .id(),
+                        );
+                    }
+                    Some(FrameEdge::Dotted(_)) => {
+                        if let Some((across, down)) = scanlines.dotted(kind) {
+                            let abs = Node {
+                                position_type: PositionType::Absolute,
+                                ..default()
+                            };
+                            let strips = [
+                                (
+                                    across.clone(),
+                                    Node {
+                                        left: px(-1),
+                                        right: px(-1),
+                                        top: px(-1),
+                                        height: px(1),
+                                        ..abs.clone()
+                                    },
+                                ),
+                                (
+                                    across,
+                                    Node {
+                                        left: px(-1),
+                                        right: px(-1),
+                                        bottom: px(-1),
+                                        height: px(1),
+                                        ..abs.clone()
+                                    },
+                                ),
+                                (
+                                    down.clone(),
+                                    Node {
+                                        top: px(-1),
+                                        bottom: px(-1),
+                                        left: px(-1),
+                                        width: px(1),
+                                        ..abs.clone()
+                                    },
+                                ),
+                                (
+                                    down,
+                                    Node {
+                                        top: px(-1),
+                                        bottom: px(-1),
+                                        right: px(-1),
+                                        width: px(1),
+                                        ..abs
+                                    },
+                                ),
+                            ];
+                            for (image, node) in strips {
+                                added.push(
+                                    commands
+                                        .spawn((
+                                            layer(node),
+                                            ImageNode {
+                                                image,
+                                                image_mode: NodeImageMode::Tiled {
+                                                    tile_x: true,
+                                                    tile_y: true,
+                                                    stretch_value: 1.0,
+                                                },
+                                                ..default()
+                                            },
+                                        ))
+                                        .id(),
+                                );
+                            }
+                        }
+                    }
+                    None => {}
+                }
+                // A title row draws the top rule around its title.
+                if !titled {
+                    let top = commands
+                        .spawn((
+                            layer(Node {
+                                position_type: PositionType::Absolute,
+                                left: pt(-1.0),
+                                right: pt(-1.0),
+                                top: pt(-1.0),
+                                height: pt(RULE_HEIGHT),
+                                ..default()
+                            }),
+                            rule(kind.rule_colour().unwrap_or(TOP_RULE)),
+                        ))
+                        .id();
+                    added.insert(2, top);
+                }
+                commands.entity(entity).insert_children(0, &added);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::hud::style::theme;
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<ScanlineTexture>()
+            .add_systems(Update, apply_panel_chrome);
+        app
+    }
+
+    fn spawn_panel(app: &mut App, chrome: PanelChrome) -> Entity {
+        app.world_mut()
+            .spawn((
+                chrome,
+                Node::default(),
+                BackgroundColor(theme::FRAME_BG),
+                BorderColor::all(theme::FRAME_EDGE),
+            ))
+            .id()
+    }
+
+    fn layer_count(app: &mut App, panel: Entity) -> usize {
+        let world = app.world_mut();
+        world
+            .get::<Children>(panel)
+            .map(|c| {
+                c.iter()
+                    .filter(|e| world.get::<ChromeLayer>(*e).is_some())
+                    .count()
+            })
+            .unwrap_or(0)
+    }
+
+    #[test]
+    fn reference_chrome_replaces_the_box_frame_with_rules_and_fill() {
+        let mut app = app();
+        let panel = spawn_panel(&mut app, PanelChrome::PLAIN);
+        app.update();
+        let world = app.world();
+        assert_eq!(world.get::<BackgroundColor>(panel).unwrap().0, Color::NONE);
+        assert_eq!(world.get::<BorderColor>(panel).unwrap().left, Color::NONE);
+        assert_eq!(
+            layer_count(&mut app, panel),
+            4,
+            "fill, scanlines, top rule, bottom rule"
+        );
+        app.update();
+        assert_eq!(
+            layer_count(&mut app, panel),
+            4,
+            "an unchanged state is not reapplied"
+        );
+    }
+
+    fn spawn_titled_panel(app: &mut App) -> Entity {
+        let mut commands = app.world_mut().commands();
+        commands
+            .spawn((
+                PanelChrome::PLAIN,
+                Node::default(),
+                BackgroundColor(theme::FRAME_BG),
+                BorderColor::all(theme::FRAME_EDGE),
+            ))
+            .with_children(|panel| {
+                spawn_title_row(panel, |row| {
+                    row.spawn(Text::new("Solo"));
+                });
+            })
+            .id()
+    }
+
+    fn title_rules(app: &mut App) -> Vec<Visibility> {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Visibility, With<TitleRule>>()
+            .iter(world)
+            .copied()
+            .collect()
+    }
+
+    #[test]
+    fn a_title_row_draws_the_top_rule_on_both_sides_of_its_title() {
+        let mut app = app();
+        let panel = spawn_titled_panel(&mut app);
+        app.update();
+        assert_eq!(
+            layer_count(&mut app, panel),
+            3,
+            "fill, scanlines, bottom rule"
+        );
+        assert_eq!(title_rules(&mut app), [Visibility::Inherited; 2]);
+        let world = app.world_mut();
+        let row = world
+            .query_filtered::<&Children, With<TitleRow>>()
+            .single(world)
+            .unwrap();
+        let order: Vec<&str> = row
+            .iter()
+            .map(|child| {
+                if world.get::<TitleRuleFull>(child).is_some() {
+                    "full"
+                } else if world.get::<TitleRule>(child).is_some() {
+                    "rule"
+                } else {
+                    "title"
+                }
+            })
+            .collect();
+        assert_eq!(
+            order,
+            ["full", "rule", "title", "rule"],
+            "full rule, rule, title, rule"
+        );
+    }
+
+    #[test]
+    fn a_menu_frame_takes_the_reference_chrome() {
+        let mut app = app();
+        let panel = app.world_mut().spawn(menu_frame()).id();
+        app.update();
+        assert_eq!(
+            app.world().get::<BackgroundColor>(panel).unwrap().0,
+            Color::NONE
+        );
+        assert_eq!(layer_count(&mut app, panel), 4);
+    }
+
+    #[test]
+    fn network_chrome_follows_the_help_bar() {
+        let mut app = app();
+        // The help bar carries its own chrome, as in the HUD.
+        let help = app
+            .world_mut()
+            .spawn((
+                HelpRowSurface,
+                PanelChrome::PLAIN,
+                BackgroundColor(theme::FRAME_BG),
+                BorderColor::all(theme::FRAME_EDGE),
+                Node {
+                    display: Display::None,
+                    ..default()
+                },
+            ))
+            .id();
+        let net = spawn_panel(&mut app, PanelChrome::FOLLOWS_HELP_BAR);
+        app.update();
+        assert_eq!(
+            layer_count(&mut app, net),
+            0,
+            "idle network readout is unframed"
+        );
+        app.world_mut().get_mut::<Node>(help).unwrap().display = Display::Flex;
+        app.update();
+        app.update();
+        assert_eq!(layer_count(&mut app, net), 4, "framed while a menu is open");
+    }
+
+    #[test]
+    fn a_following_panel_shows_its_title_only_while_framed() {
+        let mut app = app();
+        let help = app
+            .world_mut()
+            .spawn((
+                HelpRowSurface,
+                Node {
+                    display: Display::None,
+                    ..default()
+                },
+            ))
+            .id();
+        let net = spawn_panel(&mut app, PanelChrome::FOLLOWS_HELP_BAR);
+        app.world_mut()
+            .commands()
+            .entity(net)
+            .with_children(|panel| {
+                spawn_title_row(panel, |_| {});
+            });
+        let title = |app: &mut App| {
+            let world = app.world_mut();
+            *world
+                .query_filtered::<&Visibility, With<TitleRow>>()
+                .single(world)
+                .unwrap()
+        };
+        app.update();
+        assert_eq!(
+            title(&mut app),
+            Visibility::Hidden,
+            "idle readout has no title"
+        );
+        app.world_mut().get_mut::<Node>(help).unwrap().display = Display::Flex;
+        app.update();
+        app.update();
+        assert_eq!(title(&mut app), Visibility::Inherited);
+    }
+
+    #[test]
+    fn scanline_dark_rows_sit_one_and_two_rows_below_the_top_rule() {
+        // The wrapper starts on the top rule; tile row r draws at r - shift.
+        let dark: Vec<f32> = [2.0, 3.0]
+            .iter()
+            .map(|r| (r - SCANLINE_SHIFT).rem_euclid(SCANLINE_PERIOD))
+            .collect();
+        assert_eq!(dark, [1.0, 2.0]);
+    }
+
+    #[test]
+    fn menu_body_mean_matches_the_reference_under_the_trade_cells() {
+        // Reference r03: (24, 21, 56) about a third of the way down.
+        let body = PanelChrome::MENU.mean_body(WindowType::BlueStripes, 0.3) * 255.0;
+        let reference = Vec3::new(24.0, 21.0, 56.0);
+        assert!((body - reference).abs().max_element() <= 3.0, "{body:?}");
+        let bottom = PanelChrome::MENU.mean_body(WindowType::BlueStripes, 1.0) * 255.0;
+        assert!(bottom.z > body.z + 10.0, "{bottom:?}");
+    }
+
+    fn first_fill_stop(app: &mut App, panel: Entity) -> Color {
+        let world = app.world_mut();
+        let children = world.get::<Children>(panel).unwrap().to_vec();
+        children
+            .into_iter()
+            .find_map(|child| {
+                let gradient = world.get::<BackgroundGradient>(child)?;
+                let Gradient::Linear(linear) = &gradient.0[0] else {
+                    return None;
+                };
+                match linear.stops.last()?.color {
+                    color if linear.stops.len() > 2 => Some(color),
+                    _ => None,
+                }
+            })
+            .expect("a menu fill layer")
+    }
+
+    #[test]
+    fn a_window_type_change_redraws_every_panel_with_that_pattern() {
+        let mut app = app();
+        let panel = app.world_mut().spawn(menu_frame()).id();
+        app.update();
+        let type_one = first_fill_stop(&mut app, panel);
+        app.insert_resource(WindowPattern {
+            kind: WindowType::Parchment,
+            effect: true,
+        });
+        app.update();
+        app.update();
+        let parchment = first_fill_stop(&mut app, panel);
+        assert_ne!(type_one, parchment);
+        assert_eq!(
+            layer_count(&mut app, panel),
+            // Backing, scanlines, rules, and four dotted edge strips.
+            8,
+            "the old layers are replaced, not stacked"
+        );
+        app.insert_resource(WindowPattern::default());
+        app.update();
+        app.update();
+        assert_eq!(first_fill_stop(&mut app, panel), type_one);
+    }
+
+    #[test]
+    fn bevelled_types_add_two_edge_layers_and_type_one_none() {
+        for (kind, layers) in [
+            (WindowType::BlueStripes, 4),
+            (WindowType::Lavender, 6),
+            (WindowType::BlueMarble, 8),
+        ] {
+            let mut app = app();
+            app.insert_resource(WindowPattern { kind, effect: true });
+            let panel = app.world_mut().spawn(menu_frame()).id();
+            app.update();
+            assert_eq!(layer_count(&mut app, panel), layers, "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_plain_fill_type_draws_no_overlay_tile() {
+        let mut app = app();
+        app.insert_resource(WindowPattern {
+            kind: WindowType::Lavender,
+            effect: true,
+        });
+        let panel = app.world_mut().spawn(menu_frame()).id();
+        app.update();
+        let world = app.world_mut();
+        let mut tiles = world.query::<&ImageNode>();
+        assert_eq!(tiles.iter(world).count(), 0);
+        let _ = panel;
+    }
+}

@@ -29,10 +29,18 @@ Forest Hares 17186877 and 17186878 were pinned with `NO_MOVE` and made unkillabl
 | Jump, "uses Jump. The Forest Hare takes 46 points of damage." (317) | 3 | Number over the target | ja1 |
 | Another player's melee hit or critical hit on a monster (1, 67) | 1 | Number over the monster | obs2, obs3, obs5 |
 | A monster's melee miss on another player (15) | 1 | "Miss!" over that player | obs2, obs4 |
-| A monster's melee hit on another player (1), not in the party | 1 | No popup | obs6 |
-| A monster's melee hit on a party member (1) | 1 | No popup | obs7 |
+| A monster's melee hit on another player (1), not in the party | 1 | Near-white number over that player, behind the nameplate text | obs6 |
+| A monster's melee hit on a party member (1) | 1 | Near-white number over that player, behind the nameplate text | obs7 |
 
 The style follows the existing rules: damage on a monster is the near-white over pink number, and a miss is light green.
+Damage on another player, in the party or not, takes the same near-white number.
+
+Correction (2026-12-20, `kuluu-next-vxne.66`): obs6 and obs7 were first scored "No popup". That was a misreading.
+Zoomed crops show the white "1" at every hit: obs6 frames 52, 148 and 267, and obs7 frames 110 and 226.
+The chat log scroll gives those hit frames. The victim stood 8 to 10 yalms away.
+At that depth the settled number moves up onto the nameplate line and draws behind the text (see Placement below).
+So a thin "1" hides inside "Shadenative" on a full-frame contact sheet.
+The obs6 blood burst at frames 78 to 96 has no chat line and no number.
 The observer sees the same size, outline, lifetime and bounce as the attacker.
 Damage on the local player keeps the salmon number (`kuluu-next-ptu4.3`).
 
@@ -83,14 +91,15 @@ Kuluu trial `n1` ran with the saved graphics profile and a private empty HOME, a
 
 - Stone: number shown, but 3.1 s after arrival, from the 3 s fallback, about 1.7 s before the reference.
 - Ranged 352/576 and Jump 317: no popup.
-- A monster's hit on another player: Kuluu shows the near-white number; the reference shows nothing.
+- A monster's hit on another player: Kuluu shows the near-white number, as the reference does (corrected 2026-12-20).
 
 ## Comparison checks after implementation
 
 - Ranged hit and ranged miss show a number and "Miss!" over the target.
 - Jump shows a number over the target.
 - Spell damage shows at the caster's damage callback, within 0.3 s of the reference offset from arrival.
-- A monster's hit on another player shows nothing; its miss still shows "Miss!".
+- A monster's hit on another player shows the near-white number; its miss shows "Miss!".
+  The 2026-11-23 check said "shows nothing"; that came from the obs6 and obs7 misreading.
 - Melee, weapon-skill and skillchain behaviour from `kuluu-next-ptu4.3` stays unchanged.
 
 ## Placement, size and fill against the model and the nameplate

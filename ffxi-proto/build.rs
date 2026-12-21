@@ -53,6 +53,11 @@ const S2C_LAYOUTS: &[(&str, &str, &str)] = &[
         "GP_SERV_COMMAND_GRAP_LIST::PacketData",
     ),
     (
+        "effect",
+        "0x030_effect.h",
+        "GP_SERV_COMMAND_EFFECT::PacketData",
+    ),
+    (
         "schedulor",
         "0x038_schedulor.h",
         "GP_SERV_COMMAND_SCHEDULOR::PacketData",
@@ -615,6 +620,14 @@ fn parse_supported_xiloader_version(src: &str) -> Result<[u8; 3]> {
 /// the 78 — so read the declarations back out and check every one (kuluu-i9k0).
 const MAP_RS: &str = "src/map.rs";
 
+/// s2c opcodes the pinned reference handles that the vendored LSB enum does not
+/// name. Each entry needs recorded reference evidence; an unlisted mismatch still
+/// fails the build.
+const REFERENCE_ONLY_S2C: &[(u32, &str)] = &[
+    // Handler f_10210b30 closes the open shop menu (docs/census/packet-handlers.json).
+    (0x040, "SHOP_CLOSE"),
+];
+
 fn check_map_opcodes_against_lsb(
     s2c_names: &[(u32, String)],
     c2s_names: &[(u32, String)],
@@ -629,7 +642,11 @@ fn check_map_opcodes_against_lsb(
     ] {
         let known: std::collections::HashSet<u32> = upstream.iter().map(|(id, _)| *id).collect();
         for (name, id) in parse_module_u16_consts(&src, module)? {
-            if !known.contains(&id) {
+            let reference_only = module == "s2c"
+                && REFERENCE_ONLY_S2C
+                    .iter()
+                    .any(|(known_id, known_name)| *known_id == id && *known_name == name);
+            if !known.contains(&id) && !reference_only {
                 bail!(
                     "{MAP_RS} `{module}::{name} = {id:#05X}` is not in the scraped \
                      {prefix}* enum — the opcode drifted from upstream, or the \

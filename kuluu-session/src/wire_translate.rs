@@ -38,8 +38,16 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
                 master_act_index,
             })
             .collect(),
+        geo_indi_auras: s
+            .geo_indi
+            .values()
+            .filter(|aura| s.entities.iter().any(|e| e.id == aura.id))
+            .copied()
+            .collect(),
 
         dialog: s.dialog.as_ref().map(dialog_to_wire),
+
+        fish_ranking: s.fish_ranking.clone(),
 
         shop: s.shop.as_ref().map(shop_to_wire),
 
@@ -106,6 +114,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
             .unwrap_or_default(),
         main_job: s.job_info.map_or(0, |j| j.mjob_no),
         equip_lock_slots: s.job_info.map_or(0, |j| j.equip_lock_slots),
+        mastery_rank: s.job_info.map(|j| j.mastery_rank),
         skill_base: s.skill_base.clone(),
         currencies_1: s.currencies_1.clone(),
         currencies_2: s.currencies_2.clone(),
@@ -117,6 +126,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         synthesis_result: s.synthesis_result,
         zones_visited: s.zones_visited.clone(),
         roe_active_log: s.roe_active_log.clone(),
+        roe_active_log_arrivals: s.roe_active_log_arrivals,
         unity_info: s.unity_info.clone(),
         progression: s.progression.clone(),
         map_marker_masks: s.map_marker_masks,
@@ -125,6 +135,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         containers: project_containers(s),
         furnishings: s.furnishings.clone(),
         item_augments: s.item_augments.clone(),
+        item_augment_headers: s.item_augment_headers.clone(),
         item_escutcheons: s.item_escutcheons.clone(),
         inventory_initial_load_complete: s.inventory.all_loaded,
         storage_access: s.storage_access.clone(),
@@ -179,6 +190,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         }),
 
         event_scene_zone: s.event_scene_zone,
+        area_zone: s.area_zone,
         event_scene_sub_area: s.event_scene_sub_area,
         event_wind: s.event_wind,
         event_weather: s.event_weather,
@@ -196,6 +208,9 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         emote_chairs: s.emote_chairs,
 
         chat_filter_words: s.chat_filter_words,
+        config_word: s.config_word,
+        own_search_comment: s.own_search_comment.clone(),
+        own_bazaar_message: s.own_bazaar_message.clone(),
         check: s.check_result.as_ref().map(check_to_wire),
 
         check_message: s.check_message.as_ref().map(|m| wire::CheckMessage {
@@ -326,6 +341,7 @@ fn check_to_wire(c: &crate::state::CheckResult) -> wire::CheckResult {
     wire::CheckResult {
         target_id: c.target_id,
         equipped: c.equipped,
+        equipped_augment_headers: c.equipped_augment_headers,
         main_job: c.main_job,
         sub_job: c.sub_job,
         main_job_lv: c.main_job_lv,
@@ -410,6 +426,9 @@ fn char_stats_to_wire(c: crate::state::CharStatsRaw) -> wire::CharStats {
         su_level: c.su_level,
         nation: c.nation,
         rank: c.rank,
+        title_id: c.title_id,
+        rank_points: c.rank_points,
+        home_point_zone: c.home_point_zone,
         mastery_job: c.mastery_job,
         master_level: c.master_level,
         mastery_flags: c.mastery_flags,
@@ -423,6 +442,7 @@ pub fn shop_to_wire(s: &ShopState) -> wire::ShopState {
         offset_index: s.offset_index,
         items: s.items.iter().map(shop_item_to_wire).collect(),
         opened: s.opened,
+        list_reset: s.list_reset,
         expected_items: s.expected_items,
         complete: s.complete,
         vendor_id: s.vendor_id,
@@ -476,15 +496,20 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         prompt: d.prompt.clone(),
         choices: d.choices.clone(),
         text_entry: d.text_entry,
+        text_max_len: d.text_max_len,
         grid: d.grid.as_ref().map(grid_to_wire),
         custom_menu: d.custom_menu,
         cancel_armed: d.cancel_armed,
         speaker_index: d.speaker_index,
         contains_item: d.contains_item,
         auto_advance: d.auto_advance,
+        placement: d.placement,
         default_choice: d.default_choice,
         query_serial: d.query_serial,
         item_rows: d.item_rows.clone(),
+        item_card: d.item_card,
+        choice_item_tags: d.choice_item_tags.clone(),
+        prompt_item_tag: d.prompt_item_tag,
         choice_colors: d.choice_colors.clone(),
         map_rows: d
             .map_rows
@@ -565,6 +590,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         AgentEvent::TargetChanged { target_id } => {
             Some(wire::ViewerEvent::TargetChanged { target_id })
         }
+        AgentEvent::StyleLockSet { on } => Some(wire::ViewerEvent::StyleLockSet { on }),
         AgentEvent::TellReceived { from, text } => {
             Some(wire::ViewerEvent::TellReceived { from, text })
         }
@@ -574,9 +600,15 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         AgentEvent::MusicChanged { slot, track_id } => {
             Some(wire::ViewerEvent::MusicChanged { slot, track_id })
         }
-        AgentEvent::MusicVolumeChanged { slot, volume } => {
-            Some(wire::ViewerEvent::MusicVolumeChanged { slot, volume })
-        }
+        AgentEvent::MusicVolumeChanged {
+            slot,
+            volume,
+            fade_frames,
+        } => Some(wire::ViewerEvent::MusicVolumeChanged {
+            slot,
+            volume,
+            fade_frames,
+        }),
         AgentEvent::LevelUp { player_id } => Some(wire::ViewerEvent::LevelUp { player_id }),
         AgentEvent::SkillLevelUp { skill_id, level } => {
             Some(wire::ViewerEvent::SkillLevelUp { skill_id, level })
@@ -680,6 +712,17 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             target_id,
             kind,
             file_num,
+        }),
+        AgentEvent::SynthesisEffectStart {
+            actor_id,
+            effect,
+            kind,
+            timer,
+        } => Some(wire::ViewerEvent::SynthesisEffectStarted {
+            actor_id,
+            effect,
+            kind,
+            timer,
         }),
         AgentEvent::JobChangeEffectStart { player_id } => {
             Some(wire::ViewerEvent::JobChangeEffectStarted { player_id })
@@ -1053,6 +1096,13 @@ pub fn entity_to_wire_in(s: &SessionState, e: &Entity) -> wire::Entity {
         .visibility_list
         .as_ref()
         .is_some_and(|ids| ids.contains(&e.id));
+    // The server reports the own seek state only in the config word, not in
+    // a self entity update. Autogroup does not change the own nameplate.
+    if s.char_id == Some(e.id) {
+        if let Some(word) = s.config_word {
+            wire.char_flags.lfg = word & crate::state::ConfigFlag::Seek.bits() != 0;
+        }
+    }
     wire
 }
 
@@ -1148,6 +1198,7 @@ pub fn chat_to_wire(c: &ChatLine) -> wire::ChatLine {
         stamp: String::new(),
         relation: c.relation,
         result: c.result,
+        battle: c.battle,
     }
 }
 
@@ -1184,6 +1235,9 @@ fn span_kind_to_wire(k: crate::state::ChatSpanKind) -> wire::ChatSpanKind {
         K::Text => wire::ChatSpanKind::Text,
         K::Item => wire::ChatSpanKind::Item,
         K::KeyItem => wire::ChatSpanKind::KeyItem,
+        K::Highlight => wire::ChatSpanKind::Highlight,
+        K::PlayerName => wire::ChatSpanKind::PlayerName,
+        K::Objective => wire::ChatSpanKind::Objective,
     }
 }
 
@@ -1353,6 +1407,31 @@ pub fn net_stats_to_wire(n: &crate::state::NetStats) -> wire::NetStats {
         recv_bps: n.recv_bps,
         send_health: n.send_health,
         recv_health: n.recv_health,
+    }
+}
+
+#[cfg(test)]
+mod net_stats_tests {
+    use super::*;
+
+    #[test]
+    fn no_sample_and_measured_zero_stay_distinct_in_the_snapshot() {
+        let state = crate::state::SessionState::default();
+        let snap = state_to_snapshot(&state);
+        let value = serde_json::to_value(snap.net_stats).unwrap();
+        assert!(value["send_health"].is_null());
+        assert!(value["recv_health"].is_null());
+
+        let mut state = crate::state::SessionState::default();
+        state.net_stats = crate::state::NetStats {
+            send_bps: 0,
+            recv_bps: 0,
+            send_health: Some(0),
+            recv_health: Some(0),
+        };
+        let value = serde_json::to_value(state_to_snapshot(&state).net_stats).unwrap();
+        assert_eq!(value["send_health"], 0);
+        assert_eq!(value["recv_health"], 0);
     }
 }
 
@@ -1732,6 +1811,7 @@ mod tests {
             sub_job_unlocked: false,
             job_levels,
             equip_lock_slots: 0x0020,
+            mastery_rank: 0,
         });
         let snap = state_to_snapshot(&s);
         assert_eq!(
@@ -2127,7 +2207,7 @@ mod tests {
         s.apply_event(&AgentEvent::CheckEquipReceived {
             target_id: 0xCAFE,
             act_index: 0x123,
-            items: vec![(0, 17440), (15, 13465)],
+            items: vec![(0, 17440, [0, 0]), (15, 13465, [0, 0])],
         });
         s.apply_event(&AgentEvent::CheckGeneralReceived {
             target_id: 0xCAFE,
@@ -2166,6 +2246,7 @@ mod tests {
         s.apply_event(&AgentEvent::CheckMessageReceived {
             name: "Aliya".into(),
             message: "Sneak oil 2k".into(),
+            own: false,
         });
         s.apply_event(&AgentEvent::BazaarOpened {
             seller_id: 0xCAFE,
@@ -2713,6 +2794,7 @@ mod tests {
                     sub_job_unlocked: false,
                     job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
                     equip_lock_slots: 0,
+                    mastery_rank: 0,
                 }),
                 ability_recasts: vec![(1, 99)],
                 ..Default::default()
@@ -2729,5 +2811,62 @@ mod tests {
             );
             assert_eq!(snapshot.main_job, 1);
         }
+    }
+
+    #[test]
+    fn the_config_word_sets_the_own_seek_marker_only() {
+        const SELF: u32 = 0x1111;
+        const PEER: u32 = 0x2222;
+        let entity = |id: u32, act_index: u16| Entity {
+            id,
+            act_index,
+            kind: EntityKind::Pc,
+            name: Some("Tester".into()),
+            pos: Vec3::default(),
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            name_vis: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            npc_state: None,
+            char_flags: None,
+            status: 0,
+            mount_id: None,
+            monstrosity: None,
+            job_master_display: None,
+        };
+        let mut s = SessionState::default();
+        s.apply_event(&AgentEvent::Connected {
+            account_id: 1,
+            char_id: SELF,
+            character: "Tester".into(),
+            zone_id: 100,
+        });
+        s.apply_event(&AgentEvent::EntityUpserted {
+            entity: entity(SELF, 1),
+            pos_present: true,
+        });
+        s.apply_event(&AgentEvent::EntityUpserted {
+            entity: entity(PEER, 2),
+            pos_present: true,
+        });
+        s.apply_event(&AgentEvent::ConfigWordReceived { word: 0x0800_8001 });
+        let snap = state_to_snapshot(&s);
+        let own = snap.entities.iter().find(|e| e.id == SELF).unwrap();
+        let peer = snap.entities.iter().find(|e| e.id == PEER).unwrap();
+        assert!(own.char_flags.lfg);
+        assert!(!own.char_flags.auto_party);
+        assert!(!peer.char_flags.lfg);
+
+        s.apply_event(&AgentEvent::ConfigWordReceived { word: 0x0000_8000 });
+        let snap = state_to_snapshot(&s);
+        let own = snap.entities.iter().find(|e| e.id == SELF).unwrap();
+        assert!(!own.char_flags.lfg, "autogroup alone does not show seek");
+        assert!(!own.char_flags.auto_party);
     }
 }

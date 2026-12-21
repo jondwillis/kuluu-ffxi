@@ -28,6 +28,7 @@ fn app_on(page: ConfigPageId) -> App {
         .init_resource::<AudioMuteState>()
         .init_resource::<kuluu_render::hud::macro_bar::MacroPaletteLayout>()
         .init_resource::<WindowPattern>()
+        .init_resource::<IconPresentationStyle>()
         .init_resource::<SceneState>()
         .init_resource::<kuluu_render::chat_filter::ChatFilterPolicy>()
         .init_resource::<ButtonInput<KeyCode>>()
@@ -43,6 +44,7 @@ fn app_on(page: ConfigPageId) -> App {
                 sync_config_store,
                 apply_macro_palette_layout,
                 apply_window_pattern,
+                apply_icon_presentation_style,
                 server_fields::dispatch_character_information,
                 server_fields::follow_server_chat_filter_words,
                 server_fields::dispatch_chat_filters,
@@ -50,6 +52,7 @@ fn app_on(page: ConfigPageId) -> App {
                 server_fields::dispatch_style_lock,
                 key_assignment::publish_key_tables,
                 publish_config_values,
+                apply_scene_gamma,
                 apply_camera_axes,
                 apply_mouse_cam_modes,
                 apply_item_auto_sort,
@@ -674,6 +677,50 @@ fn the_window_pattern_is_kept_per_character_across_a_restart() {
     assert_eq!(run(42, false), WindowPattern::default());
 }
 
+fn icon_style(app: &App) -> IconPresentationStyle {
+    *app.world().resource::<IconPresentationStyle>()
+}
+
+#[test]
+fn a_fresh_character_uses_icon_type_two() {
+    let mut app = app_on(ConfigPageId::Misc);
+    app.update();
+    assert_eq!(icon_style(&app), IconPresentationStyle::TypeTwo);
+}
+
+#[test]
+fn icon_type_edits_publish_the_icon_presentation_style() {
+    let mut app = app_on(ConfigPageId::Misc);
+    app.update();
+    edit_window(&mut app, ICON_TYPE, 0);
+    assert_eq!(icon_style(&app), IconPresentationStyle::TypeOne);
+    edit_window(&mut app, ICON_TYPE, 1);
+    assert_eq!(icon_style(&app), IconPresentationStyle::TypeTwo);
+}
+
+#[test]
+fn the_icon_type_is_kept_per_character_across_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("client-config.json");
+    let run = |id: u32, edit: bool| {
+        let mut app = app_on(ConfigPageId::Misc);
+        app.insert_resource(ConfigStoreRes::new(Some(ConfigStore::new(&path))));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(id);
+        app.update();
+        if edit {
+            edit_window(&mut app, ICON_TYPE, 0);
+        }
+        app.update();
+        icon_style(&app)
+    };
+    assert_eq!(run(51, true), IconPresentationStyle::TypeOne);
+    assert_eq!(run(51, false), IconPresentationStyle::TypeOne);
+    assert_eq!(run(52, false), IconPresentationStyle::TypeTwo);
+}
+
 fn server_app(page: ConfigPageId) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
     let mut app = app_on(page);
     if page == ConfigPageId::ChatFilters {
@@ -744,7 +791,8 @@ fn say_filter_is_sent_when_the_chat_filters_page_closes() {
         drain(&mut rx),
         [AgentCommand::SetChatFilters {
             low: 1,
-            high: 0x19_0000
+            high: 0x19_0000,
+            system: 0
         }]
     );
     let (mut app, mut rx) = server_app(ConfigPageId::ChatFilters);
@@ -754,7 +802,8 @@ fn say_filter_is_sent_when_the_chat_filters_page_closes() {
         drain(&mut rx),
         [AgentCommand::SetChatFilters {
             low: 0,
-            high: 0x19_0000
+            high: 0x19_0000,
+            system: 0
         }],
         "Hold clears the Say bit"
     );
@@ -783,6 +832,7 @@ fn battle_filter_restore_and_edit_keep_unassigned_bits() {
         [AgentCommand::SetChatFilters {
             low: 0x8000_0111,
             high: 0x8000_0001,
+            system: 0,
         }]
     );
 }
@@ -800,7 +850,7 @@ fn the_chat_filter_policy_follows_received_and_sent_words_and_clears_with_them()
     press(&mut app, &[Key::Enter]);
     leave_page(&mut app);
     let sent = drain(&mut rx);
-    let [AgentCommand::SetChatFilters { low, high }] = sent[..] else {
+    let [AgentCommand::SetChatFilters { low, high, .. }] = sent[..] else {
         panic!("expected one send, got {sent:?}");
     };
     assert_eq!(
@@ -835,7 +885,8 @@ fn filter_edit_waits_for_server_words_and_survives_their_arrival() {
         drain(&mut rx),
         [AgentCommand::SetChatFilters {
             low: (1 << 9) | 1,
-            high: 1 << 31
+            high: 1 << 31,
+            system: 0
         }]
     );
 }
@@ -871,7 +922,13 @@ fn slash_filter_switches_send_only_their_bit_at_once() {
     app.add_plugins(crate::view_native::client_options::OptionCommandsPlugin);
     leave_page(&mut app);
     drain(&mut rx);
-    let sent = |high| [AgentCommand::SetChatFilters { low: 2, high }];
+    let sent = |high| {
+        [AgentCommand::SetChatFilters {
+            low: 2,
+            high,
+            system: 0,
+        }]
+    };
     assert_eq!(
         slash_filter(&mut app, &mut rx, Switch::YellFilter, [2, 0x18_0000]),
         sent(0x19_0000)
@@ -1143,4 +1200,107 @@ fn the_enter_that_opens_a_list_page_does_not_toggle_its_first_row() {
     press(&mut app, &[Key::Enter]);
     app.update();
     assert_eq!(value(&app, ConfigKey::new("chat_filter_say")), 1, "ON");
+}
+
+#[test]
+fn the_gamma_rows_drive_the_scene_gamma() {
+    let mut app = app();
+    app.update();
+    assert_eq!(
+        *app.world().resource::<SceneGamma>(),
+        SceneGamma::default(),
+        "a fresh character has a neutral gamma"
+    );
+    // Down three times to Gamma R, grab, five steps down.
+    press(
+        &mut app,
+        &[
+            Key::ArrowDown,
+            Key::ArrowDown,
+            Key::ArrowDown,
+            Key::Enter,
+            Key::ArrowLeft,
+            Key::ArrowLeft,
+            Key::ArrowLeft,
+            Key::ArrowLeft,
+            Key::ArrowLeft,
+            Key::Escape,
+        ],
+    );
+    app.update();
+    let gamma = *app.world().resource::<SceneGamma>();
+    assert_eq!(
+        gamma,
+        SceneGamma {
+            red: 45,
+            green: 50,
+            blue: 50
+        }
+    );
+    assert_eq!(
+        gamma.gains()[0],
+        kuluu_render::scene_gamma::channel_gain(45)
+    );
+    assert_eq!(gamma.gains()[1], 1.0);
+    // Down to Gamma G, grab, ten steps up.
+    let mut keys = vec![Key::ArrowDown, Key::Enter];
+    keys.extend(std::iter::repeat_n(Key::ArrowRight, 10));
+    keys.push(Key::Escape);
+    press(&mut app, &keys);
+    app.update();
+    assert_eq!(
+        *app.world().resource::<SceneGamma>(),
+        SceneGamma {
+            red: 45,
+            green: 60,
+            blue: 50
+        }
+    );
+}
+
+#[test]
+fn the_gamma_is_kept_per_character_across_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("client-config.json");
+    let store = ConfigStore::new(&path);
+    store
+        .save_for(
+            17,
+            &[(ConfigKey::GAMMA_RED, 0), (ConfigKey::GAMMA_BLUE, 100)].into(),
+        )
+        .unwrap();
+    let mut app = app();
+    app.insert_resource(ConfigStoreRes::new(Some(store)));
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = Some(17);
+    app.update();
+    assert_eq!(
+        *app.world().resource::<SceneGamma>(),
+        SceneGamma {
+            red: 0,
+            green: 50,
+            blue: 100
+        }
+    );
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = Some(18);
+    app.update();
+    assert_eq!(*app.world().resource::<SceneGamma>(), SceneGamma::default());
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = Some(17);
+    app.update();
+    assert_eq!(
+        *app.world().resource::<SceneGamma>(),
+        SceneGamma {
+            red: 0,
+            green: 50,
+            blue: 100
+        }
+    );
 }

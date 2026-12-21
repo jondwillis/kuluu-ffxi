@@ -38,21 +38,19 @@
   {
    "family": "slash-commands",
    "scenario": "/nominate with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "From idle, the bare command opened an empty proposal through 0x0A0 and displayed the /vote instruction. Kuluu reported that the command was unsupported.",
+   "evidence": "artifacts/implement-e757-w35 (paired-poll-chat.json, vote_ref.png, refused_ref.png); commit 02283906c; ref 4cb22de baseline, shared xi-trial, 2026-12-20",
+   "reason": "Bare /nominate from idle: both clients print the empty line and the proposal header in mode 9; a second bare /nominate closes with final results.",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/vote with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference submitted one 0x0A1. With no poll it reported no proposal. During an empty poll it refused the choice. Kuluu reported that the command was unsupported.",
+   "evidence": "artifacts/implement-e757-w35 (paired-poll-chat.json, vote_ref.png, refused_ref.png); commit 02283906c; ref 4cb22de baseline, shared xi-trial, 2026-12-20",
+   "reason": "Bare /vote with no poll: both print ' has not proposed anything.' (mode 123); with a poll open by Surveynat both print 'Surveynat has not proposed anything.'.",
    "identity": "november"
   },
   {
@@ -436,11 +434,11 @@
   {
    "family": "slash-commands",
    "scenario": "/clock with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.2",
    "evidence": "docs/slash-command-november-retrial-observations.json, paired outdoor /clock; earlier October comparison in docs/command-sweep-20261111.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference /clock prints the Vana'diel date, moon phase and Earth time lines and changes no HUD; Kuluu toggles its clock widget and prints '/clock: hidden'.",
+   "reason_class": null,
+   "reason": "Fresh Kuluu launch 2026-12-18 (implement-68fb-w4, commit 3fd9895dd, baseline menu): /clock prints two mode-140 records, 'Vana'diel: Y/M/D, Weekday, H:MM' with the indented moon line, then 'Earth: YYYY, Mon. D H:MM:SS', and changes no HUD; matches the recorded reference lines (docs/slash-command-november-retrial-observations.json r18). Widget toggle moved to //clockwidget. /help prints the server text 'You cannot call for help at this time.'; /bank opens View House on Mog Safe.",
    "identity": "november"
   },
   {
@@ -580,11 +578,10 @@
   {
    "family": "slash-commands",
    "scenario": "/lockon with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-rpig",
    "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "Without a target the reference stays silent. Kuluu reports that the command is unsupported.",
+   "reason": "Kuluu /lockon with no target stayed silent and left the lock unchanged, as the recorded reference does. 2026-12-18 implement-68fb-w3, commit 9cf241474.",
    "identity": "november"
   },
   {
@@ -988,31 +985,31 @@
   {
    "family": "slash-commands",
    "scenario": "/quarry with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.24",
-   "evidence": "docs/slash-command-november-retrial-observations.json, /quarry; artifacts/parity-survey-f643-commands/scope-check/observations.private.json. October resting sweep: docs/command-sweep-20261111.json.",
+   "evidence": "Kuluu worker implement-08ef-w15 2026-12-19, shared server, Surveynat (zone 146 and own Mog House zone 230), build of branch implement-08ef-w15; chat log + delivery_box input mode",
    "reason_class": "needs-fix",
-   "reason": "Outside Conflict, the reference refused the command locally without sending an action request. Kuluu displayed an unsupported-command line. The in-Conflict action has a separate Bead.",
+   "reason": "Kuluu prints the mode 123 Conflict-only line outside Conflict and sends no request (checked for /sprint, /scout, /quarry).",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/scout with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.24",
-   "evidence": "docs/slash-command-november-retrial-observations.json, /scout; artifacts/parity-survey-f643-commands/scope-check/observations.private.json. October resting sweep: docs/command-sweep-20261111.json.",
+   "evidence": "Kuluu worker implement-08ef-w15 2026-12-19, shared server, Surveynat (zone 146 and own Mog House zone 230), build of branch implement-08ef-w15; chat log + delivery_box input mode",
    "reason_class": "needs-fix",
-   "reason": "Outside Conflict, the reference refused the command locally without sending an action request. Kuluu displayed an unsupported-command line. The in-Conflict action has a separate Bead.",
+   "reason": "Kuluu prints the mode 123 Conflict-only line outside Conflict and sends no request (checked for /sprint, /scout, /quarry).",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/sprint with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.24",
-   "evidence": "docs/slash-command-november-retrial-observations.json, /sprint; artifacts/parity-survey-f643-commands/scope-check/observations.private.json. October resting sweep: docs/command-sweep-20261111.json.",
+   "evidence": "Kuluu worker implement-08ef-w15 2026-12-19, shared server, Surveynat (zone 146 and own Mog House zone 230), build of branch implement-08ef-w15; chat log + delivery_box input mode",
    "reason_class": "needs-fix",
-   "reason": "Outside Conflict, the reference refused the command locally without sending an action request. Kuluu displayed an unsupported-command line. The in-Conflict action has a separate Bead.",
+   "reason": "Kuluu prints the mode 123 Conflict-only line outside Conflict and sends no request (checked for /sprint, /scout, /quarry).",
    "identity": "november"
   },
   {
@@ -1157,21 +1154,17 @@
   {
    "family": "slash-commands",
    "scenario": "/guide with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.9",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens the Adventuring Primer topic list (guide00). Kuluu opens no window and reports /guide as unsupported.",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-command-november-retrial-observations.json; implement-3471-w27 Kuluu launch (commit cbd85e4f5) vs artifacts/parity-survey-20261111/ref-a1 a137/a138",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/primer with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.9",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens the Adventuring Primer topic list (guide00). Kuluu opens no window and reports /primer as unsupported.",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-command-november-retrial-observations.json; implement-3471-w27 Kuluu launch (commit cbd85e4f5) vs artifacts/parity-survey-20261111/ref-a1 a137/a138",
    "identity": "november"
   },
   {
@@ -1925,11 +1918,10 @@
   {
    "family": "slash-commands",
    "scenario": "/propose, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The bare alias shares the proposal request. From idle it opens a poll. During the empty poll it closed voting and reported eight zero counts. Kuluu reported that /nominate was unsupported.",
+   "evidence": "artifacts/implement-e757-w35 (paired-poll-chat.json, vote_ref.png, refused_ref.png); commit 02283906c; ref 4cb22de baseline, shared xi-trial, 2026-12-20",
+   "reason": "Bare /propose with an open empty poll: both print the eight-count final line '1[0] ... 8[0] ' and 'Final poll results:'; Kuluu received only the final the server sent it.",
    "identity": "november"
   },
   {
@@ -2011,21 +2003,19 @@
   {
    "family": "slash-commands",
    "scenario": "/sh hello, outdoors, no party or linkshell",
-   "status": "different",
-   "bead": "kuluu-next-iaz9",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the shout line in pale pink (248,200,200); Kuluu draws it orange (248,160,112).",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.20",
+   "evidence": "docs/slash-command-november-gate4-observations.json; reference core (255,200,185) by implement-3471-w93 (build/implement-3471-w93/ch_sh.png, pin 4cb22de); Kuluu core (255,199,181) live by implement-3471-w94, /Volumes/Kuluu/src/kuluu/.claude/worktrees/implement-3471-w94/build/o/k_kuluu.png",
+   "reason": "The reference adds each glyph to the log background, so a Shout core is 8 x level + background, (255,200,185). Kuluu now resolves the same sum (kuluu-render-windows lit_over_log, commit d8fb2faf3) and draws core (255,199,181) in a fresh paired-by-record check, inside the 0.9 tolerance. Kuluu's log background is (35,32,70) against the reference (40,39,53); a presentation difference inside the tolerance.",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/shout hello, outdoors, no party or linkshell",
-   "status": "different",
-   "bead": "kuluu-next-iaz9",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the shout line in pale pink (248,200,200); Kuluu draws it orange (248,160,112).",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.20",
+   "evidence": "docs/slash-command-november-gate4-observations.json; reference core (255,200,185) by implement-3471-w93 (build/implement-3471-w93/ch_sh.png, pin 4cb22de); Kuluu core (255,199,181) live by implement-3471-w94, /Volumes/Kuluu/src/kuluu/.claude/worktrees/implement-3471-w94/build/o/k_kuluu.png",
+   "reason": "The reference adds each glyph to the log background, so a Shout core is 8 x level + background, (255,200,185). Kuluu now resolves the same sum (kuluu-render-windows lit_over_log, commit d8fb2faf3) and draws core (255,199,181) in a fresh paired-by-record check, inside the 0.9 tolerance. Kuluu's log background is (35,32,70) against the reference (40,39,53); a presentation difference inside the tolerance.",
    "identity": "november"
   },
   {
@@ -2181,42 +2171,38 @@
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell with no pitch defaults to C4",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.42",
-   "evidence": "artifacts/dream-bell-568a/trial.json, paired ref/k packet captures and ref-c6-chat.json.",
+   "evidence": "artifacts/implement-846d-w28/dream-bell-observations-20261220.json (live paired cases default and c4); artifacts/dream-bell-568a/trial.json",
    "identity": "november",
-   "reason": "The reference issues its default note request and the listener receives the C4 event. The paired Kuluu command sends no observable note to the listener.",
-   "reason_class": "needs-fix"
+   "reason": "implement-846d-w28 2026-12-20 paired live check: Kuluu /bell sends c2s 0x05D motion 73 Param 6; the reference listener receives 0x05A motion 73 note 0, matching the recorded reference trial."
   },
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell C6 rejects an out-of-range pitch",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.42",
-   "evidence": "artifacts/dream-bell-568a/trial.json, paired ref/k packet captures and ref-c6-chat.json.",
+   "evidence": "artifacts/implement-846d-w28/dream-bell-observations-20261220.json (live paired cases c6, n30, n18); artifacts/dream-bell-568a/trial.json",
    "identity": "november",
-   "reason": "The reference prints a command error and sends no note request. Kuluu sends the note and the listener receives parameter 24.",
-   "reason_class": "needs-fix"
+   "reason": "implement-846d-w28 2026-12-20 paired live check: Kuluu /bell C6 prints '...A command error occurred.' and sends no 0x05D; the reference listener receives no 0x05A, matching the recorded reference trial. /bell 30 and /bell 18 also reject with the same line and no packet."
   },
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell 1 and /bell 8 preserve their legacy note assignments",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.42",
-   "evidence": "artifacts/dream-bell-568a/trial.json and paired legacy1, legacy8 and a3plus captures.",
+   "evidence": "artifacts/implement-846d-w28/dream-bell-observations-20261220.json (live paired cases legacy1, legacy8); artifacts/dream-bell-568a/trial.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference listener receives parameters 0 and 7 for 1 and 8. On the same fixture Kuluu produces no note for 1 and delivers parameter 2 for 8."
+   "reason": "implement-846d-w28 2026-12-20 paired live check: Kuluu /bell 1 sends Param 6 and /bell 8 sends Param 13; the reference listener receives notes 0 and 7, matching the recorded reference trial."
   },
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell A3+ performs the official sharp-note spelling",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.42",
-   "evidence": "artifacts/dream-bell-568a/trial.json and paired legacy1, legacy8 and a3plus captures.",
+   "evidence": "artifacts/implement-846d-w28/dream-bell-observations-20261220.json (live paired case a3plus); artifacts/dream-bell-568a/trial.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference emits a note request and the listener receives parameter 24. Kuluu produces no performance for this spelling."
+   "reason": "implement-846d-w28 2026-12-20 paired live check: Kuluu /bell A3+ sends c2s 0x05D motion 73 Param 30; the reference listener receives 0x05A motion 73 note 24, matching the recorded reference trial."
   },
   {
    "family": "slash-commands",
@@ -2239,12 +2225,11 @@
   {
    "family": "slash-commands",
    "scenario": "/item \"Scroll of Cure IV\" <me> uses the scroll by name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.47",
    "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h23-item-name",
    "identity": "november",
-   "reason": "/item \"Scroll of Cure IV\" <me>: reference uses the scroll; Kuluu prints '...A command error occurred.' Numeric /item works.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial implement-846d 2026-12-20, Kuluu main 03e865d97 (build/implement-846d/target/debug/kuluu), Surveyfoun RNG50 West Ronfaure: /item \"Scroll of Cure IV\" <me> sent the item use and logged the server reply \"You already know Cure IV.\"; reference uses the scroll and logs the server refusal (docs/job-solo-gm-paired-observations-20261128.json h23-item-name). Name spellings match the 1yjl.47 reference observation. Refusal chat mode is tracked separately."
   },
   {
    "family": "slash-commands",
@@ -2297,10 +2282,10 @@
   {
    "family": "slash-commands",
    "scenario": "/equipset with a stored set that has a missing item: plain is silent, echo prints the not-found line then 'Set #1 equipped.'",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-kdo9",
-   "evidence": "Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
-   "reason": "t39-missing: after !delitem of the stored Onion Sword, '/equipset 1' prints nothing; '/equipset 1 echo' prints 'Unable to find the Onion Sword.' then 'Set #1 equipped.'. Empty set 2 (t30): plain silent, echo prints 'Set #2 equipped.'. The frame used the display name; the branch now uses the DAT log name as an Item span (unit test).",
+   "evidence": "Reference: artifacts/survey-e1c4-wz/ref/; ref 4cb22de baseline profile, game 30261102_0; xi-trial char 11 (sv2ref1114), 2026-12-01, survey-e1c4-wz; ref es-noecho-missing.txt, ref/r-uc1.png; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
+   "reason": "Needs a new paired trial. The Kuluu frame t39-missing shows the item display name. The current build prints the DAT log name, and no Kuluu frame of that line exists. Kuluu result: t39-missing: after !delitem of the stored Onion Sword, '/equipset 1' prints nothing; '/equipset 1 echo' prints 'Unable to find the Onion Sword.' then 'Set #1 equipped.'. Empty set 2 (t30): plain silent, echo prints 'Set #2 equipped.'. The frame used the display name; the branch now uses the DAT log name as an Item span (unit test).",
    "identity": "november"
   },
   {
@@ -2326,11 +2311,10 @@
   {
    "family": "slash-commands",
    "scenario": "/bell c5 pitch encoding: the reference sends note Param 13 (listeners hear se006149); Kuluu sends 18 (A4+, listeners hear se006169)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.61",
-   "evidence": "docs/social-sounds-paired-observations-20261201.json (survey-485f-w26 reference listener of Kuluu C5 vs reference performer C5); static note table survey-485f-h22 (pin 4cb22de1, game 30261102_0, artifacts/survey-485f/h22/spec.txt)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu counts semitones from c4=6, so c5 sends 18, which the reference note table decodes as A4+. Reference c5 sends 13. Wrong wire value, so needs-fix.",
+   "evidence": "artifacts/implement-846d-w28/dream-bell-observations-20261220.json (live paired cases c5, c3, a4plus, c6); docs/social-sounds-paired-observations-20261201.json case C; kuluu-next-i828 comment note-to-se mapping; artifacts/dream-bell-568a/trial.json",
+   "reason": "implement-846d-w28 2026-12-20: parse_bell_note uses the 51-entry reference table; /bell C5 sends c2s 0x05D motion 73 Param 13 and the reference listener receives 0x05A motion 73 note 7 (se006149 per the recorded note-to-se mapping). /bell c3 sends 19 (note 13), /bell a4+ motion sends 18 (note 12), and the invalid spellings reject with no packet.",
    "identity": "november"
   },
   {
@@ -2385,22 +2369,20 @@
   {
    "family": "slash-commands",
    "scenario": "/translate <term>: request (c2s 0x02B) and the dictionary reply line; language arguments rejected",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.78",
-   "evidence": "docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S2; local lock slot 0 (synthetic provider where injected, not LSB-produced behaviour), pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu, survey-131d-w25 2026-12-05",
+   "evidence": "docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S2; local lock slot 0 (synthetic provider where injected, not LSB-produced behaviour), pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu, survey-131d-w25 2026-12-05; Kuluu build of implement-3471-w16 2026-12-20 on shared xi-trial, Surveynat (svnat1111): live chat log matches the recorded reference lines and modes; request bytes equal the captured c2s 0x02B in a unit test (translate_request_matches_the_reference_capture) and the server answered with the dictionary reply",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends 0x02B for \"/translate Cure\" and prints \"{Cure} has been added to your Auto-Translate dictionary.\" (mode 121); the no-argument and language-argument forms print the command error. Kuluu sends nothing and prints \"/translate: not supported yet\" for all four."
+   "reason": "Kuluu now sends c2s 0x02B and prints the reply line, the not-found line and the command error as the reference does."
   },
   {
    "family": "slash-commands",
    "scenario": "/translate <term> with one language word: en or english sends language byte 1 and prints the dictionary line; ja or japanese sends byte 0 and prints the not-found line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.78",
-   "evidence": "docs/packet-handlers-paired-observations-survey-67d9-p25-20261205.json case Z2; shared xi-trial, pair jwref1102/jwnat1102, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu b7f0114a, survey-67d9-p25 2026-12-05",
+   "evidence": "docs/packet-handlers-paired-observations-survey-67d9-p25-20261205.json case Z2; shared xi-trial, pair jwref1102/jwnat1102, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu b7f0114a, survey-67d9-p25 2026-12-05; Kuluu build of implement-3471-w16 2026-12-20 on shared xi-trial, Surveynat (svnat1111): live chat log matches the recorded reference lines and modes; request bytes equal the captured c2s 0x02B in a unit test (translate_request_matches_the_reference_capture) and the server answered with the dictionary reply",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference accepts one language word (c2s 0x02B, bytes 01 01 00 00 or 00 01 00 00 plus the term) and prints '{Cure} has been added to your Auto-Translate dictionary.' or 'The item cure does not exist. (J)=>(E)' (mode 121); two language words give the command error. Kuluu sends nothing and prints '/translate: not supported yet'. Corrects the w25 row text that says language arguments are rejected."
+   "reason": "Kuluu now sends c2s 0x02B and prints the reply line, the not-found line and the command error as the reference does."
   }
  ]
 }

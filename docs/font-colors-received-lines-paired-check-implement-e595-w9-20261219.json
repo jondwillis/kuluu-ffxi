@@ -1,0 +1,276 @@
+{
+ "schema_version": 1,
+ "beads": [
+  "kuluu-next-4q4j"
+ ],
+ "actor": "implement-e595-w9",
+ "date": "2026-12-19",
+ "host": "MacBookPro.lan",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0",
+  "kuluu": "main 93604b932, shared build /Users/jon/src/kuluu/build/implement-e595/bin/kuluu-93604b932 (sha256 prefix 540289417789ac59), scripts/run-client.py --menu-profile baseline",
+  "server": "local synthetic slot 1 (synthetic_provider.py local 1, server ports 57441,57440,57011,57012), private accounts 1004 Shadecheck char 7 (reference, control port 54300) and 1005 Shadenative char 8 (Kuluu, key-drive 50301)",
+  "zone": "Bastok Markets 235"
+ },
+ "fixture": {
+  "staged_offline_on_local_slot": [
+   "chars.mentor=1 for chars 7 and 8",
+   "char_profile.unity_leader=1 for char 7",
+   "char_inventory item 513 (linkshell pearl signature Surveyls, extra 05000000000077F701B55496159313FC0000000000000000) at char 7 bag slot 14 and char 8 bag slot 17",
+   "char_equip (7,14,16,0) and (8,17,16,0)",
+   "accounts_sessions unitychat=1 for char 7"
+  ],
+  "live_staging": "both chars moved to Bastok Markets 235 with !zone; !completerecord 1448; char_vars [ASSIST]Eligible=864000 for both; accounts_sessions showed linkshellid1=5 rank1=1 unitychat=1 on both. Reference showed mode 121 notice 'You will be able to use the Assist Channel until 12/24/2026 at 7:52 (JST).'",
+  "restore": "clients stopped, then the local slot DB was restored from build/implement-e595-w9/before.sql (chars mentor/languages/zone/position/eminence, [ASSIST]% char_vars, char_inventory slots 14/17, char_equip rows, char_profile.unity_leader, accounts_sessions, RoE 1448)"
+ },
+ "method": "Config > Font Colors > Default > Yes on both clients. Reference Default prompt opens on No (row 1); pressed Up to row 0 Yes then Enter. Sent and received /l, /unity, /assistj and /assiste lines each way. Captured 1280x720 reference frames and 2560x1440 Kuluu frames (build/implement-e595-w9/fc/). Glyph pixels compared with the w54 modal-glyph rule plus a per-row background subtraction for the reference.",
+ "default_readback_after_default_yes": {
+  "reference_editor": {
+   "Say": [
+    32,
+    32,
+    32
+   ],
+   "Linkshell": [
+    20,
+    63,
+    24
+   ],
+   "Assist J": [
+    0,
+    20,
+    63
+   ],
+   "Assist E": [
+    0,
+    28,
+    63
+   ],
+   "Unity": [
+    63,
+    43,
+    15
+   ]
+  },
+  "kuluu_config": {
+   "tell": [
+    40,
+    16,
+    40
+   ],
+   "linkshell": [
+    20,
+    63,
+    24
+   ],
+   "assist_j": [
+    0,
+    20,
+    63
+   ],
+   "assist_e": [
+    0,
+    28,
+    63
+   ],
+   "unity": [
+    63,
+    43,
+    15
+   ]
+  },
+  "full_chat_table": "docs/font-color-defaults-live-survey-w49-20261219.json (13 rows read identical on both clients)"
+ },
+ "lines_observed": [
+  {
+   "channel": "Linkshell",
+   "sent_by": "reference",
+   "reference_echo_mode": 6,
+   "reference_echo_text": "[1]<Shadecheck> refls1",
+   "kuluu_received_text": "refls1",
+   "frames": [
+    "ls_from_ref_ref.png",
+    "ls_from_ref_kuluu.png"
+   ]
+  },
+  {
+   "channel": "Linkshell",
+   "sent_by": "kuluu",
+   "kuluu_echo_text": "kuls1",
+   "reference_received_mode": 14,
+   "reference_received_text": "[1]<hadenative kuls1",
+   "frames": [
+    "ls_from_kuluu_ref.png",
+    "ls_from_kuluu_kuluu.png"
+   ],
+   "note": "Kuluu send dropped the first sender letter in the server line; outside this Bead"
+  },
+  {
+   "channel": "Unity",
+   "sent_by": "reference",
+   "reference_echo_mode": 211,
+   "reference_echo_text": "{Shadecheck} refu1",
+   "kuluu_received_text": "refu1",
+   "frames": [
+    "unity_from_ref_ref.png",
+    "unity_from_ref_kuluu.png"
+   ]
+  },
+  {
+   "channel": "Unity",
+   "sent_by": "kuluu",
+   "kuluu_echo_text": "kulu1",
+   "reference_received_mode": 212,
+   "reference_received_text": "{hadenative kulu1",
+   "frames": [
+    "unity_from_kuluu_ref.png",
+    "unity_from_kuluu_kuluu.png"
+   ]
+  },
+  {
+   "channel": "Assist J",
+   "sent_by": "reference",
+   "reference_echo_mode": 219,
+   "reference_echo_text": "Shadecheck(J) : refaj1",
+   "kuluu_received_text": "refaj1",
+   "frames": [
+    "assistj_from_ref_ref.png",
+    "assistj_from_ref_kuluu.png"
+   ]
+  },
+  {
+   "channel": "Assist E",
+   "sent_by": "reference",
+   "reference_echo_mode": 221,
+   "reference_echo_text": "Shadecheck(E) : refae1",
+   "kuluu_received_text": "refae1",
+   "frames": [
+    "assiste_from_ref_ref.png",
+    "assiste_from_ref_kuluu.png"
+   ]
+  },
+  {
+   "channel": "Assist J",
+   "sent_by": "kuluu",
+   "kuluu_echo_text": "kulaj1",
+   "reference_received_mode": 220,
+   "reference_received_text": "[GM]hadenativeJ) : kulaj1",
+   "frames": [
+    "assistj_from_kuluu_ref.png",
+    "assistj_from_kuluu_kuluu.png"
+   ]
+  },
+  {
+   "channel": "Assist E",
+   "sent_by": "kuluu",
+   "kuluu_echo_text": "kulae1",
+   "reference_received_mode": 222,
+   "reference_received_text": "[GM]hadenativeE) : kulae1",
+   "frames": [
+    "assiste_from_kuluu_ref.png",
+    "assiste_from_kuluu_kuluu.png"
+   ]
+  }
+ ],
+ "glyph_colours": {
+  "expected_default_font_colour_8x_level": {
+   "Linkshell": [
+    160,
+    255,
+    192
+   ],
+   "Unity": [
+    255,
+    255,
+    120
+   ],
+   "Assist J": [
+    0,
+    160,
+    255
+   ],
+   "Assist E": [
+    0,
+    224,
+    255
+   ]
+  },
+  "kuluu": {
+   "method": "modal core pixel colour of the newest line band (y1373-1392, x120-900) in the 2560x1440 frames; own echo and received lines identical",
+   "Linkshell": [
+    160,
+    255,
+    192
+   ],
+   "Unity": [
+    255,
+    255,
+    120
+   ],
+   "Assist J": [
+    0,
+    160,
+    255
+   ],
+   "Assist E": [
+    0,
+    224,
+    255
+   ],
+   "result": "exact 8 x level on every line, both directions"
+  },
+  "reference": {
+   "method": "reference renders glyphs additively with subpixel coverage over the translucent log fill. Rendered modal bright pixels include the local log background; subtracting the per-row background on unsaturated channels recovers the font colour.",
+   "rendered_modal_bright_pixels": {
+    "Linkshell": [
+     209,
+     255,
+     255
+    ],
+    "Unity": [
+     255,
+     255,
+     192
+    ],
+    "Assist J": [
+     55,
+     200,
+     255
+    ],
+    "Assist E": [
+     58,
+     253,
+     255
+    ]
+   },
+   "background_subtracted_recovery": {
+    "Linkshell": "bright pixel (215,255,255) minus row background (55,53,62) gives R 160 and B 193 (G saturates at 255); base (160,255,192)",
+    "Unity": "bright pixel (255,255,185) minus background B 65..70 gives B 119..120 (R and G clamp at 255); base (255,255,120)",
+    "Assist J": "bright pixel (64..68,216..218,255) minus background (62,59,71) gives R 2..6 (base 0) and G 157..159 (base 160); B saturates",
+    "Assist E": "bright pixel (64,255,255) minus background (62,59,71) gives R 2 (base 0); G and B saturate"
+   },
+   "result": "recovered font colour is 8 x level on every line, both directions"
+  }
+ },
+ "findings": [
+  "Both clients draw the default Linkshell, Unity, Assist J and Assist E lines with the same font colour, 8 x the Font Colors level clamped to 255.",
+  "The reference rendered pixels are brighter than the font colour because it composites glyphs additively over the translucent log fill (rendered = background + colour x subpixel coverage). Kuluu alpha-blends, so its core pixel equals the font colour. The brightness difference is a chat-text compositing difference, not a Font Colors default difference.",
+  "The old Kuluu constants (197,255,255 Linkshell; 255,255,136 Unity; 31,170,255 Assist J; 31,222,255 Assist E) equalled the reference rendered pixels from an edited profile (and w54's pearl-colour attribution for Linkshell was not reproduced). After Default the reference Linkshell line follows the Linkshell Font Colors level 20,63,24 (base 160,255,192), not the pearl tint."
+ ],
+ "scorecard": {
+  "rows_kept_matched": [
+   "chat: Linkshell lines draw in the shell colour: Linkshell 1 and 2 differ by pearl colour",
+   "chat: Party line colour in the full-screen log (bright cyan)",
+   "chat: Say line colour and format",
+   "config: Config > Font Colors > Chat: Assist J and Assist E rows with the reference default blue",
+   "config: Config > Font Colors > Chat: Tell default editor levels",
+   "config: Config > Font Colors > Chat: default editor levels of the Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Emotes and Message rows"
+  ],
+  "rows_unchanged": [
+   "config: Unity chat line text color in the log bar (stays different, needs-fix)"
+  ],
+  "moved": "none; no scorecard shard changed in this check"
+ },
+ "golden": "No new golden recorded: neither client exposes chat log glyph colours in a state path, and reference state has no font_color or gamma keys. Existing docs/trial-goldens/font-colors-menus-closed-after-default.json covers the menus-closed-after-Default state (menu_stack.depth 0).",
+ "artifacts": "build/implement-e595-w9/fc/ (16 paired frames, 2x reference crops, zoom crops), build/implement-e595-w9/before.sql, logs ref2.log and kuluu2.log; not committed"
+}

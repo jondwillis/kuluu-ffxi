@@ -107,15 +107,20 @@ def target_window(stack, pid):
 
 
 def raise_pid(pid):
-    from AppKit import NSApplicationActivateIgnoringOtherApps, NSRunningApplication
     app = None
-    for _ in range(10):
-        app = NSRunningApplication.runningApplicationWithProcessIdentifier_(pid)
+    try:
+        from AppKit import NSApplicationActivateIgnoringOtherApps, NSRunningApplication
+    except ImportError:
+        # A host without pyobjc AppKit raises the window through System Events alone.
+        NSRunningApplication = None
+    if NSRunningApplication is not None:
+        for _ in range(10):
+            app = NSRunningApplication.runningApplicationWithProcessIdentifier_(pid)
+            if app is not None:
+                break
+            time.sleep(0.2)
         if app is not None:
-            break
-        time.sleep(0.2)
-    if app is not None:
-        app.activateWithOptions_(NSApplicationActivateIgnoringOtherApps)
+            app.activateWithOptions_(NSApplicationActivateIgnoringOtherApps)
     # activateWithOptions_ is ignored for some owners (a Kuluu window stayed behind another client on
     # macOS 27), so also ask System Events; the occluder check still decides whether events post.
     script = f'tell application "System Events" to set frontmost of (first process whose unix id is {pid}) to true'

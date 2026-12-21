@@ -1,0 +1,63 @@
+{
+  "bead": "kuluu-next-fk50.31.1",
+  "date": "2026-12-21",
+  "identities": {
+    "reference": "xi-on-anything pin 4cb22de1, baseline profile, 1280x720, FFXI_DRAWLOG one frame per capture, shared LSB server, game 30261102_0",
+    "kuluu": "target/debug/kuluu built 2026-12-21 02:42 (main f3c3177c0), key-drive effect_draws",
+    "fixture": "Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, both characters at the same spot, level 99 on the tested job, Kuluu camera pitch -0.359 distance 4.0",
+    "draw_filter": "returns 0x10042AFC (copy), 0x10042CAC (fan quad), 0x10043027 (mesh and ring class copy), 0x1004350E, 0x1004351F"
+  },
+  "classes": {
+    "fan_0x22": {
+      "cases": ["Aquaveil (WHM, spell 55)", "Barfira (WHM, spell 61)", "Meditate (SAM)"],
+      "reference": {
+        "copy": "scene (1280x720 texture) copied into a 256x256 target, blend 5/2, vertex colour 40808080, uv rect around the fan, returns 10042afc",
+        "quad": "fan drawn straight after its copy, blend 5/6 (SRCALPHA/INVSRCALPHA), returns 10042cac, copy and quad drawn in pairs",
+        "offset": "fan centre minus copy centre is (+4..+5, -3..-5) px at wz -3.8..-5.5: shifted right and up, about 6 px, grows slightly as the camera distance falls (wz -5.2 gives +4/-4, wz -2.9 gives +7/-6)",
+        "copy_region_px": "width 75..135 (Aquaveil, Meditate), 200..257 (Barfira) with centre on the effect element screen position",
+        "draw_index": "mid-frame: Aquaveil #447-#553 of 940-990, Barfira #407-#416 of 760-1030, Meditate #428-#514 of 871-948; effects drawn after the fan are not in the copy",
+        "count_per_frame": "Barfira 1 pair, Aquaveil 6-9 pairs, Meditate 20-39 pairs (hits 20, 39, 5, 29 over four kept frames)",
+        "timing": "Barfira first kept frame at 9.2 s after send (cast 6 s) and gone by 11.4 s; Meditate 5.6-7.8 s and again 11.4 s; Aquaveil first fans about 5.3 s after send"
+      },
+      "kuluu": {
+        "barfira_meditate": "class screen-copy element ds00 is drawn: rect 380x360 px at (450,197), centre (640,377), one element per cast, whole effect lifetime",
+        "aquaveil": "screen_copy_draw_seq stays 0 for the whole spell; the ge4x elements are plain particles",
+        "timing": "Barfira first copy at 4.13..5.5 s after send against 9.2 s for the reference; Aquaveil eis4 starts 0.9 s and enm6 2.1 s, 4-5 s earlier than the reference (6.2 s and 7.4 s)"
+      },
+      "difference": "Kuluu uses one big rect with one copy per effect where the reference uses a small copy per fan (about 100 px, up to 39 per frame) with a +4/-4 px offset. Aquaveil draws no copy in Kuluu. Timing runs early.",
+      "suggested": {"status": "different", "reason_class": "needs-fix", "owner": "kuluu-next-fk50.31.4 (sampling order and per-fan copy), kuluu-next-fk50.31.5 (timing)"}
+    },
+    "ring_class": {
+      "cases": ["Chakra (MNK)"],
+      "reference": {
+        "copy": "one full-scene copy: 1280x720 texture to 256x256 target, uv -0.0004..0.9996 by 0.9993..-0.0007 (vertical flip), blend 5/2, colour 40808080, returns 10043fde 10044002 10043027",
+        "ring": "draw #457-#458 straight after, called from 10043988 inside the 0x10043720 routine: triangle strips of 34 vertices, blend 1 5/2, texture the 256x256 copy, ring radii 0.6..1.2 and 1.2..1.6 world units, centre at the player world t (0.05,-0.14,-4.37)",
+        "later_draws": "#459 onward (rune and particle quads, 128x128 and 64x64) draw after the ring and are not in the copy",
+        "frames": "one kept frame in nine samples at 5.9 s after send (hits 10043027: 1; 10042afc: 0)"
+      },
+      "kuluu": "one ds00 screen-copy element, first drawn 2.7 s after send (4.13 s sample), rect 380x360 at (450,197): a fan-class rect, no ring geometry sampling a scene copy",
+      "difference": "Kuluu draws the rect-class copy where the reference draws a full-scene copy sampled by ring strips (radius 0.6..1.6 world units)",
+      "suggested": {"status": "different", "reason_class": "needs-fix", "owner": "kuluu-next-fk50.31.3"}
+    },
+    "mesh_class": {
+      "cases": [],
+      "result": "not run: Barfire and Barblizzard (spells 60, 61 in the test list) cannot be cast. The client spell list is not refreshed by !addspell: Barfire gives 'A command error occurred.' on the reference and 'cannot cast Barfire' on Kuluu, even after a relog and re-zone. Barfira casts (shows 0x22 fan only).",
+      "carried_evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json: Paralyze and Bind draw the mesh class in the reference (returns 10043027 then 1004350e or 1004351f) and nothing in Kuluu",
+      "suggested": {"status": "different", "reason_class": "needs-fix", "owner": "kuluu-next-fk50.31.2"}
+    },
+    "hasso": "no copy in nine reference samples (no 0x22 or ring draw), no Kuluu copy: matched on this feature, nothing scored"
+  },
+  "rows": {
+    "R1": "different / needs-fix (fan offset and per-fan copy; Aquaveil draws no copy)",
+    "R2": "different / needs-fix (ring class, fk50.31.3)",
+    "R3": "different / needs-fix (mesh class, fk50.31.2; evidence carried from the 20261205 survey)",
+    "R4": "different / needs-fix (later effects: reference copy happens mid-frame so later effects are not displaced; Kuluu draws every fan after post-processing)",
+    "R5": "different / needs-fix (timing: Kuluu starts Aquaveil haze 4-5 s early; Barfira copy 4-5 s early)"
+  },
+  "open_questions": {
+    "1-4": "carried from docs/screen-distortion-research-20261202.md; this trial adds the per-class numbers above",
+    "5": "offset: about +4..+5 px right and -3..-5 px up at the default camera, grows with proximity: answered",
+    "6": "later-effect displacement: answered by draw index (copy mid-frame, later effects drawn after it are not displaced); frame diffs not taken"
+  },
+  "restore": "jobs restored after the trial: reference WHM99/WAR49, Kuluu WAR99/WHM49"
+}

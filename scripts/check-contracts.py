@@ -12,7 +12,7 @@ CONTRACTS = [
         "session::event_transport::contracts::event_state_contract",
         "session::event_transport::contracts::ferry_and_bootstrap_contracts_hold",
     ]),
-    (["kuluu-render", "kuluu"], FEATURES, [
+    (["kuluu-render-gfx", "kuluu-render-world", "kuluu"], FEATURES, [
         "transport::tests::transport_state_contract",
         "elevators::tests::elevator_state_contract",
         "view_native::input::tests::scripted_walk_render_contract",

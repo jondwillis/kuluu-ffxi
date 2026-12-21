@@ -1,0 +1,160 @@
+//! Minimap state shared by the minimap bake, the Map screen and the world overlays.
+
+use bevy::prelude::*;
+
+pub const MINIMAP_TEX_SIZE: u32 = 256;
+
+/// Render layer that the zone geometry carries for the top-down minimap bake (see `dat_mmb`).
+pub const MINIMAP_BAKE_LAYER: usize = 3;
+
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum MinimapMode {
+    #[default]
+    Auto,
+    TopDown,
+    Retail,
+}
+
+/// The map DAT images draw a 15×15 grid, A–O by 1–15, in 32 px cells inside
+/// a 16 px border of the 512 px picture (zone 230 map, file 5476). A cell is
+/// therefore 1/16 of the map span and the grid starts half a cell in.
+/// Paired clock labels confirm it (kuluu-next-ajou).
+const MAP_GRID_CELLS_PER_SPAN: f32 = 16.0;
+const MAP_GRID_LAST_CELL: i32 = 14;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MinimapAabb {
+    pub min: Vec2,
+
+    pub max: Vec2,
+}
+
+impl MinimapAabb {
+    pub fn world_to_uv(&self, world: Vec3) -> Vec2 {
+        let span = self.max - self.min;
+        let safe = Vec2::new(
+            if span.x.abs() < f32::EPSILON {
+                1.0
+            } else {
+                span.x
+            },
+            if span.y.abs() < f32::EPSILON {
+                1.0
+            } else {
+                span.y
+            },
+        );
+        Vec2::new(
+            ((world.x - self.min.x) / safe.x).clamp(0.0, 1.0),
+            ((world.z - self.min.y) / safe.y).clamp(0.0, 1.0),
+        )
+    }
+
+    pub fn world_to_uv_or_offscreen(&self, world: Vec3) -> Option<Vec2> {
+        let span = self.max - self.min;
+        if span.x.abs() < f32::EPSILON || span.y.abs() < f32::EPSILON {
+            return None;
+        }
+        let u = (world.x - self.min.x) / span.x;
+        let v = (world.z - self.min.y) / span.y;
+        if !(0.0..=1.0).contains(&u) || !(0.0..=1.0).contains(&v) {
+            return None;
+        }
+        Some(Vec2::new(u, v))
+    }
+
+    /// Inverse of `world_to_uv` on the XZ plane: a UV in 0..1 back to world
+    /// `(x, z)`. Height is not recoverable from a 2D map, so callers supply their
+    /// own Y. Used to place map markers at the crosshair.
+    pub fn uv_to_world(&self, uv: Vec2) -> Vec2 {
+        let span = self.max - self.min;
+        Vec2::new(self.min.x + uv.x * span.x, self.min.y + uv.y * span.y)
+    }
+
+    pub fn world_to_grid(&self, world: Vec3) -> (char, u8) {
+        let uv = self.world_to_uv(world);
+        let cell = |t: f32| {
+            ((MAP_GRID_CELLS_PER_SPAN * t - 0.5).floor() as i32).clamp(0, MAP_GRID_LAST_CELL) as u8
+        };
+        ((b'A' + cell(uv.x)) as char, cell(uv.y) + 1)
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum RetailStatus {
+    #[default]
+    Idle,
+    Loaded,
+    Failed(String),
+}
+
+#[derive(Resource, Default)]
+pub struct MinimapState {
+    /// Resolved zone-DAT file id the current top-down bake mirrors (the Mog House
+    /// interior and the surrounding city share a zone_id but not a file id).
+    pub baked_file_id: Option<u32>,
+
+    /// Quantized time-of-day lighting the current top-down bake was rendered
+    /// under; a change re-bakes so the lit map tracks Vana'diel time.
+    pub baked_lighting_bucket: Option<u64>,
+
+    pub topdown_image: Option<Handle<Image>>,
+
+    pub aabb: Option<MinimapAabb>,
+
+    pub retail_image: Option<Handle<Image>>,
+
+    pub retail_aabb: Option<MinimapAabb>,
+
+    pub retail_zone: Option<u16>,
+
+    pub retail_status: RetailStatus,
+
+    pub retail_failed_zones: std::collections::HashSet<u16>,
+}
+
+impl MinimapState {
+    pub fn clear_for_logout(&mut self) {
+        *self = Self::default();
+    }
+
+    pub fn resolved_mode(&self, mode: MinimapMode) -> MinimapMode {
+        match mode {
+            MinimapMode::Auto => {
+                if self.retail_image.is_some() {
+                    MinimapMode::Retail
+                } else {
+                    MinimapMode::TopDown
+                }
+            }
+            explicit => explicit,
+        }
+    }
+
+    pub fn active_aabb(&self, mode: MinimapMode) -> Option<MinimapAabb> {
+        match self.resolved_mode(mode) {
+            MinimapMode::Retail => self.retail_aabb,
+            MinimapMode::TopDown => self.aabb,
+            MinimapMode::Auto => unreachable!("resolved_mode never returns Auto"),
+        }
+    }
+
+    pub fn active_image(&self, mode: MinimapMode) -> Handle<Image> {
+        match self.resolved_mode(mode) {
+            MinimapMode::Retail => self.retail_image.clone(),
+            MinimapMode::TopDown => self.topdown_image.clone(),
+            MinimapMode::Auto => unreachable!("resolved_mode never returns Auto"),
+        }
+        .unwrap_or(bevy::image::TRANSPARENT_IMAGE_HANDLE)
+    }
+}
+
+/// The map number of the zone collision object under the player's feet, 0 when
+/// nothing was hit. The zone collision owner writes it in
+/// [`SelfFloorMapNumberSet`]; the zone-map selection reads it after that set.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct SelfFloorMapNumber(pub u8);
+
+/// The systems that write [`SelfFloorMapNumber`].
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct SelfFloorMapNumberSet;

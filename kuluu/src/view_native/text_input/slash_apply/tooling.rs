@@ -22,6 +22,7 @@ pub(super) fn is_tooling_outcome(outcome: &SlashOutcome) -> bool {
             | SlashOutcome::SetNetStatus(_)
             | SlashOutcome::SetNoClip(_)
             | SlashOutcome::SetVanaClock(_)
+            | SlashOutcome::ClockQuery
             | SlashOutcome::SetRenderScale(_)
             | SlashOutcome::SetZoneLines(_)
             | SlashOutcome::SetLights(_)
@@ -304,8 +305,23 @@ fn apply_devpanel_outcome(
             slash_writers.vana_clock_visible.0 = next;
             push_system_chat_line(
                 scene_state,
-                format!("/clock: {}", if next { "shown" } else { "hidden" }),
+                format!("/clockwidget: {}", if next { "shown" } else { "hidden" }),
             );
+        }
+        SlashOutcome::ClockQuery => {
+            use kuluu_render::hud::vana_clock::{current_time_chat_lines, CURRENT_TIME_LOG_MODE};
+            let lines =
+                current_time_chat_lines(&slash_writers.vana_clock, &slash_writers.host_clock);
+            for text in lines {
+                slash_writers.feedback.write(
+                    crate::view_native::command_feedback::CommandFeedbackEmitted(
+                        CommandFeedback::ModeLine {
+                            log_mode: CURRENT_TIME_LOG_MODE,
+                            text,
+                        },
+                    ),
+                );
+            }
         }
         SlashOutcome::SetRenderScale(setting) => {
             let g = &mut *slash_writers.graphics;
@@ -702,4 +718,48 @@ fn minimap_retail_desc(state: &kuluu_render::minimap::MinimapState, zone: Option
         state.retail_zone,
         state.retail_failed_zones.contains(&z),
     )
+}
+
+#[cfg(test)]
+mod clock_query_tests {
+    use chrono::TimeZone;
+    use kuluu_render::hud::vana_clock::{current_time_records, CURRENT_TIME_LOG_MODE};
+    use kuluu_render::vana_time::{ClockHoldOrigin, HostClock, VanaClock};
+
+    /// The recorded reference answer is Vana'diel 1517/4/10 Windsday 6:20,
+    /// waxing gibbous 83%, Earth 2026 Nov 20 15:53:37
+    /// (docs/slash-command-november-retrial-observations.json). `/clock` and
+    /// the Current Time menu row share this formatter and log mode.
+    #[test]
+    fn clock_query_prints_the_reference_lines() {
+        use kuluu_render::vana_time::{
+            EARTH_EPOCH_UNIX, EARTH_SECS_PER_VANA_DAY, VANA_BASE_YEAR, VANA_DAYS_PER_YEAR,
+        };
+        assert_eq!(CURRENT_TIME_LOG_MODE, 140);
+        let days = (1517 - VANA_BASE_YEAR) * VANA_DAYS_PER_YEAR + 3 * 30 + 9;
+        let at = EARTH_EPOCH_UNIX + days * EARTH_SECS_PER_VANA_DAY + (6 * 3600 + 20 * 60) / 25;
+        let clock = VanaClock::frozen_at_unix(at, ClockHoldOrigin::DebugRow);
+        let host = HostClock::pinned(
+            chrono::Utc
+                .with_ymd_and_hms(2026, 11, 20, 15, 53, 37)
+                .unwrap()
+                .timestamp() as u64,
+        );
+        let lines = current_time_records(&clock, &host, &chrono::Utc);
+        assert_eq!(
+            lines[0],
+            "Vana'diel: 1517/4/10, Windsday, 6:20\n              Waxing Gibbous (83%)"
+        );
+        assert_eq!(lines[1], "Earth: 2026, Nov. 20 15:53:37");
+        let single = HostClock::pinned(
+            chrono::Utc
+                .with_ymd_and_hms(2026, 11, 2, 4, 5, 6)
+                .unwrap()
+                .timestamp() as u64,
+        );
+        assert_eq!(
+            current_time_records(&clock, &single, &chrono::Utc)[1],
+            "Earth: 2026, Nov. 2 4:05:06"
+        );
+    }
 }

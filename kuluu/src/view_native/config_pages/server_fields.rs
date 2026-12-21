@@ -11,7 +11,9 @@
 
 use bevy::prelude::*;
 use kuluu_render::chat_filter::ChatFilterPolicy;
-use kuluu_render::hud::config_page::{open_page, ConfigFieldEdited, ConfigKey, ConfigPageId};
+use kuluu_render::hud::config_page::{
+    open_page, ConfigFieldEdited, ConfigKey, ConfigPageId, ConfigPageIdExt,
+};
 use kuluu_render::input_mode::InputMode;
 use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange, StyleLockMode};
 
@@ -20,6 +22,7 @@ use crate::view_native::style_lock::{StyleLockState, StyleLockWait};
 
 pub(super) const CHARACTER_INFORMATION: ConfigKey = ConfigKey::new("character_information");
 pub(super) const STYLE_LOCK: ConfigKey = ConfigKey::new("style_lock");
+
 fn filter_rows() -> &'static [kuluu_render::hud::config_page::ListRow] {
     ConfigPageId::ChatFilters
         .list()
@@ -31,7 +34,8 @@ fn filter_words(
     values: &std::collections::BTreeMap<ConfigKey, u16>,
     edits: &std::collections::BTreeMap<ConfigKey, u16>,
     mut words: [u32; 2],
-) -> [u32; 2] {
+) -> ([u32; 2], u8) {
+    let mut system = 0u8;
     for row in filter_rows() {
         let value = edits
             .get(&row.key)
@@ -45,15 +49,23 @@ fn filter_words(
                 *word &= !mask;
             }
         }
+        if row.system_level != 0 {
+            system = system.max(if value == 1 { row.system_level } else { 0 });
+        }
     }
-    words
+    (words, system)
 }
 
 /// Hold is local. A clear server bit preserves a locally held row on login.
 pub(super) fn restore_chat_filters(
     values: &mut std::collections::BTreeMap<ConfigKey, u16>,
     words: [u32; 2],
+    config_word: Option<u32>,
 ) {
+    let system = kuluu_render::chat_filter::system_level(config_word);
+    for row in filter_rows().iter().filter(|r| r.system_level != 0) {
+        values.insert(row.key, u16::from(system >= row.system_level));
+    }
     for row in filter_rows().iter().filter(|r| r.filter_mask != [0, 0]) {
         let enabled = words
             .iter()
@@ -97,7 +109,7 @@ pub(super) fn dispatch_chat_filters(
         if character.is_some()
             && filter_rows()
                 .iter()
-                .any(|row| row.key == edit.key && row.filter_mask != [0, 0])
+                .any(|row| row.key == edit.key && row.in_filter_words())
         {
             pending.values.insert(edit.key, edit.value);
         }
@@ -108,10 +120,10 @@ pub(super) fn dispatch_chat_filters(
     let (Some(cmd_tx), Some(received)) = (cmd_tx, scene.snapshot.chat_filter_words) else {
         return;
     };
-    let [low, high] = filter_words(&store.values, &pending.values, received);
+    let ([low, high], system) = filter_words(&store.values, &pending.values, received);
     match cmd_tx
         .0
-        .try_send(AgentCommand::SetChatFilters { low, high })
+        .try_send(AgentCommand::SetChatFilters { low, high, system })
     {
         Ok(()) => {
             store.values.append(&mut pending.values);
@@ -140,10 +152,10 @@ pub(super) fn dispatch_filter_switches(
             continue;
         };
         let edit = std::collections::BTreeMap::from([(change.key, u16::from(change.enabled))]);
-        let [low, high] = filter_words(&store.values, &edit, received);
+        let ([low, high], system) = filter_words(&store.values, &edit, received);
         match cmd_tx
             .0
-            .try_send(AgentCommand::SetChatFilters { low, high })
+            .try_send(AgentCommand::SetChatFilters { low, high, system })
         {
             Ok(()) => {
                 store.values.insert(change.key, u16::from(change.enabled));

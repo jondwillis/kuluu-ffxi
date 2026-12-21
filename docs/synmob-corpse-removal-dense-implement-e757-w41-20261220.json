@@ -1,0 +1,381 @@
+{
+ "bead": "kuluu-next-w7r7.89",
+ "actor": "implement-e757-w41",
+ "recorded": "2026-12-20",
+ "label": "synthetic provider via synmob (local slot 3 lazy, zone 270 Cirdas Caverns, not LSB-produced behaviour); paired: one kill seen by both clients",
+ "identity": "Kuluu build/implement-e757-w41/kuluu (branch implement-e757-w41 = main f7f9303c1 + implement-e757-w34 + routine_alpha readback), --timing 30 fps, Surveynat; reference build/reference-november pin 4cb22de1 game 30261102_0 baseline --timing, control port 54410, Surveyref; MacBookPro",
+ "method": "scripts/synmob_death_batch.py --batch 1 --window 30 on the Kuluu side (despawn phase and the new routine_alpha every 0.5 s; kill_mono = host clock of the setHP 0 line). Reference: scripts/capture_windows.py at 4.8 fps on the same host clock, changed pixels per frame (160x94 grey, world view crop 0.03-0.97 x 0.12-0.74) against the mean of frames 28-30.5 s after the kill, plus frame inspection; scripts/reference_packet_tap.py s2c 0x00E/0x028/0x029 with payload. Run 1: reference camera behind its own player (some small bodies occluded). Runs 2 and 3: reference player moved 10 yalms off and camera turned, mobs in clear view.",
+ "server": "Every mob gets the same packets: 0x00E status 3 (dead) 0.0-0.7 s, 0x029 defeat 1.3-1.8 s, 0x00E status 2 (DISAPPEAR) 18.4-19.1 s, then nothing in the 30 s window. No despawn packet. Server timing does not depend on the model.",
+ "result": "Reference removal is client-driven and has two classes. (1) Normal bodies (21 of 22 models): fade starts about 15.7-16.2 s and the body is gone 16.6-17.6 s; Kuluu fades 15.7-16.3 s and removes at 16.75-17.31 s, within about 0.6 s. The stored late readings (wyvern 316/317/319 to 27 s, buta 1357 and skeleton 569 22 s, kiri, hydr, chim 18.4 s) were 3.5 s capture-offset artifacts. (2) Dead-routine colour stages (2804 ivyt, 1829 odin, 2814 wind, 2815 snow, 29 atmo, 2092 Bismarck): reference body gone at 2.1, 2.6-3.2, about 2.6-3.7 (behind the death burst), 3.7, 3.0-3.5 and 8.9 s; Kuluu already runs these stages (RoutineActorColour) and hides at 1.8-2.6, 2.6, 0.6-1.1, 1.1-1.6, 2.1-2.6 and 8.3-8.7 s. The w34 runner read only the despawn phase and so reported 17 s for them.",
+ "difference_open": [
+  "Colour-stage fade shape: on ivyt and Bismarck the reference stays opaque for about the first half of the stage and fades over the second half; Kuluu fades linearly from the stage start (about 1 s earlier onset), with the same end. Consistent with a reference starting alpha byte of 255 clamped at 128, not verified.",
+  "Model 298 (white orb): the reference draws it until the server DISAPPEAR (18.7 s) with no fade at 16 s; Kuluu removes it at 17.3 s. Whether the orb is the body or an actor-bound effect is not established."
+ ],
+ "not_run": "Abyssea green_poroggo, opo_opo, toad (real-mob reference halves, model ids not resolved); corse (left to its own row).",
+ "models": {
+  "298": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.28,
+     "removed_s": 17.3,
+     "colour_fade_s": 15.78,
+     "colour_hidden_s": 17.3,
+     "body_gone_s": 17.3,
+     "plate_end_s": 19.33,
+     "server_end_s": 19.33
+    }
+   },
+   "run2": {
+    "kuluu": {
+     "fade_start_s": 16.24,
+     "removed_s": 17.25,
+     "colour_fade_s": 16.24,
+     "colour_hidden_s": 17.76,
+     "body_gone_s": 17.25,
+     "plate_end_s": 19.27,
+     "server_end_s": 19.27
+    }
+   },
+   "reference": "orb drawn to 18.71, gone 19.11 (with the server DISAPPEAR at 18.76)"
+  },
+  "316": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.26,
+     "removed_s": 17.28,
+     "colour_fade_s": 16.26,
+     "colour_hidden_s": 17.28,
+     "body_gone_s": 17.28,
+     "plate_end_s": 19.29,
+     "server_end_s": 19.29
+    }
+   },
+   "run2": {
+    "kuluu": {
+     "fade_start_s": 16.27,
+     "removed_s": 17.29,
+     "colour_fade_s": 16.27,
+     "colour_hidden_s": 17.8,
+     "body_gone_s": 17.29,
+     "plate_end_s": 19.31,
+     "server_end_s": 19.31
+    }
+   },
+   "reference": "fade 16.2-17.0, gone 17.2"
+  },
+  "1357": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.27,
+     "removed_s": 17.29,
+     "colour_fade_s": 16.27,
+     "colour_hidden_s": 17.79,
+     "body_gone_s": 17.29,
+     "plate_end_s": 19.31,
+     "server_end_s": 19.31
+    }
+   },
+   "reference": "fade 16.1-17.1, gone 17.5"
+  },
+  "1365": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.26,
+     "removed_s": 17.27,
+     "colour_fade_s": 16.26,
+     "colour_hidden_s": 17.78,
+     "body_gone_s": 17.27,
+     "plate_end_s": 19.3,
+     "server_end_s": 19.3
+    }
+   },
+   "reference": "fade 16.1-16.7, gone 17.08"
+  },
+  "2804": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.23,
+     "removed_s": 17.24,
+     "colour_fade_s": 0.55,
+     "colour_hidden_s": 2.07,
+     "body_gone_s": 2.07,
+     "plate_end_s": 19.26,
+     "server_end_s": 19.26
+    }
+   },
+   "run2": {
+    "kuluu": {
+     "fade_start_s": 16.29,
+     "removed_s": 17.31,
+     "colour_fade_s": 1.07,
+     "colour_hidden_s": 2.57,
+     "body_gone_s": 2.57,
+     "plate_end_s": 19.34,
+     "server_end_s": 19.34
+    }
+   },
+   "reference": "opaque to 1.22, fades 1.4-1.9, gone 2.1 (run 2, clear view)"
+  },
+  "1829": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.28,
+     "removed_s": 17.29,
+     "colour_fade_s": 1.56,
+     "colour_hidden_s": 2.58,
+     "body_gone_s": 2.58,
+     "plate_end_s": 18.81,
+     "server_end_s": 19.32
+    }
+   },
+   "run2": {
+    "kuluu": {
+     "fade_start_s": 16.28,
+     "removed_s": 17.29,
+     "colour_fade_s": 2.08,
+     "colour_hidden_s": 2.59,
+     "body_gone_s": 2.59,
+     "plate_end_s": 19.31,
+     "server_end_s": 19.31
+    }
+   },
+   "reference": "pillar effect, gone 2.6-3.2"
+  },
+  "2814": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.25,
+     "removed_s": 17.26,
+     "colour_fade_s": 1.08,
+     "colour_hidden_s": 1.08,
+     "body_gone_s": 1.08,
+     "plate_end_s": 19.28,
+     "server_end_s": 19.28
+    }
+   },
+   "run2": {
+    "kuluu": {
+     "fade_start_s": 16.27,
+     "removed_s": 17.28,
+     "colour_fade_s": 0.56,
+     "colour_hidden_s": 0.56,
+     "body_gone_s": 0.56,
+     "plate_end_s": 18.8,
+     "server_end_s": 19.31
+    }
+   },
+   "reference": "death burst 1.1-2.6, gone 2.6-3.7"
+  },
+  "2815": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.27,
+     "removed_s": 17.27,
+     "colour_fade_s": 1.07,
+     "colour_hidden_s": 1.58,
+     "body_gone_s": 1.58,
+     "plate_end_s": 19.3,
+     "server_end_s": 19.3
+    }
+   },
+   "reference": "death burst 1.0-3.1, gone 3.7"
+  },
+  "344": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.3,
+     "removed_s": 17.31,
+     "colour_fade_s": 16.3,
+     "colour_hidden_s": 17.31,
+     "body_gone_s": 17.31,
+     "plate_end_s": 19.33,
+     "server_end_s": 19.33
+    }
+   },
+   "reference": "fade 16.2-17.2, gone 17.56"
+  },
+  "608": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.28,
+     "removed_s": 17.3,
+     "colour_fade_s": 16.28,
+     "colour_hidden_s": 17.81,
+     "body_gone_s": 17.3,
+     "plate_end_s": 19.33,
+     "server_end_s": 19.33
+    }
+   },
+   "reference": "fade 15.7-16.6, gone 17.04"
+  },
+  "1363": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.26,
+     "removed_s": 17.26,
+     "colour_fade_s": 16.26,
+     "colour_hidden_s": 17.76,
+     "body_gone_s": 17.26,
+     "plate_end_s": 19.28,
+     "server_end_s": 19.28
+    }
+   },
+   "reference": "fade 16.2-16.6, gone 17.02"
+  },
+  "2071": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.23,
+     "removed_s": 17.23,
+     "colour_fade_s": 16.23,
+     "colour_hidden_s": 17.23,
+     "body_gone_s": 17.23,
+     "plate_end_s": 19.26,
+     "server_end_s": 19.26
+    }
+   },
+   "reference": "small body, gone 16.6-17.2"
+  },
+  "2545": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.23,
+     "removed_s": 17.24,
+     "colour_fade_s": 16.23,
+     "colour_hidden_s": 17.74,
+     "body_gone_s": 17.24,
+     "plate_end_s": 19.27,
+     "server_end_s": 19.27
+    }
+   },
+   "reference": "fade 16.1-16.7, gone 17.06"
+  },
+  "2066": {
+   "run1": {
+    "kuluu": {
+     "fade_start_s": 16.23,
+     "removed_s": 17.24,
+     "colour_fade_s": 15.72,
+     "colour_hidden_s": 17.24,
+     "body_gone_s": 17.24,
+     "plate_end_s": 19.26,
+     "server_end_s": 19.26
+    }
+   },
+   "reference": "fade 15.1-16.2, gone 16.59"
+  },
+  "29": {
+   "run3": {
+    "kuluu": {
+     "fade_start_s": 15.74,
+     "removed_s": 16.75,
+     "colour_fade_s": 2.08,
+     "colour_hidden_s": 2.59,
+     "body_gone_s": 2.59,
+     "plate_end_s": 18.82,
+     "server_end_s": 18.82
+    }
+   },
+   "reference": "burst 2.2, gone 3.0-3.5"
+  },
+  "1818": {
+   "run3": {
+    "kuluu": {
+     "fade_start_s": 15.77,
+     "removed_s": 16.78,
+     "colour_fade_s": 15.77,
+     "colour_hidden_s": 17.28,
+     "body_gone_s": 16.78,
+     "plate_end_s": 18.8,
+     "server_end_s": 18.8
+    }
+   },
+   "reference": "fade 16.2-16.6, gone 17.19"
+  },
+  "2092": {
+   "run3": {
+    "kuluu": {
+     "fade_start_s": 15.75,
+     "removed_s": 16.76,
+     "colour_fade_s": 6.63,
+     "colour_hidden_s": 8.66,
+     "body_gone_s": 8.66,
+     "plate_end_s": 18.8,
+     "server_end_s": 18.8
+    }
+   },
+   "reference": "opaque to 7.4, fades 7.7-8.5, gone 8.9"
+  },
+  "1796": {
+   "run3": {
+    "kuluu": {
+     "fade_start_s": 15.73,
+     "removed_s": 16.75,
+     "colour_fade_s": 15.73,
+     "colour_hidden_s": 17.25,
+     "body_gone_s": 16.75,
+     "plate_end_s": 18.77,
+     "server_end_s": 18.77
+    }
+   },
+   "reference": "fade 16.1-17.2, gone 17.55"
+  },
+  "1805": {
+   "run3": {
+    "kuluu": {
+     "fade_start_s": 15.75,
+     "removed_s": 16.76,
+     "colour_fade_s": 15.75,
+     "colour_hidden_s": 17.27,
+     "body_gone_s": 16.76,
+     "plate_end_s": 18.79,
+     "server_end_s": 18.79
+    }
+   },
+   "reference": "fade 16.2-16.6, gone 17.03"
+  },
+  "569": {
+   "run3": {
+    "kuluu": {
+     "fade_start_s": 15.77,
+     "removed_s": 16.78,
+     "colour_fade_s": 15.77,
+     "colour_hidden_s": 17.28,
+     "body_gone_s": 16.78,
+     "plate_end_s": 18.8,
+     "server_end_s": 18.8
+    }
+   },
+   "reference": "fade 16.2-16.6, gone 17.17"
+  },
+  "317": {
+   "run3": {
+    "kuluu": {
+     "fade_start_s": 16.26,
+     "removed_s": 16.77,
+     "colour_fade_s": 15.75,
+     "colour_hidden_s": 17.27,
+     "body_gone_s": 16.77,
+     "plate_end_s": 18.79,
+     "server_end_s": 18.79
+    }
+   },
+   "reference": "fade 16.2-16.6, gone 17.15"
+  },
+  "319": {
+   "run3": {
+    "kuluu": {
+     "fade_start_s": 16.27,
+     "removed_s": 17.28,
+     "colour_fade_s": 15.76,
+     "colour_hidden_s": 17.28,
+     "body_gone_s": 17.28,
+     "plate_end_s": 19.31,
+     "server_end_s": 19.31
+    }
+   },
+   "reference": "fade 16.5-17.1, gone 17.15"
+  }
+ },
+ "traces": "artifact store entry implement-e757-w41 (run1..run3: frames, taps, body.json, ref-body.json)"
+}

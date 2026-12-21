@@ -46,6 +46,7 @@ mod tests {
             loop_start: 0,
             sample_rate: 22050.0,
             is_streaming: false,
+            atrac3: None,
         };
 
         let mut data = Vec::new();
@@ -70,6 +71,7 @@ mod tests {
             loop_start: 0,
             sample_rate: 22050.0,
             is_streaming: false,
+            atrac3: None,
         };
 
         let mut data = Vec::new();

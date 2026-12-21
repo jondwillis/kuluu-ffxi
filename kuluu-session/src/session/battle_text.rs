@@ -2,11 +2,16 @@
 
 use super::*;
 
-/// The actor id and message number of a 0x029 or 0x02D body.
+/// The target id and message number of a 0x029 or 0x02D body.
 pub(super) fn battle_message_number(data: &[u8]) -> Option<(u32, u16)> {
-    let actor = u32::from_le_bytes(data.get(0..4)?.try_into().ok()?);
+    let target = u32::from_le_bytes(data.get(4..8)?.try_into().ok()?);
     let message = u16::from_le_bytes(data.get(20..22)?.try_into().ok()?);
-    (data.len() >= 24).then_some((actor, message))
+    (data.len() >= 24).then_some((target, message))
+}
+
+/// The target id of a 0x029 or 0x02D body.
+pub(super) fn battle_message_target(data: &[u8]) -> Option<u32> {
+    Some(u32::from_le_bytes(data.get(4..8)?.try_into().ok()?))
 }
 
 pub(super) fn battle_message_audio_event(data: &[u8], is_029: bool) -> Option<AgentEvent> {
@@ -102,6 +107,20 @@ pub(super) fn decode_battle_message(
         let cas_id = u32::from_le_bytes(data[0..4].try_into().unwrap());
         let tar_id = u32::from_le_bytes(data[4..8].try_into().unwrap());
         let message_num = u16::from_le_bytes(data[20..22].try_into().unwrap());
+        let meta = kuluu_snapshot::BattleResultMeta {
+            packet: if is_029 {
+                kuluu_snapshot::BattlePacketKind::Message
+            } else {
+                kuluu_snapshot::BattlePacketKind::Message2
+            },
+            message_id: message_num,
+            source_id: cas_id,
+            target_id: tar_id,
+            slot: kuluu_snapshot::BattleResultSlot::Main,
+        };
+        for line in &mut lines {
+            line.battle = Some(meta);
+        }
         tracing::debug!(
             target: "kuluu_session::battle_message",
             message_num,
@@ -211,6 +230,7 @@ pub(super) fn decode_battle_message_lines(
             server_ts: 0,
             relation: None,
             result: None,
+            battle: None,
         }];
     }
 
@@ -238,6 +258,12 @@ pub(super) fn decode_battle_message_lines(
     ) {
         return lines;
     }
+    // An entry the install table has but the composer cannot render fails the
+    // reference expander, so the line is dropped rather than replaced by the
+    // scraped wording (basic messages 380, 381 and 720 outside their menus).
+    if mes_basic.is_some_and(|t| t.has_entry(message_num as usize)) {
+        return Vec::new();
+    }
 
     let Some(raw) = fallback_template(message_num) else {
         return Vec::new();
@@ -263,6 +289,7 @@ pub(super) fn decode_battle_message_lines(
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     }]
 }
 
@@ -438,6 +465,60 @@ pub fn decode_battle2_header(data: &[u8]) -> Option<Battle2Header> {
     })
 }
 
+/// Targets and results per target that the 0x028 walks read, at most.
+const BATTLE2_MAX_TARGETS: usize = 15;
+const BATTLE2_MAX_RESULTS: usize = 8;
+// Field widths of one result block, its optional proc block and its optional
+// react block, in write order
+// (vendor/server/src/map/packets/s2c/0x028_battle2.cpp GP_SERV_COMMAND_BATTLE2::pack).
+const BATTLE2_RESULT_BITS: [u32; 8] = [3, 2, 12, 5, 5, 17, 10, 31];
+const BATTLE2_PROC_BITS: [u32; 4] = [6, 4, 17, 10];
+const BATTLE2_REACT_BITS: [u32; 4] = [6, 4, 14, 10];
+
+fn skip_battle2_result(br: &mut BattleBitReader<'_>) -> Option<()> {
+    for bits in BATTLE2_RESULT_BITS {
+        br.read(bits)?;
+    }
+    for optional in [BATTLE2_PROC_BITS, BATTLE2_REACT_BITS] {
+        if br.read(1)? != 0 {
+            for bits in optional {
+                br.read(bits)?;
+            }
+        }
+    }
+    Some(())
+}
+
+/// The actor id and every target id of a 0x028 body. A truncated body gives
+/// the targets read before the cut.
+pub(super) fn battle2_actor_and_targets(data: &[u8]) -> Option<(u32, Vec<u32>)> {
+    let mut br = BattleBitReader::new(data, 8);
+    let actor_id = br.read(32)? as u32;
+    let trg_sum = br.read(6)? as usize;
+    let mut targets = Vec::new();
+    // res_sum(4), cmd_no(4), cmd_arg(32), info(32).
+    for bits in [4, 4, 32, 32] {
+        if br.read(bits).is_none() {
+            return Some((actor_id, targets));
+        }
+    }
+    for _ in 0..trg_sum.min(BATTLE2_MAX_TARGETS) {
+        let Some(target_id) = br.read(32) else {
+            break;
+        };
+        targets.push(target_id as u32);
+        let Some(result_sum) = br.read(4) else {
+            break;
+        };
+        for _ in 0..(result_sum as usize).min(BATTLE2_MAX_RESULTS) {
+            if skip_battle2_result(&mut br).is_none() {
+                return Some((actor_id, targets));
+            }
+        }
+    }
+    Some((actor_id, targets))
+}
+
 pub(super) fn decode_battle2_action(
     data: &[u8],
     name_cache: &std::collections::HashMap<u32, String>,
@@ -470,7 +551,7 @@ pub(super) fn decode_battle2_action(
     let action = (!is_start_category(cmd_no)).then(next_battle_action);
     let mut result_index: u8 = 0;
 
-    for _t in 0..trg_sum.min(15) {
+    for _t in 0..trg_sum.min(BATTLE2_MAX_TARGETS) {
         let Some(target_id) = br.read(32) else {
             return out;
         };
@@ -478,7 +559,7 @@ pub(super) fn decode_battle2_action(
         let tar_name = name_for_id(target_id as u32, name_cache);
         let tar_articleless = battle_name_is_articleless(target_id as u32, &tar_name, kind_cache);
 
-        for _r in 0..result_sum.min(8) {
+        for _r in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
             let _miss = br.read(3);
             let _kind = br.read(2);
             let _sub_kind = br.read(12);
@@ -518,10 +599,18 @@ pub(super) fn decode_battle2_action(
             numbers[MES_PARAM_ADDITIONAL_EFFECT_VALUE] = proc_value as i64;
             numbers[MES_PARAM_SPIKES_VALUE] = react_value as i64;
 
-            for (num, amount) in [
-                (message_num, value),
-                (proc_message, proc_value),
-                (react_message, react_value),
+            for (slot, num, amount) in [
+                (kuluu_snapshot::BattleResultSlot::Main, message_num, value),
+                (
+                    kuluu_snapshot::BattleResultSlot::AdditionalEffect,
+                    proc_message,
+                    proc_value,
+                ),
+                (
+                    kuluu_snapshot::BattleResultSlot::Reaction,
+                    react_message,
+                    react_value,
+                ),
             ] {
                 if num == 0 {
                     continue;
@@ -563,6 +652,16 @@ pub(super) fn decode_battle2_action(
                     },
                 );
                 battle_log_mode::join_own_damage_entry(&mut lines, num);
+                let meta = crate::state::BattleResultMeta {
+                    packet: kuluu_snapshot::BattlePacketKind::Action,
+                    message_id: num,
+                    source_id: actor_id,
+                    target_id: target_id as u32,
+                    slot,
+                };
+                for line in &mut lines {
+                    line.battle = Some(meta);
+                }
                 if let Some(action) = action {
                     let tag = crate::state::BattleResultTag {
                         actor_id,
@@ -783,6 +882,12 @@ pub(super) fn build_battle2_line(
     ) {
         return lines;
     }
+    // An entry the install table has but the composer cannot render fails the
+    // reference expander, so the line is dropped rather than replaced by the
+    // scraped wording (basic messages 380, 381 and 720 outside their menus).
+    if mes_basic.is_some_and(|t| t.has_entry(message_num as usize)) {
+        return Vec::new();
+    }
 
     let Some(raw) = fallback_template(message_num) else {
         return Vec::new();
@@ -813,6 +918,7 @@ pub(super) fn build_battle2_line(
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     }]
 }
 
@@ -860,6 +966,7 @@ pub(super) fn trust_party_lines(
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     }]
 }
 
@@ -892,7 +999,7 @@ pub(super) fn compose_mes_basic(
         .map(|&slot| tables.item_log_name(numbers.get(slot).copied().unwrap_or(0) as u16))
         .collect();
     let mut params = sysmes::SysMesParams {
-        numbers,
+        b_numbers: numbers,
         caster_name: Some(cas_name),
         caster_article: !cas_articleless,
         target_name: Some(tar_name),
@@ -902,6 +1009,10 @@ pub(super) fn compose_mes_basic(
     for (r, name) in refs.iter().zip(&resolved) {
         params.names[r.slot] = Some(name);
     }
+    let merit_label = matches!(message_num, 380 | 381)
+        .then(|| merit_name_known(numbers[0] as u32))
+        .flatten();
+    params.merit_names[0] = merit_label.as_deref();
     for (&slot, name) in item_slots.iter().zip(&item_names) {
         if let Some(param) = params.items.get_mut(slot) {
             *param = Some(name);
@@ -920,6 +1031,7 @@ pub(super) fn compose_mes_basic(
                             sysmes::SpanKind::Text => ChatSpanKind::Text,
                             sysmes::SpanKind::Item => ChatSpanKind::Item,
                             sysmes::SpanKind::KeyItem => ChatSpanKind::KeyItem,
+                            sysmes::SpanKind::Objective => ChatSpanKind::Objective,
                         },
                     })
                     .collect(),
@@ -929,6 +1041,7 @@ pub(super) fn compose_mes_basic(
                 server_ts: 0,
                 relation: None,
                 result: None,
+                battle: None,
             })
             .collect(),
     )
@@ -951,7 +1064,7 @@ pub(super) fn mes_basic_resource_name(
             .mob_skill_name(id)
             .or_else(|| ffxi_vocab::tp_move_names::lookup(id as u16).map(str::to_string))
             .unwrap_or_else(|| format!("skill #{id}")),
-        sysmes::MesBasicResource::JobAbility => ability_name(id),
+        sysmes::MesBasicResource::JobAbility => tables.ability_log_name(id as u16),
         // The install's noun keeps the table's own case ("stun", "Protect").
         // The built-in names are capitalized menu forms and stay a fallback.
         sysmes::MesBasicResource::StatusEffect => tables
@@ -982,6 +1095,9 @@ pub(crate) struct MesBasicTables {
     /// built-in table drops ("Utsusemi: Ichi"). `None` when the install's
     /// spell catalog could not be read.
     spell_names: Option<std::collections::HashMap<u16, String>>,
+    /// The install's job ability names by ability id, which keep the
+    /// apostrophe the built-in table drops ("Corsair's Roll").
+    ability_names: Option<std::collections::HashMap<u16, String>>,
     /// The install's status-effect name table, which holds the noun and
     /// adjective forms that battle lines print.
     status_names: Option<sysmes::StatusNameDat>,
@@ -992,6 +1108,13 @@ pub(crate) struct MesBasicTables {
     mob_skill_names: Option<sysmes::MobSkillNameDat>,
     /// The install's Records of Eminence objective names, for inline kind 0x41.
     roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable,
+}
+
+impl MesBasicTables {
+    /// Whether the install's basic-message table has an entry at `index`.
+    pub(super) fn has_entry(&self, index: usize) -> bool {
+        self.dat.has_entry(index)
+    }
 }
 
 /// The install's spell names by spell id, read from the spell catalog.
@@ -1007,6 +1130,31 @@ pub(super) fn install_spell_names(
             .filter_map(|id| {
                 let entry = catalog.entry(SpellId(id)).ok()?;
                 (!entry.name.is_empty()).then(|| (id, entry.name.to_owned()))
+            })
+            .collect(),
+    )
+}
+
+/// Job ability ordinals in the install's command name table: ability id plus
+/// this base, below [`INSTALL_ABILITY_RANGE_END`].
+const INSTALL_ABILITY_ORDINAL_BASE: u16 = 512;
+const INSTALL_ABILITY_RANGE_END: u16 = 1024;
+
+/// The install's job ability names by ability id, read from the command name
+/// table.
+pub(super) fn install_ability_names(
+    root: &ffxi_dat::DatRoot,
+) -> Option<std::collections::HashMap<u16, String>> {
+    use ffxi_dat::command_text::{CommandOrdinal, OriginalCommandTextTable};
+    let text = OriginalCommandTextTable::open(root)
+        .map_err(|e| tracing::warn!(error = %e, "no install ability names; battle lines use the built-in names"))
+        .ok()?;
+    Some(
+        (INSTALL_ABILITY_ORDINAL_BASE..INSTALL_ABILITY_RANGE_END)
+            .filter_map(|ordinal| {
+                let name = text.entry(CommandOrdinal(ordinal))?.name;
+                (!name.is_empty())
+                    .then(|| (ordinal - INSTALL_ABILITY_ORDINAL_BASE, name.to_owned()))
             })
             .collect(),
     )
@@ -1029,6 +1177,7 @@ impl MesBasicTables {
             items: Some(ffxi_dat::item_dat::ItemTable::open_from_root(root)),
             trust_speech: ffxi_dat::trust_message::TrustMessageTable::open(root),
             spell_names: install_spell_names(root),
+            ability_names: install_ability_names(root),
             status_names: sysmes::StatusNameDat::open(root),
             skill_names: sysmes::SkillNameDat::open(root),
             mob_skill_names: sysmes::MobSkillNameDat::open(root),
@@ -1043,6 +1192,7 @@ impl MesBasicTables {
             items: None,
             trust_speech: None,
             spell_names: None,
+            ability_names: None,
             status_names: None,
             skill_names: None,
             mob_skill_names: None,
@@ -1080,6 +1230,11 @@ impl MesBasicTables {
     /// A spell's name as the install prints it, else the built-in name.
     pub(super) fn spell_log_name(&self, spell_id: u16) -> String {
         spell_display_name(self.spell_names.as_ref(), spell_id)
+    }
+
+    /// A job ability's name as the install prints it, else the built-in name.
+    pub(super) fn ability_log_name(&self, ability_id: u16) -> String {
+        ability_display_name(self.ability_names.as_ref(), ability_id)
     }
 
     pub(super) fn item_log_name(&self, item_id: u16) -> String {
@@ -1168,6 +1323,25 @@ pub(super) fn party_invitation_line(data: &[u8], inviter: &str) -> ChatLine {
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
+    }
+}
+
+/// The sender line after a party request, in [`PARTY_INVITATION_LOG_MODE`].
+/// The line is local: the server sends the sender nothing
+/// (docs/party-request-packets-20261220.json).
+pub(super) fn party_request_line(leader: &str) -> ChatLine {
+    ChatLine {
+        spans: Vec::new(),
+        channel: ChatChannel::GameMessage {
+            log_mode: Some(PARTY_INVITATION_LOG_MODE),
+        },
+        sender: "<server>".into(),
+        text: format!("You have made a request to join {leader}'s party."),
+        server_ts: 0,
+        relation: None,
+        result: None,
+        battle: None,
     }
 }
 
@@ -1304,6 +1478,7 @@ pub(super) fn decode_std_message_examine(
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     })
 }
 
@@ -1311,32 +1486,37 @@ pub(super) fn decode_std_message_examine(
 pub(super) const BAZAAR_BROWSE_LOG_MODE: u8 = 121;
 
 /// The seller's line for an s2c 0x108 bazaar-shopping packet: UniqueNo u32 @0,
-/// State u32 @4 (0 = entered), HideLevel u8 @8, ActIndex u16 @10, sName[16] @12.
-/// Leaving prints nothing in the reference.
+/// State u32 @4, HideLevel u8 @8, ActIndex u16 @10, sName[16] @12. State 0 is a
+/// buyer entering; every other state prints the leaves line. The reference printed
+/// the leaves line in mode 121 for states 1, 2, and 3 (implement-846d-w2 golden
+/// bazaar-seller-end-line-w2; implement-ac78-w1 tap tap-0x108-leave.json).
 pub(super) fn decode_bazaar_shopping_line(data: &[u8]) -> Option<ChatLine> {
     const NAME_OFFSET: usize = 12;
     const NAME_LEN: usize = 16;
     const STATE_ENTER: u32 = 0;
     let state = u32::from_le_bytes(data.get(4..8)?.try_into().ok()?);
-    if state != STATE_ENTER {
-        return None;
-    }
     let raw = data.get(NAME_OFFSET..NAME_OFFSET + NAME_LEN)?;
     let end = raw.iter().position(|b| *b == 0).unwrap_or(NAME_LEN);
     let name = std::str::from_utf8(&raw[..end]).ok()?.trim().to_string();
     if name.is_empty() {
         return None;
     }
+    let text = if state == STATE_ENTER {
+        format!("{name} begins to browse the merchandise in your bazaar.")
+    } else {
+        format!("{name} leaves your bazaar.")
+    };
     Some(ChatLine {
         spans: Vec::new(),
         channel: ChatChannel::GameMessage {
             log_mode: Some(BAZAAR_BROWSE_LOG_MODE),
         },
-        sender: name.clone(),
-        text: format!("{name} begins to browse the merchandise in your bazaar."),
+        sender: name,
+        text,
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     })
 }
 
@@ -1544,6 +1724,15 @@ pub(super) fn skill_name(message_num: u16, data1: u32, action_id: u32) -> String
         .unwrap_or_else(|| format!("skill #{action_id}"))
 }
 
+pub(super) fn ability_display_name(
+    install: Option<&std::collections::HashMap<u16, String>>,
+    ability_id: u16,
+) -> String {
+    install
+        .and_then(|names| names.get(&ability_id).cloned())
+        .unwrap_or_else(|| ability_name(u32::from(ability_id)))
+}
+
 pub(super) fn ability_name(action_id: u32) -> String {
     ffxi_vocab::ability_names::lookup(action_id as u16)
         .map(str::to_string)
@@ -1571,8 +1760,9 @@ pub(super) struct CachedEntityKind {
     /// Whether the entity spawned with status `CUTSCENE_ONLY` and has carried
     /// no other status since. The reference builds no model for such an NPC.
     pub(super) cutscene_only: bool,
-    /// Heading byte of the last update that carried a position.
-    pub(super) heading: u8,
+    /// Heading byte of the last update that carried a position, or `None`
+    /// before the first such update.
+    pub(super) heading: Option<u8>,
 }
 
 impl From<crate::state::EntityKind> for CachedEntityKind {
@@ -1583,7 +1773,7 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
             act_index: 0,
             spawn_bits: 0,
             cutscene_only: false,
-            heading: 0,
+            heading: None,
         }
     }
 }
@@ -1604,26 +1794,23 @@ pub(super) fn is_pc(
         .is_some_and(|cached| cached.kind == crate::state::EntityKind::Pc)
 }
 
-/// Kuluu omits the article for these summoned pets. Spawn data does not
-/// distinguish them from jug pets, so the formatter checks names.
+/// The wyvern is a pet that no summoning spell names, so the spell scrape cannot supply it.
+pub(super) const WYVERN_PET_NAME: &str = "Wyvern";
+
+/// Avatar summons from the spell scrape that keep the article. Kuluu had no article exception
+/// for them, and no battle line of them has been compared with the reference.
+pub(super) const ARTICLED_AVATAR_NAMES: &[&str] = &["Atomos"];
+
+/// Kuluu omits the article for the wyvern and for the avatar summons that
+/// `ffxi_vocab::spell_names::SUMMONING_AVATAR_NAMES` scrapes from vendor/server/sql/spell_list.sql.
+/// Spawn data does not distinguish them from jug pets, so the formatter checks names.
 /// Unverified lead: "The HareFamiliar readies ..." suggests jug pets keep
 /// the article. The reference client's full set of exceptions remains unknown.
-pub(super) const ARTICLELESS_PET_NAMES: &[&str] = &[
-    "Wyvern",
-    "Carbuncle",
-    "Ifrit",
-    "Shiva",
-    "Garuda",
-    "Titan",
-    "Ramuh",
-    "Leviathan",
-    "Fenrir",
-    "Diabolos",
-    "Siren",
-    "Cait Sith",
-    "Alexander",
-    "Odin",
-];
+pub(super) fn pet_name_is_articleless(name: &str) -> bool {
+    name == WYVERN_PET_NAME
+        || (ffxi_vocab::spell_names::is_avatar_summon(name)
+            && !ARTICLED_AVATAR_NAMES.contains(&name))
+}
 
 pub(super) fn battle_name_is_articleless(
     id: u32,
@@ -1633,8 +1820,7 @@ pub(super) fn battle_name_is_articleless(
     kind_cache.get(&id).is_some_and(|cached| {
         cached.kind == crate::state::EntityKind::Pc
             || cached.trust
-            || (cached.kind == crate::state::EntityKind::Pet
-                && ARTICLELESS_PET_NAMES.contains(&name))
+            || (cached.kind == crate::state::EntityKind::Pet && pet_name_is_articleless(name))
     })
 }
 
@@ -1687,6 +1873,7 @@ pub(super) fn emote_chat_line(
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     }
 }
 
@@ -1701,7 +1888,7 @@ pub(super) fn emote_caster_heading(
     if caster == self_char_id {
         Some(self_heading)
     } else {
-        kind_cache.get(&caster).map(|c| c.heading)
+        kind_cache.get(&caster).and_then(|c| c.heading)
     }
 }
 
@@ -1840,6 +2027,15 @@ pub(super) fn substitute_battle_placeholders(
 }
 
 /// The category a merit message names, from the half-id in its first parameter.
+fn merit_name_known(half_id: u32) -> Option<String> {
+    match half_id {
+        0x20 => Some("Max HP".to_owned()),
+        0x21 => Some("Max MP".to_owned()),
+        0x22 => Some("Maximum Merit Points".to_owned()),
+        _ => None,
+    }
+}
+
 fn merit_name(half_id: u32) -> String {
     match half_id {
         0x20 => "Max HP".to_owned(),

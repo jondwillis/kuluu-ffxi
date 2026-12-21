@@ -1,0 +1,24 @@
+{
+ "name": "casket-blue-choice-menu-yxn4-8",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.title",
+  "menu_stack.top.row",
+  "menu_stack.top.length",
+  "cursor.title",
+  "cursor.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Blue Treasure Casket (model 965, TEMP1 4150, TEMP2 4423) in zone 101: the choice box 'Which temporary item will you obtain?' opens with 3 rows (None of them. / A flask of eye drops. / A bottle of apple juice.) and the cursor on row 0. Reference label reads null (Kuluu reads the row text), so label is not a spec. Recorded from the live reference state read at the open choice box in implement-2660-w23 (frames build/implement-2660-w23/blue/c15_ref.png, k1b_kuluu.png).",
+ "recorded_at": 1797667227,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.title": "query",
+  "menu_stack.top.row": 0,
+  "menu_stack.top.length": 3,
+  "cursor.title": "query",
+  "cursor.row": 0
+ },
+ "ref_missing": []
+}

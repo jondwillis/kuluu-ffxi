@@ -40,20 +40,25 @@
 //!   {"wheel":[0,-1]}         scroll [dx, dy] lines at the current pointer, each within +-20
 //!   {"query":"zone_lod","placement":"_ron_w10_m"} read drawn LOD per zone placement; `placement` optional
 //!   {"query":"particle_census","id":"wata","elements":true} read live particle generators; `id` (generator
-//!     or directory) and `elements` (per-element age and position, newest first) optional
+//!     or directory) and `elements` (per-element age and position, newest first) optional; live
+//!     0x22 haze fields add one `distortion` row per generator
 //!   {"query":"distortion_draws"} read the last screen-space haze draw: per-field displacement in pixels
 //!   {"query":"effect_draws"} list live effect elements: id, class (screen-copy or particle), screen rect, age
 //!   {"query":"sun_screen"} read the sun's screen position (physical pixels), direction and altitude from state
 //!   {"query":"model_draws"} list actors with meshes, how many are in the main view's visible list, and the
-//!     Character Models Displayed and Clipping Plane settings
+//!     Character Models Displayed and Clipping Plane settings, each nameplate's visibility and each dead mob's
+//!     despawn phase
 //!   {"query":"transport_pose"} list transport entities (kind 0x3E): id, index, name, rendered pose pos and yaw, host_s
-//!   {"query":"fog_range"} read the fog start and end applied per draw class (landscape per zone and area, entity)
+//!   {"query":"fog_range"} read the fog start and end applied per draw class (landscape per zone and area, entity), with the terrain lights
+//!   {"query":"screen_colour"} read the event screen fade and added colour (base, flash, overlay display),
+//!     cutscene_active, and the last scheduler cues, applied 0x72 stages and clears, with host seconds
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
 //!   {"query":"unity_info"} read the Unity Information page: rows with values, setting orb and cursor
-//!   {"query":"entities"} read the snapshot entity table: id, name, model, pos and animation byte
+//!   {"query":"entities"} read the snapshot entity table: id, name, model, pos, animation byte and status
 //!   {"query":"chat_log","since":N,"limit":N} read chat lines as seq, retail log mode and text
 //!   {"query":"config"} read the current value of every Config option by name
 //!   {"query":"recasts"} read spell and ability recast timers (id, remaining seconds) from the published scene
+//!   {"query":"routine_clock"} read the routine frames and host seconds of every update so far
 //!   {"menu_cursor_reset":true} put the top menu level's cursor on row 0
 //!
 //! `world_input` preserves raw scene fields. Its `session` object identifies app phase and published session stage.
@@ -65,11 +70,14 @@ mod camera_pose;
 mod camera_set;
 mod chat_log;
 mod clock_hold;
+#[cfg(test)]
+mod compact_keys;
 mod config;
 mod distortion_draws;
 mod effect_draws;
 mod entities;
 mod event_state;
+mod failed_query;
 mod fog_range;
 mod input_injection;
 mod key_names;
@@ -79,9 +87,13 @@ mod model_draws;
 mod particle_census;
 mod recasts;
 mod resize;
+mod routine_clock;
 mod rumble;
 mod scene_reads;
+mod screen_colour;
 mod sun_screen;
+#[cfg(test)]
+mod target_keys;
 mod transport_pose;
 mod unity_info;
 mod world_input;
@@ -351,9 +363,11 @@ impl KeyMsg {
                 "effect_draws" => Some(Self::Query(StateQuery::EffectDraws)),
                 "sun_screen" => Some(Self::Query(StateQuery::SunScreen)),
                 "clock_hold" => Some(Self::Query(StateQuery::ClockHold)),
+                "routine_clock" => Some(Self::Query(StateQuery::RoutineClock)),
                 "model_draws" => Some(Self::Query(StateQuery::ModelDraws)),
                 "transport_pose" => Some(Self::Query(StateQuery::TransportPose)),
                 "fog_range" => Some(Self::Query(StateQuery::FogRange)),
+                "screen_colour" => Some(Self::Query(StateQuery::ScreenColour)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
                 "world_input" => Some(Self::Query(StateQuery::WorldInput)),
                 "zone_lod" => zone_lod::parse_query(query.placement),
@@ -481,9 +495,9 @@ impl KeyMsg {
             "numpadadd" => (KeyCode::NumpadAdd, Key::Character("+".into())),
             "minus" => (KeyCode::Minus, Key::Character("-".into())),
             "equal" => (KeyCode::Equal, Key::Character("=".into())),
-            // F-keys and PrintScreen: the headless drive's reach into
-            // keybind-only actions (screenshot = Action::Screenshot on
-            // PrintScreen in the default preset).
+            // F-keys, PrintScreen and ScrollLock: the headless drive's reach into
+            // keybind-only actions (screenshot = Action::Screenshot on PrintScreen,
+            // Hide Windows = Action::ToggleHud on ScrollLock in the Standard preset).
             "f1" => (KeyCode::F1, Key::F1),
             "f2" => (KeyCode::F2, Key::F2),
             "f3" => (KeyCode::F3, Key::F3),
@@ -497,6 +511,7 @@ impl KeyMsg {
             "f11" => (KeyCode::F11, Key::F11),
             "f12" => (KeyCode::F12, Key::F12),
             "printscreen" | "prtsc" | "prtscn" => (KeyCode::PrintScreen, Key::PrintScreen),
+            "scrolllock" | "scroll_lock" => (KeyCode::ScrollLock, Key::ScrollLock),
             _ => return punctuation_key(&n),
         };
         Some((kc, lk))
@@ -551,9 +566,11 @@ pub enum StateQuery {
     EffectDraws,
     SunScreen,
     ClockHold,
+    RoutineClock,
     ModelDraws,
     TransportPose,
     FogRange,
+    ScreenColour,
     MenuStack,
     UnityInfo,
     Recasts,
@@ -564,48 +581,6 @@ pub enum StateQuery {
         limit: usize,
     },
     Config,
-}
-
-fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::Value {
-    let mut response = match query {
-        StateQuery::Rumble(_) => serde_json::json!({"query":"rumble","events":[]}),
-        StateQuery::ChatSources => chat_sources_response(None),
-        StateQuery::ZoneLod(placement) => zone_lod::response(None, placement),
-        StateQuery::ParticleCensus { filter, elements } => {
-            particle_census::response(None, None, filter, elements)
-        }
-        StateQuery::DistortionDraws => distortion_draws::response(None),
-        StateQuery::EffectDraws => effect_draws::response(None, None),
-        StateQuery::SunScreen => sun_screen::response(None, None),
-        StateQuery::ClockHold => clock_hold::response(None),
-        StateQuery::ModelDraws => model_draws::unavailable(),
-        StateQuery::TransportPose => transport_pose::unavailable(),
-        StateQuery::FogRange => fog_range::unavailable(),
-        StateQuery::MenuStack => menu_stack::response(None, None, false, None),
-        StateQuery::UnityInfo => unity_info::response(None, None, None),
-        StateQuery::Recasts => recasts::response(None, 0),
-        StateQuery::Entities => entities::response(None),
-        StateQuery::EventState => event_state::response(None, None),
-        StateQuery::ChatLog { since, limit } => chat_log::response(
-            None,
-            None,
-            chat_log::Toasts {
-                lines: &[],
-                pushed: 0,
-            },
-            since,
-            limit,
-        ),
-        StateQuery::Config => config::response(None),
-        StateQuery::WorldInput => {
-            let mut response = world_input_response(None, None, None, None, None);
-            response["source"] = serde_json::Value::Null;
-            response["selected_entity_status"] = serde_json::Value::Null;
-            response
-        }
-    };
-    response["status"] = serde_json::Value::String(status.into());
-    response
 }
 
 #[cfg(test)]
@@ -632,7 +607,7 @@ async fn queued_state_query_response(
     let (reply, receiver) = tokio::sync::oneshot::channel();
     {
         let Ok(mut queue) = queue.try_lock() else {
-            return failed_state_query_response(query, "queue_unavailable");
+            return failed_query::response(query, "queue_unavailable");
         };
         queue.push(match query {
             StateQuery::ChatSources => KeyMsg::ReadChatSources(reply),
@@ -647,6 +622,7 @@ async fn queued_state_query_response(
             StateQuery::ModelDraws => KeyMsg::ReadDistortionDraws(Draw::ModelDraws, reply),
             StateQuery::TransportPose => KeyMsg::ReadDistortionDraws(Draw::TransportPoses, reply),
             StateQuery::FogRange => KeyMsg::ReadDistortionDraws(Draw::FogRange, reply),
+            StateQuery::ScreenColour => KeyMsg::ReadDistortionDraws(Draw::ScreenColour, reply),
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(false, reply),
             StateQuery::UnityInfo => KeyMsg::ReadMenuStack(true, reply),
             StateQuery::Recasts => KeyMsg::ReadScene(scene_reads::Read::Recasts, reply),
@@ -657,13 +633,14 @@ async fn queued_state_query_response(
             }
             StateQuery::Config => KeyMsg::ReadScene(scene_reads::Read::Config, reply),
             StateQuery::ClockHold => KeyMsg::ReadScene(scene_reads::Read::ClockHold, reply),
+            StateQuery::RoutineClock => KeyMsg::ReadScene(scene_reads::Read::RoutineClock, reply),
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
         });
     }
     match tokio::time::timeout(timeout, receiver).await {
         Ok(Ok(response)) => response,
-        Ok(Err(_)) => failed_state_query_response(query, "cancelled"),
-        Err(_) => failed_state_query_response(query, "timeout"),
+        Ok(Err(_)) => failed_query::response(query, "cancelled"),
+        Err(_) => failed_query::response(query, "timeout"),
     }
 }
 
@@ -756,6 +733,8 @@ pub struct HostControlRequests<'w, 's> {
     lock_on: Option<Res<'w, kuluu_render::lock_on::LockOn>>,
     particles: Option<Res<'w, kuluu_render::particle_sim::ParticleSimulator>>,
     distortion: Option<Res<'w, kuluu_render::distortion_pass::DistortionDrawLog>>,
+    rings: Option<Res<'w, kuluu_render::distortion_ring::RingDrawLog>>,
+    live_distortion: Option<Res<'w, kuluu_render::distortion_pass::ActiveDistortion>>,
     frame: Option<Res<'w, bevy::diagnostic::FrameCount>>,
     menu: Option<Res<'w, kuluu_render::hud::menu::DynamicMenu>>,
     unity_info: Option<Res<'w, kuluu_render::hud::unity_info::UnityInfoView>>,
@@ -763,9 +742,12 @@ pub struct HostControlRequests<'w, 's> {
     config_cursors: Option<Res<'w, kuluu_render::hud::config_submenu::ConfigListCursors>>,
     graphics: Option<Res<'w, kuluu_render::graphics_settings::GraphicsSettings>>,
     pose: Option<ResMut<'w, CameraPoseOverride>>,
+    view_fov: Option<Res<'w, kuluu_render::ViewFov>>,
     sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
     vana_clock: Option<Res<'w, kuluu_render::vana_time::VanaClock>>,
+    routine_clock: Option<Res<'w, kuluu_render::scheduler_runtime::RoutineClock>>,
     models: model_draws::Scene<'w, 's>,
+    screen_colour: screen_colour::Reads<'w, 's>,
     weather: Option<Res<'w, kuluu_render::weather::ZoneWeather>>,
     weather_transition: Option<Res<'w, kuluu_render::weather_transition::WeatherTransition>>,
     zone_lighting: Option<Res<'w, kuluu_render::ffxi_zone_material::ZoneGlobalLighting>>,
@@ -815,7 +797,7 @@ pub fn key_drive_system(
     mut mode: Option<ResMut<kuluu_render::InputMode>>,
     phase: Option<Res<State<super::AppPhase>>>,
     mut chase: Option<ResMut<kuluu_render::ChaseCamera>>,
-    cameras: Query<&Transform, With<kuluu_render::OperatorCamera>>,
+    cameras: Query<(&Transform, Option<&Projection>), With<kuluu_render::OperatorCamera>>,
 ) {
     let mut primary = windows.single_mut().ok();
     let batch = match queue.0.lock() {
@@ -838,7 +820,8 @@ pub fn key_drive_system(
             let reading = world_input::full_reading(
                 (scene.as_deref(), target.as_deref(), mode.as_deref()),
                 phase.as_deref().map(State::get),
-                view.map(|view| (view, chase.as_deref())),
+                view.map(|(view, _)| (view, chase.as_deref())),
+                view.and_then(|(_, projection)| projection),
                 &controls,
             );
             let _ = reply.send(reading);
@@ -852,6 +835,7 @@ pub fn key_drive_system(
             let frame = controls.frame.as_deref().map(|f| f.0);
             let _ = reply.send(particle_census::response(
                 controls.particles.as_deref(),
+                controls.live_distortion.as_deref(),
                 frame,
                 filter,
                 elements,
@@ -859,7 +843,8 @@ pub fn key_drive_system(
             continue;
         }
         if let KeyMsg::ReadMenuStack(unity, reply) = msg {
-            let _ = reply.send(menu_stack::reading(mode.as_deref(), &controls, unity));
+            let d = scene.as_deref().and_then(|s| s.snapshot.dialog.as_ref());
+            let _ = reply.send(menu_stack::reading(mode.as_deref(), &controls, unity, d));
             continue;
         }
         if let KeyMsg::ReadScene(read, reply) = msg {
@@ -882,7 +867,7 @@ pub fn key_drive_system(
                     trace.clear();
                 }
             } else {
-                let _ = reply.send(failed_state_query_response(
+                let _ = reply.send(failed_query::response(
                     StateQuery::Rumble(clear),
                     "unavailable",
                 ));
@@ -1298,19 +1283,33 @@ mod tests {
     }
 
     /// An app with the key drive and the world control handlers that read its keys.
-    fn control_handler_app(
+    pub(super) fn control_handler_app(
         queue: Arc<Mutex<Vec<KeyMsg>>>,
         bindings: kuluu_render::keybinds::Bindings,
     ) -> App {
-        use super::super::input::{handle_input_system, AutoRun, CommandTx, TabCycleStack};
+        control_handler_app_with_commands(queue, bindings).0
+    }
+
+    /// [`control_handler_app`] that also returns the commands sent to the session.
+    pub(super) fn control_handler_app_with_commands(
+        queue: Arc<Mutex<Vec<KeyMsg>>>,
+        bindings: kuluu_render::keybinds::Bindings,
+    ) -> (
+        App,
+        tokio::sync::mpsc::Receiver<kuluu_session::state::AgentCommand>,
+    ) {
+        use super::super::input::{handle_input_system, AutoRun, CommandTx};
         use super::super::screenshot::ScreenshotRequest;
+        use super::super::target_selection::TargetSelectionPlugin;
+        use super::super::AppPhase;
+        use bevy::state::app::StatesPlugin;
         use kuluu_render::{
             CameraMode, CameraTransition, ChaseCamera, CursorLockRequest, InputMode, LockOn,
             SceneState, Target,
         };
-        let (tx, _rx) = tokio::sync::mpsc::channel(1);
+        let (tx, rx) = tokio::sync::mpsc::channel(16);
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, bevy::input::InputPlugin))
+        app.add_plugins((MinimalPlugins, bevy::input::InputPlugin, StatesPlugin))
             .insert_resource(KeyDriveQueue(queue))
             .insert_resource(bindings)
             .insert_resource(CommandTx(tx))
@@ -1325,19 +1324,22 @@ mod tests {
             .init_resource::<CursorLockRequest>()
             .init_resource::<LockOn>()
             .init_resource::<CameraTransition>()
-            .init_resource::<TabCycleStack>()
             .init_resource::<kuluu_render::cutscene::CutsceneMode>()
             .init_resource::<super::super::input::WorldInputClaim>()
             .init_resource::<kuluu_render::combat_stance::RestStance>()
             .init_resource::<kuluu_render::combat_stance::WalkMode>()
             .init_resource::<kuluu_render::hud_hide::HudHidden>()
+            .init_state::<AppPhase>()
             .add_message::<bevy::window::WindowCloseRequested>()
             .add_message::<ScreenshotRequest>()
             .add_message::<super::super::player_screenshot::PlayerScreenshotRequest>()
+            .add_message::<super::super::command_feedback::CommandFeedbackEmitted>()
             .add_systems(PreUpdate, key_drive_system)
-            .add_systems(Update, handle_input_system);
+            .add_systems(Update, handle_input_system)
+            .add_plugins(TargetSelectionPlugin);
+        app.insert_state(AppPhase::InGame);
         app.world_mut().spawn(PrimaryWindow);
-        app
+        (app, rx)
     }
 
     /// A running event that holds the player takes the world target keys.
@@ -1573,50 +1575,6 @@ mod tests {
             ]
         );
         assert_eq!(frames[2], [(KeyCode::KeyA, ButtonState::Released)]);
-    }
-
-    #[test]
-    fn tap_line_parses() {
-        assert!(matches!(
-            KeyMsg::from_json_line(r#"{"key":"Enter"}"#),
-            Some(KeyMsg::Tap(k)) if k == "enter"
-        ));
-    }
-
-    #[test]
-    fn hold_lines_parse() {
-        assert!(matches!(
-            KeyMsg::from_json_line(r#"{"key":"W","down":true}"#),
-            Some(KeyMsg::Press(_))
-        ));
-        assert!(matches!(
-            KeyMsg::from_json_line(r#"{"key":"w","up":true}"#),
-            Some(KeyMsg::Release(k)) if k == "w"
-        ));
-    }
-
-    #[test]
-    fn typed_capitals_keep_their_case() {
-        assert_eq!(typed_key_parts('E').1, Key::Character("E".into()));
-        assert_eq!(typed_key_parts('e').1, Key::Character("e".into()));
-        assert_eq!(typed_key_parts('E').0, typed_key_parts('e').0);
-    }
-
-    #[test]
-    fn text_line_parses() {
-        assert!(matches!(
-            KeyMsg::from_json_line(r#"{"text":"abc123"}"#),
-            Some(KeyMsg::Type(t)) if t == "abc123"
-        ));
-    }
-
-    /// .is_none() rather than assert_eq!(.., None): rkyv's cross-type
-    /// PartialEq impls (via ffxi-nav-recast) break bare-None inference in
-    /// assert_eq!.
-    #[test]
-    fn unknown_lines_rejected() {
-        assert!(KeyMsg::from_json_line("not json").is_none());
-        assert!(KeyMsg::from_json_line(r#"{"foo":1}"#).is_none());
     }
 
     /// The deferral half is internal: no driver line may mint one.
@@ -2000,9 +1958,12 @@ mod host_control_tests {
             .init_resource::<Target>()
             .insert_resource(InputMode::World)
             .insert_resource(ChaseCamera::default());
+        // A scene camera route at focal 478.561 (cs 155 `w310`'s end) sets this fov.
+        let fov = 2.0 * (192.0_f32 / 478.561).atan();
         app.world_mut().spawn((
             OperatorCamera,
             Transform::from_rotation(bevy::math::Quat::from_rotation_y(1.0)),
+            Projection::Perspective(PerspectiveProjection { fov, ..default() }),
         ));
         app.update();
         let response = receiver.try_recv().unwrap();
@@ -2010,6 +1971,8 @@ mod host_control_tests {
         assert_eq!(camera["chase_distance"], ChaseCamera::RESTING_STANDOFF);
         let euler = camera["view_euler_yxz"].as_array().unwrap();
         assert!((euler[0].as_f64().unwrap() - 1.0).abs() < 1e-5);
+        let focal = camera["view_focal"].as_f64().unwrap();
+        assert!((focal - 478.561).abs() < 0.01, "the drawn focal: {focal}");
     }
 
     #[test]

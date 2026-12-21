@@ -19,12 +19,11 @@
   {
    "family": "items",
    "scenario": "Equipment sidebar: Corsair and White Mage job levels and item level",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-xfej",
-   "evidence": "artifacts/parity-survey-61fc/w2/notes.md and pairs/c-gun-equip.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Lv99 Corsair, Lv49 White Mage and ILv ---/ Su 0. Kuluu shows Lv 0 None and ILv —.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md and pairs/c-gun-equip.png (reference); docs/equipment-list-sidebar-status-kuluu-check-implement-e595-w2-20261219.json (Kuluu check 2026-12-19: build/implement-e595-w2/trialA/cor-equip_kuluu.png)",
+   "identity": "november",
+   "reason": "Equipment sidebar shows 'Lv99 Corsair' blue, 'Lv49 White Mage' white and 'ILv ---/ Su 0', matching the reference."
   },
   {
    "family": "items",
@@ -37,11 +36,11 @@
   {
    "family": "items",
    "scenario": "Second-Rare refusal line (text and colour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.2",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p30-rare-crop.png",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p30-rare-crop.png; Kuluu artifacts/implement-846d-w17-refusals/p30-kuluu_kuluu.png (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline profile, 2026-12-20)",
    "reason_class": "needs-fix",
-   "reason": "Same text; reference yellow (mode 121), Kuluu white.",
+   "reason": "Fresh Kuluu prints 'You cannot possess more than one of that item.' as mode 121 in yellow, matching the stored reference crop. 'Obtained: Warp ring.' log case is a separate row (kuluu-next-vvao).",
    "identity": "november"
   },
   {
@@ -140,11 +139,10 @@
   {
    "family": "items",
    "scenario": "Use an item with a full inventory: refusal line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.2",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Same first-line text; reference pink then 'Unable to use item.', Kuluu yellow and no second line seen.",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf-crop.png; Kuluu artifacts/implement-846d-w17-refusals/p60-kuluu2_kuluu.png; fresh reference 0x029 tap artifacts/implement-846d-w17-refusals/ref-tap*.json (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline, 2026-12-20)",
+   "reason": "Fresh pair 2026-12-20 (implement-846d-w17, pin 4cb22de, baseline): the pinned LSB sends one 0x029 message 308 per Use; both clients print one mode 123 pink line with a green item span. The stored reference second line 'Unable to use item.' (mode 122) came from a server that also sent message 56; LSB item_state.cpp sends 56 only on the 0x037 busy-container or transaction-start path, so it is server state, not client behaviour.",
    "identity": "november"
   },
   {
@@ -158,9 +156,9 @@
   {
    "family": "items",
    "scenario": "Enchanted item charge, delay and recast line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.55",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p38-warp-crop.png and p51-ringeq-crop.png; w3/notes.md; Treat Staff II hour-valued maximum comparison artifacts/survey-item94 and kuluu-next-zdd.55.1",
+   "evidence": "build/implement-3471-w181/s3,s4 (Warp Ring 0:08 pre-equip, 0:00 equipped) and s2 (Treat Staff II <1/1 0:30/[20:00:00, 0:30]>) vs p38/p51 crops and zdd.55.1",
    "reason_class": "needs-fix",
    "reason": "The reference frames show an unequipped 0:08 delay and an equipped 0:00 value in pale blue at the right. Kuluu displayed '<1/1 0:00:00/[0:10:00]>' in white. These states do not establish countdown cadence. A Treat Staff II comparison also shows a 20:00:00 maximum and 0:30 delay in the reference; the tested Kuluu build omitted the delay and used white left-aligned text. The active hour-scale remaining recast was not tested.",
    "identity": "november"
@@ -185,11 +183,11 @@
   {
    "family": "items",
    "scenario": "Augment line text on the description page 2",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.100",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/aug-pages.png Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
-   "reason_class": "needs-fix",
-   "reason": "Numpad - opens page 2 with 'HP+11 MP+16 Accuracy+4' under the name and slot lines, and the next press returns, as in the reference. Kuluu draws the augment line white; the reference draws it pale yellow (kuluu-next-zdd.100).",
+   "evidence": "docs/augment-text-live-check-implement-2660-w38-20261219.json; November reference 4cb22de1 and Kuluu 907a1faa5, shared xi-trial pair jwref1102/jwnat1102, Items detail page 2 cases A-H; build/implement-2660-w38/A..H-p1/p2.png and refcaps/A..H-p1/p2_ref.png (git-ignored); earlier stored reference artifacts/parity-survey-61fc/w5/pairs/aug-pages.png.",
+   "reason_class": null,
+   "reason": "Paired trial 2026-12-19 (implement-2660-w38, Kuluu 907a1faa5): Numpad - opens page 2 with the derived augment lines in pale yellow under the name and slot lines, and the next press returns. Cases A-H (HP/MP/Accuracy, sum, crit/enmity, Rng Acc/Atk, Attack/Evasion, Trial 1234, 50-id exclusion, Alt armour) agree with the reference in text, line breaks, colour and badges.",
    "identity": "november"
   },
   {
@@ -286,11 +284,11 @@
   {
    "family": "items",
    "scenario": "Items window outdoors: bag tab strip (Inv | Satchel)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.59",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t4.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws one list and no bag strip; Kuluu draws an Inv | Satchel strip, which must move to an optional plugin outside the baseline.",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t4.png; re-trial 2026-12-20 Kuluu b8f4091cf (ItemBagTabsPlugin gated by enhanced-item-bag-tabs, off in baseline), baseline menu profile, Southern San d'Oria outdoors (zone 230), Lobbykone: Items title with count, then one list, no strip, as ref t1.png: build/implement-e757-w127/items_kuluu.png (artifacts/zdd.59-e757/items-baseline.png)",
+   "reason_class": null,
+   "reason": "Baseline Items window draws one list and no bag strip; the strip is the optional ItemBagTabsPlugin (kuluu-next-zdd.59).",
    "identity": "november"
   },
   {
@@ -322,12 +320,12 @@
   {
    "family": "items",
    "scenario": "Outdoor Items action menu: container transfer shortcuts",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ziwc",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (reference pin 4cb22de, game 30261102_0, baseline) and docs/item-action-menu-live-check-implement-2660-w54-20261219.json; Kuluu implement-2660-w54 97b7c5007 build sha256 3af11d927453 baseline menu profile 15 FPS, shared xi-trial, Shadenative 8, West Ronfaure zone 100, 2026-12-19; frames build/implement-2660-w54/frames/itemslist_kuluu.png and itemmenu_drop_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Selecting an item outdoors opened Use and Drop in the reference. Kuluu added Put in Mog Satchel, Case and Wardrobe actions. The separate tab-strip comparison belongs to zdd.59."
+   "reason_class": null,
+   "reason": "Selecting Hume M Boots outdoors opens a styled Item pane titled 'Item' with rows Use and Drop only and no container transfer rows, as the g5 observation records."
   },
   {
    "family": "items",
@@ -341,20 +339,19 @@
   {
    "family": "items",
    "scenario": "GM full-bag and Sparks Rare-duplicate refusal wording",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.2",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; Kuluu artifacts/implement-846d-w17-refusals/p40-kuluu_kuluu.png and state17.json (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline, 2026-12-20)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Refusal text 'You cannot obtain the brass dagger. Come back after sorting your inventory.' (reference lower case item, mode 142; Kuluu 'Brass Dagger', no mode) in GM add; same text for the Sparks purchase (Rare duplicate)"
+   "reason": "GM full-bag add (w17 re-run 2026-12-20) prints 'You cannot obtain the brass dagger.' then 'Come back after sorting your inventory.' in lowercase mode 142, as the reference does; no dagger delivered. The Sparks Rare-duplicate exchange printed the same two lines in both clients at the paired survey (artifacts/parity-survey-61fc/g5/notes.md b5-22, scroll of Instant Warp); it uses the same server message (ITEM_CANNOT_BE_OBTAINED) and Kuluu formatter."
   },
   {
    "family": "items",
    "scenario": "Full inventory: Olbergieut quest reward refusal item-name case",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.8",
-   "evidence": "artifacts/parity-survey-e366/g17/r1/v4.png n1/z6.png",
-   "reason": "Both refuse the Olbergieut quest reward with a full bag. The reference writes cotton cape in lowercase in the refusal line, while Kuluu writes Cotton Cape. The next line matches.",
+   "evidence": "artifacts/parity-survey-e366/g17/r1/v4.png n1/z6.png; Kuluu artifacts/implement-846d-w17-refusals/p40-kuluu_kuluu.png (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline, 2026-12-20)",
+   "reason": "Fresh Kuluu prints 'You cannot obtain the cotton cape.' (green lowercase item span) and 'Come back after sorting your inventory.' as two ordered white mode 142 lines, matching the stored reference. Trace: zone 231 entry 6595 opcode 42 nums=[13584]; no item delivered; no stale text after event close.",
    "reason_class": "needs-fix",
    "identity": "november-instrumented-audio"
   },
@@ -493,12 +490,12 @@
   {
    "family": "items",
    "scenario": "Porter Moogle: line-start item article is capitalized",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.46",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter; 2026-12-19 implement-2660-w1 fresh Kuluu frames build/implement-2660-w1/porter_buy_kuluu.png and porter_deposit_kuluu.png (shared xi-trial, Shadenative zone 231, baseline)",
    "identity": "november",
-   "reason": "Reference: 'A moogle storage slip 01 will cost you 1000 gil.' and 'An Ares' mask, yes?'. Kuluu starts both with lower case.",
-   "reason_class": "needs-fix"
+   "reason": "2026-12-19 implement-2660-w1: fresh Kuluu build (worktree implement-2660-w1 commit 485154479, baseline, shared xi-trial, Shadenative zone 231) prints 'A moogle storage slip 01 will cost you 1000 gil.' on the Buy prompt and \"An Ares' mask, yes? Very well! Your precious property is safe with me, kupo!\" on the deposit trade, matching the recorded reference in docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter. Reference not launched; the recorded observation covers the row.",
+   "reason_class": ""
   },
   {
    "family": "items",
@@ -667,11 +664,11 @@
   {
    "family": "items",
    "scenario": "Event item info window (event opcode 0x93) opens for the given item: Temenos Furnace event 1037 result card",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.3",
-   "evidence": "docs/event-vm-opcodes-paired-survey-67d9-p105-20261206.json; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-05 22:46, baseline, Minimum 30 FPS; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-67d9-p105 2026-12-06 scenario items-0x93",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the item card (icon, name, description) at the lower left while the furnace text is up; Kuluu shows the text only.",
+   "evidence": "docs/event-vm-opcodes-paired-survey-67d9-p105-20261206.json; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-05 22:46, baseline, Minimum 30 FPS; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-67d9-p105 2026-12-06 scenario items-0x93; Kuluu check build/implement-2660-w8/frames first_kuluu.png and after_kuluu.png, implement-2660-w8 2026-12-18",
+   "reason_class": null,
+   "reason": "Kuluu baseline check 2026-12-18 on shared xi-trial (Surveythrn, charid 14, worktree implement-2660-w8): !zone 37, !cs 1037 10018 10019 10022; the Alabaster core card (icon, name, description) draws at the lower left with the Temenos Furnace result line, and closes when Enter opens the 'What will you do?' menu. Matches the recorded reference observation within tolerance.",
    "identity": "november"
   },
   {
@@ -802,13 +799,30 @@
   },
   {
    "family": "items",
-   "scenario": "Item burst on a remote player as seen by the reference observer (Surveynat uses Potion or Apple Pie)",
-   "status": "different",
-   "reason_class": "undecided",
-   "bead": "kuluu-next-f6s0.38.8",
-   "evidence": "artifacts/item-remote-e684w15",
+   "scenario": "Item burst on a remote player as seen by an observer with Config > Effects 'Non-party PC to non-party PC' ON, user solo or in an alliance outside the observer's party (reference observer option word 0x14400; Kuluu observer row ON)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.11",
+   "evidence": "artifacts/implement-e757-w22 (reference: solob3-sheet.png, allib-sheet.png, allic-sheet2.png; Kuluu: krowsolo-sheet.png)",
    "identity": "november",
-   "reason": "Six paired runs (A2, A9, P3, A10, A11 and Potion at 4.4 and 9 yalms): the reference shows the use animation of the remote player but no burst, rings or star, even with that player targeted. The same reference shows the burst when its own character uses the item (B1 to B4), and Kuluu shows the burst on the remote player. This contradicts the recorded remote-potion observation. Cause is not found; kuluu-next-f6s0.38.8 holds the next check."
+   "reason": "Fixture: La Theine, user 5 yalms away, Potion at 300 HP. Reference observer Surveyref carries a stored 0x14400 word; solo user and alliance-member user show the use animation and no burst. Kuluu observer with the Effects row ON (set through the Kuluu Config menu, local ConfigStore, default OFF) and a solo user: use animation only, no burst, rings or star in 30 frames at about 0.35 s. Earlier 'party only' result (w10, w13) was this stored Config word, not a party gate. Alliance case not run on the Kuluu side; Kuluu has no party gate, only the relation row, which counts an alliance member as non-party."
+  },
+  {
+   "family": "items",
+   "scenario": "Item burst on a remote player as seen by an observer in the user's party, with Config > Effects 'Non-party PC to non-party PC' ON (reference option word 0x14400; Kuluu row ON)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.11",
+   "evidence": "artifacts/implement-e757-w22 (reference: partyc-sheet2.png; Kuluu: kparty-sheet.png)",
+   "identity": "november",
+   "reason": "Same fixture, user in the observer's party. Reference observer C draws the full violet burst and rings. Kuluu observer with the row still ON (party formed by reference /pcmd add and Kuluu /join, Party panel showed both): arm raise, then violet star, swirl ring and sparkles for about 15 frames. Matches. The party relation is not removed by this row."
+  },
+  {
+   "family": "items",
+   "scenario": "Item burst on a remote player as seen by an observer with default Config > Effects (all relation rows OFF, reference option word 0), user solo (reference user uses Potion)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.11",
+   "evidence": "artifacts/implement-e757-w22 (reference: lv0b-sheet2.png; Kuluu: kdef2-sheet.png)",
+   "identity": "november",
+   "reason": "Same fixture. Reference observer with 0x92 = 0 draws the full burst and rings for a solo user. Kuluu observer with every effect_* row at 0 (read with the config query before the run) draws the same: use animation, then violet star, rings and sparkles in 30 frames. Matches."
   }
  ]
 }

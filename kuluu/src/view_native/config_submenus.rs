@@ -24,12 +24,14 @@ use bevy::prelude::*;
 use kuluu_render::graphics_settings::ChatLayout;
 use kuluu_render::hud::chat_log_settings::{ChatLogSettings, LogRoute, LogWindowSettings};
 use kuluu_render::hud::chat_panel::{apply_chat_layout, ChatPalette};
+use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{
     ConfigFieldEdited, ConfigFieldValues, ConfigPagePresenterSet,
 };
+use kuluu_render::hud::config_submenu::RowGroupExt;
 use kuluu_render::hud::config_submenu::{
-    all_rows, level_color, open_list, ConfigListCursors, ConfigSubmenuPresenterPlugin, ListOutcome,
-    LogWindow, RowGroup, LOG_WINDOW_KEYS,
+    all_rows, open_list, unclamped_level_color, ConfigListCursors, ConfigSubmenuPresenterPlugin,
+    ListOutcome, LogWindow, RowGroup, LOG_WINDOW_KEYS,
 };
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::ChatTimestamp;
@@ -101,8 +103,8 @@ pub(super) fn multi_window_layout(value: u16) -> ChatLayout {
 }
 
 /// The chat log settings the Windows and Log fields give. A window shows a
-/// chat channel when its Log > Chat row is ON for that window, and every
-/// other line when any For Self, For Others or System row is ON for it.
+/// chat channel or game-message mode when the row that lists it is ON for
+/// that window. Lines with no row stay in Window 1 under every setting.
 pub(super) fn chat_log_settings(values: &ConfigFieldValues) -> ChatLogSettings {
     let on = |key| values.get(key) == 1;
     ChatLogSettings {
@@ -124,15 +126,20 @@ pub(super) fn chat_log_settings(values: &ConfigFieldValues) -> ChatLogSettings {
                     .iter()
                     .filter(move |row| on(row.log[window.index()]))
             };
-            let others = [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System]
-                .into_iter()
-                .any(|group| shown(group).next().is_some());
             let routed: Vec<_> = RowGroup::ALL
                 .into_iter()
                 .flat_map(shown)
-                .flat_map(|row| row.channels)
+                .flat_map(|row| {
+                    row.channels
+                        .iter()
+                        .copied()
+                        .chain(row.log_modes.iter().copied())
+                })
                 .collect();
-            LogRoute::new(|channel| routed.contains(&&channel), others)
+            LogRoute::new(
+                |channel| routed.contains(&channel),
+                window == LogWindow::One,
+            )
         }),
     }
 }
@@ -213,7 +220,7 @@ fn sync_chat_palette(values: Res<ConfigFieldValues>, mut palette: ResMut<ChatPal
                 row.channels
                     .iter()
                     .filter(move |_| edited)
-                    .map(move |channel| (*channel, level_color(levels)))
+                    .map(move |channel| (*channel, unclamped_level_color(levels)))
             })
             .collect(),
     );

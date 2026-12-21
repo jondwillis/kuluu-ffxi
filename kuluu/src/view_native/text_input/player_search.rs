@@ -83,6 +83,9 @@ struct PendingSearch {
     origin: SearchOrigin,
     /// The zone the query was sent from. Leaving it drops the query.
     zone: Option<u16>,
+    /// The result line's format entry. A menu Name query asks by name but
+    /// prints the area wording the reference shows.
+    line_scope: PlayerSearchScope,
 }
 
 /// Owns Search > Area, the area list, the results window and the player
@@ -123,7 +126,7 @@ fn reset_player_search(mut queries: ResMut<PlayerSearchQueries>) {
     queries.pending = None;
 }
 
-fn player_search_input_system(
+pub(super) fn player_search_input_system(
     mut events: KeyEventStreams,
     mut confirmed: MessageReader<SearchRowConfirmed>,
     bindings: Res<Bindings>,
@@ -147,6 +150,9 @@ fn player_search_input_system(
     let mut close_to_world = false;
     if let InputMode::Menu(stack) = &mut *mode {
         for key in keys {
+            if claims.contains(&key) {
+                continue;
+            }
             match search_key(&key, &bindings, stack, rows, table, &scene.snapshot) {
                 KeyOutcome::Unused => {}
                 KeyOutcome::Used => claims.claim(&key),
@@ -203,6 +209,9 @@ fn search_key(
     if !stack.current().is_some_and(|l| l.kind == MenuKind::Search) {
         return KeyOutcome::Unused;
     }
+    if stack.search_criteria.is_some() || stack.search_refine.is_some() {
+        return KeyOutcome::Unused;
+    }
     if let (Some(zones), Some(table)) = (stack.search_zones, table) {
         let listed = view::zone_rows(table, zones.region, snapshot);
         if bindings.matches_logical(Action::NavCancel, key) {
@@ -244,16 +253,24 @@ fn search_key(
         }
         return KeyOutcome::Used;
     }
-    if let Some(focus) = stack.search_results.as_mut() {
+    if let Some(focus) = stack.search_results {
         if bindings.matches_logical(Action::NavCancel, key) {
             if focus.direct {
+                if stack.levels.len() > 1 {
+                    stack.pop();
+                    return KeyOutcome::Used;
+                }
                 return KeyOutcome::CloseToWorld;
             }
             stack.search_results = None;
-        } else if bindings.matches_logical(Action::NavDown, key) {
-            focus.cursor = (focus.cursor + 1).min(rows);
-        } else if bindings.matches_logical(Action::NavUp, key) {
-            focus.cursor = focus.cursor.saturating_sub(1);
+            return KeyOutcome::Used;
+        }
+        if let Some(focus) = stack.search_results.as_mut() {
+            if bindings.matches_logical(Action::NavDown, key) {
+                focus.cursor = (focus.cursor + 1).min(rows);
+            } else if bindings.matches_logical(Action::NavUp, key) {
+                focus.cursor = focus.cursor.saturating_sub(1);
+            }
         }
         // Enter on the title or a row opens unobserved pages, so it stays inert.
         return KeyOutcome::Used;
@@ -357,12 +374,18 @@ fn submit_player_search(
             tracing::warn!(?submit, "player search: the session took no command");
             continue;
         }
+        let line_scope = if submit.name.is_some() && submit.origin == SearchOrigin::Menu {
+            PlayerSearchScope::CurrentArea
+        } else {
+            submit.scope
+        };
         queries.last_revision = revision;
         queries.pending = Some(PendingSearch {
             revision,
             scope: submit.scope,
             origin: submit.origin,
             zone: scene.snapshot.zone_id,
+            line_scope,
         });
     }
 }
@@ -402,7 +425,7 @@ fn reconcile(pending: PendingSearch, snapshot: &kuluu_snapshot::SceneSnapshot) -
     }
     match answer.state {
         PlayerSearchState::Rows => Reconciled::Answered {
-            scope: answer.scope,
+            scope: pending.line_scope,
             total: answer.total,
             origin: pending.origin,
         },
@@ -450,7 +473,8 @@ fn open_results(mode: &mut InputMode, origin: SearchOrigin) {
             if stack.current().is_some_and(|l| l.kind == MenuKind::Search)
                 && stack.search_area.is_none() =>
         {
-            stack.search_results = Some(SearchResultsFocus::default());
+            let direct = stack.search_mentor;
+            stack.search_results = Some(SearchResultsFocus { cursor: 0, direct });
         }
         (SearchOrigin::Command, InputMode::World) => {
             let mut stack = MenuStack::direct(MenuKind::Search);
@@ -469,6 +493,9 @@ fn close_results(mode: &mut InputMode) {
         return;
     };
     match stack.search_results {
+        Some(focus) if focus.direct && stack.levels.len() > 1 => {
+            stack.pop();
+        }
         Some(focus) if focus.direct => *mode = InputMode::World,
         Some(_) => stack.search_results = None,
         None => {}
@@ -670,6 +697,27 @@ mod tests {
             ),
             KeyOutcome::CloseToWorld
         );
+
+        let mut mentor = search_stack();
+        mentor.search_mentor = true;
+        mentor.search_results = Some(SearchResultsFocus {
+            cursor: 0,
+            direct: true,
+        });
+        assert_eq!(
+            search_key(
+                &cancel,
+                &bindings,
+                &mut mentor,
+                2,
+                None,
+                &SceneSnapshot::default()
+            ),
+            KeyOutcome::Used
+        );
+        assert_eq!(mentor.current().unwrap().kind, MenuKind::Root);
+        assert_eq!(mentor.search_results, None);
+        assert!(!mentor.search_mentor);
     }
 
     #[test]
@@ -708,6 +756,7 @@ mod tests {
             scope,
             origin: SearchOrigin::Command,
             zone: Some(107),
+            line_scope: scope,
         }
     }
 
@@ -819,5 +868,31 @@ mod tests {
             panic!("menu expected");
         };
         assert_eq!(stack.search_results, Some(SearchResultsFocus::default()));
+    }
+
+    #[test]
+    fn a_mentor_search_hides_the_rows_and_closes_to_help_desk() {
+        let mut stack = search_stack();
+        stack.search_mentor = true;
+        assert!(view::hides_search_rows(&stack));
+        let mut mode = InputMode::Menu(stack);
+        open_results(&mut mode, SearchOrigin::Menu);
+        let InputMode::Menu(stack) = &mode else {
+            panic!("menu expected");
+        };
+        assert_eq!(
+            stack.search_results,
+            Some(SearchResultsFocus {
+                cursor: 0,
+                direct: true,
+            })
+        );
+        assert!(view::hides_search_rows(stack));
+        close_results(&mut mode);
+        let InputMode::Menu(stack) = &mode else {
+            panic!("menu expected");
+        };
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
+        assert_eq!(stack.search_results, None);
     }
 }

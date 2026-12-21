@@ -34,6 +34,10 @@ const LOOKUP_EVENT_ENTITY: u32 = 0x7FFF_FFF8;
 /// A lookup with any high byte set is a literal entity server id, whose low bits
 /// are the target index (same doc, default handler).
 const LOOKUP_SERVER_ID_MASK: u32 = 0xFF << 24;
+/// Set on a roster member whose server id has no high byte (a player), so the
+/// lookup stays a literal id and does not read as the event-entity fallback.
+/// [`ActorLookup::server_id`] removes it.
+pub(crate) const LOOKUP_MEMBER_TAG: u32 = 0x8000_0000;
 pub(crate) const LOOKUP_TARGET_INDEX_MASK: u32 = 0x3FF;
 
 impl ActorLookup {
@@ -59,10 +63,25 @@ impl ActorLookup {
             || (!LOOKUP_RESERVED.contains(&self.0) && self.0 & LOOKUP_SERVER_ID_MASK == 0)
     }
 
+    /// True for the party and alliance member selectors, which resolve through the group roster.
+    pub fn is_member_selector(self) -> bool {
+        crate::vm::scene::MemberSelector::from_lookup(self.0).is_some()
+    }
+
     /// The literal entity server id this lookup names, if it is one.
     pub fn server_id(self) -> Option<u32> {
         (!LOOKUP_RESERVED.contains(&self.0) && self.0 & LOOKUP_SERVER_ID_MASK != 0)
-            .then_some(self.0)
+            .then_some(self.0 & !LOOKUP_MEMBER_TAG)
+    }
+
+    /// The lookup for a roster member's server id. A player id has no high byte,
+    /// so it carries [`LOOKUP_MEMBER_TAG`] to stay a literal id.
+    pub(crate) fn member(server_id: u32) -> Self {
+        if server_id & LOOKUP_SERVER_ID_MASK == 0 {
+            Self(server_id | LOOKUP_MEMBER_TAG)
+        } else {
+            Self(server_id)
+        }
     }
 
     /// Target index of the literal server id — its low 10 bits.
@@ -234,7 +253,7 @@ const TPC_PACKAGE_B_CLEAR_BASE_4: u32 = 0x18FEB;
 
 /// The container file ids a Tpc LOADEXTSCHEDULER package names: A is
 /// attached with resource tag 1, B with tag 2.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TpcMotionPackages {
     pub a: u32,
     pub b_set: u32,
@@ -300,7 +319,7 @@ pub fn tpc_motion_packages(param: i32) -> Option<TpcMotionPackages> {
 
 /// The motion resource a LOADEXTSCHEDULER cue loads before playing its key
 /// (research/XiEvents/OpCodes/0x005B.md, 0x0066.md).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ExtSchedulerMotion {
     /// LOADEXTSCHEDULER: the event motion resource a single DAT file id names.
     Event(u32),
@@ -469,6 +488,10 @@ pub enum EventCue {
     /// Bit 0x02 hides other player characters, and 0x8000 returns moved actors
     /// at the event's end. Kuluu gives the other bits no policy yet.
     LocalMode { mode: u16 },
+    /// 0xB4 case 5: turn the message windows' auto-confirm flag on (parameter
+    /// 0) or off (parameter 1). While on, each window confirms every frame
+    /// (docs/event-prompt-codes-research-20261202.md).
+    AutoConfirm { on: bool },
     /// 0x20: write retail's `CliEventUcFlag`; while it holds, the player's
     /// `CanIMove` is false (research/XiEvents/OpCodes/0x0020.md,
     /// research/XIClient ActorTelemetry::CanIMove).
@@ -655,13 +678,17 @@ pub enum EventCue {
 
 impl EventCue {
     pub(crate) fn resolve_event_actor(self, actor: ActorLookup) -> Self {
-        let resolve = |target: ActorLookup| {
+        self.map_actors(|target| {
             if target.is_event_entity() {
                 actor
             } else {
                 target
             }
-        };
+        })
+    }
+
+    /// Rewrite every actor lookup this cue carries through `resolve`.
+    pub(crate) fn map_actors(self, resolve: impl Fn(ActorLookup) -> ActorLookup) -> Self {
         match self {
             Self::ActorRetention { actor, change } => Self::ActorRetention {
                 actor: resolve(actor),
@@ -1018,6 +1045,12 @@ mod tests {
         assert_eq!(npc.server_id(), Some(0x010E_6032));
         assert_eq!(npc.target_index(), Some(0x032));
         assert!(!npc.is_local_player() && !npc.is_event_entity());
+
+        // A roster member with a player id stays a literal id, not the owner fallback.
+        let member = ActorLookup::member(15);
+        assert_eq!(member.server_id(), Some(15));
+        assert!(!member.is_event_entity() && !member.is_local_player());
+        assert_eq!(ActorLookup::member(0x010E_6032), npc);
 
         // No high byte and not reserved: the default handler's fallback.
         assert!(ActorLookup(0x0000_0042).is_event_entity());

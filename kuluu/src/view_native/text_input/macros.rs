@@ -3,11 +3,11 @@ use super::*;
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
-use kuluu_render::hud::macro_bar::{Macro, MacroBarState, MacroLibrary, MacroRow};
+use kuluu_render::hud::macro_bar::{Macro, MacroBarState, MacroLibrary, MacroRow, BOOK_NAME_MAX};
 use kuluu_render::hud::macro_editor::{
-    edit_field_step, edit_window_on_top, editor_on_top, option_step, GridKey, MacroClipboard,
-    MacroEditDraft, MacroOptionsFocus, FIELD_LAST, FIELD_LINE1, FIELD_NAME, LINE_MAX, NAME_MAX,
-    OPTION_COPY, OPTION_PASTE,
+    edit_field_step, edit_window_on_top, editor_on_top, option_step, GridKey, MacroBookAsk,
+    MacroClipboard, MacroEditDraft, MacroOptionsFocus, FIELD_LAST, FIELD_LINE1, FIELD_NAME,
+    LINE_MAX, NAME_MAX, OPTION_COPY, OPTION_PASTE,
 };
 
 /// The macro input owners: execution of the Ctrl/Alt bar
@@ -87,7 +87,8 @@ impl Plugin for MacroEditingPlugin {
             .add_message::<kuluu_render::hud::menu::MenuRowActivated>()
             .add_systems(
                 Update,
-                macro_list_confirm_system
+                (macro_list_confirm_system, forget_closed_macro_editor)
+                    .chain()
                     .after(handle_input_system)
                     .before(super::text_input_system)
                     .before(super::mouse_nav_dispatch_system)
@@ -99,18 +100,34 @@ impl Plugin for MacroEditingPlugin {
     }
 }
 
-/// The book list and its Options, whose confirm this plugin owns.
+/// The book list, its Options and its Yes/No questions, whose confirm this
+/// plugin owns.
 fn owns_macro_list(kind: MenuKind) -> bool {
     matches!(
         kind,
-        MenuKind::MacroBooks { .. } | MenuKind::MacroBookOptions { .. }
+        MenuKind::MacroBooks { .. }
+            | MenuKind::MacroBookOptions { .. }
+            | MenuKind::MacroBookConfirm { .. }
     )
 }
 
-/// Confirm on the macro book list, by key or by a row click. A book row
-/// opens its Options; Book Options Confirm replaces Options with the editor
-/// grid, so Escape returns to the book list. Other Book Options rows stay
-/// unavailable (kuluu-next-awa).
+/// What one key did, for the caller to claim it.
+#[derive(Debug, PartialEq, Eq)]
+enum MacroKey {
+    Claimed,
+    Passed,
+}
+
+/// Book Options rows, in the order the reference lists them.
+const BOOK_CONFIRM: usize = 0;
+const BOOK_CHANGE_NAME: usize = 1;
+const BOOK_COPY: usize = 2;
+const BOOK_PASTE: usize = 3;
+const BOOK_DELETE: usize = 4;
+
+/// Book list keys and clicks: Confirm opens Options, Change Name types on the
+/// row, Copy fills the book clipboard, Paste and Delete ask Yes/No with the
+/// cursor on No (survey-8409-c r71-r90).
 fn macro_list_confirm_system(
     mut events: KeyEventStreams,
     mut clicks: MessageReader<kuluu_render::hud::menu::MenuRowActivated>,
@@ -118,24 +135,35 @@ fn macro_list_confirm_system(
     dynamic: Res<kuluu_render::hud::menu::DynamicMenu>,
     mut mode: ResMut<InputMode>,
     mut claims: ResMut<WorldKeyClaims>,
+    mut library: ResMut<MacroLibrary>,
 ) {
+    let chord_text_suppressed = super::chord_text_suppressed(events.held.as_deref());
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
-    let confirms: Vec<Key> = events
+    let keys: Vec<Key> = events
         .keyboard
         .read()
         .chain(pad_synth.iter())
         .filter(|ev| ev.state == ButtonState::Pressed)
         .map(|ev| ev.logical_key.clone())
-        .filter(|key| bindings.matches_logical(Action::NavConfirm, key))
         .collect();
     let clicked: Vec<usize> = clicks.read().map(|ev| ev.slot).collect();
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
-    for key in confirms {
-        if stack.current().is_some_and(|l| owns_macro_list(l.kind)) {
+    for key in keys {
+        if !stack.current().is_some_and(|l| owns_macro_list(l.kind)) {
+            break;
+        }
+        if macro_list_key(
+            &key,
+            &bindings,
+            stack,
+            &dynamic,
+            &mut library,
+            chord_text_suppressed,
+        ) == MacroKey::Claimed
+        {
             claims.claim(&key);
-            confirm_macro_list(stack, &dynamic);
         }
     }
     for slot in clicked {
@@ -143,28 +171,169 @@ fn macro_list_confirm_system(
             continue;
         };
         level.cursor = slot;
-        confirm_macro_list(stack, &dynamic);
+        confirm_macro_list(stack, &dynamic, &mut library);
     }
 }
 
-fn confirm_macro_list(stack: &mut MenuStack, dynamic: &kuluu_render::hud::menu::DynamicMenu) {
+/// The clipboard and a name edit last while the book list is open.
+fn forget_closed_macro_editor(mode: Res<InputMode>, mut library: ResMut<MacroLibrary>) {
+    let open = matches!(&*mode, InputMode::Menu(stack)
+        if stack.levels.iter().any(|l| matches!(l.kind, MenuKind::MacroBooks { .. })));
+    if !open && (library.book_clipboard.is_some() || library.naming.is_some()) {
+        library.book_clipboard = None;
+        library.naming = None;
+    }
+}
+
+fn macro_list_key(
+    key: &Key,
+    bindings: &Bindings,
+    stack: &mut MenuStack,
+    dynamic: &kuluu_render::hud::menu::DynamicMenu,
+    library: &mut MacroLibrary,
+    chord_text_suppressed: bool,
+) -> MacroKey {
+    let Some((kind, _)) = stack.current().map(|l| (l.kind, l.cursor)) else {
+        return MacroKey::Passed;
+    };
+    if library.naming.is_some() && matches!(kind, MenuKind::MacroBooks { .. }) {
+        macro_book_name_key(key, bindings, library, chord_text_suppressed);
+        return MacroKey::Claimed;
+    }
+    let confirm_key = bindings.matches_logical(Action::NavConfirm, key);
+    let (dx, dy) = macro_list_nav_step(key, bindings);
+    match kind {
+        MenuKind::MacroBooks { .. } | MenuKind::MacroBookOptions { .. } if confirm_key => {
+            confirm_macro_list(stack, dynamic, library);
+            MacroKey::Claimed
+        }
+        MenuKind::MacroBookConfirm { .. } if dx != 0 || dy != 0 => {
+            if let Some(level) = stack.current_mut() {
+                level.cursor = 1 - level.cursor.min(1);
+            }
+            MacroKey::Claimed
+        }
+        MenuKind::MacroBookConfirm { .. } if confirm_key => {
+            confirm_macro_list(stack, dynamic, library);
+            MacroKey::Claimed
+        }
+        _ => MacroKey::Passed,
+    }
+}
+
+fn macro_list_nav_step(key: &Key, bindings: &Bindings) -> (i32, i32) {
+    if bindings.matches_logical(Action::NavUp, key) {
+        (0, -1)
+    } else if bindings.matches_logical(Action::NavDown, key) {
+        (0, 1)
+    } else if bindings.matches_logical(Action::NavLeft, key) {
+        (-1, 0)
+    } else if bindings.matches_logical(Action::NavRight, key) {
+        (1, 0)
+    } else {
+        (0, 0)
+    }
+}
+
+/// Typing into a book row, after its old name as the reference showed it
+/// (frames r83, r84). Enter keeps the text, or "BookNN" when it is empty;
+/// Escape keeps the old name (unobserved).
+fn macro_book_name_key(
+    key: &Key,
+    bindings: &Bindings,
+    library: &mut MacroLibrary,
+    chord_text_suppressed: bool,
+) {
+    let Some((book, mut text)) = library.naming.take() else {
+        return;
+    };
+    if bindings.matches_logical_outside_text(Action::NavConfirm, key) {
+        library.rename_book(book, text);
+        return;
+    }
+    if bindings.matches_logical_outside_text(Action::NavCancel, key) {
+        return;
+    }
+    if chord_text_suppressed && matches!(key, Key::Space | Key::Character(_)) {
+        library.naming = Some((book, text));
+        return;
+    }
+    match key {
+        Key::Backspace => {
+            text.pop();
+        }
+        Key::Space if text.len() < BOOK_NAME_MAX => text.push(' '),
+        Key::Character(s) => {
+            for c in s.chars().filter(|c| c.is_ascii_graphic() || *c == ' ') {
+                if text.len() < BOOK_NAME_MAX {
+                    text.push(c);
+                }
+            }
+        }
+        _ => {}
+    }
+    library.naming = Some((book, text));
+}
+
+fn confirm_macro_list(
+    stack: &mut MenuStack,
+    dynamic: &kuluu_render::hud::menu::DynamicMenu,
+    library: &mut MacroLibrary,
+) {
     use kuluu_render::hud::macro_menu::list_index;
     let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
         return;
     };
     match kind {
-        MenuKind::MacroBooks { page } => stack.push(MenuKind::MacroBookOptions {
-            book: list_index(page, cursor),
-        }),
-        MenuKind::MacroBookOptions { book } if cursor == 0 => {
-            if let Some(level) = stack.current_mut() {
-                level.kind = MenuKind::MacroEditor { book, set: 0 };
-                level.cursor = 0;
+        MenuKind::MacroBooks { page } => {
+            let book = list_index(page, cursor);
+            if library.naming.as_ref().is_some_and(|(b, _)| *b == book) {
+                return;
+            }
+            library.naming = None;
+            stack.push(MenuKind::MacroBookOptions { book });
+        }
+        MenuKind::MacroBookOptions { book } => {
+            let ask = |stack: &mut MenuStack, ask: MacroBookAsk| {
+                stack.pop();
+                stack.push(MenuKind::MacroBookConfirm { book, ask });
+                if let Some(level) = stack.current_mut() {
+                    level.cursor = 1;
+                }
+            };
+            match cursor {
+                BOOK_CONFIRM => {
+                    if let Some(level) = stack.current_mut() {
+                        level.kind = MenuKind::MacroEditor { book, set: 0 };
+                        level.cursor = 0;
+                    }
+                }
+                BOOK_CHANGE_NAME => {
+                    stack.pop();
+                    let name = library.book_name(book);
+                    library.naming = Some((book, name));
+                }
+                BOOK_COPY => {
+                    library.copy_book(book);
+                    stack.pop();
+                }
+                BOOK_PASTE if library.book_clipboard.is_some() => ask(stack, MacroBookAsk::Paste),
+                BOOK_PASTE => {}
+                BOOK_DELETE => ask(stack, MacroBookAsk::Delete),
+                _ => {
+                    let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
+                    kuluu_session::unimplemented::note(label);
+                }
             }
         }
-        MenuKind::MacroBookOptions { .. } => {
-            let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
-            kuluu_session::unimplemented::note(label);
+        MenuKind::MacroBookConfirm { book, ask } => {
+            stack.pop();
+            if cursor == 0 {
+                match ask {
+                    MacroBookAsk::Paste => library.paste_book(book),
+                    MacroBookAsk::Delete => library.delete_book(book),
+                }
+            }
         }
         _ => {}
     }
@@ -248,7 +417,8 @@ fn macro_bar_input_system(
     keys: Res<ButtonInput<KeyCode>>,
     mode: Res<InputMode>,
     cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
-    scene_state: Res<SceneState>,
+    mut scene_state: ResMut<SceneState>,
+    item_root: Option<Res<kuluu_render::hud::item_dat_root::ItemDatRoot>>,
     mut bar: ResMut<MacroBarState>,
     mut library: ResMut<MacroLibrary>,
     mut run: ResMut<MacroRun>,
@@ -282,13 +452,39 @@ fn macro_bar_input_system(
             match (ev.key_code, row) {
                 (KeyCode::ArrowLeft, _) => bar.step_cursor(false),
                 (KeyCode::ArrowRight, _) => bar.step_cursor(true),
-                (KeyCode::ArrowUp, MacroRow::Ctrl) => library.step_set(false),
-                (KeyCode::ArrowDown, MacroRow::Ctrl) => library.step_set(true),
+                (KeyCode::ArrowUp, MacroRow::Ctrl) => {
+                    step_macro_set(&mut library, &mut scene_state, item_root.as_deref(), false)
+                }
+                (KeyCode::ArrowDown, MacroRow::Ctrl) => {
+                    step_macro_set(&mut library, &mut scene_state, item_root.as_deref(), true)
+                }
                 _ => continue,
             }
         }
         claims.claim(&ev.logical_key);
     }
+}
+
+/// Ctrl+Up/Down change the active set: save the old set, then read the new
+/// set's file (survey-485f-h23).
+fn step_macro_set(
+    library: &mut MacroLibrary,
+    scene_state: &mut SceneState,
+    item_root: Option<&kuluu_render::hud::item_dat_root::ItemDatRoot>,
+    forward: bool,
+) {
+    let count = kuluu_render::hud::macro_bar::SETS_PER_BOOK;
+    let next = if forward {
+        (library.set + 1) % count
+    } else {
+        (library.set + count - 1) % count
+    };
+    let Some((root, id)) = item_root.and_then(|r| r.0.as_deref()).zip(library.char_id) else {
+        library.set = next;
+        return;
+    };
+    let dir = crate::macro_store::user_dir(root.root(), id);
+    crate::macro_store::switch_macro_set(&dir, Some(root), library, scene_state, None, Some(next));
 }
 
 /// Runs the macro's ready lines as typed chat lines. The player's input mode
@@ -365,6 +561,7 @@ fn macro_edit_input_system(
     mut focus: ResMut<MacroOptionsFocus>,
     mut clipboard: ResMut<MacroClipboard>,
 ) {
+    let chord_text_suppressed = super::chord_text_suppressed(events.held.as_deref());
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -400,9 +597,14 @@ fn macro_edit_input_system(
             continue;
         }
         if draft.editing.is_some() {
-            edit_field_key(&key, &bindings, &mut draft, field, |next| {
-                move_to(&mut mode, next)
-            });
+            edit_field_key(
+                &key,
+                &bindings,
+                &mut draft,
+                field,
+                chord_text_suppressed,
+                |next| move_to(&mut mode, next),
+            );
             continue;
         }
         let grid_key = [
@@ -620,6 +822,7 @@ fn edit_field_key(
     bindings: &Bindings,
     draft: &mut MacroEditDraft,
     field: usize,
+    chord_text_suppressed: bool,
     mut move_to: impl FnMut(usize),
 ) {
     let Some(buffer) = draft.editing.as_mut() else {
@@ -639,6 +842,9 @@ fn edit_field_key(
     }
     if bindings.matches_logical_outside_text(Action::NavCancel, key) {
         draft.editing = None;
+        return;
+    }
+    if chord_text_suppressed && matches!(key, Key::Space | Key::Character(_)) {
         return;
     }
     let max = if field == FIELD_NAME {
@@ -732,18 +938,65 @@ mod tests {
                 &bindings,
                 &mut draft,
                 FIELD_NAME,
+                false,
                 |_| {},
             );
         }
         assert_eq!(draft.editing.as_ref().unwrap().text, "KTé", "Latin-1 only");
-        edit_field_key(&Key::Enter, &bindings, &mut draft, FIELD_NAME, |f| {
+        edit_field_key(&Key::Enter, &bindings, &mut draft, FIELD_NAME, false, |f| {
             moved = Some(f)
         });
         assert_eq!(draft.draft.name, "KTé");
         assert_eq!(moved, Some(FIELD_LINE1));
         assert_eq!(draft.editing.as_ref().unwrap().text, "/echo kuluu macro");
-        edit_field_key(&Key::Escape, &bindings, &mut draft, FIELD_LINE1, |_| {});
+        edit_field_key(
+            &Key::Escape,
+            &bindings,
+            &mut draft,
+            FIELD_LINE1,
+            false,
+            |_| {},
+        );
         assert!(draft.editing.is_none());
+    }
+
+    /// A Ctrl chord types no letter into the macro line editor, as the
+    /// reference showed for Ctrl+V (docs/macro-chat-draft-survey-8d0c-w135-20261209.json).
+    #[test]
+    fn chord_text_does_not_insert_into_the_line_editor() {
+        use kuluu_render::hud::macro_editor::FIELD_LINE1;
+        use kuluu_render::input_mode::ChatBuffer;
+        let bindings = Bindings::default();
+        let mut draft = MacroEditDraft {
+            editing: Some(ChatBuffer::with_prefix("abc")),
+            ..MacroEditDraft::default()
+        };
+        edit_field_key(
+            &Key::Character("v".into()),
+            &bindings,
+            &mut draft,
+            FIELD_LINE1,
+            true,
+            |_| {},
+        );
+        edit_field_key(
+            &Key::Space,
+            &bindings,
+            &mut draft,
+            FIELD_LINE1,
+            true,
+            |_| {},
+        );
+        assert_eq!(draft.editing.as_ref().unwrap().text, "abc");
+        edit_field_key(
+            &Key::Character("v".into()),
+            &bindings,
+            &mut draft,
+            FIELD_LINE1,
+            false,
+            |_| {},
+        );
+        assert_eq!(draft.editing.as_ref().unwrap().text, "abcv");
     }
 
     /// Enter on each line in turn keeps all six; the sixth ends the edit on
@@ -765,10 +1018,11 @@ mod tests {
                 &bindings,
                 &mut draft,
                 field,
+                false,
                 |_| {},
             );
             let mut moved = None;
-            edit_field_key(&Key::Enter, &bindings, &mut draft, field, |f| {
+            edit_field_key(&Key::Enter, &bindings, &mut draft, field, false, |f| {
                 moved = Some(f)
             });
             field = moved.unwrap_or(field);
@@ -877,9 +1131,16 @@ mod tests {
         let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
         app.insert_resource(WorldKeyClaims::default());
         app.init_resource::<kuluu_render::hud::menu::DynamicMenu>();
+        app.init_resource::<MacroLibrary>();
         app.add_message::<kuluu_render::hud::menu::MenuRowActivated>();
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Macros);
+        if matches!(
+            kind,
+            MenuKind::MacroBookOptions { .. } | MenuKind::MacroBookConfirm { .. }
+        ) {
+            stack.push(MenuKind::MacroBooks { page: 0 });
+        }
         stack.push(kind);
         app.insert_resource(InputMode::Menu(stack));
         app.add_systems(Update, macro_list_confirm_system.before(text_input_system));
@@ -911,12 +1172,136 @@ mod tests {
             stack.current_mut().unwrap().cursor = 2;
         }
         tap(&mut app, Key::Enter);
-        assert_eq!(top(&app), (MenuKind::MacroBookOptions { book: 39 }, 2));
+        assert_eq!(top(&app), (MenuKind::MacroBooks { page: 1 }, 19));
+        tap(&mut app, Key::Enter);
         if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
             stack.current_mut().unwrap().cursor = 0;
         }
         tap(&mut app, Key::Enter);
         assert_eq!(top(&app), (MenuKind::MacroEditor { book: 39, set: 0 }, 0));
+    }
+
+    fn set_cursor(app: &mut App, cursor: usize) {
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = cursor;
+        }
+    }
+
+    fn library(app: &App) -> &MacroLibrary {
+        app.world().resource::<MacroLibrary>()
+    }
+
+    /// Book Options Copy closes Options; Paste on another book asks Yes/No
+    /// with the cursor on No, and Yes copies the macros and name (r75-r82).
+    #[test]
+    fn copy_and_paste_copy_a_book_after_yes() {
+        let mut app = list_app(MenuKind::MacroBooks { page: 0 });
+        let set = MacroLibrary::default_set();
+        app.world_mut()
+            .resource_mut::<MacroLibrary>()
+            .sets
+            .insert(0, set.clone());
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).0, MenuKind::MacroBookOptions { book: 0 });
+        set_cursor(&mut app, 2);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::MacroBooks { page: 0 }, 0));
+        assert_eq!(
+            library(&app).book_clipboard.as_ref().unwrap().name,
+            "Book01"
+        );
+
+        set_cursor(&mut app, 2);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).0, MenuKind::MacroBookOptions { book: 2 });
+        set_cursor(&mut app, 3);
+        tap(&mut app, Key::Enter);
+        assert_eq!(
+            top(&app),
+            (
+                MenuKind::MacroBookConfirm {
+                    book: 2,
+                    ask: MacroBookAsk::Paste
+                },
+                1
+            )
+        );
+        assert_eq!(
+            MacroBookAsk::Paste.question(),
+            "This macro book will be overwritten. Do you still wish to paste?"
+        );
+        tap(&mut app, Key::ArrowLeft);
+        assert_eq!(top(&app).1, 0);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::MacroBooks { page: 0 }, 2));
+        let library = library(&app);
+        assert_eq!(library.book_name(2), "Book01");
+        assert_eq!(library.sets.get(&20), Some(&set));
+        assert!((20..30).all(|index| library.dirty.contains(&index)));
+    }
+
+    /// Paste stays dim and inert until a book is copied (r76).
+    #[test]
+    fn paste_without_a_copy_does_nothing() {
+        let mut app = list_app(MenuKind::MacroBookOptions { book: 2 });
+        set_cursor(&mut app, 3);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::MacroBookOptions { book: 2 }, 3));
+        assert!(library(&app).book_clipboard.is_none());
+    }
+
+    /// Change Name opens a text field on the book row and appends typed text;
+    /// Enter commits it (r83-r85).
+    #[test]
+    fn change_name_appends_to_the_book_name() {
+        let mut app = list_app(MenuKind::MacroBookOptions { book: 2 });
+        set_cursor(&mut app, 1);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::MacroBooks { page: 0 }, 0));
+        assert_eq!(library(&app).row_label(2), "Book03_");
+        for c in "Test".chars() {
+            tap(&mut app, Key::Character(c.to_string().into()));
+        }
+        assert_eq!(library(&app).row_label(2), "Book03Test_");
+        tap(&mut app, Key::Enter);
+        assert_eq!(library(&app).row_label(2), "Book03Test");
+        assert!(library(&app).book_names_dirty);
+        assert_eq!(top(&app), (MenuKind::MacroBooks { page: 0 }, 0));
+    }
+
+    /// Delete asks Yes/No with the cursor on No; Yes clears the ten sets and
+    /// returns the name to "Book03" (r87-r90).
+    #[test]
+    fn delete_asks_then_clears_the_book() {
+        let mut app = list_app(MenuKind::MacroBookOptions { book: 2 });
+        app.world_mut()
+            .resource_mut::<MacroLibrary>()
+            .rename_book(2, "Melee".into());
+        set_cursor(&mut app, 4);
+        tap(&mut app, Key::Enter);
+        assert_eq!(
+            top(&app),
+            (
+                MenuKind::MacroBookConfirm {
+                    book: 2,
+                    ask: MacroBookAsk::Delete
+                },
+                1
+            )
+        );
+        assert_eq!(
+            MacroBookAsk::Delete.question(),
+            "Do you really wish to delete this macro book?"
+        );
+        tap(&mut app, Key::ArrowLeft);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::MacroBooks { page: 0 }, 0));
+        let library = library(&app);
+        assert_eq!(library.book_name(2), "Book03");
+        assert!((20..30).all(|index| library
+            .sets
+            .get(&index)
+            .is_some_and(|set| set.iter().all(Macro::is_empty))));
     }
 
     /// A row click on a set list confirms that row, as Enter does.
@@ -927,6 +1312,71 @@ mod tests {
             .init_state::<crate::view_native::AppPhase>()
             .add_plugins(group);
         app
+    }
+
+    /// An in-app logout despawns the session entities; the next login spawns
+    /// the editor roots again and opening the editor shows its windows.
+    #[test]
+    fn editor_spawns_and_shows_after_logout_and_relogin() {
+        use crate::view_native::AppPhase;
+        use kuluu_render::hud::macro_editor::MacroEditorPlugin;
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>()
+            .add_plugins(MacroEditorPlugin::new(OnEnter(AppPhase::InGame)))
+            .add_systems(OnExit(AppPhase::InGame), despawn_ingame_for_test);
+        let enter = |app: &mut App, phase: AppPhase| {
+            app.world_mut()
+                .resource_mut::<NextState<AppPhase>>()
+                .set(phase);
+            app.update();
+        };
+        let roots = |app: &mut App| -> (usize, usize) {
+            let world = app.world_mut();
+            let mut nodes = world.query_filtered::<&Node, With<kuluu_render::InGameEntity>>();
+            let nodes: Vec<_> = nodes.iter(world).collect();
+            (
+                nodes.len(),
+                nodes.iter().filter(|n| n.display == Display::Flex).count(),
+            )
+        };
+        enter(&mut app, AppPhase::InGame);
+        assert_eq!(roots(&mut app), (5, 0), "all five roots spawn hidden");
+        enter(&mut app, AppPhase::Launcher);
+        assert_eq!(roots(&mut app), (0, 0), "logout despawns the roots");
+        enter(&mut app, AppPhase::InGame);
+        assert_eq!(roots(&mut app), (5, 0), "relogin spawns them again");
+
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::MacroBooks { page: 0 });
+        stack.push(MenuKind::MacroEditor { book: 0, set: 0 });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        assert_eq!(roots(&mut app), (5, 2), "the grid and its Options draw");
+
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.push(MenuKind::MacroEdit {
+                book: 0,
+                set: 0,
+                slot: 0,
+            });
+        }
+        app.update();
+        assert_eq!(
+            roots(&mut app),
+            (5, 2),
+            "the edit window and its Options draw"
+        );
+    }
+
+    fn despawn_ingame_for_test(
+        mut commands: Commands,
+        entities: Query<Entity, With<kuluu_render::InGameEntity>>,
+    ) {
+        for entity in &entities {
+            commands.entity(entity).try_despawn();
+        }
     }
 
     fn has_system(app: &mut App, name: &str) -> bool {

@@ -255,6 +255,16 @@ impl PetCommandVocabulary {
             .map(|ordinal| ordinal - ABILITY_ORDINAL_BASE)
     }
 
+    /// The job ability id with this install name, in any letter case, held or
+    /// not: the server decides whether the player may use it.
+    pub fn job_ability_id(&self, name: &str) -> Option<u16> {
+        self.entries
+            .iter()
+            .filter(|e| (ABILITY_ORDINAL_BASE..PET_ORDINAL_BASE).contains(&e.ordinal))
+            .find(|e| e.name.eq_ignore_ascii_case(name))
+            .map(|e| e.ordinal - ABILITY_ORDINAL_BASE)
+    }
+
     /// The job ability the player holds under this name, in any letter case.
     pub fn job_ability(&self, name: &str, job_known: &[u16]) -> Option<(u16, &str)> {
         job_known
@@ -400,6 +410,11 @@ impl CommandSurface {
             .unwrap_or(word)
     }
 
+    /// Every name of the install's table in row order, as `/?` lists them.
+    pub fn command_names(&self) -> impl Iterator<Item = &str> {
+        self.table.entries().iter().map(|c| c.name.as_str())
+    }
+
     /// Every name this client accepts for one command, long form first.
     pub fn names_for(&self, id: u16) -> impl Iterator<Item = &str> {
         self.table.names_for(id)
@@ -470,6 +485,10 @@ pub mod basic_message {
     pub const ALREADY_CLAIMED: u16 = 12;
     /// "<target> is too far away."
     pub const TOO_FAR_AWAY: u16 = 78;
+    /// "You cannot attack that target." An NPC is targetable but not
+    /// attackable (vendor/server/src/map/enums/msg_basic.h,
+    /// CannotAttackTarget = 446).
+    pub const CANNOT_ATTACK_TARGET: u16 = 446;
 }
 
 /// Entries of [`MessageResource::Errors`] on the 2026-09 and 2026-10 retail
@@ -514,6 +533,11 @@ pub mod error_message {
     /// prints it in an area outside the conquest regions
     /// (docs/conquest-november-observations.md).
     pub const NOT_SUBJECT_TO_CONQUEST: u16 = 123;
+    /// "You can only perform that action when participating in Conflict."
+    /// The reference printed it locally for `/sprint`, `/scout` and
+    /// `/quarry` outside Conflict, with no request sent
+    /// (docs/slash-command-november-retrial-observations.json).
+    pub const ONLY_IN_CONFLICT: u16 = 167;
 }
 
 /// Entries of [`MessageResource::Notices`] that name the cause of a command
@@ -534,6 +558,9 @@ pub const ERROR_MESSAGE_CHAT_MODE: u8 = 123;
 /// [`MessageResource::Notices`] line in
 /// (docs/option-command-observations.json).
 pub const NOTICE_MESSAGE_CHAT_MODE: u8 = 121;
+/// The chat mode of the line an equipment set's Equip prints
+/// (docs/parity-scorecard/equipment.json, the Equip. Set > Equip row).
+pub const EQUIP_SET_NOTICE_CHAT_MODE: u8 = 202;
 /// The second line of a command error. No decoded install table holds it.
 pub const COMMAND_ERROR_TEXT: &str = "...A command error occurred.";
 /// Precedes the typed line in the first line of a command error.
@@ -582,6 +609,8 @@ pub enum CommandFeedback {
     /// A fixed line the reference printed in one chat mode, with no install
     /// table entry known to supply it.
     ModeLine { log_mode: u8, text: String },
+    /// Fixed lines the reference printed in one chat mode, in order.
+    ModeLines { log_mode: u8, lines: Vec<String> },
     /// A command Kuluu has not built, or builds in part, whose reference
     /// output is unknown. The player sees nothing; the log names `feature`
     /// once.

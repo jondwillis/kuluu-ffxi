@@ -260,7 +260,9 @@ impl Keepalive<'_> {
                 {
                     tracing::warn!(error = %e, "bazaar_exit send failed");
                 }
-                let _ = self.event_tx.send(AgentEvent::BazaarClosed);
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::BazaarClosed { server: false });
             }
             own @ (AgentCommand::BeginBazaarPricing
             | AgentCommand::SetBazaarPrice { .. }

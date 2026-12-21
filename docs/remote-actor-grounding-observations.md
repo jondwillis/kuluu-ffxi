@@ -37,7 +37,10 @@ Static reading of the same pin and game for kuluu-next-f6s0.67.29 (survey-131d-i
    The written height is its reference. A hit replaces the height; a miss keeps it.
    The local player uses the self query instead. 0x35 and 0x5A run no ground query.
 5. The hold is +0x120 bit 0x200000 (set by event opcode 0x33), +0x120 bit 0x100000, or +0x128 bit 0x4000.
-   Only the 0x33 writer is known. The event task setup routine clears the 0x33 bit.
+   The event task setup routine clears the 0x33 bit.
+   +0x120 bit 0x100000 is the Flags0 bit 15 latch of rule 1: the `0x00E` handler copies bit 15 there (write at 0x1009BC2B).
+   So an event NPC whose `0x00E` sets bit 15 keeps every placed and walked height. No event opcode sets this bit.
+   The writer of +0x128 bit 0x4000 is not yet known.
 
 Provenance: handlers 0x100B2EA0 (0x1F), 0x100B5630 (0x31), 0x100B5C50 (0x36), 0x100B5DD0 (0x37),
 0x100B5F70 (0xBA), 0x100B31F0 (0x5A, no query); hold predicate 0x10084640; task setup 0x100BD1A0.
@@ -69,6 +72,19 @@ They were read from the unpacked DLL (sha256 `9ffe724c...`) on 2026-11-28 for ku
 
 The Bastok Mines guide crate is an NPC model, not zone collision.
 The Mandragora sits on it because the server sets Flags0 bit 15 (`moving: 32769`).
+
+### Event walk held by the Flags0 latch
+
+Live baseline trial, 2026-12-20, implement-3471-w123, Bead kuluu-next-f6s0.18.11.8.7.
+Pin `4cb22de`, game `30261102_0`, 30 fps, Shadecheck in Mog Garden (280), GM `!exec player:startEvent(2045)`, three runs.
+A frame hook read the entity table words +0x120 and +0x128, the event exec offset, and the drawn height of actor 83 (0x1118053).
+
+- The event's `0x00E` for actors 83 and 84 carries Flags0 0x8000 (bit 15 set, update mask 0x0F).
+- +0x120 bit 0x100000 is set on every frame of the event, and before and after it. +0x128 bit 0x4000 is never set.
+- +0x120 bit 0x200000 (opcode 0x33) is set only during a later task, about 2.5 s, after the walk ends.
+- In the walk task, three 0x5A legs follow the ground ramp (no ground query). The first 0x1F step sets height 0.408.
+  The height stays 0.408 for the whole 0x1F leg, over collision that ramps from -0.21 to 0.41.
+- The three runs agree frame for frame in order and height.
 
 ## Open questions
 

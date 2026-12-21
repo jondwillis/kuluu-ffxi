@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-20",
+ "worker": "implement-e757-w56",
+ "bead": "kuluu-next-dwfc.14",
+ "identities": {
+  "kuluu": "worktree implement-e757-w56 at main 11201effd, target/debug/kuluu sha256 ccc35ebff96e7da1547a76c91194bd409ac61304312ea1ab89d1726fe50795cd, run-client.py --timing --graphics-profile saved, 15 fps burst through capture_burst",
+  "server": "xi-trial shared, West Ronfaure (zone 100) under zone:100 lease, character Surveyfivn (charid 18, account sv5nat1114)"
+ },
+ "method": "Kuluu-only captures against stored reference halves; no live reference launched. Casts sent as agent cast_magic (self index 1024; Foe Requiem on Forest Funguar 17187262 index 446 held 6 yalms east with hold-mob) and agent attack with CRITHITRATE +100.",
+ "notes": [
+  "!pos takes x, height, north order here: '!pos 151 111 -49.5 100' put the character at height -49.5 with no terrain drawn (first Curaga, Blink, Stoneskin captures were on a flat sepia backdrop). Effects in these frames are valid; Foe Requiem and crit were captured on the ground after '!pos 151 -49.5 111 100'.",
+  "The survey-485f archive (58 GB on /Volumes/Kuluu) cannot be fetched (local disk 13 GB free); stills inside were not available, so Curaga and crit compare against the recorded text observation."
+ ],
+ "rows": {
+  "Spell effect particles: Curaga central burst and child generators (jus1 op 0x44)": {
+   "frames": "artifacts/implement-e757-w56/cur1_sheet.png, cur_raw/",
+   "reference": "docs/effects-particle-paired-observations-20261202.json E_curaga_child_generators_0x44 (text; the E_curaga.png still is in the offline 58 GB survey-485f archive)",
+   "verdict": "matched",
+   "reason": "Violet burst with bright central star flare, about 1.9 s."
+  },
+  "Spell effect particles: Blink swirl ribbons and rings (UV scroll op 0x27)": {
+   "frames": "blink1_sheet.png",
+   "reference": "survey-5ef9-w2 sheet_blink.png (extracted from the archive)",
+   "verdict": "matched",
+   "reason": "Bright wide white ribbons, green end rings and sparkle circles."
+  },
+  "Spell effect particles: Stoneskin rock slabs and swirl (UV scroll op 0x28)": {
+   "frames": "ston1_sheet.png",
+   "reference": "survey-5ef9-w2 sheet_stoneskin.png",
+   "verdict": "matched",
+   "reason": "Grey-green slabs, gold swirl."
+  },
+  "Spell effect particles: Stoneskin self-cast effect phase": {
+   "frames": "ston1b_sheet.png",
+   "reference": "survey-5ef9-w2 sheet_stoneskin.png",
+   "verdict": "matched",
+   "reason": "Several slabs; bubble stage about 0.9 s vs 1.0 s."
+  },
+  "Foe Requiem cast on an enemy: target-stage rings and burst (Mad Sheep vs Goblin Thug)": {
+   "frames": "foe1_sheet.png, foe_target.png",
+   "reference": "artifacts/survey-fx9/ref/foe_ref_sheet.png",
+   "verdict": "matched",
+   "reason": "Target rings then one white flash with purple and green flares, nothing lingers."
+  },
+  "Melee critical hit flash on the target (hi14 g140): crossed hoops, streaks and star core": {
+   "frames": "crit_sheet.png, crit_raw/",
+   "reference": "docs/effects-particle-paired-observations-20261202.json A_melee_crit_flash_hi14_g140 (text)",
+   "verdict": "matched",
+   "reason": "Blue-white star core present, contact sparks orange-yellow."
+  }
+ },
+ "fixture_changes": "Job WHM then BRD then restored to RDM 99; spells 7 (Curaga) and 368 (Foe Requiem) added and left; Maple harp 17353 added then unequipped and deleted; CRITHITRATE mod added then removed; mob 17187262 spawned then killed; position restored to 230 46.5 -35 2."
+}

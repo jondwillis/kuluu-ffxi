@@ -74,12 +74,13 @@ fn shop_input_system(
     }
 }
 
-/// The shop window and its dismissal latch do not survive logout.
+/// The shop window, its dismissal latch, and the remembered Buy/Sell side do
+/// not survive logout or disconnect.
 fn reset_shop_screen(mut mode: ResMut<InputMode>, mut screen: ResMut<ShopScreenState>) {
     if matches!(*mode, InputMode::Shop) {
         *mode = InputMode::World;
     }
-    screen.reset();
+    screen.reset_session();
 }
 
 /// Keeps the shop window in step with the world around it. The shop has no
@@ -113,7 +114,7 @@ pub fn shop_mode_sync_system(
     }
 
     if zoned {
-        screen.reset();
+        screen.reset_session();
         if matches!(*mode, InputMode::Shop) {
             *mode = InputMode::World;
         }
@@ -157,6 +158,12 @@ pub fn shop_mode_sync_system(
         return;
     }
 
+    // s2c 0x040 pops the open list to the Buy/Sell picker once; the rows
+    // stay in the snapshot, so a later Buy selection lists them again.
+    if shop.list_reset != screen.seen_list_reset {
+        screen.seen_list_reset = shop.list_reset;
+        screen.return_to_menu();
+    }
     let len = shop::screen_rows(&screen, &state.snapshot).len();
     let hold_empty = shop::holds_empty_list(&screen, &state.snapshot);
     screen.clamp(len, hold_empty);
@@ -411,6 +418,11 @@ fn activate_row(
     if !row.sellable {
         return;
     }
+    // The reference left the list open with no quantity control when Enter
+    // landed on a Buy row whose guild rank the player has not reached.
+    if matches!(screen.mode, ShopMode::Buy) && shop::rank_locked(&row, &scene_state.snapshot) {
+        return;
+    }
     let guild_sell = shop::is_guild(&scene_state.snapshot) && matches!(screen.mode, ShopMode::Sell);
     if guild_sell && screen.guild_sell == GuildSellView::Merchandise {
         open_guild_stacks(screen, &scene_state.snapshot, &row);
@@ -638,6 +650,7 @@ mod tests {
             quantity,
             price: 0,
             sellable: true,
+            guild_rank: None,
         }
     }
 
@@ -680,6 +693,7 @@ mod tests {
                             quantity: 0,
                             price: 74,
                             sellable: true,
+                            guild_rank: None,
                         },
                         1,
                     );
@@ -772,6 +786,82 @@ mod tests {
         assert_eq!(screen.focus, ShopFocus::List);
     }
 
+    /// The last unit of a stack sells: the row leaves the list at once, the
+    /// cursor moves to the row above, and that row carries no quote.
+    #[test]
+    fn selling_the_last_unit_moves_the_cursor_to_the_row_above() {
+        let (tx, _rx) = tokio::sync::mpsc::channel(8);
+        let item = |index, item_no| kuluu_snapshot::InventoryItem {
+            container: ffxi_proto::map::container::LOC_INVENTORY,
+            index,
+            item_no,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+            bazaar_price: 0,
+        };
+        let mut scene = shop_scene(231, Some(0));
+        scene.snapshot.containers = vec![kuluu_snapshot::ContainerView {
+            id: ffxi_proto::map::container::LOC_INVENTORY,
+            capacity: 30,
+            items: vec![item(1, 4096), item(2, 17024)],
+        }];
+        let rows = [
+            ShopRow {
+                index: 1,
+                item_no: 4096,
+                price: 0,
+                quantity: 1,
+                sellable: true,
+                guild_rank: None,
+            },
+            ShopRow {
+                index: 2,
+                item_no: 17024,
+                price: 0,
+                quantity: 1,
+                sellable: true,
+                guild_rank: None,
+            },
+        ];
+        let mut screen = sell_screen(1);
+        quote(&mut screen, &rows[1], 25);
+        assert_eq!(shop::screen_rows(&screen, &scene.snapshot).len(), 2);
+
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .insert_resource(CommandTx(tx))
+            .insert_resource(scene)
+            .insert_resource(screen);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Shop;
+        app.add_systems(Update, shop_mode_sync_system);
+        app.update();
+        assert_eq!(app.world().resource::<ShopScreenState>().cursor, 1);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .containers[0]
+            .items
+            .retain(|it| it.index != 2);
+        app.update();
+        let screen = app.world().resource::<ShopScreenState>();
+        assert_eq!(screen.cursor, 0, "the cursor moves to the row above");
+        assert_eq!(screen.focus, ShopFocus::List);
+        let snap = &app.world().resource::<SceneState>().snapshot;
+        let rows = shop::screen_rows(screen, snap);
+        assert_eq!(rows.len(), 1, "the sold row is gone");
+        assert_eq!(
+            screen.appraised_price(&rows[0]),
+            None,
+            "the row above shows no price"
+        );
+    }
+
     #[test]
     fn the_count_keys_set_the_sale_and_only_the_answer_sends_it() {
         let bindings = Bindings::default();
@@ -838,6 +928,7 @@ mod tests {
             quantity: 0,
             price: 328,
             sellable: true,
+            guild_rank: None,
         };
         assert_eq!(
             begin_quantity(ShopMode::Buy, &row, 5_000),
@@ -1090,6 +1181,7 @@ mod tests {
             quantity: 1,
             price: 10,
             sellable: true,
+            guild_rank: None,
         };
         let mut scene = shop_scene(245, Some(0));
 
@@ -1099,6 +1191,62 @@ mod tests {
         assert!(screen.pending_buy.is_none() && screen.quantity.is_none());
         assert!(rx.try_recv().is_err());
         assert_eq!(notices(&scene), 0);
+    }
+
+    #[test]
+    fn enter_on_a_rank_locked_buy_row_does_nothing() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let row = ShopRow {
+            index: 3,
+            item_no: 852,
+            price: 600,
+            quantity: 0,
+            sellable: true,
+            guild_rank: Some(kuluu_render::hud::shop::GuildRank { craft: 53, rank: 1 }),
+        };
+        let mut scene = shop_scene(230, Some(0));
+        scene.snapshot.containers = vec![kuluu_snapshot::ContainerView {
+            id: ffxi_proto::map::container::LOC_INVENTORY,
+            capacity: 30,
+            items: vec![kuluu_snapshot::InventoryItem {
+                container: ffxi_proto::map::container::LOC_INVENTORY,
+                index: 0,
+                item_no: ffxi_proto::map::GIL_ITEM_NO,
+                quantity: 5_000,
+                locked: false,
+                unselectable: false,
+                charges_remaining: None,
+                next_use_vana_ts: None,
+                use_delay_end_vana_ts: None,
+                ready: None,
+                bazaar_price: 0,
+            }],
+        }];
+        let mut screen = ShopScreenState {
+            mode: ShopMode::Buy,
+            focus: ShopFocus::List,
+            ..Default::default()
+        };
+        activate_row(&mut screen, &mut scene, &tx, &[row]);
+        assert_eq!(
+            screen.focus,
+            ShopFocus::List,
+            "a locked row leaves the list open"
+        );
+        assert!(screen.quantity.is_none() && screen.pending_buy.is_none());
+        assert!(rx.try_recv().is_err(), "no command is sent");
+        assert_eq!(notices(&scene), 0, "no message is shown");
+
+        // The same row unlocks at the required rank.
+        let mut skill_base = vec![0u16; 64];
+        skill_base[53] = 1;
+        scene.snapshot.skill_base = skill_base;
+        activate_row(&mut screen, &mut scene, &tx, &[row]);
+        assert_eq!(
+            screen.focus,
+            ShopFocus::Quantity,
+            "an unlocked stack opens the count control"
+        );
     }
 
     /// A rejected purchase keeps its confirmation; the retry sends it once.
@@ -1117,6 +1265,7 @@ mod tests {
             quantity: 1,
             price: 10,
             sellable: true,
+            guild_rank: None,
         };
         screen.pending_buy = Some(screen.stage_buy(&row, 2));
         screen.enter_confirm();
@@ -1372,7 +1521,11 @@ mod plugin_tests {
     #[test]
     fn logout_releases_the_mode_and_the_dismissal_latch() {
         let (mut app, _rx) = app(true);
-        app.world_mut().resource_mut::<ShopScreenState>().dismiss();
+        {
+            let mut screen = app.world_mut().resource_mut::<ShopScreenState>();
+            screen.last_side = Some(ShopMode::Sell);
+            screen.dismiss();
+        }
         app.world_mut()
             .resource_mut::<NextState<AppPhase>>()
             .set(AppPhase::Launcher);
@@ -1381,7 +1534,67 @@ mod plugin_tests {
             *app.world().resource::<InputMode>(),
             InputMode::World
         ));
-        assert!(!app.world().resource::<ShopScreenState>().dismissed);
+        let screen = app.world().resource::<ShopScreenState>();
+        assert!(!screen.dismissed);
+        assert_eq!(screen.last_side, None, "logout clears the remembered side");
+    }
+
+    #[test]
+    fn reopening_a_shop_in_the_same_session_keeps_the_last_side() {
+        let (mut app, mut rx) = app(true);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        {
+            let screen = app.world().resource::<ShopScreenState>();
+            assert_eq!(screen.focus, ShopFocus::List);
+            assert_eq!(screen.mode, ShopMode::Sell);
+        }
+        press(&mut app, Key::Escape);
+        press(&mut app, Key::Escape);
+        assert_eq!(drain(&mut rx), vec![AgentCommand::CloseShop]);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        app.world_mut().resource_mut::<SceneState>().snapshot.shop = None;
+        app.update();
+        app.world_mut().resource_mut::<SceneState>().snapshot.shop =
+            Some(kuluu_snapshot::ShopState {
+                opened: true,
+                ..Default::default()
+            });
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::Shop
+        ));
+        let screen = app.world().resource::<ShopScreenState>();
+        assert_eq!(screen.focus, ShopFocus::Menu);
+        assert_eq!(screen.menu_mode(), ShopMode::Sell);
+    }
+
+    #[test]
+    fn a_zone_change_clears_the_remembered_side() {
+        let (mut app, _rx) = app(true);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(231);
+        app.update();
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            app.world().resource::<ShopScreenState>().mode,
+            ShopMode::Sell
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(232);
+        app.update();
+        let screen = app.world().resource::<ShopScreenState>();
+        assert_eq!(screen.last_side, None);
+        assert_eq!(screen.menu_cursor, 0);
     }
 
     #[test]
@@ -1671,6 +1884,122 @@ mod plugin_tests {
         assert_eq!(screen.guild_sell, GuildSellView::Item(WOLF_HIDE));
     }
 
+    fn regular_shop_with_bag(
+        expected_items: u16,
+        list_reset: u32,
+        items: Vec<kuluu_snapshot::ShopItem>,
+    ) -> SceneState {
+        SceneState {
+            snapshot: kuluu_snapshot::SceneSnapshot {
+                zone_id: Some(231),
+                shop: Some(kuluu_snapshot::ShopState {
+                    opened: true,
+                    vendor_id: 0,
+                    expected_items,
+                    list_reset,
+                    items,
+                    ..Default::default()
+                }),
+                containers: vec![kuluu_snapshot::ContainerView {
+                    id: ffxi_proto::map::container::LOC_INVENTORY,
+                    capacity: 80,
+                    items: vec![stack(1, 4148, 3), stack(2, 4149, 1), stack(3, 4150, 1)],
+                }],
+                ..Default::default()
+            },
+            ..Default::default()
+        }
+    }
+
+    fn sync_regular_shop(scene: SceneState) -> ShopScreenState {
+        let (tx, _rx) = tokio::sync::mpsc::channel(8);
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .init_resource::<ShopScreenState>()
+            .insert_resource(CommandTx(tx))
+            .insert_resource(scene);
+        app.add_systems(Update, shop_mode_sync_system);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Shop;
+        {
+            let mut screen = app.world_mut().resource_mut::<ShopScreenState>();
+            screen.move_menu_cursor(1);
+            screen.enter_list();
+            screen.cursor = 2;
+            assert_eq!(
+                (screen.mode, screen.focus),
+                (ShopMode::Sell, ShopFocus::List)
+            );
+        }
+        app.update();
+        app.world().resource::<ShopScreenState>().clone()
+    }
+
+    /// s2c 0x040 pops the open list to the Buy/Sell picker once and leaves
+    /// the window open.
+    #[test]
+    fn a_server_list_reset_returns_to_the_buy_sell_picker() {
+        let screen = sync_regular_shop(regular_shop_with_bag(0, 1, Vec::new()));
+        assert_eq!(screen.focus, ShopFocus::Menu);
+        assert_eq!(screen.menu_cursor, 1, "the picker cursor stays on Sell");
+        assert_eq!(screen.cursor, 0);
+        assert_eq!(screen.seen_list_reset, 1);
+    }
+
+    /// After s2c 0x040 the reference's Buy selection shows the previous rows
+    /// again with no server packet; the reset pops the list only once.
+    #[test]
+    fn a_buy_selection_after_the_list_reset_shows_the_kept_rows() {
+        let item = kuluu_snapshot::ShopItem {
+            price: 80,
+            item_no: 4148,
+            shop_index: 0,
+            skill: 0,
+            guild_info: 0,
+        };
+        let scene = regular_shop_with_bag(1, 1, vec![item]);
+        let (tx, _rx) = tokio::sync::mpsc::channel(8);
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .init_resource::<ShopScreenState>()
+            .insert_resource(CommandTx(tx))
+            .insert_resource(scene);
+        app.add_systems(Update, shop_mode_sync_system);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Shop;
+        app.world_mut()
+            .resource_mut::<ShopScreenState>()
+            .enter_list();
+        app.update();
+        assert_eq!(
+            app.world().resource::<ShopScreenState>().focus,
+            ShopFocus::Menu,
+            "the reset pops the open list"
+        );
+        let tx = app.world().resource::<CommandTx>().0.clone();
+        let mut screen = app.world().resource::<ShopScreenState>().clone();
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+            assert_eq!(screen.focus, ShopFocus::List);
+            assert_eq!(shop::screen_rows(&screen, &scene.snapshot).len(), 1);
+        }
+        *app.world_mut().resource_mut::<ShopScreenState>() = screen;
+        app.update();
+        assert_eq!(
+            app.world().resource::<ShopScreenState>().focus,
+            ShopFocus::List,
+            "the kept rows stay listed"
+        );
+    }
+
+    /// Before the stock list lands, s2c 0x03E has announced its row count; an
+    /// empty table then is still loading and the player may browse Sell.
+    #[test]
+    fn a_shop_list_still_loading_keeps_the_sell_list_open() {
+        let screen = sync_regular_shop(regular_shop_with_bag(5, 0, Vec::new()));
+        assert_eq!(screen.focus, ShopFocus::List);
+        assert_eq!(screen.cursor, 2);
+    }
+
     #[test]
     fn a_guild_count_is_bounded_by_stock_stack_and_purse() {
         let ware = |quantity| ShopRow {
@@ -1679,6 +2008,7 @@ mod plugin_tests {
             quantity,
             price: 2_709,
             sellable: true,
+            guild_rank: None,
         };
         let stack = u32::from(ffxi_vocab::item_flags::stack_size(848));
         assert!(stack >= 2, "the fixture ware stacks");

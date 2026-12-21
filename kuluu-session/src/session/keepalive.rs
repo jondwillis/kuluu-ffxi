@@ -49,7 +49,7 @@ struct Keepalive<'a> {
     self_char_id: u32,
     character_name: String,
     event_tx: EventSender,
-    last_recv: std::time::Instant,
+    receive: crate::net_health::ReceiveFreshness,
     last_item_stack: std::collections::HashMap<u8, std::time::Instant>,
     net_health: crate::net_health::NetHealth,
     last_net_emit: std::time::Instant,
@@ -59,7 +59,6 @@ struct Keepalive<'a> {
     zone_in_hold_since: Option<std::time::Instant>,
     walk_warning_sent: bool,
     resrdy_sent: bool,
-    server_seq_applied: Option<u16>,
     tick: tokio::time::Interval,
     last_tick_at: Option<std::time::Instant>,
     event_tick: tokio::time::Interval,
@@ -91,6 +90,8 @@ struct Keepalive<'a> {
     last_keepalive_pos: Vec3,
     last_move_emission: Option<std::time::Instant>,
     send_cadence: send_cadence::SendCadence,
+    /// Chat lines (kind, text) that wait for the next periodic send.
+    queued_chat: Vec<(u8, String)>,
     trailing_own_request: trailing_request::TrailingOwnRequest,
     last_emitted_pos: Vec3,
     cursor_target_index: u16,
@@ -166,7 +167,7 @@ impl<'a> Keepalive<'a> {
         ctx.shop_session = ShopSession::default();
         ctx.was_in_mog_house = false;
         ctx.zoneline_spawn_fallback = None;
-        let last_recv = std::time::Instant::now();
+        let receive = crate::net_health::ReceiveFreshness::new(std::time::Instant::now());
 
         // ITEM_STACK is rate-limited server-side: a second sort of the same container
         // within 1s trips LSB's lightluggage counter and can force-logout the char
@@ -189,8 +190,6 @@ impl<'a> Keepalive<'a> {
         let walk_warning_sent = false;
 
         let resrdy_sent = false;
-
-        let server_seq_applied: Option<u16> = None;
 
         let mut tick = tokio::time::interval(SESSION_TICK_PERIOD);
         tick.tick().await;
@@ -337,7 +336,7 @@ impl<'a> Keepalive<'a> {
             self_char_id,
             character_name,
             event_tx,
-            last_recv,
+            receive,
             last_item_stack,
             net_health,
             last_net_emit,
@@ -347,7 +346,6 @@ impl<'a> Keepalive<'a> {
             zone_in_hold_since,
             walk_warning_sent,
             resrdy_sent,
-            server_seq_applied,
             tick,
             last_tick_at,
             event_tick,
@@ -379,6 +377,7 @@ impl<'a> Keepalive<'a> {
             last_keepalive_pos,
             last_move_emission,
             send_cadence,
+            queued_chat: Vec::new(),
             trailing_own_request,
             last_emitted_pos,
             cursor_target_index,
@@ -494,20 +493,25 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::SetChatFilters { .. }
             | AgentCommand::SetSearchCommentLine { .. }
             | AgentCommand::RegisterSearchComment
+            | AgentCommand::SubmitSearchComment { .. }
             | AgentCommand::RequestServerMessage
             | AgentCommand::SetJobMasteryDisplay { .. } => self.settings_command(cmd).await,
             AgentCommand::PartyInvite { .. }
             | AgentCommand::AllianceInvite { .. }
+            | AgentCommand::PartyRequest { .. }
             | AgentCommand::PartyRespond { .. }
             | AgentCommand::PartyLeave
             | AgentCommand::PartyBreakup
             | AgentCommand::PartyKick { .. }
             | AgentCommand::PartyLeader { .. }
             | AgentCommand::PartyMemberList
+            | AgentCommand::PartyPollPropose { .. }
+            | AgentCommand::PartyPollVote { .. }
             | AgentCommand::LinkshellName { .. }
             | AgentCommand::LinkshellEquip { .. }
             | AgentCommand::LinkshellUnequip { .. }
             | AgentCommand::LinkshellCreatePearl { .. }
+            | AgentCommand::Translate { .. }
             | AgentCommand::LinkshellMessage { .. }
             | AgentCommand::LinkshellSetMessage { .. }
             | AgentCommand::LinkshellSetRank { .. }
@@ -534,6 +538,7 @@ impl<'a> Keepalive<'a> {
             AgentCommand::StyleLock { .. }
             | AgentCommand::Equip { .. }
             | AgentCommand::EditAutomatonSet { .. }
+            | AgentCommand::RemoveAllAutomatonAttachments { .. }
             | AgentCommand::EditBlueMagicSet { .. }
             | AgentCommand::EditMonstrosity { .. } => self.equipment_command(cmd).await,
             AgentCommand::StackInventory { .. }
@@ -580,6 +585,21 @@ impl<'a> Keepalive<'a> {
                 } else {
                     EventLoadStep::Waiting
                 };
+            let own_present = self
+                .ctx
+                .self_act_index
+                .is_some_and(|own| entity_present(&self.ctx.kind_cache, own));
+            if load.take_own_admission(own_present, step == EventLoadStep::Ready) {
+                tracing::debug!(own_present, "own actor admitted to the event");
+                self.ctx.cutscene.push(
+                    crate::event_dialog::ResolvedCue::Scene(
+                        crate::state::CutsceneCue::EventParticipant {
+                            server_id: self.self_char_id,
+                        },
+                    ),
+                    &self.event_tx,
+                );
+            }
             match step {
                 EventLoadStep::Request(index) => {
                     tracing::debug!(index, zone_in = ?load.zone_in, "event participant request");
@@ -657,6 +677,19 @@ impl<'a> Keepalive<'a> {
         // Carry a scene holding on a timed wait (0x1C/0x6F). Without
         // this the VM runs a ctx.cutscene to its end in the tick the player
         // answers, and every cue lands on one frame.
+        // The delivery-box session owns the service state. The menu stack and
+        // selection context have no surfaced owner here, so those two facts
+        // read as clear until their providers exist.
+        let delivery = crate::delivery_box::DeliveryReadinessFacts {
+            service_present: true,
+            service_idle: self.dbox.is_idle(),
+            no_blocking_menu: true,
+            no_pending_selection: true,
+            local_player_present: self.ctx.self_act_index.is_some(),
+            local_actor_allows_delivery: true,
+        }
+        .readiness();
+        self.dialog_session.set_delivery_readiness(delivery);
         drive_event_tick(
             self.map,
             &mut self.sub_seq,
@@ -680,6 +713,7 @@ impl<'a> Keepalive<'a> {
         self.tick_event_end(&mut payload, release);
         let key_item_updates = self.tick_position(&mut payload);
         self.tick_trailing_own_request(&mut payload);
+        self.tick_queued_chat(&mut payload);
         self.send_tick_payload(payload, resrdy_in_payload, key_item_updates)
             .await;
         Ok(Flow::Next)
@@ -734,6 +768,7 @@ impl<'a> Keepalive<'a> {
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 },
             });
         }
@@ -773,7 +808,7 @@ impl<'a> Keepalive<'a> {
             let (total_sent, total_recv) = self.map.traffic_totals();
             self.net_health.tick(
                 std::time::Instant::now(),
-                self.last_recv.elapsed(),
+                self.receive.elapsed(),
                 total_sent,
                 total_recv,
             );
@@ -784,8 +819,8 @@ impl<'a> Keepalive<'a> {
                     stats: crate::state::NetStats {
                         send_bps: sample.send_bps,
                         recv_bps: sample.recv_bps,
-                        send_health: sample.send_health,
-                        recv_health: sample.recv_health,
+                        send_health: Some(sample.send_health),
+                        recv_health: Some(sample.recv_health),
                     },
                 });
             }
@@ -857,7 +892,7 @@ impl<'a> Keepalive<'a> {
         if self.ctx.self_pos_seeded {
             if let Some(announcement) = self.pending_in_zone.take() {
                 tracing::info!("self position seed landed after the bootstrap; claiming InZone");
-                announcement.publish(
+                self.ctx.deferred_zone_lines = announcement.publish(
                     &self.event_tx,
                     &self.ctx.mog,
                     self.ctx.current_zone_id,
@@ -865,7 +900,7 @@ impl<'a> Keepalive<'a> {
                         self.map,
                         self.server_last_seq,
                         self.sub_seq,
-                        self.last_recv.elapsed().as_millis() as u64,
+                        self.receive.elapsed().as_millis() as u64,
                     ),
                 );
             }
@@ -873,7 +908,7 @@ impl<'a> Keepalive<'a> {
 
         // The same requests and order as the bootstrap sends them; one
         // datagram carries all three under one fresh ack.
-        if self.zone_in_requests_deferred && self.server_seq_applied.is_some() {
+        if self.zone_in_requests_deferred && self.receive.has_fresh() {
             self.zone_in_requests_deferred = false;
             payload.extend(build_subpacket_gameok(self.sub_seq));
             self.sub_seq = self.sub_seq.wrapping_add(1);
@@ -966,9 +1001,21 @@ impl<'a> Keepalive<'a> {
         }
     }
 
+    /// Whether a participant load is in its request walk this tick. Its
+    /// requests take the place of the periodic datagram.
+    fn event_load_requesting(&self) -> bool {
+        self.event_actor_load.as_ref().is_some_and(|load| {
+            load.requests_replace_periodic_datagram(
+                self.ctx.current_zone_id,
+                self.ctx.self_act_index,
+                |index| entity_present(&self.ctx.kind_cache, index),
+            )
+        })
+    }
+
     /// Adds the player actor request that follows an event end to a
-    /// periodic datagram. A participant load replaces those datagrams, so
-    /// the request waits for the load to end.
+    /// periodic datagram. A participant request walk replaces those
+    /// datagrams, so the request waits for the walk to end.
     fn tick_trailing_own_request(&mut self, payload: &mut Vec<u8>) {
         let now = std::time::Instant::now();
         let zone = self.ctx.current_zone_id;
@@ -977,12 +1024,37 @@ impl<'a> Keepalive<'a> {
         let Some(own) = self.ctx.self_act_index else {
             return;
         };
-        if self.event_actor_load.is_none()
+        if !self.event_load_requesting()
             && self.send_cadence.due(now)
             && self.trailing_own_request.take_due(zone, now)
         {
             tracing::debug!(index = own, "trailing player actor request");
             payload.extend(build_subpacket_actor_request(self.sub_seq, own));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+        }
+    }
+
+    /// Adds queued chat to the periodic datagram. The reference holds an
+    /// outgoing chat packet until its next periodic send, 0 to 0.41 s after
+    /// the request. A participant load replaces the periodic datagram, so
+    /// chat waits for the load to end.
+    fn tick_queued_chat(&mut self, payload: &mut Vec<u8>) {
+        if self.queued_chat.is_empty() || self.event_actor_load.is_some() {
+            return;
+        }
+        let due = self
+            .send_cadence
+            .take_held(&mut self.queued_chat, std::time::Instant::now());
+        for (kind, text) in due {
+            let packet = build_subpacket_chat(self.sub_seq, kind, &text);
+            tracing::info!(
+                kind,
+                len = text.len(),
+                self.sub_seq,
+                payload_bytes = packet.len(),
+                "chat send (0x0B5)"
+            );
+            payload.extend(packet);
             self.sub_seq = self.sub_seq.wrapping_add(1);
         }
     }
@@ -1034,6 +1106,7 @@ impl<'a> Keepalive<'a> {
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
             } else if watchdog_fires {
@@ -1069,6 +1142,7 @@ impl<'a> Keepalive<'a> {
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 },
             });
         }
@@ -1133,10 +1207,10 @@ impl<'a> Keepalive<'a> {
         // LOGIN seed lands would write the client's own position back to
         // the server mid-login, and the server persists that to the DB —
         // clobbering whatever the operator set before the load.
-        // A participant load sends one request per period, and those
+        // A participant request walk sends one request per period, and those
         // requests take the place of the periodic datagram.
         let keepalive_due =
-            self.event_actor_load.is_none() && self.send_cadence.due(std::time::Instant::now());
+            !self.event_load_requesting() && self.send_cadence.due(std::time::Instant::now());
         let include_pos = self.enterzone_seen
             && self.ctx.self_pos_seeded
             && (self.last_move_emission.is_none() || should_emit_pos(pos_delta, keepalive_due));
@@ -1223,7 +1297,7 @@ impl<'a> Keepalive<'a> {
                     }
                 }
                 // A send failure can be transient. Leave disconnect timing
-                // to the silence timeout measured from last_recv.
+                // to the silence timeout measured from the last fresh datagram.
                 // Unverified lead. Does reference network health decay
                 // throughout the same interval after a send failure?
                 Err(e) => {
@@ -1241,15 +1315,16 @@ impl<'a> Keepalive<'a> {
         res: std::result::Result<Result<Vec<u8>>, tokio::time::error::Elapsed>,
     ) -> Result<Flow> {
         if let Ok(Ok(buf)) = res {
-            self.last_recv = std::time::Instant::now();
             let header = framing::Header::read(&buf[..framing::FFXI_HEADER_SIZE]);
 
             self.server_last_seq = header.id_and_size;
 
-            if !is_fresh_bundle(self.server_seq_applied, self.server_last_seq) {
+            if !self
+                .receive
+                .accept(self.server_last_seq, std::time::Instant::now())
+            {
                 return Ok(Flow::Continue);
             }
-            self.server_seq_applied = Some(self.server_last_seq);
             let buf = self.inbound_injection.splice_into(buf);
             let mut zone_message_tail: Vec<(u16, Vec<u8>)> = Vec::new();
             let subs: Vec<_> = framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..])
@@ -1286,11 +1361,33 @@ impl<'a> Keepalive<'a> {
                 );
             }
             self.ctx.sysmes_resolver.release_held(&self.event_tx);
+            self.flush_linkshell_message_requests().await;
         } else if let Ok(Err(e)) = res {
             // The whole datagram is dropped; no partial bundle reaches semantic state.
             tracing::warn!(error = %e, "discarding malformed map datagram");
         }
         Ok(Flow::Next)
+    }
+
+    /// Sends c2s 0x0E1 for each shell the server reported equipped (s2c 0x0E0),
+    /// as the reference does at zone-in and when a shell is equipped.
+    async fn flush_linkshell_message_requests(&mut self) {
+        let pending = std::mem::take(&mut self.ctx.pending_linkshell_requests);
+        for (index, second) in pending {
+            let payload = build_subpacket_linkshell_slot_request(self.sub_seq, index, second);
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+            if let Err(error) = self
+                .map
+                .send_encrypted(
+                    &payload,
+                    datagram_header_id(self.sub_seq),
+                    self.server_last_seq,
+                )
+                .await
+            {
+                tracing::warn!(%error, "linkshell message request send failed");
+            }
+        }
     }
 
     /// Handles a server LOGOUT: a zone change schedules the reconnect, any
@@ -1485,16 +1582,27 @@ impl<'a> Keepalive<'a> {
         }
 
         if sub.opcode == ffxi_proto::map::s2c::FRAGMENTS {
-            inbound_services::server_message_fragment(
-                &sub,
-                self.map,
-                &mut self.sub_seq,
-                self.server_last_seq,
-                &mut self.server_message,
-                &self.autotranslate_names,
-                &self.event_tx,
-            )
-            .await;
+            if matches!(sub.data.get(2), Some(2)) {
+                inbound_services::fish_ranking_fragment(
+                    &sub,
+                    self.map,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &mut self.dialog_session,
+                )
+                .await;
+            } else {
+                inbound_services::server_message_fragment(
+                    &sub,
+                    self.map,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &mut self.server_message,
+                    &self.autotranslate_names,
+                    &self.event_tx,
+                )
+                .await;
+            }
             return true;
         }
 
@@ -1574,6 +1682,25 @@ impl<'a> Keepalive<'a> {
                         body: r.body,
                         mode: r.mode,
                         next: r.next,
+                    }),
+                Err(e) => warn_decode_err(sub.opcode, e),
+            }
+            return true;
+        }
+
+        // s2c FRIENDPASS answers the c2s FRIENDPASS an event's 0x87/0x88
+        // sent; the reply lands in Work_Zone and releases the poll.
+        if sub.opcode == ffxi_proto::map::s2c::FRIENDPASS {
+            match decode::FriendPass::decode(sub.data) {
+                Ok(r) => self
+                    .dialog_session
+                    .apply_world_pass_reply(&ffxi_event::WorldPassReply {
+                        left_num: r.left_num,
+                        left_hours: r.left_hours,
+                        pass_pop: r.pass_pop,
+                        code: r.code,
+                        reply_type: r.reply_type,
+                        unknown21: r.unknown21,
                     }),
                 Err(e) => warn_decode_err(sub.opcode, e),
             }
@@ -1825,6 +1952,8 @@ impl<'a> Keepalive<'a> {
         };
         let now = std::time::Instant::now();
         let mut load = EventActorLoad::new(trigger, participants, now);
+        // The reference sends the first request on its next periodic send.
+        load.set_first_request_at(self.send_cadence.next_due(now));
         if load.all_present(own, |index| entity_present(&self.ctx.kind_cache, index)) {
             let unbuilt = load.unbuilt_participants(own, |index| {
                 entity_cutscene_only(&self.ctx.kind_cache, index)
@@ -1878,7 +2007,7 @@ impl<'a> Keepalive<'a> {
             return true;
         }
 
-        if self.last_recv.elapsed() > crate::net_health::MAP_SILENCE_TIMEOUT {
+        if self.receive.elapsed() > crate::net_health::MAP_SILENCE_TIMEOUT {
             let reason = if self.map.login_answered() {
                 "no server packets for 60s"
             } else {

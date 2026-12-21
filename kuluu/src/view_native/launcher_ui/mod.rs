@@ -817,6 +817,7 @@ pub(crate) fn register(
     app.add_observer(common::on_pointer_press);
 
     app.add_message::<super::gamepad_input::LauncherNav>()
+        .add_message::<steam_keyboard::OskRequest>()
         .init_resource::<super::gamepad_input::LauncherNavRepeat>()
         .init_resource::<common::LauncherFocusMode>()
         .add_systems(
@@ -825,6 +826,7 @@ pub(crate) fn register(
                 common::reconcile_focus_system,
                 common::focus_default_target_system,
                 common::launcher_focus_nav_system,
+                steam_keyboard::osk_system,
                 common::launcher_page_scroll_system,
                 common::scroll_focus_into_view_system,
                 common::log_focus_changes_system,
@@ -1688,7 +1690,9 @@ mod tests {
                 ffxi_proto::login::LOGIN_VIEW_PORT,
             )),
         })
-        .init_resource::<InputFocus>();
+        .init_resource::<InputFocus>()
+        .init_resource::<bevy::input_focus::InputFocusVisible>()
+        .insert_resource(crate::platform::PlatformProfile::default());
         app
     }
 

@@ -55,22 +55,20 @@
   {
    "family": "pets",
    "scenario": "GEO luopan: glow on the luopan (reference bright white-gold orb at the caster; Kuluu orange ribbons and white crescent, no orb)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/geo02.png, artifacts/parity-survey-61fc/w11/pairs/geo03.png",
+   "evidence": "Kuluu 74afdaeb6 (JonathaMini8044.lan, 2026-12-21, --timing, Vana 12:05-14:28 matched) paired with reference pin 4cb22de live: artifacts/implement-3471-w224/ptu4.1-geo-pair/geo1_*.png, geo2_*.png, geo3_*.png, c_geo2_ref.png, c_geo2_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Luopan glow effect is missing; Kuluu draws a different ribbon effect."
+   "reason": "Time-matched pair (12:16): filled white-gold waist orb, purple haze and orange arcs in both, own and peer. 240 px orb box: max luma 255 both; mean RGB 195.8/164.0/139.4 ref vs 196.1/171.4/145.4 Kuluu (geo1), 198.1/176.7/158.2 vs 199.6/176.4/148.1 (geo2). The earlier dim core was a game-time difference."
   },
   {
    "family": "pets",
    "scenario": "Geo-Fury: world nameplates on own and peer Luopans",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "artifacts/parity-survey-61fc/w11/pairs/geo03.png, artifacts/parity-survey-61fc/w11/pairs/c-geo02n.png",
+   "evidence": "Kuluu 74afdaeb6 (JonathaMini8044.lan, 2026-12-21, --timing, Vana 12:05-14:28 matched) paired with reference pin 4cb22de live: artifacts/implement-3471-w224/ptu4.1-geo-pair/geo1_ref.png, geo1_kuluu.png, geo2_*.png, p_geo2_ref.png, p_geo2_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu adds a nameplate the reference does not draw."
+   "reason": "Paired live: neither client draws a name over the own or the peer Luopan; player plates and the Luopan pet gauge draw in both. Reference model rule 2850..2865 (docs/luopan-nameplate-reference-observations-20261221.md)."
   },
   {
    "family": "pets",
@@ -267,11 +265,10 @@
   {
    "family": "pets",
    "scenario": "Battle message actor and target name: no article before an avatar name ('Carbuncle hits the Forest Funguar')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.14",
-   "evidence": "docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json p4-avatar-article; artifacts/implement-c262-w49-pets/k3_assault_kuluu.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 'Carbuncle hits the Forest Funguar', 'The Forest Funguar misses Carbuncle.'; Kuluu: 'The Carbuncle hits ...', '... misses the Carbuncle.'",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit 7cba0deb4, binary sha256 59bbb8363a46954cfd22b7ccaa6a0ee3929161b974335f2967c7d57c381ee0f3, baseline profile, char Surveyfoun (16) on shared xi-trial, zone 100 West Ronfaure, SMN99/WHM49, Carbuncle, Forest Funguar 17187261, /pet \"Assault\" <t>, plus a Wild Rabbit miss at Carbuncle with enmity staged by GM, artifacts/implement-846d-w19-20261220/kuluu-avatar-lines_kuluu.png and build/implement-846d-w19/check-chat.txt; Reference pin 4cb22de, game 30261102_0, baseline, docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json p4-avatar-article",
+   "reason": "Kuluu logs 'Carbuncle hits the Forest Funguar for 462 points of damage.', 'Carbuncle defeats the Forest Funguar.' and 'The Wild Rabbit misses Carbuncle.'; the avatar takes no article as actor or target, and the mob keeps 'the'.",
    "identity": "november"
   },
   {

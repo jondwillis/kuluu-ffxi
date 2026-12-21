@@ -1,0 +1,116 @@
+{
+ "actor": "implement-2660-w49",
+ "date": "2026-12-19",
+ "bead": "kuluu-next-vxne.10",
+ "host": "MacBookPro.lan",
+ "label": "shared xi-trial; leased pair svref1111 (Surveyref, charid 9, reference, control port 54371) and svnat1111 (Surveynat, charid 10, Kuluu); Metalworks (zone 237), static pose",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, root build/reference-november"
+ },
+ "method": {
+  "navigation": "Config > Gameplay page (conf2win) cursor rows: 3 Gamma R, 4 Gamma G, 5 Gamma B. Enter grabs the slider, Left and Right step it by one level (0 to 100), Escape releases it.",
+  "slider_readback": "The filled bar end pixel in the 1280x720 reference frame tracks the level: x 103 at 0, 122 at 10, 151 at 25, 199 at 50, 247 at 75, 295 at 100. Every captured frame was checked; only the channel under test left 50.",
+  "scene_crop": "x 40 to 85 percent, y 55 to 90 percent of the frame, which excludes the Gameplay window and the category list.",
+  "drift_cancelling": "Scene lighting brightened through the session. Per pixel, the own channel ratio is divided by the other channel ratios at the same pixel, which cancels a common multiplicative lighting change. The level 50 base frames were captured before, during and after each channel run; the base for each frame is interpolated per pixel between the surrounding base captures by frame time.",
+  "earlier_long_bracket_frames": "build/implement-2660-w49/gamma/{r,g,b}{000,010,025,050,075,100}_ref.png were captured against a level 50 frame about 14 s away and drift-biased low by up to 4 percent at minimum. They are superseded by the tight frames below.",
+  "tight_frames": "build/implement-2660-w49/gamma/{tr,tg,tb}_{b1,25,10,00,50m,75,100,b2}_ref.png (not committed). Each run holds the slider grabbed while stepping 50 to 25 to 10 to 0 to 50 to 75 to 100 and back to 50."
+ },
+ "model": {
+  "kind": "display-space multiply per channel, clamped to 0..1, applied to the 3D scene only",
+  "formula": "x = (level - 50) / 50; gain = 1.0 + 0.17 * x - 0.05 * x * x",
+  "night_anchors": "level 0 = 0.78, level 50 = 1.0, level 100 = 1.12",
+  "daylight_formula": "x = (level - 50) / 50; gain = 1.0 + 0.06798 * x - 0.01231 * x * x (measured, not implemented)",
+  "brightness_invariance": "Within each frame the own-channel ratio is flat to 0.3 percent across base channel values 40 to 128 in daylight and 32 to 95 at night, so the gain does not depend on scene brightness within a frame.",
+  "channel_difference": "In daylight the three channels agree within 1.5 percent. At night R and G agree; B maximum measured 1.033 to 1.074, within the drift noise of the mean."
+ },
+ "live_while_grabbed": {
+  "grabbed_vs_released": "Night sweep with Gamma G and B: grabbed and released gains agree within 0.002 on both the reference (G 0: 0.7665 grabbed, 0.7661 released; G 100: 1.1440, 1.1433; B 0: 0.7988, 0.7955; B 100: 1.0720, 1.0742) and Kuluu. The setting applies live while grabbed and stays after release.",
+  "restore": "Returning each slider to 50 returned the scene gain to 1.0 within 0.005 on both sides."
+ },
+ "scene_only": {
+  "opaque_ui_unchanged": "Opaque interface pixels are identical across the level frames: the category list button (1170,80) reads (113,123,174) and the slider bar body (250,222) reads (115,113,157) at levels 0, 50 and 100.",
+  "translucent_and_scene_changed": "Scene pixels behind translucent interface parts change with the gain: the floor at (600,150) reads (54,49,43) at R 50, (44,48,43) at R 0 and (58,47,42) at R 100."
+ },
+ "scratch": "build/implement-2660-w49/gamma/ and build/implement-2660-w49/live/ (not committed).",
+ "daylight_frames": {
+  "levels": [
+   0,
+   10,
+   25,
+   50,
+   75,
+   100
+  ],
+  "R": [
+   0.9259,
+   0.9458,
+   0.9636,
+   1.0,
+   1.0266,
+   1.0487
+  ],
+  "G": [
+   0.9158,
+   0.9408,
+   0.9663,
+   1.0,
+   1.0289,
+   1.0584
+  ],
+  "B": [
+   0.911,
+   0.9337,
+   0.963,
+   1.0,
+   1.0388,
+   1.0604
+  ],
+  "mean": [
+   0.9176,
+   0.9401,
+   0.9643,
+   1.0,
+   1.0314,
+   1.0558
+  ],
+  "note": "Captured in daylight (Vana'diel late afternoon). The displayed gain is weaker than at night for the same slider levels."
+ },
+ "night_frames": {
+  "label": "Same leased pair, West Ronfaure, Vana'diel night (18:54 to 23:00 game time). Bracketing level 50 frames, per-pixel own/other channel ratio, grabbed and released frames agree within 0.002.",
+  "display_space_gain_relative_to_level_50": {
+   "R": {
+    "min": 0.7795,
+    "default": 1.0,
+    "max": 1.1349
+   },
+   "G": {
+    "min": [
+     0.7743,
+     0.7661
+    ],
+    "default": 1.0,
+    "max": [
+     1.1374,
+     1.1433
+    ]
+   },
+   "B": {
+    "min": [
+     0.8099,
+     0.7955
+    ],
+    "default": 1.0,
+    "max": [
+     1.033,
+     1.0742
+    ]
+   }
+  },
+  "mean": {
+   "min": 0.785,
+   "default": 1.0,
+   "max": 1.115
+  },
+  "time_of_day": "The reference displayed gain is weaker in daylight (about 0.92 at level 0, 1.06 at level 100) and stronger at night. The recorded observations and the scorecard rows describe the strong night values, so the Kuluu curve follows the night mean."
+ }
+}

@@ -1,0 +1,1181 @@
+//! The shared menu list.
+//!
+//! A menu list is a column of rows inside a frame that its owner provides.
+//! The owner writes a [`MenuList`] on the list node; [`draw_menu_lists`]
+//! draws every list from it. The row treatment is therefore one contract:
+//! font labels at a fixed pitch, the focus colour and the side pointer on the
+//! cursor row, dim labels on disabled rows, and a mark on a row that opens a
+//! list sideways. A row can ask for a pill button, or for a slot pill, which
+//! shows the row when it has no label. A list that asks a question shows it on the first line, with
+//! the answers side by side under it.
+//!
+//! A list owns no menu state and reads no input. Its owner keeps the cursor,
+//! and adds its own components to the rows for pointer hits.
+
+mod slot_pill;
+
+use bevy::ecs::system::EntityCommands;
+use bevy::picking::hover::Hovered;
+use bevy::prelude::*;
+use bevy::ui_widgets::Button;
+
+use super::chrome::{menu_frame, PanelChrome};
+use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
+use super::style::{self, theme, Length};
+use super::typography::MenuLabelFace;
+
+/// Row pitch of every menu list.
+pub(super) const ROW_HEIGHT: Length = Length::points(16.0);
+/// Room at each row's left before the focus bar. The side pointer hangs
+/// past it over the frame edge, as the reference pointer does, so the
+/// labels keep the reference pane width.
+const POINTER_ROOM: Length = Length::points(4.0);
+/// Room at each row's right, and between the parts of a row.
+pub(super) const ROW_END: Length = Length::points(6.0);
+pub(super) const LABEL_SIZE: Length = Length::points(12.0);
+const NOTE_SIZE: Length = Length::points(10.0);
+/// Marks a row that opens a list with the right key.
+const SIDEWAYS_MARK: &str = ">";
+/// Room between a question and its answers.
+const QUESTION_GAP: Length = Length::points(24.0);
+/// Room between a list frame's rules and its first and last rows.
+pub(super) const FRAME_PADDING: Length = Length::points(4.0);
+/// The focus bar leaves a thin gap to the next row.
+pub(super) const FOCUS_BAR_HEIGHT: Length = Length::points(14.0);
+const FOCUS_BAR_RADIUS: Length = Length::points(3.0);
+/// Room between the focus bar's left end and its label.
+pub(super) const LABEL_INSET: Length = Length::points(4.0);
+
+/// The rows of one menu list, as its owner wants them drawn.
+#[derive(Component, Clone, Debug, Default, PartialEq)]
+pub(super) struct MenuList {
+    /// A question the rows answer.
+    pub question: Option<String>,
+    pub rows: Vec<MenuListRow>,
+    /// The cursor row. It keeps the focus colour when the list has lost input
+    /// to a list it opened.
+    pub cursor: Option<usize>,
+    /// The list that takes input shows the pointer.
+    pub focused: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(super) struct MenuListRow {
+    pub label: String,
+    /// Why the row is disabled, or what it is set to.
+    pub note: Option<String>,
+    /// The note's colour in place of the shared note colour.
+    pub note_tint: Option<Color>,
+    /// Draws an icon before the note.
+    pub note_icon: Option<NoteIcon>,
+    pub enabled: bool,
+    pub sideways: bool,
+    pub leading_icon: bool,
+    /// Room before the label, in place of the shared label inset, for rows
+    /// whose owner draws a mark there.
+    pub label_inset: Option<Length>,
+    pub label_tint: Option<Color>,
+    pub detail_column: bool,
+    /// A fixed width for the label cell, so cells the owner adds after it
+    /// line up from row to row. The cell grows to fill the row otherwise.
+    pub label_width: Option<Length>,
+    /// Draws the row as a slot pill with a round icon of this colour at its
+    /// left end, so a row with no label still shows its slot.
+    pub slot_pill: Option<Color>,
+    /// Draws the row as a pill button without an icon, as the reference Map
+    /// menus do.
+    pub pill: bool,
+    /// Draws a coloured round dot at the left end of the row.
+    pub leading_dot: Option<Color>,
+    /// Draws a rule under the row, as Mode Switch marks the active mode.
+    pub underlined: bool,
+}
+
+impl MenuListRow {
+    pub fn new(label: impl Into<String>) -> Self {
+        Self {
+            label: label.into(),
+            note: None,
+            note_tint: None,
+            note_icon: None,
+            enabled: true,
+            sideways: false,
+            leading_icon: false,
+            label_inset: None,
+            label_tint: None,
+            detail_column: false,
+            label_width: None,
+            slot_pill: None,
+            pill: false,
+            leading_dot: None,
+            underlined: false,
+        }
+    }
+
+    /// A pill button row.
+    pub fn pill(label: impl Into<String>) -> Self {
+        Self {
+            pill: true,
+            ..Self::new(label)
+        }
+    }
+}
+
+/// The icon a row draws before its note.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum NoteIcon {
+    /// A shaded round pearl of this colour, as a Linkshell row draws.
+    Pearl(Color),
+    /// A red arrow, as the reference Tell row draws before its recipient.
+    Arrow,
+}
+
+/// The rule under the active Mode Switch row, red as in the reference.
+const UNDERLINE_WIDTH: Length = Length::points(2.0);
+const UNDERLINE_COLOR: Color = Color::srgb_u8(204, 40, 28);
+
+/// The note arrow glyph and its red, as the reference Tell row draws it
+/// (artifacts/survey-c8a2/wa/ref/r04-focus3-crop.png).
+const NOTE_ARROW: &str = "\u{25ba}";
+const NOTE_ARROW_COLOR: Color = Color::srgb_u8(204, 40, 28);
+
+/// A row slot of a menu list. Slot `n` draws row `n` of its list.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct MenuListSlot(pub usize);
+
+#[derive(Component, Clone, Copy)]
+enum RowPart {
+    Question,
+    Label,
+    Note,
+    NoteArrow,
+    Mark,
+}
+
+/// Draws menu lists. Owners write their [`MenuList`] before this set.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) struct MenuListSet;
+
+#[derive(Component, Clone, Copy, Default, PartialEq, Eq)]
+pub(super) enum AnswerLayout {
+    #[default]
+    Horizontal,
+    Stacked,
+}
+
+pub(super) struct MenuListPlugin;
+
+impl Plugin for MenuListPlugin {
+    fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
+            app.add_plugins(menu_cell_art::MenuCellArtPlugin);
+        }
+        app.add_systems(
+            Update,
+            draw_menu_lists
+                .in_set(MenuListSet)
+                .before(style::sync_title_strokes),
+        );
+    }
+}
+
+/// The frame of a menu list, hidden until [`present`] shows it. The frame is
+/// one column wide at least, and a longer row widens it.
+pub(super) fn frame() -> (MenuList, Node, BackgroundColor, (BorderColor, PanelChrome)) {
+    let (mut node, fill, border) = menu_frame();
+    node.display = Display::None;
+    node.min_width = style::space::PANEL_WIDTH.val();
+    node.padding = UiRect::vertical(FRAME_PADDING.val());
+    (MenuList::default(), node, fill, border)
+}
+
+/// Shows `want` in a list frame, or hides the frame. A hidden list keeps no
+/// cursor, so the shared pointer cannot stay on it.
+///
+/// Owners call this every frame, so it writes, and marks changed, only fields
+/// that differ. An unchanged list then skips the slot redraw and UI relayout.
+pub(super) fn present(node: &mut Mut<Node>, list: &mut Mut<MenuList>, want: Option<MenuList>) {
+    let width = present_width(want.as_ref());
+    present_with_min_width(node, list, want, width);
+}
+
+/// [`present`] for a frame that is not spawned yet, so it has no change ticks.
+pub(super) fn present_unspawned(node: &mut Node, list: &mut MenuList, want: Option<MenuList>) {
+    node.display = if want.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    node.min_width = present_width(want.as_ref());
+    *list = want.unwrap_or_default();
+}
+
+fn present_width(want: Option<&MenuList>) -> Val {
+    if want.is_some_and(|list| list.question.is_some()) {
+        style::space::PANEL_WIDTH.times(2.0).val()
+    } else {
+        style::space::PANEL_WIDTH.val()
+    }
+}
+
+pub(super) fn present_with_min_width(
+    node: &mut Mut<Node>,
+    list: &mut Mut<MenuList>,
+    want: Option<MenuList>,
+    width: Val,
+) {
+    set_display(
+        node,
+        if want.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        },
+    );
+    if node.min_width != width {
+        node.min_width = width;
+    }
+    list.set_if_neq(want.unwrap_or_default());
+}
+
+/// Spawns the question line and `slots` hidden rows under a list node. `mark`
+/// adds the owner's components to each row.
+pub(super) fn spawn_slots(
+    list: &mut ChildSpawnerCommands,
+    slots: usize,
+    mut mark: impl FnMut(&mut EntityCommands, usize),
+) {
+    list.spawn((
+        RowPart::Question,
+        Node {
+            display: Display::None,
+            // The full width puts the answers on the next line.
+            width: Val::Percent(100.0),
+            margin: UiRect::horizontal(ROW_END.val()),
+            ..default()
+        },
+        Text::new(""),
+        style::text_font(LABEL_SIZE),
+        TextColor(theme::TEXT),
+        TextLayout::no_wrap(),
+        style::text_outline(),
+    ));
+    for slot in 0..slots {
+        let mut row = list.spawn((
+            MenuListSlot(slot),
+            Button,
+            Hovered::default(),
+            Node {
+                display: Display::None,
+                align_items: AlignItems::Center,
+                column_gap: ROW_END.val(),
+                height: ROW_HEIGHT.val(),
+                padding: UiRect::new(POINTER_ROOM.val(), ROW_END.val(), Val::ZERO, Val::ZERO),
+                ..default()
+            },
+        ));
+        row.with_children(|row| {
+            // The pointer hangs from the label's left edge.
+            row.spawn((MenuCellCursor::Hidden, label_cell(), focus_fill(false)))
+                .with_children(|cell| {
+                    menu_cell_art::spawn_list_pointer_anchor(cell);
+                    slot_pill::spawn_icon(cell);
+                    slot_pill::spawn_leading_dot(cell);
+                    // The reference outlines its labels, which keeps them
+                    // readable over a bright scene.
+                    style::spawn_outlined(
+                        cell,
+                        Node::default(),
+                        (RowPart::Label, MenuLabelFace),
+                        "",
+                        LABEL_SIZE,
+                        theme::TEXT,
+                    );
+                });
+            slot_pill::spawn_note_icon(row);
+            row.spawn((
+                RowPart::NoteArrow,
+                Node {
+                    display: Display::None,
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+                Text::new(NOTE_ARROW),
+                style::text_font(NOTE_SIZE),
+                TextColor(NOTE_ARROW_COLOR),
+                TextLayout::no_wrap(),
+            ));
+            row.spawn((
+                RowPart::Note,
+                Node {
+                    display: Display::None,
+                    ..default()
+                },
+                Text::new(""),
+                style::text_font(NOTE_SIZE),
+                TextColor(theme::FAINT),
+                TextLayout::no_wrap(),
+            ));
+            row.spawn((
+                RowPart::Mark,
+                Node {
+                    display: Display::None,
+                    margin: UiRect::left(Val::Auto),
+                    ..default()
+                },
+                Text::new(SIDEWAYS_MARK),
+                style::text_font(NOTE_SIZE),
+                TextColor(theme::MUTED),
+            ));
+        });
+        mark(&mut row, slot);
+    }
+}
+
+fn label_color(list: &MenuList, slot: usize, row: &MenuListRow) -> Color {
+    if !row.enabled {
+        theme::MUTED
+    } else if let Some(tint) = row.label_tint {
+        tint
+    } else if list.cursor == Some(slot) {
+        FOCUS_TINT
+    } else {
+        theme::TEXT
+    }
+}
+
+/// The shaded round fill of a row's note icon, for owners that draw the
+/// same icon outside a list.
+pub(super) fn note_icon_fill(color: Color) -> BackgroundGradient {
+    slot_pill::icon_fill(color)
+}
+
+/// A label cell that shows the focus bar when `focused`. The caller spawns
+/// the label as its child.
+pub(super) fn focus_cell(focused: bool) -> (Node, BackgroundGradient) {
+    (label_cell(), focus_fill(focused))
+}
+
+fn label_cell() -> Node {
+    Node {
+        align_items: AlignItems::Center,
+        flex_grow: 1.0,
+        height: FOCUS_BAR_HEIGHT.val(),
+        padding: UiRect::left(LABEL_INSET.val()),
+        border_radius: BorderRadius::all(FOCUS_BAR_RADIUS.val()),
+        ..default()
+    }
+}
+
+/// The cursor row's bar: the focus colour, strongest under the label start
+/// and gone at the row end. Rows that the reference draws as pills ask for
+/// them with `MenuListRow::pill`, and other rows stay plain outlined text.
+fn focus_fill(focused: bool) -> BackgroundGradient {
+    if !focused {
+        return BackgroundGradient::default();
+    }
+    BackgroundGradient::from(LinearGradient::to_right(vec![
+        ColorStop::percent(FOCUS_TINT.with_alpha(0.42), 0.0),
+        ColorStop::percent(FOCUS_TINT.with_alpha(0.14), 65.0),
+        ColorStop::percent(FOCUS_TINT.with_alpha(0.0), 100.0),
+    ]))
+}
+
+/// Reads through `Deref` and writes only a differing value, so an unchanged
+/// field leaves the component's change tick alone.
+fn set_display(node: &mut Mut<Node>, want: Display) {
+    if node.display != want {
+        node.display = want;
+    }
+}
+
+fn set_text(text: &mut Mut<Text>, want: &str) {
+    if text.0 != want {
+        text.0 = want.into();
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn draw_menu_lists(
+    mut lists: Query<
+        (&MenuList, &mut Node, &Children, Option<&AnswerLayout>),
+        (
+            Or<(Changed<MenuList>, Changed<AnswerLayout>)>,
+            Without<MenuListSlot>,
+            Without<RowPart>,
+        ),
+    >,
+    mut slots: Query<(&MenuListSlot, &mut Node, &Children), (Without<RowPart>, Without<MenuList>)>,
+    mut cells: Query<
+        (
+            &mut MenuCellCursor,
+            &Children,
+            &mut BackgroundGradient,
+            &mut Node,
+            &mut BorderColor,
+        ),
+        (Without<MenuListSlot>, Without<RowPart>, Without<MenuList>),
+    >,
+    mut parts: Query<
+        (&RowPart, &mut Node, &mut Text, &mut TextColor),
+        (Without<MenuList>, Without<MenuCellCursor>),
+    >,
+    holders: Query<
+        &Children,
+        (
+            Without<MenuCellCursor>,
+            Without<MenuListSlot>,
+            Without<RowPart>,
+            Without<slot_pill::SlotPillIcon>,
+        ),
+    >,
+    mut icons: Query<
+        (&mut Node, &mut BackgroundGradient),
+        (
+            With<slot_pill::SlotPillIcon>,
+            Without<MenuCellCursor>,
+            Without<MenuListSlot>,
+            Without<RowPart>,
+            Without<MenuList>,
+        ),
+    >,
+    mut dots: Query<
+        (&mut Node, &mut BackgroundGradient),
+        (
+            With<slot_pill::LeadingDot>,
+            Without<MenuCellCursor>,
+            Without<MenuListSlot>,
+            Without<RowPart>,
+            Without<MenuList>,
+            Without<slot_pill::SlotPillIcon>,
+        ),
+    >,
+) {
+    for (list, mut list_node, list_children, answer_layout) in &mut lists {
+        let (direction, wrap, justify, gap) =
+            if list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked) {
+                (
+                    FlexDirection::Row,
+                    FlexWrap::Wrap,
+                    JustifyContent::Center,
+                    QUESTION_GAP.val(),
+                )
+            } else {
+                (
+                    FlexDirection::Column,
+                    FlexWrap::NoWrap,
+                    JustifyContent::FlexStart,
+                    Val::ZERO,
+                )
+            };
+        let have = (
+            list_node.flex_direction,
+            list_node.flex_wrap,
+            list_node.justify_content,
+            list_node.row_gap,
+        );
+        if have != (direction, wrap, justify, gap) {
+            list_node.flex_direction = direction;
+            list_node.flex_wrap = wrap;
+            list_node.justify_content = justify;
+            list_node.row_gap = gap;
+        }
+        for &slot_entity in list_children {
+            if let Ok((RowPart::Question, mut node, mut text, _)) = parts.get_mut(slot_entity) {
+                match list.question.as_deref() {
+                    Some(asked) => {
+                        set_display(&mut node, Display::Flex);
+                        set_text(&mut text, asked);
+                    }
+                    None => set_display(&mut node, Display::None),
+                }
+                continue;
+            }
+            let Ok((slot, mut node, children)) = slots.get_mut(slot_entity) else {
+                continue;
+            };
+            let slot = slot.0;
+            let row_width =
+                if list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked) {
+                    style::space::PANEL_WIDTH.times(0.65).val()
+                } else {
+                    Val::ZERO
+                };
+            if node.min_width != row_width {
+                node.min_width = row_width;
+            }
+            let row = list.rows.get(slot);
+            set_display(
+                &mut node,
+                if row.is_some() {
+                    Display::Flex
+                } else {
+                    Display::None
+                },
+            );
+            let pointer = if row.is_some() && list.focused && list.cursor == Some(slot) {
+                MenuCellCursor::Side
+            } else {
+                MenuCellCursor::Hidden
+            };
+            for &child in children {
+                // Slot pill icons sit in the label cell; a row's own icon is
+                // the note icon.
+                if let Ok((mut icon, mut icon_fill)) = icons.get_mut(child) {
+                    let color = match row.and_then(|row| row.note.as_ref().and(row.note_icon)) {
+                        Some(NoteIcon::Pearl(color)) => Some(color),
+                        _ => None,
+                    };
+                    set_display(
+                        &mut icon,
+                        if color.is_some() {
+                            Display::Flex
+                        } else {
+                            Display::None
+                        },
+                    );
+                    if let Some(color) = color {
+                        let want = slot_pill::icon_fill(color);
+                        if *icon_fill != want {
+                            *icon_fill = want;
+                        }
+                    }
+                    continue;
+                }
+                if let Ok((mut cursor, cell_children, mut fill, mut cell_node, mut rule)) =
+                    cells.get_mut(child)
+                {
+                    if *cursor != pointer {
+                        *cursor = pointer;
+                    }
+                    let Some(row) = row else {
+                        continue;
+                    };
+                    let inset = if let Some(inset) = row.label_inset {
+                        inset.val()
+                    } else if row.slot_pill.is_some() || row.leading_dot.is_some() {
+                        slot_pill::PILL_LABEL_INSET.val()
+                    } else if row.leading_icon {
+                        style::space::TOP_ROW.times(1.25).val()
+                    } else {
+                        LABEL_INSET.val()
+                    };
+                    if cell_node.padding.left != inset {
+                        cell_node.padding.left = inset;
+                    }
+                    let (width, grow) = match row.label_width {
+                        Some(width) => (width.val(), 0.0),
+                        None => (Val::Auto, 1.0),
+                    };
+                    if cell_node.width != width {
+                        cell_node.width = width;
+                    }
+                    if cell_node.flex_grow != grow {
+                        cell_node.flex_grow = grow;
+                    }
+                    if cell_node.flex_shrink != if grow == 0.0 { 0.0 } else { 1.0 } {
+                        cell_node.flex_shrink = if grow == 0.0 { 0.0 } else { 1.0 };
+                    }
+                    let on_cursor = list.cursor == Some(slot);
+                    let (want, radius) = if row.pill || row.slot_pill.is_some() {
+                        (slot_pill::pill_fill(on_cursor), slot_pill::PILL_RADIUS)
+                    } else {
+                        (focus_fill(on_cursor), FOCUS_BAR_RADIUS)
+                    };
+                    if *fill != want {
+                        *fill = want;
+                    }
+                    let (rule_width, rule_color) = if row.underlined {
+                        (UNDERLINE_WIDTH.val(), UNDERLINE_COLOR)
+                    } else {
+                        (Val::ZERO, Color::NONE)
+                    };
+                    if cell_node.border.bottom != rule_width {
+                        cell_node.border.bottom = rule_width;
+                    }
+                    if rule.bottom != rule_color {
+                        rule.bottom = rule_color;
+                    }
+                    let radius = BorderRadius::all(radius.val());
+                    if cell_node.border_radius != radius {
+                        cell_node.border_radius = radius;
+                    }
+                    for &part in cell_children {
+                        if let Ok((mut dot, mut dot_fill)) = dots.get_mut(part) {
+                            let shown = row.leading_dot.is_some();
+                            set_display(
+                                &mut dot,
+                                if shown { Display::Flex } else { Display::None },
+                            );
+                            if let Some(color) = row.leading_dot {
+                                let want = slot_pill::icon_fill(color);
+                                if *dot_fill != want {
+                                    *dot_fill = want;
+                                }
+                            }
+                            continue;
+                        }
+                        if let Ok((mut icon, mut icon_fill)) = icons.get_mut(part) {
+                            let shown = row.slot_pill.is_some();
+                            set_display(
+                                &mut icon,
+                                if shown { Display::Flex } else { Display::None },
+                            );
+                            if let Some(color) = row.slot_pill {
+                                let want = slot_pill::icon_fill(color);
+                                if *icon_fill != want {
+                                    *icon_fill = want;
+                                }
+                            }
+                        }
+                    }
+                    // Each label sits in an outline holder beside the pointer.
+                    let labels = cell_children
+                        .iter()
+                        .filter_map(|holder| holders.get(holder).ok())
+                        .flat_map(|layers| layers.iter());
+                    for label in labels {
+                        if let Ok((RowPart::Label, _, mut text, mut color)) = parts.get_mut(label) {
+                            set_text(&mut text, &row.label);
+                            let want = label_color(list, slot, row);
+                            if color.0 != want {
+                                color.0 = want;
+                            }
+                        }
+                    }
+                    continue;
+                }
+                let (Some(row), Ok((part, mut node, mut text, mut color))) =
+                    (row, parts.get_mut(child))
+                else {
+                    continue;
+                };
+                match part {
+                    RowPart::Note => match row.note.as_deref() {
+                        Some(note) => {
+                            set_display(&mut node, Display::Flex);
+                            node.width = if row.detail_column {
+                                Val::Percent(50.0)
+                            } else {
+                                Val::Auto
+                            };
+                            color.0 = match row.note_tint {
+                                Some(tint) => tint,
+                                None if row.detail_column => theme::TEXT,
+                                None => theme::FAINT,
+                            };
+                            set_text(&mut text, note);
+                        }
+                        None => set_display(&mut node, Display::None),
+                    },
+                    RowPart::NoteArrow => set_display(
+                        &mut node,
+                        if row.note.is_some() && row.note_icon == Some(NoteIcon::Arrow) {
+                            Display::Flex
+                        } else {
+                            Display::None
+                        },
+                    ),
+                    RowPart::Mark => set_display(
+                        &mut node,
+                        if row.sideways {
+                            Display::Flex
+                        } else {
+                            Display::None
+                        },
+                    ),
+                    RowPart::Label | RowPart::Question => {}
+                }
+            }
+        }
+    }
+}
+
+/// What a list shows, for tests of the list and of its owners.
+#[cfg(test)]
+pub(super) mod probe {
+    use super::*;
+
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct Shown {
+        pub slot: usize,
+        pub entity: Entity,
+        pub label: String,
+        pub color: Color,
+        pub note: Option<String>,
+        pub sideways: bool,
+        pub pointer: bool,
+    }
+
+    /// Draws lists without the pointer art, which needs image assets.
+    pub fn add_draw(app: &mut App) {
+        app.add_systems(Update, draw_menu_lists.in_set(MenuListSet));
+    }
+
+    /// The question the list on `list` shows.
+    pub fn question(world: &World, list: Entity) -> Option<String> {
+        world
+            .get::<Children>(list)?
+            .iter()
+            .find(|child| matches!(world.get::<RowPart>(*child), Some(RowPart::Question)))
+            .filter(|child| {
+                world
+                    .get::<Node>(*child)
+                    .is_some_and(|n| n.display != Display::None)
+            })
+            .map(|child| world.get::<Text>(child).expect("question text").0.clone())
+    }
+
+    /// The visible rows of the list on `list`, in slot order.
+    pub fn shown(world: &World, list: Entity) -> Vec<Shown> {
+        let part = |entity: Entity, want: fn(&RowPart) -> bool| {
+            world.get::<RowPart>(entity).is_some_and(want)
+        };
+        let displayed = |entity: Entity| {
+            world
+                .get::<Node>(entity)
+                .is_some_and(|n| n.display != Display::None)
+        };
+        let mut rows: Vec<Shown> = world
+            .get::<Children>(list)
+            .into_iter()
+            .flatten()
+            .copied()
+            .filter_map(|entity| {
+                let slot = world.get::<MenuListSlot>(entity)?.0;
+                if !displayed(entity) {
+                    return None;
+                }
+                let children = world.get::<Children>(entity)?;
+                let cell = children
+                    .iter()
+                    .find(|child| world.get::<MenuCellCursor>(*child).is_some())?;
+                let label = world
+                    .get::<Children>(cell)?
+                    .iter()
+                    .filter_map(|holder| world.get::<Children>(holder))
+                    .flat_map(|layers| layers.iter())
+                    .find(|child| part(*child, |part| matches!(part, RowPart::Label)))?;
+                let note = children
+                    .iter()
+                    .find(|child| part(*child, |part| matches!(part, RowPart::Note)))
+                    .filter(|note| displayed(*note))
+                    .map(|note| world.get::<Text>(note).expect("note text").0.clone());
+                let sideways = children
+                    .iter()
+                    .find(|child| part(*child, |part| matches!(part, RowPart::Mark)))
+                    .is_some_and(displayed);
+                Some(Shown {
+                    slot,
+                    entity,
+                    label: world.get::<Text>(label)?.0.clone(),
+                    color: world.get::<TextColor>(label)?.0,
+                    note,
+                    sideways,
+                    pointer: world.get::<MenuCellCursor>(cell) == Some(&MenuCellCursor::Side),
+                })
+            })
+            .collect();
+        rows.sort_by_key(|row| row.slot);
+        rows
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::probe::shown;
+    use super::*;
+
+    fn app(list: MenuList) -> (App, Entity) {
+        let mut app = App::new();
+        probe::add_draw(&mut app);
+        let mut commands = app.world_mut().commands();
+        let entity = commands
+            .spawn((Node::default(), list))
+            .with_children(|list| spawn_slots(list, 4, |_, _| {}))
+            .id();
+        app.update();
+        (app, entity)
+    }
+
+    fn rows(labels: &[&str]) -> Vec<MenuListRow> {
+        labels
+            .iter()
+            .map(|label| MenuListRow::new(*label))
+            .collect()
+    }
+
+    /// The focus bar each visible row draws, by slot.
+    fn bars(app: &App, list: Entity) -> Vec<bool> {
+        let world = app.world();
+        shown(world, list)
+            .iter()
+            .map(|row| {
+                let cell = world
+                    .get::<Children>(row.entity)
+                    .expect("row parts")
+                    .iter()
+                    .find(|child| world.get::<MenuCellCursor>(*child).is_some())
+                    .expect("label cell");
+                !world
+                    .get::<BackgroundGradient>(cell)
+                    .expect("cell fill")
+                    .0
+                    .is_empty()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn detail_column_and_label_tint_are_opt_in() {
+        let tint = Color::srgb_u8(128, 255, 160);
+        let mut row = MenuListRow::new("Linkshell");
+        row.note = Some("Group".into());
+        row.label_tint = Some(tint);
+        row.detail_column = true;
+        let (app, entity) = app(MenuList {
+            rows: vec![row],
+            cursor: Some(0),
+            focused: true,
+            ..default()
+        });
+        let world = app.world();
+        let shown_row = &shown(world, entity)[0];
+        assert_eq!(shown_row.color, tint);
+        let note = world
+            .get::<Children>(shown_row.entity)
+            .unwrap()
+            .iter()
+            .find(|child| matches!(world.get::<RowPart>(*child), Some(RowPart::Note)))
+            .unwrap();
+        assert_eq!(world.get::<Node>(note).unwrap().width, Val::Percent(50.0));
+        assert_eq!(world.get::<TextColor>(note).unwrap().0, theme::TEXT);
+    }
+
+    /// Whether row `slot` shows the note arrow and the note pearl.
+    fn note_icons(app: &App, list: Entity, slot: usize) -> (bool, bool) {
+        let world = app.world();
+        let row = shown(world, list)[slot].entity;
+        let displayed = |entity: Entity| {
+            world
+                .get::<Node>(entity)
+                .is_some_and(|n| n.display != Display::None)
+        };
+        let children = world.get::<Children>(row).unwrap();
+        let arrow = children
+            .iter()
+            .find(|child| matches!(world.get::<RowPart>(*child), Some(RowPart::NoteArrow)))
+            .is_some_and(displayed);
+        let pearl = children
+            .iter()
+            .find(|child| world.get::<slot_pill::SlotPillIcon>(*child).is_some())
+            .is_some_and(displayed);
+        (arrow, pearl)
+    }
+
+    #[test]
+    fn a_note_draws_its_arrow_or_pearl_and_no_note_draws_neither() {
+        let mut tell = MenuListRow::new("Tell");
+        tell.note = Some("Surveyfour".into());
+        tell.note_icon = Some(NoteIcon::Arrow);
+        let mut shell = MenuListRow::new("Linkshell");
+        shell.note = Some("Surveyls".into());
+        shell.note_icon = Some(NoteIcon::Pearl(theme::CURSOR));
+        let mut bare = MenuListRow::new("Say");
+        bare.note_icon = Some(NoteIcon::Arrow);
+        let (app, entity) = app(MenuList {
+            rows: vec![tell, shell, bare],
+            ..default()
+        });
+        assert_eq!(note_icons(&app, entity, 0), (true, false));
+        assert_eq!(note_icons(&app, entity, 1), (false, true));
+        assert_eq!(note_icons(&app, entity, 2), (false, false));
+    }
+
+    /// The label cell and slot icon of each visible row, by slot.
+    fn cells_and_icons(app: &App, list: Entity) -> Vec<(Entity, Entity)> {
+        let world = app.world();
+        shown(world, list)
+            .iter()
+            .map(|row| {
+                let cell = world
+                    .get::<Children>(row.entity)
+                    .unwrap()
+                    .iter()
+                    .find(|child| world.get::<MenuCellCursor>(*child).is_some())
+                    .unwrap();
+                let icon = world
+                    .get::<Children>(cell)
+                    .unwrap()
+                    .iter()
+                    .find(|child| world.get::<slot_pill::SlotPillIcon>(*child).is_some())
+                    .unwrap();
+                (cell, icon)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn an_empty_slot_pill_row_still_draws_its_pill_and_icon() {
+        let icon_color = Color::srgb_u8(128, 46, 96);
+        let mut slots = rows(&["", "", "Home"]);
+        for row in &mut slots {
+            row.slot_pill = Some(icon_color);
+        }
+        let (mut app, entity) = app(MenuList {
+            rows: slots,
+            cursor: Some(1),
+            focused: true,
+            ..default()
+        });
+        let parts = cells_and_icons(&app, entity);
+        assert_eq!(parts.len(), 3);
+        for (slot, (cell, icon)) in parts.iter().enumerate() {
+            let world = app.world();
+            assert_eq!(
+                world.get::<BackgroundGradient>(*cell).unwrap(),
+                &slot_pill::pill_fill(slot == 1)
+            );
+            assert_eq!(world.get::<Node>(*icon).unwrap().display, Display::Flex);
+            assert_eq!(
+                world.get::<BackgroundGradient>(*icon).unwrap(),
+                &slot_pill::icon_fill(icon_color)
+            );
+            assert_eq!(
+                world.get::<Node>(*cell).unwrap().padding.left,
+                slot_pill::PILL_LABEL_INSET.val()
+            );
+        }
+
+        // A plain list on the same slots drops the pills and icons.
+        *app.world_mut().get_mut::<MenuList>(entity).unwrap() = MenuList {
+            rows: rows(&["A", "B", "C"]),
+            cursor: Some(1),
+            focused: true,
+            ..default()
+        };
+        app.update();
+        assert_eq!(bars(&app, entity), vec![false, true, false]);
+        for (cell, icon) in cells_and_icons(&app, entity) {
+            let world = app.world();
+            assert_eq!(world.get::<Node>(icon).unwrap().display, Display::None);
+            assert_eq!(
+                world.get::<Node>(cell).unwrap().border_radius,
+                BorderRadius::all(FOCUS_BAR_RADIUS.val())
+            );
+        }
+    }
+
+    #[test]
+    fn a_pill_row_draws_its_pill_without_an_icon() {
+        let (app, entity) = app(MenuList {
+            rows: vec![MenuListRow::pill("Markers"), MenuListRow::pill("Wide Scan")],
+            cursor: Some(1),
+            focused: true,
+            ..default()
+        });
+        for (slot, (cell, icon)) in cells_and_icons(&app, entity).into_iter().enumerate() {
+            let world = app.world();
+            assert_eq!(
+                world.get::<BackgroundGradient>(cell).unwrap(),
+                &slot_pill::pill_fill(slot == 1)
+            );
+            assert_eq!(
+                world.get::<Node>(cell).unwrap().border_radius,
+                BorderRadius::all(slot_pill::PILL_RADIUS.val())
+            );
+            assert_eq!(world.get::<Node>(icon).unwrap().display, Display::None);
+            assert_eq!(
+                world.get::<Node>(cell).unwrap().padding.left,
+                LABEL_INSET.val()
+            );
+        }
+    }
+
+    #[test]
+    fn leading_icon_inset_is_scoped_and_resets() {
+        let mut list = MenuList {
+            rows: rows(&["Shell"]),
+            ..default()
+        };
+        let (mut app, entity) = app(list.clone());
+        let cell = {
+            let world = app.world();
+            let row = shown(world, entity)[0].entity;
+            world
+                .get::<Children>(row)
+                .unwrap()
+                .iter()
+                .find(|child| world.get::<MenuCellCursor>(*child).is_some())
+                .unwrap()
+        };
+        assert_eq!(
+            app.world().get::<Node>(cell).unwrap().padding.left,
+            LABEL_INSET.val()
+        );
+        list.rows[0].leading_icon = true;
+        *app.world_mut().get_mut::<MenuList>(entity).unwrap() = list.clone();
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(cell).unwrap().padding.left,
+            style::space::TOP_ROW.times(1.25).val()
+        );
+        list.rows[0].leading_icon = false;
+        *app.world_mut().get_mut::<MenuList>(entity).unwrap() = list;
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(cell).unwrap().padding.left,
+            LABEL_INSET.val()
+        );
+    }
+
+    #[test]
+    fn only_the_cursor_row_draws_the_focus_bar_and_it_follows_the_cursor() {
+        let mut disabled = MenuListRow::new("Bazaar");
+        disabled.enabled = false;
+        let mut list = MenuList {
+            rows: vec![
+                MenuListRow::new("Missions"),
+                disabled,
+                MenuListRow::new("Macros"),
+            ],
+            cursor: Some(0),
+            focused: true,
+            ..default()
+        };
+        let (mut app, entity) = app(list.clone());
+        assert_eq!(bars(&app, entity), vec![true, false, false]);
+        list.cursor = Some(1);
+        *app.world_mut().get_mut::<MenuList>(entity).expect("list") = list;
+        app.update();
+        assert_eq!(bars(&app, entity), vec![false, true, false]);
+    }
+
+    #[test]
+    fn a_list_shows_its_rows_and_hides_the_spare_slots() {
+        let (app, list) = app(MenuList {
+            rows: rows(&["Status", "Equipment"]),
+            cursor: Some(1),
+            focused: true,
+            ..default()
+        });
+        let shown = shown(app.world(), list);
+        assert_eq!(
+            shown
+                .iter()
+                .map(|row| row.label.as_str())
+                .collect::<Vec<_>>(),
+            ["Status", "Equipment"]
+        );
+        assert_eq!(shown[0].color, theme::TEXT);
+        assert_eq!(shown[1].color, FOCUS_TINT);
+        assert_eq!(
+            shown.iter().map(|row| row.pointer).collect::<Vec<_>>(),
+            [false, true]
+        );
+    }
+
+    #[test]
+    fn a_list_without_input_keeps_the_cursor_colour_and_drops_the_pointer() {
+        let (app, list) = app(MenuList {
+            rows: rows(&["Chat", "Magic"]),
+            cursor: Some(0),
+            focused: false,
+            ..default()
+        });
+        let shown = shown(app.world(), list);
+        assert_eq!(shown[0].color, FOCUS_TINT);
+        assert!(!shown[0].pointer);
+    }
+
+    #[test]
+    fn a_disabled_row_is_dim_under_the_cursor_too() {
+        let mut list = MenuList {
+            rows: rows(&["Synthesis", "Map"]),
+            cursor: Some(0),
+            focused: true,
+            ..default()
+        };
+        list.rows[0].enabled = false;
+        list.rows[0].note = Some("not yet".into());
+        list.rows[1].sideways = true;
+        let (app, list) = app(list);
+        let shown = shown(app.world(), list);
+        assert_eq!(shown[0].color, theme::MUTED);
+        assert!(
+            shown[0].pointer,
+            "the pointer still shows where the cursor is"
+        );
+        assert_eq!(shown[0].note.as_deref(), Some("not yet"));
+        assert!(!shown[0].sideways);
+        assert!(shown[1].sideways);
+        assert_eq!(shown[1].note, None);
+    }
+
+    #[test]
+    fn a_shorter_list_hides_the_rows_it_lost_and_their_pointer() {
+        let (mut app, list) = app(MenuList {
+            rows: rows(&["Yes", "No"]),
+            cursor: Some(1),
+            focused: true,
+            ..default()
+        });
+        *app.world_mut().get_mut::<MenuList>(list).expect("list") = MenuList {
+            rows: rows(&["Yes"]),
+            cursor: Some(0),
+            focused: true,
+            ..default()
+        };
+        app.update();
+        let shown = shown(app.world(), list);
+        assert_eq!(shown.len(), 1);
+        assert!(shown[0].pointer);
+        let world = app.world_mut();
+        let pointers = world
+            .query::<&MenuCellCursor>()
+            .iter(world)
+            .filter(|cursor| **cursor == MenuCellCursor::Side)
+            .count();
+        assert_eq!(pointers, 1);
+    }
+
+    #[test]
+    fn a_question_puts_its_answers_side_by_side_and_a_plain_list_stacks_them() {
+        let (mut app, list) = app(MenuList {
+            question: Some("Dismount?".into()),
+            rows: rows(&["Yes", "No"]),
+            cursor: Some(1),
+            focused: true,
+        });
+        assert_eq!(
+            probe::question(app.world(), list).as_deref(),
+            Some("Dismount?")
+        );
+        let node = app.world().get::<Node>(list).expect("list node");
+        assert_eq!(node.flex_direction, FlexDirection::Row);
+        assert_eq!(node.flex_wrap, FlexWrap::Wrap);
+        app.world_mut()
+            .entity_mut(list)
+            .insert(AnswerLayout::Stacked);
+        app.update();
+        let node = app.world().get::<Node>(list).expect("list node");
+        assert_eq!(node.flex_direction, FlexDirection::Column);
+        app.world_mut()
+            .entity_mut(list)
+            .insert(AnswerLayout::Horizontal);
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(list).unwrap().flex_direction,
+            FlexDirection::Row
+        );
+        app.world_mut()
+            .get_mut::<MenuList>(list)
+            .expect("list")
+            .question = None;
+        app.update();
+        assert_eq!(probe::question(app.world(), list), None);
+        let node = app.world().get::<Node>(list).expect("list node");
+        assert_eq!(node.flex_direction, FlexDirection::Column);
+        assert_eq!(shown(app.world(), list).len(), 2);
+    }
+}

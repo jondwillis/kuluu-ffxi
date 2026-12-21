@@ -7,10 +7,15 @@
 //! zone-level entity range with the same rule and inputs; it is derived, not read back.
 //! Values are world units after the draw-distance and Clipping Plane scale. The camera's own
 //! `DistanceFog` (the Bevy path) is not part of this reading.
+//!
+//! Each landscape row also carries the terrain lights from the same uniform: the ambient and
+//! both directional lights. A direction points the way the light travels, in Bevy axes. A
+//! colour's `w` is the gain the shader multiplies into it.
 
 use bevy::prelude::*;
 use kuluu_render::dat_mzb::ClippingPlane;
 use kuluu_render::ffxi_zone_material::ZoneGlobalLighting;
+use kuluu_render::skinned_ffxi_material::FfxiLightingUniform;
 use kuluu_render::weather::{fog_range, FogClass};
 
 pub(super) fn reading(controls: &super::HostControlRequests) -> serde_json::Value {
@@ -36,6 +41,16 @@ fn range(lane: Vec4) -> serde_json::Value {
     serde_json::json!({"start": lane.x, "end": lane.y})
 }
 
+fn landscape_row(uniform: &FfxiLightingUniform) -> serde_json::Value {
+    let mut row = range(uniform.fog_range);
+    row["ambient"] = serde_json::json!(uniform.ambient.truncate().to_array());
+    row["dir0_dir"] = serde_json::json!(uniform.dir0_dir.truncate().to_array());
+    row["dir0_color"] = serde_json::json!(uniform.dir0_color.to_array());
+    row["dir1_dir"] = serde_json::json!(uniform.dir1_dir.truncate().to_array());
+    row["dir1_color"] = serde_json::json!(uniform.dir1_color.to_array());
+    row
+}
+
 pub(super) fn response(
     lighting: Option<&ZoneGlobalLighting>,
     entity: Option<Vec4>,
@@ -51,11 +66,11 @@ pub(super) fn response(
         "query": "fog_range",
         "status": "ok",
         "classes": ["landscape", "entity"],
-        "landscape": range(lighting.0.fog_range),
+        "landscape": landscape_row(&lighting.0),
         "landscape_by_area": areas
             .into_iter()
             .map(|(area, uniform)| {
-                let mut row = range(uniform.fog_range);
+                let mut row = landscape_row(uniform);
                 row["area"] = (*area).into();
                 row
             })
@@ -116,6 +131,11 @@ mod tests {
         assert_eq!(out["landscape_by_area"][0]["end"], 172.5);
         assert_eq!(out["entity"]["end"], 90.0);
         assert_eq!(out["clipping_actors"], 0.75);
+        assert_eq!(
+            out["landscape"]["ambient"].as_array().map(Vec::len),
+            Some(3)
+        );
+        assert!(out["landscape_by_area"][0]["dir0_color"].is_array());
     }
 
     #[test]

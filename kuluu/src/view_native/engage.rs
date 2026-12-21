@@ -53,6 +53,24 @@ impl Rejection {
 /// The chat mode of the too-far-away line in the reference.
 const TOO_FAR_CHAT_MODE: u8 = 122;
 
+/// The chat mode of the cannot-attack line in the reference.
+const CANNOT_ATTACK_CHAT_MODE: u8 = 141;
+
+/// The refusal for an attack on a target that cannot be attacked. An NPC is
+/// targetable but not attackable; the reference prints the basic message
+/// "You cannot attack that target." in mode 141
+/// (docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json).
+pub fn cannot_attack_feedback(target: &Entity) -> Option<CommandFeedback> {
+    matches!(target.kind, kuluu_snapshot::EntityKind::Npc).then(|| {
+        CommandFeedback::GameMessageInMode {
+            log_mode: CANNOT_ATTACK_CHAT_MODE,
+            resource: MessageResource::Basic,
+            index: basic_message::CANNOT_ATTACK_TARGET,
+            target_name: None,
+        }
+    })
+}
+
 /// The reason the server would refuse an engage, or None when the client sees
 /// no reason to withhold the command. Range is checked first, mirroring the
 /// server's Engage order (the claim lands on the first swing). GCD is not

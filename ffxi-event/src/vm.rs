@@ -5,6 +5,12 @@ use map_load::ActorPass;
 
 mod recipe;
 pub use recipe::{RecipeReply, RecipeRequest};
+mod world_pass;
+pub use world_pass::{WorldPassReply, WorldPassRequest};
+mod ranking;
+pub use ranking::{RankingEntry, RankingReply, RankingRequest, RankingView};
+mod motion_load;
+pub use motion_load::MotionResidency;
 
 pub mod scene;
 
@@ -71,19 +77,30 @@ pub struct EventChoice {
     pub item_rows: Vec<(u8, u16)>,
 }
 
-/// An open event text-input window (0x71 cases 0x10 and 0x12). The host
-/// shows an input bar and answers with [`EventVm::submit_text_input`]. The
-/// poll that follows (cases 0x11 and 0x13) holds until then, and writes the
-/// reply's leading integer, as C `atoi` reads it, to its work operand
-/// (docs/chocobet-research-20261202.md, numeric text input).
+/// Which reply a 0x71 text-input window collects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EventTextInputKind {
+    /// 0x71 cases 0x10 and 0x12: the poll (0x11/0x13) writes the reply's
+    /// leading integer, as C `atoi` reads it, to a work slot.
+    Number,
+    /// 0x71 cases 0x00, 0x30 and 0x32: the reply is text. Case 0x01 sends it
+    /// as c2s 0x060 PASSWARDS; case 0x31 copies it to a work string.
+    Text,
+}
+
+/// An open event text-input window (0x71). The host shows an input bar and
+/// answers with [`EventVm::submit_text_input`]. The reference keeps one window
+/// and one 16-byte reply buffer for the whole client.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EventTextInput {
-    /// The window type: work operand +2 plus one, with -1 stored as 0. In
-    /// the reference, types 1 to 5 select fixed prompt strings; the session
-    /// maps them to labels.
-    pub kind: i32,
-    /// The most characters the player may type: 8 for case 0x10, work
-    /// operand +4 for case 0x12.
+    /// What the reply feeds.
+    pub kind: EventTextInputKind,
+    /// The window type selects the prompt label. Cases 0x10 and 0x12 pass the
+    /// work operand +2 plus one; case 0x00 passes -1, stored as 0; cases 0x30
+    /// and 0x32 pass the work operand +2 plus three.
+    pub window: i32,
+    /// The most characters the player may type: 8 for case 0x10, the work
+    /// operand +4 for cases 0x12 and 0x32, and 16 for cases 0x00 and 0x30.
     pub max_len: i32,
 }
 
@@ -138,11 +155,6 @@ pub enum PendingTag {
         dir: u8,
         end_para: u32,
     },
-    /// `CTkDelivery_RequestEnterDeliveryMode`: the 0x04D PBX open request the
-    /// 0xB2 case 1 sends, acked by the 0x04B DELI_OPEN/POST_OPEN result
-    /// (research/XiEvents/OpCodes/0x00B2.md;
-    /// vendor/server/src/map/packets/c2s/0x04d_pbx.cpp).
-    DeliveryOpen,
     // vendor/server/src/map/packets/s2c/0x0bf_registration.h GP_SERV_COMMAND_REGISTRATION.
     Registration {
         end_para: u32,
@@ -368,6 +380,13 @@ const OP_EVENTHIDE: u8 = 0x4E;
 const OP_EVENT_FLAG_SNAP_HOLD: u8 = 0x33;
 const OP_ACTOR_FLAG_A: u8 = 0x92;
 const OP_ACTOR_FLAG_B: u8 = 0x94;
+/// 0x93: open the event's item-information card for the work operand's item
+/// id, or close it when the id is 0 (docs/limbus-furnace-event-params-20261203.md).
+const OP_ITEM_CARD: u8 = 0x93;
+/// 0x93's single work operand: the item id.
+const ITEM_CARD_WORK_OFS: usize = 1;
+/// 0xCC cases 0, 1 and 3 share the 0x93 card; their item id is at +2.
+const ITEMINFO_ITEM_OFS: usize = 2;
 const OP_ACTOR_FLAG_2F: u8 = 0x2F;
 const OP_ACTOR_FLAG_61: u8 = 0x61;
 const OP_ACTOR_FLAG_7C: u8 = 0x7C;
@@ -713,6 +732,10 @@ const WORK_ZONE_LEN: usize = 96;
 const WORK_ZONE_BASE: u32 = 4096;
 /// [`OP_WINDOW`] case 9: read the Casting Time pane's remaining units.
 const CASTING_TIME_READ: u8 = 0x09;
+
+/// [`OP_WINDOW`] case 5 `<p>`: parameter 0 turns on the message windows'
+/// auto-confirm flag and parameter 1 clears it.
+const AUTO_CONFIRM: u8 = 0x05;
 /// Message parameters 8..39 live in their own work range. Event bytecode
 /// fills them before a query whose rows need more than the eight packet
 /// parameters (docs/event-map-query-observations.md).
@@ -728,6 +751,7 @@ const QUERY_ROW_SLOTS: u32 = 32;
 /// 0x9D cases that read or write a work operand through a table in the event
 /// data. The bounded forms carry a bound operand and are two bytes longer.
 const INDEXED_GET: u8 = 0x00;
+const INLINE_STRING_READ: u8 = 0x01;
 const INDEXED_SET: u8 = 0x05;
 const INDEXED_GET_BOUNDED: u8 = 0x0A;
 const INDEXED_SET_BOUNDED: u8 = 0x0F;
@@ -737,8 +761,8 @@ const INDEXED_CALL: u8 = 0x07;
 const INDEXED_CALL_TABLE_OFS: usize = 2;
 const INDEXED_CALL_INDEX_OFS: usize = 4;
 const INDEXED_CALL_SIZE: usize = 6;
-/// 0x71 cases that open the text-input window: 0x10 with a fixed limit, 0x12
-/// with a limit operand. Cases 0x11 and 0x13 poll it.
+/// 0x71 cases that open the numeric text-input window: 0x10 with a fixed
+/// limit, 0x12 with a limit operand. Cases 0x11 and 0x13 poll it.
 const TEXT_INPUT_OPEN: u8 = 0x10;
 const TEXT_INPUT_OPEN_LIMITED: u8 = 0x12;
 const TEXT_INPUT_POLL: u8 = 0x11;
@@ -749,6 +773,19 @@ const TEXT_INPUT_LIMIT_OFS: usize = 4;
 const TEXT_INPUT_FIXED_LIMIT: i32 = 8;
 /// The reply buffer the window callback fills: 16 bytes.
 const TEXT_INPUT_LEN: usize = 16;
+/// 0x71 cases of the string window: 0x00 opens type 0 with limit 16, 0x01
+/// sends the reply as c2s 0x060 PASSWARDS, 0x02 waits for s2c 0x052 case 3,
+/// and 0x03 stores the vulgar-name check result.
+const TEXT_STRING_OPEN: u8 = 0x00;
+const TEXT_STRING_SEND: u8 = 0x01;
+const TEXT_STRING_WAIT: u8 = 0x02;
+const TEXT_STRING_NAME_CHECK: u8 = 0x03;
+/// 0x71 cases of the typed string window: 0x30 opens a type from the work
+/// operand + 3 with limit 16, 0x32 adds a limit operand, and 0x31 copies the
+/// reply to a work string.
+const TEXT_STRING_OPEN_TYPED: u8 = 0x30;
+const TEXT_STRING_READ: u8 = 0x31;
+const TEXT_STRING_OPEN_TYPED_LIMITED: u8 = 0x32;
 /// 0x9D case 2 `<code offset u16> <t>` registers string table t; case 4
 /// `<t> <ws> <i>` copies its 16-byte entry i into work string ws.
 const STRING_TABLE_REGISTER: u8 = 0x02;
@@ -874,6 +911,16 @@ const JUMP_STACK_LEN: usize = 8;
 // References-table index marker; low bits index it (XiEvents Event VM Functions.md).
 const REFERENCE_FLAG: u32 = 0x8000;
 const REFERENCE_INDEX_MASK: u32 = 0x7FFF;
+/// `getworkofs` operand for the local player's race code (1..8), read by event
+/// 710 to choose race-specific Gold World Pass item ids
+/// (research/XiEvents/Event VM Functions.md; docs/gold-world-pass-rewards-paired-observations-20261202.json).
+const PLAYER_RACE_OPERAND: u32 = 0x7F87;
+/// `getworkofs` operand for the event entity's race. On the zone player
+/// block that entity is the local player, so it reads [`PLAYER_RACE_OPERAND`]'s
+/// value; zone 230 event 955 derives its player 0x66 talk-motion package from it
+/// (research/XiEvents/Event VM Functions.md;
+/// docs/cs955-player-talk-motion-paired-implement-846d-w56-20261221.json).
+const ENTITY_RACE_OPERAND: u32 = 0x7F07;
 /// QUERYWAIT stores this in `Work_Zone[0]` when the player cancels the menu.
 const CHOICE_CANCELLED: u32 = 254;
 /// QUERYWAIT2 (0x7F) stores 255 for the same cancel and runs on
@@ -986,7 +1033,7 @@ pub struct EventVm {
     /// Kuluu's bounded-read policy.
     /// `Cell` because reads happen through `&self` accessors.
     oob_reads: std::cell::Cell<u32>,
-    /// Wait liveness and legacy host delays; canonical scene records own WAIT/SLEEP time.
+    /// Wait liveness; canonical scene records own WAIT/SLEEP and 0xB2 mode 0 time.
     wait: Option<Wait>,
     initial_tag: u8,
     /// The startup clock sample shared by all participants before ordinary dispatch.
@@ -1037,6 +1084,10 @@ pub struct EventVm {
     /// [`step`](Self::step) clear them, so an action whose DAT the host cannot
     /// read falls through instead of holding forever.
     pending_action_starts: Vec<(ActorLookup, FourCc)>,
+    /// Actions that the root or an earlier task started in the current scene
+    /// pass. The scene step copies them into a task VM so a WAIT* in a later
+    /// task holds on a motion a sibling started before the host armed it.
+    sibling_action_starts: Vec<(ActorLookup, FourCc)>,
     /// Moves this VM's own MOVE case 0 started within the current step, before
     /// the host has drained the cue and armed its hold. They bridge a MOVE case 0
     /// to its case 1 when both run in one pass, with the lifetime of
@@ -1058,9 +1109,14 @@ pub struct EventVm {
     /// forecast DATs and shares one copy across every VM it drives; `None` in a
     /// host that never injects it, where 0x72 advances without writing.
     weather_forecast: Option<Arc<ffxi_dat::weather::WeatherForecast>>,
+    /// This task's accepted GETWEATHER request, consumed by its own next read.
+    forecast: ForecastResource,
     /// The client game clock 0x83 reads. `None` in a host that never syncs
     /// it, where 0x83 advances without writing.
     game_clock: Option<ClientGameClock>,
+    /// The local player's race code for [`PLAYER_RACE_OPERAND`]. `None` before
+    /// the session knows the character's look, where the operand reads 0.
+    player_race: Option<u8>,
     /// Event-data provider entry 67, read by 0xDA. `None` means the provider or entry is absent.
     event_data_entry_67: Option<u32>,
     /// The shared Casting Time pane that [`OP_WINDOW`] case 9 reads. `None` in
@@ -1095,9 +1151,16 @@ pub struct EventVm {
 
 struct EventSignals {
     completion: EventCompletion,
+    /// The integer delivery clock one update published; every task reads the same value.
+    delivery_clock: DeliveryClockTicks,
+    /// The delivery-service readiness one update published.
+    delivery_readiness: DeliveryReadiness,
+    /// The host loader's motion residency for this update.
+    motion_residency: MotionResidency,
+    /// Motion resources a 0x5B or 0x66 found not resident, for the host loader.
+    motion_requests: Vec<ExtSchedulerMotion>,
     message_open: u8,
     send_tag_pending: bool,
-    forecast: ForecastResource,
     /// One enable state for all actor tasks. Kuluu completes setup when the VM starts.
     cancel_enable: CancelEnable,
     /// The current 16-bit event key that 0x52 case 2 must match.
@@ -1109,6 +1172,12 @@ struct EventSignals {
     text_input: Option<EventTextInput>,
     /// The last reply, NUL-padded; a cancelled window leaves it zeroed.
     text_reply: [u8; TEXT_INPUT_LEN],
+    /// The open window still waits for the player. Cases 0x01 and 0x31 hold
+    /// on this flag; the answer clears it.
+    text_input_pending: bool,
+    /// A 0x71 string window waits for the server. Case 0x02 holds on this
+    /// flag; s2c 0x052 case 3 (CancelInput) clears it.
+    text_server_wait: bool,
     /// The four event string slots. s2c 0x033 and 0x05D fill all four,
     /// [`OP_WINDOW`] case 4 writes one, case 1 reads one, and a `<1c><n>`
     /// text code prints slot n. The reference keeps two tables here, but every
@@ -1123,6 +1192,10 @@ struct EventSignals {
     /// actor task sees the same song. It starts a load only when the song
     /// changes, and the song playing at event start is not known here.
     music_track: Option<u16>,
+    /// The item the event's item-information card shows, or `None` when it
+    /// is closed. 0x93 and 0xCC cases 0/1/3 write it; the reference keeps one
+    /// item-info window for the whole client, so every task shares it.
+    item_card: Option<u16>,
     /// Wait units left on the music load the last song change started.
     /// 0x9A MUSICREADWAIT holds every task that reaches it until zero.
     music_load_units: f32,
@@ -1133,6 +1206,11 @@ struct EventSignals {
     /// Set by a sending 0x8C case and cleared by the s2c 0x031 reply. The
     /// reference keeps it across events; Kuluu starts each event clear.
     recipe_pending: bool,
+    /// Set by a sending 0x87/0x88 case and cleared by the s2c 0x059 reply or
+    /// event start. Kuluu clears it at event start with the other signals.
+    world_pass_pending: bool,
+    /// The 0xB3 descriptor and ranking window flags shared by the event's tasks.
+    ranking: ranking::RankingState,
 }
 
 /// A 0x9D case 2 table: the registering block's event data from the
@@ -1148,41 +1226,65 @@ impl Default for EventSignals {
     fn default() -> Self {
         Self {
             completion: EventCompletion::default(),
+            delivery_clock: DeliveryClockTicks::default(),
+            delivery_readiness: DeliveryReadiness::default(),
+            motion_residency: MotionResidency::default(),
+            motion_requests: Vec::new(),
             message_open: 0,
             send_tag_pending: false,
-            forecast: ForecastResource::default(),
             cancel_enable: CancelEnable::started(),
             event_key: 0,
             server_cancel: ServerCancel::default(),
             text_input: None,
             text_reply: [0; TEXT_INPUT_LEN],
+            text_input_pending: false,
+            text_server_wait: false,
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
             string_tables: std::array::from_fn(|_| None),
+            item_card: None,
             music_track: None,
             music_load_units: 0.0,
             map_load_passes: 0,
             actor_pass: ActorPass::Continue,
             recipe_pending: false,
+            world_pass_pending: false,
+            ranking: ranking::RankingState::default(),
         }
     }
 }
 
-// The resident cache outlives requests; only this event-wide state owns a consumable result.
+// The resident cache outlives requests; each task owns its own consumable result.
 #[derive(Default)]
 enum ForecastResource {
+    /// No request is outstanding: a read has nothing to consume.
     #[default]
-    Pending,
+    Unavailable,
     Ready {
         forecast: Arc<ffxi_dat::weather::WeatherForecast>,
         bank: ffxi_dat::weather::ForecastBank,
     },
-    Unavailable,
+}
+
+/// Whole sixtieths of a second the host published for the last update, with its
+/// fractional carry already folded in. Zero is a valid value; it is never floored or capped.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct DeliveryClockTicks(pub u32);
+
+/// What the delivery service answers a 0xB2 mode 1 poll.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum DeliveryReadiness {
+    /// No delivery service exists; the poll holds.
+    #[default]
+    ServiceAbsent,
+    /// The service exists but is busy or its other facts block; the poll holds.
+    NotReady,
+    /// The poll releases.
+    Ready,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Wait {
     remaining_units: f32,
-    host_advance: Option<usize>,
 }
 
 /// A running action the host told the VM about, so the WAIT* family can hold
@@ -1211,6 +1313,17 @@ struct MoveHold {
 /// second: research/XiEvents/OpCodes/0x005A.md scales it by `0.016666668` and
 /// 0x0031.md divides it by 60.0 for per-second motion.
 const WAIT_UNITS_PER_SEC: f32 = 60.0;
+
+/// The wait clock of one frame: the whole sixtieths of its time, at least one.
+/// A 34 ms frame is 2.04 sixtieths and counts 2, as the reference counter does.
+/// A frame with no time passed counts nothing.
+fn whole_wait_units(elapsed: f32) -> f32 {
+    if elapsed > 0.0 {
+        (elapsed * WAIT_UNITS_PER_SEC).floor().max(1.0)
+    } else {
+        0.0
+    }
+}
 
 /// Reference observation (docs/music-read-wait-load-hold-20261214.json): after
 /// a song change, the music server's loaded song caught up with the requested
@@ -1425,12 +1538,15 @@ impl EventVm {
             entity_positions: std::collections::HashMap::new(),
             identity_provider_attached: false,
             pending_action_starts: Vec::new(),
+            sibling_action_starts: Vec::new(),
             pending_move_starts: Vec::new(),
             pending_action_holds: Vec::new(),
             parked_on_action_hold: false,
             parked_on_move_hold: false,
             weather_forecast: None,
+            forecast: ForecastResource::default(),
             game_clock: None,
+            player_race: None,
             event_data_entry_67: None,
             casting_time: None,
             zone_rects: Arc::new(Vec::new()),
@@ -1495,23 +1611,27 @@ impl EventVm {
         self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_INVALID;
     }
 
-    /// Record the player's menu selection (0-based, or [`u32::MAX`] to cancel)
-    /// into `Work_Zone[0]` — the slot QUERYWAIT writes and subsequent `if`
-    /// opcodes branch on — so the next [`step`](Self::step) advances past
-    /// QUERYWAIT. When a child request holds the open menu frame, the selection
-    /// lands in that child's Work_Zone instead (see
-    /// [`Self::dismiss_message`]).
-    /// The answer closes presentation even when task preemption delays QUERYWAIT.
-    /// The open text-input window, if a 0x71 case 0x10 or 0x12 opened one
-    /// and the host has not answered it yet.
+    /// The open text-input window, if a 0x71 case opened one and the host has
+    /// not answered it yet.
     pub fn text_input(&self) -> Option<EventTextInput> {
         self.event_signals.lock().unwrap().text_input
     }
 
+    /// The item the event's item-information card shows (0x93 and 0xCC cases
+    /// 0, 1 and 3), or `None` when the card is closed.
+    pub fn item_card(&self) -> Option<u16> {
+        self.event_signals.lock().unwrap().item_card
+    }
+
+    /// Open the item-information card for `item`, or close it when `item` is 0.
+    fn set_item_card(&self, item: u16) {
+        self.event_signals.lock().unwrap().item_card = (item != 0).then_some(item);
+    }
+
     /// Answer the open text-input window. `Some` stores the first 16 bytes
-    /// of the typed text; `None` is the cancel path, which stores nothing,
-    /// so the poll reads 0. Either way the window closes and the next step
-    /// lets the poll advance.
+    /// of the typed text; `None` is the cancel path, which zeroes the buffer
+    /// as the window callback does. Either way the window closes, the player
+    /// answer flag clears, and the next step lets the poll advance.
     pub fn submit_text_input(&mut self, text: Option<&str>) {
         let mut signals = self.event_signals.lock().unwrap();
         signals.text_reply = [0; TEXT_INPUT_LEN];
@@ -1521,8 +1641,23 @@ impl EventVm {
             signals.text_reply[..len].copy_from_slice(&bytes[..len]);
         }
         signals.text_input = None;
+        signals.text_input_pending = false;
     }
 
+    /// s2c 0x052 case 3 (CancelInput) clears the string window's server wait
+    /// that 0x71 case 0x02 polls.
+    pub fn acknowledge_text_server_wait(&mut self) {
+        self.event_signals.lock().unwrap().text_server_wait = false;
+        self.for_each_child_vm(&mut |vm| vm.acknowledge_text_server_wait());
+    }
+
+    /// Record the player's menu selection (0-based, or [`u32::MAX`] to cancel)
+    /// into `Work_Zone[0]` — the slot QUERYWAIT writes and subsequent `if`
+    /// opcodes branch on — so the next [`step`](Self::step) advances past
+    /// QUERYWAIT. When a child request holds the open menu frame, the selection
+    /// lands in that child's Work_Zone instead (see
+    /// [`Self::dismiss_message`]).
+    /// The answer closes presentation even when task preemption delays QUERYWAIT.
     pub fn select_choice(&mut self, index: Option<u32>) {
         if let Some(key) = self.open_frame_holder() {
             self.with_task_vm(key, |vm| vm.select_choice(index));
@@ -1595,6 +1730,12 @@ impl EventVm {
         if let Some(park) = self.recipe_park() {
             return park;
         }
+        if let Some(park) = self.world_pass_park() {
+            return park;
+        }
+        if let Some(park) = self.ranking_park() {
+            return park;
+        }
         if self.update_yielded {
             return Park::Yield;
         }
@@ -1642,8 +1783,8 @@ impl EventVm {
             let mut signals = self.event_signals.lock().unwrap();
             signals.completion.request(true);
             signals.completion.phase = CompletionPhase::Running;
-            signals.forecast = ForecastResource::Unavailable;
         }
+        self.forecast = ForecastResource::Unavailable;
         self.finished = true;
         self.pending_ack = None;
         self.scene_actions.clear();
@@ -1659,6 +1800,7 @@ impl EventVm {
         self.pending_choice = None;
         self.selection_made = false;
         self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_NONE;
+        self.event_signals.lock().unwrap().item_card = None;
         let mut cancel = |child: &mut EventVm| child.force_cancel();
         self.for_each_child_vm(&mut cancel);
     }
@@ -1678,6 +1820,7 @@ impl EventVm {
         if let Some(scene) = &self.scene {
             cues.into_iter()
                 .map(|cue| cue.resolve_event_actor(ActorLookup(scene.actor)))
+                .map(|cue| cue.map_actors(|target| self.resolve_member_lookup(target)))
                 .collect()
         } else {
             cues
@@ -1788,6 +1931,14 @@ impl EventVm {
     pub fn set_game_clock(&mut self, clock: ClientGameClock) {
         self.game_clock = Some(clock);
         let mut land = |child: &mut EventVm| child.set_game_clock(clock);
+        self.for_each_child_vm(&mut land);
+    }
+
+    /// Install the local player's race code (1 Hume M .. 8 Galka) for
+    /// [`PLAYER_RACE_OPERAND`]. Child VMs read the same race.
+    pub fn set_player_race(&mut self, race: u8) {
+        self.player_race = Some(race);
+        let mut land = |child: &mut EventVm| child.set_player_race(race);
         self.for_each_child_vm(&mut land);
     }
 
@@ -2165,6 +2316,7 @@ impl EventVm {
         }
         self.pending_action_starts
             .iter()
+            .chain(&self.sibling_action_starts)
             .any(|(a, k)| *a == actor && *k == key)
     }
 
@@ -2219,18 +2371,26 @@ impl EventVm {
         self.pending_ack = Some(tag);
     }
 
-    fn arm_wait(&mut self, initial: impl FnOnce(&Self) -> f32, advance: usize) -> StepResult {
+    /// `charge_after_scheduler` is true only for 0x1C: the record behind
+    /// [`Self::scheduler_started_in_run`] covers 0x1C alone, so 0x6F keeps
+    /// one delta until a record covers it.
+    fn arm_wait(
+        &mut self,
+        initial: impl FnOnce(&Self) -> f32,
+        advance: usize,
+        charge_after_scheduler: bool,
+    ) -> StepResult {
         let mut remaining = self.task_wait_remaining();
         if remaining < 0.0 {
             remaining = initial(self);
         }
         if let Some(elapsed) = self.step_elapsed.take() {
-            let deltas = if self.scheduler_started_in_run {
+            let deltas = if charge_after_scheduler && self.scheduler_started_in_run {
                 2.0
             } else {
                 1.0
             };
-            remaining -= elapsed * WAIT_UNITS_PER_SEC * deltas;
+            remaining -= whole_wait_units(elapsed) * deltas;
         }
         self.set_task_wait_remaining(remaining);
         self.update_yielded = true;
@@ -2240,7 +2400,6 @@ impl EventVm {
         } else {
             self.wait = Some(Wait {
                 remaining_units: remaining,
-                host_advance: None,
             });
         }
         StepResult::Waiting
@@ -2256,13 +2415,47 @@ impl EventVm {
         signals.music_track = Some(track);
     }
 
-    /// Preserve legacy host-delay callers until their record-clock contracts are qualified.
-    fn arm_host_wait(&mut self, units: f32, advance: usize) -> StepResult {
-        self.wait = Some(Wait {
-            remaining_units: units,
-            host_advance: Some(advance),
-        });
+    /// 0xB2 mode 0: the record timer shared with WAIT/SLEEP counts down the integer
+    /// delivery clock. It reloads only while negative, releases below zero (exact
+    /// zero holds) and yields on every execution. No `wait` is armed, so the host
+    /// liveness check sees a plain yield rather than a stalled timed wait.
+    fn step_delivery_timer(&mut self) -> StepResult {
+        let mut remaining = self.task_wait_remaining();
+        if remaining < 0.0 {
+            remaining = self.getworkofs(1, 0) as f32;
+        }
+        let ticks = self.event_signals.lock().unwrap().delivery_clock.0;
+        remaining -= ticks as f32;
+        self.set_task_wait_remaining(remaining);
+        self.update_yielded = true;
+        self.wait = None;
+        if remaining < 0.0 {
+            self.exec_pointer += 4;
+        }
         StepResult::Waiting
+    }
+
+    /// 0xB2 mode 1: poll the delivery service readiness. Only `Ready` advances;
+    /// the opcode never opens a delivery box and always yields.
+    fn step_delivery_poll(&mut self) -> StepResult {
+        let readiness = self.event_signals.lock().unwrap().delivery_readiness;
+        self.update_yielded = true;
+        if readiness == DeliveryReadiness::Ready {
+            self.exec_pointer += 2;
+        }
+        StepResult::Waiting
+    }
+
+    /// Publish the integer delivery clock every 0xB2 mode 0 execution reads.
+    /// The host sets it once per update, after the event pass.
+    pub fn set_delivery_clock(&mut self, ticks: DeliveryClockTicks) {
+        self.event_signals.lock().unwrap().delivery_clock = ticks;
+    }
+
+    /// Publish the delivery-service readiness every 0xB2 mode 1 execution reads.
+    /// The host sets it once per update, before the event pass.
+    pub fn set_delivery_readiness(&mut self, readiness: DeliveryReadiness) {
+        self.event_signals.lock().unwrap().delivery_readiness = readiness;
     }
 
     /// Move each 0x73 cast whose start delay has run out into `cues`, in issue order.
@@ -2304,19 +2497,6 @@ impl EventVm {
             hold.remaining_units -= hold_dt;
         }
         self.move_holds.retain(|h| h.remaining_units > 0.0);
-        if selected {
-            if let Some(wait) = self
-                .wait
-                .as_mut()
-                .filter(|wait| wait.host_advance.is_some())
-            {
-                wait.remaining_units -= hold_dt;
-                if wait.remaining_units < 0.0 {
-                    self.exec_pointer += wait.host_advance.unwrap();
-                    self.wait = None;
-                }
-            }
-        }
         if self.scene.is_none() {
             self.step_elapsed = Some(self.step_elapsed.unwrap_or_default() + dt_secs);
         } else {
@@ -2559,10 +2739,17 @@ impl EventVm {
     pub fn acknowledge_completion(&mut self) -> bool {
         let mut signals = self.event_signals.lock().unwrap();
         let acknowledged = signals.completion.acknowledge();
+        drop(signals);
         if acknowledged {
-            signals.forecast = ForecastResource::Unavailable;
+            self.release_forecast_results();
         }
         acknowledged
+    }
+
+    /// Release this task's and every child task's owned forecast result once.
+    fn release_forecast_results(&mut self) {
+        self.forecast = ForecastResource::Unavailable;
+        self.for_each_child_vm(&mut |child| child.release_forecast_results());
     }
 
     fn completion_pending(&self) -> bool {
@@ -2689,13 +2876,20 @@ impl EventVm {
             };
         }
         if owner && !aborted && self.completion_result().is_some() {
-            let mut signals = self.event_signals.lock().unwrap();
-            signals.forecast = ForecastResource::Unavailable;
+            self.release_forecast_results();
+            let signals = self.event_signals.lock().unwrap();
             result = if signals.completion.cancelled {
                 StepResult::Cancelled
             } else {
                 StepResult::Done
             };
+        }
+        // A child task that finishes leaves the event running and its card
+        // open; only the event's own end closes the card.
+        if matches!(result, StepResult::Done | StepResult::Cancelled)
+            && (self.scene.is_none() || self.completion_result().is_some())
+        {
+            self.event_signals.lock().unwrap().item_card = None;
         }
         self.step_elapsed = None;
         self.last_waiting = matches!(result, StepResult::Waiting);
@@ -2733,13 +2927,6 @@ impl EventVm {
         if self.current_opcode() == OP_MESWAIT
             && self.message_open() == MESSAGE_OPEN_AWAITING
             && self.pending_message.is_some()
-        {
-            return StepResult::Waiting;
-        }
-        if self
-            .wait
-            .as_ref()
-            .is_some_and(|wait| wait.host_advance.is_some())
         {
             return StepResult::Waiting;
         }
@@ -2788,6 +2975,10 @@ impl EventVm {
                 continue;
             }
             match op {
+                OP_ITEM_CARD => {
+                    self.set_item_card(self.getworkofs(ITEM_CARD_WORK_OFS, 0) as u16);
+                    self.advance(op);
+                }
                 OP_END | 0xCA | 0xCB => {
                     self.finished = true;
                     return self.finish_result();
@@ -2921,8 +3112,8 @@ impl EventVm {
                 // is reachable (research/XiEvents/OpCodes/0x0070.md).
                 OP_TURNWAIT => self.exec_pointer += 1,
                 OP_FRAME_TICK => self.op_frame_tick(),
-                OP_SLEEP => return self.arm_wait(|_| SLEEP_WAIT_UNITS, 1),
-                OP_WAIT => return self.arm_wait(|vm| vm.getworkofs(1, 0) as f32, 3),
+                OP_SLEEP => return self.arm_wait(|_| SLEEP_WAIT_UNITS, 1, false),
+                OP_WAIT => return self.arm_wait(|vm| vm.getworkofs(1, 0) as f32, 3, true),
                 // Case 0 sends the pending EVENTEND tag (EndPara = Work_Zone[1])
                 // and sets RecPendingFlag; execution continues into the following
                 // case-1 poll, which yields until the server acks. Case 1 with no
@@ -3021,28 +3212,21 @@ impl EventVm {
                     }
                     _ => self.exec_pointer += 2,
                 },
-                // 0xB2: mode 0 counts down WaitTime — the u16 at +1, which
-                // spans the mode byte and the first operand byte, so authors
-                // steer it to work_zone[0] with a 0x10 first byte — by frame
-                // delay and steps +4 on expiry. Mode 1 requests delivery mode:
-                // it arms the 0x04D PBX open request and holds until the 0x04B
-                // DELI_OPEN/POST_OPEN ack, then +2. Retail spins on any other
-                // mode byte, so authored data cannot hold one
-                // (research/XiEvents/OpCodes/0x00B2.md).
+                // 0xB2: mode 0 counts the shared record timer down by the integer
+                // delivery clock; mode 1 polls the delivery service. Other modes
+                // keep the PC and the yield flag, so the per-step budget ends them
+                // (docs/event-delivery-clock-readiness-providers-20261220.md).
                 OP_B2_DELIVERY => match self.byte_at(1) {
-                    0 => return self.arm_host_wait(self.getworkofs(1, 0) as f32, 4),
-                    1 => {
-                        if self.pending_ack.is_none() {
-                            self.arm_pending_tag(PendingTag::DeliveryOpen);
-                        }
-                        let tag = self.pending_ack.clone().expect("armed above");
-                        return StepResult::AwaitServerAck(tag);
-                    }
-                    _ => self.exec_pointer += 2,
+                    0 => return self.step_delivery_timer(),
+                    1 => return self.step_delivery_poll(),
+                    _ => {}
                 },
                 OP_RECIPE => return self.step_recipe(),
-                OP_FRIENDPASS_87 | OP_FRIENDPASS_88 | OP_RANKING => {
-                    return StepResult::Unimplemented(op);
+                OP_FRIENDPASS_87 | OP_FRIENDPASS_88 => return self.step_world_pass(op),
+                OP_RANKING => {
+                    if let Some(result) = self.step_ranking() {
+                        return result;
+                    }
                 }
                 OP_JUMP => {
                     let target = self.eventgetcode(1) as usize;
@@ -3138,8 +3322,19 @@ impl EventVm {
                         return StepResult::Waiting;
                     }
                 }
-                // The indexed work reads and writes. The other 0x9D cases are
-                // stepped over by width below.
+                OP_STRINGOPS if self.byte_at(1) == INLINE_STRING_READ => {
+                    let base = usize::from(self.eventgetcode(2));
+                    let row = self.getworkofs(6, 0);
+                    if let Ok(row) = usize::try_from(row) {
+                        let start = base.saturating_add(row.saturating_mul(STRING_TABLE_ENTRY_LEN));
+                        if let Some(bytes) =
+                            self.event_data.get(start..).and_then(|b| b.first_chunk())
+                        {
+                            self.setworkstr(4, *bytes);
+                        }
+                    }
+                    self.exec_pointer += 8;
+                }
                 OP_STRINGOPS
                     if matches!(
                         self.byte_at(1),
@@ -3196,16 +3391,16 @@ impl EventVm {
                 }
                 // XiEvent LOADEXTSCHEDULER (research/XiEvents/OpCodes/0x005B.md,
                 // 0x0066.md): load an event motion resource into actor1, then
-                // SetAction(actor1, key, actor2) unless the key is empty. Retail
-                // yields until the resource read completes; that is load latency
-                // the host handles asynchronously, so the cue carries the request.
+                // SetAction(actor1, key, actor2) unless the key is empty.
                 // 0x66 is the Tpc form: the package number names two containers
                 // (A + a CIB-waist-selected B) instead of one banded file id, and
                 // an out-of-range package loads nothing. Each load is additionally
                 // gated on actor1's entity Type byte (0x5B: {1,2,7,8}, 0x66:
-                // {0,1,6}); a refused load arms nothing. A ready or refused load
-                // still ends the frame after the op: event 821 stopped one frame
-                // after each 0x5B and 0x66
+                // {0,1,6}); a refused load arms nothing. An accepted load holds
+                // at the op until the host loader reports its motion resident,
+                // and the cue leaves when the op advances (see `motion_load`).
+                // A ready or refused load still ends the frame after the op:
+                // event 821 stopped one frame after each 0x5B and 0x66
                 // (docs/event-start-pass-model-wait-20261215.json).
                 OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2 => {
                     let tpc = op == OP_LOADEXTSCHEDULER2;
@@ -3222,6 +3417,12 @@ impl EventVm {
                     } else {
                         matches!(self.actor_type(actor1), 1 | 2 | 7 | 8)
                     };
+                    if let Some(motion) = motion.filter(|_| accepted) {
+                        if !self.motion_load_ready(motion) {
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                    }
                     if accepted && key != [0; 4] && key != NO_ACTION_KEY {
                         self.pending_action_starts
                             .push((self.resolve_hold_actor(actor1), key));
@@ -3536,21 +3737,13 @@ impl EventVm {
                                     })
                             });
                             self.exec_pointer += if result.is_some() { 4 } else { 10 };
-                            self.event_signals.lock().unwrap().forecast =
-                                result.unwrap_or(ForecastResource::Unavailable);
+                            self.forecast = result.unwrap_or(ForecastResource::Unavailable);
                         }
                         0x01 => {
-                            let resource = {
-                                let mut signals = self.event_signals.lock().unwrap();
-                                if matches!(signals.forecast, ForecastResource::Pending) {
-                                    self.update_yielded = true;
-                                    return StepResult::Waiting;
-                                }
-                                std::mem::replace(
-                                    &mut signals.forecast,
-                                    ForecastResource::Unavailable,
-                                )
-                            };
+                            let resource = std::mem::replace(
+                                &mut self.forecast,
+                                ForecastResource::Unavailable,
+                            );
                             if let ForecastResource::Ready { forecast, bank } = resource {
                                 let region = u32::try_from(self.getworkofs(2, 0)).ok();
                                 let day = u32::try_from(self.getworkofs(4, 0)).ok();
@@ -4144,8 +4337,15 @@ impl EventVm {
                     // The player-input polls have no width this VM may take —
                     // see [`crate::opcode_meta::is_input_wait`] — except the
                     // text-input polls, which the host answers.
-                    let text_poll =
-                        op == OP_MENU && matches!(sub, TEXT_INPUT_POLL | TEXT_INPUT_POLL_ALT);
+                    let text_poll = op == OP_MENU
+                        && matches!(
+                            sub,
+                            TEXT_INPUT_POLL
+                                | TEXT_INPUT_POLL_ALT
+                                | TEXT_STRING_SEND
+                                | TEXT_STRING_WAIT
+                                | TEXT_STRING_READ
+                        );
                     if crate::opcode_meta::is_input_wait(op, sub) && !text_poll {
                         return StepResult::Unimplemented(op);
                     }
@@ -4192,15 +4392,112 @@ impl EventVm {
                             });
                         }
                         (OP_STATUSSET, 2..=4) => self.update_actor_retention(sub),
+                        // 0x71 numeric open: type is the work operand + 1.
                         (OP_MENU, TEXT_INPUT_OPEN | TEXT_INPUT_OPEN_LIMITED) => {
-                            let kind = self.getworkofs(TEXT_INPUT_WORK_OFS, 0).wrapping_add(1);
+                            let window = self.getworkofs(TEXT_INPUT_WORK_OFS, 0).wrapping_add(1);
                             let max_len = if sub == TEXT_INPUT_OPEN {
                                 TEXT_INPUT_FIXED_LIMIT
                             } else {
                                 self.getworkofs(TEXT_INPUT_LIMIT_OFS, 0)
                             };
-                            self.event_signals.lock().unwrap().text_input =
-                                Some(EventTextInput { kind, max_len });
+                            {
+                                let mut signals = self.event_signals.lock().unwrap();
+                                signals.text_input = Some(EventTextInput {
+                                    kind: EventTextInputKind::Number,
+                                    window,
+                                    max_len,
+                                });
+                                signals.text_input_pending = true;
+                                signals.text_server_wait = true;
+                            }
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // 0x71 string open: case 0x00 passes type -1 (stored as
+                        // 0) and limit 16; cases 0x30/0x32 pass work +3 and
+                        // limit 16 or the +4 operand.
+                        (
+                            OP_MENU,
+                            TEXT_STRING_OPEN
+                            | TEXT_STRING_OPEN_TYPED
+                            | TEXT_STRING_OPEN_TYPED_LIMITED,
+                        ) => {
+                            let max_len = if sub == TEXT_STRING_OPEN_TYPED_LIMITED {
+                                self.getworkofs(TEXT_INPUT_LIMIT_OFS, 0)
+                            } else {
+                                TEXT_INPUT_LEN as i32
+                            };
+                            let window = if sub == TEXT_STRING_OPEN {
+                                0
+                            } else {
+                                self.getworkofs(TEXT_INPUT_WORK_OFS, 0).wrapping_add(3)
+                            };
+                            {
+                                let mut signals = self.event_signals.lock().unwrap();
+                                signals.text_input = Some(EventTextInput {
+                                    kind: EventTextInputKind::Text,
+                                    window,
+                                    max_len,
+                                });
+                                signals.text_input_pending = true;
+                                signals.text_server_wait = true;
+                            }
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // Case 0x01 sends the typed reply as c2s 0x060 once the
+                        // player answers, then yields.
+                        (OP_MENU, TEXT_STRING_SEND) => {
+                            let signals = self.event_signals.lock().unwrap();
+                            if signals.text_input_pending {
+                                drop(signals);
+                                self.update_yielded = true;
+                                return StepResult::Waiting;
+                            }
+                            let reply = signals.text_reply;
+                            drop(signals);
+                            self.scene_actions
+                                .push(scene::SceneAction::TextReply(reply));
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // Case 0x02 holds until s2c 0x052 case 3 clears the
+                        // server wait, then advances and yields.
+                        (OP_MENU, TEXT_STRING_WAIT) => {
+                            let waiting = self.event_signals.lock().unwrap().text_server_wait;
+                            if !waiting {
+                                self.exec_pointer += width as usize;
+                            }
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // Case 0x03 checks the reply against the client's
+                        // vulgar-name dictionaries and stores 1 when flagged.
+                        // This VM loads no dictionary, so the name reads valid.
+                        (OP_MENU, TEXT_STRING_NAME_CHECK) => {
+                            self.setworkofs(TEXT_INPUT_WORK_OFS, 0, 0);
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // Case 0x31 holds for the answer, then copies the reply
+                        // into the work string the +2 operand selects.
+                        (OP_MENU, TEXT_STRING_READ) => {
+                            let signals = self.event_signals.lock().unwrap();
+                            if signals.text_input_pending {
+                                drop(signals);
+                                self.update_yielded = true;
+                                return StepResult::Waiting;
+                            }
+                            let reply = signals.text_reply;
+                            drop(signals);
+                            self.setworkstr(TEXT_INPUT_WORK_OFS, reply);
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
                         }
                         // Without an open window the poll reads the buffer at
                         // once, as the reference does.
@@ -4256,6 +4553,13 @@ impl EventVm {
                                 .and_then(crate::CastingTimeReadout::remaining)
                                 .unwrap_or(0);
                             self.setworkofs(2, i32::try_from(units).unwrap_or(i32::MAX), 0);
+                        }
+                        (OP_WINDOW, AUTO_CONFIRM) => {
+                            match self.event_data.get(self.exec_pointer + 2) {
+                                Some(0) => self.cues.push(EventCue::AutoConfirm { on: true }),
+                                Some(1) => self.cues.push(EventCue::AutoConfirm { on: false }),
+                                _ => {}
+                            }
                         }
                         (OP_WINDOW, EVENT_STRING_WRITE) => {
                             let slot = usize::try_from(self.getworkofs(4, 0))
@@ -4337,6 +4641,15 @@ impl EventVm {
                             self.cues.push(EventCue::SceneSubArea {
                                 sub_area: self.getworkofs(2, 0) as u16,
                             });
+                        }
+                        // 0xCC cases 0, 1 and 3 share the 0x93 item-information
+                        // card: the +2 work operand is the item id, and 0
+                        // closes the card. Cases 0 and 1 pass card mode 0 and
+                        // case 3 mode 2, with the +4/+6/+8 dwords; their
+                        // meaning is open, so only the item id is kept
+                        // (docs/limbus-furnace-event-params-20261203.md).
+                        (OP_ITEMINFO, 0x00 | 0x01 | 0x03) => {
+                            self.set_item_card(self.getworkofs(ITEMINFO_ITEM_OFS, 0) as u16);
                         }
                         _ => {}
                     }
@@ -4487,8 +4800,8 @@ impl EventVm {
 
     /// The marker cue of 0x8B or 0xB8, whose zone operand is at +1 and whose
     /// slot operand is at `slot_ofs`. Both reference handlers rewrite
-    /// underscores in the name to spaces (identified binary, FFXiMain.dll
-    /// 0x100B9490 and 0x100B9600; docs/event-map-page-marker-static-research-implement-ad37-w19-20261216.json).
+    /// underscores in the name to spaces (identified binary,
+    /// docs/event-map-page-marker-static-research-implement-ad37-w19-20261216.json).
     fn map_marker_cue(&self, slot_ofs: usize) -> EventCue {
         let mut name = [0u8; 16];
         for (index, byte) in name.iter_mut().enumerate() {
@@ -4617,6 +4930,15 @@ impl EventVm {
         if let Some(value) = self.scene_operand(val) {
             return value;
         }
+        if val == PLAYER_RACE_OPERAND
+            || (val == ENTITY_RACE_OPERAND
+                && self
+                    .scene
+                    .as_ref()
+                    .is_some_and(|scene| scene.actor == ffxi_dat::event_dat::ZONE_PLAYER_ACTOR))
+        {
+            return self.player_race.map_or(0, i32::from);
+        }
         if val & REFERENCE_FLAG != 0 {
             return references
                 .get((val & REFERENCE_INDEX_MASK) as usize)
@@ -4668,17 +4990,30 @@ impl EventVm {
         }
     }
 
-    /// `XiEvent::getworkstrofs`: the 16 bytes at integer slot `n` of WorkLocal,
-    /// where `n` is the bytecode operand at `index`. String slot `n` covers
-    /// integer slots `n..n + 4` in little-endian order
-    /// (docs/venture-roll-research-20261202.md, Operand conventions). A
-    /// References-flagged or out-of-range operand reads as an empty string.
-    /// Bytes past the 80-slot table also read as zero; the reference's value
-    /// there is not observed.
+    /// West Ronfaure event 76 uses overlapping extension words for the two
+    /// parts of a herd name. Keep the trailing flag outside the string.
+    fn extension_string_start(val: u32) -> Option<usize> {
+        let offset = val.checked_sub(PARAM_EXT_BASE)? as usize;
+        (offset < PARAM_EXT_LEN).then_some(PARAM_EXT_STORE + offset)
+    }
+
+    /// A work string spans four little-endian words in local or extended
+    /// parameter storage. See docs/venture-roll-research-20261202.md for local operands.
+    /// Unknown operands and bytes beyond either bank read as zero.
     fn getworkstr(&self, index: usize) -> [u8; 16] {
         let val = self.eventgetcode(index) as u32;
         let mut text = [0u8; 16];
-        if val & REFERENCE_FLAG == 0 && (val as usize) < WORK_LOCAL_LEN {
+        if let Some(start) = Self::extension_string_start(val) {
+            let store = self.work_zone.lock().unwrap();
+            for (chunk, word) in text
+                .as_chunks_mut::<4>()
+                .0
+                .iter_mut()
+                .zip(&store[start..PARAM_EXT_WRITTEN])
+            {
+                *chunk = word.to_le_bytes();
+            }
+        } else if val & REFERENCE_FLAG == 0 && (val as usize) < WORK_LOCAL_LEN {
             let state = self.actor_state.lock().unwrap();
             for (chunk, word) in text
                 .as_chunks_mut::<4>()
@@ -4692,12 +5027,21 @@ impl EventVm {
         text
     }
 
-    /// `XiEvent::setworkstrofs`: write `src` over integer slots `n..n + 4` of
-    /// WorkLocal, the layout [`getworkstr`](Self::getworkstr) reads. References
-    /// are read-only, and a slot at [`WORK_STR_WRITE_LEN`] or above stores
-    /// nothing.
+    /// Write the words that [`Self::getworkstr`] reads. Only the first
+    /// [`WORK_STR_WRITE_LEN`] local slots can start a write.
     fn setworkstr(&mut self, index: usize, src: [u8; 16]) {
         let val = self.eventgetcode(index) as u32;
+        if let Some(start) = Self::extension_string_start(val) {
+            let mut store = self.work_zone.lock().unwrap();
+            for (word, chunk) in store[start..PARAM_EXT_WRITTEN]
+                .iter_mut()
+                .zip(src.as_chunks::<4>().0)
+            {
+                *word = u32::from_le_bytes(*chunk);
+            }
+            store[PARAM_EXT_WRITTEN] = 1;
+            return;
+        }
         if val & REFERENCE_FLAG != 0 || val as usize >= WORK_STR_WRITE_LEN {
             return;
         }
@@ -5701,6 +6045,38 @@ mod tests {
         );
     }
 
+    /// A load whose motion the host reports not resident holds at the op,
+    /// asks the host for the motion, and sends no cue until it advances.
+    #[test]
+    fn loadextscheduler_holds_until_the_host_reports_the_motion_resident() {
+        const FILE_OPERAND: u32 = 5;
+        let motion = ExtSchedulerMotion::Event(event_motion_dat_id(FILE_OPERAND as i32));
+        let mut data = vec![OP_LOADEXTSCHEDULER];
+        data.extend_from_slice(&REF0);
+        data.extend_from_slice(&LOOKUP_EVENT_ENTITY.to_le_bytes());
+        data.extend_from_slice(&LOOKUP_EVENT_ENTITY.to_le_bytes());
+        data.extend_from_slice(b"abcd");
+        data.push(OP_END);
+        let mut e = vm(data, vec![FILE_OPERAND]);
+        e.set_actor_types(&std::collections::HashMap::from([(5u32, 2u8)]));
+        e.set_motion_residency(MotionResidency::Resident(Default::default()));
+        for _ in 0..2 {
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert_eq!(e.exec_pointer(), 0, "the load holds at the op");
+            assert_eq!(e.park(), Park::Yield);
+            assert_eq!(e.take_motion_requests(), [motion]);
+            assert!(
+                e.take_cues().is_empty(),
+                "no action before the motion is resident"
+            );
+        }
+        e.set_motion_residency(MotionResidency::Resident([motion].into()));
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 15);
+        assert!(e.take_motion_requests().is_empty());
+        assert!(matches!(e.take_cues()[..], [EventCue::ExtScheduler { .. }]));
+    }
+
     /// The `OP_LOADEXTSCHEDULER2` gate: ReadTpcEventMotionRes loads only for
     /// entity Type {0,1,6}; the Types install under the vm() helper's speaker
     /// index.
@@ -6389,6 +6765,80 @@ mod tests {
         m
     }
 
+    /// The 0x5B and its 0x53 run in two request tasks of one block, so the
+    /// host arms the motion hold on the root VM only. The master must stay
+    /// parked on the 0x53 task until the renderer's release reaches the task.
+    #[test]
+    fn a_wait_in_a_request_task_holds_on_a_motion_another_task_started() {
+        const ACTOR: u32 = NPC_SERVER_ID;
+        let key: [u8; 4] = *b"sel3";
+        let mut loader = vec![OP_LOADEXTSCHEDULER];
+        loader.extend_from_slice(&REF0);
+        loader.extend_from_slice(&ACTOR.to_le_bytes());
+        loader.extend_from_slice(&0u32.to_le_bytes());
+        loader.extend_from_slice(&key);
+        loader.push(OP_END);
+        let mut waiter = vec![OP_WAITSCHEDULOR];
+        waiter.extend_from_slice(&ACTOR.to_le_bytes());
+        waiter.extend_from_slice(&0u32.to_le_bytes());
+        waiter.extend_from_slice(&key);
+        waiter.push(OP_END);
+        let mut npc = loader.clone();
+        npc.extend_from_slice(&waiter);
+        let mut master = vec![OP_REQSET_PRIORITY];
+        master.extend_from_slice(&reqset_operands(0, ACTOR, 1));
+        master.push(OP_REQSET_PRIORITY);
+        master.extend_from_slice(&reqset_operands(0, ACTOR, 2));
+        master.extend_from_slice(&[OP_EVENTHIDE, 1]);
+        master.extend_from_slice(&ACTOR.to_le_bytes());
+        master.push(OP_END);
+        let mut dat = ffxi_dat::event_dat::EventDat {
+            blocks: vec![block(master.clone(), vec![])],
+        };
+        dat.blocks.push(EventBlock {
+            actor: ACTOR,
+            event_ids: vec![7; 3],
+            event_offsets: vec![0, 0, loader.len() as u16],
+            references: vec![5],
+            event_data: npc,
+        });
+        let mut e = vm(master, vec![]);
+        e.attach_scene(
+            std::sync::Arc::new(dat),
+            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+            crate::vm::scene::EventPosition::default(),
+        );
+        e.set_actor_types(&bridge_types(ACTOR));
+        let drain = |e: &mut EventVm| {
+            let mut hide = false;
+            for cue in e.take_cues() {
+                match cue {
+                    EventCue::ExtScheduler { actor1, key, .. } => {
+                        e.hold_action_pending(actor1, key)
+                    }
+                    EventCue::ActorHide { .. } => hide = true,
+                    _ => {}
+                }
+            }
+            hide
+        };
+        let mut hidden = false;
+        for _ in 0..12 {
+            e.step();
+            hidden |= drain(&mut e);
+        }
+        assert!(
+            !hidden,
+            "the master ran on while the motion was still playing"
+        );
+        e.release_action_hold(ActorLookup(ACTOR), key);
+        for _ in 0..12 {
+            e.step();
+            hidden |= drain(&mut e);
+        }
+        assert!(hidden, "the master resumes once the motion releases");
+    }
+
     #[test]
     fn loadextscheduler_and_its_wait_in_one_batch_bridge_until_the_cues_drain() {
         /// A literal server id with no References entry: it resolves to itself.
@@ -6474,6 +6924,130 @@ mod tests {
         assert_eq!(e.step(), StepResult::Waiting);
         e.dismiss_message();
         assert_eq!(e.step(), StepResult::Done);
+    }
+
+    /// Event 1037's shape: `0x93` opens the item card for p2 before the
+    /// message wait, and a later `0x93` with reference 1 (0) closes it
+    /// (docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md).
+    #[test]
+    fn item_card_opens_before_the_message_wait_and_closes_on_zero() {
+        let data = vec![
+            OP_ITEM_CARD,
+            0x04,
+            0x10,
+            OP_MESSAGE,
+            0x00,
+            0x80,
+            OP_MESWAIT,
+            OP_ITEM_CARD,
+            0x01,
+            0x80,
+            OP_END,
+        ];
+        let mut e = EventVm::start_at(&block(data, vec![900, 0]), 0, 5, vec![10018, 10019, 10022]);
+        assert_eq!(e.item_card(), None);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.item_card(), Some(10022), "p2 opens the card");
+        assert_eq!(e.take_message_publications().len(), 1);
+        e.dismiss_message();
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.item_card(), None, "reference 1 = 0 closes the card");
+    }
+
+    /// Event 6003's close operand `93 00 80` is reference 0; its value 0
+    /// closes the card (docs/voidwatch-6003-params-20261203.md).
+    #[test]
+    fn item_card_high_byte_0x80_is_a_reference_index() {
+        let data = vec![
+            OP_ITEM_CARD,
+            0x02,
+            0x80,
+            OP_MESSAGE,
+            0x00,
+            0x80,
+            OP_MESWAIT,
+            OP_ITEM_CARD,
+            0x00,
+            0x80,
+            OP_END,
+        ];
+        // Reference 2 is the item; reference 0 is 0.
+        let mut e = EventVm::start_at(&block(data, vec![0, 0, 11856]), 0, 5, vec![]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.item_card(), Some(11856));
+        e.dismiss_message();
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.item_card(), None);
+    }
+
+    /// The event end closes the card when the script leaves it open.
+    #[test]
+    fn item_card_closes_at_event_end() {
+        let data = vec![
+            OP_ITEM_CARD,
+            0x04,
+            0x10,
+            OP_MESSAGE,
+            0x00,
+            0x80,
+            OP_MESWAIT,
+            OP_END,
+        ];
+        let mut e = EventVm::start_at(&block(data, vec![900]), 0, 5, vec![10018, 10019, 10022]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.item_card(), Some(10022));
+        e.dismiss_message();
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.item_card(), None);
+    }
+
+    /// 0xCC cases 0, 1 and 3 share the 0x93 card: the work operand at +2
+    /// names the item id, and 0 closes the card
+    /// (docs/limbus-furnace-event-params-20261203.md).
+    #[test]
+    fn iteminfo_cases_open_and_close_the_shared_item_card() {
+        let data = vec![
+            OP_ITEMINFO,
+            0x01,
+            0x04,
+            0x10,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            OP_MESSAGE,
+            0x00,
+            0x80,
+            OP_MESWAIT,
+            OP_ITEMINFO,
+            0x03,
+            0x01,
+            0x80,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            OP_END,
+        ];
+        let mut e = EventVm::start_at(&block(data, vec![900, 0]), 0, 5, vec![10018, 10019, 10014]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.item_card(), Some(10014), "0xCC case 1 opens the card");
+        e.dismiss_message();
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.item_card(), None, "0xCC case 3 with item 0 closes it");
+    }
+
+    /// `0x93` is a three-byte instruction: opcode and one work operand.
+    #[test]
+    fn item_card_advances_three_bytes() {
+        let data = vec![OP_ITEM_CARD, 0x04, 0x10, OP_END];
+        let mut e = EventVm::start_at(&block(data, vec![]), 0, 5, vec![10018, 10019, 10022]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 3);
     }
 
     /// The trigger packet's num[8] rides along on both yield kinds.
@@ -7158,7 +7732,9 @@ mod tests {
             (OP_LOOKSET, 0x17, 4),
             (OP_EVENTPOSSET, 0x01, 2),
             (OP_LOADROOM, 0x00, 4),
+            (OP_ITEMINFO, 0x01, 10),
             (OP_ITEMINFO, 0x02, 14),
+            (OP_ITEMINFO, 0x03, 10),
             (OP_ENTITYSPEED, 0x05, 7),
             (OP_MOVE, 0x00, 8),
             (OP_WINDOW, 0x14, 12),
@@ -7192,16 +7768,11 @@ mod tests {
     /// advances while storing the answer; skipping by the case width instead
     /// runs the script on as if the player had answered, with the destination
     /// work slot holding 0 (research/XiEvents/OpCodes/0x0071.md, 0x00CC.md,
-    /// 0x00B4.md).
+    /// 0x00B4.md). The string cases 0x01, 0x02 and 0x31 have typed steps;
+    /// the `text_input` tests cover them.
     #[test]
     fn input_wait_polls_stop_rather_than_advancing_unanswered() {
-        for (op, sub) in [
-            (OP_MENU, 0x01u8),
-            (OP_MENU, 0x02),
-            (OP_MENU, 0x31),
-            (OP_MENU, 0x41),
-            (OP_ITEMINFO, 0x11),
-        ] {
+        for (op, sub) in [(OP_MENU, 0x41u8), (OP_ITEMINFO, 0x11)] {
             let width = crate::opcode_meta::sub_size(op, sub)
                 .unwrap_or_else(|| panic!("op 0x{op:02X} sub 0x{sub:02X} has a documented width"))
                 as usize;
@@ -7692,6 +8263,55 @@ mod tests {
 
         assert_eq!(updates_to_finish(plain), 4, "arm, hold, release, end");
         assert_eq!(updates_to_finish(after_scheduler), 3, "arm, release, end");
+    }
+
+    /// The event frame is 34 ms, which is 2.04 sixtieths and counts as 2: WAIT
+    /// 100 releases on the 51st update (the 50th after a 0x45) and the next
+    /// opcode runs one update later, as the reference counter does.
+    #[test]
+    fn wait_100_at_the_34_ms_frame_releases_on_the_51st_update() {
+        const FRAME: f32 = 0.034;
+        let updates_to_finish = |mut e: EventVm| {
+            (1..=120)
+                .find(|_| {
+                    e.tick(FRAME);
+                    e.step() == StepResult::Done
+                })
+                .expect("the wait ends")
+        };
+        let plain = vm(vec![OP_WAIT, 0x00, 0x80, OP_END], vec![100]);
+        let mut script = vec![OP_LOADEVENTSCHEDULER2];
+        script.extend(fade_operands(*b"s220"));
+        script.extend([OP_WAIT, 0x02, 0x80, OP_END]);
+        let after_scheduler = vm(script, vec![200, 0, 100]);
+        assert_eq!(updates_to_finish(plain), 51 + 1);
+        assert_eq!(updates_to_finish(after_scheduler), 50 + 1);
+        let long = vm(vec![OP_WAIT, 0x00, 0x80, OP_END], vec![150]);
+        assert_eq!(updates_to_finish(long), 76 + 1, "a whole 2 units per frame");
+    }
+
+    /// The two-delta record covers 0x1C only, so a 0x6F SLEEP armed after a
+    /// 0x45 in the same run keeps the one-delta charge.
+    #[test]
+    fn a_sleep_armed_after_a_scheduler_keeps_the_one_delta_charge() {
+        /// Under `SLEEP_WAIT_UNITS` but over half of it: a second charge
+        /// would release the sleep in the update that arms it.
+        const UPDATE_UNITS: f32 = 10.0;
+        let updates_to_finish = |mut e: EventVm| {
+            (1..=8)
+                .find(|_| {
+                    e.tick(UPDATE_UNITS / WAIT_UNITS_PER_SEC);
+                    e.step() == StepResult::Done
+                })
+                .expect("the sleep ends")
+        };
+        let plain = vm(vec![OP_SLEEP, OP_END], vec![]);
+        let mut script = vec![OP_LOADEVENTSCHEDULER2];
+        script.extend(fade_operands(*b"s220"));
+        script.extend([OP_SLEEP, OP_END]);
+        let after_scheduler = vm(script, vec![200, 0]);
+
+        assert_eq!(updates_to_finish(after_scheduler), updates_to_finish(plain));
     }
 
     /// Guard for the emitter/matcher contract: 0x45's tag operand is four raw
@@ -8792,7 +9412,8 @@ mod tests {
         assert_eq!(
             e.text_input(),
             Some(EventTextInput {
-                kind: 1,
+                kind: EventTextInputKind::Number,
+                window: 1,
                 max_len: 4
             })
         );
@@ -8822,7 +9443,8 @@ mod tests {
         assert_eq!(
             e.text_input(),
             Some(EventTextInput {
-                kind: 0,
+                kind: EventTextInputKind::Number,
+                window: 0,
                 max_len: TEXT_INPUT_FIXED_LIMIT
             })
         );
@@ -8841,6 +9463,115 @@ mod tests {
         e.submit_text_input(Some(" -305x"));
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.work_zone(3), -305);
+    }
+
+    /// `71 00` opens a 16-byte string window (type 0); `71 01` sends the reply
+    /// as a TextReply scene action; `71 02` holds for s2c 0x052 case 3.
+    #[test]
+    fn string_text_input_sends_the_reply_and_waits_for_the_server() {
+        let data = vec![
+            OP_MENU,
+            TEXT_STRING_OPEN,
+            OP_MENU,
+            TEXT_STRING_SEND,
+            OP_MENU,
+            TEXT_STRING_WAIT,
+            OP_END,
+        ];
+        let mut e = vm(data, vec![]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(
+            e.text_input(),
+            Some(EventTextInput {
+                kind: EventTextInputKind::Text,
+                window: 0,
+                max_len: 16
+            })
+        );
+        assert_eq!(e.exec_pointer(), 2);
+        // The send holds while the player has not answered.
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 2);
+        assert!(e.take_scene_actions().is_empty());
+
+        e.submit_text_input(Some("Surveytwon"));
+        assert_eq!(e.text_input(), None);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 4);
+        let mut reply = [0u8; 16];
+        reply[..10].copy_from_slice(b"Surveytwon");
+        assert_eq!(
+            e.take_scene_actions(),
+            [scene::SceneAction::TextReply(reply)]
+        );
+        // The server wait holds until 0x052 case 3 clears it.
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 4);
+        assert_eq!(e.park(), Park::Yield);
+        e.acknowledge_text_server_wait();
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 6);
+        assert_eq!(e.step(), StepResult::Done);
+    }
+
+    /// `71 30` opens a typed string window with the work operand + 3; `71 31`
+    /// copies the reply into the work string its +2 operand selects.
+    #[test]
+    fn typed_string_input_writes_the_reply_to_a_work_string() {
+        let mut data = vec![OP_MENU, TEXT_STRING_OPEN_TYPED];
+        data.extend_from_slice(&REF0);
+        data.extend_from_slice(&[OP_MENU, TEXT_STRING_READ, 0x00, 0x00]);
+        data.push(OP_END);
+        let mut e = vm(data, vec![0]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(
+            e.text_input(),
+            Some(EventTextInput {
+                kind: EventTextInputKind::Text,
+                window: 3,
+                max_len: 16
+            })
+        );
+        assert_eq!(e.exec_pointer(), 4);
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.submit_text_input(Some("Kurou-Morou"));
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 8);
+        let mut reply = [0u8; 16];
+        reply[..11].copy_from_slice(b"Kurou-Morou");
+        assert_eq!(work_str(&e, 0), reply);
+        assert_eq!(e.step(), StepResult::Done);
+    }
+
+    #[test]
+    fn inline_herd_names_use_overlapping_extension_words() {
+        let mut data = Vec::new();
+        for (word, row) in [(3, 1), (6, 2)] {
+            data.extend_from_slice(&[
+                OP_STRINGOPS,
+                INLINE_STRING_READ,
+                29,
+                0,
+                word,
+                0x17,
+                row,
+                0x80,
+            ]);
+        }
+        for (word, slot) in [(3, 0), (6, 1)] {
+            data.extend_from_slice(&[OP_WINDOW, EVENT_STRING_WRITE, word, 0x17, slot, 0x80]);
+        }
+        data.push(OP_END);
+        for name in ["Bull", "Cow", "[Herd1]"] {
+            let mut bytes = [0; 16];
+            bytes[..name.len()].copy_from_slice(name.as_bytes());
+            data.extend_from_slice(&bytes);
+        }
+        let mut e = vm(data, vec![0, 1, 2]);
+        assert_eq!(e.step(), StepResult::Done);
+        let slots = e.event_strings();
+        assert_eq!(&slots[0][..4], b"Cow\0");
+        assert_eq!(&slots[1][..8], b"[Herd1]\0");
     }
 
     #[test]
@@ -9158,29 +9889,6 @@ mod tests {
         let mut e = vm(data, vec![]);
         assert_eq!(e.step(), StepResult::Unimplemented(OP_MAP_QUERY));
         assert_eq!(e.exec_pointer(), 0, "an unknown case does not advance");
-    }
-
-    #[test]
-    fn unsupported_query_workflows_do_not_send_or_fabricate_results() {
-        for op in [OP_FRIENDPASS_87, OP_FRIENDPASS_88, OP_RANKING] {
-            for case in 0..=10 {
-                let mut data = vec![op, case];
-                for _ in 0..9 {
-                    data.extend_from_slice(&((WORK_ZONE_BASE + 2) as u16).to_le_bytes());
-                }
-                data.push(OP_END);
-                let mut event = EventVm::start(&block(data, vec![]), 7, 5, vec![17; 8]).unwrap();
-                assert_eq!(
-                    event.step(),
-                    StepResult::Unimplemented(op),
-                    "{op:#x} case {case}"
-                );
-                assert_eq!(event.exec_pointer(), 0);
-                assert_eq!(event.pending_tag(), None);
-                assert!(event.take_cues().is_empty());
-                assert_eq!(event.work_zone(2), 17);
-            }
-        }
     }
 
     #[test]
@@ -9797,44 +10505,125 @@ mod tests {
         assert_eq!(e.work_zone(0), 0, "no answer means the zero MapNum");
     }
 
-    /// 0xB2 mode 0 counts down WaitTime by frame delay and steps its 4-byte
-    /// width on expiry. Retail reads WaitTime as the u16 at +1, which spans
-    /// the mode byte and the first operand byte, so the authored events steer
-    /// that read to work_zone[0] with a 0x10 first byte; the program seeds
-    /// work_zone[0] from refs[1] (60 units = one second)
-    /// (research/XiEvents/OpCodes/0x00B2.md).
-    #[test]
-    fn b2_mode0_waits_then_advances() {
+    /// A program that seeds work_zone[0] from refs[1], then runs 0xB2 mode 0.
+    /// The mode byte and first operand byte form the u16 operand, so the
+    /// authored 0x10 steers it to work_zone[0].
+    fn b2_timer_vm(operand: u32) -> EventVm {
         let mut data = vec![OP_GET_STORE, DST[0], DST[1], SRC[0], SRC[1]];
         data.extend_from_slice(&[OP_B2_DELIVERY, 0x00, 0x10, 0x00, OP_END]);
-        let mut e = vm(data, vec![0, 60]);
-        assert_eq!(e.step(), StepResult::Waiting);
-        e.tick(0.5);
-        assert_eq!(e.step(), StepResult::Waiting, "halfway through the wait");
-        e.tick(0.51);
-        assert_eq!(e.step(), StepResult::Done);
-        assert_eq!(e.exec_pointer(), 9, "mode 0 advances its 4-byte width");
+        vm(data, vec![0, operand])
     }
 
-    /// 0xB2 mode 1 arms the 0x04D PBX open request and holds until the server
-    /// acks it, then steps its 2-byte width
-    /// (research/XiEvents/OpCodes/0x00B2.md).
+    fn step_with_clock(e: &mut EventVm, ticks: u32) -> StepResult {
+        e.set_delivery_clock(DeliveryClockTicks(ticks));
+        e.step()
+    }
+
+    /// Mode 0 loads the operand while the record timer is negative, subtracts
+    /// the integer clock, holds at exact zero and releases below it. Every
+    /// execution yields, including the releasing one.
     #[test]
-    fn b2_mode1_holds_until_the_delivery_ack() {
-        let data = vec![OP_B2_DELIVERY, 0x01, OP_END];
-        let mut e = vm(data, vec![]);
-        assert_eq!(
-            e.step(),
-            StepResult::AwaitServerAck(PendingTag::DeliveryOpen)
+    fn b2_mode0_loads_subtracts_and_releases_below_zero() {
+        let mut e = b2_timer_vm(10);
+        assert_eq!(step_with_clock(&mut e, 4), StepResult::Waiting);
+        assert_eq!(e.task_wait_remaining(), 6.0, "loaded 10, spent 4");
+        assert!(e.update_yielded);
+        assert_eq!(e.exec_pointer(), 5, "held on the opcode");
+        assert_eq!(step_with_clock(&mut e, 6), StepResult::Waiting);
+        assert_eq!(e.task_wait_remaining(), 0.0);
+        assert_eq!(e.exec_pointer(), 5, "exact zero keeps waiting");
+        assert_eq!(step_with_clock(&mut e, 1), StepResult::Waiting);
+        assert!(e.update_yielded, "the release also yields");
+        assert_eq!(e.exec_pointer(), 9, "mode 0 advances its 4-byte width");
+        assert!(
+            e.task_wait_remaining() < 0.0,
+            "a release leaves a negative timer"
         );
-        assert_eq!(
-            e.step(),
-            StepResult::AwaitServerAck(PendingTag::DeliveryOpen),
-            "a second step must not resend"
-        );
-        e.ack_server();
         assert_eq!(e.step(), StepResult::Done);
+    }
+
+    /// An integer clock of zero spends nothing and never advances; no floor of one applies.
+    #[test]
+    fn b2_mode0_clock_zero_spends_nothing() {
+        let mut e = b2_timer_vm(2);
+        for _ in 0..5 {
+            assert_eq!(step_with_clock(&mut e, 0), StepResult::Waiting);
+            assert_eq!(e.task_wait_remaining(), 2.0);
+            assert_eq!(e.exec_pointer(), 5);
+        }
+        assert_eq!(step_with_clock(&mut e, 3), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 9, "a clock above the timer releases");
+    }
+
+    /// A zero operand holds on its first execution (0 - 0 is not below zero)
+    /// and no 20-unit cap limits a large clock.
+    #[test]
+    fn b2_mode0_zero_operand_holds_and_large_clock_is_uncapped() {
+        let mut e = b2_timer_vm(0);
+        assert_eq!(step_with_clock(&mut e, 0), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 5, "exactly zero holds");
+        let mut e = b2_timer_vm(1000);
+        assert_eq!(step_with_clock(&mut e, 999), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 5);
+        assert_eq!(step_with_clock(&mut e, 2), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 9);
+    }
+
+    /// The timer is the storage WAIT/SLEEP use: an active timer is not reloaded
+    /// from the operand, whatever the operand now says.
+    #[test]
+    fn b2_mode0_shares_the_wait_timer_and_never_reloads_while_active() {
+        let mut e = b2_timer_vm(100);
+        e.set_task_wait_remaining(7.0);
+        assert_eq!(step_with_clock(&mut e, 3), StepResult::Waiting);
+        assert_eq!(
+            e.task_wait_remaining(),
+            4.0,
+            "WAIT's timer, not the 100 operand"
+        );
+        assert_eq!(e.exec_pointer(), 5);
+    }
+
+    /// Mode 0 arms no timed-wait state, so the host liveness check sees a yield
+    /// and no five-second stall applies to a held record.
+    #[test]
+    fn b2_mode0_hold_is_a_yield_not_a_timed_wait() {
+        let mut e = b2_timer_vm(50);
+        assert_eq!(step_with_clock(&mut e, 0), StepResult::Waiting);
+        assert_eq!(e.park(), Park::Yield);
+    }
+
+    /// Mode 1 holds with the service absent or not ready and advances 2 when
+    /// ready. It yields every time and sends no request.
+    #[test]
+    fn b2_mode1_follows_the_delivery_readiness() {
+        let mut e = vm(vec![OP_B2_DELIVERY, 0x01, OP_END], vec![]);
+        for readiness in [
+            DeliveryReadiness::ServiceAbsent,
+            DeliveryReadiness::NotReady,
+        ] {
+            e.set_delivery_readiness(readiness);
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert!(e.update_yielded);
+            assert_eq!(e.exec_pointer(), 0, "{readiness:?} holds");
+            assert_eq!(e.pending_tag(), None, "no delivery open request");
+        }
+        e.set_delivery_readiness(DeliveryReadiness::Ready);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert!(e.update_yielded, "the release yields");
         assert_eq!(e.exec_pointer(), 2, "mode 1 advances its 2-byte width");
+        assert_eq!(e.pending_tag(), None);
+        assert_eq!(e.step(), StepResult::Done);
+    }
+
+    /// An unknown mode neither advances nor yields; the per-step budget ends it.
+    #[test]
+    fn b2_unknown_modes_hold_without_a_yield() {
+        let mut e = vm(vec![OP_B2_DELIVERY, 0x02, OP_END], vec![]);
+        e.set_delivery_readiness(DeliveryReadiness::Ready);
+        let _ = e.step();
+        assert_eq!(e.exec_pointer(), 0, "the PC never moves");
+        assert!(!e.update_yielded, "the yield flag stays unset");
     }
 
     /// The position-tag pair: case 0 scales its work-slot raw values into the
@@ -10790,6 +11579,21 @@ mod tests {
         );
     }
 
+    /// 0xB4 case 5 parameter 0 turns auto-confirm on, parameter 1 clears it,
+    /// and other parameters change nothing (docs/event-prompt-codes-research-20261202.md).
+    #[test]
+    fn window_case_five_toggles_auto_confirm() {
+        assert_eq!(
+            cues_of(OP_WINDOW, &[0x05, 0x00], vec![]),
+            [EventCue::AutoConfirm { on: true }]
+        );
+        assert_eq!(
+            cues_of(OP_WINDOW, &[0x05, 0x01], vec![]),
+            [EventCue::AutoConfirm { on: false }]
+        );
+        assert_eq!(cues_of(OP_WINDOW, &[0x05, 0x02], vec![]), []);
+    }
+
     /// 0xB4 case 0: the inline 16-byte literal at +4 fills the work string the
     /// +2 operand selects (research/XiEvents/OpCodes/0x00B4.md).
     #[test]
@@ -11554,5 +12358,26 @@ mod tests {
         e.dismiss_message();
         assert_eq!(e.step(), StepResult::Idle);
         assert_eq!([e.work_zone(2), e.work_zone(3)], [1, 1]);
+    }
+
+    /// 0x7F07 reads the event entity's race. On the zone player block that
+    /// entity is the local player; zone 230 event 955 builds its player 0x66
+    /// talk-motion package from it.
+    #[test]
+    fn entity_race_operand_reads_the_player_race_on_the_zone_player_block() {
+        let dat = std::sync::Arc::new(ffxi_dat::event_dat::EventDat {
+            blocks: vec![block(vec![OP_END], vec![])],
+        });
+        let mut e = vm(vec![OP_END], vec![]);
+        e.set_player_race(3);
+        assert_eq!(e.operand_value(ENTITY_RACE_OPERAND, &[]), 0, "no scene");
+        e.attach_scene(
+            dat.clone(),
+            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+            crate::vm::scene::EventPosition::default(),
+        );
+        assert_eq!(e.operand_value(ENTITY_RACE_OPERAND, &[]), 3);
+        e.attach_scene(dat, NPC, crate::vm::scene::EventPosition::default());
+        assert_eq!(e.operand_value(ENTITY_RACE_OPERAND, &[]), 0, "NPC block");
     }
 }

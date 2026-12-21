@@ -1,0 +1,30 @@
+{
+ "bead": "kuluu-next-yxn4.96",
+ "date": "2026-12-18",
+ "actor": "implement-2660-w20",
+ "host": "MacBookPro.lan",
+ "label": "shared trial server (LSB, xi-trial-map-1), leased character Surveynat (account ssnat1111), baseline menu profile, Salvage instance 7300 Zhayolm Remnants (zone 73)",
+ "build": {
+  "path": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w20/target/debug/kuluu",
+  "branch": "implement-2660-w20",
+  "commits": "b03c0dc44 (fix) + f9d097383 (test guard) on a1c84803e",
+  "sha256_prefix": "4888315030bf",
+  "launch": "scripts/run-client.py --executable target/debug/kuluu --credentials reference/xi-on-anything/build/milestone-evidence/survey-nat-login.json --character Surveynat --menu-profile baseline --chat-keep-visible"
+ },
+ "reference": "recorded observation docs/xi-trial-instance-content-paired-observations-survey-5ef9-w17-20261203.json (pin 4cb22de, game 30261102_0); no live reference launched",
+ "frames_kuluu": "none captured after fail; chat state read through scripts/pair_drive.py state --scene; client log build/implement-2660-w20/client7.log (git-ignored)",
+ "packet_record": {
+  "zone_in": "0x00A LOGIN at 05:14:09.470172Z (earlier entry) and 05:17:38.718776Z carry zone_no=73, self_char_id=10; zone 73 dialog table selected on LOGIN before flood replay",
+  "fail": "0x02A TALKNUMWORK mes_num 7428 nums [10,10,0,0] arrives with 0x017 0x038 0x038 0x038 0x02a 0x032 0x037 at 05:24:07.890339Z; supplied slots {0,1}; entry 7428 reads 0 slots (spare parameters)"
+ },
+ "cases": [
+  {
+   "row": "Salvage: instance failure line 7428 'The mission has failed. Leaving area.'",
+   "reference": "docs/xi-trial-instance-content-paired-observations-survey-5ef9-w17-20261203.json observation '!exec player:getInstance():fail(): reference prints The mission has failed. Leaving area. (7428) and zones to Alzadaal Undersea Ruins'; recorded frames artifacts/survey-5ef9-w17/ref/f2.png",
+   "kuluu": "chat state after fail at 05:24:12Z: 'It is not safe to use this command while inside an instance, try again after exiting.' then 'The mission has failed. Leaving area.'; zone 73 -> 72 Alzadaal Undersea Ruins after cutscene 1",
+   "mechanism": "Reproduced the recorded ordered inputs on the shared server: !additem 5365 1, /item \"Incus Cell\" <me> -> 'Surveynat uses an incus cell.' and 'Main Weapon/Sub-Weapon restriction removed.' (7232); !pos 420 0 -340 -> \"The device doesn't respond...\" (7448); !instance 7300 inside the instance (permission 1; Surveynat GM level 1 cannot run !exec permission 4) calls currentInstance:fail(). 7232 and 7448 resolve at delta 0 and settle the zone delta; the settled branch in resolve_shaped_index keeps the wire index 7428 despite spare parameters (10, 10). The old shape search moved to 7429 Rune of Release.",
+   "result": "matched. Kuluu prints 'The mission has failed. Leaving area.' as the recorded reference, not the Rune of Release line."
+  }
+ ],
+ "fixture_note": "Shared server instance 7300 created and failed by Surveynat; character zoned out to Alzadaal Undersea Ruins (zone 72). No shared fixture row changed. Earlier attempt showed that fail() as the first zone-73 message (skew unsettled) still follows the old shape search; the recorded scenario settles delta 0 with 7232 and 7448 before fail()."
+}

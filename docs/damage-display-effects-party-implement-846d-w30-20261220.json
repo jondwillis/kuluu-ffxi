@@ -1,0 +1,114 @@
+{
+ "beads": [
+  "kuluu-next-vxne.66",
+  "kuluu-next-ts5s",
+  "kuluu-next-upt2",
+  "kuluu-next-vxne.26",
+  "kuluu-next-vxne.38"
+ ],
+ "worker": "implement-846d-w30",
+ "date": "2026-12-20",
+ "change": "kuluu-render-world combat_popup: removed shows_on_screen; DamageDisplayPolicy is the only popup gate; PopupStyle::of keeps red self and white other.",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline profile, run-reference.py, control port 54302, window 21940, PID 95334",
+  "kuluu": "worktree build target/debug/kuluu built 2026-12-20 21:12 from branch implement-846d-w30 (HEAD 51b30938c plus combat_popup edits), sha256 f0dc13709512277b..., run-client.py minimal-ui 30 FPS --timing, key-drive 49789, agent socket kuluu-96118.sock, PID 96427",
+  "server": "local LSB slot 1 (synthetic_provider.py local 1 lock acquire --why other), West Ronfaure (100); accounts svref1111 (Surveyref char 9, reference) and svnat1111 (Surveynat char 10, Kuluu), both gmlevel 5",
+  "capture": "reference capture_windows.py 10-12 fps at 1280x752; Kuluu capture_keydrive.py per-request at 4 fps (2560x1440); frames under build/implement-846d-w30/frames and published in artifacts/implement-846d-w30"
+ },
+ "fixture": {
+  "positions": "Surveyref x=147 y=-49.7 z=116 rot 0; Surveynat x=152 y=-49.7 z=116 rot 128; party formed (/pcmd add Surveynat, party_respond accept)",
+  "mobs": "Forest Funguar 17187262 pinned 4 yalms in front of Surveynat (x=148, beside Surveyref), Forest Funguar 17187261 pinned 1.0 yalm in front of Surveyref (x=148), Forest Hare 17186877 pinned 1.0 yalm and Forest Hare 17186878 pinned 1.5 yalms in front of Surveynat",
+  "drive": "!exec GetMobByID(id):setAutoAttackEnabled(true), 2.2 s later updateEnmity(player) from the victim's own socket; !synpvp Surveynat Surveyref hit 7 / hit 8 / miss for PC-vs-PC (synthetic provider)",
+  "settings": "Config > Misc. Damage Display (Log/Both/Screen) and Config > Effects row 5 Monster->you and row 7 Monster->party set on both clients and read back; all other effect rows 0"
+ },
+ "cells": [
+  {
+   "id": "both-on",
+   "settings": "Damage Display Both, Monster->party ON, Monster->you OFF",
+   "reference": "Recorded r24 reference half covers the hit; fresh frames show Miss! over Surveynat, white 2 over Surveynat (other) and red 2 over Surveyref (self), lines printed (zoom_both_on_ref.jpg).",
+   "kuluu": "Miss! over Surveyref at f45 with red 2 over Surveynat (self); white 2 over Surveyref (other) at f77; Miss! and hit lines visible (kuluu_both-on_f045.jpg, kuluu_both-on_f077.jpg).",
+   "verdict": "matched (row 362: number now drawn over another party member under Both)"
+  },
+  {
+   "id": "both-off",
+   "settings": "Damage Display Both, Monster->party OFF, Monster->you OFF",
+   "reference": "Fresh frames: Miss! over both, red 3 over Surveyref (self), white 2 over Surveynat (other), lines printed (zoom_both_off_ref.jpg).",
+   "kuluu": "White 3 over Surveyref (other) and Miss! over Surveynat at f43; Miss! popups over both; lines visible (kuluu_both-off_f043.jpg).",
+   "verdict": "matched (row 361 recheck: hit and Miss! and lines on another party member)"
+  },
+  {
+   "id": "screen-off",
+   "settings": "Damage Display Screen, Monster->party OFF, Monster->you OFF",
+   "reference": "Fresh frames: red 2 over Surveyref (self), white 1 over Surveynat (other), Miss! popups, log free of battle lines (zoom_screen_off_ref.jpg).",
+   "kuluu": "White 2 over Surveyref (other) at f31, red 1 over Surveynat (self) at f43, Miss! popups, chat panel empty, chat_log hidden=true only (kuluu_screen-off_f031.jpg, kuluu_screen-off_f043.jpg).",
+   "verdict": "matched (row 363: hit number over another party member now drawn under Screen; log free of lines)"
+  },
+  {
+   "id": "screen-on",
+   "settings": "Damage Display Screen, Monster->party ON, Monster->you OFF",
+   "reference": "Fresh frames: Miss! popups and red 1 over Surveyref (self), white 1 over Surveynat (other), no battle lines (zoom_scr_on_ref.jpg).",
+   "kuluu": "White 1 over Surveyref (other) at f47, red 1 over Surveynat (self) at f58, Miss! popups, chat panel empty, lines hidden=true only (kuluu_screen-on_f047.jpg, kuluu_screen-on_f058.jpg).",
+   "verdict": "matched (row 364 recheck)"
+  },
+  {
+   "id": "screen-on-you",
+   "settings": "Damage Display Screen, Monster->you ON, Monster->party ON",
+   "reference": "p52 recorded half: Miss! popups and red numbers (0 and 1) over the player, empty log. Fresh 60 s run: red 3, 5, 1, 1 over Surveyref (self) with hit flash, Miss! over self and Surveynat, log free of battle lines (zoom_scr_on_you2_ref_hits.jpg, zoom_scr_on_you2_ref.jpg).",
+   "kuluu": "Red numbers over Surveynat (self): 2 (critical hit, f74), 0 (f122), 1 (f185), 0, 0, 1 from Forest Hare hits (chat lines 'hits Surveynat for 0/1 points of damage'); white 3/5/1/1 over Surveyref (other); Miss! popups over both; chat panel empty and lines hidden=true only (zoom_scr_on_you2_kuluu_red.png, kuluu_screen-on-you2_f074/f077/f122/f185.jpg).",
+   "verdict": "matched (rows 250 and 251-adjacent; upt2: self hit draws red number including 0)"
+  },
+  {
+   "id": "log-on-you",
+   "settings": "Damage Display Log, Monster->you ON, Monster->party ON",
+   "reference": "p52 recorded half: lines printed, no popup in 210 frames. Fresh 45 s run: 477 frames with zero Miss! pixels, no hit number over self, hit and miss lines in chat panel (zoom_log_you_ref.jpg).",
+   "kuluu": "No popup in any frame (detector found only hare fur clusters, zoom_log_you_kuluu_white.png); hit lines (mode 32, party member) and miss lines (modes 29 and 33) visible in the chat panel (kuluu_log-on-you_f082.jpg).",
+   "verdict": "matched (row 251)"
+  },
+  {
+   "id": "pvp-both",
+   "settings": "Damage Display Both, Monster->party ON, Monster->you OFF; !synpvp Surveynat Surveyref hit 7, hit 8, miss",
+   "reference": "Victim self view: red 7 over Surveyref at f24-30, red 8 at f82-88, Miss! at f136-142 (zoom_pvp_both_ref.jpg). Recorded w224 reference half: white number (8) over the other PC and Miss!.",
+   "kuluu": "Observer (Surveynat, attacker) view: white 8 over Surveyref (other party member) at f33 and Miss! over Surveyref at f50 (zoom_pvp_both_kuluu.png, kuluu_pvp-both_f033/f050.jpg); lines mode 20/21 visible. Matches w224 reference white number over the other PC (8).",
+   "verdict": "matched (row 322)"
+  }
+ ],
+ "rows": [
+  {
+   "row": 250,
+   "status": "matched",
+   "reason": "Kuluu Screen with Monster->you and Monster->party ON: red numbers over the player (2, 0, 1) including 0, white numbers over the party member, Miss! popups, log free of visible battle lines. Reference: red numbers over the player (0, 1) and Miss! popups, empty log."
+  },
+  {
+   "row": 251,
+   "status": "matched",
+   "reason": "Kuluu Log with Monster->you and Monster->party ON: hit and miss lines visible, no popup in 133 frames (detector and visual). Reference: lines printed, no popup in 477 fresh frames."
+  },
+  {
+   "row": 322,
+   "status": "matched",
+   "reason": "Kuluu Both: white 8 over another party member (Surveyref) hit by !synpvp Surveynat Surveyref hit 8 and Miss! for the miss. Reference: white number over the other PC and Miss!."
+  },
+  {
+   "row": 361,
+   "status": "matched",
+   "reason": "Recheck on the fixed build: white 3 over Surveyref (other party member) and Miss! over Surveynat with visible lines; reference shows Miss! popups, red self number and white other number, lines."
+  },
+  {
+   "row": 362,
+   "status": "matched",
+   "reason": "Kuluu Both: white 2 over Surveyref (other party member) and red 2 over Surveynat (self) with Miss! popups and visible lines; matches the r24 reference half."
+  },
+  {
+   "row": 363,
+   "status": "matched",
+   "reason": "Kuluu Screen: white 2 over Surveyref (other party member), red 1 over Surveynat (self), Miss! popups, log free of battle lines; matches r24 reference half."
+  },
+  {
+   "row": 364,
+   "status": "matched",
+   "reason": "Recheck on the fixed build: white 1 over Surveyref (other party member), red 1 over Surveynat (self), Miss! popups, chat panel empty and lines hidden=true only."
+  }
+ ],
+ "restore": "!synpin free for 17187262, 17187261, 17186877, 17186878; stop both clients with stop_client.py; release local slot 1 lock, leases and host reservation. Characters remain in West Ronfaure at the fixture positions with party formed.",
+ "artifacts": "artifacts/implement-846d-w30 (contact_kuluu_key_frames.jpg, kuluu_<cell>_fNNN.jpg, zoom_*_ref*.jpg, zoom_*_kuluu*.png, run_<cell>.json)"
+}

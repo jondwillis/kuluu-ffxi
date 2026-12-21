@@ -198,6 +198,11 @@ pub struct ParticleSpriteSheet {
     pub id: String,
 }
 
+/// The 16 raw texture name bytes of a sprite sheet chunk.
+pub fn raw_texture_name(body: &[u8]) -> Option<[u8; 16]> {
+    body.get(8..24)?.try_into().ok()
+}
+
 impl ParticleSpriteSheet {
     pub fn parse(b: &[u8]) -> Option<Self> {
         let frames = parse_particle_frames(b)?;

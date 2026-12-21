@@ -1,0 +1,32 @@
+{
+  "bead": "kuluu-next-q8rp",
+  "actor": "implement-3471-w183",
+  "date": "2026-12-21",
+  "question": "Mount Zhayolm (zone 61) suny at Vana 18:15: which sky ring and dome bytes does the reference use, and what rule makes them from the DAT weather records?",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, plain build, baseline profile; local slot 1 (--why time), Mac mini; pose !exec player:setPos(682,-24,363,128,61), !setweather 1 after a fresh launch",
+  "kuluu_side": "ffxi-dat example zone-weather-sample 61 suny on the same install (FFXI_DAT_PATH=build/game-installs/30261102_0), the values sample_weather_at gives the skybox",
+  "method": "Read-only control-port Lua every 5 s from Vana 16:44 to 18:31. Read the current blended weather record and the keyframe object's lower and upper resource names. Addresses: environment object at [0x1065DCBC]; blended record at [env+0x18]; keyframe object at [env+0x10] (lower resource at +0x24, upper at +0x28, name at resource+0x20, record bytes at resource+0x30). The blended record uses the 0x2F body offsets.",
+  "static_rule": "The reference blends the sky rings, ring altitudes and background colour in the same per-frame pass as the terrain light. The lower key is the latest key at or before now and the upper key is the next key by time; file order plays no part. Colour bytes are lower + (upper - lower) x weight truncated toward zero; altitudes are a float lerp. Citation: generated funcs_027.c, functions 0x1018B400, 0x1018B6C0, 0x1018B910, 0x1018AA60, 0x1018AF50, 0x1018AD20.",
+  "live": {
+    "16:38": "lower 1600, upper 1700; ring 3 (97,98,78) equals the truncation rule at weight 0.639",
+    "17:03-17:58": "lower 1700, upper 1800 throughout",
+    "18:00-18:28": "lower 1800, upper 1830; every sample has rings (54,32,27) (52,42,33) (52,45,39) (48,39,46) (41,39,46) (45,41,50) (39,37,50) (34,34,53), altitudes 0, 0.026, 0.128, 0.404, 0.614, 0.717, 0.865, 1, background (54,32,27)",
+    "18:31": "lower 1830, upper 1900"
+  },
+  "table_1815": [
+    {"ring": 0, "reference": [54, 32, 27], "kuluu": [54, 32, 27]},
+    {"ring": 1, "reference": [52, 42, 33], "kuluu": [52, 42, 33]},
+    {"ring": 2, "reference": [52, 45, 39], "kuluu": [52, 45, 39]},
+    {"ring": 3, "reference": [48, 39, 46], "kuluu": [48, 39, 46]},
+    {"ring": 4, "reference": [41, 39, 46], "kuluu": [41, 39, 46]},
+    {"ring": 5, "reference": [45, 41, 50], "kuluu": [45, 41, 50]},
+    {"ring": 6, "reference": [39, 37, 50], "kuluu": [39, 37, 50]},
+    {"ring": 7, "reference": [34, 34, 53], "kuluu": [34, 34, 53]}
+  ],
+  "result": "The ring and dome bytes match exactly at 18:15, and so do altitudes and background. The w179 file-order hypothesis (17:00 to 18:30 at weight 0.83) is refuted: the reference holds the 18:00 key from 18:00 to 18:30. The 0.876 middle band does not come from the ring blend.",
+  "sheet_census": "reference_particle_census.py on the same launch at about Vana 18:35: weat/suny/lf02 generators sun2, sun3, sun4 each run with one live element (locals y 50, 40, -20), as do set1 ring, wlt1, bkc1, bkc2.",
+  "next_cause": "Kuluu draws none of lf02 sun2, sun3, sun4 (by code reading at main 94daa9d8a). They are camera-follow, auto-run, life-0 sheets with attach type none and the warm sunl mesh (vertex colour up to 177,61,41). zone_clouds skips every lf* subdirectory as owned elsewhere; celestial_particles takes only Sun and Moon attached generators; the lens flare takes only the Sun-attached chain; weather_particles takes only generators with a life. At 18:15 sun2 (Blend, init alpha 0.50, base y 50, scale 30x100x30) and sun4 (Additive, alpha 0.31, base y -20) take RGB from tm0r/tm0g/tm0b = 0.46, 0.22, 0.02: an orange glow. This matches the w14 residual 'reference orange glow above the ridge is missing' and the warm, brighter middle band.",
+  "reason_class": "needs-fix",
+  "uncertain": "The share of the 14 percent middle-band gap that sun2/sun4 explain is not measured. A Kuluu particle_census for lf02 would confirm by observation that Kuluu spawns no sun2/sun3/sun4.",
+  "kuluu_fix_location": "kuluu-render-effects/src/zone_clouds.rs sheet_generators and is_sky_sheet (the lf* skip from weather_particles::owned_elsewhere), or celestial_particles collect_celestial_defs_at; the skybox ring blend (ffxi-dat/src/weather.rs lerp_records) needs no change for this row."
+}

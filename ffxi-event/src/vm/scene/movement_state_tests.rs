@@ -328,10 +328,11 @@ fn ordinary_move_snaps_height_while_planar_travel_is_incomplete() {
 }
 
 #[test]
-fn code_move2_steps_planar_at_full_speed_and_height_by_planar_fraction() {
+fn code_move2_steps_along_the_three_dimensional_line() {
     let (mut vm, position) = player_move_after_one_tick(OP_CODE_MOVE2);
-    assert_eq!(position.x, 1000);
-    assert_eq!(position.y, 300);
+    let distance = 10000.0_f32.hypot(3000.0);
+    assert_eq!(position.x, (10000.0 / distance * 1000.0) as i32);
+    assert_eq!(position.y, (3000.0 / distance * 1000.0) as i32);
     assert!(position.y > 0 && position.y < 3000);
     assert!(vm.scene.as_ref().unwrap().motion.is_some());
     for _ in 0..20 {
@@ -344,10 +345,10 @@ fn code_move2_steps_planar_at_full_speed_and_height_by_planar_fraction() {
 }
 
 #[test]
-fn code_move2_hold_ignores_height_change_for_planar_duration() {
+fn code_move2_hold_lasts_for_the_three_dimensional_distance() {
     let (planar, _) = player_move_after_one_tick(OP_MOVE);
     let (spatial, _) = player_move_after_one_tick(OP_CODE_MOVE2);
-    assert_eq!(spatial.scene_move_units(), planar.scene_move_units());
+    assert!(spatial.scene_move_units() > planar.scene_move_units());
 }
 
 #[test]
@@ -453,7 +454,7 @@ fn npc_walk_projects_reached_positions_and_never_the_goal_before_arrival() {
 }
 
 #[test]
-fn npc_code_move2_projects_height_with_the_planar_step() {
+fn npc_code_move2_projects_height_with_the_three_dimensional_step() {
     let root = block(
         ACTOR,
         npc_walk(OP_CODE_MOVE2, 1, OP_END),
@@ -464,15 +465,20 @@ fn npc_code_move2_projects_height_with_the_planar_step() {
     assert_eq!(vm.step(), StepResult::Waiting);
     vm.tick(0.1);
     assert_eq!(vm.step(), StepResult::Waiting);
+    let distance = 10000.0_f32.hypot(3000.0);
     assert_eq!(
         transforms(&vm.take_cues()),
-        [(ActorLookup(ACTOR), 1000, 300)]
+        [(
+            ActorLookup(ACTOR),
+            (10000.0 / distance * 1000.0) as i32,
+            (3000.0 / distance * 1000.0) as i32,
+        )]
     );
 }
 
 #[test]
-fn code_move2_finishes_a_height_only_remainder_at_speed() {
-    let (mut vm, _) = player_move_after_one_tick(OP_CODE_MOVE2);
+fn code_move2_climbs_a_steep_remainder_with_the_whole_step() {
+    let (mut vm, first) = player_move_after_one_tick(OP_CODE_MOVE2);
     let scene = vm.scene.as_mut().unwrap();
     scene.motion = Some(EventPosition {
         x: 1000,
@@ -481,8 +487,9 @@ fn code_move2_finishes_a_height_only_remainder_at_speed() {
         heading: 0,
     });
     vm.tick(0.1);
+    let (dx, dy) = ((1000 - first.x) as f32, (3000 - first.y) as f32);
     let y = vm.controlled_position().unwrap().y;
-    assert_eq!(y, 300 + 1000);
+    assert_eq!(y, first.y + (dy / dx.hypot(dy) * 1000.0) as i32);
 }
 
 #[test]
@@ -534,6 +541,76 @@ fn a_second_npc_request_preempts_the_walk_and_the_first_resumes_from_shared_prog
     );
 }
 
+/// Walk at refs[0], then admit a higher task at `child` that runs `higher`
+/// and retires. Returns the transforms of the two ticks after admission.
+fn walk_with_a_retiring_higher_task(higher: &[u8], refs: Vec<u32>) -> Vec<Vec<(i32, i32)>> {
+    let mut data = npc_walk(OP_MOVE, 1, OP_YIELD_FOREVER);
+    let child = data.len() as u16;
+    data.extend_from_slice(higher);
+    data.push(OP_END);
+    let mut vm = controller_at(
+        block(ACTOR, data, vec![0, child], refs),
+        vec![],
+        &[(ACTOR, 0)],
+    );
+    assert_eq!(vm.step(), StepResult::Waiting);
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(
+        transforms(&vm.take_cues()),
+        [(ActorLookup(ACTOR), 1000, 3000)]
+    );
+    assert!(vm.push_request(ACTOR, 8, 1));
+    let mut ticks = Vec::new();
+    for _ in 0..2 {
+        assert_eq!(vm.step(), StepResult::Waiting);
+        vm.tick(0.1);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        ticks.push(
+            transforms(&vm.take_cues())
+                .into_iter()
+                .map(|(actor, x, y)| {
+                    assert_eq!(actor, ActorLookup(ACTOR));
+                    (x, y)
+                })
+                .collect(),
+        );
+    }
+    assert!(
+        vm.active_requests(ACTOR).len() <= 1,
+        "the higher task retired"
+    );
+    assert_eq!(
+        vm.scene.as_ref().unwrap().motion.unwrap().x,
+        10000,
+        "the suspended goal is kept"
+    );
+    ticks
+}
+
+/// The reference keeps the latched goal and continues at the new speed
+/// (docs/event-npc-move-provider-live-implement-846d-r46-20261221.json, phase
+/// "preemption by another task, and speed change"). It also skips the step of
+/// the frame the higher task ran; Kuluu does not model that one-frame skip.
+#[test]
+fn a_speed_set_by_a_higher_task_drives_the_resumed_walk() {
+    let mut refs = WALK_REFS.to_vec();
+    refs.push(40);
+    let ticks = walk_with_a_retiring_higher_task(&[OP_SPEED, 4, 0x80], refs);
+    let xs: Vec<i32> = ticks.iter().flatten().map(|&(x, _)| x).collect();
+    assert_eq!(xs, [1400, 1800], "the walk resumes at the shared speed");
+}
+
+#[test]
+fn a_placement_by_a_higher_task_starts_the_resumed_walk_from_the_place() {
+    let mut refs = WALK_REFS.to_vec();
+    refs.push(5000);
+    let place = [OP_SET_EVENT_POS, 4, 0x80, 2, 0x80, 2, 0x80, 2, 0x80];
+    let ticks = walk_with_a_retiring_higher_task(&place, refs);
+    let xs: Vec<i32> = ticks.iter().flatten().map(|&(x, _)| x).collect();
+    assert_eq!(xs, [6000, 7000], "the walk resumes from the placed point");
+}
+
 #[test]
 fn npc_walks_on_different_actors_progress_independently() {
     let root = block(ACTOR, vec![OP_YIELD_FOREVER], vec![0], vec![]);
@@ -582,6 +659,30 @@ fn npc_walks_on_different_actors_progress_independently() {
         transforms(&vm.take_cues()),
         [(ActorLookup(THIRD), 48000, 3000)]
     );
+}
+
+#[test]
+fn npc_walk_to_a_goal_behind_the_actor_ends_bounded() {
+    let refs = [100, (-10000_i32) as u32, 0, 3000];
+    let root = block(ACTOR, npc_walk(OP_MOVE, 1, OP_END), vec![0], refs.to_vec());
+    let mut vm = controller_at(root, vec![], &[(ACTOR, 0)]);
+    assert_eq!(vm.step(), StepResult::Waiting, "the poll holds");
+    vm.take_cues();
+    let mut xs = Vec::new();
+    for _ in 0..9 {
+        vm.tick(0.1);
+        assert_eq!(vm.step(), StepResult::Waiting, "the walk has not arrived");
+        xs.extend(transforms(&vm.take_cues()).into_iter().map(|(_, x, _)| x));
+    }
+    assert_eq!(xs, (-9..=-1).rev().map(|n| n * 1000).collect::<Vec<_>>());
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Idle, "arrival releases the poll");
+    assert_eq!(
+        transforms(&vm.take_cues()),
+        [(ActorLookup(ACTOR), -10000, 3000)],
+        "the walk ends at its goal behind the start"
+    );
+    assert!(vm.scene.as_ref().unwrap().motion.is_none());
 }
 
 #[test]

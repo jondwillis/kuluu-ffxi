@@ -12,6 +12,9 @@ Quote item and ability names. Reference GM lines (`!...`) work too: the tool wai
 import argparse, json, socket, sys, tempfile, time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import world_state_guard  # noqa: E402
+
 # Seconds between two lines to one reference; a GM line sent sooner is dropped.
 GM_GAP = 2.0
 
@@ -86,6 +89,7 @@ def wait_chat_idle(sock, buf, timeout=5.0, sleep=time.sleep):
 
 
 def run_reference(port, line, wait):
+    world_state_guard.check(line, port)
     pace(port)
     sock = socket.create_connection(("127.0.0.1", port), timeout=30)
     buf = [b""]
@@ -101,6 +105,7 @@ def run_reference(port, line, wait):
 
 
 def run_kuluu(port, line, wait):
+    world_state_guard.check(line, port)
     first, pause, last = kuluu_steps(line)
     sock = socket.create_connection(("127.0.0.1", port), timeout=10)
     for msg in first:
@@ -125,7 +130,17 @@ def main(argv=None):
     for s in (r, k):
         s.add_argument("--wait", type=float, default=3.0, help="seconds to wait after submit")
         s.add_argument("line")
+        s.add_argument(world_state_guard.OVERRIDE_FLAG, action="store_true", help="send world-state GM lines to a client on shared xi-trial")
     a = p.parse_args(argv)
+    if a.allow_shared_world_state:
+        world_state_guard.allow_shared_world_state()
+    try:
+        return send(a)
+    except world_state_guard.WorldStateRefused as err:
+        sys.exit(str(err))
+
+
+def send(a):
     if a.side == "reference":
         for seq, text in run_reference(a.port, a.line, a.wait):
             print(seq, text.replace("\n", " | "))

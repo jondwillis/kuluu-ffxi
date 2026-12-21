@@ -1,0 +1,16 @@
+{
+ "name": "holy-ii-nr01-implement-2660-w37",
+ "specs": [
+  "particles.holl.nr01.live",
+  "particles.holl.nr01.running"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference Holy II (spell 22, WHM 99) on a pinned target: holl nr01 carries one live element for 66 frames. Kuluu-only re-check: changejob 3 99, target a mob, cast spell 22 and run the golden within about 1 s of the hit.",
+ "recorded_at": 1797675245,
+ "ref": {
+  "particles.holl.nr01.live": true,
+  "particles.holl.nr01.running": true
+ },
+ "ref_missing": []
+}

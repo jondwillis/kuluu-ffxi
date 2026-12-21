@@ -6,7 +6,8 @@ The entry lists the tiers that hold a verified copy. artifacts/<name> becomes a 
 to the first available tier, so existing paths keep working. `relink` fails over
 between tiers when a volume comes or goes.
 
-Commands: status, plan, init, offload, archive, replicate, relink, fetch, publish, share-index, stage-workers.
+Commands: status, plan, init, offload, archive, replicate, relink, fetch, publish, share-index, stage-workers,
+locate, evidence-dir.
 
 `stage-workers` moves idle worker directories from build/<actor> to artifacts/build-<actor> and links the
 old path there, so the tiering below also covers worker evidence.
@@ -17,11 +18,17 @@ beats many small SMB writes, and the link points at the archive file. `fetch` un
 The kuluu tier also holds a shared index in <tier root>/.index, which every host reads. `publish` archives
 a directory there and keeps the local copy. `fetch NAME` on a host without NAME unpacks it from the shared
 index and verifies the archive hash and the manifest. `share-index` copies existing local entries into it.
+
+Evidence lives in the main checkout's artifacts/<actor>, so a worktree removal cannot take it.
+`evidence-dir` prints that directory and links a worktree's artifacts/<actor> to it. `locate PATH` reads where
+an old cited path went: a live worktree, build/worktree-archive, artifacts/worktree-archive-*, or the shared index.
 """
 import argparse
 import contextlib
 import errno
 import fcntl
+import fnmatch
+import glob
 import gzip
 import hashlib
 import json
@@ -43,6 +50,8 @@ from concurrent.futures import ThreadPoolExecutor
 import build_storage
 
 ARTIFACTS = build_storage.PRIMARY / 'artifacts'
+WORKTREE_ARTIFACTS = build_storage.ROOT / 'artifacts'  # equals ARTIFACTS in the main checkout
+LOCK_WAIT_SECONDS = 120
 BUILD = build_storage.PRIMARY / 'build'
 INDEX_NAME = '.index'
 MARKER = '.kuluu-tier-id'
@@ -60,6 +69,7 @@ MIN_BYTES = 64 << 20
 WORKER_DIR = re.compile(r'^[a-z][a-z0-9-]*-[wr][0-9]+$')
 WORKER_PREFIX = 'build-'
 WORKER_IDLE_HOURS = 24
+RETIRED = 'worktree-archive'  # build/worktree-archive/<branch> holds the ignored files of retired worktrees
 
 
 def fail(message):
@@ -92,13 +102,20 @@ def write_json(path, value):
 
 
 @contextlib.contextmanager
-def store_lock():
+def store_lock(wait_seconds=0):
+    """Hold the store lock. Poll for up to wait_seconds while another process holds it, then refuse."""
     index_dir().mkdir(exist_ok=True)
+    deadline = None
     with (index_dir() / 'store.lock').open('a') as handle:
-        try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            fail('another artifact_store process is running')
+        while True:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                deadline = deadline or time.monotonic() + wait_seconds
+                if time.monotonic() >= deadline:
+                    fail(f'another artifact_store process is running (waited {wait_seconds:g} s; raise --wait)')
+                time.sleep(0.5)
         yield
 
 
@@ -716,13 +733,26 @@ def origin_stamp():
     return {'origin_host': socket.gethostname(), 'published': time.time()}
 
 
-def publish(name, *, replace=False):
-    """Archive artifacts/NAME to the kuluu tier now and list it in the shared index. The local copy stays."""
+def publish(name, *, replace=False, wait_seconds=LOCK_WAIT_SECONDS):
+    """Archive artifacts/NAME to the kuluu tier now and list it in the shared index. The local copy stays.
+
+    Only the shared index lock guards it. Publishing changes no local index entry or link, so a long offload
+    sweep that holds the local store lock does not block it.
+    """
     if name in PUBLISH_REFUSED or name.startswith('.') or '/' in name:
         fail(f'{name}: not publishable (credentials or hidden)')
     source = ARTIFACTS / name
-    if source.is_symlink() or not source.is_dir():
+    local = WORKTREE_ARTIFACTS / name
+    # A worker writes evidence under its own worktree, so that copy wins over one in the main checkout.
+    if local != source and local.is_dir() and not local.is_symlink():
+        source = local
+    if source.is_symlink():
         fail(f'{name}: not a local directory (a link already points into a tier; run share-index)')
+    if not source.is_dir():
+        stranded = sorted(str(path) for path in (ARTIFACTS.parent / '.claude/worktrees').glob(f'*/artifacts/{name}')
+                          if path.is_dir())
+        hint = f'; found it in {stranded[0]}, run publish from that worktree' if stranded else ''
+        fail(f'{name}: no directory {source}{hint}')
     private = sorted(str(path.relative_to(source)) for path in source.rglob('*') if CREDENTIAL_FILE.search(path.name))
     if private:
         fail(f'{name}: holds login files; remove them, then publish: {", ".join(private[:5])}')
@@ -732,7 +762,7 @@ def publish(name, *, replace=False):
         fail(f'{name}: live lease: {leased}')
     root = shared_root()
     destination = root / (name + ARCHIVE)
-    with tier_lock(root):
+    with tier_lock(root, wait_seconds=wait_seconds):
         if (destination.exists() or shared_entry(name, root)) and not replace:
             fail(f'{name}: already published; use --replace')
         started = time.time_ns()
@@ -879,6 +909,66 @@ def stage_workers(*, apply=True, idle_hours=WORKER_IDLE_HOURS):
     return staged
 
 
+def live_worktree_names():
+    """Names a live worktree can have as an entry of build/worktree-archive: its branch with `/` as `_`, and its directory."""
+    result = subprocess.run(['git', '-C', str(build_storage.PRIMARY), 'worktree', 'list', '--porcelain'],
+                            capture_output=True, text=True)
+    names = set()
+    for line in result.stdout.splitlines():
+        if line.startswith('branch '):
+            names.add(line.split('/', 2)[2].replace('/', '_'))
+        elif line.startswith('worktree '):
+            names.add(Path(line[9:]).name)
+    return names
+
+
+def retired_blocked(path, idle_hours, live):
+    """Return None when a build/worktree-archive entry can move to artifacts, otherwise the reason it cannot."""
+    if path.is_symlink() or not path.is_dir() or path.name.startswith('.'):
+        return 'not a local directory'
+    if path.name in live:
+        return 'live worktree'
+    if (ARTIFACTS / f'{RETIRED}-{path.name}').exists():
+        return 'artifacts already has this name'
+    found = subprocess.run(['find', str(path), '-maxdepth', '4', '-name', 'target*', '-print', '-quit'],
+                           capture_output=True, text=True).stdout.strip()
+    if found:
+        return 'holds a Cargo target, which storage hygiene owns'
+    if newest_change(path, idle_hours):
+        return f'active within {idle_hours} h'
+    leased = lease_conflict(path.name)
+    if leased:
+        return f'live lease: {leased}'
+    holder = open_handles(path)
+    return f'open handles: {holder}' if holder else None
+
+
+def stage_retired(*, apply=True, idle_hours=IDLE_HOURS):
+    """Move idle build/worktree-archive/<branch> entries to artifacts/worktree-archive-<branch>, largest first.
+
+    Each old path becomes a link to the new one, so cited paths resolve. The tiering that follows archives
+    the moved directories like any other artifact. The result lists the entry names, the largest first.
+    """
+    root = BUILD / RETIRED
+    if not root.is_dir():
+        return []
+    live = live_worktree_names()
+    rows = []
+    for path in root.iterdir():
+        if retired_blocked(path, idle_hours, live):
+            continue
+        size = int(subprocess.run(['du', '-sk', str(path)], capture_output=True, text=True)
+                   .stdout.split()[0]) * 1024
+        rows.append((size, path))
+    rows.sort(key=lambda row: (-row[0], row[1].name))
+    if apply:
+        for _, path in rows:
+            destination = ARTIFACTS / f'{RETIRED}-{path.name}'
+            os.rename(path, destination)
+            os.symlink(os.path.relpath(destination, path.parent), path)
+    return [path.name for _, path in rows]
+
+
 def plan(min_bytes=MIN_BYTES, idle_hours=IDLE_HOURS):
     tracked = tracked_names()
     rows = []
@@ -948,6 +1038,7 @@ def tier_until(free_target_bytes, *, apply, tier_name, idle_hours, jobs, minutes
         return {'tier': tier_name, 'unavailable': reason, 'planned_bytes': 0}
     if not apply:
         workers = stage_workers(apply=False)
+        retired = stage_retired(apply=False, idle_hours=idle_hours)
         needed = max(0, free_target_bytes - shutil.disk_usage(ARTIFACTS).free)
         room, planned, names = shutil.disk_usage(tier['root']).free, 0, []
         for row in plan(idle_hours=idle_hours):
@@ -956,19 +1047,235 @@ def tier_until(free_target_bytes, *, apply, tier_name, idle_hours, jobs, minutes
             if not row['blocked'] and row['bytes'] * 1.05 <= room:
                 planned, room = planned + row['bytes'], room - row['bytes']
                 names.append(row['name'])
-        return {'tier': tier_name, 'planned_bytes': planned, 'directories': names, 'worker_directories': len(workers)}
+        return {'tier': tier_name, 'planned_bytes': planned, 'directories': names, 'worker_directories': len(workers),
+                'retired_entries': len(retired)}
     try:
         with store_lock():
             workers = stage_workers()
+            retired = stage_retired(idle_hours=idle_hours)
             outcomes = offload_until(free_target_bytes / 2 ** 30, tier_name, idle_hours, jobs, move=archive,
                                      deadline=time.monotonic() + minutes * 60, progress=False)
     except RuntimeError as error:
         return {'tier': tier_name, 'unavailable': str(error), 'planned_bytes': 0}
     done = [o for o in outcomes if 'offloaded' in o]
-    return {'tier': tier_name, 'staged_workers': len(workers), 'archived': len(done),
+    return {'tier': tier_name, 'staged_workers': len(workers), 'staged_retired': len(retired), 'archived': len(done),
             'archived_bytes': sum(o['offloaded'] for o in done),
             'failed': [{'name': o['name'], 'reason': o['failed']} for o in outcomes if 'failed' in o],
             'blocked': sum(1 for o in outcomes if 'skipped' in o)}
+
+
+# A cited path: absolute, or relative to a checkout below one of the roots that evidence uses.
+CITED_PATH = re.compile(r"(?<![\w./~-])(?:/[^\s,;|()'\"`<>\[\]]+|(?:\./)?(?:\.claude/worktrees|build|artifacts|docs)"
+                        r"/[^\s,;|()'\"`<>\[\]]*)")
+WILDCARD = re.compile(r'[{*?\[]')
+WORKTREES = '.claude/worktrees/'
+
+
+def cited_paths(text):
+    """Return the path tokens in free evidence text, without a `#section`, a `:line` suffix, or end punctuation."""
+    found = []
+    for match in CITED_PATH.finditer(text):
+        path = re.sub(r':[0-9][0-9-]*$', '', match.group().split('#', 1)[0].rstrip('.:'))
+        found.append(path.removeprefix('./'))
+    return found
+
+
+def checkout_relative(path, root=None):
+    """Return a cited path relative to a checkout, or None for an absolute path outside every checkout.
+
+    A path inside a worktree keeps its `.claude/worktrees/<name>/` prefix, whichever host's checkout holds it.
+    """
+    if not path.startswith('/'):
+        return path
+    if '/' + WORKTREES in path:
+        return WORKTREES + path.split('/' + WORKTREES, 1)[1]
+    for checkout in (ARTIFACTS.parent, Path(root or build_storage.ROOT)):
+        prefix = str(checkout).rstrip('/') + '/'
+        if path.startswith(prefix):
+            return path[len(prefix):]
+    return None
+
+
+def before_wildcard(path):
+    """The part of a path that names real directories: everything before the component with a wildcard."""
+    found = WILDCARD.search(path)
+    return path if not found else path[:path.rfind('/', 0, found.start()) + 1]
+
+
+def present(path):
+    """True when the path exists, or when a wildcard path matches something."""
+    path = str(path)
+    if not WILDCARD.search(path):
+        return os.path.lexists(path)
+    if '{' in path:
+        return os.path.lexists(before_wildcard(path))
+    return bool(glob.glob(path))
+
+
+def durability_problems(text, root=None):
+    """Return one `(path, reason)` pair for each path in evidence text that a later reader may not find.
+
+    Paths under build/ or in a worktree do not last. A cited artifacts/ path must be in the main checkout or
+    the shared index, and a cited docs/ path must exist in this checkout. Text without such paths passes.
+    """
+    root = Path(root or build_storage.ROOT)
+    problems, shared = [], {}
+    for cited in cited_paths(text):
+        relative = checkout_relative(cited, root)
+        if relative is None:
+            continue
+        if relative.startswith(WORKTREES):
+            problems.append((cited, 'inside a worktree, which the hourly prune removes'))
+        elif relative.startswith('build/'):
+            problems.append((cited, 'under build/, which is scratch'))
+        elif relative.startswith('docs/') and not present(root / relative):
+            problems.append((cited, 'no such file in this checkout'))
+        elif relative.startswith('artifacts/') and relative.split('/')[1]:
+            name = relative.split('/')[1]
+            local = ARTIFACTS / name
+            if local.is_symlink():
+                continue  # the local index lists it; `fetch` brings it back
+            if local.is_dir():
+                if not present(ARTIFACTS.parent / relative):
+                    problems.append((cited, f'{local} has no such file'))
+                continue
+            if name not in shared:
+                try:
+                    shared[name] = shared_entry(name) is not None
+                except (RuntimeError, OSError, ValueError) as error:
+                    shared[name] = f'the shared index is not reachable: {error}'
+            if shared[name] is True or tracked(root, relative):
+                continue
+            reason = f'not in {ARTIFACTS} or the shared index'
+            if isinstance(shared[name], str):
+                reason += f' ({shared[name]})'
+            if (root / 'artifacts' / name).is_dir():
+                reason += f'; it is only in {root / "artifacts" / name}'
+            problems.append((cited, reason))
+    return problems
+
+
+def tracked(root, relative):
+    result = subprocess.run(['git', '-C', str(root), 'ls-files', '--', before_wildcard(relative)],
+                            capture_output=True, text=True)
+    return result.returncode == 0 and bool(result.stdout.strip())
+
+
+def durability_fix():
+    return ('Fix: copy the files to your evidence directory; `python3 scripts/artifact_store.py evidence-dir` prints it.\n'
+            'Cite them as artifacts/<actor>/..., and publish <actor> when the run ends.\n'
+            'Name a Kuluu build by its commit, not its path.\n'
+            '`python3 scripts/artifact_store.py locate PATH` finds where an old cited path went.')
+
+
+def evidence_dir(actor):
+    import checkout_root
+    return checkout_root.evidence_dir(actor, build_storage.ROOT, ARTIFACTS)
+
+
+def manifest_has(manifest, inner):
+    inner = inner.rstrip('/')
+    if not inner:
+        return True
+    if WILDCARD.search(inner):
+        return any(fnmatch.fnmatchcase(key, inner) for key in manifest)
+    return inner in manifest
+
+
+def locate(cited):
+    """Find where a cited evidence path is now. Change nothing.
+
+    Return a dict with `status` and the search. `here` gives `path` on this host. `archived` and `shared` give
+    the store `name` to fetch, the `path` it then has, and for `shared` the host that published it.
+    `missing` lists the places searched.
+    """
+    path = cited_paths(cited)
+    path = path[0] if path else cited.removeprefix('./')
+    relative = checkout_relative(path)
+    if relative is None or (path.startswith('/') and present(path)):
+        return {'cited': cited, 'status': 'here' if present(path) else 'missing', 'path': path, 'searched': [path]}
+    main = ARTIFACTS.parent
+    tree = None
+    if relative.startswith(WORKTREES):
+        tree, _, relative = relative[len(WORKTREES):].partition('/')
+    relative = relative.rstrip('/')
+    branches = [tree, f'worktree-{tree}'] if tree else ['*']
+    places = [main / WORKTREES / tree / relative] if tree else [main / relative, main / WORKTREES / '*' / relative]
+    for branch in branches:
+        places += [BUILD / RETIRED / branch / relative, ARTIFACTS / f'{RETIRED}-{branch}' / relative]
+    searched = [str(place) for place in places]
+    for place in places:
+        if WILDCARD.search(str(place)):
+            hits = sorted(glob.glob(str(place)))
+            if hits:
+                return {'cited': cited, 'status': 'here', 'path': hits[0], 'more': hits[1:5], 'searched': searched}
+        elif place.exists():
+            return {'cited': cited, 'status': 'here', 'path': str(place), 'searched': searched}
+    # Store entries that may hold the file, with the path inside each entry.
+    candidates = [(f'{RETIRED}-{branch}', relative) for branch in branches if branch != '*']
+    head, _, rest = relative.partition('/')
+    name, _, inner = rest.partition('/')
+    if head == 'artifacts' and name:
+        candidates.append((name, inner))
+    elif head == 'build' and name:
+        # A worker's build/<actor> usually sat in the worktree named for the actor.
+        candidates += [(WORKER_PREFIX + name, inner), (f'{RETIRED}-{name}', relative)]
+    try:
+        shared, unreachable = shared_root(), None
+    except (RuntimeError, OSError) as error:
+        shared, unreachable = None, str(error)
+    if not tree:
+        known = {path.name[:-5] for path in index_dir().glob(f'{RETIRED}-*.json')}
+        if shared is not None:
+            known |= {path.name[:-5] for path in shared_index(shared).glob(f'{RETIRED}-*.json')}
+        candidates += [(entry, relative) for entry in sorted(known) if (entry, relative) not in candidates]
+    for entry, inner in candidates:
+        searched.append(f'store entry {entry}: {inner}')
+        local = load_entry(entry)
+        if local and (ARTIFACTS / entry).is_symlink():
+            try:
+                if manifest_has(load_manifest(entry), inner):
+                    return {'cited': cited, 'status': 'archived', 'name': entry,
+                            'path': str(ARTIFACTS / entry / inner), 'searched': searched}
+            except (OSError, ValueError):
+                pass
+        try:
+            remote = shared_entry(entry, shared) if shared is not None else None
+            if remote and manifest_has(shared_manifest(entry, shared), inner):
+                return {'cited': cited, 'status': 'shared', 'name': entry, 'host': remote.get('origin_host'),
+                        'path': str(ARTIFACTS / entry / inner), 'searched': searched}
+        except (OSError, ValueError):
+            pass
+    result = {'cited': cited, 'status': 'missing', 'searched': searched}
+    if unreachable:
+        result['shared_index'] = f'not reachable: {unreachable}'
+    return result
+
+
+def locate_lines(result):
+    """Describe one locate result for a reader."""
+    fetch_command = f"python3 scripts/artifact_store.py fetch {result.get('name')}"
+    if result['status'] == 'here':
+        return [f"{result['cited']}: here: {result['path']}"] + [f'  also: {more}' for more in result.get('more', [])]
+    if result['status'] == 'archived':
+        return [f"{result['cited']}: archived on a tier as {result['name']}",
+                f"  run `{fetch_command}`, then read {result['path']}"]
+    if result['status'] == 'shared':
+        host = result.get('host') or 'an unknown host'
+        where = 'this host' if host == socket.gethostname() else f'the other host ({host})'
+        return [f"{result['cited']}: published from {where} as {result['name']}",
+                f"  run `{fetch_command}`, then read {result['path']}"]
+    lines = [f"{result['cited']}: missing on this host"]
+    if result.get('shared_index'):
+        lines.append(f"  the shared index is {result['shared_index']}; mount Kuluu and run locate again")
+    else:
+        lines.append('  the shared index does not list it; it may be unpublished on the other host')
+    entries = [place for place in result['searched'] if place.startswith('store entry ')]
+    lines += [f'  searched {place}' for place in result['searched'] if place not in entries]
+    lines += [f'  searched {place}' for place in entries[:2]]
+    if len(entries) > 2:
+        lines.append(f'  searched {len(entries) - 2} more store entries')
+    return lines
 
 
 def status():
@@ -1008,19 +1315,37 @@ def main(argv=None):
     stager.add_argument('--dry-run', action='store_true')
     publisher = sub.add_parser('publish')
     publisher.add_argument('names', nargs='+')
+    parser.add_argument('--wait', type=float, default=LOCK_WAIT_SECONDS,
+                        help='seconds to wait for another artifact_store process before refusing (0 refuses at once)')
     publisher.add_argument('--replace', action='store_true', help='overwrite a name that is already published')
+    publisher.add_argument('--wait', type=float, default=argparse.SUPPRESS, help='the same as --wait before the subcommand')
     sub.add_parser('fetch').add_argument('names', nargs='+')
+    sub.add_parser('locate').add_argument('paths', nargs='+', help='paths as a Bead or scorecard row cites them')
+    sub.add_parser('evidence-dir').add_argument('--actor', default=os.environ.get('BEADS_ACTOR'),
+                                                help='default: BEADS_ACTOR')
     args = parser.parse_args(argv)
     if args.artifacts:
-        global ARTIFACTS
-        ARTIFACTS = args.artifacts.resolve()
+        global ARTIFACTS, WORKTREE_ARTIFACTS
+        ARTIFACTS = WORKTREE_ARTIFACTS = args.artifacts.resolve()
     try:
+        if args.command == 'locate':
+            results = [locate(path) for path in args.paths]
+            for result in results:
+                print('\n'.join(locate_lines(result)))
+            return 0 if all(result['status'] != 'missing' for result in results) else 1
+        if args.command == 'evidence-dir':
+            if not args.actor:
+                fail('set BEADS_ACTOR or pass --actor')
+            print(evidence_dir(args.actor))
+            return 0
         if args.command == 'status':
             result = status()
         elif args.command == 'plan':
             result = plan(idle_hours=args.idle_hours)
+        elif args.command == 'publish':
+            result = [publish(n, replace=args.replace, wait_seconds=args.wait) for n in args.names]
         else:
-            with store_lock():
+            with store_lock(args.wait):
                 if args.command == 'init':
                     result = init_tier(args.tier)
                 elif args.command == 'relink':
@@ -1037,11 +1362,13 @@ def main(argv=None):
                     result = share_index()
                 elif args.command == 'stage-workers':
                     result = stage_workers(apply=not args.dry_run, idle_hours=args.idle_hours)
-                elif args.command == 'publish':
-                    result = [publish(n, replace=args.replace) for n in args.names]
                 else:
                     result = [fetch(n) for n in args.names]
         print(json.dumps(result, indent=1))
+        if args.command == 'publish':
+            for entry in result:
+                print(f"published {entry['name']}: {entry['files']} files, {entry['archive_bytes']} bytes "
+                      f"to the {SHARED_TIER} tier", file=sys.stderr)
     except (RuntimeError, OSError, subprocess.SubprocessError) as error:
         print(f'artifact_store refused: {error}', file=sys.stderr)
         return 1

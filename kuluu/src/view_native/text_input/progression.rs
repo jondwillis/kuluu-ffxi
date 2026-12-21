@@ -22,7 +22,7 @@ use kuluu_render::hud::menu_navigation::{
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
-use kuluu_render::hud::progression_panel::ProgressionPanelView;
+use kuluu_render::hud::progression_panel::{ProgressionPanelSystems, ProgressionPanelView};
 use kuluu_render::hud::status_panel::{job_points_open, merit_points_open};
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
@@ -287,7 +287,9 @@ impl Plugin for ProgressionMenuPlugin {
                 (
                     publish.in_set(MenuNavigationSet::Providers),
                     apply_actions.in_set(NativeProviderMenuSet::Effects),
-                    update_panel.after(NativeProviderMenuSet::Effects),
+                    update_panel
+                        .after(NativeProviderMenuSet::Effects)
+                        .before(ProgressionPanelSystems),
                     publish_prompt.after(NativeProviderMenuSet::Effects),
                 )
                     .run_if(in_state(AppPhase::InGame)),
@@ -296,9 +298,24 @@ impl Plugin for ProgressionMenuPlugin {
     }
 }
 
-fn reset(mut providers: ResMut<MenuProviders>, mut panel: ResMut<ProgressionPanelView>) {
+fn reset(
+    mut providers: ResMut<MenuProviders>,
+    mut panel: ResMut<ProgressionPanelView>,
+    prompt: Option<ResMut<YesNoPrompt>>,
+) {
     providers.clear_route(MenuRoute::Progression);
     panel.set_if_neq(ProgressionPanelView::default());
+    if let Some(mut prompt) = prompt.filter(|prompt| shows_own_question(prompt)) {
+        prompt.0 = None;
+    }
+}
+
+/// Whether the Yes | No window shows a merit question, not another owner's.
+fn shows_own_question(prompt: &YesNoPrompt) -> bool {
+    prompt
+        .0
+        .as_ref()
+        .is_some_and(|(text, _)| is_own_question(text))
 }
 
 fn row(
@@ -709,11 +726,7 @@ fn publish_prompt(
             }
         }
         None => {
-            if prompt
-                .0
-                .as_ref()
-                .is_some_and(|(text, _)| is_own_question(text))
-            {
+            if shows_own_question(&prompt) {
                 prompt.0 = None;
             }
         }
@@ -919,6 +932,24 @@ mod tests {
         assert_eq!(
             labels(MERIT_HP_MP),
             ["Max HP", "Max MP", "Maximum Merit Points"]
+        );
+    }
+
+    #[test]
+    fn leaving_the_game_closes_only_a_merit_question() {
+        const OTHER_QUESTION: &str = "Other?";
+        let mut app = App::new();
+        app.init_resource::<MenuProviders>()
+            .init_resource::<ProgressionPanelView>()
+            .insert_resource(YesNoPrompt(Some((question(0, Spend::Raise, 1), 0))))
+            .add_systems(Update, reset);
+        app.update();
+        assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
+        app.insert_resource(YesNoPrompt(Some((OTHER_QUESTION.to_owned(), 1))));
+        app.update();
+        assert_eq!(
+            app.world().resource::<YesNoPrompt>().0,
+            Some((OTHER_QUESTION.to_owned(), 1))
         );
     }
 

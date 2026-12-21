@@ -12,21 +12,20 @@
    "family": "zoning",
    "scenario": "Ferry arrival: docking lines and automatic zone to the port",
    "status": "different",
-   "bead": "kuluu-next-yxn4.111",
-   "evidence": "docs/trial-goldens/ferry-docking-line-count-by-route-implement-6da8-w20-20261211.json (paired, implement-6da8-w20 2026-12-11); ref-sh86/nat-sh86 pairs/fy-b.png: automatic zone matches; docking line prints twice in Kuluu",
-   "reason_class": "needs-fix",
-   "reason": "Automatic zone to the port matches and docking line counts match per route. On the scheduled route the reference shows 'We are now docking in Selbina.' only in the help bar (raw modes 151, 190, 190) and not in the log box; Kuluu draws it in the log box (mode 9).",
+   "bead": "kuluu-next-yxn4.133",
+   "evidence": "Paired check 2026-12-21 implement-846d-w41 (local LSB server --why transport, natural clock, baseline): scheduled Mhaura-to-Selbina arrival frames build/implement-846d-w41/arr/arr_d_{ref,kuluu}.png, arr_i_{ref,kuluu}.png and build/implement-846d-w41/kul.log (07:34:57-07:35:02Z); direct !zone 220 arrival frames build/implement-846d-w41/direct2/d00..d02_{ref,kuluu}.png and chat dumps direct2_{ref,kul}_state.json; traced Kuluu run build/implement-846d-w41/kul2.log (07:54:09-07:54:12Z); docker logs xi-local-map-1 07:35:00.075-07:35:00.682 and 07:54:12.316-12.326; reference pin 4cb22de baseline. Earlier: docs/trial-goldens/ferry-docking-line-count-by-route-implement-6da8-w20-20261211.json",
+   "reason_class": "undecided",
+   "reason": "Re-checked 2026-12-21 (implement-846d-w41, then implement-3471-w210). The docking line shows once in both clients on the direct route; the automatic zone matches on both routes. On the scheduled route Kuluu once opened event 255 twice. w210 measured the reference end of event 255 at 2.65-2.75 s from 0x032 (fdo2 0x55 hold, 60 frames at 30 fps); Kuluu ends at about 2.63 s, within the 0.13 s event tolerance. The repeat comes from LSB DisembarkAll re-sending startEvent(255) every 400 ms to a character unlocked by EVENT_END but still queued to change zone, which either client can hit. Undecided until kuluu-next-yxn4.133 counts repeats per client over repeated arrivals.",
    "identity": "november"
   },
   {
    "family": "zoning",
    "scenario": "Synthetic zone-entry message: one callback and notice per entry",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.51",
    "identity": "november",
-   "evidence": "artifacts/survey-u85/provider-invocations.log; artifacts/survey-u85/ref3/packets.json; artifacts/survey-u85/ref3/chat.json; artifacts/survey-u85/kul2/events.jsonl; artifacts/survey-u85/kul2/first.png; artifacts/survey-u85/kul2/second.png; kuluu-next-f6s0.27.39.1",
-   "reason_class": "needs-fix",
-   "reason": "Paired November isolated synthetic-provider trial: two reference entries each invoked afterZoneIn once; two Kuluu entries each invoked it twice, and each provider callback sent one notice packet. Kuluu published both. The first reference entry had one callback but no captured notice packet, so its delivery timing remains unqualified. Synthetic selectors do not establish retail Super Kupower rules."
+   "evidence": "artifacts/implement-3471-w206/provider-invocations.log; artifacts/implement-3471-w206/client-local-overlay.log; artifacts/implement-3471-w206/diag-Valkurm_Dunes-Zone.lua",
+   "reason": "Kuluu b8cea6bc4 on a local server with a diagnostic Valkurm_Dunes afterZoneIn overlay (print plus messageSpecial), zones 103,230,103: two Valkurm entries gave one afterZoneIn invocation and one s2c 0x02A each, zero login resends. Matches the recorded reference of one callback per entry (survey-u85, artifacts no longer indexed). Cause fixed earlier: the double send_bootstrap became one login plus an answer-gated resend (f943303c3, 1e49e7503). Notice chat text was not read; the packet count is the check. First-reference-entry delivery question stays separate."
   },
   {
    "family": "zoning",

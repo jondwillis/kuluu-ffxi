@@ -1,0 +1,81 @@
+{
+  "bead": "kuluu-next-fk50.80",
+  "actor": "implement-3471-w192",
+  "date": "2026-12-21",
+  "identity": "reference xi-on-anything pin 4cb22de1, FFXiMain.dll image 30261102_0 (generated/all on the Mac mini); game DAT 30261102_0; static research plus stored paired traces, no new live run",
+  "question": "How does the reference treat a scheduler Motion stage (opcode 0x05) with loop count 0 in a routine that no event cue started?",
+  "rule": {
+    "loop_byte": "Byte +0x1E of the Motion stage record, masked with 0x7F, is the loop count handed to the motion player. Bit 7 is ignored by the handler.",
+    "zero": "Loop count 0 repeats the clip without limit. The stage completes at once and does not wait for the clip.",
+    "finite": "Loop count N >= 1 plays N loops, pins the end frame and marks the node finished; a base slot then returns to the owner's idle request.",
+    "scope": "The handler reads no routine origin. The rule is the same for event-cue, server-cue (s2c 0x038), action, death and corpse routines.",
+    "hold_end": "The hold ends when another motion request takes the same slot, or the actor is removed. Observed ends: the next Motion stage or routine on the actor (sit1 after sit0 restarts si1?), the corpse despawn (cor0), the waypoint stp0 (docs/waypoint-activation-scheduler-observations-20261129.json)."
+  },
+  "static_citations": {
+    "motion_stage_handler": "VA 0x1005CB23 (generated/all/funcs_005.c): source actor, '?' wildcard resolution with the ded?/cor? death-motion scope (VA 0x10083220), clip-range nibble in the top nibble of the +0x1C dword, then the motion player call with loop byte & 0x7F; returns stage complete.",
+    "motion_player_request": "VA 0x100CD920 (generated/all/funcs_013.c), slot add VA 0x100CD540.",
+    "node_loop_store": "VA 0x1001ADBE stores the loop count, sign-extended, in the node at +0x2C (0 = no limit, -1 = finished).",
+    "node_frame_update": "VA 0x1001A9CE: at the clip end a count <= 0 wraps the frame; a positive count decrements, and at 0 sets -1, pins the end frame and stops the rate. Slots >= 3 then remove the node (VA 0x1001B590); a lower slot with no next node calls the owner's idle return."
+  },
+  "record_layout": {
+    "provenance": "Interoperability contract read from the Motion handler at VA 0x1005CB23 and the DAT records; matches ffxi-dat scheduler.rs MOTION_LOOP_OFFSET and MOTION_LOOP_MASK.",
+    "fields": {
+      "+0x08": "clip id (4 chars; '?' last character is a wildcard)",
+      "+0x10": "argument passed to the motion player",
+      "+0x18": "u16 transition in",
+      "+0x1C": "u16 transition out (low half of the dword)",
+      "+0x1E": "loop count, & 0x7F",
+      "+0x1F high nibble": "clip-range mode (1 and 2 read the clip frame count)"
+    }
+  },
+  "census": {
+    "method": "Walk of every scheduler in the game DAT tree (scratch example under build/implement-3471-w192, not committed). Counts are Motion stages; distinct counts drop duplicates by path, index, clip, duration and delay.",
+    "motion_stages": 71521,
+    "loop_zero": 17354,
+    "loop_zero_distinct": 12662,
+    "bit7_set": "38 stages: 0x81 on e20? (main, 28), wz00 (cst0, 4), aur? (kya0, 1); 0x82 on ma2? (main, 1); 0x80 on mi3? (s000), ac8? (kei0), aj5? (kam2), pd8? (han2). The mask turns 0x80 into an unlimited hold.",
+    "by_kind_npc_models": {"corpse": 1471, "dead": 1518, "cast": 37, "other": 799},
+    "by_kind_other_files": {"cast": 69, "corpse": 12, "dead": 69, "other": 12631, "note": "mostly zone and NPC routines: mot1 310, s000 245, mot0 191, tlk0 174, mot2 120, fsh1 117, thk1 69"},
+    "by_routine": {
+      "corp": "1770 loop-0 stages, all the last stage (cor? 1729, also gud?, cr0?, cr1?, idl?)",
+      "dead": "1692 loop-0 final stages (cor0 1139, cor? 529) after a finite ded? stage",
+      "cast_family": "cst0 64, cabk 42 (mb0?), cawh 14 (mw0?), cast 7 (ma0? on usa_ models 268-270, 335, 1937, 2955, 2967)",
+      "gurd": "82 loop-0 stages, 1520 with loop 1"
+    },
+    "examples": [
+      "ROM/10/0.DAT /skl0/skl_/dead: ded? loop 1 (dur 132), then cor0 loop 0",
+      "ROM/27/82.DAT (Hume M skeleton) /hm_s/sit0: si0? loop 1, then si1? loop 0 at frame 120; sit1: si1? loop 0; res0: rx0? 1, then rx1? 0; res1: rx1? 0; corp: cor? 0; dead: ded? 1, then cor? 0",
+      "ROM/46/93.DAT (Taru skeleton) /tar_/sit0, sit1, res0, res1, corp, dead: same pattern"
+    ],
+    "note": "The Bead's figure of 2690 stages was not reproduced; its method is not recorded."
+  },
+  "live_evidence": {
+    "server_cue_sit": {
+      "source": "artifacts build-survey-131d-w546 (stored archive), out/k-369-sit0-*.json and k-369-sit1-*.json; doc docs/sched-0x038-families-survey-131d-w546-20261209.json",
+      "setup": "s2c 0x038 key sit0 / sit1 injected (synthetic provider, fixture sched-0x038-routine) on Taru M NPC 17752369, zone 238, local server; motion_trace on both clients; Kuluu build 2026-12-09",
+      "reference": "sit0: si00 loop 1 at +2.9 s, then si10 loop_limit null at +4.87 s, still held at the end of the 9.5 s trace. sit1: si10 loop_limit null, restarted by the inject and held with 3 loops through 9.6 s.",
+      "kuluu": "sit0: si00 then si10 at +4.8 s, which ends after 2.5 s and returns to idl0. sit1: si10 at +2.72 s, ends after 2.5 s and returns to idl0.",
+      "verdict": "different; reason class needs-fix"
+    },
+    "monster_death": {
+      "source": "docs/monster-family-tier2-paired-observations-20261206-survey-131d-w268.json; traces artifacts build-survey-131d-w268 f/<mob>/mt_ref.json and mt_kul.json",
+      "reference": "ded0 loop 1, then cor0 loop_limit null cycling until the corpse despawn about 15 to 17 s later (odin1831 18.5 s to 35.4 s)",
+      "kuluu": "ded0 loop 1, then cor0 held through the dead-routine corpse hold",
+      "verdict": "the hold matches; the despawn end is a separate row"
+    },
+    "server_cue_dead": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json pc_and_npc_0x038_dead: reference holds cor0-2 until a zone change; fixed in Kuluu by the dead-routine corpse hold (kuluu-next-f6s0.66.10).",
+    "cast": "No stored reference trace has a loop-0 cast Motion stage. Cast traces (mw1?/mw2?, ma1?/ma2?) carry finite counts. Kuluu poses casts through the action overlay with routine Motion stages suppressed. A fresh trial is needed for a loop-0 cast clip (cabk mb0? on a Shadow model 538-552, or cast ma0? on a usa_ model 268-270)."
+  },
+  "kuluu_differences": [
+    {"case": "Non-event, non-dead routine with a loop-0 Motion stage (s2c 0x038 sit0, sit1, res0, res1, gurd, corp, zone mot*, tlk0 and similar)", "kuluu": "plays one loop and returns to idle", "status": "different", "reason_class": "needs-fix"},
+    {"case": "dead routine final cor stage", "kuluu": "held through corpse_hold", "status": "matched by stored traces", "reason_class": null},
+    {"case": "Loop byte mask", "kuluu": "masks 0x7F since commit 252302bc8", "status": "matched by code reading", "reason_class": null},
+    {"case": "Loop-0 cast clips", "kuluu": "action overlay loops category 8 cast clips until the finish", "status": "unverified", "reason_class": "undecided"}
+  ],
+  "uncertain": [
+    "Whether movement or a stance change replaces a held routine clip on a moving actor; the base slot then takes a new request, but no trace shows it.",
+    "The exact effect of the owner idle return after a finite base-slot motion.",
+    "The meaning of bit 7 of the loop byte; the Motion handler ignores it.",
+    "A loop-0 cast clip has no live trace."
+  ]
+}

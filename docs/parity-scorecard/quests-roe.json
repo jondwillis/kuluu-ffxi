@@ -128,12 +128,11 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: limited-time record notice at login",
-   "status": "different",
-   "bead": "kuluu-next-0x8c.5",
-   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/rbp1.png, n3/events.jsonl)",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.24",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rbp1.png, RESPONSE.json line 4) | Fresh Kuluu 2026-12-20/21 implement-846d-w18, branch a43e8746b (includes 397fc8316, 69fb062f4, e58b966d8), binary target/debug/kuluu sha256 b8703bd956807ccfd8c51999c29fbf4af25015d4e5ed969f90f1f297a395ce22, shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS. Real login 705 trigger: eminence record 1 completion bit set and timed slot active[30] empty; LSB onCharLoad added the current timed record 4014 (Spoils (Seals), Monday 12-16 JST) and sent 705 at zone-in. Worktree artifacts/implement-846d-w18-8c24/login1_state.json and login1.png: mode 121 'You have undertaken the limited-time Records of Eminence challenge “Spoils (Seals).”' with curly quotes and orange name. Reference stored half: pin 4cb22de/game 30261102_0 baseline 1280x720 rbp1.png/RESPONSE.json line 4, mode 121 'You have undertaken the limited-time Records of Eminence challenge “Vanquish Undead.”' (4017, different JST block). Fixture restored.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference names the record in 'You have undertaken the limited-time Records of Eminence challenge'; Kuluu prints 'the timed record 0.'"
+   "reason": "Fresh login delivers the limited-time notice on mode 121 with the reference wording, curly quotes, and orange objective name. The timed record ID is 4014 (Spoils (Seals)) for the Monday 12-16 JST block at check time; the stored reference frame shows the same template with 4017 (Vanquish Undead)."
   },
   {
    "family": "quests-roe",
@@ -146,12 +145,11 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: completion line for a timed record",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.5",
-   "evidence": "artifacts/parity-survey-61fc/g8/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md | Fresh Kuluu 2026-12-20/21 (implement-846d-w18, commit cec202c1c for completion runs; commit 69fb062f4 for 704/705, binary target/debug/kuluu sha256 21bb5f96a5c41c438b603828b57975c2cb66b8dc82a160d28bdc7824a0c1c440), shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS; worktree artifacts/implement-846d-w18-8c24/roe_completion2.png, roe_timed_completion2.png, roe_704_705_fixed.png, roe_704_705_state.json. Reference: pin 4cb22de, game 30261102_0, baseline profile 1280x720, stored frames g8/notes.md and worktree roe_timed_completion2.png. Kuluu printed mode 127 'You have completed the following Records of Eminence objective: Vanquish Undead.' followed by sparks, reward, voucher and cleared line.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu omits 'You have completed the following Records of Eminence objective' line."
+   "reason": "Fresh Kuluu build printed the mode 127 timed-record completion line naming Vanquish Undead in the reference g8 order."
   },
   {
    "family": "quests-roe",
@@ -194,22 +192,20 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: repeatable record completion line names the objective",
-   "status": "missing",
-   "bead": "kuluu-next-0x8c.5",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'quests-roe: Records of Eminence'; frames artifacts/survey-8409-n/{ref,kul}/u01-roe2.png; kpeer/events.jsonl has 0 matches",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.24",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'quests-roe: Records of Eminence' (survey-8409-n) | Fresh Kuluu 2026-12-20/21 implement-846d-w18, branch a43e8746b, binary target/debug/kuluu sha256 b8703bd956807ccfd8c51999c29fbf4af25015d4e5ed969f90f1f297a395ce22, shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS; worktree artifacts/implement-846d-w18-8c24/row2_state.json and row2.png. Two GM claims !exec xi.roe.onRecordTrigger(player,12,{progress=200,claim=true}) 2 s apart. Both printed mode 127 'You have completed the following Records of Eminence objective: Vanquish Multiple Enemies I.' before the sparks line (3000 first-time bonus, 1000 repeat, total 4000), the repeat/cancel line, and 5000 experience points. Reference half stored; no reference launch. Fixture restored.",
    "identity": "november",
-   "reason": "Reference prints 'You have completed the following Records of Eminence objective: Vanquish Multiple Enemies I.' on each claim; Kuluu drops it.",
-   "reason_class": "needs-fix"
+   "reason": "Both repeat claims print the completion line naming Vanquish Multiple Enemies I. before sparks and repeat lines, matching the stored reference half. Surveynat was below the level cap, so the 5000 reward printed as experience points rather than the reference character's limit points."
   },
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: a full bag blocks the bonus item and prints the unable-to-receive line",
-   "status": "different",
-   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case roe-blocked-reward",
-   "reason": "Reference prints 'Unable to receive special bonus. Make room in your inventory and receive your reward from the Records of Eminence menu.' when the reward item does not fit; Kuluu printed no line in the same trigger. Bag fullness on the Kuluu side was approximate. Re-trial with an exactly full Kuluu bag (Kuluu staging used bag 55 holding 56 items).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json case roe-blocked-reward | Fresh Kuluu 2026-12-20/21 implement-846d-w18, branch a43e8746b, binary target/debug/kuluu sha256 b8703bd956807ccfd8c51999c29fbf4af25015d4e5ed969f90f1f297a395ce22, shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS; worktree artifacts/implement-846d-w18-8c24/row3_state.json and row3.png. Bag filled to exactly 30 items (slots 1..30, slot 30 ash club 17024 via !additem) and !exec xi.roe.onRecordTrigger(player,932,{progress=1,claim=true}). Kuluu printed mode 127 'Unable to receive special bonus.' and 'Make room in your inventory and receive your reward from the Records of Eminence menu.' and no completion or reward lines; eminence record 932 completion bit stayed clear. Reference half stored; no reference launch. Fixture restored.",
+   "reason": "With an exactly full bag the server sent ROE_UNABLE_BONUS_ITEM (695) and Kuluu printed the exact reference wording on mode 127. The game MesBasic DAT carries a line break between the two sentences, so Kuluu emits two chat lines; the reference observation transcription joins them with a space. No completion or bonus line printed.",
    "identity": "november",
-   "bead": "kuluu-next-0x8c.5"
+   "bead": "kuluu-next-0x8c.24"
   },
   {
    "family": "quests-roe",
@@ -464,6 +460,42 @@
    "evidence": "docs/roe-timed-record-header-count-observation-20261217.json; frames artifacts/implement-3e9d-w4/ (ref_current_3of30_timed_plus2.png, kuluu_current_3of30_timed_plus2.png)",
    "reason_class": null,
    "reason": "Live paired trial 2026-12-17, local slot 0, Kuluu build 47a440d00: both clients read Current 3/30 with the timed record Vanquish Arcana listed first and two regular objectives.",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Repeatable branching quest: Lizard Skins branches and repeat turn-in",
+   "status": "matched",
+   "reason": "All branches, event ids, pages, option values, completion state, reward, title, fame and repeat turn-in match. Event 559 shows four pages on both clients (frame lizard-11-559-page2/pair_ref.png shows the sheepskins page; the first record omitted it).",
+   "bead": "kuluu-next-f6s0.18.112",
+   "evidence": "docs/lizard-skins-repeatable-quest-paired-observations-20261221.json; artifacts/implement-846d-r37/lizard-10-559-page1 .. lizard-52-591-page3",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Mission M1-1: start offer and accept",
+   "status": "matched",
+   "reason": "Paired run on xi-trial (reference pin 4cb22de1, Kuluu sha256 6d594256). Talk Ambrotien event 2000 on both: 8 pages and 3 queries with identical text, choices and default row 0 (Your business? option 0, Interested? option 0, Do you accept the mission? option 0), Orcish axe highlighted green, closing chat 'You accept the mission.'; DB current mission 0, complete bits clear, rank_points 0 on both.",
+   "bead": "kuluu-next-f6s0.18.113",
+   "evidence": "docs/sandoria-m1-1-mission-cutscene-paired-observations-20261221.json; artifacts/implement-846d-r37/mission-01-2000-page1 .. mission-12-2000-page8",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Mission M1-1: progression event",
+   "status": "matched",
+   "reason": "Paired run on xi-trial. Talk Grilau in Northern San d'Oria (zone 231) while mission accepted: no event id; both clients show the same messageText 'Bring me one of those axes, and your mission will be a success. No running away now; we've a proud country to defend!'.",
+   "bead": "kuluu-next-f6s0.18.113",
+   "evidence": "docs/sandoria-m1-1-mission-cutscene-paired-observations-20261221.json; artifacts/implement-846d-r37/mission-13-grilau-progress",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Mission M1-1: completion event and reward",
+   "status": "matched",
+   "reason": "Paired run on xi-trial. Trade Orcish Axe at Ambrotien event 2020: all 18 cutscene pages (Ambrotien/Rochefogne) match in text, speaker and order, hand-back page 18, no reward chat; DB complete bit set, current NONE, rank_points +150 on both. Repeat offer event 2009 matches (golden sandoria-m1-1-repeat-offer-2009 all five paths matched: query row 2 of 3 None.); repeat accept event 2009 option 0 and repeat completion event 2002 match with rank_points +150.",
+   "bead": "kuluu-next-f6s0.18.113",
+   "evidence": "docs/sandoria-m1-1-mission-cutscene-paired-observations-20261221.json; docs/trial-goldens/sandoria-m1-1-repeat-offer-2009.json; artifacts/implement-846d-r37/mission-15-2009-repeat-query, mission-16-2009-page1, mission-17-2002-page1, mission-20-2020-page1 .. mission-20-2020-page18",
    "identity": "november"
   }
  ]

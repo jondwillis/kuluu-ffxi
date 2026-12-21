@@ -86,7 +86,7 @@ fn reset(
     mut lists: ResMut<QuestsListPages>,
     mut overlay: ResMut<QuestsDetailOverlay>,
 ) {
-    open.target = None;
+    *open = OpenDetail::default();
     *pages = EminencePages::default();
     lists.0.clear();
     overlay.0 = None;

@@ -20,6 +20,9 @@ A worker's bucket is the [light], [standard], [deep], or [frontier] tag that sta
 the .meta.json beside its transcript; other workers count as untagged. A worker landed when a `git commit` command
 returned no error and not "nothing to commit". It closed when `bd close` returned `Closed`. It was escalated when a
 later worker of the same session has a higher bucket and a Bead id in common (full id or short form such as f6s0.30).
+Workers of type reference-researcher and `no-build` workers are not expected to commit. They fill the `researcher` and
+`no-build` cells, not the bucket cells, so the bucket rates leave them out. Their cells add `noted`: a successful
+`bd update` with a notes flag. Days stored before this change still count them in the bucket cells.
 Each `--update` also times one bd read (20 s limit). The flags bd-latency (day median above 3 s) and bd-timeout
 (a timeout within 6 h) report a slow Dolt server.
 Flags also count the friction notes that sessions record with scripts/friction.py.
@@ -60,15 +63,44 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import scorecard_store  # noqa: E402
 
 # Anthropic list prices of 2026-11-03 in USD per million tokens: (input, output, cache read).
-# The longest prefix that matches a model id wins. A 5-minute cache write costs 1.25 x input and a 1-hour write 2 x.
+# An exact model id wins; otherwise the longest prefix that matches wins. A 5-minute cache write costs 1.25 x input and a 1-hour write 2 x.
 # Fast mode doubles every rate. Haiku 5.5 costs more above a 100K prompt; this table holds its base rate.
-PRICES = {
+ANTHROPIC_PRICES = {
     'claude-fable-5-2': (8, 40, 0.20), 'claude-mythos-5-2': (8, 40, 0.20),
     'claude-fable-5-1': (10, 50, 0.25), 'claude-fable-5': (10, 50, 1.0),
     'claude-opus-5-5': (4, 20, 0.20), 'claude-opus-5': (5, 25, 0.5), 'claude-opus-4': (5, 25, 0.5),
     'claude-sonnet-5-5': (2, 10, 0.10), 'claude-sonnet-5': (2, 10, 0.2), 'claude-sonnet-4': (3, 15, 0.3),
     'claude-haiku-5-5': (0.1, 0.5, 0.01), 'claude-haiku-4': (1, 5, 0.1),
 }
+# Fireworks serverless list prices of 2026-12-18 in USD per million tokens: (input, output, cached input).
+# Router aliases carry the price of the model they serve. A dynamic `auto` response names the served model.
+FIREWORKS_PRICES = {
+    'deepseek-flash-latest': (0.3, 1.2, 0.006),
+    'deepseek-v4p1-flash': (0.3, 1.2, 0.006),
+    'deepseek-v4p1-flash-1017': (0.3, 1.2, 0.006),
+    'deepseek-v4p1-flash-1017-ultrafast': (1.2, 4.8, 0.024),
+    'deepseek-v4p1-flash-1214': (0.15, 0.6, 0.003),
+    'deepseek-v4p1-flash-1214-ultrafast': (0.375, 1.5, 0.0075),
+    'ember-1': (3, 15, 0.3),
+    'glm-fast-latest': (2.1, 6.6, 0.39),
+    'glm-flash-latest': (0.15, 0.5, 0.03),
+    'glm-latest': (1.4, 4.4, 0.26),
+    'glm-5p3': (1.4, 4.4, 0.26),
+    'glm-5p3-fast': (2.1, 6.6, 0.39),
+    'glm-5p3-flash': (0.15, 0.5, 0.03),
+    'kimi-fast-latest': (4.5, 22.5, 0.45),
+    'kimi-k3': (3, 15, 0.3),
+    'kimi-k3-fast': (4.5, 22.5, 0.45),
+    'kimi-k3p1-pro': (2, 10, 0.2),
+    'kimi-k3p1-pro-ultrafast': (5, 25, 0.5),
+    'kimi-latest': (2, 10, 0.2),
+    'minimax-latest': (0.3, 1.2, 0.06),
+    'minimax-m3': (0.3, 1.2, 0.06),
+    'minimax-m3p1-flash': (0.15, 0.6, 0.015),
+    'minimax-m4': (0.8, 3.1, 0.05),
+    'muse-spark-open': (1.25, 4.25, 0.15),
+}
+PRICES = {**ANTHROPIC_PRICES, **FIREWORKS_PRICES}
 PRICE_PREFIXES = sorted(PRICES, key=len, reverse=True)
 UNIT_USD = 2.0  # USD per million weighted tokens: the Sonnet 5.5 input price
 UNPRICED_AS = 'claude-sonnet-5-5'
@@ -76,7 +108,7 @@ KINDS = ('in', 'cw', 'cr', 'out')
 # The model-blind weights of schema 1. They price a host file that the current script has not rewritten yet.
 LEGACY_WEIGHTS = {'in': 1.0, 'cw': 1.25, 'cr': 0.1, 'out': 5.0}
 # Version of the stored cost model. A state file with another version is read again from the transcripts.
-SCHEMA = 3
+SCHEMA = 5
 # The longest pause between two messages of one worker that still counts as time at work.
 WORKER_GAP = 1800
 MODES = ('implement', 'survey', 'other')
@@ -104,7 +136,15 @@ OPEN = ('different', 'missing')
 # A worker's Agent description starts with its capability bucket. Index order is the escalation order.
 BUCKETS = ('light', 'standard', 'deep', 'frontier')
 BUCKET_TAG = re.compile(r'^\s*\[(light|standard|deep|frontier)\]', re.IGNORECASE)
-BUCKET_COUNTS = ('workers', 'turns', 'wait_n', 'cost', 'landed', 'closed', 'either', 'escalated')
+# A worker that must not compile: `no-build` follows the bucket tag. Its counts fill the `no-build` cell, not its bucket cell.
+NO_BUILD = re.compile(r'^\s*\[\w+\]\s*no-build\b', re.IGNORECASE)
+NO_BUILD_CELL = 'no-build'
+# Agents that are not expected to commit. They fill their own cells, not the bucket cells, so the bucket rates stay honest.
+RESEARCHER_TYPE = 'reference-researcher'
+RESEARCHER_CELL = 'researcher'
+QUIET_CELLS = (RESEARCHER_CELL, NO_BUILD_CELL)
+NOTE = re.compile(r'\bbd update\b.*--(?:append-)?notes?\b', re.DOTALL)
+BUCKET_COUNTS = ('workers', 'turns', 'wait_n', 'cost', 'landed', 'closed', 'either', 'noted', 'escalated')
 # A Bead id in a worker description: the full id, or a short form that holds a dot suffix or a digit (fk50.61, f6s0).
 BEAD_ID = re.compile(r'\b(?:kuluu-next-)?([a-z0-9]{4}(?:\.\d+)*)\b')
 COMMIT = re.compile(r'\bgit commit\b')
@@ -159,11 +199,18 @@ def peer_names():
 
 
 def peer_dirs():
-    """Return the peer flow folders: each configured one that is not this host's, then each ssh copy in peers/."""
+    """Return the peer flow folders: each readable configured one that is not this host's, then the ssh copies.
+
+    sync_peers copies a configured folder only while this host cannot read it. When every configured folder
+    is readable, an older copy repeats its records, so the copies count only while one folder is unreadable.
+    """
     own = flow_dir().resolve()
-    found = [Path(name) for name in peer_names() if Path(name).resolve() != own]
+    names = [Path(name) for name in peer_names() if Path(name).resolve() != own]
+    found = [path for path in names if path.is_dir()]
     copies = flow_dir() / 'peers'
-    return found + (sorted(path for path in copies.iterdir() if path.is_dir()) if copies.is_dir() else [])
+    if (names and len(found) == len(names)) or not copies.is_dir():
+        return found
+    return found + sorted(path for path in copies.iterdir() if path.is_dir())
 
 
 def sync_peers():
@@ -231,14 +278,51 @@ def local_hour(stamp):
 
 
 @functools.lru_cache(maxsize=None)
+def _nexus_plan():
+    """Return (tier, state) from the Nexus catalog cache, or ('', '') when it is absent or unreadable."""
+    path = os.environ.get('KULUU_NEXUS_CATALOG') or os.path.expanduser('~/.nexus/catalog-cache.json')
+    try:
+        snapshot = json.loads(Path(path).read_text()).get('snapshot') or {}
+    except (OSError, ValueError):
+        return '', ''
+    return str(snapshot.get('planTier') or ''), str(snapshot.get('planState') or '')
+
+
+def ultrafast_at_standard():
+    """Whether Nexus bills Ultra-fast calls at the standard model's rates: an active Pro plan, unless disabled."""
+    if os.environ.get('NEXUS_ULTRAFAST_STANDARD_PRICING') == '0':
+        return False
+    tier, state = _nexus_plan()
+    return tier == 'PRO' and state not in ('ENDED', 'PENDING_PAYMENT')
+
+
+def billed_model(line, message):
+    """Return the model id to price: a requested serving-mode router wins over the served base model."""
+    requested = str(line.get('requestedModel') or '').lower().strip()
+    requested = requested[:-4] if requested.endswith('[1m]') else requested
+    served = message.get('model')
+    if requested.endswith(('-fast', '-ultrafast')) and requested != served:
+        return requested
+    return served
+
+
+@functools.lru_cache(maxsize=None)
 def rates(model):
     """Return a model's price per token kind in weighted tokens, or None when the model has no list price."""
-    name = (model or '').lower()
-    name = name[max(name.find('claude-'), 0):]
-    prefix = next((prefix for prefix in PRICE_PREFIXES if name.startswith(prefix)), None)
-    if prefix is None:
+    name = (model or '').lower().strip()
+    if name.endswith('[1m]'):
+        name = name[:-4]
+    for prefix in ('accounts/fireworks/models/', 'accounts/fireworks/routers/'):
+        if name.startswith(prefix):
+            name = name[len(prefix):]
+    if 'claude-' in name:
+        name = name[name.find('claude-'):]
+    if name.endswith('-ultrafast') and ultrafast_at_standard():
+        name = name[:-len('-ultrafast')]
+    key = name if name in PRICES else next((prefix for prefix in PRICE_PREFIXES if name.startswith(prefix)), None)
+    if key is None:
         return None
-    price_in, price_out, price_read = PRICES[prefix]
+    price_in, price_out, price_read = PRICES[key]
     return {'in': price_in / UNIT_USD, 'cw': 1.25 * price_in / UNIT_USD, 'cw1h': 2 * price_in / UNIT_USD,
             'cr': price_read / UNIT_USD, 'out': price_out / UNIT_USD}
 
@@ -327,14 +411,17 @@ class Sink:
             self.worker(session, stamp, 'big')
 
     def bucket(self, stamp, entry, key, amount=1):
-        cell = self.buckets.setdefault(local_day(stamp), {}).setdefault(entry.get('bucket') or 'untagged', {})
-        cell[key] = cell.get(key, 0) + amount
+        names = quiet_cells(entry) or (entry.get('bucket') or 'untagged',)
+        for name in names:
+            cell = self.buckets.setdefault(local_day(stamp), {}).setdefault(name, {})
+            cell[key] = cell.get(key, 0) + amount
 
     def register(self, session, stamp, entry):
         """Remember a worker's bucket, Bead ids, and start, so a later worker on the same Bead can mark it escalated."""
         entry.setdefault('agent', f'{session}/{len(self.agents)}')
         self.agents[entry['agent']] = {
             'session': session, 'bucket': entry.get('bucket') or 'untagged', 'ids': entry.get('ids') or [],
+            'nobuild': bool(entry.get('nobuild')), 'quiet': bool(quiet_cells(entry)),
             'at': datetime.fromisoformat(stamp.replace('Z', '+00:00')).timestamp(), 'day': local_day(stamp)}
 
     def outcome(self, stamp, entry, kind):
@@ -409,7 +496,7 @@ def parse_claude(lines, session, subagent, entry, sink):
             tokens = {'in': usage.get('input_tokens', 0), 'cw': usage.get('cache_creation_input_tokens', 0),
                       'cr': usage.get('cache_read_input_tokens', 0), 'out': usage.get('output_tokens', 0),
                       'cw1h': (usage.get('cache_creation') or {}).get('ephemeral_1h_input_tokens', 0)}
-            entry['last_cost'] = sink.tokens(session, stamp, tokens, message.get('model'), line.get('effort'), subagent,
+            entry['last_cost'] = sink.tokens(session, stamp, tokens, billed_model(line, message), line.get('effort'), subagent,
                                              usage.get('speed') == 'fast')
             if subagent:
                 sink.worker_turn(session, stamp, entry, tokens)
@@ -421,6 +508,8 @@ def parse_claude(lines, session, subagent, entry, sink):
                 if isinstance(command, str):
                     sink.command(session, stamp, command, subagent)
                     kinds = [kind for kind, found in (('landed', COMMIT), ('closed', CLOSE)) if found.search(command)]
+                    if quiet_cells(entry) and NOTE.search(command):
+                        kinds.append('noted')
                     if subagent and kinds and block.get('id'):
                         entry.setdefault('pending', {})[block['id']] = kinds
                 waits = block.get('name') in WAIT_TOOLS or (isinstance(command, str) and WAIT.search(command))
@@ -454,6 +543,12 @@ def worker_event(raw, session, sink):
         sink.worker(session, stamp, 'moved')
 
 
+def quiet_cells(entry):
+    """Return the cells of a worker that is not expected to commit: researcher, no-build, both, or none."""
+    return (*((RESEARCHER_CELL,) if entry.get('type') == RESEARCHER_TYPE else ()),
+            *((NO_BUILD_CELL,) if entry.get('nobuild') else ()))
+
+
 def result_text(block):
     content = block.get('content')
     if isinstance(content, list):
@@ -466,6 +561,7 @@ def worker_outcomes(raw, sink, entry):
 
     A commit lands when its result is not an error and does not say there was nothing to commit.
     A Bead closes when the result of `bd close` is not an error and prints `Closed`.
+    A researcher or no-build worker also records `noted` when `bd update` with a notes flag succeeds.
     """
     if not entry.get('pending') or b'"tool_result"' not in raw:
         return
@@ -484,6 +580,8 @@ def worker_outcomes(raw, sink, entry):
             sink.outcome(stamp, entry, 'landed')
         if 'closed' in kinds and CLOSED.search(text):
             sink.outcome(stamp, entry, 'closed')
+        if 'noted' in kinds:
+            sink.outcome(stamp, entry, 'noted')
 
 
 def worker_meta(path, entry):
@@ -497,6 +595,7 @@ def worker_meta(path, entry):
     entry['effort'] = str(meta.get('effort') or '')
     tag = BUCKET_TAG.match(description)
     entry['bucket'] = tag.group(1).lower() if tag else 'untagged'
+    entry['nobuild'] = bool(NO_BUILD.match(description))
     entry['ids'] = sorted({found for found in BEAD_ID.findall(description.lower())
                            if '.' in found or any(char.isdigit() for char in found)})
 
@@ -507,7 +606,7 @@ def bucket_days(state):
     A worker is escalated when a later worker of the same session has a higher bucket and a Bead id in common.
     """
     days = {day: {name: dict(cell) for name, cell in cells.items()} for day, cells in (state.get('buckets') or {}).items()}
-    agents = list((state.get('agents') or {}).values())
+    agents = [worker for worker in (state.get('agents') or {}).values() if not worker.get('quiet')]
     for worker in agents:
         rank = BUCKETS.index(worker['bucket']) if worker['bucket'] in BUCKETS else None
         if rank is not None and any(
@@ -699,6 +798,39 @@ def build_days(directory=None):
     return {day: {key: round(value) for key, value in cell.items()} for day, cell in days.items()}
 
 
+def no_build_compilations(state, today, directory=None, actors=None):
+    """Return {actor: [compilations, seconds queued and run]} for today's `no-build` workers, from the build log.
+
+    Every compilation passes through cargo.py, whatever started it: a hub sync gate, a check script, or the worker.
+    `actors` maps an agent id to its actor record; the worker_actor hook writes it to worker-actors.json.
+    """
+    if actors is None:
+        actors = read_json(flow_dir() / 'worker-actors.json', {})
+    if directory is None:
+        try:
+            import build_storage
+            directory = build_storage.build_lease_directory(MAIN)
+        except Exception:  # the build log is optional
+            return {}
+    names = set()
+    for agent, worker in (state.get('agents') or {}).items():
+        if worker.get('nobuild') and worker.get('day') == today:
+            record = actors.get(agent) or actors.get(agent.removeprefix('agent-')) or {}
+            if record.get('actor'):
+                names.add(record['actor'])
+    found = {}
+    for raw in read_lines(Path(directory) / 'build-times.jsonl') if names else []:
+        try:
+            row = json.loads(raw)
+            if row.get('actor') in names and local_day(float(row['at'])) == today:
+                cell = found.setdefault(row['actor'], [0, 0.0])
+                cell[0] += 1
+                cell[1] += float(row.get('waited_s') or 0) + float(row.get('ran_s') or 0)
+        except (ValueError, KeyError, TypeError):
+            continue
+    return found
+
+
 # Workers named for one Bead in a day before the Bead is flagged. bead-cycle allows two without a verified fix.
 REPEAT_DISPATCHES = 3
 
@@ -729,6 +861,12 @@ def worker_flags(state, now, timing):
         flags.append(flag('repeat-dispatch', f'{len(repeated)} Beads had {REPEAT_DISPATCHES} or more workers today: {detail}; '
                           'stop after two dispatches without a verified fix (bead-cycle, Subagents)',
                           dispatches[repeated[0]], REPEAT_DISPATCHES - 1))
+    compiled = no_build_compilations(state, today)
+    if compiled:
+        detail = ', '.join(f'{actor} ({count}, {seconds / 60:.0f} min)' for actor, (count, seconds) in sorted(compiled.items()))
+        flags.append(flag('no-build-compiled', f'{len(compiled)} no-build workers compiled today: {detail}; '
+                          'they count against the build slots (bead-cycle references/environment.md, Pacing and limits)',
+                          len(compiled), 0))
     builds = timing.get(today) or {}
     waited, ran = builds.get('build_wait_s', 0), builds.get('build_s', 0)
     share = waited / (waited + ran) if waited + ran else 0
@@ -1400,12 +1538,17 @@ def summary_lines(report):
                      f"({'-' if day['wait_share'] is None else format(day['wait_share'], '.0%')} of worker cost), "
                      f"{count['moved']} commands moved to the background, {count['big']} of {count['workers']} workers over "
                      f"{BIG_CONTEXT // 1000}K context, {count['compact']} compactions")
-    if day.get('buckets'):
+    if any(cell['workers'] for name, cell in (day.get('buckets') or {}).items() if name not in QUIET_CELLS):
         lines.append('FLOW buckets today: ' + '; '.join(
             f"{name} {cell['workers']} workers {millions(cell['cost'])} weighted, "
             f"{cell['landed'] / cell['workers']:.0%} landed, {cell['closed'] / cell['workers']:.0%} closed, "
             f"{cell['none'] / cell['workers']:.0%} neither, {cell['escalated']} escalated"
-            for name, cell in day['buckets'].items() if cell['workers']))
+            for name, cell in day['buckets'].items() if cell['workers'] and name not in QUIET_CELLS))
+    if any((day.get('buckets') or {}).get(name, {}).get('workers') for name in QUIET_CELLS):
+        lines.append('FLOW not expected to commit today (outside the rates above): ' + '; '.join(
+            f"{name} {cell['workers']} workers {millions(cell['cost'])} weighted, {cell['noted']} noted a Bead, "
+            f"{cell['landed']} landed, {cell['closed']} closed"
+            for name, cell in day['buckets'].items() if cell['workers'] and name in QUIET_CELLS))
     if report.get('bd_probe'):
         lines.append('FLOW bd latency: ' + '; '.join(
             f"{name} last {'timeout' if stats['last']['seconds'] is None else format(stats['last']['seconds'], '.1f') + ' s'}, "

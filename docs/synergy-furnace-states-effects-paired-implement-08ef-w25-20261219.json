@@ -1,0 +1,24 @@
+{
+  "beads": ["kuluu-next-fk50.5", "kuluu-next-fk50.7"],
+  "date": "2026-12-19",
+  "host": "JonathaMini8044.lan",
+  "kuluu_main": "200a7b0c9",
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline"},
+  "server": "local slot, settings synergy-enable-settings (XI_MAIN_ENABLE_SYNERGY=1)",
+  "zone": "Bastok Markets (235)",
+  "actors": {"reference_view": 17739942, "kuluu_view": 17739943},
+  "driver": "GM !exec setAnimationSub(5|6) and entityAnimationPacket(<name>) on the furnace NPC",
+  "observations": [
+    {"state": "animation sub 5", "result": "Open cylinder with the lid raised; no base glow and no floor plate in both clients."},
+    {"state": "sub 6 then 5", "result": "The lid closes at 6 and reopens at 5 in both clients."},
+    {"state": "0x038 efa0 (steam)", "result": "Steam puffs in both clients."},
+    {"state": "0x038 ef91 (fire fewell)", "result": "Flame aura in both clients; one Kuluu frame looked fainter, within tolerance."},
+    {"state": "0x038 ef81 (fire leak)", "result": "Red aura in both clients."}
+  ],
+  "routine_lookup": "ROM/188/70.DAT holds routines named efa0, ef91 and ef81; ServerActorRoutinePlugin finds them in the actor DAT.",
+  "frames": "build/implement-08ef-w25/f/ in the implement-08ef-w25 worktree (git-ignored): p5, e5, e6, fx_ef91, fx_ef81, fx_efa0, each _ref and _kuluu",
+  "not_covered": [
+    "The real Commence recipe-trade flow (event 4521) was not run; states and effects were driven by GM commands.",
+    "No packet log of the 0x038 names; the names come from the furnace DAT and the GM calls."
+  ]
+}

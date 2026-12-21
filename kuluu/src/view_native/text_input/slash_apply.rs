@@ -136,10 +136,10 @@ pub(super) fn apply_slash_outcome(
                     text: "No linkshell items equipped.".into(),
                 })
             } else if let Some(index) = source.and_then(|source| source.linkshell_index(slot)) {
-                SlashOutcome::Command(match linkshell_message_text(&line) {
-                    Some(text) => AgentCommand::LinkshellSetMessage { index, text },
-                    None => AgentCommand::LinkshellMessage { index },
-                })
+                match linkshell_message_command(index, slot == 1, &line) {
+                    Some(command) => SlashOutcome::Command(command),
+                    None => return SlashApplyReceipt::default(),
+                }
             } else {
                 return SlashApplyReceipt::default();
             }
@@ -172,6 +172,24 @@ pub(super) fn apply_slash_outcome(
                 items: items.as_deref(),
             };
             super::equip_sets::equip_set(&chosen, set, scene_state, &wear, echo);
+            return SlashApplyReceipt::default();
+        }
+        SlashOutcome::MacroPalette { book, set } => {
+            let Some(root) = slash_writers
+                .item_root
+                .as_deref()
+                .and_then(|r| r.0.as_deref())
+            else {
+                return SlashApplyReceipt::default();
+            };
+            let Some(library) = slash_writers.macro_library.as_deref_mut() else {
+                return SlashApplyReceipt::default();
+            };
+            let Some(id) = library.char_id else {
+                return SlashApplyReceipt::default();
+            };
+            let dir = crate::macro_store::user_dir(root.root(), id);
+            crate::macro_store::switch_macro_set(&dir, Some(root), library, scene_state, book, set);
             return SlashApplyReceipt::default();
         }
         SlashOutcome::LinkshellMake { slot } => {
@@ -313,6 +331,15 @@ fn apply_core_outcome(
         SlashOutcome::SetTarget(id) => {
             target.id = id;
         }
+        SlashOutcome::TradeRequest { target_id } => {
+            if let Some(requests) = slash_writers.trade_requests.as_deref_mut() {
+                requests.write(kuluu_render::hud::trade::TradeRequest::Typed { target_id });
+            }
+        }
+        // No target stays silent and leaves the lock alone; unlike the H key it never rests.
+        SlashOutcome::ToggleLockOn => {
+            slash_writers.lock_on.toggle(target.id);
+        }
         SlashOutcome::SetChatMode(channel) => {
             if let Some(mode) = slash_writers.default_chat_mode.as_deref_mut() {
                 mode.0 = channel;
@@ -361,6 +388,9 @@ fn apply_core_outcome(
         }
         SlashOutcome::OpenStorage(request) => {
             slash_writers.storage_commands.write(request);
+        }
+        SlashOutcome::OpenDeliveryBox(request) => {
+            slash_writers.delivery_commands.write(request);
         }
         SlashOutcome::PlayerSearch(submit) => {
             if let Some(searches) = slash_writers.player_searches.as_deref_mut() {
@@ -777,6 +807,19 @@ fn mirror_heal_stance(cmd: &AgentCommand, rest: &mut kuluu_render::combat_stance
     rest.kind = next;
 }
 
+/// The request for one message command. The c2s 0x0E2 set form is observed
+/// only for No.1, so `/linkshell2mes set` sends nothing.
+fn linkshell_message_command(index: u8, second: bool, line: &str) -> Option<AgentCommand> {
+    match linkshell_message_text(line) {
+        Some(_) if second => {
+            tracing::warn!("no No.2 linkshell set-message request; nothing sent");
+            None
+        }
+        Some(text) => Some(AgentCommand::LinkshellSetMessage { index, text }),
+        None => Some(AgentCommand::LinkshellMessage { index, second }),
+    }
+}
+
 /// The text after `set` in a `/linkshellmes set <text>` line. None means the bare form.
 fn linkshell_message_text(line: &str) -> Option<String> {
     let mut words = line.trim().splitn(3, char::is_whitespace);
@@ -800,6 +843,29 @@ mod reqlogout_ack_tests {
         );
         assert_eq!(linkshell_message_text("/lsmes SET x").as_deref(), Some("x"));
         assert_eq!(linkshell_message_text("/lsmes other"), None);
+    }
+
+    #[test]
+    fn linkshell2mes_asks_for_no2_and_sends_no_set_form() {
+        assert!(matches!(
+            linkshell_message_command(12, true, "/linkshell2mes"),
+            Some(AgentCommand::LinkshellMessage {
+                index: 12,
+                second: true
+            })
+        ));
+        assert!(matches!(
+            linkshell_message_command(9, false, "/lsmes"),
+            Some(AgentCommand::LinkshellMessage {
+                index: 9,
+                second: false
+            })
+        ));
+        assert!(linkshell_message_command(12, true, "/linkshell2mes set hi").is_none());
+        assert!(matches!(
+            linkshell_message_command(9, false, "/lsmes set hi"),
+            Some(AgentCommand::LinkshellSetMessage { index: 9, .. })
+        ));
     }
 
     /// Starts write one logout-flow intent with their flavor; cancels and

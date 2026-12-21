@@ -1,0 +1,26 @@
+{
+ "name": "shamis-coffer-451-late-tag-ack-yxn4-58",
+ "specs": [
+  {
+   "name": "no cutscene error line",
+   "path": "chat",
+   "contains": "Cutscene error"
+  },
+  "input_mode",
+  "player.status",
+  "menu_stack.open",
+  "zone_id"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Shami's Trove Shami's Coffer event 451 (zone 246, NPC 17784990) on a local overlay server (slot 2, fixture shamis-trove-talk-451-453) after kuluu-next-yxn4.58. The fixture's onEventUpdate is wrapped with an 8 s busy-wait so the 0x052 ack for the 0x43 SENDTAG arrives late. Reference side from the stored observation docs/synthetic-provider-paired-observations-20261201b.json proposed_rows[7] and artifacts/synthetic-provider-ww/ref-st-03.png, ref-st-06-1..4.png: no visible text, event ends with option 0 after about 7.4 s, no Cutscene error. Kuluu live check on implement-2660-w4 build c6481ffa1, Surveythrn char 14: two talks both held the event through the 8 s delay and closed with exit=ScriptEnded (9.23 s and 10.10 s after event_start), no error line. Timing and logs are in docs/shamis-coffer-451-late-tag-ack-retrial-20261218-yxn4-58.json.",
+ "recorded_at": 1797646181,
+ "ref": {
+  "no cutscene error line": false,
+  "input_mode": "world",
+  "player.status": 0,
+  "menu_stack.open": false,
+  "zone_id": 246
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,32 @@
+{
+ "bead": "kuluu-next-w7r7.92",
+ "also": "kuluu-next-w7r7.104",
+ "actor": "implement-e757-w82",
+ "date": "2026-12-20",
+ "host": "MacBookPro.lan",
+ "build": "build/implement-e757/kuluu-5f8680017/kuluu (main 5f8680017)",
+ "server": "local slot 1, synmob zone 230 (1139, 1141) and zone 270 (2094, 1154), NO_MOVE mob, setHP 0 for death",
+ "rows": [
+  {
+   "model": 1139,
+   "shard": "world-render.2.json",
+   "verdict": "matched"
+  },
+  {
+   "model": 1141,
+   "shard": "world-render.2.json",
+   "verdict": "matched"
+  },
+  {
+   "model": 2094,
+   "shard": "world-render.json",
+   "verdict": "matched"
+  }
+ ],
+ "model_1154_plate": {
+  "reference": "No Synmob plate text is drawn for the bodiless model 1154 at any time in the reference (frames at 0.4 s cadence from 4 s before to 26 s after setHP 0, and static poses 2 to 5 yalms from the player); only the orange target arrow marks the mob. The arrow ends between 0.7 s (last frame with it) and 1.1 s (first without) after the setHP 0 line, when the control-port entity row reads hpp 0 (first at 0.71 s). The death line 'The Synmob falls to the ground' read at 1.94 s (poll step 0.3 s). The entity row changes spawn_flags 16 to 2 at 19.34 s (entity end).",
+  "kuluu": "Plate shown from before the kill (-4.0 s) until 19.3 s; despawn phase hold from 1.04 s, fade 16.26 s, gone 17.28 s, wire status 2 and plate off at 19.3 s (entity end). Plate in_view false in the capture pose, so the shown flag, not a frame, is the evidence.",
+  "reference_event_ending_plate": "hp 0 (target arrow ends 0.7 to 1.1 s after setHP 0, before the death line); no plate text is drawn at all for 1154 in the reference",
+  "trace": "artifacts/implement-e757-w82/m1154/trace.json"
+ }
+}

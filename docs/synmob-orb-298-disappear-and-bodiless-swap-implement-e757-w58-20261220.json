@@ -1,0 +1,25 @@
+{
+ "beads": ["kuluu-next-w7r7.90", "kuluu-next-w7r7.93"],
+ "actor": "implement-e757-w58",
+ "recorded": "2026-12-20",
+ "label": "synthetic provider via synmob (local slot 3, zone 270 Cirdas Caverns, not LSB-produced behaviour)",
+ "identity": "Kuluu target/debug/kuluu from branch implement-e757-w58, character Surveyfoun; reference build pin 4cb22de1 baseline --timing, character Surveyfour (saved zone set to 270 by SQL), port 54450; MacBookPro",
+ "w7r7.90_part_b": {
+  "finding": "Model 298 is effect-only by design. Its DAT holds no skeletal mesh (prepare_actor_parts gives no body part) and five D3m meshes (tm, uh, gp, pk, pp) that eleven generators draw. The orb is therefore never in model_draws; w45's 'no mesh' reading was right but 'draws nothing' was not: Kuluu draws the sphere and floor glow through routine generators (particle_census lists tm01, tm11, gp01, uh00 of kind routine at the mob position). The survey 'same glowing crystal orb' row was correct and no regression happened.",
+  "defect": "The routine generators never ended. A model with no auto-run generators has no ActorAutoRunState, so the Hidden/Gone hold never reached them, and the entity stays in Kuluu after DISAPPEAR (phase disappeared, plate hidden). The orb was still drawn 60 s after the kill.",
+  "fix": "clear_routine_effects_of_disappeared_owners (kuluu-render-effects particle_sim.rs): when ActorDespawnSequence reaches Disappeared, stop the owner's routine generators and clear their elements. Gone does not hide them, as the reference draws the orb to the server DISAPPEAR with no fade.",
+  "kuluu_after_fix": "Crop brightness of the orb at 1 Hz after setHP 0: drawn without fade to the capture at 21 s, gone at 22 s (kill at about 2 s, so the end is 19-20 s after the kill, the server DISAPPEAR band 18.4-20.2 s). Reference half (w45): constant to 18.7 s. Frames in build/implement-e757-w58/dead2 (git-ignored)."
+ },
+ "w7r7.93_measurable_question": {
+  "method": "flaglog.py (w51) on the reference: Status, ActorPointer and Look.Hair per frame change, setHP 0 at 3 s, 26 s window, the local server's synmob with the model stand-in.",
+  "rows": {
+   "riz 1620 (control)": "Look.Hair toggles 1600/1620 alive (0.07, 0.14, 0.41...), Status 1->3 at 4.11 s, ActorPointer changes 243536944 -> 243614000 at 4.17 s (a replaced actor), entity gone 22.57 s.",
+   "hebi 1151": "Status 1->3 at 4.07 s, ActorPointer 243626016 unchanged, Look.Hair 1151 constant, gone 22.37 s.",
+   "hen- 1554": "Status 1->3 at 4.39 s, ActorPointer unchanged, Hair 1554 constant, gone 22.65 s.",
+   "m1508 (w7r7.94)": "Status 1->3 at 4.14 s, ActorPointer unchanged, Hair 1508, gone 22.45 s.",
+   "m2318 (w7r7.94)": "Status 1->3 at 4.04 s, ActorPointer unchanged, Hair 2318, gone 22.33 s."
+  },
+  "decision": "Stand-in artifact of riz 1620, not a general rule: no other stand-in swaps its actor at the local death status. Its Look.Hair toggles to the base model 1600 while alive, so the swap follows the 1620/1600 model update, not death. The w7r7.94 models are not explained by it (their actor pointer stays); the reference draws nothing there for another reason.",
+  "raw": "artifacts/implement-e757-w58/*_flags.json"
+ }
+}

@@ -180,12 +180,12 @@ fn equipped_npc_partial_packets_preserve_folded_and_published_appearance() {
 fn held_level_up_events(
     opcode: u16,
     body: &[u8],
-    leveller_present: bool,
+    target_present: bool,
 ) -> (Vec<AgentEvent>, Vec<AgentEvent>) {
-    let leveller = u32::from_le_bytes(body[..4].try_into().unwrap());
+    let target = u32::from_le_bytes(body[4..8].try_into().unwrap());
     let mut kinds = std::collections::HashMap::new();
-    if leveller_present {
-        kinds.insert(leveller, CachedEntityKind::from(EntityKind::Pc));
+    if target_present {
+        kinds.insert(target, CachedEntityKind::from(EntityKind::Mob));
     }
     let mut chat = ChatReceiptScope::new(false);
     let immediate = sub_packet_events_in_scope(
@@ -200,7 +200,7 @@ fn held_level_up_events(
     // The hold starts when the packet is handled, so this stamp is no earlier.
     let received = std::time::Instant::now();
     let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
-    let wait = if leveller_present {
+    let wait = if target_present {
         super::level_up_hold::PRESENT_HOLD
     } else {
         super::level_up_hold::ABSENT_HOLD
@@ -581,6 +581,42 @@ fn login_emits_zone_in_weather_after_the_zone_change() {
     );
 }
 
+/// A 0x00A with ZoneNo 286, MapNumber 104 and ZoneSubNo 1000 draws zone 104's
+/// terrain, keeps zone 286 for the zone id, and keys the dialog overlay on the
+/// sub number. An ordinary login (MapNumber equal to ZoneNo, or 0) sends no area.
+#[test]
+fn login_map_number_selects_the_area_and_zone_no_keeps_the_zone() {
+    let login = |map: u16| {
+        let mut body = vec![0u8; 0x100];
+        body[44..48].copy_from_slice(&286u32.to_le_bytes());
+        body[0x3E..0x3E + 2].copy_from_slice(&map.to_le_bytes());
+        body[0x9A..0x9A + 2].copy_from_slice(&1000u16.to_le_bytes());
+        sub_packet_events(ffxi_proto::map::s2c::LOGIN, &body)
+    };
+    let events = login(104);
+    let zone_at = events
+        .iter()
+        .position(|e| matches!(e, AgentEvent::ZoneChanged { to: 286, .. }))
+        .expect("the zone stays ZoneNo");
+    let area_at = events
+        .iter()
+        .position(|e| matches!(e, AgentEvent::ZoneAreaSynced { area_zone: 104 }))
+        .expect("MapNumber names the area");
+    assert!(
+        area_at > zone_at,
+        "the area follows the clearing ZoneChanged"
+    );
+
+    for map in [286, 0] {
+        assert!(
+            !login(map)
+                .iter()
+                .any(|e| matches!(e, AgentEvent::ZoneAreaSynced { .. })),
+            "MapNumber {map} is the zone's own area"
+        );
+    }
+}
+
 /// `ZoneChanged` clears `SessionState::death_homepoint_secs`, and 0x037
 /// CHAR_STATUS only arrives on a status *change*, so a character who zoned in
 /// still KO'd depends on the LOGIN arm re-publishing the timer afterwards.
@@ -946,6 +982,35 @@ fn an_event_text_entry_prompt_is_not_logged_as_speech() {
 }
 
 #[test]
+fn event_speech_with_a_log_mode_logs_as_that_game_message() {
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let items = crate::event_dialog::ItemWording::default();
+    let mut dialog = crate::state::DialogState {
+        prompt: Some("Your  will be consumed.".into()),
+        npc_name: Some("Temenos Furnace".into()),
+        log_mode: std::num::NonZeroU8::new(123),
+        ..Default::default()
+    };
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+        panic!("the speech logs a chat line");
+    };
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(123)
+        }
+    );
+    assert_eq!(line.text, "Your  will be consumed.");
+    dialog.log_mode = None;
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+        panic!("the speech logs a chat line");
+    };
+    assert_eq!(line.channel, ChatChannel::Say);
+}
+
+#[test]
 fn event_speech_colours_the_item_it_names() {
     let text = "Oh, and take this. It's an adventurer coupon.\nArva should give you money for it.";
     let spans = event_speech_item_spans(
@@ -969,6 +1034,69 @@ fn event_speech_colours_the_item_it_names() {
         &crate::event_dialog::ItemWording::default()
     )
     .is_empty());
+}
+
+/// Unity join dialogue (zone 230 entry 16179): the objective name logs as an
+/// Objective span (kuluu-next-yxn4.130).
+#[test]
+fn event_speech_colours_the_objective_it_names() {
+    let text = "Why, sweetie--is that All for One you have set there?";
+    let start = text.find("All").unwrap() as u32;
+    let colors = [kuluu_snapshot::ChoiceColorRun {
+        start,
+        end: start + "All for One".len() as u32,
+        code: kuluu_snapshot::CHOICE_RUN_OBJECTIVE,
+    }];
+    let spans = event_speech_spans(
+        text,
+        &[0, 5],
+        &crate::event_dialog::ItemWording::default(),
+        &colors,
+    );
+    let kinds: Vec<_> = spans.iter().map(|s| (s.text.as_str(), s.kind)).collect();
+    assert_eq!(
+        kinds[1],
+        ("All for One", crate::state::ChatSpanKind::Objective)
+    );
+    assert_eq!(
+        spans.iter().map(|s| s.text.as_str()).collect::<String>(),
+        text
+    );
+}
+
+/// Keturah's keyword runs: each `{SetColor:5}` run becomes a Highlight span,
+/// and the spans still cover the plain text (kuluu-next-yxn4.84).
+#[test]
+fn event_speech_colours_keyword_runs() {
+    let text = "That's right, I'm talking about the all new, completely original \u{201c}Chocobo Hot and Cold Game\u{201d}!";
+    let run = |word: &str| {
+        let start = text.find(word).unwrap();
+        kuluu_snapshot::ChoiceColorRun {
+            start: start as u32,
+            end: (start + word.len()) as u32,
+            code: 5,
+        }
+    };
+    let spans = event_speech_spans(
+        text,
+        &[],
+        &crate::event_dialog::ItemWording::default(),
+        &[run("new"), run("original")],
+    );
+    let coloured: Vec<(&str, crate::state::ChatSpanKind)> = spans
+        .iter()
+        .filter(|s| s.kind != crate::state::ChatSpanKind::Text)
+        .map(|s| (s.text.as_str(), s.kind))
+        .collect();
+    assert_eq!(
+        coloured,
+        [
+            ("new", crate::state::ChatSpanKind::Highlight),
+            ("original", crate::state::ChatSpanKind::Highlight),
+        ]
+    );
+    let joined: String = spans.iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(joined, text);
 }
 
 /// The reference's request for actor index 2: 16 04, sequence, 02 00 00 00.
@@ -1681,6 +1809,28 @@ fn event_end_writes_update_pending_mode_byte() {
     );
 }
 
+/// Pins the c2s 0x060 GP_CLI_COMMAND_PASSWARDS layout
+/// (vendor/server/src/map/enums/packet_c2s.h; docs/census/packet-handlers.json):
+/// UniqueNo u32, ActIndex u16, padding u16, String[16].
+#[test]
+fn event_string_reply_writes_passwards_layout() {
+    let mut text = [0u8; 16];
+    text[..10].copy_from_slice(b"Surveytwon");
+    let buf = build_subpacket_passwards(0x1234, 0xDEADBEEF, 0x4242, &text);
+    assert_eq!(buf.len(), 28, "header(4) + body(24)");
+    let id_and_size = u16::from_le_bytes([buf[0], buf[1]]);
+    assert_eq!(
+        id_and_size & framing::SUBPACKET_OPCODE_MASK,
+        ffxi_proto::map::c2s::PASSWARDS
+    );
+    assert_eq!(id_and_size >> 9, 7, "size_words = 28/4");
+    assert_eq!(u16::from_le_bytes([buf[2], buf[3]]), 0x1234, "sync");
+    assert_eq!(&buf[4..8], &0xDEADBEEFu32.to_le_bytes(), "UniqueNo");
+    assert_eq!(&buf[8..10], &0x4242u16.to_le_bytes(), "ActIndex");
+    assert_eq!(&buf[10..12], &[0, 0], "padding");
+    assert_eq!(&buf[12..28], &text, "String[16]");
+}
+
 /// Pins the c2s 0x05C GP_CLI_COMMAND_EVENTENDXZY layout against
 /// vendor/server/src/map/packets/c2s/0x05c_eventendxzy.h: x/y/z f32, UniqueNo
 /// u32, EndPara u32, EventNum u16, EventPara u16, ActIndex u16, Mode u8,
@@ -1800,6 +1950,7 @@ fn tnw(mes_num: u16, num: [i32; 4], name: &str) -> ZoneMessage {
         speaker: (!hidden && !name.is_empty()).then(|| name.to_string()),
         actor: (!name.is_empty()).then(|| name.to_string()),
         nums: num.to_vec(),
+        chat_mode: 0x8E,
     }
 }
 
@@ -1906,7 +2057,9 @@ fn a_speakerless_zone_line_keeps_the_channel_of_its_dialog_entry() {
         &crate::event_dialog::DialogPlayer::named("Zeid"),
         &crate::event_dialog::ItemWording::default(),
     );
-    assert_eq!(spoken.channel, ChatChannel::Say);
+    assert_eq!(spoken.channel, zone);
+    assert_eq!(spoken.sender, "");
+    assert_eq!(spoken.text, "Trion : Count 7.");
 }
 
 #[test]
@@ -1918,9 +2071,9 @@ fn talknumwork_shows_speaker_name_when_not_hidden() {
         &crate::event_dialog::DialogPlayer::named("Zeid"),
         &crate::event_dialog::ItemWording::default(),
     );
-    assert_eq!(line.sender, "Trion");
-    assert_eq!(line.channel, ChatChannel::Say);
-    assert_eq!(line.text, "Trion counts 7.");
+    assert_eq!(line.sender, "");
+    assert_eq!(line.channel, ChatChannel::System);
+    assert_eq!(line.text, "Trion : Trion counts 7.");
 }
 
 #[test]
@@ -1972,6 +2125,7 @@ fn armed_cast(total_ms: u32) -> Option<CastInFlight> {
             record_ms: total_ms,
             started_at: None,
         }),
+        server_finished: false,
     })
 }
 
@@ -2040,6 +2194,107 @@ fn pet_command_stay_encodes_as_the_reference_request() {
         hex,
         "1a0ef800110000000004090049000000000000000000000000000000"
     );
+}
+
+/// Participant cues open no cutscene session. They wait for one, and a begin
+/// that never opens one drops them.
+#[test]
+fn participant_cues_wait_for_an_open_cutscene_session() {
+    use crate::event_dialog::ResolvedCue;
+    use crate::state::CutsceneCue;
+    const ACTOR: u32 = 0x0100_4001;
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let participant = ResolvedCue::Scene(CutsceneCue::EventParticipant { server_id: ACTOR });
+    assert!(is_participant_cue(&participant));
+    assert!(!is_participant_cue(&ResolvedCue::Scene(
+        CutsceneCue::HudHide { hide: true }
+    )));
+    let mut cutscene = crate::event_dialog::CutsceneScope::default();
+    let mut participants = vec![participant];
+    push_participant_cues(&mut cutscene, &mut participants, &tx);
+    assert_eq!(participants.len(), 1);
+    assert!(!cutscene.is_open());
+    assert!(rx.try_recv().is_err(), "a closed scope sends nothing");
+    cutscene.start(ACTOR, &tx);
+    assert!(matches!(
+        rx.try_recv(),
+        Ok(AgentEvent::CutsceneStarted { .. })
+    ));
+    push_participant_cues(&mut cutscene, &mut participants, &tx);
+    assert!(participants.is_empty());
+    assert!(matches!(
+        rx.try_recv(),
+        Ok(AgentEvent::CutsceneCue {
+            cue: CutsceneCue::EventParticipant { server_id: ACTOR }
+        })
+    ));
+}
+
+/// A 0x028 body from `actor` to `targets`, each target with no result.
+fn battle2_body(actor_id: u32, targets: &[u32]) -> Vec<u8> {
+    let mut w = BattleBitWriter::new(8);
+    w.write(u64::from(actor_id), 32);
+    w.write(targets.len() as u64, 6);
+    w.write(0, 4);
+    w.write(0, 4);
+    w.write(0, 32);
+    w.write(0, 32);
+    for target in targets {
+        w.write(u64::from(*target), 32);
+        w.write(0, 4);
+    }
+    w.into_bytes()
+}
+
+/// The defeat line moves ahead of the killer's action or an action on the
+/// defeated character, not ahead of an unrelated action after it.
+#[test]
+fn a_defeat_message_skips_an_unrelated_later_action() {
+    use ffxi_proto::framing::SubPacket;
+    use ffxi_proto::map::s2c;
+    const DEFEATED: u32 = 7;
+    const KILLER: u32 = 0x0100_4001;
+    const HEALER: u32 = 0x0100_4003;
+    const BYSTANDER: u32 = 9;
+    const BYSTANDER_TARGET: u32 = 0x0100_4002;
+    let mut defeat = vec![0u8; 24];
+    defeat[0..4].copy_from_slice(&KILLER.to_le_bytes());
+    defeat[4..8].copy_from_slice(&DEFEATED.to_le_bytes());
+    defeat[20..22].copy_from_slice(&battle_log_mode::MSG_PLAYER_DEFEATED_BY.to_le_bytes());
+    let killing = battle2_body(KILLER, &[DEFEATED]);
+    let on_defeated = battle2_body(HEALER, &[BYSTANDER_TARGET, DEFEATED]);
+    let unrelated = battle2_body(BYSTANDER, &[BYSTANDER_TARGET]);
+    fn sub(opcode: u16, data: &[u8]) -> SubPacket<'_> {
+        SubPacket {
+            opcode,
+            sequence: 0,
+            data,
+        }
+    }
+    let datas = |subs: Vec<SubPacket<'_>>| subs.iter().map(|s| s.data.to_vec()).collect::<Vec<_>>();
+    let ordered = battle_log_mode::defeat_messages_first(vec![
+        sub(s2c::BATTLE2, &killing),
+        sub(s2c::BATTLE2, &unrelated),
+        sub(s2c::BATTLE_MESSAGE, &defeat),
+    ]);
+    assert_eq!(
+        datas(ordered),
+        [defeat.clone(), killing.clone(), unrelated.clone()]
+    );
+    let ordered = battle_log_mode::defeat_messages_first(vec![
+        sub(s2c::BATTLE2, &on_defeated),
+        sub(s2c::BATTLE2, &unrelated),
+        sub(s2c::BATTLE_MESSAGE, &defeat),
+    ]);
+    assert_eq!(
+        datas(ordered),
+        [defeat.clone(), on_defeated, unrelated.clone()]
+    );
+    let ordered = battle_log_mode::defeat_messages_first(vec![
+        sub(s2c::BATTLE2, &unrelated),
+        sub(s2c::BATTLE_MESSAGE, &defeat),
+    ]);
+    assert_eq!(datas(ordered), [unrelated, defeat]);
 }
 
 fn battle2_self(action_kind: u8, cmd_arg: u32) -> Battle2Header {
@@ -2150,6 +2405,40 @@ fn self_cast_bar_ends_on_magic_finish() {
         AgentEvent::SelfCastEnded { interrupted: false }
     ));
     assert!(cast.is_none());
+}
+
+/// A move after the server's MagicFinish ends the running gauge as complete;
+/// a move before it ends the gauge as an interruption.
+#[test]
+fn a_move_after_magic_finish_ends_the_bar_as_complete() {
+    const CAWH: u32 = 0x68776163;
+
+    for finished in [false, true] {
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+        let mut cast = armed_cast(1000);
+        apply_self_battle2_to_cast(
+            0xCAFE,
+            &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_START, CAWH),
+            &mut cast,
+            &tx,
+        );
+        let _started = rx.try_recv().expect("start");
+        if finished {
+            apply_self_battle2_to_cast(
+                0xCAFE,
+                &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
+                &mut cast,
+                &tx,
+            );
+            assert!(rx.try_recv().is_err() && cast.is_some());
+        }
+        end_cast_on_move(&mut cast, &tx);
+        match rx.try_recv().expect("the move ends the bar") {
+            AgentEvent::SelfCastEnded { interrupted } => assert_eq!(interrupted, !finished),
+            other => panic!("expected SelfCastEnded, got {other:?}"),
+        }
+        assert!(cast.is_none());
+    }
 }
 
 #[test]
@@ -2271,6 +2560,7 @@ fn self_cast_bar_receipts_do_not_create_or_release_nonspell_actions() {
         let mut cast = armed.then_some(CastInFlight {
             lock_until: lock,
             bar: None,
+            server_finished: false,
         });
         for (category, argument) in [
             (8, u32::from_le_bytes(*b"cabk")),
@@ -2352,6 +2642,155 @@ fn a_talknumwork_line_without_a_name_is_attributed_to_its_entity() {
     assert_eq!(sender_of(hidden, b""), "");
 }
 
+/// A 0x027 line with Flags bit 0 names its speaker from the UniqueNo entity,
+/// and String1 stays the string slot; the hide-name flag hides the speaker.
+#[test]
+fn a_talknumwork2_line_with_lookup_flag_takes_its_speaker_from_the_entity() {
+    const NPC: u32 = 0x010E_63EA;
+    let names = std::collections::HashMap::from([(NPC, "Moozo-Koozo".to_string())]);
+    let line_of = |mes_num: u16, flags: u8, name: &[u8]| {
+        let mut ds = crate::event_dialog::DialogSession::new(None, "Tester".into());
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(4);
+        let mut body = vec![0u8; decode::TalkNumWork2::SIZE];
+        body[0..4].copy_from_slice(&NPC.to_le_bytes());
+        body[6..8].copy_from_slice(&mes_num.to_le_bytes());
+        body[10] = flags;
+        body[28..28 + name.len()].copy_from_slice(name);
+        emit_zone_message_chat(
+            ffxi_proto::map::s2c::TALKNUMWORK2,
+            &body,
+            &mut ds,
+            230,
+            &names,
+            &tx,
+        );
+        let AgentEvent::ChatLine { line } = rx.try_recv().expect("the line must emit") else {
+            panic!("expected ChatLine");
+        };
+        line
+    };
+    let visible = line_of(8994, decode::TalkNumWork2::FLAG_LOOKUP_NAME, b"Bardprobe");
+    assert_eq!(visible.sender, "Moozo-Koozo");
+    let hidden = line_of(
+        8994 | decode::TalkNumWork::MESNUM_HIDE_NAME_FLAG,
+        0,
+        b"Bardprobe",
+    );
+    assert_eq!(hidden.sender, "");
+    // Without the lookup flag String1 names the speaker.
+    let named = line_of(8994, 0, b"Bardprobe");
+    assert_eq!(named.sender, "Bardprobe");
+}
+
+/// The zone-message path resolves `{Title:N}` and keeps the packet string as
+/// the `{ChocoboName:0}` slot, as reference 0x027 message 8994 prints.
+#[test]
+fn talknumwork2_zone_text_resolves_the_title_and_string_slot() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    if root.profile().name() != "retail-2026-11" {
+        eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+        return;
+    }
+    let wording = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    let msg = ZoneMessage {
+        message_index: 8994,
+        speaker: Some("Moozo-Koozo".to_string()),
+        actor: Some("Bardprobe".to_string()),
+        nums: vec![0, 0, 0, 0, 0, 0, 0, 0],
+        chat_mode: 0x8E,
+    };
+    let line = zone_message_chat_line(
+        &msg,
+        Some(
+            "{Title:0}, a hero of our time! The name of {ChocoboName:0} throughout the world will chime"
+                .to_string(),
+        ),
+        ChatChannel::GameMessage {
+            log_mode: Some(msg.chat_mode),
+        },
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
+        &wording,
+    );
+    assert_eq!(line.sender, "");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(142)
+        }
+    );
+    assert_eq!(
+        line.text,
+        "Moozo-Koozo : N/A, a hero of our time! The name of Bardprobe throughout the world will chime"
+    );
+}
+
+/// A speaker-bearing zone message logs in its packet mode (142 for Type 0)
+/// with the speaker prefix inside the text, as reference 0x027 message 8990
+/// and the Geas Fete showText line 7711 print it.
+#[test]
+fn speaker_zone_messages_log_mode_142_with_the_prefix_in_the_text() {
+    let cases = [
+        ("Moozo-Koozo", "This starving artist, your gil feeds"),
+        ("???", "A monster appears!"),
+    ];
+    for (name, text) in cases {
+        let msg = ZoneMessage {
+            message_index: 0,
+            speaker: Some(name.to_string()),
+            actor: None,
+            nums: Vec::new(),
+            chat_mode: 0x8E,
+        };
+        let line = zone_message_chat_line(
+            &msg,
+            Some(text.to_string()),
+            ChatChannel::GameMessage {
+                log_mode: Some(msg.chat_mode),
+            },
+            &crate::event_dialog::DialogPlayer::named("Zeid"),
+            &crate::event_dialog::ItemWording::default(),
+        );
+        assert_eq!(
+            line.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(142)
+            },
+            "{name}"
+        );
+        assert_eq!(line.sender, "");
+        assert_eq!(line.text, format!("{name} : {text}"));
+        assert_eq!(line.spans[0].text, format!("{name} : {text}"));
+        assert_eq!(line.spans[0].kind, crate::state::ChatSpanKind::Text);
+    }
+
+    let hidden = ZoneMessage {
+        message_index: 0,
+        speaker: None,
+        actor: None,
+        nums: Vec::new(),
+        chat_mode: 0x8E,
+    };
+    let line = zone_message_chat_line(
+        &hidden,
+        Some("A monster appears!".to_string()),
+        ChatChannel::GameMessage {
+            log_mode: Some(hidden.chat_mode),
+        },
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
+        &crate::event_dialog::ItemWording::default(),
+    );
+    assert_eq!(line.text, "A monster appears!");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(142)
+        }
+    );
+}
+
 /// A zone message buffered during the zone-in flood must replay as a chat
 /// line once the keepalive loop's DialogSession exists — degrading to the
 /// placeholder without a DAT, never dropping silently.
@@ -2428,6 +2867,7 @@ fn talknumwork2_substitutes_the_caught_item() {
         speaker: None,
         actor: Some("Kuluu".to_string()),
         nums: vec![4304, 1, 0, 0],
+        chat_mode: 0x8E,
     };
     let line = zone_message_chat_line(
         &msg,
@@ -2519,6 +2959,7 @@ fn ferry_fishing_chat_replays_reported_catches_with_installed_dat() {
             speaker: None,
             actor: None,
             nums: vec![4451, 3, 3, 3],
+            chat_mode: 0x8E,
         },
         Some(text),
         ChatChannel::System,
@@ -2995,6 +3436,16 @@ fn battle_message_0x029_substitutes_user_target_amount() {
     assert!(line.text.contains("Sylvie"));
     assert!(line.text.contains("Mandy"));
     assert!(line.text.contains("12"));
+    assert_eq!(
+        line.battle,
+        Some(kuluu_snapshot::BattleResultMeta {
+            packet: kuluu_snapshot::BattlePacketKind::Message,
+            message_id: 1,
+            source_id: 0x1111_1111,
+            target_id: 0x2222_2222,
+            slot: kuluu_snapshot::BattleResultSlot::Main,
+        })
+    );
 }
 
 #[test]
@@ -3016,6 +3467,16 @@ fn battle_message_0x02d_uses_reordered_data_offsets() {
         line.text.contains("999"),
         "expected amount=999 from offsets [12..16], got: {}",
         line.text
+    );
+    assert_eq!(
+        line.battle,
+        Some(kuluu_snapshot::BattleResultMeta {
+            packet: kuluu_snapshot::BattlePacketKind::Message2,
+            message_id: 1,
+            source_id: 1,
+            target_id: 2,
+            slot: kuluu_snapshot::BattleResultSlot::Main,
+        })
     );
 }
 
@@ -3119,21 +3580,6 @@ fn battle_message_6_defeats_keeps_article_for_mob_subject() {
         "got: {}",
         line.text
     );
-}
-
-#[test]
-fn is_fresh_bundle_dedups_retransmits_and_survives_wrap() {
-    assert!(is_fresh_bundle(None, 0));
-    assert!(is_fresh_bundle(None, 5000));
-
-    assert!(!is_fresh_bundle(Some(42), 42));
-
-    assert!(is_fresh_bundle(Some(42), 43));
-
-    assert!(!is_fresh_bundle(Some(43), 42));
-
-    assert!(is_fresh_bundle(Some(0xFFFF), 0x0001));
-    assert!(!is_fresh_bundle(Some(0x0001), 0xFFFF));
 }
 
 /// Model of LSB's c2s dispatch window
@@ -3427,8 +3873,8 @@ fn trust_party_packet(speaker_id: u32, index: u32) -> Vec<u8> {
 }
 
 /// Message 704 names the objective through the install's objective table and
-/// logs on mode 121. The recorded line has no quote marks
-/// (docs/roe-observations.json). Self-skips without game files.
+/// logs on mode 121. Reference frame ro13.png keeps the curly quotes and
+/// colours the objective name. Self-skips without game files.
 #[test]
 fn a_roe_start_message_names_the_objective_on_mode_121() {
     let Some(root) = test_dat_root() else {
@@ -3456,13 +3902,78 @@ fn a_roe_start_message_names_the_objective_on_mode_121() {
         &super::PartyRoster::default(),
     );
     assert_eq!(lines.len(), 1, "got: {lines:?}");
-    assert_eq!(lines[0].text, "You have undertaken First Step Forward.");
+    assert_eq!(
+        lines[0].text,
+        "You have undertaken \u{201C}First Step Forward.\u{201D}"
+    );
     assert_eq!(
         lines[0].channel,
         ChatChannel::GameMessage {
             log_mode: Some(121)
         }
     );
+    assert_eq!(
+        lines[0]
+            .spans
+            .iter()
+            .map(|span| (span.text.as_str(), span.kind))
+            .collect::<Vec<_>>(),
+        vec![
+            ("You have undertaken \u{201C}", ChatSpanKind::Text),
+            ("First Step Forward", ChatSpanKind::Objective),
+            (".\u{201D}", ChatSpanKind::Text),
+        ]
+    );
+}
+
+/// One Records of Eminence BATTLE_MESSAGE2 body: `message` with `record` in
+/// the first parameter word.
+fn roe_message_lines(tables: &MesBasicTables, message: u16, record: u32) -> Vec<ChatLine> {
+    let mut data = vec![0u8; 24];
+    data[0..4].copy_from_slice(&23u32.to_le_bytes());
+    data[4..8].copy_from_slice(&23u32.to_le_bytes());
+    data[8..12].copy_from_slice(&record.to_le_bytes());
+    data[20..22].copy_from_slice(&message.to_le_bytes());
+    super::decode_battle_message(
+        &data,
+        &std::collections::HashMap::new(),
+        &std::collections::HashMap::new(),
+        true,
+        Some(tables),
+        23,
+        &super::PartyRoster::default(),
+    )
+}
+
+/// Messages 690 (record 1 and timed record 4017), 697 and 698 name the record
+/// through the install table and log on mode 127; an unknown record keeps the
+/// line without a raw placeholder. Self-skips without game files.
+#[test]
+fn roe_completion_and_record_lines_name_the_record_on_mode_127() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let lines = roe_message_lines(&tables, 690, 1);
+    assert_eq!(lines.len(), 1, "got: {lines:?}");
+    assert_eq!(
+        lines[0].text,
+        "You have completed the following Records of Eminence objective: First Step Forward."
+    );
+    let lines = roe_message_lines(&tables, 697, 1);
+    assert_eq!(lines[0].text, "Records of Eminence: First Step Forward.");
+    let lines = roe_message_lines(&tables, 690, 4017);
+    assert!(
+        lines[0].text.ends_with("objective: Vanquish Undead."),
+        "got: {lines:?}"
+    );
+    let lines = roe_message_lines(&tables, 690, 65000);
+    assert_eq!(lines.len(), 1, "an unknown record keeps its line");
+    assert!(!lines[0].text.contains('\u{1}'), "got: {lines:?}");
 }
 
 /// The speech the trust's own table gives a summon (entry 1) and a farewell
@@ -3786,47 +4297,84 @@ fn battle_message_43_readies_weaponskill_substitutes_entity() {
     );
 }
 
+/// Monster TP move names come from the install's ROM/27/80.DAT entry
+/// `skill id - 256`, keyed by the action packet's skill id. Self-skips
+/// without game files.
 #[test]
-fn battle2_mob_tp_move_resolves_name_not_damage() {
-    // MobSkillFinish (11) carries the skill id in cmd_arg and the damage in param, so a
-    // Goobbue's Uppercut (mob skill 584) for 160 damage must not log "skill #160".
-    let line = build_battle2_line(
-        185,
-        BattleNames {
-            cas: "Goobbue Farmer",
-            tar: "Oldman",
-            cas_articleless: false,
-            tar_articleless: true,
-        },
-        160,
-        584,
-        11,
-    )
-    .expect("msg 185 must resolve");
+fn battle2_mob_tp_move_names_come_from_the_install_table() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let names = BattleNames {
+        cas: "Goobbue Farmer",
+        tar: "Oldman",
+        cas_articleless: false,
+        tar_articleless: true,
+    };
+    // MobSkillFinish (11) carries the skill id in cmd_arg and the damage in
+    // param, so a Goobbue's Uppercut (mob skill 584) for 160 damage must not
+    // log "skill #160".
+    let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+    numbers[MES_PARAM_ACTION_ID] = 584;
+    numbers[MES_PARAM_MAIN_VALUE] = 160;
+    let lines = super::build_battle2_line(Some(&tables), 185, names, 160, 584, 11, numbers);
+    let text: String = lines.iter().map(|l| l.text.as_str()).collect();
     assert!(
-        line.text.contains("uses Uppercut") && line.text.contains("160 points"),
-        "got: {}",
-        line.text
+        text.contains("uses Uppercut") && text.contains("160 points"),
+        "got: {lines:?}"
+    );
+    // Whirl Claws is mob skill 259 (entry 3).
+    let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+    numbers[MES_PARAM_ACTION_ID] = 259;
+    let lines = super::build_battle2_line(Some(&tables), 185, names, 0, 259, 11, numbers);
+    assert!(
+        lines.iter().any(|l| l.text.contains("uses Whirl Claws")),
+        "got: {lines:?}"
+    );
+    // SkillStart (7) puts the skill id in param instead (mobskill_state.cpp
+    // CState). Jug pet skill 3840 is "Foot Kick" at entry 3584, not LSB's
+    // foot_kick_jugpet.
+    let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+    numbers[MES_PARAM_MAIN_VALUE] = 3840;
+    let lines = super::build_battle2_line(Some(&tables), 43, names, 3840, 0, 7, numbers);
+    assert!(
+        lines.iter().any(|l| l.text.contains("readies Foot Kick")),
+        "got: {lines:?}"
+    );
+    assert!(
+        lines.iter().all(|l| !l.text.contains("Jugpet")),
+        "got: {lines:?}"
     );
 }
 
 #[test]
-fn battle2_mob_readies_resolves_skill_from_param() {
-    // SkillStart (7) puts the skill id in param instead (mobskill_state.cpp CState).
+fn battle2_mob_tp_move_without_an_install_does_not_print_a_server_name() {
+    // Without the install table no game name exists; the server identifier
+    // "Foot Kick Jugpet" must not stand in for it.
     let line = build_battle2_line(
         43,
         BattleNames {
-            cas: "Goobbue Farmer",
-            tar: "Oldman",
+            cas: "HareFamiliar",
+            tar: "Forest Hare",
             cas_articleless: false,
-            tar_articleless: true,
+            tar_articleless: false,
         },
-        584,
+        3840,
         0,
         7,
     )
     .expect("msg 43 must resolve");
-    assert!(line.text.contains("readies Uppercut"), "got: {}", line.text);
+    assert!(
+        line.text.contains("readies skill #3840"),
+        "got: {}",
+        line.text
+    );
+    assert!(!line.text.contains("Jugpet"), "got: {}", line.text);
 }
 
 #[test]
@@ -4331,6 +4879,88 @@ fn battle2_finish_lines_carry_their_action_and_result_index() {
     );
     assert!(!start.is_empty());
     assert!(start.iter().all(|l| l.result.is_none()), "{start:?}");
+
+    // Every action result carries its packet, message, actors and slot.
+    let meta = |line: &ChatLine| line.battle.expect("battle meta");
+    assert_eq!(
+        meta(&lines[0]),
+        kuluu_snapshot::BattleResultMeta {
+            packet: kuluu_snapshot::BattlePacketKind::Action,
+            message_id: 2,
+            source_id: 0xCAFE,
+            target_id: 0xBEEF,
+            slot: kuluu_snapshot::BattleResultSlot::Main,
+        }
+    );
+    assert_eq!(meta(&lines[1]).target_id, 0xBEEE);
+    assert_eq!(
+        meta(&start[0]),
+        kuluu_snapshot::BattleResultMeta {
+            packet: kuluu_snapshot::BattlePacketKind::Action,
+            message_id: 327,
+            source_id: 0xCAFE,
+            target_id: 0xBEEF,
+            slot: kuluu_snapshot::BattleResultSlot::Main,
+        }
+    );
+}
+
+#[test]
+fn battle2_additional_effect_and_reaction_lines_carry_their_slots() {
+    use std::collections::HashMap;
+    let mut w = BattleBitWriter::new(8);
+    w.write(0xCAFE, 32);
+    w.write(1, 6);
+    w.write(0, 4);
+    w.write(4, 4);
+    w.write(0, 32);
+    w.write(0, 32);
+    w.write(0xBEEF, 32);
+    w.write(1, 4);
+    w.write(0, 3);
+    w.write(0, 2);
+    w.write(0, 12);
+    w.write(0, 5);
+    w.write(0, 5);
+    w.write(42, 17);
+    w.write(1, 10);
+    w.write(0, 31);
+    // Additional-effect block: message 185.
+    w.write(1, 1);
+    w.write(0, 6);
+    w.write(0, 4);
+    w.write(9, 17);
+    w.write(185, 10);
+    // Reaction block: message 67.
+    w.write(1, 1);
+    w.write(0, 6);
+    w.write(0, 4);
+    w.write(5, 14);
+    w.write(67, 10);
+
+    let data = w.into_bytes();
+    let mut cache = HashMap::new();
+    cache.insert(0xCAFEu32, "Daisy".to_string());
+    cache.insert(0xBEEFu32, "Mandragora".to_string());
+    let lines = decode_battle2_action(&data, &cache, &HashMap::new());
+    assert_eq!(lines.len(), 3, "{lines:?}");
+    let slots: Vec<_> = lines
+        .iter()
+        .map(|l| {
+            let meta = l.battle.expect("battle meta");
+            assert_eq!(meta.packet, kuluu_snapshot::BattlePacketKind::Action);
+            assert_eq!((meta.source_id, meta.target_id), (0xCAFE, 0xBEEF));
+            (meta.message_id, meta.slot)
+        })
+        .collect();
+    assert_eq!(
+        slots,
+        vec![
+            (1, kuluu_snapshot::BattleResultSlot::Main),
+            (185, kuluu_snapshot::BattleResultSlot::AdditionalEffect),
+            (67, kuluu_snapshot::BattleResultSlot::Reaction),
+        ]
+    );
 }
 
 #[test]
@@ -4856,6 +5486,18 @@ fn hex_bytes(hex: &str) -> Vec<u8> {
         .collect()
 }
 
+/// The refusal of `/unity` outside Unity chat reaches the client as the
+/// eight-byte s2c 0x009 body `00 00 00 00 00 00 1e 01` (docs/command-sweep-20261111-b.json,
+/// kuluu-next-1yjl.18). It carries message 286, which the system-message
+/// table resolves, so no path may print the body as text.
+#[test]
+fn unity_refusal_body_is_message_286() {
+    let data = hex_bytes("0000000000001e01");
+    assert_eq!(std_message_number(&data), Some(286));
+    assert_eq!(std_message_text_params(&data), StdMessageParams::default());
+    assert_eq!(std_message_party_text(&data), None);
+}
+
 #[test]
 fn std_message_reads_its_string_parameters() {
     let data = hex_bytes(DICE_REPLY_BODY);
@@ -4942,6 +5584,13 @@ fn status_icon_expiry_recovers_remaining_seconds() {
         0
     );
     assert_eq!(super::status_icon_expiry_unix(0, vana_now, now_unix), 0);
+    // A timestamp far past the cap (the server packet overflow writes icon ids
+    // into the first timestamp) clamps to the cap the reference shows as "99h".
+    let overflowed = vana_now.wrapping_mul(60).wrapping_add(60 * 500_000);
+    assert_eq!(
+        super::status_icon_expiry_unix(overflowed, vana_now, now_unix) as u64,
+        now_unix + kuluu_snapshot::MAX_STATUS_TIMER_SECS as u64
+    );
 }
 
 #[test]
@@ -4994,32 +5643,35 @@ fn miscdata_status_icons_truncated_returns_none() {
 }
 
 #[test]
-fn shop_list_decodes_rows_and_skips_zero_padding() {
+fn shop_list_decodes_rows_by_their_own_shop_index() {
     let mut data = vec![0u8; 4 + 12 * 3];
     data[0..2].copy_from_slice(&5u16.to_le_bytes());
 
     data[4..8].copy_from_slice(&100u32.to_le_bytes());
     data[8..10].copy_from_slice(&4096u16.to_le_bytes());
-    data[10] = 0;
+    data[10] = 7;
 
     data[16..20].copy_from_slice(&99999u32.to_le_bytes());
     data[20..22].copy_from_slice(&256u16.to_le_bytes());
-    data[22] = 1;
+    data[22] = 2;
 
     let page = decode_shop_list(&data).expect("decoded");
     assert_eq!(page.offset_index, 5);
     assert!(!page.last, "Flags bit 0 clear means more pages follow");
-    assert_eq!(page.rows.len(), 2);
+    assert_eq!(page.rows.len(), 3, "every wire row is decoded");
     assert_eq!(page.rows[0].price, 100);
     assert_eq!(page.rows[0].item_no, 4096);
     assert_eq!(
-        page.rows[0].shop_index,
-        5,
-        "the row's own ShopIndex byte is ignored: the index is ShopItemOffsetIndex plus the row's position in the page"
+        page.rows[0].shop_index, 7,
+        "the row's own ShopIndex byte places it; ShopItemOffsetIndex is not read"
     );
     assert_eq!(page.rows[1].item_no, 256);
     assert_eq!(page.rows[1].price, 99999);
-    assert_eq!(page.rows[1].shop_index, 6);
+    assert_eq!(page.rows[1].shop_index, 2);
+    assert_eq!(
+        page.rows[2].item_no, 0,
+        "the all-zero padding row still decodes"
+    );
 }
 
 /// Drives the real [`handle_sub_packet`] shop arms over one `ShopSession`, so
@@ -5067,14 +5719,15 @@ fn shop_open_body(expected: u16) -> Vec<u8> {
     body
 }
 
-fn shop_list_body(offset: u16, last: bool, rows: &[(u16, u32)]) -> Vec<u8> {
+fn shop_list_body(offset: u16, last: bool, rows: &[(u16, u32, u8)]) -> Vec<u8> {
     let mut body = vec![0u8; 4 + 12 * rows.len()];
     body[0..2].copy_from_slice(&offset.to_le_bytes());
     body[2] = if last { 0x89 } else { 0x00 };
-    for (i, (item_no, price)) in rows.iter().enumerate() {
+    for (i, (item_no, price, shop_index)) in rows.iter().enumerate() {
         let off = 4 + i * 12;
         body[off..off + 4].copy_from_slice(&price.to_le_bytes());
         body[off + 4..off + 6].copy_from_slice(&item_no.to_le_bytes());
+        body[off + 6] = *shop_index;
     }
     body
 }
@@ -5092,11 +5745,11 @@ fn a_two_page_shop_opens_once_and_lists_every_row() {
         (ffxi_proto::map::s2c::SHOP_OPEN, shop_open_body(3)),
         (
             ffxi_proto::map::s2c::SHOP_LIST,
-            shop_list_body(0, false, &[(4096, 100), (4097, 200)]),
+            shop_list_body(0, false, &[(4096, 100, 0), (4097, 200, 1)]),
         ),
         (
             ffxi_proto::map::s2c::SHOP_LIST,
-            shop_list_body(2, true, &[(SHOP_ITEM_THIRD_NO_PINNED, 300)]),
+            shop_list_body(2, true, &[(SHOP_ITEM_THIRD_NO_PINNED, 300, 2)]),
         ),
     ]);
 
@@ -5136,7 +5789,7 @@ fn a_zone_change_closes_the_shop() {
         (ffxi_proto::map::s2c::SHOP_OPEN, shop_open_body(1)),
         (
             ffxi_proto::map::s2c::SHOP_LIST,
-            shop_list_body(0, true, &[(4096, 100)]),
+            shop_list_body(0, true, &[(4096, 100, 0)]),
         ),
         (ffxi_proto::map::s2c::LOGIN, login),
     ]);
@@ -5149,25 +5802,26 @@ fn a_zone_change_closes_the_shop() {
 }
 
 #[test]
-fn shop_pages_accumulate_at_their_offsets_instead_of_replacing() {
-    let page = |offset: u16, last: bool, rows: &[(u16, u32)]| {
+fn shop_pages_merge_by_shop_index_in_any_order() {
+    let page = |offset: u16, last: bool, rows: &[(u16, u32, u8)]| {
         let mut data = vec![0u8; 4 + 12 * rows.len()];
         data[0..2].copy_from_slice(&offset.to_le_bytes());
         data[2] = if last { 0x89 } else { 0x00 };
-        for (i, (item_no, price)) in rows.iter().enumerate() {
+        for (i, (item_no, price, shop_index)) in rows.iter().enumerate() {
             let off = 4 + i * 12;
             data[off..off + 4].copy_from_slice(&price.to_le_bytes());
             data[off + 4..off + 6].copy_from_slice(&item_no.to_le_bytes());
+            data[off + 6] = *shop_index;
         }
         decode_shop_list(&data).expect("decoded")
     };
 
     let mut shop = ShopState::default();
-    merge_shop_page(&mut shop, page(0, false, &[(4096, 100), (4097, 200)]));
+    merge_shop_page(&mut shop, page(0, false, &[(4097, 200, 4), (4096, 100, 1)]));
     assert!(!shop.complete);
     merge_shop_page(
         &mut shop,
-        page(2, true, &[(SHOP_ITEM_THIRD_NO_PINNED, 300)]),
+        page(2, true, &[(SHOP_ITEM_THIRD_NO_PINNED, 300, 2)]),
     );
 
     assert!(shop.complete, "Flags 0x89 marks the final page");
@@ -5178,17 +5832,33 @@ fn shop_pages_accumulate_at_their_offsets_instead_of_replacing() {
         .collect();
     assert_eq!(
         listed,
-        vec![(0, 4096), (1, 4097), (2, SHOP_ITEM_THIRD_NO_PINNED),]
+        vec![(1, 4096), (2, SHOP_ITEM_THIRD_NO_PINNED), (4, 4097)]
     );
 }
 
 #[test]
+fn a_zero_shop_row_clears_its_slot() {
+    let mut data = vec![0u8; 4 + 12 * 2];
+    data[2] = 0x89;
+    data[4..8].copy_from_slice(&100u32.to_le_bytes());
+    data[8..10].copy_from_slice(&4096u16.to_le_bytes());
+    data[10] = 3;
+    data[4 + 12 + 6] = 3;
+
+    let mut shop = ShopState::default();
+    merge_shop_page(&mut shop, decode_shop_list(&data[..16]).expect("decoded"));
+    assert_eq!(shop.items.len(), 1);
+    merge_shop_page(&mut shop, decode_shop_list(&data).expect("decoded"));
+    assert!(shop.items.is_empty(), "the all-zero row emptied slot 3");
+}
+
+#[test]
 fn shop_rows_past_the_client_table_are_dropped() {
-    let over = crate::state::SHOP_TABLE_CAPACITY as u16;
+    let over = crate::state::SHOP_TABLE_CAPACITY as u8;
     let mut data = vec![0u8; 4 + 12];
-    data[0..2].copy_from_slice(&over.to_le_bytes());
     data[4..8].copy_from_slice(&1u32.to_le_bytes());
     data[8..10].copy_from_slice(&4096u16.to_le_bytes());
+    data[10] = over;
 
     let mut shop = ShopState::default();
     merge_shop_page(&mut shop, decode_shop_list(&data).expect("decoded"));
@@ -5196,15 +5866,116 @@ fn shop_rows_past_the_client_table_are_dropped() {
 }
 
 #[test]
-fn shop_sell_ignores_a_completed_sale_packet() {
+fn shop_sell_decodes_the_type_and_count() {
     let mut body = vec![0u8; 12];
     body[0..4].copy_from_slice(&250u32.to_le_bytes());
     body[4] = 9;
-    // research/XiPackets server 0x003D Type 1 = sale, not a price to confirm.
     body[5] = 1;
-    assert_eq!(decode_shop_sell(&body), None);
+    body[8..12].copy_from_slice(&3u32.to_le_bytes());
+    let sale = decode_shop_sell(&body).expect("decoded");
+    assert_eq!(
+        (sale.price, sale.item_index, sale.sale_type, sale.count),
+        (250, 9, 1, 3)
+    );
     body[5] = 0;
-    assert_eq!(decode_shop_sell(&body), Some((250, 9, 0)));
+    let appraisal = decode_shop_sell(&body).expect("decoded");
+    assert_eq!(
+        (
+            appraisal.price,
+            appraisal.item_index,
+            appraisal.sale_type,
+            appraisal.count
+        ),
+        (250, 9, 0, 3)
+    );
+}
+
+#[test]
+fn a_completed_sale_packet_prints_the_shop_sell_line_for_the_inventory_item() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
+    let mut ctx = MapConnectionContext::for_test(tx, 0);
+    ctx.sysmes_resolver = treasure::SysMesResolver::new(Some(std::sync::Arc::new(root)));
+    ctx.mog
+        .hold(ffxi_proto::map::container::LOC_INVENTORY, 9, 858);
+    let mut send = |sale_type: u8, count: u32| {
+        let mut body = vec![0u8; 12];
+        body[0..4].copy_from_slice(&250u32.to_le_bytes());
+        body[4] = 9;
+        body[5] = sale_type;
+        body[8..12].copy_from_slice(&count.to_le_bytes());
+        handle_sub_packet(
+            &framing::SubPacket {
+                opcode: ffxi_proto::map::s2c::SHOP_SELL,
+                sequence: 0,
+                data: &body,
+            },
+            &mut ctx,
+            &ffxi_dat::autotranslate_names::InstalledNames::default(),
+            &mut ChatReceiptScope::new(false),
+        );
+    };
+    send(1, 1);
+    send(1, 12);
+    let lines: Vec<String> = std::iter::from_fn(|| rx.try_recv().ok())
+        .map(|ev| match ev {
+            AgentEvent::ChatLine { line } => line.text,
+            other => panic!("unexpected event {other:?}"),
+        })
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            "You sell a wolf hide to the shop.",
+            "You sell 12 wolf hides to the shop."
+        ]
+    );
+}
+
+#[test]
+fn a_shop_close_packet_pops_the_list_and_keeps_the_stock() {
+    let (shop, events) = shop_session_events(&[
+        (ffxi_proto::map::s2c::SHOP_OPEN, shop_open_body(2)),
+        (
+            ffxi_proto::map::s2c::SHOP_LIST,
+            shop_list_body(0, true, &[(4096, 100, 0), (4097, 200, 1)]),
+        ),
+        (ffxi_proto::map::s2c::SHOP_CLOSE, vec![0u8; 4]),
+        (ffxi_proto::map::s2c::SHOP_CLOSE, vec![0u8; 4]),
+    ]);
+    let open = shop.open.expect("the window stays open");
+    assert!(open.opened);
+    assert_eq!(
+        open.list_reset, 2,
+        "the screen returns to the picker per packet"
+    );
+    assert_eq!(
+        open.items
+            .iter()
+            .map(|i| (i.shop_index, i.item_no, i.price))
+            .collect::<Vec<_>>(),
+        vec![(0, 4096, 100), (1, 4097, 200)],
+        "the rows stay for a later Buy selection"
+    );
+    assert!(
+        events.iter().any(|e| matches!(
+            e,
+            AgentEvent::ShopUpdated { shop } if shop.list_reset == 2 && shop.items.len() == 2
+        )),
+        "the viewer is told to return to the picker"
+    );
+    assert!(
+        !events.iter().any(|e| matches!(e, AgentEvent::ShopClosed)),
+        "the window is not closed"
+    );
+    assert!(
+        !events
+            .iter()
+            .any(|e| matches!(e, AgentEvent::ChatLine { .. })),
+        "no chat line is printed"
+    );
 }
 
 #[test]
@@ -5334,7 +6105,11 @@ fn shop_sell_decode_reads_price_slot_count() {
     body[0..4].copy_from_slice(&1250u32.to_le_bytes());
     body[4] = 9;
     body[8..12].copy_from_slice(&12u32.to_le_bytes());
-    assert_eq!(decode_shop_sell(&body), Some((1250, 9, 12)));
+    let sell = decode_shop_sell(&body).expect("decoded");
+    assert_eq!(
+        (sell.price, sell.item_index, sell.sale_type, sell.count),
+        (1250, 9, 0, 12)
+    );
     assert_eq!(decode_shop_sell(&body[..11]), None, "short body rejected");
 }
 
@@ -5402,6 +6177,12 @@ fn option_packets_equal_the_reference_bytes() {
             true,
             0x0103,
             "dc0a030100000002000000000000000001000000",
+        ),
+        (
+            ConfigFlag::CancelNewAdventurer,
+            true,
+            0x006c,
+            "dc0a6c0000000004000000000000000001000000",
         ),
     ] {
         assert_eq!(
@@ -5479,6 +6260,50 @@ fn search_comment_packets_equal_the_reference_bytes() {
     text.push(0);
     assert_eq!(hex(&packet), format!("e04c0001{}{tail}", hex(&text)));
     assert_eq!(packet.len(), 152);
+}
+
+/// The menu-origin packets of the recorded reference trial, sync and session
+/// time included.
+#[test]
+fn menu_search_comment_packets_equal_the_reference_bytes() {
+    use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
+    let origin = Origin::Menu {
+        genre: Genre::ExpParty,
+        subtype: Subtype::SeekParty,
+    };
+    let after_escape = "e04c7e0120202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020207468726565202020202020202020202020202020202020202020202020202020202020202020202020202000000000004113d86a57494e08ff0f0000ff0f000011000000";
+    let lines = [String::new(), String::new(), "three".to_owned()];
+    let packet = codec::build_subpacket_search_comment_for(0x017e, &lines, 0x6ad8_1341, origin)
+        .expect("observed origin");
+    assert_eq!(hex(&packet), after_escape);
+
+    let cleanup = "e04cc20100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004113d86a57494e08ff0f0000ff0f000011000000";
+    let empty =
+        codec::build_subpacket_search_comment_for(0x01c2, &Default::default(), 0x6ad8_1341, origin)
+            .expect("observed origin");
+    assert_eq!(hex(&empty), cleanup);
+}
+
+#[test]
+fn unobserved_menu_origins_have_no_search_comment_packet() {
+    use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
+    for genre in Genre::ALL {
+        for subtype in Subtype::ALL {
+            if genre == Genre::ExpParty && subtype == Subtype::SeekParty {
+                continue;
+            }
+            assert!(
+                codec::build_subpacket_search_comment_for(
+                    1,
+                    &Default::default(),
+                    0,
+                    Origin::Menu { genre, subtype },
+                )
+                .is_none(),
+                "{genre:?} {subtype:?} is unobserved"
+            );
+        }
+    }
 }
 
 /// The reference sent `ea 04 <sync> <mode>` with mode 0 for `/sit`, 1 for
@@ -7002,6 +7827,41 @@ fn bag_capacity_line_is_devhud_only() {
 }
 
 #[test]
+fn item_attr_publishes_the_slot_without_a_chat_line() {
+    // vendor/server/src/map/packets/s2c/0x020_item_attr.cpp GP_SERV_COMMAND_ITEM_ATTR
+    const ITEM_ATTR_BODY_LEN: usize = 37;
+    let mut body = vec![0u8; ITEM_ATTR_BODY_LEN];
+    body[0..4].copy_from_slice(&6u32.to_le_bytes());
+    body[8..10].copy_from_slice(&4376u16.to_le_bytes());
+    body[10] = 0;
+    body[11] = 30;
+
+    let events = sub_packet_events(ffxi_proto::map::s2c::ITEM_ATTR, &body);
+    assert!(
+        events.iter().any(|event| matches!(
+            event,
+            AgentEvent::InventoryUpdated {
+                container: 0,
+                update: InventoryUpdate::SlotChanged { slot, .. },
+            } if slot.index == 30 && slot.item_no == 4376 && slot.quantity == 6
+        )),
+        "got: {events:?}"
+    );
+    assert!(
+        !events
+            .iter()
+            .any(|event| matches!(event, AgentEvent::ChatLine { .. })),
+        "got: {events:?}"
+    );
+    assert!(!sub_packet_events(
+        ffxi_proto::map::s2c::ITEM_ATTR,
+        &body[..ITEM_ATTR_BODY_LEN - 1]
+    )
+    .iter()
+    .any(|event| matches!(event, AgentEvent::ChatLine { .. })));
+}
+
+#[test]
 fn item_max_publishes_storage_facts_without_replacing_normalized_capacities() {
     let mut body = vec![0; 96];
     body[0] = 31;
@@ -7631,6 +8491,30 @@ fn party_invitation_text_follows_the_kind_byte() {
     assert_eq!(
         party_invitation_text(&body, "Launchtwo"),
         "Launchtwo invites you to form an alliance with their party."
+    );
+}
+
+#[test]
+fn party_request_line_names_the_leader_as_the_reference_draws_it() {
+    let line = party_request_line("Surveyref");
+    assert_eq!(
+        line.text,
+        "You have made a request to join Surveyref's party."
+    );
+    assert!(matches!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(135)
+        }
+    ));
+}
+
+#[test]
+fn party_request_packet_carries_id_index_and_kind_zero() {
+    let packet = codec::build_subpacket_party_request(0x0211, 9, 0x0400);
+    assert_eq!(
+        packet,
+        vec![0x1c, 0x07, 0x11, 0x02, 9, 0, 0, 0, 0x00, 0x04, 0, 0]
     );
 }
 
@@ -9160,6 +10044,54 @@ fn run_load_to_ready(
     panic!("the load never became ready");
 }
 
+/// 15 absent participants, the player first: request k leaves at the first
+/// periodic send plus 12 event ticks per step.
+#[test]
+fn participant_requests_follow_twelve_event_ticks() {
+    let start = std::time::Instant::now();
+    let participants: Vec<Option<u16>> = std::iter::once(None).chain((1..=14).map(Some)).collect();
+    let mut load = EventActorLoad::new(load_trigger(), participants, start);
+    let first_flush = 11;
+    load.set_first_request_at(start + EVENT_TICK_PERIOD * first_flush);
+    load.set_step_period(send_cadence::SEND_BASE_INTERVAL);
+    let mut present = std::collections::HashSet::new();
+    let mut requests = Vec::new();
+    for tick in 0..400u32 {
+        let now = start + EVENT_TICK_PERIOD * tick;
+        if let EventLoadStep::Request(index) = load.step(now, 0x400, |i| present.contains(&i)) {
+            requests.push((tick, index));
+            present.insert(index);
+        }
+    }
+    assert_eq!(requests.len(), 15);
+    assert_eq!(requests[0], (11, 0x400));
+    for (k, (tick, _)) in requests.iter().enumerate() {
+        assert_eq!(*tick, first_flush + 12 * k as u32);
+    }
+}
+
+/// The last participant arrives on tick R: the event begins on R+2 and its
+/// first dispatch follows on R+3 through the readiness handoff.
+#[test]
+fn event_begins_three_ticks_after_last_participant() {
+    let start = std::time::Instant::now();
+    let mut load = EventActorLoad::new(load_trigger(), vec![Some(5), Some(6)], start);
+    let at = |tick: u32| start + EVENT_TICK_PERIOD * tick;
+    let present_5 = |index: u16| index == 5;
+    assert!(matches!(
+        load.step(at(0), 0x400, present_5),
+        EventLoadStep::Waiting | EventLoadStep::Request(6)
+    ));
+    let all = |_| true;
+    let arrival = 20;
+    assert_eq!(load.step(at(arrival), 0x400, all), EventLoadStep::Waiting);
+    assert_eq!(
+        load.step(at(arrival + 1), 0x400, all),
+        EventLoadStep::Waiting
+    );
+    assert_eq!(load.step(at(arrival + 2), 0x400, all), EventLoadStep::Ready);
+}
+
 /// The walk requests absent participants one at a time in DAT order, the
 /// player included, and skips the present ones (Bastok Mines event 1).
 #[test]
@@ -9213,6 +10145,26 @@ fn event_load_does_not_request_present_participants() {
     assert_eq!(requests, [0x400, 142, 143, 144, 145]);
 }
 
+/// Only the request walk takes the place of the periodic datagram. The start
+/// pass, an unknown own index and a load for another zone let it go out.
+#[test]
+fn only_the_request_walk_holds_the_periodic_datagram() {
+    let start = std::time::Instant::now();
+    let zone = load_trigger().event_zone;
+    let mut load = EventActorLoad::new(load_trigger(), vec![None, Some(141)], start);
+    let only_own = |index: u16| index == 0x400;
+    let everyone = |_: u16| true;
+    assert!(load.requests_replace_periodic_datagram(zone, Some(0x400), only_own));
+    assert!(!load.requests_replace_periodic_datagram(zone, None, only_own));
+    assert!(!load.requests_replace_periodic_datagram(zone + 1, Some(0x400), only_own));
+    load.schedule_start_pass(start, 0);
+    assert_eq!(load.step(start, 0x400, everyone), EventLoadStep::Waiting);
+    assert!(!load.requests_replace_periodic_datagram(zone, Some(0x400), everyone));
+    load.zone_in = Some(zone + 1);
+    assert!(load.requests_replace_periodic_datagram(zone + 1, Some(0x400), only_own));
+    assert!(!load.requests_replace_periodic_datagram(zone, Some(0x400), only_own));
+}
+
 /// An event with every participant present needs no request.
 #[test]
 fn event_load_with_everyone_present_needs_no_request() {
@@ -9235,7 +10187,23 @@ fn event_load_start_pass_runs_when_all_present() {
     assert_eq!(start_tick(&mut load, start), 2);
 }
 
+/// The original frame loop waits whole milliseconds until 0.06 x ms reaches 2.
+#[test]
+fn event_tick_period_is_the_34_ms_reference_frame() {
+    assert_eq!(EVENT_TICK_PERIOD, std::time::Duration::from_millis(34));
+}
+
 /// Returns the first session tick on which `load` reports `Ready`.
+#[test]
+fn own_admission_reports_once_when_the_own_actor_arrives_or_the_load_is_ready() {
+    let mut load = EventActorLoad::new(load_trigger(), vec![None], std::time::Instant::now());
+    assert!(!load.take_own_admission(false, false), "own actor absent");
+    assert!(load.take_own_admission(true, false), "own 0x00D arrived");
+    assert!(!load.take_own_admission(true, true), "reported once");
+    let mut ready = EventActorLoad::new(load_trigger(), vec![Some(5)], std::time::Instant::now());
+    assert!(ready.take_own_admission(false, true), "ready without own");
+}
+
 fn start_tick(load: &mut EventActorLoad, start: std::time::Instant) -> u32 {
     let present = |_| true;
     (0..32)
@@ -9282,15 +10250,15 @@ fn event_load_rerequests_an_absent_participant_at_the_next_step() {
     let ms = std::time::Duration::from_millis;
     assert_eq!(load.step(start, 0x400, none), EventLoadStep::Waiting);
     assert_eq!(
-        load.step(start + ms(410), 0x400, none),
+        load.step(start + ms(408), 0x400, none),
         EventLoadStep::Request(5)
     );
     assert_eq!(
-        load.step(start + ms(819), 0x400, none),
+        load.step(start + ms(815), 0x400, none),
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + ms(820), 0x400, none),
+        load.step(start + ms(816), 0x400, none),
         EventLoadStep::Request(5)
     );
     assert_eq!(
@@ -9309,15 +10277,15 @@ fn event_load_step_follows_the_send_interval() {
     let ms = std::time::Duration::from_millis;
     load.set_step_period(ms(650));
     assert_eq!(
-        load.step(start + ms(410), 0x400, none),
+        load.step(start + ms(408), 0x400, none),
         EventLoadStep::Request(5)
     );
     assert_eq!(
-        load.step(start + ms(1059), 0x400, none),
+        load.step(start + ms(1057), 0x400, none),
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + ms(1060), 0x400, none),
+        load.step(start + ms(1058), 0x400, none),
         EventLoadStep::Request(5)
     );
 }
@@ -9330,7 +10298,7 @@ fn event_load_holds_the_next_request_until_the_step_elapses() {
     let mut load = EventActorLoad::new(load_trigger(), vec![Some(5), Some(6)], start);
     let ms = std::time::Duration::from_millis;
     assert_eq!(
-        load.step(start + ms(410), 0x400, |_| false),
+        load.step(start + ms(408), 0x400, |_| false),
         EventLoadStep::Request(5)
     );
     let answered = |index: u16| index == 5;
@@ -9339,17 +10307,17 @@ fn event_load_holds_the_next_request_until_the_step_elapses() {
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + ms(819), 0x400, answered),
+        load.step(start + ms(815), 0x400, answered),
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + ms(820), 0x400, answered),
+        load.step(start + ms(816), 0x400, answered),
         EventLoadStep::Request(6)
     );
 }
 
 /// Against the 100 ms session tick the median request spacing stays at the
-/// 0.41 s step, within 0.05 s.
+/// 0.408 s step, within 0.05 s.
 #[test]
 fn event_load_median_step_is_the_reference_step() {
     let start = std::time::Instant::now();
@@ -9367,12 +10335,12 @@ fn event_load_median_step_is_the_reference_step() {
         .collect();
     gaps.sort_by(f64::total_cmp);
     let median = gaps[gaps.len() / 2];
-    assert!((median - 0.41).abs() <= 0.05, "median {median}");
-    // On exact time the step is 0.41 s.
+    assert!((median - 0.408).abs() <= 0.05, "median {median}");
+    // On exact time the step is 0.408 s.
     let mut exact = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
-    let first = start + std::time::Duration::from_millis(410);
+    let first = start + std::time::Duration::from_millis(408);
     exact.step(first, 0x400, |_| false);
-    assert_eq!(exact.next_at - first, std::time::Duration::from_millis(410));
+    assert_eq!(exact.next_at - first, std::time::Duration::from_millis(408));
 }
 
 /// The first request goes out one step after the trigger, not at once.
@@ -9383,22 +10351,22 @@ fn event_load_first_request_waits_one_step() {
     let ms = std::time::Duration::from_millis;
     assert_eq!(load.step(start, 0x400, |_| false), EventLoadStep::Waiting);
     assert_eq!(
-        load.step(start + ms(409), 0x400, |_| false),
+        load.step(start + ms(407), 0x400, |_| false),
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + ms(410), 0x400, |_| false),
+        load.step(start + ms(408), 0x400, |_| false),
         EventLoadStep::Request(0x400)
     );
 }
 
 /// The present participants the walk passes delay the request that follows
 /// them, not the one before. Event 2047 passes 51 between the player and
-/// index 9: the reference took 1.2 to 1.65 s there, not 0.41 s.
+/// index 9: the reference took 1.2 to 1.65 s there, not 0.408 s.
 #[test]
 fn event_load_present_participants_delay_the_next_request() {
     let start = std::time::Instant::now();
-    let step = std::time::Duration::from_millis(410);
+    let step = std::time::Duration::from_millis(408);
     let mut participants = vec![None];
     participants.extend((100..151).map(Some));
     participants.push(Some(9));
@@ -9436,14 +10404,14 @@ fn event_load_starts_with_nothing_requested() {
     let start = std::time::Instant::now();
     let mut first = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
     assert_eq!(
-        first.step(start + std::time::Duration::from_millis(410), 0x400, |_| {
+        first.step(start + std::time::Duration::from_millis(408), 0x400, |_| {
             false
         }),
         EventLoadStep::Request(5)
     );
     let mut second = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
     assert_eq!(
-        second.step(start + std::time::Duration::from_millis(410), 0x400, |_| {
+        second.step(start + std::time::Duration::from_millis(408), 0x400, |_| {
             false
         }),
         EventLoadStep::Request(5)
@@ -9900,11 +10868,25 @@ fn bazaar_shopping_enter_logs_the_browse_line_in_mode_121() {
             log_mode: Some(121)
         }
     );
-    body[4] = 1;
-    assert!(decode_bazaar_shopping_line(&body).is_none());
-    body[4] = 2;
-    assert!(decode_bazaar_shopping_line(&body).is_none());
     assert!(decode_bazaar_shopping_line(&[0u8; 8]).is_none());
+}
+
+#[test]
+fn bazaar_shopping_exit_and_end_states_log_the_leaves_line_in_mode_121() {
+    for state in [1u8, 2, 3] {
+        let mut body = vec![0u8; 28];
+        body[12..22].copy_from_slice(b"Surveynat\0");
+        body[4] = state;
+        let line = decode_bazaar_shopping_line(&body).expect("exit or end prints a line");
+        assert_eq!(line.text, "Surveynat leaves your bazaar.");
+        assert_eq!(
+            line.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(121)
+            }
+        );
+        assert_eq!(line.sender, "Surveynat");
+    }
 }
 
 #[test]
@@ -9920,6 +10902,19 @@ fn spell_display_name_prefers_the_install_name_with_its_punctuation() {
     assert_eq!(super::spell_display_name(Some(&install), 1), built_in);
     assert_eq!(super::spell_display_name(None, 1), built_in);
     assert_eq!(super::spell_display_name(None, 0xFFFF), "spell #65535");
+}
+
+#[test]
+fn ability_display_name_prefers_the_install_name_with_its_apostrophe() {
+    let install: std::collections::HashMap<u16, String> =
+        [(114u16, "Corsair's Roll".to_string())].into();
+    assert_eq!(
+        super::ability_display_name(Some(&install), 114),
+        "Corsair's Roll"
+    );
+    let built_in = ffxi_vocab::ability_names::lookup(16).expect("Mighty Strikes present");
+    assert_eq!(super::ability_display_name(Some(&install), 16), built_in);
+    assert_eq!(super::ability_display_name(None, 16), built_in);
 }
 
 /// Spell finish category of a 0x028 action packet (cast completes).
@@ -10065,6 +11060,131 @@ fn gain_lines_use_the_install_status_noun() {
     }
 }
 
+/// The Job Points category table is menu-only, so basic message 720 fails and
+/// prints no line. Self-skips without game files.
+#[test]
+fn job_point_category_basic_message_prints_no_line() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    {
+        let (message, data1, data2) = (720u16, 32u32, 1u32);
+        assert!(
+            tables.has_entry(message as usize),
+            "message {message} must exist in the table"
+        );
+        let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+        numbers[MES_PARAM_ACTION_ID] = data1 as i64;
+        numbers[MES_PARAM_MAIN_VALUE] = data2 as i64;
+        let lines = super::build_battle2_line(
+            Some(&tables),
+            message,
+            BattleNames {
+                cas: "Daisy",
+                tar: "Daisy",
+                cas_articleless: true,
+                tar_articleless: true,
+            },
+            data1,
+            data2,
+            0,
+            numbers,
+        );
+        assert!(
+            lines.is_empty(),
+            "message {message} must print no line outside its menu: {lines:?}"
+        );
+
+        let mut packet = vec![0u8; 24];
+        packet[0..4].copy_from_slice(&1u32.to_le_bytes());
+        packet[4..8].copy_from_slice(&1u32.to_le_bytes());
+        packet[8..12].copy_from_slice(&data1.to_le_bytes());
+        packet[12..16].copy_from_slice(&data2.to_le_bytes());
+        packet[20..22].copy_from_slice(&message.to_le_bytes());
+        let names = std::collections::HashMap::from([(1u32, "Daisy".to_string())]);
+        let decoded = super::decode_battle_message(
+            &packet,
+            &names,
+            &std::collections::HashMap::new(),
+            true,
+            Some(&tables),
+            1,
+            &super::PartyRoster::default(),
+        );
+        assert!(
+            decoded.is_empty(),
+            "message {message} must print no line on 0x029 either: {decoded:?}"
+        );
+    }
+}
+
+/// The Merit Points result lines name the category from the merit id half in
+/// parameter 0 and the level in parameter 1, as the reference prints them
+/// after a Raise or Lower (artifacts/survey-568a-merit). Self-skips without
+/// game files.
+#[test]
+fn merit_result_lines_name_the_category_and_level() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    for (message, data1, data2, expected) in [
+        (
+            380u16,
+            0x20u32,
+            1u32,
+            "Your Max HP modification has risen to level 1.",
+        ),
+        (
+            381,
+            0x20,
+            0,
+            "Your Max HP modification has dropped to level 0.",
+        ),
+        (
+            380,
+            0x21,
+            2,
+            "Your Max MP modification has risen to level 2.",
+        ),
+    ] {
+        let mut packet = vec![0u8; 24];
+        packet[0..4].copy_from_slice(&1u32.to_le_bytes());
+        packet[4..8].copy_from_slice(&1u32.to_le_bytes());
+        packet[8..12].copy_from_slice(&data1.to_le_bytes());
+        packet[12..16].copy_from_slice(&data2.to_le_bytes());
+        packet[20..22].copy_from_slice(&message.to_le_bytes());
+        let names = std::collections::HashMap::from([(1u32, "Daisy".to_string())]);
+        let decoded = super::decode_battle_message(
+            &packet,
+            &names,
+            &std::collections::HashMap::new(),
+            true,
+            Some(&tables),
+            1,
+            &super::PartyRoster::default(),
+        );
+        assert_eq!(decoded.len(), 1, "message {message}: {decoded:?}");
+        assert_eq!(decoded[0].text, expected);
+        let mode = if message == 380 { 132 } else { 123 };
+        assert_eq!(
+            decoded[0].channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(mode)
+            }
+        );
+    }
+}
+
 /// Every item the event line names is its own green span, in the line's own
 /// wording (kuluu-next-yxn4.25).
 #[test]
@@ -10093,6 +11213,52 @@ fn event_speech_colours_every_item_it_names() {
     assert_eq!(joined, text);
 }
 
+/// A plural item name keeps one span over the whole word: the trailing "s"
+/// belongs to the name, while trailing punctuation stays plain.
+#[test]
+fn event_speech_item_span_covers_the_whole_plural_word() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let items = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    let green = |text: &str| -> Vec<String> {
+        event_speech_item_spans(text, &[9277], &items)
+            .into_iter()
+            .filter(|s| s.kind == crate::state::ChatSpanKind::Item)
+            .map(|s| s.text)
+            .collect()
+    };
+    let plural = "you do not have enough silver A.M.A.N. vouchers to make the exchange";
+    assert_eq!(green(plural), ["silver A.M.A.N. vouchers"]);
+    let singular = "you do not have enough silver A.M.A.N. voucher.";
+    assert_eq!(green(singular), ["silver A.M.A.N. voucher"]);
+}
+
+/// A plural-only item name in event speech is coloured: the Erudite Moogle
+/// confirm line names a counted item through its plural log name.
+#[test]
+fn event_speech_colours_a_plural_item_name() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let items = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    let text = "Purchase 12 pinches of pungent powder for 10 points?";
+    let mut nums = vec![0i32; 35];
+    nums[32] = 5724;
+    nums[34] = 12;
+    let spans = event_speech_item_spans(text, &nums, &items);
+    let green: Vec<&str> = spans
+        .iter()
+        .filter(|s| s.kind == crate::state::ChatSpanKind::Item)
+        .map(|s| s.text.as_str())
+        .collect();
+    assert_eq!(green, ["pinches of pungent powder"]);
+    let joined: String = spans.iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(joined, text);
+}
+
 /// Azette's license line: the key item is the one coloured span, and the
 /// zero parameters around it colour nothing.
 #[test]
@@ -10112,6 +11278,34 @@ fn event_speech_zero_params_colour_nothing() {
     assert_eq!(
         coloured,
         [("chocobo license", crate::state::ChatSpanKind::KeyItem)]
+    );
+}
+
+/// The Pilgrim Moogle's Gaol line: the log colours the whole plural key-item
+/// name "Moglophones II", not its singular stem "Moglophone".
+#[test]
+fn event_speech_colours_the_whole_plural_key_item_name() {
+    let row = ffxi_dat::KeyItemText {
+        category: 1,
+        section: None,
+        name: "Moglophone".to_string(),
+        plural: "Moglophones II".to_string(),
+        description: Vec::new(),
+    };
+    let items = crate::event_dialog::ItemWording::with_key_items(
+        ffxi_dat::KeyItemTextTable::from_entries([(3234, row)].into_iter().collect()),
+    );
+    let text =
+        "Moglophones II are designed to withstand the nefarious energies of...you-know-where.";
+    let spans = event_speech_item_spans(text, &[3234], &items);
+    let coloured: Vec<(&str, crate::state::ChatSpanKind)> = spans
+        .iter()
+        .filter(|s| s.kind != crate::state::ChatSpanKind::Text)
+        .map(|s| (s.text.as_str(), s.kind))
+        .collect();
+    assert_eq!(
+        coloured,
+        [("Moglophones II", crate::state::ChatSpanKind::KeyItem)]
     );
 }
 
@@ -10151,15 +11345,16 @@ fn wait_longer_and_started_casts_keep_the_gate() {
 /// town. The Mog House line does not depend on login versus zone change.
 #[test]
 fn zone_in_announces_the_mog_house_floor_or_the_town() {
-    fn area_lines(mog: SelfMogState) -> Vec<String> {
+    fn area_lines(mog: SelfMogState, zone: u16, names: crate::area_line::AreaNames) -> Vec<String> {
         let sender = EventSender::new(16);
         let mut rx = sender.subscribe();
-        InZoneAnnouncement {
-            area_names: crate::area_line::AreaNames::default(),
+        let deferred = InZoneAnnouncement {
+            area_names: names,
             welcome: None,
             cert_sha256: None,
         }
-        .publish(&sender, &mog, 235, Diagnostics::default());
+        .publish(&sender, &mog, zone, Diagnostics::default());
+        assert!(deferred.is_none(), "zone {zone} is known at InZone");
         let mut lines = Vec::new();
         while let Ok(ev) = rx.try_recv() {
             if let AgentEvent::ChatLine { line } = ev {
@@ -10167,6 +11362,14 @@ fn zone_in_announces_the_mog_house_floor_or_the_town() {
             }
         }
         lines
+    }
+    fn names(entries: &[(usize, &str)]) -> crate::area_line::AreaNames {
+        let len = entries.iter().map(|(zone, _)| zone + 1).max().unwrap_or(0);
+        let mut names = vec![String::new(); len];
+        for &(zone, name) in entries {
+            names[zone] = name.to_string();
+        }
+        crate::area_line::AreaNames::from_names(names)
     }
     let house = |sub_map| SelfMogState {
         in_myroom: true,
@@ -10177,15 +11380,124 @@ fn zone_in_announces_the_mog_house_floor_or_the_town() {
         }),
         ..SelfMogState::default()
     };
-    assert_eq!(area_lines(house(1)), ["=== Area: Mog House 1F ==="]);
     assert_eq!(
-        area_lines(house(decode::ServerLoginMyroom::SUB_MAP_2F)),
+        area_lines(house(1), 235, names(&[(235, "Bastok Markets")])),
+        ["=== Area: Mog House 1F ==="]
+    );
+    assert_eq!(
+        area_lines(
+            house(decode::ServerLoginMyroom::SUB_MAP_2F),
+            235,
+            names(&[(235, "Bastok Markets")])
+        ),
         ["=== Area: Mog House 2F ==="]
     );
     assert_eq!(
-        area_lines(SelfMogState::default()),
+        area_lines(
+            SelfMogState::default(),
+            235,
+            crate::area_line::AreaNames::default()
+        ),
         ["=== Area: Bastok Markets ==="]
     );
+    // A MYROOM login that is not a Mog House (the Feretory alias and the
+    // MYROOM_NONE sentinel both leave `myroom` None) names its zone.
+    let alias = SelfMogState {
+        in_myroom: true,
+        myroom: None,
+        ..SelfMogState::default()
+    };
+    assert_eq!(
+        area_lines(alias, 285, names(&[(285, "Feretory")])),
+        ["=== Area: Feretory ==="]
+    );
+    assert_eq!(
+        area_lines(
+            SelfMogState::default(),
+            132,
+            names(&[(132, "Abyssea - La Theine")])
+        ),
+        ["=== Area: Abyssea - La Theine ==="]
+    );
+}
+
+/// The self 0x00A LOGIN can land after GAMEOK (observed on xi-trial for
+/// Feretory). InZone then holds the entry lines until the LOGIN carries the
+/// zone id, instead of naming zone 0.
+#[test]
+fn a_late_zone_in_login_prints_the_entry_lines_with_its_zone() {
+    let names = crate::area_line::AreaNames::from_names(
+        (0..286)
+            .map(|zone| {
+                if zone == 285 {
+                    "Feretory".to_string()
+                } else {
+                    String::new()
+                }
+            })
+            .collect(),
+    );
+    let alias = SelfMogState {
+        in_myroom: true,
+        myroom: None,
+        ..SelfMogState::default()
+    };
+    let welcome = ChatLine::plain(ChatChannel::ServerMessage, "", "<<< Welcome to Test! >>>");
+    let sender = EventSender::new(16);
+    let mut rx = sender.subscribe();
+    let deferred = InZoneAnnouncement {
+        area_names: names,
+        welcome: Some(welcome.clone()),
+        cert_sha256: None,
+    }
+    .publish(&sender, &alias, 0, Diagnostics::default())
+    .expect("zone 0 defers the entry lines");
+    while let Ok(event) = rx.try_recv() {
+        assert!(
+            !matches!(event, AgentEvent::ChatLine { .. }),
+            "no entry line before the zone id"
+        );
+    }
+
+    // 0x00A field offsets (vendor/server/src/map/packets/s2c/0x00a_login.h).
+    const LOGIN_STATE: usize = 0x7C;
+    const MYROOM_MAP_NUMBER: usize = 0xA6;
+    const MYROOM_FERETORY: u16 = 0x02D9;
+    let mut body = login_fixture_body(FIXTURE_PLAYER_PINNED, FIXTURE_POSITION);
+    body.resize(0xAC, 0);
+    body[44..48].copy_from_slice(&285u32.to_le_bytes());
+    body[LOGIN_STATE..LOGIN_STATE + 4]
+        .copy_from_slice(&decode::ServerLoginMyroom::LOGIN_STATE_MYROOM.to_le_bytes());
+    body[MYROOM_MAP_NUMBER..MYROOM_MAP_NUMBER + 2].copy_from_slice(&MYROOM_FERETORY.to_le_bytes());
+    let (tx, mut out) = EventSender::channel(64);
+    let mut ctx = MapConnectionContext::for_test(tx, FIXTURE_PLAYER_PINNED);
+    ctx.deferred_zone_lines = Some(deferred);
+    handle_sub_packet(
+        &framing::SubPacket {
+            opcode: ffxi_proto::map::s2c::LOGIN,
+            sequence: 0,
+            data: &body,
+        },
+        &mut ctx,
+        &ffxi_dat::autotranslate_names::InstalledNames::default(),
+        &mut ChatReceiptScope::new(false),
+    );
+    let mut lines = Vec::new();
+    while let Ok(event) = out.try_recv() {
+        if let AgentEvent::ChatLine { line } = event {
+            if line.channel != ChatChannel::Debug {
+                lines.push(line.text);
+            }
+        }
+    }
+    assert_eq!(
+        lines,
+        ["=== Area: Feretory ===", "<<< Welcome to Test! >>>"]
+    );
+    assert!(ctx.deferred_zone_lines.is_none());
+    assert_eq!(ctx.current_zone_id, 285);
+    assert!(ctx.mog.in_myroom);
+    assert!(ctx.mog.myroom.is_none());
 }
 
 #[test]
@@ -10541,6 +11853,246 @@ fn named_npc_spawn_above_zone_255_takes_the_dat_name_over_the_wire_name() {
     }
 }
 
+/// Minimal 0x00E CHAR_NPC body: UniqueNo at 0, ActIndex at 4, SendFlg at 6,
+/// look kind at 0x2C, name fields at 0x30 and 0x40 (packet offsets minus 4).
+fn npc_update_body(
+    unique_no: u32,
+    act_index: u16,
+    send_flag: u8,
+    look_kind: u16,
+    len: usize,
+) -> Vec<u8> {
+    let mut body = vec![0u8; len];
+    body[0..4].copy_from_slice(&unique_no.to_le_bytes());
+    body[4..6].copy_from_slice(&act_index.to_le_bytes());
+    body[6] = send_flag;
+    body[0x2C..0x2E].copy_from_slice(&look_kind.to_le_bytes());
+    body
+}
+
+/// A zone NPC-name table whose records carry `(slot, name)`; each embedded id is
+/// `compose_id(zone, slot)`.
+fn npc_name_resolver(zone: u16, records: &[(u16, &str)]) -> NpcNameResolver {
+    let max_slot = records.iter().map(|&(slot, _)| slot).max().unwrap_or(0);
+    let record_size = ffxi_dat::npc_names::RECORD_SIZE;
+    let mut bytes = vec![0u8; (usize::from(max_slot) + 1) * record_size];
+    for &(slot, name) in records {
+        let off = usize::from(slot) * record_size;
+        bytes[off..off + name.len()].copy_from_slice(name.as_bytes());
+        let id = ffxi_dat::compose_id(zone, slot);
+        bytes[off + ffxi_dat::npc_names::NAME_LEN..off + record_size]
+            .copy_from_slice(&id.to_le_bytes());
+    }
+    NpcNameResolver {
+        root: None,
+        current: Some(ffxi_dat::NpcNameTable::from_bytes(zone, bytes)),
+        overlay: None,
+    }
+}
+
+fn apply_npc_packet(
+    state: &mut crate::state::SessionState,
+    resolver: &mut NpcNameResolver,
+    body: &[u8],
+) -> Vec<AgentEvent> {
+    let events = sub_packet_events_with_npc_names(
+        ffxi_proto::map::s2c::CHAR_NPC,
+        body,
+        &ffxi_dat::autotranslate_names::InstalledNames::default(),
+        0,
+        &mut std::collections::HashMap::new(),
+        resolver,
+    );
+    for event in &events {
+        state.apply_event(event);
+    }
+    events
+}
+
+fn entity_name(state: &crate::state::SessionState, id: u32) -> Option<String> {
+    state
+        .entities
+        .iter()
+        .find(|entity| entity.id == id)
+        .and_then(|entity| entity.name.clone())
+}
+
+/// Rule E: ActIndex 1000 is static, so a plain name at 0x34 is ignored and an
+/// id with no zone NPC-list record resolves to `NPC`
+/// (paired case turnclip-0x00e-spawn-2712).
+#[test]
+fn static_npc_0x00e_without_a_zone_record_falls_back_to_npc() {
+    let id = ffxi_dat::compose_id(235, 1000);
+    let mut resolver = npc_name_resolver(235, &[(2, "Horatius")]);
+    let mut state = crate::state::SessionState::default();
+    let mut body = npc_update_body(id, 1000, 0x1F, 0, 0x40);
+    body[0x30..0x36].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &body);
+    assert_eq!(entity_name(&state, id).as_deref(), Some("NPC"));
+}
+
+/// Rule E: a zone NPC-list record wins over a plain packet name at 0x34.
+#[test]
+fn static_npc_0x00e_uses_the_zone_record_name_over_a_plain_packet_name() {
+    let id = ffxi_dat::compose_id(235, 2);
+    let mut resolver = npc_name_resolver(235, &[(2, "Horatius")]);
+    let mut state = crate::state::SessionState::default();
+    let mut body = npc_update_body(id, 2, 0x1F, 0, 0x40);
+    body[0x30..0x36].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &body);
+    assert_eq!(entity_name(&state, id).as_deref(), Some("Horatius"));
+}
+
+/// Rule D: the 0x01 marker at 0x34 and text at 0x35 beat the zone record
+/// (paired variant V2).
+#[test]
+fn static_npc_0x00e_rule_d_marker_name_overrides_the_zone_record() {
+    let id = ffxi_dat::compose_id(235, 2);
+    let mut resolver = npc_name_resolver(235, &[(2, "Horatius")]);
+    assert_eq!(resolver.lookup(id), Some("Horatius"));
+    let mut state = crate::state::SessionState::default();
+    let mut body = npc_update_body(id, 2, 0x1F, 0, 0x40);
+    body[0x30] = 0x01;
+    body[0x31..0x37].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &body);
+    assert_eq!(entity_name(&state, id).as_deref(), Some("Turner"));
+}
+
+/// Rule E keeps an empty zone record name as is.
+#[test]
+fn static_npc_0x00e_empty_zone_record_yields_an_empty_name() {
+    let id = ffxi_dat::compose_id(235, 98);
+    let mut resolver = npc_name_resolver(235, &[(98, "")]);
+    let mut state = crate::state::SessionState::default();
+    let mut body = npc_update_body(id, 98, 0x1F, 0, 0x40);
+    body[0x30..0x36].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &body);
+    assert_eq!(entity_name(&state, id).as_deref(), Some(""));
+}
+
+/// The 0x00E acceptance gate drops SendFlg 0 and ActIndex 0x400..0x6FF or
+/// 0x900 and above before any entity state changes (paired variant V4).
+#[test]
+fn npc_0x00e_ignores_out_of_range_act_index_and_zero_send_flag() {
+    let id = ffxi_dat::compose_id(235, 1280);
+    let mut resolver = npc_name_resolver(235, &[(2, "Horatius")]);
+    let mut kinds = std::collections::HashMap::new();
+    for (act_index, send_flag) in [
+        (1280u16, 0x1Fu8),
+        (0x400, 0x1F),
+        (0x6FF, 0x1F),
+        (0x900, 0x1F),
+        (1000, 0),
+    ] {
+        let mut body = npc_update_body(id, act_index, send_flag, 0, 0x40);
+        body[0x30..0x36].copy_from_slice(b"Turner");
+        let events = sub_packet_events_with_npc_names(
+            ffxi_proto::map::s2c::CHAR_NPC,
+            &body,
+            &ffxi_dat::autotranslate_names::InstalledNames::default(),
+            0,
+            &mut kinds,
+            &mut resolver,
+        );
+        assert!(
+            events.is_empty(),
+            "act_index {act_index:#x}, send_flag {send_flag:#x}: {events:?}"
+        );
+    }
+    assert!(kinds.is_empty());
+}
+
+/// Every accepted 0x00E re-resolves a static actor, so a rule-D rename reverts
+/// to the zone record or `NPC` when a later update lacks the marker (variant V5).
+#[test]
+fn static_npc_0x00e_reverts_to_the_zone_name_when_a_later_update_lacks_the_marker() {
+    let mut resolver = npc_name_resolver(235, &[(2, "Horatius")]);
+    let mut state = crate::state::SessionState::default();
+
+    let npc_id = ffxi_dat::compose_id(235, 1000);
+    let mut rename = npc_update_body(npc_id, 1000, 0x1F, 0, 0x40);
+    rename[0x30] = 0x01;
+    rename[0x31..0x37].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &rename);
+    assert_eq!(entity_name(&state, npc_id).as_deref(), Some("Turner"));
+    let position_only = npc_update_body(npc_id, 1000, 0x01, 0, 0x40);
+    apply_npc_packet(&mut state, &mut resolver, &position_only);
+    assert_eq!(entity_name(&state, npc_id).as_deref(), Some("NPC"));
+
+    let dat_id = ffxi_dat::compose_id(235, 2);
+    let mut rename = npc_update_body(dat_id, 2, 0x1F, 0, 0x40);
+    rename[0x30] = 0x01;
+    rename[0x31..0x37].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &rename);
+    assert_eq!(entity_name(&state, dat_id).as_deref(), Some("Turner"));
+    let position_only = npc_update_body(dat_id, 2, 0x01, 0, 0x40);
+    apply_npc_packet(&mut state, &mut resolver, &position_only);
+    assert_eq!(entity_name(&state, dat_id).as_deref(), Some("Horatius"));
+}
+
+/// Rule F: a dynamic update without a rule-A or rule-B packet name keeps the
+/// previous name (variant V6 door kind).
+#[test]
+fn dynamic_npc_0x00e_keeps_the_previous_name_without_a_rule_a_or_b_name() {
+    let id = ffxi_dat::compose_id(235, 2032);
+    let mut resolver = npc_name_resolver(235, &[]);
+    let mut state = crate::state::SessionState::default();
+    let mut spawn = npc_update_body(id, 2032, 0x1F, 0, 0x40);
+    spawn[0x30..0x36].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &spawn);
+    assert_eq!(entity_name(&state, id).as_deref(), Some("Turner"));
+
+    let mut door = npc_update_body(id, 2032, 0x1F, 2, 0x40);
+    door[0x30..0x36].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &door);
+    assert_eq!(entity_name(&state, id).as_deref(), Some("Turner"));
+
+    let fresh = ffxi_dat::compose_id(235, 2033);
+    let fresh_door = npc_update_body(fresh, 2033, 0x1F, 2, 0x40);
+    apply_npc_packet(&mut state, &mut resolver, &fresh_door);
+    assert_eq!(entity_name(&state, fresh), None);
+}
+
+/// Rules B and C read the equipped name at 0x44 for a look kind 1 update with
+/// SendFlg 0x40, with no 0x18 marker.
+#[test]
+fn npc_0x00e_rules_b_and_c_read_the_equipped_name_slot() {
+    for slot in [2032u16, 1000] {
+        let id = ffxi_dat::compose_id(235, slot);
+        let mut resolver = npc_name_resolver(235, &[]);
+        let mut state = crate::state::SessionState::default();
+        let mut body = npc_update_body(id, slot, 0x57, 1, 0x54);
+        body[0x30..0x40].copy_from_slice(&[0x11u8; 0x10]);
+        body[0x40..0x49].copy_from_slice(b"RuleBname");
+        apply_npc_packet(&mut state, &mut resolver, &body);
+        assert_eq!(
+            entity_name(&state, id).as_deref(),
+            Some("RuleBname"),
+            "slot {slot}"
+        );
+    }
+}
+
+#[test]
+fn articleless_pets_are_the_wyvern_and_the_scraped_avatars_less_the_exclusions() {
+    const ARTICLELESS_AVATARS_PINNED_COUNT: usize = 13;
+    let avatars: Vec<&str> = ffxi_vocab::spell_names::SUMMONING_AVATAR_NAMES
+        .iter()
+        .map(|&(_, name)| name)
+        .filter(|name| pet_name_is_articleless(name))
+        .collect();
+    assert_eq!(
+        avatars.len(),
+        ARTICLELESS_AVATARS_PINNED_COUNT,
+        "{avatars:?}"
+    );
+    assert!(pet_name_is_articleless(WYVERN_PET_NAME));
+    for name in ARTICLED_AVATAR_NAMES {
+        assert!(ffxi_vocab::spell_names::is_avatar_summon(name), "{name}");
+        assert!(!pet_name_is_articleless(name), "{name}");
+    }
+}
+
 #[test]
 fn battle_articles_drop_for_wyvern_and_avatar_but_not_jug_pets() {
     let mut kinds = std::collections::HashMap::new();
@@ -10724,11 +12276,26 @@ fn remote_caster_point_heading_is_the_last_cached_heading() {
     kinds.insert(
         20,
         CachedEntityKind {
-            heading: 192,
+            heading: Some(192),
             ..CachedEntityKind::from(EntityKind::Pc)
         },
     );
+    kinds.insert(21, CachedEntityKind::from(EntityKind::Pc));
+    assert_eq!(emote_caster_heading(21, 7, 64, &kinds), None);
     assert_eq!(emote_caster_heading(20, 7, 64, &kinds), Some(192));
     assert_eq!(emote_caster_heading(7, 7, 64, &kinds), Some(64));
     assert_eq!(emote_caster_heading(99, 7, 64, &kinds), None);
+}
+
+#[test]
+fn style_lock_packet_sets_the_mode_and_nothing_else() {
+    use ffxi_proto::map::style_lock::S2C_STATE;
+    for (byte, on) in [(1u8, true), (0, false)] {
+        let events = sub_packet_events(S2C_STATE, &[byte, 0, 0, 0]);
+        assert!(
+            matches!(events.as_slice(), [AgentEvent::StyleLockSet { on: got }] if *got == on),
+            "{events:?}"
+        );
+    }
+    assert!(sub_packet_events(S2C_STATE, &[2, 0, 0, 0]).is_empty());
 }

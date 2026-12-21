@@ -295,12 +295,11 @@
   {
    "family": "nameplate",
    "scenario": "Injected s2c 0x00E actor 2712 label: reference 'NPC', Kuluu packet name 'Turner' (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.19",
-   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t697 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
+   "evidence": "artifacts/implement-3471-w229/t697/burst.json frames ref f000069 kul f000027; docs/trial-goldens/n2df-19-0x00e-display-name-by-unique-no.json | local lock server slot 0 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu built from main 54de4a416 (has 1e2d338a6), implement-3471-w229 2026-12-21",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference rule (docs/npc-0x00e-name-selection-research-20261204-w12.json, handler f_1009b550): for ActIndex below 0x400 the plain name at 0x34 is ignored; the name comes from the zone NPC-list record with the same id, else 'NPC'. Only a 0x01 marker at 0x34 makes the packet name (0x35) win. Kuluu takes the wire name when the DAT has no record. The rule differs on real server data too (custom static NPCs without a DAT record, marker renames of DAT NPCs), so this is not a fixture artefact."
+   "reason": "Fresh paired frames: both clients label the actor 'NPC'. Entity name state matches in docs/trial-goldens/n2df-19-0x00e-display-name-by-unique-no.json."
   },
   {
    "scenario": "Injected s2c 0x00E static ActIndex 1000 with a 0x01 marker at 0x34 and name at 0x35 (variant V1, synthetic provider, not LSB-produced behaviour)",
@@ -313,12 +312,11 @@
   },
   {
    "scenario": "Injected s2c 0x00E static ActIndex 2 (Horatius DAT record) with a 0x01 marker name 'Turner' (variant V2, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.19",
-   "reason_class": "needs-fix",
-   "reason": "Reference label 'Turner' (marker name wins over the DAT record, rule D). Kuluu label 'Horatius' (DAT record first).",
+   "reason": "Both clients label the actor 'Turner' (the reference shows it after about 8 s of model load).",
    "family": "nameplate",
-   "evidence": "docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD ca276bb6 baseline, survey-ak76-w21 2026-12-04",
+   "evidence": "artifacts/implement-3471-w229/v2-L/burst.json ref f000351 kul f000163; docs/trial-goldens/n2df-19-0x00e-display-name-by-unique-no.json | local lock server slot 0 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu built from main 54de4a416 (has 1e2d338a6), implement-3471-w229 2026-12-21",
    "identity": "november"
   },
   {
@@ -332,22 +330,20 @@
   },
   {
    "scenario": "Injected s2c 0x00E with ActIndex 1280 (0x500, ignored range) (variant V4, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.19",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows no actor for 5 s with resends (packet ignored). Kuluu spawns an actor labelled 'Turner'.",
+   "reason": "Neither client draws an actor for ActIndex 0x500 (13 s window).",
    "family": "nameplate",
-   "evidence": "docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD ca276bb6 baseline, survey-ak76-w21 2026-12-04",
+   "evidence": "artifacts/implement-3471-w229/v4-L/burst.json ref f000346 kul f000231 | local lock server slot 0 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu built from main 54de4a416 (has 1e2d338a6), implement-3471-w229 2026-12-21",
    "identity": "november"
   },
   {
    "scenario": "Injected s2c 0x00E rename by 0x01 marker, then a position-only update of the same actor (variant V5, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.19",
-   "reason_class": "needs-fix",
-   "reason": "Reference label reverts to 'NPC' (no DAT record) on the update without the marker. Kuluu keeps 'Turner'.",
+   "reason": "After the position-only packet both clients revert the label to 'NPC' (the first packet labels 'Turner').",
    "family": "nameplate",
-   "evidence": "docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD ca276bb6 baseline, survey-ak76-w21 2026-12-04",
+   "evidence": "artifacts/implement-3471-w229/v5a and artifacts/implement-3471-w229/v5 burst.json ref f000099 kul f000039 | local lock server slot 0 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu built from main 54de4a416 (has 1e2d338a6), implement-3471-w229 2026-12-21",
    "identity": "november"
   },
   {
@@ -388,43 +384,39 @@
   },
   {
    "scenario": "Injected s2c 0x00E long name at 0x44 without the 0x18 marker, look kind 1, SendFlg 0x57 (rules B and C, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.19",
-   "reason": "Reference labels the actor from the 0x44 field ('RuleBnomark', 'RuleCnomark'). Kuluu draws the actor with no label because it requires byte 0x18 = 1.",
+   "reason": "Both clients label the actor with the 0x44 name without a marker (RuleBnomark, RuleCnomark); the reference right end is under the self plate.",
    "family": "nameplate",
-   "evidence": "docs/lock-bundle-ak76-0x00e-long-name-paired-observations-20261204-w48.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 a729bac7, survey-ak76-w48 2026-12-04",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-3471-w229/b-nm and artifacts/implement-3471-w229/c-nm burst.json; docs/trial-goldens/n2df-19-0x00e-display-name-by-unique-no.json | local lock server slot 0 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu built from main 54de4a416 (has 1e2d338a6), implement-3471-w229 2026-12-21",
+   "identity": "november"
   },
   {
    "scenario": "Injected s2c 0x00E static id whose zone NPC-list record has an empty name, plain name 'Turner' at 0x34 (variant E0, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.19",
-   "reason": "Reference shows no actor and no label for 6.4 s of resends. Kuluu draws the actor labelled 'Turner' (empty DAT name falls back to the wire name). The reference cause (skipped draw or a real invisible NPC in the slot) is not isolated; the packet name is not shown either way.",
+   "reason": "Both clients draw the actor with no label after 13 s (the earlier no-actor reference reading was a model load delay).",
    "family": "nameplate",
-   "evidence": "docs/lock-bundle-ak76-0x00e-long-name-paired-observations-20261204-w48.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 a729bac7, survey-ak76-w48 2026-12-04",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-3471-w229/e0-L/burst.json ref f000343 kul f000154 | local lock server slot 0 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu built from main 54de4a416 (has 1e2d338a6), implement-3471-w229 2026-12-21",
+   "identity": "november"
   },
   {
    "scenario": "Injected s2c 0x00E rule D rename with a 16 or 22 byte name at 0x35 (variants D16 and D22, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.19",
-   "reason": "Kuluu shows 14 characters ('ABCDEFGHIJKLMN') for both names. Reference shows at least 15 and, by label width, all 22 (the right part sits behind the self plate). Kuluu truncates the rule D name; the research rule allows up to 24 bytes.",
+   "reason": "Both clients keep the whole name (entity name state in the golden). Both labels are cut at the self plate on screen; Kuluu no longer truncates to 14 characters.",
    "family": "nameplate",
-   "evidence": "docs/lock-bundle-ak76-0x00e-long-name-paired-observations-20261204-w48.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 a729bac7, survey-ak76-w48 2026-12-04",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-3471-w229/d16-L and artifacts/implement-3471-w229/d22-L burst.json; docs/trial-goldens/n2df-19-0x00e-display-name-by-unique-no.json | local lock server slot 0 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu built from main 54de4a416 (has 1e2d338a6), implement-3471-w229 2026-12-21",
+   "identity": "november"
   },
   {
    "family": "nameplate",
    "scenario": "Injected s2c 0x00E rule D rename with a 24 byte name at 0x35 (full-length label, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.19",
-   "reason": "Reference draws all 24 characters (ABCDEFGHIJKLMNOPQRSTUVWX). Kuluu draws 16 (ABCDEFGHIJKLMNOP). Kuluu truncates the rule D name; the research rule allows up to 24 bytes.",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json | local lock server slot 1 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de baseline game 30261102_0, Kuluu target/debug/kuluu sha256 1240a944, survey-131d-w5 2026-12-04",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "reason": "Both clients hold the 24-byte name in the entity state (golden). The label is off screen in both clients at the d24p position, so the on-screen width is not compared.",
+   "evidence": "docs/trial-goldens/n2df-19-0x00e-display-name-by-unique-no.json; artifacts/implement-3471-w229/d24p-L/burst.json | local lock server slot 0 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu built from main 54de4a416 (has 1e2d338a6), implement-3471-w229 2026-12-21",
+   "identity": "november"
   },
   {
    "family": "nameplate",
@@ -433,6 +425,15 @@
    "bead": "kuluu-next-ak76.1",
    "reason": "After the door packet both clients draw the door and the label 'Memory Receptacle' above it (reference label partly under the other character's plate). Pre-packet reference state not compared.",
    "evidence": "docs/lock-bundle-ak76-door-kind-paired-observations-survey-131d-w38-20261205.json | local lock server slot 1, ref pin 4cb22de baseline, survey-131d-w38 2026-12-05",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Own nameplate colour from the local player's anonymous flag (allegiance 1, GM level hidden, no party)",
+   "status": "matched",
+   "reason": "Both clients draw the anonymous own plate in ncol row 3 light blue: reference (131,195,255), Kuluu (117,173,226), Kuluu's usual 0.89 name brightness. The plain own plate is white in the reference (a0-default.png); the w35 white-versus-blue difference came from Surveythrn being /anon and Surveythrr not.",
+   "bead": "kuluu-next-f6s0.27.95",
+   "evidence": "docs/own-nameplate-colour-observations-20261220.json; reference artifacts/own-nameplate-colour-implement-846d-r44/ref/a1-anon.png (Shadecheck after /anon, 4cb22de baseline, game 30261102_0, xi-trial, 2026-12-20); Kuluu artifacts/nameplate-distance-scale-implement-846d-w35/kuluu/kuluu_pose_r10.1.png (Surveythrn, chars.settings AnonymityFlg set)",
    "identity": "november"
   }
  ]

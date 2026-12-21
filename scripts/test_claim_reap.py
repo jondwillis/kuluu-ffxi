@@ -152,10 +152,11 @@ class WorktreesTest(unittest.TestCase):
         elif command[:2] == ["git", "log"]:
             out = "2026-11-20T10:00:00+00:00\tFix kuluu-next-abc.1 thing"
         elif command[:2] == ["git", "status"]:
-            out = " M f" if cwd == self.paths["dirty"] else ""
-            out += "!! __pycache__/\n!! target/\n"
+            self.assertEqual(command, claim_reap.STATUS_COMMAND)
+            out = " M f\0" if cwd == self.paths["dirty"] else ""
+            out += "!! __pycache__/\0!! target/\0"
             if cwd == self.paths["evid"]:
-                out += "!! artifacts/zdd.74-c7a1/\n"
+                out += "!! artifacts/zdd.74-c7a1/\0"
         return SimpleNamespace(returncode=0, stdout=out, stderr="")
 
     def report(self, owners=frozenset(), **over):
@@ -250,6 +251,70 @@ class WorktreesTest(unittest.TestCase):
         self.assertEqual(self.removed(), [self.paths["merged"]])
         self.assertEqual(claim_reap.build_parser().parse_args(["worktrees"]).min_age, 2 * 3600)
 
+    def test_a_dry_run_does_not_list_a_fresh_worktree(self):
+        now = 1_000_000.0
+        lines = []
+        opts = Namespace(prune_merged=False, include_equivalent=False, verbose=False, min_age=3600)
+        claim_reap.worktrees_command(opts, runner=self.runner, root=self.root, busy=set(), out=lines.append,
+                                     owners=set(), activity=lambda path: now - 60, clock=lambda: now)
+        self.assertNotIn(f"would remove {self.paths['merged']}", "\n".join(lines))
+
+    def retire(self, idle_days, prune=True, owners=(), **over):
+        """Run the unmerged retirement. Every worktree has been idle for `idle_days`."""
+        now = 10_000_000.0
+        lines, self.noted = [], []
+        opts = Namespace(prune_merged=prune, include_equivalent=False, verbose=False, min_age=0,
+                         retire_unmerged_after=7 * 86400, **over)
+        claim_reap.worktrees_command(opts, runner=self.runner, root=self.root, busy={self.paths["busy"]}, out=lines.append,
+                                     owners=set(owners), activity=lambda path: now - idle_days * 86400,
+                                     clock=lambda: now, archive=lambda row, root: self.archived.append(row))
+        self.retired = [path for path in self.removed() if path != self.paths["merged"]]
+        return "\n".join(lines)
+
+    def test_an_old_clean_unmerged_worktree_is_retired_and_its_branch_kept(self):
+        self.archived = []
+        text = self.retire(8)
+        self.assertEqual(self.retired, [self.paths["stranded"]])
+        self.assertIn("retiring", text)
+        self.assertIn("[b-stranded], 2 commits, Bead kuluu-next-abc.1", text)
+        self.assertFalse([c for c in self.calls if c[:2] == ["git", "branch"] or "-D" in c])
+        notes = [c for c in self.calls if c[:2] == ["bd", "update"]]
+        self.assertEqual([c[2] for c in notes], ["kuluu-next-abc.1"])
+        self.assertIn("--append-notes", notes[0])
+        self.assertNotIn("--notes", notes[0])
+
+    def test_a_recent_unmerged_worktree_is_kept(self):
+        self.archived = []
+        self.retire(6)
+        self.assertEqual(self.retired, [])
+
+    def test_leased_unmerged_worktrees_are_kept(self):
+        self.archived = []
+        self.retire(30, owners=["b-stranded"])
+        self.assertEqual(self.retired, [])
+
+    def test_listing_reports_and_removes_nothing(self):
+        self.archived = []
+        text = self.retire(30, prune=False)
+        self.assertIn("would retire", text)
+        self.assertEqual(self.retired, [])
+
+    def test_retirement_is_off_by_default_and_a_failed_note_does_not_stop_it(self):
+        self.assertEqual(claim_reap.build_parser().parse_args(["worktrees"]).retire_unmerged_after, 0)
+        self.assertEqual(claim_reap.build_parser().parse_args(
+            ["worktrees", "--retire-unmerged-after", "7d"]).retire_unmerged_after, 7 * 86400)
+        self.archived = []
+        base = self.runner
+
+        def failing(command, cwd=None):
+            if command[:2] == ["bd", "update"]:
+                raise FileNotFoundError("bd")
+            return base(command, cwd=cwd)
+
+        self.runner = failing
+        self.retire(8)
+        self.assertEqual(self.retired, [self.paths["stranded"]])
+
     def test_last_activity_reads_the_newest_mtime_of_the_tree_and_its_git_files(self):
         import subprocess
         repo = Path(self.tmp.name) / "repo"
@@ -263,9 +328,19 @@ class WorktreesTest(unittest.TestCase):
         self.assertGreater(claim_reap.last_activity(str(repo)), old)
 
     def test_swept_target_and_beads_locks_do_not_dirty_a_worktree(self):
-        status = " D target/.metadata_never_index\n!! .beads.gate.lock\n!! .beads/.local_version\n!! target/\n"
+        status = " D target/.metadata_never_index\0!! .beads.gate.lock\0!! .beads/.local_version\0!! target/\0"
         self.assertEqual(claim_reap.worktree_state(status), (False, []))
-        self.assertEqual(claim_reap.worktree_state(" M kuluu/src/main.rs\n")[0], True)
+        self.assertEqual(claim_reap.worktree_state(" M kuluu/src/main.rs\0")[0], True)
+
+    def test_ignored_paths_keep_spaces_and_quotes_and_noise_matches_whole_components(self):
+        status = ('!! artifacts/run "a" b/\0!! build/w1/target/\0!! artifacts/target-frames/\0'
+                  '!! scripts/__pycache__/\0!! target/debug/\0')
+        self.assertEqual(claim_reap.worktree_state(status),
+                         (False, ['artifacts/run "a" b/', "build/w1/target/", "artifacts/target-frames/"]))
+
+    def test_a_rename_entry_consumes_its_source_path(self):
+        dirty, kept = claim_reap.worktree_state("R  new name.rs\0old name.rs\0!! artifacts/x/\0")
+        self.assertEqual((dirty, kept), (True, ["artifacts/x/"]))
 
     def test_next_check_cut_at_word_boundary_with_marker(self):
         text = "Next check: " + "word " * 100

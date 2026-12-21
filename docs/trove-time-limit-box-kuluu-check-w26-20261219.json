@@ -1,0 +1,27 @@
+{
+ "identity": {
+  "date": "2026-12-19",
+  "worker": "implement-08ef-w26",
+  "host": "JonathaMini8044.lan",
+  "bead": "kuluu-next-ucg3.18",
+  "server": "local lock server slot 1 (synthetic provider, not LSB-produced behaviour), fixture aman-trove-horlais-139, SQL staging applied and map restarted",
+  "kuluu": "target/debug/kuluu sha256 prefix 51201a17, HEAD 384865627, minimal-ui baseline menus, 1280x720, --timing",
+  "character": "Surveythrn (account xssv3nat1114 local copy), level 99, Mars orb via !additem 9275",
+  "reference_half": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json: hourglass box 28:54 at entry plus about 25 s, 27:44 later; same entry (Mars orb, Horlais 139), same 30-minute limit",
+  "evidence_dir": "build/implement-08ef-w26/f/ (git-ignored): e2_kuluu.png, c1_kuluu.png, c2_kuluu.png",
+  "limits": "Kuluu only. The reference half is the stored w8 observation. Single key-drive screenshots; the capture time since entry is read from the box itself."
+ },
+ "scenarios": [
+  {
+   "scenario": "A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.18",
+   "reason": "Kuluu draws an hourglass box at the upper left with a right-aligned m:ss timer. It read 29:30 about 30 s after entry (frame e2), then 28:22 about a minute later (frame c2): a count down from 30:00 at 1 s per second. Same box, corner and format as the reference 28:54 and 27:44. The battlefield status icon stays beside it."
+  },
+  {
+   "scenario": "A.M.A.N. Trove: Burning Circle entry menu rows (Horlais Mars and Venus orb)",
+   "status": "observation",
+   "reason": "Side note, not scored here: Kuluu's menu now lists None. and A.M.A.N. Trove (Mars). only, with no stray '.' row (frame build/implement-08ef-w26/f/t10_kuluu.png). The row is owned by kuluu-next-yxn4.97."
+  }
+ ]
+}

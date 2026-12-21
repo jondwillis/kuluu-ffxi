@@ -1,0 +1,50 @@
+{
+ "actor": "implement-3471-w166",
+ "date": "2026-12-21",
+ "beads": [
+  "kuluu-next-fk50.161",
+  "kuluu-next-f6s0.31.7"
+ ],
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de, baseline profile, 1280x720, FFXI_DRAWLOG draw log",
+  "game": "30261102_0",
+  "scenarios": {
+   "selbina": "zone 248, !exec player:setPos(46,1.04,-47.5,128,248), Vana about 23:00, local server --why time (draw log by implement-3471-w158)",
+   "west_ronfaure_gate": "zone 100, !pos -126 -62 273 100, Vana 23:28, local server --why time"
+  }
+ },
+ "sources": {
+  "draw_logs": "artifact fk50-161-w166: dl_selbina_w158 (1275 draws), dlg (West Ronfaure gate, 443 draws); solve.py back-solves the offset of each draw (not tracked)",
+  "frames": "artifact fk50-161-w166: gate1_ref.png / gate1_kuluu.png, sel1_kuluu.png, lt10_ref.png / lt10_kuluu.png (not tracked)"
+ },
+ "method": "Particles draw with an identity view matrix, so the world matrix translation z is minus the view depth z. Each draw logs its projection terms _33, _34, _43, _44; the near plane is _43 / _33. Opaque zone draws use near 0.1. An element at view depth z drawn with near n has the depth of opaque geometry at z * 0.1 / n, so its equivalent shift toward the eye is z * (1 - 0.1 / n).",
+ "rule": {
+  "applies_when": "the element offset (op 0x30, also written by op 0x72) is nonzero, the element is neither pinned-draw (setup dword 0x00400000, render-state 0x0040) nor low-priority-draw (0x08000000, render-state 0x0800), and its view depth z is at most 32 yalms",
+  "near_plane": "camera near - 0.03 * offset * (1 - z / 32)^3; the far plane moves by the same amount; the projection is rebuilt for the draw and restored after it",
+  "beyond_32_yalms": "no change from the offset",
+  "blended_pass_bias": "every alpha-blended draw (shadows, sky, particles) adds 0.0003 to near and far, so its near is 0.1003 with no offset; opaque zone draws keep 0.1",
+  "sign": "a negative offset raises the near plane and draws the element nearer; a positive offset draws it farther",
+  "reverse_z_form": "clip z times 1 + 0.3 * (-offset) * max(0, 1 - w / 32)^3, where w is the view depth"
+ },
+ "table": [
+  {"effect": "Selbina lantern halo lt09", "offset": -3.0, "view_depth": 43.57, "near": 0.1003, "equivalent_shift": 0.13},
+  {"effect": "Selbina lantern halo lt10 (glass at pixel 520,32)", "offset": -3.0, "view_depth": 35.05, "near": 0.1003, "equivalent_shift": 0.105},
+  {"effect": "Selbina lantern halo lt11", "offset": -3.0, "view_depth": 15.76, "near": 0.112058, "equivalent_shift": 1.70},
+  {"effect": "Selbina lantern halo lt12", "offset": -3.0, "view_depth": 7.24, "near": 0.141979, "equivalent_shift": 2.14},
+  {"effect": "Selbina lantern halo", "offset": -3.0, "view_depth": 1.06, "near": 0.181637, "equivalent_shift": 0.48},
+  {"effect": "West Ronfaure gate lamp glow", "offset": -0.4, "view_depth": 8.4, "near": 0.105115, "equivalent_shift": 0.41},
+  {"effect": "West Ronfaure gate lamp glow", "offset": -0.4, "view_depth": 3.33, "near": 0.108928, "equivalent_shift": 0.27},
+  {"effect": "West Ronfaure gate lamp glow", "offset": -0.4, "view_depth": 3.05, "near": 0.109185, "equivalent_shift": 0.26},
+  {"effect": "West Ronfaure gate element, same texture", "offset": -4.0, "view_depth": 5.01, "near": 0.172311, "equivalent_shift": 2.10},
+  {"effect": "West Ronfaure gate element, same texture", "offset": -4.0, "view_depth": 10.81, "near": 0.135124, "equivalent_shift": 2.81},
+  {"effect": "West Ronfaure gate element, same texture", "offset": -4.0, "view_depth": 14.02, "near": 0.121602, "equivalent_shift": 2.49},
+  {"effect": "West Ronfaure gate element, same texture", "offset": -4.0, "view_depth": 19.17, "near": 0.108042, "equivalent_shift": 1.43},
+  {"effect": "West Ronfaure gate element, same texture", "offset": -4.0, "view_depth": 19.71, "near": 0.107099, "equivalent_shift": 1.31},
+  {"effect": "West Ronfaure gate element, same texture", "offset": -4.0, "view_depth": 29.07, "near": 0.100392, "equivalent_shift": 0.11},
+  {"effect": "West Ronfaure gate element", "offset": -0.01, "view_depth": 20.0, "near": 0.100316, "equivalent_shift": 0.06},
+  {"effect": "West Ronfaure gate element", "offset": -0.01, "view_depth": 14.39, "near": 0.10035, "equivalent_shift": 0.05},
+  {"effect": "West Ronfaure gate element", "offset": -0.01, "view_depth": 8.77, "near": 0.100415, "equivalent_shift": 0.04}
+ ],
+ "fit": "Solving each draw for the offset with the rule above gives -0.01, -0.4, -3.0 and -4.0 to the logged precision, the op 0x30 values of those generators. The 32-yalm limit, the 0.03125 depth scale, the 0.03 gain and the 0.0003 bias agree with constants that the pinned executable's element draw method reads.",
+ "consequence": "Before this record Kuluu moved every negatively offset element a flat -offset yalms along the eye ray. At 35 yalms that put the Selbina lt10 halo (offset -3.0) 2.4 yalms in front of its lantern glass, so the additive halo lit the glass. The reference applies no offset term there, and the glass stays a dark silhouette."
+}

@@ -31,6 +31,8 @@ const MAGIC_BASE: u32 = 0x1000_0000;
 /// (research/cexi-docs/dialog/format.md, set_x row.)
 const CC_SET_X: u8 = 0x02;
 /// Text Y position — see [`CC_SET_X`]; the narration lines' `set_y(340)`.
+/// The reference stores it and draws the line frameless at the stored X,Y
+/// (docs/event-hud-hide-triggers-paired-20261215.json, case D5).
 const CC_SET_Y: u8 = 0x03;
 pub(crate) const CC_NEWLINE: u8 = 0x07;
 const CC_PLAYER_NAME: u8 = 0x08;
@@ -38,6 +40,13 @@ const CC_SPEAKER_NAME: u8 = 0x09;
 pub(crate) const CC_NUM: u8 = 0x0a;
 const CC_SELECTION: u8 = 0x0b;
 const CC_CHOICE: u8 = 0x0c;
+/// `0x0E <n>`: a non-printing message cue. The pinned reference's dialog text
+/// processor (recomp `f_100c1650`, jump target `0x100c288c`) consumes the code
+/// and one parameter byte. It passes the value of message parameter slot `n`
+/// to a sound request and writes no text. The parameter byte can equal
+/// a double-byte lead or a control code (Upper Jeuno 244 #13806 has `0E 1E`),
+/// so the code consumes it. See [`MARKER_MESSAGE_CUE`].
+const CC_MESSAGE_CUE: u8 = 0x0e;
 const CC_ITEM: u8 = 0x19;
 const CC_KEY_ITEM: u8 = 0x1a;
 const CC_CHOCOBO_NAME: u8 = 0x1c;
@@ -53,9 +62,16 @@ pub(crate) const CC_AUTO: u8 = 0x7f;
 const AUTO_GENDER_CHOICE: u8 = 0x85;
 /// `0x7F 0x94 <n>`: numeric parameter `n` printed with at least two digits.
 const AUTO_PADDED_NUM: u8 = 0x94;
-/// `0x7F 0x80 <n>`: capitalise the next substituted name; see
-/// [`MARKER_CAPITALIZE`].
+/// `0x7F 0x80 <mode>`: sets the case mode (1..4) of the next substitution;
+/// see [`apply_case_mode`]. The reference stores the mode and clears it after
+/// the next substituted string.
 const AUTO_CAPITALIZE: u8 = 0x80;
+/// `0x7F 0x95 <n>`: event parameter `n` printed as `$` plus hexadecimal.
+const AUTO_HEX_E: u8 = 0x95;
+/// `0x7F 0x96 <n>`: event parameter `n` printed as `%` plus binary.
+const AUTO_BINARY_E: u8 = 0x96;
+/// `0x7F 0x97 <n>`: battle parameter `n` printed as `$` plus hexadecimal.
+const AUTO_HEX_B: u8 = 0x97;
 /// `0x7F 0x92 <n>`: the `[singular/plural]` alternative that follows is
 /// chosen by numeric parameter `n`; see [`MARKER_PLURAL`]. Zone 230 entry 63
 /// reads `within <n1> minute 7F 92 01 [/s].`.
@@ -146,6 +162,12 @@ pub(crate) const INLINE_KIND_STATUS_ADJECTIVE: u8 = 0x14;
 /// holds. Basic-message entry 704 ("You have undertaken ...") uses it
 /// (docs/roe-data-sources-20261215.md section 3).
 pub(crate) const INLINE_KIND_ROE_OBJECTIVE: u8 = 0x41;
+/// Records of Eminence objective name in event text, by the message
+/// parameter that holds the objective id. Zone 230 entry 16179 (game
+/// 30261102_0, Unity join dialogue, event 3526) uses it: "Why, sweetie--is
+/// that <tag> you have set there?". The pinned reference prints the
+/// objective's name there in the objective colour.
+pub(crate) const INLINE_KIND_EVENT_ROE_OBJECTIVE: u8 = 0x40;
 /// Title name of the title id the parameter holds. The title changer's
 /// menu rows and song in zone 230 use it: entry 8991 lists rows for
 /// parameters 1 to 28, and entry 8984 opens with parameter 6
@@ -181,6 +203,7 @@ pub(crate) const INLINE_KIND_QUEST_NAME: u8 = 0x81;
 /// ([`crate::menu_text::NAMING_WORD_FILE_ID`]). Message 10699 of zone 230 lists
 /// its 30 rows this way.
 pub(crate) const INLINE_KIND_NAMING_WORD: u8 = 0x86;
+pub(crate) const INLINE_KIND_EVENT_NAME: u8 = 0x87;
 /// Bytes of an inline tag before its length byte counts: `01 <len>`.
 const INLINE_TAG_HEADER_LEN: usize = 2;
 const MISSION_NAME_TAG_LEN: u8 = 8;
@@ -217,6 +240,9 @@ pub const MARKER_KEY_ITEM_PLURAL: &str = "KeyItemPlural";
 pub const MARKER_AREA_NAME: &str = "AreaName";
 /// The noun form of the weather name for the weather id in the parameter.
 pub const MARKER_WEATHER: &str = "Weather";
+/// `{RoeObjective:N}`: the name of the Records of Eminence objective whose id
+/// is in parameter `N`.
+pub const MARKER_ROE_OBJECTIVE: &str = "RoeObjective";
 /// The title name of the title id in the parameter.
 pub const MARKER_TITLE: &str = "Title";
 /// `{MissionName:N:G}`: the title of the mission whose id is in parameter
@@ -228,6 +254,7 @@ pub const MARKER_QUEST_NAME: &str = "QuestName";
 /// `{NamingWord:N}`: the chocobo naming word whose table index is in
 /// parameter `N`.
 pub const MARKER_NAMING_WORD: &str = "NamingWord";
+pub const MARKER_EVENT_NAME: &str = "EventName";
 /// The adjective form of the weather name for the weather id in the parameter.
 pub const MARKER_WEATHER_ADJECTIVE: &str = "WeatherAdjective";
 /// The a/an slot in front of an item name. Its parameter is the item's
@@ -255,11 +282,26 @@ pub const MARKER_EARTH_TIME: &str = "EarthTime";
 pub const MARKER_VANA_TIME: &str = "VanaTime";
 pub const MARKER_CHOCOBO_NAME: &str = "ChocoboName";
 pub const MARKER_SET_COLOR: &str = "SetColor";
+/// `{MessageCue:N}` for `0x0E <n>`: a sound cue carried in the text. The
+/// render layer strips it. No consumer plays the sound yet.
+pub const MARKER_MESSAGE_CUE: &str = "MessageCue";
 pub const MARKER_AUTO: &str = "Auto";
 /// `7F 80 <n>`: the next substituted name starts with a capital letter. The
 /// code opens "Obtained key item: <name>." and the item lines that start with
 /// a name; a name in mid-sentence ("a chocobo license") has no such code.
 pub const MARKER_CAPITALIZE: &str = "Capitalize";
+/// `7F 80 02`: the next substituted text is all upper case.
+pub const MARKER_CASE_UPPER: &str = "CaseUpper";
+/// `7F 80 03`: the next substituted text is all lower case.
+pub const MARKER_CASE_LOWER: &str = "CaseLower";
+/// `7F 80 04`: the next substituted text alternates case, starting upper.
+pub const MARKER_CASE_ALTERNATING: &str = "CaseAlternating";
+/// `7F 95 <n>`: event parameter `n` as `$` plus hexadecimal.
+pub const MARKER_HEX_E: &str = "HexE";
+/// `7F 96 <n>`: event parameter `n` as `%` plus binary.
+pub const MARKER_BINARY_E: &str = "BinaryE";
+/// `7F 97 <n>`: battle parameter `n` as `$` plus hexadecimal.
+pub const MARKER_HEX_B: &str = "HexB";
 /// `{ItemNumber:C}` directly before `{Item:N}`: a counted item kind (0x29,
 /// 0x2A) whose count is parameter `C`. A count other than one selects the
 /// plural log name ("You obtain 12 pickaxes!").
@@ -274,6 +316,9 @@ pub const AUTO_MARKER_PREFIX: &str = "{Auto";
 /// `{SetColor` — prefix the render layer strips (a text-color code, not visible
 /// text); derived from [`MARKER_SET_COLOR`].
 pub const SET_COLOR_MARKER_PREFIX: &str = "{SetColor";
+/// `{MessageCue:` — prefix the render layer strips (a sound cue, not visible
+/// text); derived from [`MARKER_MESSAGE_CUE`].
+pub const MESSAGE_CUE_MARKER_PREFIX: &str = "{MessageCue:";
 /// `{Choice:` — prefix the render layer resolves (`{Choice:N}[a/b]`); derived from
 /// [`MARKER_CHOICE`].
 pub const CHOICE_MARKER_PREFIX: &str = "{Choice:";
@@ -290,8 +335,8 @@ pub const PLURAL_MARKER_PREFIX: &str = "{Plural:";
 // for a key press, auto codes self-advance after their seconds parameter.
 const PROMPT_MANUAL: [u8; 4] = [0x31, 0x32, 0x33, 0x37];
 const PROMPT_AUTO: [u8; 3] = [0x34, 0x35, 0x36];
-/// `7F 38 NN NN` — prompt variant taking two parameter bytes; its timing is
-/// not documented, so it waits like a manual prompt.
+/// `7F 38 NN MM` — timed prompt whose two parameter bytes give raw sixtieths
+/// of a second, `NN + 256 * MM`.
 const PROMPT_VARIANT: u8 = 0x38;
 
 /// How the event-message box advances past an entry's text — the
@@ -326,11 +371,143 @@ impl DialogPrompt {
     }
 }
 
+/// How one prompt segment of an event message ends. A tick is 1/60 s
+/// (docs/event-prompt-codes-research-20261202.md).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SegmentWait {
+    /// `7F 31`, `7F 33`, `7F 37`: waits for a confirm; no timer.
+    Confirm,
+    /// `7F 32`, `7F 34 NN`, `7F 36 NN`, `7F 38 NN MM`: only the timer ends it.
+    /// A confirm does not skip it.
+    Ticks(u32),
+    /// `7F 35 NN`, or no prompt code (zero ticks): the timer or a confirm ends it.
+    TicksOrConfirm(u32),
+}
+
+impl SegmentWait {
+    /// Whether a confirm ends this segment.
+    pub fn accepts_confirm(self) -> bool {
+        !matches!(self, Self::Ticks(_))
+    }
+
+    /// The timer length in ticks, `None` when only a confirm ends the segment.
+    pub fn ticks(self) -> Option<u32> {
+        match self {
+            Self::Confirm => None,
+            Self::Ticks(t) | Self::TicksOrConfirm(t) => Some(t),
+        }
+    }
+
+    /// The coarse [`DialogPrompt`] a frame shows while this segment waits.
+    pub fn prompt(self) -> DialogPrompt {
+        match self {
+            Self::Confirm => DialogPrompt::Manual,
+            Self::TicksOrConfirm(0) => DialogPrompt::Unprompted,
+            Self::Ticks(t) | Self::TicksOrConfirm(t) => DialogPrompt::Auto {
+                seconds: t.div_ceil(60).min(u32::from(u8::MAX)) as u8,
+            },
+        }
+    }
+}
+
+/// One piece of an event message: the text up to a `7F` prompt code and the
+/// wait that code sets.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PromptSegment {
+    /// Decoded text of the piece; the prompt code itself is not in it.
+    pub text: String,
+    pub wait: SegmentWait,
+    /// The window clears its rows when this segment ends (`7F 32`, `7F 33`).
+    pub clear_after: bool,
+}
+
 /// The `{Name}` text the decoder emits for a plain control code — the single
 /// place the plain-marker wrapping is spelled, shared by the decoder and the
 /// render layer that substitutes `{PlayerName}` / `{SpeakerName}`.
+/// Where an entry places its text: the operands of its `0x02` (X) and `0x03`
+/// (Y) codes, in pixels of the reference's 720-line frame. The nation
+/// opening narrations carry them, for example San d'Oria (80, 340) and
+/// Windurst (86, 80), (100, 340) and (135, 180).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TextPlacement {
+    pub x: u16,
+    pub y: u16,
+}
+
 pub fn plain_marker(name: &str) -> String {
     format!("{{{name}}}")
+}
+
+/// A number as the reference prints `7F 95` and `7F 97`: `$` plus lower-case
+/// hexadecimal of the 32-bit parameter, with no padding (`$%x`).
+pub fn format_hex(value: i64) -> String {
+    format!("${:x}", value as u32)
+}
+
+/// A number as the reference prints `7F 96`: `%` plus binary of the 32-bit
+/// parameter, with no padding (`%` then the bits, `0` for zero).
+pub fn format_binary(value: i64) -> String {
+    format!("%{:b}", value as u32)
+}
+
+/// Apply a `7F 80 <mode>` case mode to the next substituted string. Mode 1
+/// upper-cases the first character only, 2 upper-cases all, 3 lower-cases all,
+/// and 4 alternates starting upper. Any other mode copies the text unchanged.
+pub fn apply_case_mode(mode: u8, text: &str) -> String {
+    match mode {
+        1 => {
+            let mut chars = text.chars();
+            match chars.next() {
+                Some(first) => first.to_uppercase().chain(chars).collect(),
+                None => String::new(),
+            }
+        }
+        2 => text.chars().flat_map(char::to_uppercase).collect(),
+        3 => text.chars().flat_map(char::to_lowercase).collect(),
+        4 => text
+            .chars()
+            .enumerate()
+            .flat_map(|(i, c)| {
+                if i % 2 == 0 {
+                    c.to_uppercase().collect::<Vec<_>>()
+                } else {
+                    c.to_lowercase().collect::<Vec<_>>()
+                }
+            })
+            .collect(),
+        _ => text.to_string(),
+    }
+}
+
+/// Split a trailing case marker from `text`, returning the text before it and
+/// the mode it selects. Mode 0 means no marker was present.
+pub fn split_case_marker(text: &str) -> (&str, u8) {
+    for (marker, mode) in [
+        (MARKER_CAPITALIZE, 1),
+        (MARKER_CASE_UPPER, 2),
+        (MARKER_CASE_LOWER, 3),
+        (MARKER_CASE_ALTERNATING, 4),
+    ] {
+        let open = plain_marker(marker);
+        if let Some(before) = text.strip_suffix(open.as_str()) {
+            return (before, mode);
+        }
+    }
+    (text, 0)
+}
+
+/// Remove every case marker from `text`.
+pub fn strip_case_markers(text: &str) -> String {
+    let mut out = text.to_string();
+    for marker in [
+        MARKER_CAPITALIZE,
+        MARKER_CASE_UPPER,
+        MARKER_CASE_LOWER,
+        MARKER_CASE_ALTERNATING,
+    ] {
+        out = out.replace(&plain_marker(marker), "");
+    }
+    out
 }
 
 /// The markers whose `:param` indexes the message-parameter bank a TALKNUM
@@ -338,7 +515,12 @@ pub fn plain_marker(name: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 26] = [
+const NUM_PARAM_MARKERS: [&str; 31] = [
+    MARKER_HEX_E,
+    MARKER_ROE_OBJECTIVE,
+    MARKER_BINARY_E,
+    MARKER_HEX_B,
+    MARKER_EVENT_NAME,
     MARKER_NAMING_WORD,
     MARKER_MISSION_NAME,
     MARKER_QUEST_NAME,
@@ -501,6 +683,19 @@ pub fn compose_emote_line(entry: &[u8], ctx: &EmoteLineContext) -> String {
     out
 }
 
+/// The `index`-th `/`-separated branch of a leading `[a/b]` run and the
+/// byte length of the whole bracketed block. An index past the last branch
+/// yields an empty branch, as the reference prints nothing there.
+pub(crate) fn select_alternative(bytes: &[u8], index: usize) -> Option<(&str, usize)> {
+    let close = bytes.iter().position(|&b| b == ALT_CLOSE)?;
+    let branch = bytes[1..close]
+        .split(|&b| b == ALT_SPLIT)
+        .nth(index)
+        .unwrap_or(&[]);
+    let text = std::str::from_utf8(branch).ok()?;
+    Some((text, close + 1))
+}
+
 /// Split a leading `[a/b]` run into its branches; returns the byte length of
 /// the whole bracketed block as the third element.
 pub(crate) fn split_alternative(bytes: &[u8]) -> Option<(&str, &str, usize)> {
@@ -653,7 +848,13 @@ impl StringDat {
     /// The chat-log message type entry `index` selects for its line, when it
     /// carries one.
     pub fn log_mode(&self, index: usize) -> Option<u8> {
-        decode_dialog_entry(self.entries.get(index)?).1
+        decode_dialog_entry(self.entries.get(index)?).log_mode
+    }
+
+    /// The text placement entry `index` sets, when it carries a `0x03` code.
+    /// An X with no `0x02` before it is 0.
+    pub fn placement(&self, index: usize) -> Option<TextPlacement> {
+        decode_dialog_entry(self.entries.get(index)?).placement
     }
 
     /// Which message parameters entry `index` substitutes, as a bitmask over
@@ -706,33 +907,39 @@ impl StringDat {
         Some((prompt, options))
     }
 
-    /// The entry's continue-prompt: how the event-message box waits after
-    /// displaying the entry's text. The prompt code that ends the displayed
-    /// text (the first NUL-terminated sub-string) governs — `7F 31/32/33/37`
-    /// waits for a key press, `7F 34/35/36 NN` self-advances after `NN`
-    /// seconds (research/cexi-docs/dialog/format.md). A line whose last
-    /// segment carries no prompt of its own waits manually. An entry with no
-    /// prompt code at all is [`DialogPrompt::Unprompted`]. The zone-235 census,
-    /// taken before unprompted entries were separated: 14,614 manual-prompt
-    /// entries, 17 auto-prompt (the Bastok intro narration at 5–7 s, plus a
-    /// handful of quest lines), and zero of the 560 menus.
+    /// The entry's first continue-prompt: how the event-message box waits
+    /// after it shows the first segment (see [`Self::prompt_segments`]). An
+    /// entry with no prompt code at all is [`DialogPrompt::Unprompted`].
     pub fn prompt(&self, index: usize) -> Option<DialogPrompt> {
+        let segments = self.prompt_segments(index)?;
+        Some(
+            segments
+                .first()
+                .map_or(DialogPrompt::Unprompted, |segment| segment.wait.prompt()),
+        )
+    }
+
+    /// Cut entry `index` at every `7F` prompt code into the segments the
+    /// reference's splitter yields (docs/event-prompt-codes-research-20261202.md).
+    /// Text after the last code is a segment that waits no time. A trailing
+    /// segment with no visible text ends the message, so a bare `7F 31` after
+    /// a timed code adds nothing. The walk stops at the first NUL that is not
+    /// a code operand.
+    pub fn prompt_segments(&self, index: usize) -> Option<Vec<PromptSegment>> {
         let bytes = self.entries.get(index)?;
-        let mut prompt: Option<DialogPrompt> = None;
-        let mut text_since_prompt = false;
+        let mut segments: Vec<PromptSegment> = Vec::new();
+        let mut start = 0;
         let mut i = 0;
+        let mut end = bytes.len();
         while i < bytes.len() {
-            let b = bytes[i];
-            match b {
-                0x00 => break, // end of the displayed sub-string
-                CC_SET_X | CC_SET_Y => i += 3,
-                CC_NEWLINE | CC_SELECTION => i += 1, // layout, not visible text
-                CC_PLAYER_NAME | CC_SPEAKER_NAME => {
-                    text_since_prompt = true;
-                    i += 1;
+            match bytes[i] {
+                0x00 => {
+                    end = i;
+                    break;
                 }
+                CC_SET_X | CC_SET_Y => i += 3,
+                CC_MESSAGE_CUE => i += 2,
                 CC_NUM | CC_CHOICE | CC_ITEM | CC_KEY_ITEM | CC_CHOCOBO_NAME | CC_SET_COLOR => {
-                    text_since_prompt = true;
                     i += 2;
                 }
                 CC_AUTO => {
@@ -740,57 +947,84 @@ impl StringDat {
                         i += 1;
                         continue;
                     };
-                    if PROMPT_MANUAL.contains(&kind) {
-                        prompt = Some(DialogPrompt::Manual);
-                        text_since_prompt = false;
-                        i += 2;
-                    } else if PROMPT_AUTO.contains(&kind) {
-                        let Some(&seconds) = bytes.get(i + 2) else {
-                            i += 2;
+                    let operand = |n: usize| bytes.get(i + 2 + n).copied();
+                    let (len, wait, clear_after) = match kind {
+                        0x31 | 0x37 => (2, SegmentWait::Confirm, false),
+                        0x32 => (2, SegmentWait::Ticks(0), true),
+                        0x33 => {
+                            let len = if operand(0) == Some(0x07) { 3 } else { 2 };
+                            (len, SegmentWait::Confirm, true)
+                        }
+                        0x34..=0x36 => {
+                            let Some(seconds) = operand(0) else {
+                                i += 2;
+                                continue;
+                            };
+                            let ticks = u32::from(seconds) * 60;
+                            let wait = if kind == 0x35 {
+                                SegmentWait::TicksOrConfirm(ticks)
+                            } else {
+                                SegmentWait::Ticks(ticks)
+                            };
+                            (3, wait, false)
+                        }
+                        PROMPT_VARIANT => {
+                            let (Some(lo), Some(hi)) = (operand(0), operand(1)) else {
+                                i += 2;
+                                continue;
+                            };
+                            let ticks = u32::from(lo) + 256 * u32::from(hi);
+                            (4, SegmentWait::Ticks(ticks), false)
+                        }
+                        _ if auto_code_has_operand(kind) => {
+                            i += 3;
                             continue;
-                        };
-                        prompt = Some(DialogPrompt::Auto { seconds });
-                        text_since_prompt = false;
-                        i += 3;
-                    } else if kind == PROMPT_VARIANT {
-                        prompt = Some(DialogPrompt::Manual);
-                        text_since_prompt = false;
-                        i += 4;
-                    } else {
-                        i += 2; // other 7F codes (emote slots, gender choice)
-                    }
+                        }
+                        _ => {
+                            i += 2; // other 7F codes (emote slots, gender choice)
+                            continue;
+                        }
+                    };
+                    segments.push(PromptSegment {
+                        text: decode_dialog_text(&bytes[start..i]),
+                        wait,
+                        clear_after,
+                    });
+                    i += len;
+                    start = i;
                 }
                 CC_INLINE_TAG if mission_name_tag(bytes, i).is_some() => {
-                    text_since_prompt = true;
                     i += mission_name_tag(bytes, i).map_or(1, |tag| tag.len);
                 }
                 CC_INLINE_TAG => {
-                    if let Some(tag) = parse_inline_tag(bytes, i) {
-                        if tag.marker.is_some() {
-                            text_since_prompt = true;
-                        }
-                        i += tag.len;
-                    } else {
-                        i += 1;
-                    }
+                    i += parse_inline_tag(bytes, i).map_or(1, |tag| tag.len);
                 }
-                b if PRINTABLE.contains(&b) => {
-                    text_since_prompt = true;
-                    i += 1;
-                }
-                b if is_sjis_lead(b) => {
-                    text_since_prompt = true;
-                    i += 2;
-                }
+                b if PRINTABLE.contains(&b) => i += 1,
+                b if is_sjis_lead(b) => i += 2,
                 _ => i += 1,
             }
         }
-        Some(match prompt {
-            None => DialogPrompt::Unprompted,
-            Some(_) if text_since_prompt => DialogPrompt::Manual,
-            Some(prompt) => prompt,
-        })
+        let tail = decode_dialog_text(&bytes[start.min(end)..end]);
+        if segments.is_empty() || !tail.trim().is_empty() {
+            segments.push(PromptSegment {
+                text: tail,
+                wait: SegmentWait::TicksOrConfirm(0),
+                clear_after: false,
+            });
+        }
+        while segments.len() > 1 && segments.last().is_some_and(|s| s.text.trim().is_empty()) {
+            segments.pop();
+        }
+        Some(segments)
     }
+}
+
+/// True for a `0x7F` code that carries one operand byte, as the decoder reads it.
+fn auto_code_has_operand(kind: u8) -> bool {
+    matches!(
+        kind,
+        AUTO_CAPITALIZE | AUTO_PADDED_NUM | AUTO_PLURAL | AUTO_GIL
+    ) || AUTO_DATE_FIELDS.iter().any(|(k, _)| *k == kind)
 }
 
 /// The `num[]` slots `text` substitutes. Reads the rendered markers, so the mask
@@ -873,24 +1107,45 @@ pub(crate) fn sjis_pair(lead: u8, trail: Option<u8>) -> Option<char> {
 /// Decode an XOR-decoded dialog entry. Control codes per POLUtils
 /// `Things/DialogTableEntry.cs`; the parameterized ones consume a following byte.
 fn decode_dialog_text(bytes: &[u8]) -> String {
-    decode_dialog_entry(bytes).0
+    decode_dialog_entry(bytes).text
 }
 
-/// [`decode_dialog_text`] with the mode of the entry's first `0x1F` code.
-fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
+/// One decoded entry: its display text and the codes that print nothing.
+struct DecodedEntry {
+    text: String,
+    /// The mode of the entry's first `0x1F` code.
+    log_mode: Option<u8>,
+    placement: Option<TextPlacement>,
+}
+
+fn decode_dialog_entry(bytes: &[u8]) -> DecodedEntry {
     let mut out = String::with_capacity(bytes.len());
     let mut log_mode = None;
+    let mut x = 0;
+    let mut placement = None;
     let mut i = 0;
     while i < bytes.len() {
         let b = bytes[i];
         match b {
-            CC_SET_X | CC_SET_Y => i += 2,
+            CC_SET_X | CC_SET_Y => {
+                let operand = u16::from_le_bytes([
+                    bytes.get(i + 1).copied().unwrap_or(0),
+                    bytes.get(i + 2).copied().unwrap_or(0),
+                ]);
+                if b == CC_SET_X {
+                    x = operand;
+                } else {
+                    placement = Some(TextPlacement { x, y: operand });
+                }
+                i += 2;
+            }
             CC_NEWLINE => out.push('\n'),
             CC_PLAYER_NAME => push_plain(&mut out, MARKER_PLAYER_NAME),
             CC_SPEAKER_NAME => push_plain(&mut out, MARKER_SPEAKER_NAME),
             CC_SELECTION => push_plain(&mut out, MARKER_SELECTION),
             CC_NUM => push_param(&mut out, bytes, &mut i, MARKER_NUM),
             CC_CHOICE => push_param(&mut out, bytes, &mut i, MARKER_CHOICE),
+            CC_MESSAGE_CUE => push_param(&mut out, bytes, &mut i, MARKER_MESSAGE_CUE),
             CC_ITEM => push_param(&mut out, bytes, &mut i, MARKER_ITEM),
             CC_KEY_ITEM => push_param(&mut out, bytes, &mut i, MARKER_KEY_ITEM),
             CC_CHOCOBO_NAME => push_param(&mut out, bytes, &mut i, MARKER_CHOCOBO_NAME),
@@ -901,7 +1156,25 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
             }
             CC_AUTO => match bytes.get(i + 1) {
                 Some(&AUTO_CAPITALIZE) if i + 2 < bytes.len() => {
-                    push_plain(&mut out, MARKER_CAPITALIZE);
+                    match bytes[i + 2] {
+                        1 => push_plain(&mut out, MARKER_CAPITALIZE),
+                        2 => push_plain(&mut out, MARKER_CASE_UPPER),
+                        3 => push_plain(&mut out, MARKER_CASE_LOWER),
+                        4 => push_plain(&mut out, MARKER_CASE_ALTERNATING),
+                        _ => {}
+                    }
+                    i += 2;
+                }
+                Some(&AUTO_HEX_E) if i + 2 < bytes.len() => {
+                    out.push_str(&format!("{{{MARKER_HEX_E}:{}}}", bytes[i + 2]));
+                    i += 2;
+                }
+                Some(&AUTO_BINARY_E) if i + 2 < bytes.len() => {
+                    out.push_str(&format!("{{{MARKER_BINARY_E}:{}}}", bytes[i + 2]));
+                    i += 2;
+                }
+                Some(&AUTO_HEX_B) if i + 2 < bytes.len() => {
+                    out.push_str(&format!("{{{MARKER_HEX_B}:{}}}", bytes[i + 2]));
                     i += 2;
                 }
                 Some(&AUTO_PADDED_NUM) if i + 2 < bytes.len() => {
@@ -977,7 +1250,11 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
         }
         i += 1;
     }
-    (out, log_mode)
+    DecodedEntry {
+        text: out,
+        log_mode,
+        placement,
+    }
 }
 
 /// The a/an slot: an inline tag with no kind data.
@@ -1052,7 +1329,10 @@ pub(crate) struct InlineTag {
 
 pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
     let mut len = *bytes.get(at + 1)? as usize;
-    if bytes.get(at + 2) == Some(&INLINE_KIND_NAMING_WORD) {
+    if matches!(
+        bytes.get(at + 2).copied(),
+        Some(INLINE_KIND_NAMING_WORD | INLINE_KIND_EVENT_NAME)
+    ) {
         len += INLINE_TAG_HEADER_LEN;
     }
     if len < INLINE_TAG_MIN_LEN || at + len > bytes.len() {
@@ -1077,7 +1357,9 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         INLINE_KIND_KEY_ITEM_PLURAL => Some(MARKER_KEY_ITEM_PLURAL),
         INLINE_KIND_AREA_NAME => Some(MARKER_AREA_NAME),
         INLINE_KIND_TITLE => Some(MARKER_TITLE),
+        INLINE_KIND_EVENT_ROE_OBJECTIVE => Some(MARKER_ROE_OBJECTIVE),
         INLINE_KIND_NAMING_WORD => Some(MARKER_NAMING_WORD),
+        INLINE_KIND_EVENT_NAME => Some(MARKER_EVENT_NAME),
         INLINE_KIND_WEATHER => Some(MARKER_WEATHER),
         INLINE_KIND_WEATHER_ADJECTIVE => Some(MARKER_WEATHER_ADJECTIVE),
         // Recognized but not rendered: consumed whole so its data bytes never
@@ -1094,21 +1376,23 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
     // Row 2 of the naming list is `82 82 80 80`: the operand byte equals the
     // reference marker, so the window scan above reads a second reference
     // there. The operand is one `82 n0 n1 n2` group.
-    let naming_param = match (bytes[at + 2], data) {
-        (INLINE_KIND_NAMING_WORD, &[INLINE_TAG_PARAM_REF, n0, n1, _]) => Some(
-            u8::try_from(
-                u32::from(n0 & !INLINE_TAG_PARAM_BASE)
-                    | u32::from(n1 & !INLINE_TAG_PARAM_BASE) << 7,
+    let word_param = match (bytes[at + 2], data) {
+        (INLINE_KIND_NAMING_WORD | INLINE_KIND_EVENT_NAME, &[INLINE_TAG_PARAM_REF, n0, n1, _]) => {
+            Some(
+                u8::try_from(
+                    u32::from(n0 & !INLINE_TAG_PARAM_BASE)
+                        | u32::from(n1 & !INLINE_TAG_PARAM_BASE) << 7,
+                )
+                .unwrap_or(u8::MAX),
             )
-            .unwrap_or(u8::MAX),
-        ),
+        }
         _ => None,
     };
     Some(InlineTag {
         marker,
         kind: bytes[at + 2],
-        param: naming_param.or(last).or(first).unwrap_or(0),
-        count_param: if naming_param.is_some() {
+        param: word_param.or(last).or(first).unwrap_or(0),
+        count_param: if word_param.is_some() {
             None
         } else {
             last.and(first)
@@ -1187,11 +1471,12 @@ mod tests {
             decode_dialog_text(&[0xEF, 0x1F, b'/', 0xEF, 0x26, 0xEF, 0x27]),
             "\u{E000}/\u{E007}\u{FFFD}"
         );
+        let entry = decode_dialog_entry(&[CC_LOG_MODE, 0x8D, 0xEF, 0x1F, b'1']);
         assert_eq!(
-            decode_dialog_entry(&[CC_LOG_MODE, 0x8D, 0xEF, 0x1F, b'1']),
+            (entry.text, entry.log_mode),
             ("\u{E000}1".to_string(), Some(0x8D))
         );
-        assert_eq!(decode_dialog_entry(b"plain").1, None);
+        assert_eq!(decode_dialog_entry(b"plain").log_mode, None);
         assert_eq!(
             decode_dialog_text(&[0xEF, 0x20, CC_AUTO, AUTO_PADDED_NUM, 0x01, b' ']),
             "\u{E001}{PaddedNum:1} "
@@ -1246,6 +1531,28 @@ mod tests {
         );
     }
 
+    /// `02 x x` stores X and `03 y y` places the line at X,Y; the operands
+    /// are little-endian words. The Windurst narration's `set_x(135)`
+    /// `set_y(180)` and an entry with no `0x03` show both cases.
+    #[test]
+    fn placement_codes_carry_their_position() {
+        let dat = StringDat::parse(&synth(&[
+            &[CC_SET_X, 0x50, 0x00, CC_SET_Y, 0x54, 0x01, b'T', b'h', b'e'],
+            &[CC_SET_X, 0x87, 0x00, CC_SET_Y, 0xB4, 0x00, b'A'],
+            &[CC_SET_Y, 0x50, 0x00, b'A'],
+            b"No placement",
+            &[CC_SET_X, 0x50, 0x00, b'X', b' ', b'o', b'n', b'l', b'y'],
+        ]))
+        .expect("parse");
+        assert_eq!(dat.placement(0), Some(TextPlacement { x: 80, y: 340 }));
+        assert_eq!(dat.placement(1), Some(TextPlacement { x: 135, y: 180 }));
+        assert_eq!(dat.placement(2), Some(TextPlacement { x: 0, y: 80 }));
+        assert_eq!(dat.placement(3), None);
+        assert_eq!(dat.placement(4), None);
+        assert_eq!(dat.text(4).as_deref(), Some("X only"));
+        assert_eq!(dat.placement(5), None);
+    }
+
     /// The continue-prompt codes: the prompt that ends the displayed text
     /// governs the wait (research/cexi-docs/dialog/format.md).
     #[test]
@@ -1270,15 +1577,109 @@ mod tests {
         assert_eq!(dat.prompt(3), Some(DialogPrompt::Auto { seconds: 2 }));
     }
 
-    /// A line whose last segment carries no prompt of its own waits manually:
-    /// zone-235 entry 8756 is `Right, Uka? 7f 36 02 | Uka? 7f 36 02 | Leaping
-    /// lizards, where could she have run off to?` — the auto prompts pace the
-    /// middle segments, the un-prompted last one holds for a key press.
+    fn segments_of(entry: &[u8]) -> Vec<(String, SegmentWait, bool)> {
+        let dat = StringDat::parse(&synth(&[entry])).expect("parse");
+        dat.prompt_segments(0)
+            .expect("segments")
+            .into_iter()
+            .map(|s| (s.text, s.wait, s.clear_after))
+            .collect()
+    }
+
+    /// One entry per prompt code: the wait, the confirm rule and the clear flag.
     #[test]
-    fn text_after_the_last_prompt_waits_manually() {
+    fn each_prompt_code_sets_its_wait() {
+        let one = |entry: &[u8]| segments_of(entry)[0].clone();
+        let text = |wait, clear| ("Hi".to_string(), wait, clear);
+        assert_eq!(one(b"Hi\x7f\x31\x00"), text(SegmentWait::Confirm, false));
+        assert_eq!(one(b"Hi\x7f\x37\x00"), text(SegmentWait::Confirm, false));
+        assert_eq!(one(b"Hi\x7f\x33\x07\x00"), text(SegmentWait::Confirm, true));
+        assert_eq!(one(b"Hi\x7f\x32\x00"), text(SegmentWait::Ticks(0), true));
+        assert_eq!(
+            one(b"Hi\x7f\x34\x02\x00"),
+            text(SegmentWait::Ticks(120), false)
+        );
+        assert_eq!(
+            one(b"Hi\x7f\x36\x03\x00"),
+            text(SegmentWait::Ticks(180), false)
+        );
+        assert_eq!(
+            one(b"Hi\x7f\x35\x04\x00"),
+            text(SegmentWait::TicksOrConfirm(240), false)
+        );
+        // 7F 38 holds raw sixtieths: `C8 00` is 200, `94 02` is 660.
+        assert_eq!(
+            one(b"Hi\x7f\x38\xc8\x00\x00"),
+            text(SegmentWait::Ticks(200), false)
+        );
+        assert_eq!(
+            one(b"Hi\x7f\x38\x94\x02\x00"),
+            text(SegmentWait::Ticks(660), false)
+        );
+        // No prompt code: zero ticks, a confirm is accepted.
+        assert_eq!(one(b"Hi\x00"), text(SegmentWait::TicksOrConfirm(0), false));
+    }
+
+    /// A bare `7F 31` after a timed code is an empty remainder: the message
+    /// ends with the timer. `7F 34 00` consumes its NUL operand first.
+    #[test]
+    fn a_bare_confirm_after_a_timed_code_is_ignored() {
+        assert_eq!(
+            segments_of(b"Incoming ship!\x7f\x34\x01\x7f\x31\x00"),
+            [("Incoming ship!".to_string(), SegmentWait::Ticks(60), false)]
+        );
+        assert_eq!(
+            segments_of(b"Ah-choo!\x7f\x34\x00\x7f\x31\x00"),
+            [("Ah-choo!".to_string(), SegmentWait::Ticks(0), false)]
+        );
+        // A lone confirm code keeps its (empty) first segment.
+        assert_eq!(
+            segments_of(b"\x7f\x31\x00"),
+            [(String::new(), SegmentWait::Confirm, false)]
+        );
+    }
+
+    /// `A 7F 36 02 07 B 7F 31` shows A, waits two seconds, then adds B.
+    #[test]
+    fn a_mid_entry_timed_code_splits_the_entry() {
+        let segments = segments_of(b"A\x7f\x36\x02\x07B\x7f\x31\x00");
+        assert_eq!(
+            segments,
+            [
+                ("A".to_string(), SegmentWait::Ticks(120), false),
+                ("\nB".to_string(), SegmentWait::Confirm, false)
+            ]
+        );
+        assert_eq!(
+            StringDat::parse(&synth(&[b"A\x7f\x36\x02\x07B\x7f\x31\x00"]))
+                .unwrap()
+                .prompt(0),
+            Some(DialogPrompt::Auto { seconds: 2 })
+        );
+    }
+
+    /// Zone-235 entry 8756 is `Right, Uka? 7f 36 02 | Uka? 7f 36 02 | Leaping
+    /// lizards, where could she have run off to?`. The first prompt is the
+    /// timed code; the text after the last code is a segment that waits no time.
+    #[test]
+    fn text_after_the_last_prompt_waits_no_time() {
         let entry = b"Right, Uka?\x7f\x36\x02\x07Uka?\x7f\x36\x02\x07Leaping lizards?\x00\x07";
         let dat = StringDat::parse(&synth(&[entry])).expect("parse");
-        assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
+        assert_eq!(dat.prompt(0), Some(DialogPrompt::Auto { seconds: 2 }));
+        let waits: Vec<_> = dat
+            .prompt_segments(0)
+            .expect("segments")
+            .into_iter()
+            .map(|s| s.wait)
+            .collect();
+        assert_eq!(
+            waits,
+            [
+                SegmentWait::Ticks(120),
+                SegmentWait::Ticks(120),
+                SegmentWait::TicksOrConfirm(0)
+            ]
+        );
 
         // No prompt code at all: the line does not hold for input.
         let dat = StringDat::parse(&synth(&[b"Just a line\x00\x07"])).expect("parse");
@@ -1296,6 +1697,36 @@ mod tests {
 
         // Out of range: None.
         assert_eq!(dat.prompt(1), None);
+    }
+
+    /// Mog Cowboy zone 100 entry 8328 reads `7F 92 00 [brand/brands], pardner.`
+    /// then `7F 31`. The plural operand is 0; it is not the end of the text, so
+    /// the manual prompt after it governs and the frame waits for a key press.
+    #[test]
+    fn a_zero_operand_after_a_plural_marker_does_not_hide_the_prompt() {
+        let entry = [
+            b'b',
+            b'o',
+            b'v',
+            b'i',
+            b'n',
+            b'e',
+            b' ',
+            CC_AUTO,
+            AUTO_PLURAL,
+            0x00,
+            b'[',
+            b'a',
+            b'/',
+            b'b',
+            b']',
+            b'.',
+            CC_AUTO,
+            0x31,
+            0x00,
+        ];
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
     }
 
     /// Decodes the real zone-230 event-503 narration line to clean text — no
@@ -1330,6 +1761,13 @@ mod tests {
             text.starts_with("The fortress city"),
             "position bytes leaked into the narration line: {text:?}"
         );
+        let index = (lo..hi.min(dat.len()))
+            .find(|&i| {
+                dat.text(i)
+                    .is_some_and(|t| t.contains("fortress city of San d'Oria"))
+            })
+            .expect("found above");
+        assert_eq!(dat.placement(index), Some(TextPlacement { x: 80, y: 340 }));
     }
 
     /// "You obtain {Num:1} {Item:0}!" — the parameterized shape that tells the entry apart
@@ -1371,7 +1809,7 @@ mod tests {
     #[test]
     fn unmodelled_codes_exclude_prompts() {
         let gil = [b'G', b'I', b'L', b':', CC_AUTO, 0xB4, 0x00];
-        let unmodelled = [b'x', CC_AUTO, 0x97, 0x00];
+        let unmodelled = [b'x', CC_AUTO, 0x9C, 0x00];
         let prompted = [b'H', b'i', CC_AUTO, 0x31, CC_AUTO, 0x34, 9];
         let dat = StringDat::parse(&synth(&[&gil, &prompted, &unmodelled])).expect("parse");
         assert!(!dat.has_unmodelled_code(0), "7F B4 is modelled");
@@ -1390,6 +1828,62 @@ mod tests {
         assert_eq!(dat.param_slots(0), Some(1));
     }
 
+    /// `7F 95`/`7F 96` read the event array E and `7F 97` reads the battle
+    /// array B; each consumes its parameter byte and records the slot.
+    #[test]
+    fn hex_and_binary_codes_emit_their_markers() {
+        let entry = [
+            CC_AUTO,
+            AUTO_HEX_E,
+            0x00,
+            b' ',
+            CC_AUTO,
+            AUTO_BINARY_E,
+            0x01,
+            b' ',
+            CC_AUTO,
+            AUTO_HEX_B,
+            0x02,
+        ];
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        assert_eq!(
+            dat.text(0).as_deref(),
+            Some("{HexE:0} {BinaryE:1} {HexB:2}")
+        );
+        assert_eq!(dat.param_slots(0), Some(0b111));
+    }
+
+    /// `7F 80 <mode>` selects the case mode of the next substitution; modes
+    /// 1..4 have markers and any other mode copies through unchanged.
+    #[test]
+    fn case_modes_emit_their_markers() {
+        let cases: [(&[u8], Option<&str>); 5] = [
+            (&[0x01], Some("{Capitalize}")),
+            (&[0x02], Some("{CaseUpper}")),
+            (&[0x03], Some("{CaseLower}")),
+            (&[0x04], Some("{CaseAlternating}")),
+            (&[0x00], None),
+        ];
+        let entries: Vec<Vec<u8>> = cases
+            .iter()
+            .map(|(mode, _)| {
+                let mut e = vec![b'x', CC_AUTO, AUTO_CAPITALIZE];
+                e.extend_from_slice(mode);
+                e.push(b'y');
+                e
+            })
+            .collect();
+        let refs: Vec<&[u8]> = entries.iter().map(Vec::as_slice).collect();
+        let dat = StringDat::parse(&synth(&refs)).expect("parse");
+        for (i, (_, want)) in cases.iter().enumerate() {
+            let want = match want {
+                Some(m) => format!("x{m}y"),
+                None => "xy".to_string(),
+            };
+            assert_eq!(dat.text(i).as_deref(), Some(want.as_str()), "case {i}");
+        }
+    }
+
     #[test]
     fn param_slots_ignores_markers_that_do_not_read_the_num_bank() {
         let entry = [
@@ -1403,6 +1897,87 @@ mod tests {
         ];
         let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
         assert_eq!(dat.param_slots(0), Some(0));
+    }
+
+    /// Upper Jeuno 244 #13806 is `Or maybe not!` then `0E 1E 7F 31 00 07`.
+    /// The cue consumes the 0x1E byte, so 0x1E does not read as `SetColor`
+    /// and swallow the 0x7F; the `7F 31` stays a manual prompt and adds no
+    /// stray `1` to the text.
+    #[test]
+    fn message_cue_consumes_its_parameter_byte() {
+        let mut entry = b"Or maybe not!".to_vec();
+        entry.extend([
+            CC_MESSAGE_CUE,
+            CC_SET_COLOR,
+            CC_AUTO,
+            0x31,
+            0x00,
+            CC_NEWLINE,
+        ]);
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        let text = dat.text(0).expect("entry");
+        assert_eq!(
+            text,
+            format!("Or maybe not!{{{MARKER_MESSAGE_CUE}:{CC_SET_COLOR}}}{{{MARKER_AUTO}:49}}\n")
+        );
+        assert!(!text.contains(SET_COLOR_MARKER_PREFIX));
+        assert_eq!(dat.param_slots(0), Some(0));
+        assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
+
+        let mut entry = vec![CC_MESSAGE_CUE, CC_SET_COLOR];
+        entry.extend(b"text");
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        assert_eq!(
+            dat.text(0).as_deref(),
+            Some(format!("{{{MARKER_MESSAGE_CUE}:{CC_SET_COLOR}}}text").as_str())
+        );
+    }
+
+    /// The Trove tier lines (Horlais 7989-7999) carry `1F 79 0E 00`: the cue's
+    /// parameter is 0. Without the cue marker the text is what the decoder
+    /// gave when it dropped `0E` and the non-printing `00`.
+    #[test]
+    fn message_cue_zero_keeps_the_visible_text() {
+        let entry = [
+            CC_LOG_MODE,
+            0x79,
+            CC_MESSAGE_CUE,
+            0x00,
+            b'Y',
+            b'o',
+            b'u',
+            b' ',
+            b'h',
+            b'e',
+            b'a',
+            b'r',
+            CC_AUTO,
+            0x31,
+        ];
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        let text = dat.text(0).expect("entry");
+        let cue = format!("{{{MARKER_MESSAGE_CUE}:0}}");
+        assert_eq!(text, format!("{cue}You hear{{{MARKER_AUTO}:49}}"));
+        assert_eq!(text.replace(&cue, ""), "You hear{Auto:49}");
+        assert_eq!(dat.log_mode(0), Some(0x79));
+        assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
+    }
+
+    /// The cue is not visible text: its parameter is not a newline in a menu
+    /// row, and a cue before the prompt does not count as displayed text.
+    #[test]
+    fn message_cue_is_not_layout_or_displayed_text() {
+        let entry = [b'A', CC_SELECTION, b'B', CC_MESSAGE_CUE, CC_NEWLINE, b'C'];
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        let (_, options) = dat.menu(0).expect("is a menu");
+        assert_eq!(
+            options,
+            vec![format!("B{{{MARKER_MESSAGE_CUE}:{CC_NEWLINE}}}C")]
+        );
+
+        let entry = [CC_MESSAGE_CUE, 0x00, CC_AUTO, 0x31];
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
     }
 
     #[test]
@@ -1437,6 +2012,10 @@ mod tests {
 
         assert!(AUTO_MARKER_PREFIX.ends_with(MARKER_AUTO));
         assert!(SET_COLOR_MARKER_PREFIX.ends_with(MARKER_SET_COLOR));
+        assert_eq!(
+            MESSAGE_CUE_MARKER_PREFIX,
+            format!("{{{MARKER_MESSAGE_CUE}:")
+        );
         assert_eq!(CHOICE_MARKER_PREFIX, format!("{{{MARKER_CHOICE}:"));
         assert_eq!(PLURAL_MARKER_PREFIX, format!("{{{MARKER_PLURAL}:"));
     }
@@ -1916,6 +2495,31 @@ mod tests {
         );
     }
 
+    /// Nashmau zone 53 entry 11281 of game 30261102_0: the Maelstrom
+    /// Company line names a quest of area 6 (Aht Urhgan).
+    #[test]
+    fn installed_mercenary_line_names_its_quest() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let loc = root
+            .resolve(crate::zone_dat::string_dat_file_id(53))
+            .expect("zone 53 dialog resolves");
+        let bytes = std::fs::read(loc.path_under(&root)).expect("zone 53 dialog readable");
+        let dat = StringDat::parse(&bytes).expect("zone 53 dialog parses");
+        assert_eq!(
+            dat.text(11281).as_deref(),
+            Some(
+                "Right, so I'm takin' yer {Num:1} {ItemNumber:1}{Item:0} in exchange fer lettin' you take on \u{201c}{QuestName:2:6}.\u{201d}{Auto:49}\n"
+            )
+        );
+        assert_eq!(dat.param_slots(11281), Some(1 << 0 | 1 << 1 | 1 << 2));
+    }
+
     /// Zone dialog lines with the two-byte string code and the other date
     /// field widths (docs/sysmes-7f-b7-research-20261202.md).
     #[test]
@@ -2076,6 +2680,28 @@ mod tests {
         ];
         let dat = StringDat::parse(&synth(&[&row])).expect("parse");
         assert_eq!(dat.text(0).as_deref(), Some("{Title:1}."));
+    }
+
+    /// Zone 230 entry 16179 (Unity join dialogue): the objective name of
+    /// parameter 1 sits between two spaces.
+    #[test]
+    fn an_event_objective_tag_names_its_parameter() {
+        let mut line = b"is that ".to_vec();
+        line.extend_from_slice(&[
+            CC_INLINE_TAG,
+            0x05,
+            INLINE_KIND_EVENT_ROE_OBJECTIVE,
+            0x82,
+            0x81,
+            0x80,
+            0x80,
+        ]);
+        line.extend_from_slice(b" you set");
+        let dat = StringDat::parse(&synth(&[&line])).expect("parse");
+        assert_eq!(
+            dat.text(0).as_deref(),
+            Some("is that {RoeObjective:1} you set")
+        );
     }
 
     #[test]

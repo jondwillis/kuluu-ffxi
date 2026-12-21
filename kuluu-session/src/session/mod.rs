@@ -23,7 +23,7 @@ use ffxi_dat::sysmes::{self, MesBasicDat};
 mod ballista;
 mod battle_log_mode;
 mod battle_text;
-pub(crate) use battle_log_mode::PartyRoster;
+pub(crate) use battle_log_mode::{DefeatTags, PartyRoster};
 use battle_text::*;
 pub use battle_text::{decode_battle2_header, unrendered_battle_message_count, Battle2Header};
 #[cfg(test)]
@@ -42,6 +42,7 @@ mod combat_popups;
 mod guild_shop;
 mod key_items;
 pub(crate) mod level_up_hold;
+mod party_poll;
 mod send_cadence;
 mod spell_recasts;
 mod synthesis;
@@ -69,7 +70,7 @@ pub use codec::{
     build_subpacket_search_comment, build_subpacket_shop_buy, build_subpacket_shop_sell_req,
     build_subpacket_shop_sell_set, build_subpacket_sit, build_subpacket_style_lock,
     build_subpacket_tracking_end, build_subpacket_tracking_list, build_subpacket_tracking_start,
-    log_action_sent,
+    build_subpacket_world_pass, log_action_sent,
 };
 
 struct NpcNameResolver {
@@ -100,12 +101,12 @@ impl NpcNameResolver {
         }
     }
 
-    fn lookup(&mut self, npc_id: u32) -> Option<&str> {
-        let root = self.root.as_ref()?;
+    fn table_for(&mut self, npc_id: u32) -> Option<&ffxi_dat::NpcNameTable> {
         let (zone, _slot) = ffxi_dat::split_id(npc_id)?;
 
         let zone_matches = self.current.as_ref().is_some_and(|t| t.zone_id() == zone);
         if !zone_matches {
+            let root = self.root.as_ref()?;
             let opened = match self.overlay {
                 Some((overlay_zone, sub_no)) if overlay_zone == zone => {
                     ffxi_dat::NpcNameTable::open_overlay(root, zone, sub_no)
@@ -120,7 +121,21 @@ impl NpcNameResolver {
                 }
             };
         }
-        self.current.as_ref()?.lookup_by_id(npc_id)
+        self.current.as_ref()
+    }
+
+    fn lookup(&mut self, npc_id: u32) -> Option<&str> {
+        self.table_for(npc_id)?.lookup_by_id(npc_id)
+    }
+
+    /// Display name for a static actor (rule E): the zone NPC-list record with
+    /// the actor's embedded id, an empty record name as is, or `NPC` when no
+    /// record carries the id. The reference re-resolves it on every accepted
+    /// 0x00E, so a rule-D rename reverts when a later update lacks the marker.
+    fn static_name(&mut self, npc_id: u32) -> String {
+        self.table_for(npc_id)
+            .and_then(|table| table.lookup_record_by_id(npc_id))
+            .unwrap_or_else(|| "NPC".to_string())
     }
 
     /// Gives every NPC the zone's name list covers its identity and name
@@ -185,8 +200,9 @@ struct SelfMogState {
     myroom: Option<crate::state::MyRoomInfo>,
     mog_zone_flag: bool,
     /// Decoded `LoginState == MYROOM` from the last 0x00A. Kept separate from
-    /// `myroom`: a MYROOM login with the `MYROOM_NONE` sentinel model still
-    /// spawns at the forced origin and must skip the zoneline seed repair.
+    /// `myroom`: a MYROOM login with the `MYROOM_NONE` sentinel or the
+    /// `MYROOM_FERETORY` alias still spawns at the forced origin and must skip
+    /// the zoneline seed repair, but the area line names the zone, not a floor.
     in_myroom: bool,
     mh_2f_unlocked: Option<bool>,
     /// The 0x067 self-sync guest byte: true in another character's house.
@@ -307,10 +323,9 @@ fn item_search_lines(
     lines
 }
 
-/// The open NPC shop window. The shop has no close packet (research/XiPackets
-/// client 0x0082 GP_CLI_COMMAND_SHOP_REQ is deprecated and GM-only), so the
-/// client owns the window's whole lifetime: it opens on s2c 0x03E, accumulates
-/// s2c 0x03C pages, and closes on a client decision or a zone change.
+/// The open NPC shop window. It opens on s2c 0x03E, accumulates s2c 0x03C
+/// pages, loses its list on s2c 0x040, and closes on a client decision or a
+/// zone change.
 #[derive(Debug, Default)]
 struct ShopSession {
     open: Option<ShopState>,
@@ -745,6 +760,7 @@ async fn run_map_session(
         config_flags,
         self_race,
         pending_event_end,
+        pending_linkshell_requests: Vec::new(),
         cutscene,
         self_act_index,
         name_cache,
@@ -754,6 +770,7 @@ async fn run_map_session(
         name_miss_dedup,
         current_zone_id,
         current_zone_sub_no: None,
+        deferred_zone_lines: None,
         self_pos,
         self_pos_seeded,
         npc_name_resolver,
@@ -769,6 +786,7 @@ async fn run_map_session(
         blue_magic_receipts,
         vana_clock,
         casting_time: cfg.casting_time.clone(),
+        party_poll: Default::default(),
     };
     let self_login_received = drain_zone_flood(
         map,
@@ -835,10 +853,11 @@ async fn run_map_session(
         // c2s 0x076 GROUP_LIST_REQ goes before 0x061 so the roster lands ahead of
         // self's GROUP_ATTR. The server drops it while the character is in an
         // event; the keepalive loop sends it once the event clears.
-        // The reference sends no 0x076 on a zone hop; the server pushes the party
-        // roster itself, so only the first zone-in asks for it.
+        // The reference sends no 0x076 on a zone hop, so only the first zone-in
+        // asks for the roster. Unverified lead: which packet brings the roster
+        // after a hop is not recorded.
         if iteration > 1 {
-            tracing::info!("zone hop; the server pushes the roster, no 0x076 GROUP_LIST_REQ");
+            tracing::info!("zone hop; no 0x076 GROUP_LIST_REQ");
         } else if ctx.pending_event_end.is_empty() && !ctx.mog.zone_in_event_queued() {
             payload.extend(build_subpacket_group_list_req(sub_seq));
             sub_seq = sub_seq.wrapping_add(1);
@@ -858,6 +877,14 @@ async fn run_map_session(
         // a second status set that carries the final Unity chat preference.
         payload.extend(build_subpacket_unity_chat_setting(sub_seq, true));
         sub_seq = sub_seq.wrapping_add(1);
+        // A shell reported equipped in the zone-in burst (s2c 0x0E0) is asked
+        // for its message as the reference does.
+        for (index, second) in std::mem::take(&mut ctx.pending_linkshell_requests) {
+            payload.extend(build_subpacket_linkshell_slot_request(
+                sub_seq, index, second,
+            ));
+            sub_seq = sub_seq.wrapping_add(1);
+        }
         map.send_encrypted(&payload, datagram_header_id(sub_seq), ctx.server_last_seq)
             .await?;
         tracing::info!(
@@ -877,7 +904,7 @@ async fn run_map_session(
     // spawn the player. A seed that lands later completes the same
     // announcement from the keepalive loop.
     let pending_in_zone = if ctx.self_pos_seeded {
-        announcement.publish(
+        ctx.deferred_zone_lines = announcement.publish(
             event_tx,
             &ctx.mog,
             ctx.current_zone_id,
@@ -926,15 +953,66 @@ struct InZoneAnnouncement {
 
 impl InZoneAnnouncement {
     /// `link` comes from [`accepted_link_diagnostics`]; this adds the
-    /// certificate digest.
-    fn publish(self, event_tx: &EventSender, mog: &SelfMogState, zone: u16, link: Diagnostics) {
+    /// certificate digest. Returns the entry lines when the zone id is not
+    /// known yet: the 0x00A LOGIN can land after GAMEOK (see the zone-in
+    /// drain note above), and its handler emits them through
+    /// [`DeferredZoneLines::publish`].
+    fn publish(
+        self,
+        event_tx: &EventSender,
+        mog: &SelfMogState,
+        zone: u16,
+        link: Diagnostics,
+    ) -> Option<DeferredZoneLines> {
         emit_stage(event_tx, Stage::InZone);
-        let mog_entry = mog.in_myroom.then(|| {
-            let second_floor = mog
-                .myroom
-                .as_ref()
-                .is_some_and(|room| room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F);
-            if second_floor {
+        let lines = DeferredZoneLines {
+            area_names: self.area_names,
+            welcome: self.welcome,
+        };
+        let deferred = if zone == 0 {
+            Some(lines)
+        } else {
+            lines.publish(event_tx, mog, zone);
+            None
+        };
+        let _ = event_tx.send(AgentEvent::Diagnostics {
+            diagnostics: Diagnostics {
+                cert_sha256: self.cert_sha256,
+                ..link
+            },
+        });
+        deferred
+    }
+}
+
+/// The zone-entry chat lines that wait for the 0x00A LOGIN zone id.
+struct DeferredZoneLines {
+    area_names: crate::area_line::AreaNames,
+    welcome: Option<crate::state::ChatLine>,
+}
+
+/// Emits the entry lines held when InZone was claimed before the 0x00A LOGIN
+/// zone id arrived; a zero zone keeps them waiting.
+fn publish_deferred(
+    pending: &mut Option<DeferredZoneLines>,
+    event_tx: &EventSender,
+    mog: &SelfMogState,
+    zone: u16,
+) {
+    if zone != 0 {
+        if let Some(lines) = pending.take() {
+            lines.publish(event_tx, mog, zone);
+        }
+    }
+}
+
+impl DeferredZoneLines {
+    fn publish(self, event_tx: &EventSender, mog: &SelfMogState, zone: u16) {
+        // `myroom` is the decoded MH interior model, so it is `None` for a
+        // MYROOM login that is not a Mog House (the Feretory alias and the
+        // MYROOM_NONE sentinel); those entries name their zone instead.
+        let mog_entry = mog.myroom.as_ref().map(|room| {
+            if room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F {
                 crate::area_line::MogHouseFloor::Second
             } else {
                 crate::area_line::MogHouseFloor::First
@@ -946,12 +1024,6 @@ impl InZoneAnnouncement {
         if let Some(line) = self.welcome {
             let _ = event_tx.send(AgentEvent::ChatLine { line });
         }
-        let _ = event_tx.send(AgentEvent::Diagnostics {
-            diagnostics: Diagnostics {
-                cert_sha256: self.cert_sha256,
-                ..link
-            },
-        });
     }
 }
 
@@ -1103,15 +1175,18 @@ fn track_self_race(opcode: u16, body: &[u8], self_race: &mut Option<u8>) {
     }
 }
 
-fn track_config_word(opcode: u16, body: &[u8], config_flags: &mut u32) {
-    let word = match opcode {
+fn config_word_of(opcode: u16, body: &[u8]) -> Option<u32> {
+    match opcode {
         ffxi_proto::map::s2c::LOGIN => decode::ServerLogin::config_word(body),
         ffxi_proto::map::s2c::CONFIG_FLAGS => body
             .get(0..4)
             .map(|w| u32::from_le_bytes(w.try_into().unwrap())),
         _ => None,
-    };
-    if let Some(word) = word {
+    }
+}
+
+fn track_config_word(opcode: u16, body: &[u8], config_flags: &mut u32) {
+    if let Some(word) = config_word_of(opcode, body) {
         *config_flags = word;
     }
 }
@@ -1235,12 +1310,23 @@ fn handle_sub_packet(
         event_tx,
         self_char_id,
         blue_magic_receipts,
+        pending_linkshell_requests,
         ..
     } = &mut *ctx;
     let self_char_id = *self_char_id;
     use ffxi_proto::map::s2c;
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
     blue_magic_receipts.observe(sub.opcode, sub.data, event_tx);
+    // The reference asks for the message of every shell the server reports
+    // equipped (s2c 0x0E0 with a nonzero item index), at zone-in and on equip.
+    if sub.opcode == ffxi_proto::self_chat::LINKSHELL_SLOT_OPCODE {
+        if let Ok(slot) = ffxi_proto::self_chat::LinkshellSlot::decode(sub.data) {
+            let request = (slot.index, slot.slot == 2);
+            if slot.index != 0 && !pending_linkshell_requests.contains(&request) {
+                pending_linkshell_requests.push(request);
+            }
+        }
+    }
     if sub.opcode == ffxi_proto::automaton::OPCODE {
         // Only the main-job record is an own automaton set; a sub-job PUP record is not.
         if let Ok(Some(record)) = ffxi_proto::automaton::AutomatonRecord::decode(sub.data) {
@@ -1263,6 +1349,9 @@ fn handle_sub_packet(
     };
     if let Some(words) = config.and_then(decode::player_chat_filter_words) {
         let _ = event_tx.send(AgentEvent::ChatFilterWordsReceived { words });
+    }
+    if let Some(word) = config_word_of(sub.opcode, sub.data) {
+        let _ = event_tx.send(AgentEvent::ConfigWordReceived { word });
     }
     if !handlers::dispatch(sub, ctx, autotranslate_names, chat_receipts) {
         tracing::trace!(
@@ -1366,17 +1455,36 @@ fn record_name_miss(
     let _ = event_tx.send(AgentEvent::NameExtractionMiss { miss });
 }
 
-fn is_fresh_bundle(last_applied: Option<u16>, incoming: u16) -> bool {
-    match last_applied {
-        None => true,
-        Some(prev) => incoming != prev && incoming.wrapping_sub(prev) < 0x8000,
-    }
-}
-
 /// The one local warning the client publishes for each event trigger rejected
 /// because another event is active. Live-observed baseline text (chat mode
 /// 191, empty sender) in docs/event-overlap-live-observations.json.
 const EVENT_OVERLAP_WARNING: &str = "Another event was called while current event was running.";
+
+/// Retail chat mode of the overlap warning; it draws white like event dialogue.
+const EVENT_OVERLAP_LOG_MODE: u8 = 191;
+
+fn is_participant_cue(cue: &crate::event_dialog::ResolvedCue) -> bool {
+    matches!(
+        cue,
+        crate::event_dialog::ResolvedCue::Scene(crate::state::CutsceneCue::EventParticipant { .. })
+    )
+}
+
+/// Pushes a begin's participant cues once a cutscene session is open. Every
+/// begin carries them, so they open no session; a begin that ends without
+/// one drops them.
+fn push_participant_cues(
+    cutscene: &mut crate::event_dialog::CutsceneScope,
+    participants: &mut Vec<crate::event_dialog::ResolvedCue>,
+    event_tx: &EventSender,
+) {
+    if !cutscene.is_open() {
+        return;
+    }
+    for cue in participants.drain(..) {
+        cutscene.push(cue, event_tx);
+    }
+}
 
 /// Route a server-initiated event into the event VM: display it when the VM
 /// can drive it (EVENT_END goes out when the script ends), auto-release it
@@ -1427,12 +1535,15 @@ async fn begin_server_event(
         let _ = event_tx.send(AgentEvent::ChatLine {
             line: ChatLine {
                 spans: Vec::new(),
-                channel: ChatChannel::Other,
+                channel: ChatChannel::GameMessage {
+                    log_mode: Some(EVENT_OVERLAP_LOG_MODE),
+                },
                 sender: String::new(),
                 text: EVENT_OVERLAP_WARNING.into(),
                 server_ts: 0,
                 relation: None,
                 result: None,
+                battle: None,
             },
         });
         return;
@@ -1463,7 +1574,10 @@ async fn begin_server_event(
         });
         return;
     }
-    let cues = dialog_session.take_cues();
+    let (mut participants, cues): (Vec<_>, Vec<_>) = dialog_session
+        .take_cues()
+        .into_iter()
+        .partition(is_participant_cue);
     let dialogs = dialog_session.take_published_dialogs();
     let published_start = !dialogs.is_empty();
     if published_start {
@@ -1482,9 +1596,10 @@ async fn begin_server_event(
             crate::event_dialog::agent_event_id(unique_no, event_id),
             event_tx,
         );
-        for cue in cues {
-            cutscene.push(cue, event_tx);
-        }
+    }
+    push_participant_cues(cutscene, &mut participants, event_tx);
+    for cue in cues {
+        cutscene.push(cue, event_tx);
     }
     publish_event_dialogs(
         dialogs,
@@ -1497,6 +1612,7 @@ async fn begin_server_event(
     match outcome {
         crate::event_dialog::Begin::Frame(mut dialog) => {
             cutscene.start(dialog.event_id, event_tx);
+            push_participant_cues(cutscene, &mut participants, event_tx);
             if !published_start {
                 let _ = event_tx.send(AgentEvent::EventStart {
                     event_id: dialog.event_id,
@@ -1514,6 +1630,7 @@ async fn begin_server_event(
         crate::event_dialog::Begin::Waiting => {
             let id = crate::event_dialog::agent_event_id(unique_no, event_id);
             cutscene.start(id, event_tx);
+            push_participant_cues(cutscene, &mut participants, event_tx);
             if !published_start {
                 let _ = event_tx.send(AgentEvent::EventStart { event_id: id });
             }
@@ -1548,6 +1665,7 @@ async fn begin_server_event(
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 },
             });
             // The error line the player sees: the auto-skip system line above
@@ -1590,6 +1708,9 @@ fn datagram_header_id(next_sub_sync: u16) -> u16 {
 struct CastInFlight {
     lock_until: std::time::Instant,
     bar: Option<CastBar>,
+    /// The server sent MagicFinish while the gauge still ran. A move after
+    /// it ends the bar as complete, not as an interruption.
+    server_finished: bool,
 }
 
 /// Armed at send but not started: the bar waits for the server's own
@@ -1656,7 +1777,9 @@ fn apply_self_battle2_to_cast(
                 ffxi_vocab::magic::CATEGORY_MAGIC_FINISH => {
                     // The reference gauge outlasts the server's cast: keep the
                     // gate and bar until the keepalive tick ends them.
-                    if !(started && now < c.lock_until) {
+                    if started && now < c.lock_until {
+                        c.server_finished = true;
+                    } else {
                         end(false);
                         clear = true;
                     }
@@ -1668,6 +1791,23 @@ fn apply_self_battle2_to_cast(
     if clear {
         *cast_in_flight = None;
     }
+}
+
+/// Ends a spell's bar when the player moves. A cast the server already
+/// finished ends as complete; any other started cast ends as interrupted.
+fn end_cast_on_move(cast_in_flight: &mut Option<CastInFlight>, event_tx: &EventSender) {
+    let Some(c) = cast_in_flight.as_ref() else {
+        return;
+    };
+    let Some(bar) = &c.bar else {
+        return;
+    };
+    if bar.started_at.is_some() {
+        let _ = event_tx.send(AgentEvent::SelfCastEnded {
+            interrupted: !c.server_finished,
+        });
+    }
+    *cast_in_flight = None;
 }
 
 /// Releases an armed, not yet started cast when the server refuses it.
@@ -1703,7 +1843,7 @@ struct KeepaliveStart {
     /// No zone-in datagram arrived before the bootstrap would have sent GAMEOK,
     /// 0x076 and 0x061; send them after the first fresh datagram.
     zone_in_requests_deferred: bool,
-    /// A zone hop: the reference sends no 0x076 and the server pushes the roster.
+    /// A zone hop: the reference sends no 0x076 GROUP_LIST_REQ.
     zone_hop: bool,
     event_end: EventEndPolicy,
     /// Published once the self position seed lands, when the bootstrap ended
@@ -1880,10 +2020,10 @@ struct ZoneMessage {
     /// dialog string embeds this name itself.
     actor: Option<String>,
     nums: Vec<i32>,
+    /// The packet Type's chat-log mode from the shared TALKNUM table. Retail
+    /// uses it when the dialog entry carries no log mode of its own.
+    chat_mode: u8,
 }
-
-/// The log mode of a zone message packet whose dialog entry carries none.
-const ZONE_MESSAGE_DEFAULT_LOG_MODE: u8 = 142;
 
 /// Decode one TALKNUM-family body and emit its chat line. Shared by the
 /// keepalive receive path and the zone-in flood replay so both honor the
@@ -1912,6 +2052,7 @@ fn emit_zone_message_chat(
                 .flatten(),
             actor: t.speaker_name(),
             nums: t.num.to_vec(),
+            chat_mode: t.chat_mode(),
         }),
         // 0x036 has no name field. A fishing line has the hide-name flag, and
         // its text names the angler.
@@ -1922,19 +2063,33 @@ fn emit_zone_message_chat(
                 .flatten(),
             actor: None,
             nums: Vec::new(),
+            chat_mode: t.chat_mode(),
         }),
         s2c::TALKNUMWORK2 => decode::TalkNumWork2::decode(body).map(|t| ZoneMessage {
             message_index: t.message_index(),
-            speaker: (!t.hide_name()).then(|| t.actor_name()).flatten(),
+            // Flags bit 0 names the speaker from the UniqueNo entity; String1
+            // is then the string slot (the player named in 8994), not the
+            // speaker.
+            speaker: (!t.hide_name())
+                .then(|| {
+                    if t.flags & decode::TalkNumWork2::FLAG_LOOKUP_NAME != 0 {
+                        names.get(&t.unique_no).cloned()
+                    } else {
+                        t.actor_name()
+                    }
+                })
+                .flatten(),
             actor: t.actor_name(),
             // Retail addresses both parameter banks through one index space.
             nums: t.num1.iter().chain(t.num2.iter()).copied().collect(),
+            chat_mode: t.chat_mode(),
         }),
         s2c::TALKNUMNAME => decode::TalkNumName::decode(body).map(|t| ZoneMessage {
             message_index: t.message_index(),
             speaker: (!t.hide_name()).then(|| t.actor_name()).flatten(),
             actor: t.actor_name(),
             nums: Vec::new(),
+            chat_mode: t.chat_mode(),
         }),
         _ => return,
     };
@@ -1967,13 +2122,12 @@ fn emit_zone_message_chat(
                         let line =
                             dialog_session.zone_chat_text(zone_id, msg.message_index, &msg.nums);
                         if let Some((_, log_mode)) = &line {
-                            // An 0x02A line whose entry names no mode logs as mode 142
-                            // in the reference (Moogle lease lines, shop greeting,
-                            // Signet receipt; artifacts/parity-survey-61fc g5, g8).
-                            let default_mode = (opcode == ffxi_proto::map::s2c::TALKNUMWORK)
-                                .then_some(ZONE_MESSAGE_DEFAULT_LOG_MODE);
+                            // A TALKNUM-family entry without a mode of its own takes
+                            // the packet Type's mode from the shared table: Type 0 is
+                            // 142 (Moogle lease lines, shop greeting, Signet receipt;
+                            // artifacts/parity-survey-61fc g5, g8).
                             zone_channel = ChatChannel::GameMessage {
-                                log_mode: log_mode.or(default_mode),
+                                log_mode: log_mode.or(Some(msg.chat_mode)),
                             };
                         }
                         (
@@ -2023,21 +2177,18 @@ fn fish_size_of_offset(offset: u8) -> Option<crate::state::FishSize> {
 
 /// Render a TALKNUM-family message as a chat line: the zone dialog DAT entry at
 /// `message_index` with the packet's params substituted ({Num:N}, {KeyItem:N},
-/// {Item:N}). Degrades to a placeholder on the debug channel when no entry
-/// resolves. The player log hides that channel; the developer HUD shows it.
+/// {Item:N}). A named speaker prefixes the text with `Name : ` inside the
+/// packet's mode, as reference mode 142 lines print it. Degrades to a
+/// placeholder on the debug channel when no entry resolves. The player log
+/// hides that channel; the developer HUD shows it.
 fn zone_message_chat_line(
     msg: &ZoneMessage,
     zone_text: Option<String>,
-    speakerless_channel: ChatChannel,
+    channel: ChatChannel,
     player: &crate::event_dialog::DialogPlayer,
     items: &crate::event_dialog::ItemWording,
 ) -> ChatLine {
     let speaker = msg.speaker.clone();
-    let channel = if speaker.is_some() {
-        ChatChannel::Say
-    } else {
-        speakerless_channel
-    };
     let Some(raw) = zone_text else {
         return ChatLine {
             spans: Vec::new(),
@@ -2050,27 +2201,32 @@ fn zone_message_chat_line(
             server_ts: 0,
             relation: None,
             result: None,
+            battle: None,
         };
     };
 
     // Item names stay their own span so the HUD can colour them apart, the way
     // retail does for every line that substitutes one — the fished-up catch
     // included (`.agents/skills/retail-observe/references/treasure-pool-chat.md`).
-    let substituted = crate::event_dialog::substitute_nums(
-        crate::event_dialog::substitute_text_params(
-            crate::event_dialog::substitute_names(
-                crate::event_dialog::substitute_line_string(
-                    ffxi_event::clean_display(&raw, &msg.nums),
-                    msg.actor.as_deref(),
+    let substituted = crate::event_dialog::substitute_title_names(
+        crate::event_dialog::substitute_nums(
+            crate::event_dialog::substitute_text_params(
+                crate::event_dialog::substitute_names(
+                    crate::event_dialog::substitute_line_string(
+                        ffxi_event::clean_display(&raw, &msg.nums),
+                        msg.actor.as_deref(),
+                    ),
+                    player,
+                    speaker.as_deref(),
                 ),
-                player,
-                speaker.as_deref(),
+                msg.actor.as_deref(),
             ),
-            msg.actor.as_deref(),
+            &msg.nums,
         ),
         &msg.nums,
+        items,
     );
-    let spans: Vec<crate::state::ChatSpan> =
+    let mut spans: Vec<crate::state::ChatSpan> =
         crate::event_dialog::spanned_entity_names(&substituted, &msg.nums, items)
             .into_iter()
             .map(|s| crate::state::ChatSpan {
@@ -2079,14 +2235,27 @@ fn zone_message_chat_line(
                     ffxi_dat::sysmes::SpanKind::Text => crate::state::ChatSpanKind::Text,
                     ffxi_dat::sysmes::SpanKind::Item => crate::state::ChatSpanKind::Item,
                     ffxi_dat::sysmes::SpanKind::KeyItem => crate::state::ChatSpanKind::KeyItem,
+                    ffxi_dat::sysmes::SpanKind::Objective => crate::state::ChatSpanKind::Objective,
                 },
             })
             .collect();
-
-    ChatLine {
-        sender: speaker.unwrap_or_default(),
-        ..ChatLine::spanned(channel, spans)
+    if let Some(name) = speaker.as_deref().filter(|name| !name.is_empty()) {
+        let prefix = format!("{name} : ");
+        match spans.first_mut() {
+            Some(first) if first.kind == crate::state::ChatSpanKind::Text => {
+                first.text.insert_str(0, &prefix);
+            }
+            _ => spans.insert(
+                0,
+                crate::state::ChatSpan {
+                    text: prefix,
+                    kind: crate::state::ChatSpanKind::Text,
+                },
+            ),
+        }
     }
+
+    ChatLine::spanned(channel, spans)
 }
 
 fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
@@ -2102,6 +2271,7 @@ fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     }
 }
 
@@ -2151,16 +2321,24 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         prompt: None,
         choices: Vec::new(),
         text_entry: false,
+        text_max_len: None,
         grid: None,
         custom_menu: false,
         cancel_armed: true,
         speaker_index: None,
         contains_item: false,
         auto_advance: None,
+        appended_from: 0,
+        placement: None,
         default_choice: None,
         map_rows: Vec::new(),
         item_rows: Vec::new(),
+        item_card: None,
+        choice_item_tags: Vec::new(),
+        prompt_item_tag: None,
         choice_colors: Vec::new(),
+        prompt_colors: Vec::new(),
+        log_mode: None,
         query_serial: 0,
     })
 }
@@ -2208,16 +2386,24 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         prompt: None,
         choices: Vec::new(),
         text_entry: false,
+        text_max_len: None,
         grid: None,
         custom_menu: false,
         cancel_armed: true,
         speaker_index: None,
         contains_item: false,
         auto_advance: None,
+        appended_from: 0,
+        placement: None,
         default_choice: None,
         map_rows: Vec::new(),
         item_rows: Vec::new(),
+        item_card: None,
+        choice_item_tags: Vec::new(),
+        prompt_item_tag: None,
         choice_colors: Vec::new(),
+        prompt_colors: Vec::new(),
+        log_mode: None,
         query_serial: 0,
     })
 }
@@ -2254,16 +2440,24 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         prompt: None,
         choices: Vec::new(),
         text_entry: false,
+        text_max_len: None,
         grid: None,
         custom_menu: false,
         cancel_armed: true,
         speaker_index: None,
         contains_item: false,
         auto_advance: None,
+        appended_from: 0,
+        placement: None,
         default_choice: None,
         map_rows: Vec::new(),
         item_rows: Vec::new(),
+        item_card: None,
+        choice_item_tags: Vec::new(),
+        prompt_item_tag: None,
         choice_colors: Vec::new(),
+        prompt_colors: Vec::new(),
+        log_mode: None,
         query_serial: 0,
     })
 }
@@ -2380,6 +2574,15 @@ struct ShopListPage {
 /// (vendor/server/src/map/packets/s2c/0x03c_shop_list.cpp).
 const SHOP_LIST_FLAG_LAST: u8 = 0x01;
 
+/// GP_SERV_COMMAND_SHOP_LIST: ShopItemOffsetIndex u16, Flags u8, padding u8,
+/// then 12-byte rows: Price u32, ItemNo u16, ShopIndex u8, padding u8, Skill
+/// u16, GuildInfo u16 (vendor/server/src/map/packets/s2c/0x03c_shop_list.cpp).
+///
+/// Each row goes into the table at its own ShopIndex byte; the reference
+/// handler copies every row verbatim and never reads ShopItemOffsetIndex
+/// (docs/census/packet-handlers.json, 0x03C; static read of reference handler
+/// 0x100f8c40). A short final page pads with an all-zero row, which decodes
+/// like any other and clears slot 0.
 fn decode_shop_list(data: &[u8]) -> Option<ShopListPage> {
     const HEADER_LEN: usize = 4;
     const ROW_LEN: usize = 12;
@@ -2394,24 +2597,10 @@ fn decode_shop_list(data: &[u8]) -> Option<ShopListPage> {
     for i in 0..row_count {
         let off = i * ROW_LEN;
         let row = &row_bytes[off..off + ROW_LEN];
-        let item_no = u16::from_le_bytes(row[4..6].try_into().unwrap());
-
-        // The packet's ShopIndex is ignored: the retail client derives a row's
-        // index from ShopItemOffsetIndex plus its position in the page
-        // (research/XiPackets server 0x003C, GP_SHOP ShopIndex), and that index
-        // is what c2s 0x083 SHOP_BUY sends back. A zero ItemNo is padding in a
-        // short final page, but it still consumes its slot.
-        let Ok(shop_index) = u8::try_from(offset_index as usize + i) else {
-            break;
-        };
-        if item_no == 0 {
-            continue;
-        }
         rows.push(ShopItem {
             price: u32::from_le_bytes(row[0..4].try_into().unwrap()),
-            item_no,
-            shop_index,
-
+            item_no: u16::from_le_bytes(row[4..6].try_into().unwrap()),
+            shop_index: row[6],
             skill: u16::from_le_bytes(row[8..10].try_into().unwrap()),
             guild_info: u16::from_le_bytes(row[10..12].try_into().unwrap()),
         });
@@ -2423,16 +2612,20 @@ fn decode_shop_list(data: &[u8]) -> Option<ShopListPage> {
     })
 }
 
-/// Fold one 0x03C page into the open shop, placing its rows at their own
-/// indices so a shop wider than a single packet lists in full. Rows past the
-/// client's fixed table (`SHOP_TABLE_CAPACITY`) are dropped, as the retail
-/// client's fixed-size array would.
+/// Fold one 0x03C page into the open shop by each row's ShopIndex, so a page
+/// may arrive out of order and a shop wider than one packet lists in full. A
+/// row past the reference client's fixed table (`SHOP_TABLE_CAPACITY`) is
+/// dropped; a zero-ItemNo row clears its slot.
 /// vendor/server/src/map/packets/s2c/0x03c_shop_list.cpp
 fn merge_shop_page(shop: &mut ShopState, page: ShopListPage) {
     shop.offset_index = page.offset_index;
     shop.complete = page.last;
     for row in page.rows {
         if row.shop_index as usize >= crate::state::SHOP_TABLE_CAPACITY {
+            continue;
+        }
+        if row.item_no == 0 {
+            shop.items.retain(|it| it.shop_index != row.shop_index);
             continue;
         }
         match shop
@@ -2447,26 +2640,33 @@ fn merge_shop_page(shop: &mut ShopState, page: ShopListPage) {
     shop.items.sort_by_key(|it| it.shop_index);
 }
 
-// GP_SERV_COMMAND_SHOP_SELL, vendor/server/src/map/packets/s2c/0x03d_shop_sell.h:
-// Price u32, PropertyItemIndex u8, Type u8, padding u16, Count u32. LSB only emits it
-// as the SHOP_SELL_REQ appraisal answer (Type = 0, 0x03d_shop_sell.cpp); a completed
-// sale is announced via GP_SERV_COMMAND_MESSAGE + ITEM_SAME instead
-// (0x085_shop_sell_set.cpp process). Returns (price, item_index, count) for an
-// appraisal only; a Type = 1 completed-sale packet is not a price to confirm.
-fn decode_shop_sell(data: &[u8]) -> Option<(u32, u8, u32)> {
+/// One decoded s2c 0x03D. `sale_type` 0 answers a SHOP_SELL_REQ appraisal;
+/// any other value reports a completed sale of `count` units from the
+/// inventory slot `item_index`.
+#[derive(Debug, PartialEq, Eq)]
+struct ShopSell {
+    price: u32,
+    item_index: u8,
+    sale_type: u8,
+    count: u32,
+}
+
+/// GP_SERV_COMMAND_SHOP_SELL, vendor/server/src/map/packets/s2c/0x03d_shop_sell.h:
+/// Price u32, PropertyItemIndex u8, Type u8, padding u16, Count u32. The
+/// reference handler stores Type and dispatches on it: 0 shows the appraisal
+/// price, and any other Type prints the shop sale line for the item in the
+/// named inventory slot (docs/census/packet-handlers.json, 0x03D).
+fn decode_shop_sell(data: &[u8]) -> Option<ShopSell> {
     const BODY_LEN: usize = 12;
-    // research/XiPackets server 0x003D Type: 0 = appraisal, 1 = sale.
-    const TYPE_APPRAISAL: u8 = 0;
     if data.len() < BODY_LEN {
         return None;
     }
-    if data[5] != TYPE_APPRAISAL {
-        return None;
-    }
-    let price = u32::from_le_bytes(data[0..4].try_into().unwrap());
-    let item_index = data[4];
-    let count = u32::from_le_bytes(data[8..12].try_into().unwrap());
-    Some((price, item_index, count))
+    Some(ShopSell {
+        price: u32::from_le_bytes(data[0..4].try_into().unwrap()),
+        item_index: data[4],
+        sale_type: data[5],
+        count: u32::from_le_bytes(data[8..12].try_into().unwrap()),
+    })
 }
 
 fn now_unix_secs() -> u64 {
@@ -2506,16 +2706,19 @@ impl ServerVanaClock {
 // vendor/server/src/map/packets/s2c/0x063_miscdata_status_icons.cpp:
 // timestamp = (remaining_seconds + vanadiel_timestamp()) * 60, u32-wrapping;
 // 0x7FFFFFFF marks a no-timer (permanent) effect. Recover absolute Unix expiry,
-// returning 0 for permanent / already-expired / implausible values.
+// returning 0 for permanent and already-expired values. A timestamp that
+// resolves past MAX_STATUS_TIMER_SECS (a server packet overflow writes icon ids
+// into the first timestamp) clamps to the cap, as the reference's "99h" shows.
 fn status_icon_expiry_unix(timestamp: u32, vana_now: u32, now_unix: u64) -> u32 {
     const NO_TIMER: u32 = 0x7FFF_FFFF;
     if timestamp == 0 || timestamp == NO_TIMER {
         return 0;
     }
     let remaining = timestamp.wrapping_sub(vana_now.wrapping_mul(60)) / 60;
-    if remaining == 0 || remaining > kuluu_snapshot::MAX_STATUS_TIMER_SECS {
+    if remaining == 0 {
         return 0;
     }
+    let remaining = remaining.min(kuluu_snapshot::MAX_STATUS_TIMER_SECS);
     (now_unix + remaining as u64) as u32
 }
 
@@ -2740,38 +2943,109 @@ fn emit_event_speech_to_chat(
     if !dialog.choices.is_empty() || dialog.text_entry {
         return;
     }
-    let Some(text) = dialog.prompt.as_ref() else {
+    let Some(shown) = dialog.prompt.as_ref() else {
         return;
     };
-    let spans = if dialog.contains_item {
-        event_speech_item_spans(text, &dialog.nums, items)
+    // A segment added to the rows already logged logs alone.
+    let from = dialog.appended_from as usize;
+    let from = if shown.is_char_boundary(from) {
+        from
     } else {
-        Vec::new()
+        0
     };
+    let text = &shown[from..];
+    let colors: Vec<_> = dialog
+        .prompt_colors
+        .iter()
+        .filter(|run| run.start as usize >= from)
+        .map(|run| kuluu_snapshot::ChoiceColorRun {
+            start: run.start - dialog.appended_from,
+            end: run.end - dialog.appended_from,
+            code: run.code,
+        })
+        .collect();
+    let spans = event_speech_spans(text, &dialog.nums, items, &colors);
     let _ = event_tx.send(AgentEvent::ChatLine {
         line: ChatLine {
             spans,
-            channel: ChatChannel::Say,
+            channel: event_speech_channel(dialog.log_mode.map(std::num::NonZeroU8::get)),
             sender: dialog.npc_name.clone().unwrap_or_default(),
-            text: text.clone(),
+            text: text.to_string(),
             server_ts: 0,
             relation: None,
             result: None,
+            battle: None,
         },
     });
 }
 
+/// The channel event speech logs on. An event string with a chat-log message
+/// type logs under it, so the line takes that type's colour and, like every
+/// game-table line, prints with no speaker prefix. Other speech is a Say line.
+fn event_speech_channel(log_mode: Option<u8>) -> ChatChannel {
+    match log_mode {
+        Some(_) => ChatChannel::GameMessage { log_mode },
+        None => ChatChannel::Say,
+    }
+}
+
+/// Split event speech around every coloured run it carries: an item or key
+/// item it names, and each keyword the event string marked with
+/// `{SetColor:5}`. The frame's text is already substituted, so each item
+/// name is found again by its wording: the install's log name, else the
+/// built-in display name. Item names keep their colour over a highlight.
+fn event_speech_spans(
+    text: &str,
+    nums: &[i32],
+    items: &crate::event_dialog::ItemWording,
+    colors: &[kuluu_snapshot::ChoiceColorRun],
+) -> Vec<crate::state::ChatSpan> {
+    use crate::state::ChatSpanKind;
+    let mut found = event_speech_item_ranges(text, nums, items);
+    for run in colors {
+        let kind = match run.code {
+            5 => ChatSpanKind::Highlight,
+            kuluu_snapshot::CHOICE_RUN_OBJECTIVE => ChatSpanKind::Objective,
+            _ => continue,
+        };
+        let (start, end) = (run.start as usize, run.end as usize);
+        if start >= end
+            || end > text.len()
+            || !text.is_char_boundary(start)
+            || !text.is_char_boundary(end)
+        {
+            continue;
+        }
+        if found
+            .iter()
+            .any(|&(item_start, item_end, _)| start < item_end && item_start < end)
+        {
+            continue;
+        }
+        found.push((start, end, kind));
+    }
+    speech_spans(text, found)
+}
+
 /// Split event speech around every item or key item it names, so the log
 /// colours each name as the reference does
-/// (docs/event-mines-opening-live-observations.json). The frame's text is
-/// already substituted, so each name is found again by its wording: the
-/// install's log name, else the built-in display name.
+/// (docs/event-mines-opening-live-observations.json).
+#[cfg(test)]
 fn event_speech_item_spans(
     text: &str,
     nums: &[i32],
     items: &crate::event_dialog::ItemWording,
 ) -> Vec<crate::state::ChatSpan> {
-    use crate::state::{ChatSpan, ChatSpanKind};
+    speech_spans(text, event_speech_item_ranges(text, nums, items))
+}
+
+/// Byte ranges of the item and key-item names in event speech.
+fn event_speech_item_ranges(
+    text: &str,
+    nums: &[i32],
+    items: &crate::event_dialog::ItemWording,
+) -> Vec<(usize, usize, crate::state::ChatSpanKind)> {
+    use crate::state::ChatSpanKind;
     let folded = text.to_ascii_lowercase();
     let mut found: Vec<(usize, usize, ChatSpanKind)> = Vec::new();
     // Id 0 names no item. Without this filter, a zero parameter matched the
@@ -2783,10 +3057,14 @@ fn event_speech_item_spans(
     {
         let names = [
             (items.item_log_name(id), ChatSpanKind::Item),
+            (items.item_log_plural_name(id), ChatSpanKind::Item),
             (
                 ffxi_vocab::item_names::lookup(id).map(str::to_string),
                 ChatSpanKind::Item,
             ),
+            // The plural comes first: "Moglophones II" would otherwise match
+            // only its singular stem and leave the rest of the name plain.
+            (items.key_item_plural_text(id), ChatSpanKind::KeyItem),
             (items.key_item_name(id), ChatSpanKind::KeyItem),
         ];
         let hit = names.into_iter().find_map(|(name, kind)| {
@@ -2795,19 +3073,36 @@ fn event_speech_item_spans(
             let at = folded.match_indices(&lower).map(|(at, _)| at).find(|&at| {
                 !found
                     .iter()
-                    .any(|&(start, len, _)| at < start + len && start < at + lower.len())
+                    .any(|&(start, end, _)| at < end && start < at + lower.len())
             })?;
-            Some((at, lower.len(), kind))
+            // A plural suffix belongs to the same word ("voucher" + "s").
+            let mut end = at + lower.len();
+            while let Some(ch) = text[end..].chars().next() {
+                if !ch.is_alphabetic() {
+                    break;
+                }
+                end += ch.len_utf8();
+            }
+            Some((at, end, kind))
         });
         found.extend(hit);
     }
+    found
+}
+
+/// Turn sorted, non-overlapping byte ranges into spans that cover `text`.
+fn speech_spans(
+    text: &str,
+    mut found: Vec<(usize, usize, crate::state::ChatSpanKind)>,
+) -> Vec<crate::state::ChatSpan> {
+    use crate::state::{ChatSpan, ChatSpanKind};
     if found.is_empty() {
         return Vec::new();
     }
     found.sort_by_key(|&(at, _, _)| at);
     let mut spans = Vec::new();
     let mut cursor = 0;
-    for (at, len, kind) in found {
+    for (at, end, kind) in found {
         if at > cursor {
             spans.push(ChatSpan {
                 text: text[cursor..at].to_string(),
@@ -2815,10 +3110,10 @@ fn event_speech_item_spans(
             });
         }
         spans.push(ChatSpan {
-            text: text[at..at + len].to_string(),
+            text: text[at..end].to_string(),
             kind,
         });
-        cursor = at + len;
+        cursor = end;
     }
     if cursor < text.len() {
         spans.push(ChatSpan {
@@ -2894,6 +3189,7 @@ fn decode_chat_std(
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     })
 }
 
@@ -3264,6 +3560,7 @@ fn note_mog_transition(now_in_mog: bool, was: &mut bool, event_tx: &EventSender)
             server_ts: 0,
             relation: None,
             result: None,
+            battle: None,
         },
     });
     *was = now_in_mog;
@@ -3330,15 +3627,20 @@ fn face_target_for(target_index: u16, self_act_index: Option<u16>) -> u16 {
 pub const SESSION_TICK_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
 
 /// Period of the event VM clock. A timed wait ends on a tick: at the session
-/// period each 0.5 s narration wait took 0.7 s.
-pub(crate) const EVENT_TICK_PERIOD: std::time::Duration =
-    std::time::Duration::from_nanos(33_333_333);
+/// period each 0.5 s narration wait took 0.7 s. The original frame loop sleeps
+/// whole milliseconds until 0.06 x ms reaches the 2-unit divisor, so a frame is
+/// 34 ms, not 33.33 ms.
+pub(crate) const EVENT_TICK_PERIOD: std::time::Duration = std::time::Duration::from_millis(34);
 
-/// Delay of the first participant request after the trigger, and the step
-/// until the session sets the send interval. The reference sent one request
-/// per periodic datagram, a 0.41 s median on a lightly loaded server
-/// (docs/event-gate-request-pacing-survey-131d-w481-20261208.json).
-const EVENT_ACTOR_STEP_PERIOD: std::time::Duration = std::time::Duration::from_millis(410);
+/// Step between participant requests until the session sets the send
+/// interval. The reference sends one request per periodic datagram, 12 event
+/// frames apart (docs/event-gate-request-pacing-survey-131d-w481-20261208.json).
+const EVENT_ACTOR_STEP_PERIOD: std::time::Duration = send_cadence::SEND_BASE_INTERVAL;
+
+/// Event frames between the last participant's arrival and the start. The
+/// arrival frame builds the model and the next one runs the init update; the
+/// existing readiness handoff dispatches on the frame after.
+const EVENT_LAST_ARRIVAL_TICKS: u32 = 2;
 
 /// Cost of one present participant the walk passes between two requests.
 /// Mog Garden event 2047 has 51 present participants between the player and
@@ -3348,7 +3650,7 @@ const EVENT_ACTOR_STEP_PERIOD: std::time::Duration = std::time::Duration::from_m
 /// frame each. Three-participant passes there cost 0 and 12 frames, so the
 /// cost is not uniform; this fits the one long pass.
 const EVENT_PRESENT_PASS_COST: std::time::Duration =
-    std::time::Duration::from_nanos(33_333_333 * 3 / 5);
+    std::time::Duration::from_micros(34_000 * 3 / 5);
 
 /// Update flags an entity must have received since it appeared to count as
 /// loaded: position, status and general (HP) data. The reference's exact
@@ -3404,8 +3706,9 @@ struct EventActorLoad {
     /// DAT position after the last requested participant. The walk resumes
     /// there, and each present participant it passes delays the next request.
     cursor: usize,
-    /// When the start pass ends, if every participant was present at the
-    /// trigger. The load is not ready before then.
+    /// When the start pass ends: set at the trigger when every participant
+    /// was present, else when the last one arrives. The load is not ready
+    /// before then.
     start_at: Option<std::time::Instant>,
     /// Spacing of requests: the interval of the periodic datagram, which
     /// each request takes the place of.
@@ -3416,6 +3719,8 @@ struct EventActorLoad {
     /// The zone the 0x00A zone-in event arrived in, for the zone-in load. It also waits
     /// for the viewer's arrival report.
     zone_in: Option<u16>,
+    /// The own-actor admission was reported to the render side.
+    own_admitted: bool,
 }
 
 impl EventActorLoad {
@@ -3423,15 +3728,26 @@ impl EventActorLoad {
         Self {
             trigger,
             participants,
-            // The reference sent its first request 0.41 s after the trigger
-            // (docs/event-gate-request-pacing-retrial-survey-131d-w483-20261208.json).
+            // The caller moves this to the next periodic send.
             next_at: now + EVENT_ACTOR_STEP_PERIOD,
             cursor: 0,
             start_at: None,
             period: EVENT_ACTOR_STEP_PERIOD,
             server_cancel: None,
             zone_in: None,
+            own_admitted: false,
         }
+    }
+
+    /// True once, on the first step the own actor is present or the load is ready. The
+    /// reference sets the own-actor participant flag in the frame the own 0x00D arrives
+    /// during admission, and the nameplate under Invisible follows it.
+    fn take_own_admission(&mut self, own_present: bool, ready: bool) -> bool {
+        if self.own_admitted || !(own_present || ready) {
+            return false;
+        }
+        self.own_admitted = true;
+        true
     }
 
     /// Incoming 0x52 case 2 during the load: admit only the loading event's key.
@@ -3442,6 +3758,11 @@ impl EventActorLoad {
         }
         self.server_cancel = Some(incoming_key);
         true
+    }
+
+    /// Sets when the first request may go out: the next periodic send.
+    fn set_first_request_at(&mut self, at: std::time::Instant) {
+        self.next_at = at;
     }
 
     fn set_step_period(&mut self, period: std::time::Duration) {
@@ -3468,6 +3789,22 @@ impl EventActorLoad {
             .count()
     }
 
+    /// Whether the walk still has an absent participant to request in
+    /// `zone`. Those requests take the place of the periodic datagram. The
+    /// start pass, an unknown own index and the zone-in arrival hold send no
+    /// request, so the periodic datagram continues through them.
+    fn requests_replace_periodic_datagram(
+        &self,
+        zone: u16,
+        own: Option<u16>,
+        present: impl Fn(u16) -> bool,
+    ) -> bool {
+        let Some(own) = own else {
+            return false;
+        };
+        self.zone_in.unwrap_or(self.trigger.event_zone) == zone && !self.all_present(own, present)
+    }
+
     fn all_present(&self, own: u16, present: impl Fn(u16) -> bool) -> bool {
         self.participants
             .iter()
@@ -3489,9 +3826,13 @@ impl EventActorLoad {
             .iter()
             .position(|participant| !present(participant.unwrap_or(own)))
         else {
-            return match self.start_at {
-                Some(start_at) if now < start_at => EventLoadStep::Waiting,
-                _ => EventLoadStep::Ready,
+            let start_at = *self
+                .start_at
+                .get_or_insert(now + EVENT_TICK_PERIOD * EVENT_LAST_ARRIVAL_TICKS);
+            return if now < start_at {
+                EventLoadStep::Waiting
+            } else {
+                EventLoadStep::Ready
             };
         };
         let index = self.participants[position].unwrap_or(own);

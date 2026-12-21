@@ -15,12 +15,19 @@ pub const EVENT_DAT_LO_OFFSET: u32 = 5820;
 /// file id 84991 (ROM9/5/53.DAT).
 pub const EVENT_DAT_HI_OFFSET: u32 = 84735;
 
+/// Added to an overlay event area number ([`crate::zone_dat::OVERLAY_AREA_OFFSET`]) to address its
+/// event-bytecode DAT. Static research: the event loader table in
+/// docs/retail-only-candidates-research-zz79-20261202.md.
+pub const OVERLAY_EVENT_DAT_OFFSET: u32 = 65_611;
+
 /// File id of the overlay event-bytecode DAT an instance zone-in selects with `ZoneSubNo`.
 /// `None` outside the overlay range.
 pub fn overlay_event_dat_file_id(sub_no: u16) -> Option<u32> {
     (crate::zone_dat::OVERLAY_SUB_NO_MIN..=crate::zone_dat::OVERLAY_SUB_NO_MAX)
         .contains(&sub_no)
-        .then(|| 65_611 + u32::from(sub_no) + 1000)
+        .then(|| {
+            u32::from(sub_no) + crate::zone_dat::OVERLAY_AREA_OFFSET + OVERLAY_EVENT_DAT_OFFSET
+        })
 }
 
 /// VTABLE/FTABLE file id of a zone's event-bytecode DAT. Resolve it through

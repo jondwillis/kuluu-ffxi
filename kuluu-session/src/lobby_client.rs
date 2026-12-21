@@ -820,7 +820,8 @@ fn parse_key_reply(buf: &[u8; KEY_PACKET_SIZE]) -> Result<LobbyKey> {
 }
 
 /// The 0x26 is answered with the 0x28-byte key on success or LSB's 0x24-byte
-/// error frame when the server refuses the login. The refusal is a verdict, so
+/// error frame when the server refuses the login. A refusal that is not
+/// [`LobbyRefusal::is_transient`] is a verdict, so
 /// [`crate::auth_client::is_auth_rejected`] reports it and nothing retries it.
 async fn read_key_reply(stream: &mut TcpStream) -> Result<LobbyKey> {
     let mut size_bytes = [0u8; 4];
@@ -1031,6 +1032,24 @@ impl LobbyRefusal {
     /// The number the reference prints after "FFXI-".
     pub fn ffxi_error_number(self) -> u32 {
         3000 + u32::from(self.code)
+    }
+
+    /// Whether a later attempt with the same inputs can succeed: a duplicate
+    /// login, a full world or an unreachable server. Every other code is the
+    /// server's verdict on the account or character.
+    pub fn is_transient(self) -> bool {
+        matches!(
+            self.code,
+            lobby_error::CHARACTER_ALREADY_LOGGED_IN
+                | lobby_error::WORLD_IS_FULL
+                | lobby_error::UNABLE_TO_CONNECT_TO_WORLD_SERVER
+                | lobby_error::COULD_NOT_CONNECT_TO_LOBBY_SERVER
+        )
+    }
+
+    /// A duplicate login: the server still holds the earlier session.
+    pub fn is_already_logged_in(self) -> bool {
+        self.code == lobby_error::CHARACTER_ALREADY_LOGGED_IN
     }
 }
 

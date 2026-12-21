@@ -1,0 +1,38 @@
+{
+ "name": "port-jeuno-abyssea-zone-in-324-yxn4-59",
+ "specs": [
+  {
+   "name": "storyline line present",
+   "path": "chat",
+   "contains": "You are now able to enjoy a new storyline, Abyssea."
+  },
+  {
+   "name": "Maybe later reply present",
+   "path": "chat",
+   "contains": "Examine the Tales' Beginning in Port Jeuno (F-8) when you wish to start Abyssea."
+  },
+  {
+   "name": "no cutscene error line",
+   "path": "chat",
+   "contains": "Cutscene error"
+  },
+  "input_mode",
+  "player.status",
+  "menu_stack.open",
+  "zone_id"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Port Jeuno (zone 246) Abyssea storyline zone-in event 324 after kuluu-next-yxn4.59. Real LSB zone-in script behaviour on the local overlay server (slot 2, fixture abyssea-campaign-talk-362-364). Reference side from the stored observation docs/synthetic-provider-paired-observations-20261201b.json proposed_rows[6] and artifacts/synthetic-provider-ww/ref-st-02.png: 'You are now able to enjoy a new storyline, Abyssea.', then 'Start Abyssea?' with Yes (View cutscene). / Maybe later. (cursor on Maybe later), then after Maybe later 'Examine the Tales' Beginning in Port Jeuno (F-8) when you wish to start Abyssea.', no Cutscene error. Kuluu live check on implement-2660-w4 build c6481ffa1, Surveythrn char 14: zone-in opened event 324 with the storyline line and the two-row menu (cursor on Maybe later), Maybe later produced the reply line, event closed exit=ScriptEnded with no error line. Screenshot of the menu in build/implement-2660-w5/s59_1.png; evidence docs/port-jeuno-abyssea-zone-in-324-retrial-20261218-yxn4-59.json.",
+ "recorded_at": 1797646515,
+ "ref": {
+  "storyline line present": true,
+  "Maybe later reply present": true,
+  "no cutscene error line": false,
+  "input_mode": "world",
+  "player.status": 0,
+  "menu_stack.open": false,
+  "zone_id": 246
+ },
+ "ref_missing": []
+}

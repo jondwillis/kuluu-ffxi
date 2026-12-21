@@ -1,0 +1,27 @@
+{
+  "actor": "implement-08ef-w17",
+  "beads": ["kuluu-next-y6mp", "kuluu-next-utjo"],
+  "head": "21e9fd91c",
+  "status": "cause-only; no row moved to matched",
+  "y6mp": {
+    "scenario": "Bibiki Bay zone 4, weather 2 (clouds), first person up, equal pose, 5x5 grid over sky rows 60..560",
+    "pairs": [
+      {"pair": "c12b", "vana": "12:10", "ref_mean": 156.6, "kuluu_mean": 155.4, "cells_over_15": 12, "note": "cloud pattern noise"},
+      {"pair": "bibC", "vana": "13:2x", "ref_mean": 128.2, "kuluu_mean": 113.6, "cells_over_15": 13, "worst": -43},
+      {"pair": "c14", "vana": "13:52", "ref_mean": 127.8, "kuluu_mean": 112.3, "cells_over_15": 16, "worst": -35},
+      {"pair": "d1", "vana": "13:20", "ref_mean": 127.4, "kuluu_mean": 111.4, "cells_over_15": 13, "worst": -38},
+      {"pair": "d2", "vana": "14:15", "ref_mean": 121.0, "kuluu_mean": 110.7, "cells_over_15": 8, "worst": -34},
+      {"pair": "w0", "vana": "14:25", "weather": 0, "ref_mean": 73.8, "kuluu_mean": 73.6, "cells_over_15": 0}
+    ],
+    "finding": "Fine-weather dome matches. Clouds weather: Kuluu is darker by about 15 levels per channel (ref RGB 120/127/150, Kuluu 104/111/135 at 13:20), uniform across percentiles 1..99 (ref 101/109/126/145/159, Kuluu 94/99/110/126/141). Cloud colour tracks are flat 12:00-14:00, so the canopy track sample does not explain it.",
+    "reference_draw_log": "Canopy draws #69 (209 verts) and #70 (973 verts), same 256x256 texture, SRCALPHA blend, tss0 colour MODULATE(TEX,TFACTOR), alpha MODULATE2X(TEX,TFACTOR), tss1 colour MODULATE4X, vertex colour 0.5. Draw log omits TEXTUREFACTOR (rs 60) and the tss1 alpha op.",
+    "next_check": "Log rs60 and tss[1][4..6] in cap_draw (runtime/portable/d3d8.c) on a private clone of xi-ref-fog, then compare with Kuluu tint in zone_clouds.rs. Also probe the ref at 12:00 and 14:00 to separate dome from canopy."
+  },
+  "utjo": {
+    "scenario": "Attohwa Chasm zone 7 pit at (-449,133,-3.4) facing west, weather 0",
+    "reference": "Pit frame luma: mid wall band 14.5, left half 61.8, right half 36.2, bottom third 105.2 (lit floor), top 27.2. Draw log 818 draws: only directional lights (type 3), no point or spot lights. Typical draw: 2 directional lights, diffuse (1.909,1.630,1.154) plus (0.241,0.236,0.274); fog table mode 3, end 450.5.",
+    "kuluu": "Not measured in this run: camera pitch could not be held at -1.1 (readback 0.14-0.54). Survey frames show walls mid brown and evenly lit.",
+    "hypothesis": "Reference lights the pit walls with directional lights only. Kuluu falls back to the nearest-N point light pick when the zone has no authored light-binding table (ffxi_actor_render.rs ground None path; dat_mzb.rs log_light_binding_coverage). This supports the pick over-lighting walls, but it applies to actors; zone geometry lighting path still to be checked.",
+    "next_check": "Capture a Kuluu pit frame at pitch near -1.0 (key-drive look down) and compute the same bands; read Kuluu's DAT 107 light-binding log line and zone geometry light inputs; compare with the reference directional values above."
+  }
+}

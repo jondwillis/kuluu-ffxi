@@ -250,14 +250,14 @@ impl FlowerpotExtdata {
     }
 }
 
-/// Augment words of a standard augmented item, from its extdata.
+/// Augment words of an item built by the standard augment text path.
 ///
-/// Byte 0 is the augment kind (0x02, has augments), byte 1 the sub-kind
-/// (bit 0x03 standard) and bytes 2..12 hold five little-endian words: the
-/// augment id in the low 11 bits and its value in the high 5 bits.
-/// vendor/server/src/map/items/exdata/augment_standard.h AugmentStandard.
-/// Sub-kinds with other layouts (escutcheon, serialized, mezzotint, trial,
-/// evolith) are not standard and decode to `None`.
+/// Byte 0 is the augment kind (0x02, has augments), byte 1 the sub-kind and
+/// bytes 2..12 hold five little-endian words: the augment id in the low 11
+/// bits and its value in the high 5 bits. The sub-kind selects other builders
+/// on bits 0x80, 0x20, 0x10 and 0x08; those decode to `None`. Bit 0x40 marks
+/// a trial item, where word 5 holds the trial number and only words 1..4
+/// decode (docs/augment-text-client-data-20261202.md sections 2 and 3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AugmentExtdata {
     pub words: [u16; 5],
@@ -268,19 +268,91 @@ mod augment_extdata {
     pub(crate) const OFF_SUB_KIND: usize = 1;
     pub(crate) const OFF_WORDS: usize = 2;
     pub(crate) const KIND_HAS_AUGMENTS: u8 = 0x02;
-    pub(crate) const SUB_KIND_STANDARD: u8 = 0x03;
-    pub(crate) const SUB_KIND_OTHER_LAYOUT: u8 = 0xF8;
+    /// The second augment kind; its badge rule is the gate alone.
+    pub(crate) const KIND_AUGMENTS_3: u8 = 0x03;
+    /// Sub-kind bits that select a different builder than the standard path.
+    pub(crate) const SUB_KIND_OTHER_BUILDER: u8 = 0xB8;
+    /// Sub-kind bit 0x10: kind 2 is not augmented for badges.
+    pub(crate) const SUB_KIND_BADGE_HIDDEN: u8 = 0x10;
+    /// Sub-kind bit 0x02 adds Ex to the badge row.
+    pub(crate) const SUB_KIND_BADGE_EX: u8 = 0x02;
+    /// Sub-kind bit 0x01 adds the unused 0x0040 flag and reserves an Ex slot.
+    pub(crate) const SUB_KIND_BADGE_SLOT: u8 = 0x01;
+}
+
+/// The augment kind and sub-kind in extdata bytes 0 and 1.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+pub struct AugmentHeader {
+    pub kind: u8,
+    pub sub_kind: u8,
+}
+
+impl AugmentHeader {
+    pub fn decode(extdata: &[u8; 24]) -> Self {
+        use augment_extdata::*;
+        Self {
+            kind: extdata[OFF_KIND],
+            sub_kind: extdata[OFF_SUB_KIND],
+        }
+    }
+}
+
+/// The 50 item ids that never show the Aug badge for kind 2.
+/// `.data` list `0x1037e440` of `FFXiMain.dll` 30261102_0; recorded in
+/// docs/augment-text-client-data-20261202.md section 8 (pin 4cb22de).
+pub const AUGMENT_BADGE_EXCLUDED_IDS: [u16; 50] = [
+    16607, 16735, 16793, 16892, 16952, 17207, 17275, 17451, 17456, 17507, 17509, 17527, 17589,
+    17616, 17654, 17699, 17742, 17743, 17744, 17773, 17793, 17815, 17827, 17933, 17944, 17956,
+    18003, 18005, 18034, 18052, 18053, 18097, 18120, 18144, 18146, 18217, 18378, 18426, 18443,
+    18492, 18589, 18590, 18592, 18719, 18720, 18753, 18754, 18851, 18944, 19102,
+];
+
+/// The augment badge facts of one item instance.
+/// Rule: docs/augment-text-client-data-20261202.md section 8 (pin 4cb22de,
+/// game 30261102_0). `item_type` is the item DAT type word.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct AugmentBadges {
+    /// The instance shows the Aug badge.
+    pub augmented: bool,
+    /// The sub-kind adds Ex to this row's flags (bit 0x02).
+    pub added_ex: bool,
+    /// The row reserves one slot for Ex when the sub-kind has bit 0x01 or 0x02.
+    pub reserves_ex_slot: bool,
+}
+
+impl AugmentBadges {
+    /// The badge rule from the item id, its DAT type word and extdata bytes 0..1.
+    pub fn decode(item_no: u16, item_type: u8, kind: u8, sub_kind: u8) -> Self {
+        use augment_extdata::*;
+        let gate = matches!(item_type, 4 | 5)
+            && !matches!(
+                item_no,
+                0xFFFF | 0 | 0x200..=0x203 | 0x108C | 0x108D | 0x1525 | 0x1526
+            );
+        let augmented = match kind {
+            KIND_HAS_AUGMENTS => {
+                gate && sub_kind & SUB_KIND_BADGE_HIDDEN == 0
+                    && !AUGMENT_BADGE_EXCLUDED_IDS.contains(&item_no)
+            }
+            KIND_AUGMENTS_3 => gate,
+            _ => false,
+        };
+        Self {
+            augmented,
+            added_ex: augmented && sub_kind & SUB_KIND_BADGE_EX != 0,
+            reserves_ex_slot: augmented
+                && sub_kind & (SUB_KIND_BADGE_EX | SUB_KIND_BADGE_SLOT) != 0,
+        }
+    }
 }
 
 impl AugmentExtdata {
     /// The augment words, or `None` for an item with no standard augments.
     pub fn decode(extdata: &[u8; 24]) -> Option<Self> {
         use augment_extdata::*;
-        let sub_kind = extdata[OFF_SUB_KIND];
-        if extdata[OFF_KIND] != KIND_HAS_AUGMENTS
-            || sub_kind & SUB_KIND_STANDARD == 0
-            || sub_kind & SUB_KIND_OTHER_LAYOUT != 0
-        {
+        let header = AugmentHeader::decode(extdata);
+        let sub_kind = header.sub_kind;
+        if header.kind != KIND_HAS_AUGMENTS || sub_kind & SUB_KIND_OTHER_BUILDER != 0 {
             return None;
         }
         let mut words = [0u16; 5];
@@ -497,22 +569,110 @@ mod item_tests {
     }
 
     #[test]
-    fn augment_extdata_rejects_plain_charged_and_other_layouts() {
+    fn augment_extdata_rejects_plain_charged_and_other_builders() {
         assert_eq!(AugmentExtdata::decode(&[0; 24]), None);
         let mut charged = [0u8; 24];
         charged[0] = 0x01;
         charged[1] = 0x03;
         charged[2] = 1;
         assert_eq!(AugmentExtdata::decode(&charged), None);
-        let mut trial = [0u8; 24];
-        trial[0] = 0x02;
-        trial[1] = 0x43;
-        trial[2] = 1;
-        assert_eq!(AugmentExtdata::decode(&trial), None);
         let mut empty = [0u8; 24];
         empty[0] = 0x02;
         empty[1] = 0x03;
         assert_eq!(AugmentExtdata::decode(&empty), None);
+        // Kind 3 and the other-builder sub-kind bits decode to None.
+        for (kind, sub_kind) in [
+            (0x03, 0x03),
+            (0x02, 0x80),
+            (0x02, 0x20),
+            (0x02, 0x10),
+            (0x02, 0x08),
+        ] {
+            let mut ext = [0u8; 24];
+            ext[0] = kind;
+            ext[1] = sub_kind;
+            ext[2] = 1;
+            assert_eq!(
+                AugmentExtdata::decode(&ext),
+                None,
+                "{kind:#x} {sub_kind:#x}"
+            );
+        }
+    }
+
+    #[test]
+    fn augment_extdata_keeps_trial_word_five() {
+        // Case F: sub-kind 0x43 is standard with the trial bit; word 5 is 1234.
+        let word = |id: u16, value: u16| (value << 11) | id;
+        let mut ext = [0u8; 24];
+        ext[0] = 0x02;
+        ext[1] = 0x43;
+        for (i, w) in [word(1, 10), word(9, 15), word(23, 3), word(25, 1), 1234]
+            .iter()
+            .enumerate()
+        {
+            ext[2 + i * 2..4 + i * 2].copy_from_slice(&w.to_le_bytes());
+        }
+        let decoded = AugmentExtdata::decode(&ext).unwrap();
+        assert_eq!(
+            decoded.words,
+            [word(1, 10), word(9, 15), word(23, 3), word(25, 1), 1234]
+        );
+    }
+
+    #[test]
+    fn augment_badges_follow_the_kind_and_sub_kind_rule() {
+        // Bronze Cap (12448) fixture extdata 02 03: Aug and Ex.
+        assert_eq!(
+            AugmentBadges::decode(12448, 5, 0x02, 0x03),
+            AugmentBadges {
+                augmented: true,
+                added_ex: true,
+                reserves_ex_slot: true,
+            }
+        );
+        // Sub-kind 0x01: Aug only, with the Ex slot reserved.
+        assert_eq!(
+            AugmentBadges::decode(12448, 5, 0x02, 0x01),
+            AugmentBadges {
+                augmented: true,
+                added_ex: false,
+                reserves_ex_slot: true,
+            }
+        );
+        // Sub-kind bit 0x10 suppresses Aug for kind 2.
+        assert_eq!(
+            AugmentBadges::decode(12448, 5, 0x02, 0x10),
+            AugmentBadges::default()
+        );
+        // An excluded id never shows Aug for kind 2.
+        assert_eq!(
+            AugmentBadges::decode(16607, 5, 0x02, 0x03),
+            AugmentBadges::default()
+        );
+        // Kind 3 shows Aug and reads sub-kind bits for Ex.
+        assert_eq!(
+            AugmentBadges::decode(12448, 4, 0x03, 0x02),
+            AugmentBadges {
+                augmented: true,
+                added_ex: true,
+                reserves_ex_slot: true,
+            }
+        );
+        // The gate needs DAT type 4 or 5 and rejects the listed ids.
+        assert!(!AugmentBadges::decode(12448, 3, 0x02, 0x03).augmented);
+        assert!(!AugmentBadges::decode(12448, 6, 0x03, 0x03).augmented);
+        for id in [0xFFFF, 0, 0x200, 0x203, 0x108C, 0x108D, 0x1525, 0x1526] {
+            assert!(
+                !AugmentBadges::decode(id, 4, 0x02, 0x03).augmented,
+                "{id:#x}"
+            );
+        }
+        // Another kind has no Aug.
+        assert_eq!(
+            AugmentBadges::decode(12448, 4, 0x01, 0x03),
+            AugmentBadges::default()
+        );
     }
 
     #[test]

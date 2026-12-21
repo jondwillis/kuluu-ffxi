@@ -1,0 +1,707 @@
+{
+ "bead": [
+  "kuluu-next-kva4.15",
+  "kuluu-next-kva4.14"
+ ],
+ "actor": "implement-3471-w196",
+ "date": "2026-12-21",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "build": "xi-ref-vpad (virtual-gamepad.patch)",
+  "game": "30261102_0",
+  "platform": "macOS Metal",
+  "launch": "baseline profile; --virtual-gamepad --controller-trial-seed --padmode-xinput 1; local slot 1 server; 30 FPS (--timing) for main series, 15 FPS launcher pacing for one cross-check",
+  "note": "--padmode-xinput 0 (DirectInput) did not drive menus."
+ },
+ "method": "Virtual pad over control port; gamepad_button down/up bracketed by xi.clock(); per-frame Lua listener logs focus window cursor. First-step latency includes about 3-5 frames of poll and control latency.",
+ "kva4_15_hold_repeat": {
+  "result": {
+   "initial_delay_ms": "about 300-310 (first step on press, second step 0.31 s later; 9 frames at 30 FPS)",
+   "repeat_interval_ms": "about 67-69 (15 Hz; mean 68)",
+   "pacing_check_15fps": "first step 0.175 s, second 0.522 s (delay about 0.35 s), then one step per frame (66 ms): looks time-based; the repeat may be frame-limited at 15 FPS",
+   "release": "repeat stops at release; last step within 0.03-0.07 s of the release call, none after (10+ trials)",
+   "ends": "main menu (12 slots) and Social menu wrap while held; Items list (13 items) clamps at both ends and stays",
+   "menu_close_while_held": "east tapped at 0.5 s closes Items to main menu at about 0.80 s; hold continues in parent, delay re-armed (about 0.6 s gap, then 67 ms steps) until release",
+   "page_change_while_held": "hold dpad_right/left in main menu flips page 1<->2 every step with the same 0.31 s / 67 ms timing; tapping right during held down flips page at about 1.10 s, gap 0.62 s, repeat resumes on new page"
+  },
+  "kuluu_current": "In-game d-pad acts on just_pressed only (no repeat). Launcher repeat uses 420 ms delay and 110 ms interval (view_native/gamepad_input.rs LauncherNavRepeat).",
+  "difference": "differs",
+  "reason_class": "needs-fix",
+  "paired_scenario": "held-d-pad menu-list trial (Items list, hold dpad_down 3 s, release, close, page flip) scored under docs/parity-scorecard/input.json; tolerance delay 300 ms +-60, interval 67 ms +-20, exact stop on release",
+  "series": {
+   "items_down_close_east": {
+    "file": "out_close.json",
+    "inputs": [
+     {
+      "btn": "dpad_down",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.136
+     },
+     {
+      "btn": "east",
+      "down": true,
+      "dt_before": 0.688,
+      "dt_after": 0.828
+     },
+     {
+      "btn": "east",
+      "down": false,
+      "dt_before": 0.974,
+      "dt_after": 1.115
+     },
+     {
+      "btn": "dpad_down",
+      "down": false,
+      "dt_before": 3.208,
+      "dt_after": 3.349
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.069,
+     0.103,
+     0.415,
+     0.48,
+     0.559,
+     0.619,
+     0.688,
+     0.756,
+     0.8,
+     1.386,
+     1.451,
+     1.546,
+     1.622,
+     1.704,
+     1.755,
+     1.817,
+     1.944,
+     2.023,
+     2.213,
+     2.237,
+     2.279,
+     2.302,
+     2.377,
+     2.439,
+     2.539,
+     2.643,
+     2.677,
+     2.783,
+     2.84,
+     2.896,
+     2.973,
+     3.034,
+     3.1,
+     3.174,
+     3.241
+    ]
+   },
+   "items_down_0": {
+    "file": "out_items.json",
+    "inputs": [
+     {
+      "btn": "dpad_down",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.134
+     },
+     {
+      "btn": "dpad_down",
+      "down": false,
+      "dt_before": 1.801,
+      "dt_after": 1.94
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.066,
+     0.13,
+     0.416,
+     0.494,
+     0.567,
+     0.631,
+     0.702,
+     0.767,
+     0.838,
+     0.906
+    ]
+   },
+   "items_down_1": {
+    "file": "out_items.json",
+    "inputs": [
+     {
+      "btn": "dpad_down",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.138
+     },
+     {
+      "btn": "dpad_down",
+      "down": false,
+      "dt_before": 1.789,
+      "dt_after": 1.925
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.063,
+     0.104,
+     0.413,
+     0.481,
+     0.55,
+     0.618,
+     0.688,
+     0.756,
+     0.825,
+     0.893
+    ]
+   },
+   "items_down_2": {
+    "file": "out_items.json",
+    "inputs": [
+     {
+      "btn": "dpad_down",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.13
+     },
+     {
+      "btn": "dpad_down",
+      "down": false,
+      "dt_before": 1.781,
+      "dt_after": 1.918
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.067,
+     0.096,
+     0.406,
+     0.477,
+     0.543,
+     0.612,
+     0.68,
+     0.749,
+     0.819,
+     0.888
+    ]
+   },
+   "items_down_3": {
+    "file": "out_items.json",
+    "inputs": [
+     {
+      "btn": "dpad_down",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.135
+     },
+     {
+      "btn": "dpad_down",
+      "down": false,
+      "dt_before": 1.787,
+      "dt_after": 1.928
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.067,
+     0.101,
+     0.41,
+     0.478,
+     0.548,
+     0.616,
+     0.685,
+     0.754,
+     0.823,
+     0.893
+    ]
+   },
+   "main_down_0": {
+    "file": "out_main.json",
+    "inputs": [
+     {
+      "btn": "dpad_down",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.147
+     },
+     {
+      "btn": "dpad_down",
+      "down": false,
+      "dt_before": 3.191,
+      "dt_after": 3.327
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.085,
+     0.104,
+     0.433,
+     0.507,
+     0.572,
+     0.642,
+     0.722,
+     0.801,
+     0.849,
+     0.917,
+     1.001,
+     1.06,
+     1.127,
+     1.206,
+     1.273,
+     1.342,
+     1.401,
+     1.467,
+     1.534,
+     1.603,
+     1.671,
+     1.74,
+     1.81,
+     1.876,
+     1.957,
+     2.028,
+     2.119,
+     2.17,
+     2.236,
+     2.309,
+     2.394,
+     2.459,
+     2.532,
+     2.611,
+     2.673,
+     2.744,
+     2.815,
+     2.884,
+     2.953,
+     3.021,
+     3.088,
+     3.155,
+     3.226
+    ]
+   },
+   "main_down_1": {
+    "file": "out_main.json",
+    "inputs": [
+     {
+      "btn": "dpad_down",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.129
+     },
+     {
+      "btn": "dpad_down",
+      "down": false,
+      "dt_before": 3.182,
+      "dt_after": 3.319
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.075,
+     0.095,
+     0.405,
+     0.473,
+     0.541,
+     0.611,
+     0.68,
+     0.748,
+     0.82,
+     0.884,
+     0.954,
+     1.025,
+     1.092,
+     1.163,
+     1.231,
+     1.297,
+     1.371,
+     1.435,
+     1.503,
+     1.572,
+     1.641,
+     1.708,
+     1.776,
+     1.845,
+     1.917,
+     1.985,
+     2.056,
+     2.12,
+     2.188,
+     2.258,
+     2.333,
+     2.395,
+     2.467,
+     2.535,
+     2.603,
+     2.675,
+     2.737,
+     2.805,
+     2.873,
+     2.943,
+     3.01,
+     3.084,
+     3.148,
+     3.219
+    ]
+   },
+   "main_down_2": {
+    "file": "out_main.json",
+    "inputs": [
+     {
+      "btn": "dpad_down",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.133
+     },
+     {
+      "btn": "dpad_down",
+      "down": false,
+      "dt_before": 3.196,
+      "dt_after": 3.332
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.07,
+     0.101,
+     0.413,
+     0.477,
+     0.547,
+     0.615,
+     0.686,
+     0.754,
+     0.821,
+     0.889,
+     0.963,
+     1.036,
+     1.098,
+     1.169,
+     1.234,
+     1.301,
+     1.373,
+     1.445,
+     1.506,
+     1.578,
+     1.645,
+     1.713,
+     1.781,
+     1.857,
+     1.928,
+     1.989,
+     2.059,
+     2.128,
+     2.2,
+     2.266,
+     2.337,
+     2.401,
+     2.473,
+     2.542,
+     2.615,
+     2.679,
+     2.749,
+     2.816,
+     2.887,
+     2.955,
+     3.027,
+     3.095,
+     3.166,
+     3.234
+    ]
+   },
+   "main_up_0": {
+    "file": "out_main.json",
+    "inputs": [
+     {
+      "btn": "dpad_up",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.134
+     },
+     {
+      "btn": "dpad_up",
+      "down": false,
+      "dt_before": 1.778,
+      "dt_after": 1.914
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.073,
+     0.099,
+     0.411,
+     0.479,
+     0.545,
+     0.616,
+     0.686,
+     0.755,
+     0.82,
+     0.888,
+     0.957,
+     1.028,
+     1.096,
+     1.161,
+     1.23,
+     1.297,
+     1.366,
+     1.435,
+     1.505,
+     1.574,
+     1.642,
+     1.71,
+     1.778,
+     1.847
+    ]
+   },
+   "main15_down_0": {
+    "file": "out_main15.json",
+    "inputs": [
+     {
+      "btn": "dpad_down",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.249
+     },
+     {
+      "btn": "dpad_down",
+      "down": false,
+      "dt_before": 2.342,
+      "dt_after": 2.615
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.158,
+     0.175,
+     0.522,
+     0.59,
+     0.658,
+     0.722,
+     0.794,
+     0.86,
+     0.926,
+     0.991,
+     1.059,
+     1.126,
+     1.197,
+     1.263,
+     1.331,
+     1.402,
+     1.466,
+     1.529,
+     1.6,
+     1.664,
+     1.737,
+     1.801,
+     1.868,
+     1.936,
+     2.002,
+     2.071,
+     2.142,
+     2.207,
+     2.274,
+     2.342,
+     2.408,
+     2.477
+    ]
+   },
+   "main15_down_1": {
+    "file": "out_main15.json",
+    "inputs": [
+     {
+      "btn": "dpad_down",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.27
+     },
+     {
+      "btn": "dpad_down",
+      "down": false,
+      "dt_before": 2.359,
+      "dt_after": 2.63
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.133,
+     0.202,
+     0.541,
+     0.608,
+     0.676,
+     0.744,
+     0.812,
+     0.878,
+     0.948,
+     1.013,
+     1.079,
+     1.147,
+     1.214,
+     1.282,
+     1.349,
+     1.416,
+     1.484,
+     1.551,
+     1.619,
+     1.686,
+     1.753,
+     1.82,
+     1.887,
+     1.954,
+     2.021,
+     2.088,
+     2.156,
+     2.223,
+     2.291,
+     2.359,
+     2.428,
+     2.496
+    ]
+   },
+   "main_right_hold": {
+    "file": "out_page.json",
+    "inputs": [
+     {
+      "btn": "dpad_right",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.136
+     },
+     {
+      "btn": "dpad_right",
+      "down": false,
+      "dt_before": 2.19,
+      "dt_after": 2.293
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.071,
+     0.102,
+     0.406,
+     0.478,
+     0.545,
+     0.613,
+     0.681,
+     0.751,
+     0.832,
+     0.899,
+     0.964,
+     1.04,
+     1.102,
+     1.175,
+     1.248,
+     1.311,
+     1.38,
+     1.457,
+     1.526,
+     1.599,
+     1.663,
+     1.738,
+     1.803,
+     1.869,
+     1.941,
+     2.009,
+     2.088,
+     2.157,
+     2.221
+    ]
+   },
+   "main_left_hold": {
+    "file": "out_page.json",
+    "inputs": [
+     {
+      "btn": "dpad_left",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.14
+     },
+     {
+      "btn": "dpad_left",
+      "down": false,
+      "dt_before": 1.407,
+      "dt_after": 1.543
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.068,
+     0.103,
+     0.411,
+     0.484,
+     0.548,
+     0.62,
+     0.688,
+     0.756,
+     0.825,
+     0.895,
+     0.961,
+     1.029,
+     1.101,
+     1.169,
+     1.234,
+     1.307,
+     1.372,
+     1.445
+    ]
+   },
+   "main_down_with_right_tap": {
+    "file": "out_page.json",
+    "inputs": [
+     {
+      "btn": "dpad_down",
+      "down": true,
+      "dt_before": 0.0,
+      "dt_after": 0.139
+     },
+     {
+      "btn": "dpad_right",
+      "down": true,
+      "dt_before": 0.997,
+      "dt_after": 1.136
+     },
+     {
+      "btn": "dpad_right",
+      "down": false,
+      "dt_before": 1.307,
+      "dt_after": 1.445
+     },
+     {
+      "btn": "dpad_down",
+      "down": false,
+      "dt_before": 1.996,
+      "dt_after": 2.135
+     }
+    ],
+    "cursor_events_dt_s": [
+     -0.069,
+     0.106,
+     0.412,
+     0.481,
+     0.549,
+     0.617,
+     0.685,
+     0.755,
+     0.825,
+     0.896,
+     0.962,
+     1.031,
+     1.101,
+     1.723,
+     1.791,
+     1.861,
+     1.928,
+     1.996,
+     2.064
+    ]
+   }
+  }
+ },
+ "kva4_14_dpad_target": {
+  "setup": "West Ronfaure (zone 100), player server pos (147,116) facing east. Mobs (NO_MOVE, unkillable): 17187261 Forest Funguar idx445 dist 5.66 (screen right), 17187262 Forest Funguar idx446 dist 7.2 (screen left), 17187260 Carrion Worm idx444 dist 10.3 (left, not visibly rendered). Target read through xi.game.target_window.",
+  "idle_start (target id 0)": {
+   "dpad_right x4": "target becomes self (Shadecheck id 7) on first press and stays self",
+   "dpad_left": "first press targeted Carrion Worm 17187260 (farthest, lowest index)"
+  },
+  "with_target_set": {
+   "left from worm": "self, then stays self (x2)",
+   "left from Funguar 261": "self, then stays self (x6 total)",
+   "right from self": "alternates Funguar 261 (nearest) and self on successive presses (x5); never reached 262 or the worm",
+   "left from self": "stays self"
+  },
+  "idle_effect": "d-pad Left/Right never moved the camera or character; they only change the selected target.",
+  "uncertain": [
+   "First idle press differed between runs (right gave self, later right gave nearest mob), so the rule is not settled.",
+   "The control target command did not set a target, so the starting target for each press was set only by earlier pad presses.",
+   "Worm and one Funguar were not reliably rendered, which may exclude them from the cycle."
+  ],
+  "kuluu_current": "World mode maps both DPadLeft and DPadRight to CycleTarget (forward only, no reverse).",
+  "difference": "differs: reference left and right are distinct and include self; Kuluu cycles one way",
+  "reason_class": "undecided",
+  "paired_scenario": "d-pad Left/Right target trial: 3 visible mobs placed left, centre, right; press each direction 6 times idle and with a target; compare target sequence. Needs a settled rule first."
+ }
+}

@@ -46,31 +46,28 @@
   {
    "family": "vendor",
    "scenario": "Vendor Buy list: guild rank column and rank-locked rows",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-sir4",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)",
-   "reason_class": "needs-fix",
-   "reason": "Lucretia's reference list names required guild ranks and dims locked rows. Kuluu omits the rank column and lets a locked item open quantity selection.",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit beb274d3d, binary sha256 e8e8fe5fe67393b36fb15fc3667ec62486d1161dacf00c473013a74f23c368d2, baseline, Cletae !pos -187.5 -8.8 14.5 230, UI scale 1.0 and 1.5, artifacts/sir4-guild-rank-20261221/kuluu-buy-r0-full.png, kuluu-buy-r3-crop.png, kuluu-buy-r3-buffalo-crop.png, kuluu-buy-r3-buffalo-enter-crop.png, kuluu-buy-r3-end-crop.png, kuluu-buy-r3-scale15-full.png; Reference pin 4cb22de, game 30261102_0, baseline profile, Cletae Buy list at Leathercraft rank 0 and 3, artifacts/sir4-guild-rank-20261221/cletae-buy-r0-crop.png, cletae-buy-r3-crop.png, cletae-buy-r3-buffalo-crop.png, cletae-buy-r3-buffalo-enter-crop.png",
+   "reason": "Both draw the guild rank word on Buy rows that need one and dim rows above the player's rank in that row's craft. Rank 0 draws no word; rank 1 and up always draws its word.",
    "identity": "november"
   },
   {
    "family": "vendor",
    "scenario": "Vendor Buy list: Enter on a rank-locked row does nothing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-sir4",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)",
-   "reason_class": "needs-fix",
-   "reason": "Reference dims rows above the character's guild rank and shows a rank column; Kuluu shows no rank column, dims only unaffordable rows and acts on Enter.",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit beb274d3d, binary sha256 e8e8fe5fe67393b36fb15fc3667ec62486d1161dacf00c473013a74f23c368d2, baseline, Cletae !pos -187.5 -8.8 14.5 230, UI scale 1.0 and 1.5, artifacts/sir4-guild-rank-20261221/kuluu-buy-r0-full.png, kuluu-buy-r3-crop.png, kuluu-buy-r3-buffalo-crop.png, kuluu-buy-r3-buffalo-enter-crop.png, kuluu-buy-r3-end-crop.png, kuluu-buy-r3-scale15-full.png; Reference pin 4cb22de, game 30261102_0, baseline profile, Cletae Buy list at Leathercraft rank 0 and 3, artifacts/sir4-guild-rank-20261221/cletae-buy-r0-crop.png, cletae-buy-r3-crop.png, cletae-buy-r3-buffalo-crop.png, cletae-buy-r3-buffalo-enter-crop.png",
+   "reason": "Enter on a rank-locked Buy row leaves the list open with no quantity selector in both clients; the cursor row keeps its name and price bright while its rank word stays dim.",
    "identity": "november"
   },
   {
    "family": "vendor",
    "scenario": "Vendor: Current Gil box and item description box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-sir4",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Current Gil box has a coin icon and a three-line description box; Kuluu has no coin icon and wraps the same description to six lines in a narrower box.",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit beb274d3d, binary sha256 e8e8fe5fe67393b36fb15fc3667ec62486d1161dacf00c473013a74f23c368d2, baseline, Cletae !pos -187.5 -8.8 14.5 230, UI scale 1.0 and 1.5, artifacts/sir4-guild-rank-20261221/kuluu-buy-r0-full.png, kuluu-buy-r3-crop.png, kuluu-buy-r3-buffalo-crop.png, kuluu-buy-r3-buffalo-enter-crop.png, kuluu-buy-r3-end-crop.png, kuluu-buy-r3-scale15-full.png; Reference pin 4cb22de, game 30261102_0, baseline profile, Cletae Buy list at Leathercraft rank 0 and 3, artifacts/sir4-guild-rank-20261221/cletae-buy-r0-crop.png, cletae-buy-r3-crop.png, cletae-buy-r3-buffalo-crop.png, cletae-buy-r3-buffalo-enter-crop.png",
+   "reason": "Both draw the Current Gil box with a coin icon and the item description in a 360-point box that wraps to three lines.",
    "identity": "november"
   },
   {
@@ -100,11 +97,10 @@
   {
    "family": "vendor",
    "scenario": "Vendor Sell list: rows shown and dim rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5s9k",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-5s9k)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Sell list shows every inventory item in bag order with unsellable rows dim; Kuluu lists only the items it judges sellable, then empty slot boxes.",
+   "evidence": "Fresh Kuluu check 2026-12-20, binary sha256 995eab35e6514ee1c9711238eb4f665faea03d62c0d1ec5a70304992f6659553, baseline minimal-ui 15 FPS, Surveyfivn at Northern San d'Oria Lucretia with 5000 gil: build/implement-846d-w10/frames/02-sell-list.png and 03-dim-enter.png vs recorded reference artifacts/parity-survey-20261111/sheets/sh3-sell.png and sh3-22.png",
+   "reason": "Fresh Kuluu check 2026-12-20: Sell list shows all 9 inventory rows in bag order; the six unsellable gear/coupon rows dim, Hare Meat, New Linkshell and Workshop Anvil bright, no stack count suffix. Enter on dim Onion Sword leaves the list open with no price.",
    "identity": "november"
   },
   {
@@ -134,11 +130,10 @@
   {
    "family": "vendor",
    "scenario": "Vendor: Buy/Sell menu remembers the last row on reopen",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5s9k",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-5s9k)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Buy/Sell menu reopens on the last used row; Kuluu resets the cursor.",
+   "evidence": "Fresh Kuluu check 2026-12-20, binary sha256 995eab35e6514ee1c9711238eb4f665faea03d62c0d1ec5a70304992f6659553, baseline minimal-ui 15 FPS, Surveyfivn at Northern San d'Oria Lucretia: build/implement-846d-w10/frames/09-reopened-menu2.png and 14-anvil-last-unit-sold.png vs recorded reference artifacts/parity-survey-20261111/sheets/sh3-22.png and sh3-17.png",
+   "reason": "Fresh Kuluu check 2026-12-20: after entering Sell, closing the shop and reopening it in the same session, the picker highlights Sell. Selling the last unit of Workshop Anvil removed its row, moved the cursor to the row above (Hare Meat) and showed no price.",
    "identity": "november"
   },
   {
@@ -152,11 +147,11 @@
   {
    "family": "vendor",
    "scenario": "Guild shop Buy list: rank column and rank-locked row dimming",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-sir4",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/gs2.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu omits the guild rank column and dimming.",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit beb274d3d, binary sha256 e8e8fe5fe67393b36fb15fc3667ec62486d1161dacf00c473013a74f23c368d2, baseline, Cletae !pos -187.5 -8.8 14.5 230, UI scale 1.0 and 1.5, artifacts/sir4-guild-rank-20261221/kuluu-buy-r0-full.png, kuluu-buy-r3-crop.png, kuluu-buy-r3-buffalo-crop.png, kuluu-buy-r3-buffalo-enter-crop.png, kuluu-buy-r3-end-crop.png, kuluu-buy-r3-scale15-full.png; Reference pin 4cb22de, game 30261102_0, baseline profile, Cletae Buy list at Leathercraft rank 0 and 3, artifacts/sir4-guild-rank-20261221/cletae-buy-r0-crop.png, cletae-buy-r3-crop.png, cletae-buy-r3-buffalo-crop.png, cletae-buy-r3-buffalo-enter-crop.png",
+   "reason_class": null,
+   "reason": "Re-trial from the sir4 paired Cletae capture (same pin, game, baseline and scenario): both draw the guild rank word on Buy rows that need one and dim rows above the player's rank in that craft.",
    "identity": "november"
   },
   {
@@ -248,11 +243,10 @@
   {
    "family": "vendor",
    "scenario": "Second guild shop: four rank words and scroll bar",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-sir4",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-sir4)",
-   "reason_class": "needs-fix",
-   "reason": "Cletae's reference list shows Recruit, Initiate, Novice and Apprentice on locked rows, with a scrollbar past ten rows. Kuluu's guild lists omit rank labels and dim states.",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit beb274d3d, binary sha256 e8e8fe5fe67393b36fb15fc3667ec62486d1161dacf00c473013a74f23c368d2, baseline, Cletae !pos -187.5 -8.8 14.5 230, UI scale 1.0 and 1.5, artifacts/sir4-guild-rank-20261221/kuluu-buy-r0-full.png, kuluu-buy-r3-crop.png, kuluu-buy-r3-buffalo-crop.png, kuluu-buy-r3-buffalo-enter-crop.png, kuluu-buy-r3-end-crop.png, kuluu-buy-r3-scale15-full.png; Reference pin 4cb22de, game 30261102_0, baseline profile, Cletae Buy list at Leathercraft rank 0 and 3, artifacts/sir4-guild-rank-20261221/cletae-buy-r0-crop.png, cletae-buy-r3-crop.png, cletae-buy-r3-buffalo-crop.png, cletae-buy-r3-buffalo-enter-crop.png",
+   "reason": "Cletae's list shows Recruit, Initiate, Novice and Apprentice on locked rows with a scrollbar past ten rows in both clients.",
    "identity": "november"
   },
   {
@@ -379,21 +373,20 @@
   {
    "family": "vendor",
    "scenario": "Sparks exchange item list: lower-left query window with item detail card",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.10",
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json case sparks; artifacts/survey-8409-j/cases/rol-items",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case sparks; artifacts/survey-8409-j/cases/rol-items; frames build/implement-08ef-w8/sp2.png (1000 sparks, memorandoll key item, Rolandienne > Items). Stored reference frames artifacts/survey-8409-j/cases/rol-items were not on this host; scored against the recorded observation text",
    "identity": "november",
-   "reason": "Reference lists the items in the lower-left query window with the item detail card; Kuluu uses a centered titled panel without the card.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu shows the lower-left window 'Exchange up to 100000 Spa. (Sparks: 1000)' with green item names, pointer, scroll bar, and the item detail card above it, matching the recorded reference description. Kuluu re-trial 2026-12-19 implement-08ef-w8: main e15e09714, build/implement-08ef-w8/kuluu sha256 299558ac4ece, Mac mini local synthetic slot 0, baseline, character Surveythrn, zone 230 (Mac mini host JonathaMini8044)."
   },
   {
    "family": "vendor",
    "scenario": "Guild shop Sell: count control before the sale",
    "status": "matched",
    "bead": "kuluu-next-f6s0.28.12",
-   "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Chaupire. ref/rg3-rg12.png, kuluu/kg1-kg6.png",
+   "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Chaupire. ref/rg3-rg12.png, kuluu/kg1-kg6.png; 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r09-hide1-enter.png, r15-hide12-focus.png, r16-hide12-itemctrl.png, r17-hide12-qty2.png, artifacts/implement-846d-w14/kuluu/k09-hide12-itemctrl.png, k12-qty2.png",
    "identity": "november",
-   "reason": "Re-trial 2026-12-01 survey-e1c4-xo: both open the count control 'All < 1 /12 > 1' with help 'Sell merchandise.' after Enter on Elm Log x12, and Up raises it to 2. Earlier: Kuluu sold one item at once. No sale was submitted.",
+   "reason": "Re-trial 2026-12-01 survey-e1c4-xo: both open the count control 'All < 1 /12 > 1' with help 'Sell merchandise.' after Enter on Elm Log x12, and Up raises it to 2. Earlier: Kuluu sold one item at once. Kueh 2026-12-21 confirms the same count control on a 12-stack Wolf Hide and Up to 2 /12.",
    "reason_class": null
   },
   {
@@ -476,17 +469,17 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.28.11",
    "identity": "november",
-   "evidence": "artifacts/survey-u71b/ref/count2.png; artifacts/survey-u71b/kuluu/count2.png; artifacts/survey-u71b/ref/after-00.png; artifacts/survey-u71b/kuluu/after-00.png; kuluu-next-f6s0.28.11",
-   "reason": "Paired November Chaupire trial on the separately identified isolated provider, stock 254/255 and selected quantity 2/2; fixture, identities and reset on kuluu-next-f6s0.28.11. Both server readbacks retained one log, gained 512 gil and reached stock 255. Feedback is separately scored."
+   "evidence": "artifacts/survey-u71b/ref/count2.png; artifacts/survey-u71b/kuluu/count2.png; artifacts/survey-u71b/ref/after-00.png; artifacts/survey-u71b/kuluu/after-00.png; kuluu-next-f6s0.28.11; 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r20-partial-after.png, artifacts/implement-846d-w14/kuluu/k15-partial-after.png, artifacts/implement-846d-w14/packets/ref-tap-c2s-partial.json, artifacts/implement-846d-w14/packets/ref-tap-s2c-partial.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
+   "reason": "Paired November Chaupire trial on the separately identified isolated provider, stock 254/255 and selected quantity 2/2; fixture, identities and reset on kuluu-next-f6s0.28.11. Both server readbacks retained one log, gained 512 gil and reached stock 255. Feedback is separately scored. Kueh 2026-12-21 (implement-846d-w14): stock 119, requested 2 of a 12-stack Wolf Hide; both accepted 1 (server stock 120, 0x084 count 120 trade -1), gil 5,000 to 5,187 and stack 12 to 11. Kuluu sends one 0x0AC (item 858, slot 21, qty 2); the reference tap logged four identical records."
   },
   {
    "family": "vendor",
    "scenario": "Guild shop partial sale displays stock-full and sale feedback",
    "status": "different",
    "bead": "kuluu-next-f6s0.28.21",
-   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sold1.png vs artifacts/survey-503c-t3/kuluu/s2-k-sold1.png, s2-k-after1.png; server state matched",
+   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sold1.png vs artifacts/survey-503c-t3/kuluu/s2-k-sold1.png, s2-k-after1.png; server state matched; 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r20-partial-after.png, artifacts/implement-846d-w14/kuluu/k15-partial-after.png, artifacts/implement-846d-w14/packets/kuluu-agent-events-guild.json; golden docs/trial-goldens/guild-kueh-partial-sale-feedback.json check: stock_full_notice false",
    "identity": "november",
-   "reason": "Reference prints stock-full and sale lines; Kuluu prints no chat line",
+   "reason": "Reference prints 'The guild could not purchase the full amount.' and 'Its stock of that item became full.' in red (log mode 123) then 'You sell a wolf hide to the guild.' (mode 121, item span); Kuluu emits no chat lines for the partial receipt (0x084 trade -1) and its frame shows no chat strip. Needs-fix.",
    "reason_class": "needs-fix"
   },
   {
@@ -540,16 +533,16 @@
    "scenario": "Guild shop sell list, inventory row price, quantity step and Sell/Cancel at Chaupire",
    "status": "matched",
    "bead": "kuluu-next-f6s0.28.8",
-   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sell2.png,s2-r-q1.png,s2-r-q2.png,s2-r-q3.png vs artifacts/survey-503c-t3/kuluu/s2-k-sell1.png,s2-k-inv1.png,s2-k-q1.png,s2-k-conf.png",
+   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sell2.png,s2-r-q1.png,s2-r-q2.png,s2-r-q3.png vs artifacts/survey-503c-t3/kuluu/s2-k-sell1.png,s2-k-inv1.png,s2-k-q1.png,s2-k-conf.png; 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r02-selllist.png, r09-hide1-enter.png, r11-hide-single-enter.png, r15-hide12-focus.png, r17-hide12-qty2.png, r19-hide12-sell-focus.png, artifacts/implement-846d-w14/kuluu/k02-sell.png, k09-hide12-itemctrl.png, k11-single-enter.png, k12-qty2.png, k13-sell-confirm.png",
    "identity": "november",
-   "reason": "Same rows, order, 512 G price and default Cancel 2026-12-01 survey-e1c4-xo: in the whole-inventory Sell list Kuluu showed no price on the listed Elm Log row; scored separately (kuluu-next-f6s0.28.24)."
+   "reason": "Same rows, order, 512 G price and default Cancel 2026-12-01 survey-e1c4-xo: in the whole-inventory Sell list Kuluu showed no price on the listed Elm Log row; scored separately (kuluu-next-f6s0.28.24). Kueh 2026-12-21 confirms the same Sell list, whole-inventory flow, quantity step and Sell/Cancel prompt; the missing whole-inventory price remains scored separately."
   },
   {
    "family": "vendor",
    "scenario": "Guild shop sale at zero remaining capacity: no change and 'You were unable to carry out that transaction.' line",
    "status": "different",
-   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
-   "reason": "Both leave gil and the bag unchanged; the reference prints the refusal line and Kuluu prints nothing.",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm); 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r25-zero-after.png, artifacts/implement-846d-w14/kuluu/k17-zero-after.png, artifacts/implement-846d-w14/packets/ref-tap-s2c-zero.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
+   "reason": "Both leave gil and the bag unchanged; the reference prints 'You were unable to carry out that transaction.' in red and Kuluu prints nothing. Kueh 2026-12-21: stock 120, sell qty 1; both received 0x084 item 0 count 0 trade -4; Kuluu emits no chat line and shows no chat strip. Needs-fix.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.28.21"
@@ -566,8 +559,8 @@
    "family": "vendor",
    "scenario": "Guild shop ordinary sale prints the sale line",
    "status": "matched",
-   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
-   "reason": "Both print 'You sell 3 elm logs to the guild.'; Kuluu shows it after leaving the shop because its guild menus hide the chat panel.",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm); 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r26-below-after.png, artifacts/implement-846d-w14/ref/r27-atcap-after.png, artifacts/implement-846d-w14/kuluu/k18-below-after.png, artifacts/implement-846d-w14/kuluu/k19-atcap-after.png",
+   "reason": "Both print 'You sell 3 elm logs to the guild.'; Kuluu shows it after leaving the shop because its guild menus hide the chat panel. Kueh 2026-12-21: ordinary sale below capacity (stock 12, qty 1, 0x084 count 13 trade 1) and at exact capacity (stock 119, qty 1, 0x084 count 120 trade 1) both print 'You sell a wolf hide to the guild.' with the item span and green item colour; Kuluu renders it in the shop view's chat strip (tab label 'Say' vs reference 'Window1:Say', within tolerance).",
    "identity": "november"
   },
   {
@@ -575,18 +568,17 @@
    "scenario": "Mog Cowboy (event 72, p0=12): brand count line 'You've got yerself 12 bovine brands, pardner.' (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-yxn4.62",
-   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_r9a.png, p_q9a.png | MacBookPro 2026-12-17 Kuluu target/debug/kuluu SHA256 1c233add7fc6feecc0840016f3381fb9ee62c46600d25afdc3ab056eb64ec346 game 30261102_0 saved graphics baseline menus Shadenative local synthetic mog-cowboy-talk-71-78 steps 9/10. artifacts/yxn4-62-w35/ (again, suffix _kuluu.png)",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_r9a.png, p_q9a.png | MacBookPro 2026-12-17 Kuluu target/debug/kuluu SHA256 1c233add7fc6feecc0840016f3381fb9ee62c46600d25afdc3ab056eb64ec346 game 30261102_0 saved graphics baseline menus Shadenative local synthetic mog-cowboy-talk-71-78 steps 9/10. artifacts/yxn4-62-w35/ (again, suffix _kuluu.png) | MacBookPro 2026-12-18 local slot 1 mog-cowboy-talk-71-78 steps 9 and 10 Surveythrr/Surveythrn. Both --timing baseline, Kuluu saved graphics SHA256 23de3f6a5f7af623cd04c2788bfca94e5352a1e783c982ad747afd69d71642de, reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline-k991kxcs game 30261102_0. artifacts/yxn4-62-herd-w35/{paired,query,herd}_{ref,kuluu}.png.",
    "reason": "Kuluu and reference both print “You've got yerself 12 bovine brands, pardner.”",
    "identity": "november"
   },
   {
    "family": "vendor",
    "scenario": "Mog Cowboy prize query 'Trade in for a prize?': row text and wait-for-advance order (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.62",
-   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_r9a.png, p_r9b.png, p_r9c.png, p_r9d.png | MacBookPro 2026-12-17 Kuluu target/debug/kuluu SHA256 1c233add7fc6feecc0840016f3381fb9ee62c46600d25afdc3ab056eb64ec346 game 30261102_0 saved graphics baseline menus Shadenative local synthetic mog-cowboy-talk-71-78 steps 9/10. artifacts/yxn4-62-w35/ (again and belt4, suffix _kuluu.png)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now prints “A drover's belt (10 brands).” on one row and scrolls three rows. The query opened without advancing the count line. Reference waits for Enter.",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_r9a.png, p_r9b.png, p_r9c.png, p_r9d.png | MacBookPro 2026-12-17 Kuluu target/debug/kuluu SHA256 1c233add7fc6feecc0840016f3381fb9ee62c46600d25afdc3ab056eb64ec346 game 30261102_0 saved graphics baseline menus Shadenative local synthetic mog-cowboy-talk-71-78 steps 9/10. artifacts/yxn4-62-w35/ (again and belt4, suffix _kuluu.png) | MacBookPro 2026-12-18 local slot 1 mog-cowboy-talk-71-78 steps 9 and 10 Surveythrr/Surveythrn. Both --timing baseline, Kuluu saved graphics SHA256 23de3f6a5f7af623cd04c2788bfca94e5352a1e783c982ad747afd69d71642de, reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline-k991kxcs game 30261102_0. artifacts/yxn4-62-herd-w35/{paired,query,herd}_{ref,kuluu}.png. | MacBookPro 2026-12-18 implement-2660-w7 Kuluu ad56e2f682e5c4666f981bd55524322dfc307ae0927b7e3808e1431bd6c5266e (fc9299264, includes 676e690c2), local slot 1 synthetic overlay mog-cowboy-talk-71-78 step 9, Shadenative, --menu-profile baseline --timing; frames build/implement-2660-w7/mc/01-count_kuluu.png, 02-hold_kuluu_kuluu.png, 03-query_kuluu_kuluu.png, 04-belt_kuluu_kuluu.png; golden mog-cowboy-72-count-yxn4-62 passed.",
+   "reason": "Re-trial 2026-12-18 (implement-2660-w7): the count line 'You've got yerself 12 bovine brands, pardner.' holds with an advance arrow and no menu for over 3 s; one Enter opens 'Trade in for a prize?' with 'Not now.', 'A jug of miracle milk (2 brands).', 'A drover's mantle (3 brands).'. Four Downs scroll to 'A drover's mantle (3 brands).', 'A red sash (5 brands).', 'A drover's belt (10 brands).' with the cursor on the belt. Matches recorded reference frames p_r9a, p_r9b, p_r9c (the old 15-row panel in p_q9a bottom is the layout row yxn4.82).",
    "identity": "november"
   },
   {
@@ -594,9 +586,9 @@
    "scenario": "Guild shop Sell from whole inventory: listed row price and unlisted Enter no-op",
    "status": "different",
    "bead": "kuluu-next-f6s0.28.24",
-   "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Chaupire. ref/rg3-rg12.png, kuluu/kg1-kg6.png",
+   "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Chaupire. ref/rg3-rg12.png, kuluu/kg1-kg6.png; 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r05-inv-end.png, artifacts/implement-846d-w14/kuluu/k05-inv-end.png, artifacts/implement-846d-w14/kuluu/k04-boots-enter.png, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
    "reason_class": "needs-fix",
-   "reason": "Both list the whole inventory and ignore Enter on the unlisted Hume M Boots (no prompt, no chat). The reference shows '512 G' on the listed Elm Log row; Kuluu shows no price. Needs-fix: missing price information. Item order differed with different staged inventories and is not scored.",
+   "reason": "Kueh Igunahmori 2026-12-21: both list the whole inventory and ignore Enter on the unlisted Hume M Boots (no prompt, no chat, no outbound 0x0AC/0x0AD or inbound 0x084/0x085 on the Enter). The reference shows '187 G' on both listed Wolf Hide rows; Kuluu shows no price. Needs-fix: missing price information. Earlier Chaupire evidence agrees.",
    "identity": "november"
   },
   {
@@ -692,22 +684,20 @@
   {
    "family": "vendor",
    "scenario": "Server-closed shop (s2c 0x040): the open shop window closes and its list clears without player input",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.18",
-   "evidence": "docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S5; local lock slot 0 (synthetic provider where injected, not LSB-produced behaviour), pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu, survey-131d-w25 2026-12-05",
+   "evidence": "docs/packet-handlers-implement-846d-w4-20261220.json; paired trial implement-846d-w4 2026-12-20, local slot 1 (injected 0x040), pair xssv4ref1114/xssv4nat1114, ref pin 4cb22de1 game 30261102_0, Kuluu 9251a736e; frames artifacts/packet-handlers-implement-846d-w4/s5f_list, s5g_after040, s5h_reopen",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference closes the Buy list to the Buy/Sell menu with no line; Kuluu receives 0x040 and leaves the Buy list open."
+   "reason": "After s2c 0x040 both clients pop the open Buy list to the Buy/Sell menu with no chat line (reference shopmain depth 1; Kuluu Buy/Sell picker). Pressing Buy re-lists the same 10 LSB rows on both with no server packet; Kuluu keeps the rows and pops once per list_reset."
   },
   {
    "family": "vendor",
    "scenario": "Interaction pair: NPC shop window open when the server moves the NPC out of range (window stays open on the reference)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.14",
-   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.8 part3. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.8 part3 (stored reference); docs/shop-npc-move-ko-evidence-implement-2660-w46-20261219.json part14 (Kuluu-only live check). MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0 stored frames, Kuluu sha256 d3bc29ce baseline profile with e69a8b9b8, 2026-12-19.",
    "identity": "november",
-   "reason": "Arlenne setPos +14 yalms with the shop open. Reference keeps the shop open (the reference closes it only when the player moves out of range, threshold between 5.11 and 6.13 yalms). Kuluu closes it within 3 s.",
-   "reason_class": "needs-fix"
+   "reason": "Arlenne setPos +14 yalms on x with the shop open: Kuluu entity read x -174.277 and input_mode stayed shop with the Buy/Sell window drawn. Walking the player to x -180.88 (7.4 yalms from the shop-open anchor) closed the shop to input_mode world. NPC position restored to -188.277, 1.738, 203.855."
   },
   {
    "family": "vendor",
@@ -721,12 +711,65 @@
   {
    "family": "vendor",
    "scenario": "Interaction pair: K.O. with the NPC shop window open (window closes, K.O. window and Revival prompt)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.15",
-   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.8 part5. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.8 part5 (stored reference); docs/shop-npc-move-ko-evidence-implement-2660-w46-20261219.json part15 (Kuluu-only live check). MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0 stored frames, Kuluu sha256 d3bc29ce baseline profile with e69a8b9b8, 2026-12-19.",
    "identity": "november",
-   "reason": "Reference closes the Buy/Sell window at K.O. Kuluu draws it behind the K.O. window and the Revival prompt and returns to shop input after the revive.",
-   "reason_class": "needs-fix"
+   "reason": "Shop open, !exec player:setHP(0): input_mode world, status 3, K.O. help bar and Back to Home Point window shown, no Buy/Sell window. !raise opened the Revival prompt with input_mode world; Enter on Yes revived the player and no Buy/Sell window returned (input_mode world after 5 s)."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Sell from whole inventory: Enter on a listed single Wolf Hide opens Sell/Cancel with help 'Sell merchandise.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.8",
+   "identity": "november",
+   "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r10-hide-single-focus.png, r11-hide-single-enter.png, r12-cancel.png; artifacts/implement-846d-w14/kuluu/k11-single-enter.png, k08-cancel.png; artifacts/implement-846d-w14/packets/ref-tap-hide-single-enter.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
+   "reason": "Kueh Igunahmori 2026-12-21: both open a Sell/Cancel prompt with Cancel focused and help 'Sell merchandise.', keep the Wolf hide description panel, print no chat line and send no 0x0AC/0x0AD or receive 0x084 on the Enter. Reference shows 187 G on the selected row; Kuluu omits the row price, scored separately."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Sell from whole inventory: Enter on a listed 12-stack Wolf Hide opens the count control and help 'Sell merchandise.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.8",
+   "identity": "november",
+   "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r09-hide1-enter.png, r15-hide12-focus.png, r16-hide12-itemctrl.png, r17-hide12-qty2.png; artifacts/implement-846d-w14/kuluu/k09-hide12-itemctrl.png, k12-qty2.png; artifacts/implement-846d-w14/packets/ref-tap-hide1-enter.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
+   "reason": "Kueh Igunahmori 2026-12-21: both open 'All < 1 /12 > 1' with up/down arrows and help 'Sell merchandise.', keep the description panel, print no chat line and send no packet on Enter; Up raises the count to 2."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Sell from whole inventory: Cancel at Sell/Cancel leaves bag, gil and chat unchanged",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.8",
+   "identity": "november",
+   "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r12-cancel.png; artifacts/implement-846d-w14/kuluu/k08-cancel.png; artifacts/implement-846d-w14/packets/ref-tap-hide-single-enter.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
+   "reason": "Kueh Igunahmori 2026-12-21: Enter on the default Cancel returns to the whole-inventory list with the cursor on the same Wolf Hide row, restores the Current Gil panel, prints no chat line and sends no packet; inventory and gil are unchanged."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop partial sale returns to the whole-inventory list with the sold row selected and gil updated",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.11",
+   "identity": "november",
+   "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r20-partial-after.png; artifacts/implement-846d-w14/kuluu/k15-partial-after.png",
+   "reason": "Kueh Igunahmori 2026-12-21: after the partial sale both show the whole-inventory list with the sold Wolf Hide row highlighted and Current Gil 5,187 G; the description panel remains."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop sale at exact remaining capacity prints the sale line and fills stock",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.11",
+   "identity": "november",
+   "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r27-atcap-after.png; artifacts/implement-846d-w14/kuluu/k19-atcap-after.png; artifacts/implement-846d-w14/packets/ref-tap-s2c-atcap.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
+   "reason": "Kueh Igunahmori 2026-12-21: stock 119, sell qty 1; both receive 0x084 count 120 trade 1, print only 'You sell a wolf hide to the guild.', add 187 gil and show no stock-full notice."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Kueh greeting line on talk",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.8",
+   "identity": "november",
+   "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r01-open.png, r02-selllist.png; artifacts/implement-846d-w14/kuluu/k01-open.png; artifacts/implement-846d-w14/packets/kuluu-agent-events-guild.json",
+   "reason": "Kueh Igunahmori 2026-12-21: both print 'Kueh Igunahmori : Good day! We have lots in stock today.' in log mode 142 on talk; the reference chat log carries a trailing control character that is not visible in its frame."
   }
  ]
 }

@@ -1,0 +1,29 @@
+{
+ "bead": "kuluu-next-yxn4.11.1",
+ "date": "2026-12-21",
+ "actor": "implement-846d-w53",
+ "gap": "Chat log rows during the Selbina ferry arrival cutscene (zone-in event 202 of zone 248, mode 3)",
+ "sources": [
+  "parity-survey-61fc w6 reference trial ref4 (pin 4cb22de, game 30261102_0, Surveytwor, 1280x720), frames ar14-ar21 about 4 s apart (artifacts/parity-survey-61fc/w6/ref4, pairs/ar-ref4.png)",
+  "implement-6da8-w20 reference sheets (artifacts/build-implement-6da8-w20/arr_ref.png, arr2_ref.png) and docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json",
+  "implement-e757-w49 Kuluu sheet (artifacts/implement-e757-w49/arr_sheet.png)"
+ ],
+ "reference": {
+  "log_shown_in_shots": "yes in all three reference series; no stored reference frame hides the log box in the docking shots",
+  "rows_by_frame_ref4": {
+   "ar14 load, streaming bar": 10,
+   "ar15 load": 10,
+   "ar16 black before shots": 9,
+   "ar17 first docking shot": 8,
+   "ar18 shot": 7,
+   "ar19 shot": 7,
+   "ar20 shot": 6,
+   "ar21 control returns on the beach": 5
+  },
+  "w20_golden": "log box 5 lines visible at the end of the shots; the Area line came 12.8 s before the first shot",
+  "rule": "The log opens to its maximum at the zone entry and then loses one row about every 5 s, the default Window 1 Resize Time (row_hide_secs level 2, 5.13 s). The arrival event, which shows no message or selection frame, does not hold the rows.",
+  "header_line": "The clock line above the log is drawn in the load and after control returns, and not in the shots (ar16-ar20). Not decided here."
+ },
+ "kuluu_before": "w49 arr_sheet: 10 rows through the whole load and the 14 s of shots; the rows start to drop only at the cut to the beach. Cause: update_chat_panel treated any active event (snapshot.dialog Some) as an open frame and restarted the idle-hide timer each frame. Event 202 starts with a frame-less DialogState (prompt None, no grid, no text entry).",
+ "kuluu_rule": "Only an event with a frame (a prompt, choices, text entry or a grid) keeps the log rows; the Home Point message and selection hold (artifacts/chat-cf72-w6/ref-ev2-times.json) is unchanged."
+}

@@ -7,6 +7,8 @@ client's UDP port, and its `accounts_sessions` row. Until the map server times t
 FFXI-3201 ("already logged in"). The timeout deletes the row, so a missing row means a clean login.
 `run-client.py` and `run-reference.py` call `prepare_login` before they launch:
 
+- A local slot that loads a zone list does not load the character's saved zone: stop with exit 2.
+  The login would hang before zone-in and leave a session row that blocks the next try.
 - No row: log in.
 - A client on this host runs on the account: stop with exit 2. Send it /shutdown first.
 - Otherwise wait for the server to drop the row, and exit 75 (queue) if it stays.
@@ -33,10 +35,13 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import host_capacity  # noqa: E402
 
 EXIT_ATTACHED = 2
+EXIT_UNLOADED_ZONE = 2
 EXIT_QUEUE = 75
 SHARED_AUTH_PORT = 58431
 # synthetic_provider.py local slots: slot N publishes auth on 57431 + 10 * N.
 LOCAL_AUTH_PORT, LOCAL_PORT_STEP, LOCAL_SLOTS = 57431, 10, 8
+# A `synthetic_provider.py local acquire --zones` hold points every other zone at this port.
+UNUSED_ZONE_PORT = 1
 MARIADB = 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N {database}'
 ACCOUNT_NAME = re.compile(r"^[A-Za-z0-9_]{1,16}$")
 CREDENTIALS_ENV = re.compile(r"\bKULUU_CREDENTIALS_FILE=(\S+)")
@@ -73,6 +78,15 @@ def session_rows(server, user, sql=run_sql):
         f"LEFT JOIN chars c ON c.charid = s.charid WHERE a.login = '{user}';"))]
 
 
+def unloaded_zone_characters(server, user, character=None, sql=run_sql):
+    """[(charname, zone)] for the account's characters saved in a zone that the local hold does not load."""
+    named = f" AND c.charname = '{character}'" if character and character.isalpha() else ""
+    return [tuple(row[:2]) for row in sql(server, (
+        "SELECT c.charname, c.pos_zone FROM chars c JOIN accounts a ON a.id = c.accid "
+        "JOIN zone_settings z ON z.zoneid = c.pos_zone "
+        f"WHERE a.login = '{user}' AND z.zoneport = {UNUSED_ZONE_PORT}{named};"))]
+
+
 def credentials_user(path):
     try:
         return json.loads(Path(path).read_text()).get("user")
@@ -106,9 +120,10 @@ def attached_clients(user, names, clients=host_capacity.running_clients, text=pr
     return found
 
 
-def prepare_login(auth_port, user, environment=os.environ, *, sql=run_sql, attached=attached_clients,
-                  sleep=time.sleep, clock=time.monotonic, stream=sys.stderr, wait=None):
-    """Return when the account has no session row. Exit 2 when a local client holds it, 75 on timeout."""
+def prepare_login(auth_port, user, environment=os.environ, *, character=None, sql=run_sql,
+                  attached=attached_clients, sleep=time.sleep, clock=time.monotonic, stream=sys.stderr, wait=None):
+    """Return when the account has no session row. Exit 2 when a local client holds it or the character's
+    saved zone is not loaded, 75 on timeout."""
     server = server_for(auth_port)
     if server is None or not user or not ACCOUNT_NAME.match(user):
         return "skipped"
@@ -117,6 +132,17 @@ def prepare_login(auth_port, user, environment=os.environ, *, sql=run_sql, attac
     wait = float(environment.get("KULUU_SESSION_WAIT", 150)) if wait is None else wait
     started = clock()
     say = lambda text: print(f"session: {text}", file=stream, flush=True)  # noqa: E731
+    if server["name"].startswith("local"):
+        try:
+            outside = unloaded_zone_characters(server, user, character, sql)
+        except (OSError, RuntimeError, subprocess.TimeoutExpired):
+            outside = []
+        if outside:
+            places = ", ".join(f"{name} in zone {zone}" for name, zone in outside)
+            say(f"{places}: {server['name']} does not load that zone (its --zones list), so the login would "
+                "hang and leave a stale session. Move the character offline into a loaded zone "
+                "(synthetic_provider.py local N place FIXTURE NAME), or acquire again with the zone in --zones.")
+            raise SystemExit(EXIT_UNLOADED_ZONE)
     reported = False
     while True:
         try:

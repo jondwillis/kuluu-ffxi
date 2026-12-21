@@ -89,8 +89,8 @@ LONG_WINDOW_S = 60.0
 MIN_LONG_S = 20.0
 HISTORY_S = 180.0
 CPU_HISTORY = "cpu-ticks.history"  # not *.json: registered_clients reads those as launch records
-# A kept copy may carry a suffix (kuluu-bin, kuluu-<sha>); the runners always launch it with the `play` subcommand.
-KULUU_ARGS = re.compile(r"(^|/)kuluu(-[\w.]+)?(\s|$).*\splay(\s|$)")
+# A kept copy may carry any suffix (kuluu-bin, kuluu_post, kuluu-w77-x); the runners always launch it with `play`.
+KULUU_ARGS = re.compile(r"(^|/)kuluu[\w.-]*(\s|$).*\splay(\s|$)")
 REFERENCE_ARGS = re.compile(r"/Final Fantasy XI\.app/Contents/MacOS/Final Fantasy XI(\s|$)")
 REGISTERED_GRACE_S = 120
 ADMISSIONS = "admissions.jsonl"
@@ -646,6 +646,19 @@ def admit(kind, *, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environ
             print(f"host capacity: waiting for a {kind} slot: {reason}; waited {waited:.0f} s", file=stream, flush=True)
             reported = time.monotonic()
         time.sleep(poll)
+
+
+def adopt(pid, kind, environment=os.environ):
+    """Move this launcher's admission record to `pid`, the client it started as a child.
+
+    `admit` records the launcher's own pid, which is right only when the launcher execs the client.
+    Without this step a child client has no record, and `lease.py reap` cannot tie it to its actor.
+    """
+    directory = registry_directory()
+    with locked(directory):
+        (directory / f"{os.getpid()}.json").unlink(missing_ok=True)
+        record = {"pid": pid, "kind": kind, "at": time.time(), "actor": environment.get("BEADS_ACTOR", "")}
+        (directory / f"{pid}.json").write_text(json.dumps(record))
 
 
 def wait_for_build(*, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environment=os.environ, niced=True):

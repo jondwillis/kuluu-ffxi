@@ -110,10 +110,9 @@ mod tests {
     }
 
     #[test]
-    fn box_scales_with_the_target_height_only() {
+    fn box_scales_with_each_target_axis() {
         let half = |w: f32, h: f32| sun_box_half_px(Vec2::new(w, h));
         assert_eq!(half(1280.0, 720.0), Vec2::new(40.0, 22.5));
-        let wide = half(1024.0, 768.0);
-        assert!((wide - Vec2::new(42.666_668, 24.0)).length() < 1e-4);
+        assert_eq!(half(1024.0, 768.0), Vec2::new(32.0, 24.0));
     }
 }

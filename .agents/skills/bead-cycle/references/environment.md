@@ -73,6 +73,7 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
 - Local servers: `python3 scripts/synthetic_provider.py local any lock acquire --why <cause>` starts an ephemeral lock-server copy in the first free slot.
   `--why` is required: `time`, `weather`, `transport`, `restart`, `overlay`, `inject`, `db`, `empty-zone`, `zone-busy`, or `other`.
   A slot with no logged-in client for 20 minutes is released by any later acquire or reap, whoever holds it.
+  To apply a fixture's registry `sql_staging` and restart map, run `local N stage-fixture <fixture-id>` after acquire (add `--dry-run` to print).
   It prints the slot N and the client ports. Run later commands as `local N ...`, and end with `local N lock release`.
   A host runs up to 8 slots, the Mac mini included.
   A local stack is lazy by default: its map server loads each zone at the first entry.
@@ -163,6 +164,14 @@ A reservation holds client slots for one worker actor, so its later launches do 
   Every worker builds, so more workers only queue for the slots. On 2026-12-12 the mini queued 4 paired workers and ran no trial.
   One session then fills its host. A second session on the host adds a coordinator, not compute.
   The user can set another limit. `flow_report.py --summary` prints the mean workers at once.
+- One more worker per host can run above that limit when its work needs no compilation (trial from 2026-12-19).
+  Put `no-build` after the bucket tag in its description: `[standard] no-build: repair handoff fields on <id>`.
+  Give it research, a reference observation, a census gap, Bead repair, or a stored-evidence check. Give it no Rust change.
+  Tell it in the brief to run no `cargo.py` build, check, test, or Clippy command, and no script that compiles.
+  `ci_gate.py`, `hub_push.py`, `check-contracts.py`, `check-blocking-policy.py`, and `check-installs.py` compile.
+  If it finds that the work needs a build, it records that on the Bead and hands back.
+  `flow_report.py --summary` prints a `no-build` cell (workers, cost, landed, closed) beside the bucket cells.
+  The flag `no-build-compiled` names each such worker that the build log shows compiling. Then count it against the limit.
 - After an API usage-limit outage, a crash, or any worker death, reap before you redispatch:
   `python3 scripts/lease.py reap --owner-prefix <coordinator>-w --dry-run`, then run it without `--dry-run`.
   It needs `--owner` or `--owner-prefix`, so it never reaps a live coordinator.
@@ -179,11 +188,14 @@ A reservation holds client slots for one worker actor, so its later launches do 
   `python3 scripts/claim_reap.py claims --owner-prefix <coordinator>-w`.
 - `scripts/goal` prunes merged worktrees each hour. Do not ask the user for it.
   The prune moves a worktree's ignored files, such as scratch frames and logs, to `build/worktree-archive/<branch>` first.
+  It also removes worktrees whose commits main holds as equal patches, and clean unmerged ones idle for 7 days. Their branches stay.
   It keeps dirty, locked, busy, leased, and recently used worktrees. `python3 scripts/claim_reap.py worktrees` reports them.
   - `claims` returns an `in_progress` Bead to open when its worker actor (`*-w<digits>`) has no live lease, client, or process.
     It also needs no Bead update within `--grace` (default 2 h). It never touches a human, a session actor, or an unassigned claim.
   - Liveness covers this host only. On a multi-host hub, dry-run on each host or raise `--grace` before `--apply`.
-  - `worktrees --prune-merged` keeps any worktree with ignored files, such as `artifacts/*`. A human removes those.
+  - `worktrees --prune-merged` moves ignored files to `build/worktree-archive/<branch>`, then removes the worktree.
+    It skips links, so evidence behind the `artifacts/<actor>` link stays in the main checkout.
+    `python3 scripts/artifact_store.py locate PATH` finds a file that a removed worktree held.
   - The note records the old assignee, the reason, and the last `Next check:` text. Read it before you redispatch.
   - Pass `--bd-dir <main checkout>` from a linked worktree that cannot reach the Beads database.
   - `worktrees` lists trees with commits that main lacks, with an owner hint, last commit date, and clean state. It removes nothing without `--prune-merged`.
@@ -202,7 +214,7 @@ A reservation holds client slots for one worker actor, so its later launches do 
 
 Bucket mapping and enforcement:
 
-- Claude Code: tag the Agent description and pass `model` and `effort`: `light` haiku/low, `standard` sonnet/medium, `deep` opus/high, `frontier` fable/high.
+- Claude Code: tag the Agent description and pass `model` and `effort`. `scripts/harness_buckets.py` holds the bucket table, Claude Code's model alias for each bucket, and the effort rules.
   The hook also accepts `standard` at low or high and `deep` at low or medium; SKILL.md, Worker capability, says when.
   PreToolUse hooks enforce these rules, and a SubagentStop hook reaps stopped workers:
   - `.agents/hooks/subagent_bucket.py` denies a spawn whose bucket, model, and effort disagree, and a `kuluu-worker` spawn with `isolation: worktree`.
@@ -220,3 +232,13 @@ Bucket mapping and enforcement:
 - pi: no built-in subagents. Work sequentially, or install a subagent extension such as `pi-subagents` and record that choice.
   A pi worker reads the body of `.claude/agents/kuluu-worker.md` once, as its standing rules.
   Run `hub_push.py --status`, `memory_check.py`, and `host_capacity.py` (or `host_capacity.py watch` at 0 slots) yourself, and check worker commands for an actor.
+
+Provider profiles:
+
+- `scripts/harness_buckets.py` resolves a bucket route for a provider profile. `native` (the default) pins nothing, so Claude Code aliases resolve through the user's settings. `nexus` sets the main model to Nexus Auto and pins every Claude Code tier alias to `auto`.
+  `hybrid` keeps the main model on native Claude Opus and pins every tier alias, so every worker, to `auto`.
+- `scripts/goal -p NAME` or `--profile NAME` selects a profile for one run. Repeat `-r BUCKET=TARGET` or `--route BUCKET=TARGET` to override one tier, one flag per route; the target is `native`, `auto`, or a model id.
+  `-m MODEL` or `--main MODEL` overrides the main model. A main alias whose slot is pinned resolves to its native Claude model id.
+  Claude Code gets the pins as process environment variables and `--model`. Codex and pi get a routing line in the appended instructions.
+  The profile is exported as `KULUU_GOAL_PROFILE` and recorded in the session lease note.
+- User profiles live in `~/.config/kuluu/harness-profiles.json` (or `$KULUU_PROFILE_FILE`): `{"profiles": {"name": {"main": "auto[1m]", "routes": {"frontier": "native"}}}}`.

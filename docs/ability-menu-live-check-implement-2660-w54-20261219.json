@@ -1,0 +1,76 @@
+{
+ "bead": [
+  "kuluu-next-98ra"
+ ],
+ "date": "2026-12-19",
+ "actor": "implement-2660-w54",
+ "host": "MacBookPro.lan",
+ "label": "shared trial server xi-trial, baseline profile, White Mage 99 in West Ronfaure (zone 100)",
+ "base": "55e028d75",
+ "build": [
+  {
+   "commit": "97b7c5007",
+   "binary_sha256": "3af11d927453ae399f35551e4c9df33f15de9ff8754321d21e53fb3e0215b888",
+   "note": "own uses line mode 101, Asylum icon, target set on confirm when none was set. Commands returned on Status row 0 after the ability."
+  },
+  {
+   "commit": "979817164",
+   "binary_sha256": "b7ec1593894b99f3d02bbe294a84efadbeb41b1869b0f36415123d86ad2cb304",
+   "note": "final check. Commands returns on Abilities row 5 after the ability."
+  }
+ ],
+ "launch": "scripts/run-client.py --character Shadenative --credentials <jw-nat-login.json> --certificate artifacts/network/login.cert --game build/game-installs/30261102_0 --menu-profile baseline, FFXI_KEY_DRIVE=52577 FFXI_AGENT_LISTEN=/tmp/kuluu-w54.sock",
+ "fixture": "Shadenative charid 8 staged to WHM99 with GM !changejob 3 99 (char_stats mjob 3, mlvl 99, sjob 3, slvl 49; restored to mjob 1, mlvl 75, sjob 3, slvl 37). Shadecheck charid 7 staged by SQL UPDATE char_stats SET mjob=3, mlvl=99 (restored to mjob 1, mlvl 99, sjob 13, slvl 37). Forest Funguar 17187262 spawned with !mobhere in zone 100 for the mob earlier-target case, placed at 151 -49.7 114.5 and despawned after.",
+ "reference": {
+  "launch": "scripts/run-reference.py --reference-profile baseline --window 1280x720, control port 54371, Shadecheck charid 7 WHM99, West Ronfaure zone 100",
+  "identity": {
+   "source_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline, 1280x720"
+  },
+  "recorded": "docs/abilities-menu-level99-observations.json (reference feca21f0, game 30261006_0, WHM99, no target) covers the Asylum icon, the mode 101 white uses line, the own character as target and the return to Commands on Abilities. Fresh reference cases here add the target step and the earlier-target result."
+ },
+ "frames": "build/implement-2660-w54/frames/ (git-ignored). Reference frames ref_jobabil_ref.png, ref2_list_ref.png, ref2_targetstep_ref.png, ref4_target_shadenative_ref.png, ref5_targetstep_ref.png and ref5_afteruse_ref.png. Kuluu frames k2_jobabil_kuluu.png, k2_targetstep_none_kuluu.png, k2_afteruse_none_kuluu.png, k2_targetstep_prior_kuluu.png and k2_afteruse_prior_kuluu.png.",
+ "checks": [
+  {
+   "run": "Job Abil. list at WHM99",
+   "reference": "Seven rows in the same order (Benediction, Divine Seal, Afflatus Solace, Afflatus Misery, Divine Caress, Sacrosanctity, Asylum), every row has an icon, including Asylum. Option box has a frame, title Option, '+ :Sort' and a Manual button. Frame ref_jobabil_ref.png.",
+   "kuluu": "Seven rows in the same order with the same help line; every row has an icon, including Asylum (row 6). Option box title Option with '+ :Sort' and Manual button. Frame k2_jobabil_kuluu.png.",
+   "result": "matches"
+  },
+  {
+   "run": "Use Afflatus Solace with no earlier target",
+   "reference": "Enter on Afflatus Solace closes the list and enters the target step: Help 'Afflatus Solace | Select target of ability.'; own character Shadecheck is the target (Target window and marker). Second Enter prints 'Shadecheck uses Afflatus Solace.' mode 101 white; Commands returns with cursor on Abilities and help 'View job abilities, weapon skills, etc.'. Recorded observation and fresh frames ref2_targetstep_ref.png and ref5_afteruse_ref.png.",
+   "kuluu": "Enter on Afflatus Solace enters the target step with candidate Shadenative (id 8), Help 'Afflatus Solace | Select target of ability.'; menu hidden. Second Enter prints 'Shadenative uses Afflatus Solace.' mode 101 white; Target becomes Shadenative (id 8); Commands returns with cursor on Abilities row 5 and the same help line. Frames k2_targetstep_none_kuluu.png and k2_afteruse_none_kuluu.png; state target {'id': 8}.",
+   "result": "matches"
+  },
+  {
+   "run": "Target step and use with an earlier target (another character)",
+   "reference": "Shadecheck targets Shadenative (id 8, Target window Shadenative, frame ref4_target_shadenative_ref.png). Enter on Afflatus Solace shows the own character Shadecheck as the target step target (frame ref5_targetstep_ref.png, target window id 7). Second Enter prints the mode 101 uses line; after use the Target window returns to Shadenative (id 8, frame ref5_afteruse_ref.png, reference_target readback id 8) and Commands returns on Abilities.",
+   "kuluu": "Shadenative targets Shadecheck (id 7) with Tab (state target {'id': 7}). Enter on Afflatus Solace shows the target step candidate Shadenative (id 8) and Target window Shadenative (frame k2_targetstep_prior_kuluu.png). Second Enter prints the mode 101 uses line; after use the target stays Shadecheck (id 7, frame k2_afteruse_prior_kuluu.png, state target {'id': 7}) and Commands returns on Abilities row 5.",
+   "result": "matches. The earlier target is kept after use; the target step shows the own character."
+  },
+  {
+   "run": "Target step and use with an earlier mob target",
+   "reference": "Shadecheck targets Forest Funguar (id 17187262) placed in front. At the Afflatus Solace list and target step the mob is drawn and the target step shows Shadecheck (frames ref2_list_ref.png and ref2_targetstep_ref.png). After the use the Target window reads Forest Funguar (id 17187262, hpp 100); the uses line is mode 101 and Commands returns on Abilities. Escape from the target step returns to the list and then restores Forest Funguar as the target.",
+   "kuluu": "Not repeated live with a mob target. The same code path handles both earlier targets: target.id is left unchanged on confirm and on Escape, and the unit test confirmed_ability_sets_the_target_only_when_none_was_set covers an earlier mob id.",
+   "result": "reference recorded; Kuluu covered by the earlier-character live check and unit test"
+  },
+  {
+   "run": "Return to Commands after the ability",
+   "reference": "Commands is drawn with the cursor on Abilities (row 4 of the 15-row reference list) and help 'View job abilities, weapon skills, etc.' after the use.",
+   "kuluu": "Before 979817164 Commands returned on Status row 0. With 979817164 Commands returns on Abilities row 5 with the same help line in both target cases. The fix makes commands_row_memory ignore SubTarget frames so the confirm's root menu keeps its row.",
+   "result": "fixed and verified"
+  }
+ ],
+ "limits": [
+  "The own 'uses' line for server message 102 (UsesRecoversHP, Benediction) stays unclassified (mode None, yellow in the frame itemmenu_drop_kuluu.png chat log). The reference mode for message 102 is unobserved and not mapped.",
+  "Another actor's uses line appears in the reference chat as mode 111 (white) when Kuluu used the ability. Kuluu maps mode 111 to white, but no fresh Kuluu frame showed another actor's uses line.",
+  "The Forest Funguar target step case was observed on the reference only; Kuluu's mob-target case is covered by the earlier-character live check and the unit test.",
+  "The recorded reference observation docs/abilities-menu-level99-observations.json still carries the older feca21f0 identity; the fresh reference frames here are pin 4cb22de, game 30261102_0."
+ ],
+ "rows_scored": [
+  "menus-level-2 / Abilities > Job Abil. Asylum row icon"
+ ],
+ "cleanup": "Reference and Kuluu ended with scripts/stop_client.py; the Forest Funguar was despawned and char_stats restored for charids 7 and 8. Leases account:jwnat1102, account:jwref1102, reference-port:54371 and zone:100 released; host reservation released."
+}

@@ -1,0 +1,24 @@
+{
+ "name": "zurim-inventory-full-refusal-yxn4-110",
+ "specs": [
+  {
+   "name": "cannot obtain line",
+   "path": "chat",
+   "contains": "You cannot obtain the pile of wyrm ash."
+  },
+  {
+   "name": "inventory line",
+   "path": "chat",
+   "contains": "Come back after sorting your inventory."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Domain Invasion Zurim event 9512, 5000 Domain Points, full inventory, Yes on the tier 1200 confirm. Reference (artifacts/build-survey-131d-w533/cap/f2_ref.png): chat prints 'You cannot obtain the pile of wyrm ash.' (item name green) and 'Come back after sorting your inventory.'; the list redraws at 3800 Domain Points with Pile of wyrm ash. / Back. Only the two chat lines decide this golden: Kuluu reports no_menu for event dialogs, and the earlier menu_stack values came from the later 10-point list frame g1_ref.png. Kuluu matched on build 8e3cd3b9b (implement-2660-w13, docs/zurim-confirm-choice-live-check-implement-2660-w13-20261218.json).",
+ "recorded_at": 1797647547,
+ "ref": {
+  "cannot obtain line": true,
+  "inventory line": true
+ },
+ "ref_missing": []
+}

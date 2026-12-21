@@ -54,7 +54,7 @@ Reuse existing diagnostics before adding an observer or another state owner.
 - Separate shared data acquisition from replaceable policy, input mapping, presentation, and actions when their ownership differs.
 - Identify required providers and optional capabilities. Reject invalid compositions clearly or disable only the unsupported feature.
 - Declare ownership of input consumption, authoritative state, command submission, presentation suppression, timing, and cleanup where relevant.
-- Keep unrelated features independently selectable. Create a crate only when dependencies or reuse justify that boundary.
+- Keep unrelated features independently selectable. Render code lives in the layer crates of [docs/render-crates.md](../../../docs/render-crates.md). A new render module must name its layer in `scripts/render-layers.json`. Create another crate only when dependencies or reuse justify that boundary.
 
 An enhancement can coexist with baseline behavior when their effects do not conflict.
 A replacement must suppress or deactivate the previous behavior before producing equivalent effects.
@@ -117,7 +117,7 @@ Expose public `SystemSet`s from `plugin.rs` for stages that other features order
 Central files add the plugin or its `PluginGroup`. They never register feature systems.
 The render and native crates each hold their half under the same feature name.
 Split by responsibility, not by line count.
-Example: the catalogue menu in `kuluu-render/src/hud/catalogue_menu` and `kuluu/src/view_native/text_input/catalogue_menu`.
+Example: the catalogue menu in `kuluu-render-windows/src/hud/catalogue_menu` and `kuluu/src/view_native/text_input/catalogue_menu`.
 
 ## Order execution and manage activation
 

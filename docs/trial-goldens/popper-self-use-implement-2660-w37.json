@@ -1,0 +1,20 @@
+{
+ "name": "popper-self-use-implement-2660-w37",
+ "specs": [
+  "particles.hana.oya0.live",
+  "particles.hana.oya1.live",
+  "particles.hana.oya2.live",
+  "particles.hana.texa.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference Popper (item 5769) use census: hana oya0/oya1/oya2 (burst) and texa/text carry live elements.",
+ "recorded_at": 1797675245,
+ "ref": {
+  "particles.hana.oya0.live": true,
+  "particles.hana.oya1.live": true,
+  "particles.hana.oya2.live": true,
+  "particles.hana.texa.live": true
+ },
+ "ref_missing": []
+}

@@ -16,8 +16,8 @@ use super::brand::{spawn_brand_mark, BrandMark};
 use super::client_era_check::{ClientEraStatus, EraVerdict};
 use super::common::{
     chip_group, hint, pick_directional, row, screen_root, spawn_breadcrumb,
-    spawn_labeled_text_field, spawn_panel, spawn_scroll_area, spawn_settings_close_titlebar, Crumb,
-    DefaultFocusTarget,
+    spawn_labeled_text_field, spawn_panel, spawn_scroll_area, spawn_settings_close_titlebar,
+    ChipDelete, Crumb, DefaultFocusTarget, PadDeleteStop,
 };
 use super::lobby::TitleCursor;
 use super::server_edit::ver_lock_label;
@@ -162,8 +162,6 @@ fn build_login_ui(
                 }
 
                 {
-                    spawn_saved_accounts_row(panel, &server_key, &active_user, &accts, playonline);
-
                     if playonline {
                         for line in POL_CREDENTIAL_HINTS {
                             panel.spawn((Text::new(line), ThemedText));
@@ -310,6 +308,10 @@ fn build_login_ui(
                                 },
                             );
                     });
+
+                    // After the action row so the pad ring reaches the fields and
+                    // Log in before the saved-account chips.
+                    spawn_saved_accounts_row(panel, &server_key, &active_user, &accts, playonline);
                 }
             });
         });
@@ -442,7 +444,8 @@ fn spawn_saved_accounts_row(
                 let forget_playonline = playonline;
 
                 r.spawn(chip_group()).with_children(|chip| {
-                    chip.spawn_empty()
+                    let pick_button = chip
+                        .spawn_empty()
                         .apply_scene(bsn! {
                             @FeathersButton {
                                 @variant: variant,
@@ -494,9 +497,11 @@ fn spawn_saved_accounts_row(
 
                                 dirty.0 = true;
                             },
-                        );
+                        )
+                        .id();
 
-                    chip.spawn_empty()
+                    let delete_button = chip
+                        .spawn_empty()
                         .apply_scene(bsn! {
                             @FeathersButton {
                                 @caption: bsn! {
@@ -507,6 +512,7 @@ fn spawn_saved_accounts_row(
                             Node { flex_grow: 1.0 }
                             InheritableFont { font: {Handle::<Font>::default()} }
                         })
+                        .insert(PadDeleteStop)
                         .observe(
                             move |_ev: On<Activate>,
                                   mut login: ResMut<LoginForm>,
@@ -542,7 +548,11 @@ fn spawn_saved_accounts_row(
                                 }
                                 dirty.0 = true;
                             },
-                        );
+                        )
+                        .id();
+                    chip.commands()
+                        .entity(pick_button)
+                        .insert(ChipDelete(delete_button));
                 });
             }
 

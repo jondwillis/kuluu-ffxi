@@ -32,6 +32,9 @@ Source:
   Run it again only after a change to tested code. The coordinator tests the changed crates once per merged batch.
 - Before you commit, run `cargo.py clippy -p <crate> --all-targets -- -D warnings -A clippy::disallowed_methods` for each crate you changed.
   The batch gate lints test code too; a test-only lint that you skip fails the gate for the whole batch.
+- Run `python3 scripts/ci_gate.py --for-diff`. Run its wasm and protocol commands. Your crate Clippy above stands in for its workspace Clippy line.
+  It adds the wasm viewer build when a crate in that build's dependency closure changed.
+  A change to `kuluu-snapshot` layout bumps `PROTOCOL_VERSION`; the coordinator renumbers when two branches bump it.
 - Run `python3 scripts/check-source-shape.py` before you commit. Follow `docs/comment-policy.md` for comments.
 
 Waits:
@@ -40,7 +43,15 @@ Waits:
   Use `wait_for.py --sleep N` for a plain pause.
 - Claude Code moves any worker command to the background after 180 s, whatever its Bash timeout. Never pass `--timeout` above 170.
   Run a build or test that can pass 170 s as `(... > build/<actor>/x.log 2>&1; echo FIN >> build/<actor>/x.log) &`, then wait on the log.
+- If your brief says `no-build`, run no `cargo.py` build, check, test, or Clippy command and no script that compiles.
+  When the work needs a build, record that on the Bead and hand back.
+- A build or test can queue for a slot. Its first `build slots:` line gives the usual wait on this host.
+  Start the build or test in the background first. Then do the steps that need no build before you wait on the log:
+  Clippy and `check-source-shape.py` (Clippy uses a separate lane), the comment review, Bead notes, the account lease,
+  the stored reference half lookup, and a new reference capture (`host_capacity.py reserve --actor <your actor> --kind reference`).
+  Wait on the log only when no such step remains. Do not edit a crate while its test builds; the edit makes the result stale.
 - No `sleep` loops, no `until` loops, no `pgrep -f` loops.
+- Never run `find` over `/` or `$HOME`; it can run for hours. LSB server sources are in `vendor/server` and `build/lsb-server`.
 - Park a wait that can last over an hour, or whose end is unknown.
   Record the exact next check on the Bead, release your leases, and report `parked: <condition>`.
 - Exit 75 from a launcher means queue, not failure.
@@ -48,6 +59,7 @@ Waits:
 Trials:
 - Build first. Reserve your client slot only when the build is ready: `host_capacity.py reserve --actor <your actor> --pair`.
   On exit 75, run `host_capacity.py watch --slots 1 --timeout 170` and reserve again. A slot held through a build blocks other trials.
+  When `reserve` prints "no room", you hold no slot. Never launch a client then. Wait, or park with the next check.
 - Use the shared server by default. `!pos`, GM commands on your leased characters, and your own fixture rows belong there.
 - For work that changes a zone for other players (a spawned mob, an NPC state), take `lease.py acquire zone:<id> --ttl 30m --note <bead>` first.
   On exit 3 do not wait: use a local server with `--why zone-busy`.
@@ -65,6 +77,9 @@ Trials:
 - Do not launch the reference when the Bead's recorded observation covers the scenario. Compare fresh Kuluu frames with the recorded reference.
 - Put scratch files in `build/<actor>/`. Keep game assets, frames, and dumps out of Git.
   The storage sweep archives `build/<actor>/` to the Kuluu tier after 24 idle hours; `artifact_store.py fetch build-<actor>` restores it.
+- Write evidence that you cite to `artifacts/<actor>/`, never to `build/`. The bead-cycle skill's evidence rule gives the details.
+  `python3 scripts/artifact_store.py evidence-dir` prints that directory. It is in the main checkout, so it outlives your worktree.
+  Cite `artifacts/<actor>/...` and name a Kuluu build by its commit. `scorecard_store.py set` refuses `build/` and worktree paths.
 - Edit scorecard rows with `scripts/scorecard_store.py`.
   Move a row to matched only when fresh Kuluu frames match the recorded reference within the 0.9 tolerance.
   Closing a Bead never moves a row.
@@ -79,6 +94,8 @@ Hand-back:
 - Clean up: end each client with `python3 scripts/stop_client.py --key-drive <port>` (reference: `--reference-port <port>`).
   The port finds your PID. Never take a PID from `ps` or `pgrep`: that search returns other workers' clients. Never use `pkill -f`.
   It asks the client to exit, waits 20 s, then ends that PID. Do not wait on `/shutdown` yourself.
+  This includes headless partner clients. Record each client's port or PID at launch.
+  Then confirm that no client of your binary path remains in `host_capacity.running_clients()`. Leftover clients hold host capacity for every session.
   Release your local lock, then `lease.py release --all`, then `host_capacity.py release --actor <your actor>`.
 - Record friction outside your Bead once: `python3 scripts/friction.py add "<cause>" --kind <kind> --cost "<cost>"`.
 - Before a fix, confirm in one Kuluu launch that the row still differs. If it matches, score it and hand back.

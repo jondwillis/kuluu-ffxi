@@ -41,11 +41,11 @@
   {
    "family": "jobs",
    "scenario": "Puppetmaster: Equipment > Automaton attachment screen",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.103",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p4.png, artifacts/parity-survey-61fc/w4/pairs/p5.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/cf72-w28/kuluu/ vs reference artifacts/cf72-w28/ref/.",
-   "reason_class": "needs-fix",
-   "reason": "Master/Automaton choice and automaton screen exist, but attachment equip, remove, Remove All and Element filter are not live-verified, and a leftover empty frame, an extra 'Equipment' frame title and a 9-row head list (reference 10) remain.",
+   "evidence": "docs/automaton-equipment-paired-observations-20261219.json; fresh Kuluu frames build/implement-2660-w45/frames/{k_auto,k_choice,k_list,k_picker,k_filter_ice,k_prompt,k_prompt_yes,k_after_removeall,k_click_cell2,k_click_removeall,k_click_picker} (untracked) vs reference r_* and artifacts/cf72-w28/ref; reference 4cb22de, game 30261102_0, baseline; Kuluu b8da61f64 (build sha256 56db51cbc305e84a724799b790b77587ceb0446a4144ea466a6da4c581702d0b) paired on xi-trial 2026-12-19.",
+   "reason_class": "",
+   "reason": "Master/Automaton choice, Automaton screen, 10-row head list, attachment list with Element filter picker (Fire..Dark, wraps, applies and keeps filter), Remove All prompt in a separate Yes/No box and one-packet Remove All with several attachments match the reference. Empty top-right frame and extra 'Equipment' choice title are gone; pointer cell, row and picker activation match the reference. Paired 2026-12-19 implement-2660-w45, commits 2c0b6f142 and b8da61f64.",
    "identity": "november"
   },
   {
@@ -112,11 +112,11 @@
   {
    "family": "jobs",
    "scenario": "Typed /ja and /item with game-data names (Corsair's Roll, Corsair Die) and roll names in the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.25",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/roll2.png, artifacts/parity-survey-61fc/w4/pairs/roll6.png, artifacts/parity-survey-61fc/w4/pairs/c1.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu rejects /ja \"Corsair's Roll\" and /item \"Corsair Die\" and prints 'Corsairs Roll' (LSB names).",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/roll2.png, artifacts/parity-survey-61fc/w4/pairs/roll6.png, artifacts/parity-survey-61fc/w4/pairs/c1.png; build/implement-68fb-w5 trial 2026-12-18",
+   "reason_class": null,
+   "reason": "Kuluu-only re-trial 2026-12-18 (implement-68fb-w5, commit bb229e223, game 30261102_0, baseline menu profile, shared server, Shadenative COR99): /item \"Corsair Die\" <me> uses the die; /ja \"Corsair's Roll\" <me> prints 'Shadenative uses Corsair's Roll.' and 'receives the effect of Corsair's Roll.'; /ja \"Corsairs Roll\" prints '...A command error occurred.' Compared with the recorded reference text (w4 notes, roll2/roll6/c1). Evidence is key-drive chat_log lines.",
    "identity": "november"
   },
   {
@@ -165,31 +165,29 @@
   {
    "family": "jobs",
    "scenario": "Geomancy: Indi aura particles around the caster",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g3.png, artifacts/parity-survey-61fc/w4/pairs/g4.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws no Indi aura.",
+   "evidence": "Kuluu 74afdaeb6 (JonathaMini8044.lan, 2026-12-21, --timing, Vana 12:05-14:28 matched) paired with reference pin 4cb22de live: artifacts/implement-3471-w224/ptu4.1-geo-pair/fc_*.png, indi1_*.png, indi2_*.png, indi3_*.png, after1_*.png, after2_*.png",
+   "reason": "Time-matched pair (Vana 13:10): warm floor glow and embers spread across the floor in both and end with the status (after2 clean in both). Floor change against the no-aura frame fc, two 340x300 boxes, three frames: reference +8.1 R/-0.4 G, Kuluu +8.8 R/-0.1 G. The earlier strength gap was a game-time difference.",
    "identity": "november"
   },
   {
    "family": "jobs",
    "scenario": "Geomancy: luopan model and effect",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g6.png, artifacts/parity-survey-61fc/w4/pairs/g7.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws an orange ring and white crescent instead of the luopan glow.",
+   "evidence": "Kuluu 74afdaeb6 (JonathaMini8044.lan, 2026-12-21, --timing, Vana 12:05-14:28 matched) paired with reference pin 4cb22de live: artifacts/implement-3471-w224/ptu4.1-geo-pair/geo1_*.png, geo2_*.png, geo3_*.png, c_geo2_*.png, p_geo2_*.png",
+   "reason": "Time-matched pair: gsfa orb, purple haze and arcs match in size, colour and brightness on own and peer Luopans (orb box max luma 255 both, mean RGB within 8). No Luopan name in either client.",
    "identity": "november"
   },
   {
    "family": "jobs",
    "scenario": "Geomancy: spell name form in refusal and cast lines ('Indi-Fury')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.25",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g1.png, artifacts/parity-survey-61fc/w4/pairs/g2.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'Indi-fury'.",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g1.png, artifacts/parity-survey-61fc/w4/pairs/g2.png; build/implement-68fb-w5 trial 2026-12-18",
+   "reason_class": null,
+   "reason": "Kuluu-only re-trial 2026-12-18 (implement-68fb-w5, commit bb229e223, GEO99, spell 779 added): /ma \"Indi-Fury\" <me> prints 'Shadenative starts casting Indi-Fury on Shadenative.' Matches recorded reference spelling (g1/g2). Evidence is chat_log lines.",
    "identity": "november"
   },
   {
@@ -228,11 +226,11 @@
   {
    "family": "jobs",
    "scenario": "Ninjutsu: typed '/ma \"Utsusemi: Ichi\"' and the spell name in the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.25",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/n1.png, artifacts/parity-survey-61fc/w4/pairs/n3.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu rejects the colon form and prints 'Utsusemi Ichi'.",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/n1.png, artifacts/parity-survey-61fc/w4/pairs/n3.png; build/implement-68fb-w5 trial 2026-12-18",
+   "reason_class": null,
+   "reason": "Kuluu-only re-trial 2026-12-18 (implement-68fb-w5, commit bb229e223, NIN99, spell 338 added): /ma \"Utsusemi: Ichi\" <me> is accepted and prints 'lacks the ninja tools to cast Utsusemi: Ichi.' (no tools staged); the old form \"Utsusemi Ichi\" prints '...A command error occurred.' Matches recorded reference (n1/n3). Evidence is chat_log lines.",
    "identity": "november"
   },
   {
@@ -318,12 +316,11 @@
   {
    "family": "jobs",
    "scenario": "Beastmaster: jug pet Ready readies/uses lines name the TP move",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.13",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h08-bst-call-ready",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit 7cba0deb4, binary sha256 59bbb8363a46954cfd22b7ccaa6a0ee3929161b974335f2967c7d57c381ee0f3, baseline profile, char Surveyfoun (16) on shared xi-trial, zone 100 West Ronfaure, BST99/WAR49, Carrot Broth, HareFamiliar Fight then Foot Kick on a Wild Rabbit, artifacts/implement-846d-w19-20261220/kuluu-bst-ready-footkick_kuluu.png and build/implement-846d-w19/check-chat.txt; Reference pin 4cb22de, game 30261102_0, baseline, docs/job-solo-gm-paired-observations-20261128.json case h08-bst-call-ready",
    "identity": "november",
-   "reason": "Call Beast line matches. Ready: reference 'The HareFamiliar readies Foot Kick.'; Kuluu 'The HareFamiliar readies Foot Kick Jugpet.' (LSB mob_skills name). Reference shows the pet name/HP gauge; Kuluu none.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu logs 'The HareFamiliar readies Foot Kick.' then 'The HareFamiliar uses Foot Kick.' and 'The Wild Rabbit takes 198 points of damage.'; no LSB 'Jugpet' suffix appears. The reference shows the same ready and uses lines. Pet gauge lines are matched on kuluu-next-f6s0.22.3."
   },
   {
    "family": "jobs",
@@ -376,12 +373,11 @@
   {
    "family": "jobs",
    "scenario": "Dragoon: wyvern Healing Breath readies/uses lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.14",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h12-drg",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit 7cba0deb4, binary sha256 59bbb8363a46954cfd22b7ccaa6a0ee3929161b974335f2967c7d57c381ee0f3, baseline profile, char Surveyfoun (16) on shared xi-trial, zone 100 West Ronfaure, DRG99/WHM49, Call Wyvern, player HP 200, Cure, artifacts/implement-846d-w19-20261220/kuluu-drg-healing-breath_kuluu.png and build/implement-846d-w19/check-chat.txt; Reference pin 4cb22de, game 30261102_0, baseline, docs/job-solo-gm-paired-observations-20261128.json case h12-drg",
    "identity": "november",
-   "reason": "Jump and High Jump lines match. Healing Breath: reference 'Wyvern readies/uses Healing Breath IV.'; Kuluu 'The Wyvern readies/uses Healing Breath IV.'",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu logs 'Wyvern readies Healing Breath IV.' and 'Wyvern uses Healing Breath IV.' with no leading article, matching the reference. Jump and High Jump lines stay matched on the separate row."
   },
   {
    "family": "jobs",
@@ -416,6 +412,26 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.32.39",
    "evidence": "docs/trial-goldens/blue-magic-list-first-row-zdd32-39.json; impl-cc-w-r 2026-12-13 paired frames: reference and Kuluu both show 12 rows with a scrollbar (BLU16, pin 4cb22de)",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: Automaton Element filter cycling",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.103",
+   "evidence": "docs/automaton-equipment-paired-observations-20261219.json; fresh Kuluu frames build/implement-2660-w45/frames/{k_auto,k_choice,k_list,k_picker,k_filter_ice,k_prompt,k_prompt_yes,k_after_removeall,k_click_cell2,k_click_removeall,k_click_picker} (untracked) vs reference r_* and artifacts/cf72-w28/ref; reference 4cb22de, game 30261102_0, baseline; Kuluu b8da61f64 (build sha256 56db51cbc305e84a724799b790b77587ceb0446a4144ea466a6da4c581702d0b) paired on xi-trial 2026-12-19. frames k_picker, k_filter_ice, r_filter_ice",
+   "reason_class": "",
+   "reason": "Element row opens a top-right picker titled Refine by with Fire, Ice, Wind, Earth, Thunder, Water, Light, Dark; Up/Down wraps, Enter applies the element filter and Escape keeps it. Ice filter lists Mana Booster, Loudspeaker, Scanner, Loudspeaker II, Tactical Processor, Tranquilizer, Ice Maker, Power Cooler in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: Automaton Remove All with several attachments",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.103",
+   "evidence": "docs/automaton-equipment-paired-observations-20261219.json; fresh Kuluu frames build/implement-2660-w45/frames/{k_auto,k_choice,k_list,k_picker,k_filter_ice,k_prompt,k_prompt_yes,k_after_removeall,k_click_cell2,k_click_removeall,k_click_picker} (untracked) vs reference r_* and artifacts/cf72-w28/ref; reference 4cb22de, game 30261102_0, baseline; Kuluu b8da61f64 (build sha256 56db51cbc305e84a724799b790b77587ceb0446a4144ea466a6da4c581702d0b) paired on xi-trial 2026-12-19. frames k_prompt, k_prompt_yes, k_after_removeall, r_prompt_yes, r_after_removeall",
+   "reason_class": "",
+   "reason": "Remove All row opens the separate Yes/No prompt Remove all attachments? with No default and Left to Yes; Yes sends one c2s 0x102 request carrying every previous attachment byte, empties the grid, restores capacity 0/5 and keeps the list open with (Remove All) selected at top. Both clients match.",
    "identity": "november"
   }
  ]

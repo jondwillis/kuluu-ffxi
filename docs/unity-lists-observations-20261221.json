@@ -1,0 +1,171 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.21.14",
+ "status": "reference observation complete; no Kuluu paired check (prebuilt build does not cover this page)",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_profile": "baseline (scripts/run-reference.py --reference-profile baseline --focus)",
+  "reference_host": "MacBookPro.lan, control port 54300, launch dir baseline-9ytu2364",
+  "trace": "FFXI_NET_TRACE=2 launch stdout (build/implement-846d-r38/ref-unity3.log); search TCP frames decoded with ffxi-proto Search Blowfish/MD5 key schedule (search-decoded.txt)",
+  "observer": "implement-846d-r38, 2026-12-20",
+  "fixture": "Surveysevr (char 22, account sv7ref1114) in Southern San d'Oria; staged by UPDATE: char_profile.unity_leader=1 (was 0), char_points.unity_accolades=300 (was 0). unity_system unchanged (Unity 1 Pieuje: members_current 5, points_current 0, members_prev 5, points_prev 5.15). Members with unity_leader=1: Surveyfoun (16, RNG50/WAR25), Surveyfour (15, blank jobs), Surveysevr (22, SCH99/WHM49). Restored by UPDATE to 0 after the trial."
+ },
+ "artifacts": {
+  "dir": "artifacts/implement-846d-r38",
+  "frames_u": "u01-zone (arrival), u02-mainmenu (menuwind), u03-status (statcom2), u04-status-unity-row (cursor 11), u05-unity-submenu (ut_menu), u06-unity-lists-row (cursor 3), u07-unity-lists-page (arealist), u08-after-enter-first-row (no change), u09-after-esc1 (ut_menu), u10-arealist-pieuje, u11-enter-pieuje (before search decode)",
+  "frames_v": "v05-status-unity-row, v06-unity-submenu, v07-unity-lists-row, v08-unity-lists-page, v09-unity-lists-scroll1, v10-unity-lists-scroll2, v11-scroll-1, v11-scroll-2, v11-scroll-5, v12-ayame-row, v13-ayame-result, v14-pieuje-result, v15-unity-row-result, v16-maat-result, v17-pieuje-results, v18-member-row, v19-after-member-enter, v20-scoption-bottom, v21-tell-selected, v22-after-tell-esc, crop-results (upscaled result rows)",
+  "traces": "tap-u05-c2s, tap-pre-ul, tap-u07-c2s, tap-pre-u08, tap-u08-c2s, tap-v-01-open-submenu, tap-v-04-reopen-s2c, tap-clean-1-open, tap-cadence, tap-cadence-close, tap-pre-member-enter, tap-after-member-enter (reference_packet_tap.py records: frame, clock, direction, id, hex); search-decoded.txt, search-58002-raw.log (FFXI_NET_TRACE lines for 127.0.0.1:58002)"
+ },
+ "ordered_inputs": [
+  "Login Surveysevr; spawn in Southern San d'Oria (u01-zone).",
+  "Press minus (DIK 0x0C) to open main menu menuwind (15 rows, cursor 1, help 'View status.'). Escape does not open the main menu in this reference key config. Enter with a world target selected opens Commands (playermo), not the main menu.",
+  "Enter on row 1 Status -> statcom2 (14 rows, cursor 1).",
+  "Down x8 -> cursor 11 on 'Unity' (help 'Display a list of items related to Unity Concord.').",
+  "Enter -> ut_menu submenu (title 'Unity').",
+  "Read the three rows and help; move Down to row 3 'Unity Lists' (help 'Display the members logged in to the designated Unity.').",
+  "Enter -> arealist page (5 visible rows, cursor row 1 'Unity').",
+  "Down x1..x11 to scroll through all 12 rows to row 12 'Sylvie' and confirm the cursor stops there.",
+  "Escape -> ut_menu with cursor on Unity Lists.",
+  "Enter -> arealist; move to row 3 Ayame and Enter: search request and empty result (v12, v13).",
+  "Move to row 2 Pieuje and Enter: search request and 3 results (v14, v17).",
+  "Move to row 1 Unity and Enter: same 3 results as Pieuje (v15).",
+  "Move to row 6 Maat and Enter: empty result (v16).",
+  "From Pieuje results, Down to a member row, Enter -> scoption; Down/Up presses did not move the scoption cursor in this run; Enter on Tell -> inline chat input '/tell Surveyfoun ' with mode label 'Tell'; Escape clears input and closes scoption back to scresult.",
+  "Escape chain: scresult -> ut_menu -> statcom2 -> menuwind -> world.",
+  "Repeated opens/closes with reference_packet_tap.py attached (c2s and s2c) to measure 0x116/0x110/0x063 cadence."
+ ],
+ "observations": {
+  "submenu": {
+   "window": "ut_menu, title 'Unity', readback length 4 (title + 3 rows)",
+   "rows": [
+    "Unity Info",
+    "Ranking Info",
+    "Unity Lists"
+   ],
+   "help": {
+    "1": "Display information about your Unity.",
+    "3": "Display the members logged in to the designated Unity."
+   },
+   "help_row2": "Not captured in this run; Kuluu has Ranking Info as ReadOnly with empty help.",
+   "layout": "Left Status summary panel stays visible behind the submenu; bottom-right Unity Points box reads 'Unity Points 300/99999' above the Solo panel.",
+   "cursor": "opens on row 1; Down/Up move among the three rows",
+   "escape": "Escape returns to statcom2 with cursor on row 11 (Unity)"
+  },
+  "unity_lists_page": {
+   "window": "arealist (state menu reports quest00), readback length 5 (no title row), top-left shows Status panel header",
+   "help": "Select a Unity.",
+   "rows_total": 12,
+   "rows_visible": 5,
+   "rows": [
+    "Unity",
+    "Pieuje",
+    "Ayame",
+    "Invincible Shield",
+    "Apururu",
+    "Maat",
+    "Aldo",
+    "Jakoh Wahcondalo",
+    "Naja Salaheem",
+    "Flaviria",
+    "Yoran-Oran",
+    "Sylvie"
+   ],
+   "row_notes": "Row 1 displays 'Unity' (the character's own Unity, Pieuje id 1); rows 2-12 are the Unity leader rows. The window readback gives short display forms for some rows (IShield, Jakoh, Naja, Flaviria, Yoran); the full names are Invincible Shield, Jakoh Wahcondalo, Naja Salaheem, Flaviria, Yoran-Oran.",
+   "scroll": "scrolls one row at a time; cursor starts row 1 and stops at row 12",
+   "entry_packet": "None. Opening the page or pressing Enter on row 1 sent no map c2s packet beyond 0x15 keepalives, and no search request.",
+   "text_entry": "None; no keypad or filter prompt on this page",
+   "escape": "Escape returns to ut_menu with cursor on Unity Lists"
+  },
+  "unity_search": {
+   "transport": "Each Enter on a Unity row opens a new TCP connection from the client to the search server 127.0.0.1:58002 and sends one 76-byte request; server replies with one frame and closes. No map-server packet is sent.",
+   "request_contract": {
+    "length": 76,
+    "type_at_0x0b": "0x00 (SEARCH_ALL)",
+    "flags_at_0x0a": "0x80",
+    "query_end_u16_at_0x08": "0x001A",
+    "condition_length_at_0x10": 9,
+    "conditions_at_0x11": "00 64 00 02 c0 XX 00 00 00, where the bit stream decodes as 7 zero header bits, then tag 25 (0x19) with a 32-bit value 0xB000 | (unity_id << 1) (bits are MSB-first per docs/search-filter-region-observations-20261201.json), then end tag 4 and zero padding",
+    "unity_id_source": "Unity id from the selected row: row 1 own Unity and Pieuje -> id 1 (XX=0x08, value 0xB002); Ayame -> id 2 (XX=0x10, value 0xB004); Maat -> id 5 (XX=0x28, value 0xB00A). Unity ids 1..11 follow the ut_menu/arealist order Pieuje, Ayame, Invincible Shield, Apururu, Maat, Aldo, Jakoh Wahcondalo, Naja Salaheem, Flaviria, Yoran-Oran, Sylvie.",
+    "key_schedule": "Search Blowfish with the shared base key (ffxi-proto search.rs contract): request key[16:20] = last 4 bytes of frame, cipher md5(key[:20]); request key[20:24] = frame[len-0x18:len-0x14]; response cipher md5(key[:24]). Response hash = md5(frame[8:len-0x14]) at frame[len-0x14:len-4]."
+   },
+   "response_contract": {
+    "final_type_at_0x0b": "0x80",
+    "flags_at_0x0a": "0x80",
+    "size_u16_at_0x08": "payload size",
+    "count_u16_at_0x0e": "number of result rows",
+    "rows_from": "0x18",
+    "pieuje_example": "153-byte frame, size 133, count 3",
+    "empty_example": "44-byte frame, size 0, count 0"
+   },
+   "server_answer_xi_trial": "xi-trial-search logs 'Flag Entry #1 (0x0000) found. Sorting: (ascending).' and 'Found N results, displaying N'. Pieuje (unity_leader=1) returns the 3 staged members; Ayame and Maat return 0. Unity filtering is by unity_leader.",
+   "result_window": {
+    "window": "scresult, title 'Search' top-left, readback length 15",
+    "header_row": "'Search Results [N] > more...' with N in brackets; right-aligned triangle before 'more...'",
+    "member_row_format": "[JOBxx/JOBxx]Race[icon]rank Name Nation; icons: small pink icon before rank for characters with Unity rank data, blue icon at the start of rows with blank job/level/race/rank",
+    "observed_rows": [
+     "[RNG50/WAR25]Hum[pink icon]1 Surveyfoun SSandOria",
+     "[blue icon][ / ] Surveyfour SSandOria",
+     "[SCH99/WHM49]Hum[pink icon]1 Surveysevr SSandOria"
+    ],
+    "empty": "Header 'Search Results [0] > more...' with no member rows",
+    "chat_lines": [
+     "Search result: 3 people found in all known areas.",
+     "Search result: 0 people found in all known areas."
+    ],
+    "help": "cursor on header row: 'Add condition to search.'; cursor on member row: blank",
+    "unity_points_box": "remains visible bottom-right while scresult is open",
+    "timing": "result rows appear after the server reply; one reply per Enter, no retry observed"
+   },
+   "member_actions": {
+    "scoption": "Enter on a member row opens scoption (title 'Options', top-right, readback length 6, 5 visible rows: Tell, Request, Cancel Request, Send Message, Invite; cursor stays on Tell; help 'Chat with selected character privately using \"Tell.\"').",
+    "cursor_move": "Down/Up presses did not move the scoption cursor in this run; cause not determined.",
+    "tell": "Enter on Tell opens inline chat input with mode label 'Tell' and text '/tell Surveyfoun '; no map packet is sent.",
+    "escape": "Escape clears the chat input and closes scoption back to scresult; the state menu remains 'inline' until the next Escape."
+   },
+   "escape_chain": "scresult (after Tell flow) -> scresult (clears inline) -> ut_menu -> statcom2 -> menuwind -> world. From arealist: Escape -> ut_menu.",
+   "map_packets": {
+    "c2s_0x116": "8 bytes, sent as a pair of frames: body u32 LE 0 then u32 LE 1 (hex 1605a10000000000, 1605a10001000000). Sent when ut_menu opens: 5 pairs at frames 156,164,173,182,192 in one open; 1-2 pairs in other opens; an occasional pair after Escape.",
+    "s2c_0x110": "20 bytes, e.g. 100b720000000000000000000002ffffffffffff",
+    "s2c_0x063": "148 or 152 bytes, byte 4 = 0x07 (type 7 arrays) with increasing block index. While ut_menu is open the server streams bursts (64 blocks + 2 0x110 in 2 s); further blocks arrive after close.",
+    "c2s_0x061": "Two 8-byte frames observed early in one tap (frames 54,60); unidentified.",
+    "cadence_note": "5 s tap on ut_menu with no input: 1 pair of 0x116 at frame 33; 0 packets in the 5 s after close."
+   }
+  }
+ },
+ "kuluu_comparison": {
+  "checked": "kuluu/src/view_native/text_input/unity.rs (read only, no edits)",
+  "differences": [
+   {
+    "item": "Unity submenu row 'Unity Lists'",
+    "kuluu": "ReadOnly with empty help",
+    "reference": "selectable row, help 'Display the members logged in to the designated Unity.', opens arealist",
+    "reason_class": "needs-fix",
+    "owner": "kuluu-next-zdd.9.3 covers submenu rows/help/Escape only; subpages unobserved there"
+   },
+   {
+    "item": "Unity Lists page",
+    "kuluu": "absent",
+    "reference": "arealist page with 12 Unity rows, scroll, help 'Select a Unity.'",
+    "reason_class": "needs-fix",
+    "new_bead": "created under kuluu-next-f6s0.21"
+   },
+   {
+    "item": "Unity search and results window",
+    "kuluu": "absent (key_drive unity_info query only; s2c 0x110/0x111/0x112/0x063 and c2s 0x116/0x118 decoding owned by kuluu-next-f6s0.21.5)",
+    "reference": "search TCP request tag 25 value 0xB000|(unity_id<<1), scresult window, chat line, scoption member actions",
+    "reason_class": "needs-fix",
+    "new_bead": "created under kuluu-next-f6s0.21"
+   }
+  ]
+ },
+ "not_observed": [
+  "scoption cursor movement (Down/Up had no effect in this run)",
+  "Ranking Info row help text",
+  "Search server unreachable/timeout behavior",
+  "Result list scrolling beyond the visible rows (only 0 and 3 rows seen)",
+  "Sound effects for page open/close/search reply (reference audio device is a null sink on this host)",
+  "Exact frame timing of result appearance (no frame clock paired with the search reply)"
+ ]
+}

@@ -234,7 +234,30 @@ pub use self_chat::*;
 // v140: ActorRelation::Npc - the NPC relation class of a battle line.
 // v141: SceneSnapshot.objective - the s2c 0x075 countdown, progress rows, help ids and fence.
 // v142: ViewerEvent::FollowUpSwings - the swings of a basic attack's 0x028 after the first.
-pub const PROTOCOL_VERSION: u32 = 142;
+// v143: DialogState.choice_item_tags - the item each tagged choice row names for its item colour.
+// v144: ChatLine.battle and CombatPopupResult.battle - the decoded result metadata
+//       (packet kind, message id, actors and slot) that Damage Display and Chat Filters read.
+// v145: SceneSnapshot.area_zone - the 0x00A MapNumber area, when it differs from ZoneNo.
+// v146: DialogState.prompt_item_tag - the item a prompt's text names for its item colour.
+// v147: DialogState.item_card - the item an event item-information card shows (0x93/0xCC).
+// v148: SceneSnapshot.item_augment_headers - the augment kind and sub-kind of container items.
+// v149: ChatSpanKind::Highlight - an event speech keyword run set by {SetColor:5}.
+// v150: SceneSnapshot.config_word - the character's config word from login ConfData and 0x0B4.
+// v151: SceneSnapshot.fish_ranking - the 0xB3 Fish Ranking list window.
+// v152: SceneSnapshot.own_search_comment - the character's own search comment lines.
+// v153: CharStats title, rank points and home point; SceneSnapshot.mastery_rank.
+// v154: NetStats.send_health and recv_health are optional; null means no sample yet.
+// v155: ChatSpanKind::PlayerName - the crafter name in an s2c 0x070 line.
+// v156: ViewerEvent::MusicVolumeChanged.fade_frames - the 0x5D ramp length.
+// v157: TradeClose::Refused and Silent - the 0x022 refusal and no-line results.
+// v158: SceneSnapshot.own_bazaar_message - the character's own bazaar comment from the zone-entry s2c 0x0CA.
+// v159: ShopState.list_reset - the s2c 0x040 counter that pops the shop window to its picker.
+// v160: ChatSpanKind::Objective - a Records of Eminence objective name in a battle line.
+// v161: SceneSnapshot.geo_indi_auras - the Indi aura each character shows (s2c 0x037 and 0x00D).
+// v162: ViewerEvent::StyleLockSet - the Style Lock mode of an s2c 0x11B.
+// v163: SceneSnapshot.roe_active_log_arrivals - the count of s2c 0x111 arrivals.
+// v164: ViewerEvent::SynthesisEffectStarted - a crafter's element effect (s2c 0x030).
+pub const PROTOCOL_VERSION: u32 = 164;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -893,6 +916,10 @@ impl Entity {
     }
 }
 
+/// The [`ChatChannel::GameMessage`] log mode of the player's own death and
+/// fall lines. kuluu-session emits it and the chat log colours it.
+pub const OWN_DEATH_LOG_MODE: u8 = 38;
+
 #[derive(Debug, Clone, Copy, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ChatChannel {
@@ -974,6 +1001,13 @@ pub enum ChatSpanKind {
     Text,
     Item,
     KeyItem,
+    /// A keyword run an event string set with `{SetColor:5}`, drawn in the
+    /// reference highlight colour.
+    Highlight,
+    /// Another player's name in a system line, drawn yellow.
+    PlayerName,
+    /// A Records of Eminence objective name in a battle line, drawn orange.
+    Objective,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
@@ -1048,10 +1082,17 @@ pub struct ChatLine {
     pub relation: Option<ActorRelation>,
 
     /// The 0x028 action and result this line reports, so the viewer can hold
-    /// it until the caster's routine reaches that result. `None` on every
-    /// other line, including "starts casting".
+    /// it until the caster's routine reaches that result. A "defeats" line and
+    /// the EXP, limit point and gil lines after it carry the result that
+    /// killed. `None` on every other line, including "starts casting" and
+    /// "was defeated by".
     #[serde(default)]
     pub result: Option<BattleResultTag>,
+
+    /// The battle result packet, message and actors this line decodes from.
+    /// `None` on every non-battle line.
+    #[serde(default)]
+    pub battle: Option<BattleResultMeta>,
 }
 
 /// One Blacklist entry.
@@ -1168,6 +1209,48 @@ pub struct BattleResultTag {
 
     /// The result's position among all results of the packet, in packet order.
     pub index: u8,
+}
+
+/// The server packet a battle result decoded from.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BattlePacketKind {
+    /// s2c 0x028 action results.
+    #[default]
+    Action,
+    /// s2c 0x029 battle message.
+    Message,
+    /// s2c 0x02D battle message 2.
+    Message2,
+}
+
+impl BattlePacketKind {
+    /// The server opcode this packet kind names.
+    pub const fn opcode(self) -> u16 {
+        match self {
+            Self::Action => 0x028,
+            Self::Message => 0x029,
+            Self::Message2 => 0x02D,
+        }
+    }
+}
+
+/// Which block of a result carries its message.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BattleResultSlot {
+    #[default]
+    Main,
+    AdditionalEffect,
+    Reaction,
+}
+
+/// The decoded result fields the Damage Display and Chat Filters gates read.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BattleResultMeta {
+    pub packet: BattlePacketKind,
+    pub message_id: u16,
+    pub source_id: u32,
+    pub target_id: u32,
+    pub slot: BattleResultSlot,
 }
 
 /// The actor of a third-party hit or miss line, as the player sees it. The
@@ -1359,12 +1442,19 @@ pub struct Diagnostics {
     pub map_server_addr: Option<String>,
 }
 
+/// Published network rates and link health. A `None` health field means the
+/// current map connection has not published a sample yet; a measured zero is
+/// `Some(0)`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NetStats {
+    #[serde(default)]
     pub send_bps: u32,
+    #[serde(default)]
     pub recv_bps: u32,
-    pub send_health: u8,
-    pub recv_health: u8,
+    #[serde(default)]
+    pub send_health: Option<u8>,
+    #[serde(default)]
+    pub recv_health: Option<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1413,6 +1503,19 @@ pub struct PetState {
     pub hp_pct: u8,
     pub mp_pct: u8,
     pub tp: u16,
+}
+
+/// The Indi aura one character shows. The packed byte of s2c 0x037 and 0x00D sets it; the
+/// session lists only characters whose aura bit is set.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GeoIndiAura {
+    /// The character's server id.
+    pub id: u32,
+    /// 0..=7 are the ally auras fire, ice, wind, earth, thunder, water, light and dark;
+    /// 8..=15 are the same elements for enemies.
+    pub element: u8,
+    /// The aura size, 0..=3.
+    pub size: u8,
 }
 
 /// A pet or charmed monster and the act index of its master.
@@ -1477,8 +1580,17 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub entity_masters: Vec<EntityMaster>,
 
+    /// The Indi aura of each visible character that shows one, in id order.
+    #[serde(default)]
+    pub geo_indi_auras: Vec<GeoIndiAura>,
+
     #[serde(default)]
     pub dialog: Option<DialogState>,
+
+    /// The open Fish Ranking list window, cleared when the event ends or the
+    /// character leaves the zone.
+    #[serde(default)]
+    pub fish_ranking: Option<FishRankingView>,
 
     #[serde(default)]
     pub shop: Option<ShopState>,
@@ -1495,8 +1607,8 @@ pub struct SceneSnapshot {
     pub status_icons: Vec<u16>,
 
     /// Absolute Unix expiry per `status_icons` entry, 0 for a permanent effect.
-    /// Never further out than [`MAX_STATUS_TIMER_SECS`] — the producer treats a
-    /// longer remaining time as a corrupt timestamp and drops it to 0.
+    /// Never further out than [`MAX_STATUS_TIMER_SECS`] — the producer clamps a
+    /// longer remaining time to the cap.
     #[serde(default)]
     pub status_icon_expiries: Vec<u32>,
 
@@ -1558,6 +1670,9 @@ pub struct SceneSnapshot {
     /// item DAT slot-mask order), from s2c 0x01B JOB_INFO. Zero until then.
     #[serde(default)]
     pub equip_lock_slots: u16,
+    /// Mastery rank from s2c 0x01B JOB_INFO. `None` until then.
+    #[serde(default)]
+    pub mastery_rank: Option<u8>,
     /// Raw skill table from s2c 0x062 CLISTATUS2 (index = skill id). Empty until
     /// the first CLISTATUS2. See ffxi_proto::decode::CliStatus2 for the encoding.
     #[serde(default)]
@@ -1585,6 +1700,11 @@ pub struct SceneSnapshot {
     /// (s2c 0x020), so it follows the item as it moves or leaves.
     #[serde(default)]
     pub item_augments: Vec<ItemAugments>,
+
+    /// The augment kind and sub-kind (extdata bytes 0 and 1) of container
+    /// items whose extdata byte 0 is 2 or 3, in container and slot order.
+    #[serde(default)]
+    pub item_augment_headers: Vec<ItemAugmentHeader>,
 
     #[serde(default)]
     pub item_escutcheons: Vec<ItemEscutcheon>,
@@ -1655,6 +1775,12 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
 
+    /// `Some(zone)` when s2c 0x00A `MapNumber` names another zone's area than
+    /// `zone_id`: the zone whose model DAT draws the terrain. `zone_id` still keys
+    /// the dialog and NPC tables.
+    #[serde(default)]
+    pub area_zone: Option<u16>,
+
     /// `Some(id)` while a running event shows sub-area interior `id` (opcode
     /// 0x75 case 0) in place of its shell. It belongs to the scene map when
     /// [`Self::event_scene_zone`] is set, else to the current zone.
@@ -1716,6 +1842,20 @@ pub struct SceneSnapshot {
     /// The most recent complete pair from the server, including unassigned bits.
     #[serde(default)]
     pub chat_filter_words: Option<[u32; 2]>,
+
+    /// The character's config word from the last s2c 0x0B4 or login ConfData.
+    /// The solo Party rows and the own seek marker read it.
+    #[serde(default)]
+    pub config_word: Option<u32>,
+
+    /// The character's own search comment lines, as last set or sent.
+    #[serde(default)]
+    pub own_search_comment: [String; 3],
+
+    /// The character's own bazaar comment from the s2c 0x0CA packet the
+    /// server sends at zone entry (its MyFlag is set). `None` until it arrives.
+    #[serde(default)]
+    pub own_bazaar_message: Option<String>,
 
     /// Accumulated /check answer (s2c 0x0C9 EQUIP_INSPECT) for the last checked
     /// PC; drives the Check panel grid and job ribbon.
@@ -1861,6 +2001,10 @@ pub struct SceneSnapshot {
     /// difference.
     #[serde(default)]
     pub roe_active_log: Option<RoeActiveLog>,
+    /// Counts the s2c 0x111 arrivals of this session, so the Quests window
+    /// sees a refresh that left the log unchanged. Zero before the first one.
+    #[serde(default)]
+    pub roe_active_log_arrivals: u32,
     /// The Unity Information values received this session.
     #[serde(default)]
     pub unity_info: UnityInfoValues,
@@ -2132,9 +2276,13 @@ pub const PLAYER_TRADE_SLOTS: usize = 9;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TradeClose {
-    /// Either side cancelled, the partner left, or the server refused.
+    /// Either side cancelled or the partner left.
     Cancelled,
     Completed,
+    /// The server refused or cancelled the offer (s2c 0x022 kinds 4, 5, 7 and 8).
+    Refused,
+    /// The server answered with kind 6, which prints no line.
+    Silent,
 }
 
 /// Player-to-player trade from s2c 0x021 (request), 0x022 (state), 0x023
@@ -2209,6 +2357,9 @@ pub struct CheckLinkshellIcon {
 pub struct CheckResult {
     pub target_id: u32,
     pub equipped: [Option<u16>; 16],
+    /// Extdata bytes 0 and 1 (augment kind and sub-kind) of each equipped slot.
+    #[serde(default = "default_equipped_augment_headers")]
+    pub equipped_augment_headers: [[u8; 2]; 16],
     pub main_job: u8,
     pub sub_job: u8,
     pub main_job_lv: u8,
@@ -2226,6 +2377,24 @@ pub struct CheckResult {
 pub struct CheckMessage {
     pub name: String,
     pub message: String,
+}
+
+/// The reference sentence for a play time in seconds, with singular units.
+pub fn play_time_sentence(total_s: u64) -> String {
+    fn unit(n: u64, one: &str, many: &str) -> String {
+        format!("{n} {}", if n == 1 { one } else { many })
+    }
+    let days = total_s / 86_400;
+    let hours = total_s % 86_400 / 3_600;
+    let minutes = total_s % 3_600 / 60;
+    let seconds = total_s % 60;
+    format!(
+        "Total time played is: {}, {}, {} and {}.",
+        unit(days, "day", "days"),
+        unit(hours, "hour", "hours"),
+        unit(minutes, "minute", "minutes"),
+        unit(seconds, "second", "seconds")
+    )
 }
 
 impl SceneSnapshot {
@@ -2728,6 +2897,15 @@ pub struct CharStats {
     /// Rank in the home nation.
     #[serde(default)]
     pub rank: u16,
+    /// Earned title id; zero is no title.
+    #[serde(default)]
+    pub title_id: u16,
+    /// Rank points drawn by the Profile gauge.
+    #[serde(default)]
+    pub rank_points: u16,
+    /// Home point zone id.
+    #[serde(default)]
+    pub home_point_zone: u16,
     /// Master level block of s2c 0x061: mastery job, master level and flags
     /// (bit 0 unlocked, bit 1 highlight).
     #[serde(default)]
@@ -2980,6 +3158,17 @@ pub struct EscutcheonProgress {
     pub objective: u8,
 }
 
+/// The augment kind and sub-kind (extdata bytes 0 and 1) of one item
+/// instance, for the badge row.
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
+pub struct ItemAugmentHeader {
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    pub kind: u8,
+    pub sub_kind: u8,
+}
+
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
 pub struct ItemEscutcheon {
     pub container: u8,
@@ -3001,6 +3190,10 @@ fn default_equipped() -> [Option<u16>; 16] {
 
 fn default_equipped_refs() -> [Option<EquippedRef>; 16] {
     [None; 16]
+}
+
+fn default_equipped_augment_headers() -> [[u8; 2]; 16] {
+    [[0; 2]; 16]
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -3084,6 +3277,15 @@ pub const JOB_RUN_DIM: u8 = 242;
 /// reference draws these rows dim lavender, not in an event palette colour
 /// (docs/mog-house-visitor-signal-observations-20261215.json).
 pub const CHOICE_RUN_UNAVAILABLE: u8 = 243;
+
+/// The colour code of a key-item name inside a choice row. The session sets it
+/// for a row that substitutes a key item; the reference draws the name in the
+/// pale violet of its key-item log runs.
+pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
+
+/// The colour code of a Records of Eminence objective name in event text. The
+/// session marks the name; the reference draws it in its objective orange-red.
+pub const CHOICE_RUN_OBJECTIVE: u8 = 245;
 
 impl MogHouseMenuLevel {
     pub const ALL: [Self; 17] = [
@@ -3411,6 +3613,10 @@ pub struct DialogState {
     /// `AgentCommand::TextInput` instead of a menu choice.
     #[serde(default)]
     pub text_entry: bool,
+    /// Most characters an event text-entry frame accepts, from the 0x71
+    /// window limit clamped to 16. `None` for the Mog House recipient prompt.
+    #[serde(default)]
+    pub text_max_len: Option<u16>,
 
     /// Grid presentation metadata for a choice frame (delivery-box 2x4 slot
     /// grid). Cells are row-major; each active cell maps back to an index in
@@ -3443,6 +3649,10 @@ pub struct DialogState {
     /// The session counts it down and advances exactly like a key press.
     #[serde(default)]
     pub auto_advance: Option<u8>,
+    /// Where the event line asks to be drawn, from its entry's `0x02`/`0x03`
+    /// codes; `None` keeps the default narration position.
+    #[serde(default)]
+    pub placement: Option<DialogPlacement>,
     /// Row an event selection opens on, from the script's QUERY instruction.
     /// `None` for frames no event script authored; those keep the client's
     /// remembered row.
@@ -3458,6 +3668,20 @@ pub struct DialogState {
     /// Empty when no row has an item.
     #[serde(default)]
     pub item_rows: Vec<Option<u16>>,
+    /// The item the event's item-information card shows (opcode 0x93 and 0xCC
+    /// cases 0, 1 and 3), or `None` when the card is closed.
+    #[serde(default)]
+    pub item_card: Option<u16>,
+    /// For each choice row whose label carries an item tag, the item it names;
+    /// `None` for a row without one. The query window draws that item's name
+    /// in the item colour. Empty when no row has an item tag.
+    #[serde(default)]
+    pub choice_item_tags: Vec<Option<u16>>,
+    /// The item a prompt's text names through an item tag, if any. The query
+    /// window draws that item's name in the item colour. `None` when the
+    /// prompt carries no item tag.
+    #[serde(default)]
+    pub prompt_item_tag: Option<u16>,
     /// For each choice row, the runs drawn in a text colour other than the
     /// default, as `{SetColor:n}` set them in the event string. Empty when no
     /// row has a coloured run; otherwise one entry per choice.
@@ -3468,6 +3692,13 @@ pub struct DialogState {
     /// row. Zero for frames no event script authored.
     #[serde(default)]
     pub query_serial: u32,
+}
+
+/// A text position in pixels of the reference's 720-line frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DialogPlacement {
+    pub x: u16,
+    pub y: u16,
 }
 
 /// A run of a choice row drawn in a text colour other than the default.
@@ -3589,6 +3820,24 @@ pub struct DeliveryBoxState {
     pub recipient_checks: u32,
 }
 
+/// One row of the Fish Ranking list window.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FishRankingRow {
+    /// The entry's contest rank, or its row position when the server sends 0.
+    pub rank: u32,
+    pub name: String,
+    pub score: u32,
+}
+
+/// The Fish Ranking list window opened by event opcode 0xB3 case 2.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FishRankingView {
+    /// The descriptor argument when the selector is 2 and the argument is in
+    /// 1..=7; otherwise 0.
+    pub title: u8,
+    pub rows: Vec<FishRankingRow>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct ShopState {
     pub offset_index: u16,
@@ -3596,6 +3845,11 @@ pub struct ShopState {
     pub items: Vec<ShopItem>,
 
     pub opened: bool,
+
+    /// Counts s2c 0x040 SHOP_CLOSE events: the window returns to its Buy/Sell
+    /// picker once per change, while the rows stay for a reopen.
+    #[serde(default)]
+    pub list_reset: u32,
 
     /// How many rows s2c 0x03E SHOP_OPEN said to expect.
     /// vendor/server/src/map/packets/s2c/0x03e_shop_open.cpp
@@ -3936,6 +4190,9 @@ pub struct CombatPopupResult {
     pub target_id: u32,
     pub text: CombatPopupText,
     pub skillchain: bool,
+    /// The 0x028 result this popup shows.
+    #[serde(default)]
+    pub battle: BattleResultMeta,
 }
 
 /// One result of a basic attack's 0x028 after the first. The fields hold the same bits as
@@ -3976,6 +4233,7 @@ pub enum ViewerEvent {
     TargetChanged {
         target_id: Option<u32>,
     },
+
     TellReceived {
         from: String,
         text: String,
@@ -3989,9 +4247,13 @@ pub enum ViewerEvent {
         track_id: u16,
     },
 
+    /// `fade_frames` is the 60 Hz frame count of an event script's 0x5D ramp; 0 sets the
+    /// volume at once.
     MusicVolumeChanged {
         slot: u8,
         volume: u8,
+        #[serde(default)]
+        fade_frames: u16,
     },
 
     /// Open a zone map without an authored submap.
@@ -4221,6 +4483,20 @@ pub enum ViewerEvent {
     MapMarkerRemoved {
         map_id: Option<u16>,
         slot: u16,
+    },
+    /// s2c 0x11B: the server set the Style Lock mode, true for Static.
+    StyleLockSet {
+        on: bool,
+    },
+    /// A crafter's synthesis began (s2c 0x030): the renderer plays the element effect file
+    /// `0x1330 + effect` on `actor_id` while the actor's animation byte stays at synth, then
+    /// the end routine `kind` names (docs/synthesis-effect-spec-20261221.md). `timer` is the
+    /// wire value: 0 waits for the animation byte to change.
+    SynthesisEffectStarted {
+        actor_id: u32,
+        effect: i16,
+        kind: i8,
+        timer: u16,
     },
 }
 
@@ -4837,6 +5113,7 @@ mod tests {
                 stamp: String::new(),
                 relation: None,
                 result: None,
+                battle: None,
             }],
             chat_base_seq: 0,
             treasure_pool: vec![],
@@ -4872,8 +5149,8 @@ mod tests {
             net_stats: NetStats {
                 send_bps: 152,
                 recv_bps: 539,
-                send_health: 100,
-                recv_health: 100,
+                send_health: Some(100),
+                recv_health: Some(100),
             },
             current_goal: Some(ReactorGoal::Engaged {
                 target_id: 0x99,
@@ -4897,7 +5174,13 @@ mod tests {
                 act_index: 0x0111,
                 master_act_index: 0x0400,
             }],
+            geo_indi_auras: vec![GeoIndiAura {
+                id: 0xCAFE_F00D,
+                element: 0,
+                size: 1,
+            }],
             dialog: None,
+            fish_ranking: None,
             shop: None,
             delivery_box: None,
             status_icons: Vec::new(),
@@ -4918,6 +5201,7 @@ mod tests {
             job_levels: Vec::new(),
             main_job: 0,
             equip_lock_slots: 0,
+            mastery_rank: None,
             skill_base: Vec::new(),
             currencies_1: Vec::new(),
             currencies_2: Vec::new(),
@@ -4926,10 +5210,12 @@ mod tests {
             synthesis_result: None,
             zones_visited: Vec::new(),
             roe_active_log: None,
+            roe_active_log_arrivals: 0,
             unity_info: UnityInfoValues::default(),
             containers: Vec::new(),
             furnishings: Vec::new(),
             item_augments: Vec::new(),
+            item_augment_headers: Vec::new(),
             item_escutcheons: Vec::new(),
             stats: None,
             bazaar: None,
@@ -4948,6 +5234,7 @@ mod tests {
                 sub_map: 0,
             }),
             event_scene_zone: None,
+            area_zone: None,
             event_scene_sub_area: None,
             event_actor_scales: vec![EventActorScale {
                 id: 0x0100_1234,
@@ -4970,6 +5257,9 @@ mod tests {
             emote_jobs: None,
             emote_chairs: None,
             chat_filter_words: None,
+            config_word: None,
+            own_search_comment: Default::default(),
+            own_bazaar_message: None,
             check: None,
             check_message: None,
             widescan: WidescanList::default(),
@@ -5233,7 +5523,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 142;
+        const VERSION: u32 = 164;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5639,6 +5929,9 @@ mod tests {
             "chat",
             "chat_base_seq",
             "chat_filter_words",
+            "config_word",
+            "own_search_comment",
+            "own_bazaar_message",
             "diagnostics",
             "net_stats",
             "current_goal",
@@ -5649,6 +5942,7 @@ mod tests {
             "self_pet_targid",
             "own_pet",
             "entity_masters",
+            "geo_indi_auras",
             "dialog",
             "shop",
             "delivery_box",
@@ -5692,11 +5986,13 @@ mod tests {
             "self_casting",
             "myroom",
             "event_scene_zone",
+            "area_zone",
             "event_scene_sub_area",
             "event_actor_scales",
             "event_wind",
             "event_weather",
             "event_actor_flags",
+            "fish_ranking",
             "mh_2f_unlocked",
             "mh_guest",
             "sub_area",
@@ -5732,13 +6028,16 @@ mod tests {
             "conquest_points",
             "furnishings",
             "item_augments",
+            "item_augment_headers",
             "item_escutcheons",
             "synthesis_result",
             "zones_visited",
             "roe_active_log",
+            "roe_active_log_arrivals",
             "roe",
             "unity_info",
             "map_marker_masks",
+            "mastery_rank",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -5893,7 +6192,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
@@ -5949,6 +6248,26 @@ mod tests {
     /// the wire format. Any reorder/retype (and any append) changes these
     /// bytes; consumers built from the same commit stay in sync, but the
     /// change must be deliberate.
+    #[test]
+    fn play_time_sentence_uses_singular_units() {
+        assert_eq!(
+            play_time_sentence(2 * 86_400 + 3_600 + 59 * 60 + 46),
+            "Total time played is: 2 days, 1 hour, 59 minutes and 46 seconds."
+        );
+        assert_eq!(
+            play_time_sentence(1),
+            "Total time played is: 0 days, 0 hours, 0 minutes and 1 second."
+        );
+        assert_eq!(
+            play_time_sentence(86_400 + 60 + 2),
+            "Total time played is: 1 day, 0 hours, 1 minute and 2 seconds."
+        );
+        assert_eq!(
+            play_time_sentence(0),
+            "Total time played is: 0 days, 0 hours, 0 minutes and 0 seconds."
+        );
+    }
+
     #[test]
     fn snapshot_default_postcard_bytes_are_pinned() {
         let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();

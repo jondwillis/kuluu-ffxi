@@ -6,6 +6,7 @@ import json
 import os
 import re
 from pathlib import Path
+import socket
 import stat
 import subprocess
 import sys
@@ -20,12 +21,17 @@ from launch_focus import keep_user_focus
 from reference_stderr import capture_stderr
 
 ROOT = Path(__file__).resolve().parents[1]
-# The host log line of a reference build that keeps lobby traffic on --server under --pol-status.
+# The device name of the control-port virtual gamepad. The pinned build names it 'XI virtual gamepad';
+# the fork adapter in build/reference-vpad-p3ap and the candidate names it 'XI control virtual gamepad'.
 VIRTUAL_GAMEPAD_MARKER = b'XI virtual gamepad'
+VIRTUAL_GAMEPAD_MARKERS = (VIRTUAL_GAMEPAD_MARKER, b'XI control virtual gamepad')
 # The host log line of a reference build with the --ffxiuser-dir mount (scripts/reference-patches/ffxiuser-dir.patch).
 FFXIUSER_DIR_MARKER = b'[recomp] ffxiuser -> '
 FFXIUSER_FILES = ('prohibited.txt', 'allowed.txt')
+# The host log line of a reference build that keeps lobby traffic on --server under --pol-status.
 POL_STATUS_SERVER_MARKER = b'session with --server: game hosts stay on the server'
+# Build metadata of the pinned layout, then of the upstream layout from v0.4.28 (docs/reference-pin-update.md).
+BUILDS_METADATA = ('meta/builds.json', 'recomp/meta/builds.json')
 # Untracked trees resolve to the main checkout when a worktree has no copy.
 REF = resolve('reference/xi-on-anything/build', ROOT).parent
 DATA = REF / 'build/milestone-evidence'
@@ -45,6 +51,19 @@ BASELINE_FX.update(aniso=1, sat=1, draw=1, draw_entities=1)
 BASELINE_MODERN_KEYS = {'fps_divisor': '2', 'fps_limit': '0', 'ui_aspect': '0', 'hide': '0',
                         'nameplates': '0', 'nameplate_scale': '1x1'}
 BASELINE_MODERN_OMITTED = {'game_shadows': 'host-held copy of Config > Shadows; absent means not held'}
+# Overall Quality Classic of the upstream host (host/modern.c QUALITY and CLASSIC_OFF at v0.4.28), with
+# fix_ps2 off. A candidate root (upstream layout) adds these keys to BASELINE_FX in the baseline profile,
+# and a mods.cfg that turns off every native mod of the root.
+# fx.txt keys with digits are skipped by the upstream parser, so fix_ps2 reaches the host only as FFXI_FX_FIX_PS2.
+CANDIDATE_CLASSIC_FX = {
+    'scene': 0, 'scene_hdr': 0, 'tonemap': 0, 'scene_shadows': 0, 'shadow_softness': 1,
+    'shadow_soft_q': 2, 'scene_shadow_size': 2048, 'scene_lamps': 0, 'scene_lamp_shadows': 4,
+    'scene_gi': 0, 'scene_gi_q': 2, 'scene_ao': 0, 'scene_ao_q': 1, 'scene_spec': 0,
+    'post_shafts': 0, 'post_bloom': 0, 'post_dof': 0, 'fog_modern': 0, 'light': 0, 'sun': 0,
+    'ao': 0, 'gi': 0, 'shadow': 0, 'rays': 0, 'bloom': 0, 'sharpen': 0, 'grade': 0, 'aa': 0,
+    'water': 0, 'fog_volume': 0, 'grass': 0, 'scene_lamp_glow': 0, 'upscale': 0, 'fix_ps2': 0,
+}
+CANDIDATE_SETTINGS_PROFILE = 'candidate-classic'
 
 
 def read_seed(source):
@@ -188,10 +207,25 @@ def record_pacing(control_port, fps):
         pass
 
 
-def prepare_profile(data, profile, *, reference_root=None, fps_divisor=2):
+def builds_metadata(ref):
+    """The build metadata file of a reference root, in the pinned or the upstream layout."""
+    for name in BUILDS_METADATA:
+        if (ref / name).is_file():
+            return ref / name
+    return ref / BUILDS_METADATA[0]
+
+
+def is_candidate_root(ref):
+    """True for a root in the upstream layout (v0.4.28 and later), which only a candidate uses."""
+    return not (ref / BUILDS_METADATA[0]).is_file() and (ref / BUILDS_METADATA[1]).is_file()
+
+
+def prepare_profile(data, profile, *, reference_root=None, fps_divisor=2, candidate=False):
     """Snapshot host settings per launch; enhanced addon installations remain shared.
 
-    `fps_divisor` paces a baseline launch at 60 / divisor frames a second. Only 2 is the baseline."""
+    `fps_divisor` paces a baseline launch at 60 / divisor frames a second. Only 2 is the baseline.
+    `candidate` adds CANDIDATE_CLASSIC_FX to a baseline launch."""
+    fx_values = {**BASELINE_FX, **CANDIDATE_CLASSIC_FX} if candidate else BASELINE_FX
     data = Path(data).resolve()
     legacy = data / 'local-runtime'
     seeds = {}
@@ -227,10 +261,15 @@ def prepare_profile(data, profile, *, reference_root=None, fps_divisor=2):
         empty = runtime / 'empty-overrides'
         empty.mkdir(mode=0o700)
         modern_keys = {**BASELINE_MODERN_KEYS, 'fps_divisor': str(fps_divisor)}
-        for name, payload in {
-            'fx.txt': ''.join(f'{key}={value}\n' for key, value in BASELINE_FX.items()),
+        payloads = {
+            'fx.txt': ''.join(f'{key}={value}\n' for key, value in fx_values.items()),
             'modern.cfg': ''.join(f'{key}={value}\n' for key, value in modern_keys.items()), 'addons.cfg': '',
-        }.items():
+        }
+        if candidate:
+            # The upstream host runs each native mod under mods/ unless mods.cfg turns it off.
+            mods = sorted(path.parent.name for path in Path(reference_root).glob('mods/*/mod.json'))
+            payloads['mods.cfg'] = '[mods]\n' + ''.join(f'{name}=off\n' for name in mods)
+        for name, payload in payloads.items():
             write_private(runtime / name, payload.encode())
             private_settings[name] = {'path': str(runtime / name), 'origin': 'generated baseline',
                                       'sha256': hashlib.sha256(payload.encode()).hexdigest()}
@@ -239,7 +278,7 @@ def prepare_profile(data, profile, *, reference_root=None, fps_divisor=2):
             if key == 'FFXI_FX' or key.startswith('FFXI_FX_'):
                 del os.environ[key]
         overrides = {('FFXI_FX' if key == 'fx' else f'FFXI_FX_{key.upper()}'): str(value)
-                     for key, value in BASELINE_FX.items()}
+                     for key, value in fx_values.items()}
         overrides.update(FFXI_BUNDLED_TEXTURES='0', FFXI_FPS_LIMIT='0')
         os.environ.pop('FFXI_PROBE', None)
         flags = ['--fps-divisor', str(fps_divisor), '--nameplates', 'off', '--nameplate-scale', '1',
@@ -268,6 +307,7 @@ def prepare_profile(data, profile, *, reference_root=None, fps_divisor=2):
         'live_verified': False, 'private_host_settings': private_settings,
         'inherited_profile_requests': {'values': inherited_requests, 'live_applied': False},
         'shared_provider_roots': shared_providers, 'shared_texture_roots': shared_textures,
+        **({'settings_profile': CANDIDATE_SETTINGS_PROFILE} if candidate and profile == 'baseline' else {}),
         'shared_derived_cache': str(data / 'cache'),
         'settings_retention': 'Launch-local host changes are not written back to legacy seeds.',
         'addon_write_scope': 'Provider installations and addon-owned persistent state remain shared; arbitrary addon writes are not isolated.',
@@ -292,11 +332,19 @@ def check_game_build(ref, game):
     """Reject game DLLs that do not match the compiled reference build."""
     stamp = ref / 'build/Final Fantasy XI.app/Contents/Resources/runtime.json'
     build = json.loads(stamp.read_text())['build']
-    metadata = json.loads((ref / 'meta/builds.json').read_text())['builds'][build]
+    metadata = json.loads(builds_metadata(ref).read_text())['builds'][build]
     for name in ('FFXiMain.dll', 'FFXi.dll'):
         digest = hashlib.sha256((game / name).read_bytes()).hexdigest()
         if digest != metadata[name]['sha256']:
             raise ValueError(f'{name} does not match reference build {build}; select a matching --game and --reference-root.')
+
+
+def find_marker(executable, markers):
+    """The first of `markers` that the executable holds, or None."""
+    for marker in markers:
+        if inspect_executable(executable, marker)[1]:
+            return marker
+    return None
 
 
 def inspect_executable(executable, marker=None):
@@ -450,6 +498,52 @@ def coverage_setup(root, baseline, actor, now=None):
     return tree, {'XI_COV_OUT': str(out_dir / f'{trial}.txt'), 'XI_COV_BUILD': build_id}
 
 
+def control_port_free(port):
+    """True when nothing accepts connections on the local reference control port.
+
+    A second reference on a busy port fails to bind, and a driver that then calls the port reaches the
+    other session's client.
+    """
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(0.5)
+        return probe.connect_ex(('127.0.0.1', port)) != 0
+
+
+DEFAULT_CONTROL_PORT = 54300
+CONTROL_PORT_SPAN = 100
+
+
+def leased_control_ports(actor):
+    """Return (own, others): reference control ports leased by `actor` and by anyone else. Empty when unreadable."""
+    try:
+        import lease
+        with lease.locked_state(lease.lease_dir(), write=False) as state:
+            held = [(lease.port_of(name), entry.get('owner')) for name, entry in state.items()
+                    if name.startswith('reference-port:')]
+    except Exception:  # A lease store failure must not block a launch; the listener probe still runs.
+        return set(), set()
+    return ({port for port, owner in held if actor and owner == actor},
+            {port for port, owner in held if not actor or owner != actor})
+
+
+def choose_control_port(environ, free=None, leased=None):
+    """Return (port, error). An XI_CONTROL_PORT value is used as given; the launch check then refuses a busy port.
+
+    Without it, take the actor's own leased port, else the first port from 54300 that nothing listens on
+    and no other actor leases. Two launches then get distinct ports instead of sharing the default.
+    """
+    free, leased = free or control_port_free, leased or leased_control_ports
+    given = environ.get('XI_CONTROL_PORT')
+    if given:
+        return (int(given), None) if given.isdigit() and 0 < int(given) < 65536 else (None, f'XI_CONTROL_PORT {given!r} is not a port')
+    own, others = leased(environ.get('BEADS_ACTOR', ''))
+    for port in sorted(own) + list(range(DEFAULT_CONTROL_PORT, DEFAULT_CONTROL_PORT + CONTROL_PORT_SPAN)):
+        if (port in own or port not in others) and free(port):
+            return port, None
+    return None, (f'no free control port in {DEFAULT_CONTROL_PORT}..{DEFAULT_CONTROL_PORT + CONTROL_PORT_SPAN - 1}; '
+                  'end your own stale reference or lease one with python3 scripts/lease.py acquire reference-port:<port>')
+
+
 def parse_ports(parser, text):
     ports = text.split(',')
     if len(ports) != 3 or not all(port.isdigit() and 0 < int(port) < 65536 for port in ports):
@@ -506,7 +600,9 @@ def main():
     ap.add_argument('--reference-root', type=Path, default=Path(os.environ.get('XI_REFERENCE_ROOT') or baseline_root),
                     help='Reference checkout whose build/ app runs (default: XI_REFERENCE_ROOT, else reference/baseline.json '
                          'when that tree exists, else reference/xi-on-anything). '
-                         'An instrumented worktree can run here while another client keeps the submodule app.')
+                         'An instrumented worktree can run here while another client keeps the submodule app. '
+                         'A candidate root in the upstream layout (recomp/meta/builds.json, docs/reference-pin-update.md) '
+                         'gets the candidate-classic settings in the baseline profile.')
     ap.add_argument('--coverage', action='store_true', default=os.environ.get('XI_COVERAGE') == '1',
                     help='Run the coverage build (build/coverage/tree of the main checkout) and write a per-trial dump '
                          '(XI_COVERAGE=1 also enables it). See docs/ref-coverage.md.')
@@ -545,17 +641,21 @@ def main():
             _, keeps_server = inspect_executable(exe, POL_STATUS_SERVER_MARKER)
         except OSError as error:
             ap.error(f'Cannot inspect the reference app: {error}')
+        if not keeps_server and is_candidate_root(ref):
+            ap.error('--pol-status is not available on this candidate root (upstream layout): its host lacks the '
+                     'pol-status server patch, so the lobby would connect to ffxi00.pol.com. Launch without --pol-status.')
         if not keeps_server:
             ap.error('--pol-status requires a reference app whose host keeps game hosts on --server with a '
                      'session; without it the lobby connects to ffxi00.pol.com.')
     if args.rumble_log is not None and not args.virtual_gamepad:
         ap.error('--rumble-log requires --virtual-gamepad.')
+    virtual_gamepad_marker = None
     if args.virtual_gamepad:
         try:
-            _, supports_virtual_gamepad = inspect_executable(exe, VIRTUAL_GAMEPAD_MARKER)
+            virtual_gamepad_marker = find_marker(exe, VIRTUAL_GAMEPAD_MARKERS)
         except OSError as error:
             ap.error(f'Cannot inspect the reference app: {error}')
-        if not supports_virtual_gamepad:
+        if virtual_gamepad_marker is None:
             ap.error('--virtual-gamepad requires a reference app built with the FFXI_VPAD virtual gamepad patch.')
     ffxiuser_files = None
     if args.ffxiuser_dir is not None:
@@ -606,7 +706,11 @@ def main():
             raise ValueError('--timing needs 30 FPS or more; drop --fps-divisor or use 1 or 2')
         if args.fps_divisor is None:
             args.fps_divisor = 2 if args.timing or args.reference_profile != 'baseline' else pacing_default(os.environ)
-        runtime, profile_flags = prepare_profile(data, args.reference_profile, reference_root=ref, fps_divisor=args.fps_divisor)
+        runtime, profile_flags = prepare_profile(data, args.reference_profile, reference_root=ref, fps_divisor=args.fps_divisor,
+                                                 candidate=is_candidate_root(ref))
+        if is_candidate_root(ref) and args.reference_profile == 'baseline':
+            print(f'[run-reference] candidate root {ref}: settings profile {CANDIDATE_SETTINGS_PROFILE} '
+                  '(Overall Quality Classic, aa=0, FFXI_FX_FIX_PS2=0)', file=sys.stderr, flush=True)
         if args.fps_divisor != 2:
             print(f'[run-reference] frame pacing: divisor {args.fps_divisor} ({60 // args.fps_divisor} FPS), not the baseline 30 FPS; '
                   'do not record timing, motion, animation, particle, audio, or packet-order evidence from this launch '
@@ -631,9 +735,16 @@ def main():
         os.environ['SDL_AUDIODRIVER'] = 'dummy'
         null_audio = '1' if audio_mode == 'silent-working-sink' else '0'
         ffxi_audio = '0'
+    control_port, port_error = choose_control_port(os.environ)
+    if port_error:
+        print(f'run-reference: {port_error}', file=sys.stderr)
+        return 2
+    if not os.environ.get('XI_CONTROL_PORT'):
+        print(f'run-reference: control port {control_port} chosen. Drive this reference with '
+              f'XI_CONTROL_PORT={control_port}.', file=sys.stderr)
     os.environ.update(FFXI_PASSWORD=credentials['password'], FFXI_DISCORD='0',
                       FFXI_AUDIO=ffxi_audio, FFXI_NULL_AUDIO=null_audio,
-                      FFXI_CONTROL=os.environ.get('XI_CONTROL_PORT', '54300'),
+                      FFXI_CONTROL=str(control_port),
                       FFXI_ACCEPT_AGREEMENT='1' if args.accept_agreement else '0',
                       FFXI_CHARACTER=args.character or '', FFXI_CACHE_DIR=str(data / 'cache'))
     # Ignore inherited gamepad controls; only an explicit, marker-checked request enables them.
@@ -670,7 +781,7 @@ def main():
             manifest['controller_trial_seed']['xinput_override'] = args.padmode_xinput
     if args.virtual_gamepad:
         manifest['virtual_gamepad'] = {
-            'marker': VIRTUAL_GAMEPAD_MARKER.decode(), 'executable_sha256': executable_sha256,
+            'marker': virtual_gamepad_marker.decode(), 'executable_sha256': executable_sha256,
             'environment': {name: os.environ[name] for name in
                             ('FFXI_VPAD', 'SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS', 'FFXI_RUMBLELOG') if name in os.environ},
             'live_verified': False,
@@ -709,8 +820,13 @@ def main():
         # A harness sandbox cannot be detected before launch without causing the abort itself.
         print('run-reference: this launch needs host WindowServer access. An abort in RegisterApplication '
               'means a restricted context; rerun with host permission.', file=sys.stderr)
+    control_port = int(os.environ['FFXI_CONTROL'])
+    if not control_port_free(control_port):
+        print(f'run-reference: control port {control_port} is in use by another reference. Lease a free port with '
+              'python3 scripts/lease.py acquire reference-port:<port> and set XI_CONTROL_PORT.', file=sys.stderr)
+        return 2
     # Wait until the server times out a stale session on the account, so the login does not meet FFXI-3201.
-    prepare_login(int(auth), credentials['user'])
+    prepare_login(int(auth), credentials['user'], character=args.character)
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
     admit('reference')
     if args.focus:

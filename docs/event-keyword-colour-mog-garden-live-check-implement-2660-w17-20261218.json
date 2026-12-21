@@ -1,0 +1,52 @@
+{
+ "bead": [
+  "kuluu-next-yxn4.56",
+  "kuluu-next-yxn4.84"
+ ],
+ "date": "2026-12-18",
+ "actor": "implement-2660-w17",
+ "host": "MacBookPro.lan",
+ "label": "local slot 0 synthetic provider (not LSB-produced behaviour); Mog Garden NPC overlays and inventory",
+ "build": {
+  "path": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w17/target/debug/kuluu",
+  "branch": "implement-2660-w17",
+  "commits": "51aef7176 on cc4678195, merged main 75c5586c4 as 20e35d1a9",
+  "sha256_prefix": "566de5291044",
+  "snapshot_protocol": 149,
+  "launch": "scripts/run-client.py --menu-profile baseline --credentials build/synthetic-provider/creds/nat.json --character Surveythrn --server-ports 57431,57430,57001,57002 --chat-keep-visible",
+  "note": "Keturah was first checked on the pre-merge build sha256 084983103392f0dc (protocol 148), then rechecked on the merged build sha256 566de5291044 (protocol 149)."
+ },
+ "reference": "recorded frames and observations only (pin 4cb22de1 baseline, game 30261102_0); no live reference launched",
+ "frames_kuluu": "build/implement-2660-w17/*.png (git-ignored)",
+ "cases": [
+  {
+   "row": "Event text: highlighted keyword runs ('new', 'original') draw in the reference highlight colour",
+   "reference": "/Volumes/Kuluu/src/kuluu/artifacts/survey-f8a8-w44/ref/kt1f-r.png; docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case keturah-keyword-colour",
+   "kuluu": "keturah-merged_kuluu.png (merged build); keturah-fixed_kuluu.png (pre-merge build)",
+   "mechanism": "Zone 234 event 546 (Keturah, act_index 172). The 30261102_0 DAT string uses 0x1e 0x05 before 'new' and 'original' and 0x1e 0x01 after each ({SetColor:5} and {SetColor:1}). message_text now keeps the colour marks; frame_to_dialog splits the prompt into prompt_colors; emit_event_speech_to_chat emits a Highlight span for each code 5 run; the renderer maps Highlight to theme::TEXT_HIGHLIGHT RGB 255,79,255.",
+   "result": "matched. Chat log line seq 149 'Keturah : That's right, I'm talking about the all new, completely original “Chocobo Hot and Cold Game”!' draws 'new' and 'original' in magenta and the rest in the base colour, as kt1f-r."
+  },
+  {
+   "row": "Mog Garden furrow refusal Trade presets (p0 0, synT 2 plant and synT 4 fertilize)",
+   "reference": "docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json scenarios furrow-trade-synT2 and furrow-trade-synT4",
+   "kuluu": "furrow-synT2-query_kuluu.png, furrow-synT4-query_kuluu.png",
+   "mechanism": "!pos 3 0.1 2.053 280; !exec player:setLocalVar('synT',2 or 4); !additem 17396 3; npc_trade target 17924128 index 32 with the added little worm stack; Enter.",
+   "result": "matched. synT 2: 'Plant   in your garden?' with the planting warning, query window 'Plant the ?' Yes./No., result 'You have planted  .'. synT 4: 'Fertilize the furrow with the ?' with the fertilizer warning, query window 'Use the ?' Yes./No., result 'You have fertilized the furrow with  .'. All match the recorded reference strings with the item placeholder empty."
+  },
+  {
+   "row": "Mog Garden arboreal grove refusal Trade (p0 0, synT 2)",
+   "reference": "docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json scenario grove-trade-synT2",
+   "kuluu": "chat log line seq 218 (no frame captured; text row)",
+   "mechanism": "!pos -12 0.5 0.9 280; !exec player:setLocalVar('synT',2); !additem 17396 3; npc_trade target 17924132 index 36.",
+   "result": "matched. Kuluu reads 'You cannot use that  on the grove.', as the recorded reference."
+  },
+  {
+   "row": "Mog Garden mineral vein refusal Trade (p0 0, synT 2)",
+   "reference": "docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json scenario vein-trade-synT2",
+   "kuluu": "vein-synT2_kuluu.png; chat log line seq 292",
+   "mechanism": "!pos 8 -1.6 17.7 280; !exec player:setLocalVar('synT',2); !additem 17396 3; npc_trade target 17924139 index 43; Enter.",
+   "result": "matched. Kuluu reads 'You cannot pour   on a mineral vein.', as the recorded reference."
+  }
+ ],
+ "fixture_note": "The local slot 0 copy received !additem 17396 3 (little worms) during the Mog Garden trades. No shared fixture changed. The !pos command rezones the character; a first npc_trade sent right after the rezone started the event with no chat text, and a second trade (or Enter after it) produced the line."
+}

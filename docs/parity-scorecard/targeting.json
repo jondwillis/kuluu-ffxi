@@ -73,11 +73,10 @@
   {
    "family": "targeting",
    "scenario": "F7, F8 and F10 select a target from no target",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-m3lx",
-   "evidence": "docs/target-status-paired-observations-20261120.json",
-   "reason_class": "needs-fix",
-   "reason": "With no target, reference F7 selected self. F8 and F10 selected the nearby NPC. None of the three keys selected a target in Kuluu.",
+   "evidence": "docs/target-status-paired-observations-20261120.json; Kuluu live readback artifacts/target-function-keys-m3lx-w26/live-check.json (commit 6b001f0e1)",
+   "reason": "Kuluu F7 selected self (Surveyfivn 18); F8 and F10 selected the nearby NPC Fulchia (17719323), matching the recorded reference.",
    "identity": "november"
   },
   {
@@ -147,11 +146,10 @@
   {
    "family": "targeting",
    "scenario": "Enter selects an initial target with an overlapping player and NPC",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.37.1",
-   "evidence": "ref-sh103/nat-sh102 pairs/lj-e.png: Enter with no target picks the NPC in the reference and the player in Kuluu; docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json: exact overlap on Fulchia in S. San d'Oria, Enter picks the player in both (5/5 each), so the old reference NPC result is unexplained",
-   "reason_class": "needs-fix",
-   "reason": "From no target, Enter selects the NPC in the reference and the player in Kuluu. Tab ordering was not established by this capture. Re-trial 2026-12-06 with an exact overlap showed both pick the player; repeat the lj-e geometry before scoring.",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37.12",
+   "evidence": "docs/st-cursor-ring-and-bm-paired-observations-implement-08ef-w16-20261219.json; local slot 0 full server, ref build baseline, Kuluu worktree implement-08ef-w16, 2026-12-19; docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json",
+   "reason": "With no target, Enter selects the player in both clients for an exact overlap on a static NPC (3 of 3 each, zone 230) and the mob in both for a mob overlap (3 of 3 each, zone 100). The older lj-e difference was not an exact tie and is not reproduced.",
    "identity": "november"
   },
   {
@@ -167,7 +165,7 @@
    "family": "targeting",
    "scenario": "<stnpc> initial creature selection",
    "status": "different",
-   "bead": "kuluu-next-f6s0.37.1",
+   "bead": "kuluu-next-f6s0.37.12",
    "evidence": "ref-sh84, ref-sh91: <stpc> matches; <stnpc> starts on a different creature; <st>, <stal> not driven",
    "reason_class": "needs-fix",
    "reason": "<stpc> matches; for <stnpc> the reference cursor starts on the Forest Hare and Kuluu on the Wild Sheep, so the start or order rule differs.",
@@ -227,11 +225,10 @@
   {
    "family": "targeting",
    "scenario": "Two-party alliance: F9 selects an own-party member and F11 selects the other leader",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-m3lx",
-   "evidence": "artifacts/parity-survey-e366p/b18/pairs/al-f9.png, al-f10.png, al-f11.png, al-f11x2.png, al-f9x2.png, al-f12.png; ref2/al-*.png, nat2/al-*.png; pin 4cb22de, game 30261102_0, baseline, Kuluu ec1cc7c5",
-   "reason": "Alliance scene (party Surveyref+Surveynat, party 2 Surveyfivr+Surveyfivn via two headless Kuluu helpers, /acmd add). Reference from no target: F9 selects own party member Surveynat, F11 selects alliance party-2 leader Surveyfivr (alliance box row 1), repeated presses keep the selection; F10 and F12 select nothing in this scene. Kuluu: F9, F10 and F11 select nothing. Unobserved: three-party alliance, F11 to other alliance members.",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/parity-survey-e366p/b18/pairs/al-*.png; artifacts/implement-7934-w6/two-party-live-check.json and two-party-f9.png, two-party-f10.png, two-party-f11.png, two-party-f12.png (commit a06ea7bb4, binary sha256 fa7c2e46)",
+   "reason": "Reference (b18 Selbina alliance): F9 selects own-party member Surveynat, F11 the other party leader Surveyfivr, repeats keep the target, F10 and F12 select nothing. Kuluu live (three-party-capable build a06ea7bb4, two-party alliance Surveysevr+Lobbyrone and Surveysevn+Lobbykone in zone 230 open area): F9 -> Lobbykone 28, repeat keeps 28; F11 -> Surveysevr 22, repeat keeps 22; F10 and F12 nothing; F7/F1 self then F9/F11 replace the target; Escape clears.",
    "identity": "november"
   },
   {
@@ -293,42 +290,38 @@
   {
    "family": "targeting",
    "scenario": "<lastst> in /check and <bt>/<lastst> expansion in /echo text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.50",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-d-lastst, l-i-bt",
+   "evidence": "artifacts/implement-846d-w28/text-token-paired-observations-20261220.json",
    "identity": "november",
-   "reason": "Reference: /check <lastst> examines the last sub-target; /echo <bt> zz prints 'Forest Hare zz' and /echo <lastst> x prints 'Surveyref x'. Kuluu: /check <lastst> does nothing and /echo prints the tokens literally.",
-   "reason_class": "needs-fix"
+   "reason": "Commit 513148e00 landed <bt> and <lastst>; <lastst> in /check was fixed in 9c3072b8e (kuluu-next-1yjl.88, closed). Live check on xi-trial: Kuluu unengaged /echo PRE <bt> zz prints literal 'PRE <bt> zz' and reference Trialaar prints the same; engaged on a Wild Rabbit Kuluu /echo ENG <bt> zz prints 'ENG Wild Rabbit zz', matching the recorded reference form 'Pugil zz' while engaged; after /attack off both print 'OFF <bt> zz'. Reference Trialaar could not engage live (its /targetnpc chose a far mob), so the engaged reference form is the recorded w113 observation."
   },
   {
    "family": "targeting",
    "scenario": "/focustarget outside and inside a party: lines and command errors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.112",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-c-focustarget | docs/focustarget-search-paired-observations-20261201.json row_a_focustarget; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-c-focustarget | docs/focustarget-search-paired-observations-20261201.json row_a_focustarget; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2) | docs/focustarget-command-retrial-implement-2660-w12-20261218.md",
    "identity": "november",
-   "reason": "Solo refusal, party enable line and focus-off command errors match. With focus on, the reference resolves /check <ft>, keeps focus on bare /focustarget without a target (command error), and disables focus on /focustarget <name>; Kuluu errors on /check <ft>, toggles off, and re-enables respectively.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu implement-2660-w12 de81687ce re-trial 2026-12-18, Shadenative and Surveysixn in one party in Southern San d'Oria: party enable line and label, non-party target refusal, solo refusal after party leave, and focus-off command errors match the recorded reference. With focus on, /check <ft> resolves the focus target, bare /focustarget with no target prints the command error and keeps focus, and /focustarget <name> disables focus (docs/focustarget-command-retrial-implement-2660-w12-20261218.md)."
   },
   {
    "family": "targeting",
    "scenario": "/target <name>: PC names select; NPC and mob names select nothing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.49",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-b-target-name",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-b-target-name; docs/targetpc-targetopp-observation-implement-68fb-w7-20261218.md",
    "identity": "november",
-   "reason": "Reference ignores Aaveleon, Signpost and Forest Hare names and selects PCs. Kuluu selects the NPC Aaveleon by name.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu 6d378bec9 (merge c795b474d) check implement-08ef 2026-12-18, local slot 1 on JonathaMini8044.lan, Surveysixn with Surveysevn and Surveysixr, baseline Compact 2: /target Surveysevn selects the PC; /target Pavvke, Auction Counter and Echo select nothing and print nothing. Matches the recorded reference."
   },
   {
    "family": "targeting",
    "scenario": "/targetpc <name> selects the named PC",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.10",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-b-target-name",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.10.1",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-b-target-name; docs/targetpc-targetopp-observation-implement-68fb-w7-20261218.md",
    "identity": "november",
-   "reason": "Reference /targetpc Surveynat selects Surveynat. Kuluu selects nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu 6d378bec9 (merge c795b474d) check implement-08ef 2026-12-18, local slot 1 on JonathaMini8044.lan, Surveysixn with Surveysevn and Surveysixr, baseline Compact 2: /targetpc selects the nearest other player in front and ignores the argument (named PC selected when ahead, kept when none ahead). Matches the reference rule in docs/targetpc-targetopp-observation-implement-68fb-w7-20261218.md."
   },
   {
    "family": "targeting",
@@ -350,42 +343,38 @@
   {
    "family": "targeting",
    "scenario": "/check <ft> with focus on resolves the focus target and opens the check window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.112",
-   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c02-check-ft.png, kul e02-check-ft.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c02-check-ft.png, kul e02-check-ft.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2) | docs/focustarget-command-retrial-implement-2660-w12-20261218.md",
    "identity": "november",
-   "reason": "Reference opens the check window and prints the title line; Kuluu prints '...A command error occurred.'",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu implement-2660-w12 de81687ce re-trial 2026-12-18: with focus on Surveysixn, /check <ft> opens the check window and prints \"Surveysixn's title: New Adventurer\"; with focus off it prints the command error and opens no window. Matches the recorded reference."
   },
   {
    "family": "targeting",
    "scenario": "Bare /focustarget with no target while focus is on prints a command error and keeps focus",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.112",
-   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c04-bare-focus.png, kul e03-bare-on.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c04-bare-focus.png, kul e03-bare-on.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2) | docs/focustarget-command-retrial-implement-2660-w12-20261218.md",
    "identity": "november",
-   "reason": "Reference prints the command error and focus stays on; Kuluu prints 'Focus targeting is disabled.'",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu implement-2660-w12 de81687ce re-trial 2026-12-18: with focus on and no target, bare /focustarget prints '>> /focustarget' and '...A command error occurred.' and keeps the <Surveysixn> label. Matches the recorded reference."
   },
   {
    "family": "targeting",
    "scenario": "/focustarget <name> while focus is on disables focus",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.112",
-   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c05-focus-again.png, kul j0-j4; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c05-focus-again.png, kul j0-j4; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2) | docs/focustarget-command-retrial-implement-2660-w12-20261218.md",
    "identity": "november",
-   "reason": "Reference prints 'Focus targeting is disabled.'; Kuluu prints 'Focus targeting is enabled.' again.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu implement-2660-w12 de81687ce re-trial 2026-12-18: with focus on, /focustarget Surveysixn prints 'Focus targeting is disabled.' and removes the label. Matches the recorded reference."
   },
   {
    "family": "targeting",
    "scenario": "Targeting: F9-F12 in a three-party alliance (own party, two allied parties)",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-m3lx",
    "identity": "november",
-   "evidence": "docs/alliance-three-client-paired-observations-20261201.json cases ref-f-keys and kuluu-f-keys; frames artifacts/survey-e1c4/wb/ref2/tF9.png tF10.png f11.png tF12.png and kuluu/nf9-nf12.png (reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha d52e6bdc, Minimum 30 FPS; 6 characters in zone 230, 2026-12-01 survey-e1c4-wb)",
-   "reason": "Reference: F11 selects the first allied-party leader, F12 the third-party leader (Target window), F10 selected the NPC A.M.A.N. Liaison, F9 selected nothing visible. Kuluu selects nothing on F9-F12; the client has no handler outside the test key driver. Kuluu could not join the alliance (no /acmd), so its keys ran solo with the allies in range."
+   "evidence": "docs/alliance-three-client-paired-observations-20261201.json; artifacts/implement-7934-w6/three-party-live-check.json and three-party-f9.png, three-party-f10.png, three-party-f11.png, three-party-f12.png (commit a06ea7bb4, binary sha256 fa7c2e46)",
+   "reason": "Reference (docs/alliance-three-client-paired-observations-20261201.json): F11 selects first allied-party leader Surveysevr (party A), F12 third-party leader Cleanup (party C), F10 the nearest NPC A.M.A.N. Liaison, F9 selects nothing. Kuluu live (build a06ea7bb4, same six-character three-party alliance in zone 230): F9 nothing, F10 -> A.M.A.N. Liaison 17720018, F11 -> Surveysevr 22 (repeat keeps), F12 -> Cleanup 3, F7 -> self 23, F9 with self target keeps self, F11 with NPC target replaces it; matches entity for entity."
   },
   {
    "family": "targeting",
@@ -546,13 +535,11 @@
   {
    "family": "targeting",
    "scenario": "Sub-target cursor (/ma \"Cure\" <st>) with the Left and Right arrows and a bound Target cursor Left key",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.68.2",
-   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block target_cursor; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block target_cursor; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded) ; Kuluu check implement-08ef-w11 2026-12-19, commit c77dd41d8 plus the arrows-inert follow-up, local slot 1 on JonathaMini8044.lan, West Ronfaure, observer Surveysixn with Lobbyrone and Lobbykone in a party, two pinned Forest Hares, Compact 2 with T/G/B/M seeded (run-client --keybinds). Reference half: docs/st-cursor-keys-reference-observation-implement-08ef-w9-20261218.md. Kuluu-only trial, no golden.",
    "identity": "november",
-   "reason": "Compact 2 on both, Target Cursor Left bound to U, a second player and an NPC nearby. Reference: the sub-target stays on the other player through U, Left and Right. Kuluu: U does nothing, Left clears the target box, Right moves to A.M.A.N. Liaison (an NPC). So Kuluu's sub-target candidates include NPCs and an empty slot, where the reference kept one player. A bound Target Cursor key had no effect on either client.",
-   "reason_class": "needs-fix",
-   "decision": "Baseline follows the reference: Cure is a player-only spell, so NPC and empty candidates are a Kuluu defect. Reference cycling order with two valid players still needs a fresh trial, recorded on the Bead."
+   "reason": "Reference (w9 doc): arrows leave the cursor; the bound Left key (B) steps through all nearby kinds with no spell filter and never an empty slot. Kuluu: Left, Right, Up and Down arrows left the cursor on the caster; B and M stepped Lobbyrone, Lobbykone, Forest Hare, caster, never an empty slot. Step order for B/M is undecided in the reference and is not scored."
   },
   {
    "family": "targeting",
@@ -603,12 +590,11 @@
   {
    "family": "targeting",
    "scenario": "Sub-target cursor (/ma \"Dia\" <st>) start position: no main target, three Forest Hares within 5 yalms",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.68.2",
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37.1",
+   "evidence": "docs/st-cursor-start-and-tab-order-paired-observations-implement-08ef-w11-20261219.json (reference half, local slot 0, pin 4cb22de game 30261102_0) with fresh Kuluu run at the f6s0.37.1 commit, 2026-12-19, implement-08ef-w11",
    "identity": "november",
-   "reason": "Reference opens the cursor on the caster (Target window Surveysixr, arrow over the player) with no main target before the command. Kuluu opens on a Forest Hare (Target window Forest Hare, input_mode sub_target).",
-   "reason_class": "needs-fix"
+   "reason": "Fresh Kuluu run, no main target, three Forest Hares within 5 yalms, Dia <st>: the cursor opens on the caster, as the reference does. Tab then walks the other party member and the hares."
   },
   {
    "family": "targeting",
@@ -629,12 +615,11 @@
   {
    "family": "targeting",
    "scenario": "Sub-target cursor with Target Cursor keys bound to T (up), G (down), B (left) and M (right)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.68.2",
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06 ; Kuluu check implement-08ef-w11 2026-12-19, commit c77dd41d8 plus the arrows-inert follow-up, local slot 1 on JonathaMini8044.lan, West Ronfaure, observer Surveysixn with Lobbyrone and Lobbykone in a party, two pinned Forest Hares, Compact 2 with T/G/B/M seeded (run-client --keybinds). Reference half: docs/st-cursor-keys-reference-observation-implement-08ef-w9-20261218.md. Kuluu-only trial, no golden.",
    "identity": "november",
-   "reason": "Reference: M moved the cursor from the caster to a Forest Hare, a second M and B moved it again to the caster and the other player, T and G and the arrows left it. Kuluu: none of the four bound keys moved the cursor (Forest Hare stayed). Binds were saved on both (rows read [T] [G] [B] [M] after the bind).",
-   "reason_class": "needs-fix"
+   "reason": "Reference (w9 doc): G and T walk only the party list with wrap, B and M reach players, NPCs and mobs, a set main target is the start. Kuluu: Cure <st> with no target opened on the caster; G walked Lobbyrone, Lobbykone, caster, Lobbyrone; T reversed with wrap; B and M reached a Forest Hare; Tab skipped the caster; Escape kept the main target; with Lobbyrone targeted the cursor opened on Lobbyrone and the party window hand cursor and Target window showed the candidate. Not run live: no-party T/G (unit tested), NPC or mob as main target (/target could not select the Hare; unit tested), B/M step order and Tab order (undecided in the reference)."
   },
   {
    "family": "targeting",
@@ -647,13 +632,11 @@
   {
    "family": "targeting",
    "scenario": "Sub-target cursor: Cure <st> starts on the caster and Tab candidate order",
-   "status": "different",
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "status": "matched",
+   "evidence": "docs/st-cursor-ring-and-bm-paired-observations-implement-08ef-w16-20261219.json; local slot 0, ref and Kuluu paired, 6 layouts, implement-08ef-w16 2026-12-19",
    "identity": "november",
-   "reason": "Both start on the caster and Enter casts on the cursor (matched). Tab candidate set and order differ: reference Wild Sheep then Scarab Beetle with the other player first only at distance 0; Kuluu other player, Forest Hare, Orcish Fodder, caster. Rule not isolated. Decided needs-fix (survey-131d coordinator): the candidate set differs (Kuluu offers monsters and never reaches the other player in the first test); same sub-target mechanism as f6s0.68.2. Rule not isolated; next trial isolates it.",
-   "bead": "kuluu-next-f6s0.68.2",
-   "reason_class": "needs-fix",
-   "question": "Which candidates the reference lists for Cure <st> and in what order (distance, index or facing) is not isolated."
+   "reason": "Tab walks the screen line left to right from the caster and wraps; B and M step along it with no wrap and fall to the caster; a member left of the caster beyond 6 yalms leaves the line in both clients.",
+   "bead": "kuluu-next-f6s0.37.12"
   },
   {
    "scenario": "Party of two, no target: F3 to F6, F11 and F12 select nothing",
@@ -666,13 +649,12 @@
   },
   {
    "scenario": "Party of two, no target: F7 selects self, F8 and F10 the nearest NPC, F9 the other party member",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-m3lx",
-   "reason_class": "needs-fix",
-   "reason": "Reference F7 selected the player, F8 and F10 selected the NPC Leonie, F9 selected the other party member. Kuluu selected nothing on any of the four keys.",
+   "reason": "Kuluu F7 selected self (18), F8 and F10 the nearest NPC Fulchia (17719323), F9 the other party member (Surveythrn 14); F1 self, F2 other member, F3-F6 and F11/F12 nothing; a repeat press kept the target and Escape cleared it, matching the recorded reference.",
    "family": "targeting",
    "identity": "november",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json; Kuluu live readback artifacts/target-function-keys-m3lx-w26/live-check.json and party-f7.png, party-f9.png, party-f11.png (commit 6b001f0e1)"
   },
   {
    "scenario": "Ground sub-target cursor for /ma \"Geo-Regen\" <st>: Ctrl+Up and Ctrl+Down move the ground ring",
@@ -686,26 +668,24 @@
   },
   {
    "scenario": "Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target ON)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.21",
-   "reason_class": "needs-fix",
-   "reason": "Untargeted idle player, no target on either client before the spawn. One Synmob (Cirdas Caverns, model 379) spawned beside the player and attacked it (chat lines: \"The Synmob misses/hits <player>\"). Reference: the Target box shows Synmob from the capture at about 4 s after the spawn and keeps it to the end (frames t2 to t20). Kuluu: no Target box in any frame and world_input target.id stays null for the whole 25 s while the mob attacks (state log tgt.log). Each client was attacked alone: the other player was in another zone. The reference control-port target index readback is constant (3887118678) and does not follow the target, so the reference side rests on frames. Auto-target OFF: /autotarget off was sent to the reference by chat (no Config readback) and its Target box still switched to the Synmob; the Kuluu OFF case was not run because the ON case already differs.",
+   "reason": "Untargeted idle player, no target on either client before the mob attack. With Auto-target at baseline default ON, the reference and Kuluu both switch the target to the attacking Wild Rabbit 17186849 (reference target readback id 17186849; Kuluu world_input target.id 17186849, selected Wild Rabbit, Target box with HP bar) and keep it while the mob attacks. Config Auto-target during battle OFF (option 0x07 = 1, readback) still switches the reference target; the rule is not gated on Config Auto-target.",
    "family": "targeting",
    "identity": "november",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w322.json | frames build/survey-131d-w322/f/tgt_ron and f/tgt_kon (t_before, t0, t2, t5, t8, t12, t20 per client), state log tgt.log in each; local slot 0 synthetic provider, survey-131d-w322 2026-12-07",
+   "evidence": "artifacts/targeting-attacker-n2df21-w27/evidence.json; artifacts/targeting-attacker-n2df21-w27/kuluu-on_kuluu.png; docs/targeting-attacker-config-off-reference-observation-20261220.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu branch implement-846d-w27, local slot 1 (synthetic provider), implement-846d-w27 2026-12-20",
    "needs": [
     "kuluu-next-n2df.21"
    ]
   },
   {
    "scenario": "Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target OFF)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.21",
-   "reason_class": "needs-fix",
-   "reason": "Untargeted idle player, no target before the spawn. /autotarget off was sent by chat to the tested client (no Config readback on either client). One Synmob (Cirdas Caverns, model 379) spawned beside the player and attacked it (\"The Synmob misses <player>\"); the other player waited in another zone. Reference (survey-131d-w322 run): the Target box shows Synmob from about 4 s after the spawn to the end of 25 s, so the switch does not depend on Auto-target. Kuluu (this run): no Target box in any frame and world_input target.id stays null for the whole run while the mob attacks (state log tgt.log). Same difference as the Auto-target ON row: the reference target follows the attacker, Kuluu keeps none.",
+   "reason": "Untargeted idle player, /autotarget off sent by chat to the tested client. Reference: /autotarget off prints yAuto-target: OFF. and leaves Config option 0x07 unchanged at ON; its Target box still switches to the attacking Wild Rabbit, and Config Auto-target during battle OFF (option 0x07 = 1) also still switches. Kuluu: /autotarget off prints Auto-target: OFF.; after a target clear (Escape), the next Wild Rabbit attack re-selects target id 17186849 and draws the Target box with HP bar. The switch does not depend on Auto-target.",
    "family": "targeting",
    "identity": "november",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | frames build/survey-131d-w324/f/tgt_koff (t_before, t0, t2, t5, t8, t12, t20, Kuluu) and build/survey-131d-w322/f/tgt_roff (reference), state log tgt.log in each; local slot 0 synthetic provider, survey-131d-w324 2026-12-07",
+   "evidence": "artifacts/targeting-attacker-n2df21-w27/evidence.json; artifacts/targeting-attacker-n2df21-w27/kuluu-off_kuluu.png; docs/targeting-attacker-config-off-reference-observation-20261220.json; docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu branch implement-846d-w27, local slot 1 (synthetic provider), implement-846d-w27 2026-12-20",
    "needs": [
     "kuluu-next-n2df.21"
    ]
@@ -755,6 +735,52 @@
    "evidence": "build/survey-7861-w13/f (tr1 open, tr3 after); local LSB slot 1, Northern San d'Oria, jw pair both WAR99, 2026-12-13, kuluu-next-f6s0.72.34; golden docs/trial-goldens/trade-npc-despawn-lost.json. Arlenne 17723446 setStatus(DISAPPEAR). Reference: trade window closes, Commands menu stays on the Trade row, no target. Kuluu: trade window and Commands menu both close, world input.",
    "reason_class": "needs-fix",
    "reason": "Same end state as the NPC move case: reference returns to the Commands menu, Kuluu drops to the world.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Overhead target arrow over a mob: own target only, shape, colour and height above the head",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.19.21",
+   "evidence": "artifacts/implement-e757-w62 (r1-r3 samples, f0 frames) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn party, Wild Sheep held with setUnkillable, implement-e757-w62 2026-12-20",
+   "identity": "november-instrumented-audio",
+   "reason": "Both clients draw the arrow only for the member's own target (reference frame r1/b_ref_target_only_ref.png; the other member's Kuluu frame shows none). Reference arrow is a small tan two-part kite with a gap above the nameplate; Kuluu draws a larger flat saturated yellow block arrow with navy outline that overlaps the nameplate and stars (f0/arrow_cmp.png). Arrow height is about 4% of frame height in both."
+  },
+  {
+   "family": "targeting",
+   "bead": "kuluu-next-mb1b",
+   "identity": "november",
+   "scenario": "Nameplate text by distance and occlusion: funguar 2775 alive and at hp 0, model 1154 at hp 0, and town NPCs at 4 to 15 yd in open ground; mob behind a cave wall",
+   "status": "matched",
+   "evidence": "artifacts/implement-e757-r101/A2775_alive_sheet1.png, A2775_alive_sheet2.png, A2775_dead_sheet1.png, A2775_dead_sheet2.png, A2775_dead15_sheet.png, C1154_sheet.png, B2775_wall3_sheet.png, B2775_walldead_sheet.png | zone 230 player -120,1,-37.2 heading 0, mob on a 25 degree bearing; zone 270 player -180.5,30,-318.5, mob -171,30,-323 behind the rock face | MacBookPro.lan local slot 4 (synthetic provider synmob, not LSB-produced behaviour), ref baseline pin via run-reference.py, Kuluu build/implement-e757/kuluu-1d9618828/kuluu (main 1d9618828, includes a75296dc4) saved profile, menu baseline, implement-e757-r101 2026-12-20",
+   "reason": "Both clients draw plate text for an alive or dead funguar at 4, 6, 8, 10, 12 and 15 yd, for dead 1154 at 6 and 10 yd, and for town NPC names at about 25 yd; no distance cutoff in either. Both hide the text of a mob behind the cave wall, alive and dead, and keep its target arrow while targeted. Text size shrinks with distance in both; Kuluu keeps a 0.45 size floor (within tolerance at 15 yd). Arrow shape is scored in the overhead target arrow row."
+  },
+  {
+   "family": "targeting",
+   "scenario": "F8 with a monster and an NPC ahead picks the monster whatever the distances; with the monster behind it picks the NPC",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.13.8",
+   "identity": "november",
+   "evidence": "Bead kuluu-next-7m8.13.8 notes: reference column of six poses (implement-e757-r107) against fresh Kuluu readbacks (implement-e757-w108)",
+   "reason": "Six poses in zone 230 (synmob 2775 and Endracion): Kuluu selected the same target as the reference in all six, repeated for three of them."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Own nameplate scale with view distance (4 to 100 yalms)",
+   "status": "matched",
+   "reason": "Reference field series (Surveythrr, zone 100, free camera eye held per frame) shows the local nameplate follows the depth ramp at 4 to 100 yalms: 1.0 at 4, 0.5625 at 10.1, 0.1625 at 50 and 0.1125 at 100, matching 252 px x ramp within 1 to 4 px. Kuluu (Surveythrn, same zone and position, camera_pose pitch 0 at 4, 10.1, 50 and 100 yalms) measures ratio to unit size 0.5628, 0.1632 and 0.1130 against ramps 0.5625, 0.1625 and 0.1125; widths at 1280x720 are 0.961, 0.975 and 0.952 of the reference, inside the 0.9 tolerance. Unit-size Kuluu width is 0.95 of reference (owned glyph face, tracked by the nameplate lettering row). Kuluu draws the self name blue where the reference draws white; color is outside this row.",
+   "bead": "kuluu-next-f6s0.18.102",
+   "evidence": "docs/nameplate-distance-scale-observations-20261221.json; artifacts/nameplate-distance-scale-implement-846d-w35/measurements.json, ref/s2_r*_a.png, kuluu/kuluu_pose_r*.png (reference xi-on-anything pin 4cb22de game 30261102_0 baseline 1280x720; Kuluu worktree branch implement-846d-w35 commit 4f4c8d44c, binary sha256 e231dcf8505434f5661c82c9f3f60f8fb29ee8a702895cc0ad20ef0b9a3308a1)",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/target <pN> and <aNN> select the party and alliance members the chat tokens name",
+   "status": "matched",
+   "reason": "Two-party alliance, chars 92-95, shared xi-trial. After /target <p0> reset, /target <p1>, <a10> and <a11> select the same member as the reference on both server party_no 0 and party_no 1 characters; empty slots (<p2>, <a12>) leave the target unchanged on both. Kuluu slash targets now read the same slot_occupants order as the chat tokens.",
+   "bead": "kuluu-next-1yjl.89",
+   "evidence": "artifacts/implement-846d-w28/party-slot-target-observations-20261220.json (sha256 667f61d8fe9f097105a4978923aa6751b26ca8076697c0342b0a2fe9695c60ab); ref 4cb22de1 game 30261102_0 baseline; Kuluu branch implement-846d-w28",
    "identity": "november"
   }
  ]

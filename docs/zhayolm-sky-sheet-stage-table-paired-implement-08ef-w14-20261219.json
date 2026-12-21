@@ -1,0 +1,37 @@
+{
+ "bead": "kuluu-next-fk50.109",
+ "actor": "implement-08ef-w14",
+ "date": "2026-12-19",
+ "setup": "local slot 1 synthetic provider (--why weather), reference pin 4cb22de1, game 30261102_0, baseline profile, 15 FPS, pair_drive capture 1280x720",
+ "zhayolm": {
+  "pose": "!pos 682 -24 363 61, setPos rot 128, !setweather 1 re-sent before each capture; weather checked in kuluu.log 0x057",
+  "camera": "reference pitch 0.238-0.251 (closed loop, capped near 0.24), Kuluu chase pitch -0.234",
+  "bands": "Rec.709 luma of full-width rows y 0-0.15, 0.15-0.30, 0.30-0.45",
+  "reference_drawlog_1810": {
+   "ring": "tex 128x128, tfactor 4436251f, world scale (300, 83.2, 300), offset 70",
+   "wlt1": "tfactor 32171514, scale (240, 150, 240), offset 200",
+   "bkc1": "tfactor 40121717, scale (220, 110, 220), offset 20",
+   "bkc2": "tfactor 41040608, scale (200, 160, 200), offset 70",
+   "state": "FVF 0x152, lighting 0, blend SRCALPHA/INVSRCALPHA, tss0 MODULATE2X(CURRENT,TEXTURE) colour and MODULATE2X(DIFFUSE,TEXTURE) alpha, tss1 colour MODULATE2X; tss1 alpha op not logged",
+   "draw_order": "ring, wlt1, bkc1, bkc2"
+  },
+  "build1_ring_scale_track": {
+   "17:45": {"ref": [44.7, 42.4, 32.8], "kuluu": [45.4, 43.8, 34.3], "top_rgb_ref": [51.0, 43.8, 34.9], "top_rgb_kuluu": [47.9, 44.8, 43.8]},
+   "18:03": {"ref": [39.1, 41.0, 36.5], "kuluu": [41.7, 40.3, 37.7]}
+  },
+  "build2_generator_stage_table": {
+   "23:13": {"ref": [26.3, 26.4, 26.8], "kuluu": [24.8, 25.8, 27.3]},
+   "02:05": {"ref": [32.0, 30.5, 20.7], "kuluu": [30.9, 30.0, 21.0]},
+   "04:17": {"ref": [56.1, 50.4, 32.6], "kuluu": [59.6, 52.9, 35.3]},
+   "04:59": {"ref": [67.5, 59.6, 43.0], "kuluu": [71.9, 61.6, 44.6]},
+   "17:43": {"ref": [44.7, 42.7, 33.1], "kuluu": [47.1, 45.0, 34.4], "top_rgb_ref": [51.3, 43.7, 34.8], "top_rgb_kuluu": [50.9, 46.2, 45.0]},
+   "18:00": {"ref": [39.7, 44.3, 37.3], "kuluu": [39.6, 40.2, 38.4], "top_rgb_ref": [45.9, 38.4, 34.3], "top_rgb_kuluu": [43.5, 38.3, 40.9]}
+  },
+  "residual": "Luma ratios 0.91-1.06 at every hour. At dusk the top band red now matches, but blue is about 10 levels high (ratio 1.29) and the reference orange glow above the ridge is missing. Kuluu also draws a dark smoke plume above the ridge that the reference lacks."
+ },
+ "selbina_1300": {
+  "pose": "!pos 46 1.04 -47.5 248, look-rot 0, weather 0; reference pitch 0.238 (cap), Kuluu -0.236",
+  "boxes": {"sky x0.40-0.62 y0.03-0.15": [134.0, 131.4, 0.98], "mid x0.66-0.88 y0.35-0.50": [162.6, 168.8, 1.04], "hor x0.66-0.88 y0.55-0.70": [195.5, 225.7, 1.15]},
+  "note": "Values are reference luma, Kuluu luma, ratio at Vana 12:58. Kuluu horizon haze is whiter; the reference shows a darker translucent plane across the right of the horizon. Reference draw log at 13:05 kept in build/implement-08ef-w14/dl/draw_selbina1300 (not in Git)."
+ }
+}

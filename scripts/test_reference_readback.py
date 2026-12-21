@@ -105,6 +105,20 @@ class RunningTree(unittest.TestCase):
             return "FFXI\n"
         self.assertEqual(rb.running_reference_root(5555, run), "/opt/x")
 
+    def test_root_from_reference_processes_without_a_full_port_scan(self):
+        calls = []
+
+        def run(argv):
+            calls.append(argv)
+            if argv[:2] == ["ps", "-axo"]:
+                return ("11 /usr/bin/other\n"
+                        "4242 /opt/t/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI --game g\n")
+            if argv[0] == "lsof" and "-p" in argv:
+                return "4242\n"
+            raise AssertionError(f"unexpected call {argv}")
+        self.assertEqual(rb.running_reference_root(5555, run), "/opt/t")
+        self.assertIn("4242", calls[1][calls[1].index("-p") + 1])
+
     def test_no_listener_falls_back_to_the_default(self):
         self.assertIsNone(rb.running_reference_root(5555, lambda argv: ""))
         got = rb.resolve_reference_root(None, 5555, lambda argv: "", {"XI_REFERENCE_ROOT": "/env/root"})
@@ -123,6 +137,21 @@ class RunningTree(unittest.TestCase):
                 rb.read_stamp_commit(tree)
         self.assertIn(tree, str(caught.exception))
         self.assertIn("--reference-root", str(caught.exception))
+
+    def test_stamp_game_reads_either_metadata_layout(self):
+        import json
+        import tempfile
+        for layout in ("meta", "recomp/meta"):
+            with self.subTest(layout=layout), tempfile.TemporaryDirectory() as tree:
+                root = Path(tree)
+                self.assertEqual(rb.read_stamp_game(tree), "30261102_0")
+                stamp = root / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
+                stamp.parent.mkdir(parents=True)
+                stamp.write_text(json.dumps({"commit": "c" * 40, "build": "2026-12-01"}))
+                (root / layout).mkdir(parents=True)
+                (root / layout / "builds.json").write_text(
+                    json.dumps({"builds": {"2026-12-01": {"version": "30261201_0"}}}))
+                self.assertEqual(rb.read_stamp_game(tree), "30261201_0")
 
 
 class SunScreen(unittest.TestCase):

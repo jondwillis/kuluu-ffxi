@@ -59,11 +59,11 @@
   {
    "family": "camera",
    "scenario": "Other-aspect FOV at 960x720, 1280x720 and 1680x720: vertical FOV and horizontal framing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.90",
-   "evidence": "artifacts/survey-e1c4-xc/ (ref/, kul/, drv/); ref 4cb22de baseline profile, game 30261102_0; xi-trial leased pair charid 13/14, 2026-12-01, survey-e1c4-xc; ref/ref*-* vs kul/kul*-*",
-   "reason_class": "needs-fix",
-   "reason": "Vertical FOV is 57.5 deg (focal 350) in both clients at all three sizes. The reference sets its aspect term to (4/3)/ratio, so its effective aspect is 0.948 x the window aspect; Kuluu uses the plain window aspect and frames about 5 percent wider horizontally. Kuluu now draws the operator camera with the factor (camera::ReferenceProjectionAspectPlugin); at 1280x720 the Ancestry Moogle preview matches (docs/ancestry-moogle-ghost-depth-aspect-impl-anc-depth-20261208.json). The 960x720 and 1680x720 sizes need a paired re-trial. The Background Aspect Ratio level mapping stays open (kuluu-next-vxne.6.1).",
+   "evidence": "docs/camera-focal-zone291-paired-implement-08ef-w6-20261218.json G_zone291_sun_1280x720, H_zone291_960x720, I_zone291_1680x720; goldens docs/trial-goldens/camera-focal350-zone291*-sun-screen-fk50-90.json; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/idx-pool-1/debug/kuluu sha256 68973b43 (main e15e09714) baseline menu profile; shared xi-trial, chars 13/14; implement-08ef-w6 2026-12-18",
+   "reason_class": null,
+   "reason": "Reference vfov 57.50 deg (focal 350) and effective aspect 1.2642, 1.6856, 2.2124 (0.948 x window) at 960x720, 1280x720, 1680x720. Kuluu projects the same sun direction within 0.5 px at each size; frames match. Background Aspect Ratio levels stay with kuluu-next-vxne.6.1.",
    "identity": "november"
   },
   {
@@ -78,13 +78,13 @@
   },
   {
    "family": "camera",
-   "status": "different",
+   "status": "matched",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json key B4_zone_291.pose; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a, local server slot 0 (synthetic provider (not LSB-produced behaviour)); host JonathaMini8044.lan load 5 to 25; frames host-local; survey-67d9-p35 2026-12-05",
+   "reason_class": null,
+   "evidence": "docs/camera-focal-zone291-paired-implement-08ef-w6-20261218.json C_zone291_up_d3_ref350_k350, D_zone291_up_d3_ref242_k350, G_zone291_sun_1280x720; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/idx-pool-1/debug/kuluu sha256 68973b43 (main e15e09714) baseline menu profile; shared xi-trial, chars 13/14; implement-08ef-w6 2026-12-18",
    "scenario": "Character body height and horizon row at the same pose and standoff (zone 291 open-sky pose -250 -85 430, look-rot 121, distance 3, 1280x720)",
    "bead": "kuluu-next-fk50.115",
-   "reason": "Kuluu draws the body 410 px high against 285 px in the reference at a standoff of 3.0 in both and pitch within 0.006. The Kuluu horizon sits about 40 px higher. The same gap is seen in Selbina."
+   "reason": "At equal focal 350 the body is about 415 px in both and the horizon row matches within a few px; eye within 0.003 yalm. The p35 gap was the reference saved zoom (charid 7 focal 242): ref 242 reproduces 284 vs 413 px. Kuluu's saved-zoom restore is kuluu-next-ray3."
   },
   {
    "family": "camera",
@@ -195,6 +195,16 @@
    "evidence": "docs/camera-reeds-zeruhn-paired-implement-6f5f-w61-20261214.json case \"Reeds, bank 0.75 behind\" (implement-6f5f-w61, 2026-12-14, MacBookPro local slot 0; reference pin 4cb22de baseline; game 30261102_0; Kuluu sha256 95e16703 baseline menu profile)",
    "reason_class": "needs-fix",
    "reason": "Both eyes are 0.47 behind (fade factor about 0.89). The reference draws only the near surface of the back. Kuluu shows the far-side chest, arms and belt through it, a ghosted double body."
+  },
+  {
+   "family": "camera",
+   "scenario": "Chase camera holds pitch while the player stands with no input (La Theine Plateau !pos 135.7 -50 115.4 100 and 103.7 -50 115.4 100, 60 s)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.153",
+   "evidence": "Bead kuluu-next-fk50.153 notes: implement-3471-w108 reference series R1/R2 (eye and feet y constant, feet -49.985, 150 ms stalls cause no dip) vs implement-3471-w114 Kuluu series, build ef3a3cb06, 2026-12-20 Mac mini, shared server, account svnat1111; samples in build/implement-3471-w114/s1.txt, s3.txt",
+   "reason_class": null,
+   "reason": "60 s with no input after !pos: at 135.7 chase pitch 0.35876 +-0.000002 and feet y -49.98316 constant (before the fix pitch rose 0.57 to 0.91 and feet cycled); at 103.7 pitch 0.35874 and feet y -50.2008 constant. Same pitch as the reference zone-in look (0.359).",
+   "identity": "november"
   }
  ]
 }

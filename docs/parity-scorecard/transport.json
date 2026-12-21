@@ -47,12 +47,11 @@
   {
    "family": "transport",
    "scenario": "Ferry departure cutscene",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.11",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/dw-ref3.png; pairs/dw-nat2.png; nat2/dw27.png; pairs/md-ref4.png; pairs/md-nat3.png",
+   "evidence": "Kuluu check 2026-12-19 implement-e757-w39 (build with c415f352f, 723b95a97 and the ship-routine fix; local --why transport slot, natural clock, Surveythrn, Selbina departure zone 248 DAT 30852 s010; frames artifacts/implement-e757-w39/dep sheets dep_sheet.png, dep_sheet2.png, capture_keydrive 2 fps) vs stored reference artifacts/parity-survey-61fc/w6/pairs/dw-ref3.png; reference not launched. Earlier: Kuluu check 2026-12-19 implement-e757-w29 (fixes c415f352f, 723b95a97; local --full server, natural clock, baseline menu, --timing, Surveynat, Mhaura mod-0 departure; frames build/implement-e757-w29/dep2 and dep3, capture_keydrive 2 fps) vs recorded reference sheet artifacts/build-implement-6da8-w20/dep_ref.png (implement-6da8-w20 2026-12-11); reference not launched. Earlier: artifacts/parity-survey-61fc/w6/pairs/dw-ref3.png; pairs/dw-nat2.png; nat2/dw27.png; pairs/md-ref4.png; pairs/md-nat3.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws player characters and nameplates, omits the opening black fade and lacks the close ship shots (Selbina and Mhaura departures). FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays."
+   "reason": "Selbina departure matches in shot order (dock view, brief black, ship at dock, ship passing with white wake, water, dock and cliff shots, black, cabin), no PCs or own nameplate in the ship shots, log hidden, black held to the zone change. Residual: the water trail shot draws no foam trail; sky and sea colour differ with the game clock. Within 0.9."
   },
   {
    "family": "transport",
@@ -92,12 +91,14 @@
   {
    "family": "transport",
    "scenario": "Ferry arrival cutscene at Selbina",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.11",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/ar-ref4.png; pairs/ar-nat3.png; pairs/ar2-ref4.png; pairs/ar2-nat3.png",
+   "needs": [
+    "kuluu-next-yxn4.11.1"
+   ],
+   "evidence": "Kuluu check 2026-12-21 implement-846d-w53 (build a77ef281a, shared xi-trial natural clock, minimal-ui baseline, --timing, Surveythrn, KI 101, Mhaura mod-0 departure then Selbina arrival; capture_keydrive 2 fps; artifacts/implement-846d-w53/s_arr.png, s_cut.png, logs_k.png) vs stored reference artifacts/parity-survey-61fc/w6/ref4 ar14-ar21 (artifacts/implement-846d-w53/ref4_logs.png), artifacts/build-implement-6da8-w20/arr_ref.png, arr2_ref.png and docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json; reference not launched. Log rule: docs/ferry-arrival-log-idle-hide-observations-20261221.json.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The sampled Kuluu arrival used raised shots where the reference showed water-level docking shots. Kuluu's passenger was knocked out. The approximate 12-second control-return difference needs a paired trial with both passengers conscious. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays."
+   "reason": "Matched 2026-12-21 (w53): water-level docking shots about 14.5 s, no self, nameplates or compass in the shots; cut to the beach, self absent, translucent +1.0 s, solid +1.5 s (reference +1.0/+2.0 s at 4 s and 1 s sampling). The log box is drawn in the shots in every reference run and now loses a row about every 5 s during them, as the reference does (before: Kuluu held all 10 rows through the event). Residuals outside this row: Kuluu logs a repeated forecast and Humilitie's ship-ready line at the shot start (kuluu-next-yxn4.131), so 7 rows show at the end of the shots against 5-6; black load about 12.5 s against about 16 s is client streaming settle, covered by the matched loading-interval row."
   },
   {
    "family": "transport",
@@ -428,12 +429,11 @@
   {
    "family": "transport",
    "scenario": "Port Jeuno Avijit: singular and plural minutes in the sailing estimates",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.54",
-   "evidence": "docs/transport-paired-observations-20261128.json case port-jeuno-airship; artifacts/survey-8409-f/cases/pj/02-avijit",
+   "evidence": "docs/transport-paired-observations-20261128.json case port-jeuno-airship; artifacts/survey-8409-f/cases/pj/02-avijit; artifacts/retrial-w130/a8_ref.png a8_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-11-28 (Kuluu be28b1e6): the plural form now resolves in both ('about 2 hours (6 minutes in Earth time)'). The singular '1 minute' state was not re-tested, so the row stays open."
+   "reason": "Paired 2026-12-20 (w130, shared server, natural phase): both Avijit lines read 'The flight bound for San d'Oria will arrive in less than an hour (1 minute in Earth time).' Plural matched earlier (2026-11-28). Kuluu also showed 'about 4 hours (11 minutes...)' and 'about 1 hour (2 minutes...)'."
   },
   {
    "family": "transport",
@@ -620,12 +620,11 @@
   {
    "family": "transport",
    "scenario": "Silver Sea ferry departure cutscene from Whitegate",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.11",
-   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/06-departure",
+   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/06-departure; artifacts/implement-e757-w54/fa_dep_sheet.png (Kuluu, 2026-12-20)",
    "identity": "november",
-   "reason": "Kuluu draws the player nameplate and a foreground NPC, has no wake and no fade, and uses different shots. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays.",
-   "reason_class": "needs-fix"
+   "reason": "Matched 2026-12-20 (implement-e757-w54, local --why transport, Lobbykone, KI 760): shot order, timing, fade to black before the cabin, no own nameplate, no foreground NPC and the white wake behind the moving ship now match the reference sheet. Residuals within tolerance: the NPC nameplate Galzweesh floats over the quay shot, the wake trail is thinner in the passing shots, and one dark-sea frame shows after the black."
   },
   {
    "family": "transport",
@@ -669,9 +668,9 @@
    "scenario": "Manaclipper departure cutscene from Sunset Docks",
    "status": "different",
    "bead": "kuluu-next-yxn4.11",
-   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-purgonorgo; artifacts/survey-8409-f/cases/mc/10-depart-1730",
+   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-purgonorgo; artifacts/survey-8409-f/cases/mc/10-depart-1730; artifacts/implement-e757-w54/mc_dep_sheet.png, mc_dep_start.png (Kuluu, 2026-12-20)",
    "identity": "november",
-   "reason": "Reference: deck shot and ship leaving past a foreground palm tree; Kuluu: fixed shots over very bright water, no palm-tree shots. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays.",
+   "reason": "Rechecked 2026-12-20 (implement-e757-w54): water is now dark like the reference and the deck and ship-leaving shots play, but the foreground palm-tree shots are missing and the cutscene runs about 34 s to black against about 25 s in the reference. Child Bead tracks it.",
    "reason_class": "needs-fix"
   },
   {
@@ -704,12 +703,11 @@
   {
    "family": "transport",
    "scenario": "Runic Portal: Imperial Standing prompt waits for advance before the choice menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.42",
-   "evidence": "docs/transport-paired-observations-20261128.json case runic-portal; artifacts/survey-8409-f/cases/rp/02-azouph, rp/03-ref-advance",
+   "evidence": "docs/transport-paired-observations-20261128.json case runic-portal; artifacts/survey-8409-f/cases/rp/02-azouph, rp/03-ref-advance | MacBookPro 2026-12-18 implement-2660-w7 Kuluu ad56e2f682e5c4666f981bd55524322dfc307ae0927b7e3808e1431bd6c5266e (fc9299264, includes 676e690c2), xi-trial shared server, --menu-profile baseline --timing, char Shadenative; frames build/implement-2660-w7/rp/01-talk_kuluu.png, 02-azouph_kuluu.png, 03-advance_kuluu.png.",
    "identity": "november",
-   "reason": "Reference shows the 'Proceed?' message with an advance arrow and opens the menu after one Enter; Kuluu opens the menu with the message.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu check implement-2660-w7 2026-12-18: Runic Portal event 101 with runic_portal bit 2 and 400 Imperial Standing shows 'You currently have 400 credits of Imperial Standing..' and 'It will cost 200 credits to travel to your destination. Proceed?' with an advance arrow and no menu; one Enter opens 'Spend Imperial Standing?' with 'No, cancel.' focused and 'Yes, proceed.'. Matches recorded reference frames rp/02-azouph/r.png and rp/03-ref-advance/r.png."
   },
   {
    "family": "transport",
@@ -742,12 +740,11 @@
   {
    "family": "transport",
    "scenario": "Unity Concord: confirm closes the menu before the warp effect",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.43",
-   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/14-teleport/early.png",
+   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/14-teleport/early.png | MacBookPro 2026-12-18 implement-2660-w7 Kuluu ad56e2f682e5c4666f981bd55524322dfc307ae0927b7e3808e1431bd6c5266e (fc9299264, includes 519cd2db1), xi-trial shared server, --menu-profile baseline --timing, char Shadenative; frames build/implement-2660-w7/un/01-talk_kuluu.png .. 08-warp_kuluu.png.",
    "identity": "november",
-   "reason": "Reference removes 'Teleport anyway?' at once; Kuluu keeps it drawn 2-3 s while the warp plays.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu check implement-2660-w7 2026-12-18: Enter on 'Yes, please.' in 'Teleport anyway?' removes the menu by 0.388 s after the key (frame 07-after-enter_kuluu.png shows no menu and the warning line in chat), matching recorded reference r-00.png at 0.385 s. The warp plays and arrives in South Gustaberg (zone 107) at (-450, 38.75, -149) with 150 to 50 accolades."
   },
   {
    "family": "transport",
@@ -1161,22 +1158,22 @@
   {
    "family": "transport",
    "scenario": "Mhaura ferry departure cutscene: ship progress and camera at fixed seconds after the event",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.11",
-   "evidence": "artifacts/survey-67d9-p9/ride/ and map1/map2 (untracked); docs/ferry-paired-observations-survey-67d9-p9-20261205.json; Kuluu target/debug/kuluu built 2026-12-04 19:41 at main 64b9fd22, minimal-ui profile",
+   "evidence": "Kuluu check 2026-12-20 implement-e757-w44 (build 9032d6143, local --why transport slot, natural clock, baseline menu, --timing, Lobbykone conscious, KI 101, Mhaura mod-0 departure then arrival at Selbina; capture_keydrive 2 fps; artifacts/implement-e757-w44/dep_sheet.png, arr_sheet.png, foam.png, foam2.png) vs stored reference artifacts/build-implement-6da8-w20/dep_ref.png, arr_ref.png and docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json; reference not launched. Kuluu check 2026-12-19 implement-e757-w29 (fixes c415f352f, 723b95a97; local --full server, natural clock, baseline menu, --timing, Surveynat, Mhaura mod-0 departure; frames build/implement-e757-w29/dep2 and dep3, capture_keydrive 2 fps) vs recorded reference sheet artifacts/build-implement-6da8-w20/dep_ref.png (implement-6da8-w20 2026-12-11); reference not launched. Earlier: artifacts/survey-67d9-p9/ride/ and map1/map2 (untracked); docs/ferry-paired-observations-survey-67d9-p9-20261205.json; Kuluu target/debug/kuluu built 2026-12-04 19:41 at main 64b9fd22, minimal-ui profile",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "At +20 s after departure the reference shows the ship close with sails open; Kuluu already shows it small at the cave arch with sails furled. At +40 s the reference ship is a small mark at the arch; Kuluu shows none. Camera angles differ. Samples are 20 s apart on both clients, so playback timing and start offset are not separated; needs a 1 s capture around the event. Decided needs-fix (survey-67d9): sails furled in Kuluu vs open in the reference is a model-state difference that no start offset explains, and the camera angle differs; the 1 s capture refines the timing part under the same Bead. Refined by survey-67d9-p28 2026-12-05 (frames every 1.5 to 4 s, docs/solo-field-paired-observations-survey-67d9-p28-20261205.json): both cutscenes last about 40 s and end in black, so the start offset and length match; the shots differ. The reference views the ship leaving from sea level with a white wake and the HUD icons shown; Kuluu holds a static dock camera with PCs and nameplates drawn, no wake and no HUD icons, and shows the sails furled by +16 s."
+   "reason": "Re-measured 2026-12-20 (w44): Ferry departing line to first ship shot about 6 s (reference 8 s), c101 shot 22 s, c103 shot 10 s, wide arch shot 8 s, final black about 48 s after the line (reference 50 s); all within 2 s and the same order. Ship moves past the dock with sails open and white wake. Residual: the foam trail in the passing-ship water shot is fainter than the reference. Earlier: Selbina re-check 2026-12-19 (w39): the ship now fires its seq routine particles and draws a white wake; shots follow the reference. Mhaura fixed-second timing not re-measured, so the row stays different. Re-checked 2026-12-19: shots now follow routine s010 (c101, c103 at 21 s, c104 at 32 s) as the reference sequence, sails open, no PCs or own nameplate in the shots, black before zone 220. Still different: no white wake behind the ship. Earlier: At +20 s after departure the reference shows the ship close with sails open; Kuluu already shows it small at the cave arch with sails furled. At +40 s "
   },
   {
    "family": "transport",
    "scenario": "Mhaura ferry arrival cutscene at Selbina: loading interval and first docking shots",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.103",
-   "evidence": "docs/solo-field-paired-observations-survey-67d9-p28-20261205.json section ferry; frames artifacts/survey-67d9-p28/ride/a{ref,kuluu}<unix> (git-ignored); ref pin 4cb22de1 baseline, Kuluu target/debug/kuluu sha256 b7f0114a, survey-67d9-p28 2026-12-05",
+   "evidence": "Kuluu check 2026-12-21 implement-846d-w41 (worktree build/implement-846d-w41/kuluu, local LSB server --why transport, natural clock, minimal-ui baseline, Lobbykone, Mhaura mod-0 departure then scheduled Selbina arrival): paired frames build/implement-846d-w41/arr/arr_b..arr_q_{ref,kuluu}.png and arr.jsonl, same wall-clock times, reference pin 4cb22de baseline; earlier: docs/solo-field-paired-observations-survey-67d9-p28-20261205.json section ferry; artifacts/survey-67d9-p28/ride/a{ref,kuluu}<unix> (git-ignored)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference: black loading frame with the Downloading data bar and the log line We are now docking in Selbina for 16 s, then a low docking shot from the water with torch posts, the chat log window and HUD icons. Kuluu: black for 2 s, then a high shot of the ship approaching the dock with the dock crowd and nameplates, no log window and no HUD icons. The loading length is the reference host's DAT load and is not required; the first shot, camera height, log window and HUD are the observable differences (kuluu-next-yxn4.103)."
+   "reason": "Re-checked 2026-12-21 (implement-846d-w41). Loading screen matches: black with the top Downloading data bar, Help label, Network icon and the chat log box (arr_d_ref vs arr_d_kuluu). After the load both show the same low docking shot from the water: torch posts, ship on the right, hill and palms on the left, chat log window and HUD icons (arr_i_ref at 17 s vs arr_g_kuluu at 11 s). Cutscene shots and order match with about 5 s offset from Kuluu's faster load, which the row does not require. Remaining differences in the same frame: Kuluu's log box shows 10 rows at a smaller font vs the reference 8 rows, and Kuluu repeats the docking line; both are tracked by kuluu-next-yxn4.111."
   },
   {
    "family": "transport",
@@ -1427,6 +1424,88 @@
    "evidence": "docs/trial-goldens/zone-arrival-ferry-selbina-hold-impl-cc-w-n5-20261213.json",
    "identity": "november",
    "reason": "Matched 2026-12-13 (impl-cc-w-n5): Kuluu frames after GM !zone 220 and the voyage show black with the top bar and chat log for about 5 s, then the docking cutscene, then the beach, as in the reference record (kuluu-next-faa5 golden). Cause fixed: the LOGIN zone-in event started at once in Kuluu while the reference starts it after streaming."
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: 49 silt shows the 50-silt prompt and refuses with not enough escha silt",
+   "status": "matched",
+   "reason": "Both show the 49-silt Traverse the light prompt and print 'You do not have enough escha silt.'; list reopens at #2. Paired local trial 2026-12-21, Kuluu 99dd9ba0e, pin 4cb22de1, game 30261102_0, JonathaMini8044.lan, fixture eschan-portal-mask-blob-reisenjima-droplet. Record: docs/transport-paired-observations-implement-3471-w217-20261221.json.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/b-04_ref.png, artifacts/implement-3471-w217/b-04_kuluu.png, artifacts/implement-3471-w217/b-05_ref.png, artifacts/implement-3471-w217/b-05_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: Droplet in temp inventory at registered Ingress #1 adds no droplet row",
+   "status": "matched",
+   "reason": "Temp item 9202 held: both menus are Nothing for now / Use escha silt. Paired local trial 2026-12-21, Kuluu 99dd9ba0e, pin 4cb22de1, game 30261102_0, JonathaMini8044.lan, fixture eschan-portal-mask-blob-reisenjima-droplet. Record: docs/transport-paired-observations-implement-3471-w217-20261221.json.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/c-02_ref.png, artifacts/implement-3471-w217/c-02_kuluu.png, artifacts/implement-3471-w217/c-03_ref.png, artifacts/implement-3471-w217/c-03_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: Rhapsody tenth-destination confirm 'No, wait!' and Escape cancel without charge or travel",
+   "status": "matched",
+   "reason": "Default row No, wait! returns to the list with #10 selected; Escape closes; position and silt unchanged in both. Paired local trial 2026-12-21, Kuluu 99dd9ba0e, pin 4cb22de1, game 30261102_0, JonathaMini8044.lan, fixture eschan-portal-mask-blob-reisenjima-droplet. Record: docs/transport-paired-observations-implement-3471-w217-20261221.json.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/e-01_ref.png, artifacts/implement-3471-w217/e-01_kuluu.png, artifacts/implement-3471-w217/e-02_ref.png, artifacts/implement-3471-w217/e-02_kuluu.png, artifacts/implement-3471-w217/e-03_ref.png, artifacts/implement-3471-w217/e-03_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: nine registered, no Rhapsody key item, list ends at #9 with no tenth row",
+   "status": "matched",
+   "reason": "Mask 000080FF, silt 200, no key item: both lists Nowhere for now, #2 to #9, cursor stops at #9. Paired local trial 2026-12-21, Kuluu 99dd9ba0e, pin 4cb22de1, game 30261102_0, JonathaMini8044.lan, fixture eschan-portal-mask-blob-reisenjima-droplet. Record: docs/transport-paired-observations-implement-3471-w217-20261221.json.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/a-01-open_ref.png, artifacts/implement-3471-w217/a-01-open_kuluu.png, artifacts/implement-3471-w217/a-05-d9_ref.png, artifacts/implement-3471-w217/a-05-d9_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: map-line sequence on repeated destination previews",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Paired local trial 2026-12-21, pin 4cb22de1, game 30261102_0, JonathaMini8044.lan: the 8 cursor moves log possess once then no-map x3 in both; Up moves match. Kuluu on branch implement-3471-w222.",
+   "bead": "kuluu-next-f6s0.20.40",
+   "evidence": "artifacts/implement-3471-w222/d9_ref.png, artifacts/implement-3471-w222/e9_kuluu.png, artifacts/implement-3471-w222/f-up7_kuluu.png, docs/transport-paired-observations-implement-3471-w222-20261221.json",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Escha Ru’Aun first-ever Eschan Portal touch with zero registrations and no droplet",
+   "status": "matched",
+   "reason": "Both clients print the blinding-light refusal and close with no menu. Registration mask 00000000 before and after, 200 silt unchanged. The portal actor spawns on a full local server only. Kuluu draws a taller chat panel, a presentation difference.",
+   "bead": "kuluu-next-f6s0.20.6",
+   "evidence": "artifacts/implement-3471-w217/h-06-touch_ref.png,artifacts/implement-3471-w217/h-06-touch_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima ??? ethereal droplet pickup and repeat refusal",
+   "status": "matched",
+   "reason": "Both clients print Obtained: Ethereal droplet and the database holds item 9202 in temp items for both characters. A repeat touch prints nothing out of the ordinary in both. The reference frame for the pickup was taken after the chat scrolled; the chat state read-back matches.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/i-05-pickup_kuluu.png,artifacts/implement-3471-w217/l-02-repeat_kuluu.png,artifacts/implement-3471-w217/l-02-repeat_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: droplet row absent at #1 and offered at #10",
+   "status": "matched",
+   "reason": "With item 9202 held, the #1 menu lists only nothing for now and use escha silt in both clients. At #10 both add Teleport using an ethereal droplet. Temp items clear on zone change, which hid the row earlier.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/m-03_ref.png,artifacts/implement-3471-w217/m-03_kuluu.png,artifacts/implement-3471-w217/n-02_ref.png,artifacts/implement-3471-w217/n-02_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: droplet use destination list, confirm and result",
+   "status": "matched",
+   "reason": "Both clients list Nowhere for now and Ethereal Ingress #1, ask Traverse the light, then travel and print You have used an ethereal droplet. Both land at the same destination, item 9202 is consumed, silt stays 200 and the mask stays 00008001.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/n-03_ref.png,artifacts/implement-3471-w217/n-03_kuluu.png,artifacts/implement-3471-w217/n-05_ref.png,artifacts/implement-3471-w217/n-05_kuluu.png,artifacts/implement-3471-w217/n-07_ref.png,artifacts/implement-3471-w217/n-07_kuluu.png",
+   "identity": "november"
   }
  ]
 }

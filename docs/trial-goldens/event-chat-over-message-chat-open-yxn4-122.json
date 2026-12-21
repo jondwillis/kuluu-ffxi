@@ -1,0 +1,32 @@
+{
+ "name": "event-chat-over-message-chat-open-yxn4-122",
+ "specs": [
+  {
+   "name": "waiting page line",
+   "path": "chat",
+   "contains": "There isn't a soul in the Kingdom"
+  },
+  "input_mode",
+  "menu_stack.open",
+  "menu_stack.depth",
+  "menu_stack.top.title",
+  "menu_stack.levels[0].title",
+  "menu_stack.levels[1].title",
+  "menu_stack.levels[2].title"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference state while the chat line is open over Namonutice event 31 waiting page: menu_stack rem4line/rem4li2/inline (depth 3, top inline), page line body in chat log. input_mode is Kuluu vocabulary (reference state menu is inline); this golden is checked with Kuluu only. Recorded 2026-12-19 implement-2660-w22 (docs/event-chat-over-message-observations-20261219.json g02).",
+ "recorded_at": 1797660983,
+ "ref": {
+  "waiting page line": true,
+  "input_mode": "chat",
+  "menu_stack.open": true,
+  "menu_stack.depth": 3,
+  "menu_stack.top.title": "inline",
+  "menu_stack.levels[0].title": "rem4line",
+  "menu_stack.levels[1].title": "rem4li2",
+  "menu_stack.levels[2].title": "inline"
+ },
+ "ref_missing": []
+}

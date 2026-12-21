@@ -1,0 +1,60 @@
+{
+ "bead": "kuluu-next-dwfc.4.13",
+ "worker": "implement-3471-w41",
+ "date": "2026-12-19",
+ "question": "In the reference, what restores a COR's hand weapons (0x75 slots 0 and 1) after Hot Shot, and when relative to the hide?",
+ "identity": {
+  "host": "Mac mini (JonathaMini8044.lan)",
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, no local changes, scripts/run-reference.py baseline profile with --timing (30 FPS pacing); manifest build/milestone-evidence/launches/baseline-ukpa7d_6/runtime/reference-profile.json (scene effects off, empty texture and DAT overrides), 1280x720, control port 54300, pid 7661",
+  "game": "30261102_0 (build/game-installs/30261102_0)",
+  "server": "xi-trial (LSB), account svref1111, character 9 Surveyref",
+  "static_source": "reference/xi-on-anything/generated/all (funcs_005.c, funcs_013.c), read as evidence only"
+ },
+ "answer": {
+  "restorer": "The locomotion (idle) motion request, VA 0x100C83C0. When it starts a new locomotion motion for a drawn-stance actor, it shows slot 0 and slot 1 (0x100D5F10) and hides slot 2 (0x100D60E0).",
+  "trigger": "The battle idle motion (btl0/btl1) restarts on the frame after the last Hot Shot action motion (gu20/gu21, one loop) finishes.",
+  "not_the_restorer": [
+   "0x75 handler 0x1005BE14, duration 0: it applies show or hide at once and schedules nothing. Only duration > 0 creates the timed task 0x10061960.",
+   "0x100D5F10 / 0x100D60E0 weapon-effect side effect: hide starts weapon-effect routine '!w02' (slot 0) or '!w12' (slot 1) through 0x100CEF00 and sets a pending bit (+0x840 bit 8+slot) when that start succeeds (0x100D6180). Show, when the actor is in drawn mode and the pending bit is set, starts '!w01' or '!w11' and clears the bit (0x100D5FE0); if config 0xBE reads 1 it only clears the bit. These start and stop the weapon glow. They do not change part visibility.",
+   "The emote path in 0x1008B460 shows or hides slots 0, 1 and 4; it is not on the Hot Shot path.",
+   "No later 0x75 stage restores the swords: the Hot Shot main routine has only the three opening 0x75 stages (survey-rs2 census)."
+  ]
+ },
+ "locomotion_rule_static": {
+  "when": "0x100C83C0 starts a motion only when the chosen locomotion clip differs from the current one (+0x7D8) or its speed changes, and only when actor +0x80 is 0. The visibility block runs after a successful start.",
+  "branches": "If 0x10084370(mode) is true: no change. Else if 0x10084330(mode) is true: hide slots 0..8 (0x100D60C0). Else if the actor is in a drawn or battle mode (0x10084400 checks, the +0x840 bit 0x400000, or the +0x12C bit 22 flag): show slot 0, show slot 1, hide slot 2. Otherwise no change.",
+  "note": "So a duration-0 hide lasts until the next locomotion motion start in a drawn stance, or a stance change. It does not end with its routine."
+ },
+ "runs": [
+  {
+   "run": "cap1 (window capture 30 fps at 0.5 scale) + motion trace mt1",
+   "gu00_start_s": 1.147,
+   "btl0_restart_s": 4.321,
+   "action_to_idle_game_frames": 91,
+   "swords_last_visible_s": 1.186,
+   "swords_hidden_first_s": 1.236
+  },
+  {
+   "run": "cap2 (window capture 30 fps at 1.0 scale) + motion trace mt2",
+   "gu00_start_s": 1.244,
+   "btl0_restart_s": 4.36,
+   "action_to_idle_game_frames": 91,
+   "gun_first_visible_s": "about 1.73",
+   "sword_back_in_right_hand_s": "4.40-4.46, full blade by 4.48",
+   "gun_gone_s": "by 4.48 (not visible in the idle stance)"
+  }
+ ],
+ "times_note": "Seconds after the /ws send, on the host monotonic clock shared by capture_windows.py and motion_trace.py. Game frames are the motion-trace frame counter at 30 FPS pacing. The camera was behind the character (lock-on camera; arrow keys went to the open command menu), so slot reads are from a back view.",
+ "timing_spec": "Swords hide at Hot Shot routine frame 0 (with gu00 start). The gun shows about 15 routine frames (0.5 s) later. Swords return, and the gun hides, when the battle idle restarts: the frame after gu20 completes, 91 game frames (3.03 s at 30 FPS) after the hide in both runs. Visible return lies within 1-3 capture frames of the btl0 start.",
+ "kuluu_contract": "Owner suggestion: kuluu-render-actors weapon slot toggles (branch implement-3471-w32). Keep duration-0 0x75 hides persistent. On each locomotion (idle/walk/run) motion start of an actor in the drawn/engaged stance, set slot 0 and slot 1 visible and slot 2 hidden, overriding the persistent toggles. For an actor in a mode that hides all weapons (0x10084330), hide slots 0..8. In other stances, change nothing. The restart is the first frame after the last action motion of the routine finishes. Paired acceptance: Hot Shot engaged, sword hide to sword return 3.0 s +/- 0.15 s; gun hidden again at the same frame.",
+ "fixture": {
+  "changes": "COR99/NIN49, capped skills, all weapon skills, bag 40, 2 Onion Swords, 99 Bronze Bullets, equipment main/sub/range/ammo, position La Theine (zone 102), TP; Mad Sheep 17195274 moved, pinned unkillable and NO_MOVE, then unpinned",
+  "restore": "build/implement-3471-w41/before.sql restored with scripts/trial-staging/gen_restore.py; after.sql is byte-identical to before.sql. The reference exited through scripts/stop_client.py; no accounts_sessions row remained for account 1006.",
+  "evidence_dir": "build/implement-3471-w41/ (git-ignored): cap1, cap2, mt1.json, mt2.json, send1.txt, send2.txt"
+ },
+ "uncertain": [
+  "Exact meaning of modes tested by 0x10084330, 0x10084370 and 0x10084400 (static only). Only the engaged branch was observed.",
+  "Back-view capture: the gun and the right-hand sword overlap in some frames, so the visible return time has about +/- 0.05 s.",
+  "A weapon with a weapon-effect routine was not tested; the Onion Sword showed no glow start or stop."
+ ]
+}

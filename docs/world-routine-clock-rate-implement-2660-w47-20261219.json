@@ -1,0 +1,35 @@
+{
+  "bead": "kuluu-next-dwfc.5.41",
+  "actor": "implement-2660-w47",
+  "date": "2026-12-19",
+  "host": "MacBookPro.lan",
+  "reference": "xi-on-anything baseline profile, game 30261102_0, run-reference.py --timing (frame-rate divisor 2, 30 FPS); control port 54300",
+  "question": "In a reference world zone, does a routine run at the paced rate (about 58.4 frames per second at divisor 2), or does the published frame delta follow host time?",
+  "answer": "Paced. In Bastok Markets the published frame delta and the routine walker step are 2.0 in every one of 3073 frames, and frames last 34.25 ms on average. Routines therefore advance 58.40 frames per second, the same rate as the title clips (docs/title-clip-duration-rule-implement-2660-w47-20261219.json). A long host frame (up to 57.7 ms) still publishes 2, so routine time falls behind host time instead of catching up.",
+  "setup": {
+    "character": "Surveyfour (charid 15, account sv4ref1114) on the shared trial server, zone 235 Bastok Markets (party_member(0,'Zone') = 235), standing, 2304 entity slots in the zone",
+    "tool": "scripts/reference_routine_trace.py install --per-frame-all --wall. Each frame it records xi.clock() (host CLOCK_MONOTONIC seconds), the published frame delta (float at [0x10457AAC]+0x28) and the routine step (float at [0x1047D158]+0xEB0), plus each routine's elapsed (+0x94). Read-only.",
+    "trigger": "xi.chat.run('/heal', 1) through the control port. Sitting starts the player routine res2 from directory hm_s; standing starts none.",
+    "raw": "build/implement-2660-w47/ref541/idle.jsonl and heal2.jsonl (not in Git)"
+  },
+  "frame_clock": [
+    {"window": "idle.jsonl", "frames": 1136, "span_s": 38.908, "mean_ms": 34.25, "median_ms": 34.47, "p10_ms": 33.35, "p90_ms": 35.07, "min_ms": 10.6, "max_ms": 57.68, "published_delta": "2.0 in every frame", "routine_step": "2.0 in every frame", "routine_frames_per_s": 58.395},
+    {"window": "heal2.jsonl", "frames": 1935, "span_s": 66.26, "mean_ms": 34.243, "median_ms": 34.43, "p10_ms": 33.28, "p90_ms": 35.11, "min_ms": 14.56, "max_ms": 54.43, "published_delta": "2.0 in every frame", "routine_step": "2.0 in every frame", "routine_frames_per_s": 58.406}
+  ],
+  "routine_start_to_end": {
+    "routine": "res2 (directory hm_s), the /heal sit routine of the player",
+    "rule": "First seen with elapsed 2; elapsed grows by exactly 2 per frame to 58; gone in the next frame. 29 frames from first sight to the end frame.",
+    "runs": [
+      {"first_frame": 861, "end_frame": 890, "frames": 29, "wall_s": 0.9919},
+      {"first_frame": 2545, "end_frame": 2574, "frames": 29, "wall_s": 0.9957},
+      {"first_frame": 2908, "end_frame": 2937, "frames": 29, "wall_s": 0.9893}
+    ],
+    "rate": "58 routine frames in 0.989 to 0.996 s: 58.3 to 58.7 per second. At host-rate 60 per second the same routine would take 0.967 s."
+  },
+  "supporting_evidence": [
+    "docs/fishing-arrow-clock-observations-20261205.json: 17 fishing arrows in a world zone, published delta 2.0 each frame, frame period 34.0 to 34.6 ms; expired arrows end after exactly window_ticks / 2 frames.",
+    "docs/battle-log-melee-0x2b-frame-implement-ad37-w26-20261216.json: melee routines in West Ronfaure advance exactly 2 ticks per frame."
+  ],
+  "kuluu_rule": "One shared RoutineClock resource (kuluu-render scheduler_runtime::paced_clock) advances once per frame in First, after Time. BaselineRoutineClockPlugin feeds it through PacedRoutineClock: one update of 2 routine frames per 34 ms of host time. tick_active_schedulers and advance_cutscene_camera_task read it through routine_delta_secs; without the resource they use host time. The key-drive query routine_clock reports its totals.",
+  "not_changed": "Knock-back, turn, rotation drive, afterimage, mount departure and particle element ages still read host time. This measurement covers the routine walker only; those tasks need their own clock evidence."
+}

@@ -1,0 +1,20 @@
+{
+ "name": "archanne-preset2-end-yxn4-88",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.length",
+  "menu_stack.top.row",
+  "menu_stack.top.label"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Archanne event 10007, preset synS 2, Other Quests submenu 12941 bottom row. Reference row count and ending from docs/fellow-marker-lock-paired-observations-zz73-20261202.json ('Reference lists 20 or 21 rows ending Trust (Maat)'). Reference-only record. Live Kuluu check implement-2660-w6 2026-12-18 on w3 build 386027cba: cap/a5-p2-row22 shows cursor on Trust (Maat). at the bottom of the 21-row list. See docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json.",
+ "recorded_at": 1797647547,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.length": 21,
+  "menu_stack.top.row": 20,
+  "menu_stack.top.label": "Trust (Maat)."
+ },
+ "ref_missing": []
+}

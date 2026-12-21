@@ -1,0 +1,31 @@
+{
+ "title": "Yahse mos6 gnat swarm: the reference submits the 0x56 batch and draws the specks; Kuluu matches the gate and the alpha curve",
+ "bead": "kuluu-next-eaxi",
+ "recorded_by": "implement-3471-w142",
+ "date": "2026-12-20",
+ "identity": "Reference pin 4cb22de with fog-light, material and TEXTUREFACTOR draw-log patches (xi-ref-fog 1a0bd9a), game 30261102_0, baseline profile, 15 FPS. Kuluu main at 1d5f55081 (includes 5213be26c and aae7f49cd). Local server slot 0 (--why weather), synthetic provider, not LSB-produced behaviour.",
+ "pose": "!pos 306.55 0.6 300.05 260 after !addtime so the zone-in lands near Vana 10:15, weather 1 (sunshine). Camera for the equal-framing pair: camera_view.py pitch 0, look-rot 15 on both sides.",
+ "question": "Does the reference submit the ROM9/0/7.DAT mos1..mos8 batch (mos6 here) at weather 1, and are its pixels absent?",
+ "answer": "The reference submits it and draws it. The w145 survey claim 'reference none' came from reference camera pitch and low contrast. Kuluu draws the same swarm with the same gate and alpha curve, so no Kuluu change is needed.",
+ "reference_draw_log": {
+  "signature": "prim 5 (strip), count 22, n 24 (six sprite quads), vs 152, blend 1 with 5/6 (SRCALPHA/INVSRCALPHA), z write 0, tss0 c5/a5 (modulate 2x), texture 128x64 (handle moves between captures: 00814eb8, 00818848), vertex colour 0x80808080, world matrix identity (camera-space vertices).",
+  "weather_1_10_17": "16 draws in one frame; each sprite is about 0.045 yalm wide at 3.5 to 5 yalms from the camera (about 8 px). TEXTUREFACTOR alpha per draw: 0x7e for the steady elements, ramping 0x00, 0x01, 0x05, 0x09, 0x41, 0x5f, 0x78 for the young and old ones.",
+  "weather_1_12_55": "14 draws; steady alpha 0x7e (0.494) again. The steady value did not move between Vana 10:17 and 12:55.",
+  "weather_0_5s_after": "13 draws, alphas 0x71 to 0x79 and ramp values: the swarm fades, it does not cut off.",
+  "weather_0_40s_after": "11 draws, steady alpha 0.129 (0x21)."
+ },
+ "kuluu_census": {
+  "weather_1": "mos6 emitting 1, 13 to 15 live elements, factor alpha steady 0.9565 near Vana 11:30 and 1.0 at 12:00 to 12:55, ramps 0.0, 0.065, 0.11, 0.459 at the ends.",
+  "weather_0_40s_after": "14 elements, steady factor alpha 0.251.",
+  "encoding": "Kuluu factor alpha is twice the reference TEXTUREFACTOR alpha: 0.251 / 2 = 0.126 against 0.129; 1.0 / 2 = 0.5 against 0.494."
+ },
+ "pixels": "Reference crops show about a dozen dark fly specks of about 8 px on the right slope (marked and unmarked crops, scratch only). Kuluu crops at the same camera (pitch 0, look-rot 15) show about nine to ten specks of the same size on the same slope. Same weather 0 fade in both.",
+ "verdict": {
+  "main_row": "matched: both submit and draw the batch at the pose, with the same element count (13 to 16), size, blend and alpha curve.",
+  "control_row": "weather 0 does not cut the swarm off in either client. Both fade it on the same slope: reference steady alpha 0.129, Kuluu 0.251 / 2 = 0.126 at 40 s."
+ },
+ "caveats": [
+  "Kuluu clock re-reads only at zone-in; both clients ran on the same server clock, and the steady Kuluu alpha moved 0.9565 to 1.0 while the reference stayed at 0.494, a 3 percent step inside the tolerance.",
+  "The reference census script has no address table for the fog build (c99668e), so the 128x64 batch is identified by its draw signature and its response to weather, not by a generator id."
+ ]
+}

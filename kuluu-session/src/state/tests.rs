@@ -30,6 +30,53 @@ fn voyage_disconnect_clears_snapshot_and_legacy_state_deserializes() {
 }
 
 #[test]
+fn net_stats_clear_on_a_new_map_connection_zone_change_and_disconnect() {
+    let sample = NetStats {
+        send_bps: 10,
+        recv_bps: 20,
+        send_health: Some(0),
+        recv_health: Some(0),
+    };
+    let mut state = SessionState::default();
+    assert_eq!(state.net_stats, NetStats::default());
+
+    // In-zone keeps the sample for the live map connection.
+    state.apply_event(&AgentEvent::StageChanged {
+        stage: Stage::InZone,
+    });
+    assert!(state.apply_event(&AgentEvent::NetStats { stats: sample }));
+    assert_eq!(state.net_stats, sample);
+    state.apply_event(&AgentEvent::StageChanged {
+        stage: Stage::InZone,
+    });
+    assert_eq!(state.net_stats, sample);
+
+    // A zone hop starts a new map connection and clears the old sample.
+    assert!(state.apply_event(&AgentEvent::StageChanged {
+        stage: Stage::Zoning,
+    }));
+    assert_eq!(state.net_stats, NetStats::default());
+
+    // A zone change clears it too.
+    assert!(state.apply_event(&AgentEvent::NetStats { stats: sample }));
+    assert!(state.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    }));
+    assert_eq!(state.net_stats, NetStats::default());
+
+    // Disconnect clears it, so reentry shows the reset value until the new
+    // connection publishes.
+    assert!(state.apply_event(&AgentEvent::NetStats { stats: sample }));
+    assert!(state.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    }));
+    assert_eq!(state.net_stats, NetStats::default());
+}
+
+#[test]
 fn weather_fold_sets_and_zone_change_clears() {
     let mut s = SessionState::default();
     assert_eq!(s.current_weather, None);
@@ -207,6 +254,32 @@ fn widescan_tracking_ends_when_the_tracked_actor_despawns_nearby_only() {
 }
 
 #[test]
+fn disconnect_clears_the_mog_house_floor_state() {
+    let mut s = SessionState {
+        char_id: Some(0xCAFE),
+        ..Default::default()
+    };
+    let room = MyRoomInfo {
+        model: 257,
+        sub_map: 0,
+        exit_bit: 1,
+    };
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: None,
+        to: 230,
+        myroom: Some(room),
+        mog_zone_flag: true,
+    });
+    assert!(s.self_in_mog_house());
+    assert!(s.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    }));
+    assert_eq!(s.myroom, None);
+    assert!(!s.mog_zone_flag);
+    assert!(!s.self_in_mog_house());
+}
+
+#[test]
 fn zone_change_sets_and_clears_myroom() {
     let mut s = SessionState {
         char_id: Some(0xCAFE),
@@ -261,6 +334,7 @@ fn job_info_and_2f_unlock_fold() {
         sub_job_unlocked: true,
         job_levels,
         equip_lock_slots: 0,
+        mastery_rank: 0,
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info });
     assert_eq!(s.job_info, Some(info));
@@ -294,6 +368,7 @@ fn monstrosity_state_folds_and_clears_when_main_job_changes() {
         sub_job_unlocked: false,
         job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         equip_lock_slots: 0,
+        mastery_rank: 0,
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info: info(23) });
     assert!(s.monstrosity.main().is_some());
@@ -1411,6 +1486,7 @@ fn entity_patched_by_id_sets_name_on_existing_entity() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Mihli Aliapoh"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1438,6 +1514,7 @@ fn entity_patched_by_act_index_resolves_when_id_unknown() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Crab Familiar"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1469,6 +1546,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     });
     assert!(changed);
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
@@ -1488,6 +1566,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
             away: None,
             gm_level: None,
             gm_icon: None,
+            job_master_display: None,
         }),
         "a repeat of the same value is a no-op fold"
     );
@@ -1505,6 +1584,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     });
     let flags = s.entities[0].char_flags.expect("still materialized");
     assert_eq!(
@@ -1535,6 +1615,7 @@ fn entity_patched_away_and_anonymous_reach_the_self_flags() {
         away: Some(away),
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     };
     assert!(s.apply_event(&patch(false, true)));
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
@@ -1568,6 +1649,7 @@ fn entity_patched_new_character_sets_and_clears_the_self_marker() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     };
 
     assert!(s.apply_event(&patch(true)));
@@ -1578,6 +1660,38 @@ fn entity_patched_new_character_sets_and_clears_the_self_marker() {
     assert!(!s.apply_event(&patch(true)), "a repeat is a no-op fold");
     assert!(s.apply_event(&patch(false)));
     assert!(!s.entities[0].char_flags.unwrap().new_character);
+}
+
+/// The self status packet is the only carrier of the player's own job-master
+/// star flag (0x037 `Flags4.JobMasterFlag`).
+#[test]
+fn entity_patched_job_master_display_sets_and_clears_the_self_flag() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(1, None, EntityKind::Pc),
+        pos_present: true,
+    });
+    let patch = |job_master_display| AgentEvent::EntityPatched {
+        id: Some(1),
+        act_index: None,
+        name: None,
+        kind: None,
+        hp_pct: None,
+        allegiance: None,
+        new_character: None,
+        mentor: None,
+        anonymous: None,
+        away: None,
+        gm_level: None,
+        gm_icon: None,
+        job_master_display: Some(job_master_display),
+    };
+
+    assert!(s.apply_event(&patch(true)));
+    assert!(s.entities[0].char_flags.unwrap().job_master_display);
+    assert!(!s.apply_event(&patch(true)), "a repeat is a no-op fold");
+    assert!(s.apply_event(&patch(false)));
+    assert!(!s.entities[0].char_flags.unwrap().job_master_display);
 }
 
 #[test]
@@ -1645,6 +1759,7 @@ fn entity_patched_for_unknown_entity_is_dropped() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        job_master_display: None,
     });
     assert!(s.entities.is_empty());
 }
@@ -2317,12 +2432,12 @@ fn check_result_accumulates_equipment_batches_and_general() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(0, 17440), (4, 12511)],
+        items: vec![(0, 17440, [0, 0]), (4, 12511, [0, 0])],
     });
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(15, 13465)],
+        items: vec![(15, 13465, [0, 0])],
     });
     s.apply_event(&AgentEvent::CheckGeneralReceived {
         target_id: 0xCAFE,
@@ -2355,6 +2470,7 @@ fn check_message_is_kept_beside_the_result_and_cleared_with_it() {
     s.apply_event(&AgentEvent::CheckMessageReceived {
         name: "Aliya".into(),
         message: "Sneak oil 2k".into(),
+        own: false,
     });
     let m = s.check_message.as_ref().expect("message stored");
     assert_eq!(m.name, "Aliya");
@@ -2365,12 +2481,66 @@ fn check_message_is_kept_beside_the_result_and_cleared_with_it() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(0, 17440)],
+        items: vec![(0, 17440, [0, 0])],
     });
     assert!(s.check_message.is_some(), "gear batch keeps the message");
 
     s.apply_event(&AgentEvent::CheckCleared);
     assert!(s.check_message.is_none(), "a fresh /check drops it");
+}
+
+#[test]
+fn own_inspect_message_stores_the_bazaar_comment_and_clears_on_zone_change_and_disconnect() {
+    let mut state = SessionState::default();
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 7,
+        char_id: 9,
+        character: "Survey".into(),
+        zone_id: 230,
+    });
+    assert!(state.apply_event(&AgentEvent::CheckMessageReceived {
+        name: "Survey".into(),
+        message: "Survey goods".into(),
+        own: true,
+    }));
+    assert_eq!(state.own_bazaar_message.as_deref(), Some("Survey goods"));
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state)
+            .own_bazaar_message
+            .as_deref(),
+        Some("Survey goods")
+    );
+
+    state.apply_event(&AgentEvent::CheckMessageReceived {
+        name: "Aliya".into(),
+        message: "Sneak oil 2k".into(),
+        own: false,
+    });
+    assert_eq!(
+        state.own_bazaar_message.as_deref(),
+        Some("Survey goods"),
+        "another player's message does not replace our comment"
+    );
+
+    state.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 100,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert!(
+        state.own_bazaar_message.is_none(),
+        "a zone change drops the old comment until the new own packet"
+    );
+    state.apply_event(&AgentEvent::CheckMessageReceived {
+        name: "Survey".into(),
+        message: "Survey goods".into(),
+        own: true,
+    });
+    assert!(state.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    }));
+    assert!(state.own_bazaar_message.is_none());
 }
 
 #[test]
@@ -2419,6 +2589,152 @@ fn bazaar_rows_merge_by_slot_and_sold_out_rows_leave() {
 }
 
 #[test]
+fn bazaar_other_buyer_sale_prints_the_reference_line_and_mode() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let mut s = SessionState {
+        item_wording: crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root))),
+        ..SessionState::default()
+    };
+    s.apply_event(&AgentEvent::BazaarOpened {
+        seller_id: 0xCAFE,
+        seller_index: 0x123,
+        seller_name: "Bazaark".into(),
+    });
+    s.apply_event(&AgentEvent::BazaarItemReceived {
+        index: 9,
+        item_no: 4096,
+        quantity: 2,
+        price: 100,
+        tax_rate: 500,
+    });
+    s.apply_event(&AgentEvent::BazaarSoldToOther {
+        buyer: "Wavebuyer".into(),
+        index: 9,
+        quantity: 1,
+    });
+    let line = s.chat.last().expect("sale line");
+    assert_eq!(line.text, "Wavebuyer bought a fire crystal.");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(138)
+        }
+    );
+
+    s.apply_event(&AgentEvent::BazaarSoldToOther {
+        buyer: "Wavebuyer".into(),
+        index: 4,
+        quantity: 1,
+    });
+    assert_eq!(
+        s.chat.last().expect("empty-slot line").text,
+        "Wavebuyer bought ."
+    );
+}
+
+#[test]
+fn bazaar_last_unit_sale_closes_with_the_close_line_before_the_sale_line() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let mut s = SessionState {
+        item_wording: crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root))),
+        ..SessionState::default()
+    };
+    s.apply_event(&AgentEvent::BazaarOpened {
+        seller_id: 0xCAFE,
+        seller_index: 0x123,
+        seller_name: "Bazaark".into(),
+    });
+    s.apply_event(&AgentEvent::BazaarItemReceived {
+        index: 25,
+        item_no: 4096,
+        quantity: 12,
+        price: 50,
+        tax_rate: 500,
+    });
+    s.apply_event(&AgentEvent::BazaarSoldToOther {
+        buyer: "Bazaarr".into(),
+        index: 25,
+        quantity: 12,
+    });
+    assert!(s.bazaar.is_none(), "the emptied list closes");
+    let tail: Vec<_> = s.chat.iter().rev().take(2).rev().collect();
+    assert_eq!(
+        tail[0].text,
+        "Bazaark's bazaar was closed midway through your transaction."
+    );
+    assert_eq!(
+        tail[0].channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(121)
+        }
+    );
+    assert_eq!(tail[1].text, "Bazaarr bought 12 fire crystals.");
+    assert_eq!(
+        tail[1].channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(138)
+        }
+    );
+    // The server's own close afterwards prints no second line.
+    let before = s.chat.len();
+    s.apply_event(&AgentEvent::BazaarClosed { server: true });
+    assert_eq!(s.chat.len(), before);
+}
+
+#[test]
+fn bazaar_server_close_prints_closed_midway_and_own_exit_prints_nothing() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::BazaarOpened {
+        seller_id: 0xCAFE,
+        seller_index: 0x123,
+        seller_name: "Bazaark".into(),
+    });
+    let before = s.chat.len();
+    s.apply_event(&AgentEvent::BazaarClosed { server: false });
+    assert_eq!(s.chat.len(), before, "our own exit prints no line");
+
+    s.apply_event(&AgentEvent::BazaarOpened {
+        seller_id: 0xCAFE,
+        seller_index: 0x123,
+        seller_name: "Bazaark".into(),
+    });
+    s.apply_event(&AgentEvent::BazaarClosed { server: true });
+    let line = s.chat.last().expect("closed-midway line");
+    assert_eq!(
+        line.text,
+        "Bazaark's bazaar was closed midway through your transaction."
+    );
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(121)
+        }
+    );
+    assert!(s.bazaar.is_none());
+}
+
+#[test]
+fn bazaar_buy_success_prints_the_seller_bazaar_line_in_mode_121() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::BazaarBuyResult {
+        ok: true,
+        seller: "Surveynat".into(),
+    });
+    let line = s.chat.last().expect("purchase line");
+    assert_eq!(line.text, "You made a purchase from Surveynat's bazaar.");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(121)
+        }
+    );
+}
+
+#[test]
 fn bazaar_view_drops_on_close_and_on_zone_change() {
     let mut s = SessionState::default();
     s.apply_event(&AgentEvent::BazaarOpened {
@@ -2426,7 +2742,7 @@ fn bazaar_view_drops_on_close_and_on_zone_change() {
         seller_index: 0x123,
         seller_name: "Aliya".into(),
     });
-    assert!(s.apply_event(&AgentEvent::BazaarClosed));
+    assert!(s.apply_event(&AgentEvent::BazaarClosed { server: false }));
     assert!(s.bazaar.is_none());
 
     s.apply_event(&AgentEvent::BazaarOpened {
@@ -2444,17 +2760,36 @@ fn bazaar_view_drops_on_close_and_on_zone_change() {
 }
 
 #[test]
+fn bazaar_view_closes_silently_when_the_seller_entity_despawns() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::BazaarOpened {
+        seller_id: 0xCAFE,
+        seller_index: 0x123,
+        seller_name: "Aliya".into(),
+    });
+    let before = s.chat.len();
+    s.apply_event(&AgentEvent::EntityRemoved { id: 0xBEEF });
+    assert!(
+        s.bazaar.is_some(),
+        "another entity's despawn keeps the wares open"
+    );
+    assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 0xCAFE }));
+    assert!(s.bazaar.is_none(), "the seller despawn closes the wares");
+    assert_eq!(s.chat.len(), before, "the close prints no line");
+}
+
+#[test]
 fn check_result_resets_on_new_target_and_clears() {
     let mut s = SessionState::default();
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(0, 17440)],
+        items: vec![(0, 17440, [0, 0])],
     });
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xBEEF,
         act_index: 0x456,
-        items: vec![(4, 12511)],
+        items: vec![(4, 12511, [0, 0])],
     });
     let r = s.check_result.as_ref().expect("new target");
     assert_eq!(r.target_id, 0xBEEF);
@@ -2470,7 +2805,7 @@ fn check_result_resets_on_new_target_and_clears() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xBEEF,
         act_index: 0x456,
-        items: vec![(4, 12511)],
+        items: vec![(4, 12511, [0, 0])],
     });
     s.apply_event(&AgentEvent::ZoneChanged {
         from: None,
@@ -2487,7 +2822,7 @@ fn check_equip_out_of_range_slot_is_ignored() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(16, 17440), (0xFF, 1)],
+        items: vec![(16, 17440, [0, 0]), (0xFF, 1, [0, 0])],
     });
     let r = s.check_result.as_ref().expect("result created");
     assert!(r.equipped.iter().all(|c| c.is_none()));
@@ -2506,6 +2841,7 @@ fn apply_event_caps_chat_history() {
                 server_ts: 0,
                 relation: None,
                 result: None,
+                battle: None,
             },
         });
     }
@@ -2526,6 +2862,7 @@ fn a_blacklisted_speaker_leaves_no_chat_line_until_deleted() {
             server_ts: 0,
             relation: None,
             result: None,
+            battle: None,
         },
     };
     let answer = |outcome| AgentEvent::BlacklistAnswered {
@@ -2984,6 +3321,10 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::Move { .. } => (),
         AgentCommand::PartyInvite { .. } => (),
         AgentCommand::AllianceInvite { .. } => (),
+        AgentCommand::PartyRequest { .. } => (),
+        AgentCommand::PartyPollPropose { .. } => (),
+        AgentCommand::PartyPollVote { .. } => (),
+        AgentCommand::SubmitSearchComment { .. } => (),
         AgentCommand::PartyRespond { .. } => (),
         AgentCommand::PartyLeave { .. } => (),
         AgentCommand::PartyBreakup { .. } => (),
@@ -3003,6 +3344,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::LinkshellEquip { .. } => (),
         AgentCommand::LinkshellUnequip { .. } => (),
         AgentCommand::LinkshellCreatePearl { .. } => (),
+        AgentCommand::Translate { .. } => (),
         AgentCommand::LinkshellMessage { .. } => (),
         AgentCommand::LinkshellSetMessage { .. } => (),
         AgentCommand::LinkshellSetRank { .. } => (),
@@ -3040,6 +3382,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::Snapshot { .. } => (),
         AgentCommand::RequestCharacterStatus { .. } => (),
         AgentCommand::EditAutomatonSet { .. } => (),
+        AgentCommand::RemoveAllAutomatonAttachments { .. } => (),
         AgentCommand::EditBlueMagicSet { .. } => (),
         AgentCommand::EditMonstrosity { .. } => (),
         AgentCommand::DebugDrive { .. } => (),
@@ -3199,7 +3542,9 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PartyInvitation { .. } => (),
         AgentEvent::StageChanged { .. } => (),
         AgentEvent::ZoneChanged { .. } => (),
+        AgentEvent::FishRankingView { .. } => (),
         AgentEvent::SubAreaSynced { .. } => (),
+        AgentEvent::ZoneAreaSynced { .. } => (),
         AgentEvent::VoyageSynced { .. } => (),
         AgentEvent::PositionChanged { .. } => (),
         AgentEvent::CharStatsUpdated { .. } => (),
@@ -3220,6 +3565,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::EntityMasterSet { .. } => (),
         AgentEvent::EntityPetSet { .. } => (),
         AgentEvent::NameExtractionMiss { .. } => (),
+        AgentEvent::GeoIndiUpdated { .. } => (),
         AgentEvent::EntityPatched { .. } => (),
         AgentEvent::ChatLine { .. } => (),
         AgentEvent::EventStart { .. } => (),
@@ -3254,6 +3600,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ZoneRoutineStart { .. } => (),
         AgentEvent::ActorRoutineStart { .. } => (),
         AgentEvent::MagicRoutineStart { .. } => (),
+        AgentEvent::SynthesisEffectStart { .. } => (),
         AgentEvent::JobChangeEffectStart { .. } => (),
         AgentEvent::VisibilityListReplaced { .. } => (),
         AgentEvent::VanaTimeSynced { .. } => (),
@@ -3275,7 +3622,6 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PartyMemberUpdated { .. } => (),
         AgentEvent::PartyTableReset { .. } => (),
         AgentEvent::PartyMemberListRequested => (),
-        AgentEvent::LinkshellMessageRequested => (),
         AgentEvent::LinkshellMessage { .. } => (),
         AgentEvent::PartyGroupId { .. } => (),
         AgentEvent::PartyMemberListResults { .. } => (),
@@ -3291,6 +3637,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PartyMemberLowHp { .. } => (),
         AgentEvent::EngagedBy { .. } => (),
         AgentEvent::TargetChanged { .. } => (),
+        AgentEvent::StyleLockSet { .. } => (),
         AgentEvent::ForcedMove { .. } => (),
         AgentEvent::ZoneLineEntered { .. } => (),
         AgentEvent::ZoneLineRefused { .. } => (),
@@ -3345,6 +3692,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::FishingEnded { .. } => (),
         AgentEvent::CheckEquipReceived { .. } => (),
         AgentEvent::ChatFilterWordsReceived { .. } => (),
+        AgentEvent::ConfigWordReceived { .. } => (),
+        AgentEvent::SearchCommentUpdated { .. } => (),
         AgentEvent::CheckGeneralReceived { .. } => (),
         AgentEvent::CheckMessageReceived { .. } => (),
         AgentEvent::CheckCleared { .. } => (),
@@ -3715,6 +4064,46 @@ fn event_end_releases_the_event_scoped_bits() {
     assert_eq!((flags.word_12c() & 0x300, flags.word_148()), (0, 0));
 }
 
+/// The ranking view is event-scoped: event end, cutscene end, a zone change
+/// and a disconnect all drop it.
+#[test]
+fn fish_ranking_view_clears_on_event_end_cutscene_zone_and_disconnect() {
+    let view = || AgentEvent::FishRankingView {
+        view: Some(kuluu_snapshot::FishRankingView {
+            title: 4,
+            rows: vec![kuluu_snapshot::FishRankingRow {
+                rank: 1,
+                name: "Angler".to_string(),
+                score: 1200,
+            }],
+        }),
+    };
+    let clearers = [
+        AgentEvent::EventEnded,
+        AgentEvent::CutsceneEnded,
+        AgentEvent::ZoneChanged {
+            from: Some(230),
+            to: 231,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::Disconnected {
+            reason: "test".to_string(),
+        },
+    ];
+    for clearer in clearers {
+        let mut s = SessionState::default();
+        assert!(s.apply_event(&view()));
+        assert!(s.fish_ranking.is_some());
+        s.apply_event(&clearer);
+        assert!(s.fish_ranking.is_none());
+    }
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&view()));
+    assert!(s.apply_event(&AgentEvent::FishRankingView { view: None }));
+    assert!(s.fish_ranking.is_none());
+}
+
 /// 0x84 after a talk start leaves +0x12C reading only the talk bit, as the
 /// reference shows once the actor's next frame update has rebuilt the model.
 #[test]
@@ -3967,13 +4356,18 @@ fn a_zone_change_clears_the_event_text_entry_frame() {
         dialog: DialogState {
             event_id: 1005,
             npc_id: 0x0100_0636,
-            prompt: Some("Enter number:".into()),
+            prompt: Some("Password:".into()),
             text_entry: true,
+            text_max_len: Some(16),
             ..Default::default()
         },
     });
     let open = crate::wire_translate::state_to_snapshot(&s);
-    assert!(open.dialog.as_ref().is_some_and(|d| d.event_text_entry()));
+    assert!(open.dialog.as_ref().is_some_and(|d| {
+        d.event_text_entry()
+            && d.prompt.as_deref() == Some("Password:")
+            && d.text_max_len == Some(16)
+    }));
     assert!(s.apply_event(&AgentEvent::ZoneChanged {
         from: Some(101),
         to: 102,
@@ -4050,6 +4444,36 @@ fn explicit_pet_master_clear_retires_own_fallback_without_a_master_map_entry() {
     assert!(!s.apply_event(&clear));
 }
 
+/// An explicit master-zero for the own pet's index ends the 0x068 pet state,
+/// also after the pet entity left range.
+#[test]
+fn explicit_pet_master_clear_ends_the_own_pet_state() {
+    let mut s = SessionState::default();
+    let mut pet = make_test_entity(42, Some("Wyvern"), EntityKind::Pet);
+    pet.act_index = 0x0111;
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: pet,
+        pos_present: true,
+    });
+    s.apply_event(&own_pet_sync(0x0111));
+    assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 42 }));
+    assert!(s.own_pet.is_some());
+
+    assert!(!s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0112,
+        master_act_index: None,
+    }));
+    assert!(s.own_pet.is_some());
+
+    assert!(s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0111,
+        master_act_index: None,
+    }));
+    assert_eq!(s.own_pet, None);
+    assert_eq!(s.self_pet_targid, None);
+    assert_eq!(crate::wire_translate::state_to_snapshot(&s).own_pet, None);
+}
+
 #[test]
 fn another_pet_retirement_preserves_own_pet_and_unrelated_masters() {
     let mut s = SessionState::default();
@@ -4081,6 +4505,7 @@ fn another_pet_retirement_preserves_own_pet_and_unrelated_masters() {
 /// A 0x068 up form for the own pet at `act_index`.
 fn own_pet_sync(act_index: u16) -> AgentEvent {
     AgentEvent::OwnPetSynced {
+        targid: Some(act_index),
         pet: Some(kuluu_snapshot::PetState {
             act_index,
             name: Some("Wyvern".into()),
@@ -4105,7 +4530,7 @@ fn own_pet_state_outlives_the_pet_entity_until_the_despawn_form() {
     assert!(s.apply_event(&own_pet_sync(0x0711)));
     assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 42 }));
     let mut hurt = own_pet_sync(0x0711);
-    if let AgentEvent::OwnPetSynced { pet: Some(p) } = &mut hurt {
+    if let AgentEvent::OwnPetSynced { pet: Some(p), .. } = &mut hurt {
         p.name = None;
         p.hp_pct = 40;
     }
@@ -4120,7 +4545,10 @@ fn own_pet_state_outlives_the_pet_entity_until_the_despawn_form() {
         "a nameless sync keeps the name"
     );
 
-    assert!(s.apply_event(&AgentEvent::OwnPetSynced { pet: None }));
+    assert!(s.apply_event(&AgentEvent::OwnPetSynced {
+        targid: None,
+        pet: None,
+    }));
     assert_eq!(s.own_pet, None);
     assert_eq!(s.self_pet_targid, None);
 
@@ -4153,6 +4581,30 @@ fn pet_index_returns_with_the_next_owner_sync() {
     assert!(s.self_pet_targid.is_none());
     assert!(s.apply_event(&own_pet_sync(23)));
     assert_eq!(s.self_pet_targid, Some(23));
+}
+
+/// `targid` stays in the event JSON beside `pet`, and the older form that
+/// carries only `targid` still names the own pet.
+#[test]
+fn own_pet_synced_json_keeps_targid_beside_pet() {
+    let json = serde_json::to_value(own_pet_sync(0x0711)).unwrap();
+    assert_eq!(json["targid"], 0x0711);
+    assert_eq!(json["pet"]["act_index"], 0x0711);
+
+    let despawn = serde_json::to_value(AgentEvent::OwnPetSynced {
+        targid: None,
+        pet: None,
+    })
+    .unwrap();
+    assert!(despawn.get("targid").is_none());
+
+    let older: AgentEvent =
+        serde_json::from_value(serde_json::json!({"type": "own_pet_synced", "targid": 0x0711}))
+            .unwrap();
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&older));
+    assert_eq!(s.self_pet_targid, Some(0x0711));
+    assert_eq!(s.own_pet, None);
 }
 
 /// An open delivery box, its parcels, and the recipient belong to one map
@@ -4414,7 +4866,7 @@ fn apply_event_follows_player_trade() {
     });
     assert_eq!(
         state.player_trade.last_close,
-        Some((party, TradeClose::Cancelled))
+        Some((party, TradeClose::Refused))
     );
     state.apply_event(&AgentEvent::TradeLeft);
     assert_eq!(
@@ -4423,6 +4875,43 @@ fn apply_event_follows_player_trade() {
     );
     let snap = crate::wire_translate::state_to_snapshot(&state);
     assert_eq!(snap.player_trade.close_seq, 3);
+}
+
+/// Case 4: a pending offer ends when its requester leaves view; the next
+/// menu Trade sends a fresh request. Another entity's removal leaves it alone.
+#[test]
+fn requester_despawn_clears_the_pending_offer() {
+    use kuluu_snapshot::TradeParty;
+    let mut state = SessionState::default();
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(8, Some("Shadenative"), EntityKind::Pc),
+        pos_present: true,
+    });
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(9, Some("Bystander"), EntityKind::Pc),
+        pos_present: true,
+    });
+    state.apply_event(&AgentEvent::TradeRequested {
+        id: 8,
+        act_index: 0x401,
+    });
+    assert_eq!(
+        state.player_trade.request_from,
+        Some(TradeParty {
+            id: 8,
+            act_index: 0x401
+        })
+    );
+    assert!(state.apply_event(&AgentEvent::EntityRemoved { id: 9 }));
+    assert_eq!(
+        state.player_trade.request_from,
+        Some(TradeParty {
+            id: 8,
+            act_index: 0x401
+        })
+    );
+    assert!(state.apply_event(&AgentEvent::EntityRemoved { id: 8 }));
+    assert_eq!(state.player_trade.request_from, None);
 }
 
 #[test]
@@ -5469,6 +5958,7 @@ fn magic_receipts_legacy_json_defaults_unknown_and_legacy_job_does_not_substitut
             sub_job_unlocked: false,
             job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
             equip_lock_slots: 0,
+            mastery_rank: 0,
         },
     });
     assert_eq!(
@@ -6026,6 +6516,7 @@ fn legacy_vectors_and_other_receipts_do_not_populate_or_clear_admission_sources(
                     sub_job_unlocked: true,
                     job_levels: [255; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
                     equip_lock_slots: 0,
+                    mastery_rank: 0,
                 },
             },
             AgentEvent::PartyMemberUpdated {
@@ -6628,6 +7119,7 @@ fn augments_changed(index: u8, item_no: u16, words: Option<[u16; 5]>) -> Invento
         item_no,
         words,
         escutcheon: None,
+        augment_header: None,
     }
 }
 
@@ -6649,6 +7141,7 @@ fn escutcheon_progress_refreshes_and_only_survives_the_same_occupied_slot() {
                 item_no: item,
                 words: None,
                 escutcheon: Some(progress),
+                augment_header: None,
             },
         );
         apply_inventory(&mut state, augment_slot(5, item, 1));
@@ -6752,6 +7245,7 @@ mod automaton_tests {
             sub_job_unlocked: false,
             job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
             equip_lock_slots: 0,
+            mastery_rank: 0,
         };
         assert!(state.apply_event(&AgentEvent::JobInfoUpdated { info }));
         assert_eq!(state.self_automaton, None);
@@ -6776,7 +7270,14 @@ fn roe_active_log_replaces_the_log_and_clears_on_disconnect() {
     let log = kuluu_snapshot::RoeActiveLog { slots };
     let event = AgentEvent::RoeActiveLogReceived { log: log.clone() };
     assert!(state.apply_event(&event));
-    assert!(!state.apply_event(&event), "repeat is unchanged");
+    assert!(
+        state.apply_event(&event),
+        "a repeat still counts as an arrival"
+    );
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).roe_active_log_arrivals,
+        2
+    );
     assert_eq!(
         crate::wire_translate::state_to_snapshot(&state).roe_active_log,
         Some(log)
@@ -7048,4 +7549,163 @@ fn objective_utility_clears_on_zone_change() {
         mog_zone_flag: false,
     }));
     assert_eq!(state.objective, kuluu_snapshot::ObjectiveView::default());
+}
+
+/// The s2c 0x0CC message prints as the two reference lines: the header with
+/// its slot, shell name and poster, then the message with the local post time.
+/// Slot 1 uses log mode 205 and slot 2 uses log mode 217.
+#[test]
+fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
+    use chrono::TimeZone;
+    let posted_unix = chrono::Local
+        .with_ymd_and_hms(2026, 11, 12, 23, 46, 28)
+        .single()
+        .unwrap()
+        .timestamp() as u32;
+    let first = ffxi_proto::decode::LinkshellMessage {
+        slot: 1,
+        message: "Survey message".into(),
+        posted_unix,
+        poster: "Surveyref".into(),
+        shell: Some("Surveyls".into()),
+        op_type: 0,
+    };
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&AgentEvent::LinkshellMessage {
+        message: first.clone()
+    }));
+    assert_eq!(s.chat.len(), 2);
+    assert_eq!(s.chat[0].text, "[1]< Surveyls: Surveyref >");
+    assert_eq!(s.chat[1].text, "Survey message (2026, Nov. 12 23:46:28)");
+    for line in &s.chat {
+        assert_eq!(
+            line.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(205)
+            }
+        );
+    }
+
+    let second = ffxi_proto::decode::LinkshellMessage {
+        slot: 2,
+        message: "Second message".into(),
+        poster: "Surveysixr".into(),
+        shell: Some("Surveyl2".into()),
+        ..first
+    };
+    assert!(s.apply_event(&AgentEvent::LinkshellMessage { message: second }));
+    assert_eq!(s.chat[2].text, "[2]< Surveyl2: Surveysixr >");
+    assert_eq!(s.chat[3].text, "Second message (2026, Nov. 12 23:46:28)");
+    for line in &s.chat[2..] {
+        assert_eq!(
+            line.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(217)
+            }
+        );
+    }
+}
+
+/// The s2c 0x0CC result form answers a request with no message, so it prints
+/// nothing. An event from before `op_type` existed reads as a message form.
+#[test]
+fn linkshell_message_result_form_prints_nothing() {
+    use ffxi_proto::decode::LinkshellMessage;
+    let mut s = SessionState::default();
+    assert!(!s.apply_event(&AgentEvent::LinkshellMessage {
+        message: LinkshellMessage {
+            slot: 2,
+            message: String::new(),
+            posted_unix: 0,
+            poster: String::new(),
+            shell: Some("Shell".into()),
+            op_type: LinkshellMessage::OP_RESULT,
+        },
+    }));
+    assert!(s.chat.is_empty());
+
+    let older: AgentEvent = serde_json::from_value(serde_json::json!({
+        "type": "linkshell_message",
+        "message": {"slot": 1, "message": "m", "posted_unix": 0, "poster": "p", "shell": null},
+    }))
+    .unwrap();
+    let AgentEvent::LinkshellMessage { message } = older else {
+        panic!("wrong variant");
+    };
+    assert_eq!(message.op_type, 0);
+}
+
+#[test]
+fn own_search_comment_survives_zone_and_clears_on_disconnect_and_new_character() {
+    let mut state = SessionState::default();
+    let lines = [String::new(), String::new(), "three".to_owned()];
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 7,
+        char_id: 9,
+        character: "Survey".into(),
+        zone_id: 230,
+    });
+    assert!(state.apply_event(&AgentEvent::SearchCommentUpdated {
+        lines: lines.clone(),
+    }));
+    assert_eq!(state.own_search_comment, lines);
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).own_search_comment,
+        lines
+    );
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 7,
+        char_id: 9,
+        character: "Survey".into(),
+        zone_id: 100,
+    });
+    assert_eq!(state.own_search_comment, lines, "a zone keeps the comment");
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 7,
+        char_id: 10,
+        character: "Other".into(),
+        zone_id: 230,
+    });
+    assert_eq!(
+        state.own_search_comment,
+        [String::new(), String::new(), String::new()]
+    );
+
+    state.apply_event(&AgentEvent::SearchCommentUpdated {
+        lines: lines.clone(),
+    });
+    assert!(state.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    }));
+    assert_eq!(
+        state.own_search_comment,
+        [String::new(), String::new(), String::new()]
+    );
+}
+
+/// A zone change drops the map marker masks, so the next preview asks again.
+#[test]
+fn zone_change_clears_the_map_marker_masks() {
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&AgentEvent::MapMarkerMasksReceived {
+        words: [1; ffxi_proto::map_marker_masks::MASK_WORDS],
+    }));
+    assert!(s.map_marker_masks.is_some());
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.map_marker_masks, None);
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&s).map_marker_masks,
+        None
+    );
+}
+
+#[test]
+fn a_style_lock_set_changes_no_session_state() {
+    let mut state = SessionState::default();
+    assert!(!state.apply_event(&AgentEvent::StyleLockSet { on: true }));
 }

@@ -10,11 +10,11 @@ const PLAYER: u32 = 17_455_719;
 /// The retail NPC these fixtures key off; other session tests name the same
 /// actor, so the id is importable rather than re-typed.
 pub(crate) const NPC: u32 = 17_793_078;
-const INDEX: u16 = 54;
+pub(super) const INDEX: u16 = 54;
 const EVENT: u16 = 221;
 const TEXT_ZONE: u16 = 230;
-const TICK: f32 = 0.2;
-const FARE: i32 = 100;
+pub(super) const TICK: f32 = 0.2;
+pub(super) const FARE: i32 = 100;
 const SCRIPT_FARE: i32 = 200;
 const INITIAL: Position = Position {
     pos: Vec3 {
@@ -42,7 +42,7 @@ const OP_IF: u8 = 0x02;
 const OP_SET: u8 = 0x03;
 const OP_MESSAGE: u8 = 0x1D;
 const OP_MESSAGE_WAIT: u8 = 0x23;
-const OP_EXECEND: u8 = 0x21;
+pub(super) const OP_EXECEND: u8 = 0x21;
 const OP_TASK_END: u8 = 0;
 const OP_REQUEST_WAIT: u8 = 0x29;
 const OP_POSITION: u8 = 0x47;
@@ -63,7 +63,7 @@ fn message(program: &mut Vec<u8>, index: u16) {
     program.push(OP_MESSAGE_WAIT);
 }
 
-fn block(program: Vec<u8>, references: Vec<u32>) -> EventBlock {
+pub(super) fn block(program: Vec<u8>, references: Vec<u32>) -> EventBlock {
     EventBlock {
         actor: NPC,
         event_ids: vec![EVENT],
@@ -157,18 +157,18 @@ fn trigger(gil: i32) -> crate::event_dialog::EventTrigger {
     .unwrap()
 }
 
-struct Host {
-    dialog: DialogSession,
+pub(super) struct Host {
+    pub(super) dialog: DialogSession,
     pending: Vec<(u32, u16, u16)>,
     sequence: u16,
     position: Position,
     events: EventSender,
-    receiver: tokio::sync::broadcast::Receiver<AgentEvent>,
+    pub(super) receiver: tokio::sync::broadcast::Receiver<AgentEvent>,
     map: MapClient,
 }
 impl Host {
     /// Offline fixture socket with no server behind its ephemeral UDP bind.
-    async fn new(dat: EventDat, gil: i32) -> Self {
+    pub(super) async fn new(dat: EventDat, gil: i32) -> Self {
         // Every declared directory actor is a controlled current-identity fixture.
         let actors: Vec<(u32, u16)> = dat
             .blocks
@@ -224,14 +224,14 @@ impl Host {
         );
     }
     /// Run the session's next event tick when it still owes the readiness update.
-    /// The tick carries no elapsed time, so fixture clocks count from the selected pass.
+    /// The tick carries the production event period, as `drive_event_tick` does.
     async fn ready_with(&mut self, ctx: &mut super::super::MapConnectionContext) {
         if !self.dialog.readiness_pending() {
             return;
         }
         let step = prepare(
             &mut self.dialog,
-            Drive::Tick(0.0),
+            Drive::Tick(super::super::EVENT_TICK_PERIOD.as_secs_f32()),
             ZONE,
             &ctx.pending_event_end,
             &mut self.sequence,
@@ -267,7 +267,7 @@ impl Host {
         self.position = ctx.self_pos;
         self.pending = ctx.pending_event_end;
     }
-    fn step(&mut self, drive: Drive) -> PreparedStep {
+    pub(super) fn step(&mut self, drive: Drive) -> PreparedStep {
         prepare(
             &mut self.dialog,
             drive,
@@ -279,7 +279,7 @@ impl Host {
         )
         .unwrap()
     }
-    fn packet(&mut self, opcode: u16, data: &[u8]) {
+    pub(super) fn packet(&mut self, opcode: u16, data: &[u8]) {
         receive(
             &mut self.dialog,
             &mut Default::default(),
@@ -345,7 +345,7 @@ impl Host {
         );
     }
 }
-fn packets(step: &PreparedStep) -> Vec<framing::SubPacket<'_>> {
+pub(super) fn packets(step: &PreparedStep) -> Vec<framing::SubPacket<'_>> {
     framing::walk_sub_packets(&step.payload)
         .collect::<Result<Vec<_>, _>>()
         .unwrap()
@@ -686,7 +686,7 @@ async fn acknowledgement_contract() {
     }
 }
 async fn server_reply_contract() {
-    // research/XiEvents/OpCodes/0x00B2.md CodeREQPBX.
+    // docs/event-delivery-clock-readiness-providers-20261220.md, mode 1.
     const OP_DELIVERY: u8 = 0xB2;
     for show_message in [false, true] {
         let mut host = if show_message {
@@ -715,42 +715,49 @@ async fn server_reply_contract() {
             ));
             host
         };
-        assert_eq!(
-            host.dialog.pending_tag(),
-            Some(ffxi_event::PendingTag::DeliveryOpen)
-        );
-        // vendor/server/src/map/packets/s2c/0x04b_pbx_result.h GP_SERV_COMMAND_PBX_RESULT.
-        let mut body = [0u8; 16];
-        body[0] = map::pbx::command::DELI_OPEN;
-        body[8] = map::pbx::result::OK;
-        let packet = framing::SubPacket {
-            opcode: map::s2c::PBX_RESULT,
-            sequence: 0,
-            data: &body,
-        };
-        assert!(server_ack_matches(&mut host.dialog, &packet));
-        let step = host.step(Drive::ServerAck);
-        let emitted = packets(&step);
+        // B2 mode 1 only polls the service: no open request leaves and no
+        // server answer is awaited, so a not-ready service holds without a tag.
+        assert_eq!(host.dialog.pending_tag(), None);
+        for readiness in [
+            ffxi_event::DeliveryReadiness::ServiceAbsent,
+            ffxi_event::DeliveryReadiness::NotReady,
+        ] {
+            host.dialog.set_delivery_readiness(readiness);
+            for _ in 0..3 {
+                let step = host.step(Drive::Tick(TICK));
+                assert!(matches!(step.advance, Advance::Waiting));
+                assert!(packets(&step).is_empty(), "no delivery open request");
+            }
+        }
+        host.dialog
+            .set_delivery_readiness(ffxi_event::DeliveryReadiness::Ready);
         if show_message {
-            assert!(matches!(step.advance, Advance::Frame(_)));
-            assert!(emitted.is_empty());
+            let mut shown = false;
+            for _ in 0..3 {
+                let step = host.step(Drive::Tick(TICK));
+                assert!(packets(&step).is_empty());
+                shown |= matches!(step.advance, Advance::Frame(_));
+            }
+            assert!(shown, "a ready service releases the poll");
         } else {
-            assert!(matches!(step.advance, Advance::Waiting));
-            assert!(emitted.is_empty());
-            let step = host.step(Drive::Tick(0.0));
-            let emitted = packets(&step);
-            assert!(matches!(step.advance, Advance::Ended { .. }));
+            let mut ended = None;
+            for _ in 0..3 {
+                let step = host.step(Drive::Tick(TICK));
+                if matches!(step.advance, Advance::Ended { .. }) {
+                    ended = Some(step);
+                    break;
+                }
+            }
+            let step = ended.expect("a ready service releases the poll");
             assert_eq!(
-                emitted.iter().map(|p| p.opcode).collect::<Vec<_>>(),
+                packets(&step).iter().map(|p| p.opcode).collect::<Vec<_>>(),
                 [map::c2s::POS, map::c2s::EVENT_END]
             );
-            assert_eq!(step.datagram_id, emitted[1].sequence);
             step.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
                 .await
                 .unwrap();
             assert!(host.pending.is_empty());
         }
-        assert!(!server_ack_matches(&mut host.dialog, &packet));
     }
 }
 
@@ -902,11 +909,30 @@ async fn rejected_submap_reply_preserves_result(other_request: bool) {
 
 async fn submap_reply_cancellation_diagnostic_contract() {
     const OP_SUBMAP: u8 = 0xA6;
-    const OP_UNSUPPORTED_FRIENDPASS: u8 = 0x87;
+    const OP_MAP_QUERY: u8 = 0xD4;
+    const UNKNOWN_CASE: u8 = 0x06;
     let mut host = Host::new(
         EventDat {
             blocks: vec![block(
-                vec![OP_SUBMAP, 0, OP_UNSUPPORTED_FRIENDPASS, 0, OP_EXECEND],
+                vec![
+                    OP_SUBMAP,
+                    0,
+                    OP_MAP_QUERY,
+                    UNKNOWN_CASE,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    OP_EXECEND,
+                ],
                 vec![],
             )],
         },
@@ -1020,7 +1046,7 @@ async fn progressing_child_wait_does_not_timeout_contract() {
 async fn owner_child_server_acknowledgement_contract() {
     const OP_WAIT: u8 = 0x1C;
     const OP_SEND_TAG: u8 = 0x43;
-    const WAIT_FRAMES: u32 = 1;
+    const WAIT_FRAMES: u32 = 1 + 2 * READINESS_WAIT_UNITS;
     let mut program = vec![OP_WAIT];
     operand(&mut program, REFERENCE);
     program.extend([OP_SEND_TAG, 0, OP_SEND_TAG, 1]);
@@ -1520,6 +1546,7 @@ async fn text_input_contract() {
 async fn event_state_contract() {
     numeric_contract().await;
     text_input_contract().await;
+    super::string_input::string_input_contract().await;
     nested_player_position_contract().await;
     timed_prompt_nested_movement_contract().await;
     acknowledgement_contract().await;
@@ -1565,14 +1592,20 @@ const OVERLAP_WARNING_TEXT: &str = "Another event was called while current event
 
 /// Pop the one local warning a rejected overlap publishes. The exact shape is
 /// the live-observed contract in docs/event-overlap-live-observations.json
-/// (`observable_warning_contract`): chat mode 191 maps to the catch-all
-/// channel, with no sender, no server timestamp, and no spans.
+/// (`observable_warning_contract`): a game message in chat mode 191,
+/// with no sender, no server timestamp, and no spans.
 fn take_overlap_warning(host: &mut Host, context: &str) -> ChatLine {
     let line = match host.receiver.try_recv() {
         Ok(AgentEvent::ChatLine { line }) => line,
         other => panic!("{context}: expected one overlap warning, got {other:?}"),
     };
-    assert_eq!(line.channel, ChatChannel::Other, "{context}");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(191)
+        },
+        "{context}"
+    );
     assert_eq!(line.sender, "", "{context}");
     assert_eq!(line.text, OVERLAP_WARNING_TEXT, "{context}");
     assert_eq!(line.server_ts, 0, "{context}");
@@ -2006,7 +2039,7 @@ fn actor_retention_release_requests_the_current_table_index() {
         &mut seq,
         &mut position,
         &events,
-        &dialog,
+        &mut dialog,
     );
     let packets = framing::walk_sub_packets(&payload)
         .map(Result::unwrap)
@@ -2034,7 +2067,7 @@ fn pending_outbox_keeps_commands_and_positions_in_execution_order() {
         &mut sequence,
         &mut position,
         &events,
-        &DialogSession::new(None, String::new()),
+        &mut DialogSession::new(None, String::new()),
     );
     let packets = framing::walk_sub_packets(&payload)
         .map(Result::unwrap)
@@ -2432,7 +2465,7 @@ async fn initial_event_clock_reaches_the_selected_wait_before_its_first_tick() {
             0x80,
             OP_MESSAGE_WAIT,
         ],
-        vec![2, 99, 1],
+        vec![2 + READINESS_WAIT_UNITS, 99, 1],
     );
     actor.event_ids = vec![0, EVENT];
     actor.event_offsets = vec![0, 3];
@@ -2504,7 +2537,7 @@ async fn message_publication_prepared_step_keeps_earlier_frames_before_the_final
     publication_message(&mut program, 1);
     program.extend([OP_MESSAGE_WAIT, OP_EXECEND]);
     let (mut host, _listener) = pending_outbox_host(EventDat {
-        blocks: vec![block(program, vec![0, 1, 1])],
+        blocks: vec![block(program, vec![0, 1, 1 + 2 * READINESS_WAIT_UNITS])],
     });
     host.begin(FARE).await;
     let release = host.step(Drive::Tick(1.0));

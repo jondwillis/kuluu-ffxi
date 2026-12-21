@@ -23,6 +23,9 @@ impl SessionState {
                         .is_some_and(|previous| previous != 0 && previous != *account_id);
                 if !same_character || replaced_account {
                     self.chat_filter_words = None;
+                    self.config_word = None;
+                    self.own_search_comment = Default::default();
+                    self.own_bazaar_message = None;
                     self.clear_learned_receipts();
                     self.received_self_server_status = None;
                 }
@@ -72,6 +75,12 @@ impl SessionState {
                 let clears_vitals = !matches!(stage, Stage::InZone)
                     && (self.stage != *stage
                         || !matches!(stage, Stage::MapBootstrap | Stage::Zoning));
+                // A new map connection resets the link meter; the session
+                // publishes its first sample for that connection later.
+                let net_stats_cleared = clears_status && self.net_stats != NetStats::default();
+                if clears_status {
+                    self.net_stats = NetStats::default();
+                }
                 let changed = self.stage != *stage
                     || self.diagnostics.stage != Some(*stage)
                     || learned_cleared
@@ -80,6 +89,7 @@ impl SessionState {
                     || recasts_cleared
                     || effects_cleared
                     || conquest_cleared
+                    || net_stats_cleared
                     || (clears_vitals && self.self_vitals_ready);
                 if clears_vitals {
                     self.self_vitals_ready = false;
@@ -98,6 +108,7 @@ impl SessionState {
 
                 self.myroom = *myroom;
                 self.event_scene_zone = None;
+                self.area_zone = None;
                 self.event_scene_sub_area = None;
                 self.mog_zone_flag = *mog_zone_flag;
                 // Invalidate access conservatively; reference transition behavior remains unverified.
@@ -140,6 +151,7 @@ impl SessionState {
                 self.current_weather_transition_minutes = 0;
                 self.check_result = None;
                 self.check_message = None;
+                self.own_bazaar_message = None;
                 // The seller is a zone-local entity, so a bazaar cannot survive
                 // the warp: LSB resolves the browsed bazaar through
                 // `GetEntity(BazaarID.targid)` and drops any request once that
@@ -161,6 +173,8 @@ impl SessionState {
                 self.conquest_world = None;
                 self.conquest_points = None;
                 self.clear_roe();
+                // The reference asks for the masks again on each map change.
+                self.map_marker_masks = None;
                 self.cs_mount_armed = false;
                 self.event_status_released = false;
                 self.clear_zone_scoped_interactions();
@@ -175,11 +189,18 @@ impl SessionState {
                 // (research/XiPackets/world/server/0x00D2).
                 self.treasure_pool.clear();
                 self.party_invite = None;
+                // Every zone change opens a new map connection, which resets
+                // the link meter.
+                self.net_stats = NetStats::default();
                 true
             }
             AgentEvent::Disconnected { .. } => {
-                let cleared =
-                    self.clear_zone_scoped_interactions() | self.chat_filter_words.take().is_some();
+                let cleared = self.clear_zone_scoped_interactions()
+                    | self.chat_filter_words.take().is_some()
+                    | self.config_word.take().is_some()
+                    | self.own_bazaar_message.take().is_some()
+                    | self.own_search_comment.iter().any(|line| !line.is_empty());
+                self.own_search_comment = Default::default();
                 let learned_cleared = self.clear_learned_receipts();
                 let mode_receipts_cleared = self.clear_magic_mode_receipts();
                 let recasts_cleared = self.clear_spell_recasts();
@@ -188,6 +209,8 @@ impl SessionState {
                     || mode_receipts_cleared
                     || recasts_cleared
                     || effects_cleared
+                    || self.myroom.is_some()
+                    || self.mog_zone_flag
                     || self.received_self_server_status.is_some()
                     || self.self_vitals_ready
                     || self.stage != Stage::Disconnected
@@ -208,7 +231,9 @@ impl SessionState {
                     || self.roe != Default::default()
                     || self.unity_info != Default::default()
                     || self.progression != Default::default()
-                    || self.map_marker_masks.is_some();
+                    || self.map_marker_masks.is_some()
+                    || self.net_stats != NetStats::default();
+                self.net_stats = NetStats::default();
                 self.clear_roe();
                 self.unity_info = Default::default();
                 self.progression = Default::default();
@@ -221,6 +246,8 @@ impl SessionState {
                 self.received_self_server_status = None;
                 self.self_vitals_ready = false;
                 self.storage_access = None;
+                self.myroom = None;
+                self.mog_zone_flag = false;
                 self.mh_2f_unlocked = None;
                 self.mh_guest = None;
                 self.party_invite = None;
@@ -243,6 +270,7 @@ impl SessionState {
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 });
                 true
             }
@@ -275,6 +303,11 @@ impl SessionState {
             AgentEvent::VoyageSynced { voyage } => {
                 self.voyage = Some(*voyage);
                 true
+            }
+            AgentEvent::ZoneAreaSynced { area_zone } => {
+                let changed = self.area_zone != Some(*area_zone);
+                self.area_zone = Some(*area_zone);
+                changed
             }
             AgentEvent::SubAreaSynced { sub_area } => {
                 let changed = self.sub_area != *sub_area;
@@ -325,7 +358,8 @@ impl SessionState {
                 self.current_goal = Some(goal.clone());
                 changed
             }
-            AgentEvent::LowHp { .. }
+            AgentEvent::StyleLockSet { .. }
+            | AgentEvent::LowHp { .. }
             | AgentEvent::PartyMemberLowHp { .. }
             | AgentEvent::EngagedBy { .. }
             | AgentEvent::TellReceived { .. }
@@ -346,6 +380,17 @@ impl SessionState {
             | AgentEvent::VanaTimeSynced { .. } => false,
             AgentEvent::ChatFilterWordsReceived { words } => {
                 self.chat_filter_words.replace(*words) != Some(*words)
+            }
+            AgentEvent::ConfigWordReceived { word } => {
+                self.config_word.replace(*word) != Some(*word)
+            }
+            AgentEvent::SearchCommentUpdated { lines } => {
+                if self.own_search_comment != *lines {
+                    self.own_search_comment = lines.clone();
+                    true
+                } else {
+                    false
+                }
             }
             AgentEvent::DeathTimerUpdated {
                 seconds_until_homepoint,
@@ -425,6 +470,7 @@ impl SessionState {
             AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
+            | AgentEvent::SynthesisEffectStart { .. }
             | AgentEvent::JobChangeEffectStart { .. } => false,
             _ => unreachable!("apply_base_event routes no other event here"),
         }
@@ -579,6 +625,9 @@ impl SessionState {
                     self.clear_spell_recasts();
                 }
                 let tracking_ended = self.end_widescan_tracking_on_nearby_despawn(*id);
+                // The snapshot lists auras of visible characters only, so a removal needs no
+                // other change mark.
+                self.geo_indi.remove(id);
                 if let Some(act_index) = self
                     .entities
                     .iter()
@@ -600,7 +649,29 @@ impl SessionState {
                     self.pending_entity_upserts.remove(id);
                     self.pending_entity_removals.insert(*id);
                 }
-                self.entities.len() != before || readiness_changed || tracking_ended
+                // The viewed bazaar belongs to the seller entity: its despawn
+                // (zone-out or distance) ends the wares session with no line.
+                let seller_gone = self
+                    .bazaar
+                    .as_ref()
+                    .is_some_and(|view| view.seller_id == *id);
+                if seller_gone {
+                    self.bazaar = None;
+                }
+                // An offer ends when its requester leaves view; the next
+                // Trade then sends a fresh request.
+                let requester_gone = self
+                    .player_trade
+                    .request_from
+                    .is_some_and(|party| party.id == *id);
+                if requester_gone {
+                    self.player_trade.request_from = None;
+                }
+                self.entities.len() != before
+                    || readiness_changed
+                    || tracking_ended
+                    || seller_gone
+                    || requester_gone
             }
             AgentEvent::EntityPetSet {
                 owner_act_index,
@@ -621,9 +692,20 @@ impl SessionState {
                 master_act_index,
             } => match master_act_index {
                 Some(master) => self.entity_masters.insert(*act_index, *master) != Some(*master),
-                None => self.clear_entity_master(*act_index),
+                None => {
+                    // Range exit keeps the 0x068 pet state; an explicit
+                    // master-zero for the own pet ends it.
+                    let own_pet_released = self
+                        .own_pet
+                        .as_ref()
+                        .is_some_and(|pet| pet.act_index == *act_index);
+                    if own_pet_released {
+                        self.own_pet = None;
+                    }
+                    self.clear_entity_master(*act_index) || own_pet_released
+                }
             },
-            AgentEvent::OwnPetSynced { pet } => {
+            AgentEvent::OwnPetSynced { targid, pet } => {
                 let mut pet = pet.clone();
                 // A sync without a name slot keeps the name of the same pet.
                 if let (Some(next), Some(prev)) = (pet.as_mut(), self.own_pet.as_ref()) {
@@ -631,11 +713,28 @@ impl SessionState {
                         next.name.clone_from(&prev.name);
                     }
                 }
-                let targid = pet.as_ref().map(|p| p.act_index);
+                let targid = pet.as_ref().map(|p| p.act_index).or(*targid);
                 let changed = self.self_pet_targid != targid || self.own_pet != pet;
                 self.self_pet_targid = targid;
                 self.own_pet = pet;
                 changed
+            }
+            AgentEvent::GeoIndiUpdated {
+                id,
+                element,
+                size,
+                active,
+            } => {
+                if *active {
+                    let aura = kuluu_snapshot::GeoIndiAura {
+                        id: *id,
+                        element: *element,
+                        size: *size,
+                    };
+                    self.geo_indi.insert(*id, aura) != Some(aura)
+                } else {
+                    self.geo_indi.remove(id).is_some()
+                }
             }
             AgentEvent::NameExtractionMiss { miss } => {
                 self.name_misses.push_back(miss.clone());
@@ -684,6 +783,7 @@ impl SessionState {
                 away,
                 gm_level,
                 gm_icon,
+                job_master_display,
             } => {
                 let idx = match (id, act_index) {
                     (Some(wire_id), _) => self.entity_index.get(wire_id).copied(),
@@ -761,6 +861,13 @@ impl SessionState {
                         if existing.char_flags.as_ref().map(|f| f.gm_icon) != Some(*n) {
                             let flags = existing.char_flags.get_or_insert_with(Default::default);
                             flags.gm_icon = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = job_master_display {
+                        if existing.char_flags.as_ref().map(|f| f.job_master_display) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.job_master_display = *n;
                             changed = true;
                         }
                     }
@@ -963,18 +1070,14 @@ impl SessionState {
                     true
                 }
             }
-            AgentEvent::LinkshellMessageRequested => {
-                self.linkshell_message_wanted = true;
-                false
-            }
             AgentEvent::LinkshellMessage { message } => {
-                if !std::mem::take(&mut self.linkshell_message_wanted) {
+                if message.is_result() {
                     return false;
                 }
                 for text in linkshell_message_lines(message) {
                     self.push_chat(ChatLine {
                         channel: ChatChannel::GameMessage {
-                            log_mode: Some(LINKSHELL_MESSAGE_LOG_MODE),
+                            log_mode: Some(linkshell_message_log_mode(message.slot)),
                         },
                         text,
                         ..ChatLine::default()
@@ -1227,11 +1330,22 @@ fn apply_objective_utility(
     });
 }
 
-/// Chat-log mode of the `/lsmes` lines (reference capture, pin 4cb22de).
+/// Chat-log mode of the slot 1 linkshell message lines (reference capture, pin 4cb22de).
 const LINKSHELL_MESSAGE_LOG_MODE: u8 = 205;
+/// Chat-log mode of the slot 2 linkshell message lines (reference capture, g1 trial).
+const LINKSHELL_MESSAGE_LOG_MODE_2: u8 = 217;
 
-/// The two `/lsmes` lines for the shell equipped as No.1: the header and the
-/// indented message with its post time in local time. Slot No.2 is unobserved.
+/// The chat-log mode that carries a linkshell message from equipped slot `slot`.
+fn linkshell_message_log_mode(slot: u8) -> u8 {
+    if slot == 2 {
+        LINKSHELL_MESSAGE_LOG_MODE_2
+    } else {
+        LINKSHELL_MESSAGE_LOG_MODE
+    }
+}
+
+/// The two linkshell message lines: the header with the equipped slot, shell
+/// name and poster, then the message with its post time in local time.
 fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [String; 2] {
     use chrono::{Datelike, TimeZone, Timelike};
     let when = chrono::Local
@@ -1252,7 +1366,8 @@ fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [S
     });
     [
         format!(
-            "[1]< {}: {} >",
+            "[{}]< {}: {} >",
+            message.slot,
             message.shell.as_deref().unwrap_or_default(),
             message.poster
         ),

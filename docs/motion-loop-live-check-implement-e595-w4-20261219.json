@@ -1,0 +1,23 @@
+{
+  "identity": "implement-e595-w4 2026-12-19, kuluu-next-dwfc.5.10 live check",
+  "build": "/Users/jon/src/kuluu/build/implement-e595/bin/kuluu-93604b932 (main 93604b932, includes 252302bc8 Motion loop byte and clip range fix)",
+  "servers": "synthetic provider local slot 0 (ports 57431,57430,57001,57002); Lobbyktwo charid 29, race 3 Elvaan male, zone 234; baseline profile, 30 fps, motion producer native",
+  "reference": "docs/motion-trace-paired-observations-20261204-w33.json stage_loop_gt1: id 27 (Elvaan male) cmd_no 14 animation 20 plays e200/e201 then e220/e221, each clip_mode whole loop_limit 1 loops_completed 1",
+  "recipe_cmd_no_14": {
+    "fixture": "breakga-0x028-mob-cast --field 40:32=29 --field 150:32=29 --field 82:4=14 --field 191:12=20 --name art20-Lobbyktwo",
+    "packet": "map_client recv 0x028 at 18:19:34.567Z; decoded caster 29, target 29, cmd_no 14, cmd_arg 365, animation 20",
+    "trace": "build/implement-e595-w4/motion_trace_art20.json, motion_trace_art20_late.json: id 29 transitions are idl0/idl1/idl2 only; zero e20? starts or loops",
+    "debug_log": "RUST_LOG scheduler_runtime=debug: no action effect DAT line for action_kind=14; action_dat_file_id matches only 3,4,5,6,11,13 and returns None for 14"
+  },
+  "residual_cmd_no_3": {
+    "fixture": "same with --field 82:4=3 --field 191:12=271 --name art271-Lobbyktwo",
+    "debug_log": "action effect DAT file_id=35034 action_kind=3 animation=Some(271); FTABLE[35034] is ROM/206/65.DAT, not reference file 61562 ROM/80/31.DAT (kuluu-next-nxel notes); trace id 29 idl only"
+  },
+  "alternative_file_58829": {
+    "fixture": "same with --field 82:4=5 --field 191:12=2344 --name artitem-Lobbyktwo (category 5 item finish: item_file_id 0xDCA5 + 2344 = 58829)",
+    "debug_log": "action effect DAT file_id=58829 action_kind=5 animation=Some(2344); FTABLE[58829] is ROM/192/98.DAT",
+    "trace": "build/implement-e595-w4/motion_trace_item.json: id 29 e200 start frame 5620 whole loop_limit 1, e201 start frame 5620 whole loop_limit 1, both loop/finish frame 5634 loops_completed 1; e220/e221 start frame 5650 whole loop_limit 1, loop/finish frame 5683 loops_completed 1",
+    "result": "ROM/192/98.DAT main plays e20? then e22? with 1 loop each and whole clip mode, matching the recorded reference loop count and clip mode (not 129 loops). e200 duration 14 frames differs from reference 1.03 s; recorded as residual timing difference."
+  },
+  "conclusion": "The Motion loop byte and clip range fix holds live for ROM/192/98.DAT main (1 loop, whole). The kuluu-next-4kep cmd_no 14 recipe yields 0 e20? loops because Kuluu has no 0x028 category 14/15 action-finish dispatch (kuluu-next-nxel). The combat row stays different/needs-fix under kuluu-next-nxel."
+}

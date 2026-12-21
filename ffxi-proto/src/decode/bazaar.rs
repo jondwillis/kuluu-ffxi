@@ -157,6 +157,43 @@ impl BazaarSell {
     }
 }
 
+/// A customer bought from our own bazaar (s2c 0x10A). The seller's sale
+/// notice: `quantity` is the packet's ItemNum, `item_no` its ItemNo, and
+/// `buyer` the purchasing PC's name
+/// (vendor/server/src/map/packets/s2c/0x10a_bazaar_sale.h
+/// GP_SERV_COMMAND_BAZAAR_SALE::PacketData).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BazaarSale {
+    pub quantity: u32,
+    pub item_no: u16,
+    pub buyer: String,
+}
+
+impl BazaarSale {
+    const QUANTITY_OFFSET: usize = 0;
+    const ITEM_NO_OFFSET: usize = 4;
+    const NAME_OFFSET: usize = 6;
+    pub const SIZE: usize = Self::NAME_OFFSET + NAME_LEN;
+
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        if body.len() < Self::SIZE {
+            return Err(DecodeError::Truncated(Self::SIZE, body.len()));
+        }
+        Ok(Self {
+            quantity: u32::from_le_bytes(
+                body[Self::QUANTITY_OFFSET..Self::QUANTITY_OFFSET + 4]
+                    .try_into()
+                    .unwrap(),
+            ),
+            item_no: u16::from_le_bytes([
+                body[Self::ITEM_NO_OFFSET],
+                body[Self::ITEM_NO_OFFSET + 1],
+            ]),
+            buyer: name_at(body, Self::NAME_OFFSET),
+        })
+    }
+}
+
 const NAME_LEN: usize = 16;
 
 fn name_at(body: &[u8], offset: usize) -> String {
@@ -244,7 +281,28 @@ mod tests {
     }
 
     #[test]
+    fn sale_notice_reads_quantity_item_and_buyer() {
+        let mut buf = vec![0u8; 24];
+        buf[0..4].copy_from_slice(&2u32.to_le_bytes());
+        buf[4..6].copy_from_slice(&17440u16.to_le_bytes());
+        buf[6..12].copy_from_slice(b"Survey");
+        let sale = BazaarSale::decode(&buf).expect("decode");
+        assert_eq!(
+            sale,
+            BazaarSale {
+                quantity: 2,
+                item_no: 17440,
+                buyer: "Survey".into(),
+            }
+        );
+    }
+
+    #[test]
     fn truncated_bodies_error() {
+        assert!(matches!(
+            BazaarSale::decode(&[0u8; BazaarSale::SIZE - 1]),
+            Err(DecodeError::Truncated(n, _)) if n == BazaarSale::SIZE
+        ));
         assert!(matches!(
             BazaarListItem::decode(&[0u8; BazaarListItem::SIZE - 1]),
             Err(DecodeError::Truncated(n, _)) if n == BazaarListItem::SIZE

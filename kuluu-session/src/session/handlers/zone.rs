@@ -41,7 +41,11 @@ pub(super) fn handle(
                 let slot = u16::from_le_bytes([sub.data[0], sub.data[1]]) as u8;
                 let volume = u16::from_le_bytes([sub.data[2], sub.data[3]]) as u8;
                 tracing::info!(slot, volume, "0x060 MUSIC_VOLUME packet");
-                let _ = event_tx.send(AgentEvent::MusicVolumeChanged { slot, volume });
+                let _ = event_tx.send(AgentEvent::MusicVolumeChanged {
+                    slot,
+                    volume,
+                    fade_frames: 0,
+                });
             }
         }
         s2c::CONQUEST => {

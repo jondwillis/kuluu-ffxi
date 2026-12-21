@@ -1,0 +1,67 @@
+{
+ "bead": "kuluu-next-yxn4.59",
+ "date": "2026-12-18",
+ "actor": "implement-2660-w5",
+ "label": "real LSB zone-in script behaviour on the local overlay server",
+ "build": {
+  "path": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w4/target/debug/kuluu",
+  "branch": "implement-2660-w4",
+  "commit": "c6481ffa1",
+  "base": "fc9299264",
+  "fix_commits": [
+   "e12e57a05",
+   "c6481ffa1"
+  ]
+ },
+ "server": {
+  "kind": "local overlay server",
+  "slot": 2,
+  "fixture": "abyssea-campaign-talk-362-364",
+  "zone": 246,
+  "character": {
+   "name": "Surveythrn",
+   "charid": 14,
+   "mjob": "SMN 99"
+  },
+  "setup": "synthetic_provider.py local 2 place Surveythrn abyssea-campaign-talk-362-364 (pos -55.550, 0.000, -8.500, zone 246). The seeded character had char_vars Quest[8][160]Prog = 1, so the A Journey Begins zone-in event did not fire on the first login. While offline, set Quest[8][160]Prog = 0 and relaunched. The event's onEventFinish set it back to 1."
+ },
+ "observation": {
+  "login": "0x00A LOGIN carries a zone-in cutscene event_id=324 event_zone=246 event_mode=0 (launch59b.log line 103, 02:14:28.126281Z)",
+  "session_opened": "02:14:28.730819Z event_id=917828 (cutscene session opened, player pinned until CutsceneEnded)",
+  "storyline_line": "You are now able to enjoy a new storyline, Abyssea. (chat say line; screenshot s59_1.png)",
+  "menu": {
+   "prompt": "Start Abyssea?",
+   "choices": [
+    "Yes (View cutscene).",
+    "Maybe later."
+   ],
+   "cursor": "Maybe later.",
+   "screenshot": "build/implement-2660-w5/s59_1.png"
+  },
+  "maybe_later_reply": "Examine the Tales' Beginning in Port Jeuno (F-8) when you wish to start Abyssea. (chat say line at epoch 1797646493.469; screenshot s59_2.png)",
+  "session_closed": "02:14:56.831744Z exit=ScriptEnded",
+  "music_after": "track_id 110 on slots 0 and 1, CameraLock false, Scheduler fdi2",
+  "errors": {
+   "cutscene_error_lines": 0,
+   "event_stalled_lines": 0,
+   "move_hold_lines": 0,
+   "map_lua_errors": 0
+  },
+  "note": "The local server answered the participant 0x43 tag promptly, so no delay wrapper was needed. The 2026-12-01 stall came from the root Hold watchdog at ep 11 racing the participant tag wait; commit e12e57a05 removes that cancel."
+ },
+ "reference": {
+  "source": "docs/synthetic-provider-paired-observations-20261201b.json proposed_rows[6]; artifacts/synthetic-provider-ww/ref-st-02.png",
+  "observation": "Reference prints 'You are now able to enjoy a new storyline, Abyssea.' then 'Start Abyssea?' Yes (View cutscene). / Maybe later. (cursor on Maybe later); Maybe later prints 'Examine the Tales' Beginning in Port Jeuno (F-8) when you wish to start Abyssea.'.",
+  "old_kuluu": "Stalled after about 6 s with 'event stalled ... event_id=324 zone=246 op=\"0x00\" ep=11 reason=\"animation never finished\"', cancelled the event and printed a Cutscene error line; no storyline line or menu."
+ },
+ "comparison": {
+  "match": true,
+  "note": "Kuluu shows the storyline line, the two-row Start Abyssea? menu with the cursor on Maybe later, and the Maybe later reply in the reference order, with no Cutscene error line. The event ended with exit=ScriptEnded."
+ },
+ "golden": "docs/trial-goldens/port-jeuno-abyssea-zone-in-324-yxn4-59.json",
+ "golden_check": {
+  "match": true,
+  "paths": 7,
+  "diffs": []
+ }
+}

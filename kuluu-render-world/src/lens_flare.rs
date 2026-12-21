@@ -1,0 +1,792 @@
+use bevy::asset::{embedded_asset, AssetServer};
+use bevy::camera::MainPassResolutionOverride;
+use bevy::core_pipeline::Core3d;
+use bevy::prelude::*;
+use bevy::render::render_asset::RenderAssets;
+use bevy::render::render_resource::{
+    binding_types::{
+        sampler, texture_2d, texture_depth_2d, texture_depth_2d_multisampled, uniform_buffer,
+    },
+    BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries, CachedRenderPipelineId,
+    ColorTargetState, ColorWrites, FragmentState, MultisampleState, Operations, PipelineCache,
+    PrimitiveState, RenderPassColorAttachment, RenderPassDescriptor, RenderPipelineDescriptor,
+    SamplerBindingType, ShaderStages, ShaderType, TextureFormat, TextureSampleType, UniformBuffer,
+    VertexState,
+};
+use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery};
+use bevy::render::texture::GpuImage;
+use bevy::render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget};
+use bevy::render::{Extract, RenderApp, RenderStartup};
+
+use kuluu_render_core::processed_frame_order::{
+    configure_processed_frame_order, ProcessedFramePass,
+};
+use kuluu_render_gfx::sun_moon::VanaSky;
+
+// Max lf0x flare elements packed into the uniform chain. The longest retail chain measured
+// across the zone DATs is 26 meshes (lf03, file 201), so 32 covers every shipped sheet with
+// headroom; extra slots stay inert (count gates them).
+pub const MAX_FLARE_ELEMENTS: usize = 32;
+
+// The reference's Selbina suny/lf01 draw places each vertex at the anchor plus
+// (x * width / 16, y * height / 16) pixels, with mesh +y pointing down the screen. Dividing
+// mesh units by this yields screen-UV directly, which is what the shader consumes.
+const LENS_FLARE_SCREEN_UNITS: f32 = 16.0;
+
+#[derive(Clone, Debug, ShaderType)]
+pub struct LensFlareUniform {
+    // xy = the sun's screen position in UV (y down), projected from the render-world view so
+    // the flare cannot lag the camera; zw = target size in pixels.
+    pub sun: Vec4,
+
+    // xy = scene-depth pixels per target pixel (below 1 where an upscaler renders depth into a
+    // top-left sub-rect); z = near plane; w = SKY_DEPTH_DISTANCE.
+    pub depth: Vec4,
+
+    // xy = view-space ray slope per NDC unit, the reciprocal clip_from_view diagonal; zw unused.
+    pub ray_slope: Vec4,
+
+    /// The stage-1 TEXTUREFACTOR F: the 0x39 generator's sec2 0x16 colour, byte/255. Only its
+    /// alpha enters the observed chain. The reference also fades the flare's vertex alpha
+    /// toward dusk (Selbina suny quad 0: 0x50 until about 15:45, 0x01 by 17:00); that fade's
+    /// source is unresolved and Kuluu does not apply it.
+    pub texture_factor: Vec4,
+
+    // x = element count, yzw unused.
+    pub flare_params: Vec4,
+
+    /// The full-screen sun glare: rgb = levels added per unit of visible count, from
+    /// [`sun_glare_rate`]; w unused.
+    pub glare: Vec4,
+
+    // Per-element: x = offset fraction along sun->opposite; yz = half-size in screen-UV;
+    // w unused.
+    pub offsets: [Vec4; MAX_FLARE_ELEMENTS],
+
+    // Per-element xy = quad centre relative to its anchor, in screen-UV; zw unused.
+    pub centre: [Vec4; MAX_FLARE_ELEMENTS],
+
+    // Per-element UV sub-rect (u0,v0,u1,v1) into the lf0x texture.
+    pub frame_uv: [Vec4; MAX_FLARE_ELEMENTS],
+
+    /// Per-element stage-0 D: the mesh's authored vertex colour over
+    /// [`ffxi_dat::d3m::VERTEX_COLOR_DIVISOR`], which is where the chain's core/halo/ghost
+    /// intensity ramp lives.
+    pub element_color: [Vec4; MAX_FLARE_ELEMENTS],
+}
+
+impl Default for LensFlareUniform {
+    fn default() -> Self {
+        Self {
+            sun: Vec4::ZERO,
+            depth: Vec4::ZERO,
+            ray_slope: Vec4::ZERO,
+            texture_factor: Vec4::ONE,
+            flare_params: Vec4::ZERO,
+            glare: Vec4::ZERO,
+            offsets: [Vec4::ZERO; MAX_FLARE_ELEMENTS],
+            centre: [Vec4::ZERO; MAX_FLARE_ELEMENTS],
+            frame_uv: [Vec4::new(0.0, 0.0, 1.0, 1.0); MAX_FLARE_ELEMENTS],
+            element_color: [Vec4::ONE; MAX_FLARE_ELEMENTS],
+        }
+    }
+}
+
+// The reference scales the flare by the depth-tested fraction of a box centred on the sun, W/16 by
+// H/16 of the viewport (paired live read: 80x45 at 1280x720, 64x48 at 1024x768;
+// docs/sun-glare-box-paired-observations-survey-67d9-p45-20261205.json). The pass samples the scene
+// depth at the centre of each cell of a 16x9 grid over the box (lens_flare.wesl
+// sun_box_visible_fraction). Taps off screen or in front of the sky count as hidden, so clipping
+// and occlusion share one fraction. The shader repeats these constants.
+pub const SUN_BOX_HALF_FRACTION: f32 = 1.0 / 32.0;
+pub const SUN_BOX_COLUMNS: u32 = 16;
+pub const SUN_BOX_ROWS: u32 = 9;
+
+/// Half-size of the sun visibility box, in the pixels of a render target `size` pixels large.
+///
+/// `lens_flare.wesl` `sun_box_visible_fraction` computes the same value on the GPU. Harness
+/// readers use this function to report the box without reading the shader.
+pub fn sun_box_half_px(size: Vec2) -> Vec2 {
+    size * SUN_BOX_HALF_FRACTION
+}
+
+/// The glare colour byte when the flare generator's glare colour is zero, as the reference reads
+/// it. Kuluu does not read the generator's own glare colour, so this byte is always used.
+pub const DEFAULT_GLARE_COLOUR: u8 = 0x80;
+
+/// The visible count of a sun box with every sample on sky. The reference counts 64 samples,
+/// each adding 4.
+pub const FULL_SUN_COUNT: u32 = 256;
+
+/// The reference's visible count, 0 to 256 in steps of 4, for a visible fraction of the box.
+/// `lens_flare.wesl` `fs` repeats this rule.
+pub fn sun_box_count(visible: f32) -> u32 {
+    (visible.clamp(0.0, 1.0) * 64.0).floor() as u32 * 4
+}
+
+/// The sun's distance from the screen centre, each axis over its half-size, for a sun at
+/// screen UV `sun` (y down). A sun in a screen corner is at sqrt(2).
+pub fn sun_glare_distance(sun: Vec2) -> f32 {
+    ((sun - Vec2::splat(0.5)) * 2.0).length()
+}
+
+/// The glare levels added per unit of visible count, for each channel of `colour`, with the sun
+/// at distance `r` from the screen centre.
+///
+/// The rule is in docs/sun-lens-flare-research-20261202.md section 4: the glare is
+/// colour x max(0, 1 - 2r/3) x 0.5 x (count / 8) / 128 display levels, truncated.
+/// It is 16 levels at the centre with the default colour and a full count, and 0 from r = 1.5.
+pub fn sun_glare_rate(colour: [u8; 3], r: f32) -> Vec3 {
+    let falloff = (1.0 - r * 2.0 / 3.0).max(0.0);
+    Vec3::from_array(colour.map(f32::from)) * falloff * 0.5 / 8.0 / 128.0
+}
+
+/// The glare one channel adds, in display levels, for a channel `rate` from [`sun_glare_rate`]
+/// and a visible `count`. `lens_flare.wesl` `fs` repeats this rule.
+pub fn sun_glare_level(rate: f32, count: u32) -> u8 {
+    (rate * count.min(FULL_SUN_COUNT) as f32).floor().min(255.0) as u8
+}
+
+// Eye distance from which scene depth counts as sky. The opaque sky dome
+// (skybox::SKYBOX_RADIUS) and the opaque sun disc write depth, but must not occlude the sun box.
+// The disc's near surface is the closest of them; clouds, stars and the moon blend without
+// writing depth. World geometry is drawn well inside this distance, since zone draw distances
+// are hundreds of yalms.
+const SKY_DEPTH_DISTANCE: f32 = kuluu_render_gfx::sun_moon::SKY_RADIUS
+    - kuluu_render_gfx::sun_moon::SUN_DISC_RADIUS
+    - SKY_DEPTH_MARGIN;
+const SKY_DEPTH_MARGIN: f32 = 10.0;
+
+// The active weather's lf0x chain: its drawable quads, generator TEXTUREFACTOR and texture.
+// Empty where the zone ships no lens-flare sheet, which is where retail draws no flare at all.
+#[derive(Resource, Default, Clone)]
+pub struct LensFlareSheet {
+    elements: Vec<FlareElement>,
+    texture_factor: Vec4,
+    texture: Option<Handle<Image>>,
+}
+
+// One drawable quad of the chain, in the units the shader consumes.
+#[derive(Clone)]
+struct FlareElement {
+    offset: f32,
+    centre: Vec2,
+    half: Vec2,
+    frame_uv: Vec4,
+    color: Vec4,
+}
+
+// This frame's world-space sun direction, or None while the flare is gated off (sun down or
+// no chain loaded). The pass applies occlusion and screen-edge clipping itself.
+#[derive(Resource, Default, Clone, Copy)]
+pub struct LensFlareFrame(Option<Vec3>);
+
+pub fn lens_flare_system(
+    sky: Res<VanaSky>,
+    sheet: Res<LensFlareSheet>,
+    mut frame: ResMut<LensFlareFrame>,
+) {
+    let drawn = sky.sun_altitude > 0.0 && !sheet.elements.is_empty();
+    frame.0 = drawn.then_some(sky.sun_direction);
+}
+
+/// Each weather ships its own flare chain under `weat/<weather>/lf0x`: Selbina has six, from
+/// suny/lf01 (17 meshes) to clod/lf03 (26). The reference's sunny-weather frame draws exactly
+/// the 18 authored quads of suny/lf01, so the chain comes from the Sun-attached 0x39 generator
+/// in the active weather's directory.
+///
+/// The sheet and its texture resolve by name across the whole `weat` container, first match in
+/// file order, as the weather set's meshes and textures do (`ffxi_dat::weather::WeatSet`).
+/// Selbina's mist generator names `lf03`, which binds clod's 26-mesh sheet, not mist's own.
+/// Only meshes and textures were observed resolving this way; sprite sheets follow by analogy.
+fn weather_lens_flare_sheet(
+    dat_bytes: &[u8],
+    weather: ffxi_dat::weather::WeatherTypeId,
+) -> Option<(
+    ffxi_dat::sprite_sheet::LensFlareSheet,
+    ffxi_dat::particle_gen::LensFlareGeneratorDef,
+)> {
+    use ffxi_dat::particle_gen::LensFlareGeneratorDef;
+
+    let tree = ffxi_dat::chunk::walk_tree(dat_bytes);
+    let set = ffxi_dat::weather::find_weat_set(&tree, weather)?;
+    let generator = ffxi_dat::chunk::walk(&dat_bytes[set.dir.byte_span()])
+        .filter_map(Result::ok)
+        .filter(|c| ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::Generator))
+        .filter_map(|c| LensFlareGeneratorDef::parse(c.data).ok().flatten())
+        .find(|g| g.attach_type == ffxi_dat::particle_gen::AttachType::Sun)?;
+    let sheet = ffxi_dat::sprite_sheet::extract_lens_flare_sheet(
+        &dat_bytes[set.weat.byte_span()],
+        generator.sheet_id,
+    )?;
+    Some((sheet, generator))
+}
+
+// Load the zone's lf0x lens-flare sprite sheet (per-quad anchors, extents, UV frames and
+// colours, plus its texture) from the zone DAT, mirroring moon_material::load_moon_sprite_sheet.
+fn load_lens_flare_sheet(
+    scene_state: Res<kuluu_render_core::snapshot::SceneState>,
+    zone_weather: Res<kuluu_render_gfx::weather::ZoneWeather>,
+    dat_root: Option<Res<kuluu_render_gfx::moon_material::MoonDatRoot>>,
+    mut sheet_res: ResMut<LensFlareSheet>,
+    mut images: ResMut<Assets<Image>>,
+    mut loaded: Local<Option<(Option<u32>, ffxi_dat::weather::WeatherTypeId)>>,
+) {
+    use bevy::asset::RenderAssetUsages;
+    use bevy::image::ImageSampler;
+    use bevy::render::render_resource::{Extent3d, TextureDimension};
+
+    let current = kuluu_render_core::snapshot::effective_zone_file_id(&scene_state.snapshot);
+    let weather = zone_weather
+        .active_weather_type()
+        .unwrap_or(ffxi_dat::weather::WEATHER_TYPE_FALLBACK);
+    if *loaded == Some((current, weather)) {
+        return;
+    }
+    let Some(dat_root) = dat_root.and_then(|r| r.0.clone()) else {
+        return;
+    };
+    *loaded = Some((current, weather));
+
+    let sheet = current
+        .and_then(|file_id| dat_root.resolve(file_id).ok())
+        .and_then(|loc| std::fs::read(loc.path_under(&dat_root)).ok())
+        .and_then(|bytes| weather_lens_flare_sheet(&bytes, weather));
+
+    let Some((sheet, generator)) = sheet else {
+        *sheet_res = LensFlareSheet::default();
+        return;
+    };
+
+    // Retail multiplies each quad by the screen-derived draw scale, so a quad with no extent
+    // covers no pixels — the shipped chains are padded with them (20 of lf03's 26 meshes).
+    // Dropping them here keeps the shader's `(uv - pos) / half` off a division by zero.
+    let mut elements: Vec<FlareElement> = sheet
+        .quads
+        .iter()
+        .filter_map(|q| {
+            let half = Vec2::from_array(q.half_extent) / LENS_FLARE_SCREEN_UNITS;
+            (half.x > 0.0 && half.y > 0.0).then(|| FlareElement {
+                offset: q.offset,
+                centre: Vec2::from_array(q.centre) / LENS_FLARE_SCREEN_UNITS,
+                half,
+                frame_uv: Vec4::new(q.uv.u0, q.uv.v0, q.uv.u1, q.uv.v1),
+                color: Vec4::new(
+                    q.color[0] as f32,
+                    q.color[1] as f32,
+                    q.color[2] as f32,
+                    q.color[3] as f32,
+                ) / ffxi_dat::d3m::VERTEX_COLOR_DIVISOR,
+            })
+        })
+        .collect();
+    if elements.len() > MAX_FLARE_ELEMENTS {
+        warn!(
+            elements = elements.len(),
+            cap = MAX_FLARE_ELEMENTS,
+            "lens flare: chain truncated"
+        );
+        elements.truncate(MAX_FLARE_ELEMENTS);
+    }
+
+    // No ffxi_alpha_remap here, unlike the moon sheet: both stages of the flare chain are
+    // MODULATE2X, which already reads the half-range 0x80 alpha as full. The texels stay
+    // unconverted bytes (no sRGB view), as the reference's stages combine them.
+    let mut image = Image::new(
+        Extent3d {
+            width: sheet.texture.width,
+            height: sheet.texture.height,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        sheet.texture.rgba.clone(),
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.sampler = ImageSampler::linear();
+
+    info!(
+        elements = elements.len(),
+        meshes = sheet.mesh_count,
+        tex = format!("{}×{}", sheet.texture.width, sheet.texture.height),
+        weather = %String::from_utf8_lossy(&weather),
+        "lens flare: loaded weather lf0x sheet"
+    );
+
+    *sheet_res = LensFlareSheet {
+        elements,
+        texture_factor: Vec4::from_array(generator.texture_factor),
+        texture: Some(images.add(image)),
+    };
+}
+
+// Render-world snapshot of the chain and this frame's sun, taken in ExtractSchedule.
+#[derive(Resource, Default)]
+struct LensFlarePassData {
+    uniform: LensFlareUniform,
+    texture: Option<AssetId<Image>>,
+    sun_dir: Option<Vec3>,
+    // Only the primary zone view carries the flare.
+    operator_cam: Option<Entity>,
+}
+
+fn extract_lens_flare(
+    mut data: ResMut<LensFlarePassData>,
+    sheet: Extract<Res<LensFlareSheet>>,
+    frame: Extract<Res<LensFlareFrame>>,
+    zone_cameras: Extract<Query<Entity, With<kuluu_render_gfx::weather::ZoneViewCamera>>>,
+) {
+    data.operator_cam = zone_cameras.iter().next();
+    data.sun_dir = frame.0;
+    data.texture = sheet.texture.as_ref().map(Handle::id);
+    let u = &mut data.uniform;
+    u.texture_factor = sheet.texture_factor;
+    u.flare_params.x = sheet.elements.len() as f32;
+    for (i, e) in sheet.elements.iter().enumerate() {
+        u.offsets[i] = Vec4::new(e.offset, e.half.x, e.half.y, 0.0);
+        u.centre[i] = e.centre.extend(0.0).extend(0.0);
+        u.frame_uv[i] = e.frame_uv;
+        u.element_color[i] = e.color;
+    }
+}
+
+// The sun's screen position in UV (y down) for one view, or None when it lies behind the eye.
+// The world point sits at the skybox radius so the flare lands on the drawn sun disc.
+fn sun_screen_uv(view: &ExtractedView, sun_dir: Vec3) -> Option<Vec2> {
+    let eye = view.world_from_view.translation();
+    let sun_world = eye + sun_dir * kuluu_render_gfx::sun_moon::SKY_RADIUS;
+    let clip =
+        view.clip_from_view * view.world_from_view.to_matrix().inverse() * sun_world.extend(1.0);
+    (clip.w > 0.0).then(|| {
+        let ndc = clip.truncate().truncate() / clip.w;
+        Vec2::new(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5)
+    })
+}
+
+// The scene depth is read as a texture in every mode, as nameplate_final_pass.rs does for its
+// manual test: a single-sample binding without MSAA (including the upscaler sub-rect case), or
+// a multi-sample binding read per sample with MSAA on. Reading it needs the operator camera's
+// TEXTURE_BINDING depth usage (camera.rs build_operator_camera). naga cannot emit WebGL2 depth
+// texture loads; the wasm viewer loads no flare sheet, so it never builds this pipeline.
+#[derive(Resource)]
+struct LensFlarePassGpu {
+    shader: Handle<Shader>,
+    bgl: BindGroupLayoutDescriptor,
+    msaa_bgl: BindGroupLayoutDescriptor,
+    uniform: UniformBuffer<LensFlareUniform>,
+}
+
+fn init_lens_flare_pass_gpu(mut commands: Commands, asset_server: Res<AssetServer>) {
+    // The vertex stage reads the uniform and the depth, so the box fraction is computed once
+    // per vertex instead of once per pixel.
+    let layout = |label, depth| {
+        BindGroupLayoutDescriptor::new(
+            label,
+            &BindGroupLayoutEntries::sequential(
+                ShaderStages::VERTEX_FRAGMENT,
+                (
+                    uniform_buffer::<LensFlareUniform>(false),
+                    texture_2d(TextureSampleType::Float { filterable: true }),
+                    sampler(SamplerBindingType::Filtering),
+                    texture_2d(TextureSampleType::Float { filterable: false }),
+                    depth,
+                ),
+            ),
+        )
+    };
+    commands.insert_resource(LensFlarePassGpu {
+        shader: asset_server.load("embedded://kuluu_render_world/lens_flare.wesl"),
+        bgl: layout("lens_flare_bgl", texture_depth_2d()),
+        msaa_bgl: layout("lens_flare_msaa_bgl", texture_depth_2d_multisampled()),
+        uniform: UniformBuffer::default(),
+    });
+}
+
+fn lens_flare_pipeline_descriptor(
+    gpu: &LensFlarePassGpu,
+    format: TextureFormat,
+    multisampled_depth: bool,
+) -> RenderPipelineDescriptor {
+    let (layout, shader_defs) = if multisampled_depth {
+        (gpu.msaa_bgl.clone(), vec!["MULTISAMPLED_DEPTH".into()])
+    } else {
+        (gpu.bgl.clone(), Vec::new())
+    };
+    RenderPipelineDescriptor {
+        label: Some("lens_flare".into()),
+        layout: vec![layout],
+        vertex: VertexState {
+            shader: gpu.shader.clone(),
+            entry_point: Some("vs".into()),
+            shader_defs: shader_defs.clone(),
+            ..Default::default()
+        },
+        fragment: Some(FragmentState {
+            constants: Default::default(),
+            shader: gpu.shader.clone(),
+            entry_point: Some("fs".into()),
+            shader_defs,
+            // The shader writes every pixel itself: the frame where the chain adds nothing, and
+            // the gamma-space sum elsewhere.
+            targets: vec![Some(ColorTargetState {
+                format,
+                blend: None,
+                write_mask: ColorWrites::ALL,
+            })],
+        }),
+        primitive: PrimitiveState::default(),
+        depth_stencil: None,
+        multisample: MultisampleState::default(),
+        immediate_size: 0,
+        zero_initialize_workgroup_memory: true,
+    }
+}
+
+/// Core3d sub-schedule (per camera run): redraw the processed frame with the flare chain added
+/// in gamma space. The reference blends the quads SRC_ALPHA + ONE into its non-sRGB target, so
+/// each quad adds its stored stage output to the stored frame byte. A Bevy blend would add the
+/// linear values instead and leave the flare several times too faint over a lit sky, so the
+/// pass reads the frame and forms the sum itself. The same sum takes the full-screen sun glare,
+/// which the reference adds to the stored frame bytes before the interface draws. Gated to the
+/// primary zone view.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn draw_lens_flare(
+    view: ViewQuery<(
+        &ExtractedView,
+        &ViewTarget,
+        &ViewDepthStencilTexture,
+        Option<&Msaa>,
+        Option<&MainPassResolutionOverride>,
+    )>,
+    data: Res<LensFlarePassData>,
+    mut gpu: ResMut<LensFlarePassGpu>,
+    images: Res<RenderAssets<GpuImage>>,
+    device: Res<RenderDevice>,
+    queue: Res<RenderQueue>,
+    pipeline_cache: Res<PipelineCache>,
+    mut ctx: RenderContext,
+    mut pipe_state: Local<Option<((TextureFormat, bool), CachedRenderPipelineId)>>,
+) {
+    let (Some(sun_dir), Some(texture)) = (data.sun_dir, data.texture) else {
+        return;
+    };
+    let (ev, target, depth, msaa, resolution_override) = view.into_inner();
+    let Some(operator_cam) = data.operator_cam else {
+        return;
+    };
+    if ev.retained_view_entity.main_entity.id() != operator_cam
+        || ev.retained_view_entity.subview_index != 0
+    {
+        return;
+    }
+    let Some(sun) = sun_screen_uv(ev, sun_dir) else {
+        return;
+    };
+    let Some(flare_image) = images.get(texture) else {
+        return;
+    };
+
+    let Some(depth_view) = depth.attachment.depth_stencil_views().depth_only_view() else {
+        return;
+    };
+
+    let multisampled_depth = msaa.is_some_and(|m| m.samples() > 1);
+    let key = (target.main_texture_format(), multisampled_depth);
+    if pipe_state.is_none_or(|(k, _)| k != key) {
+        let id = pipeline_cache
+            .queue_render_pipeline(lens_flare_pipeline_descriptor(&gpu, key.0, key.1));
+        *pipe_state = Some((key, id));
+    }
+    let (_, pipeline_id) = pipe_state.expect("set above");
+    let Some(pipeline) = pipeline_cache.get_render_pipeline(pipeline_id) else {
+        return;
+    };
+
+    let size = target.main_texture().size();
+    let depth_px_per_target_px = match resolution_override {
+        Some(render) => {
+            let ext = depth.texture().size();
+            Vec2::new(
+                render.0.x as f32 / ext.width.max(1) as f32,
+                render.0.y as f32 / ext.height.max(1) as f32,
+            )
+        }
+        None => Vec2::ONE,
+    };
+    let mut uniform = data.uniform.clone();
+    uniform.sun = Vec4::new(sun.x, sun.y, size.width as f32, size.height as f32);
+    uniform.glare = sun_glare_rate([DEFAULT_GLARE_COLOUR; 3], sun_glare_distance(sun)).extend(0.0);
+    // Bevy's perspective is infinite reversed-Z: view depth is near / stored depth.
+    let near = ev.clip_from_view.col(3).z;
+    uniform.depth = depth_px_per_target_px
+        .extend(near)
+        .extend(SKY_DEPTH_DISTANCE);
+    uniform.ray_slope = Vec4::new(
+        ev.clip_from_view.x_axis.x.recip(),
+        ev.clip_from_view.y_axis.y.recip(),
+        0.0,
+        0.0,
+    );
+    gpu.uniform.set(uniform);
+    gpu.uniform.write_buffer(&device, &queue);
+    let Some(uniform_binding) = gpu.uniform.binding() else {
+        return;
+    };
+
+    // Flip only once every input is ready: after the flip the destination must be written.
+    let post_process = target.post_process_write();
+    crate::nameplate_final_pass::note_main_texture_flip();
+    let bgl = if multisampled_depth {
+        &gpu.msaa_bgl
+    } else {
+        &gpu.bgl
+    };
+    let bind_group = device.create_bind_group(
+        "lens_flare",
+        &pipeline_cache.get_bind_group_layout(bgl),
+        &BindGroupEntries::sequential((
+            uniform_binding,
+            &flare_image.texture_view,
+            &flare_image.sampler,
+            post_process.source,
+            depth_view,
+        )),
+    );
+    let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
+        label: Some("lens_flare"),
+        color_attachments: &[Some(RenderPassColorAttachment {
+            view: post_process.destination,
+            depth_slice: None,
+            resolve_target: None,
+            ops: Operations::default(),
+        })],
+        depth_stencil_attachment: None,
+        timestamp_writes: None,
+        occlusion_query_set: None,
+        multiview_mask: None,
+    });
+    pass.set_render_pipeline(pipeline);
+    pass.set_bind_group(0, &bind_group, &[]);
+    pass.draw(0..3, 0..1);
+}
+
+pub struct LensFlarePlugin;
+
+impl Plugin for LensFlarePlugin {
+    fn build(&self, app: &mut App) {
+        embedded_asset!(app, "lens_flare.wesl");
+        app.init_resource::<LensFlareSheet>()
+            .init_resource::<LensFlareFrame>()
+            .add_systems(Update, load_lens_flare_sheet)
+            .add_systems(
+                Update,
+                lens_flare_system
+                    .after(load_lens_flare_sheet)
+                    .after(kuluu_render_gfx::sun_moon::sun_moon_system),
+            );
+        if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
+            render_app
+                .init_resource::<LensFlarePassData>()
+                .add_systems(ExtractSchedule, extract_lens_flare)
+                .add_systems(RenderStartup, init_lens_flare_pass_gpu)
+                .add_systems(
+                    Core3d,
+                    draw_lens_flare.in_set(ProcessedFramePass::LensFlare),
+                );
+            configure_processed_frame_order(render_app);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SELBINA_ZONE_DAT: u32 = 348;
+    const SHADER: &str = include_str!("lens_flare.wesl");
+    const VIEWPORT_720P: Vec2 = Vec2::new(1280.0, 720.0);
+
+    // The shader's tap grid (lens_flare.wesl sun_box_visible_fraction): each cell centre, or
+    // None for a cell off screen.
+    fn sun_box_taps(sun_px: Vec2, size: Vec2) -> Vec<Option<Vec2>> {
+        let half = sun_box_half_px(size);
+        let cell = half * 2.0 / Vec2::new(SUN_BOX_COLUMNS as f32, SUN_BOX_ROWS as f32);
+        (0..SUN_BOX_ROWS)
+            .flat_map(|row| (0..SUN_BOX_COLUMNS).map(move |col| (col, row)))
+            .map(|(col, row)| {
+                let px = sun_px - half + cell * (Vec2::new(col as f32, row as f32) + 0.5);
+                (px.cmpge(Vec2::ZERO).all() && px.cmplt(size).all()).then_some(px)
+            })
+            .collect()
+    }
+
+    fn on_screen_fraction(sun_px: Vec2, size: Vec2) -> f32 {
+        let taps = sun_box_taps(sun_px, size);
+        taps.iter().flatten().count() as f32 / taps.len() as f32
+    }
+
+    // The shader's is_sky: reversed-Z depth against the eye distance threshold.
+    fn is_sky(depth: f32, near: f32, ray_length: f32) -> bool {
+        depth * SKY_DEPTH_DISTANCE <= near * ray_length
+    }
+
+    // The reversed-Z depth Bevy stores for a surface `distance` from the eye along a ray with
+    // `ray_length` units of length per unit of view depth.
+    fn stored_depth(near: f32, distance: f32, ray_length: f32) -> f32 {
+        near / (distance / ray_length)
+    }
+
+    fn wgsl_literal(name: &str) -> String {
+        let (_, rest) = SHADER
+            .split_once(&format!("const {name}: "))
+            .unwrap_or_else(|| panic!("lens_flare.wesl no longer declares `{name}`"));
+        let (_, value) = rest.split_once('=').unwrap();
+        value.split(';').next().unwrap().trim().to_owned()
+    }
+
+    #[test]
+    fn shader_tap_grid_matches_the_rust_constants() {
+        assert_eq!(
+            wgsl_literal("SUN_BOX_HALF_FRACTION"),
+            format!("{SUN_BOX_HALF_FRACTION:?}")
+        );
+        assert_eq!(
+            wgsl_literal("SUN_BOX_COLUMNS"),
+            format!("{SUN_BOX_COLUMNS}u")
+        );
+        assert_eq!(wgsl_literal("SUN_BOX_ROWS"), format!("{SUN_BOX_ROWS}u"));
+    }
+
+    #[test]
+    fn tap_grid_covers_the_box_at_cell_centres() {
+        let sun = VIEWPORT_720P / 2.0;
+        let taps: Vec<Vec2> = sun_box_taps(sun, VIEWPORT_720P)
+            .into_iter()
+            .map(|t| t.expect("a centred box is fully on screen"))
+            .collect();
+        assert_eq!(taps.len(), 16 * 9);
+        // 80x45 px at 720 rows: 5 px cells, first and last centres 2.5 px inside the edges.
+        assert_eq!(taps[0], sun - Vec2::new(37.5, 20.0));
+        assert_eq!(taps[taps.len() - 1], sun + Vec2::new(37.5, 20.0));
+        // The box scales with each viewport axis: 1024x768 gives 64x48 px.
+        let xga = Vec2::new(1024.0, 768.0);
+        let first = sun_box_taps(xga / 2.0, xga)[0].unwrap();
+        assert!((first - (xga / 2.0 - Vec2::new(30.0, 64.0 / 3.0))).length() < 1e-3);
+    }
+
+    #[test]
+    fn off_screen_taps_count_as_hidden() {
+        assert_eq!(on_screen_fraction(VIEWPORT_720P / 2.0, VIEWPORT_720P), 1.0);
+        // Sun 14.5 px below the top edge: the box spans y -8..37, so 7 of 9 rows are on screen.
+        let top = on_screen_fraction(Vec2::new(640.0, 14.5), VIEWPORT_720P);
+        assert_eq!(top, 7.0 / 9.0);
+        // Past the right edge by a quarter box: 12 of 16 columns.
+        let right = on_screen_fraction(Vec2::new(1280.0 - 20.0, 360.0), VIEWPORT_720P);
+        assert_eq!(right, 12.0 / 16.0);
+        // In a corner the row and column shares multiply.
+        let corner = on_screen_fraction(Vec2::new(1260.0, 14.5), VIEWPORT_720P);
+        assert_eq!(corner, 12.0 / 16.0 * 7.0 / 9.0);
+        assert_eq!(
+            on_screen_fraction(Vec2::new(-50.0, 360.0), VIEWPORT_720P),
+            0.0
+        );
+    }
+
+    #[test]
+    fn sky_layers_do_not_occlude_but_world_geometry_does() {
+        use kuluu_render_gfx::skybox::SKYBOX_RADIUS;
+        use kuluu_render_gfx::sun_moon::{SKY_RADIUS, SUN_DISC_RADIUS};
+        const NEAR: f32 = 0.1;
+        // Centre and box-corner rays at a 60 degree vertical field of view.
+        for ray_length in [1.0, 1.05] {
+            let depth = |distance| stored_depth(NEAR, distance, ray_length);
+            assert!(is_sky(0.0, NEAR, ray_length), "cleared depth");
+            assert!(is_sky(depth(SKYBOX_RADIUS), NEAR, ray_length), "dome");
+            assert!(
+                is_sky(depth(SKY_RADIUS - SUN_DISC_RADIUS), NEAR, ray_length),
+                "sun disc near surface"
+            );
+            assert!(!is_sky(depth(2000.0), NEAR, ray_length), "far terrain");
+            assert!(!is_sky(depth(5.0), NEAR, ray_length), "character");
+        }
+    }
+
+    fn default_glare(sun: Vec2, visible: f32) -> u8 {
+        let rate = sun_glare_rate([DEFAULT_GLARE_COLOUR; 3], sun_glare_distance(sun));
+        sun_glare_level(rate.x, sun_box_count(visible))
+    }
+
+    #[test]
+    fn glare_is_sixteen_levels_with_a_centred_unhidden_sun() {
+        assert_eq!(sun_glare_distance(Vec2::splat(0.5)), 0.0);
+        assert_eq!(sun_box_count(1.0), FULL_SUN_COUNT);
+        assert_eq!(default_glare(Vec2::splat(0.5), 1.0), 16);
+        // A full 0xFF colour gives 31 levels.
+        let full = sun_glare_rate([0xFF; 3], 0.0);
+        assert_eq!(sun_glare_level(full.x, FULL_SUN_COUNT), 31);
+        // Half the box hidden halves the glare.
+        assert_eq!(default_glare(Vec2::splat(0.5), 0.5), 8);
+    }
+
+    #[test]
+    fn glare_at_the_reisenjima_pose_is_ten_levels() {
+        // The w164 frame's sun at (589.2, 188.3) on 1280x720: r = 0.484. The reference
+        // measured 11 there; the rule with the default colour truncates 10.84 to 10.
+        let sun = Vec2::new(589.2 / 1280.0, 188.3 / 720.0);
+        assert!((sun_glare_distance(sun) - 0.484).abs() < 0.001);
+        assert_eq!(default_glare(sun, 1.0), 10);
+    }
+
+    #[test]
+    fn glare_is_zero_with_the_sun_off_screen_or_hidden() {
+        // A sun past the screen edge has no box taps on screen, so its count is 0.
+        let off = Vec2::new(-50.0, 360.0);
+        let visible = on_screen_fraction(off, VIEWPORT_720P);
+        assert_eq!(sun_box_count(visible), 0);
+        assert_eq!(default_glare(off / VIEWPORT_720P, visible), 0);
+        assert_eq!(default_glare(Vec2::splat(0.5), 0.0), 0);
+        // The falloff reaches 0 at r = 1.5, inside the screen corners.
+        assert_eq!(default_glare(Vec2::new(0.5 + 0.75, 0.5), 1.0), 0);
+    }
+
+    #[test]
+    fn visible_count_steps_by_four() {
+        assert_eq!(sun_box_count(0.0), 0);
+        assert_eq!(sun_box_count(1.0 / 144.0), 0);
+        assert_eq!(sun_box_count(3.0 / 144.0), 4);
+        assert_eq!(sun_box_count(143.0 / 144.0), 252);
+        assert_eq!(sun_box_count(2.0), FULL_SUN_COUNT);
+    }
+
+    #[test]
+    fn real_dat_selbina_flare_sheet_follows_the_weather() {
+        let Some(bytes) = kuluu_render_core::test_support::zone_dat(SELBINA_ZONE_DAT) else {
+            return;
+        };
+        let sheet = |weather: &[u8; 4]| {
+            super::weather_lens_flare_sheet(&bytes, *weather)
+                .map(|(sheet, _)| sheet)
+                .unwrap_or_else(|| panic!("{} has no flare", String::from_utf8_lossy(weather)))
+        };
+        assert_eq!(sheet(b"fine").mesh_count, 18, "fine/lf02");
+        assert_eq!(sheet(b"clod").mesh_count, 26, "clod/lf03");
+        // mist/lf03 authors its own 2800-byte lf03, but clod's precedes it in file order.
+        assert_eq!(sheet(b"mist").mesh_count, 26, "clod/lf03 for mist");
+        // The reference's sunny frame drew 108 vertices: lf01's 17 meshes author 18 quads,
+        // because mesh 15 stacks two quads with mirrored texture coordinates.
+        let suny = sheet(b"suny");
+        assert_eq!(suny.mesh_count, 17, "suny/lf01");
+        assert_eq!(suny.quads.len(), 18);
+        let (upper, lower) = (&suny.quads[15], &suny.quads[16]);
+        assert_eq!(upper.offset, lower.offset);
+        assert_eq!((upper.uv.u0, upper.uv.u1), (lower.uv.u1, lower.uv.u0));
+        // The moon halo `molf` also links a 0x39 sheet in weat/fine; it must not win.
+        let (_, generator) = super::weather_lens_flare_sheet(&bytes, *b"fine").unwrap();
+        assert_eq!(&generator.sheet_id, b"lf02");
+        assert_eq!(
+            generator.texture_factor,
+            [128.0 / 255.0; 4],
+            "TFACTOR 0x80808080"
+        );
+    }
+}

@@ -1,0 +1,25 @@
+{
+ "beads": ["kuluu-next-f6s0.66.24", "kuluu-next-f6s0.66.18", "kuluu-next-f6s0.66.17"],
+ "actor": "implement-e757-w84",
+ "date": "2026-12-20",
+ "label": "synthetic provider (not LSB-produced behaviour); s2c 0x038 from fixture sched-0x038-routine and s2c 0x03A type 0 from magic-sched-0x03a-cast, injected with !inject",
+ "identity": "Kuluu kept builds build/implement-e757/kuluu-1ec7afc38 (main) and kuluu-3309eece3, build/implement-e595/bin/kuluu-93604b932, build/w-z12/kuluu (12-13), build/survey-131d-w515/kuluu-bin (12-09 10:06), a debug build of main d619b8488 with a temporary reap log, and the branch implement-e757-w77 build of 5c4afb05b; run-client.py --menu-profile baseline --graphics-profile saved --sound; local server slot 3, MacBookPro.lan; game 30261102_0. Valkurm Dunes 103, caster Surveythrr id 13 index 1025 (second Kuluu client), target Surveythrn id 14 index 1024. Stored reference half: docs/scheduler-branches-survey-131d-w524-20261209.json. No live reference run.",
+ "method": "One agent-socket connection per run: particle_census baseline, then the !inject chat on the same connection, then particle_census in a loop for 5 to 6 s; motion_trace on ids 13 and 14; the Kuluu 'sfx requested' log lines. Scratch build/implement-e757-w84 (probe4.py, full.sh).",
+ "finding": "No regression. Every tested build, from the 12-09 10:06 build to main 1ec7afc38, spawns g010-g013 for dcnt and g160-g163 for hi16 (spawn log and a reap trace show 12/1/20/12 live elements for 0.3 to 1 s). The earlier census polled on a second agent-socket connection while pair_drive sent the !inject on another. The injected chat leaves the client only after the census connection closes (0x038 receipt times equal the poll end times), so the generators spawned after the poll and the census saw none.",
+ "results_main_1ec7afc38": {
+  "dcnt": {"census": {"g010": 12, "g011": 1, "g012": 20, "g013": 12}, "clips": "14 slot 5 dbi6", "sounds": "se6002 se6029 se5010xx"},
+  "hi16": {"census": {"g160": 2, "g161": 10, "g162": 10, "g163": 15}, "clips": "14 slot 5 dbi6", "sounds": "se5019"},
+  "damh": {"census": {}, "clips": "13 slot 5 dbi6", "sounds": "se6002 se5010xx"},
+  "dam0": "plays nothing: needs 5c4afb05b (branch implement-e757-w77, not merged)"
+ },
+ "results_w77_5c4afb05b": {
+  "dam0": {"census": {"g010": 12, "g011": 1, "g012": 20, "g013": 12}, "clips": "14 slot 5 dbi6", "sounds": "se6002 se6029 se5010xx"},
+  "dada": {"census": {"g010": 12, "g011": 1, "g012": 20, "g013": 12}, "clips": "14 slot 5 dbi6", "sounds": "se6002 se6029 se5010xx"},
+  "daml": {"census": {}, "clips": "14 slot 5 dbi6", "sounds": "se6002"},
+  "ldad": {"census": {}, "clips": "14 slot 5 dbi6", "sounds": "se6002"},
+  "s2c_03a_type0": {"21": "13 mw1x then mw2x at 0.97 s, 14 slot 5 dbi6 at 2.56 s", "30": "mw1x, mw2x 0.96 s, dbi6 3.49 s", "40": "mw1x, mw2x 0.92 s, dbi6 2.68 s", "150": "mb1x, mb2x 0.95 s, dbi6 2.88 s", "999": "ma1x, ma2x 0.91 s, dbi6 2.57 s"}
+ },
+ "reference_half": "dam0 dada dcnt: g010-g013 12/1/20/12, dbi6 slot 5, se6002 se6029 + voice; daml ldad: no generators, dbi6 slot 5, se6002; damh: 13 slot 5 dbi6, se6002; hi16: g160-g163 plus g16s, dbi6 slot 5, se5019; 0x03A type 0 fileNum 21/30/40/150/999: dbi6 slot 5 on 14 at 2.7 to 3.6 s (21 also starts dfi6 0.3 s before).",
+ "differences": "hi16 g16s is absent in Kuluu (companion generator Bead). Element counts of hi16 g161/g162 varied 4 to 10 between polls.",
+ "melee_check": "Not concluded. A synmob (model 2824) in Valkurm Dunes sent 0x028 attacks every 4 s and the player engaged it, but neither side played an attack clip, sound or spark; 0x029 messages suggest the swings did not land. The 0x038 hit path above runs the same hit1 g01x generators through the same spawn path."
+}

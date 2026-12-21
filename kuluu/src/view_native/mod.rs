@@ -25,6 +25,7 @@ pub mod debug_heights;
 pub mod dev_diagnostics;
 mod dev_event_release;
 pub mod diagnostics_plugins;
+pub mod dpad_target;
 pub mod engage;
 pub mod entity_list_hud;
 pub mod equipment_status;
@@ -33,6 +34,7 @@ pub mod fishing;
 pub mod focus_target;
 pub mod frame_capture;
 mod gamepad_input;
+mod gfx_backend;
 mod grounding;
 pub mod idle_disconnect;
 pub mod input;
@@ -50,8 +52,8 @@ pub mod model_viewer;
 mod motion_trace;
 mod navmesh;
 pub mod navmesh_overlay;
-pub mod nearest_target;
 mod particle_census;
+pub mod party_slots;
 pub mod perf_hud;
 pub mod player_screenshot;
 pub mod qos;
@@ -62,6 +64,7 @@ pub mod slash_commands;
 pub mod style_lock;
 pub mod sub_area_report;
 pub mod target_list_hud;
+pub mod target_selection;
 pub mod text_input;
 pub mod walker;
 pub mod widgets;
@@ -124,7 +127,10 @@ fn apply_fps_cap_system(
 
 fn gpu_timing_render_plugin() -> bevy::render::RenderPlugin {
     use bevy::render::settings::{RenderCreation, WgpuFeatures, WgpuSettings};
-    let mut settings = WgpuSettings::default();
+    let mut settings = WgpuSettings {
+        backends: Some(gfx_backend::configured_backends()),
+        ..default()
+    };
     settings.features |=
         WgpuFeatures::TIMESTAMP_QUERY | WgpuFeatures::TIMESTAMP_QUERY_INSIDE_ENCODERS;
     // Pass-level GPU spans (main_opaque_pass_3d etc.) require INSIDE_PASSES;
@@ -242,10 +248,27 @@ fn viewer_presentation_for(
     match profile {
         CommandMenuProfile::Baseline => viewer
             .disable::<kuluu_render::minimap::MinimapPlugin>()
-            .disable::<kuluu_render::minimap::topdown::TopdownBackendPlugin>()
+            .disable::<kuluu_render::minimap_bake::TopdownBackendPlugin>()
             .disable::<kuluu_render::target_ring::TargetRingPlugin>()
             .disable::<kuluu_render::target_strobe::TargetHighlightPlugin>(),
         CommandMenuProfile::Enhanced => viewer,
+    }
+}
+
+/// Chooses the actor motion producer. The baseline profile composes frames through the prepared
+/// queue; the enhanced profile keeps the native chooser. `KULUU_MOTION_PRODUCER` overrides either.
+fn select_motion_producer(
+    over: Option<&str>,
+    profile: kuluu_render::hud::command_menu::CommandMenuProfile,
+) -> Result<kuluu_render::actor_pose::MotionProducer, String> {
+    use kuluu_render::actor_pose::MotionProducer;
+    use kuluu_render::hud::command_menu::CommandMenuProfile;
+    match over {
+        Some(value) => value.parse(),
+        None => Ok(match profile {
+            CommandMenuProfile::Baseline => MotionProducer::Baseline,
+            CommandMenuProfile::Enhanced => MotionProducer::Native,
+        }),
     }
 }
 
@@ -264,8 +287,10 @@ fn viewer_presentation_for(
 /// `auto_attack_retarget_system` queues behind the input chain: on the frame
 /// auto_clear drops a dead target, `dispatch_target_change_system` has
 /// already queued the deselect command, and the auto-retarget must land
-/// after it or the deselect undoes the switch. The cutscene camera route
-/// runs after `resolve_camera` so its transform and focal writes win any
+/// after it or the deselect undoes the switch. `auto_target_attacker_system`
+/// runs after auto-clear and before the entity sync and target panel, so an
+/// inbound action targeting self selects its actor on the same frame. The
+/// cutscene camera route runs after `resolve_camera` so its transform and focal writes win any
 /// same-frame collision push while the cutscene owns the operator camera.
 pub fn run(args: NativeRunArgs) -> Result<()> {
     use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
@@ -283,13 +308,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             anyhow::bail!("KULUU_GRAPHICS_PLUGINS must be enhanced or reference, not {other:?}")
         }
     };
-    // KULUU_MOTION_PRODUCER=native|baseline selects the actor motion producer (default native).
-    let motion_producer = match std::env::var("KULUU_MOTION_PRODUCER") {
-        Ok(value) => value
-            .parse::<kuluu_render::actor_pose::MotionProducer>()
-            .map_err(anyhow::Error::msg)?,
-        Err(_) => kuluu_render::actor_pose::MotionProducer::Native,
-    };
+    let motion_producer = select_motion_producer(
+        std::env::var("KULUU_MOTION_PRODUCER").ok().as_deref(),
+        menu_profile,
+    )
+    .map_err(anyhow::Error::msg)?;
     // Comparison selection: KULUU_HUD_ART=client-dat draws supported chrome from client art.
     let client_dat_art = match std::env::var("KULUU_HUD_ART").as_deref() {
         Err(_) | Ok("owned") => false,
@@ -313,6 +336,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     } = args;
 
     let mut app = App::new();
+    let platform = crate::platform::PlatformPlugin::default();
+    let profile = platform.profile.clone();
 
     // Load persisted graphics settings up here (rather than after DefaultPlugins)
     // so the initial window mode can honour `GraphicsSettings::fullscreen`. The
@@ -321,6 +346,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     // wins — Direct-presentation diagnostics and remote-launch scripts rely on
     // it, and it shouldn't be overridden by whatever the last session saved.
     let (mut loaded_graphics, graphics_store_obj) = crate::graphics_store::load_or_default();
+    crate::platform::defaults::apply_form_factor_defaults(
+        &profile,
+        graphics_store_obj.path().exists(),
+        &mut loaded_graphics,
+    );
     // The baseline profile hides the Chat Layout row, so a layout saved by an
     // Enhanced session must not reach it; the store writes that layout back.
     let preserved_chat_layout = (menu_profile == CommandMenuProfile::Baseline).then(|| {
@@ -352,15 +382,13 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     };
     // FFXI_WINDOW_SIZE=WxH overrides the initial window size — lets scripted
     // verification exercise responsive layouts without OS-level window control.
-    // The default matches the reference launcher's forced 1280x720 window, so
-    // paired captures compare like for like.
     let resolution = std::env::var("FFXI_WINDOW_SIZE")
         .ok()
         .and_then(|s| {
             let (w, h) = s.split_once('x')?;
             Some((w.parse::<u32>().ok()?, h.parse::<u32>().ok()?))
         })
-        .unwrap_or((1280, 720));
+        .unwrap_or_else(|| crate::platform::defaults::default_window_size(&profile));
     // Before DefaultPlugins so these pools win get_or_init and TaskPoolPlugin's
     // create_default_pools no-ops (kuluu-3q8t).
     qos::init_task_pools_with_qos();
@@ -391,8 +419,20 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     });
     if std::env::var_os("FFXI_GPU_TIMING").is_some() {
         plugins = plugins.set(gpu_timing_render_plugin());
+    } else {
+        plugins = plugins.set(bevy::render::RenderPlugin {
+            render_creation: bevy::render::settings::RenderCreation::Automatic(Box::new(
+                bevy::render::settings::WgpuSettings {
+                    backends: Some(gfx_backend::configured_backends()),
+                    ..default()
+                },
+            )),
+            ..default()
+        });
     }
-    let mut plugin_group = plugins.build().disable::<LogPlugin>();
+    // The platform profile joins this group so it is present before the
+    // launcher and view plugins build.
+    let mut plugin_group = plugins.build().disable::<LogPlugin>().add(platform);
     // Pipelined rendering (Bevy's macOS default) overlaps the render sub-app with the next
     // frame's main-world update. The render sub-app's rprep+rgraph is ~21ms here (rgraph alone
     // ~16ms of CPU command-encode/submit that is resolution- and vsync-independent — not
@@ -408,6 +448,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     qos::configure_schedule_executors(&mut app);
     app_icon::install(&mut app);
     app_nap::install(&mut app);
+    gfx_backend::install(&mut app);
     app.add_plugins(world_plugins::WorldPlugins);
     app.add_systems(
         Update,
@@ -599,13 +640,15 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins(crate::item_order_store::ItemOrderStorePlugin);
     app.add_plugins((
         crate::option_store::OptionStorePlugin,
+        crate::ability_order_store::AbilityOrderStorePlugin,
         crate::style_lock_store::StyleLockStorePlugin,
+        crate::view_zoom_store::ViewZoomStorePlugin,
     ));
     app.add_plugins((
         crate::macro_store::MacroStorePlugin,
         crate::equip_set_store::EquipmentSetStorePlugin,
         kuluu_render::hud::macro_bar::MacroBarPlugin,
-        kuluu_render::hud::macro_editor::MacroEditorPlugin,
+        kuluu_render::hud::macro_editor::MacroEditorPlugin::new(OnEnter(AppPhase::InGame)),
     ));
     app.configure_sets(
         Update,
@@ -620,6 +663,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .add_plugins(slash_commands::StorageCommandsPlugin)
         .add_plugins((
             slash_commands::EmoteCommandsPlugin,
+            slash_commands::ConflictCommandsPlugin,
+            slash_commands::DeliveryBoxCommandsPlugin,
             slash_commands::ChatCommandsPlugin,
             slash_commands::MovementCommandsPlugin,
             slash_commands::CombatCommandsPlugin,
@@ -666,6 +711,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins((
         text_input::CheckBazaarInputPlugin,
         focus_target::FocusTargetPlugin,
+        target_selection::TargetSelectionPlugin,
         text_input::StatusSelectionPlugin,
         text_input::StatusMenuPlugin,
         text_input::KeyItemsMenuPlugin,
@@ -759,7 +805,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         });
     }
 
-    app.init_resource::<input::TabCycleStack>();
     app.init_resource::<input::WorldInputClaim>();
     app.init_resource::<text_input::WorldKeyClaims>();
     app.init_resource::<auto_target::AutoAttack>();
@@ -803,7 +848,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             input::dispatch_target_change_system,
             input::engage_locks_target_system,
             input::sync_target_lock_system,
-            input::tab_cycle_invalidate_system,
             sub_area_report::report_sub_area_system,
         )
             .chain()
@@ -853,9 +897,16 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 
     app.add_systems(
         Update,
-        auto_target::auto_attack_retarget_system
-            .after(cutscene_session::report_cutscene_motion_done_system)
-            .run_if(in_state(AppPhase::InGame)),
+        (
+            auto_target::auto_attack_retarget_system
+                .after(cutscene_session::report_cutscene_motion_done_system)
+                .run_if(in_state(AppPhase::InGame)),
+            auto_target::auto_target_attacker_system
+                .after(kuluu_render::scene::auto_clear_target_system)
+                .before(kuluu_render::scene::sync_entities_system)
+                .before(kuluu_render::hud::target_panel::TargetPanelSet)
+                .run_if(in_state(AppPhase::InGame)),
+        ),
     );
 
     app.add_systems(Update, crate::graphics_store::persist_graphics_on_change);
@@ -878,13 +929,22 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             .after(kuluu_render::cutscene_self_placement::hold_cutscene_self_placement)
             .before(kuluu_render::nameplate_billboard::update_nameplate_billboards_system)
             .before(kuluu_render::near_camera_fade::NearCameraFadeSet)
+            // Scene map framing and the Mog views replace the free camera's pose.
+            .before(kuluu_render::scene_map_camera::frame_scene_map_camera)
+            .before(kuluu_render::mog_layout_view::MogLayoutCameraSet)
             .run_if(in_state(AppPhase::InGame)),
     );
 
+    // The route runs first: a locked route writes the camera and resolve_camera stays off it, and
+    // an unlocked route only seeds resolve_camera's free step through CutsceneCameraOverride.
+    // The route's focal is written after the zoom's, so it is the fov that draws.
     app.add_systems(
         Update,
         kuluu_render::cutscene_camera::advance_cutscene_camera_task
-            .after(camera_collision::resolve_camera)
+            .before(camera_collision::resolve_camera)
+            .after(kuluu_render::camera::camera_transition_system)
+            .after(kuluu_render::camera::apply_view_fov_system)
+            .after(kuluu_render::cutscene_self_placement::hold_cutscene_self_placement)
             .before(kuluu_render::near_camera_fade::NearCameraFadeSet)
             .run_if(in_state(AppPhase::InGame)),
     );
@@ -1174,13 +1234,28 @@ mod dat_root_wiring_tests {
     }
 
     #[test]
+    fn profile_selects_the_motion_producer_and_the_override_wins() {
+        use kuluu_render::actor_pose::MotionProducer::{Baseline, Native};
+        use kuluu_render::hud::command_menu::CommandMenuProfile::{Baseline as Base, Enhanced};
+        assert_eq!(super::select_motion_producer(None, Base), Ok(Baseline));
+        assert_eq!(super::select_motion_producer(None, Enhanced), Ok(Native));
+        assert_eq!(
+            super::select_motion_producer(Some("native"), Base),
+            Ok(Native)
+        );
+        assert_eq!(
+            super::select_motion_producer(Some("baseline"), Enhanced),
+            Ok(Baseline)
+        );
+        assert!(super::select_motion_producer(Some("x"), Base).is_err());
+    }
+
+    #[test]
     fn baseline_map_uses_retail_data_without_the_minimap_widget() {
         use bevy::app::PluginGroup;
         use kuluu_render::hud::command_menu::CommandMenuProfile;
-        use kuluu_render::minimap::{
-            retail::RetailBackendPlugin, topdown::TopdownBackendPlugin, MapDataPlugin,
-            MinimapPlugin,
-        };
+        use kuluu_render::minimap::{retail::RetailBackendPlugin, MapDataPlugin, MinimapPlugin};
+        use kuluu_render::minimap_bake::TopdownBackendPlugin;
 
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
             let viewer = kuluu_render::ViewerPlugins::<super::NativeSource>::default().build();
@@ -1332,6 +1407,7 @@ mod zone_teardown_tests {
             envelope: None,
             follow: None,
             owned_by: None,
+            camera_space: false,
         }
     }
 

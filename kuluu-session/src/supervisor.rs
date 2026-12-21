@@ -19,7 +19,13 @@ pub struct SupervisorConfig {
     pub max_attempts: u32,
 
     pub min_run_for_reset: Duration,
+
+    /// The shortest wait after a duplicate-login refusal. The server refuses
+    /// until it drops the earlier session, so a quick retry is wasted.
+    pub already_logged_in_backoff: Duration,
 }
+
+const ALREADY_LOGGED_IN_BACKOFF: Duration = Duration::from_secs(30);
 
 impl Default for SupervisorConfig {
     fn default() -> Self {
@@ -29,6 +35,7 @@ impl Default for SupervisorConfig {
             max_backoff: Duration::from_secs(60),
             max_attempts: 8,
             min_run_for_reset: Duration::from_secs(30),
+            already_logged_in_backoff: ALREADY_LOGGED_IN_BACKOFF,
         }
     }
 }
@@ -164,6 +171,7 @@ pub async fn run(
         if consecutive_failures >= sup_cfg.max_attempts {
             return Err(attempt_error);
         }
+        backoff = retry_backoff(backoff, &attempt_error, &sup_cfg);
 
         let _ = event_tx.send(AgentEvent::Error {
             message: format!(
@@ -188,6 +196,16 @@ pub async fn run(
     }
 }
 
+/// The wait before the next attempt: at least the duplicate-login wait after
+/// that refusal, else the current backoff.
+fn retry_backoff(backoff: Duration, err: &anyhow::Error, sup_cfg: &SupervisorConfig) -> Duration {
+    if crate::lobby_client::LobbyRefusal::of(err).is_some_and(|r| r.is_already_logged_in()) {
+        backoff.max(sup_cfg.already_logged_in_backoff)
+    } else {
+        backoff
+    }
+}
+
 #[derive(Debug)]
 enum AttemptOutcome {
     CleanExit,
@@ -207,6 +225,39 @@ mod tests {
         assert!(cfg.initial_backoff < cfg.max_backoff);
         assert!(cfg.min_run_for_reset > Duration::ZERO);
         assert!(cfg.max_attempts > 0);
+    }
+
+    #[test]
+    fn duplicate_login_refusal_waits_longer_before_the_first_retry() {
+        use crate::lobby_client::LobbyRefusal;
+        use ffxi_proto::login::lobby_error;
+        let cfg = SupervisorConfig::default();
+        assert!(cfg.already_logged_in_backoff > cfg.initial_backoff);
+        let refusal = |code| anyhow::Error::from(LobbyRefusal { code }).context("lobby select");
+        assert_eq!(
+            retry_backoff(
+                cfg.initial_backoff,
+                &refusal(lobby_error::CHARACTER_ALREADY_LOGGED_IN),
+                &cfg
+            ),
+            cfg.already_logged_in_backoff
+        );
+        assert_eq!(
+            retry_backoff(
+                cfg.initial_backoff,
+                &refusal(lobby_error::WORLD_IS_FULL),
+                &cfg
+            ),
+            cfg.initial_backoff
+        );
+        assert_eq!(
+            retry_backoff(
+                cfg.max_backoff,
+                &refusal(lobby_error::CHARACTER_ALREADY_LOGGED_IN),
+                &cfg
+            ),
+            cfg.max_backoff
+        );
     }
 
     #[test]

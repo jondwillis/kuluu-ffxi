@@ -72,12 +72,21 @@ impl Plugin for TextTokenPlugin {
 pub struct TextTokens {
     held: Option<String>,
     pick: Option<u32>,
+    /// The last confirmed sub-target pick and the zone it was made in.
+    last_sub_target: Option<(Option<u16>, u32)>,
 }
 
 impl TextTokens {
     /// Keep `line` until the sub-target cursor confirms or cancels.
     pub(super) fn hold(&mut self, line: String) {
         self.held = Some(line);
+    }
+
+    /// The last pick (`<lastst>`), dropped once the zone differs.
+    pub(super) fn last_sub_target(&self, zone: Option<u16>) -> Option<u32> {
+        self.last_sub_target
+            .filter(|(picked_in, _)| *picked_in == zone)
+            .map(|(_, id)| id)
     }
 
     /// The confirmed pick while the held line is sent again.
@@ -216,6 +225,7 @@ fn held_line_pick_system(
             HeldKey::Confirm(id) => {
                 let Some(line) = slash_writers.text_tokens.as_deref_mut().and_then(|tokens| {
                     tokens.pick = Some(id);
+                    tokens.last_sub_target = Some((scene_state.snapshot.zone_id, id));
                     tokens.held.take()
                 }) else {
                     *mode = InputMode::World;
@@ -273,18 +283,23 @@ pub struct TokenValues {
     pub grid_cell: Option<String>,
     /// The focus target's name while focus targeting is enabled (`<focust>`).
     pub focus_name: Option<String>,
-    /// Names of the player's own party in slot order (`<p0>`..`<p5>`).
-    pub party_names: Vec<Option<String>>,
+    /// The engaged monster's name (`<bt>`).
+    pub battle_name: Option<String>,
+    /// The last sub-target pick's name (`<lastst>`).
+    pub last_sub_target_name: Option<String>,
+    /// Names in the eighteen `<pN>`/`<aNN>` slots
+    /// (`crate::view_native::party_slots::slot_occupants`), in slot order.
+    pub party_slots: Vec<Option<String>>,
     /// The player's HP, MP and TP, or `None` before the vitals and the
     /// maximums of 0x061 arrive.
     pub vitals: Option<VitalTexts>,
     /// Main job and level as `DNC99` (`<mjob>`).
     pub main_job: Option<String>,
-    /// Support job and level as `BLM49` (`<sjob>`), or `None` without one. The
-    /// reference was not observed without a support job, so `<sjob>` and
-    /// `<job>` then stay literal.
+    /// Support job and level as `BLM49` (`<sjob>`), or `None` without one.
+    /// Without a support job the reference leaves `<sjob>` literal.
     pub sub_job: Option<String>,
-    /// `<job>`: the main and support jobs as `DNC99/BLM49`.
+    /// `<job>`: the main and support jobs as `DNC99/BLM49`, or the main job
+    /// alone as `RDM76` without a support job.
     pub job: Option<String>,
     /// The own pet, or `None` with no pet out.
     pub pet: Option<PetTexts>,
@@ -333,17 +348,19 @@ impl TokenValues {
                     .and_then(|id| snapshot.entities.iter().find(|e| e.id == id))
                     .and_then(|e| e.name.clone())
             });
-        // `<p0>` is the player; the other members follow in server order.
-        let mut members: Vec<_> = snapshot.party.iter().filter(|m| m.party_no == 0).collect();
-        members.sort_by_key(|m| Some(m.id) != snapshot.self_char_id);
-        let mut party_names: Vec<Option<String>> = members
-            .iter()
-            .map(|m| m.name.clone().filter(|n| !n.is_empty()))
-            .collect();
-        if party_names.is_empty() {
-            // Solo, `<p0>` is the player.
-            party_names.push(self_name.clone());
-        }
+        let party_slots =
+            crate::view_native::party_slots::slot_occupants(&snapshot.party, snapshot.self_char_id)
+                .iter()
+                .map(|occupant| match occupant {
+                    Some(crate::view_native::party_slots::SlotOccupant::Member(member)) => {
+                        member.name.clone().filter(|n| !n.is_empty())
+                    }
+                    Some(crate::view_native::party_slots::SlotOccupant::SelfPlayer) => {
+                        self_name.clone()
+                    }
+                    None => None,
+                })
+                .collect();
         let self_row = snapshot
             .self_char_id
             .filter(|_| snapshot.self_vitals_ready)
@@ -369,10 +386,10 @@ impl TokenValues {
         let sub_job = jobs
             .filter(|(.., sub, level)| *sub != 0 && *level != 0)
             .and_then(|(.., sub, level)| job_text(sub, level));
-        let job = main_job
-            .as_ref()
-            .zip(sub_job.as_ref())
-            .map(|(main, sub)| format!("{main}/{sub}"));
+        let job = main_job.as_ref().map(|main| match sub_job.as_ref() {
+            Some(sub) => format!("{main}/{sub}"),
+            None => main.clone(),
+        });
         let pet = snapshot.own_pet.as_ref().map(|pet| PetTexts {
             name: pet.name.clone().filter(|n| !n.is_empty()),
             hpp: format!("{}%", pet.hp_pct),
@@ -384,7 +401,9 @@ impl TokenValues {
             self_name,
             grid_cell,
             focus_name: None,
-            party_names,
+            battle_name: None,
+            last_sub_target_name: None,
+            party_slots,
             vitals,
             main_job,
             sub_job,
@@ -399,12 +418,37 @@ impl TokenValues {
         self
     }
 
+    /// The same values with the names of the engaged target and of the last
+    /// sub-target pick filled in, each looked up among the scene's entities.
+    pub fn with_battle_and_last_pick(
+        mut self,
+        snapshot: &SceneSnapshot,
+        last_pick: Option<u32>,
+    ) -> Self {
+        let name_of = |id: u32| {
+            snapshot
+                .entities
+                .iter()
+                .find(|e| e.id == id)
+                .and_then(|e| e.name.clone())
+                .filter(|name| !name.is_empty())
+        };
+        self.battle_name = match snapshot.current_goal {
+            Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => name_of(target_id),
+            _ => None,
+        };
+        self.last_sub_target_name = last_pick.and_then(name_of);
+        self
+    }
+
     fn value(&self, token: &str) -> Option<Option<&str>> {
         match token {
             "t" => Some(self.target_name.as_deref()),
             "me" => Some(self.self_name.as_deref()),
             "pos" => Some(self.grid_cell.as_deref()),
             "focust" => Some(self.focus_name.as_deref()),
+            "bt" => Some(self.battle_name.as_deref()),
+            "lastst" => Some(self.last_sub_target_name.as_deref()),
             "hp" | "hpp" | "mp" | "mpp" | "tp" => Some(self.vitals.as_ref().map(|v| match token {
                 "hp" => v.hp.as_str(),
                 "hpp" => v.hpp.as_str(),
@@ -421,12 +465,8 @@ impl TokenValues {
             // With no pet out the reference printed 0.
             "pettp" => Some(Some(self.pet.as_ref().map_or("0", |p| p.tp.as_str()))),
             _ => {
-                let slot = token
-                    .strip_prefix('p')?
-                    .parse::<usize>()
-                    .ok()
-                    .filter(|slot| *slot < 6)?;
-                Some(self.party_names.get(slot).and_then(|n| n.as_deref()))
+                let slot = crate::view_native::party_slots::token_slot(token)?;
+                Some(self.party_slots.get(slot).and_then(|n| n.as_deref()))
             }
         }
     }
@@ -548,13 +588,111 @@ pub(crate) mod tests {
     fn focus_and_party_tokens_expand() {
         let values = TokenValues {
             focus_name: Some("Friend".into()),
-            party_names: vec![Some("Selfy".into()), Some("Friend".into())],
+            party_slots: vec![Some("Selfy".into()), Some("Friend".into())],
             ..Default::default()
         };
-        let (text, missing) = expand("<focust> <p0> <p1> <p2> <ft>", &values);
-        assert_eq!(text, "Friend Selfy Friend <p2> <ft>");
+        let (text, missing) = expand("<focust> <p0> <p1> <p2> <ft> <fthpp>", &values);
+        assert_eq!(text, "Friend Selfy Friend <p2> <ft> <fthpp>");
         assert_eq!(missing, vec!["<p2>".to_string()]);
         assert_eq!(expand("<focust>", &TokenValues::default()).0, "<focust>");
+    }
+
+    #[test]
+    fn party_slots_follow_the_players_own_party() {
+        let member = |id: u32, name: &str, party_no: u8| kuluu_snapshot::PartyMember {
+            id,
+            name: Some(name.into()),
+            ..crate::view_native::slash_commands::tests::party_member(id, id as u16, party_no)
+        };
+        // The player is in party 1; party 0 is the other alliance party.
+        let snapshot = SceneSnapshot {
+            self_char_id: Some(4),
+            party: vec![
+                member(1, "OtherLead", 0),
+                member(2, "OtherMate", 0),
+                member(5, "Mate", 1),
+                member(4, "Me", 1),
+            ],
+            ..Default::default()
+        };
+        let values = TokenValues::from_scene(&snapshot, None, None);
+        let (text, missing) = expand("<p0> <p1> <p2> <a10> <a11> <a12> <a20> <a21>", &values);
+        assert_eq!(text, "Me Mate <p2> OtherLead OtherMate <a12> <a20> <a21>");
+        assert_eq!(
+            missing,
+            vec![
+                "<p2>".to_string(),
+                "<a12>".to_string(),
+                "<a20>".to_string(),
+                "<a21>".to_string()
+            ]
+        );
+
+        // Solo, only `<p0>` is the player and no alliance slot resolves.
+        let solo = SceneSnapshot {
+            char_name: Some("Me".into()),
+            ..Default::default()
+        };
+        let values = TokenValues::from_scene(&solo, None, None);
+        assert_eq!(expand("<p0> <p1> <a10>", &values).0, "Me <p1> <a10>");
+    }
+
+    #[test]
+    fn alliance_slots_list_the_other_parties_in_server_order() {
+        let member = |id: u32, name: &str, party_no: u8| kuluu_snapshot::PartyMember {
+            id,
+            name: Some(name.into()),
+            ..crate::view_native::slash_commands::tests::party_member(id, id as u16, party_no)
+        };
+        // The player is in party 1; parties 0 and 2 are the other alliance parties.
+        let snapshot = SceneSnapshot {
+            self_char_id: Some(1),
+            party: vec![
+                member(2, "HighLead", 2),
+                member(1, "Me", 1),
+                member(3, "LowLead", 0),
+                member(4, "LowMate", 0),
+                member(5, "HighMate", 2),
+            ],
+            ..Default::default()
+        };
+        let values = TokenValues::from_scene(&snapshot, None, None);
+        assert_eq!(
+            expand("<p0> <p1> <a10> <a11> <a12> <a20> <a21> <a22>", &values).0,
+            "Me <p1> LowLead LowMate <a12> HighLead HighMate <a22>"
+        );
+    }
+
+    /// Reference trial of 2026-12-20: engaged on a Pugil, `<bt>` printed
+    /// `Pugil`; after a sub-target pick `<lastst>` printed the pick.
+    #[test]
+    fn battle_and_last_pick_tokens_take_scene_names() {
+        let mut snapshot = SceneSnapshot::default();
+        snapshot.entities.push(named_entity(9, "Pugil"));
+        snapshot.entities.push(named_entity(10, "Worm"));
+        snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id: 9,
+            attack_issued: true,
+        });
+        let values = TokenValues::default().with_battle_and_last_pick(&snapshot, Some(10));
+        let (text, missing) = expand("<bt> <lastst> <BT>", &values);
+        assert_eq!(text, "Pugil Worm Pugil");
+        assert!(missing.is_empty());
+        snapshot.current_goal = None;
+        let values = TokenValues::default().with_battle_and_last_pick(&snapshot, None);
+        let (text, missing) = expand("<bt> <lastst>", &values);
+        assert_eq!(text, "<bt> <lastst>");
+        assert_eq!(missing, vec!["<bt>".to_string(), "<lastst>".to_string()]);
+    }
+
+    #[test]
+    fn last_sub_target_is_dropped_in_another_zone() {
+        let tokens = TextTokens {
+            last_sub_target: Some((Some(101), 9)),
+            ..Default::default()
+        };
+        assert_eq!(tokens.last_sub_target(Some(101)), Some(9));
+        assert_eq!(tokens.last_sub_target(Some(102)), None);
     }
 
     #[test]
@@ -705,7 +843,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn jobs_prefer_the_status_packet_and_need_a_support_job_for_job() {
+    fn jobs_prefer_the_status_packet_and_omit_a_missing_support_job() {
         let mut scene = dancer_scene();
         scene.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
             main_job: 1,
@@ -716,7 +854,7 @@ pub(crate) mod tests {
         let values = TokenValues::from_scene(&scene, None, None);
         assert_eq!(
             expand("<mjob> <sjob> <job>", &values).0,
-            "WAR75 <sjob> <job>"
+            "WAR75 <sjob> WAR75"
         );
     }
 
@@ -735,6 +873,20 @@ pub(crate) mod tests {
             expand("<pet> <pethpp> <petmpp> <pettp>", &values).0,
             "Carbuncle 100% 100% 0"
         );
+
+        // Without a pet only `<pettp>` prints a value, as the reference does.
+        scene.own_pet = None;
+        let values = TokenValues::from_scene(&scene, None, None);
+        let (text, missing) = expand("<pet> <pethpp> <petmpp> <pettp>", &values);
+        assert_eq!(text, "<pet> <pethpp> <petmpp> 0");
+        assert_eq!(
+            missing,
+            vec![
+                "<pet>".to_string(),
+                "<pethpp>".to_string(),
+                "<petmpp>".to_string()
+            ]
+        );
     }
 
     fn candidate(id: u32, dist: f32, is_self: bool) -> kuluu_render::sub_target::SubTargetEntity {
@@ -750,6 +902,7 @@ pub(crate) mod tests {
             is_dead: false,
             dist_sq: dist * dist,
             bearing: 0.0,
+            ahead: true,
         }
     }
 
@@ -1102,6 +1255,44 @@ pub(crate) mod tests {
             assert_eq!(held_candidate(&app), None);
             app.update();
             assert!(checks(&mut rx).is_empty());
+        }
+
+        fn lock_target(app: &App) -> Option<u32> {
+            app.world().resource::<kuluu_render::LockOn>().target_id
+        }
+
+        #[test]
+        fn lockon_toggles_the_lock_on_the_selected_target() {
+            let (mut app, mut rx) = app(false);
+            submit(&mut app, "/lockon");
+            assert_eq!(lock_target(&app), Some(20));
+            submit(&mut app, "/lockon");
+            assert_eq!(lock_target(&app), None);
+            assert_eq!(app.world().resource::<Target>().id, Some(20));
+            assert!(
+                std::iter::from_fn(|| rx.try_recv().ok()).next().is_none(),
+                "/lockon sends no server command"
+            );
+        }
+
+        #[test]
+        fn lockon_with_no_target_changes_nothing() {
+            let (mut app, mut rx) = app(false);
+            app.world_mut().resource_mut::<Target>().id = None;
+            submit(&mut app, "/lockon");
+            assert_eq!(lock_target(&app), None);
+            assert!(std::iter::from_fn(|| rx.try_recv().ok()).next().is_none());
+        }
+
+        #[test]
+        fn lockon_releases_a_lock_held_without_a_target() {
+            let (mut app, _rx) = app(false);
+            app.world_mut()
+                .resource_mut::<kuluu_render::LockOn>()
+                .target_id = Some(20);
+            app.world_mut().resource_mut::<Target>().id = None;
+            submit(&mut app, "/lockon");
+            assert_eq!(lock_target(&app), None);
         }
 
         #[test]

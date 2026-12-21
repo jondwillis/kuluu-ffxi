@@ -418,6 +418,17 @@ impl DatRoot {
         }
         Err(DatError::FileNotPresent { file_id })
     }
+
+    /// The lowest base-install file id whose FTABLE entry names `sub_path` and
+    /// whose VTABLE byte claims the base ROM. A table read by location rather
+    /// than a pinned id still resolves when a build moves it to another id.
+    pub fn base_file_id_for_sub_path(&self, sub_path: SubPath) -> Option<u32> {
+        let base = self.apps.first()?;
+        (0..base.ftable.len()).find(|&file_id| {
+            base.vtable.contains(file_id, base.rom_index)
+                && base.ftable.sub_path(file_id).ok() == Some(sub_path)
+        })
+    }
 }
 
 /// Test-support entry point, `pub` only so real-DAT guards in sibling crates can
@@ -455,6 +466,21 @@ pub fn open_test_install() -> Option<DatRoot> {
             None
         }
     }
+}
+
+/// [`open_test_install`] for tests that assert content recorded only on retail.
+/// `None` with a printed reason when the install that resolves is not retail.
+#[doc(hidden)]
+pub fn open_retail_test_install() -> Option<DatRoot> {
+    let root = open_test_install()?;
+    if is_retail_test_install(&root) {
+        return Some(root);
+    }
+    eprintln!(
+        "SKIP (real-DAT guard): {} is not a retail install",
+        root.profile()
+    );
+    None
 }
 
 /// True when `root` is one of the retail installs. Tests that assert content

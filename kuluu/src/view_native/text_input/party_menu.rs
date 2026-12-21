@@ -7,9 +7,11 @@
 //! party or the zone changes.
 
 use bevy::prelude::*;
-use kuluu_render::hud::party_menu::{PartyIntent, PartyMemberPick, PartyPickAction, PartyRole};
+use kuluu_render::hud::party_menu::{
+    PartyIntent, PartyMemberPick, PartyMemberPickRows, PartyPickAction, PartyRole,
+};
 use kuluu_render::input_mode::{InputMode, MenuKind};
-use kuluu_session::state::AgentCommand;
+use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange};
 
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use crate::view_native::command_surface::{CommandFeedback, MessageResource};
@@ -131,6 +133,29 @@ fn apply_party_request(
                 PartyPickAction::RemoveMember,
                 &scene.snapshot,
             ));
+        }
+        // The reference sent one config-flag packet for the raised or lowered
+        // bit and kept the Party rows open; the server's 0x0B4 reply sets the
+        // row label and the own nameplate marker.
+        PartyIntent::SeekParty => {
+            let _ = send(AgentCommand::SetConfigFlag {
+                flag: ConfigFlag::Seek,
+                change: FlagChange::Toggle,
+            });
+        }
+        PartyIntent::AutoGroup => {
+            let _ = send(AgentCommand::SetConfigFlag {
+                flag: ConfigFlag::AutoParty,
+                change: FlagChange::Toggle,
+            });
+        }
+        // The reference sent the same config-flag packet with bit 0x20000000
+        // (docs/party-request-packets-20261220.json).
+        PartyIntent::Request => {
+            let _ = send(AgentCommand::SetConfigFlag {
+                flag: ConfigFlag::Request,
+                change: FlagChange::Toggle,
+            });
         }
     }
 }
@@ -492,5 +517,37 @@ mod tests {
         assert!(trial.rx.try_recv().is_err());
         assert!(stack(&mut trial.app).party_pick.is_none());
         assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
+    }
+
+    #[test]
+    fn solo_seek_and_autogroup_send_one_flag_command_and_keep_the_menu() {
+        for (intent, flag) in [
+            (PartyIntent::SeekParty, ConfigFlag::Seek),
+            (PartyIntent::AutoGroup, ConfigFlag::AutoParty),
+            (PartyIntent::Request, ConfigFlag::Request),
+        ] {
+            let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+            let mut app = App::new();
+            app.add_message::<CommandFeedbackEmitted>()
+                .insert_resource(CommandTx(tx))
+                .add_systems(Update, (apply_party_request, apply_party_pick).chain());
+            let mut scene = kuluu_render::SceneState::default();
+            scene.snapshot.self_char_id = Some(1);
+            app.insert_resource(scene);
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Party(PartyRole::Solo));
+            stack.party_request = Some(intent);
+            app.insert_resource(InputMode::Menu(stack));
+            app.update();
+            match rx.try_recv() {
+                Ok(AgentCommand::SetConfigFlag { flag: got, change }) => {
+                    assert_eq!(got, flag);
+                    assert_eq!(change, FlagChange::Toggle);
+                }
+                other => panic!("unexpected command: {other:?}"),
+            }
+            assert!(rx.try_recv().is_err(), "one flag command per activation");
+            assert_eq!(top(&app), MenuKind::Party(PartyRole::Solo));
+        }
     }
 }

@@ -13,6 +13,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::DEATH_MENU,
     s2c::WPOS,
     s2c::WPOS2,
+    s2c::EFFECT,
     s2c::SCHEDULOR,
     s2c::MAGIC_SCHEDULOR,
     s2c::MAP_SCHEDULOR,
@@ -67,6 +68,7 @@ pub(super) fn handle(
                             away: None,
                             gm_level: None,
                             gm_icon: None,
+                            job_master_display: None,
                         });
                     }
                 }
@@ -178,6 +180,14 @@ pub(super) fn handle(
                         status: cs.server_status,
                         mount_id: cs.mount_id,
                     });
+                    if let Some(indi) = decode::GeoIndi::from_char_status(sub.data) {
+                        let _ = event_tx.send(AgentEvent::GeoIndiUpdated {
+                            id: cs.unique_no,
+                            element: indi.element,
+                            size: indi.size,
+                            active: indi.active,
+                        });
+                    }
                     // Self allegiance rides this packet, not 0x0D — the server
                     // skips its own char update (zone_entities.cpp), and the
                     // nameplate's belligerence colour keys off Flags2.BallistaFlg.
@@ -194,6 +204,7 @@ pub(super) fn handle(
                         away: Some(cs.away),
                         gm_level: Some(cs.gm_level),
                         gm_icon: Some(cs.gm_icon),
+                        job_master_display: Some(cs.job_master_display),
                     });
                 }
             }
@@ -254,6 +265,7 @@ pub(super) fn handle(
                 });
             }
         }
+        s2c::EFFECT => forward_synthesis_effect(sub, event_tx),
         s2c::MAP_SCHEDULOR => {
             if let Ok(p) = decode::MapSchedulor::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -308,9 +320,11 @@ pub(super) fn handle(
 /// Publishes one 0x068 PetSync: the own pet state, and the pet entity's name
 /// and HP while the entity is in the scene.
 fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
+    let targid = (pet.pet_targid != 0).then_some(pet.pet_targid);
     let _ = event_tx.send(AgentEvent::OwnPetSynced {
-        pet: (pet.pet_targid != 0).then(|| kuluu_snapshot::PetState {
-            act_index: pet.pet_targid,
+        targid,
+        pet: targid.map(|act_index| kuluu_snapshot::PetState {
+            act_index,
             name: pet.name.as_deref().map(entity_display_name),
             hp_pct: pet.hp_pct,
             mp_pct: pet.mp_pct,
@@ -331,6 +345,22 @@ fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
             away: None,
             gm_level: None,
             gm_icon: None,
+            job_master_display: None,
         });
     }
+}
+
+/// Forwards a crafter's element effect (s2c 0x030) to the viewer.
+fn forward_synthesis_effect(sub: &framing::SubPacket<'_>, event_tx: &EventSender) {
+    let Ok(p) =
+        decode::SynthesisEffect::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+    else {
+        return;
+    };
+    let _ = event_tx.send(AgentEvent::SynthesisEffectStart {
+        actor_id: p.unique_no,
+        effect: p.effect,
+        kind: p.kind,
+        timer: p.timer,
+    });
 }

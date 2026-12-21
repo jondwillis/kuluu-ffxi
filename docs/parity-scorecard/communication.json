@@ -39,12 +39,11 @@
   {
    "family": "communication",
    "scenario": "Linkshell message shown at zone-in ('[1]< Surveyls: Surveyref >' plus dated text)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.60",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/p00.png",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/p00.png; Kuluu check 2026-12-19 implement-2660-w14, build/implement-2660-w14/shots/login-a_kuluu.png, zone-a_kuluu.png, l2slot-a_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu does not decode the linkshell message packet and prints nothing. Re-trial 2026-12-05 (implement-ec11-w54, tp10, Kuluu main 8fa46a3a-era build exe 7a33c352 after 66dae04d, ref 4cb22de1 game 30261102_0, Bastok Markets, full-screen log Window 1): reference printed '[1]< Surveyls: Surveyref >' and 'Survey message (2026, Nov. 12 23:46:28)' after the Bastok Mines area line at login; Kuluu printed neither. Still missing."
+   "reason": "Kuluu check 2026-12-19 (implement-2660-w14, baseline, Surveysixr/Surveysixn, Surveyls equipped No.1): both clients print '[1]< Surveyls: Surveyref >' and 'Survey message (2026, Nov. 12 23:46:28)' (mode 205) at zone-in and after a zone hop, in the measured linkshell 1 colour. With Surveyl2 equipped No.2, slot 2 prints '[2]< Surveyl: Surveysixr >' and 'Survey two (2026, Nov. 12 23:48:20)' (mode 217), as in the g1 reference."
   },
   {
    "family": "communication",
@@ -133,11 +132,10 @@
   {
    "family": "communication",
    "scenario": "Linkshell chat line with an equipped shell (/l)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.60",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md, w6/pairs/c-ls01.png, c-ls05r.png and c-ls06n.png; docs/linkshell-observations.md",
-   "reason_class": "needs-fix",
-   "reason": "Equipped slot-one chat was delivered in both directions. The reference included [1] before the sender and Kuluu omitted it.",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md, w6/pairs/c-ls01.png, c-ls05r.png, c-ls06n.png; docs/linkshell-observations.md; Kuluu check 2026-12-19 implement-2660-w14, build/implement-2660-w14/shots/l-a_kuluu.png, l-b_kuluu.png, l2-a_kuluu.png, l2-b_kuluu.png",
+   "reason": "Kuluu check 2026-12-19 (implement-2660-w14, baseline, Surveysixr/Surveysixn, Surveyls equipped No.1): own echo and received line on both clients show '[1]<Surveysixr> hello from sixr' and '[1]<Surveysixn> third ls line' in the measured linkshell 1 colour (197,255,255), matching the reference format and colour. '/lsmes' reprints the two message lines.",
    "identity": "november"
   },
   {
@@ -168,12 +166,11 @@
   {
    "family": "communication",
    "scenario": "Search > Edit Comment: genre list, subtype list, 3x40 comment box, Escape stores the comment",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.62",
-   "evidence": "artifacts/parity-survey-61fc/w6/ref1/sc05.png; November reference editor and commit trace in artifacts/communications-568a/search-editor-lines.png and search-packets-{before,after}-escape.json",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref1/sc03.png, sc04.png, sc05.png, sc07.png, sc11.png vs build/implement-2660-w39/v2-{genres,subtypes,editor-idle,typed,after-escape}_kuluu.png; reference packets artifacts/communications-568a/search-packets-including-cleanup.json vs Kuluu opcode=224 trace in build/implement-2660-w39/client2.log",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints '[menu] Edit Comment — not implemented'."
+   "reason": "Kuluu 137d89b7f (baseline, Shadenative, West Ronfaure): Options shows seven genre rows with dots and help; EXP Party opens Search with Seek Party/Find Member/Other; Seek Party opens the lower-left three-line box; typing advances lines and Enter on line three stays; Escape returns to the subtype list and sends one 152-byte c2s 0x0E0 with WIN 0x08 and type 0x11; empty reopen and Escape sends the zero buffer. Box height 58 px vs reference 57 px, line pitch 15 px, and normalized sync/time packet bytes match the stored reference."
   },
   {
    "family": "communication",
@@ -286,12 +283,12 @@
   {
    "family": "communication",
    "scenario": "Search: criteria menu rows and the Name editor (field with OK and Cancel)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-20); ref2/se3c.png sn1c.png; nat2/sk2c.png sk4c.png",
+   "evidence": "docs/search-criteria-evidence-implement-2660-w46-20261219.json; build/implement-2660-w46/final_search_rows.png, final_name.png, final_name_edit.png, final_results.png; prior artifacts/parity-survey-61fc/g1/notes.md (b1-20), se3c.png, sn1c.png, sk2c.png, sk4c.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference Search lists Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Monstrosity, Comment, Edit Comment; Name opens a Name field with OK/Cancel. Kuluu lists the same rows but Name prints '[menu] Name - not implemented'; Friend, Linkshell, Linkshell 2 and Ballista are dim."
+   "reason_class": null,
+   "reason": "2026-12-19 w46 Kuluu baseline on xi-trial zone 230 (Surveyfivn): Search lists 17 pill rows with Area selected and dim Friend, Linkshell, Linkshell 2 and Ballista; Name opens an empty focused field with OK/Cancel and help 'Enter name to search.'; typing, Enter commit, Down to OK, Escape return, OK submit, reopen retention and the self-name result line 'Only one person found in this area.' all match the recorded observation."
   },
   {
    "family": "communication",
@@ -370,12 +367,11 @@
   {
    "family": "communication",
    "scenario": "Check window on another player: lower panel contents",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3bnz",
-   "evidence": "docs/displayhead-mount-doom-paired-observations-20261128.json anon_observer; artifacts/survey-8409-a/social/montage-A.png, montage-B.png",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh4/b6.png vs build/implement-846d-w6/frames2/k-check/pair_kuluu.png, k-bought/pair_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "2026-11-28 paired trial: the reference Check window on a player leaves its lower panel empty; Kuluu fills it with Linkshell, Bazaar message and 'Main: -' rows."
+   "reason": "Kuluu trial 2026-12-20 (branch implement-846d-w6, cfc431bec + 6825634b3, baseline 1280x720, shared xi-trial, Surveynat seller / Surveyref buyer, item 2144 Workshop Anvil bazaar price 7, reference pin 4cb22de game 30261102_0): Check on Surveynat with no linkshell, bazaar message, or published main-hand data shows an empty description bar at the lower left and no Linkshell, Bazaar message or 'Main: -' rows, matching the reference frame."
   },
   {
    "family": "communication",
@@ -472,12 +468,11 @@
   {
    "family": "communication",
    "scenario": "Polls: /nominate question lines, /vote tally, closing results and the no-poll refusal",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case polls; frames artifacts/survey-8409-e/cases/poll-r-nominate, poll-k-vote, poll-r-vote1, poll-r-nominate2 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "artifacts/implement-e757-w35 (paired-poll-chat.json, vote_ref.png, refused_ref.png); commit 02283906c; ref 4cb22de baseline, shared xi-trial, 2026-12-20",
    "identity": "november",
-   "reason": "Reference prints '[Ready?]', rows '1:'..'8:' and the proposal line in party chat; '/vote 1' prints the tally and 'Current poll results:'; a second /nominate prints 'Final poll results:'; '/vote' with no poll prints 'X has not proposed anything.'. Kuluu shows no proposal line and prints '/vote: not supported yet'.",
-   "reason_class": "needs-fix"
+   "reason": "Paired trial, both client roles: nominate with choices, /vote tally ' 1[0] 2[1] 3[0]' + Current poll results, already-voted refusal, Final poll results, 'has not proposed anything.', two-choice refusal. Visible text and order match; Kuluu prints one chat line per row where the reference keeps one entry (presentation, inside tolerance). The reference chat_log shows a leading '{' on mode 123 lines and TAB for the first name letter, but reference frames draw 'You have already voted on Surveynat's proposal.' and 'Surveynat's proposal - Current poll results:' correctly, so these are capture artifacts, not visible defects."
   },
   {
    "family": "communication",
@@ -1519,21 +1514,21 @@
   {
    "family": "communication",
    "scenario": "Search: Job, Country, Race, Level, Master Level and Rank rows open their criteria windows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7",
-   "evidence": "docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json; build/survey-8d0c-w66/shots/; reference 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08; chars Trialmr (ref) and Trialmk (Kuluu) on xi-trial, survey-8d0c-w66 (s4, x_country, x_race, x_level, x_mlevel, y_rank frames)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Enter opens a 19-row job list (Warrior to Rune Fencer), a Country list (San d'Oria, Bastok, Windurst), a Race list (Hume, Elvaan, Tarutaru, Mithra, Galka), Level and Master Level Min/Max fields with OK and Cancel, and a Rank 1 to 10 list. Kuluu opens nothing for these rows, as it does for Name. Area opens the same five-row list in both.",
+   "evidence": "docs/search-criteria-evidence-implement-2660-w46-20261219.json; build/implement-2660-w46/final_job.png, final_country.png, final_race.png, final_level.png, final_mlevel.png, final_rank.png; prior docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json and build/survey-8d0c-w66/shots/",
+   "reason_class": null,
+   "reason": "2026-12-19 w46 Kuluu baseline on xi-trial zone 230 (Surveyfivn): Job opens 22 pill rows Warrior..Rune Fencer and Enter submits WAR; Country opens San d'Oria/Bastok/Windurst; Race opens Hume/Elvaan/Tarutaru/Mithra/Galka; Rank opens Rank 1..10; Level and Master Level open Min/Max forms with OK/Cancel, help lines and the observed navigation and level coupling/clamp; Master Level opens 0/0. Unobserved request bytes for Country, Race, Rank and Master Level remain inert and are listed as gaps.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Search: after results, the Search menu refines the search (15 rows, help \"Refine search by area.\")",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7",
-   "evidence": "docs/static-alias-reaudit-b0c-survey-8d0c-w72-20261208.json; build/survey-8d0c-w72/shots/; reference 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08; chars Lobbyrtwo (ref) and Lobbyktwo (Kuluu) on xi-trial, survey-8d0c-w72 (srch3_ref.png, ks3_kuluu.png)",
-   "reason_class": "needs-fix",
-   "reason": "With a result list open, Enter on the reference Search menu opens the refine menu (window scsibori): Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Comment, with Area help \"Refine search by area.\" Monstrosity and Edit Comment are not in it. Kuluu keeps its 17-row menu with help \"Add condition to search.\" and Enter on Area opens nothing.",
+   "evidence": "docs/search-criteria-evidence-implement-2660-w46-20261219.json; build/implement-2660-w46/final_refine.png, final_results.png; prior docs/static-alias-reaudit-b0c-survey-8d0c-w72-20261208.json and build/survey-8d0c-w72/shots/srch3_ref.png",
+   "reason_class": null,
+   "reason": "2026-12-19 w46 Kuluu baseline on xi-trial zone 230 (Surveyfivn): with results open, Enter on Search rows opens the 15-row refine menu (Area..Comment; no Monstrosity or Edit Comment) with Area selected, help 'Refine search by area.' and results kept left; Down reaches Name with 'Refine search by character name.'; a criterion opens from refine and Escape returns to refine, then to Search rows; normal Search with results open shows 'Add condition to search.'.",
    "identity": "november"
   }
  ]

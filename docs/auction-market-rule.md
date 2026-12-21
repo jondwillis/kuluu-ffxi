@@ -3,7 +3,7 @@
 Sales Status decides what a listing's side menu allows from one comparison.
 The listing's market number is compared with the market of the current zone.
 The auction counter and the way the menu opened take no part.
-Kuluu encodes the rule in `kuluu-render/src/hud/auction/market.rs`.
+Kuluu encodes the rule in `kuluu-render-windows/src/hud/auction/market.rs`.
 
 ## Field
 

@@ -1,0 +1,50 @@
+{
+ "bead": [
+  "kuluu-next-yxn4.120"
+ ],
+ "date": "2026-12-18",
+ "actor": "implement-2660-w13",
+ "host": "MacBookPro.lan",
+ "label": "shared trial server xi-trial, baseline profile, real Norg Zurim.lua",
+ "build": {
+  "path": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w13/target/debug/kuluu",
+  "branch": "implement-2660-w13",
+  "commit": "8e3cd3b9b",
+  "base": "612f1ddca",
+  "snapshot_protocol": 147,
+  "launch": "scripts/run-client.py --executable <path> --menu-profile baseline --chat-keep-visible --credentials survey3-nat-login.json --character Surveythrn (shared default server ports)"
+ },
+ "server": {
+  "kind": "shared trial relay, xi-trial",
+  "character": "Surveythrn charid 14, account sv3nat1114",
+  "staging": "Saved char_points, chars position and all char_inventory rows for charid 14 in build/implement-2660-w13/live/*.tsv. Set chars to Norg (zone 252) 20.5 -0.23 23.41 rot 0 and char_points.domain_points 5000. char_storage.inventory is 40 for charid 14, so inserted eight potion 4112 filler rows at slots 26, 31, 32, 33, 34, 35, 38, 39 to occupy all 40 slots (32 original rows plus 8 filler; original sleepshroom 4374 in slot 16 kept).",
+  "restore": "UPDATE char_points domain_points 0 and chars position back to zone 126 -286.271 -20.000 320.084 rot 255; removed the eight filler rows and the purchased item 9086 row. Verified by diff: inventory-before.tsv equals inventory-after.tsv, points-before.tsv equals points-after.tsv, chars-pos-before.tsv equals chars-pos-after.tsv."
+ },
+ "reference": {
+  "note": "No reference launch. Fresh Kuluu frames compared with stored reference frames and recorded observations.",
+  "frames": {
+   "w533": "/Users/jon/src/kuluu/artifacts/build-survey-131d-w533/cap/f2_ref.png (immediate refusal list at 3800), g1_ref.png (golden reference), p2_ref.png (tier 1200 confirm)",
+   "w474": "/Users/jon/src/kuluu/artifacts/build-survey-131d-w474/cap/f1_items_ref.png (500-point list and help pane), h1_bought_ref.png (490 list, Obtained line)"
+  }
+ },
+ "kuluu_frames": "build/implement-2660-w13/cap/ (git-ignored): y3-confirm-yes, y5-after-yes, r1-list500, r2-confirm500, r3-bought",
+ "checks": [
+  {
+   "run": "tier 1200 with full inventory, 5000 Domain Points",
+   "golden": "scripts/pair_drive.py --key-drive 53721 --agent <sock> --side kuluu golden zurim-inventory-full-refusal-yxn4-110 --require-match",
+   "golden_result": "exit 6; both chat paths matched (no diffs); only menu_stack.open, menu_stack.top.row and menu_stack.top.label differed because Kuluu reports no_menu for event dialogs (known gap, not this regression).",
+   "observation": "Tier menu at 5000 points, Down x9 to 1200, Enter opens 'What'll it be? (5000 Domain Points)' with Pile of wyrm ash. / Back.; Enter opens 'Trade for the pile of wyrm ash? (5000 Domain Points)' rows Yes. (Spend 1200 pt.) / No. with cursor No; Up then Enter sends the choice. Chat prints 'You cannot obtain the pile of wyrm ash.' (item name green) and 'Come back after sorting your inventory.'; the list redraws with 'What'll it be? (3800 Domain Points)' rows Pile of wyrm ash. / Back. and the help pane (y5-after-yes matches stored f2_ref.png content). No item was added and all 40 slots stay occupied. LSB Zurim.lua skips delCurrency when giveItem fails, so char_points.domain_points stays 5000 while updateEvent redraws 3800.",
+   "rows_scored": [
+    "Domain Invasion: Zurim inventory-full refusal"
+   ]
+  },
+  {
+   "run": "500 Domain Points with free space",
+   "observation": "After restoring inventory to its original 32 rows and setting domain_points 500, talk through busy line to the query menu, Check the rewards list, 10 points, Eschalixir +2. List shows help pane icon, Eschalixir +2 and description above 'What'll it be? (500 Domain Points)' rows Eschalixir +2. / Frayed sack of fecundity. / Frayed sack of plenty. (r1-list500 matches f1_items_ref.png content). Confirm 'Trade for the eschalixir +2? (500 Domain Points)' rows Yes. (Spend 10 pt.) / No., cursor No (r2-confirm500). Up then Enter prints 'Obtained: Eschalixir +2.' and redraws the list with 490 Domain Points (r3-bought matches h1_bought_ref.png content); char_points.domain_points changes 500 to 490 and item 9086 quantity 1 is added to slot 26.",
+   "rows_scored": [
+    "Domain Invasion: Zurim item list first page, help pane and purchase balance and item delta"
+   ]
+  }
+ ],
+ "cleanup": "Both clients ended with scripts/stop_client.py --key-drive; no client of this binary path remains. Lease account:sv3nat1114 and host reservation released."
+}

@@ -73,6 +73,7 @@ impl Plugin for AbilityMenuPlugin {
         app.init_resource::<MenuProviders>()
             .init_resource::<CatalogueModels>()
             .init_resource::<AbilityState>()
+            .init_resource::<crate::ability_order_store::AbilityOrderStoreRes>()
             .init_resource::<CatalogueCategoryMemory>()
             .add_message::<ProviderMenuAction>()
             .add_message::<CatalogueSortRequested>();

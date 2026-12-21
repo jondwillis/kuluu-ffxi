@@ -24,9 +24,22 @@ import argparse, hashlib, json, os, signal, socket, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import client_pacing  # noqa: E402
+import world_state_guard  # noqa: E402
 CAPTURE = os.path.join(HERE, "capture_windows.py")
 KEYDRIVE = os.path.join(HERE, "capture_keydrive.py")
 KEYDRIVE_LABEL = "keydrive"
+
+
+def check_capture_exit(proc):
+    """Exit with the cause when capture_windows.py ended with exit 4 (blank, off-screen or missing frames)."""
+    if proc.returncode == 4:
+        sys.exit("capture_windows.py exited 4: blank, off-screen or missing frames (see its WARNING lines); "
+                 "the burst is not evidence. Show the windows or use capture_keydrive.py, then rerun.")
+
+
+def capture_blank_flags(kul_label, keydrive_port):
+    """capture_windows.py flags: a blank Kuluu window only warns when the key-drive leg also records Kuluu."""
+    return ["--allow-blank-for", kul_label] if kul_label and keydrive_port else []
 
 
 def first_frame_ready(out, labels):
@@ -112,6 +125,15 @@ def split_target(spec):
 
 
 def run(args):
+    if args.allow_shared_world_state:
+        world_state_guard.allow_shared_world_state()
+    try:
+        if args.ref:
+            world_state_guard.check(args.line, args.ref_port)
+        if args.kuluu:
+            world_state_guard.check(args.kuluu_line or args.line, args.kuluu_keydrive)
+    except world_state_guard.WorldStateRefused as err:
+        sys.exit(str(err))
     ref_label, _ = split_target(args.ref) if args.ref else (None, None)
     kul_label, _ = split_target(args.kuluu) if args.kuluu else (None, None)
     targets = [t for t in (args.ref, args.kuluu) if t]
@@ -119,7 +141,7 @@ def run(args):
     if len(labels) != len(targets):
         sys.exit("name each target label=spec, for example ref=pid:123")
     cmd = [sys.executable, CAPTURE, "--out", args.out, "--fps", str(args.fps), "--seconds", str(args.seconds),
-           "--scale", str(args.scale), *targets]
+           "--scale", str(args.scale), *capture_blank_flags(kul_label, args.kuluu_keydrive), *targets]
     os.makedirs(args.out, exist_ok=True)
     proc = subprocess.Popen(cmd)
     kd = None
@@ -159,6 +181,7 @@ def run(args):
                 proc.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 proc.kill()
+    check_capture_exit(proc)
     labels = {"ref": ref_label, "kuluu": kul_label}
     if args.kuluu_keydrive:
         labels["keydrive"] = KEYDRIVE_LABEL
@@ -185,6 +208,7 @@ def write_report(out, sends, labels, window):
             continue
         w = analyze(frames, firsts[0], 0.5, window)
         w["freshness"] = freshness(w["frames"], os.path.join(out, label))
+        w["blank_check"] = cap["captures"].get(label, {}).get("blank_check")
         report["windows"][label] = w
     with open(os.path.join(out, "burst.json"), "w") as f:
         json.dump(report, f, indent=1)
@@ -194,6 +218,7 @@ def write_report(out, sends, labels, window):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
+    ap.add_argument(world_state_guard.OVERRIDE_FLAG, action="store_true", help="send world-state GM lines to a client on shared xi-trial")
     ap.add_argument("--ref", help="label=spec window target of the reference, e.g. ref=pid:123")
     ap.add_argument("--ref-port", type=int, help="reference control port you own")
     ap.add_argument("--kuluu", help="label=spec window target of Kuluu, e.g. kul=pid:456")
@@ -220,6 +245,10 @@ def main(argv=None):
     rep = write_report(a.out, sends, labels, a.window)
     for label, w in rep["windows"].items():
         fr = w["freshness"]
+        bc = w.get("blank_check")
+        if bc and bc["sampled"] and bc["blank"]:
+            print(f'WARNING {label}: {bc["blank"]}/{bc["sampled"]} sampled frames are blank (locked display, occluded or hidden window, '
+                  "or client not rendering); the frame list is not evidence. Raise the window and rerun.")
         if fr["stale"]:
             print(f"WARNING {label}: stale surface (frames identical or near-frozen after the send); fps is not evidence")
         print(f'{label}: {w["frames_before"]} frames before, {w["frames_after"]} after, '

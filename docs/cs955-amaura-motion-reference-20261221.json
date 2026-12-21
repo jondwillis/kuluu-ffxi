@@ -1,0 +1,64 @@
+{
+  "bead": ["kuluu-next-dwfc.5.50", "kuluu-next-dwfc.5.51"],
+  "actor": "implement-3471-w219",
+  "date": "2026-12-21",
+  "identity": {
+    "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline, --timing (30 FPS pacing, divisor 2)",
+    "server": "xi-trial shared server, account jwref1102, character Shadecheck",
+    "settings": "launcher baseline profile, generated runtime settings, empty texture/DAT override directory"
+  },
+  "method": {
+    "setup": "launch with run-reference.py; !zone 230; scripts/motion_trace.py reference --port 54300 install --ids 0,17719327 --max 6000; scripts/slash_line.py reference '!cs 955'; control 'keys' Enter every 2.5 s for 110 s; motion_trace read.",
+    "clock": "t is seconds after the !cs 955 line returned from slash_line.py (monotonic clock of the trace). The cs start itself is not stamped, so times compare to Kuluu by alignment on th20 start, not by absolute t.",
+    "frame_rate": "3305 samples over 117.0 s: 35.4 ms mean frame interval (28.2 fps).",
+    "host_load": "load average about 23.6 on 8 CPUs, 0 idle cores, 4.9 GiB free (host_capacity status, other workers running clients). Frame pacing was therefore below 30 fps.",
+    "artifacts": [
+      "artifacts/implement-3471-w219/cs955-amaura-motion-trace-reference.json",
+      "artifacts/implement-3471-w219/cs955-inputs.json",
+      "artifacts/implement-3471-w215/cs955-amaura-motion-trace.json (Kuluu half)"
+    ]
+  },
+  "reference_amaura_slot0_clip_starts_s_after_cs_sent": [
+    {"t": 13.05, "clip": "thk0"}, {"t": 14.20, "clip": "th10"},
+    {"t": 23.33, "clip": "thk0"}, {"t": 24.48, "clip": "th10"},
+    {"t": 29.23, "clip": "thk0"}, {"t": 30.37, "clip": "th10"},
+    {"t": 32.24, "clip": "th20", "note": "th10 loop at 32.10, th10 ends 32.74"},
+    {"t": 33.44, "clip": "idl0"},
+    {"t": 35.45, "clip": "ta00"}, {"t": 36.34, "clip": "tlk0"},
+    {"t": 37.77, "clip": "ta10"}, {"t": 38.68, "clip": "idl0"},
+    {"t": 38.99, "clip": "wlk0", "note": "ends 41.24 (2.25 s); idl0 from 40.97"},
+    {"t": 46.42, "clip": "ta00"}, {"t": 47.37, "clip": "tlk0"},
+    {"t": 49.28, "clip": "ta10"}, {"t": 50.18, "clip": "idl0"},
+    {"t": 55.08, "clip": "thk0"}, {"t": 56.23, "clip": "th10"},
+    {"t": 60.90, "clip": "th20"}, {"t": 62.16, "clip": "idl0"}
+  ],
+  "answers": {
+    "move_gait": "wlk0. The reference starts the walk clip once at 38.99 s, 0.31 s after idl0 resumed after ta10, and keeps it 2.25 s (one loop plus). No run clip starts on her. Kuluu plays no gait clip at all. Caveat: model 144 has no run clip, so this does not show which clip the reference picks for an NPC whose model has both; it shows only that a speed-50 cutscene move of this NPC draws as wlk0.",
+    "th10_after_th20": "No. The reference th10 loop restarts at 0.14 s before th20 start and th10 then ends 0.50 s after th20 start (blend-out). It never restarts after th20 starts. Kuluu (stored trace) restarts th10 0.08 s before th20 and ends it 0.28 s after, so the restart relation matches within 0.1 s; the end differs by 0.22 s. The w215 note of a restart 0.2 s after th20 came from another run and is not reproduced in the stored file.",
+    "idl0_between_ta00_and_tlk0": "No. tlk0 starts at 36.34 while ta00 is still ending (ta00 end 36.52): the clips overlap, no idl0 start between. The stored Kuluu trace shows the same overlap (tlk0 start 0.08 s before ta00 end).",
+    "thk0_twice_before_th20": "Three plays of thk0 occur before th20 in the reference (13.05, 23.33, 29.23), each followed by a looping th10; the stored Kuluu pass also has three (1353, 1664, 1816 frame stamps). The repeat is part of the event, one per dismissed message stage, and matches."
+  },
+  "kuluu_comparison_within_0_1_s": {
+    "aligned_on": "th20 start",
+    "th20_to_idl0": "reference 1.20 s, Kuluu 1.11 s: within 0.1 s",
+    "th20_to_ta00": "reference 3.21 s, Kuluu 3.22 s: matches",
+    "ta00_to_tlk0": "reference 0.89 s, Kuluu 0.89 s: matches",
+    "tlk0_to_ta10": "reference 1.43 s, Kuluu 1.46 s: matches",
+    "ta10_to_idl0": "reference 0.91 s, Kuluu 0.80 s: 0.11 s off, near tolerance",
+    "th10_end_after_th20_start": "reference 0.50 s, Kuluu 0.28 s: differs",
+    "move_clip": "reference wlk0 for 2.25 s; Kuluu none for a 0.4 s move: differs"
+  },
+  "differences": [
+    {"row": "Amaura move gait clip", "reason_class": "needs-fix", "fix_contract": "While Amaura moves under a cutscene MOVE (speed byte 50), play wlk0 from the frame the move starts. A run-missing to walk fallback is correct only for models without run?. Hold the clip for the move duration."},
+    {"row": "Amaura move duration", "reason_class": "undecided", "note": "Reference wlk0 lasts 2.25 s, Kuluu moves 2.0 yalm in 0.39 s. Position was not sampled in the reference. Needs a reference position poll on the move before the Kuluu move speed changes."},
+    {"row": "th10 blend-out after th20 start", "reason_class": "undecided", "note": "0.5 s in the reference, 0.28 s in Kuluu; blend duration of the th10 to th20 hand-over. Small, but beyond 0.1 s."}
+  ],
+  "uncertainty": [
+    "The cs 955 start time is not stamped; alignment is on th20 start.",
+    "Enter pacing differs between runs, so the dwell between stages varies; stage order and counts match.",
+    "No reference position samples, so the move's yalm distance and speed are unverified.",
+    "The slot-0 layer is read; the second layers (th11, idl1 and so on) mirror it."
+  ]
+}

@@ -13,71 +13,74 @@ dist = false
 [features]
 default = []
 # SDK/toolchain setup: CONTRIBUTING.md#optional-dlss-and-neural-uplift-builds.
-dlss = ["bevy/dlss"]
+dlss = ["bevy/dlss", "kuluu-render-gfx/dlss"]
 # Experimental Windows NR requires SR's NGX static library in the link graph.
-enhanced-neural-uplift = ["dlss", "dep:kuluu-dlss-nr"]
+enhanced-neural-uplift = ["dlss", "dep:kuluu-dlss-nr", "kuluu-render-core/enhanced-neural-uplift", "kuluu-render-gfx/enhanced-neural-uplift"]
 # Enhanced (non-retail) mouse-over tooltips on the status-effect ribbon showing
 # each buff's name. Retail has no such tooltip; the info comes from the scraped
 # status-effect name table.
-enhanced-buff-tooltips = []
+enhanced-buff-tooltips = ["kuluu-render-windows/enhanced-buff-tooltips"]
+# Exports the test fixtures that tests in other modules share, such as the
+# render-actor constructors in `ffxi_actor_render::test_support`.
+test-support = ["kuluu-render-core/test-support", "kuluu-render-gfx/test-support", "kuluu-render-ui/test-support", "kuluu-render-actors/test-support", "kuluu-render-effects/test-support", "kuluu-render-world/test-support", "kuluu-render-windows/test-support"]
 
 # Optional countdown formatter and wider status-chip layout.
 # The original October client shows a single self-effect countdown with Timer Display.
 # See docs/feature-census-october-status-timer.json for the observed scope.
-enhanced-buff-timers = []
+enhanced-buff-timers = ["kuluu-render-windows/enhanced-buff-timers"]
 
 # Optional centered spell-name widget driven by native SelfCasting progress.
 # The original October client has a built-in upper-left Casting Time gauge.
 # See docs/feature-census-october-cure.json; this feature does not implement that baseline surface.
-enhanced-cast-bar = []
+enhanced-cast-bar = ["kuluu-render-windows/enhanced-cast-bar"]
 
 # Enhanced (non-retail): an always-visible treasure pool list at the lower
 # left. The reference shows the pool only in the window the Treasure command
 # opens.
-enhanced-treasure-list = []
+enhanced-treasure-list = ["kuluu-render-windows/enhanced-treasure-list"]
 
 # Enhanced (non-retail): a bag tab strip above the Items list. The reference
 # window has no strip; it changes panes with the window-change key.
-enhanced-item-bag-tabs = []
+enhanced-item-bag-tabs = ["kuluu-render-windows/enhanced-item-bag-tabs"]
 
 # Enhanced (non-retail): a name and HP card beside the pointer over an actor.
 # The reference draws no card on mouse-over; click targeting is the same either way.
-enhanced-entity-hover-card = []
+enhanced-entity-hover-card = ["kuluu-render-windows/enhanced-entity-hover-card"]
 
 # Enhanced (non-retail) mob/pet HP readout on nameplates: the green bar under
 # the billboard plate plus the "{name} {pct}%" suffix in the UI plates. Retail
 # shows no mob HP; without this feature a persisted `mob_hp_under` can never
 # light either, and the Debug -> Retail+ row does not exist.
-enhanced-mob-hp-under = []
+enhanced-mob-hp-under = ["kuluu-render-world/enhanced-mob-hp-under", "kuluu-render-windows/enhanced-mob-hp-under"]
 
 # Enhanced (non-retail): lifts every particle's final alpha by 20% (clamped to 1.0) — a
 # brightness tuning for the hit flashes retail authors at ~50%. Applied once, at the end of
 # particle_draw's alpha chain.
-enhanced-particle-alpha-20 = []
+enhanced-particle-alpha-20 = ["kuluu-render-effects/enhanced-particle-alpha-20"]
 
 # Enhanced (non-retail) on-screen shutdown/logout countdown banner: the centered
 # "Logout in Xs" / "Shutdown in Xs" panel driven by the 0x053 ticks. Retail's
 # client shows only the system chat lines for those same ticks; without this
 # feature no banner node spawns and no countdown system runs (the chat lines
 # are unaffected - they come from kuluu-session).
-enhanced-shutdown-counter = []
+enhanced-shutdown-counter = ["kuluu-render-windows/enhanced-shutdown-counter"]
 
 # Enhanced (non-retail): the movement hold retail applies while the weapon is
 # drawn or sheathed is off by default, with a Debug-menu row (Engage_anim_lock)
 # that forces it back on. Without this feature the hold always applies and the
 # row does not exist.
-enhanced-engage-move-lock-off = []
+enhanced-engage-move-lock-off = ["kuluu-render-core/enhanced-engage-move-lock-off", "kuluu-render-windows/enhanced-engage-move-lock-off"]
 
 # Enhanced (non-retail): the player character ignores knockback travel (the
 # flinch, facing and movement lock still play). Retail knocks players back;
 # without this feature a persisted `ignore_knockback_self` can never take effect,
 # and the Debug -> Retail+ Knockback row does not exist.
-enhanced-ignore-knockback-self = []
+enhanced-ignore-knockback-self = ["kuluu-render-effects/enhanced-ignore-knockback-self", "kuluu-render-windows/enhanced-ignore-knockback-self"]
 
 # DEV-ONLY: renders the "Debug" entry (and its Retail+ section) on page 2 of
 # the Command menu. Shipped release builds never enable this, so retail parity
 # holds by construction; dev/test builds pass `--features debug-menu` explicitly.
-debug-menu = []
+debug-menu = ["kuluu-render-windows/debug-menu"]
 
 # Bevy ECS plugins, world model, camera, and HUD shared by both the native
 # windowed viewer (kuluu/src/view_native/) and the browser viewer
@@ -128,6 +131,14 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 # is already a transitive dep (bevy_text pulls it in); declaring it
 # directly keeps that path stable across future Bevy version bumps.
 ab_glyph = "0.2"
+# The layer crates; this crate composes their plugins.
+kuluu-render-core = { path = "../kuluu-render-core" }
+kuluu-render-gfx = { path = "../kuluu-render-gfx" }
+kuluu-render-ui = { path = "../kuluu-render-ui" }
+kuluu-render-actors = { path = "../kuluu-render-actors" }
+kuluu-render-effects = { path = "../kuluu-render-effects" }
+kuluu-render-world = { path = "../kuluu-render-world" }
+kuluu-render-windows = { path = "../kuluu-render-windows" }
 
 # Native-only: ADPCM/PCM decoders for `.bgw` / `.spw`. The audio plugin
 # (see `audio.rs`) reads BGM tracks from the local install in response
@@ -157,6 +168,14 @@ serde_json = { workspace = true }
 # The rabbit tester (tests/rabbit_tester.rs) hand-packs BATTLE2 bytes and runs them through
 # the real session decoder. No cycle: kuluu-session does not depend on kuluu-render.
 kuluu-session = { path = "../kuluu-session" }
+# The test fixtures of each layer, for the tests in this crate.
+kuluu-render-core = { path = "../kuluu-render-core", features = ["test-support"] }
+kuluu-render-gfx = { path = "../kuluu-render-gfx", features = ["test-support"] }
+kuluu-render-ui = { path = "../kuluu-render-ui", features = ["test-support"] }
+kuluu-render-actors = { path = "../kuluu-render-actors", features = ["test-support"] }
+kuluu-render-effects = { path = "../kuluu-render-effects", features = ["test-support"] }
+kuluu-render-world = { path = "../kuluu-render-world", features = ["test-support"] }
+kuluu-render-windows = { path = "../kuluu-render-windows", features = ["test-support"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 # The optional Neural Uplift FFI loads Windows DLLs.

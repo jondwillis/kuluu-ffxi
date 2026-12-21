@@ -1,0 +1,14 @@
+{
+ "name": "chat-quest-name-inline-0x81-nashmau-11281",
+ "specs": [
+  "chat[mode=142].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Nashmau (zone 53) entry 11281 via !messagespecial 11281 1173 1 101 on the shared server, paired trial implement-2660-w24. Reference frame (build/implement-2660-w24/caps/line11281/pair_ref.png) shows the same line. Its chat readback writes U+FFFD for the game curved quote pair (0x87B2/0x87B3) and appends a trailing 1 for the auto code, so the stored value is the visible reference text.",
+ "recorded_at": 1797658654,
+ "ref": {
+  "chat[mode=142].text": "Right, so I'm takin' yer 1 hiraishin in exchange fer lettin' you take on “Scouting the Ashu Talif.”"
+ },
+ "ref_missing": []
+}

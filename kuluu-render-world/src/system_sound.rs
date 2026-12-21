@@ -1,0 +1,341 @@
+//! Menu and system sounds, and the [`AudioPlugins`] group that composes every sound feature.
+//! The menu cues read [`kuluu_render_ui::input_mode::InputMode`], so they sit above the audio player.
+
+use bevy::prelude::*;
+
+use kuluu_render_core::audio_state::{SfxEvent, SystemSfxTable};
+use kuluu_render_effects::audio::{
+    fire_combat_sfx_events, fire_system_sfx_events, footstep, weapon_draw, AudioPlugin, AudioSet,
+    CombatSoundPlugin, MusicPlugin, SystemSfxCursor, ZoneAmbiencePlugin,
+};
+
+#[derive(Default, PartialEq, Eq, Clone, Copy, Debug)]
+pub enum InputModeKind {
+    #[default]
+    World,
+    Chat,
+    Menu,
+    Overlay,
+    Dialog,
+    PassiveCursor,
+}
+
+impl InputModeKind {
+    fn of(mode: &kuluu_render_ui::input_mode::InputMode) -> Self {
+        match mode {
+            kuluu_render_ui::input_mode::InputMode::World => Self::World,
+            kuluu_render_ui::input_mode::InputMode::Chat(_) => Self::Chat,
+            kuluu_render_ui::input_mode::InputMode::Menu(_) => Self::Menu,
+            kuluu_render_ui::input_mode::InputMode::Trade => Self::Overlay,
+            kuluu_render_ui::input_mode::InputMode::SubTarget(_) => Self::Overlay,
+            kuluu_render_ui::input_mode::InputMode::Dialog(_) => Self::Dialog,
+            kuluu_render_ui::input_mode::InputMode::DeliveryBox => Self::Dialog,
+            kuluu_render_ui::input_mode::InputMode::Check
+            | kuluu_render_ui::input_mode::InputMode::Bazaar
+            | kuluu_render_ui::input_mode::InputMode::Auction
+            | kuluu_render_ui::input_mode::InputMode::Shop => Self::Menu,
+            kuluu_render_ui::input_mode::InputMode::PassiveCursor(_) => Self::PassiveCursor,
+        }
+    }
+}
+
+/// The menu cursor a move sound tracks: the list level that owns the keys.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MenuCursorSpot {
+    depth: usize,
+    kind: kuluu_render_ui::input_mode::MenuKind,
+    cursor: usize,
+}
+
+impl MenuCursorSpot {
+    fn of(mode: &kuluu_render_ui::input_mode::InputMode) -> Option<Self> {
+        let kuluu_render_ui::input_mode::InputMode::Menu(stack) = mode else {
+            return None;
+        };
+        let level = stack.active_level()?;
+        Some(Self {
+            depth: stack.levels.len(),
+            kind: level.kind,
+            cursor: level.cursor,
+        })
+    }
+}
+
+/// The menu sound a mode change requests, from the one place that sees every menu built on
+/// the shared stack. `prev_cursor` is the cursor spot the last frame ended on.
+///
+/// A step down or up the list requests the move sound only when the highlighted row
+/// changed, so a press at the end of a list that does not wrap stays silent. Opening,
+/// pushing a level and popping one each request one sound, and a frame that does one of
+/// those requests no move sound on top of it.
+fn menu_sound(
+    table: &SystemSfxTable,
+    prev: (InputModeKind, usize, Option<MenuCursorSpot>),
+    new: (InputModeKind, usize, Option<MenuCursorSpot>),
+) -> Option<u32> {
+    let (prev_kind, prev_depth, prev_spot) = prev;
+    let (new_kind, new_depth, new_spot) = new;
+    let in_menus = |kind| matches!(kind, InputModeKind::Menu | InputModeKind::Overlay);
+    if new_kind != prev_kind {
+        return match (in_menus(prev_kind), in_menus(new_kind)) {
+            (false, true) => table.ui_menu_open,
+            (true, false) => table.ui_menu_cancel,
+            _ => None,
+        };
+    }
+    if new_kind != InputModeKind::Menu {
+        return None;
+    }
+    if new_depth > prev_depth {
+        return table.ui_menu_confirm;
+    }
+    if new_depth < prev_depth {
+        return table.ui_menu_cancel;
+    }
+    match (prev_spot, new_spot) {
+        (Some(before), Some(after))
+            if before.kind == after.kind && before.cursor != after.cursor =>
+        {
+            table.ui_menu_move
+        }
+        _ => None,
+    }
+}
+
+pub fn observe_ui_mode_transitions(
+    mode: Res<kuluu_render_ui::input_mode::InputMode>,
+    table: Res<SystemSfxTable>,
+    mut writer: MessageWriter<SfxEvent>,
+    mut prev: Local<(InputModeKind, usize, Option<MenuCursorSpot>)>,
+) {
+    let new_kind = InputModeKind::of(&mode);
+    let new_menu_depth = match &*mode {
+        kuluu_render_ui::input_mode::InputMode::Menu(stack) => stack.levels.len(),
+        _ => 0,
+    };
+    let new = (new_kind, new_menu_depth, MenuCursorSpot::of(&mode));
+    if let Some(se_id) = menu_sound(&table, *prev, new) {
+        writer.write(SfxEvent::new(se_id));
+    }
+    if new_kind == InputModeKind::Chat && prev.0 != InputModeKind::Chat {
+        if let Some(se_id) = table.ui_chat_open {
+            writer.write(SfxEvent::new(se_id));
+        }
+    } else if prev.0 == InputModeKind::Chat && new_kind != InputModeKind::Chat {
+        if let Some(se_id) = table.ui_chat_cancel {
+            writer.write(SfxEvent::new(se_id));
+        }
+    }
+    *prev = new;
+}
+
+/// Menu and system sounds, including the UI mode transition cues.
+pub struct SystemSoundPlugin;
+
+impl Plugin for SystemSoundPlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(SystemSfxTable::reference_baseline())
+            .init_resource::<SystemSfxCursor>()
+            .add_systems(
+                Update,
+                (
+                    fire_system_sfx_events,
+                    // The combat cues sort before the mode cues. The edge is written here
+                    // because the audio layer may not name this system.
+                    observe_ui_mode_transitions.after(fire_combat_sfx_events),
+                )
+                    .chain()
+                    .in_set(AudioSet::Produce),
+            );
+    }
+}
+
+/// Music and sound effects, with each optional sound feature as its own plugin.
+pub struct AudioPlugins;
+
+impl PluginGroup for AudioPlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(AudioPlugin)
+            .add(MusicPlugin)
+            .add(SystemSoundPlugin)
+            .add(CombatSoundPlugin)
+            .add(footstep::FootstepSoundPlugin)
+            .add(ZoneAmbiencePlugin)
+            .add(weapon_draw::WeaponDrawSoundPlugin)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render_effects::audio::{BgmSlots, SfxCache, ZoneAmbientBed, ZonePlaceCode};
+
+    fn audio_systems(app: &mut App, name: &str) -> usize {
+        app.world_mut().schedule_scope(Update, |world, schedule| {
+            schedule.initialize(world).unwrap();
+            schedule
+                .systems()
+                .unwrap()
+                .filter(|(_, system)| system.name().as_string().ends_with(name))
+                .count()
+        })
+    }
+
+    fn audio_app(group: bevy::app::PluginGroupBuilder) -> App {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::asset::AssetPlugin::default()))
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .add_plugins(group);
+        app
+    }
+
+    /// Each producer can be omitted alone; the playback consumer stays one.
+    #[test]
+    fn music_and_sound_producers_can_be_omitted_alone() {
+        let mut app = audio_app(AudioPlugins.build().disable::<MusicPlugin>());
+        assert_eq!(audio_systems(&mut app, "apply_bgm_system"), 0);
+        assert_eq!(audio_systems(&mut app, "play_sfx_system"), 1);
+        assert_eq!(audio_systems(&mut app, "fire_combat_sfx_events"), 1);
+
+        let mut app = audio_app(AudioPlugins.build().disable::<CombatSoundPlugin>());
+        assert_eq!(audio_systems(&mut app, "fire_combat_sfx_events"), 0);
+        assert_eq!(audio_systems(&mut app, "apply_bgm_system"), 1);
+        assert_eq!(audio_systems(&mut app, "fire_system_sfx_events"), 1);
+
+        let mut app = audio_app(AudioPlugins.build().disable::<SystemSoundPlugin>());
+        assert_eq!(audio_systems(&mut app, "fire_system_sfx_events"), 0);
+        assert_eq!(audio_systems(&mut app, "play_sfx_system"), 1);
+    }
+
+    fn menu_run(steps: &[&dyn Fn(&mut kuluu_render_ui::input_mode::InputMode)]) -> Vec<u32> {
+        let mut app = App::new();
+        app.add_message::<SfxEvent>()
+            .insert_resource(SystemSfxTable::reference_baseline())
+            .insert_resource(kuluu_render_ui::input_mode::InputMode::World)
+            .add_systems(Update, observe_ui_mode_transitions);
+        let mut heard = Vec::new();
+        app.update();
+        for step in steps {
+            step(
+                &mut app
+                    .world_mut()
+                    .resource_mut::<kuluu_render_ui::input_mode::InputMode>(),
+            );
+            app.update();
+            let world = app.world_mut();
+            let mut messages = world.resource_mut::<Messages<SfxEvent>>();
+            heard.extend(messages.drain().map(|ev| ev.se_id));
+        }
+        heard
+    }
+
+    fn cursor_to(mode: &mut kuluu_render_ui::input_mode::InputMode, cursor: usize) {
+        let kuluu_render_ui::input_mode::InputMode::Menu(stack) = mode else {
+            panic!("menu expected")
+        };
+        stack.active_level_mut().unwrap().cursor = cursor;
+    }
+
+    #[test]
+    fn menu_open_move_confirm_and_cancel_play_the_reference_ids_once() {
+        let heard = menu_run(&[
+            &|m| {
+                *m = kuluu_render_ui::input_mode::InputMode::Menu(
+                    kuluu_render_ui::input_mode::MenuStack::root(),
+                )
+            },
+            &|m| cursor_to(m, 1),
+            &|m| cursor_to(m, 2),
+            &|m| {
+                let kuluu_render_ui::input_mode::InputMode::Menu(s) = m else {
+                    panic!()
+                };
+                s.push(kuluu_render_ui::input_mode::MenuKind::Status);
+            },
+            &|m| {
+                let kuluu_render_ui::input_mode::InputMode::Menu(s) = m else {
+                    panic!()
+                };
+                s.pop();
+            },
+            &|m| *m = kuluu_render_ui::input_mode::InputMode::World,
+        ]);
+        assert_eq!(heard, vec![14, 1, 1, 2, 3, 3]);
+    }
+
+    #[test]
+    fn menu_stays_silent_when_the_cursor_does_not_move() {
+        let heard = menu_run(&[
+            &|m| {
+                *m = kuluu_render_ui::input_mode::InputMode::Menu(
+                    kuluu_render_ui::input_mode::MenuStack::root(),
+                )
+            },
+            &|m| cursor_to(m, 0),
+            &|m| cursor_to(m, 0),
+        ]);
+        assert_eq!(heard, vec![14]);
+    }
+
+    #[test]
+    fn menu_pushing_a_level_is_one_sound_not_a_move_too() {
+        let heard = menu_run(&[
+            &|m| {
+                *m = kuluu_render_ui::input_mode::InputMode::Menu(
+                    kuluu_render_ui::input_mode::MenuStack::root(),
+                )
+            },
+            &|m| {
+                cursor_to(m, 3);
+                let kuluu_render_ui::input_mode::InputMode::Menu(s) = m else {
+                    panic!()
+                };
+                s.push(kuluu_render_ui::input_mode::MenuKind::Status);
+            },
+        ]);
+        assert_eq!(heard, vec![14, 2]);
+    }
+
+    #[test]
+    fn omitting_the_menu_table_leaves_menus_silent() {
+        let table = SystemSfxTable::default();
+        let spot = None;
+        assert_eq!(
+            menu_sound(
+                &table,
+                (InputModeKind::World, 0, spot),
+                (InputModeKind::Menu, 1, spot)
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn omitting_zone_ambience_keeps_music_and_sound_effects() {
+        fn build(omit_ambience: bool) -> App {
+            let mut app = App::new();
+            app.add_plugins(bevy::MinimalPlugins);
+            app.add_plugins(bevy::asset::AssetPlugin::default());
+            let group = AudioPlugins.build();
+            if omit_ambience {
+                app.add_plugins(group.disable::<ZoneAmbiencePlugin>());
+            } else {
+                app.add_plugins(group);
+            }
+            app
+        }
+        let full = build(false);
+        assert!(full.world().contains_resource::<ZoneAmbientBed>());
+        assert!(full.world().contains_resource::<ZonePlaceCode>());
+
+        let without = build(true);
+        assert!(!without.world().contains_resource::<ZoneAmbientBed>());
+        assert!(!without.world().contains_resource::<ZonePlaceCode>());
+        assert!(without.world().contains_resource::<BgmSlots>());
+        assert!(without.world().contains_resource::<SfxCache>());
+        assert!(without.is_plugin_added::<AudioPlugin>());
+        assert!(without.is_plugin_added::<footstep::FootstepSoundPlugin>());
+        assert!(without.is_plugin_added::<weapon_draw::WeaponDrawSoundPlugin>());
+    }
+}

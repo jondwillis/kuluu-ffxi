@@ -93,6 +93,7 @@ pub(super) async fn pbx_result(
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
             }
@@ -152,6 +153,42 @@ pub(super) async fn server_message_fragment(
                 let _ = event_tx.send(AgentEvent::ChatLine {
                     line: ChatLine::plain(ChatChannel::ServerMessage, "", line),
                 });
+            }
+        }
+    }
+}
+
+/// Feeds a Fish Ranking fragment to the event's fetch and sends the next
+/// request when it asks for one. A completed list lands in the VM descriptor.
+pub(super) async fn fish_ranking_fragment(
+    sub: &framing::SubPacket<'_>,
+    map: &mut MapClient,
+    sub_seq: &mut u16,
+    server_last_seq: u16,
+    dialog: &mut crate::event_dialog::DialogSession,
+) {
+    use crate::fish_ranking::RankingFragmentOutcome;
+    match dialog.ranking_fragment(sub.data) {
+        RankingFragmentOutcome::Ignored | RankingFragmentOutcome::Complete(_) => {}
+        RankingFragmentOutcome::Request(next) => {
+            let payload = build_subpacket_fish_ranking_request(
+                *sub_seq,
+                FishRankingPacket {
+                    command: next.command,
+                    selector: next.selector,
+                    argument: next.argument,
+                    timestamp: next.timestamp,
+                    size_total: next.size_total,
+                    offset: next.offset,
+                    data_size: next.data_size,
+                },
+            );
+            *sub_seq = sub_seq.wrapping_add(1);
+            if let Err(e) = map
+                .send_encrypted(&payload, datagram_header_id(*sub_seq), server_last_seq)
+                .await
+            {
+                tracing::warn!(error = %e, "fish ranking request send failed");
             }
         }
     }

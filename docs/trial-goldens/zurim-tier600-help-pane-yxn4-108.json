@@ -1,0 +1,20 @@
+{
+ "name": "zurim-tier600-help-pane-yxn4-108",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.length",
+  "menu_stack.top.row",
+  "menu_stack.top.label"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Domain Invasion Zurim event 9512, 490 Domain Points, tier 600 item list. Reference values from the stored frame artifacts/build-survey-131d-w474/cap/k2_refuse_ref.png: prompt 'What'll it be? (490 Domain Points)', rows Hretha earring. / Ran earring. / Foresti earring., cursor Hretha earring.; help pane above the list shows icon, Hretha earring, [Ear]All Races, DEF:20, Guarding skill +10, Lv.99 All Jobs and Rare/Ex badges. Reference-only record (Kuluu does not expose the event query window in menu_stack). Live Kuluu check implement-2660-w6 2026-12-18 on implement-2660-w3 build 386027cba (fix ba40773cf): cap/s2-list600 matched the frame. See docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json.",
+ "recorded_at": 1797647547,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.length": 3,
+  "menu_stack.top.row": 0,
+  "menu_stack.top.label": "Hretha earring."
+ },
+ "ref_missing": []
+}

@@ -21,31 +21,28 @@
   {
    "family": "roe",
    "scenario": "Progress lines ('Records of Eminence: <name>.' / 'Progress: n/m.')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.5",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro6.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'Records of Eminence: <record>.' with an unresolved record name.",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro6.png | Fresh Kuluu 2026-12-20/21 (implement-846d-w18, commit cec202c1c for completion runs; commit 69fb062f4 for 704/705, binary target/debug/kuluu sha256 21bb5f96a5c41c438b603828b57975c2cb66b8dc82a160d28bdc7824a0c1c440), shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS; worktree build/implement-846d-w18/roe_completion2.png, roe_timed_completion2.png, roe_704_705_fixed.png, roe_704_705_state.json. Reference: pin 4cb22de, game 30261102_0, baseline profile 1280x720, stored frames ro6.png and worktree roe_completion2.png. Kuluu printed mode 127 'Records of Eminence: First Step Forward.' and 'Progress: 0/1.' then 'Progress: 1/1.' in order.",
+   "reason": "Fresh Kuluu build printed mode 127 'Records of Eminence: First Step Forward.' with resolved record name and the progress lines, matching ro6.png.",
    "identity": "november"
   },
   {
    "family": "roe",
    "scenario": "Completion line ('You have completed the following Records of Eminence objective: <name>.')",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.5",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro15.png, artifacts/parity-survey-61fc/w4/pairs/ro16.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu drops the line.",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro15.png, ro16.png | Fresh Kuluu 2026-12-20/21 (implement-846d-w18, commit cec202c1c for completion runs; commit 69fb062f4 for 704/705, binary target/debug/kuluu sha256 21bb5f96a5c41c438b603828b57975c2cb66b8dc82a160d28bdc7824a0c1c440), shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS; worktree build/implement-846d-w18/roe_completion2.png, roe_timed_completion2.png, roe_704_705_fixed.png, roe_704_705_state.json. Reference: pin 4cb22de, game 30261102_0, baseline profile 1280x720, stored frames ro15.png and worktree roe_completion2.png. Kuluu printed mode 127 'You have completed the following Records of Eminence objective: First Step Forward.' between progress and sparks.",
+   "reason": "Fresh Kuluu build printed the mode 127 completion line with the resolved objective name in the reference order (ro15.png).",
    "identity": "november"
   },
   {
    "family": "roe",
    "scenario": "Synthetic First Step Forward completion reward lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.5",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro15.png, artifacts/parity-survey-61fc/w4/pairs/ro16.png",
-   "reason_class": "needs-fix",
-   "reason": "The staged completion produced Sparks, limit points, Meat Jerky and Memorandoll lines. Text matched; the recorded item lacked reference color. Qualify the individual item and key-item spans separately.",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro15.png, ro16.png | Fresh Kuluu 2026-12-20/21 (implement-846d-w18, commit cec202c1c for completion runs; commit 69fb062f4 for 704/705, binary target/debug/kuluu sha256 21bb5f96a5c41c438b603828b57975c2cb66b8dc82a160d28bdc7824a0c1c440), shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS; worktree build/implement-846d-w18/roe_completion2.png, roe_timed_completion2.png, roe_704_705_fixed.png, roe_704_705_state.json. Reference: pin 4cb22de, game 30261102_0, baseline profile 1280x720, stored frames ro15.png, ro16.png and worktree roe_completion2.png. Kuluu printed sparks, reward line, green 'strip of meat jerky x6' and violet 'Obtained key item: Memorandoll.' in reference order; reference limit points vs Kuluu experience points reflects fixture level.",
+   "reason": "Fresh Kuluu build matched the reference reward text, order, green item span and violet key-item span; the limit-points vs experience line reflects the fixture level difference and is not scored.",
    "identity": "november"
   }
  ]

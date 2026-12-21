@@ -13,7 +13,7 @@
    "scenario": "Battlefield: entry menu after trading an orb or testimony",
    "status": "matched",
    "bead": "kuluu-next-yxn4.3",
-   "evidence": "impl-ev3 2026-12-04 paired capture (local slot 0, ref 4cb22de, game 30261102_0, baseline profile; artifacts/yxn4.3-ev3/b1_ref.png vs b1_kul.png, build/impl-ev3/cap); scored by impl-rt1",
+   "evidence": "impl-ev3 2026-12-04 paired capture (local slot 0, ref 4cb22de, game 30261102_0, baseline profile; artifacts/yxn4.3-ev3/b1_ref.png vs b1_kul.png, build/impl-ev3/cap); scored by impl-rt1; fresh-state paired trial implement-2660-w25 2026-12-18 (Balga's Dais, BC_Entrance 17375822, event 32000, Cloudy Orb 1551; reference baseline 4cb22de / game 30261102_0, Kuluu branch implement-2660-w25): 0x034 to full entry menu reference +4.37 s (cap-ref12) vs Kuluu +4.46 s (cap-kuluu), within the 1 s tolerance, so the event participant load gate matches the reference; menu state golden docs/trial-goldens/bc-entry-menu-balga-dais-yxn4-118.json matched Kuluu (menu_stack.open true, title query, length 3, row 0)",
    "identity": "november"
   },
   {
@@ -130,11 +130,10 @@
   {
    "family": "content",
    "scenario": "NPC talk refusal lines ('Target out of range.')",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.5",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/am1.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints nothing when talk is refused by range.",
+   "evidence": "docs/npc-talk-refusals-and-event-commands-paired-observations-implement-2660-w40-20261219.json + docs/trial-goldens/npc-talk-out-of-range-yxn4-5.json; paired live trial 2026-12-19 implement-2660-w40: Kuluu branch implement-2660-w40 at f6c242870 (fix 173105d96 / cd9d77094, target/debug/kuluu sha256 07592fe6ac52, baseline menu profile, 15 FPS), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, host MacBookPro.lan, shared xi-trial chars Surveyref 9 / Surveynat 10; stored reference artifacts/parity-survey-61fc/w4/pairs/am1.png",
+   "reason": "Within tolerance: from the Mhaura upper terrace both print pink 'Target out of range.' after Enter on Ambuscade Tome (Kuluu mode 123; reference rendered line), keep the Target box on Ambuscade Tome, and open no menu or event; golden matches. In-range talk still opens the Ambuscade query menu on both.",
    "identity": "november"
   },
   {
@@ -201,22 +200,20 @@
   {
    "family": "content",
    "scenario": "Mog Bonanza Moogle: greeting with the event name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.53",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb1.png mb3.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb1.png mb3.png; 2026-12-18 MacBookPro Kuluu baseline in zone 232, !cs 824 1 1 0 0 0 0 0 92, artifacts/bonanza-6f84-w11/verified_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference names '21st Vana'versary Nomad Mog Bonanza'; Kuluu prints 'for the  here, kupo.' with the name parameter dropped."
+   "reason": "The greeting names the 21st Vana'versary Nomad Mog Bonanza."
   },
   {
    "family": "content",
    "scenario": "Mog Bonanza Moogle: winning numbers list (Rank 1 \"001\", Rank 2 (last 2 digits) \"01\", Rank 3 (last 1 digits) \"0\")",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.53",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb3.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb3.png; 2026-12-18 MacBookPro Kuluu baseline in zone 232, !cs 824 1 1 0 0 0 0 0 92, artifacts/bonanza-6f84-w11/verified_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows the raw token 'Rank 1 \"{Num}' and wraps '01\"' onto a second line; the reference prints the zero-padded number 'Rank 1 \"001\"'."
+   "reason": "Ranks 1 to 3 show 001, 01 and 0 on separate rows, including the leading zeros."
   },
   {
    "family": "content",
@@ -224,7 +221,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/ap1.png ap2.png",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Retrial 2026-12-18 implement-08ef-w4: not re-run, needs the ENABLE_LOGIN_CAMPAIGN server setting on a full local server; item preview card owned by kuluu-next-yxn4.26."
   },
   {
    "family": "content",
@@ -238,12 +236,11 @@
   {
    "family": "content",
    "scenario": "Login Campaign: prize list and item preview (10-pt. items)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.10",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/gm13.png gm14-crop.png gm15.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/gm13.png gm14-crop.png gm15.png; frames build/implement-08ef-w8/lc1-lc3.png (event overlay login-campaign-greeter-806)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu uses a centred panel without the item preview box and prints 'Beastmens Seal' instead of the green log name 'Beastmen's seal'."
+   "reason": "Kuluu shows the lower-left 3-row prize window titled '10-pt. items (500 pts.):' with green names, pointer, scroll bar, 'Beastmen's seal' with its apostrophe, and the item preview card above it; the purchase line 'Beastmen's seal costs 10 points. Purchase this prize, kupo?' shows a green name, matching gm14-crop.png. Kuluu re-trial 2026-12-19 implement-08ef-w8: main e15e09714, build/implement-08ef-w8/kuluu sha256 299558ac4ece, Mac mini local synthetic slot 0, baseline, character Surveythrn, zone 230 (Mac mini host JonathaMini8044)."
   },
   {
    "family": "content",
@@ -307,12 +304,11 @@
   {
    "family": "content",
    "scenario": "Magian trial menu",
-   "status": "different",
-   "bead": "kuluu-next-yxn4.10",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgx2.png, artifacts/parity-survey-61fc/w8/pairs/mgn2.png, artifacts/parity-survey-61fc/w8/pairs/mgx5.png",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgx2.png, artifacts/parity-survey-61fc/w8/pairs/mgn2.png, artifacts/parity-survey-61fc/w8/pairs/mgx5.png; Kuluu check 2026-12-18 implement-8129-w5 (commit 4b390c1cf on 4f49591bd, target/debug/kuluu sha256 28f31e9dbe6b4f8f, Surveynat char 10, baseline, xi-trial): !pos -12.75 2.5 116.8 243, !givemagianitem Surveynat 2, npc_trade Renegade to Magian Moogle 17772778, Enter on Trial 3; frames build/implement-8129-w5/fixed-trial3.png and fixed-trial3-down.png (pre-fix prefix-trial3.png showed the item card). Reference pin 4cb22de, game 30261102_0, baseline.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "After trading a Renegade: both 'Kupo-ho! Is that a renegade I see?' and 'Choose a trial to undertake.', but Kuluu adds a 'Trial 0.' row (kuluu-next-yxn4.3) and shows the Trial 3 details in a centred panel with all rows and menu-form names instead of the lower-left scrolling query window with green log-form names."
+   "reason": "After trading a Renegade the trade menu shows only Trial 3. and Cancel. with the pointer, and Trial 3 opens the lower-left three-row scrolling query window titled ~Trial 3~: Required item: renegade. (focused), View details., Reward item: renegade., both item names green in log form, a scroll bar, and no item card, matching the stored reference frame."
   },
   {
    "family": "content",
@@ -329,7 +325,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf8-crop.png sf73.png sf3.png (private survey server xi-survey, ENABLE_SYNERGY=true)",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Retrial 2026-12-18 implement-08ef-w4: not re-run, needs the ENABLE_SYNERGY setting on a full local server; capture owner kuluu-next-zdd.98, preview card owner kuluu-next-yxn4.26."
   },
   {
    "family": "content",
@@ -386,12 +383,10 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: Commence step objective block (Synergy rank, Objective, Difficulty) with the result item preview box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.26",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2.png artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows an item preview box (icon, name, Furnishing, description, STG) beside the objective; Kuluu shows only the log lines."
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2.png artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png (reference); Kuluu aac33213c (HEAD implement-2660-w28, binary sha256 b8788affdbfe88c9), baseline profile, Surveythrn, Mac mini local synthetic slot 0 with XI_MAIN_ENABLE_SYNERGY=1 (settings overlay synergy-enable-settings), 2026-12-19: build/implement-2660-w28/synergy-4521_kuluu.png (furnace 17739943, event 4521 after trading recipe items 9079/9080/9081) shows the objective block 'Synergy rank: Amateur / Objective: 1 galley kitchen / Difficulty: (fire)5 (earth)5' flush left and the Galley kitchen detail card (icon, Rare/Ex, Furnishing:, description, right-aligned '<STG:17>').",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -421,12 +416,11 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: 'Operate furnace' action/skill list window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.10",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so1.png artifacts/parity-survey-61fc/w16/pairs/so1-crop.png",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so1.png artifacts/parity-survey-61fc/w16/pairs/so1-crop.png; frames build/implement-08ef-w8/sy0-sy6.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference uses the lower-left three-row scrolling window; Kuluu opens a centred tall panel titled 'Synergy Furnace'. Rows match."
+   "reason": "Kuluu shows 'Select an action/skill.' as the lower-left 3-row scrolling window with pointer and scroll bar, rows Lv.0: Thwack furnace. / Operate pressure handle. / Operate safety lever., matching so1-crop.png. Kuluu re-trial 2026-12-19 implement-08ef-w8: main e15e09714, build/implement-08ef-w8/kuluu sha256 299558ac4ece, Mac mini local synthetic slot 0 with XI_MAIN_ENABLE_SYNERGY=1 (settings overlay synergy-enable-settings), baseline, Surveythrn, furnace 17739943 in zone 235."
   },
   {
    "family": "content",
@@ -465,12 +459,12 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: continuation lines of synergy event text are not indented",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.98",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png artifacts/parity-survey-61fc/w16/pairs/so2.png artifacts/parity-survey-61fc/w16/pairs/sv1-crop.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu indents second lines ('  Objective:', '  Cost:', '  Impurity ratio:'); the reference does not. Re-trial 2026-11-30 (cf72-w18): the indent fix landed (kuluu-next-zdd.43) and Home Point event text matches, but no Kuluu Synergy frame exists; capture tracked by kuluu-next-zdd.98."
+   "reason": "Re-trial 2026-12-20 (implement-e757-w120): Kuluu on a local synergy-enable-settings server, event 4521 (Synergy rank/Objective/Difficulty) in Bastok Markets: lines 2 and 3 start flush left, as the reference sy2-crop.png does (log mode 9 event text). Kuluu frame build/implement-e757-w120/hp/syn_crop.png (git-ignored). Earlier indent fixed by kuluu-next-zdd.43."
   },
   {
    "family": "content",
@@ -494,22 +488,20 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: Commence steam and fire-fewell aura",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.7",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy4.png artifacts/parity-survey-61fc/w16/pairs/sf2.png artifacts/parity-survey-61fc/w16/pairs/so4.png",
+   "evidence": "docs/synergy-furnace-states-effects-paired-implement-08ef-w25-20261219.json; build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows steam after Commence and a flame aura after fire fewell; Kuluu did not show those effects. The pressure-handle actions differed in admission, so their effects were not paired."
+   "reason": "Paired 2026-12-19: s2c 0x038 names efa0 (steam), ef91 (fire fewell) and ef81 (leak); the furnace DAT holds routines of those names and Kuluu plays steam, flame aura and red leak aura as the reference."
   },
   {
    "family": "content",
    "scenario": "Synergy furnace: lid reopens after End synergy",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.5",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/se5.png",
+   "evidence": "docs/synergy-furnace-states-effects-paired-implement-08ef-w25-20261219.json; build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens the lid after End synergy; Kuluu keeps the closed model with base glow and floor plate."
+   "reason": "Paired 2026-12-19: sub 6 closed lid then sub 5 reopens the lid in both clients."
   },
   {
    "family": "content",
@@ -733,22 +725,20 @@
   {
    "family": "content",
    "scenario": "Port Jeuno Abyssea storyline zone-in event 324: storyline line and 'Start Abyssea?' offer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.59",
-   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-st-02.png, artifacts/synthetic-provider-ww/nat-launch.log (2026-12-01T17:07:29Z event stalled event_id=324 op 0x00 ep 11)",
-   "reason": "Real LSB zone-in script behaviour on the private stack. Reference prints 'You are now able to enjoy a new storyline, Abyssea.' then 'Start Abyssea?' Yes (View cutscene). / Maybe later.; Maybe later prints 'Examine the Tales' Beginning in Port Jeuno (F-8) when you wish to start Abyssea.'. Kuluu stalls after about 6 s with 'animation never finished', cancels the event and prints a Cutscene error line; no storyline line or menu.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-st-02.png, artifacts/synthetic-provider-ww/nat-launch.log (2026-12-01T17:07:29Z event stalled event_id=324 op 0x00 ep 11); docs/port-jeuno-abyssea-zone-in-324-retrial-20261218-yxn4-59.json; docs/trial-goldens/port-jeuno-abyssea-zone-in-324-yxn4-59.json",
+   "reason": "Paired re-trial 2026-12-18 on the local overlay server (fixture abyssea-campaign-talk-362-364, zone 246, Surveythrn char 14, implement-2660-w4 build c6481ffa1): on zone-in event 324 opened, printed 'You are now able to enjoy a new storyline, Abyssea.' and the 'Start Abyssea?' menu with Yes (View cutscene). / Maybe later. (cursor on Maybe later); Maybe later printed 'Examine the Tales' Beginning in Port Jeuno (F-8) when you wish to start Abyssea.'; the event closed with exit=ScriptEnded and no Cutscene error line. Same lines, order and menu as the stored reference frame ref-st-02.png. The old stall at ep 11 ('animation never finished') is gone.",
+   "identity": "november"
   },
   {
    "family": "content",
    "scenario": "Shami's Trove: Shami's Coffer event 451 (zero params) plays and ends without an error",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.58",
-   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-st-03.png, artifacts/synthetic-provider-ww/ref-st-06-1.png .. ref-st-06-4.png, artifacts/synthetic-provider-ww/nat-st-01.png .. nat-st-04.png, artifacts/synthetic-provider-ww/nat-launch.log (2026-12-01T17:12:46Z event stalled event_id=451 op 0x43 ep 19)",
-   "reason": "synthetic provider (not LSB-produced behaviour): fixture shamis-trove-talk-451-453; chests revealed with server-side !exec setStatus(0). Reference plays event 451 with no visible text and ends it with option 0 (outgoing 0x05B) after about 7.4 s. Kuluu opens the coffer lid, stalls at op 0x43 after about 5.6 s with 'server did not answer', cancels with EVENT_CANCELLED_END_PARA and prints a Cutscene error line.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-st-03.png, artifacts/synthetic-provider-ww/ref-st-06-1.png .. ref-st-06-4.png, artifacts/synthetic-provider-ww/nat-st-01.png .. nat-st-04.png, artifacts/synthetic-provider-ww/nat-launch.log (2026-12-01T17:12:46Z event stalled event_id=451 op 0x43 ep 19); docs/shamis-coffer-451-late-tag-ack-retrial-20261218-yxn4-58.json; docs/trial-goldens/shamis-coffer-451-late-tag-ack-yxn4-58.json (local slot 2, implement-2660-w4 build c6481ffa1, 2026-12-18)",
+   "reason": "Paired re-trial 2026-12-18 on a local overlay server (synthetic provider (not LSB-produced behaviour)): fixture shamis-trove-talk-451-453 with an 8 s busy-wait on Shamis_Coffer.onEventUpdate so the 0x052 ack arrives late. Kuluu held event 451 through the 8 s delay in two talks and closed with exit=ScriptEnded at 9.2 s and 10.1 s after event_start, with no Cutscene error line and no text, as in the stored reference (ends with option 0 after about 7.4 s). The old stall at op 0x43 after about 5.6 s with 'server did not answer' and EVENT_CANCELLED_END_PARA is gone.",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -800,8 +790,8 @@
    "scenario": "Shami's Trove chest closes again after its open animation (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-yxn4.104",
-   "evidence": "docs/chest-close-retrial-8lvn-impl-chest-w80-20261206.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0; Kuluu clean worktree of main f5290a20 (includes f8b93b2a), binary sha256 ba8eb30c640b2e11; local slot 1, Mac mini; impl-chest-w80 2026-12-06. Earlier: docs/chest-close-timing-survey-67d9-p104-20261205.json; re-check docs/chest-lamp-recheck-impl-rechk-w85-20261206.json (main 491798ac, Kuluu binary sha256 d0c5df97, local slot 0, impl-rechk-w85 2026-12-06)",
-   "reason": "Paired re-check 2026-12-06 after 2e5cb628 (6 fps frames, both clients). Crate: reference closes at about 3.4-3.5 s and is shut by 3.8 s; Kuluu closes at about 3.2 s, shut by 3.5 s. Chest: both close at about 2.75-3.0 s and are shut by 3.0-3.3 s. Close start within 0.25 s (tolerance 1 s); final pose closed in both to 14 s. Replaces the w80 reading (5.2-5.5 s apart).",
+   "evidence": "Kuluu 5b7ad2623 motion_trace artifacts/implement-3471-w200/chest-452-motion-trace.json: op00 at 0.92 s, back to idl0 (closed) at 3.2 s after Talk; stored reference docs/chest-close-timing-survey-67d9-p104-20261205.json closed by 2.9 to 3.3 s",
+   "reason": "Close follows the event end; within 1 s of the reference close time (yxn4.104)",
    "identity": "november",
    "reason_class": null
   },
@@ -872,11 +862,10 @@
   {
    "family": "content",
    "scenario": "Mog Bonanza Moogle event 467 greeting prints the race name 'CS Event Race' (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.53",
-   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_b2.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 'You can purchase your CS Event Race tickets here, kupo.' Kuluu: 'You can purchase your  tickets here, kupo.' (empty name).",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_b2.png; Kuluu baseline MacBookPro 2026-12-18, identical event parameters via !cs 467 0 1 0 0 0 0 0 0 in zone 236 on xi-trial, artifacts/bonanza-6f84-w11/race_kuluu.png",
+   "reason": "Both greetings print “You can purchase your CS Event Race tickets here, kupo.”",
    "identity": "november"
   },
   {
@@ -1165,12 +1154,10 @@
   {
    "family": "content",
    "scenario": "Einherjar event 19 (director 17097390 or qm2): cutscene advances past 8117 to the 'What do you know?' menu and ends after 8135/8136 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.85",
-   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario probe-event19-director (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference advances 8117 to 8118 on one Enter and reaches the menu. Kuluu streams unbounded ActorTransform cues for actor 17097391 after the first Enter and never shows 8118; Enter and Escape do nothing; only a restart clears it (3 of 3 runs)."
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenarios probe-event19-director and probe-qm2-presets-8-9 (stored reference half, pin 4cb22de1, game 30261102_0); Kuluu re-trial implement-e757-w26 2026-12-19, build main 8b60adb29, local slot 2 (synthetic provider, not LSB-produced behaviour): qm2 preset 8 Talk reached 8118-8123 after one Enter, the menu, the Rishfee path, Hraaah!/Hm!? lines and event end; no stuck transform stream. Director 17097390 not Tab-targetable in Kuluu, so only the qm2 route was run",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -1462,10 +1449,10 @@
    "family": "content",
    "scenario": "Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays",
    "status": "different",
-   "bead": "kuluu-next-dwfc.5.1",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "bead": "kuluu-next-dwfc.5.47",
+   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
    "reason_class": "needs-fix",
-   "reason": "Reference shows the scene camera during the siege cutscenes; Kuluu shows a black screen. Kuluu defect, camera attach (dwfc.5.1).",
+   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 48, cs 5 to 11: Kuluu now plays scene cameras, not a black screen. Cue timing is shifted (cs5 opening path 10 s late, cs6 interior cut at 10 s vs 22 s, cs8 at 6 s vs 18 s, cs11 at 4 s vs 10 s) and extra shots appear (cs5 t=4 and t=6, cs8 t=36, cs11 t=20 and t=44). Kuluu renders grey fog and placeholder billboard icons instead of the Al Zahbi models, cs13 t=3 renders black, and roll on the cs5 opening path has the opposite sign of the reference (+0.0566 vs -0.0571). At matching positions the rotations match.",
    "identity": "november"
   },
   {
@@ -1548,12 +1535,20 @@
   {
    "family": "content",
    "scenario": "Temenos Furnace events 1035 to 1038 empty item-name text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.92",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf3-lf6; kuluu/lf3-lf6",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf3-lf6; kuluu/lf3-lf6 | MacBookPro 2026-12-19 implement-e595-w3 re-trial: Kuluu build/implement-e595/bin/kuluu-93604b932 (main 93604b932, sha256 prefix 540289417789ac59), --menu-profile baseline, local synthetic provider slot 1, zone 37, char Surveythrn, limbus-furnace-temenos-1033-1039 default Talk cycle to events 1035-1038; reference half reused from the stored artifacts/survey-f8a8-w53/ref/lf3-lf6 frames read on /Volumes/Kuluu (not re-captured); frames build/implement-e595-w3/tem_1035_b.png, tem_1036_b.png, tem_1037_b.png, tem_1038_b.png, tem_1038_log.png (git-ignored)",
    "identity": "november",
-   "reason": "Events 1035 to 1038 with empty item parameters: the reference leaves item names empty ('units of  are required', 'Confirming , ...', 'Able to create .'). Kuluu appends an extra period for each empty name ('of ..', 'Able to create ..', 'Confirming ., ....'). Routed 2026-12-03 from survey Bead kuluu-next-f6s0.27.40 to implementation Bead kuluu-next-yxn4.92.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-19: events 1035-1038 with zero item params print the reference text exactly, with single periods and empty item names: 'Commencing enhancement of .' / 'To proceed, 0 units of  are required.' / '0 Temenos Units shall be expended in the process.'; 'Confirming , , and .' / 'Able to create .'; 'Confirming , ...' / 'Able to create .'; 'Carrying over attributes from the  to the .' / 'Your  will be consumed.' Proceed? Yes/No and What will you do? Create./Do not create. menus appear, default No and Do not create. Kuluu draws 'Your  will be consumed.' white; the reference draws it pink. Within tolerance. (synthetic provider (not LSB-produced behaviour), implement-e595-w3)"
+  },
+  {
+   "family": "content",
+   "scenario": "Temenos Furnace event 1038 'Your  will be consumed.' line colour",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.127",
+   "evidence": "Reference half: stored survey-f8a8-w53 ref/lf6-e1-r.png (ref 4cb22de1 baseline; not re-captured). Kuluu: implement-e757-w129 build from branch implement-e757-w129 (debug target/debug/kuluu), --menu-profile baseline, local synthetic provider slot 0, zone 37, char Surveyfivn, limbus-furnace-temenos-1033-1039 default Talk cycle to event 1038; frames build/implement-e757-w129/t1038_1.png (git-ignored).",
+   "identity": "november",
+   "reason": "The zone text entry carries log mode 123 (0x1F 0x7B). The event runner now keeps the entry's log mode and the speech logs as that game message, so the line draws in the reference pink and, as in the reference, with no speaker prefix; the preceding 'Carrying over attributes' line stays white. (synthetic provider (not LSB-produced behaviour), implement-e757-w129)"
   },
   {
    "family": "content",
@@ -1733,11 +1728,11 @@
    "family": "content",
    "scenario": "Al Zahbi siege cutscenes 12 and 13: scene view at the first frame",
    "status": "different",
-   "bead": "kuluu-next-dwfc.5.1",
-   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member A4b",
+   "bead": "kuluu-next-dwfc.5.48",
+   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu first frame shows a scene camera with a large orange object near the camera; the reference first frame shows the normal world view. Same camera-route mechanism as the cutscenes 5 to 11 scene-view row."
+   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 48: the 2026-12-03 orange-object observation no longer holds. cs13 t=0.3 s: the reference is already on the exterior scene shot at the gate (eye (-69.826,1.043,31.299), fov_y 34.3 deg); Kuluu is still on the world chase camera (54.033,-2.64,123.501). Kuluu's first scene shot at t=3.0 s renders black. cs12: the reference holds the exterior shot (-28.755,-2.64,-138.666) for 16 s; Kuluu stays on the world camera until t=12 s, then cuts to the interior 6 s early."
   },
   {
    "family": "content",
@@ -1811,11 +1806,10 @@
   {
    "family": "content",
    "scenario": "Limbus furnace item legs: the selected item card (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.94",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synSettle, synProbe)",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the item card on the furnace item rows; Kuluu shows none.",
+   "evidence": "artifacts/implement-846d-w32/evidence/furnace_1033_card_{ref,kuluu}.png furnace_1035_card_{ref,kuluu}.png furnace_1036_card_{ref,kuluu}.png furnace_1037_card_{ref,kuluu}.png furnace_1038_card_{ref,kuluu}.png furnace_1038_end_{ref,kuluu}.png furnace_synsettle_card_{ref,kuluu}.png furnace_synsettle_query_{ref,kuluu}.png | MacBookPro 2026-12-20 implement-846d-w32: Kuluu main 51b30938c (target/debug/kuluu sha256 023b6c72275d8342a3e3781599f3ac085e0bf9a0dbffc62f0784aa96f095e54f), --menu-profile baseline, local synthetic provider slot 0, zone 37, char Surveythrn, fixture limbus-furnace-temenos-1033-1039 (synProbe 1033,1035-1038; synSettle 1); reference 4cb22de1 baseline 1280x720 captured fresh in the same hold",
+   "reason": "Re-trial 2026-12-20 implement-846d-w32 on main 51b30938c (build sha256 023b6c72275d8342a3e3781599f3ac085e0bf9a0dbffc62f0784aa96f095e54f): with the landed 0x93/0xCC item-card decode, Kuluu draws the same item card as the reference on every furnace item leg: 1033 Agoge mask +1 (synSettle 16138,42,16139: Dancer's tiara) with the fusing line, 1035 Agoge mask +2, 1036 Alabaster core (0x93 path), 1037 Alabaster core with its description, 1038 Agoge mask +2 with the carry-over and consume lines. Same icon, name, R/E badges, race/level lines, stats, item level where shown and chat text; Kuluu card is slightly narrower and at 2560x1440 versus reference 1280x720. Within tolerance. Proceed? Yes./No. (default No) and What will you do? Create./Do not create. (default Do not create) also match. (synthetic provider, not LSB-produced behaviour; implement-846d-w32)",
    "identity": "november"
   },
   {
@@ -1861,11 +1855,10 @@
   {
    "family": "content",
    "scenario": "Voidwatch Riftworn Pyxis reward menu: the selected item row shows the item card (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.94",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (Q2)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the Anhur robe item card with Obtain this item?; Kuluu draws none.",
+   "evidence": "artifacts/implement-846d-w32/evidence/q2_talk2_menu_{ref,kuluu}.png q2_anhur_selected_{ref,kuluu}.png q2_anhur_card_{ref,kuluu}.png q2_anhur_prompt_{ref,kuluu}.png | MacBookPro 2026-12-20 implement-846d-w32: Kuluu main 51b30938c (target/debug/kuluu sha256 023b6c72275d8342a3e3781599f3ac085e0bf9a0dbffc62f0784aa96f095e54f), --menu-profile baseline, local synthetic provider slot 0, zone 126, Riftworn Pyxis 17293811, char Surveythrr, voidwatch-riftworn-pyxis-6003 fixture Q2; reference 4cb22de1 baseline 1280x720 captured fresh in the same hold",
+   "reason": "Re-trial 2026-12-20 implement-846d-w32 on main 51b30938c (build sha256 023b6c72275d8342a3e3781599f3ac085e0bf9a0dbffc62f0784aa96f095e54f): on Q2 talk 2 (event 6003 p0=11856 p1=4112), pressing Enter on the selected star Anhur robe row shows the Anhur robe item card in both clients with chat \"Obtain this item?\", then \"Obtain the anhur robe?\" Yes./No./Obtain as pulse cell. Same icon, name, R/E badges, [Body]All Races line, DEF:48 INT+14 CHR+14, Enhancing/Elemental/Summoning magic skill +12, Enhances \"Fast Cast\" effect, Sphere: \"Magic Atk. Bonus\"+5, Set: Magic Accuracy+5 and Lv.90 jobs line. Kuluu card is slightly narrower and at 2560x1440 versus reference 1280x720. Within tolerance. (synthetic provider, not LSB-produced behaviour; implement-846d-w32)",
    "identity": "november"
   },
   {
@@ -1898,12 +1891,11 @@
   {
    "family": "content",
    "scenario": "Salvage: instance failure line 7428 'The mission has failed. Leaving area.'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.96",
-   "evidence": "docs/xi-trial-instance-content-paired-observations-survey-5ef9-w17-20261203.json; artifacts/survey-5ef9-w17/ (git-ignored)",
+   "evidence": "docs/salvage-instance-fail-live-check-implement-2660-w20-20261218.json; Kuluu implement-2660-w20 at commit b03c0dc44 on main a1c84803e (target/debug/kuluu sha256 4888315030bf), baseline menu profile, shared trial server, leased Surveynat; recorded reference observation docs/xi-trial-instance-content-paired-observations-survey-5ef9-w17-20261203.json (pin 4cb22de, game 30261102_0)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints a Nyzul objective line; its instance zone id reads 0 (survey-5ef9-w17)."
+   "reason": "Baseline Kuluu check 2026-12-18 after fix b03c0dc44: the recorded sequence (Incus Cell 7232, device 7448, fail) prints 'The mission has failed. Leaving area.' (7428), not the Rune of Release line."
   },
   {
    "family": "content",
@@ -2026,11 +2018,10 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: Burning Circle entry menu rows (Horlais Mars and Venus orb) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.97",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Reference lists None and A.M.A.N. Trove (Mars/Venus) only. Kuluu lists the same two rows plus a '.'-only row (choices array None, Trove, '.', '.'). Same defect as the Waughroon Burning Circle row.",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/trove-horlais-mars-venus-entry-menu-yxn4-97.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on w3 build 386027cba, fixture aman-trove-horlais-139 on local slot 0: Horlais Peak Mars and Venus orb trades open event 32000 with exactly None. / A.M.A.N. Trove (Mars). and None. / A.M.A.N. Trove (Venus)., cursor None.; no '.' row (agent choices ['None.', 'A.M.A.N. Trove (Mars).'] and ['None.', 'A.M.A.N. Trove (Venus).']). Matches the recorded reference rows. See docs/trial-goldens/trove-horlais-mars-venus-entry-menu-yxn4-97.json.",
    "identity": "november"
   },
   {
@@ -2066,11 +2057,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.18",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the hourglass box (28:54 shortly after entry, 27:44 later). Kuluu shows only the battlefield status icon, no box. Fallback T14 not used: the reference box comes from the server clock without it.",
+   "evidence": "docs/trove-time-limit-box-kuluu-check-w26-20261219.json (implement-08ef-w26 2026-12-19, Kuluu-only against the stored w8 reference half); reference docs/lock-bundle-4y3c-paired-observations-w8-20261204.json",
+   "reason_class": null,
+   "reason": "Kuluu check 2026-12-19: hourglass box at the upper left, m:ss counting down from 30:00 (29:30 about 30 s after entry, 28:22 a minute later), as the reference 28:54 and 27:44.",
    "identity": "november"
   },
   {
@@ -2102,12 +2093,11 @@
   {
    "family": "content",
    "scenario": "Geas Fete: 'A monster appears!' line speaker prefix and channel (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.18.4",
-   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete Yes path; identities in that file ; docs/geas-fete-loss-survey-131d-w83-20261205.json member 'A monster appears!' line order (survey-131d-w83, build/survey-131d-w83/ev-mode.jsonl and ref_chat_mode.json)",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete Yes path; identities in that file ; docs/geas-fete-loss-survey-131d-w83-20261205.json member 'A monster appears!' line order (survey-131d-w83, build/survey-131d-w83/ev-mode.jsonl and ref_chat_mode.json); docs/chat-mode-142-live-check-implement-2660-w18-20261218.json",
    "identity": "november",
-   "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11). Third sample (survey-131d-w43): Kuluu sender field is '???' on the say channel; reference is mode 142 with the prefix and prints one monster line before the tooth line. Fourth sample (survey-67d9-p51): Kuluu channel say with sender ???, reference mode 142; the speaker prefix now shows in both. Fifth sample (survey-131d-w83, two players at the ???): reference chat_log mode 142 in order '??? : A monster appears!', tooth line, time limit, '??? : A monster appears!', time up, fade. Kuluu: tooth, time limit, then say-channel '???' 'A monster appears!' twice (0.8 s apart). Channel and the first line's position still differ.",
-   "reason_class": "needs-fix"
+   "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11). Third sample (survey-131d-w43): Kuluu sender field is '???' on the say channel; reference is mode 142 with the prefix and prints one monster line before the tooth line. Fourth sample (survey-67d9-p51): Kuluu channel say with sender ???, reference mode 142; the speaker prefix now shows in both. Fifth sample (survey-131d-w83, two players at the ???): reference chat_log mode 142 in order '??? : A monster appears!', tooth line, time limit, '??? : A monster appears!', time up, fade. Kuluu: tooth, time limit, then say-channel '???' 'A monster appears!' twice (0.8 s apart). Channel and the first line's position still differ. Fixed implement-2660-w18 2026-12-18 (branch implement-2660-w18 e8ed5dba4, local slot 0, baseline profile, char Surveythrn, overlay geas-fete-qm-affi-register-9200-9708, zone 288 Yes path): Kuluu chat_log logs mode 142 '??? : A monster appears!' in event order after the time limit line; rendered white with the '??? : ' prefix, matching the recorded reference mode 142 line."
   },
   {
    "family": "content",
@@ -2270,21 +2260,19 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: Waughroon Shrine Burning Circle entry menu rows (Mars orb trade) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.97",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w33-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Reference lists None and A.M.A.N. Trove (Mars). only. Kuluu lists None, A.M.A.N. Trove (Mars)., and a third '.'-only row. Same defect as the Horlais row. Screenshots r_B12_menu.png and k_B12_menu.png.",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/trove-waughroon-mars-entry-menu-yxn4-97.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on w3 build 386027cba, fixture aman-trove-horlais-139 on local slot 0, zone 144 BC 17367784: Mars orb trade shows exactly None. / A.M.A.N. Trove (Mars)., cursor None., matching r_B12_menu.png. See docs/trial-goldens/trove-waughroon-mars-entry-menu-yxn4-97.json.",
    "identity": "november"
   },
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: Balga's Dais Burning Circle entry menu rows (Mars orb trade) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.97",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w33-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Reference lists None and A.M.A.N. Trove (Mars). only. Kuluu adds a third '.'-only row. Screenshots r_B13_menu.png and k_B13_menu.png.",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/trove-balga-mars-entry-menu-yxn4-97.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on w3 build 386027cba, fixture aman-trove-horlais-139 on local slot 0, zone 146 BC 17375822: Mars orb trade shows exactly None. / A.M.A.N. Trove (Mars)., cursor None., matching r_B13_menu.png; agent choices ['None.', 'A.M.A.N. Trove (Mars).']. See docs/trial-goldens/trove-balga-mars-entry-menu-yxn4-97.json.",
    "identity": "november"
   },
   {
@@ -2552,7 +2540,7 @@
    "family": "content",
    "scenario": "Geas Fete: 'A monster appears!' printed once or twice after the time limit line (synthetic provider)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.18.4",
+   "bead": "kuluu-next-f6s0.105",
    "evidence": "docs/geas-fete-outcome-survey-131d-w75-20261205.json member Win by timer; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w75/kuluu baseline menu profile, local lock server slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w75 2026-12-05 ; docs/geas-fete-loss-survey-131d-w83-20261205.json member 'A monster appears!' line order (survey-131d-w83, build/survey-131d-w83/ev-mode.jsonl and ref_chat_mode.json)",
    "identity": "november",
    "reason": "Kuluu printed the say-channel monster line twice, 0.8 s apart, in the survey-131d-w43 and survey-131d-w75 runs. The reference printed it once after the time limit line here, and twice (one before the tooth line) in the w43 run. The reference count varies with the spawn state; retail order is unobserved. Decided 2026-12-05 (survey-131d coordinator): reference runs print it once (w75) or once before the tooth line (w43); Kuluu printed two copies 0.8 s apart in one run, which no reference run shows. Kuluu duplicate print: needs-fix on kuluu-next-f6s0.27.18.4. survey-131d-w83: with two players on the server both clients print two monster lines (reference one before the tooth line and one after the time limit; Kuluu both after it). A single Kuluu player printed one line (winK). The count follows the number of Talk events; only the first line's position differs.",
@@ -2739,11 +2727,11 @@
   {
    "family": "content",
    "scenario": "Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) open motion: lid opens with glow on Talk, then closes (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.104",
-   "evidence": "docs/chest-close-timing-survey-67d9-p104-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 e73dae38 (includes f8b93b2a); local slot 1, Mac mini; survey-67d9-p104 2026-12-05",
+   "evidence": "Kuluu 5b7ad2623 motion_trace artifacts/implement-3471-w200/chest-5005-motion-trace.json: op00 at 0.64 s, idl0 (closed) at 4.25 s after Talk; stored reference docs/chest-close-timing-survey-67d9-p104-20261205.json closed at 5 s",
    "reason_class": "needs-fix",
-   "reason": "Re-trial after f8b93b2a: Kuluu opens the lid with the same glow within 0.2 s of event start and now closes it, at about 8.9 s. The reference box is closed at 5 s (glow 1.25 to 3.0 s). Same late close as the Shami chests.",
+   "reason": "Close follows the event end; within 1 s of the reference close time (yxn4.104)",
    "identity": "november"
   },
   {
@@ -3004,12 +2992,11 @@
   {
    "family": "content",
    "scenario": "Escha Dremi temporary-item menu item rows: item-name colour and item help window above the menu (0xD4 case 3, synthetic provider)",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.107",
-   "evidence": "Re-trial survey-131d-w464 2026-12-08 on main d303eee11 (Kuluu sha256 87cbf59630a3, local slot 0, fixture dremi-talk-9700-9704, Surveyref/Surveynat, synthetic provider): item names in item green, help window with icon, name, two description lines and flags above the query on item rows, no help window on Nothing, no wrap at the top, all match the reference. Remaining: help-window item name is white in the reference and pale blue in Kuluu; the three-flag order is Alt, Rare, Ex (overlapping) in the reference and Rare, Alt, Ex (spaced) in Kuluu. Frames build/survey-131d-w464/cap t2_ref and k1_kuluu (git-ignored). Earlier observation: docs/event-item-row-descriptors-dremi-survey-131d-w340-20261208.json (survey-131d-w340, local slot 2, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 b9a8d01ec59b at 183df2f8a; frames build/survey-131d-w340/cap git-ignored). Reference: green item names, icon/name/description help window above the menu on item rows, absent on Nothing/Next/Previous page. Kuluu: same rows, order, prices and paging, plain text, no help window.",
+   "evidence": "Re-trial survey-131d-w464 2026-12-08 on main d303eee11 (Kuluu sha256 87cbf59630a3, local slot 0, fixture dremi-talk-9700-9704, Surveyref/Surveynat, synthetic provider): item names in item green, help window with icon, name, two description lines and flags above the query on item rows, no help window on Nothing, no wrap at the top, all match the reference. Remaining: help-window item name is white in the reference and pale blue in Kuluu; the three-flag order is Alt, Rare, Ex (overlapping) in the reference and Rare, Alt, Ex (spaced) in Kuluu. Frames build/survey-131d-w464/cap t2_ref and k1_kuluu (git-ignored). Earlier observation: docs/event-item-row-descriptors-dremi-survey-131d-w340-20261208.json (survey-131d-w340, local slot 2, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 b9a8d01ec59b at 183df2f8a; frames build/survey-131d-w340/cap git-ignored). Reference: green item names, icon/name/description help window above the menu on item rows, absent on Nothing/Next/Previous page. Kuluu: same rows, order, prices and paging, plain text, no help window. Re-trial implement-2660-w3 2026-12-18 on branch implement-2660-w3 ba40773cf (Kuluu target/debug/kuluu, --menu-profile baseline, local lock-server slot 1, fixture dremi-talk-9700-9704 vsScen 11, synthetic provider, not LSB-produced behaviour): help-window name white, flags blue Alt, Rare, Ex overlapping, icon and two description lines; query rows Nothing. / Scroll of Instant Reraise: 30 silt. / Daedalus wing: 150 silt. with green item names. Compared with recorded reference frame build/survey-131d-w464/cap/t2_ref.png; frames build/implement-2660-w3/cap107 (git-ignored).",
    "identity": "november",
-   "reason": "Two small help-window differences remain (name colour, flag order); the rest of the item preview matches."
+   "reason": "Help-window item name colour and flag badge order/overlap now match the recorded reference frame t2_ref.png."
   },
   {
    "family": "content",
@@ -3033,10 +3020,10 @@
    "family": "content",
    "scenario": "Domain Invasion: Zurim item list first page, help pane and purchase balance and item delta",
    "status": "matched",
-   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; frames build/survey-131d-w474/cap (git-ignored); local lock-server slot 1; reference 4cb22de1 baseline; Kuluu build sha 2a293e92",
-   "reason": "Eschalixir +2 page with green rows and 2-line help; after Yes both clients show 490 points, item 9086 and an 'Obtained' line.",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264) | docs/zurim-confirm-choice-live-check-implement-2660-w13-20261218.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on implement-2660-w13 8e3cd3b9b (shared trial server, Surveythrn charid 14, 500 Domain Points, free inventory): the 10-point list shows the help pane and 'What'll it be? (500 Domain Points)' rows Eschalixir +2. / Frayed sack of fecundity. / Frayed sack of plenty. (matches f1_items_ref.png); confirm Yes on eschalixir +2 prints 'Obtained: Eschalixir +2.', redraws the list at 490 Domain Points, changes Domain Points 500 to 490 and adds item 9086 to slot 26 (matches h1_bought_ref.png). See docs/zurim-confirm-choice-live-check-implement-2660-w13-20261218.json.",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.27.16.1"
+   "bead": "kuluu-next-yxn4.120"
   },
   {
    "family": "content",
@@ -3050,50 +3037,47 @@
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim confirm header colours the item name green",
-   "status": "different",
-   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; frames build/survey-131d-w474/cap (git-ignored); local lock-server slot 1; reference 4cb22de1 baseline; Kuluu build sha 2a293e92",
-   "reason": "Reference draws the item name green in 'Trade for the eschalixir +2?'; Kuluu draws it white.",
+   "status": "matched",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/zurim-confirm-header-yxn4-108.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264): confirm 'Trade for the eschalixir +2? (500 Domain Points)' draws the item name green and keeps the rest white, matching stored reference g1_confirm_ref.png. See docs/trial-goldens/zurim-confirm-header-yxn4-108.json.",
    "identity": "november",
-   "bead": "kuluu-next-yxn4.108",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-yxn4.108"
   },
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim item help pane shows equipment stat lines",
-   "status": "different",
-   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; frames build/survey-131d-w474/cap (git-ignored); local lock-server slot 1; reference 4cb22de1 baseline; Kuluu build sha 2a293e92",
-   "reason": "Reference Hretha earring pane has five lines (Guarding skill +10, Lv.99 All Jobs); Kuluu shows three.",
+   "status": "matched",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/zurim-tier600-help-pane-yxn4-108.json; docs/trial-goldens/zurim-tier600-refusal-yxn4-108.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on w3 build 386027cba: tier 600 list Hretha earring pane shows icon, name, [Ear]All Races, DEF:20, Guarding skill +10, Lv.99 All Jobs and Rare/Ex badges, matching k2_refuse_ref.png; Enter on Hretha prints 'Zurim : Ya don't got enough Domain Points.' and keeps the list and 490 points, matching l1_refuse_ref.png. See docs/trial-goldens/zurim-tier600-help-pane-yxn4-108.json and zurim-tier600-refusal-yxn4-108.json.",
    "identity": "november",
-   "bead": "kuluu-next-yxn4.108",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-yxn4.108"
   },
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim inventory-full refusal",
    "status": "matched",
-   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09",
-   "reason": "Full inventory: 'You cannot obtain the pile of wyrm ash.' and 'Come back after sorting your inventory.'; list redraws with 3800 points in both clients.",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/zurim-inventory-full-refusal-yxn4-110.json | docs/zurim-confirm-choice-live-check-implement-2660-w13-20261218.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on implement-2660-w13 8e3cd3b9b (shared trial server, Surveythrn charid 14, 5000 Domain Points, all 40 inventory slots occupied): Enter on Yes in the tier 1200 confirm sends the choice. Chat prints 'You cannot obtain the pile of wyrm ash.' (item name green) and 'Come back after sorting your inventory.'; the list redraws with 'What'll it be? (3800 Domain Points)' rows Pile of wyrm ash. / Back. and the help pane, matching stored reference f2_ref.png. Golden zurim-inventory-full-refusal-yxn4-110 matches both chat lines; its menu_stack paths differ because Kuluu does not expose event dialogs in menu_stack. See docs/zurim-confirm-choice-live-check-implement-2660-w13-20261218.json.",
    "identity": "november",
-   "bead": "kuluu-next-bjbk"
+   "bead": "kuluu-next-yxn4.120"
   },
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim tier 1200 list rows",
    "status": "matched",
-   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09",
-   "reason": "'What'll it be? (5000 Domain Points)' with Pile of wyrm ash and Back in both clients.",
+   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09; docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264)",
+   "reason": "'What'll it be? (5000 Domain Points)' with Pile of wyrm ash and Back in both clients. Re-confirmed 2026-12-18 on w3 build 386027cba (cap/y2-list1200 matches t2_ref.png).",
    "identity": "november",
    "bead": "kuluu-next-bjbk"
   },
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim tier 1200 item help pane",
-   "status": "different",
-   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09",
-   "reason": "Reference shows icon, name and description above the list and confirm; Kuluu shows no help pane.",
+   "status": "matched",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/zurim-tier1200-help-pane-yxn4-110.json; docs/trial-goldens/zurim-tier1200-confirm-yxn4-110.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on w3 build 386027cba: tier 1200 list shows the icon, Pile of wyrm ash and its description above the list (matches t2_ref.png), and the confirm 'Trade for the pile of wyrm ash? (5000 Domain Points)' draws the name green with the help pane above, rows Yes. (Spend 1200 pt.) / No., cursor Yes and the trade chat line (matches p2_ref.png). See docs/trial-goldens/zurim-tier1200-help-pane-yxn4-110.json and zurim-tier1200-confirm-yxn4-110.json.",
    "identity": "november",
-   "bead": "kuluu-next-yxn4.110",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-yxn4.110"
   },
   {
    "family": "content",
@@ -3273,6 +3257,24 @@
    "reason_class": null,
    "reason": "Kuluu prints 'You find an x-potion in the Terminal Coffer.' like the reference (fresh Kuluu check 2026-12-15, w16).",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: fire-fewell flame aura (0x038 ef91)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.7",
+   "evidence": "docs/synergy-furnace-states-effects-paired-implement-08ef-w25-20261219.json; build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
+   "identity": "november",
+   "reason": "Paired 2026-12-19: entityAnimationPacket(\"ef91\") on both furnaces shows the same aura in both clients."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: fire leak red aura (0x038 ef81)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.7",
+   "evidence": "docs/synergy-furnace-states-effects-paired-implement-08ef-w25-20261219.json; build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
+   "identity": "november",
+   "reason": "Paired 2026-12-19: entityAnimationPacket(\"ef81\") on both furnaces shows the same aura in both clients."
   }
  ]
 }

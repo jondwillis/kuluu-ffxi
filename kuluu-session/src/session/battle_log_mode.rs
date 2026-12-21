@@ -55,9 +55,13 @@ pub(crate) struct PartyRoster {
 }
 
 impl PartyRoster {
-    /// Replaces the roster with the members of a new party table.
-    pub(crate) fn replace(&mut self, ids: impl IntoIterator<Item = u32>) {
-        self.members = ids.into_iter().map(|id| (id, None)).collect();
+    /// Replaces the roster with the `(unique_no, party_no)` pairs of a new
+    /// party table. The entry for `self_id` sets the player's own party.
+    pub(crate) fn replace(&mut self, members: impl IntoIterator<Item = (u32, u8)>, self_id: u32) {
+        self.clear();
+        for (id, party_no) in members {
+            self.set_party(id, party_no, id == self_id);
+        }
     }
 
     /// Adds a member whose party number is not known.
@@ -111,7 +115,7 @@ const MSG_SKILL_DAMAGE_SECONDARY: u16 = 264;
 /// "<caster> defeats <target>."
 const MSG_DEFEATS: u16 = 6;
 /// "<player> was defeated by the <monster>."
-const MSG_PLAYER_DEFEATED_BY: u16 = 97;
+pub(super) const MSG_PLAYER_DEFEATED_BY: u16 = 97;
 /// "<player> falls to the ground." A GM `!hp 0` prints it for the fallen player.
 const MSG_FALLS_TO_GROUND: u16 = 20;
 /// "<target> recovers N HP."
@@ -151,10 +155,30 @@ const MSG_SKILL_MISS: u16 = 188;
 const MSG_STATUS_EFFECT: [u16; 4] = [127, 231, 242, 277];
 /// "<user> uses <ability> on <target>.", observed for Provoke.
 const MSG_USES_ABILITY_ON: u16 = 119;
+/// Plain "<player> uses <ability>." lines: UsesJobAbility (100),
+/// UsesJobAbility2 (101) and the generic ability line (116). The player's own
+/// Afflatus Solace, Convert and pet command lines are mode 101, white
+/// (docs/abilities-menu-level99-observations.json,
+/// docs/combat-world-nov-retrial-survey-131d-w429-20261208.json,
+/// docs/action-shorthand-observations.json).
+const MSG_USES_ABILITY: [u16; 3] = [100, 101, 116];
+/// "<caster> uses <skill>. No effect on <target>."
+const MSG_NO_EFFECT: u16 = 189;
+/// "No effect on <target>.", as a GM `!addeffect` of a held effect prints it.
+/// The reference logs it as mode 59 on the player and 69 on another
+/// (docs/config-client-local-paired-observations-20261201.json).
+const MSG_TARGET_NO_EFFECT: u16 = 283;
 /// "<target>'s <skill> skill rises 0.N points."
 const MSG_SKILL_RISES: u16 = 38;
 /// "<target>'s <skill> skill reaches level N."
 const MSG_SKILL_REACHES_LEVEL: u16 = 53;
+/// Merit Points Raise and Lower results ("Your Max HP modification has risen
+/// to level 1.") and the log modes the reference stored them under
+/// (artifacts/survey-568a-merit/merit-result-lines.json).
+const MSG_MERIT_RAISED: u16 = 380;
+const MSG_MERIT_LOWERED: u16 = 381;
+const MERIT_RAISED_MODE: u8 = 132;
+const MERIT_LOWERED_MODE: u8 = 123;
 /// "You have undertaken <objective>." for a Records of Eminence set
 /// (vendor/server/src/map/enums/msg_basic.h ROEStart, server contract).
 pub(super) const MSG_ROE_START: u16 = 704;
@@ -165,15 +189,90 @@ const MSG_LIMIT_POINTS: u16 = 371;
 const MSG_LEVEL_RESTRICTION: [u16; 3] = [314, 107, 477];
 /// "<target> is too far away." from the server, reference mode 122.
 const MSG_TOO_FAR_AWAY: u16 = 78;
+/// "You cannot call for help at this time.", the refusal to `/help`
+/// (docs/help-call-for-help-observations-20261214.md, reference mode 122).
+const MSG_CANNOT_CALL_FOR_HELP: u16 = 22;
+/// "Level Sync will be deactivated in 30 seconds." and the leader line under
+/// it, one battle packet with two rows. The reference logs both rows as mode
+/// 122 (paired Level Sync trial, kuluu-next-0x8c.19).
+const MSG_LEVEL_SYNC_DEACTIVATION: u16 = 553;
+/// "Unable to use item." from the server for a refused `/item`; the reference
+/// logged it as mode 122 (kuluu-next-1yjl.88, implement-3471-w113 trial).
+const MSG_ITEM_UNABLE_TO_USE: [u16; 2] = [55, 56];
+/// "Unable to use the <item>. <target>'s inventory is full." for a toolbag
+/// used with a full bag; the reference logged it as mode 123
+/// (artifacts/parity-survey-61fc/w3, kuluu-next-0x8c.2).
+const MSG_ITEM_NO_USE_INVENTORY: u16 = 308;
 const LIMIT_POINTS_MODE: u8 = 131;
 const RESTRICTION_MODE: u8 = 123;
 const TOO_FAR_AWAY_MODE: u8 = 122;
 /// The reference logged the Records of Eminence set line as mode 121
 /// (docs/roe-observations.json).
 const ROE_START_MODE: u8 = 121;
+/// The Records of Eminence completion, reward, record and progress lines
+/// (messageBasic 690 to 699, 706, 707, 709 and 710). The paired First Step
+/// Forward trial logged them as mode 127 (kuluu-next-0x8c.5).
+const ROE_LINE_MODE: u8 = 127;
+const MSG_ROE_TIMED: u16 = 705;
+const MSG_ROE_LINES: [u16; 14] = [
+    690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 706, 707, 709, 710,
+];
+
+// UniqueNoCas and UniqueNoTar of 0x029 and 0x02D
+// (vendor/server/src/map/packets/s2c/0x029_battle_message.h GP_SERV_COMMAND_BATTLE_MESSAGE).
+const BATTLE_MESSAGE_CASTER_OFFSET: usize = 0;
+const BATTLE_MESSAGE_TARGET_OFFSET: usize = 4;
+
+/// Messages that report a kill's reward after its "defeats" line.
+const KILL_REWARD_MESSAGES: [u16; 3] = [MSG_EXP_GAINED, MSG_LIMIT_POINTS, MSG_OBTAINS_GIL];
+/// Targets [`DefeatTags`] remembers before it forgets them all. A target that dies is
+/// forgotten at once, so only targets hit and never killed fill it.
+const REMEMBERED_TARGETS: usize = 512;
+
+/// Tags the lines that report a kill with the 0x028 result that killed, so the viewer
+/// prints them after the killing hit (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json:
+/// hit, "defeats", then EXP). "was defeated by" stays untagged: the reference prints it before
+/// the killing hit (docs/combat-defeat-line-order-paired-f3aa-w16-20261214.json).
+#[derive(Debug, Default)]
+pub(crate) struct DefeatTags {
+    /// The last tagged 0x028 result on each target.
+    last_result: std::collections::HashMap<u32, crate::state::BattleResultTag>,
+    /// The killing result of the latest "defeats" message. Its reward lines take it.
+    kill: Option<crate::state::BattleResultTag>,
+}
+
+impl DefeatTags {
+    /// Remembers the results of one 0x028's lines by target.
+    pub(crate) fn note_action(&mut self, lines: &[ChatLine]) {
+        if self.last_result.len() >= REMEMBERED_TARGETS {
+            self.last_result.clear();
+        }
+        for tag in lines.iter().filter_map(|line| line.result) {
+            self.last_result.insert(tag.target_id, tag);
+        }
+    }
+
+    /// Tags the lines of one battle message about `target`: a "defeats" line takes the last
+    /// result on `target`, and a reward line takes the latest kill's.
+    pub(crate) fn tag_message(&mut self, lines: &mut [ChatLine], message_num: u16, target: u32) {
+        let tag = if message_num == MSG_DEFEATS {
+            self.kill = self.last_result.remove(&target);
+            self.kill
+        } else if KILL_REWARD_MESSAGES.contains(&message_num) {
+            self.kill
+        } else {
+            None
+        };
+        for line in lines.iter_mut().filter(|line| line.result.is_none()) {
+            line.result = tag;
+        }
+    }
+}
 
 /// Moves each "was defeated by" message of one datagram ahead of the nearest
-/// action packet before it, so its log line precedes the killing hit's line.
+/// earlier action packet of the killer, or on the defeated character, so its
+/// log line precedes the killing hit's line. The message's actor is the
+/// killer and its target is the defeated character, as `subject_is_tar` reads it.
 ///
 /// Paired trial 2026-12-14 (docs/combat-defeat-line-order-paired-f3aa-w16-20261214.json):
 /// the reference logs "<player> was defeated by the <monster>." before the
@@ -190,11 +289,26 @@ pub(super) fn defeat_messages_first<'a>(
                 .get(20..22)
                 .is_some_and(|m| u16::from_le_bytes([m[0], m[1]]) == MSG_PLAYER_DEFEATED_BY)
     };
+    let message_id = |data: &[u8], at: usize| {
+        data.get(at..at + 4)
+            .map(|id| u32::from_le_bytes([id[0], id[1], id[2], id[3]]))
+    };
     for index in 0..subs.len() {
         if !is_defeat(&subs[index]) {
             continue;
         }
-        if let Some(action) = subs[..index].iter().rposition(|s| s.opcode == s2c::BATTLE2) {
+        let killer = message_id(subs[index].data, BATTLE_MESSAGE_CASTER_OFFSET);
+        let defeated = message_id(subs[index].data, BATTLE_MESSAGE_TARGET_OFFSET);
+        let killing_action = |sub: &ffxi_proto::framing::SubPacket<'_>| {
+            sub.opcode == s2c::BATTLE2
+                && super::battle_text::battle2_actor_and_targets(sub.data).is_some_and(
+                    |(actor, targets)| {
+                        Some(actor) == killer
+                            || defeated.is_some_and(|defeated| targets.contains(&defeated))
+                    },
+                )
+        };
+        if let Some(action) = subs[..index].iter().rposition(killing_action) {
             let defeat = subs.remove(index);
             subs.insert(action, defeat);
         }
@@ -214,6 +328,8 @@ const THIRD_PARTY_MISS_MODE: u8 = 41;
 const STARTS_CASTING_MODE: u8 = 52;
 /// An ability-use line of the player or a character outside the party.
 const ABILITY_USE_MODE: u8 = 65;
+/// The player's own plain ability-use line.
+const OWN_ABILITY_USE_MODE: u8 = 101;
 /// The player's own starts-casting line on a monster.
 const OWN_CAST_ON_MONSTER_MODE: u8 = 50;
 /// The player's own weapon-skill readies line.
@@ -222,7 +338,16 @@ const OWN_READIES_MODE: u8 = 110;
 const OUT_OF_SIGHT_MODE: u8 = 122;
 /// The weapon-skill readies line of an NPC-class actor, and the effect line
 /// of an NPC-class skill (docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json).
+/// A monster's readies and effect lines on another player use the same modes
+/// (docs/survey-4ce9-w2-chat-filters-20261203.json).
 const NPC_STATUS_EFFECT_MODE: u8 = 112;
+/// The resist line on the player, a party member and anyone else: "No effect
+/// on <target>." (docs/lock-bundle-obdg2-paired-observations-20261204-survey-0a90-w10.json,
+/// docs/party-music-chat-filters-paired-observations-20261204-survey-0a90-w17.json,
+/// docs/survey-4ce9-w2-chat-filters-20261203.json).
+const SELF_RESIST_MODE: u8 = 59;
+const PARTY_RESIST_MODE: u8 = 63;
+const OTHER_RESIST_MODE: u8 = 69;
 /// Alliance member lines, observed from a party observer
 /// (docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json):
 /// the member's hits and casts, miss, starts-casting, the monster's readies,
@@ -237,6 +362,9 @@ const ALLY_DAMAGE_TAKEN_MODE: u8 = 185;
 const ALLY_EVADE_MODE: u8 = 186;
 /// The player's own hits, and own spell and weapon-skill damage, on another.
 const OWN_HIT_MODE: u8 = 20;
+/// Another player's recovery line, observed on the reference for a character
+/// outside the party that casts Cure on itself (kuluu-next-vxne.14).
+const OTHER_RECOVER_MODE: u8 = 43;
 
 /// What the session knows of the kinds of a line's caster and target.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -317,19 +445,46 @@ pub(super) fn battle_log_mode(
     if super::is_check_message(message_num) {
         return Some(CHECK_LOG_MODE);
     }
-    if message_num == MSG_ROE_START {
+    if message_num == MSG_ROE_START || message_num == MSG_ROE_TIMED {
         return Some(ROE_START_MODE);
     }
     match message_num {
+        MSG_MERIT_RAISED => return Some(MERIT_RAISED_MODE),
+        MSG_MERIT_LOWERED => return Some(MERIT_LOWERED_MODE),
+        _ => {}
+    }
+    // A paired `!givexp` trial (Bead kuluu-next-o9ra,
+    // build/implement-846d-w36/givexp-run8) shows the unpartied peer's
+    // attains-level line in white, like the player's own line.
+    if message_num == MSG_LEVEL_UP {
+        return Some(121);
+    }
+    if MSG_ROE_LINES.contains(&message_num) {
+        return Some(ROE_LINE_MODE);
+    }
+    match message_num {
         MSG_LIMIT_POINTS => return Some(LIMIT_POINTS_MODE),
-        MSG_TOO_FAR_AWAY => return Some(TOO_FAR_AWAY_MODE),
+        MSG_TOO_FAR_AWAY | MSG_CANNOT_CALL_FOR_HELP | MSG_LEVEL_SYNC_DEACTIVATION => {
+            return Some(TOO_FAR_AWAY_MODE)
+        }
         n if MSG_LEVEL_RESTRICTION.contains(&n) => return Some(RESTRICTION_MODE),
+        MSG_ITEM_NO_USE_INVENTORY => return Some(RESTRICTION_MODE),
+        n if MSG_ITEM_UNABLE_TO_USE.contains(&n) => return Some(TOO_FAR_AWAY_MODE),
         _ => {}
     }
     if self_id == 0 {
         return None;
     }
     let on_self = target == self_id;
+    if message_num == MSG_NO_EFFECT || message_num == MSG_TARGET_NO_EFFECT {
+        return Some(if on_self {
+            SELF_RESIST_MODE
+        } else if party.contains(target) {
+            PARTY_RESIST_MODE
+        } else {
+            OTHER_RESIST_MODE
+        });
+    }
     if caster == self_id {
         match message_num {
             MSG_STARTS_CASTING if kinds.target == Some(EntityKind::Mob) => {
@@ -337,6 +492,7 @@ pub(super) fn battle_log_mode(
             }
             MSG_READIES => return Some(OWN_READIES_MODE),
             MSG_UNABLE_TO_SEE | MSG_CANNOT_SEE => return Some(OUT_OF_SIGHT_MODE),
+            n if MSG_USES_ABILITY.contains(&n) => return Some(OWN_ABILITY_USE_MODE),
             _ => {}
         }
     }
@@ -349,11 +505,14 @@ pub(super) fn battle_log_mode(
         }
     }
     if unrelated && !caster_ally && !party.is_ally(target) {
-        let npc_sides = third_party_relation(kinds) == Some(ActorRelation::Npc);
-        if npc_sides && message_num == MSG_READIES {
+        let third_party = matches!(
+            third_party_relation(kinds),
+            Some(ActorRelation::Npc | ActorRelation::MonsterOnOther)
+        );
+        if third_party && message_num == MSG_READIES {
             return Some(OWN_READIES_MODE);
         }
-        if npc_sides && MSG_STATUS_EFFECT.contains(&message_num) {
+        if third_party && MSG_STATUS_EFFECT.contains(&message_num) {
             return Some(NPC_STATUS_EFFECT_MODE);
         }
     }
@@ -369,9 +528,8 @@ pub(super) fn battle_log_mode(
     if message_num == MSG_TIME_LEFT && caster == self_id && on_self {
         return Some(209);
     }
-    // The player's own experience and level-up lines (modes 131 and 121) and
-    // own defeat line (mode 36), observed in the reference solo melee loop
-    // (kuluu-next-f6s0.19).
+    // The player's own experience line (mode 131) and own defeat line (mode 36),
+    // observed in the reference solo melee loop (kuluu-next-f6s0.19).
     // The player's own skill-up lines are mode 129 in every paired trial that
     // printed one: natural rises in melee, evasion and healing magic, and GM
     // `!setskill` level lines (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json,
@@ -379,7 +537,6 @@ pub(super) fn battle_log_mode(
     if caster == self_id || on_self {
         match message_num {
             MSG_EXP_GAINED => return Some(131),
-            MSG_LEVEL_UP => return Some(121),
             MSG_SKILL_RISES | MSG_SKILL_REACHES_LEVEL => return Some(129),
             _ => {}
         }
@@ -390,7 +547,7 @@ pub(super) fn battle_log_mode(
     // The player's own death line, pink (mode 38) in the paired trial of
     // kuluu-next-f6s0.19.7.
     if message_num == MSG_PLAYER_DEFEATED_BY && (caster == self_id || on_self) {
-        return Some(38);
+        return Some(kuluu_snapshot::OWN_DEATH_LOG_MODE);
     }
     // Another player's death line (mode 44), observed in the paired trial of
     // kuluu-next-f6s0.19.8.
@@ -402,7 +559,7 @@ pub(super) fn battle_log_mode(
     // kuluu-next-ewrr.1.
     if message_num == MSG_FALLS_TO_GROUND {
         if caster == self_id || on_self {
-            return Some(38);
+            return Some(kuluu_snapshot::OWN_DEATH_LOG_MODE);
         }
         if !matches!(
             kinds.caster,
@@ -424,6 +581,9 @@ pub(super) fn battle_log_mode(
         (MSG_MISS, true, _) => 29,
         (MSG_RECOVER_HP, true, _) => 31,
         (MSG_MAGIC_RECOVERS_HP, true, _) if caster == self_id => 31,
+        (MSG_RECOVER_HP | MSG_MAGIC_RECOVERS_HP, false, false) if caster != self_id => {
+            OTHER_RECOVER_MODE
+        }
         (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE, _, true) => OWN_HIT_MODE,
         (MSG_MISS, _, true) => 21,
         (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE, false, false) if caster_in_party => 25,
@@ -466,8 +626,12 @@ pub(super) fn classify(
         return;
     };
     let relation = match log_mode {
-        THIRD_PARTY_HIT_MODE | THIRD_PARTY_MISS_MODE => third_party_relation(kinds),
-        OWN_READIES_MODE | NPC_STATUS_EFFECT_MODE if caster != self_id => Some(ActorRelation::Npc),
+        THIRD_PARTY_HIT_MODE | THIRD_PARTY_MISS_MODE | OTHER_RESIST_MODE => {
+            third_party_relation(kinds)
+        }
+        OWN_READIES_MODE | NPC_STATUS_EFFECT_MODE if caster != self_id => {
+            third_party_relation(kinds)
+        }
         STARTS_CASTING_MODE | ABILITY_USE_MODE if caster != self_id => Some(ActorRelation::OtherPc),
         _ => None,
     };
@@ -490,14 +654,22 @@ pub(super) fn classify(
 /// Joins the classified lines of the player's own spell or weapon-skill
 /// damage into one log entry, rows split by a line break. The reference
 /// stores "casts <spell>." or "uses <skill>." and the damage line under it as
-/// one mode-20 entry. Other two-row messages keep one line per row.
+/// one mode-20 entry. A spell that recovers HP joins the same way in mode 31
+/// (self) or 43 (another player). Other two-row messages keep one line per row.
 pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16) {
     let own_hit = ChatChannel::GameMessage {
         log_mode: Some(OWN_HIT_MODE),
     };
-    let joins = matches!(message_num, MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE)
-        && lines.len() > 1
-        && lines.iter().all(|line| line.channel == own_hit);
+    let recovery = |mode: u8| ChatChannel::GameMessage {
+        log_mode: Some(mode),
+    };
+    let joins = lines.len() > 1
+        && (matches!(message_num, MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE)
+            && lines.iter().all(|line| line.channel == own_hit)
+            || message_num == MSG_MAGIC_RECOVERS_HP
+                && [31, OTHER_RECOVER_MODE]
+                    .into_iter()
+                    .any(|mode| lines.iter().all(|line| line.channel == recovery(mode))));
     if !joins {
         return;
     }
@@ -538,14 +710,86 @@ mod tests {
     const ALLY: u32 = 9;
 
     #[test]
+    fn a_kill_and_its_rewards_take_the_killing_result() {
+        let hit = crate::state::BattleResultTag {
+            actor_id: ME,
+            target_id: MOB,
+            action: 3,
+            action_kind: 1,
+            index: 1,
+        };
+        let tagged = |tag| ChatLine {
+            result: tag,
+            ..Default::default()
+        };
+        let mut tags = DefeatTags::default();
+        tags.note_action(&[tagged(Some(hit))]);
+        let mut defeat = [tagged(None)];
+        tags.tag_message(&mut defeat, MSG_DEFEATS, MOB);
+        assert_eq!(defeat[0].result, Some(hit));
+        for reward in KILL_REWARD_MESSAGES {
+            let mut lines = [tagged(None)];
+            tags.tag_message(&mut lines, reward, ME);
+            assert_eq!(lines[0].result, Some(hit), "message {reward}");
+        }
+        let mut other = [tagged(None)];
+        tags.tag_message(&mut other, MSG_STATUS_WEARS_OFF, ME);
+        assert_eq!(other[0].result, None);
+    }
+
+    #[test]
+    fn a_player_defeat_and_an_unhit_kill_stay_untagged() {
+        let hit = crate::state::BattleResultTag {
+            actor_id: MOB,
+            target_id: ME,
+            action: 4,
+            action_kind: 11,
+            index: 0,
+        };
+        let mut tags = DefeatTags::default();
+        tags.note_action(&[ChatLine {
+            result: Some(hit),
+            ..Default::default()
+        }]);
+        let mut lines = [ChatLine::default()];
+        tags.tag_message(&mut lines, MSG_PLAYER_DEFEATED_BY, ME);
+        assert_eq!(lines[0].result, None);
+        tags.tag_message(&mut lines, MSG_DEFEATS, ALLY);
+        assert_eq!(lines[0].result, None, "no result hit the ally");
+        tags.tag_message(&mut lines, MSG_EXP_GAINED, ME);
+        assert_eq!(lines[0].result, None, "the latest kill has no result");
+    }
+
+    #[test]
     fn session_printed_lines_take_their_reference_modes() {
         let party = PartyRoster::default();
         let mode = |m| battle_log_mode(m, 0, ME, ME, &party, None);
         assert_eq!(mode(371), Some(131));
         assert_eq!(mode(78), Some(122));
+        assert_eq!(mode(22), Some(122));
+        for m in MSG_ITEM_UNABLE_TO_USE {
+            assert_eq!(mode(m), Some(122));
+        }
         for m in [314, 107, 477] {
             assert_eq!(mode(m), Some(123));
         }
+        assert_eq!(mode(MSG_ITEM_NO_USE_INVENTORY), Some(123));
+    }
+
+    #[test]
+    fn roe_completion_reward_and_progress_lines_log_on_mode_127() {
+        let party = PartyRoster::default();
+        for m in MSG_ROE_LINES {
+            assert_eq!(
+                battle_log_mode(m, ME, ME, ME, &party, None),
+                Some(127),
+                "{m}"
+            );
+        }
+        assert_eq!(
+            battle_log_mode(MSG_ROE_TIMED, 0, 0, ME, &party, None),
+            Some(121)
+        );
     }
 
     #[test]
@@ -591,11 +835,34 @@ mod tests {
         assert_eq!(mode(MSG_SKILL_RISES, ME, ME), Some(129));
         assert_eq!(mode(MSG_SKILL_REACHES_LEVEL, ME, ME), Some(129));
         assert_eq!(mode(MSG_DEFEATS, ME, MOB), Some(36));
-        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ME), Some(38));
-        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, ME, MOB), Some(38));
+        // Guard: the chat log colours this mode by the same constant.
+        let own_death = Some(kuluu_snapshot::OWN_DEATH_LOG_MODE);
+        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ME), own_death);
+        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, ME, MOB), own_death);
         assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ALLY), Some(44));
-        assert_eq!(mode(MSG_FALLS_TO_GROUND, ME, ME), Some(38));
+        assert_eq!(mode(MSG_FALLS_TO_GROUND, ME, ME), own_death);
         assert_eq!(mode(MSG_FALLS_TO_GROUND, ALLY, ALLY), Some(44));
+    }
+
+    #[test]
+    fn another_players_level_up_line_logs_on_mode_121() {
+        let party = PartyRoster::default();
+        assert_eq!(
+            battle_log_mode(MSG_LEVEL_UP, ALLY, ALLY, ME, &party, None),
+            Some(121)
+        );
+        assert_eq!(
+            battle_log_mode(MSG_LEVEL_UP, ME, ME, ME, &party, None),
+            Some(121)
+        );
+        assert_eq!(
+            battle_log_mode(MSG_LEVEL_UP, ALLY, ALLY, 0, &party, None),
+            Some(121)
+        );
+        assert_eq!(
+            battle_log_mode(MSG_EXP_GAINED, ALLY, ALLY, ME, &party, None),
+            None
+        );
     }
 
     #[test]
@@ -663,12 +930,27 @@ mod tests {
     }
 
     #[test]
+    fn level_sync_deactivation_rows_are_mode_122() {
+        let mode = battle_log_mode(
+            MSG_LEVEL_SYNC_DEACTIVATION,
+            ME,
+            ME,
+            ME,
+            &PartyRoster::default(),
+            None,
+        );
+        assert_eq!(mode, Some(122));
+    }
+
+    #[test]
     fn unobserved_cases_stay_unclassified() {
         let mode = |message, caster, target| {
             battle_log_mode(message, caster, target, ME, &PartyRoster::default(), None)
         };
         assert_eq!(mode(MSG_HIT, ALLY, MOB), None, "third parties");
-        assert_eq!(mode(MSG_RECOVER_HP, ME, ALLY), None, "recovery of others");
+        assert_eq!(mode(MSG_RECOVER_HP, ME, ALLY), None, "own cast on another");
+        assert_eq!(mode(MSG_MAGIC_RECOVERS_HP, ALLY, ALLY), Some(43));
+        assert_eq!(mode(MSG_RECOVER_HP, ALLY, ALLY), Some(43));
         assert_eq!(mode(99, ME, MOB), None, "another message");
         assert_eq!(mode(MSG_OBTAINS_GIL, ALLY, ALLY), None, "another's reward");
         assert_eq!(
@@ -693,6 +975,7 @@ mod tests {
             spans: Vec::new(),
             relation: None,
             result: None,
+            battle: None,
         };
         let mut lines = [line(ChatChannel::Battle), line(ChatChannel::System)];
         classify(
@@ -725,7 +1008,7 @@ mod tests {
     #[test]
     fn a_party_members_lines_take_the_observer_modes() {
         let mut party = PartyRoster::default();
-        party.replace([ME, ALLY]);
+        party.replace([(ME, 0), (ALLY, 0)], ME);
         let mode =
             |message, caster, target| battle_log_mode(message, caster, target, ME, &party, None);
         assert_eq!(mode(MSG_HIT, ALLY, MOB), Some(25));
@@ -743,7 +1026,7 @@ mod tests {
     #[test]
     fn a_monster_area_skill_takes_the_hit_mode_of_each_target() {
         let mut party = PartyRoster::default();
-        party.replace([ME, ALLY]);
+        party.replace([(ME, 0), (ALLY, 0)], ME);
         let mode =
             |message, caster, target| battle_log_mode(message, caster, target, ME, &party, None);
         assert_eq!(mode(MSG_SKILL_DAMAGE, MOB, ME), Some(28));
@@ -824,7 +1107,7 @@ mod tests {
     fn starts_casting_and_ability_use_lines_take_modes_52_and_65() {
         const STRANGER: u32 = 21;
         let mut party = PartyRoster::default();
-        party.replace([ME, ALLY]);
+        party.replace([(ME, 0), (ALLY, 0)], ME);
         let mode =
             |message, caster, kind| battle_log_mode(message, caster, MOB, ME, &party, Some(kind));
         assert_eq!(mode(MSG_STARTS_CASTING, ME, EntityKind::Pc), Some(52));
@@ -844,6 +1127,36 @@ mod tests {
             battle_log_mode(MSG_STARTS_CASTING, STRANGER, MOB, ME, &party, None),
             None
         );
+    }
+
+    /// The player's own plain "uses <ability>." lines take mode 101, white.
+    /// Other actors' plain uses lines were not observed and stay unclassified.
+    #[test]
+    fn own_plain_ability_use_lines_take_mode_101() {
+        let party = PartyRoster::default();
+        for message in [100, 101, 116] {
+            assert_eq!(
+                battle_log_mode(message, ME, ME, ME, &party, None),
+                Some(101),
+                "message {message}"
+            );
+            let mut lines = [ChatLine {
+                channel: ChatChannel::Battle,
+                ..Default::default()
+            }];
+            classify(&mut lines, message, ME, ME, ME, &party, None);
+            assert_eq!(
+                lines[0].channel,
+                ChatChannel::GameMessage {
+                    log_mode: Some(101)
+                }
+            );
+            assert_eq!(
+                battle_log_mode(message, 21, ME, ME, &party, Some(EntityKind::Pc)),
+                None,
+                "another character's message {message}"
+            );
+        }
     }
 
     #[test]
@@ -969,6 +1282,44 @@ mod tests {
         assert_eq!(lines.len(), 2);
     }
 
+    #[test]
+    fn a_cure_joins_its_cast_and_recovery_lines_for_self_and_others() {
+        let party = PartyRoster::default();
+        for (caster, mode) in [(ME, 31), (ALLY, 43)] {
+            let row = |text: &str| ChatLine {
+                channel: ChatChannel::Battle,
+                sender: String::new(),
+                text: text.into(),
+                server_ts: 0,
+                spans: Vec::new(),
+                relation: None,
+                result: None,
+                battle: None,
+            };
+            let mut lines = vec![row("X casts Cure."), row("X recovers 32 HP.")];
+            classify(
+                &mut lines,
+                MSG_MAGIC_RECOVERS_HP,
+                caster,
+                caster,
+                ME,
+                &party,
+                None,
+            );
+            join_own_damage_entry(&mut lines, MSG_MAGIC_RECOVERS_HP);
+            let [entry] = lines.as_slice() else {
+                panic!("one entry: {lines:?}");
+            };
+            assert_eq!(entry.text, "X casts Cure.\nX recovers 32 HP.");
+            assert_eq!(
+                entry.channel,
+                ChatChannel::GameMessage {
+                    log_mode: Some(mode)
+                }
+            );
+        }
+    }
+
     const FRIEND: u32 = 21;
     const SOLDIER: u32 = 0x0100_4010;
     const SPORE_MSG: u16 = 242;
@@ -978,6 +1329,35 @@ mod tests {
             caster: Some(caster),
             target: Some(target),
         }
+    }
+
+    /// A 0x0C8 party table carries each member's party number, so an
+    /// alliance member of another party is an ally and not a party member.
+    #[test]
+    fn a_party_table_tells_alliance_members_from_party_members() {
+        const UNPLACED: u32 = 23;
+        let mut party = PartyRoster::default();
+        party.replace(
+            [
+                (ME, 1),
+                (ALLY, 1),
+                (FRIEND, 0),
+                (UNPLACED, ffxi_proto::decode::NO_PARTY),
+            ],
+            ME,
+        );
+        assert!(party.contains(ALLY));
+        assert!(!party.contains(FRIEND));
+        assert!(party.is_ally(FRIEND));
+        assert!(
+            party.contains(UNPLACED),
+            "an unknown party number counts as party"
+        );
+        party.replace([(ALLY, 2), (FRIEND, 0)], ME);
+        assert!(
+            party.contains(FRIEND),
+            "no own entry leaves no party to compare"
+        );
     }
 
     #[test]
@@ -1026,6 +1406,7 @@ mod tests {
         assert_eq!(mode(MSG_MISS, SOLDIER, MOB, npc), Some(41));
         assert_eq!(mode(MSG_READIES, MOB, SOLDIER, npc), Some(110));
         assert_eq!(mode(SPORE_MSG, MOB, SOLDIER, npc), Some(112));
+        assert_eq!(mode(MSG_NO_EFFECT, MOB, SOLDIER, npc), Some(69));
         assert_eq!(
             mode(MSG_READIES, MOB, SOLDIER, ActorKinds::default()),
             None,
@@ -1037,6 +1418,12 @@ mod tests {
         }];
         classify(&mut lines, MSG_HIT, SOLDIER, MOB, ME, &party, npc);
         assert_eq!(lines[0].relation, Some(ActorRelation::Npc));
+        let mut readies = [ChatLine {
+            channel: ChatChannel::Battle,
+            ..Default::default()
+        }];
+        classify(&mut readies, MSG_READIES, MOB, SOLDIER, ME, &party, npc);
+        assert_eq!(readies[0].relation, Some(ActorRelation::Npc));
         let mut own = [ChatLine {
             channel: ChatChannel::Battle,
             ..Default::default()
@@ -1071,7 +1458,108 @@ mod tests {
                 &party,
                 kinds(EntityKind::Mob, EntityKind::Pc)
             ),
-            None
+            Some(110),
+            "a monster's readies line on another player takes mode 110"
         );
+    }
+
+    #[test]
+    fn resist_lines_take_their_target_modes_and_relations() {
+        let roster = || {
+            let mut party = PartyRoster::default();
+            party.set_party(ME, 0, true);
+            party.set_party(FRIEND, 0, false);
+            party
+        };
+        let party = roster();
+        let mode = |message, caster, target, kinds| {
+            battle_log_mode(message, caster, target, ME, &party, kinds)
+        };
+        assert_eq!(
+            mode(MSG_NO_EFFECT, MOB, ME, ActorKinds::default()),
+            Some(59)
+        );
+        assert_eq!(
+            mode(MSG_TARGET_NO_EFFECT, ME, ME, ActorKinds::default()),
+            Some(59)
+        );
+        assert_eq!(
+            mode(MSG_TARGET_NO_EFFECT, ALLY, ALLY, ActorKinds::default()),
+            Some(69)
+        );
+        assert_eq!(
+            mode(MSG_NO_EFFECT, MOB, FRIEND, ActorKinds::default()),
+            Some(63)
+        );
+        assert_eq!(
+            mode(MSG_NO_EFFECT, MOB, ALLY, ActorKinds::default()),
+            Some(69)
+        );
+        assert_eq!(
+            mode(
+                MSG_NO_EFFECT,
+                MOB,
+                SOLDIER,
+                kinds(EntityKind::Mob, EntityKind::Npc)
+            ),
+            Some(69)
+        );
+        let run = |message, caster, target, kinds| {
+            let mut lines = [ChatLine {
+                channel: ChatChannel::Battle,
+                ..Default::default()
+            }];
+            classify(&mut lines, message, caster, target, ME, &party, kinds);
+            let [line] = lines;
+            line
+        };
+        let own_resist = run(MSG_NO_EFFECT, MOB, ME, ActorKinds::default());
+        assert_eq!(
+            own_resist.channel,
+            ChatChannel::GameMessage { log_mode: Some(59) }
+        );
+        assert_eq!(own_resist.relation, None);
+        let other_resist = run(
+            MSG_NO_EFFECT,
+            MOB,
+            ALLY,
+            kinds(EntityKind::Mob, EntityKind::Pc),
+        );
+        assert_eq!(
+            other_resist.channel,
+            ChatChannel::GameMessage { log_mode: Some(69) }
+        );
+        assert_eq!(other_resist.relation, Some(ActorRelation::MonsterOnOther));
+        let npc_resist = run(
+            MSG_NO_EFFECT,
+            MOB,
+            SOLDIER,
+            kinds(EntityKind::Mob, EntityKind::Npc),
+        );
+        assert_eq!(npc_resist.relation, Some(ActorRelation::Npc));
+        let monster_readies = run(
+            MSG_READIES,
+            MOB,
+            ALLY,
+            kinds(EntityKind::Mob, EntityKind::Pc),
+        );
+        assert_eq!(
+            monster_readies.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(110)
+            }
+        );
+        assert_eq!(
+            monster_readies.relation,
+            Some(ActorRelation::MonsterOnOther)
+        );
+        let monster_effect = run(SPORE_MSG, MOB, ALLY, kinds(EntityKind::Mob, EntityKind::Pc));
+        assert_eq!(
+            monster_effect.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(112)
+            }
+        );
+        assert_eq!(monster_effect.relation, Some(ActorRelation::MonsterOnOther));
     }
 }

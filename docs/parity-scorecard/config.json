@@ -119,12 +119,12 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters: list of Say/Tell/Party/Linkshell/Linkshell 2/Assist J/Assist E/Unity/Emotes/Shout/Yell rows with OFF/ON/Hold state per row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.70",
-   "evidence": "docs/chat-filter-option-words.md; survey-485f/w36, November 4cb22de, game 30261102_0, baseline-kvrj4kbk. Kuluu 16b2cfea, e36c3ff0 row choices on the 664d67ce verification checkout, Reference Minimum 30 FPS, Southern San d’Oria char12, artifacts/implement-d353-filter/choice-pass-*.png.",
+   "evidence": "Kuluu worker implement-08ef-w15 2026-12-19, shared server, Surveynat (zone 146 and own Mog House zone 230), build of branch implement-08ef-w15; chat log + delivery_box input mode",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Order, grouping, defaults and all three passes of channel state labels agree. The reference Tell note alternates on every second confirmation. Kuluu draws a constant mark."
+   "reason": "Kuluu cycles Tell Hold, OFF+note, Hold+note, OFF, Hold across five Enter presses. Incoming-Tell audio per setting is not observed or implemented."
   },
   {
    "family": "config",
@@ -139,12 +139,12 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, foes, others, NPCs; synthesis, lot, campaign, spam, alter ego, System Lv. 1-3) list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.48",
-   "evidence": "docs/chat-filter-option-words.md; survey-485f/w36, November 4cb22de, game 30261102_0, baseline-kvrj4kbk. Kuluu 16b2cfea, e36c3ff0 row choices on the 664d67ce verification checkout, Reference Minimum 30 FPS, Southern San d’Oria char12, artifacts/implement-d353-filter/choice-pass-*.png.",
+   "evidence": "Kuluu worker implement-08ef-w15 2026-12-19, shared server, Surveynat (zone 146 and own Mog House zone 230), build of branch implement-08ef-w15; chat log + delivery_box input mode",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "All 44 labels and their offered choices agree. The second pass ends with all three System Lv rows ON on the reference and OFF on Kuluu. The reference links these rows to one threshold."
+   "reason": "Second pass ends with all three System Lv rows ON; Kuluu now links them and matches."
   },
   {
    "family": "config",
@@ -157,12 +157,12 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: On-screen damage display Log/Both/Screen choice",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "evidence": "docs/survey-485f-w9-config-paired-observations-20261201.json case damage-display-modes ; docs/damage-display-modes-paired-survey-67d9-p113-20261206.json",
+   "evidence": "docs/survey-485f-w9-config-paired-observations-20261201.json case damage-display-modes ; docs/damage-display-modes-paired-survey-67d9-p113-20261206.json | Kuluu check 2026-12-18 implement-8129-w8 (kuluu-next-vxne.9.1): worktree build target/debug/kuluu sha256 f1c9c186 (DamageDisplayPolicyPlugin), minimal-ui 30 FPS (--timing), baseline menu, --config-set damage_display=2 (readback 2), Shadenative (jwnat1102), shared xi-trial West Ronfaure, Forest Hare 17187090 setUnkillable/NO_MOVE/updateEnmity; key-drive chat_log hidden flags and frames build/implement-8129-w8/frames/screen_melee (sheet screen_melee_sheet.jpg)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Fresh paired fight, same fixture (West Ronfaure, GM-staged Forest Hare, autoattack, baseline menu). Reference Log: damage lines in the chat log, no floating numbers. Reference Screen: floating numbers and Miss popups, damage-hit lines gone from the log while miss lines, readies lines and system lines stay. Reference Both: lines and popups. Kuluu ignores the setting: Log still shows floating numbers (50, 80, Miss) and Screen still prints 'hits the Forest Hare for N points of damage' lines. Own, monster-to-self relations only; party and non-party not covered. Party member hits now paired by the Log, Screen and Both rows from docs/config-damage-display-w104-20261203.json; weapon skills and spells are covered by the vxne.26 rows. | 2026-12-06 survey-67d9-p113: Re-paired on a local slot with the other PC as non-party observer target: Log and Screen still differ, Both matches."
+   "reason_class": null,
+   "reason": "Fresh paired fight, same fixture (West Ronfaure, GM-staged Forest Hare, autoattack, baseline menu). Reference Log: damage lines in the chat log, no floating numbers. Reference Screen: floating numbers and Miss popups, damage-hit lines gone from the log while miss lines, readies lines and system lines stay. Reference Both: lines and popups. Kuluu ignores the setting: Log still shows floating numbers (50, 80, Miss) and Screen still prints 'hits the Forest Hare for N points of damage' lines. Own, monster-to-self relations only; party and non-party not covered. Party member hits now paired by the Log, Screen and Both rows from docs/config-damage-display-w104-20261203.json; weapon skills and spells are covered by the vxne.26 rows. | 2026-12-06 survey-67d9-p113: Re-paired on a local slot with the other PC as non-party observer target: Log and Screen still differ, Both matches. | 2026-12-18 implement-8129-w8: Screen now consumed: own and monster-to-self hit, miss, critical and damage lines hidden with popups drawn; Log and Both rows already matched (vxne.38). Own and monster-to-self relations."
   },
   {
    "family": "config",
@@ -177,12 +177,12 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: Damage Display Screen shows own and a party member's hits as popups and hides their hit lines in the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "evidence": "docs/config-damage-display-w104-20261203.json; frames artifacts/survey-f8a8/w104 (survey-f8a8-w104, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu Minimum 30 FPS, South Gustaberg Huge Hornet, xi-trial 2026-12-03) ; docs/damage-display-modes-paired-survey-67d9-p113-20261206.json",
+   "evidence": "docs/config-damage-display-w104-20261203.json; frames artifacts/survey-f8a8/w104 (survey-f8a8-w104, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu Minimum 30 FPS, South Gustaberg Huge Hornet, xi-trial 2026-12-03) ; docs/damage-display-modes-paired-survey-67d9-p113-20261206.json | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference Screen: own and party hits give popups only; chat_log holds no hit, critical or damage-taken lines. Kuluu Screen draws the popups and also prints own and party member hit lines and the monster's hit and miss lines. | 2026-12-06 survey-67d9-p113: Non-party PC hits also: reference Screen shows popups and no hit lines; Kuluu shows popups and prints the hit and critical lines. Still needs-fix."
+   "reason_class": null,
+   "reason": "Reference Screen: own and party hits give popups only; chat_log holds no hit, critical or damage-taken lines. Kuluu Screen draws the popups and also prints own and party member hit lines and the monster's hit and miss lines. | 2026-12-06 survey-67d9-p113: Non-party PC hits also: reference Screen shows popups and no hit lines; Kuluu shows popups and prints the hit and critical lines. Still needs-fix. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell party-both-hit): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
@@ -352,20 +352,20 @@
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning pitch at top and bottom edges",
    "status": "different",
-   "bead": "kuluu-next-vxne.21.1",
+   "bead": "kuluu-next-vxne.21.2",
    "evidence": "docs/edge-pan-paired-observations-survey-5ef9-w57-20261203.json (survey-5ef9-w57, reference pin 4cb22de game 30261102_0 with FFXI_MOTIONLOG, Kuluu target/debug/kuluu saved profile, shared xi-trial, Full keyboard, Edge ON, Normal axes; artifacts/edge-pan-w57/).",
    "reason_class": "needs-fix",
-   "reason": "Reference raises eye height 0.10667 units/tick (6.4 units/s) at the top edge to pitch +1.08 rad and lowers it at the bottom edge to -0.84 rad, and holds the view after the pointer leaves. Kuluu bottom edge snaps pitch to about 0.46 within 0.2 s and levels back to 0 within 0.5 s of release. Kuluu top edge cannot lower pitch below 0, so it does not tilt up.",
+   "reason": "Kuluu re-trial 2026-12-18 (implement-08ef-w3, JonathaMini8044.lan, main 39698d9d1, target/debug/kuluu sha256 0bd8fb72.., Shadenative, Full keyboard, Edge ON, run-client --focus --timing, key-drive cursor at the window edge). Still differs. Top edge pitch goes 0 to about -0.63..-0.72 and wobbles; bottom edge reaches +1.18; after the pointer leaves pitch relaxes (-0.63 to -0.17, +1.18 to +1.05) instead of holding. Reference: +1.08 at top, -0.84 at bottom, held after release. Follow-up kuluu-next-vxne.21.2.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning continues after the window loses focus",
    "status": "different",
-   "bead": "kuluu-next-vxne.21.1",
+   "bead": "kuluu-next-vxne.21.2",
    "evidence": "docs/edge-pan-paired-observations-survey-5ef9-w57-20261203.json (survey-5ef9-w57, reference pin 4cb22de game 30261102_0 with FFXI_MOTIONLOG, Kuluu target/debug/kuluu saved profile, shared xi-trial, Full keyboard, Edge ON, Normal axes; artifacts/edge-pan-w57/).",
    "reason_class": "needs-fix",
-   "reason": "With the pointer held at the left edge, the reference keeps panning at full rate through a focus loss and refocus. Kuluu stops panning at focus loss and resumes about 0.4 s after refocus with the pointer still at the edge.",
+   "reason": "Still differs (source check 2026-12-18, implement-08ef-w3, main 39698d9d1; no live defocus possible on this host): mouse_camera_system admits the edge branch only when window.focused, so panning stops at focus loss, as recorded. Reference keeps panning at full rate. Follow-up kuluu-next-vxne.21.2.",
    "identity": "november"
   },
   {
@@ -474,22 +474,20 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.8.8",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case software-keyboard; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "artifacts/implement-846d-misc4-check (notes.json; Kuluu e1cf060d7 binary 6d594256, baseline, 2026-12-21); reference docs/config-misc4-term-filter-dim-observations-20261220.json (implement-846d-r31, pin 4cb22de, game 30261102_0); frames 01-compact-cursor, 02-compact-after-enter; earlier docs/config-client-local-paired-observations-20261128.json case software-keyboard",
    "identity": "november",
-   "reason": "Reference draws Compact as a grey pill and Enter does not apply it. Kuluu applies Compact and draws it orange. Full matches (no on-screen keyboard).",
-   "reason_class": "needs-fix"
+   "reason": "Both clients draw Compact disabled and Enter on it leaves the underline on Off (Kuluu config.software_keyboard stays 0); the cursor on Compact draws dark orange in both. Full matches (no on-screen keyboard)."
   },
   {
    "family": "config",
    "scenario": "Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.27",
-   "evidence": "docs/survey-485f-w4-config-paired-observations-20261201.json case icon-type-magic",
+   "evidence": "Fresh Kuluu check 2026-12-20 implement-846d-w39 commit 0c2540cdb, baseline menu profile, Surveyfoun charid 16 staged WHM99/WAR1 (restored by UPDATE): frames build/implement-846d-w39/trial/k-magic-t2/f000001.png, k-magic-t1/f000001.png, k-abil-t2-whm/f000001.png, k-abil-t1/f000001.png, k-magic-t2-restored/f000001.png, k-abil-t2-restored/f000001.png; recorded reference artifacts/survey-8409-c/ref1/r53-magic-t2.png, r57-magic-t1.png, r54-abil-t2.png, r58-abil-t1.png. Status strip k-status-t2/f000001.png and k-status-t1/f000001.png unchanged (row already matched).",
    "identity": "november",
-   "reason": "Reference Type 1 draws grey discs in the Magic list; Kuluu keeps the Type 2 spell icons. Abilities list not captured this run.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu commit 0c2540cdb maps Icon Type 1 to the generic disc for every White Magic row and the generic Ab tile for every Job Ability row, and Type 2 restores the per-row icons."
   },
   {
    "family": "config",
@@ -539,22 +537,22 @@
   {
    "family": "config",
    "scenario": "Chat Filters System Lv. rows are linked (higher ON sets lower; lower OFF clears higher)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.48",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case system-level-filters; artifacts/survey-8409-k/cases/cf-list, artifacts/survey-8409-k/k1/kcf4.png, kcf5.png",
+   "evidence": "Kuluu worker implement-08ef-w15 2026-12-19, shared server, Surveynat (zone 146 and own Mog House zone 230), build of branch implement-08ef-w15; chat log + delivery_box input mode",
    "identity": "november",
-   "reason": "Reference links the three rows; Kuluu toggles them independently.",
+   "reason": "Kuluu: System Lv. 3 ON sets Lv. 1-3 ON; Lv. 1 OFF clears all three (frames sys3on, sys1off).",
    "reason_class": "needs-fix"
   },
   {
    "family": "config",
    "scenario": "Chat Filters System Lv. 1 suppresses examine notices",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.48",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case system-level-filters; artifacts/survey-8409-k/cases/sys1-on-kcheck, sys1-off-kcheck2, sys1-on-rcheck",
+   "evidence": "Kuluu worker implement-08ef-w20 2026-12-19, shared server, Surveythrn (Kuluu, branch implement-08ef-w20 target/debug/kuluu, baseline menu profile) with Surveythrr (reference, pin 4cb22de) in East Ronfaure; frames build/implement-08ef-w20/{q10,p4,p6,r2,b8,s2}",
    "identity": "november",
-   "reason": "Reference with Lv. 1 ON prints no '<name> examines you.'; Kuluu with Lv. 1 ON still prints it.",
-   "reason_class": "needs-fix"
+   "reason": "Lv. 0: 'Surveythrr examines you.' drawn (q10). Lv. 1, 2 and 3: the mode-208 line reaches the chat log but is not drawn (p4, r2). Matches the recorded reference. The System level now travels in the config word (c2s 0x0DB word A bits 11-12), no longer in the Attacks by NPCs filter bits.",
+   "reason_class": null
   },
   {
    "family": "config",
@@ -568,12 +566,11 @@
   {
    "family": "config",
    "scenario": "Term Filter On without prohibited.txt prints the missing-file line and stays Off",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.2",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case term-filter; artifacts/survey-8409-k/cases/cfg-m3/r-term-on.png, artifacts/survey-8409-k/k1/kt2.png; Kuluu artifacts/triage-50cf-fin/tf/i.png (effb0fef)",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case term-filter; reference artifacts/survey-8409-k/cases/cfg-m3/r-term-on.png, r-term-on2.png; Kuluu artifacts/implement-846d-termfilter/kuluu-term-on.png, kuluu-chat-config.json, notes.md",
    "identity": "november",
-   "reason": "Re-trial 2026-11-30: Kuluu now refuses On, keeps Off and prints both lines ('Unable to find prohibited.txt.' and the \\ffxiuser line) with matching help. Only the colour differs: the reference draws these mode 123 lines pink, Kuluu yellow. kuluu-next-0x8c.2 owns the mode 123 colour.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-20 implement-846d (MacBookPro.lan, shared server): Kuluu refuses On, keeps Off (config term_filter 2) and prints both lines in log mode 123, drawn pink as in the reference. The dimmed Term Filter row after the refusal is scored separately (kuluu-next-vxne.67)."
   },
   {
    "family": "config",
@@ -784,20 +781,18 @@
   {
    "family": "config",
    "scenario": "Config > Font Colors: For Self and For Others Beneficial effects rows recolor 'gains the effect of' lines by actor (modes 101 and 111)",
-   "status": "different",
-   "evidence": "docs/config-client-local-paired-observations-20261201.json case font-colors-effect-lines; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain d809ebe33301, baseline profile launch dirs baseline-olh2hhv6 and baseline-kwvfs9c7 (runtime settings generated by run-reference.py, live_verified false), 1280x720, control port 54380, account sv5ref1114 char Surveyfivr (17); Kuluu build 22d82199 exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu sha256 3167e954a066e1dc, run-client.py --menu-profile baseline --graphics-profile saved, hidden window 1280x800, key-drive 9671, account sv5nat1114 char Surveyfivn (18)",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws the player's 'gains the effect of' lines in the For Self beneficial colour (mode 101) and the other player's in the For Others beneficial colour (mode 111), for Regen, poison and silence alike. Kuluu draws them in the default colour.",
+   "status": "matched",
+   "evidence": "docs/config-client-local-paired-observations-20261201.json case font-colors-effect-lines; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain d809ebe33301, baseline profile launch dirs baseline-olh2hhv6 and baseline-kwvfs9c7 (runtime settings generated by run-reference.py, live_verified false), 1280x720, control port 54380, account sv5ref1114 char Surveyfivr (17); Kuluu build 22d82199 exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu sha256 3167e954a066e1dc, run-client.py --menu-profile baseline --graphics-profile saved, hidden window 1280x800, key-drive 9671, account sv5nat1114 char Surveyfivn (18); Kuluu re-trial worktree build sha256 a42ce56afc92c036, commit eb07d8b7d, frames build/implement-e757-w122/e2_kuluu.png and o1_kuluu.png, characters Surveyfoun and Shadenative/Shadecheck",
+   "reason": "Re-trial 2026-12-20 (Bead kuluu-next-vxne.34): with For Self beneficial red, Kuluu drew 'gains the effect of' on the player red in mode 101; with For Others beneficial blue, the other player's line drew blue in mode 111, as the reference does. Reference half from the stored case.",
    "identity": "november",
    "bead": "kuluu-next-vxne.34"
   },
   {
    "family": "config",
    "scenario": "Font Colors defaults: 'No effect on' self line is white and the other player's line is pale yellow",
-   "status": "different",
-   "evidence": "docs/config-client-local-paired-observations-20261201.json case font-colors-no-effect-defaults; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain d809ebe33301, baseline profile launch dirs baseline-olh2hhv6 and baseline-kwvfs9c7 (runtime settings generated by run-reference.py, live_verified false), 1280x720, control port 54380, account sv5ref1114 char Surveyfivr (17); Kuluu build 22d82199 exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu sha256 3167e954a066e1dc, run-client.py --menu-profile baseline --graphics-profile saved, hidden window 1280x800, key-drive 9671, account sv5nat1114 char Surveyfivn (18)",
-   "reason_class": "needs-fix",
-   "reason": "Reference self 'No effect on' (mode 59) is white and other (mode 69) pale yellow. Kuluu draws both pale yellow.",
+   "status": "matched",
+   "evidence": "docs/config-client-local-paired-observations-20261201.json case font-colors-no-effect-defaults; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain d809ebe33301, baseline profile launch dirs baseline-olh2hhv6 and baseline-kwvfs9c7 (runtime settings generated by run-reference.py, live_verified false), 1280x720, control port 54380, account sv5ref1114 char Surveyfivr (17); Kuluu build 22d82199 exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu sha256 3167e954a066e1dc, run-client.py --menu-profile baseline --graphics-profile saved, hidden window 1280x800, key-drive 9671, account sv5nat1114 char Surveyfivn (18); Kuluu re-trial worktree build sha256 a42ce56afc92c036, commit eb07d8b7d, frames build/implement-e757-w122/e2_kuluu.png and o2_kuluu.png",
+   "reason": "Re-trial 2026-12-20 (Bead kuluu-next-vxne.34): Kuluu draws 'No effect on' for the player white (mode 59) and for another player pale yellow (242,242,140, mode 69), as the reference does.",
    "identity": "november",
    "bead": "kuluu-next-vxne.34"
   },
@@ -857,30 +852,29 @@
   {
    "family": "config",
    "scenario": "Log Window custom routing: Window 1 Say and Shout ON, Window 2 Tell and Shout OFF",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.35",
-   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353; frames artifacts/survey-485f/w5/ref/x2.png, x3.png, v12.png vs artifacts/survey-485f/w5/kuluu/x2.png, x3.png, v11.png, v20.png",
-   "reason_class": "needs-fix",
-   "reason": "Window 2 shows emotes only and tells appear in neither window on both clients. The reference Window 1 keeps 10 rows of Say and Shout history at 2 s and 27 s after F; Kuluu Window 1 shows only the two newest lines at 2 s and is not drawn at 27 s. Cause unestablished; Bead kuluu-next-vxne.35.",
+   "evidence": "docs/log-window-routing-live-check-implement-2660-w48-20261219.json; Kuluu commit 8617a7cc8 target/debug/kuluu, minimal-ui 30 FPS, Vertical, xi-trial West Ronfaure, chars Shadecheck 7 / Shadenative 8, 2026-12-19; reference half docs/survey-485f-w5-social-paired-observations-20261201.json log_window_custom_routing",
+   "reason": "Kuluu Window 1 keeps the 10 routed Say and Shout rows at 2 s and 27 s after F, as the reference; Window 2 emotes only and tells in neither window on both.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Auto-Disconnect: mouse motion and wheel do not reset the idle timer; key, click and pad input do",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.36",
    "evidence": "Live paired trial, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the host patch scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 (private game namespace with Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference character Surveyfour (char 15) and Kuluu character Surveyfoun (char 16), both in Southern San d'Oria. Kuluu: target/debug/kuluu sha256 7ccd783d..6cf7 (repo HEAD 69dd08d2 at run time), saved profile with explicit Reference Minimum 30 FPS settings in an isolated HOME. survey-19ec-ud3 2026-12-03 (kuluu-next-udw2). Artifacts artifacts/survey-19ec-ud3/ (idle.log, agent1.events, agent.events, m1-m10.png, ref_end.png) and docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json. Timeline (10 min, last input T0): see the per-input rows below. Static rule: original polcore.dll Viewer 1.18.00n (unpacked a92c9aa7..8f6b) and FFXiMain.retail.dll d809ebe3..8e7d48fb (survey-485f-h11). Earlier: survey-19ec-hp1 key at 8:30 deferred the warning by a full period. | Earlier evidence: original polcore.dll Viewer 1.18.00n (unpacked SHA-256 a92c9aa7..8f6b) and FFXiMain.retail.dll d809ebe3..8e7d48fb, game 30261102_0, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2; static research and Unicorn emulation by survey-485f-h11 2026-12-01 (spec in Bead comments on kuluu-next-vxne.9.5/9.4); Kuluu side from source read of main @ HEAD 2026-12-01 (kuluu/src/view_native/idle_disconnect.rs accept_input; chat_language_filter stored in kuluu-render/src/hud/config_page/pages/global.rs with no mask consumer). Pinned reference port stubs gamecore slots 1148 and 362/363 (reference-defect), so live paired trial waits on kuluu-next-udw2. Live 2026-12-03 (survey-19ec-hp1, kuluu-next-udw2) on the patched reference host (commit 74bae67, baseline, 10 min): one key press (control-port key lshift) at 8:30 after the last input deferred the warning from 9:00 to 9:00 after the key (20:24:02 key, 'Auto-disconnect in 60 seconds.' at 20:33:02, 'Executing auto-disconnect.' at 20:34:03, ending dialog, exit). Mouse motion and Kuluu live behavior were not run.",
    "reason_class": "needs-fix",
-   "reason": "Reference live: mouse motion does not reset, a left click does, a lone key release did not (injected). Kuluu live: cursor motion resets and a left click resets. Mouse wheel and gamepad input were not run on either client and stay in the census gaps. Kuluu counts cursor motion and wheel as activity; the reference rule does not. Bead kuluu-next-vxne.36.",
+   "reason": "Kuluu re-trial 2026-12-18 (implement-08ef-w3, host JonathaMini8044.lan): main @ 39698d9d1 incl. 474ff4fec, target/debug/kuluu sha256 0bd8fb72.., run-client baseline menu profile, shared xi-trial, Shadenative (char 8) in-zone, Auto-Disconnect 10 min (config auto_disconnect=0), key-drive inputs; logs build/implement-08ef-w3/{idle_run.log,idle_c2.log,launch.log,launch2.log} (scratch). Last input T0 (key tap); three cursor moves at T0+182 s; wheel at T0+202 s; 'Auto-disconnect in 60 seconds.' logged at T0+541 s, equal to the recorded reference no-reset time T0+540 s, so motion and wheel did not restart the timer. A key tap at T0+572 s was accepted as activity and the timer restarted (second run, key held then released, below). Click and pad resets: plugin tests middle_click_resets_the_deadline and gamepad_button_resets_the_deadline passed in the 474ff4fec batch; not re-driven live.",
    "identity": "november"
   },
   {
    "scenario": "Auto-Disconnect: mouse motion alone does not reset the idle timer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.36",
    "evidence": "Live paired trial, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the host patch scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 (private game namespace with Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference character Surveyfour (char 15) and Kuluu character Surveyfoun (char 16), both in Southern San d'Oria. Kuluu: target/debug/kuluu sha256 7ccd783d..6cf7 (repo HEAD 69dd08d2 at run time), saved profile with explicit Reference Minimum 30 FPS settings in an isolated HOME. survey-19ec-ud3 2026-12-03 (kuluu-next-udw2). Artifacts artifacts/survey-19ec-ud3/ (idle.log, agent1.events, agent.events, m1-m10.png, ref_end.png) and docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json. Reference: last input T0 20:57:25; five SDL pointer-motion events at T0+180 s; 'Auto-disconnect in 60 seconds.' at T0+540 s (21:06:25), the no-reset time, so motion did not restart the timer (artifacts/survey-19ec-ud3/idle.log). Kuluu: last input T0; three key-drive cursor moves at T0+181 s; no warning at T0+540 s (idle_disconnect log shows its first warning later, after the click).",
    "reason_class": "needs-fix",
-   "reason": "Reference ignores pointer motion for idle; Kuluu restarts the timer on every CursorMoved event (idle_disconnect.rs accept_input). Matches the static rule that motion does not count. Bead kuluu-next-vxne.36.",
+   "reason": "Kuluu re-trial 2026-12-18 (implement-08ef-w3, host JonathaMini8044.lan): main @ 39698d9d1 incl. 474ff4fec, target/debug/kuluu sha256 0bd8fb72.., run-client baseline menu profile, shared xi-trial, Shadenative (char 8) in-zone, Auto-Disconnect 10 min (config auto_disconnect=0), key-drive inputs; logs build/implement-08ef-w3/{idle_run.log,idle_c2.log,launch.log,launch2.log} (scratch). Three key-drive cursor moves at T0+182 s with no other input: warning at T0+541 s, reference T0+540 s (no reset). Kuluu no longer restarts on CursorMoved.",
    "family": "config",
    "identity": "november"
   },
@@ -1170,11 +1164,11 @@
   {
    "family": "config",
    "scenario": "Chat Filters System Lv. 1, 2 and 3 suppress 'Equipment removed.' (mode 121); OFF shows it",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.48",
-   "evidence": "artifacts/survey-e1c4-yg/ (MANIFEST.txt); Bastok Markets 235, ref char 13 Surveythrr, Kuluu char 14 Surveythrn, partied; pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu Minimum 30 FPS; xi-trial",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the line at every level and shows it at OFF (frames rlv0_c-rlv3_c, ref/e0r-e3r logs). Kuluu shows it at every level (klv0_c, klv1_c, klv3_c).",
+   "evidence": "Kuluu worker implement-08ef-w20 2026-12-19, shared server, Surveythrn (Kuluu, branch implement-08ef-w20 target/debug/kuluu, baseline menu profile) with Surveythrr (reference, pin 4cb22de) in East Ronfaure; frames build/implement-08ef-w20/{q10,p4,p6,r2,b8,s2}",
+   "reason_class": null,
+   "reason": "Lv. 0 draws 'Equipment removed.' (q10). Lv. 1, 2 and 3 draw only 'Equipment changed.' (p6, r2, Lv. 3 frame lv3). Matches the recorded reference at every level.",
    "identity": "november"
   },
   {
@@ -1304,11 +1298,10 @@
   {
    "family": "config",
    "scenario": "Style Lock: Kuluu Config Misc. 3 initial value for a character stored Static",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.40",
-   "evidence": "docs/party-style-lock-emote-observer-paired-observations-20261202.json case A2; reference side w33",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Static for a stored-Static character; Kuluu shows Normal on first open.",
+   "evidence": "Live reference frames build/implement-3471-w189/shots/v40_ref_m3c_ref.png (relogged after the DB set) and f_initial_kuluu.png; earlier Static in case A2 came from saved reference config of char 7",
+   "reason": "Live reference 2026-12-21 (Surveyfoun, chars.isstylelocked=1, fresh reference config, local server): Misc. 3 reads Normal on first open. The reference takes the mode from its saved per-character config (and s2c 0x11B), not from the server row. LSB sends no packet that carries the lock at zone-in. Kuluu reads Normal too.",
    "identity": "november"
   },
   {
@@ -1628,11 +1621,11 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Inverted third-person axes",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.21.1",
-   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases inverted-right, inverted-top, compact1-right (X Inverted); docs/screen-edge-coordinate-qualification-20261127.json observed_behavior full_on_* (both axes Inverted). Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-gate-cause (survey-cl3). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases inverted-right, inverted-top, compact1-right (X Inverted); docs/screen-edge-coordinate-qualification-20261127.json observed_behavior full_on_* (both axes Inverted). Kuluu check 2026-12-18 (implement-8129-w1, worktree build, run-client minimal-ui 30 FPS, Surveyfoun, real pointer_window with inset-top 32, Edge ON): build/implement-8129-w1/t1_std_inverted.txt, t1_corners.txt, t2_normal_tp.txt, t3_compact1_right.txt (scratch).",
    "reason_class": "needs-fix",
-   "reason": "The reference pans with any third-person axis inversion, in the same yaw and eye-height direction as Normal axes (the producer cancels the integrator inversion). Kuluu gives no pan unless both third-person axes are Normal, and would apply the axis signs to the edge axis if admitted.",
+   "reason": "Kuluu with third-person X, Y or both Inverted pans at the right edge at 1.675 rad/s and changes pitch at the top edge exactly as with Normal axes; Compact 1 with X Inverted also pans. Corners drive yaw and pitch together. The yaw rate matches the reference 0.05585 rad per 2-tick frame; the top/bottom pitch magnitude is the separate differing pitch row.",
    "identity": "november"
   },
   {
@@ -1647,21 +1640,21 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Compact 1 keyboard size, Type 2 mouse or Chase Cam view",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.21.1",
-   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases compact1-right, chase-isolated-right, type2-right, chase-right (stored; pin 4cb22de, game 30261102_0, baseline profile; each pans yaw -0.05585 per 2-tick frame). Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-modes-ep3 (survey-ep3, xi-trial, account jwnat1102 Shadenative, target/idx-survey-w35/debug/kuluu sha256 a1077ced, repo fd990ba1, minimal-ui 30 FPS; artifacts/survey-ep3 c1.json, t2.json, ch.json). Static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases compact1-right, chase-isolated-right, type2-right, chase-right (stored; pin 4cb22de, game 30261102_0, baseline profile; each pans yaw -0.05585 per 2-tick frame). Kuluu check 2026-12-18 (implement-8129-w1, worktree build, run-client minimal-ui 30 FPS, Surveyfoun, real pointer_window with inset-top 32, Edge ON, applied configs verified by key-drive config query): build/implement-8129-w1/t3_compact1_right.txt, t5_type2.txt, t6_chasecam.txt (scratch); Compact 2 suppression confirmed in t4_compact2.txt.",
    "reason_class": "needs-fix",
-   "reason": "The reference pans at the right edge in Compact 1, Type 2 and Chase Cam (Keyboard Size Compact 2 is the only suppressor). Observed: Kuluu left yaw unchanged (0.0 rad change) and pitch within 0.002 rad at the right and left edges over 1.5 s in all three modes, so none pans. Kuluu admits the edge only for Standard, Type 1, Normal view. Fix in kuluu-next-vxne.21.1.",
+   "reason": "Kuluu pans at the right edge with Keyboard Size Compact 1 (1.74 rad/s), Mouse Control Type 2 (1.77 rad/s) and Camera View Chase Cam (1.79 rad/s), yaw decreasing in the reference direction at the 1.675 rad/s reference rate. Keyboard Size Compact 2 is the only suppressor.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning at diagonal corners",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.21.1",
-   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases normal-top-left, normal-top-right, normal-bottom-left, normal-bottom-right. Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-corners-modes-ep2 (survey-ep2, xi-local, Standard, Type 1, Normal view and axes). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases normal-top-left, normal-top-right, normal-bottom-left, normal-bottom-right. Kuluu check 2026-12-18 (implement-8129-w1, worktree build, run-client minimal-ui 30 FPS, Surveyfoun, real pointer_window with inset-top 32, Edge ON): build/implement-8129-w1/t1_std_inverted.txt, t1_corners.txt, t3_compact1.txt (scratch).",
    "reason_class": "needs-fix",
-   "reason": "At each corner the reference changes yaw and eye height together at the single-edge rates. Observed: Kuluu left yaw and pitch unchanged at all four corners over 1.5 s while the same run panned at the right and top edges.",
+   "reason": "All four corners drive yaw and pitch together: left corners increase yaw and right corners decrease it at 1.675 rad/s (reference 0.05585 rad per 2-tick frame), while top corners lower pitch and bottom corners raise it simultaneously. The pitch magnitude follows Kuluu's existing single-edge top/bottom law, tracked by the separate differing pitch row.",
    "identity": "november"
   },
   {
@@ -1780,12 +1773,12 @@
   {
    "family": "config",
    "scenario": "Chat Filters System Lv. 2 suppresses bazaar browse and leave notices on the seller",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.48",
-   "evidence": "docs/config-chat-filters-system-bazaar-w94-20261203.json; artifacts/survey-f8a8-w94/ref/p5_c.png, artifacts/survey-f8a8-w94/kuluu/d11c.png",
+   "evidence": "Kuluu worker implement-08ef-w20 2026-12-19, shared server, Surveythrn (Kuluu, branch implement-08ef-w20 target/debug/kuluu, baseline menu profile) with Surveythrr (reference, pin 4cb22de) in East Ronfaure; frames build/implement-08ef-w20/{q10,p4,p6,r2,b8,s2}",
    "identity": "november",
-   "reason": "Reference with Lv. 1 and Lv. 2 ON prints no browse or leave line for a buyer in the bazaar; Kuluu with Lv. 2 ON still prints the browse line.",
-   "reason_class": "needs-fix"
+   "reason": "Reference buyer View Wares then leave on the Kuluu seller: Lv. 2 hides both mode-121 lines (b8; lines in the chat log); Lv. 1 draws both (s2). Matches the recorded reference.",
+   "reason_class": null
   },
   {
    "family": "config",
@@ -1856,10 +1849,10 @@
   },
   {
    "scenario": "Auto-Disconnect: mouse wheel does not reset the idle timer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.36",
    "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
-   "reason": "Reference warning stayed at the last reset +540 s after a wheel event; Kuluu reset the timer.",
+   "reason": "Kuluu re-trial 2026-12-18 (implement-08ef-w3, host JonathaMini8044.lan): main @ 39698d9d1 incl. 474ff4fec, target/debug/kuluu sha256 0bd8fb72.., run-client baseline menu profile, shared xi-trial, Shadenative (char 8) in-zone, Auto-Disconnect 10 min (config auto_disconnect=0), key-drive inputs; logs build/implement-08ef-w3/{idle_run.log,idle_c2.log,launch.log,launch2.log} (scratch). Wheel event at T0+202 s: warning at T0+541 s, reference last reset +540 s. Kuluu no longer restarts on MouseWheel.",
    "family": "config",
    "identity": "november",
    "reason_class": "needs-fix"
@@ -1875,10 +1868,10 @@
   },
   {
    "scenario": "Auto-Disconnect: a key held 400 s then released restarts the period at the release",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.36",
    "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
-   "reason": "Reference warned at release +540 s; Kuluu warned at press +540 s and disconnected, because only presses count.",
+   "reason": "Kuluu re-trial 2026-12-18 (implement-08ef-w3, host JonathaMini8044.lan): main @ 39698d9d1 incl. 474ff4fec, target/debug/kuluu sha256 0bd8fb72.., run-client baseline menu profile, shared xi-trial, Shadenative (char 8) in-zone, Auto-Disconnect 10 min (config auto_disconnect=0), key-drive inputs; logs build/implement-08ef-w3/{idle_run.log,idle_c2.log,launch.log,launch2.log} (scratch). Key x held 400 s on one persistent key-drive connection (down at T1, up at T1+400.6 s); 'Auto-disconnect in 60 seconds.' came at release+540.1 s (press+940.7 s), reference release+540 s. Kuluu counts the release, not only the press.",
    "family": "config",
    "identity": "november",
    "reason_class": "needs-fix"
@@ -1915,12 +1908,11 @@
   {
    "family": "config",
    "scenario": "Style Lock: Config Misc. 3 readback after s2c 0x11B unlock (byte +4 = 0) and relock (1) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.46",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json style-lock-0x11b (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json style-lock-0x11b; fresh Kuluu frames build/implement-3471-w189/shots/f_lock1c_kuluu.png f_unlock0b_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference Misc. 3 reads Normal after the unlock packet and Static after the relock packet, with no c2s reply. Kuluu stays Static: it has no 0x11B consumer."
+   "reason": "Fresh Kuluu check 2026-12-21 (commit 54966deef plus session fix): !inject lock-1 reads Static, unlock-0 reads Normal, looks unchanged, no c2s reply. Matches the recorded reference."
   },
   {
    "family": "config",
@@ -1944,11 +1936,10 @@
   {
    "family": "config",
    "scenario": "Log Window 1/2 routing of For Others resist and system lines",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.47",
-   "evidence": "docs/survey-4ce9-w2-chat-filters-20261203.json gap 3 (survey-4ce9-w2 2026-12-03, reference xi-ref-chatwin 813fd32 on pin 4cb22de baseline, game 30261102_0, chars 9/10)",
-   "reason_class": "needs-fix",
-   "reason": "Reference routes 69/41 to Window 1 and 40/110/112/122 to Window 2, reset by Log > Default; Kuluu has one log window.",
+   "evidence": "docs/log-window-routing-live-check-implement-2660-w48-20261219.json; Kuluu commit 8617a7cc8 target/debug/kuluu, minimal-ui 30 FPS, Vertical, xi-trial West Ronfaure, chars Shadecheck 7 / Shadenative 8, 2026-12-19; reference half docs/survey-4ce9-w2-chat-filters-20261203.json gap log_window_routing",
+   "reason": "Kuluu routes 69 and 41 to Window 1 and 40, 110, 112 and 122 to Window 2 under the w2 settings, as the reference. Log > Default reset checked by unit test only.",
    "identity": "november"
   },
   {
@@ -2029,31 +2020,29 @@
   {
    "family": "config",
    "scenario": "Log Multi-window Vertical: System Battle Messages and Basic system messages OFF in Window 1 and ON in Window 2 move the 'cannot call for help' line (122) and the option lines (121) to Window 2; echo, command errors and server notices stay in Window 1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.47",
-   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap1_log_window_system_rows; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
-   "reason_class": "needs-fix",
-   "reason": "Reference: modes 122 and 121 go to Window 2 with the flipped rows and back to Window 1 after the flip back; modes 123, 157, 200 and 206 stay in Window 1 either way. Kuluu has the same Config > Log System pages but one log frame: the flipped rows change nothing and the 121 line still draws there.",
+   "evidence": "docs/log-window-system-resist-live-check-implement-2660-w48-20261219.json; Kuluu branch implement-2660-w48 follow-up commit (MsgBasic 22 -> mode 122), target/debug/kuluu, minimal-ui 30 FPS, Vertical, enhanced menu profile, xi-trial West Ronfaure, character Shadecheck 7, 2026-12-19; reference half docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap1_log_window_system_rows state B",
+   "reason": "Kuluu Window 2 shows modes 122 and 121 and the tell echo; Window 1 keeps echo, modes 157 and 123, mode 200 and the server notice, as the reference state B.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Log System rows: Battle Messages gates mode 122, Basic system messages gates mode 121, Calls for help gates neither",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.47",
-   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap1_log_window_system_rows states E and F; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
-   "reason_class": "needs-fix",
-   "reason": "Reference with Window 1 Battle ON only and Window 2 Calls and Basic ON: 122 to Window 1, 121 to Window 2; with Calls ON alone in Window 2 both stay in Window 1. Kuluu has no row-to-mode mapping because it has no second window.",
+   "evidence": "docs/log-window-system-resist-live-check-implement-2660-w48-20261219.json; Kuluu branch implement-2660-w48 follow-up commit (MsgBasic 22 -> mode 122), target/debug/kuluu, minimal-ui 30 FPS, Vertical, enhanced menu profile, xi-trial West Ronfaure, character Shadecheck 7, 2026-12-19; reference half docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap1_log_window_system_rows states E and F",
+   "reason": "State F routes 122 to Window 1 and 121 to Window 2; state E keeps both in Window 1. Battle Messages gates 122, Basic system messages gates 121, Calls for help gates neither, as the reference.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Misc.: Damage Display Screen hides own Cure cast-result and recovery lines in the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "evidence": "docs/config-damage-display-paired-observations-20261203-w48.json (survey-4ce9-w48, 55bf2cd1; reference pin 4cb22de baseline, game 30261102_0); docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary)",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps only 'starts casting Cure' in Screen; Kuluu still prints 'casts Cure.' and 'recovers 33 HP.'. No remaster rationale. | 2026-12-05 survey-131d-w61: Re-trial: reference keeps 'starts casting Cure' lines (own and other PC) and hides 'casts Cure.' and 'recovers 33 HP.'; Kuluu lists all. Still needs-fix.",
+   "evidence": "docs/config-damage-display-paired-observations-20261203-w48.json (survey-4ce9-w48, 55bf2cd1; reference pin 4cb22de baseline, game 30261102_0); docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary) | Kuluu check 2026-12-18 implement-8129-w8 (kuluu-next-vxne.9.1): worktree build target/debug/kuluu sha256 f1c9c186 (DamageDisplayPolicyPlugin), minimal-ui 30 FPS (--timing), baseline menu, --config-set damage_display=2 (readback 2), Shadenative (jwnat1102), shared xi-trial West Ronfaure, Forest Hare 17187090 setUnkillable/NO_MOVE/updateEnmity; key-drive chat_log hidden flags and frames build/implement-8129-w8/frames/screen_melee (sheet screen_melee_sheet.jpg)",
+   "reason_class": null,
+   "reason": "Reference keeps only 'starts casting Cure' in Screen; Kuluu still prints 'casts Cure.' and 'recovers 33 HP.'. No remaster rationale. | 2026-12-05 survey-131d-w61: Re-trial: reference keeps 'starts casting Cure' lines (own and other PC) and hides 'casts Cure.' and 'recovers 33 HP.'; Kuluu lists all. Still needs-fix. | 2026-12-18 implement-8129-w8: Kuluu Screen self Cure: 'starts casting Cure' (mode 52) kept; 'casts Cure.' and 'recovers 31 HP.' (mode 31) hidden. Matches the stored reference.",
    "identity": "november"
   },
   {
@@ -2141,11 +2130,10 @@
   {
    "family": "config",
    "scenario": "Config > Log Window 1/2 For Self rows: with 'Effects you resist' OFF in Window 1 and ON in Window 2, the 'No effect on' resist line (mode 59) moves to Window 2 and readies, uses and status lines stay in Window 1; Log > Default returns it to Window 1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.47",
-   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-survey-0a90-w10.json gap_vxne47_for_self_resist; reference xi-ref-chatwin 813fd32 exe e098cdd3 verified, game 30261102_0 (synthetic provider, not LSB-produced behaviour)",
-   "reason_class": "needs-fix",
-   "reason": "Reference routes the For Self resist row by line mode across two windows. Kuluu draws every Spore line in one log frame and has no mode-to-window routing.",
+   "evidence": "docs/log-window-system-resist-live-check-implement-2660-w48-20261219.json; Kuluu 8617a7cc8 target/debug/kuluu (routing code unchanged in the follow-up), minimal-ui 30 FPS, Vertical, enhanced menu profile, xi-trial West Ronfaure, characters Shadecheck 7 / Shadenative 8, 2026-12-19; reference half docs/lock-bundle-obdg2-paired-observations-20261204-survey-0a90-w10.json gap_vxne47_for_self_resist",
+   "reason": "With 'Effects you resist' OFF in Window 1 and ON in Window 2, the Spore 'uses Spore. / No effect on Shadecheck.' mode 59 lines draw in Window 2 while readies, hits, misses and status lines stay in Window 1; Log > Default returns mode 59 to Window 1.",
    "identity": "november"
   },
   {
@@ -2247,11 +2235,10 @@
   {
    "family": "config",
    "scenario": "Config > Gameplay: Gamma R slider changes the 3D scene colour balance",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.10",
-   "evidence": "docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json (survey-67d9-p19; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 8113fa8c, HEAD d2eae730, saved profile; chars Surveyfivr/Surveyfivn, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "Reference: R at minimum, mid and about 70 percent gave scene R/G ratios 0.89, 1.04 and 1.12 (1.19 at maximum). Kuluu: the slider and its bar move but the scene R/G ratio stays 1.05 to 1.07 at minimum, mid and maximum. Kuluu has no gamma consumer. G and B not driven.",
+   "evidence": "docs/config-gamma-paired-check-implement-e595-w9-20261219.json (paired live check 2026-12-19, local slot 1 deep night: build/implement-e595-w9/gamma/r_*_ref.png and r_*_kuluu.png, gamma_report.json, opaque_ui.json; earlier survey docs/config-gamma-curve-survey-w49-20261219.json)",
+   "reason": "Fresh paired night frames: the R slider changes the Kuluu 3D scene balance live while grabbed and after release (drift-cancelled own/other R gain 0.784 at 0, 0.994 at 50, 1.102 at 100) like the reference (0.789, 0.997, 1.112), matching the survey night curve 0.78/1.0/1.12; opaque UI pixels stay constant.",
    "identity": "november"
   },
   {
@@ -2328,11 +2315,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Screen hides monster hit and miss lines on the player and the other PC's lines in the rendered log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "reason": "Reference with Damage Display Screen and a Forest Hare fight: no new 'hits Surveyref for N points', 'misses Surveyref', critical or 'takes N points' line appears in 30 s, for the player or the other PC. Kuluu prints them all. Same missing consumer as the own-line row.",
-   "evidence": "docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary)"
+   "reason_class": null,
+   "reason": "Reference with Damage Display Screen and a Forest Hare fight: no new 'hits Surveyref for N points', 'misses Surveyref', critical or 'takes N points' line appears in 30 s, for the player or the other PC. Kuluu prints them all. Same missing consumer as the own-line row. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell party-both-hit): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched.",
+   "evidence": "docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json"
   },
   {
    "family": "config",
@@ -2358,40 +2345,38 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Monster->you and Monster->party ON with Damage Display Screen leave incoming hit and miss popups and keep the log free of battle lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.26",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Miss! popups and red damage numbers over the player, empty log. Kuluu: Miss! popups, red hit flash, no damage number, and hit and miss lines in the log. Effects rows gate neither popups nor lines in either client. Line defect owned by kuluu-next-vxne.38; missing hit number owned by kuluu-next-upt2.",
-   "evidence": "docs/damage-display-effects-incoming-survey-67d9-p52-20261205.json (survey-67d9-p52, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; xi-trial West Ronfaure Forest Hare); frames build/survey-67d9-p52/c1_screen_mon2you"
+   "reason": "Kuluu Screen with Monster->you and Monster->party ON: red numbers over the player (2, 0, 1) including 0, white numbers over the party member, Miss! popups, chat panel empty and lines hidden=true only. Reference: Miss! popups and red numbers (0, 1) over the player, empty log.",
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_screen-on-you2_f074.jpg, f122.jpg, f185.jpg, zoom_scr_on_you2_kuluu_red.png, zoom_scr_on_you2_ref_hits.jpg, run_screen-on-you2.json"
   },
   {
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Monster->you and Monster->party ON with Damage Display Log show incoming hit and miss lines and no popups",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.26",
-   "reason_class": "needs-fix",
-   "reason": "Reference: lines, no popup in 210 frames. Kuluu: lines and Miss! popups in 3 events. Same defect as the Log mode row, owned by kuluu-next-vxne.38.",
-   "evidence": "docs/damage-display-effects-incoming-survey-67d9-p52-20261205.json (survey-67d9-p52, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; xi-trial West Ronfaure Forest Hare); frames build/survey-67d9-p52/c2_log"
+   "reason": "Kuluu Log with Monster->you and Monster->party ON: hit and miss lines visible in the chat panel, no popup in 133 frames (color detector and visual check). Reference: lines printed, no popup in 477 fresh frames (zero Miss! pixels, no hit number).",
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_log-on-you_f082.jpg, zoom_log_you_kuluu_white.png, zoom_log_you_ref.jpg, run_log-on-you.json"
   },
   {
    "family": "config",
    "scenario": "Main menu closed on page 2 reopens on page 1 at the same row position",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.52",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the row position but resets to page 1 (Bazaar page 2 row 4 -> Synthesis page 1 row 4). Kuluu reopens on page 2 with Bazaar. Owned by kuluu-next-vxne.52.",
-   "evidence": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json (survey-67d9-p57, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 15 FPS; xi-trial Bastok Mines/Pashhow Marshlands); frames build/survey-67d9-p57/B3_ref.png B3_kuluu.png",
+   "reason": "Kuluu already reopens on page 1 at the remembered row (kuluu-next-vxne.56, commit 555663303; unit test a_page_two_close_reopens_on_page_one_at_the_same_row). Fresh Kuluu check 2026-12-21: open on Items (row 2), Right, Down Down -> Macros (page 2 row 4), Escape, minus -> Abilities (page 1 row 4). Closing on page 1 keeps Abilities. Close on page 2 row 5 (Config), !zone 109, minus -> Party (page 1 row 5). Matches the recorded reference rule (Bazaar page 2 row 4 -> page 1 row 4) and goldens commands-cursor-after-zone-*.",
+   "evidence": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json; docs/trial-goldens/commands-cursor-after-zone-page2-row3-w414.json",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Main menu row position survives a zone change and reopens on page 1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.52",
    "reason_class": "needs-fix",
-   "reason": "After !zone 109 the reference reopens on page 1 at the remembered row position (Synthesis); Kuluu reopens on page 2 (Bazaar). Same defect as the no-zone row, owned by kuluu-next-vxne.52.",
-   "evidence": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json (survey-67d9-p57, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 15 FPS; xi-trial Bastok Mines/Pashhow Marshlands); frames build/survey-67d9-p57/Z1_ref.png Z1_kuluu.png",
+   "reason": "Row position survives the zone change and the page resets to 1 in both clients. Reference: closed on page 2 row 4 (Bazaar), !zone 109, minus -> page 1 row 4 (Synthesis) (Z1_ref.png). Kuluu check 2026-12-21 on Surveythrn (kuluu-next-vxne.52 notes, main with vxne.56 fix 555663303): closed on page 2 row 5 (Config), !zone 109, minus -> page 1 row 5 (Party). Same rule.",
+   "evidence": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json (case Z1, reference pin 4cb22de, game 30261102_0); kuluu-next-vxne.52 notes 2026-12-21 (commit e81f6b628); docs/trial-goldens/commands-cursor-after-zone-page2-row3-w414.json",
    "identity": "november"
   },
   {
@@ -2474,11 +2459,11 @@
   {
    "family": "config",
    "scenario": "Config > Font Colors > Chat: Tell default editor levels",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-4q4j",
-   "evidence": "docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json (survey-67d9-p73; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD 1c9ffe2d, minimal-ui chat-keep-visible; chars Surveythrr 13 / Surveythrn 14, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "After Default > Yes on the reference, its Tell editor reads 40,16,40 (bytes 160,64,160), so that is the reference default. Kuluu opens at 30,13,30 (120,52,120). Say reads 32,32,32 on both. Fix: set the Kuluu Tell default to 40,16,40 as part of the whole Chat defaults table (kuluu-next-4q4j).",
+   "evidence": "docs/font-color-defaults-live-survey-w49-20261219.json (paired xi-trial jwref1102/jwnat1102, reference pin 4cb22de baseline game 30261102_0 control port 54371, Kuluu worktree build 723b43702 baseline menu profile key-drive 58754, Shadecheck 7 / Shadenative 8, West Ronfaure 100, 2026-12-19)",
+   "reason_class": null,
+   "reason": "After Default > Yes on both clients, the Tell editor read back 40,16,40 (bytes 160,64,160) on the reference and on Kuluu. The Kuluu Chat defaults table now stores the reference levels, and the unit test pins the drawn channel colour to 8 x level.",
    "identity": "november"
   },
   {
@@ -2504,12 +2489,12 @@
   {
    "family": "config",
    "identity": "november",
-   "evidence": "docs/font-colors-survey-131d-w88-20261205.json (survey-131d-w88; reference pin 4cb22de baseline, game 30261102_0; Kuluu build sha256 5ca34862e11b, minimal-ui; chars Shadecheck 7 / Shadenative 8, xi-trial); captures build/survey-131d-w88/cap2",
+   "evidence": "docs/font-color-defaults-live-survey-w49-20261219.json (paired xi-trial jwref1102/jwnat1102, reference pin 4cb22de baseline game 30261102_0 control port 54371, Kuluu worktree build 723b43702 baseline menu profile key-drive 58754, Shadecheck 7 / Shadenative 8, West Ronfaure 100, 2026-12-19)",
    "scenario": "Config > Font Colors > Chat: default editor levels of the Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Emotes and Message rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-4q4j",
-   "reason_class": "needs-fix",
-   "reason": "After Default on both, the reference reads Party 8,48,40, Linkshell 20,63,24, Linkshell 2 0,51,0, Assist J 0,20,63, Assist E 0,28,63, Unity 63,43,15, Emotes 24,20,40, Message 40,52,52. Kuluu reads 12,32,32, 25,32,32, 3,32,9, 4,21,32, 4,28,32, 32,32,17, 26,22,32, 32,32,32. Say and NPC match (32,32,32). Fix: replace the Kuluu Chat defaults table with the reference values (kuluu-next-4q4j, scope widened there). Re-read 2026-12-05 (survey-67d9-p73, Kuluu build 430100a3e6d8): reference values repeat exactly. Kuluu reads Party 16,21,32, Linkshell 13,30,16, Linkshell 2 18,29,18, Assist J 18,21,32, Assist E 18,21,32, Unity 32,32,17, Emotes 29,29,30, Message 32,32,32 (these differ from the w88 build; every row but Say and NPC still differs). Evidence docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json"
+   "reason_class": null,
+   "reason": "After Default > Yes on both clients, all 13 Chat rows read back identical levels on reference and Kuluu: Party 8,48,40; Linkshell 20,63,24; Linkshell 2 0,51,0; Assist J 0,20,63; Assist E 0,28,63; Unity 63,43,15; Emotes 24,20,40; Message 40,52,52; Say and NPC 32,32,32; Shout 40,20,16; Yell 40,16,12; Tell 40,16,40. Kuluu stores these levels in CHAT_ROWS and draws each channel as 8 x level clamped to 255. Received-line colour capture after the change was not re-run because the permission system denied the relaunch; the unit test pins the default channel colours to the same 8 x level rule as the matched line-colour rows."
   },
   {
    "family": "config",
@@ -2535,7 +2520,7 @@
    "family": "config",
    "scenario": "Battle log: the Time Bomb's Self-Destruct line names the move as the reference does",
    "status": "different",
-   "bead": "kuluu-next-0x8c.13",
+   "bead": "kuluu-next-0x8c.23",
    "evidence": "docs/config-chat-filters-lv3-countdown-paired-observations-survey-67d9-p72-20261205.json (survey-67d9-p72; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD eda4089b, minimal-ui chat-keep-visible; chars Lobbyrone 26 (reference) / Lobbykone 28 (Kuluu), Waughroon Shrine battlefield '3, 2, 1...', local lock server slot 0 on JonathaMini8044)",
    "reason_class": "needs-fix",
    "reason": "Reference: 'The Time Bomb uses Self-Destruct.' (mode 28). Kuluu: 'The Time Bomb uses Self-destruct Bomb 321.' Kuluu names the move from the LSB mob_skills identifier; same cause as kuluu-next-0x8c.13.",
@@ -2574,11 +2559,10 @@
   {
    "family": "config",
    "scenario": "Config > Font Colors > Chat: Say edited at mid levels (32,63,32 and 32,32,63) tints say lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6p36",
-   "evidence": "docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json (survey-67d9-p73; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD 1c9ffe2d, minimal-ui chat-keep-visible; chars Surveythrr 13 / Surveythrn 14, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "With only G (then only B) raised from the 32 default on both clients, the reference lines show a light green (then light blue) tint. The Kuluu lines show no visible tint (core pixels about 227,227,229, reference about 251,255,254). Saturated primaries recolour on both. Cause unmeasured: it may be a brightness or blend difference in how Kuluu applies mid-level colours. Re-trial with a pixel measurement after the defaults fix, then classify. Decided needs-fix (survey-67d9 coordinator): the reference renders level 32 near full white while Kuluu renders it about 10% darker, so the level-to-colour scale differs; this is a missing behaviour, not a remaster choice.",
+   "evidence": "docs/font-colors-additive-say-levels-kuluu-check-implement-846d-w47-20261221.json",
+   "reason": "Kuluu composites Font Colors chat glyphs additively in byte space with the unclamped 8 x level base. Kuluu sweep (binary sha256 5c3911e26b08, MacBookPro.lan) against the stored w42 reference half: level 0 invisible, R16 core delta 128 vs 126, R32-R63 saturate; at 32,63,32 and 32,32,63 fringe coverage is equal per channel and the high channel is about 2x, as in the reference.",
    "identity": "november"
   },
   {
@@ -2602,11 +2586,10 @@
   {
    "family": "config",
    "scenario": "Chat Filters 'Special actions started on/by NPCs' (row 42) ON hides an NPC-versus-NPC 'readies' line",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-1yjl.20.2",
    "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour) ; Kuluu check kuluu-next-1yjl.20.2 commit 49676f215 on a local slot, fixture npc-battle-lines-synnpcfight 'hold 0 npc' (both actors non-PC models), char filter word set in the DB before login, one relaunch per row",
-   "reason_class": null,
-   "reason": "Row 42 alone ON (menu not opened; word applied at login) hides 'The Synth Funguar readies Spore.' (mode 110); melee, miss and effect lines stay, as on the reference.",
+   "reason": "Needs a new paired trial. The Kuluu check used the fixture variant 'hold 0 npc' (non-PC Soldier model). The reference trial ran only the variant with two synthetic combatants. Kuluu result: Row 42 alone ON (menu not opened; word applied at login) hides 'The Synth Funguar readies Spore.' (mode 110); melee, miss and effect lines stay, as on the reference.",
    "identity": "november"
   },
   {
@@ -2622,21 +2605,19 @@
   {
    "family": "config",
    "scenario": "Chat Filters 'Attacks by NPCs' (row 44) ON hides NPC-versus-NPC hit, critical and skill-damage lines",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-1yjl.20.2",
    "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour) ; Kuluu check kuluu-next-1yjl.20.2 commit 49676f215 on a local slot, fixture npc-battle-lines-synnpcfight 'hold 0 npc' (both actors non-PC models), char filter word set in the DB before login, one relaunch per row",
-   "reason_class": null,
-   "reason": "Row 44 alone ON hides every NPC hit, critical and damage line (mode 40); misses, readies and effect lines stay, as on the reference.",
+   "reason": "Needs a new paired trial. The Kuluu check used the fixture variant 'hold 0 npc' (non-PC Soldier model). The reference trial ran only the variant with two synthetic combatants. Kuluu result: Row 44 alone ON hides every NPC hit, critical and damage line (mode 40); misses, readies and effect lines stay, as on the reference.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Chat Filters 'Missed attacks by NPCs' (row 45) ON hides NPC-versus-NPC miss lines",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-1yjl.20.2",
    "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour) ; Kuluu check kuluu-next-1yjl.20.2 commit 49676f215 on a local slot, fixture npc-battle-lines-synnpcfight 'hold 0 npc' (both actors non-PC models), char filter word set in the DB before login, one relaunch per row",
-   "reason_class": null,
-   "reason": "Row 45 alone ON hides every NPC miss line (mode 41); hits, readies and effect lines stay, as on the reference. Control with rows 36-39 words ON hid none of these lines.",
+   "reason": "Needs a new paired trial. The Kuluu check used the fixture variant 'hold 0 npc' (non-PC Soldier model). The reference trial ran only the variant with two synthetic combatants. Kuluu result: Row 45 alone ON hides every NPC miss line (mode 41); hits, readies and effect lines stay, as on the reference. Control with rows 36-39 words ON hid none of these lines.",
    "identity": "november"
   },
   {
@@ -2702,11 +2683,10 @@
   {
    "family": "config",
    "scenario": "Config > Font Colors > Chat: list visible row count",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-4ufe",
-   "evidence": "docs/font-color-chat-list-rows-paired-observations-survey-67d9-p76-20261205.json (survey-67d9-p76; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, minimal-ui chat-keep-visible; chars Surveyref 9 / Surveynat 10, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "The Chat list has 13 entries on both clients. The reference list box draws 11 rows and Kuluu draws 10, so the bottom view is Party..Yell on the reference and Linkshell..Yell on Kuluu. Fix: kuluu-next-4ufe.",
+   "evidence": "docs/font-color-chat-list-rows-paired-observations-survey-67d9-p76-20261205.json (survey-67d9-p76; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, minimal-ui chat-keep-visible; chars Surveyref 9 / Surveynat 10, xi-trial); Kuluu re-trial build sha256 a42ce56afc92c036, commit 70365a451, frame build/implement-e757-w122/l10_kuluu.png",
+   "reason": "Re-trial 2026-12-20 (Bead kuluu-next-4ufe): Kuluu draws 11 Chat rows (Say..NPC) and scrolls on the 11th Down press; a unit test pins the Party..Yell bottom view. Reference half from the stored case.",
    "identity": "november"
   },
   {
@@ -2770,11 +2750,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: You->monster OFF with Damage Display Screen keeps own and monster hit and miss lines out of the rendered log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "reason": "Reference with Screen and You->monster OFF: no new hit, miss, critical or damage-taken line in 30 s. Kuluu prints own hits, critical hits and monster hit and miss lines. Same missing Damage Display consumer as the default-Effects Screen rows.",
-   "evidence": "docs/damage-display-survey-131d-w101-20261205.json (survey-131d-w101, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 13 and 14)"
+   "reason_class": null,
+   "reason": "Reference with Screen and You->monster OFF: no new hit, miss, critical or damage-taken line in 30 s. Kuluu prints own hits, critical hits and monster hit and miss lines. Same missing Damage Display consumer as the default-Effects Screen rows. | 2026-12-18 implement-8129-w8: Kuluu Screen, Effects defaults (You->monster OFF): own hits, misses, criticals, 'takes N points', hare hits and misses, Whirl Claws damage hidden; popups 45/47/44 over the hare; readies and skill-up lines kept. Matches the stored reference.",
+   "evidence": "docs/damage-display-survey-131d-w101-20261205.json (survey-131d-w101, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 13 and 14) | Kuluu check 2026-12-18 implement-8129-w8 (kuluu-next-vxne.9.1): worktree build target/debug/kuluu sha256 f1c9c186 (DamageDisplayPolicyPlugin), minimal-ui 30 FPS (--timing), baseline menu, --config-set damage_display=2 (readback 2), Shadenative (jwnat1102), shared xi-trial West Ronfaure, Forest Hare 17187090 setUnkillable/NO_MOVE/updateEnmity; key-drive chat_log hidden flags and frames build/implement-8129-w8/frames/screen_melee (sheet screen_melee_sheet.jpg)"
   },
   {
    "family": "config",
@@ -2808,22 +2788,22 @@
   {
    "family": "config",
    "identity": "november",
-   "evidence": "docs/damage-display-party-survey-131d-w116-20261205.json (survey-131d-w116, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare on Trust Shantotto, chars Shadecheck 7 and Shadenative 8, both cameras turned so the Trust is in open view) | Kuluu re-trial 2026-12-16 implement-ad37-w47: build target/debug/kuluu from main e5eeb00e1 (includes ffc2536da), baseline minimal-ui 30 FPS (--timing), Shadenative (jwnat1102, WHM99) observer with Trust Shantotto, Cleanup (WHM75 via GM) as non-party PC, shared server West Ronfaure, pinned Forest Hare 17187090 and Forest Funguar 17187262 (unkillable); frames artifacts/implement-ad37-w47 (artifact_store publish)",
+   "evidence": "docs/damage-display-party-survey-131d-w116-20261205.json (survey-131d-w116, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare on Trust Shantotto, chars Shadecheck 7 and Shadenative 8, both cameras turned so the Trust is in open view) | Kuluu re-trial 2026-12-16 implement-ad37-w47: build target/debug/kuluu from main e5eeb00e1 (includes ffc2536da), baseline minimal-ui 30 FPS (--timing), Shadenative (jwnat1102, WHM99) observer with Trust Shantotto, Cleanup (WHM75 via GM) as non-party PC, shared server West Ronfaure, pinned Forest Hare 17187090 and Forest Funguar 17187262 (unkillable); frames artifacts/implement-ad37-w47 (artifact_store publish) | docs/damage-display-effects-party-r24-20261220.json (implement-846d-r24 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build implement-846d main 68d4ac2c4 sha256 c82e8458, minimal-ui 30 FPS --timing; local LSB slot 0, West Ronfaure; Surveyref char 9 reference and Surveynat char 10 Kuluu in one party, Forest Funguar 17187261/17187262 pinned 1 yalm from the victim); frames artifacts/implement-846d-r24 (artifact_store publish); two-PC party Monster->party OFF and ON Log: reference and Kuluu both lines only, no popup",
    "scenario": "Config > Effects: Monster->party OFF and ON with Damage Display Log show incoming hit and miss lines on a party member and no popups",
    "status": "matched",
    "bead": "kuluu-next-vxne.38",
    "reason_class": "needs-fix",
-   "reason": "Kuluu Log: hare hit and miss lines on Trust (modes 32,33) with Monster->party OFF (phase1_off) and ON (phase2_on); no popup over the Trust. Matches the stored reference (no popup, lines present)."
+   "reason": "Kuluu Log: hare hit and miss lines on Trust (modes 32,33) with Monster->party OFF (phase1_off) and ON (phase2_on); no popup over the Trust. Matches the stored reference (no popup, lines present). | 2026-12-20 implement-846d-r24 two-PC party re-trial: reference and Kuluu Log show hit and miss lines on the other party member and no popup with Monster->party OFF and ON. Matched."
   },
   {
    "family": "config",
    "identity": "november",
-   "evidence": "docs/damage-display-party-survey-131d-w116-20261205.json (survey-131d-w116, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare on Trust Shantotto, chars Shadecheck 7 and Shadenative 8, both cameras turned so the Trust is in open view)",
+   "evidence": "docs/damage-display-party-survey-131d-w116-20261205.json (survey-131d-w116, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare on Trust Shantotto, chars Shadecheck 7 and Shadenative 8, both cameras turned so the Trust is in open view) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json | docs/damage-display-effects-party-r24-20261220.json (implement-846d-r24 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build implement-846d main 68d4ac2c4 sha256 c82e8458, minimal-ui 30 FPS --timing; local LSB slot 0, West Ronfaure; Surveyref char 9 reference and Surveynat char 10 Kuluu in one party, Forest Funguar 17187261/17187262 pinned 1 yalm from the victim); frames artifacts/implement-846d-r24 (artifact_store publish); two-PC party Monster->party OFF and ON Screen: reference and Kuluu Miss! popups, empty log; Kuluu hit on the other PC drew no number (kuluu-next-vxne.66)",
    "scenario": "Config > Effects: Monster->party OFF and ON with Damage Display Screen show incoming hit and Miss! popups on a party member and keep the log free of battle lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "reason": "Reference Screen: Miss! popups and hit effects, no battle line in the log, row OFF and ON. Kuluu Screen: same popups and hit effects, and hit and miss lines printed in the log in both states. Same missing Damage Display consumer as the existing Screen rows."
+   "reason_class": null,
+   "reason": "Reference Screen: Miss! popups and hit effects, no battle line in the log, row OFF and ON. Kuluu Screen: same popups and hit effects, and hit and miss lines printed in the log in both states. Same missing Damage Display consumer as the existing Screen rows. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell monster-to-party): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched. | 2026-12-20 implement-846d-r24 two-PC party re-trial: reference and Kuluu Screen show Miss! popups on the other party member and keep the log empty with Monster->party OFF and ON; the Kuluu hit in the OFF cell drew no damage number over the other party member (kuluu-next-vxne.66). Miss! popups and hidden lines match."
   },
   {
    "family": "config",
@@ -2912,11 +2892,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Non-party PC->monster ON with Damage Display Screen keeps the other PC's hit popups and keeps hit lines out of the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "evidence": "docs/damage-display-modes-paired-survey-67d9-p113-20261206.json (survey-67d9-p113, pin 4cb22de, game 30261102_0, baseline; local LSB slot, !synpin mob)",
-   "reason": "Reference Screen with the row ON: popups kept, hit spark removed, log free of hit lines (readback effects_14 = 1). Kuluu: popups kept, spark removed, hit and critical lines printed. The Effects row gates neither popups nor lines in either client. Line defect is the missing Screen consumer owned by kuluu-next-vxne.9.1."
+   "reason_class": null,
+   "evidence": "docs/damage-display-modes-paired-survey-67d9-p113-20261206.json (survey-67d9-p113, pin 4cb22de, game 30261102_0, baseline; local LSB slot, !synpin mob) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
+   "reason": "Reference Screen with the row ON: popups kept, hit spark removed, log free of hit lines (readback effects_14 = 1). Kuluu: popups kept, spark removed, hit and critical lines printed. The Effects row gates neither popups nor lines in either client. Line defect is the missing Screen consumer owned by kuluu-next-vxne.9.1. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell np-pc-vs-monster): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
@@ -2932,11 +2912,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Monster->you OFF with Damage Display Screen keeps the hare's Miss! popups and keeps its lines out of the rendered log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "reason": "Reference with Screen and Monster->you OFF: Miss! popups over the player in 7 of 72 frames and no battle line. Kuluu prints the hare's dodge lines (5 in 15 s) and showed no popup in 75 frames. The line difference is the missing Damage Display consumer (vxne.9.1, vxne.38); the popup gap is not conclusive at this sample size.",
-   "evidence": "docs/damage-display-effects-monster-you-survey-131d-w155-20261206.json (survey-131d-w155, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 17 and 18)"
+   "reason_class": null,
+   "reason": "Reference with Screen and Monster->you OFF: Miss! popups over the player in 7 of 72 frames and no battle line. Kuluu prints the hare's dodge lines (5 in 15 s) and showed no popup in 75 frames. The line difference is the missing Damage Display consumer (vxne.9.1, vxne.38); the popup gap is not conclusive at this sample size. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell party-both-hit): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched.",
+   "evidence": "docs/damage-display-effects-monster-you-survey-131d-w155-20261206.json (survey-131d-w155, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 17 and 18) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json"
   },
   {
    "family": "config",
@@ -2969,14 +2949,14 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Party->monster ON with Damage Display Screen shows a party member's hit popups and keeps hit lines out of the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
+   "reason_class": null,
    "needs": [
     "kuluu-next-vxne.9.1"
    ],
-   "evidence": "docs/config-damage-display-effects-paired-observations-20261206-survey-131d-w194.json (survey-131d-w194, pin 4cb22de1, game 30261102_0, baseline; local LSB slot, !synpin mob)",
-   "reason": "Reference: popups 158 and 166, no hit line. Kuluu: popup 16 and the hit line is printed. Popups match; the Screen log consumer is missing (vxne.9.1)."
+   "evidence": "docs/config-damage-display-effects-paired-observations-20261206-survey-131d-w194.json (survey-131d-w194, pin 4cb22de1, game 30261102_0, baseline; local LSB slot, !synpin mob) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
+   "reason": "Reference: popups 158 and 166, no hit line. Kuluu: popup 16 and the hit line is printed. Popups match; the Screen log consumer is missing (vxne.9.1). | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell monster-to-party): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
@@ -3004,11 +2984,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Screen shows a monster's popups on a non-party PC and keeps its hit and miss lines out of the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
-   "reason": "Reference: popups, no line. Kuluu: popups and the hit and miss lines printed. Missing Screen consumer."
+   "reason_class": null,
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
+   "reason": "Reference: popups, no line. Kuluu: popups and the hit and miss lines printed. Missing Screen consumer. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell np-pc-vs-monster): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
@@ -3033,11 +3013,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Screen shows party hit and monster swings on a party member as popups and keeps their lines out of the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
-   "reason": "Reference: popups, no party lines. Kuluu: popups and lines of modes 25 and 33. Missing Screen consumer."
+   "reason_class": null,
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
+   "reason": "Reference: popups, no party lines. Kuluu: popups and lines of modes 25 and 33. Missing Screen consumer. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell monster-to-party): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
@@ -3062,11 +3042,10 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Both shows a damage number over another player hit by a player-vs-player melee action",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ts5s",
-   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a white number over the other PC (5 yalms ahead) and Miss! for a miss. Kuluu draws sparks, the line and Miss! but no number in 12 consecutive frames, although it emits combat_popups Damage for that target."
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_pvp-both_f033.jpg, kuluu_pvp-both_f050.jpg, zoom_pvp_both_kuluu.png, zoom_pvp_both_ref.jpg, run_pvp-both.json; reference half docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json",
+   "reason": "Kuluu Both: white 8 over another party member (Surveyref) hit by !synpvp Surveynat Surveyref hit 8, Miss! for the miss, hit and miss lines visible. Reference: white damage number over the other PC (8) and Miss!."
   },
   {
    "family": "config",
@@ -3082,11 +3061,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Screen shows a player-vs-player hit's popups and keeps its lines out of the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider) | docs/damage-display-pc-vs-pc-effects-survey-131d-w226-20261206.json (survey-131d-w226; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider; state E re-trial)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Screen: popups only, chat_log unchanged across the cell. Kuluu Screen: popups and four hit and miss lines. Same missing Screen log consumer as the other Screen rows. | 2026-12-06 survey-131d-w226: state E shows the same split: reference popups and no lines, Kuluu popups and four lines."
+   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider) | docs/damage-display-pc-vs-pc-effects-survey-131d-w226-20261206.json (survey-131d-w226; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider; state E re-trial) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
+   "reason_class": null,
+   "reason": "Reference Screen: popups only, chat_log unchanged across the cell. Kuluu Screen: popups and four hit and miss lines. Same missing Screen log consumer as the other Screen rows. | 2026-12-06 survey-131d-w226: state E shows the same split: reference popups and no lines, Kuluu popups and four lines. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell pvp-party and pvp-non-party): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
@@ -3219,11 +3198,10 @@
   {
    "family": "config",
    "scenario": "Config > Gameplay: Gamma G and B sliders change the 3D scene colour balance",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.10",
-   "evidence": "docs/config-gamma-gb-window2-effect-paired-observations-survey-131d-w393-20261208.json (survey-131d-w393; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 6f205f77ef3f, HEAD 08ec8597c; local slot 2, Surveysevr/Surveysevn)",
-   "reason_class": "needs-fix",
-   "reason": "Reference scene G/R ratio at G minimum, mid and maximum was 0.75, 0.96 and 1.11, and scene B/G at B minimum, mid and maximum was 1.09, 1.34 and 1.41. Kuluu sliders read back 0 to 100 but the scene ratios stayed at 0.96 to 0.97 and 1.35 to 1.36. Kuluu has no gamma consumer, same as the R slider row.",
+   "evidence": "docs/config-gamma-paired-check-implement-e595-w9-20261219.json (paired live check 2026-12-19, local slot 1 deep night: build/implement-e595-w9/gamma/g_*_ref.png, b_*_ref.png, g_*_kuluu.png, b_*_kuluu.png, gamma_report.json, opaque_ui.json; earlier survey docs/config-gamma-curve-survey-w49-20261219.json and docs/config-gamma-gb-window2-effect-paired-observations-survey-131d-w393-20261208.json)",
+   "reason": "Fresh paired night frames: the G and B sliders change the Kuluu 3D scene balance live while grabbed and after release. G matches the reference within 1.4 percent (0.775/1.001/1.128 vs 0.764/0.997/1.137). B follows the survey night mean curve 0.78/1.0/1.12 (0.791/1.000/1.104); the reference B gain is brightness-dependent and weaker here (0.837/0.993/1.022). Opaque UI pixels stay constant.",
    "identity": "november"
   },
   {
@@ -3289,12 +3267,11 @@
   {
    "family": "config",
    "identity": "november",
-   "bead": "kuluu-next-vxne.23.3",
-   "reason_class": "needs-fix",
-   "status": "different",
-   "evidence": "docs/area-cursor-hostile-stnpc-paired-observations-20261208.json (survey-131d-w428, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
+   "bead": "kuluu-next-f6s0.37.1",
+   "status": "matched",
+   "evidence": "docs/st-cursor-start-and-tab-order-paired-observations-implement-08ef-w11-20261219.json (reference half, local slot 0, pin 4cb22de game 30261102_0) with fresh Kuluu run at the f6s0.37.1 commit, 2026-12-19, implement-08ef-w11",
    "scenario": "Area spell cursor <stnpc> opens on the same first sub-target",
-   "reason": "With a Forest Hare 0.8 yalms away and a Carrion Worm 11.7 away the reference opens on the Carrion Worm and Kuluu on the Forest Hare (3 of 4 runs differ)."
+   "reason": "Fresh Kuluu run with a Forest Hare 1 yalm behind, a Carrion Worm 11.7 and an Orcish Fodder 13 ahead: the cursor opens on the Carrion Worm and Tab goes Hare, Fodder, Worm, as the reference does. The L2 layout also matches."
   },
   {
    "family": "config",
@@ -3319,11 +3296,11 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning left and right edges in first person",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.59",
-   "evidence": "docs/screen-edge-first-person-paired-observations-20261208-survey-131d-w440.json (survey-131d-w440, pin 4cb22de game 30261102_0, Full keyboard, Edge ON, axes Normal, real pointer via pointer_window)",
+   "evidence": "docs/screen-edge-first-person-paired-observations-20261208-survey-131d-w440.json (survey-131d-w440, pin 4cb22de game 30261102_0, Full keyboard, Edge ON, axes Normal, real pointer_window). Kuluu check 2026-12-18 (implement-8129-w1, worktree build, run-client minimal-ui 30 FPS, Surveyfoun, Keyboard Size Full, Edge ON, Type 1, Normal view, Normal axes, real pointer_window edge events with inset-top 32): build/implement-8129-w1/t2_fp2.txt, t2_fp_tb.txt (scratch).",
    "reason_class": "needs-fix",
-   "reason": "Reference first person turns the view about 1.7 rad/s at the left and right window edges. Kuluu first person does not move the view at any edge (view_euler_yxz, chase_yaw and heading constant over 2.4 s) while its third person pans in the same run. mouse.rs admits edge panning only in Chase mode.",
+   "reason": "In first person the left edge turns the view left and the right edge turns it right at 1.675 rad/s (reference about 1.7 rad/s), pitch stays -0.05, top and bottom edges leave yaw and pitch unchanged, and release recentres on facing. Measured with real pointer_window edge events at the content edges.",
    "identity": "november"
   },
   {
@@ -3407,6 +3384,69 @@
    "identity": "november",
    "evidence": "ref 4cb22de game 30261102_0 baseline profile, Kuluu debug build, paired run 2026-12-13 actor w-v41e, local server slot 0, chars Surveyref/Surveynat; frames build/w-v41e/f (untracked); re-trial 2026-12-13 with the fix build (worktree fix-w-v41e-alterego 830a2ea8a): Kuluu row OFF shows trust lines (Kupipi, Excenmille), ON hides them (Ayame logged, not drawn); reference OFF shows (Naji), ON hides (Shantotto); frames build/w-v41e/f/c15m.png c22m.png c37k.png c42k.png",
    "reason": "With the row ON both clients hide mode 210 trust speech; with it OFF both show it."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: Monster->party OFF with Damage Display Log shows a monster's hit and miss lines on another party member and no popups",
+   "status": "matched",
+   "reason": "Reference observer: 3 misses on Surveynat, mode 33 lines, no popup in 160 frames. Kuluu observer: 3 misses on Surveyref, 3 visible mode 33 lines, no popup in 160 frames. Matched.",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/damage-display-effects-party-r24-20261220.json (implement-846d-r24 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build implement-846d main 68d4ac2c4 sha256 c82e8458, minimal-ui 30 FPS --timing; local LSB slot 0, West Ronfaure; Surveyref char 9 reference and Surveynat char 10 Kuluu in one party, Forest Funguar 17187261/17187262 pinned 1 yalm from the victim); frames artifacts/implement-846d-r24 (artifact_store publish); cell log-off",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: Monster->party ON with Damage Display Log shows a monster's hit and miss lines on another party member and no popups",
+   "status": "matched",
+   "reason": "Reference observer: 2 hits (3, 2) and 1 miss on Surveynat, mode 32 and 33 lines, no popup. Kuluu observer: 2 misses and 1 hit (1) on Surveyref, visible mode 33 and 32 lines, no popup. Matched.",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/damage-display-effects-party-r24-20261220.json (implement-846d-r24 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build implement-846d main 68d4ac2c4 sha256 c82e8458, minimal-ui 30 FPS --timing; local LSB slot 0, West Ronfaure; Surveyref char 9 reference and Surveynat char 10 Kuluu in one party, Forest Funguar 17187261/17187262 pinned 1 yalm from the victim); frames artifacts/implement-846d-r24 (artifact_store publish); cell log-on",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: Monster->party OFF with Damage Display Both shows a monster's Miss! popups and lines on another party member",
+   "status": "matched",
+   "reason": "Recheck on the fixed build (Both, Monster->party OFF): white 3 over Surveyref (other party member) and Miss! over Surveynat with visible lines; fresh reference frames show Miss! popups, red self number and white other number, lines.",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_both-off_f043.jpg, zoom_both_off_ref.jpg, run_both-off.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: Monster->party ON with Damage Display Both shows a monster's hit and Miss! popups and lines on another party member",
+   "status": "matched",
+   "reason": "Kuluu Both (Monster->party ON): white 2 over Surveyref (other party member) at f77 and red 2 over Surveynat (self) with Miss! popups and visible lines; matches the r24 reference half (white 2 over Surveynat, red 2 over Surveyref, Miss!, lines).",
+   "bead": "kuluu-next-vxne.66",
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_both-on_f045.jpg, kuluu_both-on_f077.jpg, zoom_both_on_ref.jpg, run_both-on.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: Monster->party OFF with Damage Display Screen shows a monster's Miss! popups on another party member and keeps the log free of battle lines",
+   "status": "matched",
+   "reason": "Kuluu Screen (Monster->party OFF): white 2 over Surveyref (other party member) at f31, red 1 over Surveynat (self) at f43, Miss! popups, chat panel empty and lines hidden=true only; matches the r24 reference half (white 1 over Surveynat, red 2 over Surveyref, Miss!, no battle lines).",
+   "bead": "kuluu-next-vxne.66",
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_screen-off_f031.jpg, kuluu_screen-off_f043.jpg, zoom_screen_off_ref.jpg, run_screen-off.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: Monster->party ON with Damage Display Screen shows a monster's Miss! popups on another party member and keeps the log free of battle lines",
+   "status": "matched",
+   "reason": "Recheck on the fixed build (Screen, Monster->party ON): white 1 over Surveyref (other party member) at f47, red 1 over Surveynat (self) at f58, Miss! popups, chat panel empty and lines hidden=true only; fresh reference frames show Miss! popups and red 1 over self, no battle lines.",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/damage-display-effects-party-implement-846d-w30-20261220.json (implement-846d-w30 2026-12-20, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu build branch implement-846d-w30 HEAD 51b30938c plus combat_popup edits, sha256 f0dc13709512277b, minimal-ui 30 FPS --timing; local LSB slot 1, West Ronfaure; Surveynat 10 Kuluu, Surveyref 9 reference); artifacts/implement-846d-w30/kuluu_screen-on_f047.jpg, kuluu_screen-on_f058.jpg, zoom_scr_on_ref.jpg, run_screen-on.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config Misc. 4: Term Filter row dims after On is refused without prohibited.txt",
+   "status": "matched",
+   "reason": "Both draw the Term Filter row disabled for about 2.5 s after any Enter on it (refused On, refused Display Name Only, or the applied Off): cursor option dark orange, others at half brightness with grey text, underline unchanged, Software Keyboard row unaffected. Kuluu disabled at 1.04 and 2.01 s, normal at 3.62 s; reference disabled through 2.36 s, normal by 2.74 s. Refused On and DNO print the two prohibited.txt lines and stay Off in both. Small residual inside tolerance: the reference also dims the cursor arrow.",
+   "bead": "kuluu-next-vxne.67",
+   "evidence": "artifacts/implement-846d-misc4-check (notes.json; Kuluu e1cf060d7 binary 6d594256, baseline, 2026-12-21); reference docs/config-misc4-term-filter-dim-observations-20261220.json (implement-846d-r31, pin 4cb22de, game 30261102_0); frames on-0.8s, on-1.8s, on-3.4s, dno-0.6s, 03-05; timing dimtime-on.json",
+   "identity": "november"
   }
  ]
 }

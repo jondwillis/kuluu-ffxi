@@ -1,0 +1,20 @@
+{
+ "name": "trove-balga-mars-entry-menu-yxn4-97",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.length",
+  "menu_stack.top.row",
+  "menu_stack.top.label"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "A.M.A.N. Trove Balga's Dais entry menu for a Mars orb trade. Reference values from artifacts/survey-a0a0-w33/r_B13_menu.png: rows None. / A.M.A.N. Trove (Mars). only, cursor None. Reference-only record. Live Kuluu check implement-2660-w6 2026-12-18 on w3 build 386027cba, fixture aman-trove-horlais-139 on local slot 0, zone 146 BC_Entrance 17375822: cap/t6-balga matches r_B13_menu.png; agent event_dialog choices ['None.', 'A.M.A.N. Trove (Mars).']. See docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json.",
+ "recorded_at": 1797647547,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.length": 2,
+  "menu_stack.top.row": 0,
+  "menu_stack.top.label": "None."
+ },
+ "ref_missing": []
+}

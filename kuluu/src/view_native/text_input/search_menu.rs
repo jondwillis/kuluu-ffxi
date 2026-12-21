@@ -6,10 +6,11 @@ use super::player_search::SearchRowConfirmed;
 
 /// Owns confirm on the Search rows, by key and by row click. A confirmed row
 /// becomes one [`SearchRowConfirmed`]; the shell sends nothing itself.
-/// `PlayerSearchUiPlugin` takes the Area row; the other rows have no owner
-/// yet and stay inert. The shared menu keeps cursor movement and Escape.
-/// While the area list or the results window is open, their owner takes the
-/// keys instead.
+/// `PlayerSearchUiPlugin` takes the Area row and `SearchCriteriaPlugin` takes
+/// the criterion rows. With the results window open, Enter opens the refine
+/// menu instead of confirming a row. The shared menu keeps cursor movement
+/// and Escape. While the area list, a criterion window, the refine menu or
+/// the edit-comment flow is open, its owner takes the keys instead.
 pub struct SearchMenuPlugin;
 
 impl Plugin for SearchMenuPlugin {
@@ -54,14 +55,26 @@ pub(super) fn search_menu_input_system(
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
-    // The area list and the results window own the keys while open.
-    if stack.search_area.is_some() || stack.search_results.is_some() {
+    // The area list, a criterion window, the refine menu and the
+    // edit-comment flow own the keys while open.
+    if stack.search_area.is_some()
+        || stack.search_comment.is_some()
+        || stack.search_criteria.is_some()
+        || stack.search_refine.is_some()
+    {
         return;
     }
     for key in confirms {
+        if claims.contains(&key) {
+            continue;
+        }
         if stack.current().is_some_and(|l| l.kind == MenuKind::Search) {
             claims.claim(&key);
-            confirmed.write(confirm_search_row(stack, &dynamic));
+            if stack.search_results.is_some() {
+                stack.search_refine = Some(0);
+            } else {
+                confirmed.write(confirm_search_row(stack, &dynamic));
+            }
         }
     }
     for slot in clicked {

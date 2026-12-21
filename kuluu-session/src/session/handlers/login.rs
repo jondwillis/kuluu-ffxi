@@ -23,6 +23,7 @@ pub(super) fn handle(
         kind_cache,
         current_zone_id,
         current_zone_sub_no,
+        deferred_zone_lines,
         self_pos,
         self_pos_seeded,
         npc_name_resolver,
@@ -53,6 +54,8 @@ pub(super) fn handle(
                 chat_receipts.party_mut().clear();
                 // Presence for an event's participant load is per zone.
                 kind_cache.clear();
+                // Login carries the self name; message lines resolve names by id.
+                name_cache.insert(login.unique_no, self_char_name.to_string());
                 *current_zone_id = login.zone_no;
                 *current_zone_sub_no = login.zone_sub_no;
                 npc_name_resolver.set_zone_sub_no(login.zone_no, login.zone_sub_no);
@@ -65,6 +68,10 @@ pub(super) fn handle(
                 shop.close(event_tx);
                 shop.last_talk_target = 0;
 
+                // `myroom` is the decoded interior model, so the Feretory
+                // MYROOM alias and the MYROOM_NONE sentinel leave it `None`
+                // and the area line names the zone; `in_myroom` keeps the
+                // forced-origin spawn rule for those logins.
                 mog.in_myroom = login.myroom.is_some_and(|m| {
                     m.login_state == decode::ServerLoginMyroom::LOGIN_STATE_MYROOM
                 });
@@ -111,6 +118,7 @@ pub(super) fn handle(
                     myroom: mog.myroom,
                     mog_zone_flag: mog.mog_zone_flag,
                 });
+                publish_deferred(deferred_zone_lines, event_tx, mog, login.zone_no);
 
                 if login.unique_no == self_char_id {
                     chat_receipts.login(self_char_id, login.zone_no, event_tx);
@@ -119,14 +127,12 @@ pub(super) fn handle(
                     blue_magic_receipts.retire(event_tx);
                 }
                 spell_recasts.login(login.unique_no, login.zone_no, std::time::Instant::now());
-                if login.unique_no != 0 && login.unique_no == self_char_id {
-                    if let Some(form_word) = login.self_login_form {
-                        let _ = event_tx.send(AgentEvent::SelfLoginFormReceived {
-                            char_id: login.unique_no,
-                            form_word,
-                        });
-                    }
-                }
+                send_self_login_form(
+                    event_tx,
+                    login.unique_no,
+                    self_char_id,
+                    login.self_login_form,
+                );
 
                 if let Some(v) = login.voyage {
                     let _ = event_tx.send(AgentEvent::VoyageSynced {
@@ -145,6 +151,14 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::SubAreaSynced {
                     sub_area: login.sub_area,
                 });
+
+                // After ZoneChanged, which clears it. LSB sends the zone itself in
+                // MapNumber, so only another area needs the override.
+                if login.area_zone() != login.zone_no {
+                    let _ = event_tx.send(AgentEvent::ZoneAreaSynced {
+                        area_zone: login.area_zone(),
+                    });
+                }
 
                 if let Some(room) = mog.myroom {
                     let _ = event_tx.send(AgentEvent::EntityUpserted {
@@ -292,4 +306,21 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+/// Publish the login form word for the self character when the packet carries one.
+fn send_self_login_form(
+    event_tx: &crate::event_bus::EventSender,
+    unique_no: u32,
+    self_char_id: u32,
+    self_login_form: Option<u16>,
+) {
+    if unique_no != 0 && unique_no == self_char_id {
+        if let Some(form_word) = self_login_form {
+            let _ = event_tx.send(AgentEvent::SelfLoginFormReceived {
+                char_id: unique_no,
+                form_word,
+            });
+        }
+    }
 }

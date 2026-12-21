@@ -24,13 +24,14 @@ impl TexFormat {
 }
 
 /// Scale of [`DecodedTexture::rgba`] alpha relative to the alpha stored in the DAT.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AlphaScale {
     /// Alpha is the stored value, so opaque texels usually read 0x80.
     Stored,
-    /// Alpha is the stored value doubled and saturated at 0xFF. Stored values
-    /// above 0x7F therefore cannot be recovered exactly.
-    Doubled,
+    /// Alpha is the stored value doubled and saturated at 0xFF. `stored` keeps the
+    /// stored alpha of each texel in texel order, because the doubling loses stored
+    /// values above 0x7F. The reference uploads those values unchanged.
+    Doubled { stored: Vec<u8> },
 }
 
 #[derive(Debug, Clone)]
@@ -39,22 +40,65 @@ pub struct DecodedTexture {
     pub height: u32,
     pub format_tag: TexFormat,
     /// Palettized decodes double their alpha. DXT and raw 32-bit decodes keep the
-    /// stored alpha. Consumers that need the stored scale use [`Self::stored_alpha`].
+    /// stored alpha. Consumers that need the stored scale use [`Self::stored_rgba`].
     pub alpha_scale: AlphaScale,
     pub rgba: Vec<u8>,
 }
 
 impl DecodedTexture {
-    /// Converts one decoded alpha value back to the stored scale.
-    ///
-    /// For [`AlphaScale::Doubled`], stored values above 0x7F saturated during
-    /// decode and return 0x7F.
-    #[inline]
-    pub fn stored_alpha(&self, decoded: u8) -> u8 {
-        match self.alpha_scale {
-            AlphaScale::Stored => decoded,
-            AlphaScale::Doubled => decoded / 2,
+    /// Builds a palettized decode from texels at the stored DAT scale. [`Self::rgba`]
+    /// gets the doubled alpha, saturated at 0xFF, and the stored alpha is kept.
+    pub fn palettized(width: u32, height: u32, mut rgba: Vec<u8>) -> Self {
+        let stored = rgba.as_chunks::<4>().0.iter().map(|px| px[3]).collect();
+        for px in rgba.as_chunks_mut::<4>().0 {
+            px[3] = px[3].saturating_mul(2);
         }
+        Self {
+            width,
+            height,
+            format_tag: TexFormat::Bgra32,
+            alpha_scale: AlphaScale::Doubled { stored },
+            rgba,
+        }
+    }
+
+    /// Alpha of each texel at the stored DAT scale, in texel order.
+    pub fn stored_alphas(&self) -> impl Iterator<Item = u8> + '_ {
+        self.rgba
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .enumerate()
+            .map(|(texel, px)| match &self.alpha_scale {
+                AlphaScale::Stored => px[3],
+                AlphaScale::Doubled { stored } => stored[texel],
+            })
+    }
+
+    /// This decode with [`Self::rgba`] alpha at the stored scale.
+    pub fn into_stored(mut self) -> Self {
+        if let AlphaScale::Doubled { stored } = &self.alpha_scale {
+            for (px, &alpha) in self.rgba.as_chunks_mut::<4>().0.iter_mut().zip(stored) {
+                px[3] = alpha;
+            }
+            self.alpha_scale = AlphaScale::Stored;
+        }
+        self
+    }
+
+    /// Copy of [`Self::rgba`] with every alpha at the stored scale, so palettized and
+    /// DXT textures with the same stored alpha give the same texel.
+    pub fn stored_rgba(&self) -> Vec<u8> {
+        let mut rgba = self.rgba.clone();
+        for (px, alpha) in rgba
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .zip(self.stored_alphas())
+        {
+            px[3] = alpha;
+        }
+        rgba
     }
 }
 
@@ -115,6 +159,26 @@ pub fn split_qualified_name(raw16: &[u8]) -> (String, String) {
         token(&raw16[..imginfo::TOKEN_LEN.min(raw16.len())]),
         token(&raw16[imginfo::TOKEN_LEN.min(raw16.len())..]),
     )
+}
+
+/// The 16 raw bytes at Img payload +1, the name a mesh link compares. Unlike
+/// [`extract_texture_tokens`] this reads every Img whatever its type byte.
+pub fn img_raw_name(body: &[u8]) -> Option<[u8; 16]> {
+    body.get(1..imginfo::NAME_END)?.try_into().ok()
+}
+
+/// Tier 1 of the reference name resolver: the 16 link bytes equal the Img name bytes.
+///
+/// The reference compares each link byte sign-extended with the Img byte zero-extended, so a
+/// link byte of 0x80 or above never matches (docs/particle-texture-link-name-resolution-
+/// 20261220.md, Tier 1).
+pub fn link_name_matches_img(link: &[u8; 16], img: &[u8; 16]) -> bool {
+    link == img && link.iter().all(u8::is_ascii)
+}
+
+/// Tier 2 of the reference name resolver: the local halves, bytes 8..16, are equal.
+pub fn local_half(name: &[u8; 16]) -> [u8; 8] {
+    name[NAMESPACE_LEN..].try_into().expect("16 - 8 bytes")
 }
 
 pub fn extract_texture_tokens(body: &[u8]) -> Option<(String, String)> {
@@ -196,6 +260,12 @@ mod imginfo {
     pub(super) const PALETTE_OFF_EXT: usize = PALETTE_OFF + EXT_HEADER_WORD;
 
     pub(super) const PIXELS_OFF_EXT: usize = PALETTE_OFF_EXT + PALETTE_LEN;
+
+    // The u16 bit count of the embedded bitmap header (BITMAPINFOHEADER biBitCount). A 32-bit
+    // 0xB1 image stores raw BGRA rows at PALETTE_OFF_EXT, with no palette, bottom row first.
+    pub(super) const BIT_COUNT_OFF: usize = 0x1F;
+
+    pub(super) const BIT_COUNT_32: u16 = 32;
 }
 
 pub use imginfo::FLG_DXT;
@@ -235,14 +305,18 @@ pub fn decode_texture(body: &[u8]) -> std::result::Result<DecodedTexture, Textur
     match body[0] {
         imginfo::FLG_DXT => decode_imginfo_a1(body),
         imginfo::FLG_PALETTE => decode_palettized(body, imginfo::PALETTE_OFF, imginfo::PIXELS_OFF),
+        imginfo::FLG_PALETTE_EXT if bitmap_bit_count(body) == Some(imginfo::BIT_COUNT_32) => {
+            decode_bitmap_bgra32(body, imginfo::PALETTE_OFF_EXT)
+        }
         imginfo::FLG_PALETTE_EXT => {
             decode_palettized(body, imginfo::PALETTE_OFF_EXT, imginfo::PIXELS_OFF_EXT)
         }
-        // research/XIClient GameTexture.cpp GameTexture::ConfigureFromImageData — GetTextureFormat() is 0 for both, and
-        // `case 0: case 1:` falls straight through to the ColorFormat walk at :249. Two gaps
-        // there are unimplemented (kuluu-tm7m caveat): decode_palettized assumes the
-        // Indexed8Bit/BitDepth-32 arm at :262-272 for every Img, and 0x81's IsCompressed() bit
-        // additionally sends retail to the trailing-fourcc check at :291-300.
+        // research/XIClient GameTexture.cpp GameTexture::ConfigureFromImageData — GetTextureFormat() is 0 for both,
+        // and `case 0: case 1:` falls straight through to the ColorFormat walk at :249. One gap
+        // remains (kuluu-tm7m caveat): 0x81's IsCompressed() bit additionally sends retail to the
+        // trailing-fourcc check at :291-300. The 8-bit palettised arm is assumed here; the
+        // BitDepth-32 arm is decoded only for 0xB1, the one type byte that ships 32-bit images
+        // (5 of 8233 in the retail ROM; none of 0x91, 0x81 or 0x01 does).
         imginfo::FLG_FMT0 | imginfo::FLG_FMT0_COMPRESSED => {
             decode_palettized(body, imginfo::PALETTE_OFF, imginfo::PIXELS_OFF)
         }
@@ -336,6 +410,68 @@ fn decode_imginfo_a1(body: &[u8]) -> std::result::Result<DecodedTexture, Texture
     })
 }
 
+fn bitmap_bit_count(body: &[u8]) -> Option<u16> {
+    let bytes = body.get(imginfo::BIT_COUNT_OFF..imginfo::BIT_COUNT_OFF + 2)?;
+    Some(u16::from_le_bytes([bytes[0], bytes[1]]))
+}
+
+/// A 32-bit bitmap Img: raw BGRA texels from `pixel_off`, stored bottom row first like the
+/// palettised kinds, so rows flip on decode and the alpha takes the palettised scale.
+fn decode_bitmap_bgra32(
+    body: &[u8],
+    pixel_off: usize,
+) -> std::result::Result<DecodedTexture, TextureError> {
+    let (width, height) = bitmap_dimensions(body)?;
+    let row_len = (width as usize)
+        .checked_mul(4)
+        .ok_or(TextureError::SizeOverflow { width, height })?;
+    let total = row_len
+        .checked_mul(height as usize)
+        .ok_or(TextureError::SizeOverflow { width, height })?;
+    let pixels =
+        body.get(pixel_off..)
+            .and_then(|p| p.get(..total))
+            .ok_or(TextureError::Truncated {
+                offset: pixel_off,
+                needed: total,
+                available: body.len().saturating_sub(pixel_off),
+            })?;
+    let mut rgba = Vec::with_capacity(total);
+    for row in pixels.chunks_exact(row_len).rev() {
+        for px in row.as_chunks::<4>().0 {
+            rgba.extend_from_slice(&[px[2], px[1], px[0], px[3]]);
+        }
+    }
+    Ok(DecodedTexture::palettized(width, height, rgba))
+}
+
+fn bitmap_dimensions(body: &[u8]) -> std::result::Result<(u32, u32), TextureError> {
+    if body.len() < imginfo::DIMS_END {
+        return Err(TextureError::Truncated {
+            offset: 0,
+            needed: imginfo::DIMS_END,
+            available: body.len(),
+        });
+    }
+    let width = i32::from_le_bytes(
+        body[imginfo::WIDTH_OFF..imginfo::HEIGHT_OFF]
+            .try_into()
+            .unwrap(),
+    );
+    let height = i32::from_le_bytes(
+        body[imginfo::HEIGHT_OFF..imginfo::DIMS_END]
+            .try_into()
+            .unwrap(),
+    );
+    if width <= 0 || height <= 0 {
+        return Err(TextureError::BadDimensions {
+            width: width as u32,
+            height: height as u32,
+        });
+    }
+    Ok((width as u32, height as u32))
+}
+
 fn decode_palettized(
     body: &[u8],
     palette_off: usize,
@@ -375,9 +511,7 @@ fn decode_palettized(
         let b = palette_bytes[o];
         let g = palette_bytes[o + 1];
         let r = palette_bytes[o + 2];
-        let a_raw = palette_bytes[o + 3];
-        let a = ((a_raw as u16).saturating_mul(2)).min(255) as u8;
-        *entry = [r, g, b, a];
+        *entry = [r, g, b, palette_bytes[o + 3]];
     }
 
     let n_pixels = (width as usize)
@@ -398,13 +532,7 @@ fn decode_palettized(
             rgba.extend_from_slice(&palette[idx as usize]);
         }
     }
-    Ok(DecodedTexture {
-        width,
-        height,
-        format_tag: TexFormat::Bgra32,
-        alpha_scale: AlphaScale::Doubled,
-        rgba,
-    })
+    Ok(DecodedTexture::palettized(width, height, rgba))
 }
 
 const RGB565_5BIT_MASK: u16 = 0x1F;
@@ -753,8 +881,46 @@ pub(crate) mod tests {
                 decoded.rgba,
                 [33, 23, 13, 0, 34, 24, 14, 0, 31, 21, 11, 0, 32, 22, 12, 0]
             );
-            assert_eq!(decoded.alpha_scale, AlphaScale::Doubled);
+            assert_eq!(
+                decoded.alpha_scale,
+                AlphaScale::Doubled { stored: vec![0; 4] }
+            );
         }
+    }
+
+    fn ext_body(bits: u16, width: i32, height: i32, tail: &[u8], pixel_off: usize) -> Vec<u8> {
+        let mut body = vec![0; pixel_off + tail.len()];
+        body[0] = imginfo::FLG_PALETTE_EXT;
+        body[imginfo::WIDTH_OFF..imginfo::HEIGHT_OFF].copy_from_slice(&width.to_le_bytes());
+        body[imginfo::HEIGHT_OFF..imginfo::DIMS_END].copy_from_slice(&height.to_le_bytes());
+        body[imginfo::BIT_COUNT_OFF..imginfo::BIT_COUNT_OFF + 2]
+            .copy_from_slice(&bits.to_le_bytes());
+        body[pixel_off..].copy_from_slice(tail);
+        body
+    }
+
+    #[test]
+    fn ext_32_bit_image_decodes_raw_bgra_bottom_row_first() {
+        // Stored rows: bottom row first. BGRA (1,2,3,0x10) is the bottom-left texel.
+        let tail = [
+            1, 2, 3, 0x10, 4, 5, 6, 0x20, 7, 8, 9, 0x30, 10, 11, 12, 0x40,
+        ];
+        let body = ext_body(32, 2, 2, &tail, imginfo::PALETTE_OFF_EXT);
+        let decoded = decode_texture(&body).expect("32-bit ext image");
+        assert_eq!((decoded.width, decoded.height), (2, 2));
+        assert_eq!(
+            decoded.stored_rgba(),
+            [9, 8, 7, 0x30, 12, 11, 10, 0x40, 3, 2, 1, 0x10, 6, 5, 4, 0x20]
+        );
+    }
+
+    #[test]
+    fn ext_8_bit_image_still_decodes_through_the_palette() {
+        let mut body = ext_body(8, 2, 1, &[0, 1], imginfo::PIXELS_OFF_EXT);
+        body[imginfo::PALETTE_OFF_EXT..imginfo::PALETTE_OFF_EXT + 8]
+            .copy_from_slice(&[1, 2, 3, 0x10, 4, 5, 6, 0x20]);
+        let decoded = decode_texture(&body).expect("8-bit ext image");
+        assert_eq!(decoded.stored_rgba(), [3, 2, 1, 0x10, 6, 5, 4, 0x20]);
     }
 
     #[test]
@@ -768,9 +934,31 @@ pub(crate) mod tests {
         body[imginfo::PIXELS_OFF..].copy_from_slice(&[0, 1]);
         let decoded = decode_texture(&body).expect("indexed texture");
         assert_eq!((decoded.rgba[3], decoded.rgba[7]), (0xE2, 0xFF));
-        assert_eq!(decoded.stored_alpha(decoded.rgba[3]), 0x71);
-        // Stored values above 0x7F saturate during decode.
-        assert_eq!(decoded.stored_alpha(decoded.rgba[7]), 0x7F);
+        let stored = decoded.stored_rgba();
+        assert_eq!((stored[3], stored[7]), (0x71, 0x90));
+    }
+
+    /// The reference uploads palette alpha unchanged (kuluu-next-y6mp.2), so stored
+    /// alpha above 0x7F survives the doubled decode.
+    #[test]
+    fn palettized_stored_alpha_above_0x7f_survives_decode() {
+        let stored = [0x80, 0xC0, 0xFF];
+        let mut body = vec![0; imginfo::PIXELS_OFF + stored.len()];
+        body[0] = imginfo::FLG_PALETTE;
+        body[imginfo::WIDTH_OFF..imginfo::HEIGHT_OFF].copy_from_slice(&3i32.to_le_bytes());
+        body[imginfo::HEIGHT_OFF..imginfo::DIMS_END].copy_from_slice(&1i32.to_le_bytes());
+        for (index, alpha) in stored.iter().enumerate() {
+            body[imginfo::PALETTE_OFF + index * 4 + 3] = *alpha;
+        }
+        body[imginfo::PIXELS_OFF..].copy_from_slice(&[0, 1, 2]);
+        let decoded = decode_texture(&body).expect("indexed texture");
+        assert_eq!(decoded.stored_alphas().collect::<Vec<_>>(), stored);
+        assert!(decoded
+            .rgba
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .all(|px| px[3] == 0xFF));
     }
 
     // Emitter/consumer coupling guard: zone_texture, moon_material and the particle texture

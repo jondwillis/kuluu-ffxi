@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "id": "event-readiness-handoff-observations-20261220",
+  "bead": "kuluu-next-f6s0.18.11.4.7",
+  "parent": "kuluu-next-f6s0.18.11.4",
+  "author": "implement-3471-w50",
+  "date": "2026-12-20",
+  "scope": "Which original owner moves an active event from 'init pass returns not ready' to ordinary actor dispatch, whether that update also dispatches, and the per-actor order of admission, initialization and first dispatch. Static reading plus a live read-only trace.",
+  "identity": {
+    "reference": "reference/xi-on-anything 4cb22de, runtime 0.2.40, no local patches",
+    "game": "30261102_0 (FFXiMain.dll recomp under generated/all; addresses are provenance only)",
+    "profile": "run-reference.py --reference-profile baseline --timing (30 fps, fps_divisor 2), silent audio default, 1280x720; launch dir build/milestone-evidence/launches/baseline-ak82jqjo",
+    "host": "Mac mini (JonathaMini8044), shared server xi-trial",
+    "probe": "Non-original read-only Lua 'frame' listener on control port 54331 (build/implement-3471-w50/ready_probe.py). It reads xi.memory only and logs a row whenever a value changes. The host runs it once per game frame, between game updates."
+  },
+  "fixture": {
+    "character": "Surveyref (charid 9, account svref1111, leased). Staged by UPDATE at zone 230 (-2.7, 0, -101.5), then !addquest 3 92 and !setquestvar Surveyref 3 92 Prog 2. Talk: control target index 274 (Hantileon) and Enter. Each event ended with GM !release.",
+    "restore": "!delquest 3 92; DELETE char_vars Quest[3][92]Prog; UPDATE pos back to zone 31 (12.527, 0.350, -539.602). Quests blob, char_vars and position verified equal to the pre-trial dump. Playtime and timestamps drift only."
+  },
+  "scenario": {
+    "event": "Zone 230 event 821 (Chocobo on the Loose). Event 876 has one actor block (0x010E6136) in ROM/21/39.DAT, so it cannot show a table/DAT order difference; 821 was used instead.",
+    "participants": "ROM/21/39.DAT blocks listing 821, in DAT order: block 0 zone player 0x7FFFFFF0 (table 1024 on this login), 79 Chocobo 42, 81 Chocobo 44, 212 Hantileon 274, 228 Chocobo 290, 229 Brutus 292, 230 Pulonono 291, 231 Zopago 293, 232 Door:Chocobo Stables 179.",
+    "table_order": "42, 44, 179, 274, 290, 291, 292, 293, 1024. It differs from DAT order at 179 (last in DAT), at 292/291 (swapped) and at the player (first in DAT)."
+  },
+  "owners": {
+    "update_owner": "The per-frame world update (0x10096640) owns the dispatch readiness byte (0x104819a5). At 0x1009684b-0x1009686d: with no event active it clears readiness; with an event active and readiness != 1 it calls the init pass (0x100aea40) and stores the returned byte as readiness. When the stored value is 1 it runs the finalization visit over the actor table (0x10096874-0x1009689a).",
+    "flip": "The init pass itself decides the flip. A call that reaches state 4, scans the actor table and initializes no context sets the event-ready global (0x10489cb0 = 1), sets load state 5 and returns 1. A call that initialized any context returns 0.",
+    "dispatch_owner": "Later in the same world update, the actor loop (0x10096a3d-0x10096a92) updates actor indices 0..0x8FF in ascending order (0x1008e9a0). Its tail (0x1008ec79) calls the per-actor dispatch (0x100bcd10) for a script participant (actor +0x120 bit 7) when readiness != 0 and actor flag 0x80000 is clear. The loop stops early when 0x1048aaa9 is set. These are the only callers of the init pass and of the dispatch.",
+    "admission": "Before state 4, the participant admission (0x100aeea0, called from state 3) walks the admitted DAT blocks in DAT order. It attaches a context and marks the actor a participant. At the first block whose actor is absent or not yet ready it requests it, records state 6 (or 7/8 for other waits) and returns 0, so the init pass returns 0. The next update retries.",
+    "finalization": "0x100973b0: for a participant with +0x120 bit 9 and a loaded model, unless global masks 0x10481aac|0x10480cf0 have bit 9, it calls the model's colour method with 0x80808080 (neutral). No script code runs in this visit."
+  },
+  "observed": {
+    "cold_talk": {
+      "trace": "build/implement-3471-w50/talk1.json",
+      "rows": [
+        "f1159 event active, load state 3, readiness 0, no participants yet",
+        "f1171 participants 42, 44, 274, 1024 attached; all uninitialized",
+        "f1184 +290; f1196 +292; f1208 +291 (DAT order, one per about 12 frames, states 3/6 alternate while the server supplies each hidden NPC)",
+        "f1220 load state 4, readiness 0: 179 and 293 attached in this update, and all nine contexts initialized in it (record 0 at priority 16 with the selected entry: 42@29, 44@29, 179@1, 274@79, 290@62, 291@1, 292@1, 293@1, 1024@47601). No record ran.",
+        "f1221 load state 5, readiness 1, event-ready 1: every context dispatched in this update. Player record 0 advanced 47601 -> 47640. The eight NPC selected records ran and retired (priority back to 255). The dispatcher's record scan rewrote each NPC's selected-slot field from 0 to 15."
+      ]
+    },
+    "warm_talk": {
+      "trace": "build/implement-3471-w50/talk2_full.json",
+      "rows": [
+        "f3373 participants 42, 44, 274, 1024 attached (load state 3)",
+        "f3374 +290; f3375 +292; f3376 +291 (DAT order, one per update)",
+        "f3377 load state 4, readiness 0: 179 and 293 attached and all nine contexts initialized, same seeded PCs as the cold talk",
+        "f3378 load state 5, readiness 1: all nine dispatched (player 47601 -> 47640)"
+      ]
+    },
+    "teardown": "On !release the event-active byte cleared and readiness became 0 in the same update; participant flags cleared (release1.json f2826).",
+    "agreement": "Both talks agree with the 821 VM trace of 2026-12-15 (docs/event-821-vm-trace-20261215.json): participants flagged on frames 2-5, VM seeded at 47601 on frame 6, at 47640 on frame 7."
+  },
+  "specification": {
+    "admission_order": "Participants attach in DAT block order. Attachment stalls at the first block whose actor is not yet present or ready, and resumes on a later update. Already attached contexts are kept.",
+    "initialization_update": "Initialization runs only after every admitted block is attached, inside the same init-pass call that completed admission. It runs every uninitialized participant once, in ascending actor-table index, in one update. That update returns not ready and dispatches nothing.",
+    "readiness_update": "The next update's init pass finds nothing to initialize, sets ready and returns ready. The finalization visit runs, then the same update's actor loop dispatches every participant in ascending table index. So the update that flips readiness also dispatches, and exactly one update separates initialization from the first dispatch.",
+    "per_actor_order_821": "Initialization (f1220/f3377): 42, 44, 179, 274, 290, 291, 292, 293, 1024. First dispatch (f1221/f3378): the same order, the player (1024) last. Within-update order is from the static loops (init-pass scan and actor loop are both ascending); the probe shows only that all nine happen in one update.",
+    "repeat": "Once readiness is 1 the world update no longer calls the init pass, so bootstrap never runs again and no participant is admitted later in the event.",
+    "consequence": "A request that a later-indexed actor (the player at 1024) makes to an earlier-indexed actor in update N is first run in update N+1. A request to a later-indexed actor can run in the same update."
+  },
+  "kuluu": {
+    "owner": "ffxi-event EventVm (vm.rs DispatchGate Held/Opening/Open, vm/scene.rs finish_bootstrap, vm/scene/scheduler.rs canonical scheduler) driven by kuluu-session event_dialog.rs DialogSession::begin_admitted and DialogRunner::tick.",
+    "main": "Main (35754dd46 and 9906110e2) runs staged entry zero in actor-table order in finish_bootstrap, holds dispatch for that update, and the next session tick dispatches in table_position order. This matches initialization_update, readiness_update and per_actor_order.",
+    "wip_c2bfec56": "Branch worktree-agent-a113053484c840706 (read only, not merged) has the same contract: initialize_contexts runs the lowest table_position first, returns Waiting when it initialized any context, and the next pass with nothing to initialize sets ready and dispatches in that same step. Its table-order bootstrap matches the reference. Main already holds an independent version of it, so the WIP adds nothing that main lacks.",
+    "differences": [
+      {"item": "Admission timing: Kuluu attaches every participant in one call; the reference attaches in DAT order over several updates while hidden participants arrive (4-5 updates in 821).", "reason_class": "undecided", "note": "Start-latency effect is tracked by the 821 timing work (kuluu-next-f6s0.18.11.10). The bootstrap and dispatch order are unaffected."},
+      {"item": "Finalization visit (neutral colour 0x80808080 on participants with +0x120 bit 9) has no Kuluu counterpart.", "reason_class": "undecided", "note": "Presentation only; no visible effect observed in 821. Needs a scenario where a participant enters with a tint."},
+      {"item": "The player root's dispatch position: Kuluu orders by table_position; the root block 0x7FFFFFF0 must use the player's real table index (1024 here) so other PC participants keep index order.", "reason_class": "undecided", "note": "No difference for NPC-only events such as 821, where the player is last either way. Not checked for party participants."}
+    ]
+  },
+  "uncertainty": [
+    "The frame listener samples between updates; the within-update order is static evidence only.",
+    "Why each hidden participant attaches about 12 frames apart in the cold talk but one per update in the warm talk is not established (server entity supply versus the per-actor readiness checks in admission).",
+    "Load states 7 and 8 (other admission waits) were not reached."
+  ]
+}

@@ -1,0 +1,502 @@
+//! The count control of a shop list and of the bazaar price: one number from
+//! a floor to a maximum.
+//!
+//! The reference draws `All < n /max > 1` with a plus arrow above the number
+//! and a minus arrow below it. Up and Down step the number by one. Left takes
+//! the maximum, which the word All marks. Right returns to the floor, which
+//! the digit at the right end marks (docs/shop-transaction-observations.json).
+//! The bazaar price draws the same control over 0 to 99,999,999 gil, as
+//! `All < n G > 0` with `/99,999,999 G` on the line below
+//! (docs/bazaar-observations.md). The price control steps one digit at a time:
+//! a digit cursor starts on the ones digit, Left and Right move it, and Up and
+//! Down add or subtract that digit's place value.
+
+use bevy::prelude::*;
+
+use crate::hud::bazaar_view::group_digits;
+use crate::hud::item_ui::{text_font, theme};
+use crate::hud::style::{self, space};
+
+/// The count a player sets before a purchase or a sale of a stack, or the
+/// unit price of a bazaar item.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StackCount {
+    pub value: u32,
+    pub max: u32,
+    /// The lowest value: 1 for a count, 0 for a price.
+    pub min: u32,
+    /// Whether the number is gil, which the control writes after it.
+    pub gil: bool,
+    /// Whether the keys work on one decimal place at a time (the price) and
+    /// not on the whole number (a count).
+    pub digitwise: bool,
+    /// The decimal place the digit keys work on; 0 is the ones digit.
+    pub cursor: u32,
+}
+
+/// Decimal places a number of at most `max` can have.
+fn places(max: u32) -> u32 {
+    max.checked_ilog10().map_or(1, |log| log + 1)
+}
+
+impl StackCount {
+    /// A count that starts at 1. A maximum below 1 becomes 1.
+    pub fn new(max: u32) -> Self {
+        Self {
+            value: 1,
+            max: max.max(1),
+            min: 1,
+            gil: false,
+            digitwise: false,
+            cursor: 0,
+        }
+    }
+
+    /// A gil price from 0 to `max` that starts at `value`.
+    pub fn price(value: u32, max: u32) -> Self {
+        Self {
+            value: value.min(max),
+            max,
+            min: 0,
+            gil: true,
+            digitwise: true,
+            cursor: 0,
+        }
+    }
+
+    /// The amount one Up or Down adds or takes away.
+    fn step(&self) -> u32 {
+        if self.digitwise {
+            10u32.saturating_pow(self.cursor)
+        } else {
+            1
+        }
+    }
+
+    pub fn up(&mut self) {
+        self.value = self.value.saturating_add(self.step()).min(self.max);
+    }
+
+    /// A count stops at its floor. A price ignores a step that would take it
+    /// below the floor, as the reference does.
+    pub fn down(&mut self) {
+        let step = self.step();
+        if self.digitwise {
+            if self.value >= self.min.saturating_add(step) {
+                self.value -= step;
+            }
+        } else {
+            self.value = self.value.saturating_sub(step).max(self.min);
+        }
+    }
+
+    /// Left: a count takes the maximum. A price moves its digit cursor one
+    /// place up, and takes the maximum from the highest place.
+    pub fn left(&mut self) {
+        if self.digitwise && self.cursor + 1 < places(self.max) {
+            self.cursor += 1;
+        } else {
+            self.all();
+        }
+    }
+
+    /// Right: a count returns to its floor. A price moves its digit cursor one
+    /// place down, and returns to the floor from the ones digit.
+    pub fn right(&mut self) {
+        if self.digitwise && self.cursor > 0 {
+            self.cursor -= 1;
+        } else {
+            self.floor();
+        }
+    }
+
+    /// The price's digits with commas and zeros up to the cursor place, as the
+    /// digits before the cursor digit, the cursor digit, and the digits after.
+    pub fn digit_parts(&self) -> (String, String, String) {
+        let width = (places(self.value) as usize).max(self.cursor as usize + 1);
+        let digits = format!("{:0width$}", self.value);
+        let split = width - 1 - self.cursor as usize;
+        let (mut head, mut cursor, mut tail) = (String::new(), String::new(), String::new());
+        for (index, digit) in digits.chars().enumerate() {
+            let target = match index.cmp(&split) {
+                std::cmp::Ordering::Less => &mut head,
+                std::cmp::Ordering::Equal => &mut cursor,
+                std::cmp::Ordering::Greater => &mut tail,
+            };
+            target.push(digit);
+            let from_right = width - 1 - index;
+            if from_right > 0 && from_right.is_multiple_of(3) {
+                target.push(',');
+            }
+        }
+        (head, cursor, tail)
+    }
+
+    pub fn all(&mut self) {
+        self.value = self.max;
+    }
+
+    /// Return to the lowest value.
+    pub fn floor(&mut self) {
+        self.value = self.min;
+    }
+}
+
+/// One text node of the drawn control.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StackCountPart {
+    All,
+    Less,
+    Plus,
+    Value,
+    /// The digit under a price's cursor, tinted.
+    Cursor,
+    /// The digits after the cursor digit.
+    Tail,
+    /// The "G" after a price's value field.
+    Unit,
+    Minus,
+    Max,
+    More,
+    One,
+}
+
+const LABEL_TEXT_PX: f32 = 10.0;
+const VALUE_TEXT_PX: f32 = 13.0;
+const ARROW_TEXT_PX: f32 = 9.0;
+const ARROW: Color = Color::srgb(0.93, 0.42, 0.55);
+/// Orange of the price control's cursor digit, sampled from the reference
+/// frame (docs/bazaar-observations.md).
+const CURSOR_DIGIT: Color = Color::srgb_u8(231, 160, 114);
+const VALUE_BG: Color = theme::FIELD_ACTIVE_BG;
+/// Width of the price value field: three quarters of a panel-width unit,
+/// 84 pt at scale 1 (docs/bazaar-observations.md).
+const PRICE_FIELD_WIDTH: f32 = space::PANEL_WIDTH.pt() * 0.75;
+
+/// Spawn the control as flex children of `parent`. The plus and minus arrows
+/// share a column with the number, so they stay over and under it at any
+/// scale. Every node is empty until [`part_style`] fills it.
+pub fn spawn<M: Component>(parent: &mut ChildSpawnerCommands, mark: impl Fn(StackCountPart) -> M) {
+    spawn_with(parent, mark, false);
+}
+
+/// Spawn the control with the maximum on its own line under the number, as
+/// the bazaar price draws `/99,999,999 G`.
+pub fn spawn_cap_below<M: Component>(
+    parent: &mut ChildSpawnerCommands,
+    mark: impl Fn(StackCountPart) -> M,
+) {
+    spawn_with(parent, mark, true);
+}
+
+fn spawn_with<M: Component>(
+    parent: &mut ChildSpawnerCommands,
+    mark: impl Fn(StackCountPart) -> M,
+    cap_below: bool,
+) {
+    let text = |part: StackCountPart, px: f32| {
+        (
+            mark(part),
+            Text::new(""),
+            text_font(px),
+            TextColor(theme::TEXT),
+            BackgroundColor(Color::NONE),
+        )
+    };
+    let value_column = |row: &mut ChildSpawnerCommands, cap_below: bool| {
+        row.spawn(Node {
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::Center,
+            ..default()
+        })
+        .with_children(|column| {
+            column.spawn(text(StackCountPart::Plus, ARROW_TEXT_PX));
+            column
+                .spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::Center,
+                    ..default()
+                })
+                .with_children(|number| {
+                    if cap_below {
+                        number
+                            .spawn((
+                                Node {
+                                    width: style::pt(PRICE_FIELD_WIDTH),
+                                    flex_direction: FlexDirection::Row,
+                                    align_items: AlignItems::Center,
+                                    justify_content: JustifyContent::FlexEnd,
+                                    padding: UiRect::right(space::GUTTER.val()),
+                                    ..default()
+                                },
+                                BackgroundColor(VALUE_BG),
+                            ))
+                            .with_children(|field| {
+                                field.spawn(text(StackCountPart::Value, VALUE_TEXT_PX));
+                                field.spawn(text(StackCountPart::Cursor, VALUE_TEXT_PX));
+                                field.spawn(text(StackCountPart::Tail, VALUE_TEXT_PX));
+                            });
+                        number.spawn((
+                            text(StackCountPart::Unit, VALUE_TEXT_PX),
+                            Node {
+                                margin: UiRect::left(space::GUTTER.val()),
+                                ..default()
+                            },
+                        ));
+                    } else {
+                        number.spawn(text(StackCountPart::Value, VALUE_TEXT_PX));
+                        number.spawn(text(StackCountPart::Cursor, VALUE_TEXT_PX));
+                        number.spawn(text(StackCountPart::Tail, VALUE_TEXT_PX));
+                    }
+                });
+            column.spawn(text(StackCountPart::Minus, ARROW_TEXT_PX));
+        });
+    };
+    if cap_below {
+        // The group starts at the left of its box. The maximum stands under
+        // the right arrow, level with the minus arrow.
+        parent
+            .spawn(Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::FlexStart,
+                ..default()
+            })
+            .with_children(|row| {
+                row.spawn(Node {
+                    align_self: AlignSelf::Center,
+                    ..default()
+                })
+                .with_children(|label| {
+                    label.spawn(text(StackCountPart::All, LABEL_TEXT_PX));
+                });
+                row.spawn(Node {
+                    align_self: AlignSelf::Center,
+                    ..default()
+                })
+                .with_children(|arrow| {
+                    arrow.spawn(text(StackCountPart::Less, ARROW_TEXT_PX));
+                });
+                value_column(row, true);
+                row.spawn(Node {
+                    flex_direction: FlexDirection::Column,
+                    ..default()
+                })
+                .with_children(|right| {
+                    // An unseen arrow line puts the arrows level with the number.
+                    right.spawn((
+                        Text::new(" "),
+                        text_font(ARROW_TEXT_PX),
+                        TextColor(Color::NONE),
+                    ));
+                    right
+                        .spawn(Node {
+                            flex_direction: FlexDirection::Row,
+                            align_items: AlignItems::Center,
+                            ..default()
+                        })
+                        .with_children(|line| {
+                            line.spawn(text(StackCountPart::More, ARROW_TEXT_PX));
+                            line.spawn(text(StackCountPart::One, LABEL_TEXT_PX));
+                        });
+                    right.spawn(text(StackCountPart::Max, LABEL_TEXT_PX));
+                });
+            });
+        return;
+    }
+    parent
+        .spawn(Node {
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::FlexEnd,
+            ..default()
+        })
+        .with_children(|lines| {
+            lines
+                .spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                })
+                .with_children(|row| {
+                    row.spawn(text(StackCountPart::All, LABEL_TEXT_PX));
+                    row.spawn(text(StackCountPart::Less, ARROW_TEXT_PX));
+                    value_column(row, false);
+                    row.spawn(text(StackCountPart::Max, VALUE_TEXT_PX));
+                    row.spawn(text(StackCountPart::More, ARROW_TEXT_PX));
+                    row.spawn(text(StackCountPart::One, LABEL_TEXT_PX));
+                });
+        });
+}
+
+/// Text, tint and background of one node. Without a count every node is
+/// empty, so the control takes no room.
+pub fn part_style(count: Option<&StackCount>, part: StackCountPart) -> (String, Color, Color) {
+    let Some(count) = count else {
+        return (String::new(), theme::TEXT, Color::NONE);
+    };
+    match part {
+        StackCountPart::All => ("All ".into(), theme::TEXT, Color::NONE),
+        StackCountPart::Less => ("\u{25c4} ".into(), ARROW, Color::NONE),
+        StackCountPart::Plus => ("\u{25b2}+".into(), ARROW, Color::NONE),
+        StackCountPart::Value if count.digitwise => {
+            (count.digit_parts().0, Color::WHITE, Color::NONE)
+        }
+        StackCountPart::Cursor if count.digitwise => {
+            (count.digit_parts().1, CURSOR_DIGIT, Color::NONE)
+        }
+        StackCountPart::Tail if count.digitwise => {
+            (count.digit_parts().2, Color::WHITE, Color::NONE)
+        }
+        StackCountPart::Unit if count.gil => ("G".into(), Color::WHITE, Color::NONE),
+        StackCountPart::Cursor | StackCountPart::Tail | StackCountPart::Unit => {
+            (String::new(), Color::WHITE, Color::NONE)
+        }
+        StackCountPart::Value if count.gil => (
+            format!(" {} G ", group_digits(count.value)),
+            Color::WHITE,
+            VALUE_BG,
+        ),
+        StackCountPart::Value => (format!(" {} ", count.value), Color::WHITE, VALUE_BG),
+        StackCountPart::Minus => ("\u{25bc}-".into(), ARROW, Color::NONE),
+        StackCountPart::Max if count.gil => (
+            format!("/{} G", group_digits(count.max)),
+            theme::TEXT,
+            Color::NONE,
+        ),
+        StackCountPart::Max => (format!(" /{} ", count.max), theme::TEXT, Color::NONE),
+        StackCountPart::More => ("\u{25ba} ".into(), ARROW, Color::NONE),
+        StackCountPart::One => (count.min.to_string(), theme::TEXT, Color::NONE),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_four_keys_set_one_number_inside_its_range() {
+        let mut count = StackCount::new(12);
+        count.down();
+        assert_eq!(count.value, 1, "Down stops at 1");
+        count.up();
+        count.up();
+        assert_eq!(count.value, 3);
+        count.down();
+        assert_eq!(count.value, 2);
+        count.all();
+        assert_eq!(count.value, 12);
+        count.up();
+        assert_eq!(count.value, 12, "Up stops at the maximum");
+        count.floor();
+        assert_eq!(count.value, 1);
+    }
+
+    #[test]
+    fn a_price_runs_from_zero_and_reads_in_gil() {
+        let mut price = StackCount::price(0, 99_999_999);
+        price.down();
+        assert_eq!(price.value, 0, "Down stops at 0");
+        price.up();
+        price.up();
+        price.up();
+        assert_eq!(price.value, 3);
+        let drawn: String = [
+            StackCountPart::Value,
+            StackCountPart::Cursor,
+            StackCountPart::Tail,
+            StackCountPart::Unit,
+        ]
+        .into_iter()
+        .map(|part| part_style(Some(&price), part).0)
+        .collect();
+        assert_eq!(drawn, "3G");
+        let (_, cursor, _) = part_style(Some(&price), StackCountPart::Cursor);
+        assert_eq!(cursor, CURSOR_DIGIT, "the cursor digit is orange");
+        let (_, _, bg) = part_style(Some(&price), StackCountPart::Value);
+        assert_eq!(bg, Color::NONE, "the wide field carries the background");
+        assert_eq!(
+            part_style(Some(&price), StackCountPart::Max).0,
+            "/99,999,999 G"
+        );
+        assert_eq!(part_style(Some(&price), StackCountPart::One).0, "0");
+        price.all();
+        assert_eq!(price.value, 99_999_999);
+        price.floor();
+        assert_eq!(price.value, 0);
+        assert_eq!(StackCount::price(120_000_000, 99_999_999).value, 99_999_999);
+    }
+
+    #[test]
+    fn a_price_steps_the_digit_under_its_cursor() {
+        let mut price = StackCount::price(0, 99_999_999);
+        for _ in 0..5 {
+            price.up();
+        }
+        price.left();
+        assert_eq!(price.cursor, 1);
+        price.down();
+        assert_eq!(price.value, 5, "a step below zero changes nothing");
+        price.up();
+        price.up();
+        assert_eq!(price.value, 25);
+        assert_eq!(price.digit_parts(), (String::new(), "2".into(), "5".into()));
+    }
+
+    #[test]
+    fn left_past_the_highest_digit_takes_the_maximum_and_right_past_ones_returns_to_zero() {
+        let mut price = StackCount::price(0, 99_999_999);
+        for _ in 0..7 {
+            price.left();
+        }
+        assert_eq!(price.cursor, 7);
+        assert_eq!(
+            price.digit_parts(),
+            (String::new(), "0".into(), "0,000,000".into())
+        );
+        price.left();
+        assert_eq!((price.value, price.cursor), (99_999_999, 7));
+        price.up();
+        assert_eq!(price.value, 99_999_999, "Up stops at the maximum");
+        for _ in 0..7 {
+            price.right();
+        }
+        assert_eq!((price.cursor, price.value), (0, 99_999_999));
+        price.right();
+        assert_eq!((price.cursor, price.value), (0, 0));
+        price.right();
+        assert_eq!(price.value, 0);
+    }
+
+    #[test]
+    fn a_count_keeps_its_whole_number_keys() {
+        let mut count = StackCount::new(12);
+        count.left();
+        assert_eq!(count.value, 12);
+        count.right();
+        assert_eq!(count.value, 1);
+        count.up();
+        assert_eq!((count.value, count.cursor), (2, 0));
+        assert!(part_style(Some(&count), StackCountPart::Cursor)
+            .0
+            .is_empty());
+    }
+
+    #[test]
+    fn the_drawn_row_reads_as_the_reference_control() {
+        let mut count = StackCount::new(12);
+        count.up();
+        let row: String = [
+            StackCountPart::All,
+            StackCountPart::Less,
+            StackCountPart::Value,
+            StackCountPart::Max,
+            StackCountPart::More,
+            StackCountPart::One,
+        ]
+        .into_iter()
+        .map(|part| part_style(Some(&count), part).0)
+        .collect();
+        assert_eq!(row, "All \u{25c4}  2  /12 \u{25ba} 1");
+        assert!(part_style(None, StackCountPart::Value).0.is_empty());
+    }
+}

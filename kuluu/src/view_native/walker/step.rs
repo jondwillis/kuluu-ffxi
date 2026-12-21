@@ -233,6 +233,7 @@ fn landing_floor(sampler: &impl Sampler, xz: Vec2, y_lo: f32, y_hi: f32) -> Opti
 /// actor the move also overlaps does not block.
 pub(super) fn contact_blocks(
     mobs: &[MobObstacle],
+    self_size: Option<f32>,
     projected: Vec2,
     dt: f32,
     state: &mut ActorContact,
@@ -249,10 +250,10 @@ pub(super) fn contact_blocks(
     let Some(mob) = closest else {
         return false;
     };
-    // Retail's own radius is 0.8x the XZ magnitude of model locator 44
-    // (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp ControllableActor::GetCollisionSize);
-    // we parse no locators yet, so the sweep body radius stands in (kuluu-53tn).
-    if closest_d2.sqrt() - BODY_RADIUS - mob.radius >= 0.0 {
+    // Each actor's size is 0.8x the xz length of its skeleton's locator 44
+    // (`ContactSizeLocator`). An actor whose skeleton is not loaded yet falls back to the sweep
+    // body radius for self and to its mesh bound for the other (kuluu-next-f6s0.45).
+    if closest_d2.sqrt() - self_size.unwrap_or(BODY_RADIUS) - mob.radius >= 0.0 {
         state.clear();
         return false;
     }
@@ -356,7 +357,15 @@ pub fn step(
         d = swept;
     }
 
-    if !noclip && contact_blocks(&obstacles.mobs, feet_xz + d, dt, &mut state.contact) {
+    if !noclip
+        && contact_blocks(
+            &obstacles.mobs,
+            obstacles.self_size,
+            feet_xz + d,
+            dt,
+            &mut state.contact,
+        )
+    {
         d = Vec2::ZERO;
         outcome = HorizontalOutcome::ActorContact {
             mob: state.contact.target().unwrap_or(0),
@@ -753,7 +762,7 @@ mod tests {
             },
         ];
         let mut c = ActorContact::default();
-        assert!(contact_blocks(&mobs, Vec2::ZERO, dt, &mut c));
+        assert!(contact_blocks(&mobs, None, Vec2::ZERO, dt, &mut c));
         assert_eq!(c.target(), Some(2), "nearest actor owns the contact");
 
         let far = [MobObstacle {
@@ -762,7 +771,7 @@ mod tests {
             radius: 0.5,
         }];
         let mut c = ActorContact::default();
-        assert!(!contact_blocks(&far, Vec2::ZERO, dt, &mut c));
+        assert!(!contact_blocks(&far, None, Vec2::ZERO, dt, &mut c));
     }
 
     /// Retail withholds movement; it does not push the player out. Standing
@@ -778,7 +787,7 @@ mod tests {
         }];
         let mut c = ActorContact::default();
         let mut d = Vec2::ZERO;
-        if contact_blocks(&mobs, Vec2::ZERO + d, dt, &mut c) {
+        if contact_blocks(&mobs, None, Vec2::ZERO + d, dt, &mut c) {
             d = Vec2::ZERO;
         }
         assert_eq!(d, Vec2::ZERO, "overlap must not generate a push-out");

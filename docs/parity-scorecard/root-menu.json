@@ -61,11 +61,10 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Trade: first-level window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1fs",
-   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
-   "reason_class": "needs-fix",
-   "reason": "In the October trial Kuluu lacked the Trust row and printed unknown command for /trade <name>. Later typed-command trials distinguish the bare selected-target route from argument forms.",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5). Kuluu check 2026-12-20 (implement-846d-w9, build implement-846d-w5 387e3ce68): golden menu-nov-root-trade-w426 --require-match match true (1 path, diffs []); Commands menu rows Chat, Magic, Abilities, Trust, Items, Trade, Check; Enter on Trade opens the \"Trade | Select target to trade with.\" picker with Surveythrr as candidate. Frames build/implement-846d-w9/frames/root-trade-picker.",
+   "reason": "The Commands menu includes the Trust row and the Trade row opens the target picker with the nearby player as candidate.",
    "identity": "november"
   },
   {
@@ -175,11 +174,10 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Current Time",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-y4cz",
-   "evidence": "November paired run: artifacts/survey-f643-menu/trial.json, reference-profile.json, effective-settings.json; frames ref-current-refrow.png, ref-time1.png, ref-time2.png, retry-current-row.png, retry-time1.png, retry-time2.png. Reference pin 4cb22de, game 30261102_0, baseline, FFXiMain.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; Kuluu source 52e19405, binary sha256 506b4bb50c415a8f0fea020a04392a9b492f02841c0a39e455de7a683ba5e6a2, baseline menus, Minimum 30 FPS, 1280x720.",
-   "reason_class": "needs-fix",
-   "reason": "November paired frames confirm the reference adds a moon line, uses `Vana'diel:` and `Earth:` labels, and gives longer help. Kuluu uses another date format and omits the moon. The earlier 52m46s Earth-time offset did not recur.",
+   "evidence": "artifacts/implement-846d-w20-trial/trial.json, kuluu-current-row.png, kuluu-time1.png, kuluu-time2.png; reference artifacts/survey-f643-menu/ref-time1.png, ref-time2.png (pin 4cb22de, game 30261102_0, baseline, FFXiMain.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb); Kuluu commit 2ea731245d62, binary sha256 9afd9608fe06b589efcc90b61283cd03a49f3206121982cfe1d6fc132e0fc1a5, baseline, West Ronfaure, 2026-12-20",
+   "reason": "Two activations in both clients print the same three lines: Vana'diel date/time, indented moon phase, and Earth civil time equal to the host clock (Kuluu 19:34:25 and 19:34:44 PST, 0 s from host). Help sentence matches in full. Menu stays open on Current Time and the on-screen clock hides on the first activation and returns on the second in both.",
    "identity": "november"
   },
   {
@@ -211,12 +209,12 @@
   {
    "family": "root-menu",
    "scenario": "Commands cursor memory across close, reopen and page change",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-56cb",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json Re-trial 2026-12-18 implement-ac78, Kuluu commit 555663303, Shadenative baseline: page 2 row 2 (Key Items) -> Escape x3 -> numpad minus reopens page 1 row 2 (Magic), as the reference.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Closing the menu on page 2 and reopening shows page 1 on the reference and page 2 on Kuluu."
+   "reason": "Fixed in 555663303: one page-relative root-row memory with a page-one restore. Kuluu-only check 2026-12-18 matches the recorded reference behavior."
   },
   {
    "family": "root-menu",
@@ -271,21 +269,20 @@
   {
    "family": "root-menu",
    "scenario": "Commands menu cursor page and row after a zone change",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.56",
-   "evidence": "Paired GM !zone 234 to 109 on local server slot 1, survey-131d-w414 2026-12-08: page 2 row 3 and page 2 row 0 before close; menu_stack compare and goldens docs/trial-goldens/commands-cursor-after-zone-page2-row3-w414.json and commands-cursor-after-zone-page2-row0-w414.json; frame build/survey-131d-w414/cap/z1_ref.png. Reference pin 4cb22de, game 30261102_0, baseline; Kuluu binary sha256 6f205f77ef3faf1617f140f06b7eac87eb23f8f92af8b3561767abc22a138131.",
+   "evidence": "Paired GM !zone 234 to 109 on local server slot 1, survey-131d-w414 2026-12-08: page 2 row 3 and page 2 row 0 before close; menu_stack compare and goldens docs/trial-goldens/commands-cursor-after-zone-page2-row3-w414.json and commands-cursor-after-zone-page2-row0-w414.json; frame build/survey-131d-w414/cap/z1_ref.png. Reference pin 4cb22de, game 30261102_0, baseline; Kuluu binary sha256 6f205f77ef3faf1617f140f06b7eac87eb23f8f92af8b3561767abc22a138131. Re-trial 2026-12-18 implement-ac78, Kuluu-only golden checks on Shadenative (account jwnat1102), baseline profile, commit 555663303: pair_drive golden commands-cursor-after-zone-page2-row3-w414 --require-match exit 0 (reopens Items) and commands-cursor-after-zone-page2-row0-w414 --require-match exit 0 (reopens Status), GM !zone 109<->234 on xi-trial.",
    "reason_class": "needs-fix",
-   "reason": "The reference reopens Commands on page 1 with the same row index (Items after row 3, Status after row 0). Kuluu reopens on the last page and row (View House, Missions). Zone-line crossing on foot is not paired.",
+   "reason": "Fixed in 555663303: CommandsRowMemory stores the page-relative row and restores it on page one; the duplicate flat-row restore was removed. Both Kuluu-only golden checks exit 0 on 2026-12-18.",
    "identity": "november"
   },
   {
    "family": "root-menu",
    "scenario": "Commands menu cursor page and row after crossing a zone line on foot",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.56",
-   "evidence": "Paired walk West Ronfaure (100) to East Ronfaure (101) across the zone line on local server slot 0, survey-131d-w422 2026-12-08: Commands on page 2 row 3 (View House) before closing; after arrival the reference reopens on page 1 row 3 (Items), Kuluu on View House (flat row 15). Golden docs/trial-goldens/commands-cursor-after-zone-line-walk-page2-row3-w422.json. Reference pin 4cb22de, game 30261102_0, baseline.",
-   "reason_class": "needs-fix",
-   "reason": "The walked zone line gives the same result as GM !zone: the reference resets the Commands page to 1 and keeps the row index; Kuluu keeps the page and row. Same fix as kuluu-next-vxne.56.",
+   "evidence": "Paired walk West Ronfaure (100) to East Ronfaure (101) across the zone line on local server slot 0, survey-131d-w422 2026-12-08: Commands on page 2 row 3 (View House) before closing; after arrival the reference reopens on page 1 row 3 (Items), Kuluu on View House (flat row 15). Golden docs/trial-goldens/commands-cursor-after-zone-line-walk-page2-row3-w422.json. Reference pin 4cb22de, game 30261102_0, baseline. Kuluu check 2026-12-18 implement-68fb: build/implement-68fb/kuluu-82fe74845 (main with 555663303), shared xi-trial, Surveynat; Commands on View House (row 15), closed, walked from West Ronfaure (-24,140) across the line into East Ronfaure (101) with scripts/waypoint_walk.py; reopened on Items; pair_drive golden commands-cursor-after-zone-line-walk-page2-row3-w422 --require-match matched. artifacts/check-vxne56-walk. Also golden docs/trial-goldens/commands-cursor-after-zone-line-walk-page2-row3-w422.json; Kuluu check 2026-12-18 implement-8129 (target/debug/kuluu sha256 dfff0c64 at main 82fe74845+d075d45c2, Surveyfoun char 16, baseline, xi-trial): !pos -20 -53.6 140 100, Commands page 2 row 3 (View House) then closed, walked east with numpad8 across the zone line to East Ronfaure (101), reopened Commands on page 1 row 3 (Items); golden --require-match exit 0. Reference pin 4cb22de, game 30261102_0.",
+   "reason": "The walked zone line gives the same result as GM !zone: the reference resets the Commands page to 1 and keeps the row index. Kuluu now reopens page 1 row 3 (Items) after the walk.",
    "identity": "november"
   },
   {

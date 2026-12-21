@@ -8,6 +8,11 @@
 //! The reply also carries the Character Models Displayed and Clipping Plane positions and the
 //! clipping factors in effect, so a paired worker can record the settings beside the actors.
 //! Kuluu has no Character Models Displayed budget, so no actor is held back by that setting.
+//!
+//! `plates` lists each overhead nameplate billboard by entity id with its `Visibility` and
+//! `ViewVisibility`. `despawn` lists each dead mob's despawn phase and seconds since its death
+//! latch, and `routine_alpha`, the opacity a routine colour stage gives the body (null with no
+//! such stage). A death batch check reads body removal and plate removal from these two lists.
 
 use std::any::TypeId;
 use std::collections::BTreeMap;
@@ -17,9 +22,13 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_render::actor_draw_budget::BudgetCulled;
 use kuluu_render::dat_mzb::ClippingPlane;
+use kuluu_render::despawn_sequence::{ActorDespawnSequence, DespawnPhase};
 use kuluu_render::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor};
+use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
+use kuluu_render::nameplate_billboard::NameplateBillboard;
 use kuluu_render::pose_update_gate::PoseUpdateGate;
+use kuluu_render::routine_colour::RoutineActorColour;
 use kuluu_render::{OperatorCamera, WorldEntity};
 
 const CHARACTER_MODELS: ConfigKey = ConfigKey::new("character_models");
@@ -47,6 +56,24 @@ pub struct Scene<'w, 's> {
     clipping: Option<Res<'w, ClippingPlane>>,
     schedules: Query<'w, 's, &'static FfxiRenderActor>,
     gate: Option<Res<'w, PoseUpdateGate>>,
+    plates: Query<
+        'w,
+        's,
+        (
+            &'static NameplateBillboard,
+            &'static Visibility,
+            Option<&'static ViewVisibility>,
+        ),
+    >,
+    sequences: Query<
+        'w,
+        's,
+        (
+            &'static WorldEntity,
+            &'static ActorDespawnSequence,
+            Option<&'static RoutineActorColour>,
+        ),
+    >,
 }
 
 /// Mesh counts of one actor, keyed by its world entity id.
@@ -124,7 +151,59 @@ pub(super) fn reading(scene: &Scene) -> serde_json::Value {
         serde_json::Value::Null,
         |gate| serde_json::json!({"throttle": gate.throttle(), "frame": gate.frame()}),
     );
+    reply["plates"] = plates_json(scene);
+    reply["despawn"] = despawn_json(scene);
     reply
+}
+
+fn plates_json(scene: &Scene) -> serde_json::Value {
+    let mut plates: Vec<_> = scene
+        .plates
+        .iter()
+        .map(|(plate, visibility, view)| {
+            (
+                plate.entity_id,
+                serde_json::json!({
+                    "id": plate.entity_id,
+                    "shown": *visibility != Visibility::Hidden,
+                    "in_view": view.map(|v| v.get()),
+                }),
+            )
+        })
+        .collect();
+    plates.sort_by_key(|(id, _)| *id);
+    plates.into_iter().map(|(_, plate)| plate).collect()
+}
+
+fn phase_name(phase: DespawnPhase) -> &'static str {
+    match phase {
+        DespawnPhase::Hold => "hold",
+        DespawnPhase::Fade => "fade",
+        DespawnPhase::Gone => "gone",
+        DespawnPhase::Disappeared => "disappeared",
+    }
+}
+
+fn despawn_json(scene: &Scene) -> serde_json::Value {
+    let mut rows: Vec<_> = scene
+        .sequences
+        .iter()
+        .map(|(owner, sequence, colour)| {
+            (
+                owner.id,
+                serde_json::json!({
+                    "id": owner.id,
+                    "phase": phase_name(sequence.phase),
+                    "elapsed": sequence.elapsed,
+                    "draws_body": sequence.phase.draws_body(),
+                    "draws_nameplate": sequence.phase.draws_nameplate(),
+                    "routine_alpha": colour.map(RoutineActorColour::alpha),
+                }),
+            )
+        })
+        .collect();
+    rows.sort_by_key(|(id, _)| *id);
+    rows.into_iter().map(|(_, row)| row).collect()
 }
 
 fn response(
@@ -174,6 +253,7 @@ mod tests {
     use super::*;
     use crate::view_native::key_drive::{KeyMsg, StateQuery};
     use bevy::ecs::system::SystemState;
+    use kuluu_render::hud::config_page::ConfigKeyExt;
     use kuluu_snapshot::EntityKind;
 
     #[test]
@@ -241,6 +321,65 @@ mod tests {
         assert_eq!(actors[0]["visible_meshes"], 1);
         assert_eq!(actors[0]["submitted"], true);
         assert_eq!(actors[1]["submitted"], false);
+    }
+
+    #[test]
+    fn plates_and_despawn_phases_are_listed_by_entity_id() {
+        let mut world = World::new();
+        world.spawn((OperatorCamera, VisibleEntities::default()));
+        let plate = |id, visibility| {
+            (
+                NameplateBillboard {
+                    entity_id: id,
+                    kind: EntityKind::Mob,
+                    base_name: "Synmob".into(),
+                    rastered: None,
+                    last_alpha: 1.0,
+                    next_key_check_frame: 0,
+                },
+                visibility,
+            )
+        };
+        world.spawn(plate(0x0111_0002, Visibility::Hidden));
+        world.spawn(plate(0x0111_0001, Visibility::Inherited));
+        world.spawn((
+            WorldEntity {
+                id: 0x0111_0002,
+                act_index: 2,
+                kind: EntityKind::Mob,
+            },
+            ActorDespawnSequence {
+                elapsed: 19.0,
+                phase: DespawnPhase::Disappeared,
+            },
+        ));
+        world.spawn((
+            WorldEntity {
+                id: 0x0111_0003,
+                act_index: 3,
+                kind: EntityKind::Mob,
+            },
+            ActorDespawnSequence {
+                elapsed: 2.0,
+                phase: DespawnPhase::Hold,
+            },
+            RoutineActorColour::starting([128.0; 4], [128, 128, 128, 0], 0, true),
+        ));
+
+        let out = read(&mut world);
+        let plates = out["plates"].as_array().unwrap();
+        assert_eq!(plates[0]["id"], 0x0111_0001);
+        assert_eq!(plates[0]["shown"], true);
+        assert_eq!(plates[1]["shown"], false);
+        assert_eq!(plates[1]["in_view"], false);
+        let despawn = out["despawn"].as_array().unwrap();
+        assert_eq!(despawn.len(), 2);
+        assert_eq!(despawn[0]["phase"], "disappeared");
+        assert_eq!(despawn[0]["draws_body"], false);
+        assert_eq!(despawn[0]["draws_nameplate"], false);
+        assert!(despawn[0]["routine_alpha"].is_null());
+        assert_eq!(despawn[1]["phase"], "hold");
+        assert_eq!(despawn[1]["routine_alpha"], 0.0);
     }
 
     #[test]

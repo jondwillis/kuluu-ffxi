@@ -24,6 +24,9 @@ const END_ROUTINE_OPCODE: u8 = 0x00;
 pub const PLAYER_ONLY_SOUND_OPCODE: u8 = 0x4A;
 const RANDOM_BLOCK_OPEN: u8 = 0x3D;
 const RANDOM_BLOCK_CLOSE: u8 = 0x3E;
+// FFXiMain.dll 30261102_0 handler 0x1005D7D9 serves 0x3D and this byte. It opens a random
+// block gated on bit u32 [stage+8] of both the account and install expansion masks.
+pub const RANDOM_BLOCK_GATED_OPEN: u8 = 0xAF;
 
 // research/xim EffectRoutineParser.kt parseSection2 — 0x64/0x67 ControlFlowBranch, 0x69/0x6A
 // ControlFlowBlock, 0x6B ControlFlowCondition.
@@ -115,6 +118,9 @@ const TURN_TOWARD_STEP_OFFSET: usize = ID_OFFSET;
 // stage, no DatId.
 const SET_MODEL_VISIBILITY_OPCODE: u8 = 0x75;
 const SET_MODEL_VISIBILITY_PAYLOAD_LEN: usize = 16;
+// Handler 0x1005BEF4 (pin 4cb22de): the stage reads a u32 at +8 and an s16 slot at +0xC and
+// sets a hide flag on every mesh of that slot; it carries no engaged gate and no duration.
+const SET_MODEL_SLOT_HIDE_OPCODE: u8 = 0xA3;
 // research/xim EffectRoutineParser.kt parseSection2 0x22 JointSnapshotEffect: the u32 after
 // delay/duration is consumed and unused; the handler only sets the context's joint-snapshot
 // flag (EffectRoutineInstance.kt handleJointSnapshotEffect applyJointSnapshot(true)).
@@ -155,6 +161,10 @@ const HAND_ROUTINE_HAND_OFFSET: usize = ID_OFFSET + 2;
 // 0x83320). The handler reads nothing past delay/duration; Hume M's draw and sheathe routines (ROM/32/13 `in 0`,
 // `in 1`, `out0`, `out1`) carry the stage as three dwords, the third zero.
 const BUSY_FOR_OPCODE: u8 = 0x1F;
+// FFXiMain.dll 30261102_0 jump-table cell for 0x20 (table VA 0x1005DC1C, handler VA 0x1005A367): the 0x1F task
+// (constructor VA 0x100601F0) built on the routine's target (VA 0x100627D0) instead of its actor. It raises the
+// target's busy count for the stage's duration.
+const TARGET_BUSY_FOR_OPCODE: u8 = 0x20;
 // FFXiMain.dll 30261102_0 jump-table cell for 0x80 (table VA 0x1005DC1C, handler VA 0x1005BAA0): start the action's
 // additional-effect effect when the action's first result carries a non-zero add-effect kind. No installed DAT
 // authors this byte. The client writes it over the first stage of the global `proc` routine at startup
@@ -171,6 +181,9 @@ pub const ADDITIONAL_EFFECT_ROUTINE: [u8; 4] = *b"proc";
 const LOOK_RACE_OPCODE: u8 = 0x8D;
 const LOOK_FIRST_SLOT_OPCODE: u8 = 0x8E;
 const LOOK_LAST_SLOT_OPCODE: u8 = 0x96;
+// FFXiMain.dll 4cb22de1 recomp: case 0x98 (jump table 0x1005DC1C, handler 0x1005C43B) reaches the same slot-0 setter as
+// 0x8E through the actor's vtable. A monster's slot 0 is its model id, so the stage turns the actor into that model.
+const MODEL_REDIRECT_OPCODE: u8 = 0x98;
 /// The face, head, body, hands, legs, feet, main, sub and ranged look slots, in opcode order.
 pub const LOOK_SLOT_COUNT: usize = (LOOK_LAST_SLOT_OPCODE - LOOK_FIRST_SLOT_OPCODE + 1) as usize;
 // The slot setter keeps a bare 12-bit model id; the slot comes from the opcode, not from a high nibble.
@@ -179,6 +192,16 @@ const LOOK_MODEL_ID_MASK: u32 = 0x0FFF;
 // sets. Only the 0x05 Motion handler reads it, for the wildcard ids `ded?` and `cor?`; see
 // `StageKind::DeathMotionScope`.
 const DEATH_MOTION_SCOPE_OPCODE: u8 = 0xBE;
+// FFXiMain.dll 4cb22de1 recomp: case 0x9F (jump table 0x1005DC1C index 0x9D, handler 0x1005C739) stores the +8 byte as
+// the actor's nameplate reference id; see `StageKind::PlateReference`.
+const PLATE_REFERENCE_OPCODE: u8 = 0x9F;
+// The body overlay stages of the routine's actor. In the FFXiMain.dll retail-2026-09 jump table
+// (RVA 0x5DC1C, case = byte - 2), 0x42 and 0x43 share handler RVA 0x5BB38, 0x46 goes to RVA
+// 0x5B22B and 0x54 to RVA 0x5BC28. See `StageKind::OverlayTexture`.
+pub const OVERLAY_U_OPCODE: u8 = 0x42;
+pub const OVERLAY_V_OPCODE: u8 = 0x43;
+pub const OVERLAY_COLOUR_OPCODE: u8 = 0x46;
+pub const OVERLAY_TEXTURE_OPCODE: u8 = 0x54;
 
 // research/xim EffectRoutineParser.kt — parseSection2 reads delay(+4) and duration(+6)
 // for EVERY opcode before dispatching, so the shortest stage the encoding admits is 8 bytes.
@@ -191,11 +214,13 @@ const ID_OFFSET: usize = 8;
 
 // research/xim EffectRoutineParser.kt parseSection2: after id(+8), a zero32(+12) and two floats
 // (+16,+20), the 0x05 motion payload carries transitionIn(+24), a zero u16(+26),
-// transitionOut(+28), maxLoop(+30).
+// transitionOut(+28), loop byte(+30) and the clip range mode nibble(+31).
 const MOTION_PAYLOAD_LEN: usize = 32;
 const MOTION_TRANSITION_IN_OFFSET: usize = 24;
 const MOTION_TRANSITION_OUT_OFFSET: usize = 28;
-const MOTION_MAX_LOOP_OFFSET: usize = 30;
+const MOTION_LOOP_OFFSET: usize = 30;
+const MOTION_CLIP_RANGE_OFFSET: usize = 31;
+const MOTION_LOOP_MASK: u8 = 0x7F;
 
 /// Stage 0x3F names two generators of the routine's own directory: the live one to replace at
 /// +8 and its replacement at +16, each followed by a zero dword the original uses as a lookup
@@ -219,6 +244,8 @@ const MODEL_TRANSFORM_SUBCHUNK_OFFSET: usize = 20;
 // The duration drives retail's flinch transition times (animationDuration/2 each side,
 // EffectRoutineInterpolatedEffects.kt FlinchAnimationInstance). Verified against the shipped
 // DATs: Rarab's `damg` carries 10.0 here and its stage is exactly nine dwords.
+const FLINCH_LOOP_OFFSET: usize = 16;
+const DEFEND_LOOP_OFFSET: usize = 12;
 const FLINCH_ANIMATION_DURATION_OFFSET: usize = 24;
 const FLINCH_PAYLOAD_LEN: usize = FLINCH_ANIMATION_DURATION_OFFSET + 4;
 
@@ -441,6 +468,23 @@ pub struct FollowPoints {
     pub rotation: f32,
 }
 
+/// The overlay axis a [`StageKind::OverlayOffset`] stage moves: 0x42 is U, 0x43 is V.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OverlayAxis {
+    U,
+    V,
+}
+
+/// The +8 payload of an overlay colour or offset stage.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum OverlayStage {
+    /// [`StageKind::OverlayColour`]: the target colour as `[r, g, b, a]`. The record stores a
+    /// D3DCOLOR, so its bytes are B, G, R, A in memory.
+    Colour([u8; 4]),
+    /// [`StageKind::OverlayOffset`]: the target texture offset on `axis`, an LE f32.
+    Offset { axis: OverlayAxis, value: f32 },
+}
+
 /// Authored orientation for a [`StageKind::ActorRotation`] stage: three angles in degrees at the
 /// record order retail passes them to its constructor, and the mode byte that selects which of the
 /// two write paths the task takes (its tick branches on it at FFXiMain.dll retail-2026-09 RVA
@@ -457,10 +501,10 @@ pub struct ModelTransform {
     pub subchunk: u32,
 }
 
-/// 0x75 SetModelVisibility payload (research/xim EffectRoutineParser.kt parseSection2):
-/// show or hide one model slot of the actor for the stage's duration. Slot 2 is the
-/// weapon slot, hidden by default in retail (research/xim ActorModel.kt getHiddenSlotIds);
-/// `if_engaged` limits the override to engaged actors.
+/// 0x75 SetModelVisibility payload (handler 0x1005BE14, pin 4cb22de): hide or show one model
+/// slot of the actor. Any nonzero value hides and zero shows. `if_engaged` is any nonzero
+/// u16 and limits the stage to an actor in the engaged status. `slot` is the raw u16 of an
+/// s16 field: a value of 0x8000 or more is a negative slot, which no part carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ModelVisibility {
     pub hidden: bool,
@@ -470,16 +514,21 @@ pub struct ModelVisibility {
 
 /// The [`ModelVisibility`] of a [`StageKind::SetModelVisibility`] stage `record`.
 fn model_visibility_payload(kind: StageKind, record: &[u8]) -> Option<ModelVisibility> {
-    if kind != StageKind::SetModelVisibility {
+    if !matches!(
+        kind,
+        StageKind::SetModelVisibility | StageKind::SetModelSlotHide
+    ) {
         return None;
     }
     // research/xim EffectRoutineParser.kt parseSection2 0x75 - the payload is
     // hidden u32, slot u16, ifEngaged u16 straight after delay/duration.
     let payload = record.get(ID_OFFSET..SET_MODEL_VISIBILITY_PAYLOAD_LEN)?;
     Some(ModelVisibility {
-        hidden: u32::from_le_bytes([payload[0], payload[1], payload[2], payload[3]]) == 1,
+        hidden: u32::from_le_bytes([payload[0], payload[1], payload[2], payload[3]]) != 0,
         slot: u16::from_le_bytes([payload[4], payload[5]]),
-        if_engaged: u16::from_le_bytes([payload[6], payload[7]]) == 1,
+        // 0xA3 has no engaged gate: the word at +0xE is not read.
+        if_engaged: kind == StageKind::SetModelVisibility
+            && u16::from_le_bytes([payload[6], payload[7]]) != 0,
     })
 }
 
@@ -490,6 +539,8 @@ pub enum LookStage {
     Race(u8),
     /// `slot` 0 face, 1 head .. 8 ranged; `model_id` is that slot's bare 12-bit model id.
     Slot { slot: u8, model_id: u16 },
+    /// A [`StageKind::PlateReference`] stage: the skeleton reference point id the nameplate hangs on.
+    PlateReference(u8),
 }
 
 /// The [`SchedulerStage::look`] and [`SchedulerStage::death_motion_file_scope`] of a stage whose opcode is
@@ -510,10 +561,67 @@ fn look_payload(
             let model_id = (value & LOOK_MODEL_ID_MASK) as u16;
             (Some(LookStage::Slot { slot, model_id }), None)
         }
+        StageKind::ModelRedirect => (
+            Some(LookStage::Slot {
+                slot: 0,
+                model_id: (value & LOOK_MODEL_ID_MASK) as u16,
+            }),
+            None,
+        ),
         StageKind::DeathMotionScope => (None, Some(value != 0)),
+        StageKind::PlateReference => (Some(LookStage::PlateReference(value as u8)), None),
         _ => (None, None),
     }
 }
+
+impl SchedulerStage {
+    /// The model id this stage sets: a [`StageKind::ModelRedirect`] stage, or a [`StageKind::LookSlot`] stage on
+    /// slot 0. `None` for any other stage and for a zero id. A slot-0 stage in a routine that sets a race is a PC
+    /// face; use [`routine_model_redirect`] to tell the two apart.
+    pub fn model_redirect(&self) -> Option<u16> {
+        match (self.kind, self.look) {
+            (StageKind::ModelRedirect, Some(LookStage::Slot { model_id, .. }))
+            | (StageKind::LookSlot, Some(LookStage::Slot { slot: 0, model_id })) => {
+                (model_id != 0).then_some(model_id)
+            }
+            _ => None,
+        }
+    }
+}
+
+/// The monster model id one routine's stages set: the last [`StageKind::ModelRedirect`] stage, or the last slot-0
+/// [`StageKind::LookSlot`] stage when the routine sets no race. With a race stage, slot 0 is the face of a PC look,
+/// not a model redirect, so only 0x98 stages count.
+pub fn routine_model_redirect<'a>(
+    stages: impl IntoIterator<Item = &'a SchedulerStage> + Clone,
+) -> Option<u16> {
+    let sets_race = stages
+        .clone()
+        .into_iter()
+        .any(|stage| stage.kind == StageKind::LookRace);
+    stages
+        .into_iter()
+        .filter(|stage| !sets_race || stage.kind == StageKind::ModelRedirect)
+        .filter_map(SchedulerStage::model_redirect)
+        .last()
+}
+
+/// The nameplate reference id the last [`StageKind::PlateReference`] stage of a routine sets, in timeline order.
+/// An actor starts with [`DEFAULT_PLATE_REFERENCE`] until such a stage runs.
+pub fn routine_plate_reference<'a>(
+    stages: impl IntoIterator<Item = &'a SchedulerStage>,
+) -> Option<u8> {
+    stages
+        .into_iter()
+        .filter_map(|stage| match stage.look {
+            Some(LookStage::PlateReference(id)) => Some(id),
+            _ => None,
+        })
+        .last()
+}
+
+/// The nameplate reference id an actor holds at creation: the above-head reference.
+pub const DEFAULT_PLATE_REFERENCE: u8 = 2;
 
 /// The PC-style look a routine builds with [`LookStage`] stages, folded in timeline order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -537,7 +645,7 @@ impl RoutineLook {
             match stage.look {
                 Some(LookStage::Race(value)) => race = Some(value),
                 Some(LookStage::Slot { slot, model_id }) => slots[usize::from(slot)] = model_id,
-                None => {}
+                Some(LookStage::PlateReference(_)) | None => {}
             }
             if let Some(value) = stage.death_motion_file_scope {
                 death_motion_file_scope = value;
@@ -548,6 +656,27 @@ impl RoutineLook {
             slots,
             death_motion_file_scope,
         })
+    }
+}
+
+/// The part of a clip a Motion stage plays. The high nibble of byte +0x1F selects it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum MotionClipRange {
+    #[default]
+    Whole,
+    FirstHalf,
+    SecondHalf,
+}
+
+impl MotionClipRange {
+    /// The mode nibble's meaning: 0 whole, 1 first half, 2 second half. Other nibbles keep the
+    /// whole clip.
+    pub const fn from_nibble(nibble: u8) -> Self {
+        match nibble {
+            1 => Self::FirstHalf,
+            2 => Self::SecondHalf,
+            _ => Self::Whole,
+        }
     }
 }
 
@@ -566,6 +695,31 @@ pub struct DefendPose {
     pub motion: DefendMotion,
     /// The f32 the stage passes in the flinch's animationDuration position.
     pub animation_duration: f32,
+}
+
+fn motion_timing(
+    kind: StageKind,
+    record: &[u8],
+    read: impl Fn(usize) -> u16,
+) -> (u16, u16, u16, MotionClipRange) {
+    let len = record.len();
+    match kind {
+        StageKind::Motion if len >= MOTION_PAYLOAD_LEN => (
+            u16::from(record[MOTION_LOOP_OFFSET] & MOTION_LOOP_MASK),
+            read(MOTION_TRANSITION_IN_OFFSET),
+            read(MOTION_TRANSITION_OUT_OFFSET),
+            MotionClipRange::from_nibble(record[MOTION_CLIP_RANGE_OFFSET] >> 4),
+        ),
+        StageKind::DefendPoseOnCaster | StageKind::DefendPoseOnTarget
+            if len >= DEFEND_POSE_PAYLOAD_LEN =>
+        {
+            (read(DEFEND_LOOP_OFFSET), 0, 0, MotionClipRange::Whole)
+        }
+        StageKind::FlinchOnCaster | StageKind::FlinchOnTarget if len >= FLINCH_PAYLOAD_LEN => {
+            (read(FLINCH_LOOP_OFFSET), 0, 0, MotionClipRange::Whole)
+        }
+        _ => (0, 0, 0, MotionClipRange::Whole),
+    }
 }
 
 /// Decodes a defend-pose stage record, header included. `None` for any other kind or a short record.
@@ -675,17 +829,22 @@ pub struct SchedulerStage {
     /// stage needs the same length the parser used.
     pub stage_words: u8,
 
-    pub delay_frames: u16,
+    /// Signed stage delay, as the reference reads it (`movsx` s16 [stage+4]).
+    pub delay_frames: i16,
 
-    pub duration_frames: u16,
+    /// Signed stage duration, as the reference reads it (`movsx` s16 [stage+6]).
+    pub duration_frames: i16,
 
     pub id: [u8; 4],
 
-    // research/xim EffectRoutineParser.kt parseSection2 (opcode 0x05). Half-frame units (divide
-    // by 2 for real frames). Zero when the stage is shorter than the motion payload.
+    /// Motion and reaction stages carry loop counts at different offsets.
+    /// See docs/melee-reaction-motion-20261217.json. A Motion stage uses byte +0x1E & 0x7F.
     pub max_loops: u16,
+    /// Motion stage transitions use half-frame units.
     pub transition_in: u16,
     pub transition_out: u16,
+    /// The clip part a Motion stage plays, from the high nibble of byte +0x1F.
+    pub motion_clip_range: MotionClipRange,
 
     // `Some` exactly for the two model-transform kinds, whose payload occupies the dwords the
     // generic decoder reads `id` from; `id` is `NO_STAGE_ID` on those stages so a consumer can
@@ -728,7 +887,8 @@ pub struct SchedulerStage {
     // EffectRoutineParser.kt parseSection2); `id` is `NO_STAGE_ID` there.
     pub model_visibility: Option<ModelVisibility>,
 
-    /// `Some` exactly for [`StageKind::LookRace`] and [`StageKind::LookSlot`]: the +8 dword is a race or a
+    /// `Some` exactly for [`StageKind::LookRace`], [`StageKind::LookSlot`] and [`StageKind::ModelRedirect`]: the +8
+    /// dword is a race or a
     /// model id, not a DatId.
     pub look: Option<LookStage>,
 
@@ -746,6 +906,11 @@ pub struct SchedulerStage {
 
     /// `Some` exactly for [`StageKind::AnimationMode`]: the +8 dword is the variant value, not a DatId.
     pub animation_mode: Option<AnimationMode>,
+
+    /// `Some` exactly for [`StageKind::OverlayColour`] and [`StageKind::OverlayOffset`]: the +8
+    /// dword is a colour or a float, so `id` is `NO_STAGE_ID` there. A
+    /// [`StageKind::OverlayTexture`] stage keeps its texture name in `id`.
+    pub overlay: Option<OverlayStage>,
 
     /// `Some` for the four hand kinds when their +8 payload names a hand retail can act on: the dword is a hand
     /// (or, for [`StageKind::HandRoutine`], two words), not a DatId.
@@ -774,6 +939,11 @@ pub struct SchedulerStage {
     // share a group index; `None` is an ordinary unconditional stage.
     pub random_group: Option<u16>,
 
+    /// The expansion bit a random block requires in both the account and install masks. The
+    /// 0x3D opener tests bit 0; the 0xAF opener tests bit u32 [stage+8]. The opener and its
+    /// members carry it; `None` is not part of a gated block.
+    pub random_gate_bit: Option<u32>,
+
     // research/xim EffectRoutineInstance.kt appendChildSequences findResource — a stage's ids resolve against
     // `resource.localDir`, the chunk directory the routine itself lives in, BEFORE any wider
     // scope. Retail relies on that: ROM/0/0.DAT holds four generators named `g010` in four
@@ -781,6 +951,50 @@ pub struct SchedulerStage {
     // on the stage because a flatten merges many routines into one timeline. All-zero when the
     // routine was parsed without directory context.
     pub local_dir: [u8; 4],
+}
+
+impl SchedulerStage {
+    /// The signed delay as a frame count that never runs backward: a negative delay is zero.
+    pub fn delay_u32(self) -> u32 {
+        self.delay_frames.max(0) as u32
+    }
+
+    /// The signed duration as a frame count. A negative duration is already expired, so it is zero.
+    pub fn duration_u32(self) -> u32 {
+        self.duration_frames.max(0) as u32
+    }
+
+    /// The signed duration as a u16 frame count for consumers that keep u16.
+    pub fn duration_u16(self) -> u16 {
+        self.duration_frames.max(0) as u16
+    }
+
+    /// The actor whose busy count this stage holds up for its `duration_frames`, if any.
+    ///
+    /// FFXiMain.dll 30261102_0: three stage tasks raise an actor's busy count (+0x11C, through VA 0x10083300) when
+    /// they are built and lower it when they end (VA 0x10083310). The 0x59 lock (constructor VA 0x10062650) and the
+    /// 0x1F busy stage hold the routine's actor; the 0x20 busy stage holds its target. The 0x07 lock (constructor
+    /// VA 0x100607E0) locks the actor but leaves the count alone. The client applies a status change only while
+    /// the count is zero, so these stages decide when a melee swing stops holding battle end
+    /// (docs/battle-end-swing-busy-stages-20261220-w110.json).
+    pub fn busy_hold(self) -> Option<BusyHold> {
+        match (self.kind, self.raw_type) {
+            (StageKind::BusyFor, _) | (StageKind::AnimationLock, ANIMATION_LOCK_MAGIC_OPCODE) => {
+                Some(BusyHold::Actor)
+            }
+            (StageKind::TargetBusyFor, _) => Some(BusyHold::Target),
+            _ => None,
+        }
+    }
+}
+
+/// The actor a busy stage holds ([`SchedulerStage::busy_hold`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BusyHold {
+    /// The actor that runs the routine.
+    Actor,
+    /// The routine's target.
+    Target,
 }
 
 // ROM/0/0.DAT dam0 switch-test word ops (LE u32s of the byte runs `1C 00 03 00` / `1C 00 01 00`).
@@ -934,16 +1148,30 @@ pub enum StageKind {
     /// that part.
     LookSlot,
 
+    /// 0x98 - set the monster model id (look slot 0) to the stage value; the actor is rebuilt as that model. The
+    /// value is [`SchedulerStage::model_redirect`]. A `LookSlot` stage with slot 0 sets the same word.
+    ModelRedirect,
+
     /// 0xBE - set or clear the actor flag [`SchedulerStage::death_motion_file_scope`]. While it is set, a
     /// Motion stage with wildcard id `ded?` or `cor?` takes the clip from the routine's own file; while it
     /// is clear, from the actor's own race motions. Model creation sets it; every shipped stage clears it.
     /// It does not affect drawing.
     DeathMotionScope,
 
+    /// 0x9F - set the actor's nameplate reference id from the +8 byte ([`LookStage::PlateReference`]). The plate
+    /// is drawn at that skeleton reference point plus the actor's height add; actors start at
+    /// [`DEFAULT_PLATE_REFERENCE`]. Model 1154 sets 47, a point under its ground.
+    PlateReference,
+
     /// 0x75 - SetModelVisibility: show or hide one model slot of the actor for the stage's
     /// duration (research/xim EffectRoutineParser.kt parseSection2 SetModelVisibilityRoutine);
     /// the payload is [`SchedulerStage::model_visibility`].
     SetModelVisibility,
+
+    /// 0xA3 - set the second per-slot hide flag of the actor's `wep<slot>` meshes: a nonzero value hides
+    /// them, zero shows them. It acts at once, persists, and is separate from the 0x75 flag, so a 0x75 show
+    /// does not undo it. The payload is [`SchedulerStage::model_visibility`] with `if_engaged` false.
+    SetModelSlotHide,
 
     /// 0x9B - the hand in [`SchedulerStage::hand`] holds its weapon for `duration_frames`, whatever the actor's
     /// engaged state says (see `WEAPON_HOLD_FOR_OPCODE`).
@@ -960,6 +1188,10 @@ pub enum StageKind {
     /// 0x1F - the routine's actor is busy for `duration_frames` (see `BUSY_FOR_OPCODE`). The engage machine does not
     /// step while any of these runs, so a draw raises the engaged flag only as its own busy stages end.
     BusyFor,
+
+    /// 0x20 - the routine's target is busy for `duration_frames` (see `TARGET_BUSY_FOR_OPCODE`): the 0x1F hold on the
+    /// target instead of the actor.
+    TargetBusyFor,
 
     /// 0x15 - ActorPositionSnapshot: argument-less. From this stage on, the routine's effect
     /// context freezes the actor's position and joints at their current values, so effects
@@ -1063,6 +1295,24 @@ pub enum StageKind {
     ActorFadeOnCaster,
     ActorFadeOnTarget,
 
+    /// 0x54 - attach the texture named by [`OverlayStage::Texture`] to the routine's actor as its
+    /// body overlay for `duration_frames`. While a texture is attached, each body mesh is drawn
+    /// again, unlit and additive, with texture coordinates from its view-space normal. At expiry
+    /// the stage removes the overlay only if the actor still holds the texture it attached. The
+    /// 20-byte shipped record has a zero dword and the dword 0x48 after the name; they are not read.
+    OverlayTexture,
+
+    /// 0x46 - move the actor's overlay colour from its current value to
+    /// [`OverlayStage::Colour`] over `duration_frames`, each channel truncated to an integer.
+    /// 0 frames sets it at once. The colour at rest is all zero.
+    OverlayColour,
+
+    /// 0x42 (U) / 0x43 (V) - move the overlay texture offset on one axis from its current value
+    /// to [`OverlayStage::Offset`] over `duration_frames`, wrapped with `fmod(v, 2.0)`. A stage
+    /// with 0 frames does nothing, and nothing resets the offset at expiry. The offset at rest
+    /// is 0.
+    OverlayOffset,
+
     /// 0x04 - drive the camera along the kind 0x06 route named by `id` for the stage's scaled
     /// duration (research/XIClient Game/Scheduler/Tags/0x04.cpp HandleTag0x04 looks the
     /// resource up by the tag's four-char name and calls CameraResource::CreateCameraTask).
@@ -1092,7 +1342,7 @@ pub const fn is_structural_opcode(raw_type: u8) -> bool {
     is_control_flow_opcode(raw_type)
         || matches!(
             raw_type,
-            END_ROUTINE_OPCODE | RANDOM_BLOCK_OPEN | RANDOM_BLOCK_CLOSE
+            END_ROUTINE_OPCODE | RANDOM_BLOCK_OPEN | RANDOM_BLOCK_CLOSE | RANDOM_BLOCK_GATED_OPEN
         )
 }
 
@@ -1194,6 +1444,9 @@ impl StageKind {
             SET_MODEL_VISIBILITY_OPCODE if length_words * 4 >= SET_MODEL_VISIBILITY_PAYLOAD_LEN => {
                 Self::SetModelVisibility
             }
+            SET_MODEL_SLOT_HIDE_OPCODE if length_words * 4 >= SET_MODEL_VISIBILITY_PAYLOAD_LEN => {
+                Self::SetModelSlotHide
+            }
             // research/xim EffectRoutineParser.kt parseSection2 - ActorPositionSnapshotEffect,
             // argument-less.
             ACTOR_POSITION_SNAPSHOT_OPCODE => Self::ActorPositionSnapshot,
@@ -1260,6 +1513,7 @@ impl StageKind {
             WEAPON_RELEASE_OPCODE => Self::WeaponRelease,
             HAND_ROUTINE_OPCODE => Self::HandRoutine,
             BUSY_FOR_OPCODE => Self::BusyFor,
+            TARGET_BUSY_FOR_OPCODE => Self::TargetBusyFor,
             ACTOR_ROTATION_OPCODE | ACTOR_ROTATION_ALT_OPCODE
                 if length_words * 4 >= ACTOR_ROTATION_PAYLOAD_LEN =>
             {
@@ -1267,7 +1521,12 @@ impl StageKind {
             }
             LOOK_RACE_OPCODE => Self::LookRace,
             LOOK_FIRST_SLOT_OPCODE..=LOOK_LAST_SLOT_OPCODE => Self::LookSlot,
+            MODEL_REDIRECT_OPCODE => Self::ModelRedirect,
             DEATH_MOTION_SCOPE_OPCODE => Self::DeathMotionScope,
+            PLATE_REFERENCE_OPCODE => Self::PlateReference,
+            OVERLAY_TEXTURE_OPCODE => Self::OverlayTexture,
+            OVERLAY_COLOUR_OPCODE => Self::OverlayColour,
+            OVERLAY_U_OPCODE | OVERLAY_V_OPCODE => Self::OverlayOffset,
             _ => Self::Unknown,
         }
     }
@@ -1335,6 +1594,303 @@ pub fn arm_additional_effect_routine(schedulers: &mut [Scheduler]) -> bool {
     true
 }
 
+/// Scans the stages after a random-block opener for its 0x3E closer. Returns the closer's
+/// signed delay, or `None` when the routine ends first.
+fn random_block_closer_delay(body: &[u8], mut cursor: usize) -> Option<i16> {
+    while cursor + 4 <= body.len() {
+        let raw_type = body[cursor];
+        let length_words =
+            (u16::from_le_bytes([body[cursor + 1], body[cursor + 2]]) & STAGE_LENGTH_MASK) as usize;
+        let stage_bytes = length_words.saturating_mul(4);
+        if stage_bytes < 4 || cursor + stage_bytes > body.len() {
+            return None;
+        }
+        if raw_type == RANDOM_BLOCK_CLOSE {
+            return Some(if stage_bytes >= STAGE_HEADER_LEN {
+                i16::from_le_bytes([body[cursor + DELAY_OFFSET], body[cursor + DELAY_OFFSET + 1]])
+            } else {
+                0
+            });
+        }
+        if raw_type == END_ROUTINE_OPCODE {
+            return None;
+        }
+        cursor += stage_bytes;
+    }
+    None
+}
+
+fn parse_stage_fields(
+    body: &[u8],
+    cursor: usize,
+    stage_bytes: usize,
+    raw_type: u8,
+    member_of_group: Option<u16>,
+    member_gate_bit: Option<u32>,
+    local_dir: [u8; 4],
+) -> (i16, i16, Option<u32>, SchedulerStage) {
+    let length_words = stage_bytes / 4;
+    let read_u16 = |off: usize| u16::from_le_bytes([body[cursor + off], body[cursor + off + 1]]);
+    let read_u32 = |off: usize| {
+        u32::from_le_bytes([
+            body[cursor + off],
+            body[cursor + off + 1],
+            body[cursor + off + 2],
+            body[cursor + off + 3],
+        ])
+    };
+    let read_i16 = |off: usize| i16::from_le_bytes([body[cursor + off], body[cursor + off + 1]]);
+    // research/xim EffectRoutineParser.kt parseSection2 — ControlFlowBlock is constructed
+    // with `delay = 0` whatever the bytes say.
+    let delay = match raw_type {
+        CONTROL_FLOW_BLOCK_OPEN | CONTROL_FLOW_BLOCK_CLOSE => 0,
+        _ => read_i16(DELAY_OFFSET),
+    };
+    let duration = read_i16(DURATION_OFFSET);
+    let has_id = stage_bytes >= STAGE_WITH_ID_LEN;
+    // Argument-less opcodes are complete at two dwords; every other opcode needs the
+    // +8 id/payload dword present to map, so a short stage of an id opcode stays
+    // Unknown rather than misreading a neighbour's bytes as its id. The lift travel
+    // stage is the one other id-less opcode with a meaning of its own: eight bytes,
+    // delay and duration both the leg length.
+    let kind = if has_id || argless_stage_opcode(raw_type) {
+        StageKind::from_stage(raw_type, length_words)
+    } else if raw_type == ELEVATOR_TRAVEL_OPCODE {
+        StageKind::ElevatorTravel
+    } else {
+        StageKind::Unknown
+    };
+    let model_transform = kind.is_model_transform().then(|| {
+        let component = |i: usize| f32::from_bits(read_u32(MODEL_TRANSFORM_VECTOR_OFFSET + i * 4));
+        ModelTransform {
+            final_value: [component(0), component(1), component(2)],
+            subchunk: read_u32(MODEL_TRANSFORM_SUBCHUNK_OFFSET),
+        }
+    });
+    let payload = has_id.then(|| {
+        [
+            body[cursor + ID_OFFSET],
+            body[cursor + ID_OFFSET + 1],
+            body[cursor + ID_OFFSET + 2],
+            body[cursor + ID_OFFSET + 3],
+        ]
+    });
+    let screen_color = payload
+        .filter(|_| kind.stages_screen_color())
+        .map(|rgba| ScreenColor { rgba });
+    let afterimage = Afterimage::of_stage(kind, &body[cursor..]);
+    // research/xim EffectRoutineParser.kt parseSection2 - the +8 dword of these
+    // kinds is a colour or a transition time, not a DatId.
+    let actor_fade = payload.filter(|_| {
+        matches!(
+            kind,
+            StageKind::ActorFadeOnCaster | StageKind::ActorFadeOnTarget
+        )
+    });
+    let idle_transition_time = payload
+        .filter(|_| kind == StageKind::TransitionToIdle)
+        .map(f32::from_le_bytes);
+    let model_visibility = body
+        .get(cursor..cursor + stage_bytes)
+        .and_then(|record| model_visibility_payload(kind, record));
+    let (look, death_motion_file_scope) = look_payload(kind, raw_type, payload);
+    let actor_rotation = (kind == StageKind::ActorRotation
+        && stage_bytes >= ACTOR_ROTATION_PAYLOAD_LEN)
+        .then(|| ActorRotation {
+            angles_degrees: [
+                f32::from_bits(read_u32(ACTOR_ROTATION_ANGLES_OFFSET)),
+                f32::from_bits(read_u32(ACTOR_ROTATION_ANGLES_OFFSET + 4)),
+                f32::from_bits(read_u32(ACTOR_ROTATION_ANGLES_OFFSET + 8)),
+            ],
+            mode: body[cursor + ACTOR_ROTATION_MODE_OFFSET],
+        });
+    // FFXiMain.dll retail-2026-09 handler RVA 0x5AF2C takes this kind's +8 dword as a float:
+    // the turn's per-frame step in degrees, converted by `.rdata 0x32A9F4` before it is stored
+    // on the actor. It is payload, not a DatId.
+    let turn_toward_step_degrees = (kind == StageKind::TurnToward
+        && stage_bytes >= TURN_TOWARD_PAYLOAD_LEN)
+        .then(|| f32::from_bits(read_u32(TURN_TOWARD_STEP_OFFSET)));
+    let animation_mode = anim_mode_slot_of_opcode(raw_type)
+        .filter(|_| kind == StageKind::AnimationMode)
+        .map(|slot| AnimationMode {
+            slot,
+            variant: read_u32(ID_OFFSET),
+        });
+    // The hold stages read their hand as a signed dword and send 2 and up to the main hand; a negative
+    // hand would index outside the pair, so it acts on nothing here. The hand routine takes two words
+    // that index a four-entry table, so only 0 and 1 in each name a routine (`HAND_ROUTINE_OPCODE`).
+    let hand = match kind {
+        StageKind::WeaponHoldFor | StageKind::WeaponHold | StageKind::WeaponRelease => {
+            match read_u32(ID_OFFSET) as i32 {
+                1 => Some(WeaponHand::Sub),
+                n if n >= 0 => Some(WeaponHand::Main),
+                _ => None,
+            }
+            .map(|hand| HandStage {
+                hand,
+                sheathe: false,
+            })
+        }
+        StageKind::HandRoutine => {
+            let sheathe = read_u16(HAND_ROUTINE_SHEATHE_OFFSET);
+            let hand = read_u16(HAND_ROUTINE_HAND_OFFSET);
+            (sheathe <= 1 && hand <= 1).then_some(HandStage {
+                hand: if hand == 0 {
+                    WeaponHand::Main
+                } else {
+                    WeaponHand::Sub
+                },
+                sheathe: sheathe == 1,
+            })
+        }
+        _ => None,
+    };
+    // research/xim EffectRoutineParser.kt parseSection2 0x19 - the +8 dword is
+    // the spell animation index, not a DatId.
+    let spell_effect = payload
+        .filter(|_| kind == StageKind::SpellEffect)
+        .map(u32::from_le_bytes);
+    let hand_off_to = (kind == StageKind::GeneratorHandOff)
+        .then(|| read_u32(GENERATOR_HAND_OFF_TO_OFFSET).to_le_bytes());
+    // research/xim EffectRoutineParser.kt parseSoundEffectEmitter — id(+8),
+    // zero32(+12), unused u32(+16), far f32(+20), near f32(+24). A short stage
+    // ships no range; Calc3D substitutes the class defaults for a 0.0.
+    let sound_range = (stage_bytes >= SOUND_EMITTER_PAYLOAD_LEN
+        && matches!(
+            kind,
+            StageKind::SoundOnCaster | StageKind::SoundOnTarget | StageKind::SoundNonPositional
+        ))
+    .then(|| {
+        (
+            f32::from_bits(read_u32(SOUND_FAR_OFFSET)),
+            f32::from_bits(read_u32(SOUND_NEAR_OFFSET)),
+        )
+    });
+    let overlay = payload.and_then(|bytes| match kind {
+        StageKind::OverlayColour => {
+            let [b, g, r, a] = bytes;
+            Some(OverlayStage::Colour([r, g, b, a]))
+        }
+        StageKind::OverlayOffset => Some(OverlayStage::Offset {
+            axis: if raw_type == OVERLAY_U_OPCODE {
+                OverlayAxis::U
+            } else {
+                OverlayAxis::V
+            },
+            value: f32::from_le_bytes(bytes),
+        }),
+        _ => None,
+    });
+    // Switch-test words are payload, not a DatId.
+    let control_flow = (raw_type == CONTROL_FLOW_CONDITION && has_id).then(|| ControlFlowArg {
+        op: read_u32(ID_OFFSET),
+        operand: (stage_bytes >= CONTROL_FLOW_OPERAND_PAYLOAD_LEN)
+            .then(|| read_u32(CONTROL_FLOW_OPERAND_OFFSET)),
+    });
+    let flinch_duration = match kind {
+        StageKind::FlinchOnCaster | StageKind::FlinchOnTarget
+            if stage_bytes >= FLINCH_PAYLOAD_LEN =>
+        {
+            Some(f32::from_bits(read_u32(FLINCH_ANIMATION_DURATION_OFFSET)))
+        }
+        StageKind::Knockback if stage_bytes >= KNOCKBACK_DURATION_PAYLOAD_LEN => Some(
+            f32::from_bits(read_u32(KNOCKBACK_ANIMATION_DURATION_OFFSET)),
+        ),
+        _ => None,
+    };
+    let defend_pose = body
+        .get(cursor..cursor + stage_bytes)
+        .and_then(|record| defend_pose_payload(kind, record));
+    // Flinch and knockback payloads are floats/ints from +8 on (research/xim
+    // EffectRoutineParser.kt parseSection2), so their id slot is not a DatId either.
+    let non_id_payload = model_transform.is_some()
+        || screen_color.is_some()
+        || afterimage.is_some()
+        || actor_fade.is_some()
+        || idle_transition_time.is_some()
+        || model_visibility.is_some()
+        || look.is_some()
+        || death_motion_file_scope.is_some()
+        || actor_rotation.is_some()
+        || turn_toward_step_degrees.is_some()
+        || animation_mode.is_some()
+        || control_flow.is_some()
+        || overlay.is_some()
+        || matches!(
+            kind,
+            StageKind::FlinchOnCaster
+                | StageKind::FlinchOnTarget
+                | StageKind::DefendPoseOnCaster
+                | StageKind::DefendPoseOnTarget
+                | StageKind::Knockback
+                | StageKind::JointSnapshot
+                | StageKind::SpellEffect
+                | StageKind::WeaponHoldFor
+                | StageKind::WeaponHold
+                | StageKind::WeaponRelease
+                | StageKind::HandRoutine
+        );
+    let id = match payload {
+        Some(bytes) if !non_id_payload => bytes,
+        _ => NO_STAGE_ID,
+    };
+    let (max_loops, transition_in, transition_out, motion_clip_range) =
+        motion_timing(kind, &body[cursor..cursor + stage_bytes], read_u16);
+    let random_gate_bit = if raw_type == RANDOM_BLOCK_OPEN {
+        Some(0)
+    } else if raw_type == RANDOM_BLOCK_GATED_OPEN {
+        Some(if has_id { read_u32(ID_OFFSET) } else { 0 })
+    } else if member_of_group.is_some() {
+        member_gate_bit
+    } else {
+        None
+    };
+    (
+        delay,
+        duration,
+        random_gate_bit,
+        SchedulerStage {
+            kind,
+            raw_type,
+            stage_words: length_words as u8,
+            delay_frames: delay,
+            duration_frames: duration,
+            id,
+            max_loops,
+            transition_in,
+            transition_out,
+            motion_clip_range,
+            follow_points: (kind == StageKind::FollowPoints).then(|| FollowPoints {
+                flags: read_u32(FOLLOW_POINTS_FLAGS_OFFSET),
+                easing: read_u32(FOLLOW_POINTS_FLAGS_OFFSET + 4),
+                rotation: f32::from_bits(read_u32(FOLLOW_POINTS_ROTATION_OFFSET)),
+            }),
+            model_transform,
+            screen_color,
+            afterimage,
+            actor_fade,
+            idle_transition_time,
+            flinch_duration,
+            defend_pose,
+            model_visibility,
+            look,
+            death_motion_file_scope,
+            actor_rotation,
+            turn_toward_step_degrees,
+            animation_mode,
+            overlay,
+            hand,
+            spell_effect,
+            hand_off_to,
+            sound_range,
+            control_flow,
+            random_group: member_of_group,
+            random_gate_bit,
+            local_dir,
+        },
+    )
+}
+
 impl Scheduler {
     pub fn parse(name: [u8; 4], body: &[u8]) -> Result<Self> {
         Self::parse_in_dir(NO_LOCAL_DIR, name, body)
@@ -1350,8 +1906,15 @@ impl Scheduler {
         }
         let mut stages = Vec::new();
         let mut cursor = effect_section_start(body);
-        let mut running_frame: u32 = 0;
+        // Walker 0x10057E10 frame accounting: `frame` is the fire frame, `balance` the frames
+        // left until the next fire, and `carry` the deficit a negative delay leaves for later
+        // delays to absorb.
+        let mut frame: i64 = 0;
+        let mut balance: i64 = 0;
+        let mut carry: i64 = 0;
         let mut open_group: Option<u16> = None;
+        let mut block_gate_bit: Option<u32> = None;
+        let mut block_frame: u32 = 0;
         let mut next_group: u16 = 0;
 
         while cursor + 4 <= body.len() {
@@ -1365,270 +1928,78 @@ impl Scheduler {
                 break;
             }
 
+            let is_gated_open = raw_type == RANDOM_BLOCK_GATED_OPEN;
+            let is_open = raw_type == RANDOM_BLOCK_OPEN || is_gated_open;
+            let closes_block = raw_type == RANDOM_BLOCK_CLOSE && open_group.is_some();
             // research/xim EffectRoutineParser.kt parseSection2 — the closer is not a member of the
             // block it ends (`addEffectRoutine` is never called for it), so `open_group` must
             // already be cleared when the stage below is pushed.
+            let member_of_group = if raw_type == RANDOM_BLOCK_CLOSE {
+                None
+            } else {
+                open_group
+            };
+            let member_gate_bit = if raw_type == RANDOM_BLOCK_CLOSE {
+                None
+            } else {
+                block_gate_bit
+            };
             if raw_type == RANDOM_BLOCK_CLOSE {
                 open_group = None;
+                block_gate_bit = None;
             }
 
             if stage_bytes >= STAGE_HEADER_LEN {
-                let read_u16 =
-                    |off: usize| u16::from_le_bytes([body[cursor + off], body[cursor + off + 1]]);
-                let read_u32 = |off: usize| {
-                    u32::from_le_bytes([
-                        body[cursor + off],
-                        body[cursor + off + 1],
-                        body[cursor + off + 2],
-                        body[cursor + off + 3],
-                    ])
-                };
-                // research/xim EffectRoutineParser.kt parseSection2 — ControlFlowBlock is constructed
-                // with `delay = 0` whatever the bytes say.
-                let delay = match raw_type {
-                    CONTROL_FLOW_BLOCK_OPEN | CONTROL_FLOW_BLOCK_CLOSE => 0,
-                    _ => read_u16(DELAY_OFFSET),
-                };
-                let duration = read_u16(DURATION_OFFSET);
-                let has_id = stage_bytes >= STAGE_WITH_ID_LEN;
-                // Argument-less opcodes are complete at two dwords; every other opcode needs the
-                // +8 id/payload dword present to map, so a short stage of an id opcode stays
-                // Unknown rather than misreading a neighbour's bytes as its id. The lift travel
-                // stage is the one other id-less opcode with a meaning of its own: eight bytes,
-                // delay and duration both the leg length.
-                let kind = if has_id || argless_stage_opcode(raw_type) {
-                    StageKind::from_stage(raw_type, length_words)
-                } else if raw_type == ELEVATOR_TRAVEL_OPCODE {
-                    StageKind::ElevatorTravel
+                let opener_closer_delay = if is_open {
+                    random_block_closer_delay(body, cursor + stage_bytes)
                 } else {
-                    StageKind::Unknown
+                    None
                 };
-                let model_transform = kind.is_model_transform().then(|| {
-                    let component =
-                        |i: usize| f32::from_bits(read_u32(MODEL_TRANSFORM_VECTOR_OFFSET + i * 4));
-                    ModelTransform {
-                        final_value: [component(0), component(1), component(2)],
-                        subchunk: read_u32(MODEL_TRANSFORM_SUBCHUNK_OFFSET),
-                    }
-                });
-                let payload = has_id.then(|| {
-                    [
-                        body[cursor + ID_OFFSET],
-                        body[cursor + ID_OFFSET + 1],
-                        body[cursor + ID_OFFSET + 2],
-                        body[cursor + ID_OFFSET + 3],
-                    ]
-                });
-                let screen_color = payload
-                    .filter(|_| kind.stages_screen_color())
-                    .map(|rgba| ScreenColor { rgba });
-                let afterimage = Afterimage::of_stage(kind, &body[cursor..]);
-                // research/xim EffectRoutineParser.kt parseSection2 - the +8 dword of these
-                // kinds is a colour or a transition time, not a DatId.
-                let actor_fade = payload.filter(|_| {
-                    matches!(
-                        kind,
-                        StageKind::ActorFadeOnCaster | StageKind::ActorFadeOnTarget
-                    )
-                });
-                let idle_transition_time = payload
-                    .filter(|_| kind == StageKind::TransitionToIdle)
-                    .map(f32::from_le_bytes);
-                let model_visibility = body
-                    .get(cursor..cursor + stage_bytes)
-                    .and_then(|record| model_visibility_payload(kind, record));
-                let (look, death_motion_file_scope) = look_payload(kind, raw_type, payload);
-                let actor_rotation = (kind == StageKind::ActorRotation
-                    && stage_bytes >= ACTOR_ROTATION_PAYLOAD_LEN)
-                    .then(|| ActorRotation {
-                        angles_degrees: [
-                            f32::from_bits(read_u32(ACTOR_ROTATION_ANGLES_OFFSET)),
-                            f32::from_bits(read_u32(ACTOR_ROTATION_ANGLES_OFFSET + 4)),
-                            f32::from_bits(read_u32(ACTOR_ROTATION_ANGLES_OFFSET + 8)),
-                        ],
-                        mode: body[cursor + ACTOR_ROTATION_MODE_OFFSET],
-                    });
-                // FFXiMain.dll retail-2026-09 handler RVA 0x5AF2C takes this kind's +8 dword as a float:
-                // the turn's per-frame step in degrees, converted by `.rdata 0x32A9F4` before it is stored
-                // on the actor. It is payload, not a DatId.
-                let turn_toward_step_degrees = (kind == StageKind::TurnToward
-                    && stage_bytes >= TURN_TOWARD_PAYLOAD_LEN)
-                    .then(|| f32::from_bits(read_u32(TURN_TOWARD_STEP_OFFSET)));
-                let animation_mode = anim_mode_slot_of_opcode(raw_type)
-                    .filter(|_| kind == StageKind::AnimationMode)
-                    .map(|slot| AnimationMode {
-                        slot,
-                        variant: read_u32(ID_OFFSET),
-                    });
-                // The hold stages read their hand as a signed dword and send 2 and up to the main hand; a negative
-                // hand would index outside the pair, so it acts on nothing here. The hand routine takes two words
-                // that index a four-entry table, so only 0 and 1 in each name a routine (`HAND_ROUTINE_OPCODE`).
-                let hand = match kind {
-                    StageKind::WeaponHoldFor | StageKind::WeaponHold | StageKind::WeaponRelease => {
-                        match read_u32(ID_OFFSET) as i32 {
-                            1 => Some(WeaponHand::Sub),
-                            n if n >= 0 => Some(WeaponHand::Main),
-                            _ => None,
-                        }
-                        .map(|hand| HandStage {
-                            hand,
-                            sheathe: false,
-                        })
-                    }
-                    StageKind::HandRoutine => {
-                        let sheathe = read_u16(HAND_ROUTINE_SHEATHE_OFFSET);
-                        let hand = read_u16(HAND_ROUTINE_HAND_OFFSET);
-                        (sheathe <= 1 && hand <= 1).then_some(HandStage {
-                            hand: if hand == 0 {
-                                WeaponHand::Main
-                            } else {
-                                WeaponHand::Sub
-                            },
-                            sheathe: sheathe == 1,
-                        })
-                    }
-                    _ => None,
-                };
-                // research/xim EffectRoutineParser.kt parseSection2 0x19 - the +8 dword is
-                // the spell animation index, not a DatId.
-                let spell_effect = payload
-                    .filter(|_| kind == StageKind::SpellEffect)
-                    .map(u32::from_le_bytes);
-                let hand_off_to = (kind == StageKind::GeneratorHandOff)
-                    .then(|| read_u32(GENERATOR_HAND_OFF_TO_OFFSET).to_le_bytes());
-                // research/xim EffectRoutineParser.kt parseSoundEffectEmitter — id(+8),
-                // zero32(+12), unused u32(+16), far f32(+20), near f32(+24). A short stage
-                // ships no range; Calc3D substitutes the class defaults for a 0.0.
-                let sound_range = (stage_bytes >= SOUND_EMITTER_PAYLOAD_LEN
-                    && matches!(
-                        kind,
-                        StageKind::SoundOnCaster
-                            | StageKind::SoundOnTarget
-                            | StageKind::SoundNonPositional
-                    ))
-                .then(|| {
-                    (
-                        f32::from_bits(read_u32(SOUND_FAR_OFFSET)),
-                        f32::from_bits(read_u32(SOUND_NEAR_OFFSET)),
-                    )
-                });
-                // Switch-test words are payload, not a DatId.
-                let control_flow =
-                    (raw_type == CONTROL_FLOW_CONDITION && has_id).then(|| ControlFlowArg {
-                        op: read_u32(ID_OFFSET),
-                        operand: (stage_bytes >= CONTROL_FLOW_OPERAND_PAYLOAD_LEN)
-                            .then(|| read_u32(CONTROL_FLOW_OPERAND_OFFSET)),
-                    });
-                let flinch_duration = match kind {
-                    StageKind::FlinchOnCaster | StageKind::FlinchOnTarget
-                        if stage_bytes >= FLINCH_PAYLOAD_LEN =>
-                    {
-                        Some(f32::from_bits(read_u32(FLINCH_ANIMATION_DURATION_OFFSET)))
-                    }
-                    StageKind::Knockback if stage_bytes >= KNOCKBACK_DURATION_PAYLOAD_LEN => Some(
-                        f32::from_bits(read_u32(KNOCKBACK_ANIMATION_DURATION_OFFSET)),
-                    ),
-                    _ => None,
-                };
-                let defend_pose = body
-                    .get(cursor..cursor + stage_bytes)
-                    .and_then(|record| defend_pose_payload(kind, record));
-                // Flinch and knockback payloads are floats/ints from +8 on (research/xim
-                // EffectRoutineParser.kt parseSection2), so their id slot is not a DatId either.
-                let non_id_payload = model_transform.is_some()
-                    || screen_color.is_some()
-                    || afterimage.is_some()
-                    || actor_fade.is_some()
-                    || idle_transition_time.is_some()
-                    || model_visibility.is_some()
-                    || look.is_some()
-                    || death_motion_file_scope.is_some()
-                    || actor_rotation.is_some()
-                    || turn_toward_step_degrees.is_some()
-                    || animation_mode.is_some()
-                    || control_flow.is_some()
-                    || matches!(
-                        kind,
-                        StageKind::FlinchOnCaster
-                            | StageKind::FlinchOnTarget
-                            | StageKind::DefendPoseOnCaster
-                            | StageKind::DefendPoseOnTarget
-                            | StageKind::Knockback
-                            | StageKind::JointSnapshot
-                            | StageKind::SpellEffect
-                            | StageKind::WeaponHoldFor
-                            | StageKind::WeaponHold
-                            | StageKind::WeaponRelease
-                            | StageKind::HandRoutine
-                    );
-                let id = match payload {
-                    Some(bytes) if !non_id_payload => bytes,
-                    _ => NO_STAGE_ID,
-                };
-                let (max_loops, transition_in, transition_out) =
-                    if kind == StageKind::Motion && stage_bytes >= MOTION_PAYLOAD_LEN {
-                        (
-                            read_u16(MOTION_MAX_LOOP_OFFSET),
-                            read_u16(MOTION_TRANSITION_IN_OFFSET),
-                            read_u16(MOTION_TRANSITION_OUT_OFFSET),
-                        )
-                    } else {
-                        (0, 0, 0)
-                    };
-                // research/xim EffectRoutineInstance.kt runEffects: `storedFrames -=
-                // head.delay` happens as each effect is popped and run, so a stage's
-                // delay gates the stages AFTER it — never itself. Fire frame is the
-                // sum of PRIOR delays (first stage always fires at 0: a lone Motion
-                // with delay 152, e.g. the emote bow routine, plays immediately).
-                stages.push(TimedStage {
-                    frame: running_frame,
-                    stage: SchedulerStage {
-                        kind,
-                        raw_type,
-                        stage_words: length_words as u8,
-                        delay_frames: delay,
-                        duration_frames: duration,
-                        id,
-                        max_loops,
-                        transition_in,
-                        transition_out,
-                        follow_points: (kind == StageKind::FollowPoints).then(|| FollowPoints {
-                            flags: read_u32(FOLLOW_POINTS_FLAGS_OFFSET),
-                            easing: read_u32(FOLLOW_POINTS_FLAGS_OFFSET + 4),
-                            rotation: f32::from_bits(read_u32(FOLLOW_POINTS_ROTATION_OFFSET)),
-                        }),
-                        model_transform,
-                        screen_color,
-                        afterimage,
-                        actor_fade,
-                        idle_transition_time,
-                        flinch_duration,
-                        defend_pose,
-                        model_visibility,
-                        look,
-                        death_motion_file_scope,
-                        actor_rotation,
-                        turn_toward_step_degrees,
-                        animation_mode,
-                        hand,
-                        spell_effect,
-                        hand_off_to,
-                        sound_range,
-                        control_flow,
-                        random_group: open_group,
-                        local_dir,
-                    },
-                });
-                // A random block's children are collected into the 0x3D marker rather than
-                // appended to the parent timeline (EffectRoutineParser.kt addEffectRoutine), so only
-                // the marker's own delay advances the parent clock.
-                if open_group.is_none() {
-                    running_frame = running_frame.saturating_add(delay as u32);
+                let (delay, _duration, random_gate_bit, stage) = parse_stage_fields(
+                    body,
+                    cursor,
+                    stage_bytes,
+                    raw_type,
+                    member_of_group,
+                    member_gate_bit,
+                    local_dir,
+                );
+                let in_block_member = member_of_group.is_some();
+                // A random block's opener and members dispatch at the opener's frame. The block
+                // charges only the closer delay, added when the opener dispatches; member delays
+                // are never charged and the closer is never dispatched.
+                if !in_block_member && !closes_block && balance > 0 {
+                    frame += balance;
+                    balance = 0;
                 }
-            }
-            if raw_type == RANDOM_BLOCK_OPEN {
-                open_group = Some(next_group);
-                next_group = next_group.saturating_add(1);
+                let stage_frame = if in_block_member || closes_block {
+                    block_frame
+                } else {
+                    frame.clamp(0, i64::from(u32::MAX)) as u32
+                };
+                stages.push(TimedStage {
+                    frame: stage_frame,
+                    stage,
+                });
+                if !in_block_member && !closes_block {
+                    let effective_delay = opener_closer_delay
+                        .map(i64::from)
+                        .unwrap_or(i64::from(delay));
+                    balance += effective_delay;
+                    if balance != 0 {
+                        balance -= carry;
+                        if balance < 0 {
+                            carry = -balance;
+                            balance = 0;
+                        }
+                    }
+                }
+                if is_open && opener_closer_delay.is_some() {
+                    open_group = Some(next_group);
+                    block_gate_bit = random_gate_bit;
+                    block_frame = stage_frame;
+                    next_group = next_group.saturating_add(1);
+                }
             }
             cursor += stage_bytes;
             // EffectRoutineParser.kt parseSection — opcode 0x00 ends the section; section 3 follows it in
@@ -1653,7 +2024,7 @@ impl Scheduler {
     pub fn end_frame_for(stages: &[TimedStage]) -> u32 {
         stages
             .iter()
-            .map(|t| t.frame + t.stage.duration_frames as u32)
+            .map(|t| t.frame.saturating_add(t.stage.duration_u32()))
             .max()
             .unwrap_or(0)
     }
@@ -1919,6 +2290,7 @@ mod tests {
         {
             let st = s.stages[i].stage;
             assert_eq!(st.kind, want_kind, "opcode of stage {i}");
+            assert_eq!(st.max_loops, 2);
             assert_eq!(st.flinch_duration, Some(10.0), "animationDuration at +24");
             assert_eq!(&st.id, &[0; 4]);
         }
@@ -1960,6 +2332,7 @@ mod tests {
         for (i, (_, _, kind, motion)) in cases.into_iter().enumerate() {
             let st = s.stages[i].stage;
             assert_eq!(st.kind, kind, "opcode of stage {i}");
+            assert_eq!(st.max_loops, 4);
             assert_eq!(
                 st.defend_pose,
                 Some(DefendPose {
@@ -2050,7 +2423,7 @@ mod tests {
         body.extend_from_slice(&TRAVEL_FRAMES.to_le_bytes());
         let s = Scheduler::parse(*b"mv01", &body).unwrap();
         assert_eq!(s.stages[0].stage.kind, StageKind::ElevatorTravel);
-        assert_eq!(s.stages[0].stage.duration_frames, TRAVEL_FRAMES);
+        assert_eq!(s.stages[0].stage.duration_frames, TRAVEL_FRAMES as i16);
     }
 
     // Boost's effect DAT (ROM/16/0.DAT) plays its caster sound via opcode 0x0A with
@@ -2336,7 +2709,7 @@ mod tests {
             let st = s.stages[0].stage;
             assert_eq!(st.kind, kind);
             assert_eq!(st.raw_type, opcode);
-            assert_eq!(st.duration_frames, DURATION);
+            assert_eq!(st.duration_frames, DURATION as i16);
             assert_eq!(
                 st.model_transform,
                 Some(ModelTransform {
@@ -2462,7 +2835,7 @@ mod tests {
             .collect();
         assert!(rotations.iter().all(|t| t.stage.id == NO_STAGE_ID));
         for t in &rotations {
-            assert_eq!(t.stage.duration_frames, SWING_FRAMES);
+            assert_eq!(t.stage.duration_frames, SWING_FRAMES as i16);
             assert_eq!(
                 t.frame, 0,
                 "both leaves start together — leaf 1's authored delay gates what follows it"
@@ -2817,6 +3190,68 @@ mod tests {
         b
     }
 
+    // The overlay stages of the level-up routine `main` (ROM/13/35.DAT), as shipped.
+    #[test]
+    fn overlay_stages_decode_colour_offset_and_texture() {
+        const COLOUR_WORDS: u8 = ARGLESS_STAGE_WORDS + 2;
+        const TEXTURE_WORDS: u8 = ARGLESS_STAGE_WORDS + 3;
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(
+            OVERLAY_COLOUR_OPCODE,
+            COLOUR_WORDS,
+            5,
+            20,
+        ));
+        body.extend_from_slice(&[0x80, 0x63, 0x47, 0x80, 0, 0, 0, 0]);
+        body.extend(timed_stage_bytes(OVERLAY_V_OPCODE, COLOUR_WORDS, 0, 90));
+        body.extend_from_slice(&0.5f32.to_le_bytes());
+        body.extend_from_slice(&0u32.to_le_bytes());
+        body.extend(timed_stage_bytes(OVERLAY_U_OPCODE, COLOUR_WORDS, 0, 0));
+        body.extend_from_slice(&1.25f32.to_le_bytes());
+        body.extend_from_slice(&0u32.to_le_bytes());
+        body.extend(timed_stage_bytes(
+            OVERLAY_TEXTURE_OPCODE,
+            TEXTURE_WORDS,
+            0,
+            90,
+        ));
+        body.extend_from_slice(b"hit3");
+        body.extend_from_slice(&0u32.to_le_bytes());
+        body.extend_from_slice(&0x48u32.to_le_bytes());
+
+        let s = Scheduler::parse(*b"main", &body).unwrap();
+        let stages: Vec<_> = s.stages.iter().map(|t| t.stage).collect();
+        assert_eq!(stages.len(), 4);
+        assert_eq!(stages[0].kind, StageKind::OverlayColour);
+        assert_eq!(stages[0].delay_frames, 5);
+        assert_eq!(stages[0].duration_frames, 20);
+        assert_eq!(
+            stages[0].overlay,
+            Some(OverlayStage::Colour([0x47, 0x63, 0x80, 0x80]))
+        );
+        assert_eq!(stages[0].id, NO_STAGE_ID);
+        assert_eq!(stages[1].kind, StageKind::OverlayOffset);
+        assert_eq!(
+            stages[1].overlay,
+            Some(OverlayStage::Offset {
+                axis: OverlayAxis::V,
+                value: 0.5
+            })
+        );
+        assert_eq!(stages[1].id, NO_STAGE_ID);
+        assert_eq!(
+            stages[2].overlay,
+            Some(OverlayStage::Offset {
+                axis: OverlayAxis::U,
+                value: 1.25
+            })
+        );
+        assert_eq!(stages[3].kind, StageKind::OverlayTexture);
+        assert_eq!(stages[3].duration_frames, 90);
+        assert_eq!(&stages[3].id, b"hit3");
+        assert_eq!(stages[3].overlay, None);
+    }
+
     // Opcodes cross-checked against research/xim EffectRoutineParser.kt parseSection2 on a
     // synthetic body: a lock, a stop of the routine named `init`, and a fade to neutral.
     #[test]
@@ -2854,14 +3289,14 @@ mod tests {
         assert_eq!(s.stages.len(), 3);
         let lock = s.stages[0].stage;
         assert_eq!(lock.kind, StageKind::AnimationLock);
-        assert_eq!(lock.duration_frames, LOCK_TICKS);
+        assert_eq!(lock.duration_frames, LOCK_TICKS as i16);
         assert_eq!(lock.id, NO_STAGE_ID);
         let stop = s.stages[1].stage;
         assert_eq!(stop.kind, StageKind::StopRoutine);
         assert_eq!(&stop.id, b"init");
         let fade = s.stages[2].stage;
         assert_eq!(fade.kind, StageKind::ActorFadeOnCaster);
-        assert_eq!(fade.duration_frames, FADE_TICKS);
+        assert_eq!(fade.duration_frames, FADE_TICKS as i16);
         assert_eq!(fade.actor_fade, Some(ACTOR_FADE_NEUTRAL));
         assert_eq!(
             fade.id, NO_STAGE_ID,
@@ -3059,6 +3494,47 @@ mod tests {
         assert_eq!(stage.id, NO_STAGE_ID);
     }
 
+    // Handler 0x1005BEF4: u32 at +8 and s16 slot at +0xC; the word at +0xE is ignored.
+    #[test]
+    fn set_model_slot_hide_decodes_value_and_slot() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(SET_MODEL_SLOT_HIDE_OPCODE, 4, 0, 0));
+        body.extend_from_slice(&1u32.to_le_bytes());
+        body.extend_from_slice(&3u16.to_le_bytes());
+        body.extend_from_slice(&1u16.to_le_bytes());
+        let s = Scheduler::parse(*b"splg", &body).unwrap();
+        let stage = &s.stages[0].stage;
+        assert_eq!(stage.kind, StageKind::SetModelSlotHide);
+        assert_eq!(
+            stage.model_visibility,
+            Some(ModelVisibility {
+                hidden: true,
+                slot: 3,
+                if_engaged: false
+            })
+        );
+        assert_eq!(stage.id, NO_STAGE_ID);
+    }
+
+    // Handler 0x1005BE14 treats any nonzero value and any nonzero if_engaged as set.
+    #[test]
+    fn set_model_visibility_nonzero_value_and_engaged_flag_count_as_set() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(SET_MODEL_VISIBILITY_OPCODE, 4, 0, 0));
+        body.extend_from_slice(&7u32.to_le_bytes());
+        body.extend_from_slice(&9u16.to_le_bytes());
+        body.extend_from_slice(&2u16.to_le_bytes());
+        let s = Scheduler::parse(*b"splg", &body).unwrap();
+        assert_eq!(
+            s.stages[0].stage.model_visibility,
+            Some(ModelVisibility {
+                hidden: true,
+                slot: 9,
+                if_engaged: true
+            })
+        );
+    }
+
     // The 0x19 payload is the spell animation index (research/xim EffectRoutineParser.kt
     // parseSection2), so its id slot must not surface as a DatId.
     #[test]
@@ -3176,7 +3652,7 @@ mod tests {
         let s = Scheduler::parse(*b"lkla", &body).unwrap();
         let st = s.stages[0].stage;
         assert_eq!(st.kind, StageKind::LockLookAt);
-        assert_eq!(st.duration_frames, LOCK_LOOK_AT_DURATION_FRAMES);
+        assert_eq!(st.duration_frames, LOCK_LOOK_AT_DURATION_FRAMES as i16);
         assert_eq!(st.id, NO_STAGE_ID);
     }
 
@@ -3204,7 +3680,7 @@ mod tests {
         let s = Scheduler::parse(*b"rota", &body).unwrap();
         let st = s.stages[0].stage;
         assert_eq!(st.kind, StageKind::ActorRotation);
-        assert_eq!(st.duration_frames, ROTATION_FRAMES);
+        assert_eq!(st.duration_frames, ROTATION_FRAMES as i16);
         assert_eq!(
             st.actor_rotation,
             Some(ActorRotation {
@@ -3703,7 +4179,7 @@ mod vehicle_contract_tests {
         for stage in scheduler.stages {
             assert_eq!(stage.stage.kind, StageKind::FollowPoints);
             assert_eq!(stage.stage.id, *b"pat1");
-            assert_eq!(stage.stage.duration_frames, PATH_DURATION);
+            assert_eq!(stage.stage.duration_frames, PATH_DURATION as i16);
             assert_eq!(
                 stage.stage.follow_points,
                 Some(FollowPoints {
@@ -3929,6 +4405,33 @@ mod vehicle_contract_tests {
         );
     }
 
+    /// Hume M's unarmed `bti1` holds its actor through the 0x59 lock and its target through the 0x20 stage. The
+    /// 0x07 lock holds no busy count.
+    #[test]
+    fn busy_stages_name_the_actor_they_hold() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(three_word_stage(TARGET_BUSY_FOR_OPCODE, 0, 44, [0; 4]));
+        body.extend(three_word_stage(ANIMATION_LOCK_MAGIC_OPCODE, 0, 56, [0; 4]));
+        body.extend(three_word_stage(ANIMATION_LOCK_OPCODE, 0, 30, [0; 4]));
+        body.extend(three_word_stage(BUSY_FOR_OPCODE, 0, 20, [0; 4]));
+
+        let s = Scheduler::parse(*b"bti1", &body).unwrap();
+        let holds: Vec<_> = s
+            .stages
+            .iter()
+            .map(|t| (t.stage.busy_hold(), t.stage.duration_frames))
+            .collect();
+        assert_eq!(
+            holds,
+            [
+                (Some(BusyHold::Target), 44),
+                (Some(BusyHold::Actor), 56),
+                (None, 30),
+                (Some(BusyHold::Actor), 20)
+            ]
+        );
+    }
+
     fn look_body(stages: &[(u8, u32)]) -> Vec<u8> {
         let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
         for &(opcode, value) in stages {
@@ -3937,6 +4440,22 @@ mod vehicle_contract_tests {
             body.extend_from_slice(&value.to_le_bytes());
         }
         body
+    }
+
+    #[test]
+    fn stage_0x9f_sets_the_plate_reference_id() {
+        let body = look_body(&[
+            (PLATE_REFERENCE_OPCODE, 47),
+            (PLATE_REFERENCE_OPCODE, 0x1_0005),
+        ]);
+        let s = Scheduler::parse(*b"init", &body).unwrap();
+        let stages: Vec<_> = s.stages.iter().map(|t| t.stage).collect();
+        assert_eq!(stages[0].kind, StageKind::PlateReference);
+        assert_eq!(stages[0].look, Some(LookStage::PlateReference(47)));
+        assert_eq!(stages[0].id, NO_STAGE_ID);
+        assert_eq!(routine_plate_reference(&stages[..1]), Some(47));
+        assert_eq!(routine_plate_reference(&stages), Some(5));
+        assert_eq!(routine_plate_reference(&stages[..0]), None);
     }
 
     // The slot comes from the opcode and the value keeps its low 12 bits, so a high nibble in the dword
@@ -3981,6 +4500,60 @@ mod vehicle_contract_tests {
             None,
             "slots without a race are not a whole look"
         );
+    }
+
+    #[test]
+    fn a_race_stage_makes_slot_zero_a_face_not_a_redirect() {
+        let stages = |ops: &[(u8, u32)]| -> Vec<SchedulerStage> {
+            let s = Scheduler::parse(*b"init", &look_body(ops)).unwrap();
+            s.stages.iter().map(|t| t.stage).collect()
+        };
+        let face = stages(&[(LOOK_RACE_OPCODE, 1), (LOOK_FIRST_SLOT_OPCODE, 29)]);
+        assert_eq!(routine_model_redirect(&face), None);
+        let both = stages(&[
+            (LOOK_RACE_OPCODE, 1),
+            (LOOK_FIRST_SLOT_OPCODE, 29),
+            (MODEL_REDIRECT_OPCODE, 1600),
+        ]);
+        assert_eq!(routine_model_redirect(&both), Some(1600));
+        let monster = stages(&[(LOOK_FIRST_SLOT_OPCODE, 1554)]);
+        assert_eq!(routine_model_redirect(&monster), Some(1554));
+    }
+
+    #[test]
+    fn model_redirect_stage_and_look_slot_zero_set_the_model_id() {
+        let body = look_body(&[
+            (MODEL_REDIRECT_OPCODE, 1600),
+            (LOOK_FIRST_SLOT_OPCODE, 1554),
+            (LOOK_FIRST_SLOT_OPCODE + 1, 7),
+            (MODEL_REDIRECT_OPCODE, 0),
+        ]);
+        let s = Scheduler::parse(*b"init", &body).unwrap();
+        let redirects: Vec<_> = s.stages.iter().map(|t| t.stage.model_redirect()).collect();
+        assert_eq!(s.stages[0].stage.kind, StageKind::ModelRedirect);
+        assert_eq!(redirects, [Some(1600), Some(1554), None, None]);
+    }
+
+    // Retail-byte guard (skips without an install). Model ids 1500..3000 live in file `model + 50295`
+    // (`look_resolver::npc_dat_id`). Each model's init or spop routine redirects to its base model.
+    #[test]
+    fn retail_monster_models_redirect_in_init() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        for (model, target) in [(1620u32, 1600u16), (1615, 1601), (1564, 1554)] {
+            let loc = root.resolve(model + 50295).expect("file resolves");
+            let bytes = std::fs::read(loc.path_under(&root)).expect("file reads");
+            let schedulers =
+                crate::resource_dir::ResourceDir::from_bytes(bytes).collect_schedulers();
+            let redirect = schedulers
+                .iter()
+                .filter(|s| s.name == *b"init" || s.name == *b"spop")
+                .flat_map(|s| s.stages.iter())
+                .filter_map(|t| t.stage.model_redirect())
+                .next_back();
+            assert_eq!(redirect, Some(target), "model {model}");
+        }
     }
 
     // Retail-byte guard (skips without an install). Model 1012 (file 2312) has no skeleton; its `init` clears the
@@ -4039,5 +4612,232 @@ mod vehicle_contract_tests {
                 }
             )]
         );
+    }
+
+    fn signed_stage(op: u8, delay: i16, duration: i16) -> Vec<u8> {
+        let mut stage = vec![op, 2, 0, 0];
+        stage.extend_from_slice(&delay.to_le_bytes());
+        stage.extend_from_slice(&duration.to_le_bytes());
+        stage
+    }
+
+    fn motion_stage_bytes(
+        delay: i16,
+        duration: i16,
+        id: [u8; 4],
+        loop_byte: u8,
+        mode: u8,
+    ) -> Vec<u8> {
+        let mut stage = vec![0x05, 10, 0, 0];
+        stage.extend_from_slice(&delay.to_le_bytes());
+        stage.extend_from_slice(&duration.to_le_bytes());
+        stage.extend_from_slice(&id);
+        stage.extend_from_slice(&0u32.to_le_bytes());
+        stage.extend_from_slice(&1.0f32.to_le_bytes());
+        stage.extend_from_slice(&1.0f32.to_le_bytes());
+        stage.extend_from_slice(&0u16.to_le_bytes()); // transition in
+        stage.extend_from_slice(&0u16.to_le_bytes());
+        stage.extend_from_slice(&0u16.to_le_bytes()); // transition out
+        stage.push(loop_byte);
+        stage.push(mode);
+        stage.extend_from_slice(&0u32.to_le_bytes());
+        stage.extend_from_slice(&0u32.to_le_bytes());
+        stage
+    }
+
+    fn body_of(stages: &[Vec<u8>]) -> Vec<u8> {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        for stage in stages {
+            body.extend_from_slice(stage);
+        }
+        body
+    }
+
+    #[test]
+    fn signed_delay_deficit_carries_to_later_stages() {
+        let body = body_of(&[
+            signed_stage(0x01, 10, 0),
+            signed_stage(0x01, -4, 0),
+            signed_stage(0x01, 3, 0),
+            signed_stage(0x01, 0, 0),
+        ]);
+        let s = Scheduler::parse(*b"test", &body).unwrap();
+        let frames: Vec<u32> = s.stages.iter().map(|t| t.frame).collect();
+        assert_eq!(frames, [0, 10, 10, 10]);
+        assert_eq!(s.stages[1].stage.delay_frames, -4);
+    }
+
+    #[test]
+    fn signed_duration_is_kept_negative() {
+        let body = body_of(&[signed_stage(0x02, 0, -5400)]);
+        let s = Scheduler::parse(*b"test", &body).unwrap();
+        assert_eq!(s.stages[0].stage.duration_frames, -5400);
+        assert_eq!(s.stages[0].stage.duration_u16(), 0);
+    }
+
+    #[test]
+    fn random_block_charges_only_closer_delay_and_marks_members() {
+        let mut opener = vec![0x3D, 3, 0, 0];
+        opener.extend_from_slice(&1i16.to_le_bytes());
+        opener.extend_from_slice(&0i16.to_le_bytes());
+        opener.extend_from_slice(&0u32.to_le_bytes());
+        let mut member_a = vec![0x01, 2, 0, 0];
+        member_a.extend_from_slice(&1i16.to_le_bytes());
+        member_a.extend_from_slice(&0i16.to_le_bytes());
+        let mut member_b = vec![0x01, 2, 0, 0];
+        member_b.extend_from_slice(&1i16.to_le_bytes());
+        member_b.extend_from_slice(&0i16.to_le_bytes());
+        let mut closer = vec![0x3E, 3, 0, 0];
+        closer.extend_from_slice(&2i16.to_le_bytes());
+        closer.extend_from_slice(&0i16.to_le_bytes());
+        closer.extend_from_slice(&0u32.to_le_bytes());
+        let trailing = signed_stage(0x01, 0, 0);
+        let body = body_of(&[opener, member_a, member_b, closer, trailing]);
+        let s = Scheduler::parse(*b"test", &body).unwrap();
+        let frames: Vec<u32> = s.stages.iter().map(|t| t.frame).collect();
+        assert_eq!(frames, [0, 0, 0, 0, 2]);
+        assert_eq!(s.stages[1].stage.random_group, Some(0));
+        assert_eq!(s.stages[2].stage.random_group, Some(0));
+        assert_eq!(s.stages[3].stage.random_group, None);
+        assert_eq!(s.stages[1].stage.random_gate_bit, Some(0));
+        assert_eq!(s.stages[2].stage.random_gate_bit, Some(0));
+    }
+
+    #[test]
+    fn random_opener_without_closer_runs_members_as_plain_stages() {
+        let mut opener = vec![0x3D, 3, 0, 0];
+        opener.extend_from_slice(&1i16.to_le_bytes());
+        opener.extend_from_slice(&0i16.to_le_bytes());
+        opener.extend_from_slice(&0u32.to_le_bytes());
+        let mut member = vec![0x01, 2, 0, 0];
+        member.extend_from_slice(&1i16.to_le_bytes());
+        member.extend_from_slice(&0i16.to_le_bytes());
+        let trailing = signed_stage(0x01, 0, 0);
+        let body = body_of(&[opener, member, trailing]);
+        let s = Scheduler::parse(*b"test", &body).unwrap();
+        let frames: Vec<u32> = s.stages.iter().map(|t| t.frame).collect();
+        assert_eq!(frames, [0, 1, 2]);
+        assert!(s.stages.iter().all(|t| t.stage.random_group.is_none()));
+    }
+
+    #[test]
+    fn gated_opener_carries_its_bit_to_members() {
+        let mut opener = vec![0xAF, 3, 0, 0];
+        opener.extend_from_slice(&1i16.to_le_bytes());
+        opener.extend_from_slice(&0i16.to_le_bytes());
+        opener.extend_from_slice(&3u32.to_le_bytes());
+        let mut member = vec![0x01, 2, 0, 0];
+        member.extend_from_slice(&1i16.to_le_bytes());
+        member.extend_from_slice(&0i16.to_le_bytes());
+        let mut closer = vec![0x3E, 3, 0, 0];
+        closer.extend_from_slice(&2i16.to_le_bytes());
+        closer.extend_from_slice(&0i16.to_le_bytes());
+        closer.extend_from_slice(&0u32.to_le_bytes());
+        let body = body_of(&[opener, member, closer]);
+        let s = Scheduler::parse(*b"test", &body).unwrap();
+        assert_eq!(s.stages[0].stage.random_gate_bit, Some(3));
+        assert_eq!(s.stages[1].stage.random_gate_bit, Some(3));
+        assert_eq!(s.stages[1].stage.random_group, Some(0));
+    }
+
+    #[test]
+    fn motion_loop_byte_masks_bit_seven_and_reads_mode_nibble() {
+        let body = body_of(&[
+            motion_stage_bytes(0, 56, *b"wlk?", 0x01, 0x10),
+            motion_stage_bytes(0, 56, *b"wlk?", 0x81, 0x00),
+            motion_stage_bytes(0, 56, *b"wlk?", 0x80, 0x00),
+        ]);
+        let s = Scheduler::parse(*b"test", &body).unwrap();
+        assert_eq!(s.stages[0].stage.max_loops, 1);
+        assert_eq!(
+            s.stages[0].stage.motion_clip_range,
+            MotionClipRange::FirstHalf
+        );
+        assert_eq!(s.stages[1].stage.max_loops, 1);
+        assert_eq!(s.stages[1].stage.motion_clip_range, MotionClipRange::Whole);
+        assert_eq!(s.stages[2].stage.max_loops, 0);
+        assert_eq!(s.stages[2].stage.motion_clip_range, MotionClipRange::Whole);
+    }
+
+    fn schedulers_of(root: &DatRoot, file_id: u32) -> Vec<Scheduler> {
+        let loc = root.resolve(file_id).expect("file resolves");
+        let bytes = std::fs::read(loc.path_under(root)).expect("file reads");
+        crate::resource_dir::ResourceDir::from_bytes(bytes).collect_schedulers()
+    }
+
+    #[test]
+    fn into_routine_in_file_147_keeps_negative_delay() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let schedulers = schedulers_of(&root, 147);
+        let mut found = false;
+        for sched in schedulers.iter().filter(|s| s.name == *b"into") {
+            if sched.stages.iter().any(|t| t.stage.delay_frames == -5400) {
+                found = true;
+                assert!(sched.stages.iter().any(|t| {
+                    t.stage.kind == StageKind::ModelRotation && t.stage.delay_frames == -5400
+                }));
+            }
+        }
+        assert!(found, "file 147 into carries a -5400 ModelRotation delay");
+    }
+
+    #[test]
+    fn title_loop_in_file_23_parses_three_gated_groups() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let schedulers = schedulers_of(&root, 23);
+        let loop_routine = schedulers
+            .iter()
+            .find(|s| s.name == *b"loop")
+            .expect("file 23 loop routine");
+        let mut bits: Vec<u32> = loop_routine
+            .stages
+            .iter()
+            .filter(|t| t.stage.raw_type == RANDOM_BLOCK_GATED_OPEN)
+            .filter_map(|t| t.stage.random_gate_bit)
+            .collect();
+        bits.sort_unstable();
+        assert_eq!(bits, [1, 2, 3]);
+        let groups: std::collections::HashSet<u16> = loop_routine
+            .stages
+            .iter()
+            .filter(|t| bits.contains(&t.stage.random_gate_bit.unwrap_or(u32::MAX)))
+            .filter_map(|t| t.stage.random_group)
+            .collect();
+        assert_eq!(groups.len(), 3);
+    }
+
+    #[test]
+    fn turn_routines_in_model_2712_parse_half_clip_modes() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let schedulers = schedulers_of(&root, 53007);
+        let find = |name: &[u8; 4]| -> Scheduler {
+            schedulers
+                .iter()
+                .find(|s| s.name == *name)
+                .unwrap_or_else(|| panic!("routine {:?}", String::from_utf8_lossy(name)))
+                .clone()
+        };
+        let tl0 = find(b"@tl0");
+        let first = tl0
+            .stages
+            .iter()
+            .find(|t| t.stage.kind == StageKind::Motion)
+            .expect("motion stage");
+        assert_eq!(first.stage.motion_clip_range, MotionClipRange::FirstHalf);
+        assert_eq!(first.stage.max_loops, 1);
+        let tr0 = find(b"@tr0");
+        let first = tr0
+            .stages
+            .iter()
+            .find(|t| t.stage.kind == StageKind::Motion)
+            .expect("motion stage");
+        assert_eq!(first.stage.motion_clip_range, MotionClipRange::SecondHalf);
+        assert_eq!(first.stage.max_loops, 1);
     }
 }

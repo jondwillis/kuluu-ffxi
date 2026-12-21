@@ -135,6 +135,7 @@ Release account ownership after normal logout or shutdown. A forced exit can lea
 
 The project MCP server is `xi_reference`, configured in `.codex/config.toml`.
 Its stdio executable is `reference/xi-on-anything/tools/xi_mcp.py`; Python's standard library is sufficient.
+A candidate root in the upstream layout keeps it at `tools/debug/xi_mcp.py` ([pin update](../../../docs/reference-pin-update.md)).
 Restart the MCP connection after configuration changes. Verify the tools are available before claiming connection success.
 
 Launch with `python3 scripts/run-reference.py --accept-agreement` from the repository root.
@@ -144,6 +145,7 @@ For direct launches, select the app through `reference/baseline.json`.
 Verify its `runtime.json` build and executable identity against the selected game.
 The source submodule's app can target a different game build.
 The source pin alone does not establish executable compatibility.
+To update the pin or build identity, follow [the pin update procedure](../../../docs/reference-pin-update.md).
 For MCP, call `game_launch` with `args: ["--accept-agreement"]`; its configured executable is `scripts/run-reference.py`.
 Check for an existing client first. Keep one driver per process.
 
@@ -178,7 +180,8 @@ Do not activate a client window from a script or desktop tool unless the check r
 The pinned app does not read `FFXI_AUDIO`; that variable alone leaves sound on.
 For direct launches, use `SDL_AUDIODRIVER=dummy` for this build's no-device path, or use the patched app with `FFXI_NULL_AUDIO=1` for silent streaming.
 `FFXI_CONTROL=1` enables port 54300; larger values select another loopback port.
-`scripts/run-reference.py` sets `FFXI_CONTROL` from `XI_CONTROL_PORT` (default 54300) and ignores an inherited `FFXI_CONTROL`.
+`scripts/run-reference.py` sets `FFXI_CONTROL` from `XI_CONTROL_PORT` and ignores an inherited `FFXI_CONTROL`.
+When `XI_CONTROL_PORT` is unset, it picks your leased port or the first free unleased port from 54300, and prints it.
 Set `XI_CONTROL_PORT` to the leased port. Drivers use the same variable.
 The macOS app keeps stdout on its pipe when started from one, so `--pol-status stdio` reaches the launcher.
 Keep reading that pipe, or redirect stdout to a file, so the game never blocks on a full pipe.

@@ -214,6 +214,7 @@ fn table_lines(line: SysMesLine) -> Vec<ChatLine> {
                         SpanKind::Text => ChatSpanKind::Text,
                         SpanKind::Item => ChatSpanKind::Item,
                         SpanKind::KeyItem => ChatSpanKind::KeyItem,
+                        SpanKind::Objective => ChatSpanKind::Objective,
                     },
                 })
                 .collect(),
@@ -307,6 +308,10 @@ pub fn chat_lines(
             .unwrap_or_default()
         }
         CommandFeedback::ModeLine { log_mode, text } => vec![mode_line(Some(log_mode), text)],
+        CommandFeedback::ModeLines { log_mode, lines } => lines
+            .into_iter()
+            .map(|text| mode_line(Some(log_mode), text))
+            .collect(),
         CommandFeedback::ExtensionText(text) => text
             .split('\n')
             .map(|line| kuluu_render::snapshot::system_chat_line(line.to_owned()))

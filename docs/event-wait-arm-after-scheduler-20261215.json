@@ -37,6 +37,7 @@
    "author": "implement-e684-w32",
    "bead": "kuluu-next-f6s0.18.11.14",
    "answer": "Fixed loader update count, not host read time. A non-resident motion file requested on update N is resident on update N+3, and the waiting op advances in update N+3. This holds for every batch observed (1 to 9 files, 107 KB to 479 KB) at normal 30 fps pacing. Imitate it in Kuluu: 0x5B holds 3 updates and 0x66 holds 4 updates on a cold talk.",
+   "kuluu_check": {"author": "implement-3471-w122", "date": "2026-12-20", "build": "branch implement-3471-w122, debug native-window, baseline menu profile, 30 FPS --timing, shared xi-trial on the Mac mini, Shadenative", "model": "kuluu-session EventMotionLoader: a motion that is not resident when an event pass requests it on update N is resident on update N+3; DialogSession::tick counts updates; s2c 0x00A drops all. 0x5B and 0x66 request in the update that runs them.", "why_0x66_shows_one_update_later": "Event 821 reaches its 0x66 through the 0x1C at 47953. A 0x1C expiry ends its update at the next op without running it, in both clients, so the 0x66 runs and requests one update after the VM reaches it. A first model that also gave the 0x66 its own setup update showed 47956 for 5 updates cold and 2 warm (reference 4 and 1).", "result": "Rezone-cold (3 talks): ep 47640 to the first message 116 updates; 47699 visible 3, 47956 visible 4. Warm (2 talks): 110; 47699 0, 47956 1. The holds match the reference. The remaining 1-frame gap is the 0x55 at 47640 (Kuluu 30, reference 31), which the w26 aligned trace (frame 7 to 38) also shows on warm talks."},
    "per_op": {
     "0x5B": "ep 47699, one motion file 0x7e46 (292,832 bytes). Requested in the update that reaches the op; resident and advanced 3 updates later. Visible at 47699 for 3 frames cold, 0 frames warm (the warm VM passes 47699 inside the same update).",
     "0x66": "ep 47956, two motion files 0x8071 and 0x7fe5 (479,248 bytes together). The request record appears 1 update after the op is reached; both files are resident 3 updates after the request, in the same update. Visible at 47956 for 4 frames cold, 1 frame warm."
@@ -69,10 +70,29 @@
    "uncertain": [
     "How the 3 updates split between main-thread staging and worker reads. The count did not change with 10 to 20 ms of added main-thread time.",
     "Whether original Windows, with true thread concurrency, also gives 3 updates. Likely, because the count is stable while the worker has idle time, but not observed.",
-    "Uncached-disk reads: not tested (cache purge needs root). Files were in the OS cache.",
+    "Reads slower than about one frame were not produced. Cold reads on these hosts take under 1 ms, so a slow disk could still add updates; w32's starved-worker run suggests it would.",
     "The 0x55 at ep 47640 holds 31 frames cold in every run against 30 warm. Its extra update was not studied."
    ],
-   "artifacts": "build/implement-e684-w32/ in worktree implement-e684-w32: rres.py (probe), rload.py and rtable.py (timelines), datsize.py, rcold_a.json, rcold_b.json, rcold_spin_0.010.json, rcold_spin_0.020.json, rcold_spin30.json, sample_cold.txt. Reuses w26 rvm.py, rdrive.py, rana.py."
+   "artifacts": "build/implement-e684-w32/ in worktree implement-e684-w32: rres.py (probe), rload.py and rtable.py (timelines), datsize.py, rcold_a.json, rcold_b.json, rcold_spin_0.010.json, rcold_spin_0.020.json, rcold_spin30.json, sample_cold.txt. Reuses w26 rvm.py, rdrive.py, rana.py.",
+   "replication_mini": {
+    "author": "implement-3471-w119",
+    "date": "2026-12-20",
+    "host": "Mac mini (M1, 16 GB, 8 cores, load about 10 to 15), reference 4cb22de / game 30261102_0, shared trial server, character Surveyref (charid 9) with the fixture above",
+    "answer": "Same rule on a second host: a fixed 3 loader updates from request to resident, at 30 fps and at 15 fps, with the motion DATs cold or hot in the OS page cache. The hold does not follow host read time or frame time.",
+    "columns": ["run", "fps", "os_cache", "op", "arrive", "request", "resident", "advance", "hold", "request_to_resident_ms"],
+    "table": [
+     ["t30_cold1", 30, "cold", "0x5B", 125, 125, 128, 128, 3, 103.6], ["t30_cold1", 30, "cold", "0x66", 202, 203, 206, 206, 4, 107.3],
+     ["t30_cold2", 30, "cold", "0x5B", 95, 95, 98, 98, 3, 101.8], ["t30_cold2", 30, "cold", "0x66", 172, 173, 176, 176, 4, 100.6],
+     ["t30_cold3", 30, "cold", "0x5B", 97, 97, 100, 100, 3, 103.7], ["t30_cold3", 30, "cold", "0x66", 174, 175, 178, 178, 4, 104.4],
+     ["t30_oshot", 30, "hot", "0x5B", 97, 97, 100, 100, 3, 103.7], ["t30_oshot", 30, "hot", "0x66", 174, 175, 178, 178, 4, 101.0],
+     ["cold1", 15, "cold", "0x5B", 52, 52, 55, 55, 3, 200.2], ["cold1", 15, "cold", "0x66", 99, 100, 103, 103, 4, 190.6],
+     ["cold2_evict", 15, "cold", "0x5B", 55, 55, 58, 58, 3, 193.6], ["cold2_evict", 15, "cold", "0x66", 102, 103, 106, 106, 4, 202.5]
+    ],
+    "table_notes": "Frames count from the update that receives s2c 0x032; columns as in the table above. Every run is a rezone-cold talk (!pos, 14 s settle). At 30 fps (median frame 34 ms) ep 47640 to the first message window is 118 frames and the 0x55 holds 31 in all four runs. At 15 fps (the launcher default without --timing, median 68 ms) the same request-to-resident count takes twice the time; the frame-counted waits shrink (0x55 holds 16, first message 72 to 73 frames after ep 47640) because the 0x1C wait counts units, not frames.",
+    "os_cache": "Cold: the three DATs (0x7e46 ROM/70/42.DAT, 0x8071 ROM/73/108.DAT, 0x7fe5 ROM/72/96.DAT) were evicted without root by msync(MS_INVALIDATE) on a shared mapping, and mincore showed 0 resident pages just before the talk. Hot: the files were read just before the talk and mincore showed every page resident. On this host the page cache also dropped the files within about 25 s without help. A cold read of 42.DAT took 0.3 ms, a cached one 0.07 ms.",
+    "method": "Read-only control-port Lua frame hook: per update, event-flagged entries of the entity table at 0x10481ca0 (flag +0x120 bit 0x80, VM pointer +0xD4, exec offset u16 VM +0x256), request records in [[0x1047e2f0]+0xd50] (vtable 0x1032d908, file number +0x18), root nodes of the [0x1047e134] resource list for the three files with their state (+0x1c, ready 0), the menu name and xi.clock. The file-number lookup (code 0x100730e0) walks the same resource list: a root node with a matching file number returns its handle; otherwise it creates a request record, which is what the probe sees as pending.",
+    "artifacts": "build/implement-3471-w119/ in the main checkout on the Mac mini (not in Git): probe.lua, drive.py, ana.py, pagecache.py, datpath.py, cold1.json, cold2_evict.json, t30_cold1.json, t30_cold2.json, t30_cold3.json, t30_oshot.json, summary.jsonl."
+   }
   }
  },
  "dismissal_wait": {

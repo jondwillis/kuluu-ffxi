@@ -67,8 +67,12 @@ pub(crate) struct ChatReceiptScope {
     /// Level-up lines held before presentation. They outlive a zone change, which
     /// releases them because their levellers leave with the zone.
     level_ups: crate::session::level_up_hold::LevelUpHold,
+    defeat_tags: crate::session::DefeatTags,
 }
 impl ChatReceiptScope {
+    pub(crate) fn defeat_tags_mut(&mut self) -> &mut crate::session::DefeatTags {
+        &mut self.defeat_tags
+    }
     pub(crate) fn level_ups_mut(&mut self) -> &mut crate::session::level_up_hold::LevelUpHold {
         &mut self.level_ups
     }
@@ -91,6 +95,7 @@ impl ChatReceiptScope {
             pending_items: BTreeMap::new(),
             party: Default::default(),
             level_ups: Default::default(),
+            defeat_tags: Default::default(),
         }
     }
     pub(crate) fn login(&mut self, self_id: u32, zone: u16, tx: &EventSender) {

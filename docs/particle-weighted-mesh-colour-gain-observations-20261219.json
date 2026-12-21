@@ -1,0 +1,144 @@
+{
+  "actor": "implement-2660-w41",
+  "recorded": "2026-12-19",
+  "bead": "kuluu-next-dwfc.5.39",
+  "label": "Weighted-mesh particle element (link kind 0x1D, resource 0x25): vertex colour, stage gain, TFACTOR and lighting",
+  "identity": {
+    "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "host": "MacBookPro.lan",
+    "server": "xi-trial (shared)"
+  },
+  "method": "Static reading of the pinned recomp (generated tree build/reference-november) plus one live draw-state capture. Observable behaviour in prose and numbers only; no generated code is copied.",
+  "case": {
+    "zone": "East Ronfaure (101), DAT 201 (ROM/0/121.DAT)",
+    "generator": "gyj2 (directory sakn)",
+    "mesh": "f_ro/effe/mgyj (chunk 0x25)",
+    "texture": "f_ro/effe/skij",
+    "position": "!pos 381 -38 45 101"
+  },
+  "static_findings": {
+    "factory": "Resource type 0x25 builds the weighted-mesh element class (constructor 0x1003fb70; with setup bit 0x100000 the subclass 0x10052e20). Its draw is 0x1003fbb0, which calls the mesh draw 0x1003f440.",
+    "vertex_colour": "Each mesh vertex colour byte is doubled and clamped to 255 at every draw (D = min(2*byte, 255)/255). Byte 0x40 becomes 0x80 = 0.502. Kuluu weighted.rs byte/128 gives 0.500: equal within one step.",
+    "stage_table": "Stage list at 0x10353258. Stage 0: colour and alpha MODULATE2X(TEXTURE, CURRENT). Stage 1: colour MODULATE2X(CURRENT, TFACTOR), alpha MODULATE4X(CURRENT, TFACTOR). Stage 2 DISABLE. This equals the Kuluu D3m textured default table. No 0x44 alpha promotion and no ignore-texture-alpha variant on this path.",
+    "tfactor": "The base element draw 0x10046070 builds TEXTUREFACTOR from the element colour (generator colour plus keyframes), with the alpha scaled by the element alpha factors. The mesh draw sets it unchanged.",
+    "alpha_test": "Mesh header byte (resource +0x32) bit 7 sets ALPHATEST GREATER 0x60. mgyj does not set it: the live state is the default func ALWAYS.",
+    "normalize_normals": "Element code turns NORMALIZENORMALS on only for the specular element class and restores 0 after it. The weighted-mesh draw inherits 0."
+  },
+  "generator_gyj2": {
+    "setup_flags": "0x00411040 (bit 0x10000 lit)",
+    "colour_op_0x16": "3a 3a 3a 00",
+    "init_scale_op_0x0f": [
+      0.015,
+      0.015,
+      0.025
+    ],
+    "scale_variance_op_0x10": 0.005,
+    "blend_byte_op_0x1e": "0x44"
+  },
+  "live_capture": {
+    "build": "build/implement-2660-w41/xi-ref (reference-november tree + scripts/reference-patches/drawlog-frames.patch + a local cap_draw line that logs NORMALIZENORMALS, LIGHTING, AMBIENT, COLORVERTEX, material sources and enabled lights). Not committed.",
+    "log": "build/implement-2660-w41/dl/fish.log (3 frames, from frame 3546). Not committed.",
+    "vana_time": "10:44 (day)",
+    "census": "reference_particle_census.py --id gyj2: 3 live elements, scale about (0.019, 0.019, 0.025..0.029), colour_argb 803a3a3a (newest 013a3a3a fading in).",
+    "fish_draw_state": {
+      "draws_per_frame": 3,
+      "primitive": "triangle list, 138 triangles, FVF 0x152 (36-byte stride)",
+      "dif0": "80808080",
+      "tf": "803a3a3a (fading element 573a3a3a..5b3a3a3a)",
+      "tss0": "colour MODULATE2X(TEXTURE, CURRENT), alpha MODULATE2X(TEXTURE, CURRENT)",
+      "tss1": "colour MODULATE2X(CURRENT, TFACTOR), alpha MODULATE4X(CURRENT, TFACTOR)",
+      "texture": "128x64, filter linear",
+      "blend": "SRCALPHA / INVSRCALPHA, op ADD",
+      "z": "test on, write on",
+      "fog": "on",
+      "cull": "NONE",
+      "alpha_test": "enabled, func ALWAYS, ref 96",
+      "lighting": 1,
+      "normalizenormals": 0,
+      "colorvertex": 1,
+      "material_sources": "diffuse COLOR1, ambient COLOR1",
+      "ambient": "00686771",
+      "lights": [
+        {
+          "type": "directional",
+          "diffuse": [
+            1.022,
+            1.01,
+            0.91
+          ],
+          "ambient": [
+            0,
+            0,
+            0
+          ],
+          "direction": [
+            0.0,
+            -0.997,
+            -0.074
+          ]
+        },
+        {
+          "type": "directional",
+          "diffuse": [
+            0.234,
+            0.229,
+            0.245
+          ],
+          "ambient": [
+            0,
+            0,
+            0
+          ],
+          "direction": [
+            0.0,
+            0.997,
+            0.074
+          ]
+        }
+      ],
+      "world_column_scale": "0.019 0.019 0.025 / 0.019 0.019 0.028 / 0.020 0.017 0.029"
+    }
+  },
+  "renderer_note": "The reference platform renderer (runtime/portable/gfx_msl.c) transforms a lit normal by the world-view inverse transpose and normalises it only when NORMALIZENORMALS is set. N.L is clamped below at 0 and not above; the lit colour is saturated. This matches Direct3D 8 fixed-function behaviour.",
+  "observable_formula": {
+    "normal_length": "A unit mesh normal reaches the light equation with length about 1/s, where s is the element world scale on that axis. At s = 0.019..0.029 that is about 35..53.",
+    "lit_diffuse": "D_rgb = saturate(V * (A + sum_i Ld_i * max(N.L_i, 0))), V = 0x80/255 = 0.502, A = render-state ambient. Because |N| is about 40, max(N.L, 0) saturates the light term on every face that turns more than about 1.5 degrees toward a light.",
+    "lit_alpha": "D_a = vertex alpha 0x80/255 = 0.502.",
+    "stage_out": "C = saturate(2 * saturate(2 * T * D) * F), F = TFACTOR rgb (0x3a/255 = 0.227 for gyj2). A = saturate(4 * saturate(2 * Ta * D_a) * Fa), Fa = TFACTOR alpha (0x80/255 at full).",
+    "day_example": "Sun-facing face at this capture: D = (0.718, 0.710, 0.679); with T = 0.63 grey, C = about (0.41, 0.41, 0.39), luma about 105. Moon-facing face: D = (0.322, 0.318, 0.345), C about 0.18. A face edge-on to both lights takes ambient only, D about 0.21."
+  },
+  "kuluu_comparison": {
+    "vertex_colour_scale": {
+      "status": "matched",
+      "note": "byte/128 equals min(2*byte,255)/255 for byte 0x40."
+    },
+    "stage_table": {
+      "status": "matched",
+      "note": "Kuluu D3m textured default (NonZeroTwoTSS) equals the 0x10353258 list."
+    },
+    "tfactor": {
+      "status": "not checked here",
+      "note": "Confirm that Kuluu feeds the element colour 3a3a3a and keyframe alpha into stage 1 for this draw."
+    },
+    "lighting_normal_length": {
+      "status": "different",
+      "reason_class": "needs-fix",
+      "note": "kuluu-render/src/particle_sim.rs lit-element path transforms the normal by the generator entity rotation and normalises it, then calls ElementLight::shade. The element scale is ignored and the normal has unit length, so N.L stays below 1 and lit faces are dimmer. This is the main cause of the fish luma gap (Kuluu about 60, reference about 90..110)."
+    },
+    "cull": {
+      "status": "not checked here",
+      "note": "Reference draws with cull NONE."
+    },
+    "ambient_source": {
+      "status": "not checked here",
+      "note": "Reference ambient render state at 10:44 was 00686771. Compare with Kuluu zone.ambient_landscape at the same time."
+    }
+  },
+  "kuluu_change": "In kuluu-render/src/particle_sim.rs, the lit-element colour path (around line 5666) normalises the oriented normal and ignores the per-axis position scale. For lit elements other than the specular class, divide the mesh normal per axis by the same scale applied to the position (draw.scale.x, draw.scale.y, sz, times model_fit), then orient it and apply the entity rotation, and pass it to ElementLight::shade without normalize_or_zero. Keep max(N.L, 0) with no upper clamp and the final saturate. Keep the vertex colour at byte/128 and the stage table unchanged.",
+  "uncertain": [
+    "Night values: the capture was at 10:44 on the shared server, which cannot change time. Night ambient and light colours were not logged, so the night luma is a prediction from the same formula.",
+    "The material emissive colour was not logged; the formula assumes it is 0.",
+    "No reference pixel crop of the fish was taken in this run. Earlier night crops: .claude/worktrees/implement-2660-w36/build/implement-2660-w36/fish4/crop_compare2.png."
+  ]
+}

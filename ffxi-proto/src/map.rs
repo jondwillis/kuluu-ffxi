@@ -38,6 +38,8 @@ pub mod c2s {
 
     // Sent by the pinned reference for Cancel Request in the Link character menu
     // (kuluu-next-0v2r.5): body u32 target character id, then 00 00 01 00.
+    // `/partyrequestcmd add` sends the same id with the target's entity index
+    // at +8 and kind 0 at +10 (docs/party-request-packets-20261220.json).
     pub const LINK_REQUEST_CANCEL: u16 = 0x11C;
 
     // Sent by the pinned reference after the second Yes of a merit Raise or Lower
@@ -69,6 +71,12 @@ pub mod c2s {
     // only Mode 1 (UpdatePending); this packet never ends an event
     // (0x05c_eventendxzy.cpp GP_CLI_COMMAND_EVENTENDXZY::validate).
     pub const EVENT_END_XZY: u16 = 0x05C;
+
+    // GP_CLI_COMMAND_PASSWARDS (vendor/server/src/map/enums/packet_c2s.h, 0x060):
+    // UniqueNo u32, ActIndex u16, padding u16, String[16]
+    // (docs/census/packet-handlers.json, "Event text entry reply"). The event
+    // VM sends it from 0x71 case 0x01 for a typed event reply.
+    pub const PASSWARDS: u16 = 0x060;
 
     /// The `Mode` field of the c2s event-end packets.
     /// GP_CLI_COMMAND_EVENTEND_MODE, vendor/server/src/map/packets/c2s/0x05b_eventend.h.
@@ -236,6 +244,12 @@ pub mod c2s {
     // The number collides with s2c ASSIST; different directions, intentional.
     pub const RECIPE: u16 = 0x058;
 
+    // GP_CLI_COMMAND_FRIENDPASS, vendor/server/src/map/enums/packet_c2s.h.
+    // Event opcodes 0x87/0x88 send it; the server answers with s2c FRIENDPASS
+    // (0x059). The number collides with s2c JOB_INFO; different directions,
+    // intentional.
+    pub const FRIENDPASS: u16 = 0x01B;
+
     // GP_CLI_COMMAND_SUBMAPCHANGE, vendor/server/src/map/packets/c2s/
     // 0x0f2_submapchange.h. Sent whenever the client crosses into a different
     // sub-area within the current zone (State/SubMapNumber below); the server
@@ -322,6 +336,115 @@ pub mod c2s {
     // GP_CLI_COMMAND_GROUP_CHECKID: header only (reference capture `78 02 52 37`).
     // Asks for the party id; the server answers with s2c GROUP_CHECKID (0x0E1).
     pub const GROUP_CHECKID: u16 = 0x078;
+
+    // /nominate and /propose: u8 5, then the argument text verbatim, NUL
+    // padded to 4 bytes (reference capture, kuluu-next-1yjl.12).
+    pub const POLL_PROPOSE: u16 = 0x0A0;
+
+    // /vote: u8 choice (0 for none), then the remembered proposer name NUL
+    // terminated and padded to 4 bytes (reference capture, kuluu-next-1yjl.12).
+    pub const POLL_VOTE: u16 = 0x0A1;
+}
+
+/// Search comment categories and subtypes shown by the Search > Edit Comment
+/// menu. The row labels come from the recorded reference frames; the strings
+/// are not stored in the game install.
+pub mod search_comment {
+    /// Genres in the order shown by the Options list.
+    #[derive(
+        Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
+    )]
+    pub enum Genre {
+        #[default]
+        ExpParty,
+        BattleContent,
+        MissionsAndQuests,
+        Item,
+        Linkshell,
+        LookingForFriends,
+        Others,
+    }
+
+    impl Genre {
+        pub const ALL: [Genre; 7] = [
+            Genre::ExpParty,
+            Genre::BattleContent,
+            Genre::MissionsAndQuests,
+            Genre::Item,
+            Genre::Linkshell,
+            Genre::LookingForFriends,
+            Genre::Others,
+        ];
+
+        pub fn index(self) -> usize {
+            Genre::ALL
+                .iter()
+                .position(|genre| *genre == self)
+                .unwrap_or(0)
+        }
+
+        pub fn from_index(index: usize) -> Option<Genre> {
+            Genre::ALL.get(index).copied()
+        }
+
+        pub fn label(self) -> &'static str {
+            match self {
+                Genre::ExpParty => "EXP Party",
+                Genre::BattleContent => "Battle Content",
+                Genre::MissionsAndQuests => "Missions & Quests",
+                Genre::Item => "Item",
+                Genre::Linkshell => "Linkshell",
+                Genre::LookingForFriends => "Looking for Friends",
+                Genre::Others => "Others",
+            }
+        }
+    }
+
+    /// Subtypes in the order shown by the Search list for EXP Party.
+    #[derive(
+        Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
+    )]
+    pub enum Subtype {
+        #[default]
+        SeekParty,
+        FindMember,
+        Other,
+    }
+
+    impl Subtype {
+        pub const ALL: [Subtype; 3] = [Subtype::SeekParty, Subtype::FindMember, Subtype::Other];
+
+        pub fn index(self) -> usize {
+            Subtype::ALL
+                .iter()
+                .position(|subtype| *subtype == self)
+                .unwrap_or(0)
+        }
+
+        pub fn from_index(index: usize) -> Option<Subtype> {
+            Subtype::ALL.get(index).copied()
+        }
+
+        pub fn label(self) -> &'static str {
+            match self {
+                Subtype::SeekParty => "Seek Party",
+                Subtype::FindMember => "Find Member",
+                Subtype::Other => "Other",
+            }
+        }
+    }
+
+    /// The menu path or slash command that issued a search comment.
+    #[derive(
+        Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
+    )]
+    pub enum Origin {
+        /// `/seacomup`.
+        #[default]
+        Slash,
+        /// Search > Edit Comment with the chosen genre and subtype.
+        Menu { genre: Genre, subtype: Subtype },
+    }
 }
 
 /// Wide-scan (tracking) State bytes shared by the s2c 0x0F5/0x0F6 decoders and
@@ -556,6 +679,9 @@ pub mod eventucoff_mode {
     /// Case 0: the plain release. It re-enables event cancellation.
     pub const RELEASE: u32 = 0;
     pub const CANCEL_EVENT: u32 = 2;
+    /// Case 3: clear the client's open numeric or string input wait. The
+    /// 0x060 PASSWARDS reply sends it after OnEventUpdate.
+    pub const CANCEL_INPUT: u32 = 3;
     pub const FISHING: u32 = 4;
 }
 
@@ -587,6 +713,35 @@ pub mod style_lock {
     pub const ON: u8 = 4;
     /// Bytes after the header.
     pub const BODY_LEN: usize = 132;
+
+    /// s2c 0x11B: the Style Lock mode, one u32 after the header. The reference
+    /// read it into Config Misc. 3 and sent no reply
+    /// (docs/lock-bundle-ak76-paired-observations-w103-20261203.json style-lock-0x11b).
+    /// LSB defines no packet of this number, so it is not in [`super::s2c`].
+    pub const S2C_STATE: u16 = 0x11B;
+
+    /// Decodes the body of s2c 0x11B: byte 0 is 0 for Normal and 1 for
+    /// Static. Other values were not observed and decode to `None`.
+    pub fn decode_state(body: &[u8]) -> Option<bool> {
+        match body.first()? {
+            0 => Some(false),
+            1 => Some(true),
+            _ => None,
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn the_observed_packets_decode_to_normal_and_static() {
+            assert_eq!(decode_state(&[0, 0, 0, 0]), Some(false));
+            assert_eq!(decode_state(&[1, 0, 0, 0]), Some(true));
+            assert_eq!(decode_state(&[2, 0, 0, 0]), None);
+            assert_eq!(decode_state(&[]), None);
+        }
+    }
 }
 
 /// Emote wire vocabulary shared by c2s 0x05D MOTION and s2c 0x05A MOTIONMES.
@@ -612,6 +767,72 @@ pub mod emote {
     /// 0x05d_motion.cpp GP_CLI_COMMAND_MOTION::process: `Param < 0x06 || Param > 0x1e` is rejected).
     pub const BELL_NOTE_MIN: u16 = 0x06;
     pub const BELL_NOTE_MAX: u16 = 0x1E;
+
+    /// `/bell` note spellings and their wire Params, from the identified
+    /// binary FFXiMain.dll build 30261102_0 (sha256 d809ebe3...): 51
+    /// `{char*, u32}` entries at file offset 0x3e18, VA 0x1032da18.
+    /// Spellings match case-insensitively; the binary has no `#` or `b`
+    /// accidental and no raw note number outside 1..=8.
+    pub const BELL_NOTES: &[(&str, u16)] = &[
+        ("c4", 6),
+        ("b3+", 6),
+        ("d4", 7),
+        ("e4", 8),
+        ("f4-", 8),
+        ("f4", 9),
+        ("e4+", 9),
+        ("g4", 10),
+        ("a4", 11),
+        ("b4", 12),
+        ("c5-", 12),
+        ("c5", 13),
+        ("b4+", 13),
+        ("c4+", 14),
+        ("d4-", 14),
+        ("d4+", 15),
+        ("e4-", 15),
+        ("f4+", 16),
+        ("g4-", 16),
+        ("g4+", 17),
+        ("a4-", 17),
+        ("a4+", 18),
+        ("b4-", 18),
+        ("c3", 19),
+        ("d3", 20),
+        ("e3", 21),
+        ("f3-", 21),
+        ("f3", 22),
+        ("e3+", 22),
+        ("g3", 23),
+        ("a3", 24),
+        ("b3", 25),
+        ("c4-", 25),
+        ("c3+", 26),
+        ("d3-", 26),
+        ("d3+", 27),
+        ("e3-", 27),
+        ("f3+", 28),
+        ("g3-", 28),
+        ("g3+", 29),
+        ("a3-", 29),
+        ("a3+", 30),
+        ("b3-", 30),
+        ("1", 6),
+        ("2", 7),
+        ("3", 8),
+        ("4", 9),
+        ("5", 10),
+        ("6", 11),
+        ("7", 12),
+        ("8", 13),
+    ];
+
+    /// Resolve a `/bell` note spelling to its wire Param, ignoring ASCII case.
+    pub fn bell_note_param(arg: &str) -> Option<u16> {
+        BELL_NOTES
+            .iter()
+            .find_map(|&(name, param)| arg.eq_ignore_ascii_case(name).then_some(param))
+    }
 
     /// /jobemote Param = job id + 0x1E, so WAR(1) → 0x1F
     /// (vendor/server/src/map/packets/c2s/0x05d_motion.cpp GP_CLI_COMMAND_MOTION::process checks
@@ -668,6 +889,9 @@ pub mod s2c {
     pub const ENTITY_VIS: u16 = 0x077;
 
     pub const CHAR_STATUS: u16 = 0x037;
+
+    // GP_SERV_COMMAND_EFFECT, vendor/server/src/map/packets/s2c/0x030_effect.h.
+    pub const EFFECT: u16 = 0x030;
 
     // GP_SERV_COMMAND_SCHEDULOR, vendor/server/src/map/packets/s2c/0x038_schedulor.h.
     pub const SCHEDULOR: u16 = 0x038;
@@ -773,6 +997,11 @@ pub mod s2c {
     // count u32 (docs/shop-transaction-observations.json).
     pub const SHOP_BUY: u16 = 0x03F;
 
+    // GP_SERV_COMMAND_SHOP_CLOSE: the server discards the open NPC shop's
+    // stock list and the window returns to its Buy/Sell menu. Four unread
+    // padding bytes (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json).
+    pub const SHOP_CLOSE: u16 = 0x040;
+
     // Guild shop replies, vendor/server/src/map/packets/s2c/0x082_guild_buy.h through
     // 0x086_guild_open.h. GUILD_BUY and GUILD_SELL: ItemNo u16, Count u8 (stock now
     // held), Trade i8 (units moved; negative refuses). GUILD_BUYLIST and GUILD_SELLLIST:
@@ -862,6 +1091,12 @@ pub mod s2c {
     // the answer to c2s RECIPE, which event opcode 0x8C reads from Work_Zone.
     pub const RECIPE: u16 = 0x031;
 
+    // GP_SERV_COMMAND_FRIENDPASS, vendor/server/src/map/packets/s2c/
+    // 0x059_friendpass.h: the answer to c2s FRIENDPASS, which event opcodes
+    // 0x87/0x88 read from Work_Zone. The number collides with c2s EFFECTEND;
+    // different directions, intentional.
+    pub const FRIENDPASS: u16 = 0x059;
+
     // GP_SERV_PENDINGSTR (repurposed), research/XiPackets/world/server/0x005D:
     // int32 num[9] the client ignores plus four 16-byte strings copied into
     // PTR_EventStrings. The opcode number collides with c2s MOTION; different
@@ -893,6 +1128,13 @@ pub mod s2c {
     pub const GROUP_SOLICIT_REQ: u16 = 0x0DC;
 
     pub const GROUP_LIST: u16 = 0x0DD;
+
+    // A poll started by /nominate or /propose, [`crate::decode::PollStart`]
+    // (docs/party-poll-packets-20261219.json).
+    pub const POLL_START: u16 = 0x078;
+
+    // Poll results, current or final, [`crate::decode::PollResults`].
+    pub const POLL_RESULTS: u16 = 0x079;
 
     // GP_SERV_COMMAND_GROUP_CHECKID: the party id, [`crate::decode::GroupCheckId`].
     pub const GROUP_CHECKID: u16 = 0x0E1;
@@ -935,6 +1177,10 @@ pub mod s2c {
     // GP_SERV_COMMAND_BAZAAR_SELL, vendor/server/src/map/packets/s2c/0x109_bazaar_sell.h.
     // Another customer bought a row of the bazaar we are browsing.
     pub const BAZAAR_SELL: u16 = 0x109;
+
+    // GP_SERV_COMMAND_BAZAAR_SALE, vendor/server/src/map/packets/s2c/0x10a_bazaar_sale.h.
+    // A customer bought from our own bazaar; the seller's sale notice.
+    pub const BAZAAR_SALE: u16 = 0x10A;
 
     // vendor/server/src/map/packets/s2c/0x10e_reqsubmapnum.h GP_SERV_COMMAND_REQSUBMAPNUM.
     pub const REQSUBMAPNUM: u16 = super::event_query_wire::S2C_REQSUBMAPNUM;
@@ -981,6 +1227,86 @@ mod tests {
             emote::HELM_ONLY.map(ffxi_vocab::emote_names::lookup),
             [Some("Logging"), Some("Excavation"), Some("Harvesting")]
         );
+    }
+
+    #[test]
+    fn bell_note_table_matches_reference_spellings() {
+        use super::emote;
+        let expected: &[(&str, u16)] = &[
+            ("c4", 6),
+            ("b3+", 6),
+            ("d4", 7),
+            ("e4", 8),
+            ("f4-", 8),
+            ("f4", 9),
+            ("e4+", 9),
+            ("g4", 10),
+            ("a4", 11),
+            ("b4", 12),
+            ("c5-", 12),
+            ("c5", 13),
+            ("b4+", 13),
+            ("c4+", 14),
+            ("d4-", 14),
+            ("d4+", 15),
+            ("e4-", 15),
+            ("f4+", 16),
+            ("g4-", 16),
+            ("g4+", 17),
+            ("a4-", 17),
+            ("a4+", 18),
+            ("b4-", 18),
+            ("c3", 19),
+            ("d3", 20),
+            ("e3", 21),
+            ("f3-", 21),
+            ("f3", 22),
+            ("e3+", 22),
+            ("g3", 23),
+            ("a3", 24),
+            ("b3", 25),
+            ("c4-", 25),
+            ("c3+", 26),
+            ("d3-", 26),
+            ("d3+", 27),
+            ("e3-", 27),
+            ("f3+", 28),
+            ("g3-", 28),
+            ("g3+", 29),
+            ("a3-", 29),
+            ("a3+", 30),
+            ("b3-", 30),
+            ("1", 6),
+            ("2", 7),
+            ("3", 8),
+            ("4", 9),
+            ("5", 10),
+            ("6", 11),
+            ("7", 12),
+            ("8", 13),
+        ];
+        assert_eq!(emote::BELL_NOTES.len(), 51);
+        assert_eq!(emote::BELL_NOTES, expected);
+        for &(name, param) in expected {
+            assert_eq!(emote::bell_note_param(name), Some(param), "{name}");
+            let upper = name.to_ascii_uppercase();
+            assert_eq!(emote::bell_note_param(&upper), Some(param), "{upper}");
+            let mixed: String = name
+                .chars()
+                .enumerate()
+                .map(|(i, c)| {
+                    if i % 2 == 0 {
+                        c.to_ascii_uppercase()
+                    } else {
+                        c
+                    }
+                })
+                .collect();
+            assert_eq!(emote::bell_note_param(&mixed), Some(param), "{mixed}");
+        }
+        for bad in ["c6", "c#4", "db4", "0", "9", "31", "30", "18", "h4", ""] {
+            assert_eq!(emote::bell_note_param(bad), None, "{bad}");
+        }
     }
 
     /// vendor/server/src/map/packets/s2c/0x05a_motionmes.cpp GP_SERV_COMMAND_MOTIONMES::GP_SERV_COMMAND_MOTIONMES —

@@ -6,6 +6,10 @@ use ffxi_proto::map::s2c;
 /// Opcodes this module owns.
 pub(super) const OPCODES: &[u16] = &[s2c::CHAR_PC, s2c::CHAR_NPC];
 
+/// sendflags_t bit that says the update carries a position and heading
+/// (vendor/server/src/map/packets/entity_update.cpp sendflags_t).
+const UPDATE_POS: u8 = 0x01;
+
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
 pub(super) fn handle(
     sub: &framing::SubPacket<'_>,
@@ -37,6 +41,14 @@ pub(super) fn handle(
             if let Ok(head) =
                 decode::PosHead::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
+                // The reference drops a 0x00E with SendFlg 0 or an ActIndex
+                // outside the static and dynamic ranges before any entity state
+                // changes (docs/npc-0x00e-name-selection-research-20261204-w12.json).
+                if op == s2c::CHAR_NPC
+                    && !decode::PosHead::accepts_char_npc(head.act_index, head.send_flag)
+                {
+                    return true;
+                }
                 if decode::PosHead::is_entity_despawn(op, sub.data) {
                     claim_cache.remove(&head.unique_no);
                     kind_cache.remove(&head.unique_no);
@@ -82,15 +94,19 @@ pub(super) fn handle(
                     );
                 }
 
-                // Wire names can contain door codes ("_6i3") or helper script
-                // names ("blank"). Prefer the zone NPC-name DAT for display.
-                // Unverified lead: does retail ignore the wire name even
-                // when the DAT lacks the static NPC's ID?
+                // Reference name selection (docs/npc-0x00e-name-selection-research-20261204-w12.json):
+                // rules A..D come from the packet (try_extract_name above). A
+                // static actor without a packet name takes the zone NPC-list
+                // record or `NPC` (rule E), and a dynamic actor keeps its
+                // previous name (rule F). Every accepted 0x00E re-resolves.
                 let name = if op == s2c::CHAR_NPC {
-                    npc_name_resolver
-                        .lookup(head.unique_no)
-                        .map(str::to_string)
-                        .or(wire_name)
+                    match wire_name {
+                        Some(wire) => Some(wire),
+                        None if head.act_index < 0x400 => {
+                            Some(npc_name_resolver.static_name(head.unique_no))
+                        }
+                        None => None,
+                    }
                 } else {
                     wire_name
                 };
@@ -99,9 +115,7 @@ pub(super) fn handle(
 
                 let name = name.as_deref().map(entity_display_name);
                 if let Some(n) = name.as_ref() {
-                    if !n.is_empty() {
-                        name_cache.insert(head.unique_no, n.clone());
-                    }
+                    name_cache.insert(head.unique_no, n.clone());
                 }
 
                 const UPDATE_STATUS: u8 = 0x02;
@@ -154,6 +168,15 @@ pub(super) fn handle(
                         _ => None,
                     })
                     .flatten();
+                // The level-up wait reads the target's server status, which the reference
+                // copies from this byte.
+                if let Some(state) = npc_state {
+                    chat_receipts.level_ups_mut().note_status(
+                        std::time::Instant::now(),
+                        head.unique_no,
+                        state.animation,
+                    );
+                }
 
                 // Flags4.JobMasterFlag is a CHAR_PC-only byte — in a 0x0E that
                 // offset sits inside the SubKind/Status word, so it decodes to
@@ -173,13 +196,6 @@ pub(super) fn handle(
                     _ => Some(0),
                 }
                 .unwrap_or(0);
-                if op == s2c::CHAR_NPC {
-                    chat_receipts.level_ups_mut().note_status(
-                        std::time::Instant::now(),
-                        head.unique_no,
-                        status,
-                    );
-                }
 
                 // Special-pose wire probe (RUST_LOG=special=debug): raw status/sub for every update
                 // that could drive a transition: sub set while visible, buried ticks (status
@@ -207,7 +223,6 @@ pub(super) fn handle(
                     }
                 }
 
-                const UPDATE_POS: u8 = 0x01;
                 let pos_present = send_flag & UPDATE_POS != 0;
                 // sendflags_t.Model (bit 4) — the Model block that carries
                 // MonstrosityFlags. Distinct from General/UPDATE_HP, which does not
@@ -269,6 +284,18 @@ pub(super) fn handle(
                     },
                     pos_present,
                 });
+                // The reference reads the aura byte only inside the General block.
+                let geo_indi = (op == s2c::CHAR_PC && send_flag & UPDATE_HP != 0)
+                    .then(|| decode::GeoIndi::from_char_pc(sub.data))
+                    .flatten();
+                if let Some(indi) = geo_indi {
+                    let _ = event_tx.send(AgentEvent::GeoIndiUpdated {
+                        id: head.unique_no,
+                        element: indi.element,
+                        size: indi.size,
+                        active: indi.active,
+                    });
+                }
                 if op == s2c::CHAR_PC {
                     if let Some(pet) = decode::PosHead::pc_pet_index(sub.data) {
                         let _ = event_tx.send(AgentEvent::EntityPetSet {
@@ -363,17 +390,16 @@ fn cache_entity_kind(
             kind,
             trust: trust.unwrap_or(false),
             act_index: head.act_index,
-            heading: head.dir,
+            heading: positioned_heading(head, None),
             spawn_bits: head.send_flag,
             cutscene_only: spawned_cutscene_only(op, data),
         });
 }
 
 /// The heading a position update carries, or `kept` when it has no position.
-fn positioned_heading(head: &decode::PosHead, kept: u8) -> u8 {
-    const UPDATE_POS: u8 = 0x01;
+fn positioned_heading(head: &decode::PosHead, kept: Option<u8>) -> Option<u8> {
     if head.send_flag & UPDATE_POS != 0 {
-        head.dir
+        Some(head.dir)
     } else {
         kept
     }
@@ -406,5 +432,45 @@ fn seed_self_position(
         pos: seed_pos,
         heading: head.dir,
         ..current
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn update(send_flag: u8, dir: u8) -> decode::PosHead {
+        decode::PosHead {
+            unique_no: 20,
+            act_index: 0x400,
+            send_flag,
+            dir,
+            x: 0.0,
+            z: 0.0,
+            y: 0.0,
+            flags0: 0,
+            speed: 0,
+            speed_base: 0,
+            hpp: 0,
+            server_status: 0,
+            flags1: 0,
+            flags2: 0,
+            flags3: 0,
+            bt_target_id: 0,
+        }
+    }
+
+    /// A first update with no position caches no heading. Only a positioned
+    /// update sets it, and a later unpositioned update keeps it.
+    #[test]
+    fn cached_heading_comes_only_from_a_positioned_update() {
+        let mut kinds = std::collections::HashMap::new();
+        let mut apply = |head: decode::PosHead| {
+            cache_entity_kind(&mut kinds, s2c::CHAR_PC, &[], &head, EntityKind::Pc, None);
+            kinds[&head.unique_no].heading
+        };
+        assert_eq!(apply(update(UPDATE_HP, 96)), None);
+        assert_eq!(apply(update(UPDATE_POS, 192)), Some(192));
+        assert_eq!(apply(update(UPDATE_HP, 32)), Some(192));
     }
 }

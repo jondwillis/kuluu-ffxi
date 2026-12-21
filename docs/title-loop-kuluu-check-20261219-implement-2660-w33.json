@@ -1,0 +1,22 @@
+{
+ "worker": "implement-2660-w33",
+ "date": "2026-12-19",
+ "beads": ["kuluu-next-dwfc.5.9"],
+ "commit": "252302bc8",
+ "branch": "implement-2660-w33",
+ "launch": "python3 scripts/run-client.py --executable /Users/jon/src/kuluu/.claude/worktrees/implement-2660-w33/target/debug/kuluu --menu-profile baseline --graphics-profile minimal-ui --game /Users/jon/src/kuluu/build/game-installs/30261102_0; no credentials, title screen only; RUST_LOG=kuluu::launcher_camera=trace",
+ "profile": "baseline menu profile, minimal-ui Reference Minimum, 15 FPS, title screen without server login",
+ "reference_observation": "docs/parity-scorecard/world-render.json row 'Title screen loop: one random 0xAF member per group, played in group order mov, ex1, ex2, ex3 each cycle' from artifacts/survey-19ec-tc1/clips.jsonl (scripts/reference_title_clips.py, 1800 s, 3 cycles): reference cycles mov5/ex1c/ex2b/ex3d, mov3/ex1c/ex2c/ex3e, mov3/ex1b/ex2a.",
+ "kuluu_trace": [
+  {"scene": "mov5", "zone": 106, "first_trace_utc": "2026-12-19T09:44:24.813330Z", "ticks_logged": 178},
+  {"scene": "ex1b", "zone": 123, "first_trace_utc": "2026-12-19T09:47:24.251286Z", "ticks_logged": 166},
+  {"scene": "ex2d", "zone": 4, "first_trace_utc": "2026-12-19T09:50:10.945965Z", "ticks_logged": 187},
+  {"scene": "ex3a", "zone": 50, "first_trace_utc": "2026-12-19T09:53:18.347097Z", "ticks_logged": 166},
+  {"scene": "mov8", "zone": 141, "first_trace_utc": "2026-12-19T09:56:05.572309Z", "ticks_logged": 57}
+ ],
+ "kuluu_log": "build/implement-2660-w33/title.log (ignored by Git; trace target kuluu::launcher_camera)",
+ "result": "One movie played from each random block per cycle, in group order mov (0x3D bit 0) then ex1, ex2, ex3 (0xAF bits 1, 2, 3), then back to mov. The first pick mov5 zone 106 matches the reference first-cycle base pick. ex1b, ex2d and ex3a are valid members of their groups; the reference stored cycles include ex1b and earlier paired rows include ex2d and ex3a. Picks differ only by randomness, as the matched structure row records.",
+ "clip_duration_note": "Start-to-start spans in this run: mov5 179.4 s, ex1b 166.7 s, ex2d 187.4 s, ex3a 167.2 s. The separate 'Title screen loop: clip start-to-start durations per routine' row remains different/needs-fix; this check does not change it.",
+ "rows_scored": [],
+ "golden": "docs/trial-goldens/title-loop-groups-implement-2660-w33.json"
+}

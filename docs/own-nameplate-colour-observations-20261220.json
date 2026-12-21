@@ -1,0 +1,62 @@
+{
+  "actor": "implement-846d-r44",
+  "date": "2026-12-20",
+  "beads": ["kuluu-next-f6s0.27.95", "kuluu-next-kege"],
+  "question": "Which inputs select the local player's own field nameplate colour, and why Kuluu drew Surveythrn blue (115,172,225) where the reference drew Surveythrr white (artifacts/nameplate-distance-scale-implement-846d-w35).",
+  "identities": {
+    "host": "MacBookPro.lan",
+    "server": "xi-trial (shared)",
+    "reference": "reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, launcher root build/reference-november, game 30261102_0, run-reference.py --reference-profile baseline (launch dir baseline-whaawzpu: FFXI_FX* 0, --nameplates off, --nameplate-scale 1, --draw-distance 1x1, --lod game, empty texture and DAT overrides, 1280x720, fps divisor 4), control port 54300",
+    "character": "Shadecheck (charid 7, account jwref1102), Southern San d'Oria (230) at (159.5,-2,160.094), WHM99, GM level 5 in chars.gmlevel, char_flags.gmModeEnabled 0, chars.settings 0, no party",
+    "static_sources": "generated/all/funcs_010.c and generated/FFXiMain.unpacked.dll of the same pin, read as a disassembly listing only; build/game-installs/30261102_0 ROM/119/51.DAT (file id 39542) group 'menu    ncol    '"
+  },
+  "fixture_cause": {
+    "db_read_only": "xi-trial xidb, 2026-12-20, before any change",
+    "Surveythrr": "charid 13, sv3ref1114, chars.gmlevel 5, char_flags.gmModeEnabled 0, mentor 0, chars.settings 134234112 (0x08004000: AutoTargetOffFlg bit 14, DisplayHeadOffFlg bit 27), no party row, no effects, linkshell item equipped in slot 16",
+    "Surveythrn": "charid 14, sv3nat1114, chars.gmlevel 5, char_flags.gmModeEnabled 0, mentor 0, chars.settings 134217732 (0x08000004: AnonymityFlg bit 2, DisplayHeadOffFlg bit 27), no party row, no effects, no linkshell equipped",
+    "settings_layout": "chars.settings holds the first four bytes of the LSB SAVE_CONF bitfield (vendor/server/src/common/mmo.h): bit 0 InviteFlg, bit 1 AwayFlg, bit 2 AnonymityFlg, bit 14 AutoTargetOffFlg, bit 15 AutoPartyFlg, bit 25 MentorFlg, bit 26 NewAdventurerOffFlg, bit 27 DisplayHeadOffFlg, bit 29 RecruitFlg",
+    "difference": "Only the anonymous flag differs among the colour inputs. Surveythrn is /anon; Surveythrr is not. On 2026-12-01 both were /anon: the matched scorecard row 'Party member name colour in both roles' records self (128,192,248) in the reference with the same characters."
+  },
+  "own_plate_rule": [
+    {"order": 1, "input": "actor field 0x120 bit 9 clear", "result": "no write; the previous colour stays"},
+    {"order": 2, "input": "forced colour index (actor 0x1d8) below 23", "result": "that row; stop"},
+    {"order": 3, "input": "actor type 3, 4 or 5", "result": "row 4; stop (not reachable for a PC)"},
+    {"order": 4, "input": "defeated: status field 0x170 is 2 or 3 (predicate 0x10097a60)", "result": "row 9 grey (130,130,130); stop. Applies to the local player.", "evidence": "static; reference K.O. frames in kuluu-next-kege (artifacts/parity-survey-20261111 pairs/k1.png)"},
+    {"order": 5, "input": "team allegiance 2..0x63 outside 0x28..0x2B", "result": "team row 18..22; for the local player stop with the team colour (the self party test is false)", "note": "covered by docs/conflict-nameplate-colour-research-20261202.md F5 step 5 and its scorecard rows"},
+    {"order": 6, "input": "visible GM level 3..7 (actor 0x128 bits 11..13, from 0x037 for self)", "result": "row from table 0x1035b5fc {10,10,11,12,13,14,15,16}; stop", "live": "!togglegm on a chars.gmlevel 5 account drew row 16 pink, measured (255,195,211); a2-gm.png"},
+    {"order": 7, "input": "group-list 0 walk (party)", "result": "the walk skips the local player (it compares each member with the local player first), so the own plate never takes row 1 here"},
+    {"order": 8, "input": "yell bit (actor 0x127 bit 0)", "result": "row 8 (255,194,130); stop"},
+    {"order": 9, "input": "seeking (actor 0x140 bit 3, or 0x124 bits 0x200000 / 0x100000)", "result": "row 2 (194,194,255); stop"},
+    {"order": 10, "input": "anonymous (actor 0x124 bit 0x800000, copied from 0x037 u32 at packet offset 0x28 bit 5 by handler 0x1009d0f0)", "result": "row 3 light blue (130,194,255); stop. Applies to the local player.", "live": "/anon drew (131,195,255); a1-anon.png"},
+    {"order": 11, "input": "plain PC", "result": "row 0 white (255,255,255)", "live": "a0-default.png and a3-restored.png measured (255,255,255)"}
+  ],
+  "addresses": {
+    "selector": "0x1008db40 (writes the row colour into [actor+0xa0]+0x78)",
+    "dead_predicate": "0x10097a60",
+    "self_status_handler_0x037": "0x1009d0f0",
+    "colour_rows": "u32 table at 0x104e1b98 as addressed by the selector (row n at 0x104e1b98 + 4n). docs/conflict-nameplate-colour-research-20261202.md names 0x104e2d50; the selector operands in this pin read 0x104e1b98",
+    "gm_row_table": "0x1035b5fc (the 2026-12-02 doc names 0x1035c5fc; that address holds other data)"
+  },
+  "ncol_rows_srgb_doubled": {
+    "note": "raw quad colour from ROM/119/51.DAT, each channel +1 when below 255, then doubled and clamped (the Kuluu quad_color conversion)",
+    "0": [255,255,255], "1": [194,255,255], "2": [194,194,255], "3": [130,194,255], "4": [194,255,194],
+    "5": [255,255,194], "6": [255,130,130], "7": [255,130,255], "8": [255,194,130], "9": [130,130,130],
+    "10": [255,255,255], "11": [255,255,255], "12": [194,226,255], "13": [178,66,66], "14": [178,66,66],
+    "15": [178,66,66], "16": [255,194,210], "17": [146,146,255], "18": [255,66,130], "19": [66,130,255],
+    "20": [194,194,66], "21": [2,122,180], "22": [92,154,64]
+  },
+  "frames": {
+    "dir": "artifacts/own-nameplate-colour-implement-846d-r44/ref (published to the shared index)",
+    "a0-default.png": "plain self, brightest 10% of name pixels (255,255,255)",
+    "a1-anon.png": "after /anon, (131,195,255)",
+    "a2-gm.png": "after /anon off and !togglegm, (255,195,211) with the GM badge",
+    "a3-restored.png": "after !togglegm off, (255,255,255)",
+    "measure": "artifacts/own-nameplate-colour-implement-846d-r44/meas.py: name box x 545..790, y 245..272, pixels with max channel >= 150"
+  },
+  "kuluu": {
+    "owner": "kuluu-render-ui/src/nameplate_color.rs name_color_choice, with pre_claim_color in kuluu-render-core/src/name_claim.rs",
+    "self_blue_branch": "is_pc and flags.anonymous -> Row(ncol::ANONYMOUS) (row 3). The party branch excludes self; pre_claim_color found no visible GM level; no team allegiance.",
+    "w35_frame": "artifacts/nameplate-distance-scale-implement-846d-w35/kuluu/kuluu_pose_r10.1.png: self name peak (120,174,227), brightest 10% (117,173,226). The mob name in the same frame is (226,226,172) against row 5 (255,255,194): Kuluu draws every name about 0.89 of the row, as the matched party-colour row already records."
+  },
+  "fixture_restore": "Shadecheck chars.settings 0 and char_flags.gmModeEnabled 0 before and after (/anon and !togglegm sent twice each); no session row after /shutdown."
+}

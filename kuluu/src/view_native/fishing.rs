@@ -132,7 +132,8 @@ mod plugin_tests {
             .add_systems(
                 Update,
                 handle_input_system.run_if(in_state(AppPhase::InGame)),
-            );
+            )
+            .add_plugins(crate::view_native::target_selection::TargetSelectionPlugin);
         if with_plugin {
             app.add_plugins(FishingInputPlugin);
         }
@@ -297,17 +298,48 @@ mod plugin_tests {
     }
 
     #[test]
-    fn compact2_leaves_camera_arrows_unclaimed() {
-        let (mut app, mut rx) = app_with_preset(true, Preset::Compact2);
-        start_cast(&mut app);
-        for key in [KeyCode::ArrowLeft, KeyCode::ArrowRight] {
-            press(&mut app, key);
-            assert!(fishing_inputs(&mut rx).is_empty());
-            assert!(matches!(
-                *app.world().resource::<InputMode>(),
-                InputMode::World
-            ));
+    fn compact_presets_reel_on_keypad_and_leave_camera_arrows_unclaimed() {
+        for preset in [Preset::Compact1, Preset::Compact2] {
+            let (mut app, mut rx) = app_with_preset(true, preset);
+            start_cast(&mut app);
+            press(&mut app, KeyCode::Numpad4);
+            press(&mut app, KeyCode::Numpad6);
+            assert_eq!(
+                fishing_inputs(&mut rx),
+                [FishingInput::Left, FishingInput::Right],
+                "{preset:?}"
+            );
+            for key in [KeyCode::ArrowLeft, KeyCode::ArrowRight] {
+                press(&mut app, key);
+                assert!(fishing_inputs(&mut rx).is_empty(), "{preset:?} {key:?}");
+                assert!(matches!(
+                    *app.world().resource::<InputMode>(),
+                    InputMode::World
+                ));
+            }
         }
+    }
+
+    #[test]
+    fn standard_keypad_reels_and_leaves_camera_arrows_unclaimed() {
+        let (mut app, mut rx) = app_with_preset(true, Preset::Standard);
+        start_cast(&mut app);
+        press(&mut app, KeyCode::Numpad4);
+        press(&mut app, KeyCode::Numpad6);
+        assert_eq!(
+            fishing_inputs(&mut rx),
+            [FishingInput::Left, FishingInput::Right]
+        );
+        for key in [
+            KeyCode::ArrowLeft,
+            KeyCode::ArrowRight,
+            KeyCode::ArrowUp,
+            KeyCode::ArrowDown,
+        ] {
+            press(&mut app, key);
+            assert!(fishing_inputs(&mut rx).is_empty(), "{key:?}");
+        }
+        assert_eq!(app.world().resource::<Target>().id, Some(TARGET_ID));
     }
 
     #[test]

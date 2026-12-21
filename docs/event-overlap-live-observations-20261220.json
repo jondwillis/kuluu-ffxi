@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.10.2",
+  "supersedes_scope_of": "docs/event-overlap-live-observations.json (dialogue-parked cases on pin feca21f0); this record repeats them on pin 4cb22de and adds the timed, server-acknowledgement and release-outstanding cases.",
+  "implementation_followup": "kuluu-next-f6s0.18.104",
+  "identities": {
+    "host": "MacBookPro.lan",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_root": "build/reference-november (runtime 0.2.40, build 2026-11-02)",
+    "reference_app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference_local_changes": "none",
+    "kuluu_executable": "build/implement-e757/kuluu-5d0d9ac49/kuluu (commit 5d0d9ac49)",
+    "server": "local slot 1 (xi-local-1), image sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db, --zones 236, --why inject, baseline database",
+    "characters": "Reference: account xssv3ref1114, Surveythrr (charid 13). Kuluu: account xssv3nat1114, Surveythrn (charid 14). Both GM 5, placed at Port Bastok (123, 8.5, 8) beside Home Point #1.",
+    "date": "2026-12-20"
+  },
+  "settings": {
+    "reference": "run-reference.py --reference-profile baseline --timing (30 FPS, fps divisor 2), 1280x720, original fonts and DATs, empty overrides, no-device audio, built-in control adapter only. Profile manifest copied to artifacts/implement-e757-w57/reference/reference-profile.json.",
+    "kuluu": "run-client.py --timing (minimal-ui graphics at 30 FPS, baseline menu profile), 1280x720 logical, 2560x1440 captures, RUST_LOG=info,kuluu_session=debug.",
+    "audio": "Neither client played sound. No sound claim is made."
+  },
+  "fixtures": {
+    "home_point": "Home Point #1, id 17743944, index 72, zone 236, event 8700. Server data puts it at (126, 8.5, 8); the script's !pos comment (58.85, 7.5, -27.79) is stale.",
+    "event_8700_flow": "Talk sends 0x01A; the server answers 0x034. On the first visit the first line ('You have registered a new home point!') waits for input, and Enter sends 0x05B option 8 mode 1 (update). On later visits the event sends that update without input about 12 frames after the trigger. The server replies 0x05C then 0x052 in one datagram; then the next line and the 'What will you do?' menu open. Escape sends 0x05B option 0x40000000 mode 0; the server replies 0x052.",
+    "event_73": "!exec player:startEvent(73) in Port Bastok: 0x032 with the player as actor (id 13 or 14, index 1024). A camera cutscene with no dialogue and no cancel. It ends without input.",
+    "overlap_packets": "artifacts/implement-e757-w57/server-packets/manifest.json. hp_same34 is the captured Home Point 0x034; npc_diff34 and npc_diff32 name Flying Axe I.M. (17743877, index 5) with event 100; hp_same32 names Home Point #1 event 8700 in the 0x032 layout; ev73_same32 is the captured event 73 0x032. Delivery is the map server's !inject (player:injectPacket), so each packet is real network input.",
+    "ack_hold_method": "!exec wrapped xi.homepoint.onEventUpdate so the server calls player:injectPacket(<file>) once before the original update handler. The injected trigger then leaves in the same datagram as, and ahead of, the 0x05C and 0x052 replies to the client's update. The wrapper was removed after use; the local server was released."
+  },
+  "binary_qualification": {
+    "method": "Read the November generated tree (build/reference-november/generated) for the three registered trigger handlers and every instruction that writes the event-active byte. Behaviour is described here; no code is copied.",
+    "guard": "Each of the 0x032, 0x033 and 0x034 handlers first tests one event-active byte. When it is set, the handler looks up a numeric string resource (set 9, entry 0x81), adds it to the chat log in mode 191 (0xBF), and returns without touching event state. No other call is made on that branch, so the guard itself plays no sound and opens no window.",
+    "second_gate": "When the byte is clear, a handler also requires a client scene-state value to equal 0x60; otherwise it returns silently with no warning. That branch was not reached live.",
+    "byte_lifetime": "Writers of the byte: the three trigger handlers and two zone-entry event starts set it; a global reset and the completion cleanup tail clear it. The completion cleanup runs after the final completion is submitted. No writer runs on an event update, on a wait, or on the 0x052 or 0x05C handlers.",
+    "consequence": "Dialogue, timed waits, motion holds and a pending update acknowledgement are one admission state: the byte stays set, so every trigger receipt prints the warning. After the final 0x05B is submitted the byte is clear, so a trigger that arrives before the server's 0x052 is admitted.",
+    "provider": "Original game: the string comes from a client string resource and the chat-add call of the original handler. It is not a port addon, an LSB packet or a host message. The text is not in FFXiMain.dll as plain ASCII."
+  },
+  "cases": [
+    {
+      "id": "a-dialogue",
+      "state": "Home Point #1 first line parked on input.",
+      "inputs": "!inject hp_same34, npc_diff32, npc_diff34, hp_same32, 4 s apart.",
+      "reference": "Each receipt (frames 2225, 2357, 2501, 2641) printed one mode-191 line 'Another event was called while current event was running.' and nothing else: no 0x05B, menu name unchanged (rem4li2), the line and its continue marker stayed. Frames reference/02..05.",
+      "kuluu": "Four receipts, four ChatLine events with the same text, debug 'ignored overlapping event trigger' per receipt with the original identity kept, dialog unchanged. Frame kuluu/k05-a-same32.png.",
+      "result": "matched (admission, text, count, preserved event)"
+    },
+    {
+      "id": "c-ack-pending-different",
+      "state": "First-visit Home Point update sent (0x05B option 8 mode 1, frame 3793), reply not yet processed.",
+      "inputs": "Enter on the first line with the wrapper armed with npc_diff34.",
+      "reference": "Frame 3794 processed 0x034 (Flying Axe, event 100), then 0x05C, then 0x052, all with server sequence 0x02BA. Chat order: warning (seq 21) before the next event line (seq 22). The event continued to the 'What will you do?' menu. Escape then sent one 0x05B for id 17743944 event 8700 option 0x40000000; the server replied 0x052. No completion for the injected trigger. Frames reference/09, 10.",
+      "kuluu": "Datagram 'sub_opcodes=0x034 0x05c 0x052'; one warning, then the next line and the same menu. Escape: the server logged one finish for 8700 with option 1073741824. Frame kuluu/k09-c-advance-diff34.png.",
+      "result": "matched"
+    },
+    {
+      "id": "c-ack-pending-same",
+      "state": "Repeat visit: the automatic update was in flight.",
+      "inputs": "Arm hp_same34, then talk (0x01A).",
+      "reference": "0x034 admitted (frame 5586, no warning). Update 0x05B at 5597; frame 5598 processed the identical 0x034, then 0x05C, then 0x052. One warning, then the line and the menu. Escape: one 0x05B, one 0x052. Frame reference/15.",
+      "kuluu": "Same order and outcome: one warning, line and menu, one finish logged by the server.",
+      "result": "matched"
+    },
+    {
+      "id": "b-timed",
+      "state": "Event 73 camera script running, no dialogue on screen.",
+      "inputs": "!exec player:startEvent(73); !inject npc_diff34 about 4.5 s later; !inject ev73_same32 about 7.3 s after start.",
+      "reference": "0x032 at frame 6481; overlaps at 6616 and 6700 each printed one warning; the camera script continued; one 0x05B (id 13, option 0, event 73) at frame 6795 and one 0x052 at 6796. 0x032 to 0x05B: 314 frames (10.5 s); in two other runs 304 and 306 frames. Frame reference/22.",
+      "kuluu": "Two warnings, one per receipt; event 73 closed 10.1 s after it opened; one 0x052 release. Frame kuluu/k22-b-same32.png.",
+      "result": "matched",
+      "limit": "Which VM wait (timed wait or motion hold) was current at each receipt was not read back. The binary guard does not depend on it."
+    },
+    {
+      "id": "release-outstanding",
+      "state": "Event 73 ended: its final 0x05B is sent, the server 0x052 is not yet processed.",
+      "inputs": "During event 73, !exec player:startEvent(8700). The server holds it until the finish arrives.",
+      "reference": "Twice reproduced. 0x05B for event 73 at frame 8599 (and 10113); next frame processed the queued 0x032 (event 8700, player actor) first, then event 73's 0x052, both with one server sequence. No warning. Event 8700 ran normally: its update, 0x052, line and menu. Frames reference/29, 34.",
+      "kuluu": "Datagram 'sub_opcodes=0x032 0x052' admitted event 8700 with no warning; the event ran to its menu; Escape ended it. Frame kuluu/k34-q-after-end.png.",
+      "result": "matched"
+    },
+    {
+      "id": "server-gated-repeat",
+      "state": "Event 73 running.",
+      "inputs": "!exec player:startEvent(73) (same event).",
+      "reference": "No packet reached the client and no warning. After the end only the different queued event 8700 arrived. LSB drops a same-event start and queues a different one; this is server behaviour.",
+      "kuluu": "Not separately repeated; the paired release-outstanding run received only the queued 8700.",
+      "result": "server behaviour, not scored"
+    },
+    {
+      "id": "player-retrigger",
+      "state": "Event 73 running.",
+      "inputs": "Reference: control target index 72, then Enter. Kuluu: set_cursor_target index 72, then key-drive Enter.",
+      "reference": "No 0x01A or other outgoing packet and no warning. The control target readback is the known broken one, so 'target refused' and 'talk refused' are not separated.",
+      "kuluu": "No event, warning or new trigger. Kuluu outgoing packets were not logged, so absence of 0x01A is not proven.",
+      "result": "no difference seen; Kuluu outgoing not instrumented",
+      "dialogue_note": "While a dialogue line waits, Enter answers the line, so a player re-talk is not reachable as input."
+    },
+    {
+      "id": "admission-after-completion",
+      "inputs": "Talk to Home Point #1 after each completion (after 8700 twice and after event 73).",
+      "reference": "0x01A then 0x034 admitted with no warning each time.",
+      "kuluu": "Admitted with no warning each time.",
+      "result": "matched"
+    }
+  ],
+  "warning_presentation": {
+    "text": "Another event was called while current event was running.",
+    "reference": "Chat log, mode 191, no sender and no timestamp prefix, white text (sampled 255,255,255, the colour of event lines). One line per rejected receipt. No window, no change to the event window, no sound call on the guard branch.",
+    "kuluu": "Chat log, ChatChannel::Other, empty sender, same text and count. Drawn grey-blue (sampled 112,122,148, theme FAINT). Key-drive chat_log mode is null.",
+    "difference": "Colour and readback mode differ. Reason class needs-fix; implement Bead kuluu-next-f6s0.18.104."
+  },
+  "unobserved_and_limits": [
+    "0x033 trigger form was not injected on this pin; it was on feca21f0 and the November guard is the same.",
+    "The scene-state gate (state not 0x60, silent drop) was not reached.",
+    "A gap between final 0x05B and 0x052 longer than one datagram cannot be made with this server: LSB sends the queued trigger and the release together.",
+    "A pending update whose reply never arrives (withheld 0x052) was not reached; the client-side addon packet block is ineffective (docs/event-pending-hold-live-observations.json). The case covered is 'trigger processed while the update reply is outstanding'.",
+    "Packet order inside one frame comes from the reference packet_in event order and the Kuluu sub_opcodes log, not from wire captures.",
+    "Kuluu outgoing packets were not logged. Kuluu completions are counted by server-side finish logs (home point) and 0x052 releases (event 73)."
+  ],
+  "artifacts": "artifacts/implement-e757-w57 (reference/, kuluu/, server-packets/, drivers r.py, k.py, kev.py, mkpk.py)"
+}

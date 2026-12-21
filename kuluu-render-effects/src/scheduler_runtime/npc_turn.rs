@@ -1,0 +1,138 @@
+//! The turn routine an NPC plays when its heading changes (kuluu-next-1wdz). The model's
+//! `turn` directory holds `@tl0` (first half of `wlk?`, once, then `idl?`) and `@tr0` (second
+//! half). The reference picks one from the heading change in 0x00E direction bytes
+//! (256 per turn): a change of 33 to 127 steps plays `@tr0` (turning right), 128 to 223
+//! steps plays `@tl0` (turning left), and a change of 32 or less either way plays none.
+//! A paired live observation at the 128-step boundary shows the reference turns left
+//! (`@tl0`) on a 0 to 128 jump.
+//! Observed in docs/motion-trace-paired-observations-20261204-w22.json, `-w33.json`, and
+//! Bead kuluu-next-4fpc.
+//! The actor-flag and caller gates that the reference tests before the selector are not
+//! modelled, and the routines are not stopped when the actor starts to move.
+
+use super::*;
+use kuluu_render_actors::combat_stance::{heading_turn_direction, TurnDirection};
+
+/// The turn routine a heading change selects, `None` when the change is too small.
+pub fn turn_routine_for(old: u8, new: u8) -> Option<[u8; 4]> {
+    match heading_turn_direction(old, new)? {
+        TurnDirection::Right => Some(*b"@tr0"),
+        TurnDirection::Left => Some(*b"@tl0"),
+    }
+}
+
+/// Starts the turn routine of each tracked NPC whose heading changed since the last frame.
+/// Needs [`SchedulerRuntimePlugin`]. The wasm build has no routine cache, so there the plugin
+/// does nothing.
+pub struct NpcTurnRoutinePlugin;
+
+impl Plugin for NpcTurnRoutinePlugin {
+    fn build(&self, app: &mut App) {
+        #[cfg(not(target_arch = "wasm32"))]
+        app.add_systems(
+            Update,
+            dispatch_npc_turn_routines
+                .after(dispatch_level_up)
+                .before(dispatch_cutscene_motion),
+        );
+        #[cfg(target_arch = "wasm32")]
+        let _ = app;
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// Compares each NPC's heading with the one seen last frame and starts the selected turn
+/// routine. A first sighting has no old heading and starts nothing.
+pub fn dispatch_npc_turn_routines(
+    scene: Res<kuluu_render_core::snapshot::SceneState>,
+    tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
+    global: Option<Res<GlobalEffectDir>>,
+    q_children: Query<&Children>,
+    q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    mut q_scheds: Query<&mut ActiveSchedulers>,
+    mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
+    mut headings: Local<HashMap<u32, u8>>,
+    mut commands: Commands,
+) {
+    let mut seen = HashSet::new();
+    for wire in &scene.snapshot.entities {
+        if wire.kind != kuluu_snapshot::EntityKind::Npc {
+            continue;
+        }
+        seen.insert(wire.id);
+        let old = headings.insert(wire.id, wire.heading);
+        let Some(routine) = old.and_then(|old| turn_routine_for(old, wire.heading)) else {
+            continue;
+        };
+        let Some(&entity) = tracked.by_id.get(&wire.id) else {
+            continue;
+        };
+        run_routine_on(
+            entity,
+            &routine,
+            None,
+            &q_children,
+            &q_render,
+            &mut q_scheds,
+            &mut pending_inserts,
+            global.as_deref(),
+            &mut commands,
+        );
+    }
+    headings.retain(|id, _| seen.contains(id));
+    flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rule_table_matches_the_recorded_boundaries() {
+        assert_eq!(turn_routine_for(0, 64), Some(*b"@tr0"));
+        assert_eq!(turn_routine_for(64, 0), Some(*b"@tl0"));
+        assert_eq!(turn_routine_for(0, 192), Some(*b"@tl0"));
+        assert_eq!(turn_routine_for(192, 0), Some(*b"@tr0"));
+        assert_eq!(turn_routine_for(0, 32), None);
+        assert_eq!(turn_routine_for(0, 33), Some(*b"@tr0"));
+        assert_eq!(turn_routine_for(0, 127), Some(*b"@tr0"));
+        assert_eq!(turn_routine_for(0, 128), Some(*b"@tl0"));
+        assert_eq!(turn_routine_for(64, 192), Some(*b"@tl0"));
+        assert_eq!(turn_routine_for(192, 64), Some(*b"@tl0"));
+        assert_eq!(turn_routine_for(0, 129), Some(*b"@tl0"));
+        assert_eq!(turn_routine_for(0, 223), Some(*b"@tl0"));
+        assert_eq!(turn_routine_for(0, 224), None);
+        assert_eq!(turn_routine_for(10, 10), None);
+        assert_eq!(turn_routine_for(250, 5), None);
+    }
+
+    #[test]
+    fn model_2712_turn_routines_play_one_half_of_wlk_then_idl() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loc = root.resolve(53007).expect("model 2712 resolves");
+        let bytes = std::fs::read(loc.path_under(&root)).expect("file reads");
+        let schedulers =
+            ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes).collect_schedulers();
+        for (name, range) in [
+            (*b"@tl0", ffxi_dat::scheduler::MotionClipRange::FirstHalf),
+            (*b"@tr0", ffxi_dat::scheduler::MotionClipRange::SecondHalf),
+        ] {
+            let routine = schedulers
+                .iter()
+                .find(|s| s.name == name)
+                .expect("turn routine");
+            let motions: Vec<_> = routine
+                .stages
+                .iter()
+                .filter(|t| t.stage.kind == StageKind::Motion)
+                .map(|t| (t.stage.id, t.stage.motion_clip_range, t.stage.max_loops))
+                .collect();
+            assert_eq!(motions.len(), 2, "{name:?}");
+            assert_eq!(motions[0], (*b"wlk?", range, 1), "{name:?}");
+            assert_eq!(motions[1].0, *b"idl?", "{name:?}");
+            assert_eq!(motions[1].2, 1);
+        }
+    }
+}

@@ -1,0 +1,30 @@
+{
+  "beads": ["kuluu-next-rg3c", "kuluu-next-zm81.11"],
+  "actor": "implement-e757-w123",
+  "date": "2026-12-20",
+  "question": "Which rule picks the standing melee swing variant (bti0/bti1/ati*) in the reference, and does Kuluu apply battle end like the reference once its kill swing is the same variant?",
+  "rule_static": {
+    "source": "FFXiMain.dll 30261102_0 (reference pin 4cb22de1), generated recomp read as evidence only; agrees with docs/melee-swing-selection-rule-implement-ad37-w28-20261216.json",
+    "limb": "The 0x028 result animation picks the limb family: 1 bti?, 2 cti?, 3 dti?, else ati? (builder VA 0x100D6940).",
+    "draw": "n = number of carried family routines (count VA 0x100CE780). If n > 1: n is reduced by one only when the actor's last-swing field (+0x7C4) is empty (VA 0x100D6C97-0x100D6CA8); idx = rand() % n (VA 0x100D6CAC).",
+    "skip": "The lookup (VA 0x100CE480) takes the next member when E[idx] equals the last swing; past the end the caller retries with E[0] (VA 0x100D6CDE).",
+    "state": "One last-swing name per actor for every limb, written by the swing pick (VA 0x1005E7A0 from 0x1005A9C6/0x1005A9FD/0x1005AA81) and zeroed by the actor constructor (VA 0x100C61CD).",
+    "consequence": "Two variants (bti0, bti1): a fresh actor opens with bti0; bti0 is followed by bti1 and bti1 by bti0; after any ati swing either bti may follow."
+  },
+  "reference_traces": "r103 R5: bti0, ati0, kill bti1. R6: bti1, ati1, kill bti1 (bti after ati is drawn). docs/battle-end-busy-gate-solo-kill-paired-observations-20261220-r103.json holds the apply times.",
+  "kuluu_before": "kuluu-render-actors melee_swing standing_swing_routine reduced n when a last swing existed (inverted). A bti after an ati was always bti0 (6 of 6 in a w118 multi-round run), and the first swing was a free draw. w118 HP-1 kills were first swings after login (bti0 is the reference answer there too), so their 0.71-0.77 s is a bti0 hold.",
+  "kuluu_after": {
+    "identity": "branch implement-e757-w123 (base 965934519 plus the fix), target/debug/kuluu sha256 057a5b519da8eafdf9232e5cd515b0daa0027b18d51e53dab3cb7a253c1dc44b, run-client.py baseline minimal-ui --timing (30 FPS) --sound",
+    "fixture": "shared server zone 100 (zone lease), sv5nat1114 Surveyfivn WAR 11 unarmed main 21; Forest Hare 17186911 NO_MOVE and unkillable for 8 s of melee, then setUnkillable(false) and setHP(1), so the next swing kills (r103 kills followed 8 s of melee).",
+    "swings_first_run": "bti0, bti1, ati0, bti0, ati2, bti0 (kill)",
+    "kills_seconds_after_killing_0x028": [
+      {"run": "H1", "swing": "bti0", "apply": 0.709, "sheathe_se006084_request": 1.323, "bgm_109_started": 2.158},
+      {"run": "H2", "swing": "bti1", "apply": 0.946, "sheathe_se006084_request": 1.559, "bgm_109_started": 2.388},
+      {"run": "H3", "swing": "bti1", "apply": 0.989, "sheathe_se006084_request": 1.606, "bgm_109_started": 2.430},
+      {"run": "H4", "swing": "bti1", "apply": 0.986, "sheathe_se006084_request": 1.606, "bgm_109_started": 2.445}
+    ],
+    "reference_bti1_one_swing_kills": "apply 0.984-0.987, sheathe se006084 play 1.646-1.668, music109 open 2.333-2.344 (r103 R2, R4, R5)"
+  },
+  "result": "Variant-matched one-swing kills apply battle end within 0.05 s of the reference. Sheathe and zone music follow within 0.9:1 (sheathe request against reference play, bgm start against reference file open).",
+  "limits": "One race, one unarmed weapon class, one mob family. Two-swing kills were not measured in this run."
+}

@@ -129,11 +129,11 @@ mod tests {
 
     fn table() -> ffxi_dat::MenuTextTable {
         let mut entries = vec![String::new(); 60];
-        entries[1] = "Error code: FFXI-%04d".into();
-        entries[3] = "Transmission error with lobby server.\n".into();
-        entries[17] = "Same character is already logged in.\nPlease wait a few minutes before trying to reconnect.\n".into();
-        entries[22] = "Unable to log on to world server.\nServer currently congested.\n".into();
-        entries[55] = "The game's data has been updated.\n".into();
+        entries[1] = "code line %04d".into();
+        entries[3] = "entry 3\n".into();
+        entries[17] = "entry 17 first\nentry 17 second\n".into();
+        entries[22] = "entry 22\n".into();
+        entries[55] = "entry 55\n".into();
         ffxi_dat::MenuTextTable::from_entries(entries)
     }
 
@@ -147,20 +147,17 @@ mod tests {
     #[test]
     fn a_code_reads_its_line_and_sentence_from_the_table() {
         let (heading, sentence) = notice(RefusalPath::Login, 201).box_text(Some(&table()));
-        assert_eq!(heading, "Error code: FFXI-3201");
-        assert_eq!(
-            sentence.as_deref(),
-            Some("Same character is already logged in.\nPlease wait a few minutes before trying to reconnect.")
-        );
+        assert_eq!(heading, "code line 3201");
+        assert_eq!(sentence.as_deref(), Some("entry 17 first\nentry 17 second"));
         let (heading, sentence) = notice(RefusalPath::Select, 208).box_text(Some(&table()));
-        assert_eq!(heading, "Error code: FFXI-3208");
-        assert!(sentence.unwrap().starts_with("Unable to log on to world"));
+        assert_eq!(heading, "code line 3208");
+        assert_eq!(sentence.as_deref(), Some("entry 22"));
     }
 
     #[test]
     fn an_unknown_code_shows_the_code_line_only() {
         let (heading, sentence) = notice(RefusalPath::Login, 250).box_text(Some(&table()));
-        assert_eq!(heading, "Error code: FFXI-3250");
+        assert_eq!(heading, "code line 3250");
         assert_eq!(sentence, None);
     }
 
@@ -179,11 +176,8 @@ mod tests {
         assert_eq!(n.ffxi_number(), 3101);
         assert_eq!(n.path, RefusalPath::Login);
         let (heading, sentence) = n.box_text(Some(&table()));
-        assert_eq!(heading, "Error code: FFXI-3101");
-        assert_eq!(
-            sentence.as_deref(),
-            Some("Transmission error with lobby server.")
-        );
+        assert_eq!(heading, "code line 3101");
+        assert_eq!(sentence.as_deref(), Some("entry 3"));
     }
 
     #[test]
@@ -223,7 +217,7 @@ mod tests {
         );
     }
 
-    /// The installed table holds the sentence for every mapped code.
+    /// The installed table holds a distinct sentence for every mapped code.
     #[test]
     fn the_installed_error_table_has_a_sentence_for_the_observed_codes() {
         let Some(root) = ffxi_dat::archive::open_test_install()
@@ -236,27 +230,19 @@ mod tests {
             &root,
             ffxi_dat::menu_text::ERROR_MESSAGE_FILE_ID,
         );
-        for (code, start) in [
-            (331, "The game's data has been updated."),
-            (332, "Could not connect to lobby server."),
-            (208, "Unable to log on to world server."),
-            (206, "Unable to log on to area server."),
-            (305, "Unable to connect to world server."),
-            (308, "Could not connect to world server."),
-            (201, "Same character is already logged in."),
-            (214, "Expansion pack area not registered."),
-            (215, "Expansion pack area not installed."),
-            (101, "Transmission error with lobby server."),
-        ] {
-            let (heading, sentence) = notice(RefusalPath::Select, code).box_text(Some(&table));
-            assert_eq!(
-                heading,
-                format!("Error code: FFXI-{}", 3000 + u32::from(code))
-            );
+        let mut seen = std::collections::HashMap::new();
+        for code in (0..=u16::MAX).filter(|&code| sentence_entry(code).is_some()) {
+            let n = notice(RefusalPath::Select, code);
+            let (heading, sentence) = n.box_text(Some(&table));
+            let number = format!("{:04}", n.ffxi_number());
             assert!(
-                sentence.as_deref().is_some_and(|s| s.starts_with(start)),
-                "{code}: {sentence:?}"
+                heading.contains(&number) && !heading.contains("%04d"),
+                "{code}: {heading:?}"
             );
+            let sentence = sentence.unwrap_or_else(|| panic!("{code}: no sentence"));
+            if let Some(other) = seen.insert(sentence, code) {
+                panic!("{code}: same sentence as {other}");
+            }
         }
     }
 }

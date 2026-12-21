@@ -10,11 +10,16 @@ The row schema is unchanged. `load()` returns the old document shape: meta keys 
 Rows keep their order inside a family. Families load in file name order.
 `save()` writes `json.dumps(obj, indent=1, ensure_ascii=False) + "\\n"`, drops shards of vanished families,
 and leaves unchanged files untouched.
+`python3 scripts/scorecard_store.py merge` resolves a conflicted Git merge of the shards row by row.
+`python3 scripts/scorecard_store.py set SCENARIO --status ... --evidence ...` scores one row by its exact scenario text.
+It refuses evidence that cites a path under build/ or inside a worktree. A cited artifacts/ path must be in the main
+checkout or the shared index, and a cited docs/ path must exist. Bead ids, commits, and other text pass.
 """
 import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -124,3 +129,153 @@ def save(doc, path=None, root=None, split_bytes=SPLIT_BYTES):
             stale.unlink()
             changed.append(stale.name)
     return changed
+
+
+def _key(row):
+    return row['family'], row['scenario']
+
+
+def merge_rows(base, ours, theirs):
+    """Merge three row lists by (family, scenario). Return (rows, conflicts) in our order, then new rows of theirs.
+
+    A row that one side changed takes that side's version. A row that both sides changed differently is a conflict
+    and keeps our version. A row that one side removed and the other side left unchanged is removed.
+    """
+    base_map = {_key(row): row for row in base}
+    our_map = {_key(row): row for row in ours}
+    their_map = {_key(row): row for row in theirs}
+    rows, conflicts = [], []
+    for row in ours:
+        key = _key(row)
+        old, their = base_map.get(key), their_map.get(key)
+        if their is None:
+            if old is None or old != row:
+                rows.append(row)
+                if old is not None:
+                    conflicts.append(key)
+        elif their == row or their == old:
+            rows.append(row)
+        elif row == old:
+            rows.append(their)
+        else:
+            rows.append(row)
+            conflicts.append(key)
+    for key, their in their_map.items():
+        if key in our_map:
+            continue
+        if key not in base_map:
+            rows.append(their)
+        elif their != base_map[key]:
+            conflicts.append(key)
+    return rows, conflicts
+
+
+def resolve_merge(root=None, take=None):
+    """Resolve an in-progress Git merge of the scorecard shards by rows. Return (changed files, conflicts).
+
+    Rows that both sides changed stop the merge unless `take` names the side whose version wins: 'ours' or 'theirs'.
+    """
+    base_rev = _git(['merge-base', 'HEAD', 'MERGE_HEAD'], root).decode().strip()
+    ours, theirs = load_at('HEAD', root), load_at('MERGE_HEAD', root)
+    rows, conflicts = merge_rows(load_at(base_rev, root)['rows'], ours['rows'], theirs['rows'])
+    if conflicts and take is None:
+        return [], conflicts
+    if conflicts and take == 'theirs':
+        their_map = {_key(row): row for row in theirs['rows']}
+        rows = [their_map.get(_key(row)) if _key(row) in conflicts else row for row in rows]
+        rows = [row for row in rows if row is not None]
+        known = {_key(row) for row in rows}
+        rows += [their_map[key] for key in conflicts if key not in known and key in their_map]
+    ours['rows'] = rows
+    return save(ours, root=root), conflicts
+
+
+ROW_FIELDS = ('status', 'reason_class', 'reason', 'bead', 'evidence', 'identity', 'intent')
+
+
+def set_row(doc, scenario, family=None, add=False, **fields):
+    """Set fields on the row with this exact scenario text and return it. A value of '' removes the field.
+
+    `family` picks the row when two families share the scenario text. `add` appends a new row when none matches.
+    """
+    found = [row for row in doc['rows'] if row.get('scenario') == scenario
+             and (family is None or row.get('family') == family)]
+    if len(found) > 1:
+        raise ValueError(f'{len(found)} rows have this scenario in families '
+                         f"{sorted(row.get('family') for row in found)}; pass --family")
+    if not found:
+        if not add:
+            raise ValueError(f'no row has the scenario {scenario!r}' + (f' in family {family!r}' if family else '')
+                             + '; check the text or pass --add with --family')
+        if not family:
+            raise ValueError('--add needs --family')
+        found = [{'family': family, 'scenario': scenario}]
+        doc['rows'].append(found[0])
+    row = found[0]
+    for key, value in fields.items():
+        if value is None:
+            continue
+        if value == '':
+            row.pop(key, None)
+        else:
+            row[key] = value
+    return row
+
+
+def evidence_problem(text, root=None):
+    """Return why evidence text cites a path that a later reader may not find, or None. Reads only the paths."""
+    import artifact_store
+    problems = artifact_store.durability_problems(text, root or ROOT)
+    if not problems:
+        return None
+    lines = [f'  {path}: {reason}' for path, reason in problems]
+    return '\n'.join(['the evidence cites paths that do not last:', *lines, artifact_store.durability_fix()])
+
+
+def _set_cli(argv):
+    import argparse
+    import parity_scorecard
+    parser = argparse.ArgumentParser(prog='scorecard_store.py set', description=set_row.__doc__)
+    parser.add_argument('scenario', help='exact scenario text, without the family prefix')
+    parser.add_argument('--family')
+    parser.add_argument('--add', action='store_true', help='append the row when no row has this scenario')
+    for key in ROW_FIELDS:
+        parser.add_argument('--' + key.replace('_', '-'), dest=key)
+    args = parser.parse_args(argv)
+    if args.evidence:
+        problem = evidence_problem(args.evidence)
+        if problem:
+            sys.exit(f'scorecard_store set: not saved: {problem}')
+    doc = load()
+    try:
+        row = set_row(doc, args.scenario, family=args.family, add=args.add,
+                      **{key: getattr(args, key) for key in ROW_FIELDS})
+    except ValueError as error:
+        sys.exit(f'scorecard_store set: {error}')
+    errors = parity_scorecard.validate({'identities': doc.get('identities', {}), 'rows': [row]})
+    if errors:
+        sys.exit('scorecard_store set: not saved: ' + '; '.join(errors))
+    changed = save(doc)
+    print(json.dumps(row, indent=1, ensure_ascii=False))
+    print('saved:', ', '.join(changed) or 'no file changed')
+
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    if args[:1] == ['set']:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        _set_cli(args[1:])
+        sys.exit(0)
+    if args not in (['merge'], ['merge', '--take', 'ours'], ['merge', '--take', 'theirs']):
+        sys.exit('usage: scorecard_store.py merge [--take ours|theirs]  (resolve an in-progress merge of the shards by row)\n'
+                 '       scorecard_store.py set SCENARIO [--family F] [--status S] [--reason-class C] [--reason R] '
+                 '[--bead ID] [--evidence E] [--identity I] [--intent I] [--add]  (score one row)')
+    take = args[2] if len(args) == 3 else None
+    if subprocess.run(['git', 'rev-parse', '-q', '--verify', 'MERGE_HEAD'], cwd=ROOT, capture_output=True).returncode:
+        sys.exit(f'no merge in progress in {ROOT}')
+    changed, conflicts = resolve_merge(take=take)
+    for family, scenario in conflicts:
+        print(f'conflict: [{family}] {scenario}' + (f' (took {take})' if take else ''))
+    if conflicts and not take:
+        sys.exit('both sides changed these rows; compare them, then rerun with --take ours or --take theirs')
+    print('resolved:', ', '.join(changed) or 'no file changed', '- stage docs/parity-scorecard/ and commit')

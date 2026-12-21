@@ -1,0 +1,1602 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-6p36"
+  ],
+  "actor": "implement-846d-w42",
+  "date": "2026-12-20",
+  "host": "MacBookPro.lan",
+  "identity": {
+    "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline (1280x720), game 30261102_0, FFXiMain.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "kuluu": "main 1ae732bbb (worktree branch implement-846d-w42, no source change), binary /Users/jon/src/kuluu/target/debug/kuluu sha256 dad653bf00076bcffc9fe1a7c7e58dd4d51d6753a40e5d9c7813e71ec159617b, baseline profile, --chat-keep-visible (2560x1440)",
+    "server": "shared xi-trial server; account leases sv5ref1114 (Surveyfivr charid 17) and sv5nat1114 (Surveyfivn charid 18)",
+    "zone": "reference West Ronfaure 100, Kuluu Al Zahbi 48 (glyph colour read as per-pixel delta over the local row background, so scene differs)"
+  },
+  "method": [
+    "Both clients open Config > Font Colors > Chat > Say editor. Each level is set by held/repeated Right/Left presses in the editor, then applied with OK; the editor is reopened and read back to confirm both clients hold the same Say RGB (the same ConfigFieldEdited path as --config-set font_color_say_r/g/b).",
+    "Menus closed. Reference sends \"/say <tag>\" through its chat send route; Kuluu sends the same line through key-drive chat input. Reference chat_mark/chat_after confirms each line arrived (modes 1).",
+    "Paired screenshots: reference 1280x720, Kuluu 2560x1440. Reference Say band y 686..700 (x 14..360), background per row sampled at x 220..360. Kuluu Say band y 1373..1392 (x 40..950), background per row sampled at x 1000..1100.",
+    "Reference idle-hide: with Say at (0,0,0) the reference line is invisible (core equals background) because glyphs are additive; this is not a lost line.",
+    "Say restored to default [32,32,32] on both clients and read back before hand-back."
+  ],
+  "level_to_pixel_table": [
+    {
+      "tag": "d32",
+      "say_levels_rgb": [
+        32,
+        32,
+        32
+      ],
+      "kind": "default",
+      "reference": {
+        "ink_pixels": 558,
+        "bg_mode": [
+          29,
+          21,
+          60
+        ],
+        "rendered_core_mode": [
+          255,
+          255,
+          255
+        ],
+        "rendered_core_max": [
+          255,
+          255,
+          255
+        ],
+        "core_delta_mode": [
+          226,
+          234,
+          195
+        ],
+        "core_delta_max": [
+          227,
+          234,
+          218
+        ],
+        "rendered_median_bright": [
+          255,
+          255,
+          255
+        ]
+      },
+      "kuluu": {
+        "ink_pixels": 1592,
+        "core_mode": [
+          255,
+          255,
+          255
+        ],
+        "bg_mode": [
+          34,
+          29,
+          70
+        ],
+        "core_minus_bg": [
+          221,
+          226,
+          185
+        ],
+        "top_pixels": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            319
+          ],
+          [
+            [
+              252,
+              252,
+              252
+            ],
+            34
+          ],
+          [
+            [
+              254,
+              254,
+              254
+            ],
+            32
+          ],
+          [
+            [
+              253,
+              253,
+              253
+            ],
+            27
+          ]
+        ],
+        "predicted_core_rgb_plus_backdrop": [
+          255,
+          255,
+          255
+        ],
+        "predicted_rgb_clamped": [
+          255,
+          255,
+          255
+        ]
+      },
+      "core_difference_kuluu_minus_reference": [
+        0,
+        0,
+        0
+      ],
+      "frames": [
+        "build/implement-846d-w42/cap/say_d32_ref.png",
+        "build/implement-846d-w42/cap/say_d32_kuluu.png"
+      ]
+    },
+    {
+      "tag": "r0",
+      "say_levels_rgb": [
+        0,
+        0,
+        0
+      ],
+      "kind": "R only",
+      "reference": {
+        "ink_pixels": 0,
+        "note": "no ink above threshold: level-0 glyph equals the log background"
+      },
+      "kuluu": {
+        "ink_pixels": 1099,
+        "core_mode": [
+          40,
+          39,
+          53
+        ],
+        "bg_mode": [
+          34,
+          29,
+          70
+        ],
+        "core_minus_bg": [
+          6,
+          10,
+          -17
+        ],
+        "top_pixels": [
+          [
+            [
+              40,
+              39,
+              53
+            ],
+            306
+          ],
+          [
+            [
+              40,
+              39,
+              54
+            ],
+            88
+          ],
+          [
+            [
+              40,
+              39,
+              55
+            ],
+            34
+          ],
+          [
+            [
+              38,
+              36,
+              59
+            ],
+            33
+          ]
+        ],
+        "predicted_core_rgb_plus_backdrop": [
+          40,
+          39,
+          53
+        ],
+        "predicted_rgb_clamped": [
+          0,
+          0,
+          0
+        ]
+      },
+      "core_difference_kuluu_minus_reference": null,
+      "frames": [
+        "build/implement-846d-w42/cap/say_r0_ref.png",
+        "build/implement-846d-w42/cap/say_r0_kuluu.png"
+      ]
+    },
+    {
+      "tag": "r16",
+      "say_levels_rgb": [
+        16,
+        0,
+        0
+      ],
+      "kind": "R only",
+      "reference": {
+        "ink_pixels": 514,
+        "bg_mode": [
+          35,
+          32,
+          58
+        ],
+        "rendered_core_mode": [
+          159,
+          25,
+          63
+        ],
+        "rendered_core_max": [
+          171,
+          47,
+          72
+        ],
+        "core_delta_mode": [
+          126,
+          -2,
+          0
+        ],
+        "core_delta_max": [
+          128,
+          1,
+          2
+        ],
+        "rendered_median_bright": [
+          164,
+          36,
+          63
+        ]
+      },
+      "kuluu": {
+        "ink_pixels": 1494,
+        "core_mode": [
+          168,
+          39,
+          53
+        ],
+        "bg_mode": [
+          34,
+          29,
+          70
+        ],
+        "core_minus_bg": [
+          134,
+          10,
+          -17
+        ],
+        "top_pixels": [
+          [
+            [
+              168,
+              39,
+              53
+            ],
+            287
+          ],
+          [
+            [
+              166,
+              39,
+              54
+            ],
+            49
+          ],
+          [
+            [
+              165,
+              39,
+              54
+            ],
+            47
+          ],
+          [
+            [
+              167,
+              39,
+              53
+            ],
+            32
+          ]
+        ],
+        "predicted_core_rgb_plus_backdrop": [
+          168,
+          39,
+          53
+        ],
+        "predicted_rgb_clamped": [
+          128,
+          0,
+          0
+        ]
+      },
+      "core_difference_kuluu_minus_reference": [
+        9,
+        14,
+        -10
+      ],
+      "frames": [
+        "build/implement-846d-w42/cap/say_r16_ref.png",
+        "build/implement-846d-w42/cap/say_r16_kuluu.png"
+      ]
+    },
+    {
+      "tag": "r32",
+      "say_levels_rgb": [
+        32,
+        0,
+        0
+      ],
+      "kind": "R only",
+      "reference": {
+        "ink_pixels": 527,
+        "bg_mode": [
+          31,
+          25,
+          62
+        ],
+        "rendered_core_mode": [
+          255,
+          25,
+          62
+        ],
+        "rendered_core_max": [
+          255,
+          45,
+          68
+        ],
+        "core_delta_mode": [
+          224,
+          0,
+          0
+        ],
+        "core_delta_max": [
+          224,
+          0,
+          1
+        ],
+        "rendered_median_bright": [
+          255,
+          30,
+          58
+        ]
+      },
+      "kuluu": {
+        "ink_pixels": 1510,
+        "core_mode": [
+          255,
+          39,
+          53
+        ],
+        "bg_mode": [
+          34,
+          29,
+          70
+        ],
+        "core_minus_bg": [
+          221,
+          10,
+          -17
+        ],
+        "top_pixels": [
+          [
+            [
+              255,
+              39,
+              53
+            ],
+            286
+          ],
+          [
+            [
+              252,
+              39,
+              54
+            ],
+            39
+          ],
+          [
+            [
+              254,
+              39,
+              53
+            ],
+            34
+          ],
+          [
+            [
+              251,
+              39,
+              54
+            ],
+            22
+          ]
+        ],
+        "predicted_core_rgb_plus_backdrop": [
+          255,
+          39,
+          53
+        ],
+        "predicted_rgb_clamped": [
+          255,
+          0,
+          0
+        ]
+      },
+      "core_difference_kuluu_minus_reference": [
+        0,
+        14,
+        -9
+      ],
+      "frames": [
+        "build/implement-846d-w42/cap/say_r32_ref.png",
+        "build/implement-846d-w42/cap/say_r32_kuluu.png"
+      ]
+    },
+    {
+      "tag": "r48",
+      "say_levels_rgb": [
+        48,
+        0,
+        0
+      ],
+      "kind": "R only",
+      "reference": {
+        "ink_pixels": 535,
+        "bg_mode": [
+          31,
+          26,
+          60
+        ],
+        "rendered_core_mode": [
+          255,
+          24,
+          62
+        ],
+        "rendered_core_max": [
+          255,
+          32,
+          62
+        ],
+        "core_delta_mode": [
+          224,
+          0,
+          0
+        ],
+        "core_delta_max": [
+          224,
+          1,
+          1
+        ],
+        "rendered_median_bright": [
+          255,
+          27,
+          58
+        ]
+      },
+      "kuluu": {
+        "ink_pixels": 1574,
+        "core_mode": [
+          255,
+          39,
+          53
+        ],
+        "bg_mode": [
+          34,
+          29,
+          70
+        ],
+        "core_minus_bg": [
+          221,
+          10,
+          -17
+        ],
+        "top_pixels": [
+          [
+            [
+              255,
+              39,
+              53
+            ],
+            278
+          ],
+          [
+            [
+              252,
+              39,
+              54
+            ],
+            40
+          ],
+          [
+            [
+              254,
+              39,
+              53
+            ],
+            33
+          ],
+          [
+            [
+              251,
+              39,
+              54
+            ],
+            22
+          ]
+        ],
+        "predicted_core_rgb_plus_backdrop": [
+          255,
+          39,
+          53
+        ],
+        "predicted_rgb_clamped": [
+          255,
+          0,
+          0
+        ]
+      },
+      "core_difference_kuluu_minus_reference": [
+        0,
+        15,
+        -9
+      ],
+      "frames": [
+        "build/implement-846d-w42/cap/say_r48_ref.png",
+        "build/implement-846d-w42/cap/say_r48_kuluu.png"
+      ]
+    },
+    {
+      "tag": "r63",
+      "say_levels_rgb": [
+        63,
+        0,
+        0
+      ],
+      "kind": "R only",
+      "reference": {
+        "ink_pixels": 546,
+        "bg_mode": [
+          32,
+          27,
+          62
+        ],
+        "rendered_core_mode": [
+          255,
+          26,
+          63
+        ],
+        "rendered_core_max": [
+          255,
+          35,
+          65
+        ],
+        "core_delta_mode": [
+          223,
+          0,
+          0
+        ],
+        "core_delta_max": [
+          223,
+          1,
+          1
+        ],
+        "rendered_median_bright": [
+          255,
+          28,
+          62
+        ]
+      },
+      "kuluu": {
+        "ink_pixels": 1553,
+        "core_mode": [
+          255,
+          39,
+          53
+        ],
+        "bg_mode": [
+          34,
+          29,
+          70
+        ],
+        "core_minus_bg": [
+          221,
+          10,
+          -17
+        ],
+        "top_pixels": [
+          [
+            [
+              255,
+              39,
+              53
+            ],
+            282
+          ],
+          [
+            [
+              252,
+              39,
+              54
+            ],
+            41
+          ],
+          [
+            [
+              254,
+              39,
+              53
+            ],
+            31
+          ],
+          [
+            [
+              251,
+              39,
+              54
+            ],
+            27
+          ]
+        ],
+        "predicted_core_rgb_plus_backdrop": [
+          255,
+          39,
+          53
+        ],
+        "predicted_rgb_clamped": [
+          255,
+          0,
+          0
+        ]
+      },
+      "core_difference_kuluu_minus_reference": [
+        0,
+        13,
+        -10
+      ],
+      "frames": [
+        "build/implement-846d-w42/cap/say_r63_ref.png",
+        "build/implement-846d-w42/cap/say_r63_kuluu.png"
+      ]
+    },
+    {
+      "tag": "g32",
+      "say_levels_rgb": [
+        0,
+        32,
+        0
+      ],
+      "kind": "G only",
+      "reference": {
+        "ink_pixels": 575,
+        "bg_mode": [
+          31,
+          25,
+          64
+        ],
+        "rendered_core_mode": [
+          31,
+          255,
+          64
+        ],
+        "rendered_core_max": [
+          44,
+          255,
+          79
+        ],
+        "core_delta_mode": [
+          0,
+          230,
+          0
+        ],
+        "core_delta_max": [
+          0,
+          230,
+          2
+        ],
+        "rendered_median_bright": [
+          35,
+          255,
+          63
+        ]
+      },
+      "kuluu": {
+        "ink_pixels": 1570,
+        "core_mode": [
+          40,
+          255,
+          53
+        ],
+        "bg_mode": [
+          34,
+          29,
+          70
+        ],
+        "core_minus_bg": [
+          6,
+          226,
+          -17
+        ],
+        "top_pixels": [
+          [
+            [
+              40,
+              255,
+              53
+            ],
+            310
+          ],
+          [
+            [
+              40,
+              254,
+              53
+            ],
+            35
+          ],
+          [
+            [
+              40,
+              252,
+              54
+            ],
+            31
+          ],
+          [
+            [
+              40,
+              251,
+              54
+            ],
+            21
+          ]
+        ],
+        "predicted_core_rgb_plus_backdrop": [
+          40,
+          255,
+          53
+        ],
+        "predicted_rgb_clamped": [
+          0,
+          255,
+          0
+        ]
+      },
+      "core_difference_kuluu_minus_reference": [
+        9,
+        0,
+        -11
+      ],
+      "frames": [
+        "build/implement-846d-w42/cap/say_g32_ref.png",
+        "build/implement-846d-w42/cap/say_g32_kuluu.png"
+      ]
+    },
+    {
+      "tag": "b32",
+      "say_levels_rgb": [
+        0,
+        0,
+        32
+      ],
+      "kind": "B only",
+      "reference": {
+        "ink_pixels": 567,
+        "bg_mode": [
+          32,
+          27,
+          62
+        ],
+        "rendered_core_mode": [
+          31,
+          25,
+          255
+        ],
+        "rendered_core_max": [
+          45,
+          53,
+          255
+        ],
+        "core_delta_mode": [
+          0,
+          0,
+          191
+        ],
+        "core_delta_max": [
+          0,
+          1,
+          196
+        ],
+        "rendered_median_bright": [
+          34,
+          32,
+          255
+        ]
+      },
+      "kuluu": {
+        "ink_pixels": 1582,
+        "core_mode": [
+          40,
+          39,
+          255
+        ],
+        "bg_mode": [
+          34,
+          29,
+          70
+        ],
+        "core_minus_bg": [
+          6,
+          10,
+          185
+        ],
+        "top_pixels": [
+          [
+            [
+              40,
+              39,
+              255
+            ],
+            298
+          ],
+          [
+            [
+              40,
+              39,
+              252
+            ],
+            39
+          ],
+          [
+            [
+              40,
+              39,
+              253
+            ],
+            37
+          ],
+          [
+            [
+              40,
+              39,
+              254
+            ],
+            37
+          ]
+        ],
+        "predicted_core_rgb_plus_backdrop": [
+          40,
+          39,
+          255
+        ],
+        "predicted_rgb_clamped": [
+          0,
+          0,
+          255
+        ]
+      },
+      "core_difference_kuluu_minus_reference": [
+        9,
+        14,
+        0
+      ],
+      "frames": [
+        "build/implement-846d-w42/cap/say_b32_ref.png",
+        "build/implement-846d-w42/cap/say_b32_kuluu.png"
+      ]
+    },
+    {
+      "tag": "midg",
+      "say_levels_rgb": [
+        32,
+        63,
+        32
+      ],
+      "kind": "mid-level green edit",
+      "reference": {
+        "ink_pixels": 660,
+        "bg_mode": [
+          32,
+          27,
+          62
+        ],
+        "rendered_core_mode": [
+          255,
+          255,
+          255
+        ],
+        "rendered_core_max": [
+          255,
+          255,
+          255
+        ],
+        "core_delta_mode": [
+          223,
+          229,
+          192
+        ],
+        "core_delta_max": [
+          223,
+          229,
+          197
+        ],
+        "rendered_median_bright": [
+          240,
+          255,
+          248
+        ]
+      },
+      "kuluu": {
+        "ink_pixels": 1749,
+        "core_mode": [
+          255,
+          255,
+          255
+        ],
+        "bg_mode": [
+          34,
+          29,
+          70
+        ],
+        "core_minus_bg": [
+          221,
+          226,
+          185
+        ],
+        "top_pixels": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            336
+          ],
+          [
+            [
+              253,
+              253,
+              253
+            ],
+            34
+          ],
+          [
+            [
+              252,
+              252,
+              252
+            ],
+            31
+          ],
+          [
+            [
+              254,
+              254,
+              254
+            ],
+            28
+          ]
+        ],
+        "predicted_core_rgb_plus_backdrop": [
+          255,
+          255,
+          255
+        ],
+        "predicted_rgb_clamped": [
+          255,
+          255,
+          255
+        ]
+      },
+      "core_difference_kuluu_minus_reference": [
+        0,
+        0,
+        0
+      ],
+      "frames": [
+        "build/implement-846d-w42/cap/say_midg_ref.png",
+        "build/implement-846d-w42/cap/say_midg_kuluu.png"
+      ]
+    },
+    {
+      "tag": "midb",
+      "say_levels_rgb": [
+        32,
+        32,
+        63
+      ],
+      "kind": "mid-level blue edit",
+      "reference": {
+        "ink_pixels": 642,
+        "bg_mode": [
+          32,
+          27,
+          62
+        ],
+        "rendered_core_mode": [
+          255,
+          255,
+          255
+        ],
+        "rendered_core_max": [
+          255,
+          255,
+          255
+        ],
+        "core_delta_mode": [
+          223,
+          228,
+          193
+        ],
+        "core_delta_max": [
+          223,
+          229,
+          199
+        ],
+        "rendered_median_bright": [
+          255,
+          255,
+          255
+        ]
+      },
+      "kuluu": {
+        "ink_pixels": 1775,
+        "core_mode": [
+          255,
+          255,
+          255
+        ],
+        "bg_mode": [
+          34,
+          29,
+          70
+        ],
+        "core_minus_bg": [
+          221,
+          226,
+          185
+        ],
+        "top_pixels": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            323
+          ],
+          [
+            [
+              253,
+              253,
+              253
+            ],
+            34
+          ],
+          [
+            [
+              252,
+              252,
+              252
+            ],
+            32
+          ],
+          [
+            [
+              254,
+              254,
+              254
+            ],
+            31
+          ]
+        ],
+        "predicted_core_rgb_plus_backdrop": [
+          255,
+          255,
+          255
+        ],
+        "predicted_rgb_clamped": [
+          255,
+          255,
+          255
+        ]
+      },
+      "core_difference_kuluu_minus_reference": [
+        0,
+        0,
+        0
+      ],
+      "frames": [
+        "build/implement-846d-w42/cap/say_midb_ref.png",
+        "build/implement-846d-w42/cap/say_midb_kuluu.png"
+      ]
+    }
+  ],
+  "reference_single_channel_fringe_scaling": {
+    "note": "Unsaturated fringe delta-R cluster means (pixel R < 245) scale with level past 32; a clamped 8xlevel colour (255) would repeat the r16 clusters for r32, r48 and r63.",
+    "clusters": {
+      "r16": {
+        "ink_pixels": 512,
+        "unsaturated_R_delta_clusters_n_mean": [
+          [
+            174,
+            37.7
+          ],
+          [
+            3,
+            53.7
+          ],
+          [
+            111,
+            82.6
+          ],
+          [
+            224,
+            122.8
+          ]
+        ]
+      },
+      "r32": {
+        "ink_pixels": 525,
+        "unsaturated_R_delta_clusters_n_mean": [
+          [
+            12,
+            18.8
+          ],
+          [
+            166,
+            80.8
+          ],
+          [
+            3,
+            111.0
+          ],
+          [
+            111,
+            168.3
+          ]
+        ]
+      },
+      "r48": {
+        "ink_pixels": 533,
+        "unsaturated_R_delta_clusters_n_mean": [
+          [
+            10,
+            17.7
+          ],
+          [
+            3,
+            28.3
+          ],
+          [
+            165,
+            123.5
+          ],
+          [
+            3,
+            169.7
+          ]
+        ]
+      },
+      "r63": {
+        "ink_pixels": 542,
+        "unsaturated_R_delta_clusters_n_mean": [
+          [
+            18,
+            19.4
+          ],
+          [
+            3,
+            37.7
+          ],
+          [
+            173,
+            162.8
+          ]
+        ]
+      }
+    },
+    "ratios": {
+      "r32_over_r16": 2.14,
+      "r48_over_r16": 3.28,
+      "r63_over_r16": 4.32,
+      "clamped_255_model_predicts": 1.99
+    }
+  },
+  "mid_level_fringe_tint": {
+    "midg": {
+      "base_8x_level_unclamped": [
+        256,
+        504,
+        256
+      ],
+      "reference": {
+        "ink_pixels": 656,
+        "delta_clusters_step8": [
+          [
+            [
+              80,
+              160,
+              80
+            ],
+            136
+          ],
+          [
+            [
+              208,
+              208,
+              184
+            ],
+            50
+          ],
+          [
+            [
+              208,
+              200,
+              192
+            ],
+            41
+          ],
+          [
+            [
+              208,
+              208,
+              192
+            ],
+            35
+          ],
+          [
+            [
+              224,
+              232,
+              192
+            ],
+            30
+          ],
+          [
+            [
+              80,
+              168,
+              80
+            ],
+            29
+          ],
+          [
+            [
+              216,
+              224,
+              192
+            ],
+            29
+          ],
+          [
+            [
+              216,
+              216,
+              200
+            ],
+            28
+          ]
+        ],
+        "fringe_pixels_all_channels_under_250": 280,
+        "mean_coverage_per_channel_unclamped_base": [
+          0.291,
+          0.299,
+          0.296
+        ],
+        "mean_coverage_per_channel_clamped_255_base": [
+          0.293,
+          0.591,
+          0.297
+        ],
+        "all_unsaturated_pixels": 287,
+        "tinted_pixels_abs_R_minus_B_gt_16": 248,
+        "tinted_fraction": 0.86
+      },
+      "kuluu": {
+        "ink_pixels": 1749,
+        "pixel_clusters_step8": [
+          [
+            [
+              256,
+              256,
+              256
+            ],
+            438
+          ],
+          [
+            [
+              248,
+              248,
+              248
+            ],
+            126
+          ],
+          [
+            [
+              240,
+              240,
+              240
+            ],
+            116
+          ],
+          [
+            [
+              224,
+              224,
+              224
+            ],
+            67
+          ],
+          [
+            [
+              232,
+              232,
+              232
+            ],
+            66
+          ],
+          [
+            [
+              200,
+              200,
+              208
+            ],
+            52
+          ],
+          [
+            [
+              112,
+              112,
+              128
+            ],
+            51
+          ],
+          [
+            [
+              208,
+              208,
+              208
+            ],
+            44
+          ],
+          [
+            [
+              184,
+              184,
+              192
+            ],
+            39
+          ],
+          [
+            [
+              216,
+              216,
+              216
+            ],
+            39
+          ]
+        ],
+        "all_unsaturated_pixels": 1255,
+        "tinted_pixels_abs_R_minus_B_gt_16": 195,
+        "tinted_fraction": 0.16
+      }
+    },
+    "midb": {
+      "base_8x_level_unclamped": [
+        256,
+        256,
+        504
+      ],
+      "reference": {
+        "ink_pixels": 638,
+        "delta_clusters_step8": [
+          [
+            [
+              80,
+              80,
+              160
+            ],
+            105
+          ],
+          [
+            [
+              80,
+              80,
+              168
+            ],
+            57
+          ],
+          [
+            [
+              208,
+              208,
+              184
+            ],
+            48
+          ],
+          [
+            [
+              208,
+              200,
+              192
+            ],
+            42
+          ],
+          [
+            [
+              208,
+              208,
+              192
+            ],
+            36
+          ],
+          [
+            [
+              224,
+              224,
+              192
+            ],
+            31
+          ],
+          [
+            [
+              216,
+              216,
+              200
+            ],
+            29
+          ],
+          [
+            [
+              224,
+              232,
+              192
+            ],
+            29
+          ]
+        ],
+        "fringe_pixels_all_channels_under_250": 257,
+        "mean_coverage_per_channel_unclamped_base": [
+          0.299,
+          0.3,
+          0.305
+        ],
+        "mean_coverage_per_channel_clamped_255_base": [
+          0.3,
+          0.302,
+          0.603
+        ],
+        "all_unsaturated_pixels": 263,
+        "tinted_pixels_abs_R_minus_B_gt_16": 245,
+        "tinted_fraction": 0.93
+      },
+      "kuluu": {
+        "ink_pixels": 1775,
+        "pixel_clusters_step8": [
+          [
+            [
+              256,
+              256,
+              256
+            ],
+            429
+          ],
+          [
+            [
+              248,
+              248,
+              248
+            ],
+            129
+          ],
+          [
+            [
+              240,
+              240,
+              240
+            ],
+            122
+          ],
+          [
+            [
+              232,
+              232,
+              232
+            ],
+            85
+          ],
+          [
+            [
+              224,
+              224,
+              224
+            ],
+            72
+          ],
+          [
+            [
+              112,
+              112,
+              128
+            ],
+            64
+          ],
+          [
+            [
+              208,
+              208,
+              208
+            ],
+            40
+          ],
+          [
+            [
+              200,
+              200,
+              208
+            ],
+            40
+          ],
+          [
+            [
+              184,
+              184,
+              192
+            ],
+            39
+          ],
+          [
+            [
+              144,
+              144,
+              152
+            ],
+            39
+          ]
+        ],
+        "all_unsaturated_pixels": 1291,
+        "tinted_pixels_abs_R_minus_B_gt_16": 190,
+        "tinted_fraction": 0.15
+      }
+    }
+  },
+  "fitted_rule": {
+    "level_to_base_channel": "base_channel = 8 * level, unclamped, range 0..504 (levels 0..63)",
+    "compositing": "rendered_pixel = clamp(round(background_pixel + base_channel * glyph_coverage), 0, 255) per channel in sRGB byte space (additive glyph compositing over the translucent log fill)",
+    "evidence": "At Say (32,63,32) and (32,32,63), fringe pixels with all output channels under 250 give the same mean coverage on every channel only with the unclamped base (midg 0.291/0.299/0.296; midb 0.299/0.300/0.305). A base clamped to 255 doubles the high-channel coverage (0.591 and 0.603). Single-channel fringe delta-R clusters grow from 37.7 (level 16) to 80.8 (32), 123.5 (48) and 162.8 (63).",
+    "level_0": "base 0: the glyph adds nothing, so the line is invisible (reference core equals background)."
+  },
+  "kuluu_current_model": {
+    "level_to_colour": "kuluu-render-windows/src/hud/config_submenu/presenter.rs rgb(levels) = u8::try_from(level * 8).unwrap_or(MAX), clamped at 255",
+    "chat_owner": "kuluu-render-windows/src/hud/chat_panel.rs lit_over_log adds fixed REFERENCE_LOG_BACKDROP (40,39,53) to attributed channels and clamps to u8; rows render through Bevy UI TextColor",
+    "blending": "Bevy UI text converts TextColor to linear space (bevy_ui_render text.rs to_linear) and alpha-blends in linear space; Kuluu fringe pixels at mid levels are neutral grey (R=G=B)",
+    "agreement": "Kuluu core pixels equal the reference core within 14 per channel at every level (table core_difference_kuluu_minus_reference). Kuluu core = lit(levels) exactly at every non-default level.",
+    "gaps": [
+      "Clamp before compositing: Kuluu rgb() clamps 8*level at 255, so levels above ~31 lose the channel ratio that produces the reference fringe tint.",
+      "Blend model: alpha blending in linear space cannot represent the reference byte-space additive composite at multiple glyph coverages with one flat TextColor; fringe pixels stay neutral instead of tinted (tinted fringe fraction midg 0.16 Kuluu vs 0.86 reference, midb 0.15 vs 0.93).",
+      "Level 0: reference adds nothing (invisible line); Kuluu draws backdrop-coloured (40,39,53) glyphs, a faint dark text over the (34,29,70) fill."
+    ],
+    "why_no_one_function_change": "The level-to-colour scale already matches (8*level). Removing the clamp alone cannot fix the tint because the linear-space alpha blend gives a different per-channel curve than additive sRGB; the remaining fix is byte-space additive chat glyph compositing (Kuluu has byte-space additive UI materials in kuluu-render-ui/src/byte_space_ui.rs for quads, not for Bevy UI text) or an equivalent text shader path. That changes all attributed chat channels and needs its own paired re-trial."
+  },
+  "findings": [
+    "The level-to-colour scale is not the defect: both clients use 8*level (level 32 = 256, near full brightness). The reference does not clamp at 255 before compositing.",
+    "The reference draws chat glyphs additively in sRGB byte space: pixel = clamp(background + 8*level*coverage). Kuluu clamps the colour at 255, adds a fixed backdrop, and alpha-blends in linear space.",
+    "At mid levels (32,63,32) and (32,32,63) core pixels match white on both clients, but reference fringe pixels carry a green/blue tint (tinted fraction 0.86 and 0.93) while Kuluu fringe pixels are neutral (0.16 and 0.15). The owned scorecard row still differs in Kuluu main 1ae732bbb.",
+    "p73 numbers (Kuluu core 227,227,229) came from the older 1c9ffe2d build; current Kuluu core is 255,255,255 at 32,32,32, r32 and mid levels. The p73 reason text is outdated.",
+    "No new golden recorded: neither client exposes chat log glyph colours in a state path; docs/trial-goldens/font-colors-menus-closed-after-default.json still covers the menus-closed state."
+  ],
+  "scorecard": {
+    "row": "Config > Font Colors > Chat: Say edited at mid levels (32,63,32 and 32,32,63) tints say lines",
+    "status": "different",
+    "reason_class": "needs-fix",
+    "reason": "updated with the measured cause and this evidence file"
+  },
+  "artifacts": "artifacts/font-colors-say-level-sweep-implement-846d-w42 (paired frames, zoom crops, analysis scripts, this JSON); scratch copies under build/implement-846d-w42/cap/"
+}

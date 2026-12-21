@@ -6,8 +6,10 @@ use ffxi_proto::map::s2c;
 /// Opcodes this module owns.
 pub(super) const OPCODES: &[u16] = &[
     s2c::EMOTE_LIST,
+    ffxi_proto::map::style_lock::S2C_STATE,
     s2c::MESSAGE,
     s2c::CHAT,
+    ffxi_proto::translate::S2C_REPLY,
     0x012,
     0x014,
     0x016,
@@ -52,6 +54,11 @@ pub(super) fn handle(
                 });
             }
         }
+        ffxi_proto::map::style_lock::S2C_STATE => {
+            if let Some(on) = ffxi_proto::map::style_lock::decode_state(sub.data) {
+                let _ = event_tx.send(AgentEvent::StyleLockSet { on });
+            }
+        }
         s2c::MESSAGE => {
             if let Some(line) = decode_std_message_examine(sub.data, name_cache) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
@@ -65,6 +72,7 @@ pub(super) fn handle(
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
             } else if let Some(lines) = std_message_number(sub.data).and_then(|message_id| {
@@ -79,6 +87,15 @@ pub(super) fn handle(
                 };
                 sysmes.system_message_with_strings(&message, self_char_name, &params.strings)
             }) {
+                tracing::debug!(
+                    target: "kuluu_session::battle_message",
+                    message = ?std_message_number(sub.data),
+                    modes = ?lines.iter().map(|l| match l.channel {
+                        ChatChannel::GameMessage { log_mode } => log_mode,
+                        _ => None,
+                    }).collect::<Vec<_>>(),
+                    "s2c 0x009 system message"
+                );
                 for line in lines {
                     let _ = event_tx.send(AgentEvent::ChatLine { line });
                 }
@@ -87,6 +104,19 @@ pub(super) fn handle(
                     message = ?std_message_number(sub.data),
                     "s2c 0x009 message without an installed entry"
                 );
+            }
+        }
+        ffxi_proto::translate::S2C_REPLY => {
+            if let Some(reply) = ffxi_proto::translate::TranslateReply::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::ChatLine {
+                    line: ChatLine::plain(
+                        ChatChannel::GameMessage {
+                            log_mode: Some(121),
+                        },
+                        "",
+                        reply.line(),
+                    ),
+                });
             }
         }
         s2c::CHAT => {
