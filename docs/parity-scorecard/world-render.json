@@ -912,11 +912,9 @@
    "family": "world-render",
    "identity": "november",
    "scenario": "Night sky: faint star points visible between clouds (Selbina dock, west, 03:58)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.97",
-   "evidence": "implement-3471-w145 2026-12-21: Kuluu at the same pose (yaw -77.19 pitch 17.92 focal 350, 1280x720) at Vana 3:59 on a local server draws about 10 star points across the upper sky; reference ref/m2_1.png and m8_1.png show about 15 under cloud. Cause: the star dome material back-face culled every star from inside the dome. Weather differs (local server clear, reference overcast) and the lunar phase differs; build/implement-3471-w145/kul/w4.png",
-   "reason_class": "needs-fix",
-   "reason": "Coordinator implement-3471 2026-12-21: not paired within tolerance. After the cull fix, Kuluu draws about 10 points against about 15 in the reference, a ratio of about 0.67 counted by eye. Kuluu ran in clear weather and the reference was overcast, with different lunar phases, so the row needs a paired trial in the same weather and phase."
+   "evidence": "implement-3471-w150 2026-12-21: paired trial on a local --why weather server, Selbina dock west, Vana 03:57-03:58, sunshine, baseline profile, 1280x720, yaw -67 to -74 pitch 17.9. Kuluu 88d00d4c7 draws both star meshes (sta1 172 tris and sta2 330 tris). Sky crops show about 8-10 star points in both clients at equal brightness. Peak-contrast counts above 40 are dominated by cloud edges: ref 19-20, Kuluu 14-32. Frames: build/implement-3471-w150/ref/ref1,ref2 and kul/kul2,kul3."
   },
   {
    "family": "world-render",
@@ -16103,6 +16101,16 @@
    "needs": [
     "kuluu-next-w7r7.44"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 248) (group 94): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 248, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
   }
  ]
 }
