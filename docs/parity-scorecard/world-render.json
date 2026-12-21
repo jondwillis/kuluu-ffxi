@@ -1825,12 +1825,12 @@
   {
    "family": "world-render",
    "scenario": "Sun-side sky glow with the sun just above the cliff line (Selbina west, Vana 16:58, matched camera)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.94",
-   "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
-   "reason": "Reference shows a bright warm glow above the cliff line with warm sky around it. Kuluu shows no glow, disc or flare there and a flatter pink sky. Re-trial 2026-12-20 (implement-3471-w136): Kuluu now draws a bright halo, rays and warm sky above the cliff line at HUD 16:10 (frame sel_c); no stored reference frame at this pose, so the gap is not measured. Needs a paired capture to score.",
+   "evidence": "Paired 2026-12-20 (implement-3471-w139), local server slot 1 (synthetic provider, not LSB behavior), pair sv3ref1114/sv3nat1114, Kuluu main 545aef098 debug build, reference baseline game 30261102_0, both 1280x720, reference focal written to 350, HUD clocks equal, sun_screen readback matched; frames build/implement-3471-w139/cap (git-ignored).",
+   "reason": "Pose B (look-rot about 145 reference, 155.8 Kuluu, standoff 3, pitch 0.01 to 0.065 matched by sun screen position, never near the 0.385 clamp). At HUD 16:55 the sun sits above the left ridge: 400x300 window at the sun mean luma 198.3 vs 196.4 (ratio 0.99), luma 240+ count 13164 vs 12300 (0.93). At HUD 16:42 ratio 0.97 to 1.02 and count 0.9 to 1.2. Pose A at 16:58 to 17:00: 300 px window luma 0.97 to 0.98, 240+ count 0.85 to 0.91. Both draw the warm glow, rays and ridge glow; the reference core is slightly larger. Replaces the 2026-12-02 observation that Kuluu showed no glow.",
    "identity": "november",
-   "reason_class": "needs-fix"
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -3005,12 +3005,12 @@
   {
    "family": "world-render",
    "scenario": "Sun partly hidden by scenery: character body, pier lamps and hill ridge (Selbina dock, 16:55 and 17:30)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.94",
-   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w14.json; frames build/survey-131d-w14/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu at 017d14c7, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w14 2026-12-05",
+   "evidence": "Paired 2026-12-20 (implement-3471-w139), local server slot 1 (synthetic provider, not LSB behavior), pair sv3ref1114/sv3nat1114, Kuluu main 545aef098 debug build, reference baseline game 30261102_0, both 1280x720, reference focal written to 350, HUD clocks equal, sun_screen readback matched; frames build/implement-3471-w139/cap (git-ignored).",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired at identical pitch (reference 0.018, Kuluu 0.019, same look direction, HUD clocks equal): disc position matches and both clients lose the disc at the hill ridge about 17:30. After that the reference keeps a warm glow and pier-lamp starbursts at the ridge until 17:58 while Kuluu shows none, the same gap as the sun-side glow row. Occluder fractions 25/50/100 percent not isolated. Replicated by survey-67d9-p29 2026-12-05 at the same pose to 17:43 (docs/daytime-sky-paired-observations-survey-67d9-p29-20261205.json): disc glow matched at 16:47-16:59, no flare chain in either, reference lamp starbursts are lamp light (kuluu-next-45l.4), ridge glow after 17:00 stronger in the reference (fk50.94). Re-trial 2026-12-20 (implement-3471-w136): Kuluu now shows a warm glow and rays at the lamps and ridge (HUD 16:55, sel_i). Occluder fractions still not isolated; no paired capture, row not scored."
+   "reason_class": null,
+   "reason": "Pose B, sun screen readbacks within 20 to 30 px x and 3 to 17 px y. HUD 16:55 (d_33): window mean luma 198.3 vs 196.4 (0.99), 240+ count 13164 vs 12300 (0.93). HUD 17:32 (d_36): mean luma 148.0 vs 148.6 (1.00), 240+ count reference 5963 vs Kuluu 7346 (1.23, slightly wider Kuluu core). Pier lamp window (120-190,380-440) mean luma 74.2 vs 75.7 at 17:32, max 82 vs 81. Pose A (sun behind head and body) at 16:30 to 17:10 window luma ratio 0.97 to 0.99, 240+ count ratio 0.67 to 0.96 (lowest near 16:40, where the reference core is wider). Visual: both lose the disc behind the body and keep rays and lamp glow."
   },
   {
    "family": "world-render",
@@ -3739,10 +3739,10 @@
    "status": "different",
    "identity": "november",
    "reason_class": "needs-fix",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu at f644c138, local server slot 0 (synthetic provider (not LSB-produced behaviour)); frames host-local; survey-131d-w31 2026-12-05",
+   "evidence": "Paired 2026-12-20 (implement-3471-w139), local server slot 1 (synthetic provider, not LSB behavior), pair sv3ref1114/sv3nat1114, Kuluu main 545aef098 debug build, reference baseline game 30261102_0, both 1280x720, reference focal written to 350, HUD clocks equal, sun_screen readback matched; frames build/implement-3471-w139/cap (git-ignored).",
    "scenario": "Sun glare through pier lamp and hill ridge as the sun sinks (Selbina dock, look-rot 145, 16:05-17:50, no weather change)",
    "bead": "kuluu-next-fk50.94",
-   "reason": "Reference shows a bloom and glare at the lamp and ridge where the sun is partly hidden; Kuluu shows only the lamp glow after the opening rays. Occluder fractions 25/50/100 were not isolated. Re-trial 2026-12-20 (implement-3471-w136): Kuluu now shows glow, rays and lamp starbursts at the ridge from HUD 16:55; look-rot 145 pose not paired, row not scored."
+   "reason": "Pose B (look-rot 145 equivalent), HUD 15:18 to 18:48 sampled. From 16:30 to 17:50 the window luma ratio is 0.97 to 1.02 and the 240+ count ratio 0.9 to 1.2, lamp glow within 5 percent. One frame fails: the sun crossing the top frame edge (about HUD 16:21, d_26) has 240+ count reference 3579 vs Kuluu 766 (ratio 0.21); the reference keeps rays and a halo for a sun just outside the frame and Kuluu loses them. Pose A with the sun at the top edge (16:00 to 16:20) gives ratio 0.77 to 0.81. Needs-fix: halo and ray reach for a sun at or just beyond the screen edge. Reference water is also more saturated green before 16:30 (not part of this row)."
   },
   {
    "family": "world-render",
@@ -3817,8 +3817,8 @@
    "scenario": "Sun-side sky glow with the sun low in the west, zone 291 Reisenjima open-sky pose (-250 -85 430), Vana 16:40 to 17:06, sun behind the body",
    "status": "different",
    "bead": "kuluu-next-fk50.94",
-   "evidence": "docs/sun-zone291-paired-observations-survey-131d-w41-20261205.json (synthetic provider, reference november baseline game 30261102_0, Kuluu a677b651)",
-   "reason": "Reference sky saturates to white with broad haze behind the head; Kuluu sky stays grey-pink with a weaker glow. No disc or flare visible in either; tilt position not measured because the sun sat behind the body. Re-trial 2026-12-20 (implement-3471-w136): Kuluu sky is white-saturated at HUD 16:37 to 16:39 (mean luma 154.8, max 255; reference 156 to 162) and pink-graded with a bright top at 17:02 (mean luma 157.5). The stored reference frames are gone, so the 17:02 comparison is unpaired.",
+   "evidence": "Paired 2026-12-20 (implement-3471-w139), local server slot 1 (synthetic provider, not LSB behavior), pair sv3ref1114/sv3nat1114, Kuluu main 545aef098 debug build, reference baseline game 30261102_0, both 1280x720, reference focal written to 350, HUD clocks equal, sun_screen readback matched; frames build/implement-3471-w139/cap (git-ignored).",
+   "reason": "Fresh pair 2026-12-20, !pos -250 -85 430, weather 0, Kuluu look-rot 123, distance 3, pitch 0.186 (matched by sun screen position, sun x within 4 px and y within 3 px; reference eye (-247.0,-86.9,430.4)). Upper 360 rows, strict 254+ pixel count, reference vs Kuluu: HUD 16:00 2012 vs 1; 16:11 4961 vs 350; 16:26 4992 vs 5265; 16:36 5745 vs 10453; 16:50 11117 vs 18068; 16:57 22686 vs 25151; 17:00 28117 vs 32103; 17:18 1939 vs 16724; 17:21 1100 vs 10738; 17:25 297 vs 6170; clip gone in both by 17:29. Mean luma of the upper rows within 1 to 5 percent (e.g. 161.9 vs 160.3 at 16:50). The stored 131k reference pixel count and sun-behind-body pose is not reproduced; the clip share is out of tolerance in both directions: Kuluu clips later when the sun is high (16:00 to 16:12) and keeps clipping much longer once the sun is near the horizon (17:18 to 17:25, 8 to 15 times the reference).",
    "identity": "november",
    "reason_class": "needs-fix"
   },
