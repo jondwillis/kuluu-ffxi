@@ -51,7 +51,6 @@ pub mod model_viewer;
 mod motion_trace;
 mod navmesh;
 pub mod navmesh_overlay;
-pub mod nearest_target;
 mod particle_census;
 pub mod party_slots;
 pub mod perf_hud;
@@ -64,6 +63,7 @@ pub mod slash_commands;
 pub mod style_lock;
 pub mod sub_area_report;
 pub mod target_list_hud;
+pub mod target_selection;
 pub mod text_input;
 pub mod walker;
 pub mod widgets;
@@ -710,6 +710,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins((
         text_input::CheckBazaarInputPlugin,
         focus_target::FocusTargetPlugin,
+        target_selection::TargetSelectionPlugin,
         text_input::StatusSelectionPlugin,
         text_input::StatusMenuPlugin,
         text_input::KeyItemsMenuPlugin,
@@ -803,7 +804,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         });
     }
 
-    app.init_resource::<input::TabCycleStack>();
     app.init_resource::<input::WorldInputClaim>();
     app.init_resource::<text_input::WorldKeyClaims>();
     app.init_resource::<auto_target::AutoAttack>();
@@ -840,7 +840,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             input::handle_input_system,
             text_input::text_input_system
                 .in_set(text_input::provider_menu::NativeProviderMenuSet::Dispatch),
-            text_input::sub_target_open_system.after(text_input::text_input_system),
             text_input::mouse_nav_dispatch_system
                 .in_set(text_input::provider_menu::NativeProviderMenuSet::Dispatch)
                 .after(kuluu_render::hud::menu::refresh_dynamic_menu_rows)
@@ -848,7 +847,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             input::dispatch_target_change_system,
             input::engage_locks_target_system,
             input::sync_target_lock_system,
-            input::tab_cycle_invalidate_system,
             sub_area_report::report_sub_area_system,
         )
             .chain()

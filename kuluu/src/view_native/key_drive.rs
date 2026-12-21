@@ -1284,15 +1284,18 @@ mod tests {
         queue: Arc<Mutex<Vec<KeyMsg>>>,
         bindings: kuluu_render::keybinds::Bindings,
     ) -> App {
-        use super::super::input::{handle_input_system, AutoRun, CommandTx, TabCycleStack};
+        use super::super::input::{handle_input_system, AutoRun, CommandTx};
         use super::super::screenshot::ScreenshotRequest;
+        use super::super::target_selection::TargetSelectionPlugin;
+        use super::super::AppPhase;
+        use bevy::state::app::StatesPlugin;
         use kuluu_render::{
             CameraMode, CameraTransition, ChaseCamera, CursorLockRequest, InputMode, LockOn,
             SceneState, Target,
         };
         let (tx, _rx) = tokio::sync::mpsc::channel(1);
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, bevy::input::InputPlugin))
+        app.add_plugins((MinimalPlugins, bevy::input::InputPlugin, StatesPlugin))
             .insert_resource(KeyDriveQueue(queue))
             .insert_resource(bindings)
             .insert_resource(CommandTx(tx))
@@ -1307,17 +1310,19 @@ mod tests {
             .init_resource::<CursorLockRequest>()
             .init_resource::<LockOn>()
             .init_resource::<CameraTransition>()
-            .init_resource::<TabCycleStack>()
             .init_resource::<kuluu_render::cutscene::CutsceneMode>()
             .init_resource::<super::super::input::WorldInputClaim>()
             .init_resource::<kuluu_render::combat_stance::RestStance>()
             .init_resource::<kuluu_render::combat_stance::WalkMode>()
             .init_resource::<kuluu_render::hud_hide::HudHidden>()
+            .init_state::<AppPhase>()
             .add_message::<bevy::window::WindowCloseRequested>()
             .add_message::<ScreenshotRequest>()
             .add_message::<super::super::player_screenshot::PlayerScreenshotRequest>()
             .add_systems(PreUpdate, key_drive_system)
-            .add_systems(Update, handle_input_system);
+            .add_systems(Update, handle_input_system)
+            .add_plugins(TargetSelectionPlugin);
+        app.insert_state(AppPhase::InGame);
         app.world_mut().spawn(PrimaryWindow);
         app
     }

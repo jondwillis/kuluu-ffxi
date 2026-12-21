@@ -132,7 +132,8 @@ mod plugin_tests {
             .add_systems(
                 Update,
                 handle_input_system.run_if(in_state(AppPhase::InGame)),
-            );
+            )
+            .add_plugins(crate::view_native::target_selection::TargetSelectionPlugin);
         if with_plugin {
             app.add_plugins(FishingInputPlugin);
         }

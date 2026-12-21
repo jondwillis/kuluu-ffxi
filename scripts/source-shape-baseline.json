@@ -164,9 +164,10 @@
     "kuluu-session/src/lib.rs": 1,
     "kuluu/src/lib.rs": 2,
     "kuluu/src/main.rs": 2,
-    "kuluu/src/view_native/input.rs": 3,
+    "kuluu/src/view_native/input.rs": 2,
     "kuluu/src/view_native/launcher_ui/settings.rs": 1,
     "kuluu/src/view_native/slash_commands.rs": 2,
+    "kuluu/src/view_native/target_selection/model.rs": 1,
     "kuluu/src/view_native/text_input/auction.rs": 2,
     "kuluu/src/view_native/text_input/catalogue_menu/input.rs": 3,
     "kuluu/src/view_native/text_input/catalogue_menu/publish_ability.rs": 1,
@@ -300,14 +301,14 @@
   "registration_calls": {
    "description": "Bevy registration calls in the four central registration files",
    "crates": {
-    "kuluu": 252,
+    "kuluu": 251,
     "kuluu-render": 108,
     "kuluu-render-windows": 66
    },
    "files": {
     "kuluu-render-windows/src/hud/mod.rs": 66,
     "kuluu-render/src/lib.rs": 108,
-    "kuluu/src/view_native/mod.rs": 143,
+    "kuluu/src/view_native/mod.rs": 142,
     "kuluu/src/view_native/text_input/mod.rs": 109
    }
   },
