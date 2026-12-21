@@ -670,12 +670,21 @@ fn spawn_cloud_layers(
 }
 
 /// The TEXTUREFACTOR a canopy layer draws with: its own colour track, with the alpha
-/// scaled by the generator's initial alpha and its weather's transition weight. The
+/// track clamped to 0..1, scaled by the generator's initial alpha and its weather's transition weight. The
 /// reference keeps each set's RGB on its own track during a transition and moves only
 /// the alpha.
 fn cloud_tint(layer: &CloudLayer, day_fraction: f32, weight: f32) -> Vec4 {
-    let mut tint = layer.tracks.sample(day_fraction);
-    tint.w *= weight * layer.tfactor_alpha;
+    tint_from_tracks(&layer.tracks, layer.tfactor_alpha, day_fraction, weight)
+}
+
+fn tint_from_tracks(
+    tracks: &CloudColorTracks,
+    tfactor_alpha: f32,
+    day_fraction: f32,
+    weight: f32,
+) -> Vec4 {
+    let mut tint = tracks.sample(day_fraction);
+    tint.w = tint.w.clamp(0.0, 1.0) * weight * tfactor_alpha;
     tint
 }
 
@@ -1167,6 +1176,48 @@ mod tests {
         let haze = generator(*b"fine", *b"cld2");
         assert_eq!((haze.init_color[3] * 255.0).round(), 58.0);
         assert_eq!(haze.blend, ParticleBlend::Additive);
+    }
+
+    /// Reisenjima's `suny` sky links D3m meshes, not Mmb. The reference draws them as four
+    /// alpha-blended sheets with TEXTUREFACTOR alpha 0x44, 0x14, 0x13, 0x13.
+    #[test]
+    fn real_dat_reisenjima_suny_builds_four_d3m_cloud_layers() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(291), None)
+            .and_then(|id| read_zone_dat(&root, id))
+        else {
+            return;
+        };
+        let tree = walk_tree(&bytes);
+        let set = find_weat_set(&tree, *b"suny").expect("suny");
+        let mut meshes = Assets::<Mesh>::default();
+        let mut images = Assets::<Image>::default();
+        let mut materials = Assets::<FfxiZoneMaterial>::default();
+        let layers = build_cloud_layers(
+            set,
+            TextureQuality::default(),
+            &mut meshes,
+            &mut images,
+            &mut materials,
+        );
+        let alphas: Vec<(String, u32)> = layers
+            .iter()
+            .map(|l| (id_str(l.name), (l.tfactor_alpha * 255.0).round() as u32))
+            .collect();
+        // The reference's cld1 TFACTOR alpha stays at the initial 0x44 while its track
+        // runs above 1; cld2..cld4 follow their 0.34 track at 8 h to 0x14, 0x13, 0x13.
+        let tint_alpha = |name: &[u8; 4], hour: f32| {
+            let l = layers.iter().find(|l| &l.name == name).expect("layer");
+            let tint = tint_from_tracks(&l.tracks, l.tfactor_alpha, hour / 24.0, 1.0);
+            (tint.w * 255.0).round() as u32
+        };
+        assert_eq!(tint_alpha(b"cld1", 16.8), 0x44);
+        assert_eq!(tint_alpha(b"cld2", 8.0), 0x14);
+        assert_eq!(tint_alpha(b"cld3", 8.0), 0x13);
+        assert_eq!(tint_alpha(b"cld4", 8.0), 0x13);
+        assert_eq!(layers.len(), 4, "{alphas:?}");
     }
 
     // Pushing the rim out must not move the canopy across the sky: each authored point keeps
