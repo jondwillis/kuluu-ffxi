@@ -165,7 +165,10 @@ fn dispatch_synthesis_effects(
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
     time: Res<Time>,
     q_children: Query<&Children>,
-    q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    mut renders: ParamSet<(
+        Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+        Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    )>,
     q_active: Query<&ActiveSchedulers>,
     mut cache: ResMut<ActionDatCache>,
     mut crafters: Local<HashMap<u32, Crafter>>,
@@ -195,12 +198,13 @@ fn dispatch_synthesis_effects(
                 file,
                 kind,
                 phase: Phase::Kneeling {
-                    until: now + kneel_secs(entity, &q_children, &q_render),
+                    until: now + kneel_secs(entity, &q_children, &renders.p0()),
                 },
             },
         );
     }
     let mut ended = Vec::new();
+    let mut standing = Vec::new();
     for (&id, crafter) in crafters.iter_mut() {
         let Some(&entity) = tracked.by_id.get(&id) else {
             ended.push(id);
@@ -245,12 +249,29 @@ fn dispatch_synthesis_effects(
             Step::Finish(routine) => {
                 defer(&mut cache, routine);
                 ended.push(id);
+                standing.push(entity);
             }
-            Step::End => ended.push(id),
+            Step::End => {
+                ended.push(id);
+                standing.push(entity);
+            }
         }
     }
     for id in ended {
         crafters.remove(&id);
+    }
+    // The reference starts the model's `res2` (the stand-up) when the machine ends. Kuluu's rest
+    // pose plays it, but only once the work motion that `frst` left holding no longer owns the pose.
+    let mut render_actors = renders.p1();
+    for entity in standing {
+        let Ok(children) = q_children.get(entity) else {
+            continue;
+        };
+        for child in children.iter() {
+            if let Ok(mut actor) = render_actors.get_mut(child) {
+                actor.release_held_motion();
+            }
+        }
     }
 }
 

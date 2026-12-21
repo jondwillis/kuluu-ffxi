@@ -2922,6 +2922,19 @@ impl FfxiRenderActor {
         }
     }
 
+    /// Ends a Motion hold without a loop limit whichever routine started it. A routine that ends
+    /// its own work pose (the crafter's `frst` under `stcr`) leaves nothing to replace the hold.
+    /// Returns whether a hold was released.
+    pub fn release_held_motion(&mut self) -> bool {
+        match self.action.as_mut() {
+            Some(action) if action.unlimited() => {
+                action.remaining = 0.0;
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// Whether a Motion stage holds this model's pose without a loop limit.
     pub fn holds_unlimited_motion(&self) -> bool {
         self.action.is_some_and(|a| a.unlimited())
@@ -13846,6 +13859,48 @@ mod pose_resolution_tests {
             Some(false),
             "the stand-up must play once, not replay the kneel from frame 0"
         );
+    }
+
+    /// The work routine's Motion stage holds its pose without a loop limit and nothing replaces
+    /// it when the machine ends. Releasing the hold lets the rest tier play the stand-up and
+    /// return to idle.
+    #[test]
+    fn a_crafter_stands_once_the_work_motion_hold_is_released() {
+        let mut actor = prepared_motion_tests::actor_with_membership(Some(vec![0]));
+        actor.animations = Arc::new(vec![
+            (*prepared_motion_tests::clip("rx00")).clone(),
+            (*prepared_motion_tests::clip("rx10")).clone(),
+            (*prepared_motion_tests::clip("rx20")).clone(),
+            (*prepared_motion_tests::clip("idl0")).clone(),
+        ]);
+        let work = vec![(*prepared_motion_tests::clip("ri00")).clone()];
+        actor.begin_completion_motion(
+            DatId::from_name(b"ri0?"),
+            CompletionMotion {
+                local_clips: &work,
+                duration_frames: 30.0,
+                max_loops: 0,
+                transition_in: HalfFrames::ZERO,
+                transition_out: HalfFrames::ZERO,
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        actor.inputs.rest = RestKind::Kneel;
+        for _ in 0..200 {
+            let id = motion_selection::select_motion(&mut actor, 1.0, false, None).id;
+            assert!(id.as_str().starts_with("ri"), "the work pose holds: {id:?}");
+        }
+        actor.inputs.rest = RestKind::None;
+        assert!(actor.release_held_motion());
+        let mut frames = 0;
+        while !motion_selection::select_motion(&mut actor, 1.0, false, None)
+            .id
+            .as_str()
+            .starts_with("idl")
+        {
+            frames += 1;
+            assert!(frames < 60, "the crafter never returned to idle");
+        }
     }
 
     fn synth_routines(pairs: &[(&[u8; 4], &[u8; 4])]) -> HashMap<DatId, Scheduler> {
