@@ -100,7 +100,7 @@ use kuluu_render_actors::routine_timeline::routine_tasks;
 pub use kuluu_render_actors::routine_timeline::{
     advance_routine_clock, dispatch_start_looping_routine_stages, dispatch_stop_routine_stages,
     flush_active_scheduler_inserts, queue_active_scheduler, routine_delta_secs, stage_dat_assets,
-    tick_active_schedulers, ActionTarget, ActiveScheduler, ActiveSchedulers,
+    tick_active_schedulers, ActionResultFields, ActionTarget, ActiveScheduler, ActiveSchedulers,
     BaselineRoutineClockPlugin, CutsceneMotionDone, ExpansionEntitlement, MotionStages,
     PacedRoutineClock, RoutineClock, RoutineLookup, RoutineSource, RoutineStageIdentity,
     SchedulerStageEvent, CASTER_BLOCKING_LINK_OPCODE, DADA_IMPACT_MARKER,
@@ -338,6 +338,10 @@ pub struct ParsedActionDat {
     /// The routines a zone or Mog House model DAT starts at load. Empty for any other file.
     /// See [`zone_ambient`].
     pub auto_starts: Vec<ActiveScheduler>,
+
+    /// The file's own prop model, when it carries a skeleton: an effect prop such as the
+    /// Geomancer Indi aura sizes its generators by it.
+    pub prop_model: Option<geo_indi::PropModel>,
 }
 
 // Populated Jeuno fires several casts/WS per second and each re-visits a handful of files, so a
@@ -383,6 +387,8 @@ enum PendingActionDispatch {
         target_id: Option<u32>,
         /// How the completion `main` runs.
         executor: CompletionExecutor,
+        /// The action's result fields for its primary target, read by condition switches.
+        action_result: ActionResultFields,
     },
     /// A named routine out of a file, on an actor, with a partner. Emotes and cutscene
     /// motions (the SCHEDULOR, LOADEVENTSCHEDULER2, LOADEXTSCHEDULER and MAPSCHEDULOR cues,
@@ -518,6 +524,7 @@ fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, file_id: u32) -> Parsed
         assets: Arc::new(assets),
         cameras,
         auto_starts,
+        prop_model: geo_indi::PropModel::of_tree(&tree),
     }
 }
 
@@ -595,6 +602,7 @@ fn apply_action_dispatch(
     actor_entity: Entity,
     target_entity: Option<Entity>,
     executor: CompletionExecutor,
+    action_result: ActionResultFields,
     commands: &mut Commands,
 ) {
     // A spell DAT's `main` links the caster's own finish routine (0x3C `shbk`), which in turn
@@ -609,7 +617,9 @@ fn apply_action_dispatch(
     let active = match executor {
         CompletionExecutor::ItemTasks => ActiveScheduler::item_completion(&lookup),
         CompletionExecutor::Tasks => ActiveScheduler::task_graph(&lookup),
-        CompletionExecutor::Flatten => ActiveScheduler::from_routine(&lookup, b"main"),
+        CompletionExecutor::Flatten => {
+            ActiveScheduler::from_action_routine(&lookup, b"main", action_result)
+        }
     };
     let active = active.or_else(|| {
         parsed
@@ -622,6 +632,7 @@ fn apply_action_dispatch(
         commands,
         actor_entity,
         active
+            .with_action_result(action_result)
             .with_target(target_entity)
             .with_assets(Arc::clone(&parsed.assets))
             .holding_busy(),
@@ -1174,6 +1185,52 @@ fn self_attach_transform(
     }
 }
 
+/// A deferred completion action waiting for its DAT to load.
+#[cfg(not(target_arch = "wasm32"))]
+struct DeferredAction {
+    actor_id: u32,
+    actor_entity: Entity,
+    target_id: Option<u32>,
+    executor: CompletionExecutor,
+    action_result: ActionResultFields,
+}
+
+/// Dispatches a deferred completion action on its current actor. Returns false when the actor
+/// is gone or a replacement actor took its server ID while an item DAT loaded.
+#[cfg(not(target_arch = "wasm32"))]
+fn dispatch_deferred_action(
+    parsed: &ParsedActionDat,
+    tracked: &kuluu_render_actors::scene::TrackedEntities,
+    q_children: &Query<&Children>,
+    q_actors: &Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    global: Option<&GlobalEffectDir>,
+    action: DeferredAction,
+    commands: &mut Commands,
+) -> bool {
+    let Some(&current_actor) = tracked.by_id.get(&action.actor_id) else {
+        return false;
+    };
+    // A server ID can identify a new actor by the time this item DAT loads.
+    if action.executor == CompletionExecutor::ItemTasks && current_actor != action.actor_entity {
+        return false;
+    }
+    let target_entity = action
+        .target_id
+        .and_then(|id| tracked.by_id.get(&id).copied());
+    let actor_routines = actor_routines_via_mut(current_actor, q_children, q_actors);
+    apply_action_dispatch(
+        parsed,
+        actor_routines,
+        global,
+        current_actor,
+        target_entity,
+        action.executor,
+        action.action_result,
+        commands,
+    );
+    true
+}
+
 // Applies dispatches whose action-DAT parse has landed. A cache miss therefore delays the
 // completion effect by the load's frames-in-flight instead of stalling the frame it arrived on;
 // the routine's internal timeline (motion + particles + SE) shifts as one unit.
@@ -1249,26 +1306,25 @@ pub fn poll_action_dat_tasks(
                 actor_entity,
                 target_id,
                 executor,
+                action_result,
             } => {
-                let Some(&current_actor) = tracked.by_id.get(&actor_id) else {
-                    continue;
-                };
-                // A server ID can identify a new actor by the time this item DAT loads.
-                if executor == CompletionExecutor::ItemTasks && current_actor != actor_entity {
+                if !dispatch_deferred_action(
+                    &parsed,
+                    &tracked,
+                    &q_children,
+                    &q_actors,
+                    global.as_deref(),
+                    DeferredAction {
+                        actor_id,
+                        actor_entity,
+                        target_id,
+                        executor,
+                        action_result,
+                    },
+                    &mut commands,
+                ) {
                     continue;
                 }
-                let actor_entity = current_actor;
-                let target_entity = target_id.and_then(|id| tracked.by_id.get(&id).copied());
-                let actor_routines = actor_routines_via_mut(actor_entity, &q_children, &q_actors);
-                apply_action_dispatch(
-                    &parsed,
-                    actor_routines,
-                    global.as_deref(),
-                    actor_entity,
-                    target_entity,
-                    executor,
-                    &mut commands,
-                );
             }
             PendingActionDispatch::Routine {
                 actor_id,
@@ -2571,6 +2627,8 @@ pub fn dispatch_action_started(
             action_kind,
             target_id,
             animation,
+            outcome,
+            first_value,
             ..
         } = *ev
         else {
@@ -2585,6 +2643,10 @@ pub fn dispatch_action_started(
             .ok()
             .and_then(|l| skeleton_race_byte(&l.0));
         let executor = CompletionExecutor::for_category(action_kind);
+        let action_result = ActionResultFields {
+            info: outcome.map(|(info, _, _)| u32::from(info)),
+            param: first_value,
+        };
         let Some(file_id) = action_dat_file_id(
             action_id,
             animation,
@@ -2612,6 +2674,7 @@ pub fn dispatch_action_started(
                     actor_entity,
                     target_entity,
                     executor,
+                    action_result,
                     &mut commands,
                 );
             }
@@ -2622,6 +2685,7 @@ pub fn dispatch_action_started(
                     actor_entity,
                     target_id,
                     executor,
+                    action_result,
                 },
             ),
         }
@@ -5568,6 +5632,7 @@ mod tests {
                     actor_entity: actor,
                     target_id: None,
                     executor,
+                    action_result: ActionResultFields::default(),
                 },
             ));
         }
@@ -5619,6 +5684,7 @@ mod tests {
                 assets: Arc::new(ActionAssets::default()),
                 cameras: Default::default(),
                 auto_starts: Vec::new(),
+                prop_model: None,
             }),
         );
         cache.pending.push((
@@ -5628,6 +5694,7 @@ mod tests {
                 actor_entity: original,
                 target_id: None,
                 executor: CompletionExecutor::ItemTasks,
+                action_result: ActionResultFields::default(),
             },
         ));
         cache.pending.push((
@@ -5637,6 +5704,7 @@ mod tests {
                 actor_entity: valid,
                 target_id: None,
                 executor: CompletionExecutor::ItemTasks,
+                action_result: ActionResultFields::default(),
             },
         ));
         app.update();
@@ -5680,6 +5748,7 @@ mod tests {
                 assets: Arc::clone(&lvup_assets),
                 cameras: Default::default(),
                 auto_starts: Vec::new(),
+                prop_model: None,
             }),
         );
         cache.pending.push((
@@ -10250,6 +10319,7 @@ mod tests {
             assets: Arc::default(),
             cameras: ActionDatCameras::new(),
             auto_starts: Vec::new(),
+            prop_model: None,
         })
     }
 

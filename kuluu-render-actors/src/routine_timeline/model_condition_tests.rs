@@ -66,9 +66,14 @@ impl RoutineBytes {
 
     // `field == value` as three expression tokens, then the if and its body opener.
     fn if_equal(self, field: u32, value: u32) -> Self {
+        self.if_compare(field, value, EQUAL_OP)
+    }
+
+    // `field <op> value` as three expression tokens, then the if and its body opener.
+    fn if_compare(self, field: u32, value: u32, op: u32) -> Self {
         self.record(CONTROL_FLOW_CONDITION_OP, 0, &[CF_FIELD_SELECTOR_OP, field])
             .record(CONTROL_FLOW_CONDITION_OP, 0, &[CF_COMPARE_VALUE_OP, value])
-            .record(CONTROL_FLOW_CONDITION_OP, 0, &[EQUAL_OP])
+            .record(CONTROL_FLOW_CONDITION_OP, 0, &[op])
             .record(0x64, 0, &[])
             .record(0x69, 0, &[])
     }
@@ -415,6 +420,7 @@ fn a_routine_without_an_action_request_reads_hit_fields_as_zero() {
 fn a_missing_action_request_leaves_the_caster_fields_to_the_caster() {
     let server = ConditionReader {
         no_action_request: true,
+        ..Default::default()
     };
     assert_eq!(
         server.condition_field(NO_HISTORY, HIT_RESOLUTION_FIELD),
@@ -428,4 +434,224 @@ fn a_missing_action_request_leaves_the_caster_fields_to_the_caster() {
         ConditionReader::default().condition_field(NO_HISTORY, HIT_RESOLUTION_FIELD),
         None
     );
+}
+
+// The COR roll effect DAT shape (ROM/164/55.DAT `main`): a 0x03 call into a card switch on the
+// action result info (0x2B) and one into a roll-total switch on the result value (0x2D).
+fn action_result_switch_routines() -> Vec<Scheduler> {
+    vec![
+        RoutineBytes::new()
+            .named(0x03, b"pip0")
+            .named(0x03, b"sum0")
+            .parse(b"main"),
+        RoutineBytes::new()
+            .record(0x69, 0, &[])
+            .if_equal(ACTION_FIELD_INFO, 1)
+            .named(0x02, b"xc01")
+            .close()
+            .else_open()
+            .if_equal(ACTION_FIELD_INFO, 2)
+            .named(0x02, b"xc02")
+            .close()
+            .else_open()
+            .named(0x02, b"xc0z")
+            .close()
+            .close()
+            .close()
+            .parse(b"pip0"),
+        RoutineBytes::new()
+            .record(0x69, 0, &[])
+            .if_equal(ACTION_FIELD_PARAM, 3)
+            .named(0x02, b"yc03")
+            .close()
+            .else_open()
+            .if_equal(ACTION_FIELD_PARAM, 12)
+            .named(0x02, b"yc12")
+            .close()
+            .else_open()
+            .named(0x02, b"yc0z")
+            .close()
+            .close()
+            .close()
+            .parse(b"sum0"),
+    ]
+}
+
+#[test]
+fn an_action_result_switch_inlines_and_decides_from_the_result_fields() {
+    let schedulers = action_result_switch_routines();
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+
+    // Without action result fields the switches stay markers, as for any other action routine.
+    let mut plain = ActiveScheduler::from_routine(&lookup, b"main").expect("main flattens");
+    decide_with_reader(&mut plain);
+    let markers = admitted(&plain);
+    assert!(
+        markers.contains(&(StageKind::SubRoutine, *b"pip0")),
+        "{markers:?}"
+    );
+    assert!(
+        markers.contains(&(StageKind::SubRoutine, *b"sum0")),
+        "{markers:?}"
+    );
+
+    let fields = ActionResultFields {
+        info: Some(2),
+        param: Some(12),
+    };
+    let mut routine =
+        ActiveScheduler::from_action_routine(&lookup, b"main", fields).expect("main flattens");
+    decide_with_reader(&mut routine);
+    assert!(!routine.branches.pending(), "every branch is decided");
+    assert_eq!(
+        admitted(&routine),
+        vec![
+            (StageKind::Particle, *b"xc02"),
+            (StageKind::Particle, *b"yc12")
+        ]
+    );
+}
+
+#[test]
+fn a_missing_result_field_keeps_its_switch_as_a_marker() {
+    let schedulers = action_result_switch_routines();
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let fields = ActionResultFields {
+        info: Some(2),
+        param: None,
+    };
+    let mut routine =
+        ActiveScheduler::from_action_routine(&lookup, b"main", fields).expect("main flattens");
+    decide_with_reader(&mut routine);
+    let stages = admitted(&routine);
+    assert!(
+        stages.contains(&(StageKind::Particle, *b"xc02")),
+        "{stages:?}"
+    );
+    assert!(
+        stages.contains(&(StageKind::SubRoutine, *b"sum0")),
+        "{stages:?}"
+    );
+    assert!(
+        !stages.contains(&(StageKind::SubRoutine, *b"pip0")),
+        "{stages:?}"
+    );
+}
+
+#[test]
+fn an_action_routine_reads_its_result_info_and_value() {
+    let reader = ConditionReader {
+        action_result: ActionResultFields {
+            info: Some(5),
+            param: Some(11),
+        },
+        ..Default::default()
+    };
+    assert_eq!(
+        reader.condition_field(NO_HISTORY, ACTION_FIELD_INFO),
+        Some(5)
+    );
+    assert_eq!(
+        reader.condition_field(NO_HISTORY, ACTION_FIELD_PARAM),
+        Some(11)
+    );
+    assert_eq!(
+        reader.condition_field(NO_HISTORY, HIT_RESOLUTION_FIELD),
+        None
+    );
+    assert_eq!(
+        reader.condition_field(NO_HISTORY, MODEL_FIELD_PREVIOUS_MODE),
+        Some(MODEL_NO_PREVIOUS_MODE)
+    );
+}
+
+fn installed_action_routines(file_id: u32) -> Option<Vec<Scheduler>> {
+    let root = ffxi_dat::archive::open_test_install()?;
+    let location = root.resolve(file_id).ok()?;
+    let bytes = std::fs::read(location.path_under(&root)).ok()?;
+    let (schedulers, _assets, _report, _cameras) = parse_action_bytes_reporting(&bytes);
+    Some(schedulers)
+}
+
+// ROM/164/55.DAT Ninja Roll: `main` calls `pip0` (cards, chosen by result info 1..6), `sum0`
+// (numeral, aura and sound, chosen by result value 1..12) and `exe0` (bust and eleven extras).
+#[test]
+fn installed_ninja_roll_spawns_the_card_and_roll_total_effects() {
+    let Some(schedulers) = installed_action_routines(4522) else {
+        return;
+    };
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let mut routine = ActiveScheduler::from_action_routine(
+        &lookup,
+        b"main",
+        ActionResultFields {
+            info: Some(3),
+            param: Some(5),
+        },
+    )
+    .expect("main flattens");
+    decide_with_reader(&mut routine);
+    assert!(!routine.branches.pending(), "every branch is decided");
+    let stages = admitted(&routine);
+    assert!(
+        !stages
+            .iter()
+            .any(|(kind, _)| matches!(kind, StageKind::SubRoutine | StageKind::BlockingSubRoutine)),
+        "no switch stays a marker: {stages:?}"
+    );
+    let particles = ids(&stages, StageKind::Particle);
+    for generator in [
+        b"w003", b"cgp2", b"cgp3", b"c300", b"j030", b"cpp0", // xc03, the three-card hand
+        b"cgp0", b"csh0", b"pj05", b"pj55", b"cgp1", b"csh1", // yc05, the roll-5 aura
+        // exe0 takes sub0 while the total is at most 10: d_13/trg0, the body aura.
+        b"kp00", b"sh01", b"gp00", b"ur00", b"sh00", b"ak00", b"g001", b"ob00",
+    ] {
+        assert!(
+            particles.contains(generator),
+            "missing {}: {particles:?}",
+            String::from_utf8_lossy(generator)
+        );
+    }
+    assert!(!particles.contains(b"w002"), "{particles:?}");
+    assert!(!particles.contains(b"pj06"), "{particles:?}");
+}
+
+// FFXiMain.dll 30261102_0 condition handler VA 0x1005D200: 0x0B..0x10 are !=, ==, >=, <=, > and <.
+#[test]
+fn comparison_operators_pick_their_branch() {
+    let cases: [(u32, fn(u32, u32) -> bool); 6] = [
+        (0x0b, |a, b| a != b),
+        (0x0c, |a, b| a == b),
+        (0x0d, |a, b| a >= b),
+        (0x0e, |a, b| a <= b),
+        (0x0f, |a, b| a > b),
+        (0x10, |a, b| a < b),
+    ];
+    for (op, expected) in cases {
+        let schedulers = vec![RoutineBytes::new()
+            .record(0x69, 0, &[])
+            .if_compare(MODEL_FIELD_MODE, 2, op)
+            .named(0x02, b"sn01")
+            .close()
+            .else_open()
+            .named(0x02, b"sn02")
+            .close()
+            .close()
+            .close()
+            .parse(b"init")];
+        let lookup = RoutineLookup::new().with_dat(&schedulers);
+        for mode in 0u32..4 {
+            let context = ModelRoutineContext {
+                displayed_mode: mode as u8,
+                ..NO_HISTORY
+            };
+            let stages = run_init(&lookup, context);
+            let want = if expected(mode, 2) { b"sn01" } else { b"sn02" };
+            assert_eq!(
+                stages,
+                vec![(StageKind::Particle, *want)],
+                "op {op:#x} mode {mode}"
+            );
+        }
+    }
 }
