@@ -1178,6 +1178,23 @@ pub fn handle_input_system(
         }
     }
 
+    if let (Some(step), false) = (input_src.pad.target_step(), target_pinned) {
+        if let (Ok((camera, cam_t)), Some(self_id)) = (cam_q.single(), state.snapshot.self_char_id)
+        {
+            let cam_global = GlobalTransform::from(*cam_t);
+            let line = super::dpad_target::on_screen_targets(
+                &state.snapshot.entities,
+                Some(self_id),
+                |p| camera.world_to_ndc(&cam_global, p),
+            );
+            if let Some(next) =
+                super::dpad_target::dpad_target_step(&line, self_id, target.id, step)
+            {
+                target.id = Some(next);
+            }
+        }
+    }
+
     let target_request = TARGET_KEYS
         .into_iter()
         .find(|action| bindings.just_pressed(*action, keys))
@@ -3193,9 +3210,9 @@ pub fn camera_polish_system(
     chase.pitch += step;
 }
 
-const CYCLE_NDC_X_LIMIT: f32 = 1.1;
+pub(super) const CYCLE_NDC_X_LIMIT: f32 = 1.1;
 
-const CYCLE_NDC_Y_LIMIT: f32 = 1.6;
+pub(super) const CYCLE_NDC_Y_LIMIT: f32 = 1.6;
 
 const TAB_CYCLE_IDLE_RESET_SECS: f32 = 2.0;
 
@@ -3203,7 +3220,7 @@ const NDC_PENALTY_YALMS: f32 = 10.0;
 /// Screen offset scored for the exit door while it is out of view.
 const MH_DOOR_OFF_VIEW_NDC: f32 = 1.0;
 
-const TAB_SAMPLE_HEIGHTS: [f32; 5] = [0.0, 0.5, 1.0, 1.5, 2.0];
+pub(super) const TAB_SAMPLE_HEIGHTS: [f32; 5] = [0.0, 0.5, 1.0, 1.5, 2.0];
 
 #[cfg(test)]
 mod tests {
