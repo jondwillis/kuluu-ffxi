@@ -1106,6 +1106,12 @@ fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
 // docs/item-use-particle-lifetime-observations.json lifetime_contract: one draw below the bound
 // is added to the base life and sets both remaining and total life.
 fn emit_ordinary(g: &mut LiveGenerator) {
+    let life = varied_life(g);
+    emit(g, life);
+}
+
+// The base life plus one draw below `life_variance_frames`. A negative bound reads as unsigned.
+fn varied_life(g: &mut LiveGenerator) -> f32 {
     let bound = g.def.life_variance_frames;
     let extra = if bound > 0 {
         let bound = f32::from(bound);
@@ -1120,7 +1126,7 @@ fn emit_ordinary(g: &mut LiveGenerator) {
     } else {
         0.0
     };
-    emit(g, g.def.max_life_frames + extra);
+    g.def.max_life_frames + extra
 }
 
 impl LiveGenerator {
@@ -3535,7 +3541,8 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
             if frames > 0.0 {
                 for position in births.get(&parent).into_iter().flatten() {
                     for _ in 0..emission_count(g) {
-                        emit(g, g.def.max_life_frames);
+                        let life = varied_life(g);
+                        emit(g, life);
                         if let Some(particle) = g.particles.last_mut() {
                             if g.def.parent_position_copy {
                                 particle.pos += *position;
@@ -4191,7 +4198,8 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         // .agents/skills/retail-observe/references/2026-10-01-level-up-zero-time-emission.md first-positive-update rule.
         if frames > 0.0 && !g.stopped && !g.emit_culled && g.age_frames <= frames {
             for _ in 0..emission_count(g) {
-                emit(g, g.def.max_life_frames);
+                let life = varied_life(g);
+                emit(g, life);
             }
         }
     } else if matches!(g.emission, EmissionClock::Ordinary(_)) {
@@ -4209,7 +4217,8 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
             g.emit_accum -= g.def.frames_per_emission + g.emit_jitter;
             g.emit_jitter = emission_jitter(g);
             for _ in 0..emission_count(g) {
-                emit(g, g.def.max_life_frames);
+                let life = varied_life(g);
+                emit(g, life);
                 if g.def.continuous {
                     break;
                 }
@@ -4364,7 +4373,8 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         && !g.emit_culled
         && continuous_active(g)
     {
-        emit(g, g.def.max_life_frames);
+        let life = varied_life(g);
+        emit(g, life);
     }
 }
 
@@ -4377,13 +4387,13 @@ fn emit_hand_off(g: &mut LiveGenerator) {
     if g.stopped {
         return;
     }
-    let life = if g.def.max_life_frames == 0.0 {
-        f32::INFINITY
-    } else {
-        g.def.max_life_frames
-    };
     for _ in 0..emissions {
         for _ in 0..emission_count(g) {
+            let life = if g.def.max_life_frames == 0.0 {
+                f32::INFINITY
+            } else {
+                varied_life(g)
+            };
             emit(g, life);
         }
     }
@@ -8834,6 +8844,110 @@ mod tests {
         for p in &g.particles {
             assert_eq!(p.scale, Vec2::new(0.1, 0.1), "no scale updater, no growth");
         }
+    }
+
+    // Zone bm05 dark smoke (Attohwa): life 240 with variance 90. The reference keeps elements
+    // for 240..329 frames, so the free-running emission draws the variance as the ordinary
+    // path does (kuluu-next-fk50.146).
+    #[test]
+    fn free_running_emission_draws_life_variance() {
+        let mut d = def(240.0, 1.0, 0);
+        d.life_variance_frames = 90;
+        d.scale_velocity = Some([0.0023, 0.0023, 0.0]);
+        d.scale_updater = true;
+        let mut g = live(d, 100_000.0);
+        let mut lives = std::collections::BTreeSet::new();
+        for _ in 0..600 {
+            advance(&mut g, 1.0);
+            for p in &g.particles {
+                lives.insert(p.life_frames.round() as i32);
+            }
+        }
+        assert!(lives.iter().all(|l| (240..=329).contains(l)), "{lives:?}");
+        assert!(lives.len() > 40, "life is spread over the range: {lives:?}");
+        let oldest = g
+            .particles
+            .iter()
+            .max_by(|a, b| a.age_frames.total_cmp(&b.age_frames))
+            .unwrap();
+        assert!(
+            oldest.age_frames > 240.0,
+            "an element outlives the base life"
+        );
+        let grown = oldest.scale.x - oldest.scale_seed.x;
+        assert!((grown - 0.0023 * oldest.age_frames).abs() < 1e-3, "{grown}");
+    }
+
+    fn assert_life_spread(g: &LiveGenerator, base: f32, variance: f32) {
+        let lives: std::collections::BTreeSet<i32> = g
+            .particles
+            .iter()
+            .map(|p| p.life_frames.round() as i32)
+            .collect();
+        let (low, high) = (base as i32, (base + variance) as i32 - 1);
+        assert!(lives.iter().all(|l| (low..=high).contains(l)), "{lives:?}");
+        assert!(lives.len() > 10, "life is spread over the range: {lives:?}");
+    }
+
+    // The zero-time burst draws the same life variance as the free-running emission.
+    #[test]
+    fn zero_time_burst_draws_life_variance() {
+        let mut d = def(240.0, 1.0, 99);
+        d.life_variance_frames = 90;
+        let mut g = live(d, 0.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 100);
+        assert_life_spread(&g, 240.0, 90.0);
+    }
+
+    // A continuous generator's same-tick replacement draws the life variance.
+    #[test]
+    fn continuous_re_emit_draws_life_variance() {
+        let mut d = def(5.0, 1.0, 0);
+        d.life_variance_frames = 30;
+        d.continuous = true;
+        let mut g = live(d, 1000.0);
+        let mut lives = std::collections::BTreeSet::new();
+        for _ in 0..400 {
+            advance(&mut g, 6.0);
+            for p in &g.particles {
+                lives.insert(p.life_frames.round() as i32);
+            }
+        }
+        assert!(lives.iter().all(|l| (5..=34).contains(l)), "{lives:?}");
+        assert!(lives.len() > 10, "{lives:?}");
+    }
+
+    // A hand-off replacement draws the life variance for each element it creates.
+    #[test]
+    fn hand_off_emission_draws_life_variance() {
+        let mut d = def(240.0, 1.0, 0);
+        d.life_variance_frames = 90;
+        let mut g = live(d, 1000.0);
+        g.hand_off_emissions = 100;
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 100);
+        assert_life_spread(&g, 240.0, 90.0);
+    }
+
+    // A linked child's birth at each parent element draws the life variance.
+    #[test]
+    fn immediate_parent_birth_draws_life_variance() {
+        let mut parent = live(def(ROUTINE_FPS, ROUTINE_FPS, 99), 0.0);
+        parent.entity = Entity::from_bits(1);
+        let mut d = def(240.0, ROUTINE_FPS, 0);
+        d.life_variance_frames = 90;
+        let mut child = live(d, 0.0);
+        child.entity = Entity::from_bits(2);
+        child.immediate_parent = Some(parent.entity);
+        child.stopped = true;
+        let mut sim = ParticleSimulator {
+            generators: vec![child, parent],
+            ..default()
+        };
+        advance_simulator(&mut sim, 1.0);
+        assert_eq!(sim.generators[0].particles.len(), 100);
+        assert_life_spread(&sim.generators[0], 240.0, 90.0);
     }
 
     // CYyGenerator.cpp CYyGenerator::ElemDie case 5 — a relife generator keeps its element past

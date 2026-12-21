@@ -9602,11 +9602,10 @@
   {
    "family": "world-render",
    "scenario": "sun flare: disc above the frame top (pitch -0.32 Kuluu, sun about 515 px above the top at 1440 in both) at Selbina dock HUD 16:23: top-edge glow and sky warmth match",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.94",
-   "reason_class": "needs-fix",
-   "evidence": "docs/sun-flare-residual3-paired-observations-survey-131d-w403-20261208.json branches.disc_above_frame_top_glow",
-   "reason": "Sun readback above the frame in both (reference y -258 of 720, Kuluu y -472 of 1440). Top-left sky strip mean RGB: reference 216,182,163, Kuluu 137,114,103. The reference lights the sun-side sky; Kuluu stays darker. Neither whites out.",
+   "evidence": "docs/sun-flare-residual3-paired-observations-survey-131d-w403-20261208.json branches.disc_above_frame_top_glow; Re-trial 2026-12-20 (implement-3471-w136), main 1cf120f79 target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), Kuluu live against the stored reference half; frames build/implement-3471-w136/sel_g.png",
+   "reason": "Re-trial on main: Selbina dock look-rot 128, Kuluu pitch 0.3588 (disc above frame top), HUD 16:22. Top-left strip (top 6 percent, left half) mean RGB 203,188,179 against reference 216,182,163 recorded by survey-131d-w403 (before the fix 137,114,103); luma 193 against 189. Pose is not pixel-identical (reference pitch 0.4).",
    "identity": "november"
   },
   {
@@ -9616,7 +9615,7 @@
    "bead": "kuluu-next-fk50.94",
    "reason_class": "needs-fix",
    "evidence": "docs/sun-flare-residual3-paired-observations-survey-131d-w403-20261208.json branches.occluder_body_edge",
-   "reason": "Sun x and y match within 3 percent in both clients. Mean luma in a 32 px window at the sun: reference 175, Kuluu 128, and 65 percent of reference pixels above 200 against none in Kuluu. The reference keeps a bright halo at the body edge; Kuluu shows plain sky. The 25/50/100 percent fractions themselves have no readback and stay unpaired.",
+   "reason": "Sun x and y match within 3 percent in both clients. Mean luma in a 32 px window at the sun: reference 175, Kuluu 128, and 65 percent of reference pixels above 200 against none in Kuluu. The reference keeps a bright halo at the body edge; Kuluu shows plain sky. The 25/50/100 percent fractions themselves have no readback and stay unpaired. Re-trial 2026-12-20 (implement-3471-w136): at pitch 0.385 (clamped) look-rot 124, HUD 17:02, Kuluu draws a bright sun glow at the body edge (window luma 254, 32 px) against reference 175 at a different sun position; sun readback not matched (Kuluu (560,460), reference (697,394)). Not scored.",
    "identity": "november"
   },
   {
@@ -10689,13 +10688,9 @@
    "bead": "kuluu-next-fk50.146",
    "identity": "november",
    "scenario": "Attohwa Chasm (zone 7) sky band beside the dark-smoke pit by day, front camera (700..1000, 0..100 of 1280x720), fine weather, Vana 11:30-12:05",
-   "status": "different",
-   "evidence": "build/implement-3471-w127/cap (a/b series Attohwa, d2/e1/e2 Bibiki; w127 worktree, not committed); Kuluu main 9087d0d87 debug (includes 88b1e906c), reference baseline focal 350, local lock-server slot 0 --why time (synthetic provider, not LSB-produced behaviour), Shadecheck/Shadenative",
-   "reason": "implement-3471-w127 2026-12-20. Front camera look-rot 128 pitch -0.05, same framing both clients (frames b1..b6, HUD 11:2x to 12:05). Band mean RGB reference vs Kuluu: b1 (0,11,86) vs (1,11,80); b2 (0,17,95) vs (71,103,176); b3 (0,12,111) vs (28,60,140); b4 (4,13,78) vs (2,22,107); b5 (2,32,121) vs (53,88,172); b6 (1,7,86) vs (1,23,115). Before the sun glow fix Kuluu was (11,35,118)..(46,80,161); with smoke over the sky it now sits within 0-30 levels of the reference, but in 3 of 6 frames (b2, b3, b5) the smoke layer is absent or thin over the band in Kuluu and the sky is 30-70 levels brighter, while the reference band stays dark blue in all 6 frames and the terrain stays dark. The sun glow is no longer the cause. Remaining difference is the dark-smoke emitter (effe/dark bm01..bm20) coverage or phase in Kuluu at times; needs a census of live elements per frame in both clients.",
-   "needs": [
-    "kuluu-next-fk50.146"
-   ],
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "Paired comparison 2026-12-21 implement-3471-w135: Kuluu branch implement-3471-w135 at 5213be26c (target/debug/kuluu), local server slot 0 --why time, fine, pose -449 -3.4 133 zone 7, chase camera yaw 1.5708 pitch 0 distance 4; 125 one-second samples (key-drive census plus screenshots) in build/implement-3471-w135/k1 (w135 worktree, not committed); stored reference series from implement-3471-w131 build/implement-3471-w131/{rc_series.json,rana.out,r1}",
+   "reason": "After the zone emit path drew the life variance (bm05 life 240, variance 90): Kuluu bm05 element life 240..329 (quartiles 265/290/311, reference 262/286/306), live quads mean 30.6 (reference 30.9), scale median 1.73 max 2.18 (reference 1.72 / 2.16). Band (700..1000, 0..100) blue channel per second: Kuluu mean 75, median 73, 37% of seconds below 60, 28% above 100, min 2, max 171; reference mean 81, median 83, 28% below 60, 30% above 100, min 0, max 206. Before the fix Kuluu was mean 129 with 5% below 60 and 80% above 100. Both clients show the same dark-smoke band with intermittent clear gaps."
   },
   {
    "family": "world-render",

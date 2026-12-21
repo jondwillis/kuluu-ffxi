@@ -764,11 +764,10 @@
   {
    "family": "world-render",
    "scenario": "Sun-side cloud and sky glow with the sun above the frame (Selbina dock, west, 16:15)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.94",
-   "evidence": "docs/camera-focal-paired-observations-20261201.json unmatched_observation; artifacts/survey-e1c4/we/ref-b0..b4.png vs kul-b0..b4.png",
-   "reason_class": "needs-fix",
-   "reason": "With the sun about 18 deg above the frame top in both clients, the reference warms the frame-top sky and clouds with a halo near x 520-560 and lights the cliff warm; Kuluu draws a plain pink sky. Lamps are unlit at this hour, so this is sun-side sky lighting, outside the 0.9 tolerance.",
+   "evidence": "docs/camera-focal-paired-observations-20261201.json unmatched_observation; artifacts/survey-e1c4/we/ref-b0..b4.png vs kul-b0..b4.png; Re-trial 2026-12-20 (implement-3471-w136), main 1cf120f79 target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), Kuluu live against the stored reference half; frames build/implement-3471-w136/sel_g.png (host-local)",
+   "reason": "Re-trial on main after 88b1e906c and 18b7337ef: same pose as stored reference ref-b0..b4 (dock, west, default chase pitch, distance 4; Kuluu HUD 16:04 to 16:27 at 1 fps). Warm glow, halo and warm cliff light now present in place. Region means (RGB, Kuluu at HUD 16:10 vs reference b1 16:10): top strip 128,118,113 vs 130,115,106; top-left corner 196,184,173 vs 210,184,167; glow area 189,172,159 vs 176,157,140 (luma +7 to +11 percent). At 16:22 against b4 16:23: top strip 131,119,114 vs 132,113,100. Within the 0.9 tolerance.",
    "identity": "november"
   },
   {
@@ -1829,7 +1828,7 @@
    "status": "different",
    "bead": "kuluu-next-fk50.94",
    "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
-   "reason": "Reference shows a bright warm glow above the cliff line with warm sky around it. Kuluu shows no glow, disc or flare there and a flatter pink sky.",
+   "reason": "Reference shows a bright warm glow above the cliff line with warm sky around it. Kuluu shows no glow, disc or flare there and a flatter pink sky. Re-trial 2026-12-20 (implement-3471-w136): Kuluu now draws a bright halo, rays and warm sky above the cliff line at HUD 16:10 (frame sel_c); no stored reference frame at this pose, so the gap is not measured. Needs a paired capture to score.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -1964,12 +1963,11 @@
   {
    "family": "world-render",
    "scenario": "La Theine overcast (weather 2) sky brightness at matched camera",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-y6mp",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g1-fog; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g1-fog; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative; Re-trial 2026-12-20 (implement-3471-w136), main 1cf120f79 target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), Kuluu live against the stored reference half; frames build/implement-3471-w136/lt_w2b.png",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Kuluu cloud sky luminance is about 0.80 of the reference under weather 2 at the same view; same symptom as the clod sky darkness tracked in kuluu-next-y6mp.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial on main after 18b7337ef: La Theine 480 69 235 102, weather 2, look-rot 192 pitch 0, HUD 11:29 (reference 11:13). Sky pixels in the top 120 rows (low saturation, luma above 100): median 165 Kuluu against 159 reference stored g1b-w2/ref.png (before 18b7337ef 136 against 159, ratio 0.86; the recorded 0.80 used box means). Ratio 1.03. Reference focal 242, Kuluu 350 (not equalised)."
   },
   {
    "family": "world-render",
@@ -3012,7 +3010,7 @@
    "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w14.json; frames build/survey-131d-w14/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu at 017d14c7, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w14 2026-12-05",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Paired at identical pitch (reference 0.018, Kuluu 0.019, same look direction, HUD clocks equal): disc position matches and both clients lose the disc at the hill ridge about 17:30. After that the reference keeps a warm glow and pier-lamp starbursts at the ridge until 17:58 while Kuluu shows none, the same gap as the sun-side glow row. Occluder fractions 25/50/100 percent not isolated. Replicated by survey-67d9-p29 2026-12-05 at the same pose to 17:43 (docs/daytime-sky-paired-observations-survey-67d9-p29-20261205.json): disc glow matched at 16:47-16:59, no flare chain in either, reference lamp starbursts are lamp light (kuluu-next-45l.4), ridge glow after 17:00 stronger in the reference (fk50.94)."
+   "reason": "Paired at identical pitch (reference 0.018, Kuluu 0.019, same look direction, HUD clocks equal): disc position matches and both clients lose the disc at the hill ridge about 17:30. After that the reference keeps a warm glow and pier-lamp starbursts at the ridge until 17:58 while Kuluu shows none, the same gap as the sun-side glow row. Occluder fractions 25/50/100 percent not isolated. Replicated by survey-67d9-p29 2026-12-05 at the same pose to 17:43 (docs/daytime-sky-paired-observations-survey-67d9-p29-20261205.json): disc glow matched at 16:47-16:59, no flare chain in either, reference lamp starbursts are lamp light (kuluu-next-45l.4), ridge glow after 17:00 stronger in the reference (fk50.94). Re-trial 2026-12-20 (implement-3471-w136): Kuluu now shows a warm glow and rays at the lamps and ridge (HUD 16:55, sel_i). Occluder fractions still not isolated; no paired capture, row not scored."
   },
   {
    "family": "world-render",
@@ -3744,7 +3742,7 @@
    "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu at f644c138, local server slot 0 (synthetic provider (not LSB-produced behaviour)); frames host-local; survey-131d-w31 2026-12-05",
    "scenario": "Sun glare through pier lamp and hill ridge as the sun sinks (Selbina dock, look-rot 145, 16:05-17:50, no weather change)",
    "bead": "kuluu-next-fk50.94",
-   "reason": "Reference shows a bloom and glare at the lamp and ridge where the sun is partly hidden; Kuluu shows only the lamp glow after the opening rays. Occluder fractions 25/50/100 were not isolated."
+   "reason": "Reference shows a bloom and glare at the lamp and ridge where the sun is partly hidden; Kuluu shows only the lamp glow after the opening rays. Occluder fractions 25/50/100 were not isolated. Re-trial 2026-12-20 (implement-3471-w136): Kuluu now shows glow, rays and lamp starbursts at the ridge from HUD 16:55; look-rot 145 pose not paired, row not scored."
   },
   {
    "family": "world-render",
@@ -3820,7 +3818,7 @@
    "status": "different",
    "bead": "kuluu-next-fk50.94",
    "evidence": "docs/sun-zone291-paired-observations-survey-131d-w41-20261205.json (synthetic provider, reference november baseline game 30261102_0, Kuluu a677b651)",
-   "reason": "Reference sky saturates to white with broad haze behind the head; Kuluu sky stays grey-pink with a weaker glow. No disc or flare visible in either; tilt position not measured because the sun sat behind the body.",
+   "reason": "Reference sky saturates to white with broad haze behind the head; Kuluu sky stays grey-pink with a weaker glow. No disc or flare visible in either; tilt position not measured because the sun sat behind the body. Re-trial 2026-12-20 (implement-3471-w136): Kuluu sky is white-saturated at HUD 16:37 to 16:39 (mean luma 154.8, max 255; reference 156 to 162) and pink-graded with a bright top at 17:02 (mean luma 157.5). The stored reference frames are gone, so the 17:02 comparison is unpaired.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -3837,12 +3835,12 @@
   {
    "family": "world-render",
    "status": "different",
-   "identity": "november",
    "reason_class": "needs-fix",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a, local server slot 0 (synthetic provider (not LSB-produced behaviour)); host JonathaMini8044.lan load 5 to 25; frames host-local; survey-67d9-p35 2026-12-05",
+   "identity": "november",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a, local server slot 0 (synthetic provider (not LSB-produced behaviour)); host JonathaMini8044.lan load 5 to 25; frames host-local; survey-67d9-p35 2026-12-05; Re-trial 2026-12-20 (implement-3471-w136), main 1cf120f79 target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), Kuluu live against the stored reference half; frames build/implement-3471-w136/z291_w0_a.png, z291_w1_a.png",
    "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
    "bead": "kuluu-next-fk50.94",
-   "reason": "Reference sky clips to white across the half frame around the sun azimuth. Kuluu keeps a graded sky and shows no disc or full-screen glare. Disc position and the 36 degree tilt cannot be read off the white-out, so they stay unpaired."
+   "reason": "Re-trial on main, same pose as stored reference b291/d1 (zone 291 -250 -85 430, look-rot 121, distance 3, HUD 16:37 both) and b291w1/g1. Weather 0: sky rows 60 to 230, share of pixels with all channels 250 or more is 0.67 Kuluu against 0.77 reference, 245 or more 0.80 against 0.83 (channel 254 or more 0.41 against 0.67: Kuluu keeps a 2 to 6 level warm tint instead of a hard clip); centroid (644,126) against (638,132); frame mean luma 154.8 against 162.8. Weather 1: Kuluu sky is 255 over the centre to row 30 percent and 244 to 249 at the edges against pure 255 in the reference; pink horizon band present. Visually a white-out in both; 1280x720 Kuluu against 1024x768 reference. Coordinator implement-3471 2026-12-21: scored different, not matched. The acceptance counts pixels with all channels 254 or more: 0.41 against 0.67 (ratio 0.61), and even 250 or more gives 0.87; both are outside the 0.9 tolerance. Kuluu keeps a 2 to 6 level warm tint where the reference clips to pure white."
   },
   {
    "family": "world-render",
