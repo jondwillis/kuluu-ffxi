@@ -182,7 +182,17 @@
    "bead": "kuluu-next-18or",
    "evidence": "docs/two-client-social-paired-observations-20261128.json case trade_cancel; frames artifacts/survey-8409-e/cases/trade3-k-zone, trade4-r-zone, trade4-r-zone-b (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28). Kuluu check 2026-12-20 (implement-846d-w9, build implement-846d-w5 387e3ce68): paired frames build/implement-846d-w9/frames/tbel-zone-partner-zones (Kuluu stayer, reference zones) and tbel-zone-kuluu-zones (Kuluu zones, reference stayer); both print red mode-123 \"You cannot trade with X at this time.\" and return to the untargeted 5-row Commands menu. Cursor row differs: reference on Items (row 4), Kuluu on Chat (row 0).",
    "identity": "november",
-   "reason": "Both print red \"You cannot trade with X at this time.\" and return to the 5-row Commands menu; the reference leaves the cursor on Items and Kuluu on Chat."
+   "reason": "Both print red \"You cannot trade with X at this time.\" and return to the untargeted 5-row Commands menu. The cursor row differs (reference Items, Kuluu Chat); it is scored in the row 'Trade cancelled when the partner zones: Commands cursor row after the return' (kuluu-next-tbel.22)."
+  },
+  {
+   "family": "trade",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case trade_cancel; frames artifacts/survey-8409-e/cases/trade3-k-zone, trade4-r-zone, trade4-r-zone-b (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28). Kuluu check 2026-12-20 (implement-846d-w9, build implement-846d-w5 387e3ce68): paired frames build/implement-846d-w9/frames/tbel-zone-partner-zones (Kuluu stayer, reference zones) and tbel-zone-kuluu-zones (Kuluu zones, reference stayer); both print red mode-123 \"You cannot trade with X at this time.\" and return to the untargeted 5-row Commands menu. Cursor row differs: reference on Items (row 4), Kuluu on Chat (row 0).",
+   "identity": "november",
+   "scenario": "Trade cancelled when the partner zones: Commands cursor row after the return",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-tbel.22",
+   "reason": "After the zone cancel of a trade opened from the targeted Commands Trade row (depth 1, row 5), the reference returns to the untargeted 5-row Commands menu with the cursor on Items (row 4); Kuluu puts it on Chat (row 0). Cause: kuluu/src/view_native/text_input/trade.rs untargeted_commands_mode opens the list at cursor 0."
   },
   {
    "family": "trade",
