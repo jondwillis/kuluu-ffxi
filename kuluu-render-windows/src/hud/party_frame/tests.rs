@@ -824,6 +824,43 @@ fn own_party_rows_start_with_the_player_whoever_leads() {
 }
 
 #[test]
+fn allied_party_leaders_follow_the_allied_windows() {
+    let mut own_leader = member(1, 0);
+    own_leader.is_party_leader = true;
+    let mut ally_leader = member(11, 1);
+    ally_leader.is_party_leader = true;
+    let party = [own_leader, member(2, 0), ally_leader, member(12, 1)];
+    // Self in the first party: only window one holds an ally.
+    assert_eq!(allied_party_leader(&party, Some(2), 1), Some(11));
+    assert_eq!(allied_party_leader(&party, Some(2), 2), None);
+    // Self in the middle party: the first allied window is the other
+    // party's leader and the second is the third party's.
+    let mut third_leader = member(21, 2);
+    third_leader.is_party_leader = true;
+    let mut party = party.to_vec();
+    party.push(third_leader);
+    assert_eq!(allied_party_leader(&party, Some(12), 1), Some(1));
+    assert_eq!(allied_party_leader(&party, Some(12), 2), Some(21));
+    // The own window and out-of-range windows never name an ally.
+    assert_eq!(allied_party_leader(&party, Some(12), 0), None);
+    assert_eq!(allied_party_leader(&party, Some(12), 3), None);
+    assert_eq!(allied_party_leader(&[], Some(12), 1), None);
+}
+
+#[test]
+fn allied_party_leader_prefers_the_leader_flag_then_the_first_row() {
+    let mut first = member(11, 1);
+    first.act_index = 0;
+    let mut leader = member(12, 1);
+    leader.act_index = 1;
+    leader.is_party_leader = true;
+    let party = [member(1, 0), first.clone(), leader];
+    assert_eq!(allied_party_leader(&party, Some(1), 1), Some(12));
+    let party = [member(1, 0), first];
+    assert_eq!(allied_party_leader(&party, Some(1), 1), Some(11));
+}
+
+#[test]
 fn tp_numeral_turns_blue_from_1000_tp() {
     assert_eq!(tp_numeral_color(0), TP_BELOW_FULL);
     assert_eq!(tp_numeral_color(999), TP_BELOW_FULL);

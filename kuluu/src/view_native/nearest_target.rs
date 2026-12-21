@@ -122,6 +122,38 @@ pub fn nearest_in_view(
     })
 }
 
+/// F9: the nearest own-party member ahead of the player and drawn, among the
+/// `party_ids` of the published roster. The reference selected the other
+/// member of a party of two and skipped an own-party member behind the player
+/// in a three-party alliance (reference observations:
+/// `docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json`,
+/// `docs/alliance-three-client-paired-observations-20261201.json`). A solo
+/// player and a party of three or more are unverified.
+pub fn nearest_party_member_in_view(
+    snapshot: &SceneSnapshot,
+    party_ids: &[u32],
+    camera: &Camera,
+    camera_transform: &Transform,
+) -> Option<u32> {
+    let camera_global = GlobalTransform::from(*camera_transform);
+    let viewer = Viewer {
+        pos: snapshot.self_pos.pos,
+        heading: snapshot.self_pos.heading,
+        self_id: snapshot.self_char_id,
+    };
+    let to_view = camera_global.affine().inverse();
+    nearest_matching(
+        &snapshot.entities,
+        viewer,
+        &|world_pos| {
+            let ndc = camera.world_to_ndc(&camera_global, world_pos);
+            let view = to_view.transform_point3(world_pos);
+            reference_cull_window(view, ndc)
+        },
+        |e| e.kind == EntityKind::Pc && party_ids.contains(&e.id),
+    )
+}
+
 /// The reference keeps drawing actors out to the screen-right side of the camera plane,
 /// where a symmetric frustum would cull them (kuluu-next-7m8.13.7; the cull sweeps of
 /// kuluu-next-7m8.13.3 measured about +90 degrees right and -45 left). `view` is the point
@@ -421,5 +453,45 @@ mod tests {
         assert_eq!(pick(&[near_npc.clone(), pc(5, 18.0), pc(6, 4.0)]), Some(6));
         assert_eq!(pick(&[pc(5, 18.0), pc(6, -4.0)]), Some(5));
         assert_eq!(pick(&[near_npc, pc(6, -4.0)]), None);
+    }
+
+    fn party_scene(entities: Vec<Entity>) -> SceneSnapshot {
+        SceneSnapshot {
+            self_char_id: Some(1),
+            entities,
+            ..Default::default()
+        }
+    }
+
+    fn party_camera() -> (Camera, Transform) {
+        let mut camera = Camera::default();
+        camera.computed.clip_from_view = bevy::math::proj::perspective(1.0, 16.0 / 9.0, 0.1, 100.0);
+        let transform =
+            Transform::from_xyz(-5.0, 1.0, 0.0).looking_at(Vec3::new(10.0, 1.0, 0.0), Vec3::Y);
+        (camera, transform)
+    }
+
+    #[test]
+    fn f9_takes_the_nearest_own_party_member_ahead_in_view() {
+        let mut non_party = npc(2, 1.0, 0.0, 0.0);
+        non_party.kind = EntityKind::Pc;
+        let mut near = npc(3, 4.0, 0.0, 0.0);
+        near.kind = EntityKind::Pc;
+        let mut far = npc(4, 6.0, 0.0, 0.0);
+        far.kind = EntityKind::Pc;
+        let mut behind = npc(5, -1.0, 0.0, 0.0);
+        behind.kind = EntityKind::Pc;
+        let scene = party_scene(vec![non_party, near, far, behind]);
+        let (camera, transform) = party_camera();
+        // The non-party player is nearer but not in the roster; the member
+        // behind the player never qualifies.
+        let pick = |party_ids: &[u32]| {
+            nearest_party_member_in_view(&scene, party_ids, &camera, &transform)
+        };
+        assert_eq!(pick(&[1, 3, 4, 5]), Some(3));
+        assert_eq!(pick(&[1, 4, 5]), Some(4));
+        assert_eq!(pick(&[1]), None, "solo has no party member to pick");
+        assert_eq!(pick(&[1, 5]), None, "behind the player");
+        assert_eq!(pick(&[1, 6]), None, "no entity for the member");
     }
 }
