@@ -39,12 +39,12 @@
   {
    "family": "social",
    "scenario": "Unity: accolade reward list presentation and advance before purchase confirmation",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.121",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/um5.png um6-crop.png um7.png um8-crop.png um9.png; frames build/implement-08ef-w8/un1-un15.png",
+   "evidence": "artifacts/implement-3471-w209/unity-warning-hold-kuluu.png and unity-confirm-after-advance-kuluu.png vs artifacts/parity-survey-61fc/w13/pairs/um7.png (top) and um8-crop.png; Kuluu build of dd49f4182 tree, local slot, Unity leader staged by !exec, Urbiolaine talked to in zone 230",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-19 implement-08ef-w8 (main e15e09714, build sha256 299558ac4ece, local slot 0, Unity leader staged by !exec, event 3529): the reward list now matches um6-crop.png (lower-left window, green names, 'N acc.' rows, scroll bar, 'Return to previous selection.' and 'Next page.' rows). Two differences remain: Kuluu opens the 'Buy a scroll of Instant Warp?' confirm without waiting for the advance after the warning line (owner kuluu-next-yxn4.42), and the item preview card is missing (owner kuluu-next-yxn4.26)."
+   "reason": "Re-trial 2026-12-21 implement-3471-w209: the warning line holds with its advance arrow and no menu, with the Scroll of Instant Warp item card shown as in um7; one Enter opens 'Buy a scroll of Instant Warp?' (Yes, please. (Cost: 10 accolades) / No, thank you.) as in um8-crop. The earlier difference no longer reproduces."
   },
   {
    "family": "social",
