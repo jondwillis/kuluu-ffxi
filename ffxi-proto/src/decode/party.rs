@@ -447,7 +447,10 @@ impl PollResults {
 /// capture: flags u32 at 0 (byte 1 bits 6-7 hold the slot), the message text
 /// at 4 (128 bytes), the post time as a Unix time at 132, the poster's name
 /// at 136 (16 bytes), a u32 at 152, and the shell name at 156 (16 bytes) in
-/// the packing of an item's name field.
+/// the packing of an item's name field. The operation in the low u16 at 152
+/// follows the server contract in
+/// vendor/server/src/map/packets/s2c/0x0cc_linkshell_message.h
+/// GP_SERV_COMMAND_LINKSHELL_MESSAGE::PacketData (`opType`).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct LinkshellMessage {
     /// Equipped slot, 1 or 2, from body byte 1 bits 6-7 plus one.
@@ -457,10 +460,22 @@ pub struct LinkshellMessage {
     pub poster: String,
     /// The shell name; `None` when the encoded name is malformed or empty.
     pub shell: Option<String>,
+    /// [`Self::OP_RESULT`] is the result form, which carries no message.
+    #[serde(default)]
+    pub op_type: u16,
 }
 
 impl LinkshellMessage {
     pub const BODY_LEN: usize = 172;
+    /// vendor/server/src/map/packets/s2c/0x0cc_linkshell_message.cpp: the
+    /// `Result` constructor sets opType 3.
+    pub const OP_RESULT: u16 = 0x03;
+    const OP_TYPE_OFFSET: usize = 152;
+
+    /// Whether this is the result form, which answers a request with no message.
+    pub fn is_result(&self) -> bool {
+        self.op_type == Self::OP_RESULT
+    }
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         if body.len() < Self::BODY_LEN {
@@ -477,6 +492,11 @@ impl LinkshellMessage {
             posted_unix: u32::from_le_bytes(body[132..136].try_into().unwrap()),
             poster: text(136..152),
             shell: crate::linkshell_name::decode_present(&body[156..172]),
+            op_type: u16::from_le_bytes(
+                body[Self::OP_TYPE_OFFSET..Self::OP_TYPE_OFFSET + 2]
+                    .try_into()
+                    .unwrap(),
+            ),
         })
     }
 }
@@ -499,7 +519,18 @@ mod linkshell_message_tests {
         assert_eq!(decoded.posted_unix, 1_797_346_311);
         assert_eq!(decoded.poster, "Surveyref");
         assert_eq!(decoded.shell.as_deref(), Some("Surveyls"));
+        assert!(!decoded.is_result());
         assert!(LinkshellMessage::decode(&body[..100]).is_err());
+    }
+
+    #[test]
+    fn linkshell_message_decodes_the_result_form() {
+        let mut body = vec![0u8; LinkshellMessage::BODY_LEN];
+        let op = LinkshellMessage::OP_TYPE_OFFSET;
+        body[op..op + 2].copy_from_slice(&LinkshellMessage::OP_RESULT.to_le_bytes());
+        let decoded = LinkshellMessage::decode(&body).unwrap();
+        assert_eq!(decoded.op_type, LinkshellMessage::OP_RESULT);
+        assert!(decoded.is_result());
     }
 
     #[test]

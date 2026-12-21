@@ -7519,6 +7519,7 @@ fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
         posted_unix,
         poster: "Surveyref".into(),
         shell: Some("Surveyls".into()),
+        op_type: 0,
     };
     let mut s = SessionState::default();
     assert!(s.apply_event(&AgentEvent::LinkshellMessage {
@@ -7554,6 +7555,35 @@ fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
             }
         );
     }
+}
+
+/// The s2c 0x0CC result form answers a request with no message, so it prints
+/// nothing. An event from before `op_type` existed reads as a message form.
+#[test]
+fn linkshell_message_result_form_prints_nothing() {
+    use ffxi_proto::decode::LinkshellMessage;
+    let mut s = SessionState::default();
+    assert!(!s.apply_event(&AgentEvent::LinkshellMessage {
+        message: LinkshellMessage {
+            slot: 2,
+            message: String::new(),
+            posted_unix: 0,
+            poster: String::new(),
+            shell: Some("Shell".into()),
+            op_type: LinkshellMessage::OP_RESULT,
+        },
+    }));
+    assert!(s.chat.is_empty());
+
+    let older: AgentEvent = serde_json::from_value(serde_json::json!({
+        "type": "linkshell_message",
+        "message": {"slot": 1, "message": "m", "posted_unix": 0, "poster": "p", "shell": null},
+    }))
+    .unwrap();
+    let AgentEvent::LinkshellMessage { message } = older else {
+        panic!("wrong variant");
+    };
+    assert_eq!(message.op_type, 0);
 }
 
 #[test]

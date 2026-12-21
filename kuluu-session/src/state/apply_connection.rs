@@ -1061,6 +1061,9 @@ impl SessionState {
                 }
             }
             AgentEvent::LinkshellMessage { message } => {
+                if message.is_result() {
+                    return false;
+                }
                 for text in linkshell_message_lines(message) {
                     self.push_chat(ChatLine {
                         channel: ChatChannel::GameMessage {
