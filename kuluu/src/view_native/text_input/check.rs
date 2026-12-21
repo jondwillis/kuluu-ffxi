@@ -386,6 +386,7 @@ mod check_return_tests {
                 item_no: 4096,
                 quantity: 1,
                 total_gil: 5,
+                confirm: BazaarPurchaseConfirm::Cancel,
             });
         app.update();
         assert!(app
@@ -453,13 +454,30 @@ mod check_return_tests {
         scene
     }
 
+    /// Enter on the wares list with no install tables loaded.
+    fn enter_on_wares(
+        bindings: &Bindings,
+        screen: &mut BazaarScreenState,
+        scene: &mut SceneState,
+        tx: &Sender<AgentCommand>,
+    ) -> Option<InputMode> {
+        let mut sysmes = None;
+        let mut prompt = BazaarPrompt {
+            dat_root: None,
+            item_root: None,
+            item_icons: None,
+            sysmes: &mut sysmes,
+        };
+        handle_bazaar_key(&Key::Enter, bindings, screen, scene, tx, &mut prompt)
+    }
+
     #[test]
     fn enter_on_an_unaffordable_row_does_nothing() {
         let (tx, mut rx) = tokio::sync::mpsc::channel(4);
         let bindings = Bindings::default();
         let mut screen = BazaarScreenState::default();
         let mut scene = bazaar_scene(100, 500, 2);
-        assert!(handle_bazaar_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx).is_none());
+        assert!(enter_on_wares(&bindings, &mut screen, &mut scene, &tx).is_none());
         assert!(screen.quantity.is_none(), "no quantity control opens");
         assert!(screen.pending.is_none(), "no purchase prompt is staged");
         assert!(rx.try_recv().is_err(), "no request reaches the server");
@@ -471,7 +489,7 @@ mod check_return_tests {
         let bindings = Bindings::default();
         let mut screen = BazaarScreenState::default();
         let mut scene = bazaar_scene(1000, 500, 2);
-        assert!(handle_bazaar_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx).is_none());
+        assert!(enter_on_wares(&bindings, &mut screen, &mut scene, &tx).is_none());
         let spinner = screen.quantity.expect("affordable stack opens the picker");
         assert_eq!((spinner.value, spinner.cap), (1, 2));
         assert!(screen.pending.is_none());
@@ -484,7 +502,7 @@ mod check_return_tests {
         let bindings = Bindings::default();
         let mut screen = BazaarScreenState::default();
         let mut scene = bazaar_scene(499, 500, 1);
-        handle_bazaar_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
+        enter_on_wares(&bindings, &mut screen, &mut scene, &tx);
         assert!(screen.pending.is_none());
         assert!(rx.try_recv().is_err());
         assert!(scene.snapshot.chat.is_empty());
