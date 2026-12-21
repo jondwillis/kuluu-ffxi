@@ -70,7 +70,7 @@ fn cancel_trade_on_ko_system(
         };
         if let Err(err) = cmd_tx.0.try_send(cancel) {
             tracing::warn!(error = %err, "player trade cancel not queued");
-            push_system_chat_line(&mut scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+            push_debug_chat_line(&mut scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
         }
     }
     trade.reset();
@@ -187,7 +187,7 @@ fn request_player_trade(
     };
     if let Err(err) = cmd_tx.try_send(command) {
         tracing::warn!(error = %err, "player trade command not queued");
-        push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+        push_debug_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
         return;
     }
     flow.origin = Some(origin);
@@ -773,7 +773,7 @@ fn confirm_cancel(
             response: TradeResponse::Cancel,
         }) {
             tracing::warn!(error = %err, "player trade command not queued");
-            push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+            push_debug_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
             return None;
         }
     }
@@ -844,7 +844,7 @@ pub(super) fn handle_trade_key(
             Ok(()) => true,
             Err(err) => {
                 tracing::warn!(error = %err, "player trade command not queued");
-                push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+                push_debug_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
                 false
             }
         }
@@ -996,7 +996,7 @@ pub(super) fn handle_trade_key(
                 };
                 if let Err(err) = cmd_tx.try_send(command) {
                     tracing::warn!(error = %err, "npc trade not queued");
-                    push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+                    push_debug_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
                     return None;
                 }
                 // The reference closes the pane at once, with no pending state or
@@ -1482,9 +1482,15 @@ mod tests {
             .resource::<SceneState>()
             .local_toasts
             .iter()
-            .map(|l| l.text.clone())
+            .map(|l| (l.text.clone(), l.channel))
             .collect();
-        assert_eq!(toasts, vec![TRADE_SUBMIT_NOT_QUEUED.to_string()]);
+        assert_eq!(
+            toasts,
+            vec![(
+                TRADE_SUBMIT_NOT_QUEUED.to_string(),
+                kuluu_snapshot::ChatChannel::Debug
+            )]
+        );
     }
 
     fn open_pane(focus: TradeFocus, gil: u32) -> App {

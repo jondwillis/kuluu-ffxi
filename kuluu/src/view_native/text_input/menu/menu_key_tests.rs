@@ -1373,6 +1373,41 @@ fn non_map_menu_key_does_not_flag_markers_changed() {
     );
 }
 
+#[test]
+fn print_pos_reports_to_the_debug_channel() {
+    use kuluu_render::hud::menu::DEBUG_PRINT_POS;
+    let mut hud_panels = kuluu_render::hud::HudPanels::default();
+    let mut net_status = kuluu_render::hud::network_status::NetStatusVisible(false);
+    let mut audio_mute = kuluu_render::audio::AudioMuteState::default();
+    let mut scene_state = SceneState::default();
+    let mut clock = kuluu_render::vana_time::VanaClock::default();
+    toggle_debug_panel(
+        DEBUG_PRINT_POS,
+        &mut hud_panels,
+        &mut net_status,
+        &mut audio_mute,
+        &mut clock,
+        kuluu_snapshot::Vec3 {
+            x: 1.0,
+            y: 2.0,
+            z: 3.0,
+        },
+        &mut scene_state,
+    );
+    let toasts: Vec<_> = scene_state
+        .local_toasts
+        .iter()
+        .map(|l| (l.text.as_str(), l.channel))
+        .collect();
+    assert_eq!(
+        toasts,
+        vec![(
+            "[debug] pos: x=1.000 y=2.000 z=3.000",
+            kuluu_snapshot::ChatChannel::Debug
+        )]
+    );
+}
+
 /// The clock is the only truth for the Force_18 row: activation freezes
 /// with a debug-row origin (taking over another owner's hold), deactivation
 /// thaws, and `VanaClock::debug_hold_active` alone drives the row.

@@ -133,7 +133,7 @@ fn handle_action_key(
             if let Err(e) = cmd_tx.try_send(AgentCommand::WidescanTrack {
                 act_index: row.act_index,
             }) {
-                push_system_chat_line(scene_state, format!("[widescan] track dropped: {e}"));
+                push_debug_chat_line(scene_state, format!("[widescan] track dropped: {e}"));
             }
         }
         return true;
@@ -163,6 +163,40 @@ mod tests {
 
     fn drain(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<AgentCommand> {
         std::iter::from_fn(|| rx.try_recv().ok()).collect()
+    }
+
+    #[test]
+    fn a_dropped_track_request_goes_to_the_debug_channel() {
+        let bindings = Bindings::default();
+        let (tx, rx) = tokio::sync::mpsc::channel(8);
+        drop(rx);
+        let mut scene = tracking(false);
+        scene
+            .snapshot
+            .widescan
+            .entries
+            .push(kuluu_snapshot::WidescanEntry {
+                act_index: 60,
+                level: 0,
+                kind: 2,
+                rel_x: 1,
+                rel_z: 1,
+                name: "Mob".into(),
+            });
+        let mut map = MapScreenState {
+            widescan_action: Some(0),
+            ..Default::default()
+        };
+        let next = handle_widescan_key(&Key::Enter, &bindings, &mut scene, &mut map, &tx);
+        assert!(matches!(next, Some(InputMode::World)));
+        let toasts: Vec<_> = scene
+            .local_toasts
+            .iter()
+            .map(|l| (l.text.as_str(), l.channel))
+            .collect();
+        assert_eq!(toasts.len(), 1);
+        assert!(toasts[0].0.starts_with("[widescan] track dropped: "));
+        assert_eq!(toasts[0].1, kuluu_snapshot::ChatChannel::Debug);
     }
 
     #[test]
