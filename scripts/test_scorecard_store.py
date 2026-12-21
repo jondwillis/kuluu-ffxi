@@ -74,5 +74,32 @@ class ScorecardStoreTest(unittest.TestCase):
         self.assertEqual([r['status'] for r in rows], ['different', 'missing'])
 
 
+
+class SetRowTest(unittest.TestCase):
+    def test_sets_fields_by_exact_scenario_and_removes_empty_values(self):
+        doc = {'rows': [dict(row('a', 'x'), reason='old'), row('b', 'y')]}
+        changed = store.set_row(doc, 'x', status='different', reason_class='needs-fix', reason='', bead='k-1')
+        self.assertEqual(changed['status'], 'different')
+        self.assertEqual(changed['bead'], 'k-1')
+        self.assertNotIn('reason', changed)
+        self.assertEqual(doc['rows'][1], row('b', 'y'))
+
+    def test_shared_scenario_needs_a_family(self):
+        doc = {'rows': [row('a', 'x'), row('b', 'x')]}
+        with self.assertRaisesRegex(ValueError, 'pass --family'):
+            store.set_row(doc, 'x', status='missing')
+        self.assertEqual(store.set_row(doc, 'x', family='b', status='missing')['family'], 'b')
+
+    def test_unknown_scenario_needs_add_and_family(self):
+        doc = {'rows': [row('a', 'x')]}
+        with self.assertRaisesRegex(ValueError, 'no row'):
+            store.set_row(doc, 'z', status='matched')
+        with self.assertRaisesRegex(ValueError, 'needs --family'):
+            store.set_row(doc, 'z', add=True, status='matched')
+        added = store.set_row(doc, 'z', family='a', add=True, status='matched', evidence='e')
+        self.assertEqual(added, {'family': 'a', 'scenario': 'z', 'status': 'matched', 'evidence': 'e'})
+        self.assertEqual(len(doc['rows']), 2)
+
+
 if __name__ == '__main__':
     unittest.main()

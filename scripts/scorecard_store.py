@@ -11,6 +11,7 @@ Rows keep their order inside a family. Families load in file name order.
 `save()` writes `json.dumps(obj, indent=1, ensure_ascii=False) + "\\n"`, drops shards of vanished families,
 and leaves unchanged files untouched.
 `python3 scripts/scorecard_store.py merge` resolves a conflicted Git merge of the shards row by row.
+`python3 scripts/scorecard_store.py set SCENARIO --status ... --evidence ...` scores one row by its exact scenario text.
 """
 import json
 from pathlib import Path
@@ -186,11 +187,73 @@ def resolve_merge(root=None, take=None):
     return save(ours, root=root), conflicts
 
 
+ROW_FIELDS = ('status', 'reason_class', 'reason', 'bead', 'evidence', 'identity', 'intent')
+
+
+def set_row(doc, scenario, family=None, add=False, **fields):
+    """Set fields on the row with this exact scenario text and return it. A value of '' removes the field.
+
+    `family` picks the row when two families share the scenario text. `add` appends a new row when none matches.
+    """
+    found = [row for row in doc['rows'] if row.get('scenario') == scenario
+             and (family is None or row.get('family') == family)]
+    if len(found) > 1:
+        raise ValueError(f'{len(found)} rows have this scenario in families '
+                         f"{sorted(row.get('family') for row in found)}; pass --family")
+    if not found:
+        if not add:
+            raise ValueError(f'no row has the scenario {scenario!r}' + (f' in family {family!r}' if family else '')
+                             + '; check the text or pass --add with --family')
+        if not family:
+            raise ValueError('--add needs --family')
+        found = [{'family': family, 'scenario': scenario}]
+        doc['rows'].append(found[0])
+    row = found[0]
+    for key, value in fields.items():
+        if value is None:
+            continue
+        if value == '':
+            row.pop(key, None)
+        else:
+            row[key] = value
+    return row
+
+
+def _set_cli(argv):
+    import argparse
+    import parity_scorecard
+    parser = argparse.ArgumentParser(prog='scorecard_store.py set', description=set_row.__doc__)
+    parser.add_argument('scenario', help='exact scenario text, without the family prefix')
+    parser.add_argument('--family')
+    parser.add_argument('--add', action='store_true', help='append the row when no row has this scenario')
+    for key in ROW_FIELDS:
+        parser.add_argument('--' + key.replace('_', '-'), dest=key)
+    args = parser.parse_args(argv)
+    doc = load()
+    try:
+        row = set_row(doc, args.scenario, family=args.family, add=args.add,
+                      **{key: getattr(args, key) for key in ROW_FIELDS})
+    except ValueError as error:
+        sys.exit(f'scorecard_store set: {error}')
+    errors = parity_scorecard.validate({'identities': doc.get('identities', {}), 'rows': [row]})
+    if errors:
+        sys.exit('scorecard_store set: not saved: ' + '; '.join(errors))
+    changed = save(doc)
+    print(json.dumps(row, indent=1, ensure_ascii=False))
+    print('saved:', ', '.join(changed) or 'no file changed')
+
+
 if __name__ == '__main__':
     import sys
     args = sys.argv[1:]
+    if args[:1] == ['set']:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        _set_cli(args[1:])
+        sys.exit(0)
     if args not in (['merge'], ['merge', '--take', 'ours'], ['merge', '--take', 'theirs']):
-        sys.exit('usage: scorecard_store.py merge [--take ours|theirs]  (resolve an in-progress merge of the shards by row)')
+        sys.exit('usage: scorecard_store.py merge [--take ours|theirs]  (resolve an in-progress merge of the shards by row)\n'
+                 '       scorecard_store.py set SCENARIO [--family F] [--status S] [--reason-class C] [--reason R] '
+                 '[--bead ID] [--evidence E] [--identity I] [--intent I] [--add]  (score one row)')
     take = args[2] if len(args) == 3 else None
     if subprocess.run(['git', 'rev-parse', '-q', '--verify', 'MERGE_HEAD'], cwd=ROOT, capture_output=True).returncode:
         sys.exit(f'no merge in progress in {ROOT}')

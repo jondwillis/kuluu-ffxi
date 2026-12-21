@@ -177,6 +177,7 @@ Merge worker branches as a batch. Each worker already ran its filtered test, so 
 Closing a Bead does not change a scorecard row. A row moves to matched only after a paired comparison.
 Run `python3 scripts/parity_scorecard.py --check-beads` for counts by family after Bead closures or scorecard changes, and at completion.
 The scorecard lives in `docs/parity-scorecard/<family>.json`. Add a row to its family's shard and edit rows by `scenario` text. Scripts use `scripts/scorecard_store.py`.
+Score one row with `python3 scripts/scorecard_store.py set "<scenario>" --status ... --evidence ...`. It validates the row before it saves.
 Lease `retrial:<bead-id>` for the Bead that owns the queued rows, with `scripts/lease.py`. Refresh those rows before starting work.
 Do not lease a whole family. Families span hosts and thousands of rows, and row edits by `scenario` text merge through Git.
 Use one build, fixture, and launch for compatible scenarios. Take rows of another Bead when a worker holds this one.
