@@ -1,0 +1,251 @@
+{
+ "actor": "implement-846d-w47",
+ "date": "2026-12-21",
+ "bead": "kuluu-next-vxne.68",
+ "host": "MacBookPro.lan",
+ "label": "shared xi-trial; leased pair jwref1102 (Shadecheck, charid 7, reference, control port 54300); Southern San d'Oria (zone 230)",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0",
+  "method": "In one launch: Config > Font Colors > Default, cursor moved from No to Yes, Enter. Then each For Self, For Others, System and Chat list row was opened with Enter and read with pair_state.ref_color_editor (textcol3 bytes, each byte 4 x level), then Escape and Down."
+ },
+ "reference_defaults_after_default_yes": {
+  "for_self": {
+   "HP/MP you recover": [
+    24,
+    36,
+    48
+   ],
+   "HP/MP you lose": [
+    40,
+    16,
+    16
+   ],
+   "Beneficial effects you are granted": [
+    32,
+    32,
+    32
+   ],
+   "Detrimental effects you receive": [
+    32,
+    32,
+    32
+   ],
+   "Effects you resist": [
+    32,
+    32,
+    20
+   ],
+   "Actions you evade": [
+    32,
+    32,
+    32
+   ]
+  },
+  "for_others": {
+   "HP/MP others recover": [
+    36,
+    48,
+    60
+   ],
+   "HP/MP others lose": [
+    48,
+    32,
+    32
+   ],
+   "Beneficial effects others are granted": [
+    32,
+    32,
+    32
+   ],
+   "Detrimental effects others receive": [
+    32,
+    32,
+    32
+   ],
+   "Effects others resist": [
+    40,
+    32,
+    16
+   ],
+   "Actions others evade": [
+    28,
+    28,
+    28
+   ]
+  },
+  "system": {
+   "Standard battle messages": [
+    32,
+    32,
+    4
+   ],
+   "Calls for help": [
+    48,
+    24,
+    52
+   ],
+   "Basic system messages": [
+    48,
+    48,
+    20
+   ]
+  },
+  "chat_cross_check": [
+   [
+    32,
+    32,
+    32
+   ],
+   [
+    40,
+    16,
+    40
+   ],
+   [
+    8,
+    48,
+    40
+   ],
+   [
+    20,
+    63,
+    24
+   ],
+   [
+    0,
+    51,
+    0
+   ],
+   [
+    0,
+    20,
+    63
+   ],
+   [
+    0,
+    28,
+    63
+   ],
+   [
+    63,
+    43,
+    15
+   ],
+   [
+    24,
+    20,
+    40
+   ],
+   [
+    40,
+    52,
+    52
+   ],
+   [
+    32,
+    32,
+    32
+   ],
+   [
+    40,
+    20,
+    16
+   ],
+   [
+    40,
+    16,
+    12
+   ]
+  ]
+ },
+ "kuluu_before": {
+  "for_self": [
+   [
+    26,
+    38,
+    50
+   ],
+   [
+    42,
+    20,
+    20
+   ],
+   [
+    34,
+    34,
+    34
+   ],
+   [
+    34,
+    34,
+    34
+   ],
+   [
+    34,
+    34,
+    34
+   ],
+   [
+    34,
+    34,
+    34
+   ]
+  ],
+  "for_others": [
+   [
+    38,
+    50,
+    61
+   ],
+   [
+    50,
+    34,
+    34
+   ],
+   [
+    34,
+    34,
+    34
+   ],
+   [
+    34,
+    34,
+    34
+   ],
+   [
+    30,
+    30,
+    18
+   ],
+   [
+    31,
+    31,
+    31
+   ]
+  ],
+  "system": [
+   [
+    34,
+    34,
+    9
+   ],
+   [
+    50,
+    27,
+    53
+   ],
+   [
+    50,
+    50,
+    24
+   ]
+  ]
+ },
+ "notes": [
+  "The 13 Chat rows read in the same launch equal docs/font-color-defaults-live-survey-w49-20261219.json in list order, so the Default reset and readback agree with the w49 method.",
+  "The w42 probe value 48,32,32 for For Self row 1 equals For Others row 1 here; that probe read a list whose state was not reset first.",
+  "The For Others and System row labels are the Kuluu table labels in list order; the For Self labels were seen in the reference frame.",
+  "The reference profile was left at the Font Colors defaults."
+ ],
+ "kuluu_change": "kuluu-render-windows/src/hud/config_submenu/rows.rs SELF_ROWS, OTHERS_ROWS and SYSTEM_ROWS take these levels; tests.rs message_rows_hold_the_reference_default_levels pins them."
+}
