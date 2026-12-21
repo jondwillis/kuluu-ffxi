@@ -8241,7 +8241,6 @@ pub(crate) mod tests {
             "/partycmd add",
             "/join zzz",
             "/decline zzz",
-            "/bell",
             "/nosuchword",
             "/me tests the list.",
             "/yl hello",
@@ -8681,28 +8680,35 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn bell_notes_span_the_two_octave_wire_range() {
+    fn bell_notes_follow_the_reference_table() {
         use ffxi_proto::map::emote;
-        assert_eq!(parse_bell_note("c4"), Some(emote::BELL_NOTE_MIN));
-        assert_eq!(parse_bell_note("c#4"), Some(emote::BELL_NOTE_MIN + 1));
-        assert_eq!(parse_bell_note("db4"), Some(emote::BELL_NOTE_MIN + 1));
-        assert_eq!(parse_bell_note("c5"), Some(emote::BELL_NOTE_MIN + 12));
-        assert_eq!(parse_bell_note("c6"), Some(emote::BELL_NOTE_MAX));
-        assert_eq!(parse_bell_note("6"), Some(emote::BELL_NOTE_MIN));
-        assert_eq!(parse_bell_note("30"), Some(emote::BELL_NOTE_MAX));
-        assert_eq!(parse_bell_note("c#6"), None, "past the top octave");
-        assert_eq!(parse_bell_note("31"), None);
-        assert_eq!(parse_bell_note("h4"), None);
-
-        let (id, _, param, ..) = expect_emote(parse_slash_t(
-            "/bell e4",
-            &[],
-            WireVec3::default(),
-            None,
-            None,
-        ));
-        assert_eq!(id, emote::BELL);
-        assert_eq!(param, emote::BELL_NOTE_MIN + 4);
+        for &(name, param) in emote::BELL_NOTES {
+            assert_eq!(parse_bell_note(name), Some(param), "{name}");
+            let upper = name.to_ascii_uppercase();
+            assert_eq!(parse_bell_note(&upper), Some(param), "{upper}");
+        }
+        for bad in ["c6", "c#4", "db4", "0", "9", "31", "30", "18", "h4"] {
+            assert_eq!(parse_bell_note(bad), None, "{bad}");
+            let line = format!("/bell {bad}");
+            let out = parse_slash_t(&line, &[], WireVec3::default(), None, None);
+            assert!(is_command_error(&out, &line), "{line}: {out:?}");
+        }
+        let cases = [
+            ("/bell", 6, emote::mode::ALL),
+            ("/bell C4", 6, emote::mode::ALL),
+            ("/bell c5", 13, emote::mode::ALL),
+            ("/bell 1", 6, emote::mode::ALL),
+            ("/bell 8", 13, emote::mode::ALL),
+            ("/bell A3+", 30, emote::mode::ALL),
+            ("/bell a3+ motion", 30, emote::mode::MOTION),
+        ];
+        for (line, want_param, want_mode) in cases {
+            let (id, mode, param, ..) =
+                expect_emote(parse_slash_t(line, &[], WireVec3::default(), None, None));
+            assert_eq!(id, emote::BELL, "{line}");
+            assert_eq!(mode, want_mode, "{line}");
+            assert_eq!(param, want_param, "{line}");
+        }
     }
 
     /// The emote fallback runs after the COMMANDS lookup, so an alias equal to

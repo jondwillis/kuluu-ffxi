@@ -43,12 +43,31 @@ Kuluu contract:
 - Release at once when a held leveller despawns or the zone changes.
 - Hold each entry by itself, and release entries in arrival order.
 
+## Kill-triggered early release
+
+Observed (paired two-character Combo kill, 2026-12-20, West Ronfaure 100, MNK 6 party,
+Tunnel Worm; `artifacts/parity-o9ra1-combo-20261220`, bead `kuluu-next-zm81.35.1`):
+
+- The reference prints the defeat line at 2.99 s after the trigger.
+- The reference starts the banner and both "attains level" lines at 4.0 to 4.8 s.
+  The wait is about 1 s, not 10 s.
+- Kuluu starts the banner and both lines 10 s after the message, as `PRESENT_HOLD` does.
+- In `!givexp` trials the reference still waits 10.4 s.
+
+Candidate cause:
+
+- LSB sends the LevelUp 0x02D with `UniqueNoCas` = leveller and `UniqueNoTar` = killed mob
+  (`charutils.cpp` `AddExperiencePoints`). `!givexp` sends both fields as the leveller.
+- The reference wait lookup may read the packet target entity: the dead mob gives 60 ticks.
+- The effect still plays on the leveller.
+- Confirm the lookup field in the recomp message manager before changing `level_up_hold`.
+
 Uncertainty:
 
 - The meaning of actor `+0x170` values 2 and 3 is not established.
   The same field is also compared with 1, 0x26, and 0x39. It is a candidate copy of the entity status byte.
-  The early-release branch stays unimplemented until a trial shows it.
-  To observe it, level up a character that is K.O. or engaged, and record the onset.
+  The early-release branch stays unimplemented until the lookup field is confirmed.
+  The kill-triggered release above is the first trial that shows an early release.
 - The observed 10.4 s is about 0.4 s longer than 600 ticks. The cause is not reconciled.
   Candidates are the sequencer submit step and the tick clock.
 - Kuluu implements message 9 only. The other queued messages are not observed.
