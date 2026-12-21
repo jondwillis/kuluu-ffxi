@@ -3,9 +3,9 @@
   {
    "family": "nameplate",
    "scenario": "Job master stars above the local player name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-upe3",
-   "evidence": "artifacts/survey-f643/dig/arrival-ref.png, dig/effective-settings.json and artifacts/survey-f643/master/self.png, state.json; same Surveythrr, game 30261102_0; separate remote comparison in docs/nameplate-bazaar-star-observations.json",
+   "evidence": "artifacts/implement-3471-w232/final-self_ref.png and final-self_kuluu.png, k3-b_kuluu.png; Kuluu build at 0311b0b27 (includes 1c7ce51c4); West Ronfaure, mastered self, three-star run plus question mark in both",
    "reason_class": "needs-fix",
    "reason": "Same mastered character in West Ronfaure: the reference shows a centered gold three-star crown and the leading question mark. Kuluu preserves the question mark but omits the self crown.",
    "identity": "november"
