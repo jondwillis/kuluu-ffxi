@@ -1106,6 +1106,12 @@ fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
 // docs/item-use-particle-lifetime-observations.json lifetime_contract: one draw below the bound
 // is added to the base life and sets both remaining and total life.
 fn emit_ordinary(g: &mut LiveGenerator) {
+    let life = varied_life(g);
+    emit(g, life);
+}
+
+// The base life plus one draw below `life_variance_frames`. A negative bound reads as unsigned.
+fn varied_life(g: &mut LiveGenerator) -> f32 {
     let bound = g.def.life_variance_frames;
     let extra = if bound > 0 {
         let bound = f32::from(bound);
@@ -1120,7 +1126,7 @@ fn emit_ordinary(g: &mut LiveGenerator) {
     } else {
         0.0
     };
-    emit(g, g.def.max_life_frames + extra);
+    g.def.max_life_frames + extra
 }
 
 impl LiveGenerator {
@@ -4209,7 +4215,8 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
             g.emit_accum -= g.def.frames_per_emission + g.emit_jitter;
             g.emit_jitter = emission_jitter(g);
             for _ in 0..emission_count(g) {
-                emit(g, g.def.max_life_frames);
+                let life = varied_life(g);
+                emit(g, life);
                 if g.def.continuous {
                     break;
                 }
@@ -8834,6 +8841,38 @@ mod tests {
         for p in &g.particles {
             assert_eq!(p.scale, Vec2::new(0.1, 0.1), "no scale updater, no growth");
         }
+    }
+
+    // Zone bm05 dark smoke (Attohwa): life 240 with variance 90. The reference keeps elements
+    // for 240..329 frames, so the free-running emission draws the variance as the ordinary
+    // path does (kuluu-next-fk50.146).
+    #[test]
+    fn free_running_emission_draws_life_variance() {
+        let mut d = def(240.0, 1.0, 0);
+        d.life_variance_frames = 90;
+        d.scale_velocity = Some([0.0023, 0.0023, 0.0]);
+        d.scale_updater = true;
+        let mut g = live(d, 100_000.0);
+        let mut lives = std::collections::BTreeSet::new();
+        for _ in 0..600 {
+            advance(&mut g, 1.0);
+            for p in &g.particles {
+                lives.insert(p.life_frames.round() as i32);
+            }
+        }
+        assert!(lives.iter().all(|l| (240..=329).contains(l)), "{lives:?}");
+        assert!(lives.len() > 40, "life is spread over the range: {lives:?}");
+        let oldest = g
+            .particles
+            .iter()
+            .max_by(|a, b| a.age_frames.total_cmp(&b.age_frames))
+            .unwrap();
+        assert!(
+            oldest.age_frames > 240.0,
+            "an element outlives the base life"
+        );
+        let grown = oldest.scale.x - oldest.scale_seed.x;
+        assert!((grown - 0.0023 * oldest.age_frames).abs() < 1e-3, "{grown}");
     }
 
     // CYyGenerator.cpp CYyGenerator::ElemDie case 5 — a relife generator keeps its element past
