@@ -131,6 +131,55 @@ fn engaged_selection_resolves_the_battle_set() {
     assert_no_native_layers(&actor);
 }
 
+/// Chases at a walk while engaged, then stops, and returns the body clips and the last node's rate.
+fn engaged_chase_then_stop(actor: &mut FfxiRenderActor) -> (Vec<String>, f32) {
+    step(actor, 1);
+    actor.inputs = inputs_for_pose(PoseState::Walk, true);
+    actor.inputs.playback_rate = 0.78;
+    step(actor, 2);
+    actor.inputs = inputs_for_pose(PoseState::Idle, true);
+    actor.inputs.playback_rate = 1.0;
+    step(actor, 3);
+    step(actor, 4);
+    (body_clips(actor), body(actor).last().unwrap().speed)
+}
+
+// kuluu-next-w7r7.44: the reference held wlk0 on model 70 while the mob stood engaged, and went to
+// idl0 when it disengaged.
+#[test]
+fn an_engaged_stop_without_a_stance_clip_keeps_the_gait_at_its_rate() {
+    let mut actor = baseline_actor(&["idl0", "run0", "wlk0"], &[]);
+    let (clips, speed) = engaged_chase_then_stop(&mut actor);
+    assert_eq!(clips.last().unwrap(), "wlk0");
+    assert_eq!(speed, 0.78, "the held gait keeps its last rate");
+    actor.inputs = inputs_for_pose(PoseState::StrafeLeft, true);
+    step(&mut actor, 5);
+    assert_eq!(
+        body_clips(&actor).last().unwrap(),
+        "wlk0",
+        "a missing side step keeps the gait"
+    );
+    actor.inputs = inputs_for_pose(PoseState::Idle, false);
+    step(&mut actor, 6);
+    assert_eq!(body_clips(&actor).last().unwrap(), "idl0");
+    assert_no_native_layers(&actor);
+}
+
+// The slime 2431 and goblin rider 1249 cases: a model that resolves `btl?` takes it at the stop,
+// and a mob that engages where it stands keeps `idl0`.
+#[test]
+fn an_engaged_stop_with_a_stance_clip_or_without_a_chase_is_unchanged() {
+    let mut actor = baseline_actor(&["idl0", "run0", "wlk0"], &["btl0"]);
+    let (clips, _) = engaged_chase_then_stop(&mut actor);
+    assert_eq!(clips.last().unwrap(), "btl0");
+
+    let mut actor = baseline_actor(&["idl0", "run0", "wlk0"], &[]);
+    step(&mut actor, 1);
+    actor.inputs = inputs_for_pose(PoseState::Idle, true);
+    step(&mut actor, 2);
+    assert_eq!(body_clips(&actor), ["idl0"]);
+}
+
 #[test]
 fn an_attack_plays_once_and_completes_through_retirement() {
     let mut actor = baseline_actor(&["idl0", "atk0"], &[]);
@@ -226,6 +275,7 @@ fn selection_requests_carry_action_timing_and_one_shot_counts() {
         engage_overlay: Vec::new(),
         one_shot_rest: false,
         fishing: None,
+        holds_gait: false,
     };
     let action = ActionPlayback {
         clip_id: DatId::from_str("atk0"),
@@ -503,6 +553,7 @@ fn the_stance_gate_applies_to_routine_motion_and_not_to_idle() {
         engage_overlay: Vec::new(),
         one_shot_rest: false,
         fishing: None,
+        holds_gait: false,
     };
     let action = cast_action("mw1?");
     let gated = |tier, action: Option<&_>, stance_gates, sub| {

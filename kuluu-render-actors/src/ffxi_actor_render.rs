@@ -4838,6 +4838,7 @@ fn advance_native_layers(
         use_battle,
         action_just_ended,
         special_clip_id,
+        holds_gait,
         ..
     } = selection;
 
@@ -5005,7 +5006,7 @@ fn advance_native_layers(
     // Retail's AnimationSpeed (SpeedBase * 0.1, ffxi-actor/src/actor_state.rs playback_rate)
     // scales walk/run clip playback relative to the authored rate; idle and override tiers play
     // at their authored pace, so only a winning non-idle locomotion tier takes the scale.
-    let frame_step = if let Some(rate) = presentation_playback {
+    let frame_step = if let Some(rate) = presentation_playback.as_ref().filter(|_| !holds_gait) {
         for clip in &matches {
             coordinator.set_current_playback_rate(
                 clip.id,

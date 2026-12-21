@@ -150,6 +150,10 @@ pub(super) fn request_baseline_motion(
     };
     let state = &mut actor.baseline_motion;
     if state.requested == Some(key) && state.waist_gated == gated {
+        // A held gait keeps the rate its last pick set.
+        if selection.holds_gait {
+            return;
+        }
         for &node in &state.nodes {
             // A retired node has nothing left to pace.
             let _ = prepared.queue.set_speed(node, paced);
