@@ -5052,7 +5052,7 @@ pub fn sync_particle_meshes(
     mut trace: Local<RebuildTrace>,
 ) {
     if let Some(rings) = rings.as_mut() {
-        rings.vertices.clear();
+        rings.clear();
     }
     let has_camera = !cam.is_empty();
     let cam_xf = cam.iter().next().map(|(xf, ..)| *xf).unwrap_or_default();
@@ -5186,7 +5186,7 @@ pub fn sync_particle_meshes(
                 && g.haze_offset.is_none()
                 && draw_filter::filter_draws(g)
         }) {
-            ring::collect(g, view, &clock, &mut rings.vertices);
+            ring::collect(g, view, &clock, rings);
         }
         let drawable = !g.def.distortion_model
             && g.haze_offset.is_none()
