@@ -3,7 +3,7 @@
 Both sides map into one schema, so one path reads the same on each:
 
   entities  [{"id", "name", "model", "pos": {"x","y","z"}, "anim", "anim_set"}]  nearest first on the reference
-  chat      [{"mode", "text"}]                                      oldest first, last CHAT_LINES lines
+  chat      [{"mode", "text"}]                                      oldest first, last CHAT_LINES lines, drawn lines only
   config    {"option name": value}                                  selected option values
   menu_stack {"open", "depth", "levels": [{"title","row","label","length"}], "top": level|None}  bottom to top
   cursor    {"title", "row", "label"}  the top level, or the all-None row when no menu is open
@@ -168,10 +168,16 @@ def ref_entities(call):
 
 
 def chat_lines(reply, side):
+    """The drawn lines of a chat_log reply.
+
+    A Kuluu line with `hidden` true is not drawn: a Chat Filters drop, or a battle-log entry held
+    for its caster's damage callback. The held entry prints later as a separate line, so keeping
+    the hidden copy made one use read twice (kuluu-next-50j3).
+    """
     lines = reply.get("lines") if isinstance(reply, dict) else None
     if not isinstance(lines, list) or any(not isinstance(line, dict) for line in lines):
         raise SceneUnavailable(f"{side} chat_log reply has no valid lines array")
-    return [{"mode": line.get("mode"), "text": line.get("text")} for line in lines]
+    return [{"mode": line.get("mode"), "text": line.get("text")} for line in lines if line.get("hidden") is not True]
 
 
 def ref_chat(call, limit=CHAT_LINES):

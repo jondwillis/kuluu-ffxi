@@ -6,6 +6,8 @@
 //!
 //! `hidden` is true for a line the Chat Filters policy, Damage Display or the Term Filter keeps out
 //! of the visible log. A driver reads it to check a filter row without a screenshot.
+//! A battle-log entry held for its caster's damage callback is hidden too. Its release prints a
+//! copy as a toast, so a count of drawn lines skips hidden lines.
 //!
 //! `mode` is the retail log mode number, so a driver can pin lines such as modes 20 and 21. A game
 //! message carries its mode. A chat channel maps to the mode the reference printed it under in
