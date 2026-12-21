@@ -78,7 +78,9 @@
     {"account": "tp26ref1212", "accid": 1074, "characters": [{"name": "Trialzr", "charid": 90}], "credentials": "tp26-ref-login.json", "side": "reference", "pair": "tp26nat1212", "fixture": "template char 10"},
     {"account": "tp26nat1212", "accid": 1075, "characters": [{"name": "Trialzk", "charid": 91}], "credentials": "tp26-nat-login.json", "side": "kuluu", "pair": "tp26ref1212", "fixture": "template char 10"},
     {"account": "tp27ref1219", "accid": 1076, "characters": [{"name": "Trialaar", "charid": 92}], "credentials": "tp27-ref-login.json", "side": "reference", "pair": "tp27nat1219", "fixture": "template char 10"},
-    {"account": "tp27nat1219", "accid": 1077, "characters": [{"name": "Trialaak", "charid": 93}], "credentials": "tp27-nat-login.json", "side": "kuluu", "pair": "tp27ref1219", "fixture": "template char 10"}
+    {"account": "tp27nat1219", "accid": 1077, "characters": [{"name": "Trialaak", "charid": 93}], "credentials": "tp27-nat-login.json", "side": "kuluu", "pair": "tp27ref1219", "fixture": "template char 10"},
+    {"account": "tp28ref1220", "accid": 1078, "characters": [{"name": "Trialabr", "charid": 94}], "credentials": "tp28-ref-login.json", "side": "reference", "pair": "tp28nat1220", "fixture": "disposable for kuluu-next-zdd.106 Cancel New Adventurer Yes branch (2026-12-20)"},
+    {"account": "tp28nat1220", "accid": 1079, "characters": [{"name": "Trialabk", "charid": 95}], "credentials": "tp28-nat-login.json", "side": "kuluu", "pair": "tp28ref1220", "fixture": "disposable for kuluu-next-zdd.106 Cancel New Adventurer Yes branch (2026-12-20)"}
   ],
   "excluded": [
     {"account": "verilight", "accid": 1000, "reason": "No agent credential file; treat as owned by the user."}
