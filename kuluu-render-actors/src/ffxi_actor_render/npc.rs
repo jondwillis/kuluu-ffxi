@@ -62,6 +62,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference,
+        collision_spheres: dir.first_collision_spheres(),
     })
 }
 
@@ -364,6 +365,7 @@ fn compose_npc(
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
+        collision_spheres: Vec::new(),
     })
 }
 

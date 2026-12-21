@@ -37,6 +37,16 @@ impl ResourceDir {
         out
     }
 
+    /// The collision spheres of the first skeleton; empty when there is none.
+    pub fn first_collision_spheres(&self) -> Vec<skel::CollisionSphere> {
+        let root = self.tree();
+        let mut out = None;
+        collect(&root, ChunkKind::Bone as u8, &mut |node| {
+            out.get_or_insert_with(|| skel::collision_spheres(node.chunk.data));
+        });
+        out.unwrap_or_default()
+    }
+
     pub fn collect_skel_meshes(&self) -> Vec<SkelMesh> {
         let root = self.tree();
         let mut out = Vec::new();

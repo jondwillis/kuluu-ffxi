@@ -5,11 +5,12 @@
 use ffxi_dat::archive::open_test_install;
 use ffxi_dat::chunk::walk;
 use ffxi_dat::datid::DatId;
-use ffxi_dat::{skel_anim, skel_mesh};
+use ffxi_dat::{skel, skel_anim, skel_mesh};
 
 const BANNER_DAT: u32 = 2117;
 const KIND_SKEL_MESH: u8 = 0x2A;
 const KIND_SKEL_ANIM: u8 = 0x2B;
+const KIND_SKELETON: u8 = 0x29;
 const FLAG_BONE: u16 = 1;
 
 fn banner_bytes() -> Option<Vec<u8>> {
@@ -62,7 +63,21 @@ fn banner_flag_is_a_cloth_mesh_on_a_still_bone() {
         ],
         [0.69, 0.63, 0.92, 0.06, 0.11]
     );
-    assert_eq!(spec.collision_joints, [0, 1, 2, 3, 0]);
+    assert_eq!(spec.collision_spheres, [0, 1, 2, 3, 0]);
+
+    // Four spheres down the pole, all on the flag bone, on the far side from the flag plane.
+    let skeleton = chunks
+        .iter()
+        .find(|c| c.kind == KIND_SKELETON && &c.name == b"flag")
+        .expect("flag skeleton");
+    let spheres = skel::collision_spheres(skeleton.data);
+    assert_eq!(spheres.len(), 4);
+    for (sphere, y) in spheres.iter().zip([-3.27, -2.81, -2.39, -1.93]) {
+        assert_eq!(sphere.joint, usize::from(FLAG_BONE));
+        assert!((sphere.radius - 0.33).abs() < 1e-6);
+        let [x, sy, z] = sphere.offset;
+        assert!(x == 0.0 && (sy - y).abs() < 1e-5 && (z - 0.18).abs() < 1e-6);
+    }
     assert!(mesh
         .meshes
         .iter()

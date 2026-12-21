@@ -69,6 +69,51 @@ pub struct BoundingBox {
     pub z_min: f32,
 }
 
+/// One sphere a cloth mesh collides with, hung on a skeleton joint. A cloth block lists the
+/// spheres it uses by their index in [`collision_spheres`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CollisionSphere {
+    pub joint: usize,
+    pub radius: f32,
+    /// The centre in the joint's frame.
+    pub offset: [f32; 3],
+}
+
+/// Bytes from the first look-at record to the first collision sphere. FFXiMain.dll retail-2026-09
+/// finds the table at the look-at record base plus 0x24 (RVA 0x35290). It reads a record as a
+/// joint `u16`, the radius at +2 and the centre at +6 (RVA 0x2B390).
+const COLLISION_SPHERES_OFFSET: usize = 0x24;
+const COLLISION_SPHERE_BYTES: usize = 18;
+
+/// The skeleton's collision sphere table, up to the `0xCDCDCDCD` fill that ends it.
+pub fn collision_spheres(data: &[u8]) -> Vec<CollisionSphere> {
+    let num_joints = usize::from(read_u8(data, 0x02));
+    let references_at = 0x04 + num_joints * 30;
+    let num_references = read_u16_le_zero_fill(data, references_at) as usize;
+    let references_end = references_at + 4 + num_references * 26;
+    let mut pos = references_end + LOOK_AT_RECORDS_OFFSET + COLLISION_SPHERES_OFFSET;
+    let mut out = Vec::new();
+    while pos + COLLISION_SPHERE_BYTES <= data.len()
+        && read_u32_le_zero_fill(data, pos) != CDCD_SENTINEL
+    {
+        let joint = read_u16_le_zero_fill(data, pos) as usize;
+        if joint >= num_joints {
+            break;
+        }
+        out.push(CollisionSphere {
+            joint,
+            radius: read_f32(data, pos + 2),
+            offset: [
+                read_f32(data, pos + 6),
+                read_f32(data, pos + 10),
+                read_f32(data, pos + 14),
+            ],
+        });
+        pos += COLLISION_SPHERE_BYTES;
+    }
+    out
+}
+
 /// One authored angular limit for the look-at bend, as `FFXiMain.dll` retail-2026-09 RVA
 /// 0x2B140 reads it: an ellipse in the bone's tangent plane with semi-axes `x_limit` /
 /// `y_limit`, projected with `scale`. A record of zeros means that bone does not bend.
