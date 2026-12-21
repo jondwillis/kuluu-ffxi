@@ -237,9 +237,9 @@
    "scenario": "Level-up effect and colour of the line",
    "status": "different",
    "bead": "kuluu-next-o9ra.1",
-   "evidence": "Paired !givexp 3000 trial, 2026-12-20, West Ronfaure (100), reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 vs Kuluu worktree implement-846d-w36; artifacts/parity-o9ra-20261220 (givexp-run8, inspect/r8_peak_pair.png, r7_ref_body.png, r7_kul_body.png); earlier survey ref-sh10 and nat-sh10, 2026-11-12.",
+   "evidence": "Paired !givexp 3000 trial and paired two-character Combo kill, 2026-12-20, West Ronfaure (100), reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 vs Kuluu worktree implement-846d-w36; artifacts/parity-o9ra-20261220 (givexp-run8, inspect/r8_peak_pair.png, r7_ref_body.png, r7_kul_body.png) and artifacts/parity-o9ra1-combo-20261220 (summary.json, kill/, inspect/ref_body_sheet.png, inspect/kul_body_sheet.png); earlier survey ref-sh10 and nat-sh10, 2026-11-12.",
    "reason_class": "needs-fix",
-   "reason": "Run8 (2026-12-20) shows the effect duration (reference 10.96-14.0 s, Kuluu 11.12-14.45 s) and white line colour now match. Three gaps remain: the reference shows a blue-white glow around the character, while Kuluu shows the banner and sparkles only (inspect/r8_peak_pair.png left reference, right Kuluu); the party-kill trigger needs a paired two-character Combo-kill re-trial; and the line order differs (reference prints the peer line then own, Kuluu own then peer). Follow-up kuluu-next-o9ra.1.",
+   "reason": "Combo kill (2026-12-20): line text, white colour and order ('Surveyref attains level 7!' then 'Surveynat attains level 7!') match the reference. Two gaps remain: (1) the reference shows a blue-white glow on the levelling character's body for about 1.5 s with the banner; Kuluu shows the banner and sparkles only (inspect/ref_body_sheet.png vs inspect/kul_body_sheet.png); (2) after a kill the reference releases the banner and lines about 1 s after the defeat line (4.0-4.5 s after the trigger), while Kuluu holds 10 s (12.4-12.7 s keydrive write time). Givexp duration still matches (reference 10.96-14.0 s, Kuluu 11.12-14.45 s). Glow: kuluu-next-o9ra.1; kill-release hold: kuluu-next-zm81.35.1.",
    "identity": "november"
   },
   {
@@ -565,21 +565,17 @@
   {
    "family": "combat",
    "scenario": "Combat log line order around a killing weapon skill",
-   "status": "different",
-   "bead": "kuluu-next-o9ra",
-   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the defeat and EXP lines before the weapon skill result and prints 'The Tunnel Worm uses Sandspin.'; Kuluu prints in cause-and-effect order and omits the Sandspin line.",
+   "status": "matched",
+   "evidence": "Paired two-character Combo kill, 2026-12-20, West Ronfaure (100), reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 vs Kuluu worktree implement-846d-w36; artifacts/parity-o9ra1-combo-20261220 (kill/ref f000044, f000050, f000056, f000080; kill/keydrive f000129, f000391; inspect/kill_*)",
+   "reason": "Both clients print 'Surveynat readies Combo.' (yellow), 'Surveynat defeats the Tunnel Worm.' (yellow), 'gains N experience points.' (yellow), 'Surveynat uses Combo.', 'The Tunnel Worm takes 141 points of damage.', then the attains-level lines. The EXP value differs only because the fixture characters' Signet status differed (server awarded 48 and 62). The earlier survey reason (cause-and-effect order, missing Sandspin line) no longer holds.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Monster ability use line (Sandspin)",
-   "status": "missing",
-   "bead": "kuluu-next-o9ra",
-   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)",
-   "reason_class": "needs-fix",
-   "reason": "The reference logged 'The Tunnel Worm uses Sandspin.' during the paired fight. Kuluu omitted that line.",
+   "status": "matched",
+   "evidence": "Paired two-character Combo trial, 2026-12-20, West Ronfaure (100), reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 vs Kuluu worktree implement-846d-w36; artifacts/parity-o9ra1-combo-20261220 (sandspin/ref f000056, f000103; sandspin/keydrive f000106, f000224, f000283; inspect/sandspin_*)",
+   "reason": "Both clients print 'The Tunnel Worm readies Sandspin.' in yellow and 'The Tunnel Worm uses Sandspin.' in white, between the same melee lines and the two damage lines, in the same order.",
    "identity": "november"
   },
   {
