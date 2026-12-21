@@ -15075,10 +15075,9 @@
    "bead": "kuluu-next-fk50.164",
    "identity": "november",
    "scenario": "Monster family elv (model 68) (group 40): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167): Kuluu records no clip transition for the actor over the whole capture because baseline motion refuses it (cloth block does not parse, kuluu-next-fk50.164); the reference plays wlk0 only.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifact fk50-167-retrial-m68 | local slot 2 lazy (synthetic provider via synmob, not LSB-produced), Cirdas Caverns, Kuluu target/debug/kuluu sha256 465d139ae8039f96 (merge of origin/kuluu-main incl. cloth parser fix 6cd452669), baseline profile, character Shadenative, w167 2026-12-21, motion_trace.py; reference half artifacts/fk50-165-retrial/refcap/m68 and the stored row trace",
+   "reason": "Re-trial 2026-12-21 (w167) after cloth parser fix 6cd452669: baseline motion now admits the actor. Kuluu holds wlk0 through the idle phase (20.8 s, engaged and stopped), then idl0 after the kill; the reference plays wlk0 only. Both draw the same purple-and-red robed figure with a staff.",
    "needs": [
     "kuluu-next-w7r7.44"
    ]
