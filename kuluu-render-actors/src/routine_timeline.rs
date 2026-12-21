@@ -274,6 +274,18 @@ impl<'a> RoutineLookup<'a> {
         self
     }
 
+    /// A lookup that tries `first`'s tiers, then this one's. A 0x3C child's hold resolves its
+    /// root on the caster and the links beneath it through the file and global dir as well.
+    fn after(&self, first: &RoutineLookup<'a>) -> RoutineLookup<'a> {
+        let copy = |tier: &RoutineSource<'a>| match tier {
+            RoutineSource::Dat(list) => RoutineSource::Dat(list),
+            RoutineSource::Actor(map) => RoutineSource::Actor(map),
+        };
+        RoutineLookup {
+            tiers: first.tiers.iter().chain(&self.tiers).map(copy).collect(),
+        }
+    }
+
     pub fn get(&self, name: &[u8; 4]) -> Option<&'a Scheduler> {
         self.tiers.iter().find_map(|tier| match tier {
             RoutineSource::Dat(list) => list.iter().find(|s| &s.name == name),
@@ -1682,8 +1694,9 @@ impl RoutineCompiler<'_, '_> {
                 // inline through `lookup`.
                 if let Some(child) = caster.get(&timed.stage.id) {
                     self.inline_routine(&timed.stage.id, child, timed.frame, 0, &guards);
+                    let reach = self.lookup.after(caster);
                     hold +=
-                        routine_tasks::RoutineTasks::blocking_hold_frames(caster, timed.stage.id)
+                        routine_tasks::RoutineTasks::blocking_hold_frames(&reach, timed.stage.id)
                             .unwrap_or(0);
                 }
                 continue;
