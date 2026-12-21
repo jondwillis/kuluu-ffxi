@@ -1,0 +1,147 @@
+{
+ "beads": [
+  "kuluu-next-tbel.16",
+  "kuluu-next-tbel.18"
+ ],
+ "actor": "implement-846d-w4",
+ "date": "2026-12-20",
+ "base_commit": "809d31da24a2e545509c6aae5016f847949b56db",
+ "fix_commits": [
+  "ff33cae750932408d47deb0dc6f92d9ce2deb805",
+  "9251a736ed152ded9c57ccac406864c8aa3486cc"
+ ],
+ "kuluu_binary": "target/debug/kuluu",
+ "kuluu_binary_sha256": "2bae499670f7b1f2bd719ab221310fd87d28d4f6429cb103d46c7a247299cb8a",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "baseline": "reference/baseline.json"
+ },
+ "setup": "Local slot 1 synthetic provider (--why inject, not LSB-produced behaviour for the injected packets); pair xssv4ref1114 (Surveyfour, charid 15) on the reference and xssv4nat1114 (Surveyfoun, charid 16) on Kuluu, both WHM 99 with 5000 gil, Northern San d'Oria on Lucretia (17723440); baseline menu profile; reference control port 54340, Kuluu key-drive 55038, agent socket kuluu-26595.sock. Real LSB Lucretia stock loaded first, then injected packets from build/implement-846d-w4/ (local server slot 1 staging).",
+ "dat_sysmes": {
+  "source": "build/game-installs/30261102_0 ROM/27/76.DAT entries 226-239 (pinned DAT, read before the edit)",
+  "0xE8": {
+   "index": 232,
+   "raw": "\\x1fyYou sell \\x01\\x05\\x04\\x82\\x81\\x80\\x80 \\x01\\t*\\x82\\x81\\x80\\x80\\x82\\x80\\x80\\x80 to the shop.\\x00\\x07",
+   "text": "You sell <count> <item> to the shop.",
+   "used_when": "s2c 0x03D Type != 0, Count > 1"
+  },
+  "0xE9": {
+   "index": 233,
+   "raw": "\\x1fyYou sell \\x01\\x01\\x01 \\x01\\x05'\\x82\\x80\\x80\\x80 to the shop.\\x00\\x07",
+   "text": "You sell <article> <item> to the shop.",
+   "used_when": "s2c 0x03D Type != 0, Count <= 1"
+  }
+ },
+ "tbel_16": {
+  "status": "fixed+verified",
+  "decode_tests": [
+   "kuluu-session shop decode tests: out-of-order ShopIndex placement; s2c 0x03D Type 1 sale line (filtered cargo.py test -p kuluu-session --lib shop: 33 passed)",
+   "kuluu-render-windows shop tests: 25 passed",
+   "kuluu shop tests: 36 passed",
+   "kuluu-snapshot protocol pin test: 1 passed"
+  ],
+  "trials": [
+   {
+    "reaction": "s2c 0x03C rows placed by ShopIndex byte",
+    "injection": "!inject synthetic/shop-open-0x03e-list-count-3.bin then !inject synthetic/shop-list-0x03c-shopindex-order.bin (rows ShopIndex 0, 2, 5)",
+    "reference": "rows packed in ShopIndex order: Dhalmel Hide 300 G, Antidote 80 G, Wolf Hide 120 G",
+    "kuluu": "rows packed in ShopIndex order: Dhalmel Hide 300 G, Antidote 80 G, Wolf Hide 120 G",
+    "frames": [
+     "artifacts/packet-handlers-implement-846d-w4/t16_order2_ref.png",
+     "artifacts/packet-handlers-implement-846d-w4/t16_order2_kuluu.png"
+    ],
+    "verdict": "matched"
+   },
+   {
+    "reaction": "s2c 0x03D Type 1 single-item sale line (0xE9)",
+    "injection": "!inject synthetic/shop-sell-0x03d-type1-sale.bin (inventory slot 9 item 513 linkshell, Count 1)",
+    "reference": "You sell a linkshell to the shop. (linkshell green, mode 121)",
+    "kuluu": "You sell a linkshell to the shop. (linkshell green, mode 121)",
+    "frames": [
+     "artifacts/packet-handlers-implement-846d-w4/t16_sell1_ref.png",
+     "artifacts/packet-handlers-implement-846d-w4/t16_sell1_kuluu.png"
+    ],
+    "verdict": "matched"
+   },
+   {
+    "reaction": "s2c 0x03D Type 1 multi-item sale line (0xE8)",
+    "injection": "!inject synthetic/shop-sell-0x03d-type1-count12.bin (Count 12)",
+    "reference": "You sell 12 linkshells to the shop. (linkshells green)",
+    "kuluu": "You sell 12 linkshells to the shop. (linkshells green)",
+    "frames": [
+     "artifacts/packet-handlers-implement-846d-w4/t16_sell12_ref.png",
+     "artifacts/packet-handlers-implement-846d-w4/t16_sell12_kuluu.png"
+    ],
+    "verdict": "matched"
+   }
+  ],
+  "lsb_rows": "LSB Lucretia stock rows 604/606/806 still match: both clients list the same 10 rows in the same order and prices (Workshop Anvil 75 G through Iron Sheet 6,000 G) in artifacts/packet-handlers-implement-846d-w4/s5f_list/pair_ref.png and pair_kuluu.png (real LSB rows, no 0x03C injection)."
+ },
+ "tbel_18": {
+  "status": "fixed+verified",
+  "observation": "Re-run of runsheet S5 on the paired clients. Reference pops the open Buy list (menu shop, depth 2) to the Buy/Sell menu (menu shopmain, depth 1) with no chat line. Pressing Buy then shows the same previous rows again with zero s2c 0x03C/0x03E records in the reference packet tap (tap0.json, tap1.json: total 0), so Kuluu keeps the rows and pops the screen once per list_reset counter change (PROTOCOL_VERSION 157).",
+  "injection": "!inject synthetic/shop-close-0x040-server-close.bin on both clients while the Buy list was open",
+  "steps": [
+   {
+    "step": "before 0x040",
+    "frames": [
+     "artifacts/packet-handlers-implement-846d-w4/s5f_list/pair_ref.png",
+     "artifacts/packet-handlers-implement-846d-w4/s5f_list/pair_kuluu.png"
+    ],
+    "result": "both show the 10-row LSB Buy list"
+   },
+   {
+    "step": "after 0x040",
+    "state": "reference menu shopmain depth 1; Kuluu input_mode shop with the Buy/Sell picker shown",
+    "frames": [
+     "artifacts/packet-handlers-implement-846d-w4/s5g_after040/pair_ref.png",
+     "artifacts/packet-handlers-implement-846d-w4/s5g_after040/pair_kuluu.png"
+    ],
+    "result": "both show the Buy/Sell menu, Buy highlighted, no chat line"
+   },
+   {
+    "step": "Enter on Buy after 0x040",
+    "state": "reference menu shop depth 2; Kuluu list focus with 10 rows",
+    "frames": [
+     "artifacts/packet-handlers-implement-846d-w4/s5h_reopen/pair_ref.png",
+     "artifacts/packet-handlers-implement-846d-w4/s5h_reopen/pair_kuluu.png"
+    ],
+    "result": "both re-list the same 10 rows; reference sends no s2c 0x03C/0x03E"
+   }
+  ],
+  "reference_packet_tap": {
+   "tool": "scripts/reference_packet_tap.py on port 54340",
+   "tap0": "build/implement-846d-w4/tap0.json total 0",
+   "tap1": "build/implement-846d-w4/tap1.json total 0"
+  },
+  "golden": {
+   "file": "docs/trial-goldens/shop-closed-by-0x040.json",
+   "side": "reference only (Kuluu exposes no shop primitive in menu_stack; visual paired frames are the Kuluu check)",
+   "values": {
+    "menu": "shopmain",
+    "menu_stack.depth": 1
+   }
+  },
+  "scorecard_row": {
+   "family": "vendor",
+   "scenario": "Server-closed shop (s2c 0x040): the open shop window closes and its list clears without player input",
+   "from": "different",
+   "to": "matched"
+  }
+ },
+ "checks": [
+  "cargo.py test -p kuluu-snapshot --lib (1 passed)",
+  "cargo.py test -p kuluu-session --lib shop (33 passed)",
+  "cargo.py test -p kuluu-render-windows --lib shop (25 passed)",
+  "cargo.py test -p kuluu --lib shop (36 passed)",
+  "cargo.py clippy -p ffxi-dat --all-targets -- -D warnings -A clippy::disallowed_methods",
+  "cargo.py clippy -p ffxi-proto --all-targets -- -D warnings -A clippy::disallowed_methods",
+  "cargo.py clippy -p kuluu-snapshot --all-targets -- -D warnings -A clippy::disallowed_methods",
+  "cargo.py clippy -p kuluu-session --all-targets -- -D warnings -A clippy::disallowed_methods",
+  "cargo.py clippy -p kuluu-render-windows --all-targets -- -D warnings -A clippy::disallowed_methods",
+  "cargo.py clippy -p kuluu --all-targets -- -D warnings -A clippy::disallowed_methods",
+  "python3 scripts/check-source-shape.py: passed",
+  "python3 scripts/check_protocol_version.py: exit 0"
+ ]
+}
