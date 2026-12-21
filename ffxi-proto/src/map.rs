@@ -739,6 +739,72 @@ pub mod emote {
     pub const BELL_NOTE_MIN: u16 = 0x06;
     pub const BELL_NOTE_MAX: u16 = 0x1E;
 
+    /// `/bell` note spellings and their wire Params, from the identified
+    /// binary FFXiMain.dll build 30261102_0 (sha256 d809ebe3...): 51
+    /// `{char*, u32}` entries at file offset 0x3e18, VA 0x1032da18.
+    /// Spellings match case-insensitively; the binary has no `#` or `b`
+    /// accidental and no raw note number outside 1..=8.
+    pub const BELL_NOTES: &[(&str, u16)] = &[
+        ("c4", 6),
+        ("b3+", 6),
+        ("d4", 7),
+        ("e4", 8),
+        ("f4-", 8),
+        ("f4", 9),
+        ("e4+", 9),
+        ("g4", 10),
+        ("a4", 11),
+        ("b4", 12),
+        ("c5-", 12),
+        ("c5", 13),
+        ("b4+", 13),
+        ("c4+", 14),
+        ("d4-", 14),
+        ("d4+", 15),
+        ("e4-", 15),
+        ("f4+", 16),
+        ("g4-", 16),
+        ("g4+", 17),
+        ("a4-", 17),
+        ("a4+", 18),
+        ("b4-", 18),
+        ("c3", 19),
+        ("d3", 20),
+        ("e3", 21),
+        ("f3-", 21),
+        ("f3", 22),
+        ("e3+", 22),
+        ("g3", 23),
+        ("a3", 24),
+        ("b3", 25),
+        ("c4-", 25),
+        ("c3+", 26),
+        ("d3-", 26),
+        ("d3+", 27),
+        ("e3-", 27),
+        ("f3+", 28),
+        ("g3-", 28),
+        ("g3+", 29),
+        ("a3-", 29),
+        ("a3+", 30),
+        ("b3-", 30),
+        ("1", 6),
+        ("2", 7),
+        ("3", 8),
+        ("4", 9),
+        ("5", 10),
+        ("6", 11),
+        ("7", 12),
+        ("8", 13),
+    ];
+
+    /// Resolve a `/bell` note spelling to its wire Param, ignoring ASCII case.
+    pub fn bell_note_param(arg: &str) -> Option<u16> {
+        BELL_NOTES
+            .iter()
+            .find_map(|&(name, param)| arg.eq_ignore_ascii_case(name).then_some(param))
+    }
+
     /// /jobemote Param = job id + 0x1E, so WAR(1) → 0x1F
     /// (vendor/server/src/map/packets/c2s/0x05d_motion.cpp GP_CLI_COMMAND_MOTION::process checks
     /// `jobs.unlocked & (1 << (Param - 0x1E))`).
@@ -1129,6 +1195,86 @@ mod tests {
             emote::HELM_ONLY.map(ffxi_vocab::emote_names::lookup),
             [Some("Logging"), Some("Excavation"), Some("Harvesting")]
         );
+    }
+
+    #[test]
+    fn bell_note_table_matches_reference_spellings() {
+        use super::emote;
+        let expected: &[(&str, u16)] = &[
+            ("c4", 6),
+            ("b3+", 6),
+            ("d4", 7),
+            ("e4", 8),
+            ("f4-", 8),
+            ("f4", 9),
+            ("e4+", 9),
+            ("g4", 10),
+            ("a4", 11),
+            ("b4", 12),
+            ("c5-", 12),
+            ("c5", 13),
+            ("b4+", 13),
+            ("c4+", 14),
+            ("d4-", 14),
+            ("d4+", 15),
+            ("e4-", 15),
+            ("f4+", 16),
+            ("g4-", 16),
+            ("g4+", 17),
+            ("a4-", 17),
+            ("a4+", 18),
+            ("b4-", 18),
+            ("c3", 19),
+            ("d3", 20),
+            ("e3", 21),
+            ("f3-", 21),
+            ("f3", 22),
+            ("e3+", 22),
+            ("g3", 23),
+            ("a3", 24),
+            ("b3", 25),
+            ("c4-", 25),
+            ("c3+", 26),
+            ("d3-", 26),
+            ("d3+", 27),
+            ("e3-", 27),
+            ("f3+", 28),
+            ("g3-", 28),
+            ("g3+", 29),
+            ("a3-", 29),
+            ("a3+", 30),
+            ("b3-", 30),
+            ("1", 6),
+            ("2", 7),
+            ("3", 8),
+            ("4", 9),
+            ("5", 10),
+            ("6", 11),
+            ("7", 12),
+            ("8", 13),
+        ];
+        assert_eq!(emote::BELL_NOTES.len(), 51);
+        assert_eq!(emote::BELL_NOTES, expected);
+        for &(name, param) in expected {
+            assert_eq!(emote::bell_note_param(name), Some(param), "{name}");
+            let upper = name.to_ascii_uppercase();
+            assert_eq!(emote::bell_note_param(&upper), Some(param), "{upper}");
+            let mixed: String = name
+                .chars()
+                .enumerate()
+                .map(|(i, c)| {
+                    if i % 2 == 0 {
+                        c.to_ascii_uppercase()
+                    } else {
+                        c
+                    }
+                })
+                .collect();
+            assert_eq!(emote::bell_note_param(&mixed), Some(param), "{mixed}");
+        }
+        for bad in ["c6", "c#4", "db4", "0", "9", "31", "30", "18", "h4", ""] {
+            assert_eq!(emote::bell_note_param(bad), None, "{bad}");
+        }
     }
 
     /// vendor/server/src/map/packets/s2c/0x05a_motionmes.cpp GP_SERV_COMMAND_MOTIONMES::GP_SERV_COMMAND_MOTIONMES —

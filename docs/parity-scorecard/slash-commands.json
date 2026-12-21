@@ -2171,42 +2171,38 @@
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell with no pitch defaults to C4",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.42",
-   "evidence": "artifacts/dream-bell-568a/trial.json, paired ref/k packet captures and ref-c6-chat.json.",
+   "evidence": "artifacts/implement-846d-w28/dream-bell-observations-20261220.json (live paired cases default and c4); artifacts/dream-bell-568a/trial.json",
    "identity": "november",
-   "reason": "The reference issues its default note request and the listener receives the C4 event. The paired Kuluu command sends no observable note to the listener.",
-   "reason_class": "needs-fix"
+   "reason": "implement-846d-w28 2026-12-20 paired live check: Kuluu /bell sends c2s 0x05D motion 73 Param 6; the reference listener receives 0x05A motion 73 note 0, matching the recorded reference trial."
   },
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell C6 rejects an out-of-range pitch",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.42",
-   "evidence": "artifacts/dream-bell-568a/trial.json, paired ref/k packet captures and ref-c6-chat.json.",
+   "evidence": "artifacts/implement-846d-w28/dream-bell-observations-20261220.json (live paired cases c6, n30, n18); artifacts/dream-bell-568a/trial.json",
    "identity": "november",
-   "reason": "The reference prints a command error and sends no note request. Kuluu sends the note and the listener receives parameter 24.",
-   "reason_class": "needs-fix"
+   "reason": "implement-846d-w28 2026-12-20 paired live check: Kuluu /bell C6 prints '...A command error occurred.' and sends no 0x05D; the reference listener receives no 0x05A, matching the recorded reference trial. /bell 30 and /bell 18 also reject with the same line and no packet."
   },
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell 1 and /bell 8 preserve their legacy note assignments",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.42",
-   "evidence": "artifacts/dream-bell-568a/trial.json and paired legacy1, legacy8 and a3plus captures.",
+   "evidence": "artifacts/implement-846d-w28/dream-bell-observations-20261220.json (live paired cases legacy1, legacy8); artifacts/dream-bell-568a/trial.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference listener receives parameters 0 and 7 for 1 and 8. On the same fixture Kuluu produces no note for 1 and delivers parameter 2 for 8."
+   "reason": "implement-846d-w28 2026-12-20 paired live check: Kuluu /bell 1 sends Param 6 and /bell 8 sends Param 13; the reference listener receives notes 0 and 7, matching the recorded reference trial."
   },
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell A3+ performs the official sharp-note spelling",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.42",
-   "evidence": "artifacts/dream-bell-568a/trial.json and paired legacy1, legacy8 and a3plus captures.",
+   "evidence": "artifacts/implement-846d-w28/dream-bell-observations-20261220.json (live paired case a3plus); artifacts/dream-bell-568a/trial.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference emits a note request and the listener receives parameter 24. Kuluu produces no performance for this spelling."
+   "reason": "implement-846d-w28 2026-12-20 paired live check: Kuluu /bell A3+ sends c2s 0x05D motion 73 Param 30; the reference listener receives 0x05A motion 73 note 24, matching the recorded reference trial."
   },
   {
    "family": "slash-commands",
@@ -2315,11 +2311,10 @@
   {
    "family": "slash-commands",
    "scenario": "/bell c5 pitch encoding: the reference sends note Param 13 (listeners hear se006149); Kuluu sends 18 (A4+, listeners hear se006169)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.61",
-   "evidence": "docs/social-sounds-paired-observations-20261201.json (survey-485f-w26 reference listener of Kuluu C5 vs reference performer C5); static note table survey-485f-h22 (pin 4cb22de1, game 30261102_0, artifacts/survey-485f/h22/spec.txt)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu counts semitones from c4=6, so c5 sends 18, which the reference note table decodes as A4+. Reference c5 sends 13. Wrong wire value, so needs-fix.",
+   "evidence": "artifacts/implement-846d-w28/dream-bell-observations-20261220.json (live paired cases c5, c3, a4plus, c6); docs/social-sounds-paired-observations-20261201.json case C; kuluu-next-i828 comment note-to-se mapping; artifacts/dream-bell-568a/trial.json",
+   "reason": "implement-846d-w28 2026-12-20: parse_bell_note uses the 51-entry reference table; /bell C5 sends c2s 0x05D motion 73 Param 13 and the reference listener receives 0x05A motion 73 note 7 (se006149 per the recorded note-to-se mapping). /bell c3 sends 19 (note 13), /bell a4+ motion sends 18 (note 12), and the invalid spellings reject with no packet.",
    "identity": "november"
   },
   {
