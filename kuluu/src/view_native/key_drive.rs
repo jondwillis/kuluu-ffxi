@@ -90,6 +90,8 @@ mod rumble;
 mod scene_reads;
 mod screen_colour;
 mod sun_screen;
+#[cfg(test)]
+mod target_keys;
 mod transport_pose;
 mod unity_info;
 mod world_input;
@@ -1276,7 +1278,7 @@ mod tests {
     }
 
     /// An app with the key drive and the world control handlers that read its keys.
-    fn control_handler_app(
+    pub(super) fn control_handler_app(
         queue: Arc<Mutex<Vec<KeyMsg>>>,
         bindings: kuluu_render::keybinds::Bindings,
     ) -> App {

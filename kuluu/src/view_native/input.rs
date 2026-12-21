@@ -922,6 +922,104 @@ fn ground_dialog_feet_wire_z(
         .unwrap_or(position.z)
 }
 
+/// What one targeting key asks `Target` to hold this frame. Every targeting
+/// key maps to one request, and [`apply_target_request`] is the single writer
+/// for them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TargetRequest {
+    /// A row of the own party list, counted from zero: zero is the player.
+    PartyRow(usize),
+    /// The player, from the F7 key.
+    SelfActor,
+    /// The nearest on-screen non-player, as F8 and F10 select.
+    NearestNpc,
+    /// The nearest own-party member ahead of the player in view, as F9 selects.
+    NearestPartyMember,
+    /// The leader of an allied party window, counted from one: one is F11 and
+    /// two is F12.
+    AlliedPartyLeader(usize),
+}
+
+/// The targeting keys in resolution order when several arrive in one frame.
+pub(crate) const TARGET_KEYS: [Action; 13] = [
+    Action::TargetSelf,
+    Action::TargetParty2,
+    Action::TargetParty3,
+    Action::TargetParty4,
+    Action::TargetParty5,
+    Action::TargetParty6,
+    Action::TargetSelfF7,
+    Action::TargetNearestNpc,
+    Action::ChordTargetNpc,
+    Action::TargetNearestNpcF10,
+    Action::TargetNearestPartyMember,
+    Action::TargetAlliedPartyLeader,
+    Action::TargetSecondAlliedPartyLeader,
+];
+
+impl TargetRequest {
+    /// The request a targeting key makes, or `None` for any other action.
+    pub(crate) fn from_action(action: Action) -> Option<Self> {
+        match action {
+            Action::TargetSelf => Some(Self::PartyRow(0)),
+            Action::TargetParty2 => Some(Self::PartyRow(1)),
+            Action::TargetParty3 => Some(Self::PartyRow(2)),
+            Action::TargetParty4 => Some(Self::PartyRow(3)),
+            Action::TargetParty5 => Some(Self::PartyRow(4)),
+            Action::TargetParty6 => Some(Self::PartyRow(5)),
+            Action::TargetSelfF7 => Some(Self::SelfActor),
+            Action::TargetNearestNpc | Action::ChordTargetNpc | Action::TargetNearestNpcF10 => {
+                Some(Self::NearestNpc)
+            }
+            Action::TargetNearestPartyMember => Some(Self::NearestPartyMember),
+            Action::TargetAlliedPartyLeader => Some(Self::AlliedPartyLeader(1)),
+            Action::TargetSecondAlliedPartyLeader => Some(Self::AlliedPartyLeader(2)),
+            _ => None,
+        }
+    }
+}
+
+/// Resolves a targeting request against the published roster and camera. A
+/// request with no match leaves the current target unchanged, and a repeated
+/// press keeps the same target.
+pub(crate) fn apply_target_request(
+    request: TargetRequest,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    target: &mut Target,
+    camera: Option<(&Camera, &Transform)>,
+) {
+    use kuluu_render::hud::party_frame;
+    let picked = match request {
+        TargetRequest::PartyRow(row) => {
+            party_frame::own_party_row_member(&snapshot.party, snapshot.self_char_id, row)
+        }
+        TargetRequest::SelfActor => snapshot.self_char_id,
+        TargetRequest::NearestNpc => camera.and_then(|(camera, cam_t)| {
+            super::nearest_target::nearest_in_view(
+                snapshot,
+                super::nearest_target::Candidates::F8,
+                camera,
+                cam_t,
+            )
+        }),
+        TargetRequest::NearestPartyMember => camera.and_then(|(camera, cam_t)| {
+            let self_id = snapshot.self_char_id?;
+            let party_ids: Vec<u32> =
+                party_frame::own_party_rows(&snapshot.party, snapshot.self_char_id)
+                    .into_iter()
+                    .filter(|&id| id != self_id)
+                    .collect();
+            super::nearest_target::nearest_party_member_in_view(snapshot, &party_ids, camera, cam_t)
+        }),
+        TargetRequest::AlliedPartyLeader(window) => {
+            party_frame::allied_party_leader(&snapshot.party, snapshot.self_char_id, window)
+        }
+    };
+    if let Some(id) = picked {
+        target.id = Some(id);
+    }
+}
+
 pub fn handle_input_system(
     input_src: KeyActionSources,
     mut window_close: MessageReader<WindowCloseRequested>,
@@ -1080,43 +1178,25 @@ pub fn handle_input_system(
         }
     }
 
-    let nearest = if just(Action::TargetNearestNpc) || just(Action::ChordTargetNpc) {
-        Some(super::nearest_target::Candidates::F8)
-    } else if enter_acquire {
-        Some(super::nearest_target::Candidates::Everyone)
-    } else {
-        None
-    };
-    if let Some(candidates) = nearest.filter(|_| !target_pinned) {
+    let target_request = TARGET_KEYS
+        .into_iter()
+        .find(|action| bindings.just_pressed(*action, keys))
+        .and_then(TargetRequest::from_action);
+    if let Some(request) = target_request {
+        if !target_pinned {
+            let camera = cam_q.single().ok();
+            apply_target_request(request, &state.snapshot, &mut target, camera);
+        }
+    } else if enter_acquire && !target_pinned {
         if let Ok((camera, cam_t)) = cam_q.single() {
-            if let Some(id) =
-                super::nearest_target::nearest_in_view(&state.snapshot, candidates, camera, cam_t)
-            {
+            if let Some(id) = super::nearest_target::nearest_in_view(
+                &state.snapshot,
+                super::nearest_target::Candidates::Everyone,
+                camera,
+                cam_t,
+            ) {
                 target.id = Some(id);
             }
-        }
-    }
-
-    // The keys follow the rows of the party list: the player, then the
-    // other members as drawn.
-    let party_row = [
-        Action::TargetSelf,
-        Action::TargetParty2,
-        Action::TargetParty3,
-        Action::TargetParty4,
-        Action::TargetParty5,
-        Action::TargetParty6,
-    ]
-    .into_iter()
-    .position(|action| bindings.just_pressed(action, keys));
-    if let Some(row) = party_row.filter(|_| !target_pinned) {
-        let snapshot = &state.snapshot;
-        if let Some(id) = kuluu_render::hud::party_frame::own_party_row_member(
-            &snapshot.party,
-            snapshot.self_char_id,
-            row,
-        ) {
-            target.id = Some(id);
         }
     }
     autorun.phantom_forward = autorun_after_toggle(

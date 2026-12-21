@@ -55,6 +55,17 @@ pub enum Action {
     TargetParty6,
     /// Selects the nearest on-screen NPC, as the reference's F8 does.
     TargetNearestNpc,
+    /// Selects the player, as the reference's F7 does.
+    TargetSelfF7,
+    /// Selects the nearest own-party member ahead of the player, as F9 does.
+    TargetNearestPartyMember,
+    /// Selects the nearest on-screen NPC, as the reference's F10 does. All
+    /// recorded F10 scenes were towns, so its pick near a monster is unverified.
+    TargetNearestNpcF10,
+    /// Selects the leader of the first allied party, as F11 does.
+    TargetAlliedPartyLeader,
+    /// Selects the leader of the second allied party, as F12 does.
+    TargetSecondAlliedPartyLeader,
 
     SelectActiveWindow,
 
