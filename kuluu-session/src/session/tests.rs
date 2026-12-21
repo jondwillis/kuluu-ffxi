@@ -2178,9 +2178,9 @@ fn participant_cues_wait_for_an_open_cutscene_session() {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
     let participant = ResolvedCue::Scene(CutsceneCue::EventParticipant { server_id: ACTOR });
     assert!(is_participant_cue(&participant));
-    assert!(!is_participant_cue(&ResolvedCue::Scene(CutsceneCue::HudHide {
-        hide: true
-    })));
+    assert!(!is_participant_cue(&ResolvedCue::Scene(
+        CutsceneCue::HudHide { hide: true }
+    )));
     let mut cutscene = crate::event_dialog::CutsceneScope::default();
     let mut participants = vec![participant];
     push_participant_cues(&mut cutscene, &mut participants, &tx);
@@ -2249,13 +2249,19 @@ fn a_defeat_message_skips_an_unrelated_later_action() {
         sub(s2c::BATTLE2, &unrelated),
         sub(s2c::BATTLE_MESSAGE, &defeat),
     ]);
-    assert_eq!(datas(ordered), [defeat.clone(), killing.clone(), unrelated.clone()]);
+    assert_eq!(
+        datas(ordered),
+        [defeat.clone(), killing.clone(), unrelated.clone()]
+    );
     let ordered = battle_log_mode::defeat_messages_first(vec![
         sub(s2c::BATTLE2, &on_defeated),
         sub(s2c::BATTLE2, &unrelated),
         sub(s2c::BATTLE_MESSAGE, &defeat),
     ]);
-    assert_eq!(datas(ordered), [defeat.clone(), on_defeated, unrelated.clone()]);
+    assert_eq!(
+        datas(ordered),
+        [defeat.clone(), on_defeated, unrelated.clone()]
+    );
     let ordered = battle_log_mode::defeat_messages_first(vec![
         sub(s2c::BATTLE2, &unrelated),
         sub(s2c::BATTLE_MESSAGE, &defeat),
