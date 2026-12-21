@@ -4402,11 +4402,10 @@
   {
    "family": "world-render",
    "scenario": "Omaern_blm (Al'Taieu 16912500, model 1371) casts Burst (spell 212): spell effect on the target (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.116",
-   "evidence": "docs/monster-family-omaern-av-slowga-paired-observations-20261206-survey-67d9-p110.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38, survey-67d9-p110 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a green lightning column and a brighter flash on the target. Kuluu draws neither the column nor the full flash. Both clients are in baseline profile and the cast pose and timing matched, so the difference is the spell effect itself, which is observable information that a player sees on every Burst. It is not a presentation remaster, not a port addition and not a reference defect, so it is needs-fix.",
+   "evidence": "Paired own-cast Burst (spell 212, same spell id and effect as the mob cast), West Ronfaure, BLM99 on a held unkillable Forest Hare, camera pitch -0.359 distance 4.0 both sides, cast_capture bursts burst9 (reference) and burst8 (Kuluu), 2026-12-21; scratch build/implement-3471-w174",
+   "reason": "Both clients draw the same sequence: cyan streaks and violet motes during the cast, a green-yellow vertical light column at the target at about +7 s, a white-lilac climax flash on both hands and feet, green lightning arcs rising above the target, a blue ring, then fade by +11 s. Kuluu now draws the column that 18eac2e42 added. Kuluu's green dome wash lasts longer than the reference's brief green tint; that is within tolerance.",
    "identity": "november"
   },
   {
