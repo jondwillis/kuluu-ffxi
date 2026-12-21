@@ -1455,7 +1455,7 @@
    "family": "world-render",
    "scenario": "Southern San d'Oria [S] !cs 155 opening: scene camera shots",
    "status": "different",
-   "bead": "kuluu-next-dwfc.5.1",
+   "bead": "kuluu-next-dwfc.5.46",
    "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -1465,7 +1465,7 @@
    "family": "world-render",
    "scenario": "Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots",
    "status": "different",
-   "bead": "kuluu-next-dwfc.5.1",
+   "bead": "kuluu-next-dwfc.5.49",
    "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -16077,16 +16077,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both draw the same small Tarutaru in a beige outfit with a cap beside the player in the same upright pose; both play idl0. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family tar (model 247) (group 93): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 247, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
    "reason_class": null
   }
  ]
