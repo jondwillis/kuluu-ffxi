@@ -1,0 +1,244 @@
+{
+ "beads": [
+  "kuluu-next-vxne.26",
+  "kuluu-next-vxne.66",
+  "kuluu-next-ts5s"
+ ],
+ "worker": "implement-846d-r24",
+ "date": "2026-12-20",
+ "status": "complete: all six remaining Monster->party cells observed in both clients, both observer directions",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline profile (manifest baseline-548cv0bx, --fps-divisor 2 = 30 FPS), build/reference-november, control port 54931, launcher PID 79845, app PID 80499",
+  "kuluu": "coordinator build /Users/jon/src/kuluu/build/implement-846d/target/debug/kuluu, main 68d4ac2c4, sha256 c82e8458668559228f426e31ecdf4a1bd72cb69c222bc1bface1fe55be0cbee2; run-client.py --executable <that path> --menu-profile baseline --server-ports 57431,57430,57001,57002 --timing --focus; log header 'minimal-ui: Reference Minimum, 30 FPS, UI Scale 1.0'; key-drive port 49624, agent socket /tmp/kuluu-r24.sock, launcher PID 82270, app PID 82864",
+  "host": "MacBookPro.lan",
+  "server": "local LSB slot 0 (auth 57431, data 57430, view 57001, search 57002), started with synthetic_provider.py local --why zone-busy --full; West Ronfaure (zone 100)",
+  "characters": "Surveyref char 9 (account svref1111, reference client) and Surveynat char 10 (account svnat1111, Kuluu client), both gmlevel 5, in one party, staged at x=147 and x=152, y=-49.7, z=116, facing each other (~5 yalms apart)",
+  "mobs": "Forest Funguar 17187261 (for Surveyref as victim) and 17187262 (for Surveynat as victim), pinned 1 yalm from the victim with '!synpin <mobId> 4' from the observer socket, freed with '!synpin free <id>' after each run",
+  "config": "Damage Display (option 0x13) and Effects Monster->party (0x92 bit 7) set per cell through both menus; readback: reference 0x13 and 0x92 word; Kuluu key-drive config query damage_display and effect_monster_to_party (all other effect_* 0). Both menus closed and input_mode world before the hit.",
+  "method": "Per cell and direction: set both clients, confirm the partner is in the observer's entity list and visible, pin the mob 1 yalm from the victim, capture both windows at ~9.9 fps for 16 s (capture_windows.py), start mob auto-attack from the victim's socket 1.2 s into capture and set enmity on the victim 2.2 s later, then read reference chat_after, Kuluu chat_log since a seq mark, and Kuluu agent events. Popups and lines were scored from the captured frames and the chat records. Scripts: artifacts/implement-846d-r24/tools/run_cell.py and setcell.py; per-run records: artifacts/implement-846d-r24/cells/*.json; contact sheets: artifacts/implement-846d-r24/sheets/*.jpg."
+ },
+ "partner_visibility": {
+  "reference_observer": "Each ref-observer run: reference entities included Surveyref id 9, Surveynat id 10 and the mobs; reference_target.py --name Surveynat resolved id 10 index 1025 hpp 100. Surveynat nameplate and model are in the reference frames before the hit.",
+  "kuluu_observer": "Each kuluu-observer run: Kuluu entity list included Surveynat id 10 and Surveyref id 9; Surveyref nameplate and model are in the Kuluu frames before the hit. Kuluu target selection resolved to Surveyref id 9 (act_index 1024) in log-off, log-on and both-off; in both-on, screen-off and screen-on it resolved to the pinned mob 17187262 (act_index 446), with Surveyref still in the entity list and in view.",
+  "distance": "PCs 5 yalms apart (x 147 vs 152); mob pinned at 4.0 yalms from the observer socket's own position and 1 yalm from the victim, so the victim and mob are both in the observer's view."
+ },
+ "cells": [
+  {
+   "id": "log-off",
+   "damage_display": "Log",
+   "effects_monster_to_party": "OFF",
+   "settings": {
+    "ref": {
+     "0x13": 0,
+     "0x92": 0
+    },
+    "kuluu": {
+     "damage_display": 0,
+     "effect_monster_to_party": 0
+    }
+   },
+   "ref_observer": {
+    "observer": "Surveyref (reference)",
+    "victim": "Surveynat (Kuluu)",
+    "mob": 17187262,
+    "actions": "3 misses",
+    "popup": "no (160 frames)",
+    "lines": "yes: 3 x mode 33 'The Forest Funguar misses Surveynat.1'",
+    "verdict": "matched: no popup, lines shown"
+   },
+   "kuluu_observer": {
+    "observer": "Surveynat (Kuluu)",
+    "victim": "Surveyref (reference)",
+    "mob": 17187261,
+    "actions": "3 misses",
+    "popup": "no (160 frames)",
+    "lines": "yes: 3 visible lines mode 33 (each also stored as a hidden=true original; 3 hidden, 3 visible toasts)",
+    "verdict": "matched: no popup, lines shown; the old Log-mode popup defect (vxne.38) is not reproduced in this build"
+   }
+  },
+  {
+   "id": "log-on",
+   "damage_display": "Log",
+   "effects_monster_to_party": "ON",
+   "settings": {
+    "ref": {
+     "0x13": 0,
+     "0x92": 128
+    },
+    "kuluu": {
+     "damage_display": 0,
+     "effect_monster_to_party": 1
+    }
+   },
+   "ref_observer": {
+    "observer": "Surveyref (reference)",
+    "victim": "Surveynat (Kuluu)",
+    "mob": 17187262,
+    "actions": "2 hits (3, 2), 1 miss",
+    "popup": "no (frames 10-158 step 5; hits at ~65 and ~105, miss at ~145)",
+    "lines": "yes: mode 32 x2 ('hits Surveynat for 3/2 points of damage.1'), mode 33 x1 ('misses Surveynat.1')",
+    "verdict": "matched: no popup, hit and miss lines shown"
+   },
+   "kuluu_observer": {
+    "observer": "Surveynat (Kuluu)",
+    "victim": "Surveyref (reference)",
+    "mob": 17187261,
+    "actions": "2 misses, 1 hit (1)",
+    "popup": "no (frames 10-155 step 5; hits at ~65 and ~105, miss at ~145)",
+    "lines": "yes: visible toasts mode 33 x2 and mode 32 x1 (3 hidden originals, 3 visible toasts)",
+    "verdict": "matched: no popup, hit and miss lines shown"
+   }
+  },
+  {
+   "id": "both-off",
+   "damage_display": "Both",
+   "effects_monster_to_party": "OFF",
+   "settings": {
+    "ref": {
+     "0x13": 1,
+     "0x92": 0
+    },
+    "kuluu": {
+     "damage_display": 1,
+     "effect_monster_to_party": 0
+    }
+   },
+   "ref_observer": {
+    "observer": "Surveyref (reference)",
+    "victim": "Surveynat (Kuluu)",
+    "mob": 17187262,
+    "actions": "3 misses",
+    "popup": "yes: 'Miss!' over Surveynat at frames ~62, ~102, ~142",
+    "lines": "yes: 3 x mode 33",
+    "verdict": "matched: Miss! popups and lines"
+   },
+   "kuluu_observer": {
+    "observer": "Surveynat (Kuluu)",
+    "victim": "Surveyref (reference)",
+    "mob": 17187261,
+    "actions": "3 misses",
+    "popup": "yes: 'Miss!' over Surveyref at frames ~66, ~106-110, ~142-146",
+    "lines": "yes: 3 visible lines mode 33 (3 hidden originals, 3 visible toasts)",
+    "verdict": "matched: Miss! popups and lines"
+   }
+  },
+  {
+   "id": "both-on",
+   "damage_display": "Both",
+   "effects_monster_to_party": "ON",
+   "settings": {
+    "ref": {
+     "0x13": 1,
+     "0x92": 128
+    },
+    "kuluu": {
+     "damage_display": 1,
+     "effect_monster_to_party": 1
+    }
+   },
+   "ref_observer": {
+    "observer": "Surveyref (reference)",
+    "victim": "Surveynat (Kuluu)",
+    "mob": 17187262,
+    "actions": "2 misses, 1 hit (2)",
+    "popup": "yes: 'Miss!' over Surveynat at frames ~62-66 and ~102; white '2' over Surveynat at frames ~142-146",
+    "lines": "yes: mode 33 x2, mode 32 x1 ('hits Surveynat for 2 points of damage.1')",
+    "verdict": "reference: hit number and Miss! popups plus lines"
+   },
+   "kuluu_observer": {
+    "observer": "Surveynat (Kuluu)",
+    "victim": "Surveyref (reference)",
+    "mob": 17187261,
+    "actions": "2 hits (2, 1), 1 miss; agent combat_popups emitted Damage 2, Damage 1 and Miss for target 9",
+    "popup": "Miss! over Surveyref at frames ~145-150; no number over Surveyref for either hit (zoomed frames 60-71 and 100-111 show the hit frames with no text over the victim)",
+    "lines": "yes: visible toasts mode 32 x2 and mode 33 x1 (3 hidden originals, 3 visible toasts)",
+    "verdict": "different (needs-fix, kuluu-next-vxne.66): Kuluu draws no damage number popup for monster damage on another party member; Miss! and lines match"
+   },
+   "cross_check": "In the same cell with Kuluu as the victim (ref_observer run, Kuluu window), Kuluu drew the red '2' popup over its own character (Surveynat) at frames ~142-145 with blood bursts. So Kuluu drops only the non-self PC Damage popup."
+  },
+  {
+   "id": "screen-off",
+   "damage_display": "Screen",
+   "effects_monster_to_party": "OFF",
+   "settings": {
+    "ref": {
+     "0x13": 2,
+     "0x92": 0
+    },
+    "kuluu": {
+     "damage_display": 2,
+     "effect_monster_to_party": 0
+    }
+   },
+   "ref_observer": {
+    "observer": "Surveyref (reference)",
+    "victim": "Surveynat (Kuluu)",
+    "mob": 17187262,
+    "actions": "3 misses",
+    "popup": "yes: 'Miss!' over Surveynat at frames ~66, ~110, ~142",
+    "lines": "no: 0 battle lines in reference chat_after",
+    "verdict": "matched: Miss! popups, empty log"
+   },
+   "kuluu_observer": {
+    "observer": "Surveynat (Kuluu)",
+    "victim": "Surveyref (reference)",
+    "mob": 17187261,
+    "actions": "2 misses, 1 hit (2); agent combat_popups emitted Miss, Damage 2, Miss for target 9",
+    "popup": "'Miss!' over Surveyref at frames ~66-70 and ~146-150; the hit at frame ~110 shows the red hit spark and no number",
+    "lines": "no: 3 battle lines all hidden=true (mode 33 x2, mode 32 x1), no visible toasts; chat panel unchanged in frames",
+    "verdict": "different on the hit number only (needs-fix, kuluu-next-vxne.66, same gate as both-on): Miss! popups and hidden lines match; Kuluu draws no damage number over another party member. The reference Screen hit number over a party member was not captured in this run (reference mob only missed)."
+   }
+  },
+  {
+   "id": "screen-on",
+   "damage_display": "Screen",
+   "effects_monster_to_party": "ON",
+   "settings": {
+    "ref": {
+     "0x13": 2,
+     "0x92": 128
+    },
+    "kuluu": {
+     "damage_display": 2,
+     "effect_monster_to_party": 1
+    }
+   },
+   "ref_observer": {
+    "observer": "Surveyref (reference)",
+    "victim": "Surveynat (Kuluu)",
+    "mob": 17187262,
+    "actions": "3 misses",
+    "popup": "yes: 'Miss!' over Surveynat at frames ~62, ~102, ~142",
+    "lines": "no: 0 battle lines",
+    "verdict": "matched: Miss! popups, empty log"
+   },
+   "kuluu_observer": {
+    "observer": "Surveynat (Kuluu)",
+    "victim": "Surveyref (reference)",
+    "mob": 17187261,
+    "actions": "3 misses",
+    "popup": "yes: 'Miss!' over Surveyref at frames ~66, ~106-110, ~146-150",
+    "lines": "no: 3 battle lines all hidden=true (mode 33 x3), no visible toasts; chat panel unchanged in frames",
+    "verdict": "matched: Miss! popups, empty log"
+   }
+  }
+ ],
+ "effects_finding": "The Effects Monster->party row (0x92 bit 7) gated neither popups nor lines in either client: each Log, Both and Screen cell matched its OFF and ON pair on popups and lines (the only difference is the Kuluu hit-number gate, present in both OFF and ON).",
+ "remaining_difference": {
+  "bead": "kuluu-next-vxne.66",
+  "summary": "Kuluu draws no damage number popup for a monster melee hit on another party member (a PC target other than self) under Damage Display Both and Screen; Miss! over the same PC is drawn. The reference draws the white hit number over the party member in Both (both-on, frames ~142-146). Kuluu's own-victim hit shows the red number, so the drop is specific to non-self PC targets.",
+  "cause": "kuluu-render-world/src/combat_popup.rs shows_on_screen returns false for Damage when target_kind is Pc and target != self (called from release_combat_popups after DamageDisplayPolicy.allows_popup). The module doc lines 4-5 say 'Damage on another player character shows nothing, even in the party; a miss on one still shows.' The party-member half of that statement is contradicted by the reference Both observation.",
+  "related": "kuluu-next-ts5s (PC-vs-PC hit on another PC, same shows_on_screen gate; design note asks why Damage is not drawn while Miss is), kuluu-next-upt2 (monster hit on self no number, not reproduced here: Kuluu self-view drew the red 2)"
+ },
+ "caveats": [
+  "The reference runs produced only misses in Log OFF, Both OFF, Screen OFF and Screen ON; hits were captured only in Log ON (both directions) and Both ON (both directions). The reference Screen hit number over another party member is therefore inferred from Both ON, not directly captured.",
+  "Capture rate ~9.9 fps (160 frames in 16 s); popup frames are given as approximate frame indices of the captured sequences. Full frames are in build/implement-846d-r24/frames/<cell>-<observer>-obs/{ref,kuluu}/ on the MacBookPro host; the published sheets under artifacts/implement-846d-r24/sheets are the scored contact sheets.",
+  "An extra screen-on reference-observer repeat run produced no attacks (stale mob) and was discarded; its JSON and frames were deleted before scoring.",
+  "Kuluu chat_log stores each battle line twice in the session snapshot: a hidden=true original server line and a hidden=false local toast printed at animation release. The panel renders the visible toasts. Screen-mode lines are hidden=true with no toasts.",
+  "Kuluu agent combat_popups events are emitted unconditionally at packet decode, so popup presence was scored from frames, not from agent events.",
+  "The reference chat_after text carries a trailing '1' on each battle line (recorded verbatim above).",
+  "Reference menu labels in configwi/fxfilter read back null and their row field is unreliable; the Effects cursor was placed by reading the fxfilter row (0-7) and the Misc page cursor by screenshot band detection. Kuluu Effects cursor remembers the last row across opens; the row was detected from the arrow pixels before toggling."
+ ],
+ "artifacts": "artifacts/implement-846d-r24 (published to the kuluu tier 2026-12-20 by implement-846d-r24): sheets/*.jpg contact sheets, cells/*.json per-run records, tools/run_cell.py, tools/setcell.py, tools/sheet.py",
+ "cleanup": "Mobs freed with !synpin free. Characters restored with UPDATE to their pre-staging rows (char 9 zone 234 x117 y0.994 z-70.6 rot 0 gm5; char 10 zone 234 x118.751 y0.867 z-70.6 rot 0 gm5). Clients ended with stop_client.py --reference-port 54931 and --key-drive 49624 and confirmed gone. Local server slot 0 lock, leases (account:svref1111, account:svnat1111, local-server, focus:MacBookPro) and the host reservation released."
+}
