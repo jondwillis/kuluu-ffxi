@@ -698,6 +698,7 @@ fn prepare_actor_parts(
                 model_slot: loaded.weapon_mesh_slots.slot_of(mesh_index).or_else(|| {
                     crate::model_slot_visibility::prop_slot_of_mesh_name(&skel_mesh.id.as_str())
                 }),
+                cloth: crate::actor_cloth::ClothTemplate::from_buffer(buffer, joint_count),
             });
         }
     }
@@ -1809,6 +1810,7 @@ struct BuiltGroup {
     joint_aabbs: Arc<[JointLocalAabb]>,
     /// The model slot whose prop this mesh draws ([`crate::model_slot_visibility`]).
     model_slot: Option<u8>,
+    cloth: Option<Arc<crate::actor_cloth::ClothTemplate>>,
 }
 
 /// A block with a custom selector and an actor `evev` texture, or any non-zero spec_enabled,
@@ -3678,6 +3680,14 @@ fn build_actor_children(
             commands
                 .entity(child)
                 .insert(crate::model_slot_visibility::ActorModelSlot(slot));
+        }
+        if let Some(cloth) = &built.cloth {
+            commands
+                .entity(child)
+                .insert(crate::actor_cloth::ActorCloth::new(
+                    Arc::clone(cloth),
+                    skin_slot,
+                ));
         }
         if let Some(aabb) = entity_aabb_from_joints(&parts.bind_joints, &built.joint_aabbs) {
             commands.entity(child).insert((
@@ -6290,6 +6300,7 @@ impl Plugin for ActorLoadPlugin {
             .add_message::<LoadActorRequest>()
             .add_message::<ActorLookPublished>()
             .init_resource::<ActorLoadInFlight>()
+            .add_plugins(crate::actor_cloth::ActorClothPlugin)
             .configure_sets(
                 Update,
                 ActorBodyFadeSet.after(kuluu_render_core::view_camera::self_body_fade_system),
@@ -9215,6 +9226,7 @@ mod actor_texture_tests {
                 light_multiplier: 1.6,
                 joint_aabbs: Vec::new().into(),
                 model_slot: None,
+                cloth: None,
             }],
             bind_joints: FfxiJointMatrices::default(),
             bounds: None,
@@ -9600,6 +9612,7 @@ mod mesh_dedup_tests {
                 light_multiplier: 1.0,
                 joint_aabbs: Vec::new().into(),
                 model_slot: None,
+                cloth: None,
             })
             .collect();
         Arc::new(PreparedActor {
@@ -17706,6 +17719,7 @@ mod actor_bounds_tests {
                 .iter()
                 .map(|&(q0, q1, w, j0, j1)| synth_vertex(q0, q1, w, j0, j1))
                 .collect(),
+            cloth: None,
         }
     }
 
@@ -17795,6 +17809,7 @@ mod actor_bounds_tests {
                 light_multiplier: 1.0,
                 joint_aabbs: skel_joint_bounds(&buffer, 3),
                 model_slot: None,
+                cloth: None,
             }],
             bind_joints: FfxiJointMatrices::default(),
             bounds: None,

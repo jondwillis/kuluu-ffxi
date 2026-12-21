@@ -17,6 +17,7 @@
  "modules": {
   "action_assets": "gfx",
   "actor_arrival": "actors",
+  "actor_cloth": "actors",
   "actor_visibility": "actors",
   "actor_attachment_release": "effects",
   "actor_diag": "actors",

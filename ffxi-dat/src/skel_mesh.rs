@@ -94,6 +94,57 @@ pub struct MeshBuffer {
     /// stand-in, and the renderer takes their ambient term from the material instead.
     pub has_vertex_color: bool,
     pub vertices: Vec<SkinVertex>,
+    /// Present on the unmirrored buffers of a mesh with the cloth flag.
+    pub cloth: Option<BufferCloth>,
+}
+
+/// One draw buffer's view of its mesh's cloth.
+#[derive(Debug, Clone)]
+pub struct BufferCloth {
+    pub spec: std::sync::Arc<ClothSpec>,
+    /// Index into [`ClothSpec::particles`] for each entry of [`MeshBuffer::vertices`].
+    pub particle_of_vertex: Vec<u16>,
+}
+
+/// A cloth spring between two particles.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ClothLink {
+    pub a: u16,
+    pub b: u16,
+    /// The link does not move this endpoint.
+    pub a_fixed: bool,
+    pub b_fixed: bool,
+    pub rest_length: f32,
+}
+
+/// One source vertex of a cloth mesh, as skinned in the bind pose.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ClothParticle {
+    pub p0: [f32; 3],
+    pub p1: [f32; 3],
+    pub joint0_weight: f32,
+    pub joint_index0: u16,
+    pub joint_index1: u16,
+    /// Follows its joints instead of the simulation.
+    pub locked: bool,
+}
+
+/// The cloth block of a skinned mesh whose third flag byte has bit 0x01.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClothSpec {
+    /// Every source vertex, single-weight ones first.
+    pub particles: Vec<ClothParticle>,
+    pub adjacent: Vec<ClothLink>,
+    pub diagonal: Vec<ClothLink>,
+    pub adjacent_spring: f32,
+    pub diagonal_spring: f32,
+    /// Velocity kept from one step to the next.
+    pub damping: f32,
+    pub gravity: f32,
+    /// Share of the actor's own displacement that the free particles do not follow.
+    pub movement: f32,
+    /// Joints whose bounding spheres the cloth collides with.
+    pub collision_joints: Vec<u16>,
 }
 
 #[derive(Debug, Clone)]
@@ -207,9 +258,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
     let _end_offset = 2 * c.next32() as usize;
     let _end_size = c.next16();
 
-    if cloth_effect {
-        parse_cloth_data(&mut c);
-    }
+    let cloth_header = cloth_effect.then(|| parse_cloth_header(&mut c));
 
     c.pos = joint_array_offset;
     let mut palette = Vec::with_capacity(num_joints);
@@ -302,6 +351,10 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
         }
     }
 
+    let cloth_spec = cloth_header.as_ref().and_then(|header| {
+        cloth_spec(data, header, &vertices, single_count).map(std::sync::Arc::new)
+    });
+
     let build = |mesh_type: MeshType,
                  texture_name: &str,
                  render_properties: &RenderProperties,
@@ -318,6 +371,10 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
             render_properties: render_properties.clone(),
             has_vertex_color,
             vertices: normal,
+            cloth: cloth_spec.as_ref().map(|spec| BufferCloth {
+                spec: std::sync::Arc::clone(spec),
+                particle_of_vertex: records.iter().map(|mv| mv.src as u16).collect(),
+            }),
         });
         if symmetric {
             let mirrored: Vec<SkinVertex> = records
@@ -330,6 +387,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
                 render_properties: render_properties.clone(),
                 has_vertex_color,
                 vertices: mirrored,
+                cloth: None,
             });
         }
     };
@@ -450,18 +508,132 @@ fn flip_vector(orig: [f32; 3], flip_axis: u8) -> [f32; 3] {
     v
 }
 
-fn parse_cloth_data(c: &mut Cursor) {
-    let _locked_single = c.next16();
-    let _locked_double = c.next16();
-    let _cloth_link_offset = 2 * c.next32() as usize;
-    let _cloth_link_size = c.next16();
-    let _adjacent_size = c.next16();
-    let _diagonal_size = c.next16();
-    let _adjacent_spring = c.next_f32();
-    let _diagonal_spring = c.next_f32();
-    let _exponential_spring = c.next_f32();
-    let _gravity = c.next_f32();
-    let _movement = c.next_f32();
+struct ClothHeader {
+    locked_single: usize,
+    locked_double: usize,
+    link_offset: usize,
+    adjacent_count: usize,
+    diagonal_count: usize,
+    adjacent_spring: f32,
+    diagonal_spring: f32,
+    damping: f32,
+    gravity: f32,
+    movement: f32,
+    collision_offset: usize,
+    collision_count: usize,
+}
+
+/// Bytes of one link record: two endpoint words and a rest length.
+const CLOTH_LINK_BYTES: usize = 8;
+/// An endpoint word with this bit names an endpoint that the link does not move.
+const CLOTH_LINK_FIXED: u16 = 0x8000;
+
+fn parse_cloth_header(c: &mut Cursor) -> ClothHeader {
+    let locked_single = c.next16() as usize;
+    let locked_double = c.next16() as usize;
+    let link_offset = 2 * c.next32() as usize;
+    let _link_words = c.next16();
+    // Section sizes count 16-bit words; a link record is four of them.
+    let adjacent_count = c.next16() as usize * 2 / CLOTH_LINK_BYTES;
+    let diagonal_count = c.next16() as usize * 2 / CLOTH_LINK_BYTES;
+    let adjacent_spring = c.next_f32();
+    let diagonal_spring = c.next_f32();
+    let damping = c.next_f32();
+    let gravity = c.next_f32();
+    let movement = c.next_f32();
+    let collision_offset = 2 * c.next32() as usize;
+    let collision_count = c.next16() as usize;
+    ClothHeader {
+        locked_single,
+        locked_double,
+        link_offset,
+        adjacent_count,
+        diagonal_count,
+        adjacent_spring,
+        diagonal_spring,
+        damping,
+        gravity,
+        movement,
+        collision_offset,
+        collision_count,
+    }
+}
+
+/// `None` when a list runs past the mesh body.
+fn cloth_spec(
+    data: &[u8],
+    header: &ClothHeader,
+    vertices: &[Vertex],
+    single_count: usize,
+) -> Option<ClothSpec> {
+    let read_links = |start: usize, count: usize| -> Option<Vec<ClothLink>> {
+        let bytes = data.get(start..start.checked_add(count * CLOTH_LINK_BYTES)?)?;
+        Some(
+            bytes
+                .as_chunks::<CLOTH_LINK_BYTES>()
+                .0
+                .iter()
+                .map(|r| {
+                    let a = u16::from_le_bytes([r[0], r[1]]);
+                    let b = u16::from_le_bytes([r[2], r[3]]);
+                    ClothLink {
+                        a: a & !CLOTH_LINK_FIXED,
+                        b: b & !CLOTH_LINK_FIXED,
+                        a_fixed: a & CLOTH_LINK_FIXED != 0,
+                        b_fixed: b & CLOTH_LINK_FIXED != 0,
+                        rest_length: f32::from_le_bytes([r[4], r[5], r[6], r[7]]),
+                    }
+                })
+                .collect(),
+        )
+    };
+    let adjacent = read_links(header.link_offset, header.adjacent_count)?;
+    let diagonal = read_links(
+        header.link_offset + header.adjacent_count * CLOTH_LINK_BYTES,
+        header.diagonal_count,
+    )?;
+    let in_range = |l: &ClothLink| usize::from(l.a.max(l.b)) < vertices.len();
+    if !adjacent.iter().chain(&diagonal).all(in_range) {
+        return None;
+    }
+    let collision_bytes = data.get(
+        header.collision_offset
+            ..header
+                .collision_offset
+                .checked_add(header.collision_count * 2)?,
+    )?;
+    let particles = vertices
+        .iter()
+        .enumerate()
+        .map(|(i, v)| ClothParticle {
+            p0: v.p0,
+            p1: v.p1,
+            joint0_weight: v.joint0_weight,
+            joint_index0: v.joint_index0,
+            joint_index1: v.joint_index1,
+            locked: if i < single_count {
+                i < header.locked_single
+            } else {
+                i - single_count < header.locked_double
+            },
+        })
+        .collect();
+    Some(ClothSpec {
+        particles,
+        adjacent,
+        diagonal,
+        adjacent_spring: header.adjacent_spring,
+        diagonal_spring: header.diagonal_spring,
+        damping: header.damping,
+        gravity: header.gravity,
+        movement: header.movement,
+        collision_joints: collision_bytes
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|&w| u16::from_le_bytes(w))
+            .collect(),
+    })
 }
 
 fn read_render_properties(c: &mut Cursor) -> RenderProperties {

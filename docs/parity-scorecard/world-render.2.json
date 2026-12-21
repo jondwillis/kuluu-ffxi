@@ -10720,10 +10720,10 @@
    "scenario": "Beaucedine Glacier Conquest Banner: flag cloth twists and swings at idle",
    "status": "different",
    "bead": "kuluu-next-c739.1",
-   "evidence": "Paired trial 2026-12-20 implement-3471-w129: pin 4cb22de1 baseline profile, game 30261102_0; Kuluu worktree build at 064ad2a97 (target/debug/kuluu), baseline menu profile, --timing; local server slot 2 (--why weather); both at !pos -247.9 -79.7 260.2 111, camera still, 24 frames (fine) and 16 frames (gloom) 1.5 s apart; frames build/implement-3471-w129/{fine-after,gloom-after}/{ref,kul} (main checkout, not in Git)",
+   "evidence": "Kuluu-only trial 2026-12-20 implement-3471-w133 against the recorded w129 reference half (build/implement-3471-w129/fine-after/ref, main checkout, not in Git): Kuluu worktree build implement-3471-w133 (cloth simulation, wind turned by actor facing), baseline menu profile, --timing, local server slot 1 (--why weather), weather 0, !pos -247.9 -79.7 260.2 111, camera still, 24 frames about 3 s apart; frames build/implement-3471-w133/fine2/kul (worktree, not in Git)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "reference flag twists and swings in fine and gloom (7.2-7.4% of banner pixels change per frame); Kuluu flag stays flat while the side bead strings move (0.0-0.07%)"
+   "reason": "Kuluu flag now hangs left of the pole and swings (banner [590,20,680,160] consecutive change 5.82% Kuluu vs 7.39% reference, ratio 0.79, under 0.9). Kuluu sweeps a wider area over the run (53.9% vs 18.0% of banner pixels ever change) with less frame-to-frame change: smaller, quicker reference motion. Open: joint-sphere collision and frame spacing (Kuluu 3 s, reference 1.5 s); Kuluu flag is also darker against the cliff"
   }
  ]
 }
