@@ -790,8 +790,8 @@
    "scenario": "Shami's Trove chest closes again after its open animation (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-yxn4.104",
-   "evidence": "docs/chest-close-retrial-8lvn-impl-chest-w80-20261206.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0; Kuluu clean worktree of main f5290a20 (includes f8b93b2a), binary sha256 ba8eb30c640b2e11; local slot 1, Mac mini; impl-chest-w80 2026-12-06. Earlier: docs/chest-close-timing-survey-67d9-p104-20261205.json; re-check docs/chest-lamp-recheck-impl-rechk-w85-20261206.json (main 491798ac, Kuluu binary sha256 d0c5df97, local slot 0, impl-rechk-w85 2026-12-06)",
-   "reason": "Paired re-check 2026-12-06 after 2e5cb628 (6 fps frames, both clients). Crate: reference closes at about 3.4-3.5 s and is shut by 3.8 s; Kuluu closes at about 3.2 s, shut by 3.5 s. Chest: both close at about 2.75-3.0 s and are shut by 3.0-3.3 s. Close start within 0.25 s (tolerance 1 s); final pose closed in both to 14 s. Replaces the w80 reading (5.2-5.5 s apart).",
+   "evidence": "Kuluu 5b7ad2623 motion_trace artifacts/implement-3471-w200/chest-452-motion-trace.json: op00 at 0.92 s, back to idl0 (closed) at 3.2 s after Talk; stored reference docs/chest-close-timing-survey-67d9-p104-20261205.json closed by 2.9 to 3.3 s",
+   "reason": "Close follows the event end; within 1 s of the reference close time (yxn4.104)",
    "identity": "november",
    "reason_class": null
   },
@@ -2727,11 +2727,11 @@
   {
    "family": "content",
    "scenario": "Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) open motion: lid opens with glow on Talk, then closes (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.104",
-   "evidence": "docs/chest-close-timing-survey-67d9-p104-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 e73dae38 (includes f8b93b2a); local slot 1, Mac mini; survey-67d9-p104 2026-12-05",
+   "evidence": "Kuluu 5b7ad2623 motion_trace artifacts/implement-3471-w200/chest-5005-motion-trace.json: op00 at 0.64 s, idl0 (closed) at 4.25 s after Talk; stored reference docs/chest-close-timing-survey-67d9-p104-20261205.json closed at 5 s",
    "reason_class": "needs-fix",
-   "reason": "Re-trial after f8b93b2a: Kuluu opens the lid with the same glow within 0.2 s of event start and now closes it, at about 8.9 s. The reference box is closed at 5 s (glow 1.25 to 3.0 s). Same late close as the Shami chests.",
+   "reason": "Close follows the event end; within 1 s of the reference close time (yxn4.104)",
    "identity": "november"
   },
   {

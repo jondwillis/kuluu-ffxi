@@ -17,9 +17,10 @@
 use std::time::Duration;
 
 use bevy::prelude::*;
+use kuluu_render::snapshot::EventLog;
 use kuluu_render::SceneState;
 use kuluu_session::state::{AgentCommand, StyleLockMode};
-use kuluu_snapshot::Stage;
+use kuluu_snapshot::{Stage, ViewerEvent};
 
 use super::input::CommandTx;
 
@@ -99,6 +100,12 @@ impl StyleLockState {
         }
     }
 
+    /// Records the mode an s2c 0x11B set. The server's packet is not a
+    /// request, so nothing is sent back.
+    pub fn note_server_set(&mut self, on: bool) {
+        self.on = Some(on);
+    }
+
     /// The request a zone entry sends, if the state is known.
     pub fn zone_entry_mode(&self) -> Option<StyleLockMode> {
         self.on.map(|on| {
@@ -118,6 +125,7 @@ impl StyleLockState {
 pub enum StyleLockSet {
     Owner,
     Restore,
+    ServerSet,
     ZoneEntry,
 }
 
@@ -132,6 +140,7 @@ pub fn add_style_lock_state(app: &mut App) {
             (
                 StyleLockSet::Owner,
                 StyleLockSet::Restore,
+                StyleLockSet::ServerSet,
                 StyleLockSet::ZoneEntry,
             )
                 .chain(),
@@ -140,6 +149,7 @@ pub fn add_style_lock_state(app: &mut App) {
             Update,
             (
                 adopt_character.in_set(StyleLockSet::Owner),
+                apply_server_set.in_set(StyleLockSet::ServerSet),
                 send_at_zone_entry.in_set(StyleLockSet::ZoneEntry),
             ),
         );
@@ -156,6 +166,30 @@ fn adopt_character(scene: Option<Res<SceneState>>, mut state: ResMut<StyleLockSt
             on: None,
         };
     }
+}
+
+/// Applies each s2c 0x11B the session reported. The reference took the mode
+/// into Config Misc. 3 and did not answer or change any look. It runs after
+/// the saved state is restored so the server's mode wins.
+fn apply_server_set(
+    events: Option<Res<EventLog>>,
+    mut cursor: Local<u64>,
+    mut state: ResMut<StyleLockState>,
+) {
+    let Some(events) = events else {
+        return;
+    };
+    if state.char_id.is_none() {
+        return;
+    }
+    let total = events.pushed_total;
+    let first = total.saturating_sub(events.recent.len() as u64);
+    for g in (*cursor).max(first)..total {
+        if let ViewerEvent::StyleLockSet { on } = events.recent[(g - first) as usize] {
+            state.note_server_set(on);
+        }
+    }
+    *cursor = total;
 }
 
 /// The character and zone generation whose zone entry request was handled.
@@ -312,5 +346,26 @@ mod tests {
         let state = *app.world().resource::<StyleLockState>();
         assert_eq!((state.char_id(), state.on()), (Some(14), None));
         assert!(sent(&mut rx).is_empty());
+    }
+
+    #[test]
+    fn a_server_set_changes_the_state_and_sends_nothing() {
+        let (mut app, mut rx) = zone_app(13);
+        app.init_resource::<EventLog>();
+        app.update();
+        app.world_mut()
+            .resource_mut::<StyleLockState>()
+            .note_sent(StyleLockMode::On);
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::StyleLockSet { on: false });
+        app.update();
+        assert_eq!(app.world().resource::<StyleLockState>().on(), Some(false));
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::StyleLockSet { on: true });
+        app.update();
+        assert_eq!(app.world().resource::<StyleLockState>().on(), Some(true));
+        assert!(sent(&mut rx).is_empty(), "the packet gets no reply");
     }
 }

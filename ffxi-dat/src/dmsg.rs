@@ -162,6 +162,12 @@ pub(crate) const INLINE_KIND_STATUS_ADJECTIVE: u8 = 0x14;
 /// holds. Basic-message entry 704 ("You have undertaken ...") uses it
 /// (docs/roe-data-sources-20261215.md section 3).
 pub(crate) const INLINE_KIND_ROE_OBJECTIVE: u8 = 0x41;
+/// Records of Eminence objective name in event text, by the message
+/// parameter that holds the objective id. Zone 230 entry 16179 (game
+/// 30261102_0, Unity join dialogue, event 3526) uses it: "Why, sweetie--is
+/// that <tag> you have set there?". The pinned reference prints the
+/// objective's name there in the objective colour.
+pub(crate) const INLINE_KIND_EVENT_ROE_OBJECTIVE: u8 = 0x40;
 /// Title name of the title id the parameter holds. The title changer's
 /// menu rows and song in zone 230 use it: entry 8991 lists rows for
 /// parameters 1 to 28, and entry 8984 opens with parameter 6
@@ -234,6 +240,9 @@ pub const MARKER_KEY_ITEM_PLURAL: &str = "KeyItemPlural";
 pub const MARKER_AREA_NAME: &str = "AreaName";
 /// The noun form of the weather name for the weather id in the parameter.
 pub const MARKER_WEATHER: &str = "Weather";
+/// `{RoeObjective:N}`: the name of the Records of Eminence objective whose id
+/// is in parameter `N`.
+pub const MARKER_ROE_OBJECTIVE: &str = "RoeObjective";
 /// The title name of the title id in the parameter.
 pub const MARKER_TITLE: &str = "Title";
 /// `{MissionName:N:G}`: the title of the mission whose id is in parameter
@@ -506,8 +515,9 @@ pub fn strip_case_markers(text: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 30] = [
+const NUM_PARAM_MARKERS: [&str; 31] = [
     MARKER_HEX_E,
+    MARKER_ROE_OBJECTIVE,
     MARKER_BINARY_E,
     MARKER_HEX_B,
     MARKER_EVENT_NAME,
@@ -1347,6 +1357,7 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         INLINE_KIND_KEY_ITEM_PLURAL => Some(MARKER_KEY_ITEM_PLURAL),
         INLINE_KIND_AREA_NAME => Some(MARKER_AREA_NAME),
         INLINE_KIND_TITLE => Some(MARKER_TITLE),
+        INLINE_KIND_EVENT_ROE_OBJECTIVE => Some(MARKER_ROE_OBJECTIVE),
         INLINE_KIND_NAMING_WORD => Some(MARKER_NAMING_WORD),
         INLINE_KIND_EVENT_NAME => Some(MARKER_EVENT_NAME),
         INLINE_KIND_WEATHER => Some(MARKER_WEATHER),
@@ -2669,6 +2680,28 @@ mod tests {
         ];
         let dat = StringDat::parse(&synth(&[&row])).expect("parse");
         assert_eq!(dat.text(0).as_deref(), Some("{Title:1}."));
+    }
+
+    /// Zone 230 entry 16179 (Unity join dialogue): the objective name of
+    /// parameter 1 sits between two spaces.
+    #[test]
+    fn an_event_objective_tag_names_its_parameter() {
+        let mut line = b"is that ".to_vec();
+        line.extend_from_slice(&[
+            CC_INLINE_TAG,
+            0x05,
+            INLINE_KIND_EVENT_ROE_OBJECTIVE,
+            0x82,
+            0x81,
+            0x80,
+            0x80,
+        ]);
+        line.extend_from_slice(b" you set");
+        let dat = StringDat::parse(&synth(&[&line])).expect("parse");
+        assert_eq!(
+            dat.text(0).as_deref(),
+            Some("is that {RoeObjective:1} you set")
+        );
     }
 
     #[test]

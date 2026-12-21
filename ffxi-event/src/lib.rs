@@ -39,8 +39,8 @@ pub use cue::{
 };
 pub use ffxi_vocab::casting_time_readout::CastingTimeReadout;
 pub use runner::{
-    clean_display, resolve_gender_brackets, split_color_runs, ColorRun, DialogFrame, DialogRunner,
-    DialogStep, FrameSegment, EVENT_CANCELLED_END_PARA,
+    clean_display, color_mark, resolve_gender_brackets, split_color_runs, ColorRun, DialogFrame,
+    DialogRunner, DialogStep, FrameSegment, EVENT_CANCELLED_END_PARA,
 };
 pub use server_cancel::{EventControl, SERVER_CANCEL_CASE};
 pub use vm::{

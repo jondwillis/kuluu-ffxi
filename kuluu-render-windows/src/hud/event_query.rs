@@ -553,6 +553,10 @@ fn dialog_text_color(code: u8) -> Option<Color> {
             kuluu_snapshot::ChatSpanKind::KeyItem,
             theme::TEXT,
         )),
+        kuluu_snapshot::CHOICE_RUN_OBJECTIVE => Some(crate::hud::chat_panel::span_color(
+            kuluu_snapshot::ChatSpanKind::Objective,
+            theme::TEXT,
+        )),
         _ => None,
     }
 }

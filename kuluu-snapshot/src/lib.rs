@@ -254,7 +254,8 @@ pub use self_chat::*;
 // v159: ShopState.list_reset - the s2c 0x040 counter that pops the shop window to its picker.
 // v160: ChatSpanKind::Objective - a Records of Eminence objective name in a battle line.
 // v161: SceneSnapshot.geo_indi_auras - the Indi aura each character shows (s2c 0x037 and 0x00D).
-pub const PROTOCOL_VERSION: u32 = 161;
+// v162: ViewerEvent::StyleLockSet - the Style Lock mode of an s2c 0x11B.
+pub const PROTOCOL_VERSION: u32 = 162;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3270,6 +3271,10 @@ pub const CHOICE_RUN_UNAVAILABLE: u8 = 243;
 /// pale violet of its key-item log runs.
 pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
 
+/// The colour code of a Records of Eminence objective name in event text. The
+/// session marks the name; the reference draws it in its objective orange-red.
+pub const CHOICE_RUN_OBJECTIVE: u8 = 245;
+
 impl MogHouseMenuLevel {
     pub const ALL: [Self; 17] = [
         Self::Root,
@@ -4216,6 +4221,7 @@ pub enum ViewerEvent {
     TargetChanged {
         target_id: Option<u32>,
     },
+
     TellReceived {
         from: String,
         text: String,
@@ -4465,6 +4471,10 @@ pub enum ViewerEvent {
     MapMarkerRemoved {
         map_id: Option<u16>,
         slot: u16,
+    },
+    /// s2c 0x11B: the server set the Style Lock mode, true for Static.
+    StyleLockSet {
+        on: bool,
     },
 }
 
@@ -5490,7 +5500,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 161;
+        const VERSION: u32 = 162;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
