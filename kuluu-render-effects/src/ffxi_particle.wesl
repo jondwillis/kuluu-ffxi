@@ -404,7 +404,14 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         @if(SKY_LAYER_ADD)
         {
             let ray = normalize(in.world_position.xyz - view_bindings::view.world_position);
-            return sky_layer_add(sky, ray, color.rgb, color.a);
+            // sky_layer_add takes the stored stage output. A linearised table, such as the
+            // untextured sun glow sun1, is encoded back first; passed linear, it added about a
+            // fifth of the reference's lift near the sun (kuluu-next-fk50.94).
+            var layer_rgb = color.rgb;
+            if (linearise) {
+                layer_rgb = encode_srgb(clamp(color.rgb, vec3<f32>(0.0), vec3<f32>(1.0)));
+            }
+            return sky_layer_add(sky, ray, layer_rgb, color.a);
         }
         // The reference adds this gamma-space sum to the stored bytes. Adding its linear
         // value is exact over black, and somewhat darker than the gamma sum over lit geometry.
