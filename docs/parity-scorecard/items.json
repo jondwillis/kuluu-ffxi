@@ -139,11 +139,10 @@
   {
    "family": "items",
    "scenario": "Use an item with a full inventory: refusal line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.2",
    "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf-crop.png; Kuluu artifacts/implement-846d-w17-refusals/p60-kuluu2_kuluu.png; fresh reference 0x029 tap artifacts/implement-846d-w17-refusals/ref-tap*.json (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline, 2026-12-20)",
-   "reason_class": "undecided",
-   "reason": "Fresh Kuluu first line is mode 123 pink with a green item span, matching the stored reference. The stored reference also has second line 'Unable to use item.' (mode 122). A fresh reference run on the pinned LSB received one 0x029 message 308 per Use and printed no 122 line; LSB item_state.cpp sends 56 only on the 0x037 busy-container or transaction-start path. Kuluu matches the fresh reference; the stored second line is not reproduced.",
+   "reason": "Fresh pair 2026-12-20 (implement-846d-w17, pin 4cb22de, baseline): the pinned LSB sends one 0x029 message 308 per Use; both clients print one mode 123 pink line with a green item span. The stored reference second line 'Unable to use item.' (mode 122) came from a server that also sent message 56; LSB item_state.cpp sends 56 only on the 0x037 busy-container or transaction-start path, so it is server state, not client behaviour.",
    "identity": "november"
   },
   {
@@ -340,12 +339,11 @@
   {
    "family": "items",
    "scenario": "GM full-bag and Sparks Rare-duplicate refusal wording",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.2",
    "evidence": "artifacts/parity-survey-61fc/g5/notes.md; Kuluu artifacts/implement-846d-w17-refusals/p40-kuluu_kuluu.png and state17.json (target/debug/kuluu sha256 df833c25eb1821276d2f44a5266315830a583565184ca64dc14cdd69803de1de, baseline, 2026-12-20)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "GM full-bag add now prints 'You cannot obtain the brass dagger.' then 'Come back after sorting your inventory.' in lowercase mode 142, matching the reference notes; no dagger delivered. The Sparks Rare-duplicate exchange is a separate scenario and was not re-run; LSB sparkshop.lua uses the same messageSpecial(ITEM_CANNOT_BE_OBTAINED, id) path."
+   "reason": "GM full-bag add (w17 re-run 2026-12-20) prints 'You cannot obtain the brass dagger.' then 'Come back after sorting your inventory.' in lowercase mode 142, as the reference does; no dagger delivered. The Sparks Rare-duplicate exchange printed the same two lines in both clients at the paired survey (artifacts/parity-survey-61fc/g5/notes.md b5-22, scroll of Instant Warp); it uses the same server message (ITEM_CANNOT_BE_OBTAINED) and Kuluu formatter."
   },
   {
    "family": "items",
