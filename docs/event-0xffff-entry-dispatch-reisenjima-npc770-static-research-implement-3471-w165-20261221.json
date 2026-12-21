@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.58",
+  "actor": "implement-3471-w165",
+  "scope": "Static recomp and event-DAT research. When does the reference run an event-directory entry whose id is 0xFFFF, and can Reisenjima npc 770 (17969922) block 9 pc 31 (0xB4 05) be reached? Why is npc 770 absent from the reference control entity listing? No client was launched.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "generated_tree": "reference/xi-on-anything/generated/all (Mac mini, November image, base 0x10000000)",
+    "event_dat_zone_291": "ROM/342/79.DAT sha256 2df03a03b23a78af...",
+    "npc_list_zone_291": "ROM/342/94.DAT sha256 1f14bc3fa0e1bc67..."
+  },
+  "contract": {
+    "event_dat_block_layout": "Interoperability contract (ffxi-dat/src/event_dat.rs, scripts/event_dat_flag_scan.py): u32 block count, u32 size per block; per block actor u32, tag count u32, u16 offsets[count], u16 ids[count], immediate table, length-prefixed bytecode.",
+    "request_operands": "Interoperability contract from the opcode handlers. 0x27/0x28/0x29: priority byte at +1, target actor u32 at +2, directory ordinal byte at +6. 0x7A subcode 4: priority at +2, target actor u32 at +3, directory ordinal at +7. Target 0x7FFFFFF8 means the running block's own actor; 0x7FFFFFF0 means the player block."
+  },
+  "observations": {
+    "entry_selection_paths": {
+      "summary": "The VM selects a directory entry by only three paths. Only the event-start path looks at ids; the other two select by literal ordinal.",
+      "event_start": "s2c 0x032, 0x033 and 0x034 store the event id (0x100aed00 via handlers 0x100a0200, 0x100a03c0, 0x100a02d0; the world update 0x10096640 also calls it for deferred starts). The init pass 0x100bcdd0 runs on every admitted participant: it runs ordinal 0 once at priority 0x80, then seeds the first exact id match, else the first 0xFFFE, at priority 0x10 (selection 0x100bd059-0x100bd0cc). Admission 0x100bd130: a block takes part when its ids hold the event id or 0xFFFE. Context attach 0x100bd1a0 (from 0x1008edc0) needs a non-null entity-table slot for the block actor.",
+      "event_id_65535": "A server event id 0xFFFF matches the first 0xFFFF ordinal, which is ordinal 0 in every block that has one there. It cannot select a later 0xFFFF ordinal. Kuluu EventBlock::event_ordinal gives the same first-exact-then-0xFFFE result.",
+      "request_opcodes": "0x27, 0x28, 0x29 (0x100b3930, 0x100b3e50, 0x100b3ff0) resolve source and target through 0x100b39a0 and insert through 0x100b3720. The new record starts at offsets[ordinal operand]; the event id is not consulted.",
+      "deferred_request": "0x7A subcode 4 (handler 0x100b3a50, case at 0x100b3bf8) goes through 0x100b3cc0 to the deferred insert 0x100b37d0, also at offsets[ordinal operand].",
+      "dispatcher": "Opcode dispatcher 0x100bc280, jump table 0x100bc960 (0xDB entries); 0xB4 handler 0x100b0a00, subcode 5 case 0x100b0c4a."
+    },
+    "zone_291_block_9": {
+      "actor": "17969922 (npc index 770)",
+      "directory": "ord0 0xFFFF@0, ord1 id 9@1, ord2 0xFFFF@2, ord3 id 4@35, ord4 id 5@41, ord5 0xFFFF@47",
+      "pc_31": "Reachable only from ordinal 2 (reachable pcs 2-34). Ordinals 0, 1, 3, 4, 5 do not reach it. Block 9 itself has no request opcodes.",
+      "requests_to_npc_770": "A walk of all 98 blocks and every entry of zone 291 (no incomplete walks) finds one request to 17969922: opcode 0x27, priority 16, ordinal 5, at block 11 (actor 17969924) pc 17958, reached from events 4 and 5. Ordinal 5 is a 0xFFFF entry at offset 47, not pc 2.",
+      "requests_with_ordinal_2": "All ordinal-2 requests in zone 291 target 0x7FFFFFF0 (the player block), in blocks 11, 14, 16, 17.",
+      "other_zones": "The actor id bytes 02 33 12 01 occur in no event DAT outside zone 291."
+    },
+    "npc_770_visibility": {
+      "slot_creation": "The s2c 0x00E handler 0x1009b550 drops packets with SendFlg 0 and gates ActIndex through 0x1009ceb0 (below 0x400, or 0x700-0x8FF). Otherwise it creates the entity slot (0x1009b5ba). No DAT or name check precedes creation.",
+      "name": "ROM/342/94.DAT record 761 (id 17969922) has an empty name. Name rule E (docs/npc-0x00e-name-selection-research-20261204-w12.json) gives the reference an empty name; Kuluu shows the wire name.",
+      "observer_filter": "reference/xi-on-anything/host/addons/lua/control.lua entities() skips entities with an empty Name or Render.Flags0 == 0. So 'absent from state entities' does not show that the slot is missing.",
+      "render": "Not isolated. Candidates: the hidden-actor gate (0x00E byte 0x27 bit 7, released by the 0x077 list; docs/actor-auto-run-generator-observations-20261129.json) and the empty-name no-draw seen in docs/parity-scorecard/nameplate.json row 'empty name ... variant E0' (kuluu-next-n2df.19)."
+    },
+    "all_zone_scan": {
+      "method": "All 299 zone event DATs of 30261102_0 (zones 0-299 via file id zone+5820 or zone+84735). For each block holding the raw bytes B4 05 (158 blocks, 939 entries), walk every directory entry; then search every block for 0x27/0x28/0x29/0x7A-4 requests to an (actor, ordinal) that reaches a 0xB4 05 instruction. All 939 walks completed with no bad-opcode or out-of-range stops.",
+      "startable_entries": "No entry with an event id or 0xFFFE reaches a 0xB4 05 instruction in any zone. Most raw B4 05 bytes are operands or unreachable code.",
+      "any_entry": "Exactly one 0xB4 05 instruction is reachable from any entry: zone 291 block 9 ordinal 2 pc 31. No request in any zone targets it.",
+      "result": "The zone event DATs of 30261102_0 never execute 0xB4 05. A paired live scene for the auto-confirm cue does not exist on any server-legal route."
+    }
+  },
+  "conclusion": "In game 30261102_0, 0xB4 05 is dead code in every zone event DAT. Its only reachable site, zone 291 block 9 pc 31, sits behind ordinal 2 of 17969922, which event start cannot select and no request opcode targets. No server-legal packet or trigger reaches it; only a patched event DAT could.",
+  "differences": [
+    {
+      "item": "empty DAT name with a plain wire name on 0x00E",
+      "kuluu": "Draws the wire name",
+      "reference": "Uses the empty DAT name",
+      "reason_class": "needs-fix",
+      "owner": "kuluu-next-n2df.19"
+    }
+  ],
+  "method": "Ad hoc reachability walk over scripts/event_dat_flag_scan.py successors with the Kuluu opcode width table, plus a scan of every jump-table handler for loads of the context directory pointers (0x100af000-0x100be000). No recomp text is copied here."
+}
