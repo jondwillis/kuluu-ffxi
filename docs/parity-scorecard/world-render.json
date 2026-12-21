@@ -2407,7 +2407,7 @@
    "evidence": "docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json look_change | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD a5668831 baseline, burst capture 27 to 34 fps, host load about 10 on 8 CPUs, survey-ak76-w21 2026-12-04",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Both directions, same result. Reference: the old model stays about 0.7 s after the send, then the actor is absent for at least 0.6 s (label hidden on 1534 to 2712 only as a dim ghost), then a faint new model fades in with a cyan shimmer. Kuluu: the old model is replaced by a dim new model in one step about 0.7 s after the send, no absent phase, no cyan shimmer. The end state agrees. Decision needs-fix: the absent phase is categorical, so host load (about 10 during capture) can stretch its length but cannot create it; timing numbers are approximate, so acceptance is tolerant (absent phase present 0.4 to 1.0 s, old model held 0.4 to 1.0 s, spawn shimmer on the new model). Not a remaster-presentation choice."
+   "reason": "Kuluu now holds the old model, leaves the actor absent with the label hidden about 1.0 s, then fades the new model in (both directions), per Kuluu check implement-3471-w193 2026-12-21 at host load 27 to 36 and 5 to 9 fps burst. The cyan spawn shimmer could not be read at that frame rate, so the row stays different until a low-load paired re-trial scores it."
   },
   {
    "family": "world-render",

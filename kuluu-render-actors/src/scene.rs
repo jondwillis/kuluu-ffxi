@@ -721,6 +721,7 @@ pub fn apply_invis_flag_system(
         Option<&crate::despawn_sequence::ActorDespawnSequence>,
         Has<Aggroing>,
         Option<&mut ActorVisibility>,
+        Has<crate::ffxi_actor_render::LookChangeAbsent>,
     )>,
     #[cfg(not(target_arch = "wasm32"))] redirected_models: Query<
         (),
@@ -742,12 +743,16 @@ pub fn apply_invis_flag_system(
     let self_participant = event_pcs
         .as_deref()
         .is_some_and(|hide| hide.self_participates(&table));
-    for (bevy_entity, ent, orb_mat, sequence, aggroing, published) in &mut q_roots {
+    for (bevy_entity, ent, orb_mat, sequence, aggroing, published, look_absent) in &mut q_roots {
         let is_self = table.is_self(ent.id);
         let invis =
             table.get(ent.id).is_some_and(|r| r.invis_flag()) || (is_self && self_invisible_effect);
         let event_hide = crate::event_other_pcs::event_withholds(event_pcs.as_deref(), &table, ent);
-        let decision = ActorVisibility::decide(is_self, invis, event_hide, self_participant);
+        let decision = if look_absent {
+            ActorVisibility::Hidden
+        } else {
+            ActorVisibility::decide(is_self, invis, event_hide, self_participant)
+        };
         match published {
             Some(mut current) => {
                 if *current != decision {
