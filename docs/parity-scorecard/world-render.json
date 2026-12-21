@@ -15072,10 +15072,9 @@
    "bead": "kuluu-next-fk50.164",
    "identity": "november",
    "scenario": "Monster family elv (model 68) (group 40): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167): Kuluu records no clip transition for the actor over the whole capture because baseline motion refuses it (cloth block does not parse, kuluu-next-fk50.164); the reference plays wlk0 only.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifact fk50-167-retrial-m68 | local slot 2 lazy (synthetic provider via synmob, not LSB-produced), Cirdas Caverns, Kuluu target/debug/kuluu sha256 465d139ae8039f96 (merge of origin/kuluu-main incl. cloth parser fix 6cd452669), baseline profile, character Shadenative, w167 2026-12-21, motion_trace.py; reference half artifacts/fk50-165-retrial/refcap/m68 and the stored row trace",
+   "reason": "Re-trial 2026-12-21 (w167) after cloth parser fix 6cd452669: baseline motion now admits the actor. Kuluu holds wlk0 through the idle phase (20.8 s, engaged and stopped), then idl0 after the kill; the reference plays wlk0 only. Both draw the same purple-and-red robed figure with a staff.",
    "needs": [
     "kuluu-next-w7r7.44"
    ]
@@ -15988,6 +15987,18 @@
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 233) (group 91): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
+   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 11.8 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (11.8, 'idl0')].",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   }
  ]
 }
