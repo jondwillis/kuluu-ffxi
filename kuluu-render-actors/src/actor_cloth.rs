@@ -8,13 +8,17 @@
 //! observation: the Beaucedine banner flag stays pushed toward a camera that looks along +x.
 //! Wind along the unturned actor x swung it behind its pole instead.
 //!
-//! Not covered: the push out of the listed collision joints' spheres, and the share of the
-//! actor's own displacement that the free particles keep. A moving actor carries its cloth rigidly.
+//! Collision with the skeleton spheres the block lists is simplified: after relaxation a free
+//! particle inside a sphere moves out to its surface. The reference instead tests the links
+//! near each sphere against the sphere's sweep since the last step; that rule is not decoded.
+//! Not covered: the share of the actor's own displacement that the free particles keep. A
+//! moving actor carries its cloth rigidly.
 
 use std::sync::Arc;
 
 use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
+use ffxi_dat::skel::CollisionSphere;
 use ffxi_dat::skel_mesh::{ClothLink, ClothSpec, MeshBuffer, MeshType};
 use kuluu_render_core::coords::ffxi_to_bevy_basis;
 use kuluu_render_core::frame_clock::RETAIL_FPS;
@@ -108,11 +112,17 @@ pub struct ClothTemplate {
     particle_of_vertex: Vec<u16>,
     triangles: Vec<[u16; 3]>,
     joint_count: usize,
+    spheres: Vec<CollisionSphere>,
 }
 
 impl ClothTemplate {
-    /// `None` for a buffer without cloth.
-    pub fn from_buffer(buffer: &MeshBuffer, joint_count: usize) -> Option<Arc<Self>> {
+    /// `None` for a buffer without cloth. `skeleton_spheres` is the actor skeleton's collision
+    /// sphere table; the cloth keeps the ones its block lists, once each.
+    pub fn from_buffer(
+        buffer: &MeshBuffer,
+        joint_count: usize,
+        skeleton_spheres: &[CollisionSphere],
+    ) -> Option<Arc<Self>> {
         let cloth = buffer.cloth.as_ref()?;
         let map = &cloth.particle_of_vertex;
         let corner = |k: usize| map[k];
@@ -135,11 +145,26 @@ impl ClothTemplate {
             .into_iter()
             .filter(|[a, b, c]| a != b && b != c && a != c)
             .collect();
+        let mut listed: Vec<usize> = cloth
+            .spec
+            .collision_spheres
+            .iter()
+            .map(|&i| usize::from(i))
+            .filter(|&i| i < skeleton_spheres.len())
+            .collect();
+        listed.sort_unstable();
+        listed.dedup();
+        let spheres = listed
+            .into_iter()
+            .map(|i| skeleton_spheres[i])
+            .filter(|sphere| sphere.joint < joint_count.max(1) && sphere.radius > 0.0)
+            .collect();
         Some(Arc::new(Self {
             spec: Arc::clone(&cloth.spec),
             particle_of_vertex: map.clone(),
             triangles,
             joint_count,
+            spheres,
         }))
     }
 
@@ -211,6 +236,7 @@ impl ClothState {
             self.relax(&spec.adjacent, spec.adjacent_spring);
             self.relax(&spec.diagonal, spec.diagonal_spring);
         }
+        self.collide(template, joints);
         self.update_normals(&template.triangles);
     }
 
@@ -228,6 +254,24 @@ impl ClothState {
             }
             if !link.b_fixed {
                 self.position[b] += correction;
+            }
+        }
+    }
+
+    /// Moves each free particle inside a collision sphere out to its surface, along the line
+    /// from the centre.
+    fn collide(&mut self, template: &ClothTemplate, joints: &[Mat4]) {
+        for sphere in &template.spheres {
+            let centre = joints[sphere.joint].transform_point3(Vec3::from_array(sphere.offset));
+            for (position, particle) in self.position.iter_mut().zip(&template.spec.particles) {
+                if particle.locked {
+                    continue;
+                }
+                let out = *position - centre;
+                let distance = out.length();
+                if distance < sphere.radius && distance > MIN_LINK_LENGTH {
+                    *position = centre + out * (sphere.radius / distance);
+                }
             }
         }
     }
@@ -384,6 +428,11 @@ mod tests {
 
     /// Two locked top corners and two free bottom corners, one unit apart.
     fn square() -> Arc<ClothTemplate> {
+        square_with(&[])
+    }
+
+    /// [`square`] colliding with the first of `spheres`.
+    fn square_with(spheres: &[CollisionSphere]) -> Arc<ClothTemplate> {
         let spec = Arc::new(ClothSpec {
             particles: vec![
                 particle(0.0, 0.0, true),
@@ -399,7 +448,7 @@ mod tests {
             damping: 0.9,
             gravity: 0.5,
             movement: 0.0,
-            collision_joints: vec![],
+            collision_spheres: vec![0, 0],
         });
         let vertex = SkinVertex {
             p0: [0.0; 3],
@@ -425,7 +474,23 @@ mod tests {
                 particle_of_vertex: vec![0, 2, 1, 1, 2, 3],
             }),
         };
-        ClothTemplate::from_buffer(&buffer, 1).expect("cloth buffer")
+        ClothTemplate::from_buffer(&buffer, 1, spheres).expect("cloth buffer")
+    }
+
+    #[test]
+    fn free_particles_leave_a_collision_sphere_and_locked_ones_stay() {
+        let sphere = CollisionSphere {
+            joint: 0,
+            radius: 0.5,
+            offset: [0.0, 1.2, 0.0],
+        };
+        let template = square_with(&[sphere]);
+        assert_eq!(template.spheres.len(), 1, "a repeated index is one sphere");
+        let mut state = ClothState::at_bind(&template, &[Mat4::IDENTITY]);
+        state.step(&template, &[Mat4::IDENTITY], WIND_DIRECTION, 0.0);
+        let centre = Vec3::new(0.0, 1.2, 0.0);
+        assert!(state.position[2].distance(centre) >= 0.5 - 1e-5);
+        assert_eq!(state.position[0], Vec3::ZERO);
     }
 
     #[test]

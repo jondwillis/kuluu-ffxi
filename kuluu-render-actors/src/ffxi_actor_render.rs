@@ -383,6 +383,9 @@ pub struct LoadedActor {
     /// [`ffxi_dat::scheduler::StageKind::PlateReference`] stage, else the above-head reference.
     pub plate_reference: u8,
 
+    /// The skeleton's collision spheres, which cloth meshes push their particles out of.
+    pub collision_spheres: Vec<ffxi_dat::skel::CollisionSphere>,
+
     pub skel_meshes: Vec<SkelMesh>,
 
     textures: Vec<NamedTexture>,
@@ -698,7 +701,11 @@ fn prepare_actor_parts(
                 model_slot: loaded.weapon_mesh_slots.slot_of(mesh_index).or_else(|| {
                     crate::model_slot_visibility::prop_slot_of_mesh_name(&skel_mesh.id.as_str())
                 }),
-                cloth: crate::actor_cloth::ClothTemplate::from_buffer(buffer, joint_count),
+                cloth: crate::actor_cloth::ClothTemplate::from_buffer(
+                    buffer,
+                    joint_count,
+                    &loaded.collision_spheres,
+                ),
             });
         }
     }
@@ -1143,6 +1150,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
+        collision_spheres: Vec::new(),
     })
 }
 
@@ -1707,6 +1715,7 @@ pub fn load_pc_with_sub_model(
             false,
         ),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
+        collision_spheres: Vec::new(),
     })
 }
 
@@ -3894,6 +3903,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
+        collision_spheres: Vec::new(),
     }
 }
 
@@ -9056,6 +9066,7 @@ mod actor_texture_tests {
             server_search: ServerSearch::default(),
             weapon_mesh_slots: Default::default(),
             plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
+            collision_spheres: Vec::new(),
         }
     }
 
@@ -9598,6 +9609,7 @@ mod mesh_dedup_tests {
             server_search: ServerSearch::default(),
             weapon_mesh_slots: Default::default(),
             plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
+            collision_spheres: Vec::new(),
         };
         let skel_built = (0..n_parts)
             .map(|_| BuiltGroup {
