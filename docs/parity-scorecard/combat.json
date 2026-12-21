@@ -236,10 +236,10 @@
    "family": "combat",
    "scenario": "Level-up effect and colour of the line",
    "status": "different",
-   "bead": "kuluu-next-o9ra",
-   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)",
+   "bead": "kuluu-next-o9ra.1",
+   "evidence": "Paired !givexp 3000 trial, 2026-12-20, West Ronfaure (100), reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 vs Kuluu worktree implement-846d-w36; artifacts/parity-o9ra-20261220 (givexp-run8, inspect/r8_peak_pair.png, r7_ref_body.png, r7_kul_body.png); earlier survey ref-sh10 and nat-sh10, 2026-11-12.",
    "reason_class": "needs-fix",
-   "reason": "In sh10 the reference showed float text, sparkles and body glow; Kuluu showed only peer text and a yellow line. A later GM EXP pair showed float text and sparkles for self and peer in both; glow, duration and party-kill behavior remain open.",
+   "reason": "Run8 (2026-12-20) shows the effect duration (reference 10.96-14.0 s, Kuluu 11.12-14.45 s) and white line colour now match. Three gaps remain: the reference shows a blue-white glow around the character, while Kuluu shows the banner and sparkles only (inspect/r8_peak_pair.png left reference, right Kuluu); the party-kill trigger needs a paired two-character Combo-kill re-trial; and the line order differs (reference prints the peer line then own, Kuluu own then peer). Follow-up kuluu-next-o9ra.1.",
    "identity": "november"
   },
   {
@@ -690,11 +690,10 @@
   {
    "family": "combat",
    "scenario": "Level-up: delay after the EXP line and line colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-o9ra",
-   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheet lc (kuluu-next-ewrr)",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the level-up effect and line about 4 s after the EXP line, in white; Kuluu shows both within about 1 s, in yellow.",
+   "evidence": "Paired 2026-12-20, West Ronfaure (100), reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 vs Kuluu worktree implement-846d-w36 build; artifacts/parity-o9ra-20261220 (summary.json, burst.json, ref/, keydrive/, inspect/r8_kul_chat.png, r8_ref_chat_seq.png).",
+   "reason": "Paired !givexp 3000 trial on 2026-12-20: reference EXP line at 0.66 s, attains-level lines at 10.96-11.5 s, banner onset 10.96 s after the command, white lines; Kuluu EXP line at 0.35 s, own line 10.55 s, peer line 10.81 s, banner onset 11.12 s, white lines. Delay and colour match within 0.5 s.",
    "identity": "november"
   },
   {
@@ -1708,12 +1707,11 @@
   {
    "family": "combat",
    "scenario": "GM !givexp level-up to 99: banner arrival after the command",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-o9ra",
-   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.levelup; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
-   "reason": "The banner and sparkles look the same. The reference shows them about 9 s after the command (the attains-level chat line also arrives late). Kuluu shows them within about 1 s. Cause unknown. Three runs agree.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "Paired 2026-12-20, West Ronfaure (100), !pos 147 -49.7 116, reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 vs Kuluu worktree implement-846d-w36 build; artifacts/parity-o9ra-20261220 (summary.json, burst.json, ref/, keydrive/, inspect/r8_peak_pair.png).",
+   "reason": "Paired !givexp 3000 trial on 2026-12-20: reference banner onset 10.96 s after the command; Kuluu 11.12 s. Both show the banner and sparkles, within 0.5 s.",
+   "identity": "november"
   },
   {
    "family": "combat",

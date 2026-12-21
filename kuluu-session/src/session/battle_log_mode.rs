@@ -369,6 +369,12 @@ pub(super) fn battle_log_mode(
     if message_num == MSG_ROE_START || message_num == MSG_ROE_TIMED {
         return Some(ROE_START_MODE);
     }
+    // A paired `!givexp` trial (Bead kuluu-next-o9ra,
+    // build/implement-846d-w36/givexp-run8) shows the unpartied peer's
+    // attains-level line in white, like the player's own line.
+    if message_num == MSG_LEVEL_UP {
+        return Some(121);
+    }
     if MSG_ROE_LINES.contains(&message_num) {
         return Some(ROE_LINE_MODE);
     }
@@ -438,9 +444,8 @@ pub(super) fn battle_log_mode(
     if message_num == MSG_TIME_LEFT && caster == self_id && on_self {
         return Some(209);
     }
-    // The player's own experience and level-up lines (modes 131 and 121) and
-    // own defeat line (mode 36), observed in the reference solo melee loop
-    // (kuluu-next-f6s0.19).
+    // The player's own experience line (mode 131) and own defeat line (mode 36),
+    // observed in the reference solo melee loop (kuluu-next-f6s0.19).
     // The player's own skill-up lines are mode 129 in every paired trial that
     // printed one: natural rises in melee, evasion and healing magic, and GM
     // `!setskill` level lines (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json,
@@ -448,7 +453,6 @@ pub(super) fn battle_log_mode(
     if caster == self_id || on_self {
         match message_num {
             MSG_EXP_GAINED => return Some(131),
-            MSG_LEVEL_UP => return Some(121),
             MSG_SKILL_RISES | MSG_SKILL_REACHES_LEVEL => return Some(129),
             _ => {}
         }
@@ -701,6 +705,27 @@ mod tests {
         assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ALLY), Some(44));
         assert_eq!(mode(MSG_FALLS_TO_GROUND, ME, ME), Some(38));
         assert_eq!(mode(MSG_FALLS_TO_GROUND, ALLY, ALLY), Some(44));
+    }
+
+    #[test]
+    fn another_players_level_up_line_logs_on_mode_121() {
+        let party = PartyRoster::default();
+        assert_eq!(
+            battle_log_mode(MSG_LEVEL_UP, ALLY, ALLY, ME, &party, None),
+            Some(121)
+        );
+        assert_eq!(
+            battle_log_mode(MSG_LEVEL_UP, ME, ME, ME, &party, None),
+            Some(121)
+        );
+        assert_eq!(
+            battle_log_mode(MSG_LEVEL_UP, ALLY, ALLY, 0, &party, None),
+            Some(121)
+        );
+        assert_eq!(
+            battle_log_mode(MSG_EXP_GAINED, ALLY, ALLY, ME, &party, None),
+            None
+        );
     }
 
     #[test]

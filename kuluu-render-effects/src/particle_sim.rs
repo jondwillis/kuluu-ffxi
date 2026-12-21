@@ -918,8 +918,11 @@ struct LiveGenerator {
     // particle by it; ids only need to be unique within one generator).
     next_particle_id: u64,
     // Child-generator indices whose parent particle was reaped this tick, drained by the tick
-    // system after advance.
+    // system after advance. The reaper removes these with the parent.
     dead_child_gens: Vec<usize>,
+    // Child-generator indices whose parent particle expired this tick. The tick detaches them
+    // so their own particles finish their life.
+    detached_child_gens: Vec<usize>,
     // (world position, factory index) pairs queued by reap for sec4 0x01 emit-on-expiry, drained
     // by the tick system after advance.
     pending_expiry_spawns: Vec<(Vec3, usize)>,
@@ -1194,6 +1197,7 @@ impl LiveGenerator {
             child_factories: Vec::new(),
             next_particle_id: 0,
             dead_child_gens: Vec::new(),
+            detached_child_gens: Vec::new(),
             pending_expiry_spawns: Vec::new(),
             built_key: MeshKey::Empty,
             alpha_scale: 1.0,
@@ -1221,8 +1225,7 @@ impl LiveGenerator {
 
     /// Drops the elements that would never expire on their own: those with element life 0.
     /// With `relife_too`, a relife generator's elements count as well, because it renews
-    /// each one that expires. Children live on their parent element, so the dropped
-    /// elements hand their child generators to the reaper.
+    /// each one that expires. The dropped elements hand their child generators to the reaper.
     fn drop_endless_elements(&mut self, relife_too: bool) {
         let all = relife_too && self.def.relife_on_expiry;
         let endless = |p: &Particle| all || !p.life_frames.is_finite();
@@ -3443,9 +3446,10 @@ pub fn tick_particle_simulator(
     }
     let frames = time.delta_secs() * ROUTINE_FPS;
     // research/xim Particle.kt update — children read the parent's state before anything ages.
-    let orphans = anchor_children(&mut sim);
+    anchor_children(&mut sim);
     advance_simulator(&mut sim, frames);
-    remove_dead_generators(&mut sim, &mut commands, orphans);
+    detach_expired_parent_children(&mut sim);
+    remove_dead_generators(&mut sim, &mut commands, std::collections::BTreeSet::new());
     instantiate_child_generators(
         &mut sim,
         &mut commands,
@@ -3563,10 +3567,12 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
 
 // research/xim Particle.kt update — a child generator's origin is its parent particle's current
 // world position; the anchor state also carries what the sec2 0x45..0x49 copies read. A child
-// whose parent particle is gone is orphaned (research/xim removes children with their parent).
-fn anchor_children(sim: &mut ParticleSimulator) -> std::collections::BTreeSet<usize> {
+// whose parent particle is gone keeps its last origin and stops tracking: the reference level-up
+// banner shows its child tail for 30 frames after the parent particle dies
+// (Bead kuluu-next-o9ra, build/implement-846d-w36/givexp-run3).
+fn anchor_children(sim: &mut ParticleSimulator) {
     let mut anchors = Vec::with_capacity(sim.generators.len());
-    let mut orphans = std::collections::BTreeSet::new();
+    let mut orphans = Vec::new();
     for (gi, g) in sim.generators.iter().enumerate() {
         if let Some((pgi, pid)) = g.parent {
             match sim
@@ -3577,7 +3583,7 @@ fn anchor_children(sim: &mut ParticleSimulator) -> std::collections::BTreeSet<us
                 Some(p) => anchors.push(Some(AnchorState::from_particle(&sim.generators[pgi], p))),
                 None => {
                     anchors.push(None);
-                    orphans.insert(gi);
+                    orphans.push(gi);
                 }
             }
         } else {
@@ -3592,11 +3598,36 @@ fn anchor_children(sim: &mut ParticleSimulator) -> std::collections::BTreeSet<us
             g.anchor = Some(a);
         }
     }
-    orphans
+    for gi in orphans {
+        detach_child(sim.generators.get_mut(gi));
+    }
 }
 
-// research/xim Particle.kt update — children are removed with their parent particle, so the
-// removal cascades through every nesting level; surviving references remap across compaction.
+// A detached child stops following its parent and finishes its own particles. Endless elements
+// never expire on their own, so detaching drops them as an owner despawn does.
+fn detach_child(g: Option<&mut LiveGenerator>) {
+    if let Some(g) = g {
+        g.parent = None;
+        g.anchor = None;
+        g.drop_endless_elements(true);
+    }
+}
+
+// Children of particles reaped by advance_simulator this tick keep their last origin and drain
+// their live particles instead of dying with the parent (Bead kuluu-next-o9ra).
+fn detach_expired_parent_children(sim: &mut ParticleSimulator) {
+    let detached: Vec<usize> = sim
+        .generators
+        .iter_mut()
+        .flat_map(|g| std::mem::take(&mut g.detached_child_gens))
+        .collect();
+    for gi in detached {
+        detach_child(sim.generators.get_mut(gi));
+    }
+}
+
+// Removes generators and their live descendants, cascading through every nesting level;
+// surviving references remap across compaction.
 fn remove_dead_generators(
     sim: &mut ParticleSimulator,
     commands: &mut Commands,
@@ -4939,9 +4970,9 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
 // (0x1004e799), stays expired and dies on its first update. Pso'Xja b164 brmn is such a
 // generator (total life -32268, bound 50) and the reference holds 0 elements
 // (docs/effects-particle-retrial-implement-2660-w37-20261219.json).
-// research/xim Particle.kt update — children live on the parent particle and die with it, so a
-// reaped particle takes its child generators with it; sec4 0x01 (research/xim
-// ParticleExpirationHandlers.kt EmitChildHandler) queues one burst at the death position.
+// A reaped particle hands its child generators to the tick for detaching, so their own
+// particles finish their life; sec4 0x01 (research/xim ParticleExpirationHandlers.kt
+// EmitChildHandler) queues one burst at the death position.
 fn reap_expired(g: &mut LiveGenerator) {
     reap_expired_within(g, usize::MAX);
 }
@@ -4962,17 +4993,17 @@ fn reap_expired_within(g: &mut LiveGenerator, limit: usize) {
             }
         }
     }
-    let mut dead_child_gens = Vec::new();
+    let mut detached_child_gens = Vec::new();
     let mut expiry_spawns = Vec::new();
     for p in g.particles.iter().take(limit).filter(|p| expired(p)) {
-        dead_child_gens.extend_from_slice(&p.child_gens);
+        detached_child_gens.extend_from_slice(&p.child_gens);
         for (fidx, f) in g.child_factories.iter().enumerate() {
             if f.on_expiry {
                 expiry_spawns.push((particle_world(g, p), fidx));
             }
         }
     }
-    g.dead_child_gens.extend(dead_child_gens);
+    g.detached_child_gens.extend(detached_child_gens);
     g.pending_expiry_spawns.extend(expiry_spawns);
     let mut index = 0;
     g.particles.retain(|p| {
@@ -6755,6 +6786,7 @@ mod tests {
             child_factories: Vec::new(),
             next_particle_id: 0,
             dead_child_gens: Vec::new(),
+            detached_child_gens: Vec::new(),
             pending_expiry_spawns: Vec::new(),
             built_key: MeshKey::Empty,
             bound_radius: 0.0,
@@ -15885,25 +15917,64 @@ mod tests {
         }
     }
 
-    // research/xim Particle.kt update — children are removed with their parent particle.
+    // Reference level-up observation (Bead kuluu-next-o9ra): the banner child keeps its last
+    // particles after the parent particle dies, then retires when they expire.
     #[test]
-    fn child_generator_dies_with_its_parent_particle() {
-        let mut sim = ParticleSimulator::default();
-        let mut parent = live(def(1.0, 30.0, 1), f32::MAX);
+    fn child_generator_survives_its_parent_particle_to_drain() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = child_test_world(ParticleSimulator::default());
+        let mut parent = live(def(1.0, 1.0e9, 1), f32::MAX);
+        parent.entity = world
+            .spawn((
+                Mesh3d(parent.mesh.clone()),
+                GlobalTransform::IDENTITY,
+                Visibility::Inherited,
+            ))
+            .id();
         prime(&mut parent);
         parent.child_factories.push(child_factory(false));
-        sim.generators.push(parent);
-
-        let mut world = child_test_world(sim);
+        world
+            .resource_mut::<ParticleSimulator>()
+            .generators
+            .push(parent);
         tick_world(&mut world, ONE_FRAME_SECS); // emit + spawn children
-        assert!(world.resource::<ParticleSimulator>().generators.len() > 1);
-        tick_world(&mut world, ONE_FRAME_SECS); // particles expire (life 1 frame) -> children die
+        let spawned: Vec<_> = world
+            .resource::<ParticleSimulator>()
+            .generators
+            .iter()
+            .skip(1)
+            .map(|g| g.entity)
+            .collect();
+        for e in spawned {
+            world.entity_mut(e).insert(GlobalTransform::IDENTITY);
+        }
+        world.run_system_once(sync_particle_meshes).unwrap();
+        assert_eq!(world.resource::<ParticleSimulator>().generators.len(), 3);
+        tick_world(&mut world, ONE_FRAME_SECS); // parent particle expires -> children detach
+        world.run_system_once(sync_particle_meshes).unwrap();
 
+        {
+            let sim = world.resource::<ParticleSimulator>();
+            assert_eq!(
+                sim.generators.len(),
+                3,
+                "children must outlive the parent particle"
+            );
+            for g in &sim.generators[1..] {
+                assert_eq!(g.parent, None, "detached child no longer tracks a parent");
+                assert!(!g.particles.is_empty(), "detached child emitted its burst");
+            }
+        }
+        for _ in 0..35 {
+            tick_world(&mut world, ONE_FRAME_SECS);
+            world.run_system_once(sync_particle_meshes).unwrap();
+        }
         let sim = world.resource::<ParticleSimulator>();
         assert_eq!(
             sim.generators.len(),
             1,
-            "children must die with their parent particle"
+            "detached children retire after their particles expire"
         );
     }
 
