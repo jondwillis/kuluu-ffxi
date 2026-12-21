@@ -79,6 +79,9 @@ Trials:
 - Do not launch the reference when the Bead's recorded observation covers the scenario. Compare fresh Kuluu frames with the recorded reference.
 - Put scratch files in `build/<actor>/`. Keep game assets, frames, and dumps out of Git.
   The storage sweep archives `build/<actor>/` to the Kuluu tier after 24 idle hours; `artifact_store.py fetch build-<actor>` restores it.
+- Write evidence that you cite to `artifacts/<actor>/`, never to `build/`. The bead-cycle skill's evidence rule gives the details.
+  `python3 scripts/artifact_store.py evidence-dir` prints that directory. It is in the main checkout, so it outlives your worktree.
+  Cite `artifacts/<actor>/...` and name a Kuluu build by its commit. `scorecard_store.py set` refuses `build/` and worktree paths.
 - Edit scorecard rows with `scripts/scorecard_store.py`.
   Move a row to matched only when fresh Kuluu frames match the recorded reference within the 0.9 tolerance.
   Closing a Bead never moves a row.

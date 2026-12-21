@@ -104,6 +104,11 @@ Run it on an ephemeral local server.
 
 Kuluu clients, reference clients, and builds share each host's cores and memory. An overloaded host slows every client and spoils timing evidence.
 Launch clients through the gated runners. They wait for room and exit 75 when none appears; treat 75 as a queue, not a failure.
+Write evidence that a Bead, runsheet, or scorecard row cites to `artifacts/<actor>/`. Scratch stays in `build/<actor>/`.
+`artifacts/<actor>` is in the main checkout, so removing a worktree cannot take it. `worker_worktree.py` links a worktree's `artifacts/<actor>` to it.
+`python3 scripts/artifact_store.py evidence-dir` prints that directory and makes the link.
+Cite `artifacts/<actor>/...`. Never cite a `build/` or `.claude/worktrees/` path; name a Kuluu build by its commit. `scorecard_store.py set` refuses such evidence.
+`python3 scripts/artifact_store.py locate PATH` finds where an old cited path went, on this host or in the shared index.
 Publish each `artifacts/<name>` that a Bead or runsheet cites when your run ends: `python3 scripts/artifact_store.py publish NAME`. Run it from your worktree. It waits up to 120 s for a busy shared index by default; `--wait SECONDS` goes before `publish`. Other hosts fetch it from the shared index ([storage hygiene](../../../docs/storage-hygiene.md#shared-index-and-publishing)). Never publish `artifacts/network`.
 Shut down each client when its checks finish. Record the host with every measurement, because hosts differ.
 Stage fixture changes only on leased accounts. Save the original state first, and verify restoration before you release the account.
@@ -212,13 +217,13 @@ Group work that shares a build, account, fixture, or integration boundary.
 Give workers Bead IDs, evidence locators, acceptance checks, worktree and file boundaries, actor, and known resource exclusions.
 Assign integration and closure explicitly. The worker reports commits, checks, evidence, remaining gaps, and released leases once.
 Tell each worker to record friction outside its Bead with `scripts/friction.py add`: waits, slow tools, unclear rules, and redone work.
-Point paired workers at `scripts/pair_drive.py`. Forbid driver files in the repository root; scratch goes to `build/<actor>/`.
+Point paired workers at `scripts/pair_drive.py`. Forbid driver files in the repository root; scratch goes to `build/<actor>/`, evidence to `artifacts/<actor>/`.
 Concurrent code edits need separate files or a private worktree.
 Claude Code: spawn `kuluu-worker` without `isolation`; a hook denies `isolation: worktree`.
 The worker makes its worktree with `python3 scripts/worker_worktree.py --actor <actor>`, on branch `<actor>`. Merge that branch.
 Codex and pi: give the worker a worktree, or tell it to run the same script.
 Wait for running subagents to report before you close a Bead.
-Keep a worker's worktree until its Beads close. A resumed worker continues there, and its ignored files hold evidence.
+Keep a worker's worktree until its Beads close. A resumed worker continues there, and its ignored files hold scratch.
 After two dispatches of a Bead without a verified fix, stop. Record the cause and the next check on it and take other work.
 A later dispatch must ask one measurable question, such as a value to read in both clients. It must not ask for a fix.
 `next_batch.py --mode implement` lists a Bead under `Held` after two workers in three days with no commit on `main`.

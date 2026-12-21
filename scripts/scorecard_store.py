@@ -12,11 +12,14 @@ Rows keep their order inside a family. Families load in file name order.
 and leaves unchanged files untouched.
 `python3 scripts/scorecard_store.py merge` resolves a conflicted Git merge of the shards row by row.
 `python3 scripts/scorecard_store.py set SCENARIO --status ... --evidence ...` scores one row by its exact scenario text.
+It refuses evidence that cites a path under build/ or inside a worktree. A cited artifacts/ path must be in the main
+checkout or the shared index, and a cited docs/ path must exist. Bead ids, commits, and other text pass.
 """
 import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -219,6 +222,16 @@ def set_row(doc, scenario, family=None, add=False, **fields):
     return row
 
 
+def evidence_problem(text, root=None):
+    """Return why evidence text cites a path that a later reader may not find, or None. Reads only the paths."""
+    import artifact_store
+    problems = artifact_store.durability_problems(text, root or ROOT)
+    if not problems:
+        return None
+    lines = [f'  {path}: {reason}' for path, reason in problems]
+    return '\n'.join(['the evidence cites paths that do not last:', *lines, artifact_store.durability_fix()])
+
+
 def _set_cli(argv):
     import argparse
     import parity_scorecard
@@ -229,6 +242,10 @@ def _set_cli(argv):
     for key in ROW_FIELDS:
         parser.add_argument('--' + key.replace('_', '-'), dest=key)
     args = parser.parse_args(argv)
+    if args.evidence:
+        problem = evidence_problem(args.evidence)
+        if problem:
+            sys.exit(f'scorecard_store set: not saved: {problem}')
     doc = load()
     try:
         row = set_row(doc, args.scenario, family=args.family, add=args.add,
@@ -244,7 +261,6 @@ def _set_cli(argv):
 
 
 if __name__ == '__main__':
-    import sys
     args = sys.argv[1:]
     if args[:1] == ['set']:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
