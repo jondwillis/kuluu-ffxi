@@ -563,21 +563,21 @@
   {
    "family": "world-render",
    "scenario": "Spell casting animation and aura: songs (Valor Minuet)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.28",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "build/implement-846d-w45/kul2/r03-minuet (sheet kul2-r03.png) vs artifacts/survey-8409-d/ref/r03-minuet; Kuluu sha256 44a8f00762309f66d6546216958f5c09a35b70f12146a082b2dbb77d8dabd589, MacBookPro.lan, 2026-12-20",
    "identity": "november",
-   "reason": "Glyphs match; the reference pose has arms low and open, Kuluu raises both hands to the head.",
+   "reason": "Kuluu now sings with the lc00 pose (arms low and open) and draws the note, sharp and flat glyphs, as the reference r03-minuet does. Cause: a missing ranged model read as Info byte 0xFF, so caso named no routine.",
    "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Spell casting animation and aura: geomancy (Indi-Regen)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.28",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "build/implement-846d-w45/kul2/r04-indi (sheets kul2-r04.png, kul2-r04b.png) vs artifacts/survey-8409-d/ref/r04-indi; Kuluu sha256 44a8f00762309f66d6546216958f5c09a35b70f12146a082b2dbb77d8dabd589, MacBookPro.lan, 2026-12-20",
    "identity": "november",
-   "reason": "Reference: hands near the chest, teal streaks, orange motes, gold ground-ring burst, raised-arm finish. Kuluu: hands-to-head pose, no aura, no burst.",
+   "reason": "Kuluu now casts with lc10 (hands near the chest, teal streaks, orange motes), then plays ls10: raised-arm finish with the eigh gold ground glow, teal chest ring, orange streak burst, gold ring and flash, in the reference r04-indi order. Kuluu's gold ground ring is dimmer.",
    "reason_class": "needs-fix"
   },
   {
@@ -16101,16 +16101,6 @@
    "needs": [
     "kuluu-next-w7r7.44"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 248) (group 94): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 248, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
-   "reason_class": null
   }
  ]
 }
