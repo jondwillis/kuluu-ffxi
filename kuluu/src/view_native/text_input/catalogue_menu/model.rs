@@ -825,8 +825,8 @@ pub(super) fn pet_ordinal_action(ordinal: u16) -> MenuRowAction {
 /// Magico2w holds at frames 86 and 87, while Magiconw holds spell art there
 /// (docs/mount-petcommand-observation-implement-0013-w32-20261212.json,
 /// `row_icons_identified`). The reference was observed with the alternate
-/// icon option only; the primary selector repeats the frame number without
-/// evidence for that option.
+/// icon option only, so the primary selector stays absent and the row keeps
+/// its alternate icon under Icon Type 1 until that case is observed.
 pub(super) fn mount_rows<'a>(
     text: impl Fn(u8) -> Option<(&'a str, &'a str)>,
     icon: impl Fn(u8) -> Option<u16>,
@@ -847,11 +847,9 @@ pub(super) fn mount_rows<'a>(
             MenuRowAction::Domain(MenuActionId(u64::from(mount_id))),
         );
         let base = ffxi_dat::catalogue_icons::MAGICO2W_SELECTOR_BASE;
-        if let Some((frame, alternate)) =
-            icon(mount_id).and_then(|frame| Some((frame, base.checked_add(frame)?)))
-        {
+        if let Some(alternate) = icon(mount_id).and_then(|frame| base.checked_add(frame)) {
             let selectors = ffxi_dat::catalogue_icons::CatalogueIconSelectors {
-                primary: frame,
+                primary: ffxi_dat::catalogue_icons::NO_PRIMARY_SELECTOR,
                 alternate,
             };
             icons.insert(entry_row.id, selectors);

@@ -28,6 +28,7 @@ fn app_on(page: ConfigPageId) -> App {
         .init_resource::<AudioMuteState>()
         .init_resource::<kuluu_render::hud::macro_bar::MacroPaletteLayout>()
         .init_resource::<WindowPattern>()
+        .init_resource::<IconPresentationStyle>()
         .init_resource::<SceneState>()
         .init_resource::<kuluu_render::chat_filter::ChatFilterPolicy>()
         .init_resource::<ButtonInput<KeyCode>>()
@@ -43,6 +44,7 @@ fn app_on(page: ConfigPageId) -> App {
                 sync_config_store,
                 apply_macro_palette_layout,
                 apply_window_pattern,
+                apply_icon_presentation_style,
                 server_fields::dispatch_character_information,
                 server_fields::follow_server_chat_filter_words,
                 server_fields::dispatch_chat_filters,
@@ -673,6 +675,50 @@ fn the_window_pattern_is_kept_per_character_across_a_restart() {
     assert_eq!(run(41, true), chosen);
     assert_eq!(run(41, false), chosen, "the next session restores it");
     assert_eq!(run(42, false), WindowPattern::default());
+}
+
+fn icon_style(app: &App) -> IconPresentationStyle {
+    *app.world().resource::<IconPresentationStyle>()
+}
+
+#[test]
+fn a_fresh_character_uses_icon_type_two() {
+    let mut app = app_on(ConfigPageId::Misc);
+    app.update();
+    assert_eq!(icon_style(&app), IconPresentationStyle::TypeTwo);
+}
+
+#[test]
+fn icon_type_edits_publish_the_icon_presentation_style() {
+    let mut app = app_on(ConfigPageId::Misc);
+    app.update();
+    edit_window(&mut app, ICON_TYPE, 0);
+    assert_eq!(icon_style(&app), IconPresentationStyle::TypeOne);
+    edit_window(&mut app, ICON_TYPE, 1);
+    assert_eq!(icon_style(&app), IconPresentationStyle::TypeTwo);
+}
+
+#[test]
+fn the_icon_type_is_kept_per_character_across_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("client-config.json");
+    let run = |id: u32, edit: bool| {
+        let mut app = app_on(ConfigPageId::Misc);
+        app.insert_resource(ConfigStoreRes::new(Some(ConfigStore::new(&path))));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(id);
+        app.update();
+        if edit {
+            edit_window(&mut app, ICON_TYPE, 0);
+        }
+        app.update();
+        icon_style(&app)
+    };
+    assert_eq!(run(51, true), IconPresentationStyle::TypeOne);
+    assert_eq!(run(51, false), IconPresentationStyle::TypeOne);
+    assert_eq!(run(52, false), IconPresentationStyle::TypeTwo);
 }
 
 fn server_app(page: ConfigPageId) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {

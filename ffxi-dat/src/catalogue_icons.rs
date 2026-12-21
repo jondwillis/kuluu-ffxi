@@ -15,6 +15,12 @@ const COMMAND_RECORD_WIDTH: usize = 48;
 /// counted from this base.
 pub const MAGICO2W_SELECTOR_BASE: u16 = 1000;
 
+/// A primary selector marking a row with no recorded generic icon. Real
+/// command records store the primary selector in one byte, so this value
+/// cannot come from a record. The row keeps its alternate icon under either
+/// icon choice.
+pub const NO_PRIMARY_SELECTOR: u16 = u16::MAX;
+
 /// The original choice must be supplied; no default setting is inferred.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CatalogueIconOption {
@@ -60,7 +66,10 @@ pub struct CatalogueIconSelectors {
 impl CatalogueIconSelectors {
     /// Missing choice stays unavailable, even when both selectors converge.
     pub fn resolve(self, option: Option<CatalogueIconOption>) -> Option<CatalogueIcon> {
-        let option = option?;
+        let option = match (option?, self.primary) {
+            (CatalogueIconOption::Primary, NO_PRIMARY_SELECTOR) => CatalogueIconOption::Alternate,
+            (option, _) => option,
+        };
         let (family, frame) = match (option, self.alternate) {
             (CatalogueIconOption::Primary, _) | (CatalogueIconOption::Alternate, u16::MAX) => {
                 (CatalogueIconFamily::Magiconw, self.primary)
@@ -328,6 +337,80 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell and command assets"]
+    fn icon_type_styles_map_white_magic_and_job_abilities_to_their_generic_icons() {
+        use crate::command_text::{CommandOrdinal, OriginalCommandTextTable};
+        use crate::spell_info::{MagicType, SpellTable};
+        use CatalogueIconFamily::{Magico2w, Magiconw};
+        use CatalogueIconOption::{Alternate, Primary};
+        let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+            .unwrap()
+            .with_overlays(Vec::new());
+        let spells = SpellTable::open_from_root(&root);
+        let mut white_magic = Vec::new();
+        for id in 1..1024u16 {
+            if let Some(spell) = spells.lookup(id) {
+                if spell.magic_type == MagicType::WhiteMagic {
+                    white_magic.push(spell.icon_selectors());
+                }
+            }
+        }
+        assert!(!white_magic.is_empty());
+        let white_specific: std::collections::BTreeSet<_> = white_magic
+            .iter()
+            .map(|selectors| {
+                let icon = selectors.resolve(Some(Alternate)).unwrap();
+                (matches!(icon.family, Magico2w), icon.frame)
+            })
+            .collect();
+        assert!(white_specific.len() > 1, "type 2 keeps per-spell icons");
+        for selectors in &white_magic {
+            let generic = selectors.resolve(Some(Primary)).unwrap();
+            assert_eq!(generic.family, Magiconw);
+            assert!(
+                matches!(generic.frame, 0..=7 | 24),
+                "white magic generic frame {}",
+                generic.frame
+            );
+        }
+
+        let table = OriginalCommandIconTable::open(&root).unwrap();
+        let text = OriginalCommandTextTable::open(&root).unwrap();
+        let mut job_abilities = Vec::new();
+        for ordinal in 512..1024u16 {
+            let ordinal = CommandOrdinal(ordinal);
+            if table.kind(ordinal) != Some(1) {
+                continue;
+            }
+            let Some(entry) = text.entry(ordinal) else {
+                continue;
+            };
+            if entry.name.is_empty() || entry.name == "." {
+                continue;
+            }
+            job_abilities.push(table.entry(ordinal).unwrap());
+        }
+        assert!(!job_abilities.is_empty());
+        let job_specific: std::collections::BTreeSet<_> = job_abilities
+            .iter()
+            .map(|selectors| {
+                let icon = selectors.resolve(Some(Alternate)).unwrap();
+                (matches!(icon.family, Magico2w), icon.frame)
+            })
+            .collect();
+        assert!(job_specific.len() > 1, "type 2 keeps per-ability icons");
+        for selectors in &job_abilities {
+            let generic = selectors.resolve(Some(Primary)).unwrap();
+            assert_eq!(generic.family, Magiconw);
+            assert!(
+                matches!(generic.frame, 40..=47),
+                "job ability generic frame {}",
+                generic.frame
+            );
+        }
+    }
+
+    #[test]
     fn malformed_duplicate_and_partial_command_sources_never_publish() {
         let rows = records();
         let valid = section(*b"comm", 83, &rows);
@@ -405,6 +488,19 @@ mod tests {
             assert_eq!(
                 selectors.resolve(Some(Alternate)),
                 Some(CatalogueIcon { family, frame })
+            );
+        }
+        let mount = CatalogueIconSelectors {
+            primary: NO_PRIMARY_SELECTOR,
+            alternate: 1086,
+        };
+        for option in [Primary, Alternate] {
+            assert_eq!(
+                mount.resolve(Some(option)),
+                Some(CatalogueIcon {
+                    family: Magico2w,
+                    frame: 86
+                })
             );
         }
         assert_eq!(

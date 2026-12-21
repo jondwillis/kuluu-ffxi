@@ -14,6 +14,7 @@
 //! | Misc. 2 > Keyboard Size | The saved key preset ([`KeybindsStateRes`](crate::keybinds_store::KeybindsStateRes)), shared with `/keybinds preset` |
 //! | Misc. 2 > Key Assignment windows and Default | The saved key tables in [`KeybindsStateRes`](crate::keybinds_store::KeybindsStateRes) ([`key_assignment`]) |
 //! | Windows > Window Type, Window Effect | [`ConfigStore`], per character, published as [`WindowPattern`] |
+//! | Misc. Icon Type | [`ConfigStore`], per character, published as [`IconPresentationStyle`] |
 //! | Misc. 2 > Macro Palette Size, Position | [`ConfigStore`], per character, published as [`MacroPaletteLayout`] |
 //! | Misc. Character Information, Misc. 3 Style Lock | Session requests ([`server_fields`]); Style Lock reads `StyleLockState` |
 //! | Every other field | [`ConfigStore`], per character |
@@ -40,6 +41,7 @@ use kuluu_render::audio::AudioMuteState;
 use kuluu_render::camera::{AxisSense, CameraAxes, CameraView};
 use kuluu_render::effect_filter::EffectFilter;
 use kuluu_render::graphics_settings::GraphicsSettings;
+use kuluu_render::hud::catalogue_menu::IconPresentationStyle;
 use kuluu_render::hud::config_page::system_level_follow;
 use kuluu_render::hud::config_page::{
     open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageCursors, ConfigPageId,
@@ -94,6 +96,7 @@ impl Plugin for ConfigPagesPlugin {
             .init_resource::<AudioMuteState>()
             .init_resource::<MacroPaletteLayout>()
             .init_resource::<WindowPattern>()
+            .init_resource::<IconPresentationStyle>()
             .init_resource::<EffectFilter>()
             .init_resource::<kuluu_render::chat_filter::ChatFilterPolicy>()
             .insert_resource(ConfigStoreRes::load_or_default())
@@ -111,6 +114,7 @@ impl Plugin for ConfigPagesPlugin {
                     sync_config_store,
                     apply_macro_palette_layout,
                     apply_window_pattern,
+                    apply_icon_presentation_style,
                     apply_effect_filter,
                     server_fields::dispatch_character_information,
                     server_fields::follow_server_chat_filter_words,
@@ -418,6 +422,29 @@ pub(super) fn apply_window_pattern(store: Res<ConfigStoreRes>, mut pattern: ResM
     };
     if *pattern != next {
         *pattern = next;
+    }
+}
+
+const ICON_TYPE: ConfigKey = ConfigKey::new("icon_type");
+
+/// Publishes the stored Icon Type for the Magic and Abilities list icons.
+/// A character with no stored entry gets type 2, the default.
+pub(super) fn apply_icon_presentation_style(
+    store: Res<ConfigStoreRes>,
+    mut style: ResMut<IconPresentationStyle>,
+) {
+    let value = store
+        .values
+        .get(&ICON_TYPE)
+        .copied()
+        .unwrap_or(ICON_TYPE.initial());
+    let next = if value == 0 {
+        IconPresentationStyle::TypeOne
+    } else {
+        IconPresentationStyle::TypeTwo
+    };
+    if *style != next {
+        *style = next;
     }
 }
 
