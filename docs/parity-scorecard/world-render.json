@@ -2038,12 +2038,11 @@
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm dusk sky hue (weather 1)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.109",
-   "evidence": "docs/sky-sheet-alpha-4x-paired-implement-3471-w115-20261220.json | local slot 0 synthetic provider, reference xi-ref-fog 1a0bd9a draw log, game 30261102_0, paired live final frames, implement-3471-w115 2026-12-20",
+   "evidence": "docs/zone-collision-visibility-list-implement-3471-w128-20261220.json | stored reference halves build/implement-3471-w115/R1743/ref.png and build/implement-3471-w128/E0/ref.png; Kuluu build f2d40afd3 (implement-3471-w130), local slot 2, game 30261102_0, frames build/implement-3471-w130/K1743/, implement-3471-w130 2026-12-20",
    "identity": "november",
-   "reason": "implement-3471-w115 2026-12-20 at the east ridge view after the tss1 alpha fix: top RGB 17:43 reference (40,40,39), Kuluu (37,37,37); 04:59 reference (67,69,54), Kuluu (67,69,55). Hue now agrees here, but Kuluu draws a dark curved stroke above the ridge that the reference lacks. It is a zone mesh, not a particle or sky sheet. The w14 orange glow view was not re-measured.",
-   "reason_class": "needs-fix"
+   "reason": "implement-3471-w130 2026-12-20 at !pos 682 -24 363 61, weather 1, camera east pitch 0.245, Vana 17:38-17:41: Kuluu now draws only placements on the collision visibility list under the player, so back_4_m (placement 3305) is not drawn and the dark stroke above the ridge is gone (stroke box x 480-600 y 100-180 min luma 32-34, reference 30, before 14). Top band luma 38.1-39.7 vs reference 39.9 (ratio 0.955-0.996), top RGB (37,38,37)-(40,40,39) vs reference (40,40,39). All 13 reference E0 zone placements are drawn in Kuluu."
   },
   {
    "family": "world-render",

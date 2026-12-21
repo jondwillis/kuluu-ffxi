@@ -269,6 +269,10 @@ pub struct MzbCollisionBlock {
     /// [`MzbCollisionGeometry`]'s copy; only [`MzbCollisionGeometry::set_suppressed`]
     /// and [`MzbCollisionGeometry::set_block`] may write it.
     pub(crate) suppressed: Option<u32>,
+
+    /// Placement visibility lists of this block's collision objects, read
+    /// through `TerrainContactFace::object_index`.
+    pub visibility: Arc<mzb::CollisionVisibilityLists>,
 }
 
 /// Semantic contact metadata retained for a reference-derived terrain resolver.
@@ -1259,6 +1263,34 @@ impl MzbCollisionGeometry {
         })
     }
 
+    /// Visibility list of the collision object under `feet`, `None` when nothing
+    /// is hit or the object has no list.
+    ///
+    /// The reference sets the list from the object its ground probe hits
+    /// (docs/zone-collision-visibility-list-implement-3471-w128-20261220.json).
+    /// The probe's segments are not decoded; this reuses the map-number query.
+    pub fn visibility_list_at(&self, feet: Vec3) -> Option<ActiveVisibilityList> {
+        let (slot, tri) = self.object_hit_at(
+            feet,
+            MAP_QUERY_START_OFFSET,
+            MAP_QUERY_DOWN_REACH,
+            MAP_QUERY_UP_REACH,
+        )?;
+        let block = self.block(slot);
+        let object = block
+            .tri_contacts
+            .get(tri)
+            .copied()
+            .flatten()?
+            .object_index?;
+        let list = block.visibility.list_of_object(object)?;
+        Some(ActiveVisibilityList {
+            slot,
+            list,
+            lists: Arc::clone(&block.visibility),
+        })
+    }
+
     // The downward cast keeps the highest hit and the upward cast the lowest:
     // each keeps the hit nearest its start.
     fn object_hit_at(
@@ -1519,6 +1551,7 @@ pub fn build_collision_geometry(
         tri_place_code,
         suppressed: None,
         source_file_id: file_id,
+        visibility: Arc::default(),
     }
 }
 
@@ -2084,6 +2117,10 @@ pub struct ZoneMmbBuild {
     /// question from the driver would re-read the whole file table on the main
     /// thread at every doorway.
     pub loadable_sub_areas: Vec<u32>,
+
+    /// The collision objects' placement visibility lists, which index
+    /// [`Self::spawns`]' `ZoneMeshLod::placement_index`.
+    pub visibility: Arc<mzb::CollisionVisibilityLists>,
 }
 
 /// Which [`AreaResourceId`] each point of the zone belongs to.
@@ -2209,6 +2246,9 @@ pub struct ZoneMeshLod {
     pub uses_lod_rendering: bool,
     /// `MmbPlacement::id`, kept so the harness readout can name the placement.
     pub placement: [u8; 16],
+    /// Index into the block's `parse_mmb_placements` table, the key of a
+    /// visibility list.
+    pub placement_index: u32,
 }
 
 /// The two culls ZoneRenderer::RenderChunk2 picks between per chunk.
@@ -2216,6 +2256,24 @@ pub struct ZoneMeshLod {
 pub struct ZoneChunkCull {
     pub draw_distance_sq: f32,
     pub draw_scale: f32,
+}
+
+/// The resources that set a frame's [`ZoneChunkCull`].
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct ZoneChunkCullSettings<'w> {
+    draw: Res<'w, DrawDistance>,
+    settings: Res<'w, crate::graphics::GraphicsSettings>,
+    clipping: Option<Res<'w, ClippingPlane>>,
+}
+
+impl ZoneChunkCullSettings<'_> {
+    pub fn cull(&self) -> ZoneChunkCull {
+        ZoneChunkCull {
+            draw_distance_sq: self.draw.world * self.draw.world,
+            draw_scale: self.settings.draw_distance_scale
+                * self.clipping.as_ref().map_or(1.0, |c| c.world),
+        }
+    }
 }
 
 impl ZoneMeshLod {
@@ -2384,6 +2442,10 @@ pub fn build_zone_mmb_spawns(
         .map_err(|e| format!("MZB parse_mmb_placements: {e}"))?;
 
     let drawn_flags = mzb::drawn_placements(&placements, active_sub_area);
+    let visibility = mzb::collision_object_visibility_lists(&plain, &header).unwrap_or_else(|e| {
+        warn!("MZB {file_id}: visibility lists unreadable ({e}); every placement stays listed");
+        mzb::CollisionVisibilityLists::default()
+    });
 
     let door_leaf_slots = crate::zone_spawn_tags::leaf_slots(&placements);
 
@@ -2531,6 +2593,7 @@ pub fn build_zone_mmb_spawns(
                     level_mask: lod_set.level_mask(local),
                     uses_lod_rendering,
                     placement: p.id,
+                    placement_index: placement_idx as u32,
                 }),
                 voyage_backdrop: false,
             });
@@ -2728,6 +2791,7 @@ pub fn build_zone_mmb_spawns(
         sub_area_triggers,
         sub_area_shells,
         loadable_sub_areas,
+        visibility: Arc::new(visibility),
     })
 }
 
@@ -3281,10 +3345,12 @@ fn spawn_mzb_overlay(
     let noncollision_verts = noncollision_positions.len();
     let noncollision_tris = noncollision_indices.len() / 3;
 
-    collision_geometry.set_block(
-        req.slot,
-        build_collision_geometry_at(submeshes, instances, Some(req.file_id), req.world_pos),
-    );
+    let mut block =
+        build_collision_geometry_at(submeshes, instances, Some(req.file_id), req.world_pos);
+    if let Ok(build) = &geom.mmb_spawns {
+        block.visibility = Arc::clone(&build.visibility);
+    }
+    collision_geometry.set_block(req.slot, block);
 
     spawn_merged(
         commands,
@@ -3544,21 +3610,76 @@ pub fn main_zone_floor_ready(
     }
 }
 
+/// The visibility list of the collision object under the player.
+#[derive(Debug, Clone)]
+pub struct ActiveVisibilityList {
+    /// Block whose placements the list indexes.
+    pub slot: u8,
+    /// Index into `lists.lists`.
+    pub list: u32,
+    pub lists: Arc<mzb::CollisionVisibilityLists>,
+}
+
+impl ActiveVisibilityList {
+    fn same_list(&self, other: &Self) -> bool {
+        self.slot == other.slot && self.list == other.list && Arc::ptr_eq(&self.lists, &other.lists)
+    }
+}
+
+/// The list the world pass draws from this frame. `None` falls back to every
+/// placement, as the reference falls back to its quadtree when no list is
+/// active.
+#[derive(Resource, Debug, Clone, Default)]
+pub struct ActiveZoneVisibility(pub Option<ActiveVisibilityList>);
+
+impl ActiveZoneVisibility {
+    /// Whether the world pass may draw placement `placement_index` of `slot`.
+    /// The list hides only placements of its own block.
+    pub fn admits(&self, slot: u8, placement_index: u32) -> bool {
+        self.0.as_ref().is_none_or(|active| {
+            active.slot != slot || active.lists.lists_placement(active.list, placement_index)
+        })
+    }
+}
+
+/// Sets [`ActiveZoneVisibility`] from the collision object under the player.
+pub fn update_active_zone_visibility(
+    collision: Res<MzbCollisionGeometry>,
+    self_q: Query<&GlobalTransform, With<IsSelf>>,
+    mut active: ResMut<ActiveZoneVisibility>,
+) {
+    let found = self_q
+        .single()
+        .ok()
+        .and_then(|feet| collision.visibility_list_at(feet.translation()));
+    let unchanged = match (&active.0, &found) {
+        (Some(old), Some(new)) => old.same_list(new),
+        (None, None) => true,
+        _ => false,
+    };
+    if !unchanged {
+        active.0 = found;
+    }
+}
+
 /// research/XIClient/src/XIClient/source/Rendering/ZoneRenderer.cpp ZoneRenderer::RenderChunk2 —
 /// `RenderChunk2` measures from the camera eye to the placement translation, culls
 /// on the squared Lod far distance when the chunk is flagged `UsesLodRendering`,
 /// and then hands the device whichever of the h/m/l variants the squared distance
 /// falls into.
+///
+/// A placement off the [`ActiveZoneVisibility`] list is hidden before the
+/// distance test.
 pub fn select_zone_mmb_lod(
     camera_q: Query<&GlobalTransform, With<kuluu_render_core::view_camera::ZoneViewCamera>>,
     active: Res<crate::sub_area_activation::SubAreaActivation>,
-    draw: Res<DrawDistance>,
-    settings: Res<crate::graphics::GraphicsSettings>,
-    clipping: Option<Res<ClippingPlane>>,
+    listed: Res<ActiveZoneVisibility>,
+    cull: ZoneChunkCullSettings,
     mut lod_q: Query<(
         &GlobalTransform,
         &ZoneMeshLod,
         Option<&ZoneSubAreaLink>,
+        Option<&ZoneBlockSlot>,
         &mut Visibility,
     )>,
 ) {
@@ -3566,17 +3687,16 @@ pub fn select_zone_mmb_lod(
         return;
     };
     let eye = camera_t.translation();
-    let cull = ZoneChunkCull {
-        draw_distance_sq: draw.world * draw.world,
-        draw_scale: settings.draw_distance_scale * clipping.map_or(1.0, |c| c.world),
-    };
+    let cull = cull.cull();
 
-    for (chunk_t, lod, link, mut vis) in lod_q.iter_mut() {
+    for (chunk_t, lod, link, slot, mut vis) in lod_q.iter_mut() {
         let suppressed = link.is_some_and(|l| mzb::is_suppressed_placeholder(l.0, active.active()));
         let hidden =
             crate::zone_hide_filter::hides_placement(&lod.placement, chunk_t.translation());
+        let unlisted = !listed.admits(slot.map_or(ZONE_SLOT_MAIN, |s| s.0), lod.placement_index);
         let want = if !suppressed
             && !hidden
+            && !unlisted
             && lod.is_drawn_at(chunk_t.translation().distance_squared(eye), cull)
         {
             Visibility::Inherited
@@ -3785,7 +3905,57 @@ pub mod ground_tests {
             suppressed: None,
             cell_index: std::collections::HashMap::new(),
             source_file_id: None,
+            visibility: Arc::default(),
         }
+    }
+
+    /// Two floors, 4 apart: the lower floor's object 0 carries list 0, the upper
+    /// floor's object 1 carries list 1.
+    pub fn listed_floors() -> MzbCollisionGeometry {
+        let mut block = slab_block(&[(0.0, Vec3::Y), (4.0, Vec3::Y)]);
+        block.tri_contacts = (0..4)
+            .map(|tri| {
+                Some(TerrainContactFace {
+                    source_order_supported: false,
+                    vertices: [Vec3::ZERO; 3],
+                    normal: Vec3::Y,
+                    valid: true,
+                    reverse_winding: false,
+                    deferred: false,
+                    object_index: Some(tri / 2),
+                    source_cell: (0, 0),
+                    vertical_bounds: [0.0, 4.0],
+                })
+            })
+            .collect();
+        block.visibility = Arc::new(mzb::CollisionVisibilityLists {
+            object_list: vec![Some(0), Some(1)],
+            lists: vec![vec![1, 2], vec![2, 3]],
+        });
+        MzbCollisionGeometry::from_block(block)
+    }
+
+    #[test]
+    fn the_visibility_list_follows_the_floor_under_the_feet() {
+        let geom = listed_floors();
+        let lower = geom.visibility_list_at(Vec3::ZERO).unwrap();
+        assert_eq!((lower.slot, lower.list), (ZONE_SLOT_MAIN, 0));
+        assert_eq!(geom.visibility_list_at(Vec3::Y * 4.0).unwrap().list, 1);
+        assert!(geom.visibility_list_at(Vec3::new(20.0, 0.0, 0.0)).is_none());
+
+        let mut unlisted = listed_floors();
+        Arc::make_mut(&mut unlisted.slots[0].visibility).object_list = vec![None, None];
+        assert!(unlisted.visibility_list_at(Vec3::ZERO).is_none());
+    }
+
+    #[test]
+    fn an_active_list_hides_only_unlisted_placements_of_its_block() {
+        let none = ActiveZoneVisibility::default();
+        assert!(none.admits(ZONE_SLOT_MAIN, 7));
+        let active = ActiveZoneVisibility(listed_floors().visibility_list_at(Vec3::ZERO));
+        assert!(active.admits(ZONE_SLOT_MAIN, 1));
+        assert!(!active.admits(ZONE_SLOT_MAIN, 3));
+        assert!(active.admits(ZONE_SLOT_SUB_AREA, 3));
     }
 
     #[test]
@@ -4676,6 +4846,7 @@ mod lod_tests {
             level_mask: level.mask(),
             uses_lod_rendering,
             placement: [0; 16],
+            placement_index: 0,
         }
     }
 
@@ -4696,6 +4867,7 @@ mod lod_tests {
                     world: 1000.0,
                     ..default()
                 })
+                .init_resource::<ActiveZoneVisibility>()
                 .add_systems(Update, select_zone_mmb_lod);
             let camera = app.world_mut().spawn(GlobalTransform::IDENTITY).id();
             if launcher {
@@ -4744,6 +4916,66 @@ mod lod_tests {
         }
     }
 
+    #[test]
+    fn the_world_pass_draws_only_placements_on_the_list_under_the_player() {
+        let mut app = App::new();
+        app.init_resource::<crate::sub_area_activation::SubAreaActivation>()
+            .init_resource::<crate::graphics::GraphicsSettings>()
+            .init_resource::<ActiveZoneVisibility>()
+            .insert_resource(DrawDistance {
+                world: 1000.0,
+                ..default()
+            })
+            .insert_resource(super::ground_tests::listed_floors())
+            .add_systems(
+                Update,
+                (update_active_zone_visibility, select_zone_mmb_lod).chain(),
+            );
+        app.world_mut().spawn((
+            GlobalTransform::IDENTITY,
+            kuluu_render_core::view_camera::ZoneViewCamera,
+        ));
+        let player = app
+            .world_mut()
+            .spawn((GlobalTransform::IDENTITY, IsSelf))
+            .id();
+        let placements = [1u32, 3].map(|index| {
+            let mut lod = lod(mzb::MmbLodLevel::High, false);
+            lod.level_mask = ALL_BANDS;
+            lod.placement_index = index;
+            app.world_mut()
+                .spawn((
+                    GlobalTransform::IDENTITY,
+                    lod,
+                    ZoneBlockSlot(ZONE_SLOT_MAIN),
+                    Visibility::Inherited,
+                ))
+                .id()
+        });
+        let drawn = |app: &App| {
+            placements.map(|e| *app.world().get::<Visibility>(e).unwrap() == Visibility::Inherited)
+        };
+
+        app.update();
+        assert_eq!(drawn(&app), [true, false]);
+
+        app.world_mut()
+            .entity_mut(player)
+            .insert(GlobalTransform::from_translation(Vec3::Y * 4.0));
+        app.update();
+        assert_eq!(drawn(&app), [false, true]);
+
+        app.world_mut()
+            .entity_mut(player)
+            .insert(GlobalTransform::from_translation(Vec3::X * 20.0));
+        app.update();
+        assert_eq!(
+            drawn(&app),
+            [true, true],
+            "no list falls back to every placement"
+        );
+    }
+
     // The three spawned variants of one placement partition the distance line, so
     // exactly one is ever drawn.
     #[test]
@@ -4774,6 +5006,7 @@ mod lod_tests {
             level_mask: ALL_BANDS,
             uses_lod_rendering: false,
             placement: [0; 16],
+            placement_index: 0,
         };
         for dist in [0.0f32, 50.0, 500.0, 100_000.0] {
             assert!(all.is_drawn_at(dist * dist, FAR_ZONE));
@@ -4789,6 +5022,7 @@ mod lod_tests {
             level_mask: ALL_BANDS,
             uses_lod_rendering: false,
             placement: [0; 16],
+            placement_index: 0,
         };
         let cull = ZoneChunkCull {
             draw_distance_sq: 300.0 * 300.0,
@@ -4800,6 +5034,7 @@ mod lod_tests {
         let flagged = ZoneMeshLod {
             uses_lod_rendering: true,
             placement: [0; 16],
+            placement_index: 0,
             ..plain
         };
         assert!(flagged.is_drawn_at(301.0 * 301.0, cull));

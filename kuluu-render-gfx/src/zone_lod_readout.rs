@@ -7,7 +7,10 @@
 use bevy::prelude::*;
 use ffxi_dat::mzb::MmbLodLevel;
 
-use crate::dat_mzb::{ClippingPlane, DrawDistance, ZoneChunkCull, ZoneMeshLod};
+use crate::dat_mzb::{
+    ActiveZoneVisibility, ZoneBlockSlot, ZoneChunkCull, ZoneChunkCullSettings, ZoneMeshLod,
+    ZONE_SLOT_MAIN,
+};
 
 /// One multi-variant placement entity as selection saw it this frame.
 #[derive(Debug, Clone, PartialEq)]
@@ -37,8 +40,11 @@ fn placement_name(id: &[u8; 16]) -> String {
     String::from_utf8_lossy(&id[..end]).into_owned()
 }
 
+/// `listed` is false for a placement off the active visibility list, which is
+/// never drawn.
 pub fn zone_lod_entry(
     lod: &ZoneMeshLod,
+    listed: bool,
     translation: Vec3,
     eye: Vec3,
     cull: ZoneChunkCull,
@@ -49,7 +55,7 @@ pub fn zone_lod_entry(
         translation,
         eye_distance: dist_sq.sqrt(),
         level: lod.thresholds.select(dist_sq),
-        drawn: lod.is_drawn_at(dist_sq, cull),
+        drawn: listed && lod.is_drawn_at(dist_sq, cull),
         level_mask: lod.level_mask,
         near: lod.thresholds.near_sq.sqrt(),
         mid: lod.thresholds.mid_sq.sqrt(),
@@ -59,10 +65,9 @@ pub fn zone_lod_entry(
 
 pub fn report_zone_lod(
     camera_q: Query<&GlobalTransform, With<crate::weather::ZoneViewCamera>>,
-    draw: Res<DrawDistance>,
-    settings: Res<crate::graphics::GraphicsSettings>,
-    clipping: Option<Res<ClippingPlane>>,
-    lod_q: Query<(&GlobalTransform, &ZoneMeshLod)>,
+    cull: ZoneChunkCullSettings,
+    visibility: Res<ActiveZoneVisibility>,
+    lod_q: Query<(&GlobalTransform, &ZoneMeshLod, Option<&ZoneBlockSlot>)>,
     mut readout: ResMut<ZoneLodReadout>,
 ) {
     readout.entries.clear();
@@ -72,15 +77,12 @@ pub fn report_zone_lod(
     };
     let eye = camera_t.translation();
     readout.eye = Some(eye);
-    let cull = ZoneChunkCull {
-        draw_distance_sq: draw.world * draw.world,
-        draw_scale: settings.draw_distance_scale * clipping.map_or(1.0, |c| c.world),
-    };
-    readout.entries.extend(
-        lod_q
-            .iter()
-            .map(|(t, lod)| zone_lod_entry(lod, t.translation(), eye, cull)),
-    );
+    let cull = cull.cull();
+    readout.entries.extend(lod_q.iter().map(|(t, lod, slot)| {
+        let slot = slot.map_or(ZONE_SLOT_MAIN, |s| s.0);
+        let listed = visibility.admits(slot, lod.placement_index);
+        zone_lod_entry(lod, listed, t.translation(), eye, cull)
+    }));
 }
 
 #[cfg(test)]
@@ -100,6 +102,7 @@ mod tests {
             level_mask: mask,
             uses_lod_rendering: true,
             placement,
+            placement_index: 0,
         }
     }
 
@@ -110,7 +113,8 @@ mod tests {
 
     #[test]
     fn level_changes_at_near_and_mid_distances() {
-        let at = |d: f32| zone_lod_entry(&lod(0b111), Vec3::new(0.0, 0.0, d), Vec3::ZERO, CULL);
+        let at =
+            |d: f32| zone_lod_entry(&lod(0b111), true, Vec3::new(0.0, 0.0, d), Vec3::ZERO, CULL);
         assert_eq!(at(62.0).level, MmbLodLevel::Low);
         assert_eq!(at(50.0).level, MmbLodLevel::Medium);
         assert_eq!(at(30.0).level, MmbLodLevel::High);
@@ -125,7 +129,8 @@ mod tests {
     fn drawn_follows_the_entity_level_mask() {
         let pos = Vec3::new(0.0, 0.0, 40.0);
         let eye = Vec3::ZERO;
-        assert!(zone_lod_entry(&lod(MmbLodLevel::Medium.mask()), pos, eye, CULL).drawn);
-        assert!(!zone_lod_entry(&lod(MmbLodLevel::High.mask()), pos, eye, CULL).drawn);
+        assert!(zone_lod_entry(&lod(MmbLodLevel::Medium.mask()), true, pos, eye, CULL).drawn);
+        assert!(!zone_lod_entry(&lod(MmbLodLevel::High.mask()), true, pos, eye, CULL).drawn);
+        assert!(!zone_lod_entry(&lod(MmbLodLevel::Medium.mask()), false, pos, eye, CULL).drawn);
     }
 }
