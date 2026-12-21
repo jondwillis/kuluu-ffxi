@@ -11,7 +11,7 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderRef;
 
-use ffxi_dat::particle_gen::{ParticleBlend, ParticleGeneratorDef};
+use ffxi_dat::particle_gen::{DrawPriority, ParticleBlend, ParticleGeneratorDef};
 
 use crate::particle_sim::{ignores_texture_alpha, D3mDrawPath};
 use kuluu_render_core::element_sort::transparent_sort_bias;
@@ -86,13 +86,30 @@ fn particle_depth_bias() -> DepthBiasState {
     }
 }
 
-/// How far an element's depth moves toward the camera. Op 0x30 and op 0x72 write the same
-/// offset, and the reference draws the element with it in its projection. With a negative
-/// offset, a wall or the ground nearer than the sprite plane does not cut the sprite along
-/// its intersection: the gate lamp halos (-0.4), the Potion star (-1.0) and the Pashhow
-/// Ethereal Junction base glow pou2 (-1.5). The screen position does not move.
+/// The near-plane shift of an element: minus its offset, or 0 when the offset does not apply.
+///
+/// Op 0x30 and op 0x72 write the same offset. The reference draws an element with a nonzero
+/// offset through its own projection, whose near plane is the camera's minus
+/// `0.03 * offset * (1 - z / 32)^3` for an element at view depth `z` up to 32 yalms. A
+/// pinned-draw or low-priority-draw element keeps the camera projection. The screen position
+/// does not move; a negative offset draws the element nearer than its depth, so a wall or the
+/// ground just in front of it does not cut it. Beyond 32 yalms the offset has no effect, so a
+/// distant lamp halo stays behind its lantern glass. Reference observation:
+/// `docs/particle-depth-offset-observations-20261221.json`.
 pub(crate) fn halo_depth_shift(def: &ParticleGeneratorDef) -> f32 {
-    -def.sort_offset
+    if def.draw_priority == DrawPriority::Depth {
+        -def.sort_offset
+    } else {
+        0.0
+    }
+}
+
+/// The factor that the near plane, and so every reverse-Z depth of the element, takes for
+/// `shift` at view depth `view_depth`. ffxi_particle.wesl applies the same rule per vertex.
+#[cfg(test)]
+fn near_plane_scale(shift: f32, view_depth: f32) -> f32 {
+    let fade = (1.0 - view_depth / 32.0).max(0.0);
+    1.0 + 0.3 * shift * fade.powi(3)
 }
 
 impl D3mDrawPath {
@@ -265,12 +282,7 @@ impl FfxiParticleMaterial {
             // frame to frame and dance under/over one another as the camera moves.
             material.sort_bias = kuluu_render_core::element_sort::pinned_order_bias(dat_offset);
         }
-        if crate::particle_sim::is_lamp_halo_def(def) || def.sort_offset < 0.0 {
-            // A lamp halo, or any element with a negative op 0x30 or 0x72 offset, draws nearer
-            // the camera than its origin. A wall, the ground or a body around the origin then
-            // does not cut it.
-            material.data.depth.x = halo_depth_shift(def);
-        }
+        material.data.depth.x = halo_depth_shift(def);
         if crate::particle_sim::d3m_untextured_alpha_2x(def, path) {
             material.data.params.w = PATH_D3M_UNTEXTURED_ALPHA_2X;
         }
@@ -568,7 +580,7 @@ impl Plugin for FfxiParticleMaterialPlugin {
 mod tests {
     use super::*;
 
-    // The San d'Oria gate lamp halos carry op 0x30 -0.4; the sprite moves 0.4 toward the camera.
+    // The San d'Oria gate lamp halos carry op 0x30 -0.4.
     #[test]
     fn a_negative_op_0x30_offset_pulls_the_halo_toward_the_camera() {
         let def = ParticleGeneratorDef {
@@ -579,8 +591,27 @@ mod tests {
         assert_eq!(halo_depth_shift(&ParticleGeneratorDef::default()), 0.0);
     }
 
-    // Potion kir0 and kira carry sec2 0x72 projection bias -1.0: the star draws 1.0 nearer the
-    // camera, so the torso around its origin does not hide it.
+    // The reference near planes in docs/particle-depth-offset-observations-20261221.json, less the
+    // 0.0003 that every blended draw adds, over the camera near of 0.1.
+    #[test]
+    fn the_near_plane_scale_matches_the_reference_draws() {
+        let close = |actual: f32, expected: f32| (actual - expected).abs() < 2.0e-4;
+        // A gate lamp glow (-0.4) at view depth 3.05: near 0.109185.
+        assert!(close(
+            near_plane_scale(0.4, 3.05),
+            (0.109185 - 0.0003) / 0.1
+        ));
+        // Selbina lt11 (-3.0) at 15.76: near 0.112058.
+        assert!(close(
+            near_plane_scale(3.0, 15.76),
+            (0.112058 - 0.0003) / 0.1
+        ));
+        // Selbina lt10 (-3.0) at 35.05: near 0.1003, no offset term past 32 yalms.
+        assert_eq!(near_plane_scale(3.0, 35.05), 1.0);
+    }
+
+    // Potion kir0 and kira carry sec2 0x72 projection bias -1.0, so the torso around the star's
+    // origin does not hide it.
     #[test]
     fn a_negative_projection_bias_pulls_the_element_toward_the_camera() {
         let biased = ParticleGeneratorDef {
@@ -593,9 +624,10 @@ mod tests {
     }
 
     // The Pashhow Ethereal Junction base glow pou2 is a camera billboard at ground level with
-    // op 0x30 -1.5 and no op 0x72. The shift keeps the ground from cutting its lower half.
+    // op 0x30 -1.5 and no op 0x72. The shift keeps the ground from cutting its lower half. A
+    // positive offset moves the near plane the other way.
     #[test]
-    fn a_negative_op_0x30_offset_alone_pulls_any_element_toward_the_camera() {
+    fn any_op_0x30_offset_moves_the_near_plane() {
         let sort_only = ParticleGeneratorDef {
             sort_offset: -1.5,
             ..Default::default()
@@ -607,7 +639,7 @@ mod tests {
             ..Default::default()
         };
         let m = FfxiParticleMaterial::for_def(&later, None, 0, D3mDrawPath::D3m);
-        assert_eq!(m.data.depth.x, 0.0);
+        assert_eq!(m.data.depth.x, -2.0);
         let m = FfxiParticleMaterial::for_def(
             &ParticleGeneratorDef::default(),
             None,
@@ -617,17 +649,18 @@ mod tests {
         assert_eq!(m.data.depth.x, 0.0);
     }
 
-    // The hit8 sprite carries bias -10. The material passes the full amount on; the vertex
-    // shader limits the shift to 0.9 of the eye distance, so the clip w stays positive.
+    // A pinned-draw or low-priority-draw element keeps the camera projection.
     #[test]
-    fn a_large_projection_bias_passes_through_to_the_shader_clamp() {
-        let def = ParticleGeneratorDef {
-            sort_offset: -10.0,
-            projection_bias: Some([-10.0, 0.0]),
-            ..Default::default()
-        };
-        let m = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
-        assert_eq!(m.data.depth.x, 10.0);
+    fn a_pinned_or_low_priority_element_keeps_the_camera_near_plane() {
+        for draw_priority in [DrawPriority::Pinned, DrawPriority::Low] {
+            let def = ParticleGeneratorDef {
+                sort_offset: -3.0,
+                draw_priority,
+                ..Default::default()
+            };
+            let m = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
+            assert_eq!(m.data.depth.x, 0.0);
+        }
     }
 
     #[test]

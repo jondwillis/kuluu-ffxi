@@ -319,7 +319,7 @@
    "scenario": "Wall lamp glow size, edge and clipping at night",
    "status": "matched",
    "bead": "kuluu-next-f6s0.31.7",
-   "evidence": "build/implement-6f5f-w55/k4_kuluu.png vs stored reference artifacts/45l-r14/ref/night-burst-00.png (zone 100 pose -126 -62 273 rot 0, Vana 20:08 ref / 20:29 Kuluu, reference pin 4cb22de1 baseline, game 30261102_0, Kuluu 2026-12-14 build with halo depth shift, Minimum profile). Pixel rows at y=60 and y=100 agree within about 15 levels; the straight-edged wedges are gone (implement-6f5f-w55, kuluu-next-f6s0.31.7)",
+   "evidence": "2026-12-21 recheck on the fk50.161 fix build, zone 100 pose -126 -62 273 at Vana 23:2x: build/implement-3471-w166/g/gate_ref.png vs gate_kuluu.png (gate_pair.png). Halos uncut by walls in both; mean abs diff 4.2 at y=60, 5.8 at y=100; near lamp glow 0.986, far band 0.919, right lamp 0.981. Artifact fk50-161-w166-fix.",
    "identity": "november"
   },
   {
@@ -996,11 +996,9 @@
   {
    "family": "world-render",
    "scenario": "South San d'Oria lit lamp glass and halo brightness at night",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.161",
-   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
-   "reason_class": "needs-fix",
-   "reason": "Reference lit glass bright yellow-white with a wide halo; Kuluu glass dull, halo smaller and dimmer.",
+   "evidence": "2026-12-21 paired launch at Vana 19:27, both !pos -52 -2.5 -9 230, fix build. build/implement-3471-w166/g/sdo_ref.png vs sdo_kuluu.png, side by side sl_pair.png. Wall lamp glass mean 572-600x530-590 ref 215.1 vs Kuluu 201.7 (0.94); halo region 530-650x490-640 111.0 vs 101.0 (0.91). Dark top band and bright core in both. Artifact fk50-161-w166-fix.",
    "identity": "november"
   },
   {
@@ -3201,7 +3199,7 @@
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7.7",
-   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json (Kuluu 40596c5a (86a42d5c6 + pou2 depth shift) vs live reference pin 4cb22de1, local slot 0, 2026-12-19)",
+   "evidence": "2026-12-21 recheck on the fk50.161 fix build (pou2 depth shift replaced by the measured near-plane mapping): paired !pos 283 24.2 -50 109 at Vana 0:3x, build/implement-3471-w166/g/pash0_*.png and, after camera right 0.5 s, pash1_*.png. Column, ground rings and swirls drawn in both, same extent and brightness; no ring cut by the ground. Artifact fk50-161-w166-fix.",
    "identity": "november",
    "scenario": "Pashhow Marshlands persistent light column near (283,24.2,-50): idle frames",
    "status": "matched",

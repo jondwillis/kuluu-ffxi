@@ -10832,6 +10832,14 @@
    "evidence": "2026-12-21 (implement-3471-w163), main 34cde7a75 (includes 1393c33d5 pinned sort offset cap 512) target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), paired live reference, both 1280x720 at 30 FPS, HUD 12:09 daytime, same clock; frames in artifacts/w163-fk50-159-160 (s3_ref.png, s3_kuluu.png, git-ignored; artifact_store name w163-fk50-159-160)",
    "reason": "2026-12-21 daytime re-trial after 1393c33d5: the sea2 sheet no longer darkens the sky. Sky box x420-600 against x800-1000, rows 100-200: inside/outside mean RGB ratio Kuluu 0.97,0.96,0.96 and reference 1.00,0.99,1.00 (rows 150-250: Kuluu 0.97,0.95,0.96; reference 0.99,0.99,1.00). Kuluu inside is 3 to 4 percent darker than the reference (similarity 0.96 to 0.97), inside the 0.9 tolerance. Earlier Kuluu 0.76-0.85 before 1393c33d5. The evening 18:40 reference ratio was 1.07 (w140). Residual: a faint sheet edge is still visible in Kuluu at the top y80 and slanted right edge.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina dock lantern glass and halo at night (lt10 glass at 520,32, Vana 23:17)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.161",
+   "evidence": "2026-12-21 paired launch, fix build (near-plane mapping 1+0.3*shift*max(0,1-w/32)^3). Same camera both clients, build/implement-3471-w166/g/sel_ref.png vs sel_kuluu.png, crops lan_*.png. lt10 glass mean 514-526x24-36 ref 54.4 vs Kuluu 46.3; second glass 640-652x42-54 186.5 vs 183.8; lantern crop 490-690x0-110 126.3 vs 125.3 (0.99). Dark caps and bars inside the halo in both. Artifact fk50-161-w166-fix.",
+   "identity": "november"
   }
  ]
 }
