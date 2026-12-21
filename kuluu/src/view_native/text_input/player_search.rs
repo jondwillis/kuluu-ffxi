@@ -253,16 +253,24 @@ fn search_key(
         }
         return KeyOutcome::Used;
     }
-    if let Some(focus) = stack.search_results.as_mut() {
+    if let Some(focus) = stack.search_results {
         if bindings.matches_logical(Action::NavCancel, key) {
             if focus.direct {
+                if stack.levels.len() > 1 {
+                    stack.pop();
+                    return KeyOutcome::Used;
+                }
                 return KeyOutcome::CloseToWorld;
             }
             stack.search_results = None;
-        } else if bindings.matches_logical(Action::NavDown, key) {
-            focus.cursor = (focus.cursor + 1).min(rows);
-        } else if bindings.matches_logical(Action::NavUp, key) {
-            focus.cursor = focus.cursor.saturating_sub(1);
+            return KeyOutcome::Used;
+        }
+        if let Some(focus) = stack.search_results.as_mut() {
+            if bindings.matches_logical(Action::NavDown, key) {
+                focus.cursor = (focus.cursor + 1).min(rows);
+            } else if bindings.matches_logical(Action::NavUp, key) {
+                focus.cursor = focus.cursor.saturating_sub(1);
+            }
         }
         // Enter on the title or a row opens unobserved pages, so it stays inert.
         return KeyOutcome::Used;
@@ -465,7 +473,8 @@ fn open_results(mode: &mut InputMode, origin: SearchOrigin) {
             if stack.current().is_some_and(|l| l.kind == MenuKind::Search)
                 && stack.search_area.is_none() =>
         {
-            stack.search_results = Some(SearchResultsFocus::default());
+            let direct = stack.search_mentor;
+            stack.search_results = Some(SearchResultsFocus { cursor: 0, direct });
         }
         (SearchOrigin::Command, InputMode::World) => {
             let mut stack = MenuStack::direct(MenuKind::Search);
@@ -484,6 +493,9 @@ fn close_results(mode: &mut InputMode) {
         return;
     };
     match stack.search_results {
+        Some(focus) if focus.direct && stack.levels.len() > 1 => {
+            stack.pop();
+        }
         Some(focus) if focus.direct => *mode = InputMode::World,
         Some(_) => stack.search_results = None,
         None => {}
@@ -685,6 +697,27 @@ mod tests {
             ),
             KeyOutcome::CloseToWorld
         );
+
+        let mut mentor = search_stack();
+        mentor.search_mentor = true;
+        mentor.search_results = Some(SearchResultsFocus {
+            cursor: 0,
+            direct: true,
+        });
+        assert_eq!(
+            search_key(
+                &cancel,
+                &bindings,
+                &mut mentor,
+                2,
+                None,
+                &SceneSnapshot::default()
+            ),
+            KeyOutcome::Used
+        );
+        assert_eq!(mentor.current().unwrap().kind, MenuKind::Root);
+        assert_eq!(mentor.search_results, None);
+        assert!(!mentor.search_mentor);
     }
 
     #[test]
@@ -835,5 +868,31 @@ mod tests {
             panic!("menu expected");
         };
         assert_eq!(stack.search_results, Some(SearchResultsFocus::default()));
+    }
+
+    #[test]
+    fn a_mentor_search_hides_the_rows_and_closes_to_help_desk() {
+        let mut stack = search_stack();
+        stack.search_mentor = true;
+        assert!(view::hides_search_rows(&stack));
+        let mut mode = InputMode::Menu(stack);
+        open_results(&mut mode, SearchOrigin::Menu);
+        let InputMode::Menu(stack) = &mode else {
+            panic!("menu expected");
+        };
+        assert_eq!(
+            stack.search_results,
+            Some(SearchResultsFocus {
+                cursor: 0,
+                direct: true,
+            })
+        );
+        assert!(view::hides_search_rows(stack));
+        close_results(&mut mode);
+        let InputMode::Menu(stack) = &mode else {
+            panic!("menu expected");
+        };
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
+        assert_eq!(stack.search_results, None);
     }
 }

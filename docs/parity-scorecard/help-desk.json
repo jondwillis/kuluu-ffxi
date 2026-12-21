@@ -19,21 +19,19 @@
   {
    "family": "help-desk",
    "scenario": "Help Desk: Adventuring Primer browser",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.105",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
-   "reason": "Reference: Enter on an entry opens a full-screen illustrated parchment page; Enter steps through its screens and wraps; Escape backs out. Left/Right on the title step topics with wrap and reset the cursor to row 1. Eight rows show; scrolling holds the cursor on the bottom row. Help bar empty on both lists, as in Kuluu. Kuluu: Enter on an entry and both arrows do nothing; the bottom row sits at the panel edge.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-846d-w23-kuluu (notes.json, frames k02-k12; Kuluu 9e592773, game 30261102_0, Surveythrn, 2026-12-20); reference docs/help-desk-mentor-primer-observations-20261221.json and artifacts/implement-846d-r20 (q4-g, q4-af, q4-page-*, b06); page DAT provenance ffxi-dat/src/primer.rs tests over ROM/347/<n>.DAT",
+   "reason": "Live Kuluu check (implement-846d-w23, no reference launched): Enter on Communication opens the full-screen illustrated page from the DAT, Enter advances through 3 pages and wraps, Escape returns to the entries list with the cursor on the row; Right/Left on the entries header step topics with wrap and reset the cursor to row 0; 8 rows show unclipped with the cursor held on the bottom row; rows 10 and 34 show title slots Communication and Synergy. Page data provenance: ROM/347/<n>.DAT, page file id 101139 + 3 * index + p (ROM/347/74.DAT = Movement page 0, 112.DAT = Synergy page 0).",
+   "identity": "november"
   },
   {
    "family": "help-desk",
    "scenario": "Help Desk: Mentor Search",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.106",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opened Search Results and reported zero mentors in the fixture. Kuluu did not open results on activation. 2026-12-01 reference: Enter opens a Search window (menu scresult, help 'Add condition to search.', Search Results (0), 'more' opens Area..Comment conditions) with no new map-server packet; Kuluu does nothing.",
+   "evidence": "artifacts/implement-846d-w23-kuluu (notes.json, frames m05-m08; Kuluu 9e592773, game 30261102_0, Surveythrn, 2026-12-20); reference docs/help-desk-mentor-primer-observations-20261221.json and artifacts/implement-846d-r20 (q2-s-mentor-search-window.png, q2-u-condition-menu.png, q2-search-trace-excerpt.txt)",
+   "reason": "Live Kuluu check (implement-846d-w23, no reference launched): Enter on Mentor Search opens the shared Search window with title Search, help 'Add condition to search.', the left Search Results window with count and more..., and the chat line 'Search result: N people found in all known areas.' (N from the live shared server); Enter on Search Results opens the right condition column Area..Comment with help 'Refine search by area.' and the results stay left; Escape closes refine to the results window and Escape again returns to the Help Desk main list on Mentor Search. Transport differs: Kuluu reuses its map-server player search path; the reference opened its loopback view server 127.0.0.1:58002 (encrypted body unobserved).",
    "identity": "november"
   },
   {
@@ -49,11 +47,10 @@
   {
    "family": "help-desk",
    "scenario": "Help Desk: mentor settings",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.106",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference Config window showed mentor and new-adventurer controls with a scrollable notice. Activating Config in Kuluu left the Help Desk unchanged.",
+   "evidence": "artifacts/implement-846d-w23-kuluu (notes.json, frames c01,c02,c11-c16; Kuluu 9e592773, game 30261102_0, Surveythrn, 2026-12-20); reference docs/help-desk-mentor-primer-observations-20261221.json zdd106_mentor_config and artifacts/implement-846d-r20 (q1 frames and pk-q1 packets)",
+   "reason": "Live Kuluu check (implement-846d-w23, no reference launched): Config opens with the left-aligned title, notice 209 below, rows Enable Mentor Status, Disable Mentor Status, Cancel New Adventurer Status; the help bar repeats the cursor row. Brightness: 0x08000004 Enable dim/Disable dim/Cancel bright; 0x09008004 Enable bright/Disable dim/Cancel bright; 0x0B008004 Enable dim/Disable bright/Cancel bright with the M nameplate icon. Dim rows take the cursor and are inert on Enter (no packet, no change). Enter on bright Enable sends 0x0DC 20 bytes dc0a<sync>0000 00000002 00000000 00000000 01000000; Disable sends the same with operation 2; both bytes are pinned in kuluu-session tests. The shared LSB server ignores 0x02000000 (0x0B4 word unchanged), so UI and SQL stay as before, as in the reference.",
    "identity": "november"
   },
   {
@@ -67,11 +64,10 @@
   {
    "family": "help-desk",
    "scenario": "Cancel New Adventurer Status confirmation",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.106",
-   "evidence": "artifacts/parity-survey-61fc/w11/notes.md and ref1/m07.png; historical Kuluu Help Desk trial artifacts/parity-survey-20261111/pairs/r18-cfg.png | docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1)",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens a confirmation defaulting to No and dims the row after Yes. The historical Kuluu Help Desk Config entry did nothing; a current paired control remains required.",
+   "evidence": "artifacts/implement-846d-w23-kuluu (notes.json, frames c03-c10; Kuluu 9e592773, game 30261102_0, Surveythrn, 2026-12-20); reference docs/help-desk-mentor-primer-observations-20261221.json zdd106_cancel_new_adventurer_yes and artifacts/implement-846d-r20 (q3 frames and pk-q3 packets)",
+   "reason": "Live Kuluu check (implement-846d-w23, no reference launched): Enter on bright Cancel New Adventurer Status opens the shared lower-left Yes/No dialog with the prompt text and No selected by default. Left selects Yes; Enter on No sends nothing and closes the dialog with SQL settings still 134217732. Enter on Yes sends the 20-byte 0x0DC cancel raise (flags 0x04000000, operation 1), the shared server sets SQL settings to 201326596 (0x0C000004) and mentor 0, the '?' nameplate marker disappears, and Config stays open with Cancel still bright. Escape and re-enter Config shows Cancel dim, and Enter on it sends nothing and stays in Config.",
    "identity": "november"
   },
   {

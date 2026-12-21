@@ -1,5 +1,5 @@
 //! The lists the Help Desk opens below its entry page: the Adventuring Primer
-//! topics and entries and the support requests.
+//! topics and entries, the support requests and the Config menu.
 //!
 //! The Help Desk owner publishes each page through the shared provider
 //! projection and describes its drawing in [`HelpDeskListPages`]. This plugin
@@ -15,6 +15,7 @@ use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
 use super::help_desk::HelpDeskArt;
+use super::help_desk_page::PrimerPageView;
 use super::item_screen::CoversCompassClock;
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_navigation::{
@@ -52,6 +53,9 @@ pub enum ListLayout {
     Entries,
     /// Support requests: rows that wrap onto further lines.
     Wrapped,
+    /// The Config menu: three rows under a left-aligned title, then a notice
+    /// paragraph that clips at the window's bottom.
+    Config,
 }
 
 struct Metrics {
@@ -75,8 +79,8 @@ impl ListLayout {
                 visible: usize::MAX,
             },
             Self::Entries => Metrics {
-                top_padding: Length::points(4.0),
-                row_min_height: Length::points(25.0),
+                top_padding: Length::points(10.0),
+                row_min_height: Length::points(23.0),
                 row_gap: Length::points(0.0),
                 label_indent: Length::points(55.0),
                 bullet_left: Length::points(42.0),
@@ -86,6 +90,14 @@ impl ListLayout {
                 top_padding: Length::points(20.0),
                 row_min_height: Length::points(15.0),
                 row_gap: Length::points(9.0),
+                label_indent: Length::points(28.0),
+                bullet_left: Length::points(12.0),
+                visible: usize::MAX,
+            },
+            Self::Config => Metrics {
+                top_padding: Length::points(10.0),
+                row_min_height: Length::points(23.0),
+                row_gap: Length::points(0.0),
                 label_indent: Length::points(28.0),
                 bullet_left: Length::points(12.0),
                 visible: usize::MAX,
@@ -102,6 +114,8 @@ pub struct HelpDeskListPage {
     pub header: Option<String>,
     /// A paragraph above the rows.
     pub intro: Option<String>,
+    /// A paragraph below the rows.
+    pub notice: Option<String>,
     /// Whether each row draws a bullet. A row past the end draws one.
     pub bullets: Vec<bool>,
 }
@@ -180,11 +194,19 @@ struct OpenList<'w> {
     mode: Option<Res<'w, InputMode>>,
     dynamic: Option<Res<'w, DynamicMenu>>,
     pages: Res<'w, HelpDeskListPages>,
+    page_view: Option<Res<'w, PrimerPageView>>,
 }
 
 impl OpenList<'_> {
     /// The open list page, its cursor, projection and drawing.
     fn current(&self) -> Option<(MenuPageId, usize, &MenuProjection, HelpDeskListPage)> {
+        if self
+            .page_view
+            .as_deref()
+            .is_some_and(PrimerPageView::is_open)
+        {
+            return None;
+        }
         let InputMode::Menu(stack) = self.mode.as_deref()? else {
             return None;
         };
@@ -276,6 +298,11 @@ fn spawn_surface(
     node.height = WINDOW_HEIGHT.val();
     node.flex_direction = FlexDirection::Column;
     node.padding = UiRect::top(metrics.top_padding.val());
+    if matches!(drawing.layout, ListLayout::Entries | ListLayout::Config) {
+        // Eight entry rows and the Config rows fit the window without the
+        // frame's row gap.
+        node.row_gap = Val::ZERO;
+    }
     node.overflow = Overflow::clip();
     let total = projection.rows.len();
     let end = if metrics.visible == usize::MAX {
@@ -297,7 +324,7 @@ fn spawn_surface(
         ))
         .with_children(|panel| {
             if let Some(header) = &drawing.header {
-                spawn_header(panel, header);
+                spawn_header(panel, header, drawing.layout == ListLayout::Config);
             }
             if let Some(intro) = &drawing.intro {
                 panel.spawn((
@@ -392,35 +419,58 @@ fn spawn_surface(
                         }
                     });
             }
+            if let Some(notice) = &drawing.notice {
+                panel.spawn((
+                    Text::new(notice.clone()),
+                    style::text_font(text_size::BODY),
+                    style::text_outline(),
+                    TextColor(theme::TEXT),
+                    Node {
+                        margin: UiRect {
+                            left: metrics.label_indent.val(),
+                            right: Length::points(12.0).val(),
+                            top: Length::points(4.0).val(),
+                            ..default()
+                        },
+                        ..default()
+                    },
+                ));
+            }
             if scrolls {
                 spawn_scrollbar(panel, start, end, total);
             }
         });
 }
 
-fn spawn_header(panel: &mut ChildSpawnerCommands, header: &str) {
+fn spawn_header(panel: &mut ChildSpawnerCommands, header: &str, left_aligned: bool) {
     panel
         .spawn(Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
+            justify_content: if left_aligned {
+                JustifyContent::Start
+            } else {
+                JustifyContent::Center
+            },
             min_height: Length::points(26.0).val(),
             margin: UiRect::bottom(Length::points(5.0).val()),
             ..default()
         })
         .with_children(|bar| {
-            for left in [true, false] {
-                bar.spawn((
-                    Text::new(if left { "\u{25C0}" } else { "\u{25B6}" }),
-                    style::text_font(text_size::SMALL),
-                    TextColor(HEADER_ARROW),
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: if left { ARROW_INSET.val() } else { Val::Auto },
-                        right: if left { Val::Auto } else { ARROW_INSET.val() },
-                        ..default()
-                    },
-                ));
+            if !left_aligned {
+                for left in [true, false] {
+                    bar.spawn((
+                        Text::new(if left { "\u{25C0}" } else { "\u{25B6}" }),
+                        style::text_font(text_size::SMALL),
+                        TextColor(HEADER_ARROW),
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: if left { ARROW_INSET.val() } else { Val::Auto },
+                            right: if left { Val::Auto } else { ARROW_INSET.val() },
+                            ..default()
+                        },
+                    ));
+                }
             }
             bar.spawn((
                 Text::new(header),
@@ -598,6 +648,7 @@ mod tests {
                 layout,
                 header: header.map(str::to_owned),
                 intro: None,
+                notice: None,
                 bullets: Vec::new(),
             },
         );

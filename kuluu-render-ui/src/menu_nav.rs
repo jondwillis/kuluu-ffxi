@@ -365,8 +365,9 @@ impl MacroBookAsk {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct SearchResultsFocus {
     pub cursor: usize,
-    /// Opened by a command with no Search rows behind it, so the Search rows
-    /// stay hidden and Escape returns to the world.
+    /// Opened with no Search rows behind the window, so the Search rows stay
+    /// hidden. Escape closes the window to its parent level, or to the world
+    /// when it has none.
     pub direct: bool,
 }
 
