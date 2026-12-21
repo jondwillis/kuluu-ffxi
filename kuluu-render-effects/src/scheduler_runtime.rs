@@ -11389,7 +11389,7 @@ mod tests {
     /// Blocks until every in-flight action DAT parse has finished. The camera-route tests count
     /// frames until the route starts, so on a loaded host the async load must not race them.
     #[cfg(not(target_arch = "wasm32"))]
-    fn await_action_dat_loads(app: &App) {
+    pub(super) fn await_action_dat_loads(app: &App) {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
         while !app
             .world()
@@ -11641,6 +11641,7 @@ mod tests {
         let mut frame = 0;
         while !app.world().resource::<CutsceneCameraTasks>().is_active() {
             assert!(frame < 120, "the s010 route never started");
+            await_action_dat_loads(&app);
             step(&mut app, 0);
             frame += 1;
         }
