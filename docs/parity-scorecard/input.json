@@ -867,21 +867,21 @@
   {
    "family": "input",
    "scenario": "Gamepad: holding a D-pad direction in a game menu auto-repeats the cursor step",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference: first step on press, second at about 300 ms, then every 67 ms, release stops, main and Social menus wrap, Items clamps. Kuluu repeat implemented in gamepad_input.rs (300/67 ms, shared with the launcher) but not paired: no pad drive exists for Kuluu. Stays different until a paired trial.",
+   "reason": "Paired against the recorded reference (w196): Kuluu steps at 0, +298 ms, then about 70 ms (poll jitter); main menu wraps, Items clamps at 13; release stops.",
    "bead": "kuluu-next-kva4.15",
-   "evidence": "docs/gamepad-hold-repeat-and-dpad-target-observations-implement-3471-w196-20261221.json",
+   "evidence": "artifacts/implement-3471-w202/dpad-repeat-and-target-step-kuluu-trial.json (Kuluu build 028794e37)",
    "identity": "november-virtual-gamepad"
   },
   {
    "family": "input",
    "scenario": "Gamepad: D-pad Left and Right step on-screen targets by horizontal angle with self as home slot",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference rule observed by w201. Kuluu now implements it (dpad_target.rs) but is not paired: no Kuluu pad inject exists. Tab stays distance-ordered in Kuluu (reference Tab walks left to right); not changed here.",
+   "reason": "Paired against the recorded reference (w201): idle gives self, Left/Right nearest-centre then outward then self, crossing via the centre. Tab not changed (kuluu-next-kva4.17). Open: angle limit, ties.",
    "bead": "kuluu-next-kva4.14",
-   "evidence": "docs/gamepad-dpad-left-right-target-order-observations-implement-3471-w201-20261221.json",
+   "evidence": "artifacts/implement-3471-w202/dpad-repeat-and-target-step-kuluu-trial.json (Kuluu build 028794e37)",
    "identity": "november-virtual-gamepad"
   }
  ]

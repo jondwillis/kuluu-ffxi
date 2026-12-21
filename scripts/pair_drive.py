@@ -35,6 +35,8 @@ Verbs (--side ref|kuluu|both, default both):
                        (--no-reset keeps the cursor; --mirror-ref sends the same presses to the reference)
   font-color-set CHANNEL R G B   with the Font Colors list open, edit row CHANNEL to R G B (0 to 255)
                        key by key with readback on both sides; --apply presses OK at the end
+  pad BUTTON [SECONDS] hold a synthetic Kuluu gamepad button (dpad_up, south, ...) for SECONDS (default 0.1), then release.
+                       Connects the pad first; the Kuluu side only
   reset                release held keys
   norm KEY...          show how each side spells a key
   script FILE|-        run JSON-line steps on one or both sides
@@ -1888,6 +1890,9 @@ def build_parser():
     fc.add_argument("rgb", type=int, nargs=3, metavar=("R", "G", "B"))
     fc.add_argument("--apply", action="store_true", help="press OK at the end")
     fc.add_argument("--no-reset", action="store_true", help="start from the current list row")
+    pd = sub.add_parser("pad", parents=[common], help="hold a synthetic Kuluu gamepad button, then release it")
+    pd.add_argument("button")
+    pd.add_argument("seconds", type=float, nargs="?", default=0.1)
     sub.add_parser("reset", parents=[common])
     sub.add_parser("norm", parents=[common]).add_argument("keys", nargs="+")
     sc = sub.add_parser("script", parents=[common])
@@ -1966,6 +1971,10 @@ def _run_verb(args):
                                             kuluu_label=args.kuluu_label, reference_label=args.reference_label)))
         elif args.verb == "font-color-set":
             print(json.dumps(pair.font_color_set(args.row, args.rgb, args.apply, not args.no_reset)))
+        elif args.verb == "pad":
+            pair.kuluu.drive([{"gamepad": {"connection": "connect"}},
+                              {"gamepad": {"button": args.button, "value": 1}}, args.seconds,
+                              {"gamepad": {"button": args.button, "value": 0}}])
         elif args.verb == "reset":
             pair.reset(args.side)
         elif args.verb == "script":
