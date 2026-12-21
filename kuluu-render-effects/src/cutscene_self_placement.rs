@@ -38,6 +38,10 @@ use kuluu_render_core::snapshot::{EventLog, SceneState};
 #[derive(Resource, Debug, Default)]
 pub struct CutsceneSelfPlacement {
     held: Option<HeldPlacement>,
+    /// Turn routines that look-at turns of the local player selected and that
+    /// have not started. The reference plays the turn's half walk on the player
+    /// (docs/cs955-player-and-move-speed-20261221.json).
+    turns: Vec<[u8; 4]>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -95,6 +99,11 @@ impl CutsceneSelfPlacement {
         }
     }
 
+    /// Removes and returns the turn routines that wait to start on the player.
+    pub fn take_turn_routines(&mut self) -> Vec<[u8; 4]> {
+        std::mem::take(&mut self.turns)
+    }
+
     /// The held facing, placed or not.
     fn rotation(&self) -> Option<Quat> {
         self.held.map(|h| h.rotation)
@@ -113,6 +122,12 @@ impl CutsceneSelfPlacement {
     fn clear(&mut self) {
         self.held = None;
     }
+}
+
+/// The wire heading byte of a drawn yaw, in the basis of
+/// `kuluu_render_actors::combat_stance::heading_to_rad`.
+fn heading_byte(rotation: Quat) -> u8 {
+    kuluu_render_actors::combat_stance::heading_byte_for_rad(-rotation.to_euler(EulerRot::YXZ).0)
 }
 
 fn same_pose(a: &kuluu_snapshot::Position, b: &kuluu_snapshot::Position) -> bool {
@@ -220,12 +235,32 @@ pub fn hold_cutscene_self_placement(
                         .get(&target_id)
                         .and_then(|&e| q_others.get(e).ok())
                     else {
+                        tracing::debug!(target_id, "self look-at: the target has no transform");
                         continue;
                     };
                     let dx = to.translation.x - from.x;
                     let dz = to.translation.z - from.z;
                     if dx.abs() > f32::EPSILON || dz.abs() > f32::EPSILON {
-                        placement.turn(crate::scheduler_runtime::look_at_rotation(dx, dz), pose);
+                        let rotation = crate::scheduler_runtime::look_at_rotation(dx, dz);
+                        let before = placement
+                            .rotation()
+                            .or_else(|| q_self.iter().next().map(|t| t.rotation));
+                        if let Some(routine) = before.and_then(|before| {
+                            crate::scheduler_runtime::turn_routine_for(
+                                heading_byte(before),
+                                heading_byte(rotation),
+                            )
+                        }) {
+                            placement.turns.push(routine);
+                        }
+                        tracing::debug!(
+                            target_id,
+                            before = ?before.map(heading_byte),
+                            after = heading_byte(rotation),
+                            turns = placement.turns.len(),
+                            "self look-at"
+                        );
+                        placement.turn(rotation, pose);
                     }
                 }
                 _ => {}
@@ -488,6 +523,34 @@ mod tests {
         assert_eq!(
             app.world().get::<Transform>(me).unwrap().rotation,
             Quat::IDENTITY
+        );
+    }
+
+    /// cs 955: each look-at that turns the player more than an eighth of a turn
+    /// starts one turn routine (the reference plays wlk0 once); a look-at that
+    /// keeps its facing starts none.
+    #[test]
+    fn a_look_at_queues_a_turn_routine_only_for_a_large_turn() {
+        let mut app = app();
+        spawn_self(&mut app);
+        spawn_moogle(&mut app, Vec3::new(0.0, 0.0, 3.0));
+        // The player faces +X; the Moogle is a quarter turn away.
+        look_at_moogle(&mut app);
+        app.update();
+        let turns = app
+            .world_mut()
+            .resource_mut::<CutsceneSelfPlacement>()
+            .take_turn_routines();
+        assert_eq!(turns.len(), 1, "a quarter turn plays one turn routine");
+        assert!(turns[0] == *b"@tl0" || turns[0] == *b"@tr0");
+        look_at_moogle(&mut app);
+        app.update();
+        assert!(
+            app.world_mut()
+                .resource_mut::<CutsceneSelfPlacement>()
+                .take_turn_routines()
+                .is_empty(),
+            "a look-at that keeps the facing plays none"
         );
     }
 

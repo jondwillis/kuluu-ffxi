@@ -686,6 +686,11 @@ impl EntityMotion {
 /// placement, not travel; the fastest event walk is far below it.
 const EVENT_SNAP_YPS: f32 = 60.0;
 
+/// Seconds that a cutscene-moved actor reads as moving after its last event step. The reference
+/// holds wlk0 0.41 s past the last step of a 1.06 yalm/s event walk
+/// (docs/cs955-player-and-move-speed-20261221.json).
+const EVENT_WALK_TAIL_SECS: f32 = 0.4;
+
 pub fn track_entity_motion_system(
     time: Res<Time>,
     state: Res<SceneState>,
@@ -695,6 +700,8 @@ pub fn track_entity_motion_system(
     mut probe: ResMut<MotionProbe>,
     q: Query<(&WorldEntity, &Transform)>,
     mut heading_by_id: Local<std::collections::HashMap<u32, u8>>,
+    mut placements_seen: Local<std::collections::HashMap<u32, u32>>,
+    mut last_event_step: Local<std::collections::HashMap<u32, f32>>,
 ) {
     let dt = time.delta_secs().max(1e-4);
 
@@ -789,8 +796,11 @@ pub fn track_entity_motion_system(
             });
         let mut dx = pos.x - prev.last_pos.x;
         let mut dz = pos.z - prev.last_pos.z;
-        // An event placement snaps the actor; that step is not travel.
-        if cutscene_owned && (dx * dx + dz * dz).sqrt() / dt > EVENT_SNAP_YPS {
+        // An event placement snaps the actor; that step is not travel. The reference starts no
+        // gait clip on a placement (docs/cs955-player-and-move-speed-20261221.json).
+        let placements = cutscene.as_ref().map_or(0, |c| c.placement_count(world.id));
+        let placed = placements_seen.insert(world.id, placements).unwrap_or(0) != placements;
+        if cutscene_owned && (placed || (dx * dx + dz * dz).sqrt() / dt > EVENT_SNAP_YPS) {
             dx = 0.0;
             dz = 0.0;
         }
@@ -811,7 +821,19 @@ pub fn track_entity_motion_system(
         }
         let heading_rate = dh / dt;
 
-        let moving = EntityMotion::apply_move_hysteresis(prev.moving, speed);
+        // An event walk sets the reference moving flag on its first step and holds the walk a
+        // fixed time past its last step, so neither end follows the smoothed speed.
+        let moving = if cutscene_owned {
+            let now = time.elapsed_secs();
+            if (dx * dx + dz * dz).sqrt() / dt > EntityMotion::MOVE_EXIT {
+                last_event_step.insert(world.id, now);
+            }
+            last_event_step
+                .get(&world.id)
+                .is_some_and(|step| now - step < EVENT_WALK_TAIL_SECS)
+        } else {
+            EntityMotion::apply_move_hysteresis(prev.moving, speed)
+        };
         if probe.enabled && moving != prev.moving {
             probe.record_toggle(world.id, world.kind, moving, speed);
         }
@@ -3106,6 +3128,86 @@ mod tests {
             app.update();
         }
         assert!(!app.world().resource::<EntityMotion>().is_moving(9));
+    }
+
+    fn cutscene_sampler_app() -> (App, Entity) {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<EntityPrediction>()
+            .init_resource::<crate::cutscene_actor_state::CutsceneActorState>()
+            .init_resource::<EntityMotion>();
+        app.world_mut().insert_resource(MotionProbe::init());
+        app.add_systems(Update, track_entity_motion_system);
+        let actor = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 9,
+                    act_index: 31,
+                    kind: EntityKind::Npc,
+                },
+                Transform::default(),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .touch(9);
+        (app, actor)
+    }
+
+    fn step_cutscene_actor(app: &mut App, actor: Entity, secs: f32, x: f32) -> bool {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(secs));
+        app.world_mut()
+            .get_mut::<Transform>(actor)
+            .unwrap()
+            .translation
+            .x = x;
+        app.update();
+        app.world().resource::<EntityMotion>().is_moving(9)
+    }
+
+    // cs 955: Amaura's event placements move her 1.98 yalm in one frame; at 20 fps that is
+    // 39.6 yalm/s, below the speed guard. The reference starts no gait clip on them.
+    #[test]
+    fn a_short_event_placement_at_a_low_frame_rate_is_not_travel() {
+        let (mut app, actor) = cutscene_sampler_app();
+        step_cutscene_actor(&mut app, actor, 0.05, 0.0);
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .record_placement(9);
+        let mut moving = step_cutscene_actor(&mut app, actor, 0.05, 1.98);
+        for _ in 0..20 {
+            moving |= step_cutscene_actor(&mut app, actor, 0.05, 1.98);
+        }
+        assert!(!moving, "a placement must start no walk");
+    }
+
+    // cs 955: the reference starts Amaura's wlk0 0.04 s after her first event step at 1.06
+    // yalm/s and holds it 0.41 s past the last step.
+    #[test]
+    fn a_slow_event_walk_reads_as_moving_from_its_first_step() {
+        const FRAME_SECS: f32 = 1.0 / 30.0;
+        const SPEED: f32 = 1.06;
+        let (mut app, actor) = cutscene_sampler_app();
+        step_cutscene_actor(&mut app, actor, FRAME_SECS, 0.0);
+        let steps = (1.98 / (SPEED * FRAME_SECS)).ceil() as usize;
+        for frame in 1..=steps {
+            let x = (SPEED * FRAME_SECS * frame as f32).min(1.98);
+            let moving = step_cutscene_actor(&mut app, actor, FRAME_SECS, x);
+            assert!(moving, "frame {frame} of the walk must read as moving");
+        }
+        let mut tail = 0.0;
+        while step_cutscene_actor(&mut app, actor, FRAME_SECS, 1.98) {
+            tail += FRAME_SECS;
+            assert!(tail < 1.0, "the walk must end");
+        }
+        assert!(
+            (tail - 0.41).abs() <= 0.1,
+            "moving must hold about 0.4 s past the last step, held {tail:.2} s"
+        );
     }
 
     #[test]
