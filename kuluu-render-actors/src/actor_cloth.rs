@@ -556,10 +556,39 @@ fn step_actor_cloth(
         let wind_direction = actor_wind_direction(global.rotation());
         for &strength in &strengths {
             state.step(&template, joints, wind_direction, strength);
+            dump_step(state, global, wind_direction, strength);
         }
         if let Some(mut mesh) = meshes.get_mut(&mesh3d.0) {
             write_positions(&mut mesh, &template, state, joints);
         }
+    }
+}
+
+/// With `KULUU_CLOTH_DUMP=<path>`, appends one line per step: wall time, gust strength, the
+/// model-frame wind, then each particle's FFXI world position and normal. For comparing a
+/// cloth against a live reference readback.
+fn dump_step(state: &ClothState, global: &GlobalTransform, wind: Vec3, strength: f32) {
+    use std::io::Write;
+    static FILE: std::sync::OnceLock<Option<std::sync::Mutex<std::fs::File>>> =
+        std::sync::OnceLock::new();
+    let file = FILE.get_or_init(|| {
+        let path = std::env::var_os("KULUU_CLOTH_DUMP")?;
+        std::fs::File::create(path).ok().map(std::sync::Mutex::new)
+    });
+    let Some(file) = file else { return };
+    let to_ffxi = ffxi_to_bevy_basis().inverse();
+    let rotation = global.rotation();
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0.0, |d| d.as_secs_f64());
+    let mut line = format!("{now:.4} {strength} {} {} {}", wind.x, wind.y, wind.z);
+    for (p, n) in state.position.iter().zip(&state.normal) {
+        let p = to_ffxi * global.affine().transform_point3(*p);
+        let n = to_ffxi * (rotation * *n);
+        line.push_str(&format!(" {} {} {} {} {} {}", p.x, p.y, p.z, n.x, n.y, n.z));
+    }
+    if let Ok(mut f) = file.lock() {
+        let _ = writeln!(f, "{line}");
     }
 }
 
