@@ -2617,12 +2617,12 @@
   {
    "family": "world-render",
    "scenario": "Phantom Roll: roll effect cards, numeral and aura around the caster",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.19",
-   "evidence": "docs/effects-particle-paired-observations-survey-fx-w55-20261204.json; artifacts/survey-fx-w55/roll3.png, roll5.png",
+   "evidence": "build/implement-846d-w49/roll-kul4 (cast-aligned pairs pair_0.8..6.4.png, frames 1280x720) vs build/implement-846d-w49/roll-pair3/ref; Kuluu census build/implement-846d-w49/kul-census3.jsonl vs ref-census-all.jsonl; Kuluu sha256 04b9531a3a8f22164f2a9328a243e8dbfd27cdd54a31dde02637d1bb3b10a46d, MacBookPro.lan, 2026-12-21",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference draws six rotating cards with numerals, a numeral overhead and a coloured aura for about 7 s; Kuluu draws only the cast pose. Camera distance unmatched; effect presence is not distance dependent."
+   "reason": "Kuluu now draws the six rotating cards with numerals, hand bursts, the overhead numeral with its glow disc and rays, and the d_13 body aura (teal swirls, chest starburst, foot sparkles, ground ring) in the reference order for about 6 s; the d_13 generators run 4.4-6.8 s after the cast, matching the reference set and timing. Causes: the roll effect is ROM/164/55.DAT (file 4522), not 59.DAT, and its exe0 switch decides from the action result fields (0x2B info, 0x2D param), whose first branch tests param <= 10 (op 0x0E) and was previously unsupported. Kuluu's chest starburst is dimmer near the end; the roll total is random per cast."
   },
   {
    "family": "world-render",
@@ -16067,16 +16067,6 @@
    "status": "matched",
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 243, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family tar (model 247) (group 93): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same small Tarutaru in a beige outfit with a cap beside the player in the same upright pose; both play idl0. Class from the runsheet: player-race, not a monster.",
    "reason_class": null
   }
  ]

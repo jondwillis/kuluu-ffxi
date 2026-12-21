@@ -10,20 +10,38 @@ pub struct Guard {
     expected: bool,
 }
 
+// FFXiMain.dll 30261102_0 condition handler VA 0x1005D200 compares the two popped words:
+// ops 0x0B..0x10 are !=, ==, >=, <=, > and <, and 0x11 tests the right word's bits against the left.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Compare {
+    Eq,
+    Ne,
+    Ge,
+    Le,
+    Gt,
+    Lt,
+    Mask,
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Test {
     pub field: u32,
     pub value: Option<u32>,
-    pub mask: bool,
+    compare: Compare,
     supported: bool,
 }
 
 impl Test {
     pub fn matches(self, value: u32) -> bool {
-        match self.value {
-            Some(want) if self.mask => value & want != 0,
-            Some(want) => value == want,
-            None => value != 0,
+        match (self.compare, self.value) {
+            (Compare::Mask, Some(want)) => value & want != 0,
+            (Compare::Eq, Some(want)) => value == want,
+            (Compare::Ne, Some(want)) => value != want,
+            (Compare::Ge, Some(want)) => value >= want,
+            (Compare::Le, Some(want)) => value <= want,
+            (Compare::Gt, Some(want)) => value > want,
+            (Compare::Lt, Some(want)) => value < want,
+            (_, None) => value != 0,
         }
     }
 }
@@ -85,7 +103,7 @@ impl Branches {
         let mut frames: Vec<Frame> = Vec::new();
         let mut field = None;
         let mut value = None;
-        let mut mask = false;
+        let mut compare = Compare::Eq;
         let mut supported = true;
         let mut content = Vec::new();
         for timed in stages {
@@ -96,8 +114,13 @@ impl Branches {
                         match arg.op {
                             CF_FIELD_SELECTOR_OP => field = arg.operand,
                             CF_COMPARE_VALUE_OP => value = Some(arg.operand),
-                            CF_MASK_TEST_OP => mask = true,
-                            0x0c => {}
+                            CF_MASK_TEST_OP => compare = Compare::Mask,
+                            0x0b => compare = Compare::Ne,
+                            0x0c => compare = Compare::Eq,
+                            0x0d => compare = Compare::Ge,
+                            0x0e => compare = Compare::Le,
+                            0x0f => compare = Compare::Gt,
+                            0x10 => compare = Compare::Lt,
                             _ => supported = false,
                         }
                     }
@@ -111,7 +134,7 @@ impl Branches {
                         test: Test {
                             field: selector.unwrap_or(u32::MAX),
                             value: value.take().flatten(),
-                            mask: std::mem::take(&mut mask),
+                            compare: std::mem::replace(&mut compare, Compare::Eq),
                             supported: std::mem::replace(&mut supported, true)
                                 && selector.is_some(),
                         },
