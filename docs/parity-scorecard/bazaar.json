@@ -64,31 +64,28 @@
   {
    "family": "bazaar",
    "scenario": "Check window: placement and cursor start row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3bnz",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3bnz); docs/bazaar-movement-paired-20261202.json and paired frames under artifacts/implement-d353-bazaar/",
-   "reason_class": "needs-fix",
-   "reason": "Both clients start on View Wares for a listed player. The reference places Check at the upper left. Kuluu centers the grid.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh4/b5.png, b6.png vs build/implement-846d-w6/frames2/k-check/pair_kuluu.png, k-bought/pair_kuluu.png",
+   "reason": "Kuluu trial 2026-12-20 (branch implement-846d-w6, cfc431bec + 6825634b3, baseline 1280x720, shared xi-trial, Surveynat seller / Surveyref buyer, item 2144 Workshop Anvil bazaar price 7, reference pin 4cb22de game 30261102_0): Check window sits at the upper left under the title bar (16..192, y 47..249 vs reference 16..198, y 49..241) with the cursor on View Wares and the Target panel visible; matches reference b5/b6.",
    "identity": "november"
   },
   {
    "family": "bazaar",
    "scenario": "Bazaar browse: wares list drawn without the Check grid behind it",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3bnz",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3bnz)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu's bazaar wares list shows the Check grid slot labels faintly through it; the reference draws the list alone.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh4/b3.png vs build/implement-846d-w6/frames2/k-wares/pair_kuluu.png",
+   "reason": "Kuluu trial 2026-12-20 (branch implement-846d-w6, cfc431bec + 6825634b3, baseline 1280x720, shared xi-trial, Surveynat seller / Surveyref buyer, item 2144 Workshop Anvil bazaar price 7, reference pin 4cb22de game 30261102_0): View Wares replaces the Check window; the wares list is drawn alone with no Check grid slot labels behind it, matching reference b3.",
    "identity": "november"
   },
   {
    "family": "bazaar",
    "scenario": "Bazaar browse: purchase confirmation menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3bnz",
-   "evidence": "Survey trials ref-sh3/nat-sh3 and ref-sh4/nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Buy / Cancel with Cancel focused, hides Current Gil and highlights the selected ware. Kuluu writes 'Purchase 1 Onion Sword for 3 gil?' to the chat line, changes Current Gil to '3 G?' and buys on a second Enter. The captured items and prices differ.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh4/b4.png vs build/implement-846d-w6/frames2/k-confirm/pair_kuluu.png, k-confirm_menu.png, k-cancel/pair_kuluu.png",
+   "reason": "Kuluu trial 2026-12-20 (branch implement-846d-w6, cfc431bec + 6825634b3, baseline 1280x720, shared xi-trial, Surveynat seller / Surveyref buyer, item 2144 Workshop Anvil bazaar price 7, reference pin 4cb22de game 30261102_0): Enter on the ware hides Current Gil, colours the ware name orange, keeps the description card at the same x (132..492 vs reference 130..496) and opens Buy above Cancel with the cursor on Cancel. Prompt line 'Purchase a workshop anvil for 7 gil?' has the item name green. Default Cancel returns to the wares list with gil and inventory unchanged (buyer 6,384, seller 12,709, ware 2144 bazaar 7); Buy moves the item and 7 gil. Matches reference b4.",
    "identity": "november"
   },
   {
@@ -102,11 +99,10 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar purchase: buyer and seller chat lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3bnz",
-   "evidence": "Survey trials ref-sh3/nat-sh3 and ref-sh4/nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
-   "reason_class": "needs-fix",
-   "reason": "In the earlier trial the reference buyer saw 'You made a purchase from <name>’s bazaar.' while Kuluu showed 'Purchased.' The earlier seller capture omitted the sale notification. Browse-start notification was matched in a later independent trial; recheck sale with the same item and price.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh4/b6.png, sheets/z5.png vs build/implement-846d-w6/frames2/k-bought/pair_kuluu.png and pair_drive state chat for both clients",
+   "reason": "Kuluu trial 2026-12-20 (branch implement-846d-w6, cfc431bec + 6825634b3, baseline 1280x720, shared xi-trial, Surveynat seller / Surveyref buyer, item 2144 Workshop Anvil bazaar price 7, reference pin 4cb22de game 30261102_0): Buyer log after Buy: 'You made a purchase from Surveynat's bazaar.' then 'Surveynat's bazaar was closed midway through your transaction.' (mode 121, white). Seller log: 'Surveyref examines you.', 'Surveyref begins to browse the merchandise in your bazaar.', then 'Surveyref bought a workshop anvil.' (mode 138, item name green). Matches reference buyer lines in b6 and the reference seller notice form (survey comment 2026-11-13, sheets/z5.png). Browse-start line preserved.",
    "identity": "november"
   },
   {
@@ -120,11 +116,10 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar browse: wares list placement",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3bnz",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
-   "reason_class": "needs-fix",
-   "reason": "The reference buyer view places the wares list at the upper left; Kuluu centres it. The purchase prompt and result lines are tracked separately.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh4/b3.png vs build/implement-846d-w6/frames2/k-wares/pair_kuluu.png",
+   "reason": "Kuluu trial 2026-12-20 (branch implement-846d-w6, cfc431bec + 6825634b3, baseline 1280x720, shared xi-trial, Surveynat seller / Surveyref buyer, item 2144 Workshop Anvil bazaar price 7, reference pin 4cb22de game 30261102_0): Wares list at the upper left (16..290, y 47..249 vs reference 16..290, y 49..241), row 'Workshop Anvil' with price '7 G' right-aligned at 255..274 as in reference, Current Gil box below its left end, description card at 132..492 vs reference 130..496 titled 'Workshop anvil' with the matching body text.",
    "identity": "november"
   },
   {
