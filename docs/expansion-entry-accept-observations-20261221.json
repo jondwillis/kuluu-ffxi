@@ -1,0 +1,207 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.18.111",
+ "title": "Accept branch ('Yes (View cutscene).') of the first eligible expansion entry prompt",
+ "status": "Reference observation complete for Seekers of Adoulin event 878 (Northern San d'Oria) and Rhapsodies of Vana'diel event 30035 (alternate route). Abyssea event 324 accept was not observed. No Kuluu paired comparison was run, so no difference is scored and the reason class is undecided until a paired check.",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_profile": "baseline (scripts/run-reference.py --reference-profile baseline --timing --focus); --timing keeps the 30 FPS baseline rate required for timing evidence",
+  "reference_host": "MacBookPro.lan, control port 54300, launch dir baseline-9ytu2364",
+  "observer": "implement-846d-r38, 2026-12-20 (PST)",
+  "launch_log": "build/implement-846d-r38/ref-seekers.log (FFXI_NET_TRACE=2; tap install returned installed true but the tap read 0 records in this launch)",
+  "control": "build/implement-846d-r38/refctl.py and the capture drivers accept_capture.py, cs_drive.py over reference/xi-on-anything/tools/xi_mcp.py GAME at port 54300"
+ },
+ "artifacts": {
+  "dir": "artifacts/implement-846d-r38-entry",
+  "fixture_files": [
+   "char88-start.tsv (saved starting chars, char_points and account rows for char 88)",
+   "restore88.sql (UPDATE restoring the saved row)"
+  ],
+  "timing": [
+   "rov-timing.json (82 samples, 0.0-49.2 s after accept, no input)",
+   "rov2-timing.json (186 samples, 0.0-149.3 s after accept, no input; line 1 held)",
+   "rov3-timing.json (Enter pressed while line 1 displayed; line 2 within 0.35 s)",
+   "rovcs-drive.json (Enter on line 2 to event end)",
+   "soa-timing.json (99 samples, 0.0-59.2 s after accept, no input)",
+   "soacs-drive.json and soacs-drive.log (Enter on each of lines 1-11)",
+   "soacs2-drive.json and soacs2-drive.log (Enter on final line 12)"
+  ],
+  "frames_rhapsodies_prompt": ["r01-yes-focus.png (query with Yes (View cutscene). focused)"],
+  "frames_rhapsodies_cutscene": [
+   "rov-001.png..rov-082.png (every 0.61 s from accept, no input)",
+   "sheet-rov.png (contact sheet, frames 015-081)",
+   "rov3-001.png, rov3-020.png",
+   "rovcs-001-line053.png (line 2 shot), rovcs-002-end.png (end sample)"
+  ],
+  "frames_seekers_prompt": [
+   "soa-prompt.png (default cursor on Maybe later)",
+   "soa-yes-focus.png (Yes (View cutscene). focused)"
+  ],
+  "frames_seekers_cutscene": [
+   "soa-001.png..soa-099.png (every 0.61 s from accept, no input)",
+   "sheet-soa.png, sheet-soacs.png (contact sheets)",
+   "soacs-001-line059.png .. soacs-011-line089.png (shot captured for each line 1-11)",
+   "soacs-012-end.png (world view ~4 s after Enter on line 11)",
+   "soacs2-001-line092.png (final line 12 shot), soacs2-002-end.png (end sample)",
+   "soa-end2.png (world restored), soa-rezone.png (repeat zone-in, no prompt)"
+  ],
+  "other_frames": ["e878-t1.png..e878-t9.png (event 878 probe frames during route setup)"]
+ },
+ "fixture": {
+  "character": "Trialyr (charid 88, accid 1072, account tp25ref1212, gmlevel 5, level 99), chosen because no gm5 character had the Seekers mission status bit 0 clear",
+  "starting_state": {
+   "zone": "Southern San d'Oria (230), pos -110 0 -55, rot 0, not in Mog House",
+   "missions_blob": "LSB chars.missions: 15 logs of 35 uint16 (70 bytes each). Log 12 (Seekers of Adoulin) starts at uint16 index 420; log 13 (Rhapsodies of Vana'diel) starts at index 455. Start: log12 [0,0,0,0,0], log13 [3,0,1,1,1] (current at +0, status words from +2).",
+   "char_vars": "none",
+   "char_points": "unity_leader 0; char_points row otherwise unchanged"
+  },
+  "staging_commands": [
+   "!setmissionstatus Trialyr 0 12 0 (cleared Seekers status word at log12 +2 from 3 to 0; syntax is player value logId index)",
+   "!addmission 13 0 (set Rhapsodies current mission; then zoned 230 -> 231)"
+  ],
+  "restore": "Client stopped with scripts/stop_client.py --reference-port 54300 (pid exited). chars row restored by UPDATE from char88-start.tsv (missions hex matched same=1; zone 230, pos -110 0 -55). Leases account:tp25ref1212 and reference-port:54300 released. The Seekers and Rhapsodies completion writes happened on this leased character only.",
+  "route_provenance": "Route came from LSB scripts missions/soa/1_1_Rumors_from_the_West.lua (onZoneIn Northern San d'Oria 878, Bastok Markets 22, Windurst Woods 839; onEventFinish sets the seen bit for any option) and missions/rov/1_01_Rhapsodies_of_Vanadiel.lua (onZoneIn in 10 entry zones 30035 when currentMission 0, ENABLE_ROV 1, main level 3 or more, not in Mog House). The scripts are route provenance only, not a behavior authority; every cue below is from the reference client. Zone-in was triggered with GM !zone; event 878 was also started with !exec player:startEvent(878) during route setup."
+ },
+ "ordered_inputs": [
+  "Login Trialyr; spawn in Southern San d'Oria (230).",
+  "GM !zone 231 (Northern San d'Oria). Event 30035 started on zone-in after the mission staging; it showed the Rhapsodies prompt.",
+  "Read prompt and default cursor (r01 before Up; query cursor 2 of 3, Maybe later).",
+  "Press Up once: cursor moves to 'Yes (View cutscene).' (r01-yes-focus.png).",
+  "Press Enter: accept. This is t=0 of the Rhapsodies 30035 timing table (wall 1797836070.6714).",
+  "No input: sampled every ~0.61 s for 49.2 s (rov) and 149.3 s (rov2). Line 1 stayed displayed.",
+  "Press Enter on line 1 at wall 1797836633.967 (rov3): line 2 appears and the shot changes.",
+  "Press Enter on line 2 at wall 1797836634.902 (rovcs): event ends.",
+  "Event 878 (Seekers of Adoulin) then showed its prompt over black (the two zone-in events were queued: the Seekers prompt displayed only after the Rhapsodies event finished).",
+  "Read prompt and default cursor (soa-prompt.png: query cursor 2 of 3, Maybe later).",
+  "Press Up once: cursor moves to 'Yes (View cutscene).' (soa-yes-focus.png).",
+  "Press Enter: accept. This is t=0 of the Seekers 878 timing table (wall 1797836681.7803).",
+  "No input: sampled every ~0.61 s for 59.2 s (soa). Line 1 stayed displayed; total hold to first Enter was 82 s (line 1 appeared at accept+2.4 s; Enter at wall 1797836766.362).",
+  "Press Enter once on each displayed line: walls 1797836766.362, 1797836767.833, 1797836769.267, 1797836770.669, 1797836772.205, 1797836774.450, 1797836777.726, 1797836779.125, 1797836780.520, 1797836781.920, 1797836783.355 (lines 1-11), and 1797836836.563 (line 12).",
+  "After line 12 Enter, wait for hand-back; then GM !zone 230 and !zone 231 to check prompt repeat."
+ ],
+ "prompt": {
+  "shared_layout": {
+   "window": "Query window bottom-left: title row with the question, two choice rows 'Yes (View cutscene).' and 'Maybe later.', cursor arrow on the left of the focused row.",
+   "default_cursor": "Maybe later (second choice, query cursor 2 of 3)",
+   "navigation": "Up moves the cursor to 'Yes (View cutscene).' (first choice). Enter accepts the focused choice.",
+   "world": "Black screen behind the query while the entry event runs."
+  },
+  "rhapsodies_30035": {
+   "title": "Start Rhapsodies of Vana'diel?",
+   "choices": ["Yes (View cutscene).", "Maybe later."],
+   "hud": "netstat top-right, Solo panel bottom-right and expanded chat log visible; clock/compass hidden. Chat log holds GM command lines and the purple system line 'You are now able to enjoy a new storyline, Rhapsodies of Vana'diel.'",
+   "frames": ["r01-yes-focus.png (Yes focused)", "e878-t1.png..e878-t9.png (route probe)"]
+  },
+  "seekers_878": {
+   "title": "Start Seekers of Adoulin?",
+   "choices": ["Yes (View cutscene).", "Maybe later."],
+   "hud": "netstat top-right, Solo panel bottom-right; chat log collapsed to one line at the bottom: 'You are now able to enjoy a new storyline, Seekers of Adoulin.' (chat modes 151 then 190, 190); clock/compass hidden.",
+   "frames": ["soa-prompt.png (Maybe later default)", "soa-yes-focus.png (Yes focused)"]
+  }
+ },
+ "dialogue_log_convention": {
+  "line_chat_entries": "Each displayed dialogue line is emitted to the chat log as three entries: mode 150 with a trailing '1' appended to the text, then two mode 152 entries with clean text.",
+  "system_chat_entries": "Each purple system line is emitted as mode 151 then two mode 190 entries.",
+  "say_box": "The dialogue box shows speaker + ' : ' + text; a line break inside a line is shown as a second row (line 4). The event dialogue history stays in the chat log and grows as lines arrive; a scroll marker appears at the right edge once it fills."
+ },
+ "accept_cutscene": {
+  "rhapsodies_30035": {
+   "event_id": 30035,
+   "accept_wall": 1797836070.6714,
+   "menu_lock": "menu state rem4li2 while the event is active; '' at t=3.65 through the cinematic; rem4li2 again from line 1 display (~32.8 s) to line 2 Enter; '' at end.",
+   "hud": "t=0.0-3.0 full HUD hidden (no netstat, chat, Solo panel or clock); chat log cleared at ~0.6 s. From line 1 display: Say box, netstat top-right, Say label, Solo panel bottom-right; no clock/compass. Audio sink is null in this reference launch, so no audio cue is recorded.",
+   "cues": [
+    {"t_s": 0.0, "cue": "Black screen; centered white text 'The crystal resonates deep within your soul!' (also emitted as chat modes 151/190/190 just before accept).", "frame": "rov-001.png"},
+    {"t_s": 0.6, "cue": "Chat log lines cleared; text still centered on black.", "frame": "rov-002.png"},
+    {"t_s": 3.0, "cue": "Text still visible on black (last sampled frame with text).", "frame": "rov-006.png"},
+    {"t_s": 3.6, "cue": "Plain black; menu ''.", "frame": "rov-007.png"},
+    {"t_s": 6.7, "cue": "Player status reads 4 during the black hold (samples 6.694-7.304); 0 again at 7.909.", "frame": "rov-012.png"},
+    {"t_s": 7.9, "cue": "Last plain-black sample.", "frame": "rov-014.png"},
+    {"t_s": 8.5, "cue": "Scene fade-in from black (frame mean 25 at 8.5, 120 at 9.1, 157 at 9.7).", "frame": "rov-015.png"},
+    {"t_s": 9.7, "cue": "Shot 1: doorway wide shot facing the crystal portal (white stone arch, glowing blue portal, white floor).", "frame": "rov-017.png"},
+    {"t_s": 12.8, "cue": "Shot 2: camera pushes toward the glowing floor spot in front of the portal.", "frame": "rov-023.png"},
+    {"t_s": 18.2, "cue": "Shot 3: light rays burst upward from the floor spot (white core).", "frame": "rov-031.png"},
+    {"t_s": 20.1, "cue": "Shot 4: bright flash as the camera rises past the arch toward the crystal.", "frame": "rov-034.png"},
+    {"t_s": 20.7, "cue": "Low-angle upward view of the crystal (upper left) and stone architecture; brightens then darkens.", "frame": "rov-036.png"},
+    {"t_s": 21.9, "cue": "Shot 5: low-angle dark ceiling/arch.", "frame": "rov-037.png"},
+    {"t_s": 24.9, "cue": "Shot 6: pale lavender floor/wall fill.", "frame": "rov-042.png"},
+    {"t_s": 26.8, "cue": "Shot 7: low-angle dark arch/ceiling with glowing floor.", "frame": "rov-045.png"},
+    {"t_s": 30.4, "cue": "Shot 8: wide shot of the blue crystal with sparkles.", "frame": "rov-051.png"},
+    {"t_s": 32.8, "cue": "Line 1 appears in the Say box; menu rem4li2.", "frame": "rov-057.png"}
+   ],
+   "lines": [
+    {"n": 1, "chat_seq": [48, 49, 50], "text": "??? : Vana'diel...in the year 898?", "shot": "crystal wide shot (shot 8)", "t_s": 32.8, "frame": "rov-057.png"},
+    {"n": 2, "chat_seq": [51, 52, 53], "text": "??? : I must make haste for Reisenjima and find the master before...", "shot": "low-angle dark arch/ceiling (shot 7)", "t_s_after_enter": "<0.35", "frame": "rovcs-001-line053.png"}
+   ],
+   "input_gate": "Line 1 advanced only on Enter. It was held without input for about 8.8 min (appeared ~1797836103.5, Enter at 1797836633.967); the continuous 149.3 s sample (rov2) showed no auto-advance. Enter cuts to line 2's shot and shows line 2 within 0.35 s (rov3 sample at 0.353 s). On line 2 the Say box shows only line 2. Enter on line 2 ends the event; Escape/skip behavior was not observed.",
+   "hand_back": "Enter on line 2 at wall 1797836634.902; at wall 1797836638.922 (4.02 s later) menu is '' and the sample frame shows the crystal wide shot with sparkles while line 2 is still in the Say box (rovcs-002-end.png). Zone Northern San d'Oria (231), player status 0. The queued Seekers prompt then took the screen over black, so the world view between the two events was not captured.",
+   "completion": "Rhapsodies log 13 current field 3 -> 2 (LSB script maps this to mission 1-2 RESONANCE); log13 status word at +2 changed 1 -> 0, +3 and +4 stayed 1. No extra chat completion line. No prompt repeat check for Rhapsodies alone (the Seekers prompt followed immediately)."
+  },
+  "seekers_878": {
+   "event_id": 878,
+   "accept_wall": 1797836681.7803,
+   "menu_lock": "menu '' through the establishing shot; rem4li2 from the cut to the two-shot (t=3.02) until ~4 s after Enter on line 11; rem4li2 again on the final line 12; '' ~4 s after Enter on line 12.",
+   "hud": "From t=0.6: netstat top-right, Say label, Solo panel bottom-right; no clock/compass. The chat log stays expanded and accumulates the event lines; a scroll marker appears when full. Audio sink is null in this reference launch, so no audio cue is recorded.",
+   "cues": [
+    {"t_s": 0.0, "cue": "Black screen; menu ''.", "frame": "soa-001.png"},
+    {"t_s": 0.6, "cue": "Shot 1: fade-in wide establishing shot of the Northern San d'Oria plaza toward the cathedral; distant NPCs visible; dialogue box shows the purple system line 'You are now able to enjoy a new storyline, Seekers of Adoulin.'", "frame": "soa-002.png"},
+    {"t_s": 2.4, "cue": "Line 1 chat entries arrive (between samples 1.813 and 2.418); establishing shot still displayed at 2.418 with the system line in the box.", "frame": "soa-005.png"},
+    {"t_s": 3.0, "cue": "Shot 2: cut to two-shot (Matildie back-left foreground, Anilla right facing camera); line 1 in the Say box; menu rem4li2.", "frame": "soa-006.png"}
+   ],
+   "lines": [
+    {"n": 1, "chat_seq": [57, 58, 59], "speaker": "Anilla", "text": "Have you heard what's going on in Adoulin, the land to the west?", "shot": "two-shot A: Matildie back-left foreground, Anilla right facing camera", "t_s": 2.4, "frame": "soacs-001-line059.png"},
+    {"n": 2, "chat_seq": [60, 61, 62], "speaker": "Matildie", "text": "I have. Things are starting to heat up. But can you imagine? Pioneering new lands in this day and age?", "shot": "two-shot A (unchanged)", "enter_wall": 1797836766.362, "line_wall": 1797836766.806, "since_enter_s": 0.07, "frame": "soacs-002-line062.png"},
+    {"n": 3, "chat_seq": [63, 64, 65], "speaker": "Matildie", "text": "What in Vana'diel could they possibly be thinking? The lands are filled with airships, yet they pretend at being trailblazers.", "shot": "reverse two-shot B: Anilla back-right foreground, Matildie facing left", "enter_wall": 1797836767.833, "line_wall": 1797836768.281, "since_enter_s": 0.076, "frame": "soacs-003-line065.png"},
+    {"n": 4, "chat_seq": [66, 67, 68], "speaker": "Anilla", "text": "The whole affair certainly seems ludicrous enough.\nNot like it affects us here, though.", "shot": "reverse two-shot B (unchanged)", "enter_wall": 1797836769.267, "line_wall": 1797836769.711, "since_enter_s": 0.069, "frame": "soacs-004-line068.png"},
+    {"n": 5, "chat_seq": [69, 70, 71], "speaker": "Matildie", "text": "Only adventurers would--", "shot": "close-up Matildie (bust, stone wall and tree behind)", "enter_wall": 1797836770.669, "line_wall": 1797836771.110, "since_enter_s": 0.07, "frame": "soacs-005-line071.png"},
+    {"n": 6, "chat_seq": [72, 73, 74], "speaker": "Matildie", "text": "Hm? Can I help you?", "shot": "medium shot: Matildie back-center, Anilla left facing, player character (Trialyr, nameplate and red '?' marker) right", "enter_wall": 1797836772.205, "line_wall": 1797836773.498, "since_enter_s": 0.924, "frame": "soacs-006-line074.png"},
+    {"n": 7, "chat_seq": [75, 76, 77], "speaker": "Matildie", "text": "What's this now? You want to know more about the colonization project?", "shot": "two-shot C: Matildie left side view, Anilla right facing, grass and fence background", "enter_wall": 1797836774.450, "line_wall": 1797836776.773, "since_enter_s": 1.947, "frame": "soacs-007-line077.png"},
+    {"n": 8, "chat_seq": [78, 79, 80], "speaker": "Anilla", "text": "Sorry, but we're as much in the dark as you!", "shot": "two-shot C (unchanged)", "enter_wall": 1797836777.726, "line_wall": 1797836778.170, "since_enter_s": 0.071, "frame": "soacs-008-line080.png"},
+    {"n": 9, "chat_seq": [81, 82, 83], "speaker": "Anilla", "text": "Beyond the reaches of the Sea of Zafmlug, toward where the sun sets, lies Adoulin...", "shot": "close-up Anilla (bust, stone wall and tree behind)", "enter_wall": 1797836779.125, "line_wall": 1797836779.566, "since_enter_s": 0.072, "frame": "soacs-009-line083.png"},
+    {"n": 10, "chat_seq": [84, 85, 86], "speaker": "Anilla", "text": "It's a country in its own right, no? Quite savage lands for a “country,” I must declare! Still, though, word is that they are searching for able-bodied adventurers to serve as pioneers.", "shot": "close-up Anilla (unchanged)", "enter_wall": 1797836780.520, "line_wall": 1797836780.963, "since_enter_s": 0.071, "note": "The chat log carried replacement characters around the curly quotes; the Say box frame shows “country,”.", "frame": "soacs-010-line086.png"},
+    {"n": 11, "chat_seq": [87, 88, 89], "speaker": "Matildie", "text": "If memory serves, wasn't the Jeuno Chamber of Commerce and Industry holding some sort of test for interested applicants? If exploring new lands piques your interest, you might consider heading over to find out more.", "shot": "world camera restored: Anilla left back, player center facing camera with nameplate 'Trialyr' and red '?' marker, Matildie right back; chat log expanded with all lines and scroll marker", "enter_wall": 1797836781.920, "line_wall": 1797836782.366, "since_enter_s": 0.077, "frame": "soacs-011-line089.png"},
+    {"n": 12, "chat_seq": [90, 91, 92], "speaker": "Anilla", "text": "Well, if you truly feel they need your aid, I wish you the best of luck.", "shot": "close-up Anilla (same framing as lines 9-10)", "enter_wall": 1797836836.563, "since_enter_s": null, "note": "Arrival was not timed: after Enter on line 11 the camera returned to the world at ~4 s (soacs-012-end.png) and the final line arrived later while the event stayed active; it was already displayed when the second driver started at wall 1797836835.742.", "frame": "soacs2-001-line092.png"}
+   ],
+   "line_delay_convention": "enter_wall is when the driver logged the Enter key event. since_enter_s is the driver's delay from the Enter key call returning to the chat-log poll seeing the line (the poll adds up to ~0.12 s). Most lines arrived 0.07 s after the key call returned (0.44 s after enter_wall); lines 6 and 7 took 0.92 s and 1.95 s, and both also changed camera shot. A line transition can change the camera shot, and the Say box shows the new line in the same update.",
+   "input_gate": "Each Enter advanced exactly one line. No input was sent for 59.2 s after accept (soa) and line 1 stayed for 82 s until the first Enter; no auto-advance. Enter on line 11 returned the camera to the world view ~3-4 s later with menu '' at the sample 4.03 s after the Enter; the event then displayed line 12 in a close-up and stayed until Enter. Escape/skip behavior was not observed.",
+   "hand_back": "Enter on line 12 at wall 1797836836.563; at wall 1797836840.551 (3.99 s later) menu is '', player status reads 4, and the frame shows the world view with the player character and the nearby NPC Pulloie (soacs2-002-end.png, soa-end2.png). Player status returns to 0; zone Northern San d'Oria (231).",
+   "completion": "Seekers log 12 current field unchanged (0); status word at log12 +2 changed 0 -> 1 (Northern San d'Oria seen bit). No extra chat completion line; the last dialogue line is line 12."
+  }
+ },
+ "completion_state": {
+  "after_both_events": "LSB chars.missions: log12 [0,0,1,0,0], log13 [2,0,0,1,1] (RoV 1-1 completed, next mission 1-2 RESONANCE; Seekers 1-1 remains current with the Northern San d'Oria seen bit set). Restored to the saved start by UPDATE.",
+  "chat": "No chat line after the last dialogue line; the only system lines are the 'You are now able to enjoy a new storyline, ...' lines at event start."
+ },
+ "repeat_check": {
+  "input": "GM !zone 230 then !zone 231 after both events completed.",
+  "result": "No prompt, no new chat lines; menu '', zone Northern San d'Oria (231). Frame soa-rezone.png.",
+  "scope": "Seekers repeat checked in the same session; Rhapsodies repeat was not separately checked (its mission advanced to 1-2)."
+ },
+ "kuluu_comparison": {
+  "run": false,
+  "reason": "The Bead is a reference observation; no Kuluu launch was made in this session.",
+  "reason_class": "undecided",
+  "next_check": "Paired trial on the same fixture and ordered inputs: capture the prompt query, the accepted cutscene cues, per-line timing and the completion state in Kuluu and score the rows below."
+ },
+ "suggested_scorecard_rows": [
+  "Expansion entry: Start Seekers of Adoulin? Yes (View cutscene) cutscene and hand-back",
+  "Expansion entry: Start Rhapsodies of Vana'diel? Yes (View cutscene) cutscene and hand-back",
+  "Expansion entry: Start Abyssea? Yes (View cutscene) cutscene and hand-back (reference not yet observed)"
+ ],
+ "not_observed": [
+  "Abyssea zone-in event 324 accept branch",
+  "Escape, cancel or skip input during the accepted cutscenes",
+  "Audio cues (reference launch uses a null audio sink)",
+  "Exact frame-clock timing of the Rhapsodies shot changes (sampled every ~0.61 s)",
+  "Exact arrival time of Seekers line 12 after Enter on line 11",
+  "Whether the Seekers prompt queues behind the Rhapsodies event on a natural zone-in or only under GM-triggered overlap",
+  "Kuluu behavior in the same launch"
+ ],
+ "uncertainties": [
+  "The Rhapsodies and Seekers zone-in events overlapped in this run because the Rhapsodies event was already active when event 878 started; the Seekers prompt displayed after the Rhapsodies event ended. The reference's queue order for a natural double trigger is not established.",
+  "Rhapsodies line 2's Say box shows only line 2, while the Seekers event keeps an accumulating chat log; the cause (chat log reset on shot change or per-event logging) was not isolated.",
+  "The packet tap installed during this launch read 0 records, so no packet-level trace of event 878 or 30035 is recorded; the event IDs come from the LSB route scripts and the reference event display."
+ ]
+}
