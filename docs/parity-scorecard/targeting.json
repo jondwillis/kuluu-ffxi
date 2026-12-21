@@ -770,6 +770,15 @@
    "identity": "november",
    "evidence": "Bead kuluu-next-7m8.13.8 notes: reference column of six poses (implement-e757-r107) against fresh Kuluu readbacks (implement-e757-w108)",
    "reason": "Six poses in zone 230 (synmob 2775 and Endracion): Kuluu selected the same target as the reference in all six, repeated for three of them."
+  },
+  {
+   "family": "targeting",
+   "scenario": "/target <pN> and <aNN> select the party and alliance members the chat tokens name",
+   "status": "matched",
+   "reason": "Two-party alliance, chars 92-95, shared xi-trial. After /target <p0> reset, /target <p1>, <a10> and <a11> select the same member as the reference on both server party_no 0 and party_no 1 characters; empty slots (<p2>, <a12>) leave the target unchanged on both. Kuluu slash targets now read the same slot_occupants order as the chat tokens.",
+   "bead": "kuluu-next-1yjl.89",
+   "evidence": "artifacts/implement-846d-w28/party-slot-target-observations-20261220.json (sha256 667f61d8fe9f097105a4978923aa6751b26ca8076697c0342b0a2fe9695c60ab); ref 4cb22de1 game 30261102_0 baseline; Kuluu branch implement-846d-w28",
+   "identity": "november"
   }
  ]
 }
