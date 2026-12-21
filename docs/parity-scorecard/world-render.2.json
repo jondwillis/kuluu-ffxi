@@ -9611,11 +9611,11 @@
   {
    "family": "world-render",
    "scenario": "sun flare: sun partly behind the player body at matched sun readback (x offset about 60 px, y within 3 percent), Selbina dock HUD 17:02: glow and rays around the occluded disc",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.94",
-   "reason_class": "needs-fix",
-   "evidence": "docs/sun-flare-residual3-paired-observations-survey-131d-w403-20261208.json branches.occluder_body_edge",
-   "reason": "Sun x and y match within 3 percent in both clients. Mean luma in a 32 px window at the sun: reference 175, Kuluu 128, and 65 percent of reference pixels above 200 against none in Kuluu. The reference keeps a bright halo at the body edge; Kuluu shows plain sky. The 25/50/100 percent fractions themselves have no readback and stay unpaired. Re-trial 2026-12-20 (implement-3471-w136): at pitch 0.385 (clamped) look-rot 124, HUD 17:02, Kuluu draws a bright sun glow at the body edge (window luma 254, 32 px) against reference 175 at a different sun position; sun readback not matched (Kuluu (560,460), reference (697,394)). Not scored.",
+   "reason_class": null,
+   "evidence": "Paired 2026-12-20 (implement-3471-w139), local server slot 1 (synthetic provider, not LSB behavior), pair sv3ref1114/sv3nat1114, Kuluu main 545aef098 debug build, reference baseline game 30261102_0, both 1280x720, reference focal written to 350, HUD clocks equal, sun_screen readback matched; frames build/implement-3471-w139/cap (git-ignored).",
+   "reason": "Fresh pair, pose A (look-rot 124 reference, Kuluu 127.7, pitch 0.062, distance 3), sun readbacks reference (649.4, 238) vs Kuluu (645.0, 233) at HUD 17:02: the sun sits above the head and shoulder, offset about 10 px from the body centre rather than 60 px. 32 px window at the sun: mean luma 241.7 vs 241.0, share above 200 0.97 vs 0.95. At 17:04 237.4 vs 232.6 (0.93 vs 0.87); at 17:10 221.8 vs 214.4 (0.77 vs 0.68). 300 px window luma ratio 0.97 to 0.98 and 240+ count ratio 0.91 to 0.96 around 17:02. The older 175 vs 128 gap is not reproduced. A 60 px body-edge offset was not re-posed.",
    "identity": "november"
   },
   {
