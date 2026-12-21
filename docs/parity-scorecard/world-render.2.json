@@ -10739,12 +10739,10 @@
   {
    "family": "world-render",
    "scenario": "Riverne - Site #B01 (zone 29) night sky, weather sunshine, Vana 0:23: star points over the sky (d_ba weat fine/suny star/sta1, stored 0xFF)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.97",
-   "evidence": "docs/world-render-palettized-listed-sheets-night-implement-3471-w116-20261220.json; build/implement-3471-w116/f z29b_{ref,kuluu}.png and _sky3x",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "implement-3471-w116 2026-12-20: reference shows scattered star points across the upper sky, Kuluu shows none at the same camera and time (Vana 0:23), although Kuluu logs the star dome spawned and visible (night 1.0). sta1 is stored 0xFF, so the f33905388 alpha decode is not the cause. Same symptom as the Selbina row owned by kuluu-next-fk50.97."
+   "evidence": "implement-3471-w150 2026-12-21 Kuluu-only re-trial, build 88d00d4c7, local --why time server, zone-in after !addtime, Vana 0:27, sunshine, !pos 0 0 0 29: scattered star points show over the whole upper sky (earlier w116 Kuluu frame: none). Matches the recorded w116 reference observation (scattered star points over the whole upper sky). The stored reference frame z29b_ref.png is gone (w116 worktree removed), so density was not compared pixel for pixel; the same fix matched the paired Selbina star row at equal density. Frame: build/implement-3471-w150/kul/r3.png.",
+   "identity": "november"
   },
   {
    "family": "world-render",
