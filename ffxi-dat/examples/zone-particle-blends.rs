@@ -7,7 +7,7 @@
 //! `OPS=NAME` also prints the opcode blocks of the generators named NAME (`*` for all).
 //!
 //! Generator lines: `#GEN path blend byte mesh camera_relative follow_camera attach colour
-//! scale life particles_per_emission fog billboard`.
+//! scale life var continuous particles_per_emission fog billboard`.
 use ffxi_dat::chunk::{walk_tree, ChunkNode};
 use ffxi_dat::particle_gen::{ParticleBlend, ParticleGeneratorDef};
 use ffxi_dat::{zone_dat, ChunkKind, DatRoot};
@@ -41,7 +41,7 @@ fn walk(node: &ChunkNode<'_>, path: &str, only_subtract: bool) {
                     }
                     if !only_subtract || def.blend == ParticleBlend::Subtract {
                         println!(
-                            "#GEN\t{here}\t{:?}\t{:#04x}\t{}\tcamrel {}\tfollow {}\tattach {:?}\tcolour {:?}\tscale {:?}\tlife {} var {}\tper {}\tfog {}\tbillboard {:?} camera_billboard {}",
+                            "#GEN\t{here}\t{:?}\t{:#04x}\t{}\tcamrel {}\tfollow {}\tattach {:?}\tcolour {:?}\tscale {:?}\tlife {} var {}\tcontinuous {}\tper {}\tfog {}\tbillboard {:?} camera_billboard {}",
                             def.blend,
                             def.blend_byte,
                             name(&def.mesh_id),
@@ -52,6 +52,7 @@ fn walk(node: &ChunkNode<'_>, path: &str, only_subtract: bool) {
                             def.init_scale,
                             def.max_life_frames,
                             def.life_variance_frames,
+                            def.continuous,
                             def.particles_per_emission,
                             def.fog_enabled,
                             def.billboard,
