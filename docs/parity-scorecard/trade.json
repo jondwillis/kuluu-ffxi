@@ -180,37 +180,34 @@
    "scenario": "Trade cancelled when the partner zones: line colour and menu state",
    "status": "matched",
    "bead": "kuluu-next-18or",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case trade_cancel; frames artifacts/survey-8409-e/cases/trade3-k-zone, trade4-r-zone, trade4-r-zone-b (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28). Kuluu check 2026-12-20 (implement-846d-w9, build implement-846d-w5 387e3ce68): paired frames build/implement-846d-w9/frames/tbel-zone-partner-zones (Kuluu stayer, reference zones) and tbel-zone-kuluu-zones (Kuluu zones, reference stayer); both print red mode-123 \"You cannot trade with X at this time.\" and return to the untargeted 5-row Commands menu. Cursor row differs: reference on Items (row 4), Kuluu on Chat (row 0).",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case trade_cancel; frames artifacts/survey-8409-e/cases/trade3-k-zone, trade4-r-zone, trade4-r-zone-b (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28). Kuluu check 2026-12-20 (implement-846d-w9, build implement-846d-w5 387e3ce68): paired frames build/implement-846d-w9/frames/tbel-zone-partner-zones (Kuluu stayer, reference zones) and tbel-zone-kuluu-zones (Kuluu zones, reference stayer); both print red mode-123 \"You cannot trade with X at this time.\" and return to the untargeted 5-row Commands menu. Cursor row differs: reference on Items (row 4), Kuluu on Chat (row 0). Kuluu check 2026-12-20 (implement-846d-w15, build worktree target/debug/kuluu): frame build/implement-846d-w15/frames/tbel-zone-partner-w15.png and golden docs/trial-goldens/trade-cancel-return-zone-w15.json show the red mode-123 line and the cursor on Items (row 4).",
    "identity": "november",
-   "reason": "Both print red \"You cannot trade with X at this time.\" and return to the untargeted 5-row Commands menu. The cursor row differs (reference Items, Kuluu Chat); it is scored in the row 'Trade cancelled when the partner zones: Commands cursor row after the return' (kuluu-next-tbel.22)."
+   "reason": "Both print red \"You cannot trade with X at this time.\" and return to the untargeted 5-row Commands menu with the cursor on Items (row 4); the cursor row was scored in 'Trade cancelled when the partner zones: Commands cursor row after the return' (kuluu-next-tbel.22)."
   },
   {
    "family": "trade",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case trade_cancel; frames artifacts/survey-8409-e/cases/trade3-k-zone, trade4-r-zone, trade4-r-zone-b (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28). Kuluu check 2026-12-20 (implement-846d-w9, build implement-846d-w5 387e3ce68): paired frames build/implement-846d-w9/frames/tbel-zone-partner-zones (Kuluu stayer, reference zones) and tbel-zone-kuluu-zones (Kuluu zones, reference stayer); both print red mode-123 \"You cannot trade with X at this time.\" and return to the untargeted 5-row Commands menu. Cursor row differs: reference on Items (row 4), Kuluu on Chat (row 0).",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case trade_cancel; reference state build/implement-846d-w9/build/implement-846d-w9/s-afterzone.json (menu playermo row 4 of 5) and frames tbel-zone-partner-zones. Golden docs/trial-goldens/trade-cancel-return-zone-w15.json (menu_stack.open true, depth 1, top.row 4, cursor.row 4). Kuluu check 2026-12-20 (implement-846d-w15, build worktree target/debug/kuluu, local server slot 0, Surveythrr/Surveythrn zone 103): trade opened from the targeted Commands Trade row (depth 1, row 5), s2c 0x022 Start injected because two Kuluu clients cannot open a server trade (Kuluu sends no c2s 0x033 Start); partner zoned !zone 230; the server abort cancel packet (0x022 kind 1) injected to the stayer. Kuluu printed red mode-123 \"You cannot trade with Surveythrn at this time.\" and returned to the untargeted 5-row Commands menu with cursor on Items (row 4); frame build/implement-846d-w15/frames/tbel-zone-partner-w15.png; pair_drive golden match true (4 paths).",
    "identity": "november",
    "scenario": "Trade cancelled when the partner zones: Commands cursor row after the return",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-tbel.22",
-   "reason": "After the zone cancel of a trade opened from the targeted Commands Trade row (depth 1, row 5), the reference returns to the untargeted 5-row Commands menu with the cursor on Items (row 4); Kuluu puts it on Chat (row 0). Cause: kuluu/src/view_native/text_input/trade.rs untargeted_commands_mode opens the list at cursor 0."
+   "reason": "Kuluu returns to the untargeted 5-row Commands menu with the cursor on Items (row 4), matching the stored reference state and frame."
   },
   {
    "family": "trade",
    "scenario": "Trade offer to a busy partner: refusal line and no window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.13",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case trade_busy; frames artifacts/survey-8409-e/cases/busy3-r-cs, busy3-k-trade, busy4-r-trade, busy4-k-zoned (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28). Kuluu check 2026-12-20 (implement-846d-w9, build implement-846d-w5 387e3ce68): frames build/implement-846d-w9/frames/tbel-busy-in-event, state s-tbel-busy-inevent.json; refusal line observed live at chat seq 385 (mode 123, world, no window).",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case trade_busy; frames artifacts/survey-8409-e/cases/busy3-r-cs, busy3-k-trade, busy4-r-trade, busy4-k-zoned (reference 4cb22de baseline). Kuluu check 2026-12-20 (implement-846d-w15, build worktree target/debug/kuluu, local server slot 0, Surveythrr/Surveythrn zone 103): partner Surveythrn targeted, /trade printed \"You offer to trade with Surveythrn.\", then injected s2c 0x022 kind 7 (ErrYouTrade, LSB's refusal kind) UniqueNo 14 ActIndex 1025. Kuluu printed mode-123 \"You cannot trade with Surveythrn at this time.\", input stayed world, no trade window opened; frame build/implement-846d-w15/frames/tbel-refusal-w15.png.",
    "identity": "november",
-   "reason": "Kuluu no longer opens a window on its own offer (paired frames build/implement-846d-w9/frames/tbel-busy-in-event: Kuluu offer line, input stays world; the in-event reference receives the wishes line). The shared server now forwards offers to an in-event partner, so the recorded 2026-11-28 refusal does not reproduce (row 23 matched). Kuluu renders a refusal result as red mode-123 \"You cannot trade with X at this time.\" with world input and no window (observed live 2026-12-20, chat seq 385). A paired refusal frame needs a third busy partner (pending invite or open trade).",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu renders the server refusal as the red mode-123 line \"You cannot trade with X at this time.\" after the offer line, keeps world input focus and opens no trade window, matching the stored reference half."
   },
   {
    "family": "trade",
    "scenario": "Trade offer crossing a pending offer: the second offerer is refused with a red line and no window",
-   "status": "different",
-   "evidence": "docs/two-client-social-paired-observations-20261201.json case trade_pending_refusal; artifacts/survey-c8a2/wg ref/m4r, kuluu/n2, kuluu/n4 (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01, survey-c8a2-wg). Kuluu check 2026-12-20 (implement-846d-w9, build implement-846d-w5 387e3ce68): frames build/implement-846d-w9/frames/tbel-crossing-kuluu-second; forward crossing both windows open.",
-   "reason": "Kuluu no longer opens its trade window on its own offer: in the reverse crossing (reference offers first, Kuluu offers back) Kuluu stays in World with no window and prints only its offer line (frames build/implement-846d-w9/frames/tbel-crossing-kuluu-second); the shared server ignores the second request. In the forward crossing (Kuluu offers first, reference offers back) the server now starts the trade and both clients open the window with no refusal line. The 2026-12-01 server refusal no longer reproduces.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case trade_pending_refusal; artifacts/survey-c8a2/wg ref/m4r, kuluu/n2, kuluu/n4 (reference 4cb22de baseline, game 30261102_0). Kuluu check 2026-12-20 (implement-846d-w15, build worktree target/debug/kuluu, local server slot 0, Surveythrr/Surveythrn zone 103): first offer from Surveythrr, second offerer Surveythrn targeted Surveythrr and /trade printed \"You offer to trade with Surveythrr.\"; the local LSB returned silently for the crossing request (as in w9), so the refusal packet was injected per the 2026-12-21 decision: s2c 0x022 kind 7 (ErrYouTrade) UniqueNo 13 ActIndex 1024. Kuluu printed mode-123 \"You cannot trade with Surveythrr at this time.\", input stayed world, no trade window opened; frame build/implement-846d-w15/frames/tbel-crossing-refusal-w15.png.",
+   "reason": "As the second offerer Kuluu renders the server refusal as the red mode-123 line \"You cannot trade with X at this time.\" after its offer line, keeps world input focus and opens no trade window, matching the stored reference half.",
    "identity": "november",
    "bead": "kuluu-next-tbel.13"
   },
