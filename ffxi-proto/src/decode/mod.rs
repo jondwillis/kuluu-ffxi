@@ -38,6 +38,8 @@ mod entity;
 pub use entity::*;
 mod entity_vis;
 pub use entity_vis::*;
+mod geo_indi;
+pub use geo_indi::*;
 mod login;
 pub use login::*;
 mod enter_zone;

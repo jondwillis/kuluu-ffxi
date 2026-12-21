@@ -269,6 +269,18 @@ pub(super) fn handle(
                     },
                     pos_present,
                 });
+                // The reference reads the aura byte only inside the General block.
+                let geo_indi = (op == s2c::CHAR_PC && send_flag & UPDATE_HP != 0)
+                    .then(|| decode::GeoIndi::from_char_pc(sub.data))
+                    .flatten();
+                if let Some(indi) = geo_indi {
+                    let _ = event_tx.send(AgentEvent::GeoIndiUpdated {
+                        id: head.unique_no,
+                        element: indi.element,
+                        size: indi.size,
+                        active: indi.active,
+                    });
+                }
                 if op == s2c::CHAR_PC {
                     if let Some(pet) = decode::PosHead::pc_pet_index(sub.data) {
                         let _ = event_tx.send(AgentEvent::EntityPetSet {
