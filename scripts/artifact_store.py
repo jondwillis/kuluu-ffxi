@@ -1270,7 +1270,12 @@ def locate_lines(result):
         lines.append(f"  the shared index is {result['shared_index']}; mount Kuluu and run locate again")
     else:
         lines.append('  the shared index does not list it; it may be unpublished on the other host')
-    return lines + [f'  searched {place}' for place in result['searched']]
+    entries = [place for place in result['searched'] if place.startswith('store entry ')]
+    lines += [f'  searched {place}' for place in result['searched'] if place not in entries]
+    lines += [f'  searched {place}' for place in entries[:2]]
+    if len(entries) > 2:
+        lines.append(f'  searched {len(entries) - 2} more store entries')
+    return lines
 
 
 def status():
