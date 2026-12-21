@@ -100,6 +100,9 @@ fn applied_stages(app: &mut App, frames: u32) -> Vec<(u32, [u8; 4], [f32; 3], f3
     let mut seen = logged_stages(app).len();
     let mut out = Vec::new();
     for frame in 0..frames {
+        // A zone routine loads its DAT on a task; frame counts must not race that load.
+        #[cfg(not(target_arch = "wasm32"))]
+        super::tests::await_action_dat_loads(app);
         step(app);
         let stages = logged_stages(app);
         for (tag, dest, duration_secs) in stages.iter().skip(seen).copied() {
