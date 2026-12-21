@@ -54,6 +54,8 @@ pub(super) fn handle(
                 chat_receipts.party_mut().clear();
                 // Presence for an event's participant load is per zone.
                 kind_cache.clear();
+                // Login carries the self name; message lines resolve names by id.
+                name_cache.insert(login.unique_no, self_char_name.to_string());
                 *current_zone_id = login.zone_no;
                 *current_zone_sub_no = login.zone_sub_no;
                 npc_name_resolver.set_zone_sub_no(login.zone_no, login.zone_sub_no);
@@ -125,14 +127,12 @@ pub(super) fn handle(
                     blue_magic_receipts.retire(event_tx);
                 }
                 spell_recasts.login(login.unique_no, login.zone_no, std::time::Instant::now());
-                if login.unique_no != 0 && login.unique_no == self_char_id {
-                    if let Some(form_word) = login.self_login_form {
-                        let _ = event_tx.send(AgentEvent::SelfLoginFormReceived {
-                            char_id: login.unique_no,
-                            form_word,
-                        });
-                    }
-                }
+                send_self_login_form(
+                    event_tx,
+                    login.unique_no,
+                    self_char_id,
+                    login.self_login_form,
+                );
 
                 if let Some(v) = login.voyage {
                     let _ = event_tx.send(AgentEvent::VoyageSynced {
@@ -306,4 +306,21 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+/// Publish the login form word for the self character when the packet carries one.
+fn send_self_login_form(
+    event_tx: &crate::event_bus::EventSender,
+    unique_no: u32,
+    self_char_id: u32,
+    self_login_form: Option<u16>,
+) {
+    if unique_no != 0 && unique_no == self_char_id {
+        if let Some(form_word) = self_login_form {
+            let _ = event_tx.send(AgentEvent::SelfLoginFormReceived {
+                char_id: unique_no,
+                form_word,
+            });
+        }
+    }
 }

@@ -7931,6 +7931,49 @@ pub(crate) mod tests {
         );
     }
 
+    /// The full-bag quest reward refusal at Olbergieut (Northern San d'Oria,
+    /// zone 231 entry 6595) names the cotton cape in the install's log form
+    /// (kuluu-next-0x8c.8).
+    #[test]
+    fn full_bag_refusal_prints_the_install_log_name() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry 6595 observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Surveythrr".into());
+        let (text, log_mode) = session
+            .zone_chat_text(231, 6595, &[13584])
+            .expect("refusal entry");
+        assert_eq!(log_mode, None, "the packet Type supplies mode 142");
+        let cleaned = ffxi_event::clean_display(&text, &[13584]);
+        assert_eq!(
+            cleaned,
+            "You cannot obtain the {Item:0}.\nCome back after sorting your inventory."
+        );
+        let spans = spanned_entity_names(&cleaned, &[13584], session.item_wording());
+        assert_eq!(
+            spans,
+            [
+                ffxi_dat::sysmes::Span {
+                    text: "You cannot obtain the ".to_string(),
+                    kind: ffxi_dat::sysmes::SpanKind::Text,
+                },
+                ffxi_dat::sysmes::Span {
+                    text: "cotton cape".to_string(),
+                    kind: ffxi_dat::sysmes::SpanKind::Item,
+                },
+                ffxi_dat::sysmes::Span {
+                    text: ".\nCome back after sorting your inventory.".to_string(),
+                    kind: ffxi_dat::sysmes::SpanKind::Text,
+                },
+            ]
+        );
+    }
+
     /// The Bastok Mines coupon line as the reference prints it
     /// (docs/event-mines-opening-live-observations.json).
     #[test]

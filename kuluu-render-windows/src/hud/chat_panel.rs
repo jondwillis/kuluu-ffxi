@@ -2430,6 +2430,74 @@ mod tests {
     }
 
     #[test]
+    fn system_result_modes_map_to_their_palette_entries() {
+        for (mode, want) in [
+            (121, ECHO_TEXT_COLOR),
+            (122, Color::srgb_u8(255, 255, 114)),
+            (123, REFUSAL_MESSAGE_COLOR),
+        ] {
+            assert_eq!(game_message_color(Some(mode)), Some(want), "mode {mode}");
+            assert_eq!(
+                channel_color(ChatChannel::GameMessage {
+                    log_mode: Some(mode)
+                }),
+                want,
+                "mode {mode}"
+            );
+        }
+        assert_eq!(game_message_color(Some(250)), None);
+        assert_eq!(
+            channel_color(ChatChannel::GameMessage {
+                log_mode: Some(250)
+            }),
+            LOG_TEXT_COLOR
+        );
+    }
+
+    #[test]
+    fn an_enhanced_palette_overrides_or_inherits_the_baseline_colours() {
+        let refusal = ChatLine {
+            channel: ChatChannel::GameMessage {
+                log_mode: Some(123),
+            },
+            text: "Unable to use the toolbag (uchitake). Surveythrr's inventory is full.".into(),
+            spans: vec![
+                ChatSpan {
+                    text: "Unable to use the ".into(),
+                    kind: ChatSpanKind::Text,
+                },
+                ChatSpan {
+                    text: "toolbag (uchitake)".into(),
+                    kind: ChatSpanKind::Item,
+                },
+                ChatSpan {
+                    text: ". Surveythrr's inventory is full.".into(),
+                    kind: ChatSpanKind::Text,
+                },
+            ],
+            ..Default::default()
+        };
+        let baseline = line_runs(&refusal, None);
+        assert_eq!(baseline[0].1, REFUSAL_MESSAGE_COLOR);
+        assert_eq!(baseline[1].1, ITEM_NAME_COLOR);
+        assert_eq!(baseline[2].1, REFUSAL_MESSAGE_COLOR);
+        assert_eq!(line_runs(&refusal, Some(&ChatPalette::default())), baseline);
+        let custom = Color::srgb_u8(1, 2, 3);
+        let palette = ChatPalette(vec![(
+            ChatChannel::GameMessage {
+                log_mode: Some(123),
+            },
+            custom,
+        )]);
+        let overridden = line_runs(&refusal, Some(&palette));
+        assert_eq!(overridden[0].1, custom);
+        assert_eq!(overridden[1].1, ITEM_NAME_COLOR);
+        assert_eq!(overridden[2].1, custom);
+        let other_channel = ChatPalette(vec![(ChatChannel::Say, custom)]);
+        assert_eq!(line_runs(&refusal, Some(&other_channel)), baseline);
+    }
+
+    #[test]
     fn status_gain_and_end_lines_draw_white() {
         for mode in [101, 111, 191] {
             assert_eq!(
