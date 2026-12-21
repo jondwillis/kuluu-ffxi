@@ -55,22 +55,20 @@
   {
    "family": "pets",
    "scenario": "GEO luopan: glow on the luopan (reference bright white-gold orb at the caster; Kuluu orange ribbons and white crescent, no orb)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "Kuluu b041b767c (MacBookPro.lan, 2026-12-21) build/implement-846d-w62/frames/geo1.png, orb_cmp.png, census_*.json; reference build/implement-846d-r61/ref_geo.png + artifacts/parity-survey-61fc/w4/pairs/g6.png, g7.png",
+   "evidence": "Kuluu 74afdaeb6 (JonathaMini8044.lan, 2026-12-21, --timing, Vana 12:05-14:28 matched) paired with reference pin 4cb22de live: artifacts/implement-3471-w224/ptu4.1-geo-pair/geo1_*.png, geo2_*.png, geo3_*.png, c_geo2_ref.png, c_geo2_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now plays the 53145 gsfa routine, so the orb, purple haze and embers draw at the reference size with no gsli ring or crescent. Core still dimmer: max luma 225 vs 250, luma>=230 0 vs 275 px (1280x720, 240 px box). Open: additive particle strength (linear vs gamma, kuluu-next-cpc)."
+   "reason": "Time-matched pair (12:16): filled white-gold waist orb, purple haze and orange arcs in both, own and peer. 240 px orb box: max luma 255 both; mean RGB 195.8/164.0/139.4 ref vs 196.1/171.4/145.4 Kuluu (geo1), 198.1/176.7/158.2 vs 199.6/176.4/148.1 (geo2). The earlier dim core was a game-time difference."
   },
   {
    "family": "pets",
    "scenario": "Geo-Fury: world nameplates on own and peer Luopans",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "artifacts/parity-survey-61fc/w11/pairs/geo03.png, artifacts/parity-survey-61fc/w11/pairs/c-geo02n.png",
+   "evidence": "Kuluu 74afdaeb6 (JonathaMini8044.lan, 2026-12-21, --timing, Vana 12:05-14:28 matched) paired with reference pin 4cb22de live: artifacts/implement-3471-w224/ptu4.1-geo-pair/geo1_ref.png, geo1_kuluu.png, geo2_*.png, p_geo2_ref.png, p_geo2_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu adds a nameplate the reference does not draw."
+   "reason": "Paired live: neither client draws a name over the own or the peer Luopan; player plates and the Luopan pet gauge draw in both. Reference model rule 2850..2865 (docs/luopan-nameplate-reference-observations-20261221.md)."
   },
   {
    "family": "pets",
