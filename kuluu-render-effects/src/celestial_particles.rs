@@ -623,6 +623,28 @@ mod tests {
         }
     }
 
+    // Reisenjima ships no `sun1` under `suny`; its sunshine sky draws the `sun0` glow. The
+    // reference keeps drawing it under weather 1 (kuluu-next-fk50.160, tf alpha 0x73 = sun0's
+    // 0.451), so the sunshine set must resolve and bind.
+    #[test]
+    fn real_dat_reisenjima_sunshine_keeps_its_sun_glow() {
+        const REISENJIMA: u16 = 291;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = zone_dat(&root, REISENJIMA) else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let set = find_weat_set(&tree, *b"suny").expect("the zone ships suny");
+        let names: Vec<[u8; 4]> = collect_celestial_defs(set.dir)
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect();
+        assert!(names.contains(b"sun0"), "suny generators: {names:?}");
+        assert!(!names.contains(b"sun1"), "suny generators: {names:?}");
+    }
+
     // research/xim EnvironmentManager.kt getMoonPosition — the moon rides the sun's circle offset by
     // pi. track_celestial_bodies derives the moon origin as the sun direction negated, which
     // only equals retail's `Vector3f(sin(a+pi), cos(a+pi), 0)` while the sun arc itself stays
