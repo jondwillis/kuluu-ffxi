@@ -74,4 +74,32 @@ Fixture 19 permitted autorun throughout.
 
 The Bead `kuluu-next-f6s0.35.6` records evidence and remaining trials.
 Kuluu follow and autorun lack paired effect transitions.
-First-person, lock-on, mouse, gamepad, forced movement, and natural application still need observation.
+
+## December 20 mouse, autorun and recovery trial
+
+This trial used the same pin, game, and West Ronfaure fixture at database `pos_x=-432`, `pos_y=-50`, `pos_z=368`.
+The layout was Compact 2 during the trial and was restored to Full afterwards.
+The trial waited up to 20 seconds for the effect icon to publish in client state.
+The icon appeared 2.5 to 7 seconds after the command.
+Every effect was confirmed in client state before inputs and removed before the next case.
+
+| Effect | W 1.5 s | Q/E 0.5 s body turn | Arrow and right-drag camera | Autorun while locked | After removal |
+| --- | --- | --- | --- | --- | --- |
+| None | 7.775 yalms | ±0.90 rad in place | ±0.726 rad, drag -0.505 rad | Moving | Stopped by S |
+| Sleep I (2) | Fixed | Fixed | Free | Held, flag kept | Resumed 3.23 yalms |
+| Sleep II (19) | 7.632 yalms | ±0.90 rad in place | Free | Moving | Moving |
+| Bind (11) | Fixed | ±0.90 rad in place | Free | Flag cleared, held | Stayed fixed, flag clear |
+| Petrification (7) | Fixed | Fixed | Free | Held, flag kept | Resumed 3.24 yalms |
+| Stun (10) | Fixed | Fixed | Free | Held, flag kept | Resumed 3.25 yalms |
+| Terror (28) | Fixed | Fixed | Free | Held, flag kept | Resumed 3.24 yalms |
+
+Arrow keys orbited the camera 0.726 rad per 400 ms under every effect.
+A right-button drag of 120 pixels orbited the camera -0.48 to -0.53 rad under every effect.
+Right drag never turned the body or moved the player, even without an effect.
+Left-drag mouse walking was not admitted by synthetic or real pointer events in this launch.
+Body turn by mouse walking under these effects remains unobserved.
+The flat fixture also closed the inconclusive terror autorun release sample.
+
+Evidence lives in `build/implement-846d-w8/effects/matrix.json` under actor `implement-846d-w8`.
+Follow evidence is the same-pin artifact `artifacts/status-input-c79a`.
+First-person, lock-on, gamepad, forced movement, and natural application still need observation.
