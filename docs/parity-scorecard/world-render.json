@@ -553,12 +553,11 @@
   {
    "family": "world-render",
    "scenario": "Avatar summon arrival effect (Carbuncle)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.29",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "artifacts/implement-3471-w230/summon/carb_c.png, carb_a.png, carb_b.png (Kuluu 20324a665)",
    "identity": "november",
-   "reason": "Reference draws a large blue crystal, light shafts and an orange ground rune at about 7 s; Kuluu draws only small blue rings.",
-   "reason_class": "needs-fix"
+   "reason": "Paired 2026-12-21: both draw the cast aura, then the ground rune, light shafts and blue crystal at about 8.3 s, and Carbuncle fades in from the crystal at about 8.6 s. Kuluu draws no avatar before the burst. Fenrir, Ifrit and Leviathan show the same order (fen_a, ifr_a, levi_a)."
   },
   {
    "family": "world-render",

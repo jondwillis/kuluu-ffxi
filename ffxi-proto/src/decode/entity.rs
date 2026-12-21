@@ -417,6 +417,12 @@ pub struct CharFlags {
     /// "Untargetable player" field. vendor/server/src/map/packets/
     /// entity_update.cpp `flags1_t`, char_update.cpp CCharUpdatePacket::updateWith.
     pub untargetable: bool,
+
+    /// `Flags3` bit 2: the entity arrives with its special spawn effect. LSB sets it in the
+    /// first spawn packet of a pet or trust (`spawnAnimation == Special`,
+    /// vendor/server/src/map/packets/entity_update.cpp). The reference then builds the model
+    /// transparent and runs its `spop` routine (docs/avatar-summon-arrival-spec-20261221.md).
+    pub special_spawn: bool,
 }
 
 impl CharFlags {
@@ -456,6 +462,7 @@ impl CharFlags {
             job_master_display: flags4_job_master.unwrap_or(false),
             invis: bit(f1, flags1::INVIS),
             untargetable: bit(f1, flags1::TARGET_OFF),
+            special_spawn: bit(f3, flags3::SPECIAL_SPAWN),
         }
     }
 }
@@ -514,6 +521,8 @@ mod flags2 {
 mod flags3 {
     pub const TRUST: u32 = 0;
     pub const LFG_MASTER: u32 = 1;
+    /// Packet byte 0x28 bit 0x04, the special spawn flag.
+    pub const SPECIAL_SPAWN: u32 = 2;
     pub const PET: u32 = 6;
     pub const BALLISTA_TEAM: u32 = 8;
     pub const BALLISTA_TEAM_BITS: u32 = 8;
@@ -1200,6 +1209,24 @@ mod char_flags_tests {
                 "m_flags {m_flags:#x} bled into untargetable"
             );
         }
+    }
+
+    /// LSB sets packet byte 0x28 bit 0x04 on a Special spawn
+    /// (vendor/server/src/map/packets/entity_update.cpp). Packet offset 0x28 is body 0x24, the
+    /// low byte of `flags3`.
+    #[test]
+    fn the_special_spawn_bit_is_flags3_bit_2() {
+        let mut body = vec![0u8; PosHead::SIZE];
+        body[0x24] = 0x04;
+        let flags = CharFlags::from_pos_head(&PosHead::decode(&body).unwrap(), None);
+        assert!(flags.special_spawn);
+        assert!(!flags.trust && !flags.lfg_master && !flags.pet);
+        body[0x24] = 0x41;
+        let flags = CharFlags::from_pos_head(&PosHead::decode(&body).unwrap(), None);
+        assert!(
+            !flags.special_spawn,
+            "trust and pet bits bled into the spawn flag"
+        );
     }
 
     #[test]

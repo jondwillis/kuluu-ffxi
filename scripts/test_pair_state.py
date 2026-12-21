@@ -64,6 +64,17 @@ class ConfigTest(unittest.TestCase):
         self.assertEqual(out["chat_filter_6"], ps.CHAT_ON)     # Assist J C19
         self.assertEqual([out[f"chat_filter_{n}"] for n in (53, 54, 55)], [1, 1, 0])
 
+    def test_kuluu_chat_leaves_out_hidden_lines(self):
+        # A held battle-log entry stays in the history as hidden and prints again as a toast.
+        reply = {"status": "ok", "lines": [
+            {"seq": 28, "mode": 101, "text": "Surveythrn uses Full Circle.", "hidden": True},
+            {"seq": 29, "mode": 101, "text": "Surveythrn uses Full Circle.", "hidden": False},
+            {"seq": 30, "mode": 9, "text": "Surveythrr : hi"},
+        ]}
+        out = ps.kuluu_chat(lambda *args, **kwargs: reply)
+        self.assertEqual(out, [{"mode": 101, "text": "Surveythrn uses Full Circle."},
+                               {"mode": 9, "text": "Surveythrr : hi"}])
+
     def test_signature_mismatch_fails_closed(self):
         with self.assertRaises(ps.SceneUnavailable):
             ps.ref_config(config_call({}, sig=[1, 2]), pin=PIN)

@@ -257,7 +257,8 @@ pub use self_chat::*;
 // v162: ViewerEvent::StyleLockSet - the Style Lock mode of an s2c 0x11B.
 // v163: SceneSnapshot.roe_active_log_arrivals - the count of s2c 0x111 arrivals.
 // v164: ViewerEvent::SynthesisEffectStarted - a crafter's element effect (s2c 0x030).
-pub const PROTOCOL_VERSION: u32 = 164;
+// v165: CharFlags.special_spawn - the 0x0E Flags3 special spawn bit (an avatar's `spop` arrival).
+pub const PROTOCOL_VERSION: u32 = 165;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -570,6 +571,11 @@ pub struct CharFlags {
     /// [`Entity::is_targetable`] and ffxi-proto's decode citation.
     #[serde(default)]
     pub untargetable: bool,
+
+    /// `Flags3` bit 2: the entity arrives with its model's `spop` effect and starts
+    /// transparent. ffxi-proto's `CharFlags::special_spawn` carries the decode citation.
+    #[serde(default)]
+    pub special_spawn: bool,
 }
 
 /// A mount being ridden. Retail draws the two arms from different model families
@@ -5523,7 +5529,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 164;
+        const VERSION: u32 = 165;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

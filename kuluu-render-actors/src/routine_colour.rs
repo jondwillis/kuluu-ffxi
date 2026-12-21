@@ -65,6 +65,13 @@ impl RoutineActorColour {
         }
     }
 
+    /// The colour of a model built for a special spawn: neutral RGB at alpha 0, so the body is
+    /// not drawn until a routine stage fades it in (docs/avatar-summon-arrival-spec-20261221.md).
+    pub fn transparent() -> Self {
+        const CLEAR: [u8; 4] = [128, 128, 128, 0];
+        Self::starting(CLEAR.map(f32::from), CLEAR, 0, false)
+    }
+
     /// The colour now, in the DAT byte scale. Each byte truncates to an integer.
     pub fn current(&self) -> [f32; 4] {
         let progress = if self.frames == 0 {
@@ -188,6 +195,17 @@ pub fn clear_revived_routine_colour(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_special_spawn_starts_hidden_and_a_fade_starts_from_alpha_zero() {
+        let built = RoutineActorColour::transparent();
+        assert!(built.hides_body());
+        assert_eq!(built.ambient_multiplier(), Vec3::ONE);
+        let mut fade =
+            RoutineActorColour::starting(built.current(), [128, 128, 128, 128], 40, false);
+        fade.elapsed_frames = 20.0;
+        assert!((fade.alpha() - 0.5).abs() < 0.01, "{}", fade.alpha());
+    }
 
     #[test]
     fn a_fade_to_zero_from_the_initial_colour_stays_opaque_for_its_first_half() {
