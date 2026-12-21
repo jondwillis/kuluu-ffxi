@@ -2038,11 +2038,12 @@
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm dusk sky curve shape (16:43-18:43)",
-   "status": "matched",
-   "bead": "kuluu-next-dwfc.5.12",
-   "evidence": "docs/zhayolm-dusk-curve-retrial-paired-implement-08ef-w18-20261219.json | local slot 0 synthetic provider, pin 4cb22de1 game 30261102_0, Kuluu 86289de31 baseline profile, implement-08ef-w18 2026-12-19",
+   "status": "different",
+   "bead": "kuluu-next-q8rp",
+   "evidence": "docs/zhayolm-dusk-sky-paired-retrial-implement-3471-w179-20261221.json | local slot 2 synthetic provider, main ddd28baf2 baseline profile, pin 4cb22de1, implement-3471-w179 2026-12-21",
    "identity": "november",
-   "reason": "2026-12-19 paired re-trial at 16:43-18:57: both skies ease (flat to 17:15, steepest to 18:15, equal after 18:15). Band luma ratio Kuluu/reference 0.93-1.10 in the middle and lower bands and 0.98-1.22 in the top band; whole-sky 0.97-1.12. Hue and glow stay under kuluu-next-fk50.109."
+   "reason": "2026-12-21 paired re-trial with matched cameras: 18:15 middle band Kuluu/reference 0.876 (0.870 at 18:11), top 0.96, low 1.01; the exact-minute keys did not close it. Reference sky is brighter and warmer over 18:00-18:30 where the key rings are equal; file-order key pairing (17:00 to 18:30) is the candidate. Other times stay matched per the 2026-12-19 trial.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",

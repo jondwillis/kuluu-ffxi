@@ -1,0 +1,18 @@
+{
+  "beads": ["kuluu-next-q8rp"],
+  "actor": "implement-3471-w179",
+  "date": "2026-12-21",
+  "build": "main ddd28baf2 (includes 0db5aa043 exact-minute weather keys), target/debug/kuluu baseline profile, reference pin 4cb22de1 game 30261102_0 normal build, 1280x720, --timing",
+  "setup": "Local slot 2 synthetic provider (--why time, not LSB-produced behaviour). Pair sv3nat1114 Surveythrn (Kuluu) and sv3ref1114 Surveythrr (reference). !addtime N then a re-zone through zone 230; in zone 61 !exec player:setPos(682,-24,363,128,61) on both, !setweather 1, camera: Kuluu camera_view --pitch=0.234 --look-rot 128 (readback pitch -0.233), reference closed loop with FFXI_MOTIONLOG (open loop drifts: the drag sign differs per launch). Both frames show the same tent and ridge. A '!pos x y z zone 128' line is wrong: 128 parses as a player name.",
+  "bands": "Rec.709 luma of rows y 0-0.15, 0.15-0.30, 0.30-0.45, centre x 0.2-0.8",
+  "captures": {
+    "04:15": {"clocks": "ref 4:15 Kuluu 4:15", "ref": [54.78, 49.62, 34.72], "kuluu": [55.09, 51.57, 36.9], "ratio": [1.006, 1.039, 1.063]},
+    "18:11": {"clocks": "ref 18:09-18:12 Kuluu 18:10-18:12", "ref": [40.95, 44.5, 41.41], "kuluu": [38.93, 38.71, 40.54], "ratio": [0.951, 0.870, 0.979]},
+    "18:15": {"clocks": "ref 18:14-18:18 Kuluu 18:14-18:18", "ref": [35.98, 41.9, 40.95], "kuluu": [34.69, 36.7, 41.22], "ratio": [0.964, 0.876, 1.007]}
+  },
+  "result": "04:17 sky bands 1.01, 1.04, 1.06: matched. 18:15 middle band 0.876 again (and 0.870 at 18:11) with matched framing: the exact-minute rule did not remove it. The reference is brighter and warmer (R above B at rows 0.12-0.30) where Kuluu is blue-grey.",
+  "cause_evidence": "Zone 61 suny key rings at 18:00 and 18:30 are equal, so any rule that holds 18:00 gives a constant sky over 18:00-18:30. The reference sky is brighter there by about 14 percent and declines with time like Kuluu, so it blends toward the 18:30 key from an earlier, brighter key. The file order of the zone 61 suny keys is 0000 0330 0500 0600 0900 1200 1500 1600 1700 1830 1900 2200 1800: the 18:00 key sits last, after 22:00. A rule that takes the upper key as the next key in file order and the lower key as its file predecessor gives 17:00 to 18:30 for 18:15 (weight 0.83). Sampled by hand that raises ring 2 by 10 percent and ring 3 by 17 percent against the 18:00 key, near the observed 14 percent. It leaves 18:30 to 22:00 unchanged. Untested prediction: it would blend 22:00 to 18:00 between 22:00 and 24:00. The night capture at 23:44 was not usable (cameras unmatched), so this is not confirmed. The draw-log build was not used.",
+  "next_check": "Capture the reference sky at 22:30 and 23:30 with matched cameras (closed-loop FFXI_MOTIONLOG). If it is warm or bright, the file-order rule holds: implement lower and upper keys in file order in sample_weather_at with a unit test using zone 61 order. Otherwise use the draw-log build for the ring state at 18:15.",
+  "kuluu_clock_note": "A Kuluu client ignored later !addtime values after login (offsets 5440, 5441, 2000 with three re-zones) while the reference followed. A fresh Kuluu launch read the offset. Friction recorded.",
+  "frames": "build/implement-3471-w179/c1815b c1815c c0417 cnight (git-ignored)"
+}

@@ -10878,6 +10878,15 @@
    "bead": "kuluu-next-fk50.31.2",
    "evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount Zhayolm sky at 04:17 Vana (weather 1, pitch 0.234, look-rot 128)",
+   "status": "matched",
+   "reason": "2026-12-21 paired capture at 04:15, clocks equal: sky bands Kuluu/reference 1.006, 1.039, 1.063 (centre x 0.2-0.8).",
+   "bead": "kuluu-next-q8rp",
+   "evidence": "docs/zhayolm-dusk-sky-paired-retrial-implement-3471-w179-20261221.json | local slot 2 synthetic provider, main ddd28baf2 baseline profile, pin 4cb22de1, implement-3471-w179 2026-12-21",
+   "identity": "november"
   }
  ]
 }
