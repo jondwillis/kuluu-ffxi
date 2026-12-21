@@ -3596,6 +3596,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PartyMemberLowHp { .. } => (),
         AgentEvent::EngagedBy { .. } => (),
         AgentEvent::TargetChanged { .. } => (),
+        AgentEvent::StyleLockSet { .. } => (),
         AgentEvent::ForcedMove { .. } => (),
         AgentEvent::ZoneLineEntered { .. } => (),
         AgentEvent::ZoneLineRefused { .. } => (),

@@ -2669,6 +2669,7 @@ impl SessionState {
             | AgentEvent::PositionChanged { .. }
             | AgentEvent::ForcedMove { .. }
             | AgentEvent::TargetChanged { .. }
+            | AgentEvent::StyleLockSet { .. }
             | AgentEvent::VisibilityListReplaced { .. } => self.apply_position_event(event),
             AgentEvent::PartyInvitation { .. }
             | AgentEvent::PartyTableReset { .. }
@@ -3427,6 +3428,11 @@ pub enum AgentEvent {
     /// target went away rather than moved.
     TargetChanged {
         target_id: Option<u32>,
+    },
+
+    /// s2c 0x11B: the server set the Style Lock mode, true for Static.
+    StyleLockSet {
+        on: bool,
     },
 
     ForcedMove {
