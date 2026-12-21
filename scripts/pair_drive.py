@@ -819,7 +819,9 @@ class Kuluu:
         reply = self.query("chat_log", since=mark, limit=limit)
         if reply.get("status", "ok") != "ok":
             raise DriveError(f"Kuluu chat_log query status {reply.get('status')!r}")
-        lines = [{"seq": l.get("seq"), "mode": l.get("mode"), "text": l.get("text")} for l in reply.get("lines", [])]
+        # A hidden line is not drawn; a held battle-log entry also prints again as a toast.
+        lines = [{"seq": l.get("seq"), "mode": l.get("mode"), "text": l.get("text")}
+                 for l in reply.get("lines", []) if l.get("hidden") is not True]
         last = reply.get("last")
         return lines, mark if last is None else int(last) + 1
 

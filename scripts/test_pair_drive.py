@@ -807,6 +807,12 @@ class SlashTest(unittest.TestCase):
         k = FakeQueryKuluu({"chat_log": {"status": "ok", "last": None, "lines": []}})
         self.assertEqual(k.chat_mark(), 0)
 
+    def test_kuluu_after_skips_hidden_lines(self):
+        k = FakeQueryKuluu({"chat_log": {"status": "ok", "last": 6, "lines": [
+            {"seq": 5, "mode": 101, "text": "Surveythrn uses Full Circle.", "hidden": True},
+            {"seq": 6, "mode": 101, "text": "Surveythrn uses Full Circle.", "hidden": False}]}})
+        self.assertEqual(k.chat_after(5), ([{"seq": 6, "mode": 101, "text": "Surveythrn uses Full Circle."}], 7))
+
 
 class MigratedMenuGoldenTest(unittest.TestCase):
     """The roe and fishing goldens check menu_stack.open, which Kuluu publishes without the reference."""
