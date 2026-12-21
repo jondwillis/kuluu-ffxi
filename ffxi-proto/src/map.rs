@@ -1075,6 +1075,10 @@ pub mod s2c {
     // Another customer bought a row of the bazaar we are browsing.
     pub const BAZAAR_SELL: u16 = 0x109;
 
+    // GP_SERV_COMMAND_BAZAAR_SALE, vendor/server/src/map/packets/s2c/0x10a_bazaar_sale.h.
+    // A customer bought from our own bazaar; the seller's sale notice.
+    pub const BAZAAR_SALE: u16 = 0x10A;
+
     // vendor/server/src/map/packets/s2c/0x10e_reqsubmapnum.h GP_SERV_COMMAND_REQSUBMAPNUM.
     pub const REQSUBMAPNUM: u16 = super::event_query_wire::S2C_REQSUBMAPNUM;
 

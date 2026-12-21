@@ -2623,6 +2623,23 @@ fn bazaar_server_close_prints_closed_midway_and_own_exit_prints_nothing() {
 }
 
 #[test]
+fn bazaar_buy_success_prints_the_seller_bazaar_line_in_mode_121() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::BazaarBuyResult {
+        ok: true,
+        seller: "Surveynat".into(),
+    });
+    let line = s.chat.last().expect("purchase line");
+    assert_eq!(line.text, "You made a purchase from Surveynat's bazaar.");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(121)
+        }
+    );
+}
+
+#[test]
 fn bazaar_view_drops_on_close_and_on_zone_change() {
     let mut s = SessionState::default();
     s.apply_event(&AgentEvent::BazaarOpened {

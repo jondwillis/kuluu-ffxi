@@ -199,6 +199,29 @@ impl SysMesResolver {
         self.root.as_deref()
     }
 
+    /// The seller's sale notice: system message 92, such as "Surveynat
+    /// bought an onion sword." for one unit or "Surveynat bought 2 onion
+    /// swords." for several, with the item name green (s2c 0x10A; reference
+    /// f_100e0500). `None` without the table or the item's names.
+    pub(super) fn bazaar_sale_line(
+        &mut self,
+        item_id: u16,
+        quantity: u32,
+        buyer: &str,
+    ) -> Option<Vec<ChatLine>> {
+        let item = self.item_forms(item_id)?;
+        let mut params = SysMesParams::default();
+        item.fill(&mut params, 0);
+        params.strings[2] = Some(buyer);
+        params.b_numbers[0] = i64::from(item_id);
+        params.b_numbers[1] = i64::from(quantity);
+        params.e_numbers[0] = i64::from(item_id);
+        params.e_numbers[1] = i64::from(quantity);
+        let line = self.table()?.message(92, &params)?;
+        let lines = chat_lines(&line);
+        (!lines.is_empty()).then_some(lines)
+    }
+
     /// The line for a completed trade of `count` of one item, composed from
     /// the system-message entry `message`, such as [`sysmes::shop::BUY`] or
     /// [`sysmes::guild::SELL`].
@@ -943,5 +966,33 @@ mod tests {
             item_name(UNKNOWN_ITEM_NO_PINNED),
             format!("item #{UNKNOWN_ITEM_NO_PINNED}")
         );
+    }
+    #[test]
+    fn the_seller_sale_notice_composes_from_the_game_table() {
+        const FIRE_CRYSTAL: u16 = 4096;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        let one = resolver
+            .bazaar_sale_line(FIRE_CRYSTAL, 1, "Surveynat")
+            .expect("sale line composes")
+            .remove(0);
+        assert_eq!(one.text, "Surveynat bought a fire crystal.");
+        assert_eq!(
+            one.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(138)
+            }
+        );
+        assert!(one
+            .spans
+            .iter()
+            .any(|s| s.kind == ChatSpanKind::Item && s.text == "fire crystal"));
+        let several = resolver
+            .bazaar_sale_line(FIRE_CRYSTAL, 2, "Surveynat")
+            .expect("plural sale line composes")
+            .remove(0);
+        assert_eq!(several.text, "Surveynat bought 2 fire crystals.");
     }
 }

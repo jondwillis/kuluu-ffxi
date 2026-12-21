@@ -19,8 +19,10 @@ use crate::hud::equipment_screen::EQUIP_GRID;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_grid::{spawn_item_cell, CellOverlay};
 use crate::hud::item_ui::{self, text_font, theme, transparent_placeholder};
+use crate::hud::layout::{HudPlace, HudRegion};
 use kuluu_render_core::equip_slot::EquipmentIndex;
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_ui::input_mode::InputMode;
 
 #[derive(Resource, Debug, Clone, Default)]
 pub struct CheckTarget {
@@ -97,8 +99,13 @@ const SHELL_ICON_SIZE: crate::hud::style::Length = crate::hud::style::Length::po
 /// Stand-in while the checked entity is not (or no longer) in the scene.
 const UNKNOWN_NAME: &str = "???";
 const GRID_COL_PX: f32 = 176.0;
-/// The item card sits under the window, as wide as the reference description panel.
-const CARD_PX: f32 = 300.0;
+/// The focused item card under the window, as wide as the reference frame.
+const CARD_PX: f32 = 360.0;
+/// The empty slot box in the item card (ref-arrow-after.png).
+const DETAIL_ICON_PX: f32 = 24.0;
+/// The bazaar message bar over the chat log (ref-manual-check.png).
+const MESSAGE_BAR_WIDTH_PX: f32 = 368.0;
+const MESSAGE_BAR_MIN_HEIGHT_PX: f32 = 52.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum CheckRole {
@@ -136,6 +143,14 @@ pub(crate) struct CheckWaresButton;
 #[derive(Component)]
 pub struct CheckView;
 
+/// The focused slot's item card under the grid.
+#[derive(Component)]
+pub(crate) struct CheckDetailCard;
+
+/// The target's bazaar message bar over the chat log, shown on View Wares.
+#[derive(Component)]
+pub(crate) struct CheckMessageBar;
+
 /// Draws the /check window from [`CheckTarget`]. The HUD keeps the target
 /// and the input owner opens and closes it, so omitting this plugin leaves
 /// /check routing intact with no window.
@@ -167,16 +182,15 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
         .spawn((
             kuluu_render_core::components::InGameEntity,
             CheckView,
+            HudPlace::at(HudRegion::LeftStack),
             Node {
-                position_type: PositionType::Absolute,
-                top: Val::Percent(20.0),
-                left: Val::Percent(30.0),
                 row_gap: pt(6.0),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
                 display: Display::None,
                 ..default()
             },
+            GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|root| {
             // The window itself: the 4x4 slot grid over the View Wares entry.
@@ -249,41 +263,66 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                 });
             });
 
-            // The focused item and the target's bazaar message appear beneath the equipment grid.
+            // The focused grid slot's item card sits beneath the window.
             let (mut n, bg, bd) = menu_frame();
             n.width = pt(CARD_PX);
-            root.spawn((n, bg, bd)).with_children(|p| {
+            n.min_height = pt(MESSAGE_BAR_MIN_HEIGHT_PX);
+            root.spawn((CheckDetailCard, n, bg, bd)).with_children(|p| {
                 p.spawn((CheckDetailBadges, DetailBadges::node()));
-                spawn_text(p, CheckRole::Message, 13.0, theme::MUTED);
                 p.spawn(Node {
                     flex_direction: FlexDirection::Row,
-                    align_items: AlignItems::Center,
+                    align_items: AlignItems::FlexStart,
                     column_gap: pt(6.0),
-                    margin: UiRect::top(pt(6.0)),
                     ..default()
                 })
                 .with_children(|h| {
                     h.spawn((
                         CheckIcon(IconSlot::Detail),
                         Node {
-                            width: pt(32.0),
-                            height: pt(32.0),
+                            width: pt(DETAIL_ICON_PX),
+                            height: pt(DETAIL_ICON_PX),
+                            flex_shrink: 0.0,
                             display: Display::None,
                             ..default()
                         },
                         ImageNode::new(placeholder.clone()),
+                        BackgroundColor(theme::CELL_BG),
                     ));
-                    h.spawn((
-                        CheckText(CheckRole::DetailName),
-                        Text::new(""),
-                        text_font(14.0),
-                        TextColor(theme::TITLE),
-                    ));
+                    h.spawn(Node {
+                        flex_direction: FlexDirection::Column,
+                        flex_grow: 1.0,
+                        min_width: pt(0.0),
+                        ..default()
+                    })
+                    .with_children(|t| {
+                        spawn_text(t, CheckRole::DetailName, 14.0, theme::TITLE);
+                        for i in 0..style::DETAIL_ROWS_COMPACT {
+                            spawn_text(t, CheckRole::DetailRow(i), 12.0, theme::TEXT);
+                        }
+                    });
                 });
-                for i in 0..style::DETAIL_ROWS_COMPACT {
-                    spawn_text(p, CheckRole::DetailRow(i), 12.0, theme::TEXT);
-                }
             });
+        });
+
+    // The target's bazaar message stands on the chat log while View Wares is
+    // focused. It is drawn empty when the target has no message.
+    let (mut n, bg, bd) = menu_frame();
+    n.width = pt(MESSAGE_BAR_WIDTH_PX);
+    n.min_height = pt(MESSAGE_BAR_MIN_HEIGHT_PX);
+    n.flex_direction = FlexDirection::Column;
+    n.display = Display::None;
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            CheckMessageBar,
+            HudPlace::at(HudRegion::AboveChat),
+            n,
+            bg,
+            bd,
+            GlobalZIndex(item_ui::WINDOW_Z),
+        ))
+        .with_children(|p| {
+            spawn_text(p, CheckRole::Message, 13.0, theme::TEXT);
         });
 }
 
@@ -344,6 +383,7 @@ fn model<'a>(snap: &'a kuluu_snapshot::SceneSnapshot, target_id: u32) -> CheckMo
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn update_check_view(
     target: Res<CheckTarget>,
+    mode: Res<InputMode>,
     state: Res<SceneState>,
     dat_root: Res<ItemDatRoot>,
     mut icon_cache: ResMut<ItemIconCache>,
@@ -356,6 +396,28 @@ pub(crate) fn update_check_view(
             Without<CheckText>,
             Without<CheckIcon>,
             Without<CheckWaresButton>,
+            Without<CheckDetailCard>,
+            Without<CheckMessageBar>,
+        ),
+    >,
+    mut card_q: Query<
+        &mut Node,
+        (
+            With<CheckDetailCard>,
+            Without<CheckView>,
+            Without<CheckText>,
+            Without<CheckIcon>,
+            Without<CheckMessageBar>,
+        ),
+    >,
+    mut bar_q: Query<
+        &mut Node,
+        (
+            With<CheckMessageBar>,
+            Without<CheckView>,
+            Without<CheckDetailCard>,
+            Without<CheckText>,
+            Without<CheckIcon>,
         ),
     >,
     mut text_q: Query<
@@ -375,17 +437,45 @@ pub(crate) fn update_check_view(
         (With<CheckWaresButton>, Without<CheckCellFrame>),
     >,
 ) {
-    let Ok(mut view_node) = view_q.single_mut() else {
+    let (Ok(mut view_node), Ok(mut card_node), Ok(mut bar_node)) =
+        (view_q.single_mut(), card_q.single_mut(), bar_q.single_mut())
+    else {
         return;
     };
-    let Some(target_id) = target.target_id.filter(|_| target.open) else {
+    // The reference replaces the Check window with the wares list while the
+    // bazaar is browsed (ref-sh4/b3.png).
+    let Some(target_id) = target
+        .target_id
+        .filter(|_| target.open && !matches!(*mode, InputMode::Bazaar))
+    else {
         if view_node.display != Display::None {
             view_node.display = Display::None;
         }
+        if card_node.display != Display::None {
+            card_node.display = Display::None;
+        }
+        if bar_node.display != Display::None {
+            bar_node.display = Display::None;
+        }
         return;
+    };
+    let show = |shown: bool| {
+        if shown {
+            Display::Flex
+        } else {
+            Display::None
+        }
     };
     if view_node.display != Display::Flex {
         view_node.display = Display::Flex;
+    }
+    let card_want = show(!target.on_wares);
+    if card_node.display != card_want {
+        card_node.display = card_want;
+    }
+    let bar_want = show(target.on_wares);
+    if bar_node.display != bar_want {
+        bar_node.display = bar_want;
     }
 
     let snap = &state.snapshot;
@@ -436,6 +526,31 @@ pub(crate) fn update_check_view(
     }
 
     for (icon, mut node, mut image) in icon_q.iter_mut() {
+        if matches!(icon.0, IconSlot::Detail) {
+            // The card's slot box stays drawn for an empty slot, with no icon.
+            if node.display != Display::Flex {
+                node.display = Display::Flex;
+            }
+            match focused_item
+                .filter(|_| !target.on_wares)
+                .and_then(|n| icon_cache.ensure(n, &dat_root, &mut images))
+            {
+                Some(h) => {
+                    if image.image != h {
+                        image.image = h;
+                    }
+                    if image.color != Color::WHITE {
+                        image.color = Color::WHITE;
+                    }
+                }
+                None => {
+                    if image.color != Color::NONE {
+                        image.color = Color::NONE;
+                    }
+                }
+            }
+            continue;
+        }
         let item = match icon.0 {
             IconSlot::Cell(slot) => equipped(slot),
             IconSlot::Linkshell => m.check.filter(|c| !c.linkshell.is_empty()).and_then(|c| {
@@ -445,7 +560,7 @@ pub(crate) fn update_check_view(
                 image.color = Srgba::rgb(r, g, b).into();
                 Some(icon.item_id)
             }),
-            IconSlot::Detail => focused_item,
+            IconSlot::Detail => unreachable!(),
         };
         match item.and_then(|n| icon_cache.ensure(n, &dat_root, &mut images)) {
             Some(h) => {
@@ -531,13 +646,13 @@ fn role_value(
             (slot.abbr().to_string(), color, true)
         }
         CheckRole::DetailName => {
-            let empty = format!("{}: —", focused_slot.name());
-            let text = if detail_name == item_ui::NO_ITEM_PROMPT {
-                empty
+            if detail_name == item_ui::NO_ITEM_PROMPT {
+                // An empty slot shows only its box; the reference prints no
+                // slot-name placeholder (ref-arrow-after.png).
+                (String::new(), theme::TITLE, false)
             } else {
-                detail_name.to_string()
-            };
-            (text, theme::TITLE, true)
+                (detail_name.to_string(), theme::TITLE, true)
+            }
         }
         CheckRole::DetailRow(i) => match detail_rows.get(i) {
             Some(line) => (line.clone(), theme::TEXT, true),
