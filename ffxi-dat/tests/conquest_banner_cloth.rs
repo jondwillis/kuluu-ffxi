@@ -34,6 +34,9 @@ fn banner_flag_is_a_cloth_mesh_on_a_still_bone() {
     let cloth = mesh.meshes[0].cloth.as_ref().expect("hf_f carries cloth");
     let spec = &cloth.spec;
 
+    // The baseline motion queue admits a resource by this list; without it the banner never poses.
+    assert_eq!(mesh.motion_membership, Some(vec![FLAG_BONE]));
+
     assert_eq!(spec.particles.len(), 44);
     assert!(spec
         .particles

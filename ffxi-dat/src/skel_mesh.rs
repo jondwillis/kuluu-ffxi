@@ -458,8 +458,27 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
         id,
         meshes,
         occlude_type,
-        motion_membership: (f3 & 0x7f == 0).then_some(palette),
+        motion_membership: match f3 & 0x7f {
+            0 => Some(palette),
+            FLAG3_CLOTH_EFFECT => cloth_spec.as_deref().map(cloth_membership),
+            _ => None,
+        },
     }
+}
+
+/// The joints a cloth mesh's particles skin to. Its locked particles follow them, so the motion
+/// that drives those joints must reach the cloth.
+fn cloth_membership(spec: &ClothSpec) -> Vec<u16> {
+    let mut joints = Vec::new();
+    for particle in &spec.particles {
+        let second = (particle.joint0_weight < 1.0).then_some(particle.joint_index1);
+        for joint in std::iter::once(particle.joint_index0).chain(second) {
+            if !joints.contains(&joint) {
+                joints.push(joint);
+            }
+        }
+    }
+    joints
 }
 
 fn skin_vertex(src: &Vertex, mv: &MeshVertex) -> SkinVertex {
