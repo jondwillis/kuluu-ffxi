@@ -96,15 +96,34 @@ Static rule (pinned recomp 4cb22de, game 30261102_0; addresses for the research 
   0 ticks does nothing. Nothing resets the offset.
 - A resting actor has no overlay texture, colour 0, and offset 0.
 - While a texture is attached, each body mesh is drawn again: unlit, no depth write, additive (`SRCALPHA`, `ONE`).
-  - Texture coordinates come from the camera-space normal through a projection built from 0.5 constants, plus the offset. The sampler wraps.
+  - Texture coordinates come from the world-space normal, not the view-space normal (see Draw states). The sampler wraps.
   - Stage 0 is `MODULATE2X(texture, diffuse)`. Stage 1 is `MODULATE2X(current, TFACTOR)`, where TFACTOR is the overlay colour.
   - So `src = sat(sat(2 T) 2 F)`, and the frame buffer gains `src.rgb * src.a`.
 
+Draw states (static, pinned recomp 4cb22de, game 30261102_0, bead `kuluu-next-o9ra.1` r55; addresses for the research record only):
+
+- The actor draw prepares the overlay at `0x100d6e94`. It reads the actor's overlay colour, U and V offsets and texture (actor `+0x74c`, `+0x73c`, `+0x740`, `+0x750`).
+- The body mesh draw (`f_1002dc10`) draws each skinned mesh again after its normal draw (`0x1002e7f0` to `0x1002e923`). Setup is `f_10025c40`, restore is `f_10025f70`.
+- Vertex input is the skinned declaration at `0x10351628`: stream 0 position, stream 1 normal, stream 2 one UV pair. It has no diffuse element, so diffuse is white, alpha 1.
+- Render states: LIGHTING 0, ZWRITEENABLE 0, ALPHABLENDENABLE 1, SRCBLEND `SRCALPHA`, DESTBLEND `ONE`, ALPHAFUNC `ALWAYS`.
+  ZENABLE, ZFUNC, ALPHATESTENABLE and BLENDOP are not set by the overlay and stay as the body draw left them.
+  The game sets ZFUNC only to `LESSEQUAL` and BLENDOP mostly to `ADD`; the live values were not read.
+- Stage 0: COLOROP `MODULATE2X`(TEXTURE, DIFFUSE), ALPHAOP `MODULATE2X`(TEXTURE, DIFFUSE), ADDRESSU and ADDRESSV `WRAP`.
+- Stage 1: COLOROP `MODULATE2X`(CURRENT, TFACTOR), ALPHAOP `MODULATE2X`(CURRENT, TFACTOR). Stage 2: COLOROP and ALPHAOP `DISABLE`.
+- TEXTUREFACTOR is the actor overlay colour as stored, a D3DCOLOR with no scaling.
+- Stage 0 TEXCOORDINDEX is `CAMERASPACENORMAL`, TEXTURETRANSFORMFLAGS `COUNT2`. The texture matrix is `R * S(0.5) * T(0.5) * T(offU, offV)`.
+  R is the rotation of the inverse view matrix (camera `+0x294`). So the stage samples the world-space normal: `uv = n_world.xy * 0.5 + 0.5 + offset`.
+  In Kuluu's world axes (render y negated) that is `uv = n.xy * (0.5, -0.5) + 0.5 + offset` with `n` the world normal.
+- WRAP0 is set to 7 while the overlay draws, unless one of two global flags is set. It affects only interpolation of texture coordinates across the wrap seam.
+- The texture is the IMG chunk `hit3` (image `hit10   hit101`): DXT3, 128x128, one level in the file. DXT3 alpha is explicit 4-bit and not premultiplied.
+  The image is a 4x4 atlas of puffs and rings. Mean alpha is 8/255, maximum 102/255. Mean colour is light blue (171, 171, 215).
+- No per-frame animation comes from the 0x54 stage. Its update only counts down its ticks. Colour changes come from 0x46, texture scroll from 0x43.
+- The 0x54 record dword 0x48 goes to actor `+0x730`. The actor constructor already sets `+0x730` to 0x48, so the level-up does not change it.
+
 Uncertainty:
 
-- `hit3` is not in 35.DAT. Kuluu finds an image with that id in the global effect DAT (ROM/0/0.DAT). That this is the reference's texture is inferred.
-- The vertex diffuse is inferred to be white. The projection is inferred to be `n.xy * (0.5, -0.5) + 0.5`.
-- The use of the extra dword 0x48 in the 0x54 record is not established.
+- Whether the reference texture gets mip levels at creation is not established. The file holds one level.
+- ZENABLE, ALPHATESTENABLE and BLENDOP at the overlay draw are inherited and not read live.
 
 Kuluu live check (2026-12-21, kuluu-next-o9ra.1, build/implement-846d-w43/givexp2, givexp3 and kill6):
 
