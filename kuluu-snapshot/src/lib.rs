@@ -4369,17 +4369,6 @@ pub enum ViewerEvent {
         file_num: u16,
     },
 
-    /// A crafter's synthesis began (s2c 0x030): the renderer plays the element effect file
-    /// `0x1330 + effect` on `actor_id` while the actor's animation byte stays at synth, then
-    /// the end routine `kind` names (docs/synthesis-effect-spec-20261221.md). `timer` is the
-    /// wire value: 0 waits for the animation byte to change.
-    SynthesisEffectStarted {
-        actor_id: u32,
-        effect: i16,
-        kind: i8,
-        timer: u16,
-    },
-
     /// Server-started zone routine (s2c 0x039 MAPSCHEDULOR with no actor named): run
     /// Scheduler routine `key` from the DAT of `zone_id`. The renderer hosts it on the
     /// local player (docs/s2c-039-mapschedulor-spec-20261206.md).
@@ -4483,6 +4472,17 @@ pub enum ViewerEvent {
     MapMarkerRemoved {
         map_id: Option<u16>,
         slot: u16,
+    },
+
+    /// A crafter's synthesis began (s2c 0x030): the renderer plays the element effect file
+    /// `0x1330 + effect` on `actor_id` while the actor's animation byte stays at synth, then
+    /// the end routine `kind` names (docs/synthesis-effect-spec-20261221.md). `timer` is the
+    /// wire value: 0 waits for the animation byte to change.
+    SynthesisEffectStarted {
+        actor_id: u32,
+        effect: i16,
+        kind: i8,
+        timer: u16,
     },
 }
 
