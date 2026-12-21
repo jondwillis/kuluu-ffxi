@@ -601,6 +601,11 @@ pub(super) fn select_motion(
                 .flatten()
                 .and_then(|id| try_tier(id, true, PoseTier::Locomotion))
                 .or_else(|| try_tier(s.id, s.idle, PoseTier::Locomotion))
+                .or_else(|| {
+                    // A model that ships only one gait family plays it for either pick.
+                    let other = other_gait_family(s.id).filter(|_| !s.idle)?;
+                    try_tier(other, false, PoseTier::Locomotion)
+                })
         });
 
     // The body draws once any tier has resolved; the terminal fallback below does not count.
@@ -657,6 +662,17 @@ pub(super) fn select_motion(
         one_shot_rest,
         fishing,
         holds_gait: held_gait.is_some() && !inputs.moving,
+    }
+}
+
+/// The other straight-gait family of a walk or run pick, or `None` for any other clip. A model
+/// that lacks the picked family plays the other one (Amaura, model 144, has `wlk?` and no `run?`).
+fn other_gait_family(id: DatId) -> Option<DatId> {
+    let name = id.as_str();
+    match name.get(..3)? {
+        "run" => Some(DatId::from_str("wlk?")),
+        "wlk" => Some(DatId::from_str("run?")),
+        _ => None,
     }
 }
 
@@ -728,5 +744,19 @@ mod fallback_idle_tests {
         assert_eq!(id, btl);
         let id = fallback_idle_id(&inputs, |_| false);
         assert_eq!(id, DatId::from_str("idl?"));
+    }
+
+    #[test]
+    fn a_missing_gait_family_falls_to_the_other_one() {
+        assert_eq!(
+            other_gait_family(DatId::from_str("run?")),
+            Some(DatId::from_str("wlk?"))
+        );
+        assert_eq!(
+            other_gait_family(DatId::from_str("wlk0")),
+            Some(DatId::from_str("run?"))
+        );
+        assert_eq!(other_gait_family(DatId::from_str("mvl?")), None);
+        assert_eq!(other_gait_family(DatId::from_str("idl?")), None);
     }
 }
