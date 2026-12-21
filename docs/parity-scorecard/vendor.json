@@ -46,31 +46,28 @@
   {
    "family": "vendor",
    "scenario": "Vendor Buy list: guild rank column and rank-locked rows",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-sir4",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)",
-   "reason_class": "needs-fix",
-   "reason": "Lucretia's reference list names required guild ranks and dims locked rows. Kuluu omits the rank column and lets a locked item open quantity selection.",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit beb274d3d, binary sha256 e8e8fe5fe67393b36fb15fc3667ec62486d1161dacf00c473013a74f23c368d2, baseline, Cletae !pos -187.5 -8.8 14.5 230, UI scale 1.0 and 1.5, artifacts/sir4-guild-rank-20261221/kuluu-buy-r0-full.png, kuluu-buy-r3-crop.png, kuluu-buy-r3-buffalo-crop.png, kuluu-buy-r3-buffalo-enter-crop.png, kuluu-buy-r3-end-crop.png, kuluu-buy-r3-scale15-full.png; Reference pin 4cb22de, game 30261102_0, baseline profile, Cletae Buy list at Leathercraft rank 0 and 3, artifacts/sir4-guild-rank-20261221/cletae-buy-r0-crop.png, cletae-buy-r3-crop.png, cletae-buy-r3-buffalo-crop.png, cletae-buy-r3-buffalo-enter-crop.png",
+   "reason": "Both draw the guild rank word on Buy rows that need one and dim rows above the player's rank in that row's craft. Rank 0 draws no word; rank 1 and up always draws its word.",
    "identity": "november"
   },
   {
    "family": "vendor",
    "scenario": "Vendor Buy list: Enter on a rank-locked row does nothing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-sir4",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)",
-   "reason_class": "needs-fix",
-   "reason": "Reference dims rows above the character's guild rank and shows a rank column; Kuluu shows no rank column, dims only unaffordable rows and acts on Enter.",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit beb274d3d, binary sha256 e8e8fe5fe67393b36fb15fc3667ec62486d1161dacf00c473013a74f23c368d2, baseline, Cletae !pos -187.5 -8.8 14.5 230, UI scale 1.0 and 1.5, artifacts/sir4-guild-rank-20261221/kuluu-buy-r0-full.png, kuluu-buy-r3-crop.png, kuluu-buy-r3-buffalo-crop.png, kuluu-buy-r3-buffalo-enter-crop.png, kuluu-buy-r3-end-crop.png, kuluu-buy-r3-scale15-full.png; Reference pin 4cb22de, game 30261102_0, baseline profile, Cletae Buy list at Leathercraft rank 0 and 3, artifacts/sir4-guild-rank-20261221/cletae-buy-r0-crop.png, cletae-buy-r3-crop.png, cletae-buy-r3-buffalo-crop.png, cletae-buy-r3-buffalo-enter-crop.png",
+   "reason": "Enter on a rank-locked Buy row leaves the list open with no quantity selector in both clients; the cursor row keeps its name and price bright while its rank word stays dim.",
    "identity": "november"
   },
   {
    "family": "vendor",
    "scenario": "Vendor: Current Gil box and item description box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-sir4",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Current Gil box has a coin icon and a three-line description box; Kuluu has no coin icon and wraps the same description to six lines in a narrower box.",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit beb274d3d, binary sha256 e8e8fe5fe67393b36fb15fc3667ec62486d1161dacf00c473013a74f23c368d2, baseline, Cletae !pos -187.5 -8.8 14.5 230, UI scale 1.0 and 1.5, artifacts/sir4-guild-rank-20261221/kuluu-buy-r0-full.png, kuluu-buy-r3-crop.png, kuluu-buy-r3-buffalo-crop.png, kuluu-buy-r3-buffalo-enter-crop.png, kuluu-buy-r3-end-crop.png, kuluu-buy-r3-scale15-full.png; Reference pin 4cb22de, game 30261102_0, baseline profile, Cletae Buy list at Leathercraft rank 0 and 3, artifacts/sir4-guild-rank-20261221/cletae-buy-r0-crop.png, cletae-buy-r3-crop.png, cletae-buy-r3-buffalo-crop.png, cletae-buy-r3-buffalo-enter-crop.png",
+   "reason": "Both draw the Current Gil box with a coin icon and the item description in a 360-point box that wraps to three lines.",
    "identity": "november"
   },
   {
@@ -246,11 +243,10 @@
   {
    "family": "vendor",
    "scenario": "Second guild shop: four rank words and scroll bar",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-sir4",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-sir4)",
-   "reason_class": "needs-fix",
-   "reason": "Cletae's reference list shows Recruit, Initiate, Novice and Apprentice on locked rows, with a scrollbar past ten rows. Kuluu's guild lists omit rank labels and dim states.",
+   "evidence": "Fresh Kuluu check 2026-12-20, commit beb274d3d, binary sha256 e8e8fe5fe67393b36fb15fc3667ec62486d1161dacf00c473013a74f23c368d2, baseline, Cletae !pos -187.5 -8.8 14.5 230, UI scale 1.0 and 1.5, artifacts/sir4-guild-rank-20261221/kuluu-buy-r0-full.png, kuluu-buy-r3-crop.png, kuluu-buy-r3-buffalo-crop.png, kuluu-buy-r3-buffalo-enter-crop.png, kuluu-buy-r3-end-crop.png, kuluu-buy-r3-scale15-full.png; Reference pin 4cb22de, game 30261102_0, baseline profile, Cletae Buy list at Leathercraft rank 0 and 3, artifacts/sir4-guild-rank-20261221/cletae-buy-r0-crop.png, cletae-buy-r3-crop.png, cletae-buy-r3-buffalo-crop.png, cletae-buy-r3-buffalo-enter-crop.png",
+   "reason": "Cletae's list shows Recruit, Initiate, Novice and Apprentice on locked rows with a scrollbar past ten rows in both clients.",
    "identity": "november"
   },
   {
