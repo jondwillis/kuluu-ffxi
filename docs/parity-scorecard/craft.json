@@ -682,12 +682,11 @@
   {
    "family": "craft",
    "scenario": "Crafting Escutcheon: Records of Eminence placeholder names record 57 in the wrapper line (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.24",
-   "evidence": "Paired 2026-12-03 (survey-f8a8-w81), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference pin 4cb22de baseline profile, Kuluu target/debug/kuluu (menu baseline), game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w81-20261203.json; artifacts/survey-f8a8-w81/ (git-ignored).",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w81-20261203.json escutcheon-wrapper-lines; docs/lock-bundle-4y3c-paired-observations-w98-20261203.json w6-synthesis-at-customer | Fresh Kuluu 2026-12-20/21 implement-846d-w18, branch a43e8746b, binary target/debug/kuluu sha256 b8703bd956807ccfd8c51999c29fbf4af25015d4e5ed969f90f1f297a395ce22, shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS; worktree build/implement-846d-w18/8c24/row4_state.json and row4.png. !exec player:setEminenceProgress(57,1,30) (same server setEminenceProgress path as the synthesis trigger). Kuluu printed mode 127 'Records of Eminence: Total Successful Synthesis Attempts.' then 'Progress: 1/30.'. Reference half stored; no reference launch. Fixture restored.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference prints 'Records of Eminence: Total Successful Synthesis Attempts.'. Kuluu prints 'Records of Eminence: <record>.' with the record name unresolved. Owner 0x8c.5 (record name resolution)."
+   "reason": "Record 57 resolves to Total Successful Synthesis Attempts in the wrapper line and Progress: 1/30. follows, matching the stored reference half. Trigger was GM setEminenceProgress, not a live synthesis craft."
   },
   {
    "family": "craft",
