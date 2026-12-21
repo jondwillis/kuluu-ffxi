@@ -1,0 +1,19 @@
+{
+ "actor": "implement-3471-w217",
+ "beads": ["kuluu-next-f6s0.20.5", "kuluu-next-f6s0.20.6"],
+ "date": "2026-12-21",
+ "identity": {"reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "kuluu_binary": "target/debug/kuluu", "kuluu_commit": "99dd9ba0e", "server": "local slot 1, --why overlay --full", "timing": "30 fps, 1280x720"},
+ "findings": [
+  "Lazy local servers do not spawn the zone 289 Eschan Portal actor. --full does.",
+  "Temp items, including the droplet 9202, clear on zone change. A !pos that reloads the zone deletes it. Move within a zone with setPos.",
+  "The droplet row shows at Ethereal Ingress #10 and not at #1, in both clients. Server needs no change."
+ ],
+ "cases": [
+  {"id": "ruaun-first-touch", "frames": "h-06-touch", "bits_initial": "00000000", "bits_final": "00000000", "result": "Both print the blinding-light refusal, no menu.", "status": "matched"},
+  {"id": "droplet-pickup", "frames": "i-05-pickup,l-02-repeat", "result": "Both print Obtained: Ethereal droplet. Item 9202 in temp items. Repeat touch: nothing out of the ordinary.", "status": "matched"},
+  {"id": "first-registration-1", "frames": "j-01..j-04,k-03,m-03", "result": "Mask 00000000 to 00008001 via addTeleport 24. Shimmer line, silt line, Nowhere / #2. No droplet row at #1.", "status": "matched"},
+  {"id": "droplet-row-at-10", "frames": "n-02", "result": "Nothing for now / Use escha silt / Teleport using an ethereal droplet in both.", "status": "matched"},
+  {"id": "droplet-use", "frames": "n-03,n-05,n-06,n-07", "result": "List Nowhere / Ethereal Ingress #1, Traverse the light confirm, both arrive at the same place, chat You have used an ethereal droplet. 9202 consumed, silt 200, mask 00008001.", "status": "matched"}
+ ],
+ "frames_dir": "artifacts/implement-3471-w217"
+}

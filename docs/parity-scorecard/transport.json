@@ -1470,6 +1470,42 @@
    "bead": "kuluu-next-f6s0.20.40",
    "evidence": "artifacts/implement-3471-w217/a-03-last_ref.png, artifacts/implement-3471-w217/a-03-last_kuluu.png, artifacts/implement-3471-w217/a-05-d9_ref.png, artifacts/implement-3471-w217/a-05-d9_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Escha Ru’Aun first-ever Eschan Portal touch with zero registrations and no droplet",
+   "status": "matched",
+   "reason": "Both clients print the blinding-light refusal and close with no menu. Registration mask 00000000 before and after, 200 silt unchanged. The portal actor spawns on a full local server only. Kuluu draws a taller chat panel, a presentation difference.",
+   "bead": "kuluu-next-f6s0.20.6",
+   "evidence": "artifacts/implement-3471-w217/h-06-touch_ref.png,artifacts/implement-3471-w217/h-06-touch_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima ??? ethereal droplet pickup and repeat refusal",
+   "status": "matched",
+   "reason": "Both clients print Obtained: Ethereal droplet and the database holds item 9202 in temp items for both characters. A repeat touch prints nothing out of the ordinary in both. The reference frame for the pickup was taken after the chat scrolled; the chat state read-back matches.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/i-05-pickup_kuluu.png,artifacts/implement-3471-w217/l-02-repeat_kuluu.png,artifacts/implement-3471-w217/l-02-repeat_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: droplet row absent at #1 and offered at #10",
+   "status": "matched",
+   "reason": "With item 9202 held, the #1 menu lists only nothing for now and use escha silt in both clients. At #10 both add Teleport using an ethereal droplet. Temp items clear on zone change, which hid the row earlier.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/m-03_ref.png,artifacts/implement-3471-w217/m-03_kuluu.png,artifacts/implement-3471-w217/n-02_ref.png,artifacts/implement-3471-w217/n-02_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: droplet use destination list, confirm and result",
+   "status": "matched",
+   "reason": "Both clients list Nowhere for now and Ethereal Ingress #1, ask Traverse the light, then travel and print You have used an ethereal droplet. Both land at the same destination, item 9202 is consumed, silt stays 200 and the mask stays 00008001.",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/implement-3471-w217/n-03_ref.png,artifacts/implement-3471-w217/n-03_kuluu.png,artifacts/implement-3471-w217/n-05_ref.png,artifacts/implement-3471-w217/n-05_kuluu.png,artifacts/implement-3471-w217/n-07_ref.png,artifacts/implement-3471-w217/n-07_kuluu.png",
+   "identity": "november"
   }
  ]
 }
