@@ -190,24 +190,30 @@ pub type RunChild = (
 /// A child that already draws its run's kind is rewritten in place. From the
 /// first child of another kind on, the children are replaced. Each new
 /// child carries `marker` and `style`.
+///
+/// With `keep_empty`, a trailing `TextSpan` past the runs is blanked and kept
+/// instead of despawned. Bevy rerenders a text root on `Changed<Children>`,
+/// and despawning the last child removes `Children` without changing it. A
+/// stale layout then draws its old glyphs in the default colour.
 pub fn sync_line_runs<F: QueryFilter>(
     commands: &mut Commands,
     root: Entity,
     children: Option<&Children>,
     runs: &[LineRun],
+    keep_empty: bool,
     marker: impl Bundle + Clone,
     style: &RunStyle,
     items: &mut Query<RunChild, F>,
 ) {
     let mut kept = 0;
     let mut replacing = false;
+    let mut placeholder = false;
     for child in children.into_iter().flatten() {
         let Ok((text, color, icon)) = items.get_mut(*child) else {
             continue;
         };
-        let reused = !replacing
-            && kept < runs.len()
-            && match (&runs[kept], text, color, icon) {
+        if !replacing && kept < runs.len() {
+            let reused = match (&runs[kept], text, color, icon) {
                 (LineRun::Text(want, tint), Some(mut text), Some(mut color), None) => {
                     if text.0 != *want {
                         text.0.clone_from(want);
@@ -221,23 +227,44 @@ pub fn sync_line_runs<F: QueryFilter>(
                 }
                 _ => false,
             };
-        if reused {
-            kept += 1;
-        } else {
+            if reused {
+                kept += 1;
+                continue;
+            }
             // Later children go too, so the new ones keep the run order.
             commands.entity(*child).despawn();
             replacing = true;
+            continue;
         }
+        if keep_empty && !replacing {
+            if let (Some(mut text), Some(mut color), None) = (text, color, icon) {
+                if !text.0.is_empty() {
+                    text.0.clear();
+                }
+                color.set_if_neq(TextColor(theme::TEXT));
+                placeholder = true;
+                continue;
+            }
+        }
+        commands.entity(*child).despawn();
+        replacing = true;
     }
     let mut root = commands.entity(root);
+    let style = (marker.clone(), style.font.clone(), style.line_height);
+    if keep_empty && runs.is_empty() && !placeholder {
+        root.with_child((style.clone(), TextSpan::new(""), TextColor(theme::TEXT)));
+    }
     for run in &runs[kept..] {
-        let style = (marker.clone(), style.font.clone(), style.line_height);
         match run {
             LineRun::Text(text, color) => {
-                root.with_child((style, TextSpan::new(text.clone()), TextColor(*color)));
+                root.with_child((
+                    style.clone(),
+                    TextSpan::new(text.clone()),
+                    TextColor(*color),
+                ));
             }
             LineRun::Icon(icon) => {
-                root.with_child((style, IconCell(*icon)));
+                root.with_child((style.clone(), IconCell(*icon)));
             }
         }
     }

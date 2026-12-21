@@ -127,6 +127,7 @@ pub fn sync_tinted_text(
             entity,
             children,
             &runs,
+            false,
             TintedSpan,
             &style,
             &mut spans,

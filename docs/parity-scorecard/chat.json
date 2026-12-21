@@ -534,11 +534,10 @@
   {
    "family": "chat",
    "scenario": "Full-screen log: each channel tab filters the log to its channel, and system lines appear only on Window 1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.16",
-   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/bodies1.png, ref/bodies2.png, ref-seed-log.json; kuluu/k-log-plus*.png, kuluu-seed-lines.txt; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/chat-selector-fullscreen-tabs-retrial-20261205.json; docs/chat-batch-retrial-20261205.json | docs/chat-tabs-paired-observations-survey-131d-w53-20261205.json; docs/chat-yell-shout-tab-retrial-20261205.json",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-05 (survey-67d9-p41, Kuluu 1205b253): every tab matched except Yell under Shout. Reference Shout tab holds the received yell line with the shout lines; Kuluu Shout tab holds only shout lines, the yell shows only in Window 1. Kuluu also answers '/yell: not supported yet' and prints a received yell as '[Name] : text' where the reference prints 'Name[Zone]: text'. Follow-up kuluu-next-0x8c.16.",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/bodies1.png, ref/bodies2.png, ref-seed-log.json; kuluu/k-log-plus*.png, kuluu-seed-lines.txt; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/chat-selector-fullscreen-tabs-retrial-20261205.json; docs/chat-batch-retrial-20261205.json | docs/chat-tabs-paired-observations-survey-131d-w53-20261205.json; docs/chat-yell-shout-tab-retrial-20261205.json; artifacts/chat-yell-shout-tab-20261220/ (tabs3/*_compare.png and raw ref/kuluu frames, link/request_kuluu.png, scenario3_run.log; ref 4cb22de baseline, Kuluu target/debug/kuluu sha256 ce5e520d, baseline minimal-ui 15 FPS, pair Surveythrr/Surveythrn, 2026-12-20)",
+   "reason": "Re-trial 2026-12-20 (implement-846d-w21, Kuluu ce5e520d, ref baseline, Bastok Mines 234): /yell sends from both clients and both receive 'Name[Zone]: text' yells (Surveythrr[BastokMine]: yellref3, Surveythrn[BastokMine]: yellkul3) in the yell colour. Shout tab holds the yell lines then the shout lines in order on both; Say holds only Say lines; Tell, Party, Linkshell, Linkshell 2, Assist E, Assist J and Unity are empty on both; Window 1 holds the system lines and all channels. Residual: Kuluu full-screen log omits the reference [HH:MM] line stamps.",
    "identity": "november"
   },
   {
