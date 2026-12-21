@@ -104,7 +104,7 @@ Addresses are guest virtual addresses in this build only.
 - Each RGB byte and the alpha are multiplied by g. The result is added, with saturation, into the camera overlay at camera+0x324.
 - The overlay draws later as one full-viewport quad with depth off and SRCALPHA + ONE. Its alpha is doubled and capped at 255.
 - The overlay draw is skipped when its RGB is zero.
-- With the default colour, the add at the screen centre is about 2 levels. With a full 0xFF colour it is about 7 to 8 levels.
+- With the default colour and a full count of 256, the add at the screen centre is 16 levels. With a full 0xFF colour it is 31 levels. (The earlier estimate of 2 to 8 levels assumed a smaller count; the live level below corrects it.)
 - The overlay is reset each frame from camera+0x328 by `0x10011A00`, which also applies a brightness term.
 - Writers of +0x19C include `0x1004E8D0` (generator data load), `0x10053080` (setter), `0x1005E6A0` and `0x10188BD0` (environment update).
 - Generator opcode `0x60` adds a separate distance-based glare into the same overlay. It is not specific to the sun.
@@ -141,7 +141,7 @@ Addresses are guest virtual addresses in this build only.
 
 | # | Topic | Reference | Kuluu (`7744e2d0`) | Suggested status | Reason class |
 |---|---|---|---|---|---|
-| a | Full-screen glare | Radial glare into camera overlay, about 2 to 8 levels at centre | None | different | `undecided` until a live overlay readback sizes it |
+| a | Full-screen glare | Radial glare into camera overlay, 16 levels at centre with the default colour; 11 measured at r 0.48 (2026-12-21) | None | different | `needs-fix` |
 | b | Box size | W/16 by H/16, scales on both axes | 80x45 scaled by height/720 only (`SUN_BOX_HALF_PX`, `lens_flare.wesl:122`) | matched at 16:9; different at other aspects | `needs-fix` (low) |
 | c | Sample grid | 16x16 grid with integer clip mapping, 8x8 subsample, steps of 4/256 | 16x9 cell-centre taps | different in quantisation only | likely matched within tolerance; confirm in trial |
 | d | Where visibility applies | Scales vertex alpha before the stage clamps | Scales the summed output after the stage clamps (`lens_flare.wesl:181`) | different in saturated texels only | likely matched within tolerance; confirm in trial |
@@ -257,3 +257,40 @@ Implemented as `scripts/reference_readback.py --sun-box` and `scripts/sun_glare_
 3. Repeat at the other window size into a second directory.
 4. Run `sun_glare_box.py report DIR_1280 DIR_1024`. It prints width x height per side and the ratios.
 5. Exit 0 means every side has at least two readings on the sun that agree within 5 percent.
+
+## Live glare level (2026-12-21, implement-3471-w169, kuluu-next-fk50.160)
+
+Evidence: the w164 single-frame drawlog (frame 27450) and the same-frame control capture `c_pair_ref.png`.
+Zone 291 Reisenjima, weather 1, pose -250 -85 430, look-rot 122.9, HUD 16:27, 1280x720, baseline profile, scene effects off.
+Files: `.claude/worktrees/implement-3471-w164/build/implement-3471-w164/` (`draws.txt`, `draws.txt.513.bin`, `cap/c_pair_ref.png`). Not committed.
+
+### Frame order at the end of the world pass
+
+- The world draws into an offscreen 1280x720 A8R8G8B8 target, not the back buffer.
+- Draw #515 is the overlay quad from section 4: FVF 0x44, full viewport, depth off, SRCALPHA + ONE, colour SELECTARG1(DIFFUSE). Its colour is not in the log.
+- Draw #516 copies the offscreen target to the back buffer: MODULATE2X with vertex colour 0x80808080, blend off. This is a gain of 256/255.
+- The interface draws onto the back buffer after #516. Present then shows the back buffer.
+- The control capture reads the same back buffer that Present shows. The pinned platform layer applies no transfer at Present or at capture.
+- `IDirect3DDevice8_SetGammaRamp` in `runtime/portable/d3d8.c` returns without an effect. The baseline log reports scene effects off, so no back-end grade or tonemap runs.
+
+### Measured transfer
+
+- Same-frame comparison: final = min(255, (raw + 11) x 256/255), where raw is bin 513 (before #515).
+- 95.7 percent of all pixels agree within 1 level. In scene pixels between 20 and 200, the per-channel mode of final - raw is +11, with 97 to 99 percent within 1 level.
+- The add is neutral grey: R, G and B take the same value.
+- Sky rows 0 to 60: raw 252.6/254.4/254.3 become 255/255/255. The saturation is the glare, not a display curve.
+
+### Agreement with the static rule
+
+- The sun's screen point was (589.2, 188.3) (row fk50.160). Then r = 0.484 and max(0, 1 - 2r/3) = 0.677.
+- With a full count (256) and the default colour (128), g x 128 = 10.8. The game truncates, so the rule predicts 10.
+- The measured add is 11. A colour of 131 or more, or a slightly smaller r at the flare's projection point, gives 11. This one-level gap is not resolved.
+- The level does not depend on Config > Gameplay Gamma. That slider acts through the #516 copy colour (a multiply), not through the overlay.
+- It depends on the sun's screen position, the occlusion count and the generator colour +0x19C. It is zero when the sun is off screen or fully hidden.
+
+### Kuluu
+
+- Kuluu has no full-screen glare. Its lens flare draws only the textured flare chain.
+- Kuluu's additive screen colour (`screen_add.wesl`, stage 0x72) adds in linear light. The reference adds in display encoding.
+- Over dark pixels a linear add of 11/255 lifts the display value by much more than 11 levels. The glare must add in display encoding.
+
