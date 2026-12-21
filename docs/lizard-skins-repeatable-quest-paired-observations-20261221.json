@@ -60,6 +60,7 @@
    "event_id": "559 (reference packet tap 2f020000)",
    "reference_pages": [
     "As an adventurer, you should appreciate the satisfaction you get from honing your skills day by day.",
+    "I've been getting too many sheepskins of late, so perrrhaps you could bring me something else this time.",
     "I could make you a fine piece of leather, if you could provide three lizard skins from the Valkurm Dunes.",
     "Well? Will you collect the skins?"
    ],
@@ -73,7 +74,7 @@
     "reference": {"title": "Accept?", "rows": ["Yes.", "I'm sorry."], "default_row": 0},
     "kuluu": {"title": "Accept?", "rows": ["Yes.", "I'm sorry."], "default_row": 0, "menu_stack_length": 3}
    },
-   "difference": "Kuluu event 559 has a fourth page: the sheepskins line appears between the adventurer line and the lizard skins line. Reference event 559 has three pages. Event 562 (repeat offer) includes the sheepskins line on both clients.",
+   "difference": "None. Both clients show four pages. Correction by implement-846d 2026-12-21: the first record left the reference sheepskins page out. Frame lizard-11-559-page2/pair_ref.png shows it as page 2. Frame lizard-13 shows page 4 on both clients; its directory name says the reference is at the query, which is wrong. Event 559 at 0x23F in ROM/21/39.DAT block 66 prints messages 0x1EFE, 0x1EFF, 0x1F00 and 0x1EB4 with no branch before the query.",
    "frames": [
     "artifacts/implement-846d-r37/lizard-10-559-page1/pair_ref.png",
     "artifacts/implement-846d-r37/lizard-10-559-page1/pair_kuluu.png",
@@ -208,9 +209,8 @@
  "scorecard": {
   "row": "Repeatable branching quest: Lizard Skins branches and repeat turn-in",
   "family": "quests-roe",
-  "status": "different",
-  "reason_class": "needs-fix",
-  "summary": "All branches, event ids, option values, completion state, reward, title, fame and repeat turn-in match except event 559: Kuluu adds the sheepskins page (4 pages vs reference 3)."
+  "status": "matched",
+  "summary": "All branches, event ids, pages, option values, completion state, reward, title, fame and repeat turn-in match. Event 559 shows four pages on both clients."
  },
  "incidental": [
   "Reference chat readback appends a trailing '1' to the first reward line (mode 150) and duplicates it as mode 152; frames do not show it. Kuluu logs the reward once (mode 9) without the trailing '1'.",

@@ -465,9 +465,8 @@
   {
    "family": "quests-roe",
    "scenario": "Repeatable branching quest: Lizard Skins branches and repeat turn-in",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired run on xi-trial (reference pin 4cb22de1, Kuluu sha256 6d594256). Talk Hanaa Punaa event 559, decline (option 1 'I'm sorry.'), Prog 1, quest AVAILABLE; event 562 (option 0 'Yes.'), quest ACCEPTED; event 560; trade 3 Lizard Skins event 561, reward Lizard gloves, COMPLETED, title 70, fame +10; event 591 repeat offer; second trade event 561, gloves 2, fame +10, quest stays COMPLETED. All event ids, option values, pages, chat and DB state match except event 559: Kuluu shows 4 pages (extra sheepskins line 'I've been getting too many sheepskins of late...' between the adventurer and lizard skins pages); reference has 3 pages. Query 'Accept?' Yes./I'm sorry. default row 0 matches.",
+   "status": "matched",
+   "reason": "All branches, event ids, pages, option values, completion state, reward, title, fame and repeat turn-in match. Event 559 shows four pages on both clients (frame lizard-11-559-page2/pair_ref.png shows the sheepskins page; the first record omitted it).",
    "bead": "kuluu-next-f6s0.18.112",
    "evidence": "docs/lizard-skins-repeatable-quest-paired-observations-20261221.json; artifacts/implement-846d-r37/lizard-10-559-page1 .. lizard-52-591-page3",
    "identity": "november"
