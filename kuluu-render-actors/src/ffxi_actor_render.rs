@@ -443,7 +443,8 @@ pub struct LoadedActor {
     pub weapon_effects: crate::weapon_routines::WeaponEffects,
 
     /// The ranged slot model's Info range byte, which names the ranged charge and release
-    /// routines ([`crate::ranged_motion`]). `None` without a ranged model.
+    /// routines ([`crate::ranged_motion`]). `None` without a ranged model, which reads as
+    /// [`crate::ranged_motion::NO_RANGED_MODEL_BYTE`].
     pub ranged_info: Option<u8>,
 
     /// Which equipped weapon each mesh draws, for the 0x75 part visibility ([`crate::model_slot_visibility`]).
@@ -2479,8 +2480,21 @@ impl FfxiRenderActor {
         crate::ranged_motion::equipment_motion_routine(
             opcode,
             mode,
-            self.ranged_info.unwrap_or(ffxi_dat::cib::CIB_UNSET),
+            crate::ranged_motion::range_byte(self.ranged_info),
         )
+    }
+
+    /// The `lc??` or `ls??` routine that this model's `routine` names through its
+    /// equipment-motion stage, `None` when it has no such stage or names nothing.
+    pub fn equipment_routine_of(&self, routine: DatId) -> Option<DatId> {
+        match crate::ranged_motion::resolve_equipment_routine(
+            &self.routines,
+            routine,
+            self.ranged_info,
+        ) {
+            crate::ranged_motion::EquipmentRoutine::Named(named) => Some(named),
+            _ => None,
+        }
     }
 
     // pub (not pub(crate)): the AnimationTest box reads an actor's own routine table to merge it
@@ -15152,8 +15166,8 @@ mod pose_resolution_tests {
             "the interrupt leaves no held pose"
         );
 
-        // Without a ranged model the start names no routine and plays nothing.
-        world.get_mut::<FfxiRenderActor>(ent).unwrap().ranged_info = None;
+        // An unset Info byte names no routine, so the start plays nothing.
+        world.get_mut::<FfxiRenderActor>(ent).unwrap().ranged_info = Some(ffxi_dat::cib::CIB_UNSET);
         push_and_dispatch(&mut world, 7, start, None);
         assert!(action(&mut world).is_none());
 
@@ -15184,7 +15198,11 @@ mod pose_resolution_tests {
         let mut actor = render_actor_for_test(skeleton, vec![Mat4::IDENTITY]);
         actor.world_id = 7;
         actor.ranged_info = Some(1);
-        let mut routines = synth_routines(&[(b"caso", b"\0\0\0\0"), (b"lc01", b"sf0?")]);
+        let mut routines = synth_routines(&[
+            (b"caso", b"\0\0\0\0"),
+            (b"lc01", b"sf0?"),
+            (b"lc00", b"sk1?"),
+        ]);
         let caso = routines.get_mut(&DatId::from_str("caso")).unwrap();
         caso.stages[0].stage.kind = StageKind::Unknown;
         caso.stages[0].stage.raw_type = ffxi_dat::scheduler::EQUIPMENT_CHARGE_OPCODE;
@@ -15197,6 +15215,15 @@ mod pose_resolution_tests {
         assert_eq!(
             song.expect("the song arms").clip_id,
             DatId::from_str("sf0?")
+        );
+
+        // With no instrument the reference sings with the `lc00` voice pose.
+        world.get_mut::<FfxiRenderActor>(ent).unwrap().ranged_info = None;
+        push_and_dispatch(&mut world, 7, MAGIC_START_CATEGORY, None);
+        let voice = world.get::<FfxiRenderActor>(ent).unwrap().action;
+        assert_eq!(
+            voice.expect("the voice song arms").clip_id,
+            DatId::from_str("sk1?")
         );
     }
 

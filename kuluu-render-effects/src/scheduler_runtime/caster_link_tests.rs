@@ -6,7 +6,7 @@ use ffxi_dat::scheduler::{SchedulerStage, StageKind};
 
 /// One authored record. `frame` stays 0: [`Scheduler`] stages carry their running frame, which
 /// `scheduler` fills in from the delays.
-fn record(kind: StageKind, raw_type: u8, id: [u8; 4], delay: u16) -> TimedStage {
+pub(super) fn record(kind: StageKind, raw_type: u8, id: [u8; 4], delay: u16) -> TimedStage {
     TimedStage {
         frame: 0,
         stage: SchedulerStage {
@@ -46,13 +46,13 @@ fn record(kind: StageKind, raw_type: u8, id: [u8; 4], delay: u16) -> TimedStage 
     }
 }
 
-fn end() -> TimedStage {
+pub(super) fn end() -> TimedStage {
     let mut end = record(StageKind::Unknown, 0, [0; 4], 0);
     end.stage.stage_words = 2;
     end
 }
 
-fn scheduler(name: [u8; 4], records: Vec<TimedStage>) -> Scheduler {
+pub(super) fn scheduler(name: [u8; 4], records: Vec<TimedStage>) -> Scheduler {
     let mut frame = 0;
     let stages = records
         .into_iter()

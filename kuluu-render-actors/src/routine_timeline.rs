@@ -310,6 +310,10 @@ pub struct ActiveScheduler {
     /// Condition fields other than the caster's own then read 0 (see [`ConditionReader`]).
     no_action_request: bool,
 
+    /// True when the routine was compiled with [`MotionStages::Suppress`]: the pose selector owns
+    /// the actor's motion while it runs, so a routine it names plays its effects only.
+    motion_suppressed: bool,
+
     /// The asset set of the effect DAT this routine came from. Stage consumers resolve against
     /// it before the entity's [`ActionAssets`], which keeps only its first writer: a Cure that
     /// starts while a Stone routine still runs must find its sounds in the Cure DAT.
@@ -371,6 +375,7 @@ impl ActiveScheduler {
             relation_exempt: false,
             flinch_suppressed: false,
             no_action_request: false,
+            motion_suppressed: false,
             assets: None,
             loop_start: None,
             busy: RoutineBusy::None,
@@ -457,6 +462,7 @@ impl ActiveScheduler {
             relation_exempt: false,
             flinch_suppressed: false,
             no_action_request: false,
+            motion_suppressed: true,
             assets: None,
             loop_start: None,
             busy: RoutineBusy::None,
@@ -512,6 +518,7 @@ impl ActiveScheduler {
             relation_exempt: false,
             flinch_suppressed: false,
             no_action_request: false,
+            motion_suppressed: motion == MotionStages::Suppress,
             assets: None,
             loop_start: None,
             busy: RoutineBusy::None,
@@ -972,6 +979,14 @@ impl ActiveSchedulers {
         self.routines
             .iter()
             .any(|r| r.instance == instance && r.no_action_request)
+    }
+
+    /// Whether routine instance `instance` suppresses its Motion stages
+    /// ([`ActiveScheduler::effects_only`]).
+    pub fn routine_motion_suppressed(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.motion_suppressed)
     }
 
     /// Whether routine instance `instance` plays no flinch clip.
