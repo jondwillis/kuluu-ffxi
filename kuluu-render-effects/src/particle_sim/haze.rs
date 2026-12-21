@@ -1,5 +1,6 @@
-//! Emitting 0x22 `Distortion` generators: the zone heat haze over bonfires and lamp fires, and
-//! the camera-space haze that a scheduler starts (gef2 `gds0`).
+//! Emitting 0x22 `Distortion` generators: the zone heat haze over bonfires and lamp fires, the
+//! world haze of a spell or ability (Aquaveil `enm6/g002`), and the camera-space haze that a
+//! scheduler starts (gef2 `gds0`).
 //!
 //! A zone haze generator is an ordinary [`LiveGenerator`] with no mesh. It emits, ages and
 //! expires its elements like any other zone generator, so the particle census counts them.
@@ -16,9 +17,9 @@ use bevy::prelude::*;
 use ffxi_dat::particle_gen::DistortionGeneratorDef;
 
 use super::{
-    empty_mesh, particle_draw, particle_world, routine_emit_window, start_routine_auto_run,
-    ChunkLabel, D3mDrawPath, GeneratorTracks, LiveGenerator, ParticleSimulator, RoutineOrigin,
-    SpriteTemplate, ZoneGeneratorOptions,
+    empty_mesh, particle_draw, particle_orientation, particle_world, routine_emit_window,
+    start_routine_auto_run, AttachFrame, ChunkLabel, D3mDrawPath, GeneratorTracks, LiveGenerator,
+    ParticleSimulator, RoutineOrigin, SpriteTemplate, ZoneGeneratorOptions,
 };
 use crate::scheduler_runtime::{ActionAssets, ROUTINE_FPS};
 use kuluu_render_core::components::InGameEntity;
@@ -154,7 +155,7 @@ pub(super) fn mesh_view_point(element_z: f32, view: Vec3, xy_scale: f32) -> Vec3
     Vec3::new(view.x * xy_scale, view.y * xy_scale, view.z) * grow
 }
 
-/// The scheduler stage that starts a camera-space haze generator.
+/// The scheduler stage that starts a haze generator.
 #[derive(Clone, Copy)]
 pub(super) struct HazeStage {
     /// The directory that holds the def.
@@ -192,6 +193,58 @@ pub(super) fn start_camera_space_haze(
         ..camera_space_haze_generator(dist, tracks, mesh, entity)
     };
     if dist.generator_view.auto_run {
+        let origin = stage.origin;
+        start_routine_auto_run(sim, &mut generator, origin.owner, origin.gen_id);
+    }
+    sim.generators.push(generator);
+}
+
+/// Starts the world-space haze generator that `stage` names, placed in its attach `frame`.
+///
+/// The generator emits and ages elements like a particle generator, and each live element
+/// draws its own fan ([`project_zone_haze_fields`]). The reference draws one fan and one copy
+/// per element: 6 to 9 for a self-cast Aquaveil, whose `g002` emits every 4 frames for a
+/// 45-frame life (`docs/screen-distortion-paired-observations-20261221.json`).
+pub(super) fn start_world_haze(
+    dist: &DistortionGeneratorDef,
+    tracks: GeneratorTracks,
+    stage: HazeStage,
+    frame: &AttachFrame,
+    meshes: &mut Assets<Mesh>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) {
+    let def = dist.generator_view;
+    let mesh = meshes.add(empty_mesh());
+    let entity = commands
+        .spawn((
+            InGameEntity,
+            Mesh3d(mesh.clone()),
+            Transform::IDENTITY,
+            Visibility::Hidden,
+        ))
+        .id();
+    let mut generator = LiveGenerator {
+        emit_window_frames: routine_emit_window(&def, stage.duration),
+        origin_routine: Some(stage.origin),
+        def_directory: stage.directory,
+        start_stage: Some(stage.message),
+        setup_position: Vec3::from_array(def.base_position),
+        orientation: particle_orientation(&def),
+        haze_offset: Some(dist.haze_offset),
+        ..LiveGenerator::new(
+            def,
+            tracks,
+            empty_template(),
+            Vec::new(),
+            D3mDrawPath::Mmb,
+            mesh,
+            entity,
+            frame.translation,
+        )
+    };
+    generator.place_in(frame);
+    if def.auto_run {
         let origin = stage.origin;
         start_routine_auto_run(sim, &mut generator, origin.owner, origin.gen_id);
     }
@@ -261,7 +314,7 @@ fn element_field(
 }
 
 impl ParticleSimulator {
-    /// The entities of the live zone haze generators.
+    /// The entities of the live haze generators.
     fn haze_owners(&self) -> Vec<Entity> {
         self.generators
             .iter()
@@ -270,7 +323,7 @@ impl ParticleSimulator {
             .collect()
     }
 
-    /// One field for every visible live element of every zone haze generator.
+    /// One field for every visible live element of every haze generator.
     fn haze_fields(&self, now: Instant) -> Vec<LiveField> {
         let clock = self.clock;
         self.generators
@@ -285,7 +338,7 @@ impl ParticleSimulator {
     }
 }
 
-/// Replaces last frame's zone haze fields with this frame's.
+/// Replaces last frame's haze fields with this frame's.
 ///
 /// `owners` remembers last frame's generator entities. A zone change despawns them, and the
 /// simulator drops their generators, so their fields go here on the next frame.

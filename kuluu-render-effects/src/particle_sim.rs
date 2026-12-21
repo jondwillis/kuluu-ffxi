@@ -2078,52 +2078,6 @@ fn procedural_half_extent(
     ))
 }
 
-// Anchor a live haze field at its attach-frame origin (the hit site): built-in footprint, authored
-// scale and haze offset, alpha track fading coverage only.
-fn push_distortion_field(
-    dist: &ffxi_dat::particle_gen::DistortionGeneratorDef,
-    origin: Vec3,
-    envelope: Option<ffxi_dat::particle_gen::KeyFrameTrack>,
-    follow: Option<Entity>,
-    owned_by: Option<kuluu_render_gfx::distortion_pass::EffectHandle>,
-    distortion: &mut kuluu_render_gfx::distortion_pass::ActiveDistortion,
-) -> bool {
-    let Some(half_extent) = procedural_half_extent(&dist.generator_view) else {
-        return false;
-    };
-    distortion.push(kuluu_render_gfx::distortion_pass::LiveField {
-        center: origin,
-        half_extent,
-        haze_offset: dist.haze_offset,
-        started_at: Instant::now(),
-        duration_secs: dist.max_life_frames / ROUTINE_FPS,
-        envelope,
-        follow: follow.map(kuluu_render_gfx::distortion_pass::FieldFollow::new),
-        owned_by,
-        camera_space: false,
-    });
-    true
-}
-
-/// Which actor carries a directly armed field, mirroring how [`attach_frame`] chooses its reference:
-/// a target-reference mode rides the target and falls back to the routine's owner when there is no
-/// target, as `attach_frame` does. Retail sets the unattached flag exactly when the attach code is 0,
-/// and an unattached element is carried by nothing.
-fn field_carry_actor(
-    def: &ParticleGeneratorDef,
-    owner: Entity,
-    target: Option<Entity>,
-) -> Option<Entity> {
-    use ffxi_dat::particle_gen::attach_mode as mode;
-    match def.attach_mode {
-        mode::UNATTACHED => None,
-        mode::TARGET | mode::TARGET_WITH_SOURCE_YAW | mode::TARGET_TO_SOURCE => {
-            Some(target.unwrap_or(owner))
-        }
-        _ => Some(owner),
-    }
-}
-
 // Retail sets the unattached flag exactly when the attach code is 0.
 fn sound_vertical_weight(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> f32 {
     if sound.attach_type == ffxi_dat::particle_gen::AttachType::None {
@@ -2265,7 +2219,6 @@ pub fn spawn_particle_generators(
     mut mats: ResMut<Assets<FfxiParticleMaterial>>,
     mut images: ResMut<Assets<Image>>,
     mut sim: ResMut<ParticleSimulator>,
-    mut distortion: ResMut<kuluu_render_gfx::distortion_pass::ActiveDistortion>,
     mut commands: Commands,
 ) {
     let tracing = trace.is_some_and(|t| t.0);
@@ -2313,26 +2266,39 @@ pub fn spawn_particle_generators(
             .and_then(|c| c.iter().find_map(|child| attach.render.get(child).ok()))
             .map(|a| a.action_assets());
         let local_dir = ev.stage.stage.local_dir;
-        let Some(assets) = assets_holding(
+        let tiers = [
             local_assets,
             actor_assets,
             global.as_ref().map(|g| &g.assets),
-            |a| a.particle_def(local_dir, &gen_id).is_some(),
-        ) else {
+        ];
+        // A haze def in the stage's own directory outranks a particle def of the same name that
+        // only the file-wide tier holds: Aquaveil's `enm6/g002` is not any directory's `g002`.
+        let scoped_dist = tiers
+            .into_iter()
+            .flatten()
+            .find_map(|a| a.scoped_distortion_def(local_dir, &gen_id).map(|d| (a, d)));
+        let particle_assets = if scoped_dist.is_some() {
+            None
+        } else {
+            assets_holding(
+                local_assets,
+                actor_assets,
+                global.as_ref().map(|g| &g.assets),
+                |a| a.particle_def(local_dir, &gen_id).is_some(),
+            )
+        };
+        let Some(assets) = particle_assets else {
             if hand_off_emissions.is_some() {
                 continue;
             }
             // A SpawnGenerator whose target links a Sep (not a mesh) is a sound cue, not a
             // particle: play its sep at `generator_sound_origin`. g14s in hit1/hi14 is the crit
             // SFX.
-            let sound_pair = [
-                local_assets,
-                actor_assets,
-                global.as_ref().map(|g| &g.assets),
-            ]
-            .into_iter()
-            .flatten()
-            .find_map(|a| a.sound_defs.get(&gen_id).map(|s| (a, s)));
+            let sound_pair = tiers
+                .into_iter()
+                .flatten()
+                .filter(|_| scoped_dist.is_none())
+                .find_map(|a| a.sound_defs.get(&gen_id).map(|s| (a, s)));
             let mut played_sound = false;
             if let Some((sound_assets, sound)) = sound_pair {
                 if let Some(se_id) = sound_assets.seps.get(&sound.sep_id).map(|sep| sep.se_id) {
@@ -2357,14 +2323,12 @@ pub fn spawn_particle_generators(
                 // A SpawnGenerator whose target links a 0x22 Distortion def is a screen-space
                 // haze cue, not a particle: arm the distortion pass for the generator's life.
                 // g142 in hi14 (the crit chain) is retail's motion smear.
-                let dist_pair = [
-                    local_assets,
-                    actor_assets,
-                    global.as_ref().map(|g| &g.assets),
-                ]
-                .into_iter()
-                .flatten()
-                .find_map(|a| a.distortion_defs.get(&gen_id).map(|d| (a, d)));
+                let dist_pair = scoped_dist.or_else(|| {
+                    tiers
+                        .into_iter()
+                        .flatten()
+                        .find_map(|a| a.distortion_defs.get(&gen_id).map(|d| (a, d)))
+                });
                 if let Some((dist_assets, dist)) = dist_pair {
                     // A camera-space haze emits elements on its own period, one field each.
                     if dist.generator_view.element_projection {
@@ -2400,54 +2364,47 @@ pub fn spawn_particle_generators(
                         }
                         continue;
                     }
-                    // sec2 0x2D strength/alpha envelope: resolve the track against the owning
-                    // tier + global and PS2-rescale its points (authored at half scale).
-                    let Ok(envelope) = authored_envelope(
-                        dist_assets,
-                        global.as_ref().map(|g| &g.assets),
-                        dist.envelope_track,
-                        gen_id,
-                        local_dir,
-                        dist.generator_view.alpha_track_curve,
-                    ) else {
-                        continue;
-                    };
-                    let life_secs = dist.max_life_frames / ROUTINE_FPS;
-                    let envelope_pts = envelope.as_ref().map(|t| t.points.len()).unwrap_or(0);
-                    // The field anchors at its attach-frame origin — the hit site, same
-                    // convention as the attached sound and rumble cues in this chain.
+                    // A world-space haze emits elements like a particle generator, and each
+                    // element draws its own fan over its own scene copy.
                     let target_ent = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
-                    let origin = attach_frame(&dist.generator_view, ev.actor, target_ent, &attach)
-                        .map(|f| f.point(Vec3::from_array(dist.generator_view.base_position)))
-                        .unwrap_or(actor_xf.translation);
-                    let carry = field_carry_actor(&dist.generator_view, ev.actor, target_ent);
-                    // The stage names the generator it spawned, so the field stays answerable to it:
-                    // a later Stop or dampen for `(actor, id)` reaches the haze as well as particles.
-                    let handle = kuluu_render_gfx::distortion_pass::EffectHandle {
-                        owner: ev.actor,
-                        generator: gen_id,
-                    };
-                    let armed = push_distortion_field(
+                    let frame = generator_frame(
+                        dist_assets,
+                        &dist.generator_view,
+                        ev.actor,
+                        target_ent,
+                        &attach,
+                        actor_xf.translation,
+                    );
+                    haze::start_world_haze(
                         dist,
-                        origin,
-                        envelope,
-                        carry,
-                        Some(handle),
-                        &mut distortion,
+                        GeneratorTracks::resolve(
+                            &dist.generator_view,
+                            local_dir,
+                            dist_assets,
+                            global.as_ref().map(|g| &g.assets),
+                        ),
+                        haze::HazeStage {
+                            directory: local_dir,
+                            origin: RoutineOrigin {
+                                owner: ev.actor,
+                                gen_id,
+                                routine: ev.scheduler,
+                            },
+                            duration: ev.stage.stage.duration_u16(),
+                            message: message.id,
+                        },
+                        &frame,
+                        &mut meshes,
+                        &mut sim,
+                        &mut commands,
                     );
                     if tracing {
                         info!(
-                            "animationtest trace: particle stage {} [{}] — DISTORTION field haze={:.3} life {:.1}s envelope={} pts{}",
+                            "animationtest trace: particle stage {} [{}] — DISTORTION generator haze={:.3} life {} frames",
                             String::from_utf8_lossy(&gen_id),
                             String::from_utf8_lossy(&local_dir),
                             dist.haze_offset,
-                            life_secs,
-                            envelope_pts,
-                            if armed {
-                                ""
-                            } else {
-                                " — NOT ARMED: authored scale is degenerate"
-                            },
+                            dist.max_life_frames,
                         );
                     }
                 } else if let Some(element) = [
@@ -16398,66 +16355,6 @@ mod tests {
             procedural_half_extent(&degenerate),
             None,
             "a zero authored scale leaves no footprint to draw"
-        );
-
-        let def = ffxi_dat::particle_gen::DistortionGeneratorDef {
-            haze_offset: 0.02,
-            max_life_frames: 45.0,
-            generator_view: view,
-            ..Default::default()
-        };
-        let mut distortion = kuluu_render_gfx::distortion_pass::ActiveDistortion::default();
-        let handle = kuluu_render_gfx::distortion_pass::EffectHandle {
-            owner: Entity::from_bits(5),
-            generator: *b"g142",
-        };
-        assert!(
-            push_distortion_field(&def, Vec3::ZERO, None, None, Some(handle), &mut distortion),
-            "an unresolvable linked name must not stop a 0x22 field from arming"
-        );
-        let armed = &distortion.fields[0];
-        // The authored g142 values land on the field as written: unit axes at scale [1,1,1], haze
-        // 0.02, a 45-frame life
-        // (`.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md`).
-        assert_eq!(armed.half_extent, Vec2::ONE);
-        assert_eq!(armed.haze_offset, 0.02);
-        assert_eq!(armed.duration_secs, def.max_life_frames / ROUTINE_FPS);
-        // The field stays answerable to the generator that armed it: a dampen for `(owner, id)` finds
-        // it by exactly that pair.
-        assert_eq!(armed.owned_by, Some(handle));
-    }
-
-    /// The carrying actor comes from the attach mode: a target-reference element rides the target and
-    /// falls back to the routine's owner where `attach_frame` would, a source one rides the caster, and
-    /// an unattached element is carried by nothing.
-    #[test]
-    fn authored_attach_mode_names_the_carrying_actor() {
-        use ffxi_dat::particle_gen::attach_mode as mode;
-        let owner = Entity::from_bits(7);
-        let target = Entity::from_bits(9);
-        let with = |attach_mode: u8| ParticleGeneratorDef {
-            attach_mode,
-            ..Default::default()
-        };
-
-        assert_eq!(
-            field_carry_actor(&with(mode::TARGET), owner, Some(target)),
-            Some(target),
-            "a target-reference element rides its target"
-        );
-        assert_eq!(
-            field_carry_actor(&with(mode::TARGET_TO_SOURCE), owner, None),
-            Some(owner),
-            "no target falls back to the routine's owner"
-        );
-        assert_eq!(
-            field_carry_actor(&with(mode::SOURCE), owner, Some(target)),
-            Some(owner),
-            "a source-reference element rides its caster"
-        );
-        assert_eq!(
-            field_carry_actor(&with(mode::UNATTACHED), owner, Some(target)),
-            None
         );
     }
 

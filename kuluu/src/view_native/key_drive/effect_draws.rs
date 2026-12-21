@@ -1,6 +1,8 @@
 //! The `effect_draws` read-only query: live effect elements as one flat list, for paired readback.
 //!
-//! Screen-copy elements come from the haze pass log, with a screen rect in viewport pixels. Particle
+//! Screen-copy elements come from the haze pass log, with a screen rect in viewport pixels, the
+//! texels the rect fills in the 256x256 copy, the drawn shift, and where the fan drew among the
+//! transparent phase items (`phase_slot`: items drawn before it, of all items). Particle
 //! elements come from the simulator census and carry no rect, because no projection is kept for
 //! them. Kuluu draws no mesh-class distortion copies, so that class never appears.
 
@@ -32,6 +34,11 @@ fn screen_copy_elements(log: &DistortionDrawLog) -> (Option<u64>, Vec<serde_json
                 "class": "screen-copy",
                 "rect_px": rect,
                 "center_px": field.drawn.then(|| field.center_px.to_array()),
+                "copy_texels": field.drawn.then(|| field.capture_texels.to_array()),
+                "displacement_px": field.drawn.then(|| field.displacement_px.to_array()),
+                "phase_slot": field.phase_slot.map(|slot| {
+                    serde_json::json!({ "before": slot.before, "items": slot.items })
+                }),
                 "age_secs": field.age_secs,
                 "drawn": field.drawn,
             })

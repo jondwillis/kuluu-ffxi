@@ -10,40 +10,43 @@
 //! haze parameter translates the *drawn* fan along both draw axes while sampling coordinates stay on
 //! the original footprint, and it stays put while the bound alpha track fades coverage in and out.
 //!
-//! Scheduled in Core3d AFTER `Core3dSystems::PostProcess` (bloom/DOF/fog/TAA/tonemapping done) and
-//! before upscaling writes the window, in its place in [`kuluu_render_core::processed_frame_order`]. It is a
-//! strict no-op unless a distortion field is alive ([`ActiveDistortion`]). While any field is alive,
-//! one exact copy of the processed frame is taken first (fields write main; their displaced samples
-//! must come from untouched pixels), then every live fan draws in one pass.
+//! Each fan draws in the transparent effect phase at its own depth among the other effect draws
+//! ([`kuluu_render_core::scene_copy`]). It first copies its own screen box of the scene drawn so far
+//! into a 256x256 target, then draws over the view sampling that copy, so effects drawn after it are
+//! not displaced. Post-processing, nameplates and the interface come later. This is the reference's
+//! per-element copy (`docs/screen-distortion-research-20261202.md` F3, F6;
+//! `docs/screen-distortion-paired-observations-20261221.json`). It is a no-op unless a field is
+//! alive ([`ActiveDistortion`]).
 //!
-//! MSAA-safe by construction: bevy's ViewTarget "main" texture is ALWAYS single-sample — under
-//! Msaa2/4/8 the geometry pass renders into a separate multi-sample buffer that wgpu resolves INTO
-//! this main texture at pass end (ColorAttachment.resolve_target), so after PostProcess the
-//! unsampled view holds the fully processed image in every AA mode. Both passes here touch only
-//! that single-sample surface; nothing samples a multi-sample buffer.
+//! Under MSAA the fan draws into the multi-sample buffer, which the main texture resolves from. The
+//! copy reads the main texture, which holds the scene as of the last resolve: the opaque pass and
+//! every transparent step that ran before the fan.
 
 use bevy::platform::time::Instant;
 
 use bevy::asset::{embedded_asset, AssetServer};
-use bevy::core_pipeline::Core3d;
+use bevy::core_pipeline::core_3d::CORE_3D_DEPTH_FORMAT;
 use bevy::mesh::VertexBufferLayout;
 use bevy::prelude::*;
 use bevy::render::render_resource::{
     binding_types::{sampler as smp_entry, texture_2d},
-    BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries, BlendComponent,
-    BlendFactor, BlendOperation, BlendState, Buffer, BufferDescriptor, BufferUsages,
-    CachedRenderPipelineId, ColorTargetState, ColorWrites, Extent3d, FilterMode, FragmentState,
-    FrontFace, LoadOp, MultisampleState, Operations, PipelineCache, PrimitiveState,
-    PrimitiveTopology, RenderPassColorAttachment, RenderPassDescriptor, RenderPipelineDescriptor,
-    Sampler, SamplerBindingType, SamplerDescriptor, ShaderStages, StoreOp, Texture,
+    AddressMode, BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries,
+    BlendComponent, BlendFactor, BlendOperation, BlendState, Buffer, BufferDescriptor,
+    BufferUsages, CachedRenderPipelineId, ColorTargetState, ColorWrites, CompareFunction,
+    DepthBiasState, DepthStencilState, Extent3d, FilterMode, FragmentState, FrontFace, LoadOp,
+    MultisampleState, Operations, PipelineCache, PrimitiveState, PrimitiveTopology,
+    RenderPassColorAttachment, RenderPassDescriptor, RenderPipelineDescriptor, Sampler,
+    SamplerBindingType, SamplerDescriptor, ShaderStages, StencilState, StoreOp, Texture,
     TextureDescriptor, TextureDimension, TextureFormat, TextureSampleType, TextureUsages,
     TextureView, TextureViewDescriptor, VertexFormat, VertexState, VertexStepMode,
 };
-use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery};
-use bevy::render::view::{ExtractedView, ViewTarget};
-use bevy::render::{Extract, RenderApp, RenderStartup};
+use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue};
+use bevy::render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget};
+use bevy::render::{Extract, Render, RenderApp, RenderStartup, RenderSystems};
 
-use kuluu_render_core::processed_frame_order::ProcessedFramePass;
+use kuluu_render_core::scene_copy::{
+    PhaseSlot, SceneCopyClass, SceneCopyDraw, SceneCopyDrawers, SceneCopyPlugin, SceneCopyQueue,
+};
 
 /// The element's built-in local footprint: its center and the four axis endpoints, in the element's
 /// own units before the authored scale. Retail has no other geometry for this element type — that is
@@ -272,8 +275,10 @@ pub struct FieldDrawRecord {
     pub displacement_px: Vec2,
     /// Projected bounding box of the unshifted footprint, in viewport pixels.
     pub footprint_px: Vec2,
-    /// Capture texels per axis the footprint is sampled at.
+    /// Texels per axis the footprint's copy fills in the 256x256 target.
     pub capture_texels: Vec2,
+    /// Where the fan drew among the transparent phase items. `None` until its draw ran.
+    pub phase_slot: Option<PhaseSlot>,
     /// Seconds since the field started.
     pub age_secs: f32,
     /// Unshifted center vertex in viewport pixels, origin top left. Zero when not drawn.
@@ -307,6 +312,14 @@ impl DistortionDrawLog {
             record.fields = fields;
         }
     }
+
+    fn record_slot(&self, field: usize, slot: PhaseSlot) {
+        if let Ok(mut record) = self.0.lock() {
+            if let Some(field) = record.fields.get_mut(field) {
+                field.phase_slot = Some(slot);
+            }
+        }
+    }
 }
 
 /// The record for one field given the fan `build_fan` produced for it. The center vertex leads the
@@ -328,6 +341,7 @@ pub fn field_draw_record(
         displacement_px: Vec2::ZERO,
         footprint_px: Vec2::ZERO,
         capture_texels: Vec2::ZERO,
+        phase_slot: None,
         age_secs: now
             .saturating_duration_since(field.started_at)
             .as_secs_f32(),
@@ -347,7 +361,7 @@ pub fn field_draw_record(
         record.displacement_ndc = center.pos_shifted - center.sample_ndc;
         record.displacement_px = record.displacement_ndc * half_viewport;
         record.footprint_px = extent_ndc * half_viewport;
-        record.capture_texels = extent_ndc / center.capture_step;
+        record.capture_texels = copy_texels(record.footprint_px);
         record.center_px = Vec2::new(
             (center.sample_ndc.x * 0.5 + 0.5) * viewport_px.x,
             (0.5 - center.sample_ndc.y * 0.5) * viewport_px.y,
@@ -373,25 +387,26 @@ fn extract_distortion(
     data.operator_cam = operator_cameras.iter().next();
 }
 
-/// One fan vertex. `FAN_TRIANGLES` × 3 vertices per field, all fields in one buffer and one draw.
+/// One fan vertex. `FAN_TRIANGLES` × 3 vertices per field.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FanVertex {
     /// Projected corner with the haze translation applied (drawn position).
     pub pos_shifted: Vec2,
-    /// The same corner without it — sampling happens here, so what shows inside the fan is scene
-    /// content from the original footprint.
+    /// NDC depth of the drawn corner (reversed: 1 is the near plane). The fan tests it against the
+    /// scene depth and writes none.
+    pub depth: f32,
+    /// The same corner without the translation. It is not uploaded: [`FanVertex::copy_uv`] is
+    /// where it lands in the fan's copy, so what shows inside the fan is scene content from the
+    /// original footprint.
     pub sample_ndc: Vec2,
-    /// Top-left of the field's projected bounding box, carried flat so the fragment can step a
-    /// capture grid.
-    pub foot_origin: Vec2,
-    /// One texel of that grid in NDC per axis.
-    pub capture_step: Vec2,
+    /// Where [`FanVertex::sample_ndc`] lands in the 256x256 copy of the fan's box.
+    pub copy_uv: Vec2,
     pub vertex_alpha: f32,
     pub vertex_rgb: f32,
 }
 
 /// Floats written per [`FanVertex`], and the attribute order `distortion.wesl` expects.
-pub const FAN_VERTEX_FLOATS: usize = 10;
+pub const FAN_VERTEX_FLOATS: usize = 7;
 const FAN_VERTEX_BYTES: usize = FAN_VERTEX_FLOATS * std::mem::size_of::<f32>();
 
 /// The vertex RGB a fan corner carries. Retail's four rim vertices and the closing vertex hold
@@ -406,12 +421,9 @@ fn fan_vertex_bytes(v: &FanVertex, out: &mut Vec<u8>) {
     for value in [
         v.pos_shifted.x,
         v.pos_shifted.y,
-        v.sample_ndc.x,
-        v.sample_ndc.y,
-        v.foot_origin.x,
-        v.foot_origin.y,
-        v.capture_step.x,
-        v.capture_step.y,
+        v.depth,
+        v.copy_uv.x,
+        v.copy_uv.y,
         v.vertex_alpha,
         v.vertex_rgb,
     ] {
@@ -420,8 +432,8 @@ fn fan_vertex_bytes(v: &FanVertex, out: &mut Vec<u8>) {
 }
 
 /// Project one footprint point (its local unit axes scaled by the field's authored extent) through the
-/// view. `Some` only when the point survives the near plane; a billboard basis comes from
-/// `world_from_view`, so the footprint faces the camera like every other hi14 element.
+/// view, to NDC x, y and depth. `Some` only when the point survives the near plane; a billboard basis
+/// comes from `world_from_view`, so the footprint faces the camera like every other hi14 element.
 /// `offset` is a world-unit shift along the camera's right and up axes, added after the scale.
 fn project_footprint_point(
     world_from_view: Mat4,
@@ -430,7 +442,7 @@ fn project_footprint_point(
     half: Vec2,
     local: [f32; 2],
     offset: Vec2,
-) -> Option<Vec2> {
+) -> Option<Vec3> {
     let right = world_from_view.col(0).truncate();
     let up = world_from_view.col(1).truncate();
     let point =
@@ -439,28 +451,81 @@ fn project_footprint_point(
     if c.w <= 1e-6 {
         return None;
     }
-    Some(Vec2::new(c.x / c.w, c.y / c.w))
+    Some(c.truncate() / c.w)
 }
 
-/// The intermediate capture for a footprint whose projected box starts at `bbox_min` and spans
-/// `extent_ndc`: that same origin, plus the NDC width of one capture texel on each axis. Below
-/// [`CAPTURE_REDUCED_FROM_EXTENT_PX`] there is no reduction — one texel per screen pixel — and from
-/// there up the capture holds [`CAPTURE_MAX_TEXELS_PER_AXIS`] across however wide the field gets.
-pub fn capture_grid(bbox_min: Vec2, extent_ndc: Vec2, viewport_px: Vec2) -> (Vec2, Vec2) {
-    let extent_px = extent_ndc.abs() * 0.5 * viewport_px;
-    let texels = Vec2::new(
-        if extent_px.x >= CAPTURE_REDUCED_FROM_EXTENT_PX {
+/// Texels per axis of the reference's offscreen copy target, which every fan copy shares
+/// (`docs/screen-distortion-research-20261202.md` F2).
+pub const COPY_TARGET_TEXELS: f32 = 256.0;
+
+/// The texels per axis a fan's copy fills for a screen box `extent_px` wide and high. Below
+/// [`CAPTURE_REDUCED_FROM_EXTENT_PX`] the copy is one texel per screen pixel; from there up it holds
+/// [`CAPTURE_MAX_TEXELS_PER_AXIS`] however wide the box gets, so a large fan shows coarse content.
+pub fn copy_texels(extent_px: Vec2) -> Vec2 {
+    let axis = |px: f32| {
+        if px >= CAPTURE_REDUCED_FROM_EXTENT_PX {
             CAPTURE_MAX_TEXELS_PER_AXIS
         } else {
-            extent_px.max(Vec2::ONE).x
-        },
-        if extent_px.y >= CAPTURE_REDUCED_FROM_EXTENT_PX {
-            CAPTURE_MAX_TEXELS_PER_AXIS
-        } else {
-            extent_px.max(Vec2::ONE).y
-        },
-    );
-    (bbox_min, extent_ndc / texels)
+            px.max(1.0)
+        }
+    };
+    Vec2::new(axis(extent_px.x), axis(extent_px.y))
+}
+
+/// NDC (y up) to viewport pixels (origin top left).
+fn ndc_to_px(ndc: Vec2, viewport_px: Vec2) -> Vec2 {
+    Vec2::new(
+        (ndc.x * 0.5 + 0.5) * viewport_px.x,
+        (0.5 - ndc.y * 0.5) * viewport_px.y,
+    )
+}
+
+/// The screen box one fan copies: the projected bounding box of its unshifted footprint.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FanCopy {
+    /// Top-left corner of the box in viewport pixels.
+    pub min_px: Vec2,
+    pub extent_px: Vec2,
+    /// Texels of the 256x256 target the box fills, from [`copy_texels`].
+    pub texels: Vec2,
+}
+
+impl FanCopy {
+    /// The box of `fan`'s sampling points. `None` for an empty fan or a box with no area.
+    pub fn of(fan: &[FanVertex], viewport_px: Vec2) -> Option<Self> {
+        let (lo, hi) = fan.iter().fold(
+            (Vec2::splat(f32::MAX), Vec2::splat(-f32::MAX)),
+            |(lo, hi), v| {
+                let px = ndc_to_px(v.sample_ndc, viewport_px);
+                (lo.min(px), hi.max(px))
+            },
+        );
+        let extent_px = hi - lo;
+        (extent_px.x > 0.0 && extent_px.y > 0.0).then(|| FanCopy {
+            min_px: lo,
+            extent_px,
+            texels: copy_texels(extent_px),
+        })
+    }
+
+    /// Where a viewport pixel inside the box lands in the copy target, as a texture coordinate.
+    pub fn copy_uv(&self, px: Vec2) -> Vec2 {
+        (px - self.min_px) / self.extent_px * self.texels / COPY_TARGET_TEXELS
+    }
+
+    /// The copy quad as two triangles of (target NDC, source UV): the box's part of the scene
+    /// drawn into the top-left `texels` of the 256x256 target.
+    pub fn quad(&self, viewport_px: Vec2) -> [[f32; 4]; 6] {
+        let size = self.texels / COPY_TARGET_TEXELS * 2.0;
+        let (x0, y0, x1, y1) = (-1.0, 1.0, -1.0 + size.x, 1.0 - size.y);
+        let uv0 = self.min_px / viewport_px;
+        let uv1 = (self.min_px + self.extent_px) / viewport_px;
+        let tl = [x0, y0, uv0.x, uv0.y];
+        let tr = [x1, y0, uv1.x, uv0.y];
+        let bl = [x0, y1, uv0.x, uv1.y];
+        let br = [x1, y1, uv1.x, uv1.y];
+        [tl, bl, tr, tr, bl, br]
+    }
 }
 
 /// The fan for one field: the five projected footprint points joined center→rim in [`FAN_TRIANGLES`],
@@ -488,54 +553,42 @@ pub fn build_fan(
         field.haze_offset
     });
 
-    let mut shifted = [Vec2::ZERO; 5];
+    let mut shifted = [Vec3::ZERO; 5];
     let mut unshifted = [Vec2::ZERO; 5];
     for i in 0..5 {
-        let (Some(s), Some(u)) = (
+        let project = |offset| {
             project_footprint_point(
                 world_from_view,
                 clip,
                 field.center,
                 field.half_extent,
                 FOOTPRINT_LOCAL[i],
-                haze,
-            ),
-            project_footprint_point(
-                world_from_view,
-                clip,
-                field.center,
-                field.half_extent,
-                FOOTPRINT_LOCAL[i],
-                Vec2::ZERO,
-            ),
-        ) else {
+                offset,
+            )
+        };
+        let (Some(s), Some(u)) = (project(haze), project(Vec2::ZERO)) else {
             return None;
         };
         shifted[i] = s;
-        unshifted[i] = u;
+        unshifted[i] = u.truncate();
     }
-
-    let mut min = Vec2::splat(f32::MAX);
-    let mut max = Vec2::splat(-f32::MAX);
-    for p in unshifted.iter() {
-        min = min.min(*p);
-        max = max.max(*p);
-    }
-    let extent_ndc = max - min;
-    if extent_ndc.x <= 0.0 || extent_ndc.y <= 0.0 {
-        return None;
-    }
-    let (origin, step) = capture_grid(min, extent_ndc, viewport_px);
 
     let mut fan = Vec::with_capacity(FAN_TRIANGLES.len() * 3);
     for tri in FAN_TRIANGLES.iter() {
         for &idx in tri.iter() {
             let is_center = FOOTPRINT_LOCAL[idx][0] == 0.0 && FOOTPRINT_LOCAL[idx][1] == 0.0;
             fan.push(FanVertex {
-                pos_shifted: shifted[idx],
+                pos_shifted: shifted[idx].truncate(),
+                // A camera-space field projects through the element projection, whose depth is
+                // not the scene's; it keeps drawing over everything, as it did before the fan
+                // tested depth.
+                depth: if field.camera_space {
+                    1.0
+                } else {
+                    shifted[idx].z
+                },
                 sample_ndc: unshifted[idx],
-                foot_origin: origin,
-                capture_step: step,
+                copy_uv: Vec2::ZERO,
                 vertex_alpha: if is_center { center_alpha } else { 0.0 },
                 vertex_rgb: if is_center {
                     FAN_CENTER_VERTEX_RGB
@@ -545,12 +598,25 @@ pub fn build_fan(
             });
         }
     }
+    let copy = FanCopy::of(&fan, viewport_px)?;
+    for v in &mut fan {
+        v.copy_uv = copy.copy_uv(ndc_to_px(v.sample_ndc, viewport_px));
+    }
     Some(fan)
 }
 
-fn field_bgl_descriptors() -> BindGroupLayoutDescriptor {
+/// View-space z of a field's anchor, the key its fan sorts by among the transparent items.
+pub fn field_sort_distance(field: &LiveField, world_from_view: Mat4) -> f32 {
+    if field.camera_space {
+        field.center.z * CAMERA_SPACE_DRAW_SCALE
+    } else {
+        world_from_view.inverse().transform_point3(field.center).z
+    }
+}
+
+fn texture_sampler_bgl(label: &'static str) -> BindGroupLayoutDescriptor {
     BindGroupLayoutDescriptor::new(
-        "distortion_field_bgl0",
+        label,
         &BindGroupLayoutEntries::sequential(
             ShaderStages::FRAGMENT,
             (
@@ -561,77 +627,106 @@ fn field_bgl_descriptors() -> BindGroupLayoutDescriptor {
     )
 }
 
-fn copy_bgl_descriptor() -> BindGroupLayoutDescriptor {
-    BindGroupLayoutDescriptor::new(
-        "distortion_copy_bgl",
-        &BindGroupLayoutEntries::sequential(
-            ShaderStages::FRAGMENT,
-            (texture_2d(TextureSampleType::Float { filterable: false }),),
-        ),
-    )
-}
-
-/// GPU handles shared by the pass (created once at RenderStartup). The scene copy texture is created
-/// lazily sized to the view; the fan vertex buffer grows with the number of fields drawing.
+/// GPU handles shared by the fan draws, created once at `RenderStartup`. The copy target is created
+/// lazily in the view's format; the vertex buffers grow with the number of fans drawing.
 #[derive(Resource)]
 struct DistortionPassGpu {
     field_shader: Handle<Shader>,
     copy_shader: Handle<Shader>,
-    field_bgl0: BindGroupLayoutDescriptor,
+    field_bgl: BindGroupLayoutDescriptor,
     copy_bgl: BindGroupLayoutDescriptor,
-    sampler: Sampler,
-    scene_copy_texture: Option<Texture>,
-    scene_copy_view: Option<TextureView>,
-    copy_key: Option<(u32, u32, TextureFormat)>,
-    fan_buffer: Buffer,
-    fan_capacity_verts: usize,
+    /// Reads the fan's copy, filtered linearly and clamped at the target's edge.
+    fan_sampler: Sampler,
+    /// Reads the scene. The reference copy stage mirrors and filters linearly
+    /// (`docs/screen-distortion-research-20261202.md` F3 step 4).
+    copy_sampler: Sampler,
+    copy_target: Option<(TextureFormat, Texture, TextureView)>,
+    fan_buffer: GrowBuffer,
+    copy_buffer: GrowBuffer,
+}
+
+/// A vertex buffer that grows to the largest frame and never shrinks.
+struct GrowBuffer {
+    label: &'static str,
+    buffer: Buffer,
+    capacity: u64,
+}
+
+impl GrowBuffer {
+    fn new(device: &RenderDevice, label: &'static str) -> Self {
+        Self {
+            label,
+            buffer: Self::create(device, label, 1024),
+            capacity: 1024,
+        }
+    }
+
+    fn create(device: &RenderDevice, label: &'static str, size: u64) -> Buffer {
+        device.create_buffer(&BufferDescriptor {
+            label: Some(label),
+            size,
+            usage: BufferUsages::VERTEX | BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        })
+    }
+
+    fn write(&mut self, device: &RenderDevice, queue: &RenderQueue, bytes: &[u8]) {
+        let needed = bytes.len() as u64;
+        if needed > self.capacity {
+            self.capacity = needed.next_power_of_two();
+            self.buffer.destroy();
+            self.buffer = Self::create(device, self.label, self.capacity);
+        }
+        queue.write_buffer(&self.buffer, 0, bytes);
+    }
 }
 
 impl DistortionPassGpu {
     fn new(device: &RenderDevice, asset_server: &AssetServer) -> Self {
-        let sampler = device.create_sampler(&SamplerDescriptor {
-            label: Some("distortion_pass_sampler"),
+        let fan_sampler = device.create_sampler(&SamplerDescriptor {
+            label: Some("distortion_fan_sampler"),
             mag_filter: FilterMode::Linear,
             min_filter: FilterMode::Linear,
             ..Default::default()
         });
-        let fan_buffer = device.create_buffer(&BufferDescriptor {
-            label: Some("distortion_fan_vertices"),
-            size: FAN_VERTEX_BYTES as u64 * VERTICES_PER_FIELD as u64,
-            usage: BufferUsages::VERTEX | BufferUsages::COPY_DST,
-            mapped_at_creation: false,
+        let copy_sampler = device.create_sampler(&SamplerDescriptor {
+            label: Some("distortion_copy_sampler"),
+            address_mode_u: AddressMode::MirrorRepeat,
+            address_mode_v: AddressMode::MirrorRepeat,
+            mag_filter: FilterMode::Linear,
+            min_filter: FilterMode::Linear,
+            ..Default::default()
         });
         Self {
             field_shader: asset_server.load("embedded://kuluu_render_gfx/distortion.wesl"),
             copy_shader: asset_server.load("embedded://kuluu_render_gfx/distortion_copy.wesl"),
-            field_bgl0: field_bgl_descriptors(),
-            copy_bgl: copy_bgl_descriptor(),
-            sampler,
-            scene_copy_texture: None,
-            scene_copy_view: None,
-            copy_key: None,
-            fan_buffer,
-            fan_capacity_verts: VERTICES_PER_FIELD as usize,
+            field_bgl: texture_sampler_bgl("distortion_field_bgl"),
+            copy_bgl: texture_sampler_bgl("distortion_copy_bgl"),
+            fan_sampler,
+            copy_sampler,
+            copy_target: None,
+            fan_buffer: GrowBuffer::new(device, "distortion_fan_vertices"),
+            copy_buffer: GrowBuffer::new(device, "distortion_copy_vertices"),
         }
     }
 
-    /// Ensure the scene-copy texture exists at (w, h, format); recreate on any change. The view
-    /// is dropped (refcounted) and the replaced texture destroyed explicitly so GPU memory frees
-    /// immediately.
-    fn ensure_copy(&mut self, device: &RenderDevice, size: Extent3d, format: TextureFormat) {
-        let key = (size.width, size.height, format);
-        if self.copy_key == Some(key) && self.scene_copy_texture.is_some() {
+    /// The 256x256 copy target in `format`, recreated when the view format changes.
+    fn ensure_copy_target(&mut self, device: &RenderDevice, format: TextureFormat) {
+        if self
+            .copy_target
+            .as_ref()
+            .is_some_and(|(f, ..)| *f == format)
+        {
             return;
         }
-        self.scene_copy_view = None;
-        if let Some(old) = self.scene_copy_texture.take() {
+        if let Some((_, old, _)) = self.copy_target.take() {
             old.destroy();
         }
         let texture = device.create_texture(&TextureDescriptor {
-            label: Some("distortion_scene_copy"),
+            label: Some("distortion_copy_target"),
             size: Extent3d {
-                width: size.width.max(1),
-                height: size.height.max(1),
+                width: COPY_TARGET_TEXELS as u32,
+                height: COPY_TARGET_TEXELS as u32,
                 depth_or_array_layers: 1,
             },
             mip_level_count: 1,
@@ -642,44 +737,24 @@ impl DistortionPassGpu {
             view_formats: &[],
         });
         let view = texture.create_view(&TextureViewDescriptor {
-            label: Some("distortion_scene_copy_view"),
+            label: Some("distortion_copy_target_view"),
             ..Default::default()
         });
-        self.copy_key = Some(key);
-        self.scene_copy_texture = Some(texture);
-        self.scene_copy_view = Some(view);
-    }
-
-    /// Recreate the fan buffer when more fields are drawing than it can hold; it never shrinks, so a
-    /// burst of hits does not reallocate every frame afterwards.
-    fn ensure_fan_capacity(&mut self, device: &RenderDevice, verts_needed: usize) {
-        if verts_needed <= self.fan_capacity_verts && self.fan_capacity_verts > 0 {
-            return;
-        }
-        let capacity = verts_needed
-            .next_power_of_two()
-            .max(VERTICES_PER_FIELD as usize);
-        self.fan_buffer.destroy();
-        self.fan_buffer = device.create_buffer(&BufferDescriptor {
-            label: Some("distortion_fan_vertices"),
-            size: FAN_VERTEX_BYTES as u64 * capacity as u64,
-            usage: BufferUsages::VERTEX | BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
-        self.fan_capacity_verts = capacity;
+        self.copy_target = Some((format, texture, view));
     }
 }
 
 /// Four triangles per fan.
 const VERTICES_PER_FIELD: u32 = (FAN_TRIANGLES.len() * 3) as u32;
+/// Two triangles per copy quad.
+const VERTICES_PER_COPY: u32 = 6;
+const COPY_VERTEX_BYTES: usize = 4 * std::mem::size_of::<f32>();
 
 fn fan_vertex_layout() -> VertexBufferLayout {
     VertexBufferLayout::from_vertex_formats(
         VertexStepMode::Vertex,
         [
-            VertexFormat::Float32x2,
-            VertexFormat::Float32x2,
-            VertexFormat::Float32x2,
+            VertexFormat::Float32x3,
             VertexFormat::Float32x2,
             VertexFormat::Float32,
             VertexFormat::Float32,
@@ -687,14 +762,22 @@ fn fan_vertex_layout() -> VertexBufferLayout {
     )
 }
 
+fn copy_vertex_layout() -> VertexBufferLayout {
+    VertexBufferLayout::from_vertex_formats(
+        VertexStepMode::Vertex,
+        [VertexFormat::Float32x2, VertexFormat::Float32x2],
+    )
+}
+
 fn field_pipeline_descriptor(
     shader: &Handle<Shader>,
-    bgl0: &BindGroupLayoutDescriptor,
+    bgl: &BindGroupLayoutDescriptor,
     format: TextureFormat,
+    samples: u32,
 ) -> RenderPipelineDescriptor {
     RenderPipelineDescriptor {
         label: Some("distortion_field".into()),
-        layout: vec![bgl0.clone()],
+        layout: vec![bgl.clone()],
         vertex: VertexState {
             shader: shader.clone(),
             entry_point: Some("vs".into()),
@@ -733,8 +816,19 @@ fn field_pipeline_descriptor(
             cull_mode: None,
             ..Default::default()
         },
-        depth_stencil: None,
-        multisample: MultisampleState::default(),
+        // The reference fan pass tests depth and writes none
+        // (`docs/screen-distortion-research-20261202.md` F3 step 8). Bevy's depth is reversed.
+        depth_stencil: Some(DepthStencilState {
+            format: CORE_3D_DEPTH_FORMAT,
+            depth_write_enabled: Some(false),
+            depth_compare: Some(CompareFunction::GreaterEqual),
+            stencil: StencilState::default(),
+            bias: DepthBiasState::default(),
+        }),
+        multisample: MultisampleState {
+            count: samples,
+            ..Default::default()
+        },
         immediate_size: 0,
         zero_initialize_workgroup_memory: true,
     }
@@ -751,6 +845,7 @@ fn copy_pipeline_descriptor(
         vertex: VertexState {
             shader: shader.clone(),
             entry_point: Some("vs".into()),
+            buffers: vec![copy_vertex_layout()],
             ..Default::default()
         },
         fragment: Some(FragmentState {
@@ -775,90 +870,169 @@ fn copy_pipeline_descriptor(
     }
 }
 
-/// Core3d sub-schedule (per camera run): copy the processed frame exactly, then draw every live fan in
-/// one pass over it. Gated to the operator camera; every other 3D camera (launcher, minimap bake, ...)
-/// runs its own Core3d schedule and skips — same gate as [`kuluu_render_world::nameplate_final_pass`].
-fn draw_distortion_fields(
-    view: ViewQuery<(&ExtractedView, &ViewTarget)>,
-    data: Res<DistortionPassData>,
-    log: Res<DistortionDrawLog>,
-    mut gpu: ResMut<DistortionPassGpu>,
-    device: Res<RenderDevice>,
-    pipeline_cache: Res<PipelineCache>,
-    queue: Res<RenderQueue>,
-    mut ctx: RenderContext,
-    mut pipe_state: Local<
-        Option<(
-            TextureFormat,
-            (CachedRenderPipelineId, CachedRenderPipelineId),
-        )>,
-    >,
+/// This frame's fans of the operator view, uploaded and queued in [`SceneCopyQueue`].
+#[derive(Resource, Default)]
+struct FanBatch {
+    /// Render-world entity of the view the fans belong to.
+    view: Option<Entity>,
+    copy_pipeline: Option<CachedRenderPipelineId>,
+    field_pipeline: Option<CachedRenderPipelineId>,
+    /// The draw-log record index of each queued fan.
+    records: Vec<usize>,
+}
+
+/// Pipelines by view colour format and sample count.
+#[derive(Resource, Default)]
+struct FanPipelines(
+    Vec<(
+        TextureFormat,
+        u32,
+        CachedRenderPipelineId,
+        CachedRenderPipelineId,
+    )>,
+);
+
+/// Builds the operator view's fans, uploads their copy quads and fan vertices, and queues one
+/// scene-copy draw per fan. Only the operator camera's primary view carries the effect; every
+/// other 3D camera (launcher, minimap bake, ...) skips, as `nameplate_final_pass` does.
+fn prepare_distortion_fans(
+    views: Query<(Entity, &ExtractedView, &ViewTarget, Option<&Msaa>)>,
+    (data, log): (Res<DistortionPassData>, Res<DistortionDrawLog>),
+    (mut gpu, mut pipelines, mut batch): (
+        ResMut<DistortionPassGpu>,
+        ResMut<FanPipelines>,
+        ResMut<FanBatch>,
+    ),
+    mut queue_draws: ResMut<SceneCopyQueue>,
+    (device, queue, pipeline_cache): (Res<RenderDevice>, Res<RenderQueue>, Res<PipelineCache>),
 ) {
+    *batch = FanBatch::default();
     if data.fields.is_empty() {
         return;
     }
-
-    let (ev, target) = view.into_inner();
-
-    // Only the operator camera's PRIMARY view carries the effect. Note that `view.entity()` is a
-    // RENDER-world view entity and does not equal a main-world camera Entity — match via
-    // retained_view_entity instead.
     let Some(operator_cam) = data.operator_cam else {
         return;
     };
-    if ev.retained_view_entity.main_entity.id() != operator_cam
-        || ev.retained_view_entity.subview_index != 0
+    // `ExtractedView` is a render-world entity; the main-world camera is its retained entity.
+    let Some((view_entity, ev, target, msaa)) = views.iter().find(|(_, ev, ..)| {
+        ev.retained_view_entity.main_entity.id() == operator_cam
+            && ev.retained_view_entity.subview_index == 0
+    }) else {
+        return;
+    };
+    let format = target.main_texture_format();
+    let samples = msaa.map_or(1, Msaa::samples);
+    gpu.ensure_copy_target(&device, format);
+    let (field_id, copy_id) = match pipelines
+        .0
+        .iter()
+        .find(|(f, s, ..)| *f == format && *s == samples)
     {
+        Some(&(_, _, field, copy)) => (field, copy),
+        None => {
+            let field = pipeline_cache.queue_render_pipeline(field_pipeline_descriptor(
+                &gpu.field_shader,
+                &gpu.field_bgl,
+                format,
+                samples,
+            ));
+            let copy = pipeline_cache.queue_render_pipeline(copy_pipeline_descriptor(
+                &gpu.copy_shader,
+                &gpu.copy_bgl,
+                format,
+            ));
+            pipelines.0.push((format, samples, field, copy));
+            (field, copy)
+        }
+    };
+
+    let size = target.main_texture().size();
+    let viewport_px = Vec2::new(size.width as f32, size.height as f32);
+    let world_from_view = ev.world_from_view.to_matrix();
+    let now = Instant::now();
+    let mut fan_bytes = Vec::new();
+    let mut copy_bytes = Vec::new();
+    let mut records = Vec::with_capacity(data.fields.len());
+    for field in &data.fields {
+        let (view, projection) = field_projection(field, world_from_view, ev.clip_from_view);
+        let fan = build_fan(view, projection, field, now, viewport_px);
+        let copy = fan.as_deref().and_then(|fan| FanCopy::of(fan, viewport_px));
+        if let (Some(fan), Some(copy)) = (fan.as_deref(), copy) {
+            for v in fan {
+                fan_vertex_bytes(v, &mut fan_bytes);
+            }
+            for v in copy.quad(viewport_px) {
+                for value in v {
+                    copy_bytes.extend_from_slice(&value.to_le_bytes());
+                }
+            }
+            queue_draws.push(
+                view_entity,
+                SceneCopyDraw {
+                    distance: field_sort_distance(field, world_from_view),
+                    class: SceneCopyClass::Fan,
+                    index: batch.records.len() as u32,
+                },
+            );
+            batch.records.push(records.len());
+        }
+        records.push(field_draw_record(field, now, fan.as_deref(), viewport_px));
+    }
+    log.record_frame(viewport_px, records);
+    if batch.records.is_empty() {
         return;
     }
+    gpu.fan_buffer.write(&device, &queue, &fan_bytes);
+    gpu.copy_buffer.write(&device, &queue, &copy_bytes);
+    batch.view = Some(view_entity);
+    batch.field_pipeline = Some(field_id);
+    batch.copy_pipeline = Some(copy_id);
+}
 
-    let format = target.main_texture_format();
-    let size = target.main_texture().size();
-    gpu.ensure_copy(&device, size, format);
-
-    if pipe_state.as_ref().is_none_or(|(f, _)| *f != format) {
-        let field_id = pipeline_cache.queue_render_pipeline(field_pipeline_descriptor(
-            &gpu.field_shader,
-            &gpu.field_bgl0,
-            format,
-        ));
-        let copy_id = pipeline_cache.queue_render_pipeline(copy_pipeline_descriptor(
-            &gpu.copy_shader,
-            &gpu.copy_bgl,
-            format,
-        ));
-        *pipe_state = Some((format, (field_id, copy_id)));
+/// The [`SceneCopyClass::Fan`] drawer: copies fan `index`'s screen box of the scene drawn so far into
+/// the 256x256 target, then draws the fan over the view sampling that copy. The pair runs at the
+/// fan's place among the transparent items, so effects drawn later are not in its copy.
+fn draw_fan(world: &World, view: Entity, index: u32, slot: PhaseSlot, ctx: &mut RenderContext) {
+    let batch = world.resource::<FanBatch>();
+    let gpu = world.resource::<DistortionPassGpu>();
+    let cache = world.resource::<PipelineCache>();
+    let device = world.resource::<RenderDevice>();
+    if batch.view != Some(view) {
+        return;
     }
-    let (_, (field_id, copy_id)) = pipe_state.expect("set above");
-    let (Some(field_pipeline), Some(copy_pipeline)) = (
-        pipeline_cache.get_render_pipeline(field_id),
-        pipeline_cache.get_render_pipeline(copy_id),
+    let (Some(target), Some(depth)) = (
+        world.get::<ViewTarget>(view),
+        world.get::<ViewDepthStencilTexture>(view),
     ) else {
         return;
     };
-
-    // Exact scene copy first: fields write main, and their displaced samples must come from
-    // untouched pixels of THIS frame.
-    let Some(scene_copy_view) = gpu.scene_copy_view.clone() else {
+    let (Some(copy_pipeline), Some(field_pipeline), Some((.., copy_view))) = (
+        batch
+            .copy_pipeline
+            .and_then(|id| cache.get_render_pipeline(id)),
+        batch
+            .field_pipeline
+            .and_then(|id| cache.get_render_pipeline(id)),
+        gpu.copy_target.as_ref(),
+    ) else {
         return;
     };
+    let copy_layout = cache.get_bind_group_layout(&gpu.copy_bgl);
+    let copy_bind = device.create_bind_group(
+        "distortion_copy",
+        &copy_layout,
+        &BindGroupEntries::sequential((target.main_texture_view(), &gpu.copy_sampler)),
+    );
+    let first = u64::from(index);
     {
-        let bgl = pipeline_cache.get_bind_group_layout(&gpu.copy_bgl);
-        let copy_bg = device.create_bind_group(
-            "distortion_copy",
-            &bgl,
-            &BindGroupEntries::sequential((target.main_texture_view(),)),
-        );
         let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
             label: Some("distortion_copy"),
             color_attachments: &[Some(RenderPassColorAttachment {
-                view: &scene_copy_view,
+                view: copy_view,
                 depth_slice: None,
                 resolve_target: None,
                 ops: Operations {
-                    // wgpu is a native-only dep here; the app color converts to it (bevy's own
-                    // no-camera clear does the same to_linear().into()).
-                    load: LoadOp::Clear(Color::srgba(0.0, 0.0, 0.0, 0.0).to_linear().into()),
+                    load: LoadOp::Clear(Default::default()),
                     store: StoreOp::Store,
                 },
             })],
@@ -867,63 +1041,56 @@ fn draw_distortion_fields(
             occlusion_query_set: None,
             multiview_mask: None,
         });
+        let bytes = COPY_VERTEX_BYTES as u64 * u64::from(VERTICES_PER_COPY);
         pass.set_render_pipeline(copy_pipeline);
-        pass.set_bind_group(0, &copy_bg, &[]);
-        pass.draw(0..3, 0..1);
+        pass.set_bind_group(0, &copy_bind, &[]);
+        pass.set_vertex_buffer(
+            0,
+            gpu.copy_buffer
+                .buffer
+                .slice(first * bytes..(first + 1) * bytes),
+        );
+        pass.draw(0..VERTICES_PER_COPY, 0..1);
     }
-
-    // Every visible field's fan into one vertex stream. A field whose alpha has faded to nothing (or
-    // whose footprint fell behind the near plane) contributes no triangles rather than a transparent
-    // draw of its own.
-    let world_from_view = ev.world_from_view.to_matrix();
-    let clip = ev.clip_from_view;
-    let viewport_px = Vec2::new(size.width as f32, size.height as f32);
-    let now = Instant::now();
-
-    let mut verts: Vec<u8> = Vec::new();
-    let mut records = Vec::with_capacity(data.fields.len());
-    for field in data.fields.iter() {
-        let (view, projection) = field_projection(field, world_from_view, clip);
-        let fan = build_fan(view, projection, field, now, viewport_px);
-        records.push(field_draw_record(field, now, fan.as_deref(), viewport_px));
-        for v in fan.iter().flatten() {
-            fan_vertex_bytes(v, &mut verts);
-        }
-    }
-    log.record_frame(viewport_px, records);
-    if verts.is_empty() {
-        return;
-    }
-    let vert_count = verts.len() / FAN_VERTEX_BYTES;
-    gpu.ensure_fan_capacity(&device, vert_count);
-    queue.write_buffer(&gpu.fan_buffer, 0, &verts);
-
-    let bgl0 = pipeline_cache.get_bind_group_layout(&gpu.field_bgl0);
-    let field_bg = device.create_bind_group(
-        "distortion_field_0",
-        &bgl0,
-        &BindGroupEntries::sequential((&scene_copy_view, &gpu.sampler)),
+    let field_layout = cache.get_bind_group_layout(&gpu.field_bgl);
+    let field_bind = device.create_bind_group(
+        "distortion_field",
+        &field_layout,
+        &BindGroupEntries::sequential((copy_view, &gpu.fan_sampler)),
     );
     let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
         label: Some("distortion_field"),
-        color_attachments: &[Some(target.get_unsampled_color_attachment())],
-        depth_stencil_attachment: None,
+        color_attachments: &[Some(target.get_color_attachment())],
+        depth_stencil_attachment: Some(depth.get_attachment(StoreOp::Store)),
         timestamp_writes: None,
         occlusion_query_set: None,
         multiview_mask: None,
     });
+    let bytes = FAN_VERTEX_BYTES as u64 * u64::from(VERTICES_PER_FIELD);
     pass.set_render_pipeline(field_pipeline);
-    pass.set_bind_group(0, &field_bg, &[]);
-    pass.set_vertex_buffer(0, gpu.fan_buffer.slice(..));
-    pass.draw(0..vert_count as u32, 0..1);
+    pass.set_bind_group(0, &field_bind, &[]);
+    pass.set_vertex_buffer(
+        0,
+        gpu.fan_buffer
+            .buffer
+            .slice(first * bytes..(first + 1) * bytes),
+    );
+    pass.draw(0..VERTICES_PER_FIELD, 0..1);
+    if let Some(&record) = batch.records.get(index as usize) {
+        world
+            .resource::<DistortionDrawLog>()
+            .record_slot(record, slot);
+    }
 }
 
 fn init_distortion_pass_gpu(
     mut commands: Commands,
     device: Res<RenderDevice>,
     asset_server: Res<AssetServer>,
+    mut drawers: ResMut<SceneCopyDrawers>,
 ) {
     commands.insert_resource(DistortionPassGpu::new(&device, &asset_server));
+    drawers.register(SceneCopyClass::Fan, draw_fan);
 }
 
 pub struct DistortionPassPlugin;
@@ -934,6 +1101,7 @@ impl Plugin for DistortionPassPlugin {
         embedded_asset!(app, "distortion_copy.wesl");
         // The distortion-model ring is the other reference pass over a copy of the frame.
         app.add_plugins(crate::distortion_ring::DistortionRingPlugin);
+        app.add_plugins(SceneCopyPlugin);
         app.init_resource::<DistortionDrawLog>();
         let log = app.world().resource::<DistortionDrawLog>().clone();
         app.init_resource::<ActiveDistortion>().add_systems(
@@ -943,14 +1111,15 @@ impl Plugin for DistortionPassPlugin {
         if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
             render_app
                 .init_resource::<DistortionPassData>()
+                .init_resource::<FanBatch>()
+                .init_resource::<FanPipelines>()
                 .insert_resource(log)
                 .add_systems(ExtractSchedule, extract_distortion)
                 .add_systems(RenderStartup, init_distortion_pass_gpu)
                 .add_systems(
-                    Core3d,
-                    draw_distortion_fields.in_set(ProcessedFramePass::Distortion),
+                    Render,
+                    prepare_distortion_fans.in_set(RenderSystems::PrepareResources),
                 );
-            kuluu_render_core::processed_frame_order::configure_processed_frame_order(render_app);
         }
     }
 }
@@ -1248,33 +1417,94 @@ mod tests {
         assert!(build_fan(behind, clip, &f, f.started_at, Vec2::splat(1280.0)).is_none());
     }
 
-    /// The capture grid: one texel per pixel up to the cap, then 255 across however wide the footprint
-    /// gets — which is what makes a big field look coarse.
+    /// The copy size: one texel per pixel below the cap, then 255 across however wide the box gets,
+    /// which is what makes a big field look coarse.
     #[test]
-    fn capture_grid_reduces_only_above_the_authored_extent_cap() {
-        let viewport = Vec2::new(1280.0, 720.0);
-        // Half the screen across (NDC extent 1.0 → 640 px) is over the cap, so the capture holds 255
-        // texels and each one covers more than a pixel.
-        let (_, big_step) = capture_grid(Vec2::new(-0.5, -0.25), Vec2::new(1.0, 0.5), viewport);
-        assert!((big_step.x - 1.0 / CAPTURE_MAX_TEXELS_PER_AXIS).abs() < 1e-6);
-        // A footprint exactly at the cap reduces too; one pixel below it keeps a texel per pixel.
-        let at_cap_ndc = Vec2::new(
-            2.0 * CAPTURE_REDUCED_FROM_EXTENT_PX / viewport.x,
-            2.0 * CAPTURE_REDUCED_FROM_EXTENT_PX / viewport.y,
-        );
-        let (origin, at_cap) = capture_grid(Vec2::ZERO, at_cap_ndc, viewport);
-        assert!((at_cap.x - at_cap_ndc.x / CAPTURE_MAX_TEXELS_PER_AXIS).abs() < 1e-6);
+    fn copy_texels_reduce_only_from_the_authored_extent_cap() {
+        let at_cap = Vec2::splat(CAPTURE_REDUCED_FROM_EXTENT_PX);
         assert_eq!(
-            origin,
-            Vec2::ZERO,
-            "the grid starts at the footprint's own box"
+            copy_texels(at_cap),
+            Vec2::splat(CAPTURE_MAX_TEXELS_PER_AXIS)
         );
-        let under = at_cap_ndc * 0.9;
-        let (_, under_step) = capture_grid(Vec2::ZERO, under, viewport);
-        let under_px = under.x * 0.5 * viewport.x;
+        assert_eq!(
+            copy_texels(Vec2::new(640.0, 255.0)),
+            Vec2::new(CAPTURE_MAX_TEXELS_PER_AXIS, 255.0)
+        );
+        assert_eq!(copy_texels(Vec2::new(96.5, 75.0)), Vec2::new(96.5, 75.0));
+    }
+
+    /// The copy quad puts the fan's screen box into the top-left texels of the 256x256 target, and a
+    /// pixel of the box maps to the same place in the copy's texture coordinates.
+    #[test]
+    fn copy_quad_and_uv_agree_on_the_box() {
+        let viewport = Vec2::new(1280.0, 720.0);
+        let copy = FanCopy {
+            min_px: Vec2::new(600.0, 300.0),
+            extent_px: Vec2::new(128.0, 64.0),
+            texels: copy_texels(Vec2::new(128.0, 64.0)),
+        };
+        let quad = copy.quad(viewport);
+        // Top-left corner: target NDC (-1, 1), source uv at the box's own corner.
+        assert_eq!(quad[0], [-1.0, 1.0, 600.0 / 1280.0, 300.0 / 720.0]);
+        // Bottom-right corner: half the target across, a quarter down.
+        assert_eq!(quad[5], [0.0, 0.5, 728.0 / 1280.0, 364.0 / 720.0]);
+        assert_eq!(copy.copy_uv(copy.min_px), Vec2::ZERO);
+        assert_eq!(
+            copy.copy_uv(copy.min_px + copy.extent_px),
+            Vec2::new(0.5, 0.25)
+        );
+        // A reduced box fills 255 of the 256 texels.
+        let wide = FanCopy {
+            min_px: Vec2::ZERO,
+            extent_px: Vec2::splat(400.0),
+            texels: copy_texels(Vec2::splat(400.0)),
+        };
+        assert_eq!(wide.copy_uv(Vec2::splat(400.0)), Vec2::splat(255.0 / 256.0));
+    }
+
+    /// The fan's box is the projected box of its unshifted corners, and every vertex samples the
+    /// copy at its own unshifted place.
+    #[test]
+    fn fan_samples_its_own_box_of_the_copy() {
+        let viewport = Vec2::new(1280.0, 720.0);
+        let clip =
+            bevy::math::proj::perspective(std::f32::consts::FRAC_PI_3, 16.0 / 9.0, 0.1, 500.0);
+        let f = field(Vec2::splat(0.6), 0.04);
+        let fan = build_fan(
+            Mat4::from_translation(Vec3::new(0.0, 0.0, 4.0)),
+            clip,
+            &f,
+            f.started_at,
+            viewport,
+        )
+        .expect("a field ahead of the eye draws");
+        let copy = FanCopy::of(&fan, viewport).expect("the box has area");
+        let lo = fan
+            .iter()
+            .map(|v| v.copy_uv)
+            .fold(Vec2::splat(f32::MAX), Vec2::min);
+        let hi = fan
+            .iter()
+            .map(|v| v.copy_uv)
+            .fold(Vec2::splat(f32::MIN), Vec2::max);
+        assert!(lo.abs_diff_eq(Vec2::ZERO, 1e-5));
+        assert!(hi.abs_diff_eq(copy.texels / COPY_TARGET_TEXELS, 1e-5));
+        // The centre vertex samples the middle of the box.
+        assert!(fan[0].copy_uv.abs_diff_eq(hi * 0.5, 1e-4));
+    }
+
+    /// A fan sorts among the transparent items by its anchor's view-space depth, the key Bevy gives
+    /// `Transparent3d` items, so it draws after the effects behind it and before the nearer ones.
+    #[test]
+    fn fan_sorts_by_its_anchor_view_depth() {
+        let world_from_view = Mat4::from_translation(Vec3::new(0.0, 0.0, 10.0));
+        let mut f = field(Vec2::ONE, 0.04);
+        f.center = Vec3::new(3.0, 1.0, 4.0);
+        assert!((field_sort_distance(&f, world_from_view) + 6.0).abs() < 1e-5);
+        f.camera_space = true;
+        f.center = Vec3::new(0.0, 0.0, -2.0);
         assert!(
-            (under_step.x - under.x / under_px).abs() < 1e-6,
-            "below the cap the capture keeps one texel per screen pixel"
+            (field_sort_distance(&f, world_from_view) + 2.0 * CAMERA_SPACE_DRAW_SCALE).abs() < 1e-5
         );
     }
 
@@ -1401,7 +1631,8 @@ mod tests {
                 f.half_extent,
                 local,
                 Vec2::ZERO,
-            ) else {
+            )
+            .map(Vec3::truncate) else {
                 panic!("a corner in front of the near plane must project");
             };
             assert!(
@@ -1411,23 +1642,21 @@ mod tests {
         }
     }
 
-    /// The vertex stream is a wire contract with distortion.wesl: four vec2s then two scalars, little
-    /// endian, so a reorder cannot silently desync the two.
+    /// The vertex stream is a wire contract with distortion.wesl: a vec3, a vec2, then two scalars,
+    /// little endian, so a reorder cannot silently desync the two.
     #[test]
     fn fan_vertex_bytes_match_the_wgsl_layout() {
         let v = FanVertex {
             pos_shifted: Vec2::new(-0.5, -0.25),
-            sample_ndc: Vec2::new(0.5, 0.75),
-            foot_origin: Vec2::new(-1.0, 1.0),
-            capture_step: Vec2::new(0.001, 0.002),
+            depth: 0.125,
+            sample_ndc: Vec2::new(9.0, 9.0),
+            copy_uv: Vec2::new(0.25, 0.75),
             vertex_alpha: 0.48,
             vertex_rgb: 1.0,
         };
         let mut bytes = Vec::new();
         fan_vertex_bytes(&v, &mut bytes);
         assert_eq!(bytes.len(), FAN_VERTEX_BYTES);
-        // Every slot of the contract in order: two draw axes, two sampling axes, the box origin, the
-        // capture texel step, then the two scalars.
         let float_at = |slot: usize| -> [u8; 4] {
             bytes[slot * 4..(slot + 1) * 4]
                 .try_into()
@@ -1436,14 +1665,11 @@ mod tests {
         let contract: [(usize, f32); FAN_VERTEX_FLOATS] = [
             (0, -0.5),
             (1, -0.25),
-            (2, 0.5),
-            (3, 0.75),
-            (4, -1.0),
-            (5, 1.0),
-            (6, 0.001),
-            (7, 0.002),
-            (8, 0.48),
-            (9, 1.0),
+            (2, 0.125),
+            (3, 0.25),
+            (4, 0.75),
+            (5, 0.48),
+            (6, 1.0),
         ];
         for (slot, want) in contract {
             assert_eq!(float_at(slot), want.to_le_bytes(), "slot {slot}");
