@@ -461,6 +461,43 @@
    "reason_class": null,
    "reason": "Live paired trial 2026-12-17, local slot 0, Kuluu build 47a440d00: both clients read Current 3/30 with the timed record Vanquish Arcana listed first and two regular objectives.",
    "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Repeatable branching quest: Lizard Skins branches and repeat turn-in",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired run on xi-trial (reference pin 4cb22de1, Kuluu sha256 6d594256). Talk Hanaa Punaa event 559, decline (option 1 'I'm sorry.'), Prog 1, quest AVAILABLE; event 562 (option 0 'Yes.'), quest ACCEPTED; event 560; trade 3 Lizard Skins event 561, reward Lizard gloves, COMPLETED, title 70, fame +10; event 591 repeat offer; second trade event 561, gloves 2, fame +10, quest stays COMPLETED. All event ids, option values, pages, chat and DB state match except event 559: Kuluu shows 4 pages (extra sheepskins line 'I've been getting too many sheepskins of late...' between the adventurer and lizard skins pages); reference has 3 pages. Query 'Accept?' Yes./I'm sorry. default row 0 matches.",
+   "bead": "kuluu-next-f6s0.18.112",
+   "evidence": "docs/lizard-skins-repeatable-quest-paired-observations-20261221.json; artifacts/implement-846d-r37/lizard-10-559-page1 .. lizard-52-591-page3",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Mission M1-1: start offer and accept",
+   "status": "matched",
+   "reason": "Paired run on xi-trial (reference pin 4cb22de1, Kuluu sha256 6d594256). Talk Ambrotien event 2000 on both: 8 pages and 3 queries with identical text, choices and default row 0 (Your business? option 0, Interested? option 0, Do you accept the mission? option 0), Orcish axe highlighted green, closing chat 'You accept the mission.'; DB current mission 0, complete bits clear, rank_points 0 on both.",
+   "bead": "kuluu-next-f6s0.18.113",
+   "evidence": "docs/sandoria-m1-1-mission-cutscene-paired-observations-20261221.json; artifacts/implement-846d-r37/mission-01-2000-page1 .. mission-12-2000-page8",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Mission M1-1: progression event",
+   "status": "matched",
+   "reason": "Paired run on xi-trial. Talk Grilau in Northern San d'Oria (zone 231) while mission accepted: no event id; both clients show the same messageText 'Bring me one of those axes, and your mission will be a success. No running away now; we've a proud country to defend!'.",
+   "bead": "kuluu-next-f6s0.18.113",
+   "evidence": "docs/sandoria-m1-1-mission-cutscene-paired-observations-20261221.json; artifacts/implement-846d-r37/mission-13-grilau-progress",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Mission M1-1: completion event and reward",
+   "status": "matched",
+   "reason": "Paired run on xi-trial. Trade Orcish Axe at Ambrotien event 2020: all 18 cutscene pages (Ambrotien/Rochefogne) match in text, speaker and order, hand-back page 18, no reward chat; DB complete bit set, current NONE, rank_points +150 on both. Repeat offer event 2009 matches (golden sandoria-m1-1-repeat-offer-2009 all five paths matched: query row 2 of 3 None.); repeat accept event 2009 option 0 and repeat completion event 2002 match with rank_points +150.",
+   "bead": "kuluu-next-f6s0.18.113",
+   "evidence": "docs/sandoria-m1-1-mission-cutscene-paired-observations-20261221.json; docs/trial-goldens/sandoria-m1-1-repeat-offer-2009.json; artifacts/implement-846d-r37/mission-15-2009-repeat-query, mission-16-2009-page1, mission-17-2002-page1, mission-20-2020-page1 .. mission-20-2020-page18",
+   "identity": "november"
   }
  ]
 }

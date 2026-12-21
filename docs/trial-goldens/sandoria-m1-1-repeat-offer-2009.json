@@ -1,0 +1,22 @@
+{
+ "name": "sandoria-m1-1-repeat-offer-2009",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.title",
+  "menu_stack.top.row",
+  "menu_stack.top.length",
+  "menu_stack.levels[0].title"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "San d'Oria M1-1 repeat mission offer query at Ambrotien after completion; both characters cursor row 2 None.",
+ "recorded_at": 1797834653,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.title": "query",
+  "menu_stack.top.row": 2,
+  "menu_stack.top.length": 3,
+  "menu_stack.levels[0].title": "query"
+ },
+ "ref_missing": []
+}
