@@ -164,10 +164,35 @@ fn partner_out_of_range(snapshot: &kuluu_snapshot::SceneSnapshot, id: u32) -> bo
         })
 }
 
+/// The row the request opened from, kept for the untargeted Commands list.
+fn origin_commands_row(origin: Option<PlayerTradeOrigin>) -> usize {
+    use kuluu_render::hud::world_commands::{command_rows, WorldCommand};
+    match origin {
+        Some(PlayerTradeOrigin::Root { cursor }) => cursor,
+        Some(PlayerTradeOrigin::Commands(context)) => command_rows(&context)
+            .iter()
+            .position(|row| row.command == WorldCommand::Trade)
+            .unwrap_or(0),
+        _ => 0,
+    }
+}
+
 /// The quick Commands list with no target, for a close after the partner left.
-fn untargeted_commands_mode(snapshot: &kuluu_snapshot::SceneSnapshot) -> InputMode {
+/// The cursor keeps the origin row, clamped to the shorter list.
+fn untargeted_commands_mode(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    origin_row: usize,
+) -> InputMode {
+    use kuluu_render::hud::world_commands::command_rows;
     match kuluu_render::commands_context::CommandsContext::observe(snapshot, None, false, false) {
-        Some(context) => InputMode::Menu(MenuStack::commands(context)),
+        Some(context) => {
+            let last = command_rows(&context).len().saturating_sub(1);
+            let mut stack = MenuStack::commands(context);
+            if let Some(level) = stack.current_mut() {
+                level.cursor = origin_row.min(last);
+            }
+            InputMode::Menu(stack)
+        }
         None => InputMode::World,
     }
 }
@@ -228,7 +253,7 @@ pub(super) fn player_trade_sync_system(
         flow.opened = None;
         flow.moved_since_open = false;
         target.id = None;
-        *mode = untargeted_commands_mode(&scene_state.snapshot);
+        *mode = untargeted_commands_mode(&scene_state.snapshot, origin_commands_row(flow.origin));
     }
 
     if player_trade.close_seq != flow.close_seq {
@@ -284,20 +309,15 @@ pub(super) fn player_trade_sync_system(
                 // the menu it offered from.
                 trade.reset();
                 *mode = InputMode::World;
+            } else if !present {
+                // The partner zoned or left view: reopen the untargeted
+                // Commands list on the origin row, as the reference does
+                // (20261128 trade_cancel zone case).
+                let origin_row = origin_commands_row(flow.origin);
+                target.id = None;
+                trade.reset();
+                *mode = untargeted_commands_mode(&scene_state.snapshot, origin_row);
             } else {
-                if !present {
-                    // The partner zoned or left view: reopen the untargeted
-                    // Commands list, as the reference does (20261128 zone).
-                    trade.return_root_cursor = None;
-                    trade.return_commands =
-                        kuluu_render::commands_context::CommandsContext::observe(
-                            &scene_state.snapshot,
-                            None,
-                            false,
-                            false,
-                        );
-                    target.id = None;
-                }
                 *mode = kuluu_render::hud::trade::close_to_return_mode(&mut trade);
             }
         }
@@ -2017,31 +2037,97 @@ mod tests {
         }
     }
 
+    fn commands_on_partner(app: &App) -> PlayerTradeOrigin {
+        let snapshot = app.world().resource::<SceneState>().snapshot.clone();
+        let context = kuluu_render::hud::commands_context::CommandsContext::observe(
+            &snapshot,
+            Some(PARTNER),
+            false,
+            false,
+        )
+        .expect("the player is in a zone");
+        PlayerTradeOrigin::Commands(context)
+    }
+
+    fn commands_cursor(app: &App) -> usize {
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => {
+                assert!(stack.commands.is_some());
+                stack.current().unwrap().cursor
+            }
+            other => panic!("expected the Commands menu, got {other:?}"),
+        }
+    }
+
     /// A zone change during a trade prints the red refusal and returns to the
-    /// untargeted Commands list (20261128 trade_cancel zone case).
+    /// untargeted Commands list on the origin row, clamped to the shorter
+    /// list: targeted Trade row 5 lands on Items, row 4 (20261128 trade_cancel
+    /// zone case; paired check 2026-12-20).
     #[test]
     fn a_zone_change_during_a_trade_refuses_and_reopens_commands() {
-        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
-        let mut app = player_app(cmd_tx);
-        app.world_mut().resource_mut::<PlayerTradeFlow>().origin =
-            Some(PlayerTradeOrigin::Root { cursor: 7 });
-        open_player_pane(&mut app);
-        {
-            let mut scene = app.world_mut().resource_mut::<SceneState>();
-            scene.snapshot.zone_generation += 1;
-            scene.snapshot.player_trade.partner = None;
+        for (origin, expected_row) in [("commands", 4), ("root", 4)] {
+            let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+            let mut app = player_app(cmd_tx);
+            let origin = if origin == "commands" {
+                commands_on_partner(&app)
+            } else {
+                PlayerTradeOrigin::Root { cursor: 7 }
+            };
+            app.world_mut().resource_mut::<PlayerTradeFlow>().origin = Some(origin);
+            open_player_pane(&mut app);
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.zone_generation += 1;
+                scene.snapshot.player_trade.partner = None;
+            }
+            app.update();
+            app.update();
+            assert!(!app.world().resource::<TradeState>().open);
+            assert_eq!(commands_cursor(&app), expected_row);
+            assert_eq!(
+                toasts(&app),
+                vec!["You cannot trade with Cleanup at this time.".to_string()]
+            );
         }
-        app.update();
-        app.update();
-        assert!(!app.world().resource::<TradeState>().open);
-        assert!(matches!(
-            app.world().resource::<InputMode>(),
-            InputMode::Menu(s) if s.commands.is_some()
-        ));
-        assert_eq!(
-            toasts(&app),
-            vec!["You cannot trade with Cleanup at this time.".to_string()]
-        );
+    }
+
+    /// The partner zoning closes the pane to the untargeted Commands list on
+    /// the clamped origin row (paired check 2026-12-20).
+    #[test]
+    fn a_partner_zone_during_a_trade_keeps_the_origin_commands_row() {
+        for (origin, expected_row) in [("commands", 4), ("root", 4)] {
+            let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+            let mut app = player_app(cmd_tx);
+            let origin = if origin == "commands" {
+                commands_on_partner(&app)
+            } else {
+                PlayerTradeOrigin::Root { cursor: 7 }
+            };
+            app.world_mut().resource_mut::<PlayerTradeFlow>().origin = Some(origin);
+            open_player_pane(&mut app);
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.entities.clear();
+                let mut trade = player_trade(&mut app);
+                trade.partner = None;
+                trade.last_close = Some((
+                    kuluu_snapshot::TradeParty {
+                        id: PARTNER,
+                        act_index: 0x403,
+                    },
+                    kuluu_snapshot::TradeClose::Cancelled,
+                ));
+                trade.close_seq += 1;
+            }
+            app.update();
+            app.update();
+            assert!(!app.world().resource::<TradeState>().open);
+            assert_eq!(commands_cursor(&app), expected_row);
+            assert_eq!(
+                toasts(&app),
+                vec!["You cannot trade with Cleanup at this time.".to_string()]
+            );
+        }
     }
 
     /// A player pane with no server partner is stale: Escape drops it to the
