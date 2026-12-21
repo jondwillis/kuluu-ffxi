@@ -130,27 +130,44 @@ fn player_target(
         .cloned()
 }
 
-/// Trade on a player: always send a request and post the offer line. The
-/// server refuses a crossing offer, and its trade start alone opens the pane.
+/// Trade on a player: accept a pending offer from that player with c2s 0x033
+/// kind 0, or send a request and post the offer line. The server's trade start
+/// alone opens the pane.
 fn request_player_trade(
     target: &kuluu_snapshot::Entity,
     origin: PlayerTradeOrigin,
     scene_state: &mut SceneState,
+    trade_state: &TradeState,
     cmd_tx: &Sender<AgentCommand>,
     flow: &mut PlayerTradeFlow,
 ) {
-    let command = AgentCommand::TradeRequest {
-        target_id: target.id,
-        target_index: target.act_index,
+    use kuluu_session::state::TradeResponse;
+    let accepting = !trade_state.open
+        && scene_state
+            .snapshot
+            .player_trade
+            .request_from
+            .is_some_and(|party| party.id == target.id);
+    let command = if accepting {
+        AgentCommand::TradeRespond {
+            response: TradeResponse::Start,
+        }
+    } else {
+        AgentCommand::TradeRequest {
+            target_id: target.id,
+            target_index: target.act_index,
+        }
     };
     if let Err(err) = cmd_tx.try_send(command) {
-        tracing::warn!(error = %err, "player trade request not queued");
+        tracing::warn!(error = %err, "player trade command not queued");
         push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
         return;
     }
     flow.origin = Some(origin);
     flow.partner_name = target.name.clone().unwrap_or_default();
-    push_system_chat_line(scene_state, trade_offer_line(&flow.partner_name));
+    if !accepting {
+        push_system_chat_line(scene_state, trade_offer_line(&flow.partner_name));
+    }
 }
 
 /// A player is in view but farther than the trade range.
@@ -488,6 +505,7 @@ pub(super) fn trade_request_system(
                         &player,
                         PlayerTradeOrigin::Commands(context),
                         &mut scene_state,
+                        &trade,
                         &cmd_tx.0,
                         &mut flow,
                     );
@@ -516,6 +534,7 @@ pub(super) fn trade_request_system(
                         &player,
                         PlayerTradeOrigin::World,
                         &mut scene_state,
+                        &trade,
                         &cmd_tx.0,
                         &mut flow,
                     );
@@ -571,6 +590,7 @@ pub(super) fn answer_root_trade(
                 cursor: return_root_cursor,
             },
             scene_state,
+            trade_state,
             cmd_tx,
             flow,
         );
@@ -655,6 +675,7 @@ pub(super) fn handle_trade_pick_key(
                 cursor: return_root_cursor,
             },
             scene_state,
+            trade_state,
             cmd_tx,
             flow,
         );
@@ -1106,8 +1127,8 @@ mod tests {
         assert_eq!(lines, vec!["You offer to trade with Cleanup.".to_string()]);
         assert_eq!(flow.origin, Some(PlayerTradeOrigin::Root { cursor: row }));
 
-        // A crossing offer sends a request too; the server refuses it
-        // (20261201 trade_pending_refusal), so the client never starts it.
+        // Trade on the pending requester accepts it with c2s 0x033 kind 0 and
+        // posts no line; the server's trade start alone opens the pane.
         scene.local_toasts.clear();
         scene.snapshot.player_trade.request_from = Some(kuluu_snapshot::TradeParty {
             id: PARTNER,
@@ -1126,19 +1147,11 @@ mod tests {
         );
         assert_eq!(
             dialog_esc_gate_tests::drain(&mut cmd_rx),
-            vec![AgentCommand::TradeRequest {
-                target_id: PARTNER,
-                target_index: 0x403
+            vec![AgentCommand::TradeRespond {
+                response: kuluu_session::state::TradeResponse::Start
             }]
         );
-        assert_eq!(
-            scene
-                .local_toasts
-                .iter()
-                .map(|l| l.text.as_str())
-                .collect::<Vec<_>>(),
-            vec!["You offer to trade with Cleanup."]
-        );
+        assert!(scene.local_toasts.is_empty());
         assert!(!trade.open);
     }
 
@@ -1848,6 +1861,41 @@ mod tests {
                 target_index: 0x403,
             })
         ));
+        assert!(!app.world().resource::<TradeState>().open);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+    }
+
+    /// Trade in the Commands list on the pending requester accepts the offer
+    /// with c2s 0x033 kind 0, posts no line, and closes the list.
+    #[test]
+    fn a_commands_request_accepts_the_pending_requester() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        player_trade(&mut app).request_from = Some(kuluu_snapshot::TradeParty {
+            id: PARTNER,
+            act_index: 0x403,
+        });
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .local_toasts
+            .clear();
+        app.insert_resource(commands_on(PARTNER));
+        app.world_mut()
+            .resource_mut::<Messages<TradeRequest>>()
+            .write(TradeRequest::Commands { target_id: PARTNER });
+        app.update();
+
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRespond {
+                response: kuluu_session::state::TradeResponse::Start
+            }]
+        );
+        assert!(toasts(&app).is_empty());
         assert!(!app.world().resource::<TradeState>().open);
         assert!(matches!(
             app.world().resource::<InputMode>(),
