@@ -21,12 +21,11 @@
   {
    "family": "zoning",
    "scenario": "Synthetic zone-entry message: one callback and notice per entry",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.51",
    "identity": "november",
-   "evidence": "artifacts/survey-u85/provider-invocations.log; artifacts/survey-u85/ref3/packets.json; artifacts/survey-u85/ref3/chat.json; artifacts/survey-u85/kul2/events.jsonl; artifacts/survey-u85/kul2/first.png; artifacts/survey-u85/kul2/second.png; kuluu-next-f6s0.27.39.1",
-   "reason_class": "needs-fix",
-   "reason": "Paired November isolated synthetic-provider trial: two reference entries each invoked afterZoneIn once; two Kuluu entries each invoked it twice, and each provider callback sent one notice packet. Kuluu published both. The first reference entry had one callback but no captured notice packet, so its delivery timing remains unqualified. Synthetic selectors do not establish retail Super Kupower rules."
+   "evidence": "artifacts/implement-3471-w206/provider-invocations.log; artifacts/implement-3471-w206/client-local-overlay.log; artifacts/implement-3471-w206/diag-Valkurm_Dunes-Zone.lua",
+   "reason": "Kuluu b8cea6bc4 on a local server with a diagnostic Valkurm_Dunes afterZoneIn overlay (print plus messageSpecial), zones 103,230,103: two Valkurm entries gave one afterZoneIn invocation and one s2c 0x02A each, zero login resends. Matches the recorded reference of one callback per entry (survey-u85, artifacts no longer indexed). Cause fixed earlier: the double send_bootstrap became one login plus an answer-gated resend (f943303c3, 1e49e7503). Notice chat text was not read; the packet count is the check. First-reference-entry delivery question stays separate."
   },
   {
    "family": "zoning",
