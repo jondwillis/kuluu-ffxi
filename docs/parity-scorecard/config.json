@@ -569,10 +569,10 @@
    "family": "config",
    "scenario": "Term Filter On without prohibited.txt prints the missing-file line and stays Off",
    "status": "different",
-   "bead": "kuluu-next-0x8c.2",
+   "bead": "kuluu-next-uru1",
    "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case term-filter; artifacts/survey-8409-k/cases/cfg-m3/r-term-on.png, artifacts/survey-8409-k/k1/kt2.png; Kuluu artifacts/triage-50cf-fin/tf/i.png (effb0fef)",
    "identity": "november",
-   "reason": "Re-trial 2026-11-30: Kuluu now refuses On, keeps Off and prints both lines ('Unable to find prohibited.txt.' and the \\ffxiuser line) with matching help. Only the colour differs: the reference draws these mode 123 lines pink, Kuluu yellow. kuluu-next-0x8c.2 owns the mode 123 colour.",
+   "reason": "Re-trial 2026-12-20 (w151): text, behaviour and help match. Both missing-file lines still draw pale yellow in Kuluu (chat_log mode null: term_filter.rs uses system_chat_line) and pink in the reference (mode 123). 0x8c.2 fixed other mode 123 refusals only. Owner kuluu-next-uru1.",
    "reason_class": "needs-fix"
   },
   {
@@ -2351,20 +2351,19 @@
    "identity": "november",
    "scenario": "Config > Effects: Monster->you and Monster->party ON with Damage Display Screen leave incoming hit and miss popups and keep the log free of battle lines",
    "status": "different",
-   "bead": "kuluu-next-vxne.26",
+   "bead": "kuluu-next-upt2",
    "reason_class": "needs-fix",
-   "reason": "Reference: Miss! popups and red damage numbers over the player, empty log. Kuluu: Miss! popups, red hit flash, no damage number, and hit and miss lines in the log. Effects rows gate neither popups nor lines in either client. Line defect owned by kuluu-next-vxne.38; missing hit number owned by kuluu-next-upt2.",
-   "evidence": "docs/damage-display-effects-incoming-survey-67d9-p52-20261205.json (survey-67d9-p52, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; xi-trial West Ronfaure Forest Hare); frames build/survey-67d9-p52/c1_screen_mon2you"
+   "reason": "Re-trial 2026-12-20 (w151): log is now empty (vxne.38) and Miss! popups show over the player (about 14 in 144 frames). Hits took HP 826 to 817 but draw no damage number; the reference shows red damage numbers. Only the missing hit number remains, owned by kuluu-next-upt2.",
+   "evidence": "docs/damage-display-effects-incoming-survey-67d9-p52-20261205.json (reference half); Kuluu Kuluu target/debug/kuluu of worktree implement-3471-w144, sha256 69ece830c471bee61284bea437a3c967d88a9556ba07c780411cd1437038605c, baseline menu, 1280x720 shared server, 2026-12-20, build/implement-3471-w151/scr2, e3.png"
   },
   {
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Monster->you and Monster->party ON with Damage Display Log show incoming hit and miss lines and no popups",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.26",
-   "reason_class": "needs-fix",
-   "reason": "Reference: lines, no popup in 210 frames. Kuluu: lines and Miss! popups in 3 events. Same defect as the Log mode row, owned by kuluu-next-vxne.38.",
-   "evidence": "docs/damage-display-effects-incoming-survey-67d9-p52-20261205.json (survey-67d9-p52, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; xi-trial West Ronfaure Forest Hare); frames build/survey-67d9-p52/c2_log"
+   "reason": "Re-trial 2026-12-20 (w151), West Ronfaure Forest Hare held next to the player, Damage Display Log, Effects Monster->you and Monster->party ON: hit and miss lines visible in the log, no popup in 90 key-drive frames over 14 s. Matches the reference (lines, no popup in 210 frames). vxne.38 fixed it.",
+   "evidence": "docs/damage-display-effects-incoming-survey-67d9-p52-20261205.json (reference half); Kuluu Kuluu target/debug/kuluu of worktree implement-3471-w144, sha256 69ece830c471bee61284bea437a3c967d88a9556ba07c780411cd1437038605c, baseline menu, 1280x720 shared server, 2026-12-20, build/implement-3471-w151/log1, c1.png"
   },
   {
    "family": "config",
