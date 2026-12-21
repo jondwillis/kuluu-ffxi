@@ -195,6 +195,35 @@ const DEFAULT_ROW: [Color; NAME_COLOR_COUNT] = [
     Color::srgb(0.75, 0.55, 0.95), // 22 GRIFFONS allegiance
 ];
 
+/// The HUD surface that asks for a name colour.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum NameColorSurface {
+    /// World nameplates, minimap markers and the other plate consumers.
+    #[default]
+    Nameplate,
+    /// The Target window header text.
+    TargetHeader,
+}
+
+/// Name colour for one HUD surface. The Target window header draws the local
+/// player's plain PC name in the anonymous row; the own world plate keeps the
+/// PC row (docs/lock-bundle-ak76-bauw-paired-observations-20261204-w73.json,
+/// docs/own-nameplate-colour-observations-20261220.json).
+pub fn name_color_choice_for(
+    entity: &Entity,
+    ctx: SelfContext<'_>,
+    surface: NameColorSurface,
+) -> NameColorChoice {
+    let choice = name_color_choice(entity, ctx);
+    if surface == NameColorSurface::TargetHeader
+        && ctx.self_id == Some(entity.id)
+        && choice == NameColorChoice::Row(ncol::PC)
+    {
+        return NameColorChoice::Row(ncol::ANONYMOUS);
+    }
+    choice
+}
+
 /// Port of `ActorTelemetry::NameColorSet`
 /// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp `NameColorSet`),
 /// keeping retail's precedence. The branches with no live LSB wire source are
@@ -646,6 +675,35 @@ mod tests {
         assert_eq!(
             name_color_choice(&stranger, solo(&party)),
             NameColorChoice::Row(ncol::PARTY)
+        );
+    }
+
+    #[test]
+    fn the_target_header_draws_the_own_plain_name_in_the_anonymous_row() {
+        let me = entity(EntityKind::Pc, SELF_ID);
+        assert_eq!(
+            name_color_choice_for(&me, solo(&[]), NameColorSurface::TargetHeader),
+            NameColorChoice::Row(ncol::ANONYMOUS)
+        );
+        assert_eq!(
+            name_color_choice(&me, solo(&[])),
+            NameColorChoice::Row(ncol::PC),
+            "the own world plate keeps the PC row"
+        );
+    }
+
+    #[test]
+    fn the_target_header_keeps_the_team_colour_and_remote_rows() {
+        let mut team = entity(EntityKind::Pc, SELF_ID);
+        team.char_flags.allegiance = 3;
+        assert_eq!(
+            name_color_choice_for(&team, solo(&[]), NameColorSurface::TargetHeader),
+            NameColorChoice::Row(19)
+        );
+        let stranger = entity(EntityKind::Pc, STRANGER_ID);
+        assert_eq!(
+            name_color_choice_for(&stranger, solo(&[]), NameColorSurface::TargetHeader),
+            NameColorChoice::Row(ncol::PC)
         );
     }
 
