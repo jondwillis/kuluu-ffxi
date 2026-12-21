@@ -1169,12 +1169,12 @@
   {
    "family": "transport",
    "scenario": "Mhaura ferry arrival cutscene at Selbina: loading interval and first docking shots",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.103",
-   "evidence": "docs/solo-field-paired-observations-survey-67d9-p28-20261205.json section ferry; frames artifacts/survey-67d9-p28/ride/a{ref,kuluu}<unix> (git-ignored); ref pin 4cb22de1 baseline, Kuluu target/debug/kuluu sha256 b7f0114a, survey-67d9-p28 2026-12-05",
+   "evidence": "Kuluu check 2026-12-21 implement-846d-w41 (worktree build/implement-846d-w41/kuluu, local LSB server --why transport, natural clock, minimal-ui baseline, Lobbykone, Mhaura mod-0 departure then scheduled Selbina arrival): paired frames build/implement-846d-w41/arr/arr_b..arr_q_{ref,kuluu}.png and arr.jsonl, same wall-clock times, reference pin 4cb22de baseline; earlier: docs/solo-field-paired-observations-survey-67d9-p28-20261205.json section ferry; artifacts/survey-67d9-p28/ride/a{ref,kuluu}<unix> (git-ignored)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference: black loading frame with the Downloading data bar and the log line We are now docking in Selbina for 16 s, then a low docking shot from the water with torch posts, the chat log window and HUD icons. Kuluu: black for 2 s, then a high shot of the ship approaching the dock with the dock crowd and nameplates, no log window and no HUD icons. The loading length is the reference host's DAT load and is not required; the first shot, camera height, log window and HUD are the observable differences (kuluu-next-yxn4.103)."
+   "reason": "Re-checked 2026-12-21 (implement-846d-w41). Loading screen matches: black with the top Downloading data bar, Help label, Network icon and the chat log box (arr_d_ref vs arr_d_kuluu). After the load both show the same low docking shot from the water: torch posts, ship on the right, hill and palms on the left, chat log window and HUD icons (arr_i_ref at 17 s vs arr_g_kuluu at 11 s). Cutscene shots and order match with about 5 s offset from Kuluu's faster load, which the row does not require. Remaining differences in the same frame: Kuluu's log box shows 10 rows at a smaller font vs the reference 8 rows, and Kuluu repeats the docking line; both are tracked by kuluu-next-yxn4.111."
   },
   {
    "family": "transport",
