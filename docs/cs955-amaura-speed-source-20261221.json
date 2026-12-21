@@ -1,0 +1,93 @@
+{
+  "schema": "cs955-amaura-speed-source/1",
+  "bead": "kuluu-next-dwfc.5.52",
+  "actor": "implement-3471-w234",
+  "date": "2026-12-21",
+  "identity": {
+    "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, run-reference.py --reference-profile baseline --timing --accept-agreement (launch dir baseline-twxasvd1), 30 fps pacing, control port 54310",
+    "game": "30261102_0, generated tree reference/xi-on-anything/generated (November image, same addresses as docs/event-actor-initial-speed-observations.json)",
+    "settings": "baseline profile, no local patches, no addons beyond the control adapter; the Lua frame listeners and the packet tap are read-only",
+    "server": "xi-trial shared server, zone 230 Southern San d'Oria, lease zone:230 held",
+    "character": "account svref1111, Surveyref (server id 9). '!zone 231' then '!zone 230' preceded the runs.",
+    "host": "JonathaMini8044, macOS, other workers running"
+  },
+  "method": {
+    "input": "Bare '!cs 955' through slash_line.py (chat_input cleared first), then Enter every 2.5 s for 80 to 110 s. Five event runs in one client session. Run 1: per-actor record dumps of Amaura 17719327 and the player 9. Runs 2 to 5: a per-frame scan of every actor-table entry that owns an event context. Run 4: Amaura's script bytes and value table. Run 5: the value table at every program-counter change of her context.",
+    "reads": "xi.events 'frame' listener, once per game frame. Actor-table entry = the word at table base + 4 x entity index (the table the context setup and the 0x32 and 0x59 handlers use). The event context pointer is the word at +0xd4 of that entry. The speed work record is the word at +0x260 of the context; its speed is the float at +0x168 and the second speed the float at +0x16c. The script program counter is the u16 at +0x256 of the context, the code base the word at +0x20, the value table the word at +0x1c. Amaura's ActorPointer (+0x34 position, +0x94 and +0x98 speed floats) is read the same way.",
+    "packet_tap": "scripts/reference_packet_tap.py install --ids 0x00E --payload; the ring was read and cleared before each run.",
+    "artifacts": [
+      "artifacts/implement-3471-w234/hook.lua (run 1 hook)",
+      "artifacts/implement-3471-w234/hook2.lua (runs 2 to 5 hook)",
+      "artifacts/implement-3471-w234/hook-out.json, hook2-out.json, hook3-out.json, hook4-out.json, hook5-out.json (raw rings and dumps)",
+      "artifacts/implement-3471-w234/tap-pre2.json (0x00E records of run 1)",
+      "artifacts/implement-3471-w234/am-script.bin (Amaura's first 1320 script bytes, read from the live context)",
+      "artifacts/implement-3471-w234/jt.json, jt2.lua (opcode and 0x59 sub-opcode jump tables read from the guest)"
+    ],
+    "note": "Hex strings in the raw dump files hold each 32-bit word as big-endian text; byte-swap each 4-byte group to get memory order."
+  },
+  "answer": {
+    "summary": "The 1.1 is not the 0x00E speed byte, not the context default and not a second context value. An event opcode writes it into Amaura's own context work record in the same game frame in which her walk starts. The opcode is 0x59 case 4 (set the speed of an actor's event context), executed from Amaura's own script. Its actor operand is Amaura's server id (0x010E601F = 17719327). Its value operand is entry 30 of the script's value table (11), so the stored speed is 11 x 0.1 = 1.1.",
+    "source": "event opcode 0x59 case 4 in Amaura's script, value-table entry 30 = 11, scale 0.1",
+    "kuluu_gap": "Kuluu's VM reads 0x59 case 4 as an 8-byte no-op (ffxi-event opcode_meta.rs width table; only case 5 acts, as the model hold). It stores no speed, so the 5.0 default stays and the cue carries 50.",
+    "walk_step_check": "MOVE steps 0.0367 yalm per frame at most (mean 0.03606 over 55 steps, max 0.03677). That is 2 x 1.1 / 60 = 0.03667, so the step uses the 1.1 work-record speed, not the 0.88 actor-object value."
+  },
+  "values": {
+    "a_actor_fields_before_any_opcode": {
+      "when": "Amaura spawns 0.83 s after the player's event context appears; first frame seen 527757.0006 in run 1. Her actor entry has no context yet.",
+      "ActorPointer_+0x94": 5.0,
+      "ActorPointer_+0x98": 5.0,
+      "actor_table_entry_+0x98": 5.0,
+      "actor_table_entry_+0x9c": 3.0,
+      "actor_table_entry_+0x15c": 5.0,
+      "reading": "These match the 0x00E bytes 50 and 30 divided by 10 (see b). They are not 1.1."
+    },
+    "a_actor_fields_late_in_the_event": {
+      "when": "run 1, t 527800.213, 43.2 s after Amaura's context appeared and 4.9 s after the speed write",
+      "ActorPointer_+0x94": 2.4,
+      "ActorPointer_+0x98": 0.88,
+      "actor_table_entry_+0x98": 5.0,
+      "actor_table_entry_+0x9c": 3.0,
+      "actor_table_entry_+0x15c": 5.0,
+      "reading": "The two ActorPointer floats became 3.0 and 1.1 times 0.8 (2.4 and 0.88). They are derived after the write and are not the MOVE step source: the step matches 1.1, not 0.88. The 0.8 factor is unexplained."
+    },
+    "b_0x00E_speed_byte": {
+      "records": [
+        {"seq": 53, "frame": 3726, "t": "527756.991274", "size": 72, "byte_0x1C": 50, "byte_0x1D": 30},
+        {"seq": 54, "frame": 3727, "t": "527757.025887", "size": 72, "byte_0x1C": 50, "byte_0x1D": 30}
+      ],
+      "note": "Both are Amaura's updates when she spawned in run 1. No later 0x00E for her arrived in four more runs (the tap read 0 records after each clear). The latest 0x00E speed byte before the walk is therefore 50 = 5.0, with 0x1D = 30 = 3.0, the same pair as the actor fields in (a). The speed byte does not produce 1.1.",
+      "other_ids": "52 records of other actors were read before run 1; none carries Amaura."
+    },
+    "c_event_context_values": {
+      "context_setup": "Context first seen at frame 3044 of run 1 (527757.040) and frame 44 of run 5 (528442.669). Work-record speed +0x168 = 5.0 and second speed +0x16c = 5.0 on that first frame, as docs/event-actor-initial-speed-observations.json predicts from the setup.",
+      "second_speed_change": "Two frames later (run 5 frame 46, 0.06 s) the second speed becomes 3.0 while the pc moves 0 -> 629. It stays 3.0 to the end. The writer was not identified. It does not affect the walk.",
+      "speed_write": {
+        "run_5": "frame 1075, t 528478.1197, 35.45 s after the context appeared: work +0x168 5.0 -> 1.1 and pc 629 -> 768 in one frame. The first Amaura position change is in the same frame (-84.367,91.148 -> -84.400,91.164).",
+        "run_1": "frame 4145, t 527795.286, 38.25 s after the context appeared: 5.0 -> 1.1.",
+        "run_2": "hook2 frame 1344: 5.0 -> 1.1 at pc 629 -> 768. Runs 3 and 4 show the same pc and values (frames 1072 and 1054).",
+        "script_bytes_at_pc_629": "00 00 00 | 32 1a 80 | 1f 00 1b 80 1c 80 1d 80 1f 01 00 | 59 04 1f 60 0e 01 1e 80 | 1f 00 ...",
+        "decode": "At 632 the stream has opcode 0x32 (own speed) with operand 0x801a: a value-table reference, entry 26. At 647 it has opcode 0x59 with case 4, actor id bytes 1f 60 0e 01 (0x010E601F = 17719327) and operand 0x801e: value-table entry 30. Run 5 read the table at every pc change: entry 26 = 8 and entry 30 = 11, unchanged from the context creation. The 0x32 would store 0.8, and the 0x59 case 4 stores 1.1 for the target actor's context. Both run inside the one frame, so only 1.1 is ever observed (work +0x168 never reads 0.8).",
+        "handler_evidence": "0x32: reads operand 1, multiplies by 0.1, stores at work +0x168 of the executing context (guest 0x100b5a10). 0x59 (guest 0x100b6a60, case jump table 0x100b6dc0, case 4 block at 0x100b6bcc): reads an actor id and a value operand at +6, looks the actor up, takes its event context (+0xd4), stores value x 0.1 at that context's work record +0x168 (store at 0x100b6c34), then advances the pc by 8. In the dispatch jump table 0x100bc960, read live, opcode 0x32 maps to 0x100bc41f and 0x59 to 0x100bc557. The image has no function names, so the guest addresses identify them (generated/all/funcs_012.c). The operand decoder (0x100af4c0, via 0x100afa90) reads a u16 at pc + operand offset; a value with the top bit set indexes the table at context +0x1c."
+      }
+    },
+    "walk": {
+      "run_5": {"start_pos": [-84.367, 91.148], "end_pos": [-86.164, 91.987], "distance_yalm": 1.983, "steps": 55, "duration_s": 1.851, "step_max_yalm": 0.03677, "mean_step_yalm": 0.03606, "frame_rate": "30 fps pacing", "speed_yalm_per_s": 1.07},
+      "note": "Positions are the floats at ActorPointer +0x34 (x, north), as in w225."
+    }
+  },
+  "kuluu_fix_contract": {
+    "reason_class": "needs-fix",
+    "rows": [
+      {"row": "0x59 case 4 sets speed", "contract": "In ffxi-event, opcode 0x59 case 4 (8 bytes: case byte, actor operand at +2, value operand at +6) must resolve the actor at +2 and set that actor's event movement speed to value x 0.1, the same field opcode 0x32 sets. It must not be a width-only no-op. The actor operand may name the executing actor."},
+      {"row": "Amaura event 955 speed", "contract": "The later MOVE for Amaura then carries 11 tenths = 1.1, giving 0.0367 yalm per frame at the reference pace (1.06 yalm/s at 28.9 fps), 1.85 s for 1.98 yalm. Tolerance 0.1 s on duration."},
+      {"row": "order check", "contract": "Check that Kuluu's VM reaches the 0x32 at script pc 632 (value-table entry 26) and the 0x59 case 4 at pc 647 in Amaura's context, in that order, in one frame. The final stored speed is the 0x59 case 4 value (1.1), not 0.8."}
+    ]
+  },
+  "uncertainty": [
+    "Whether 0x59 case 4 can hit a context other than the executing one was not tested; here the operand names Amaura and her own context changed. No other context's speed changed in that frame.",
+    "The writer of the second speed (3.0) at pc 0 -> 629 and the 0.8 factor on the ActorPointer floats were not identified.",
+    "The listener is per frame, so it cannot show whether 0.32 wrote 0.8 before 0x59 case 4 overwrote it. Static reading says the 0x32 stores operand x 0.1.",
+    "Run 5 started with Amaura already loaded; her 0x00E was last seen in run 1.",
+    "The speed write comes about 35.4 s (runs 2 to 5) or 38.3 s (run 1) after her context appears, because the Enter dwell differs per run."
+  ]
+}
