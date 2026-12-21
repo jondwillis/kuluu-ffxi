@@ -766,12 +766,11 @@
   {
    "family": "status",
    "scenario": "Charm on the player blocks walking",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.13",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json; docs/trial-goldens/status-charm-blocks-walking-n2df-13.json; artifacts/implement-3471-w233/zone100-charm.txt, zone100-release.txt (Kuluu build 72cc02f2f)",
    "identity": "november",
-   "reason": "Charmed reference stays in place for 1.2 s holds in four directions; Kuluu moves 5.9-6.8 yalms per hold. Menu opens and no cast in both.",
-   "reason_class": "needs-fix"
+   "reason": "Paired: reference stays at (-128.69,267.28) for 1.2 s holds in four directions (docs/solo-combat-paired-observations-20261128.json charm-recheck). Kuluu at 72cc02f2f (Charm in MovementLock) stays at the same point for numpad8/2/4/6 holds in zone 100 and moves 5-7 yalms per hold after the effect is removed."
   },
   {
    "family": "status",
