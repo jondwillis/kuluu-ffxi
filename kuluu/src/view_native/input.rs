@@ -164,6 +164,15 @@ pub struct CameraInputParams<'w> {
     pub lock_on: ResMut<'w, LockOn>,
     pub transition: ResMut<'w, CameraTransition>,
 }
+
+/// Messages the world input system sends. Bundled to stay within Bevy's
+/// system-parameter ceiling.
+#[derive(SystemParam)]
+pub struct WorldOutputParams<'w> {
+    pub exit: MessageWriter<'w, AppExit>,
+    /// Present in the client app; test apps without command feedback skip it.
+    pub feedback: Option<MessageWriter<'w, super::command_feedback::CommandFeedbackEmitted>>,
+}
 use kuluu_render::{
     heading_for_yaw, yaw_for_heading, Action, Bindings, CameraMode, CameraTransition, ChaseCamera,
     ChatBuffer, CursorLockRequest, InputMode, IsSelf, LockOn, LockOnToggle, MenuKind, MenuStack,
@@ -1033,7 +1042,7 @@ pub fn handle_input_system(
     mut autorun: ResMut<AutoRun>,
     mut camera: CameraInputParams,
     cam_q: Query<(&Camera, &Transform), With<OperatorCamera>>,
-    mut exit: MessageWriter<AppExit>,
+    mut output: WorldOutputParams,
     mut rest_stance: ResMut<kuluu_render::combat_stance::RestStance>,
     mut walk_mode: ResMut<kuluu_render::combat_stance::WalkMode>,
     mut acquire: TargetAcquireParams,
@@ -1061,7 +1070,7 @@ pub fn handle_input_system(
     let os_close = window_close.read().next().is_some();
     if close_shortcut || os_close {
         let _ = cmd_tx.0.try_send(AgentCommand::Disconnect);
-        exit.write_default();
+        output.exit.write_default();
         return;
     }
 
@@ -1256,11 +1265,11 @@ pub fn handle_input_system(
         };
         rest_stance.kind = next;
     }
-    if bindings.just_pressed(Action::Heal, keys) || just(Action::ChordHeal) {
-        toggle_heal(&mut rest_stance, &cmd_tx);
-    }
-
-    if just(Action::ToggleLockOn) {
+    // Compact H is the lock-or-heal key: it locks on while a target is set and
+    // heals with no target (docs/config-client-local-paired-observations-20261128.json,
+    // compact2-h). The Full layout binds H to ToggleLockOn, which resolves the
+    // same way. Ctrl or Alt with H is always the heal toggle.
+    if just(Action::ToggleLockOn) || bindings.just_pressed(Action::Heal, keys) {
         let result = lock_on.toggle(target.id);
         let toast = match result {
             LockOnToggle::Locked(id) => {
@@ -1284,6 +1293,22 @@ pub fn handle_input_system(
         };
         if let Some(text) = toast {
             state.push_local_toast(kuluu_render::snapshot::debug_chat_line(text));
+        }
+    }
+    if just(Action::ChordHeal) {
+        toggle_heal(&mut rest_stance, &cmd_tx);
+    }
+
+    // Ctrl or Alt with A is the Attack command. A non-attackable NPC target
+    // gets the reference's refusal line and no engage is sent; an attackable
+    // target or no target sends nothing.
+    if just(Action::ChordAttack) {
+        let refusal = target
+            .id
+            .and_then(|id| state.snapshot.entities.iter().find(|e| e.id == id))
+            .and_then(super::engage::cannot_attack_feedback);
+        if let (Some(feedback), Some(line)) = (output.feedback.as_mut(), refusal) {
+            feedback.write(super::command_feedback::CommandFeedbackEmitted(line));
         }
     }
 
