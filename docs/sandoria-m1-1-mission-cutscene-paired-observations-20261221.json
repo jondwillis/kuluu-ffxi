@@ -1,0 +1,227 @@
+{
+ "schema_version": 1,
+ "session": "implement-846d-r37 (2026-12-21), paired observation on the shared trial server",
+ "beads": [
+  "kuluu-next-f6s0.18.113"
+ ],
+ "identities": {
+  "host": "MacBookPro.lan (macOS, Metal)",
+  "game": "30261102_0",
+  "server": "xi-trial (shared)",
+  "reference": {
+   "pin": "4cb22de1",
+   "profile": "baseline (scripts/run-reference.py --reference-profile baseline)",
+   "window": "1280x720",
+   "control_port": 54385,
+   "character": "Surveyfour charid 15, account sv4ref1114, zone 230"
+  },
+  "kuluu": {
+   "binary": "/Users/jon/src/kuluu/build/implement-846d-r37/kuluu (copied from .claude/worktrees/implement-846d-self/target/debug/kuluu; main 6230e848a plus e1cf060d7, built 2026-12-21 05:40 UTC)",
+   "sha256": "6d5942561105f6cff34c6487e28832ead5ba18a674f3de40799dd05d45c1a600",
+   "profile": "baseline (scripts/run-client.py)",
+   "window": "2560x1440",
+   "agent_listen": "/tmp/kuluu-r37.sock",
+   "key_drive_port": 47371,
+   "character": "Surveyfoun charid 16, account sv4nat1114, zone 230"
+  }
+ },
+ "fixture": {
+  "starting_state_both": {
+   "nation": 0,
+   "rank_sandoria": 1,
+   "rank_points": 0,
+   "missions_area0": "current 65535 (NONE), complete bits all clear (hex FFFF0000...)",
+   "quests_area0_current": "[4] FATHER_AND_SON accepted; quest 15 Lizard Skins COMPLETED from the paired Lizard Skins run",
+   "inventory": "Lizard Gloves present; Orcish Axe (item 16656) staged"
+  },
+  "staging_gm_on_both": [
+   "!additem 16656 1 (Orcish Axe; char15 slot 53, char16 slot 64)",
+   "!pos 93.419 -0.001 -57.347 230 (Ambrotien)",
+   "!pos -241.987 6.999 57.887 231 (Grilau)",
+   "!additem 16656 1 again before the repeat completion (char15 slot 52, char16 slot 63)",
+   "!delmission 0 0 before the clean re-run of the first completion"
+  ],
+  "npcs": {
+   "ambrotien": "target_id 17719394, act_index 98, zone 230 pos 93.419 -0.001 -57.347",
+   "endracion": "not used (alternative start NPC, event 1000/1020)",
+   "grilau": "target_id 17723426, act_index 34, zone 231 pos -241.987 6.999 57.887"
+  },
+  "restore": "chars, char_effects, char_history, char_inventory, char_profile, char_recast and char_stats restored from build/implement-846d-r37/before.sql with UPDATE (no DELETE). The four Lizard Gloves inventory rows added at slots char15 57-58 and char16 65-66 were zeroed (itemId 0, quantity 0) because the brief forbids DELETE. Verified by diff of a fresh dump: all rows match before.sql except those four zeroed rows."
+ },
+ "inputs": {
+  "step_1_start": "Talk Ambrotien on both clients -> event 2000. At query 1 'Your business?' choose option 0 'A mission, please.' (Enter on default row 0). At query 2 'Interested?' choose option 0 'Tell me more.' (Enter on default row 0). At query 3 'Do you accept the mission?' choose option 0 'I accept.' (Enter on default row 0). Dismiss the closing page.",
+  "step_2_progression": "!pos -241.987 6.999 57.887 231 on both, talk Grilau.",
+  "step_3_completion": "!pos 93.419 -0.001 -57.347 230 on both, trade Orcish Axe to Ambrotien (reference Commands > Trade; Kuluu npc_trade offer [[slot,1]]) -> event 2020; advance all 18 pages.",
+  "step_4_next_offer": "Talk Ambrotien again -> event 2009; choose default row 2 'None.' with Enter.",
+  "step_5_repeat_accept": "Talk Ambrotien again -> event 2009; move Up x2 to row 0 'Smash the Orcish Scouts.' and press Enter; at query 'Do you accept the mission?' press Enter on default row 0 'I accept.'; dismiss.",
+  "step_6_repeat_completion": "!additem 16656 1 on both; trade Orcish Axe to Ambrotien -> event 2002; dismiss both pages.",
+  "step_7_clean_rerun": "!delmission 0 0 on both; talk Ambrotien -> event 2000 again; accept as in step 1; !additem 16656 1; trade Orcish Axe -> event 2020; advance all 18 pages in lockstep.",
+  "step_8_journal": "Open the main menu; reference Right to the second column Missions row 0 and Enter; Kuluu open Commands and move to the Missions row and press Enter. Browsing the journal stays under kuluu-next-zdd.26."
+ },
+ "results": {
+  "step_1_event_2000": {
+   "event_id": "2000 (reference packet tap d0070000)",
+   "pages": [
+    {"page": 1, "speaker": "Ambrotien", "text": "A recruit? What do you want with this gatehouse?"},
+    {"query": "Your business?", "rows": ["A mission, please.", "Nothing."], "default_row": 0, "option_sent_both": 0},
+    {"page": 2, "speaker": "Ambrotien", "text": "Hmm...not much work for those wet behind the ears, but..."},
+    {"page": 3, "speaker": "Ambrotien", "text": "How about slaying Orcish scouts? Only the yellowest of yearlings would run from that, and we've no work for cowards here."},
+    {"page": 4, "speaker": "Ambrotien", "text": "If you're to take the mission, I'll be happy to explain."},
+    {"query": "Interested?", "rows": ["Tell me more.", "Never mind."], "default_row": 0, "option_sent_both": 0},
+    {"page": 5, "speaker": "Ambrotien", "text": "Here's your mission. Orcish scouts roam outside; kill one and bring me his axe as proof."},
+    {"page": 6, "speaker": "Ambrotien", "text": "You'll have to bring me an Orcish axe. No other kind will do. Understand?", "note": "Orcish axe highlighted green on both"},
+    {"page": 7, "speaker": "Ambrotien", "text": "That is all. You'll take the mission then?"},
+    {"query": "Do you accept the mission?", "rows": ["I accept.", "Could you explain again?", "No, thank you."], "default_row": 0, "option_sent_both": 0},
+    {"page": 8, "speaker": "Ambrotien", "text": "Bring me one of those axes, and your mission will be a success. No running away now; we've a proud country to defend!"}
+   ],
+   "closing_chat": {"reference": "You accept the mission.1", "kuluu": "You accept the mission."},
+   "after_both": {"missions_current": 0, "missions_complete_bits": "all clear", "rank_points": 0},
+   "frames": [
+    "artifacts/implement-846d-r37/mission-01-2000-page1",
+    "artifacts/implement-846d-r37/mission-02-2000-query",
+    "artifacts/implement-846d-r37/mission-03-2000-page2",
+    "artifacts/implement-846d-r37/mission-05-2000-page3",
+    "artifacts/implement-846d-r37/mission-06-2000-page4",
+    "artifacts/implement-846d-r37/mission-07-2000-query",
+    "artifacts/implement-846d-r37/mission-08-2000-page5",
+    "artifacts/implement-846d-r37/mission-09-2000-page6",
+    "artifacts/implement-846d-r37/mission-10-2000-page7",
+    "artifacts/implement-846d-r37/mission-11-2000-accept-query",
+    "artifacts/implement-846d-r37/mission-12-2000-page8"
+   ],
+   "frame_note": "mission-04-2000-closed captured a transient closed state; mission-05 continues page 3."
+  },
+  "step_2_progression": {
+   "event_id": "none; Grilau messageText mode 142 on both",
+   "text_both": "Bring me one of those axes, and your mission will be a success. No running away now; we've a proud country to defend!",
+   "reference_readback_note": "Reference chat readback appends a trailing '1' (mode 142); the frame shows the same sentence on both.",
+   "frames": [
+    "artifacts/implement-846d-r37/mission-13-grilau-progress"
+   ]
+  },
+  "step_3_completion_2020": {
+   "event_id": "2020 (reference packet tap e4070000)",
+   "pages": [
+    {"page": 1, "speaker": "Ambrotien", "text": "Oh, you're back. Well, if you're so happy you defeated an Orc or two, you've a long way ahead of you!"},
+    {"page": 2, "speaker": "Ambrotien", "text": "For one so new, I'd be... Hmm?"},
+    {"page": 3, "speaker": "Rochefogne", "text": "Lord knight, forgive this interruption, but there is something I must ask of you."},
+    {"page": 4, "speaker": "Rochefogne", "text": "I question whether Queen Leaute truly passed away fifteen years past. Tell me, of what cause did she die?"},
+    {"page": 5, "speaker": "Ambrotien", "text": "Who are you, and why do you pry with such inquiries?"},
+    {"page": 6, "speaker": "Rochefogne", "text": "Please, I have traveled from afar to see Her Highness!"},
+    {"page": 7, "speaker": "Ambrotien", "text": "You've what!?"},
+    {"page": 8, "speaker": "Ambrotien", "text": "Very well. Listen closely. Fifteen years ago, Queen Leaute fell to a rare sickness. She left this world before we could save her."},
+    {"page": 9, "speaker": "Rochefogne", "text": "Ah, so an illness claimed her life."},
+    {"page": 10, "speaker": "Ambrotien", "text": "Well, it's none of your concern at any rate. Even if she lived, an adventurer like you could never see her, much less the inside of Chateau d'Oraguille."},
+    {"page": 11, "speaker": "Rochefogne", "text": "Er..."},
+    {"page": 12, "speaker": "Rochefogne", "text": "What was the name of her illness?"},
+    {"page": 13, "speaker": "Ambrotien", "text": "We are not told such things. Only the royal family would know."},
+    {"page": 14, "speaker": "Rochefogne", "text": "Is that so? Well, I thank you for your kindness, proud knight of San d'Oria."},
+    {"page": 15, "speaker": "Ambrotien", "text": "Hey, wait!"},
+    {"page": 16, "speaker": "Ambrotien", "text": "What was the matter with that adventurer? He was awfully stubborn, wasn't he?"},
+    {"page": 17, "speaker": "Ambrotien", "text": "He seemed to know the late queen personally, but how could he not be aware of her death?"},
+    {"page": 18, "speaker": "Ambrotien", "text": "At any rate, your work is done. Excellent form, my friend!"}
+   ],
+   "hand_back": "Page 18 is the hand-back line. No reward chat line appeared on either client after dismissal.",
+   "after_both": {
+    "missions": "current 65535 (NONE), complete byte 0 bit 0 set (hex FFFF000000000100...)",
+    "rank_points": "0 -> 150 both",
+    "rank_sandoria": "still 1",
+    "orcish_axe": "consumed",
+    "lizard_gloves": "remain"
+   },
+   "frames": [
+    "artifacts/implement-846d-r37/mission-20-2020-page1",
+    "artifacts/implement-846d-r37/mission-20-2020-page2",
+    "artifacts/implement-846d-r37/mission-20-2020-page3",
+    "artifacts/implement-846d-r37/mission-20-2020-page4",
+    "artifacts/implement-846d-r37/mission-20-2020-page5",
+    "artifacts/implement-846d-r37/mission-20-2020-page6",
+    "artifacts/implement-846d-r37/mission-20-2020-page7",
+    "artifacts/implement-846d-r37/mission-20-2020-page8",
+    "artifacts/implement-846d-r37/mission-20-2020-page9",
+    "artifacts/implement-846d-r37/mission-20-2020-page10",
+    "artifacts/implement-846d-r37/mission-20-2020-page11",
+    "artifacts/implement-846d-r37/mission-20-2020-page12",
+    "artifacts/implement-846d-r37/mission-20-2020-page13",
+    "artifacts/implement-846d-r37/mission-20-2020-page14",
+    "artifacts/implement-846d-r37/mission-20-2020-page15",
+    "artifacts/implement-846d-r37/mission-20-2020-page16",
+    "artifacts/implement-846d-r37/mission-20-2020-page17",
+    "artifacts/implement-846d-r37/mission-20-2020-page18",
+    "artifacts/implement-846d-r37/mission-21-post-completion"
+   ],
+   "frames_note": "The mission-20-2020-page1..18 set is from the clean lockstep re-run after !delmission 0 0. The first pass frames mission-14-2020-kuluu-page2-only recorded the reference closing before Kuluu's page 2 (dialog lag)."
+  },
+  "step_4_repeat_offer_2009": {
+   "event_id": "2009",
+   "query": {
+    "reference": {"title": "query", "text": "Which mission will you undertake?", "rows": ["Smash the Orcish Scouts.", "Bat Hunt.", "None."], "default_row": 2, "length": 3},
+    "kuluu": {"rows": ["Smash the Orcish Scouts.", "Bat Hunt.", "None."], "default_row": 2, "length": 3}
+   },
+   "option_sent": {"reference": 2, "kuluu": 2, "label": "None."},
+   "after_both": "Event closes with no chat line; mission complete bit stays set.",
+   "golden": "docs/trial-goldens/sandoria-m1-1-repeat-offer-2009.json (paths menu_stack.open, menu_stack.top.title, menu_stack.top.row, menu_stack.top.length, menu_stack.levels[0].title; Kuluu matched all five)",
+   "frames": [
+    "artifacts/implement-846d-r37/mission-15-2009-repeat-query"
+   ]
+  },
+  "step_5_repeat_accept_2009": {
+   "event_id": "2009",
+   "option_sent": {"reference": 0, "kuluu": 0, "label": "Smash the Orcish Scouts.", "moved_by": "Up x2 from default row 2, Enter"},
+   "pages_both": [
+    "What, you want the mission from rank one again?",
+    "Here's your mission. Orcish scouts roam outside; kill one and bring me his axe as proof.",
+    "You'll have to bring me an Orcish axe. No other kind will do. Understand?",
+    "That is all. You'll take the mission then?"
+   ],
+   "query": {"text": "Do you accept the mission?", "rows": ["I accept.", "Could you explain again?", "No, thank you."], "default_row": 0, "option_sent_both": 0},
+   "closing_page": "Bring me one of those axes, and your mission will be a success. No running away now; we've a proud country to defend!",
+   "closing_chat": {"reference": "You accept the mission.1", "kuluu": "You accept the mission."},
+   "after_both": {"missions_current": 0, "missions_complete_bit": 1},
+   "frames": [
+    "artifacts/implement-846d-r37/mission-16-2009-page1"
+   ]
+  },
+  "step_6_repeat_completion_2002": {
+   "event_id": "2002 (reference packet tap d2070000)",
+   "pages_both": [
+    "Oh, you're back. Well, if you're so happy you defeated an Orc or two, you've a long way ahead of you!",
+    "That's another Orcish axe for the armory, then. Mission complete! Not bad for a new recruit."
+   ],
+   "closing_chat": "none on either",
+   "after_both": {"rank_points": "150 -> 300 both", "missions_complete_bit": 1, "orcish_axe": "consumed"},
+   "frames": [
+    "artifacts/implement-846d-r37/mission-17-2002-page1"
+   ],
+   "frame_note": "Page 2 was not captured in a paired frame; its text matched in the dialog readback on both clients."
+  },
+  "step_7_clean_rerun": {
+   "event_id": "2020 again",
+   "note": "!delmission 0 0 cleared the complete bit on both (rank_points stayed 300). Ambrotien offered event 2000 naturally; accepted as in step 1; Orcish Axe traded; the 18 pages matched in lockstep.",
+   "after_both": {"missions_complete_bit": 1, "missions_current": 65535, "rank_points": "300 -> 450 both", "orcish_axe": "consumed"}
+  },
+  "step_8_journal_check": {
+   "reference": "Main menu Right opens the second column; Missions row 0 Enter opens window 'missionm' with categories Nations, Zilart, Promathia, Aht Urhgan, Altana, Adoulin, Add-ons.",
+   "kuluu": "Main menu is a flattened list; moving Right to the Missions row (row 12) highlights it, but Enter does not open a missions window.",
+   "note": "Journal browsing is owned by kuluu-next-zdd.26; recorded here only to show whether the mission change is visible in the journal.",
+   "frames": [
+    "artifacts/implement-846d-r37/mission-22-main-menu",
+    "artifacts/implement-846d-r37/mission-23-journal-check"
+   ]
+  }
+ },
+ "scorecard": {
+  "rows": [
+   {"scenario": "Mission M1-1: start offer and accept", "family": "quests-roe", "status": "matched"},
+   {"scenario": "Mission M1-1: progression event", "family": "quests-roe", "status": "matched"},
+   {"scenario": "Mission M1-1: completion event and reward", "family": "quests-roe", "status": "matched"}
+  ],
+  "summary": "Event 2000 offer and accept, Grilau progression message, event 2020 18-page cutscene, rank_points reward, repeat offer 2009 (golden matched), repeat accept and completion 2002 all match. Journal browsing is zdd.26."
+ },
+ "incidental": [
+  "Reference chat readback appends a trailing '1' to the first line of a reward or message (modes 150/152/142); frames do not show it. Kuluu logs the same text once (mode 9) without the trailing '1'.",
+  "Kuluu chat_log includes [dbg] debug lines (skybox, bag capacity, slot, Vana day) absent from the reference chat log.",
+  "Reference target focus clears after each event; the first talk after an event sometimes returns no menu until the dialog arrives, and the Kuluu event dialog after a trade can lag several seconds behind cutscene_started."
+ ],
+ "frames": "artifacts/implement-846d-r37 (published with scripts/artifact_store.py publish implement-846d-r37)"
+}
