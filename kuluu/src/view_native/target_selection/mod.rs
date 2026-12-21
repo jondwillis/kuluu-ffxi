@@ -7,4 +7,4 @@ pub mod nearest;
 pub mod plugin;
 pub mod sub_target;
 
-pub use plugin::{TargetSelectionPlugin, TargetSelectionSet};
+pub use plugin::{SubTargetStartSet, TargetSelectionPlugin, TargetSelectionSet};

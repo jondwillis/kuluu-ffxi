@@ -49,6 +49,7 @@ pub(crate) fn map_target_input_system(
     }
 
     let tab = just(Action::CycleTarget);
+    let tab_back = bindings.just_pressed_with_shift(Action::CycleTarget, keys);
     let mut enter_acquire = just(Action::ConfirmAction)
         && target.id.is_none()
         && !kuluu_render::hud::death_prompt::is_dead(&state);
@@ -62,8 +63,12 @@ pub(crate) fn map_target_input_system(
             enter_acquire = false;
         }
     }
-    if tab && !target_pinned {
-        requests.write(TargetRequest::Cycle(CycleDirection::Forward));
+    if (tab || tab_back) && !target_pinned {
+        requests.write(TargetRequest::Cycle(if tab_back {
+            CycleDirection::Backward
+        } else {
+            CycleDirection::Forward
+        }));
     }
     if let (Some(step), false) = (input_src.pad.target_step(), target_pinned) {
         requests.write(TargetRequest::DpadStep(step));
@@ -82,15 +87,14 @@ pub(crate) fn map_target_input_system(
     }
 }
 
-/// Applies queued targeting requests to the current-target resource and mode.
+/// Applies queued targeting requests to the current-target resource.
 ///
-/// This is the single writer for target selection requests, including the
-/// sub-target start requested by menus, trade, and slash commands.
+/// This is the single writer for target changes. It leaves the sub-target start
+/// to [`apply_sub_target_start_system`].
 pub(crate) fn apply_target_request_system(
     mut requests: MessageReader<TargetRequest>,
     mut target: ResMut<Target>,
-    mut state: ResMut<SceneState>,
-    mut mode: ResMut<InputMode>,
+    state: Res<SceneState>,
     mut tab_stack: ResMut<TabCycleStack>,
     cam_q: Query<(&Camera, &Transform), With<OperatorCamera>>,
 ) {
@@ -161,31 +165,43 @@ pub(crate) fn apply_target_request_system(
                     }
                 }
             }
-            TargetRequest::SubTargetStart {
-                action,
-                filter,
-                return_to,
-            } => {
-                let next = if let Some(filter) = filter {
-                    sub_target::open_sub_target_narrowed(
-                        *action,
-                        Some(ffxi_vocab::valid_target::TargetFlags(*filter)),
-                        target.id,
-                        &mut state,
-                        return_to.as_ref().clone(),
-                    )
-                } else {
-                    sub_target::open_sub_target(
-                        *action,
-                        target.id,
-                        &mut state,
-                        return_to.as_ref().clone(),
-                    )
-                };
-                if let Some(next) = next {
-                    *mode = next;
-                }
-            }
+            // The sub-target start waits for [`apply_sub_target_start_system`],
+            // which runs after the text input that requests it.
+            TargetRequest::SubTargetStart { .. } => {}
+        }
+    }
+}
+
+/// Opens the sub-target cursor for queued [`TargetRequest::SubTargetStart`]
+/// requests from menus, trade, and slash commands.
+pub(crate) fn apply_sub_target_start_system(
+    mut requests: MessageReader<TargetRequest>,
+    target: Res<Target>,
+    mut state: ResMut<SceneState>,
+    mut mode: ResMut<InputMode>,
+) {
+    for request in requests.read() {
+        let TargetRequest::SubTargetStart {
+            action,
+            filter,
+            return_to,
+        } = request
+        else {
+            continue;
+        };
+        let next = if let Some(filter) = filter {
+            sub_target::open_sub_target_narrowed(
+                *action,
+                Some(ffxi_vocab::valid_target::TargetFlags(*filter)),
+                target.id,
+                &mut state,
+                return_to.as_ref().clone(),
+            )
+        } else {
+            sub_target::open_sub_target(*action, target.id, &mut state, return_to.as_ref().clone())
+        };
+        if let Some(next) = next {
+            *mode = next;
         }
     }
 }

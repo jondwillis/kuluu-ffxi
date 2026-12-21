@@ -347,6 +347,18 @@ impl Bindings {
             .any(|b| keys.just_pressed(b.key) && b.mods.matches(keys))
     }
 
+    /// `just_pressed` with Shift held on a bind that has no Shift of its own,
+    /// for actions whose reverse direction is Shift plus the same key.
+    pub fn just_pressed_with_shift(&self, action: Action, keys: &ButtonInput<KeyCode>) -> bool {
+        self.action_binds(action).any(|b| {
+            let shifted = Modifiers {
+                shift: true,
+                ..b.mods
+            };
+            !b.mods.shift && keys.just_pressed(b.key) && shifted.matches(keys)
+        })
+    }
+
     /// Whether one key event is a press of `action`: its physical key is a bound
     /// key and the held modifiers match that bind, the test
     /// [`Self::just_pressed`] applies. A keypad key never stands in for the
@@ -728,6 +740,17 @@ mod tests {
         keys.press(KeyCode::ControlLeft);
         keys.press(KeyCode::Digit2);
         assert!(b.just_pressed(Action::TargetParty2, &keys));
+    }
+
+    #[test]
+    fn just_pressed_with_shift_needs_shift_on_an_unshifted_bind() {
+        let b = Bindings::from_pairs([(Action::CycleTarget, KeyBind::new(KeyCode::Tab))]);
+        let plain = pressed_keys(&[KeyCode::Tab]);
+        assert!(b.just_pressed(Action::CycleTarget, &plain));
+        assert!(!b.just_pressed_with_shift(Action::CycleTarget, &plain));
+        let shifted = pressed_keys(&[KeyCode::Tab, KeyCode::ShiftLeft]);
+        assert!(!b.just_pressed(Action::CycleTarget, &shifted));
+        assert!(b.just_pressed_with_shift(Action::CycleTarget, &shifted));
     }
 
     #[test]
