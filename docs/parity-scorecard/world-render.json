@@ -13839,13 +13839,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.97",
    "identity": "november",
    "scenario": "Monster family toum (group model 2410): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-motionless-body-observations-20261220.json | Kuluu build/implement-e757-w92/kuluu-fix sha256 bda586a2ec079440 (branch implement-e757-w92), live reference pin 4cb22de1 game 30261102_0 in the same launch, local slot 4 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns 270, characters Shadecheck and Shadenative, 2026-12-20",
-   "reason": "Paired re-trial 2026-12-20 (implement-e757-w92): unchanged by the body-without-motion fix: Kuluu draws a large flat opaque blue striped quad with a white core and green rim; the reference draws a soft blue orb, a vertical beam and a ground ring. The quad is an effect, not the hf_t body.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/implement-3471-w185/m2410/fix_kuluu.png vs artifacts/implement-3471-w182/m2410/idle1_ref.png; Kuluu build implement-3471-w185 debug, local slot 0 lazy, Cirdas 270, Surveythrn, 2026-12-21; Kuluu only against the stored reference frame",
+   "reason": "implement-3471-w185 2026-12-21: the striped quad was the 32-bit 0xB1 glow texture decoded as 8-bit indices (ffxi-dat texture.rs). After the fix Kuluu draws the soft orb, beam and ground ring like the stored reference idle1_ref.png (artifacts/implement-3471-w182/m2410); the body is hidden in both clients and 2410 ships only idl0 (w182 table).",
    "needs": [
     "kuluu-next-w7r7.97"
    ]
