@@ -326,6 +326,11 @@ pub struct ActiveScheduler {
     /// routines no WAIT* hold waits on, so they do not report.
     pub cutscene_motion_actor: Option<kuluu_snapshot::CutsceneActor>,
 
+    /// The key the finish report names when it is not `name`. An event emote plays its
+    /// weapon routine but reports under the weapon-free routine
+    /// (`ffxi_vocab::emote_anim::emote_routine`), the key kuluu-session arms its hold with.
+    pub cutscene_motion_key: Option<[u8; 4]>,
+
     /// Set once the finish report went out: the routine lingers past its last
     /// stage for the post-finish TTL, so the report fires exactly once.
     pub done_reported: bool,
@@ -430,6 +435,7 @@ impl ActiveScheduler {
             name: s.name,
             target: None,
             cutscene_motion_actor: None,
+            cutscene_motion_key: None,
             done_reported: false,
             branches,
             tasks: None,
@@ -537,6 +543,7 @@ impl ActiveScheduler {
             name: first,
             target: None,
             cutscene_motion_actor: None,
+            cutscene_motion_key: None,
             done_reported: false,
             branches,
             tasks: None,
@@ -607,6 +614,7 @@ impl ActiveScheduler {
             name: *name,
             target: None,
             cutscene_motion_actor: None,
+            cutscene_motion_key: None,
             done_reported: false,
             branches,
             tasks: None,
@@ -1340,7 +1348,7 @@ pub fn tick_active_schedulers(
                 if let Some(actor) = sched.cutscene_motion_actor {
                     motion_done.write(CutsceneMotionDone {
                         actor,
-                        key: scheduler_name,
+                        key: sched.cutscene_motion_key.unwrap_or(scheduler_name),
                     });
                     sched.done_reported = true;
                 }
@@ -1634,12 +1642,22 @@ impl RoutineCompiler<'_, '_> {
     // branches that must hold for it to run: `outer` from the callers, then the routine's own.
     // A child started by a call has already run `birth_ticks` of its own time in the call frame.
     fn inline(&mut self, name: &[u8; 4], base_frame: u32, birth_ticks: u32, outer: &[Guard]) {
+        if let Some(routine) = self.lookup.get(name) {
+            self.inline_routine(name, routine, base_frame, birth_ticks, outer);
+        }
+    }
+
+    fn inline_routine(
+        &mut self,
+        name: &[u8; 4],
+        routine: &Scheduler,
+        base_frame: u32,
+        birth_ticks: u32,
+        outer: &[Guard],
+    ) {
         if self.path.len() > MAX_SUBROUTINE_DEPTH || self.path.contains(name) {
             return;
         }
-        let Some(routine) = self.lookup.get(name) else {
-            return;
-        };
         self.path.push(*name);
         let stages = selected_stages(routine).map(|t| TimedStage {
             frame: base_frame + t.frame.saturating_sub(birth_ticks),
@@ -1658,15 +1676,15 @@ impl RoutineCompiler<'_, '_> {
                 timed.stage.kind == StageKind::BlockingSubRoutine
                     && timed.stage.raw_type == CASTER_BLOCKING_LINK_OPCODE
             }) {
-                // An unresolved link takes the no-child path: nothing runs and nothing holds. A
-                // resolved child's own links reach past the caster, so it runs through `lookup`.
-                if caster.get(&timed.stage.id).is_some() {
-                    self.inline(&timed.stage.id, timed.frame, 0, &guards);
-                    hold += routine_tasks::RoutineTasks::blocking_hold_frames(
-                        self.lookup,
-                        timed.stage.id,
-                    )
-                    .unwrap_or(0);
+                // An unresolved link takes the no-child path: nothing runs and nothing holds. The
+                // child body and its hold come from the caster tier, so a file routine of the same
+                // name does not replace it. The child's own links reach past the caster, so they
+                // inline through `lookup`.
+                if let Some(child) = caster.get(&timed.stage.id) {
+                    self.inline_routine(&timed.stage.id, child, timed.frame, 0, &guards);
+                    hold +=
+                        routine_tasks::RoutineTasks::blocking_hold_frames(caster, timed.stage.id)
+                            .unwrap_or(0);
                 }
                 continue;
             }

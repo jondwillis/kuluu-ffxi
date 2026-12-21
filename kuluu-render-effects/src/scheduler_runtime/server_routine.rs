@@ -249,6 +249,7 @@ pub fn dispatch_server_actor_routines(
                     duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                     cutscene_actor: None,
                     fit_motion: false,
+                    motion_key: None,
                 }
             };
             cache.defer(files.a, dispatch);
@@ -317,6 +318,7 @@ pub fn dispatch_server_actor_routines(
                     duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                     cutscene_actor: None,
                     fit_motion: false,
+                    motion_key: None,
                 },
             ),
             ServerRoutineSource::Missing => {

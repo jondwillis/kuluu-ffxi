@@ -5080,6 +5080,8 @@ pub fn sync_particle_meshes(
     draw: Option<Res<kuluu_render_gfx::dat_mzb::DrawDistance>>,
     zone_lighting: Option<Res<kuluu_render_gfx::weather::ZoneDirectionalLighting>>,
     mut rings: Option<ResMut<kuluu_render_gfx::distortion_ring::DistortionRingDraws>>,
+    q_owner: Query<&ChildOf, With<Mesh3d>>,
+    q_inherited: Query<&InheritedVisibility>,
     mut trace: Local<RebuildTrace>,
 ) {
     if let Some(rings) = rings.as_mut() {
@@ -5211,8 +5213,16 @@ pub fn sync_particle_meshes(
         } else {
             CameraView { rot, pos: cam_pos }
         };
+        // The ring pass bypasses Bevy visibility, so a hidden owner hides its ring here. The
+        // owner's InheritedVisibility is last frame's; the element's own mesh stays Hidden.
+        let owner_shown = q_owner
+            .get(g.entity)
+            .ok()
+            .and_then(|child_of| q_inherited.get(child_of.parent()).ok())
+            .is_none_or(|shown| shown.get());
         if let Some(rings) = rings.as_mut().filter(|_| {
-            g.def.distortion_model
+            owner_shown
+                && g.def.distortion_model
                 && g.def.mesh_kind == ParticleMeshKind::RingMesh
                 && g.haze_offset.is_none()
                 && draw_filter::filter_draws(g)

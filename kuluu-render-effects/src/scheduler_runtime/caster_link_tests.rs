@@ -154,6 +154,35 @@ fn caster_link_inlines_the_child_and_holds_later_records() {
     assert_eq!(frame_of(&active, b"sh00"), Some(4 + 63));
 }
 
+/// The routine's own file also holds a `shwh`, which looks first in `lookup`. The link still
+/// runs the caster's `shwh` and holds for it, not for the file routine of the same name.
+#[test]
+fn caster_link_body_and_hold_come_from_the_caster_on_a_name_collision() {
+    let own = shwh_routines();
+    let mut routines = departure_main();
+    routines.push(scheduler(
+        *b"shwh",
+        vec![record(StageKind::Particle, 0x02, *b"fshw", 0), end()],
+    ));
+    routines.extend(own.iter().cloned());
+    let lookup = RoutineLookup::new().with_dat(&routines);
+    let caster = RoutineLookup::new().with_dat(&own);
+    let active = ActiveScheduler::from_routine_with_caster(&lookup, &caster, b"main")
+        .expect("main flattens");
+    assert_eq!(
+        frame_of(&active, b"shot"),
+        Some(0),
+        "the caster's child runs"
+    );
+    assert_eq!(
+        frame_of(&active, b"fshw"),
+        None,
+        "the file's routine does not"
+    );
+    assert_eq!(frame_of(&active, b"snd0"), Some(2 + 63));
+    assert_eq!(frame_of(&active, b"sh00"), Some(4 + 63));
+}
+
 /// The departure's guide carries no `shwh`. The name stays unresolved even when the routine's
 /// own file holds it, so nothing runs and nothing holds.
 #[test]

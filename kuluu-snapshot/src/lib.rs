@@ -914,6 +914,10 @@ impl Entity {
     }
 }
 
+/// The [`ChatChannel::GameMessage`] log mode of the player's own death and
+/// fall lines. kuluu-session emits it and the chat log colours it.
+pub const OWN_DEATH_LOG_MODE: u8 = 38;
+
 #[derive(Debug, Clone, Copy, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ChatChannel {

@@ -723,7 +723,8 @@ impl CutsceneCameraTasks {
 
     /// The running route's live attach matrix (CameraTask.cpp OnMove recomputes it from the
     /// actors' current state before each lerp); None for a world-space route or when the
-    /// attach does not resolve.
+    /// attach does not resolve. `self_attach` replaces the local player's rendered Transform,
+    /// which lags its pose, as at the route's start.
     fn live_attach_matrix(
         &self,
         q_attach: &Query<
@@ -733,6 +734,8 @@ impl CutsceneCameraTasks {
                 Without<OperatorCamera>,
             ),
         >,
+        q_self: &Query<(), With<kuluu_render_core::components::IsSelf>>,
+        self_attach: Option<Transform>,
         q_children: &Query<&Children>,
         q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     ) -> Option<Mat4> {
@@ -746,7 +749,11 @@ impl CutsceneCameraTasks {
                     .ok()
                     .and_then(|children| children.iter().find_map(|c| q_render.get(c).ok()));
                 let point = eid_model_point(at.locator, baked, render).ok_or(())?;
-                Ok::<_, ()>((*xform, point))
+                let xform = match self_attach {
+                    Some(self_attach) if q_self.contains(at.actor) => self_attach,
+                    _ => *xform,
+                };
+                Ok::<_, ()>((xform, point))
             })
             .ok()
     }
@@ -855,6 +862,11 @@ pub fn advance_cutscene_camera_task(
     >,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    (q_self, placement, state): (
+        Query<(), With<kuluu_render_core::components::IsSelf>>,
+        Option<Res<crate::cutscene_self_placement::CutsceneSelfPlacement>>,
+        Option<Res<kuluu_render_core::snapshot::SceneState>>,
+    ),
 ) {
     let free_camera = !mode.camera_locked
         && camera_mode
@@ -914,7 +926,13 @@ pub fn advance_cutscene_camera_task(
     // A route drives the camera without a DEFCAMERA lock too: Monarch Linn event 15 runs its
     // scene shots with no 0x46 (docs/monarch-linn-cs15-scene-camera-20261215.json). Only the
     // lock freezes a camera that no route moved.
-    let live = tasks.live_attach_matrix(&q_attach, &q_children, &q_render);
+    let self_attach = state.as_deref().map(|state| {
+        crate::scheduler_runtime::self_attach_transform(
+            placement.as_deref(),
+            &state.snapshot.self_pos,
+        )
+    });
+    let live = tasks.live_attach_matrix(&q_attach, &q_self, self_attach, &q_children, &q_render);
     let dt = crate::scheduler_runtime::routine_delta_secs(&time, routine_clock.as_deref());
     let Some(frame) = tasks.advance(dt, live) else {
         let held = match tasks.held() {
@@ -1957,6 +1975,78 @@ mod tests {
         assert!(
             (eye - Vec3::new(30.0, -1.0, 0.0)).length() < 1e-3,
             "tracked: {eye:?}"
+        );
+    }
+
+    /// The local player's rendered Transform lags its pose, so the live attach follows the
+    /// snapshot pose, as the route's start matrix does.
+    #[test]
+    fn an_attached_route_on_the_local_player_follows_the_snapshot_pose() {
+        let mut app = hold_app();
+        app.init_resource::<kuluu_render_core::snapshot::SceneState>();
+        let baked = BakedActor {
+            min_mesh_y: 0.0,
+            actor_height: 2.0,
+            skeleton_span: None,
+        };
+        let player = app
+            .world_mut()
+            .spawn((
+                kuluu_render_core::components::WorldEntity {
+                    id: 7,
+                    act_index: 0,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                },
+                kuluu_render_core::components::IsSelf,
+                Transform::from_xyz(10.0, 0.0, 0.0),
+                baked,
+            ))
+            .id();
+        let pose = kuluu_snapshot::Position {
+            pos: kuluu_snapshot::Vec3 {
+                x: 30.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            speed: 0,
+            speed_base: 0,
+        };
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .self_pos = pose;
+        let body = eid_model_point(EID_BODY_CENTER, Some(&baked), None).expect("body center");
+        let task = CutsceneCameraTask::start(
+            &resource(
+                CameraSmoothType::Linear,
+                0,
+                vec![point([0.0; 3], 280.0, [0.0; 3], 0.0)],
+            ),
+            300.0,
+            current_state(),
+            default_chase(),
+            Some(attach_start(
+                player,
+                EID_BODY_CENTER,
+                1.0,
+                attach_matrix(&Transform::from_xyz(10.0, 0.0, 0.0), body),
+            )),
+        );
+        app.world_mut()
+            .resource_mut::<CutsceneCameraTasks>()
+            .start(task);
+
+        hold_step(&mut app, 2);
+        let (eye, _) = hold_cam(&mut app);
+        let expected = attach_matrix(
+            &crate::scheduler_runtime::self_attach_transform(None, &pose),
+            body,
+        )
+        .transform_point3(Vec3::ZERO);
+        assert!(
+            (eye - expected).length() < 1e-3,
+            "eye {eye:?}, pose {expected:?}"
         );
     }
 }
