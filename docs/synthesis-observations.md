@@ -147,5 +147,31 @@ Observed 2026-12-01 (cf72, `artifacts/synthesis-cf72/notes.md`, `ref/e01.png`, `
 - Enter on a filled slot, removal of an ingredient, and Escape in the material list.
 - Persistence of History across login (the reference wrote `cmb0.dat`) and whether interrupted results add rows.
 - Enter on a dim OK.
-- The element effect on the crafter (s2c 0x030). Kuluu plays it from the effect file (docs/synthesis-effect-spec-20261221.md); the live comparison is on kuluu-next-zdd.23.5.2.
+- The element effect on the crafter (s2c 0x030): the paired timing to 0.1 s. See "Crafter effect and stand-up" below.
 - A valid synthesis while engaged.
+
+## Material picker with a filled slot (kuluu-next-zdd.23.5.14)
+
+Paired trial 2026-12-21, evidence `artifacts/implement-3471-w223/` (m*, p*, q*, c* pairs).
+
+- Both clients dim the chosen crystal row in the material picker once a material sits in slot 1. Enter on that row keeps the picker open.
+- Other crystal stacks, other elements and logs stay bright and selectable in both. Equipped items (Linkshell) are dim in both.
+- Escape closes the picker to the grid on both clients. Escape in the grid moves the hand to Cancel, and Enter on Cancel returns to the crystal list.
+- This is the designed rule, so the Bead needed no fix. The earlier report that no key closes the picker missed Escape.
+- Open: the reference reopens the picker with the hand on the row last placed. Kuluu starts at the top. Not yet confirmed.
+
+## Crafter effect and stand-up (kuluu-next-zdd.23.5.2, kuluu-next-zdd.23.5.13)
+
+Reference capture (about 5 fps) contact sheet `artifacts/implement-3471-w223/synth1/ref_sheet1.png`, beside a Kuluu key-drive capture sheet `artifacts/implement-3471-w223/kul_sheet.png` (2 fps, debug build; the frame rate fell to 1.4 to 2.7 fps during the capture). Both sheets stamp each frame in seconds from the 0x030 start.
+Times are from the s2c 0x030 arrival, read in the Kuluu log (the reference run is timed from the matching 0x030 and 0x070 stamps).
+
+| Event | Reference | Kuluu |
+| --- | --- | --- |
+| Crafter kneels | at once, about 1.4 s | at once |
+| Green ring and swirl start | about 3.3 s | about 3 to 5 s |
+| End flash, then stand | flash at about 14.5 s, standing by 15.3 s | result 18.6 s, standing by 19.2 s |
+| Pose 5 s after the result | idle standing | idle standing (frame 23.6 s) |
+
+- The kneel-to-idle fix works: Kuluu stands within one frame of the status returning to 0x00 and holds idle five seconds after the result.
+- Kuluu ends the swirl without the reference's large green burst at the end. The next check is a paired run with a release build, so the stamps resolve 0.1 s.
+- The 0.1 s timing comparison is not met. The reference was sampled at 5 fps and Kuluu at 1.4 to 2.7 fps.
