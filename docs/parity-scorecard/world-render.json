@@ -3834,12 +3834,13 @@
   },
   {
    "family": "world-render",
-   "status": "matched",
+   "status": "different",
+   "reason_class": "needs-fix",
    "identity": "november",
    "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a, local server slot 0 (synthetic provider (not LSB-produced behaviour)); host JonathaMini8044.lan load 5 to 25; frames host-local; survey-67d9-p35 2026-12-05; Re-trial 2026-12-20 (implement-3471-w136), main 1cf120f79 target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), Kuluu live against the stored reference half; frames build/implement-3471-w136/z291_w0_a.png, z291_w1_a.png",
    "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
    "bead": "kuluu-next-fk50.94",
-   "reason": "Re-trial on main, same pose as stored reference b291/d1 (zone 291 -250 -85 430, look-rot 121, distance 3, HUD 16:37 both) and b291w1/g1. Weather 0: sky rows 60 to 230, share of pixels with all channels 250 or more is 0.67 Kuluu against 0.77 reference, 245 or more 0.80 against 0.83 (channel 254 or more 0.41 against 0.67: Kuluu keeps a 2 to 6 level warm tint instead of a hard clip); centroid (644,126) against (638,132); frame mean luma 154.8 against 162.8. Weather 1: Kuluu sky is 255 over the centre to row 30 percent and 244 to 249 at the edges against pure 255 in the reference; pink horizon band present. Visually a white-out in both; 1280x720 Kuluu against 1024x768 reference."
+   "reason": "Re-trial on main, same pose as stored reference b291/d1 (zone 291 -250 -85 430, look-rot 121, distance 3, HUD 16:37 both) and b291w1/g1. Weather 0: sky rows 60 to 230, share of pixels with all channels 250 or more is 0.67 Kuluu against 0.77 reference, 245 or more 0.80 against 0.83 (channel 254 or more 0.41 against 0.67: Kuluu keeps a 2 to 6 level warm tint instead of a hard clip); centroid (644,126) against (638,132); frame mean luma 154.8 against 162.8. Weather 1: Kuluu sky is 255 over the centre to row 30 percent and 244 to 249 at the edges against pure 255 in the reference; pink horizon band present. Visually a white-out in both; 1280x720 Kuluu against 1024x768 reference. Coordinator implement-3471 2026-12-21: scored different, not matched. The acceptance counts pixels with all channels 254 or more: 0.41 against 0.67 (ratio 0.61), and even 250 or more gives 0.87; both are outside the 0.9 tolerance. Kuluu keeps a 2 to 6 level warm tint where the reference clips to pure white."
   },
   {
    "family": "world-render",
