@@ -67,9 +67,10 @@ pub fn next_full_log_tab(tab: usize) -> usize {
 
 /// Whether the full-screen log tab `tab` lists a line of `channel`.
 ///
-/// The reference showed only Say lines under Say. The other tabs map by name:
-/// each Linkshell tab takes its own linkshell channel, and the Assist tabs
-/// take the Assist E and Assist J channels. Window 1 lists all.
+/// The reference showed only Say lines under Say and the Yell lines under
+/// Shout (docs/chat-yell-shout-tab-retrial-20261205.json). The other tabs map
+/// by name: each Linkshell tab takes its own linkshell channel, and the
+/// Assist tabs take the Assist E and Assist J channels. Window 1 lists all.
 pub fn full_log_tab_shows(tab: usize, channel: ChatChannel) -> bool {
     match FULL_LOG_TABS.get(tab).copied() {
         Some("Say") => channel == ChatChannel::Say,
@@ -80,7 +81,7 @@ pub fn full_log_tab_shows(tab: usize, channel: ChatChannel) -> bool {
         Some("Assist J") => channel == ChatChannel::AssistJ,
         Some("Assist E") => channel == ChatChannel::AssistE,
         Some("Unity") => channel == ChatChannel::Unity,
-        Some("Shout") => channel == ChatChannel::Shout,
+        Some("Shout") => matches!(channel, ChatChannel::Shout | ChatChannel::Yell),
         _ => true,
     }
 }
@@ -230,6 +231,9 @@ mod tests {
         assert!(full_log_tab_shows(7, ChatChannel::AssistJ));
         assert!(full_log_tab_shows(8, ChatChannel::Unity));
         assert!(full_log_tab_shows(9, ChatChannel::Shout));
+        assert!(full_log_tab_shows(9, ChatChannel::Yell));
+        assert!(full_log_tab_shows(0, ChatChannel::Yell));
+        assert!(!full_log_tab_shows(1, ChatChannel::Yell));
     }
 
     #[test]

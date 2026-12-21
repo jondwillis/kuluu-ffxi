@@ -53,6 +53,7 @@ Waits:
   the stored reference half lookup, and a new reference capture (`host_capacity.py reserve --actor <your actor> --kind reference`).
   Wait on the log only when no such step remains. Do not edit a crate while its test builds; the edit makes the result stale.
 - No `sleep` loops, no `until` loops, no `pgrep -f` loops.
+- Never run `find` over `/` or `$HOME`; it can run for hours. LSB server sources are in `vendor/server` and `build/lsb-server`.
 - Park a wait that can last over an hour, or whose end is unknown.
   Record the exact next check on the Bead, release your leases, and report `parked: <condition>`.
 - Exit 75 from a launcher means queue, not failure.

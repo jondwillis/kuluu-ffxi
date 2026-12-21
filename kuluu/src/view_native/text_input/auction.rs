@@ -290,7 +290,7 @@ fn send(cmd_tx: &Sender<AgentCommand>, scene: &mut SceneState, cmd: AgentCommand
     match cmd_tx.try_send(cmd) {
         Ok(()) => true,
         Err(e) => {
-            push_system_chat_line(scene, format!("[auction] command dropped: {e}"));
+            push_debug_chat_line(scene, format!("[auction] command dropped: {e}"));
             false
         }
     }
@@ -990,6 +990,22 @@ mod tests {
     use super::*;
     use kuluu_render::hud::auction::SellRow;
     use tokio::sync::mpsc;
+
+    #[test]
+    fn a_dropped_command_goes_to_the_debug_channel() {
+        let (tx, rx) = mpsc::channel(1);
+        drop(rx);
+        let mut scene = SceneState::default();
+        assert!(!send(&tx, &mut scene, AgentCommand::WidescanRequest));
+        let toasts: Vec<_> = scene
+            .local_toasts
+            .iter()
+            .map(|l| (l.text.as_str(), l.channel))
+            .collect();
+        assert_eq!(toasts.len(), 1);
+        assert!(toasts[0].0.starts_with("[auction] command dropped: "));
+        assert_eq!(toasts[0].1, kuluu_snapshot::ChatChannel::Debug);
+    }
 
     fn fixture() -> (
         AuctionScreenState,

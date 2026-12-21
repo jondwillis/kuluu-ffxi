@@ -651,7 +651,20 @@ impl SessionState {
                 if seller_gone {
                     self.bazaar = None;
                 }
-                self.entities.len() != before || readiness_changed || tracking_ended || seller_gone
+                // An offer ends when its requester leaves view; the next
+                // Trade then sends a fresh request.
+                let requester_gone = self
+                    .player_trade
+                    .request_from
+                    .is_some_and(|party| party.id == *id);
+                if requester_gone {
+                    self.player_trade.request_from = None;
+                }
+                self.entities.len() != before
+                    || readiness_changed
+                    || tracking_ended
+                    || seller_gone
+                    || requester_gone
             }
             AgentEvent::EntityPetSet {
                 owner_act_index,

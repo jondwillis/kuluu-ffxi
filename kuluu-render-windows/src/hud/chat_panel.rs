@@ -1215,6 +1215,7 @@ pub(crate) fn sync_row_spans(
         body_child,
         span_children,
         &runs,
+        true,
         ChatRowSpan,
         &style,
         span_q,
@@ -2956,12 +2957,38 @@ mod tests {
             let all: String = spans.iter(world).map(|s| s.0.as_str()).collect();
             (all.contains("said-line"), all.contains("told-line"))
         };
+        // A row whose spans are now empty must not keep the old line's layout.
+        let stale_glyphs = |app: &mut App| {
+            settle_chat(app);
+            let world = app.world_mut();
+            let mut bodies = world.query::<(
+                &ChatRowBody,
+                Option<&Children>,
+                Option<&bevy::text::TextLayoutInfo>,
+            )>();
+            bodies
+                .iter(world)
+                .filter(|(_, children, layout)| {
+                    let empty = children.is_none_or(|children| {
+                        children.iter().all(|child| {
+                            world
+                                .get::<TextSpan>(child)
+                                .is_none_or(|span| span.0.is_empty())
+                        })
+                    });
+                    empty && layout.is_some_and(|layout| !layout.glyphs.is_empty())
+                })
+                .count()
+        };
         *app.world_mut().resource_mut::<InputMode>() = open(0);
         assert_eq!(shown(&mut app), (true, true));
+        assert_eq!(stale_glyphs(&mut app), 0);
         *app.world_mut().resource_mut::<InputMode>() = open(1);
         assert_eq!(shown(&mut app), (true, false));
+        assert_eq!(stale_glyphs(&mut app), 0);
         *app.world_mut().resource_mut::<InputMode>() = open(2);
         assert_eq!(shown(&mut app), (false, true));
+        assert_eq!(stale_glyphs(&mut app), 0);
     }
 
     #[test]
