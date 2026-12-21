@@ -10823,10 +10823,12 @@
   {
    "family": "world-render",
    "scenario": "Riverne - Site #B01 (zone 29) night sky, weather sunshine, Vana 0:23: star points over the sky (d_ba weat fine/suny star/sta1, stored 0xFF)",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-fk50.97",
-   "evidence": "implement-3471-w150 2026-12-21 Kuluu-only re-trial, build 88d00d4c7, local --why time server, zone-in after !addtime, Vana 0:27, sunshine, !pos 0 0 0 29: scattered star points show over the whole upper sky (earlier w116 Kuluu frame: none). Matches the recorded w116 reference observation (scattered star points over the whole upper sky). The stored reference frame z29b_ref.png is gone (w116 worktree removed), so density was not compared pixel for pixel; the same fix matched the paired Selbina star row at equal density. Frame: build/implement-3471-w150/kul/r3.png.",
-   "identity": "november"
+   "evidence": "implement-3471-w168 2026-12-21 paired trial, main 7e6c7c605 (decoder fix f33905388), local --why time server, both clients zoned after !addtime, Vana 1:24, sunshine, !pos 0 0 0 29, same camera (pitch max, focal 242), 1280x720 baseline. Sky crops (rock/trees excluded): star peaks above 5x5 ring contrast 12: ref 35-40, Kuluu 7-11; contrast 30: ref 16, Kuluu 3-5. Bright-point peak brightness comparable (ref max 112, Kuluu 82-96), mean cloud luma 33 vs 28.5. Missing: dim star points. Per-layer filter does not gate the star dome (only cloud sheets), so star02 vs star01 not isolated; domes=2 spawned. Frames: build/implement-3471-w168/f/t4_{ref,kuluu}.png; artifact https://claude.ai/artifact/Xh18ehSKvxhUAsDJaYnNxp",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the bright star points at reference brightness but about 0.3 of the reference star count: the reference also shows many dim points."
   },
   {
    "family": "world-render",
