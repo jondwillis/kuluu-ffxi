@@ -20,8 +20,7 @@ use crate::dmsg::{
     self, apply_case_mode, format_binary, format_hex, parse_inline_tag, select_alternative,
     split_alternative, InlineTag, StringDat, ALT_OPEN, CC_AUTO, CC_INLINE_TAG, CC_NEWLINE, CC_NUM,
     INLINE_KIND_ITEM_ANY, INLINE_KIND_ITEM_PLURAL, INLINE_KIND_NUM2, INLINE_KIND_ROE_OBJECTIVE,
-    INLINE_KIND_STATUS, INLINE_KIND_STATUS_ADJECTIVE, MARKER_ITEM, MARKER_KEY_ITEM,
-    NAME_QUOTE_CLOSE_TRAIL, NAME_QUOTE_LEAD, NAME_QUOTE_OPEN_TRAIL, PRINTABLE,
+    INLINE_KIND_STATUS, INLINE_KIND_STATUS_ADJECTIVE, MARKER_ITEM, MARKER_KEY_ITEM, PRINTABLE,
 };
 
 /// The system-message table's file id; `ROM/27/76.DAT` on the horizonxi-2023
@@ -146,13 +145,14 @@ const GIL_UNIT: &str = "gil";
 /// highest observed reference is 4 (entry 219's chevron counts).
 pub const PARAM_SLOTS: usize = 8;
 
-/// Which retail colour a composed span takes. Only the item-name family is
-/// coloured apart from the line's log-mode colour.
+/// Which retail colour a composed span takes. Item, key-item and objective
+/// names are coloured apart from the line's log-mode colour.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SpanKind {
     Text,
     Item,
     KeyItem,
+    Objective,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -686,9 +686,6 @@ struct Composer {
     fully_rendered: bool,
     resources: Vec<MesBasicResourceRef>,
     item_slots: Vec<usize>,
-    /// The open quote ahead of a Records of Eminence name was dropped, so
-    /// the matching close quote drops too.
-    roe_name_quoted: bool,
 }
 
 impl Composer {
@@ -701,16 +698,25 @@ impl Composer {
             fully_rendered: true,
             resources: Vec::new(),
             item_slots: Vec::new(),
-            roe_name_quoted: false,
         }
     }
 
     /// Record the resource the caller has to name, and substitute whatever it
     /// supplied for that slot.
     fn push_resource(&mut self, kind: MesBasicResource, slot: usize, params: &SysMesParams) {
+        self.push_resource_span(kind, slot, params, SpanKind::Text);
+    }
+
+    fn push_resource_span(
+        &mut self,
+        kind: MesBasicResource,
+        slot: usize,
+        params: &SysMesParams,
+        span_kind: SpanKind,
+    ) {
         self.resources.push(MesBasicResourceRef { kind, slot });
         match params.names.get(slot).copied().flatten() {
-            Some(name) => self.push_text(name),
+            Some(name) => self.push_span(name, span_kind),
             None => self.fully_rendered = false,
         }
     }
@@ -914,9 +920,12 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                     None if tag.kind == INLINE_KIND_STATUS_ADJECTIVE => {
                         c.push_resource(MesBasicResource::StatusAdjective, slot, params)
                     }
-                    None if tag.kind == INLINE_KIND_ROE_OBJECTIVE => {
-                        c.push_resource(MesBasicResource::RoeObjective, slot, params)
-                    }
+                    None if tag.kind == INLINE_KIND_ROE_OBJECTIVE => c.push_resource_span(
+                        MesBasicResource::RoeObjective,
+                        slot,
+                        params,
+                        SpanKind::Objective,
+                    ),
                     None => c.fully_rendered = false,
                 }
                 i += tag.len;
@@ -1014,9 +1023,6 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
         } else if PRINTABLE.contains(&b) {
             let ch = b as char;
             c.push_text(ch.encode_utf8(&mut [0u8; 4]));
-        } else if let Some(skipped) = roe_name_quote(entry, i, &mut c.roe_name_quoted) {
-            i += skipped;
-            continue;
         } else if dmsg::is_sjis_lead(b) {
             match dmsg::sjis_pair(b, entry.get(i + 1).copied()) {
                 Some(ch) => c.push_text(ch.encode_utf8(&mut [0u8; 4])),
@@ -1041,33 +1047,6 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
         fully_rendered,
         resources,
         item_slots,
-    }
-}
-
-/// The byte length of a quote mark that the reference does not draw around a
-/// Records of Eminence objective name. The recorded line for entry 704 reads
-/// "You have undertaken First Step Forward." with no quote marks
-/// (docs/roe-observations.json), though the entry brackets the name tag with
-/// the quote pair. Returns `None` for any other bytes.
-fn roe_name_quote(entry: &[u8], at: usize, quoted: &mut bool) -> Option<usize> {
-    const QUOTE_LEN: usize = 2;
-    let pair = entry.get(at..at + QUOTE_LEN)?;
-    match pair {
-        [NAME_QUOTE_LEAD, NAME_QUOTE_OPEN_TRAIL] => {
-            let tag = parse_inline_tag(entry, at + QUOTE_LEN)?;
-            if entry.get(at + QUOTE_LEN) != Some(&CC_INLINE_TAG)
-                || tag.kind != INLINE_KIND_ROE_OBJECTIVE
-            {
-                return None;
-            }
-            *quoted = true;
-            Some(QUOTE_LEN)
-        }
-        [NAME_QUOTE_LEAD, NAME_QUOTE_CLOSE_TRAIL] if *quoted => {
-            *quoted = false;
-            Some(QUOTE_LEN)
-        }
-        _ => None,
     }
 }
 
@@ -1257,9 +1236,10 @@ mod tests {
     }
 
     /// Entry 704 as the install holds it: text, quote pair around a kind 0x41
-    /// tag on parameter 0.
+    /// tag on parameter 0. Reference frames ro13.png and rbp1.png draw the
+    /// curly quotes and colour the name.
     #[test]
-    fn a_roe_objective_name_prints_without_the_quote_pair() {
+    fn a_roe_objective_name_keeps_its_quote_pair() {
         let entry = b"You have undertaken \x87\xB2\x01\x05A\x82\x80\x80\x80.\x87\xB3";
         let mut p = SysMesParams::default();
         p.names[0] = Some("First Step Forward");
@@ -1274,7 +1254,18 @@ mod tests {
         );
         assert_eq!(
             composed.line.to_plain(),
-            "You have undertaken First Step Forward."
+            "You have undertaken \u{201C}First Step Forward.\u{201D}"
+        );
+        assert_eq!(
+            composed.line.lines[0]
+                .iter()
+                .map(|span| (span.text.as_str(), span.kind))
+                .collect::<Vec<_>>(),
+            vec![
+                ("You have undertaken \u{201C}", SpanKind::Text),
+                ("First Step Forward", SpanKind::Objective),
+                (".\u{201D}", SpanKind::Text),
+            ]
         );
     }
 

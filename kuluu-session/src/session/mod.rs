@@ -2169,6 +2169,7 @@ fn zone_message_chat_line(
                     ffxi_dat::sysmes::SpanKind::Text => crate::state::ChatSpanKind::Text,
                     ffxi_dat::sysmes::SpanKind::Item => crate::state::ChatSpanKind::Item,
                     ffxi_dat::sysmes::SpanKind::KeyItem => crate::state::ChatSpanKind::KeyItem,
+                    ffxi_dat::sysmes::SpanKind::Objective => crate::state::ChatSpanKind::Objective,
                 },
             })
             .collect();

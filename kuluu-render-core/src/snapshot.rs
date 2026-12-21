@@ -267,6 +267,7 @@ pub fn sysmes_chat_lines(line: &ffxi_dat::sysmes::SysMesLine) -> Vec<ChatLine> {
                         SpanKind::Text => ChatSpanKind::Text,
                         SpanKind::Item => ChatSpanKind::Item,
                         SpanKind::KeyItem => ChatSpanKind::KeyItem,
+                        SpanKind::Objective => ChatSpanKind::Objective,
                     },
                 })
                 .collect(),
