@@ -1,0 +1,64 @@
+{
+  "bead": "kuluu-next-fk50.109",
+  "actor": "implement-3471-w128",
+  "date": "2026-12-20",
+  "question": "At the w115 Mount Zhayolm 17:43 pose (!pos 682 -24 363 61), with the camera facing zone placement back_4_m at (760.93, -15.99, 348.48), does the reference draw it?",
+  "answer": "No. The reference does not draw back_4_m while it faces it. Placement 3305 (back_4_m) is not in the active visibility list. The reference draws only zone placements from that list, and culls them again against the view frustum.",
+  "setup": "Reference /Volumes/Kuluu/src/xi-ref-fog at 1a0bd9a plus the uncommitted pz logging (projection _33 _34 _43 _44) from implement-3471-w124, FFXI_DRAWLOG, baseline profile, 15 FPS, local slot 1 (--why time), Surveyfour, !setweather 1, Vana 17:53-18:13.",
+  "camera_convention": {
+    "rule": "The reference view and projection are right-handed: the draw log pz shows P[10] = P[11] = -1. So camera forward = -(vm[2], vm[6], vm[10]) and eye = -(t . row j of the 3x3) for each column j. Game y points down, so a negative forward y looks up.",
+    "w115_R1743": "vm gives eye (679.3, -24.6, 363.0), forward (+0.970, -0.245, 0): east (+X), pitch 0.245 up. w115's reference already faced back_4_m. The w125 reading (looking -X) assumed a left-handed view and is wrong.",
+    "mapping": "No remap is needed. w115's paired frames match: the compass shows E at the top in both. In camera_view.py terms this is look-rot 0 (+x), not the rot 128 named in the acceptance recipe for dusk."
+  },
+  "captures": {
+    "E0": {
+      "draws": "build/implement-3471-w128/E0/draws.txt",
+      "frame": "build/implement-3471-w128/E0/ref.png",
+      "eye": [679.1, -24.6, 363.0],
+      "forward": [0.961, -0.277, 0.0],
+      "yaw_deg_atan2_minus_z_x": 0.0,
+      "back_4_m_drawn": false,
+      "zone_placements_drawn": 13,
+      "note": "No world t near (760.9, -16, 348.5) and no 64x55x62 box. Drawn zone placements: the 660|700 x 340|380 cells, (691..706, -18..-28, 348..384) props and (780, -40, 500)."
+    },
+    "W180": {
+      "draws": "build/implement-3471-w128/W180/draws.txt",
+      "frame": "build/implement-3471-w128/W180/ref.png",
+      "eye": [684.9, -24.1, 361.8],
+      "forward": [-0.920, -0.277, 0.278],
+      "yaw_deg_atan2_minus_z_x": -163.2,
+      "back_4_m_drawn": false,
+      "zone_placements_drawn": 67,
+      "note": "Facing west the reference draws cells out to x 420 (260 units away), so distance does not explain the east view."
+    }
+  },
+  "live_list": {
+    "file": "build/implement-3471-w128/list_at_682_363.txt",
+    "how": "Read only, through the control port lua command (xi.memory). The scene's active visibility list holds 168 placement records out of 4339. Columns: placement index, translation x y z, record type byte.",
+    "result": "Placement 3305 at (760.93, -15.99, 348.48) is not in the list. Of the placements with x 700-820 and z 300-400, only 2539 (706, -18, 384) and 2543 (702, -18, 384) are listed, and both are drawn. Every zone placement drawn in E0 and W180 is in the list (13 of 13 and 67 of 67). The list spans x 100-780 and z -132-620."
+  },
+  "visibility_rule": {
+    "statement": "Each collision object record in the MZB collision section carries an optional visibility list. A vertical ground probe that hits a collision triangle makes that object's list the active list. The world pass then draws only the placements on the active list, each still culled by the frustum. When the active list is empty or absent, the pass falls back to the quadtree traversal, and without a quadtree to the flat placement list.",
+    "interoperability_contract": {
+      "collision_object_record": "192 bytes (version above 0x19). +0xA8: u32 offset of the visibility list from the MZB body base, 0 = no list. The loader relocates it by that base.",
+      "list_runtime_form": "u32 count, then count references to placement records. The file form of the references (index or offset) is not yet confirmed.",
+      "provenance": "Reference recomp (xi-on-anything generated C) read as evidence only: ground-probe ray test at guest 0x1016a980 stores record +0xA8 of the nearest hit; the loader relocation is at 0x101698d5; the world pass at 0x1017cae0 draws from that list. Live check: active list at body offset 0x73974 for the floor under (682, 363)."
+    },
+    "ruled_out_for_this_case": "Draw distance, sub-area or block_id gating, a backdrop flag, and a quadtree leaf test do not drop back_4_m here. The reference never traverses the quadtree while a list is active."
+  },
+  "differences": [
+    {
+      "row": "Mount Zhayolm dusk sky hue (weather 1)",
+      "kuluu": "Draws back_4_m above the ridge (the dark curved stroke).",
+      "reference": "Does not draw it: it is not on the active collision visibility list.",
+      "reason_class": "needs-fix"
+    }
+  ],
+  "kuluu_fix_location": "kuluu-render-gfx/src/dat_mzb.rs select_zone_mmb_lod: when the collision object under the player has a visibility list, hide every zone placement not on it, before the LOD distance test. ffxi-dat/src/mzb.rs parses the collision object records; it must expose the +0xA8 list.",
+  "uncertain": [
+    "Which ground probe sets the list each frame: the player, the camera, or the last of several. All three stand on the same floor here.",
+    "The file form of the list entries (placement index or record offset).",
+    "The ray test clears the active list when it starts, so a probe that misses leaves no list. The order of probes in a frame then decides the result; this order is not yet traced."
+  ],
+  "next_check": "Decrypt the zone 61 MZB, read the u32 count and the entries at body offset 0x73974, and compare them with list_at_682_363.txt (168 indices). Then walk the player a short way from the camera onto another floor, read the active list again, and see whether it follows the player or the camera."
+}
