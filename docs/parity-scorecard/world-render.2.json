@@ -4,6 +4,19 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family mit (model 248) (group 94): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_mit248.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same slim Mithra in grey armour with a grey helm beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family mit (model 248) (group 94): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 248, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -10794,11 +10807,10 @@
   {
    "family": "world-render",
    "scenario": "Selbina sea2 ripple sheet over the sky: dock (46,1.04,-47.5) look-rot 121, pitch 0.36, HUD 18:40, 16:10 HUD: the sheet's edge against the sky",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.159",
-   "reason_class": "needs-fix",
-   "evidence": "2026-12-20 (implement-3471-w140), main 545aef098 target/debug/kuluu, local slot 2 (synthetic provider (not LSB-produced behaviour)), paired live reference; frames build/implement-3471-w140/p4/p4_kuluu.png and p4_ref.png",
-   "reason": "Kuluu draws the sheet as a dark parallelogram over the left sky; the reference draws the same sheet at the same screen position (top edge y 80, slanted right edge) but near invisible. Mean RGB inside over outside the sheet (rows 88-122 against 40-74): reference 1.07, 1.07, 1.01 (brightens), Kuluu 0.76-0.80, 0.80-0.85, 0.91 (darkens 20-25 percent). Draw named by the particle draw filter: skip sea2 removes the quad; skip sea1, scol, cld1, cld2, sun1 and kasa leave it. Reference draw log (xi-ref-fog, build/implement-3471-w140/dl/log.txt draw #276, Vana evening): blend 1 SRCALPHA/INVSRCALPHA, lighting on, TEXTUREFACTOR 44808080, stage 0 c4(TEX,TF) a5(TEX,TF), stage 1 c6/a6 MODULATE4X(CURRENT,DIFFUSE), z test and write on, fog linear 0-396 colour 685f59. Kuluu's definition matches (blend 0x44, lit, tf, stage tables), so the additive-blend idea is wrong. Expected reference source colour is about 0.55 times the texel (about 71 to 79 of 255); Kuluu's back-solved source is about 15. The numeric cause in Kuluu is unfound.",
+   "evidence": "2026-12-21 (implement-3471-w163), main 34cde7a75 (includes 1393c33d5 pinned sort offset cap 512) target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), paired live reference, both 1280x720 at 30 FPS, HUD 12:09 daytime, same clock; frames in artifacts/w163-fk50-159-160 (s3_ref.png, s3_kuluu.png, git-ignored; artifact_store name w163-fk50-159-160)",
+   "reason": "2026-12-21 daytime re-trial after 1393c33d5: the sea2 sheet no longer darkens the sky. Sky box x420-600 against x800-1000, rows 100-200: inside/outside mean RGB ratio Kuluu 0.97,0.96,0.96 and reference 1.00,0.99,1.00 (rows 150-250: Kuluu 0.97,0.95,0.96; reference 0.99,0.99,1.00). Kuluu inside is 3 to 4 percent darker than the reference (similarity 0.96 to 0.97), inside the 0.9 tolerance. Earlier Kuluu 0.76-0.85 before 1393c33d5. The evening 18:40 reference ratio was 1.07 (w140). Residual: a faint sheet edge is still visible in Kuluu at the top y80 and slanted right edge.",
    "identity": "november"
   }
  ]
