@@ -1,0 +1,20 @@
+{
+ "name": "trade-cancel-return-w9",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.depth",
+  "menu_stack.top.row",
+  "cursor.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "kuluu-next-18or: reference returns to targeted Trade row after partner cancel",
+ "recorded_at": 1797813264,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.depth": 1,
+  "menu_stack.top.row": 5,
+  "cursor.row": 5
+ },
+ "ref_missing": []
+}

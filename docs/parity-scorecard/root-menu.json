@@ -61,11 +61,10 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Trade: first-level window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1fs",
-   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
-   "reason_class": "needs-fix",
-   "reason": "In the October trial Kuluu lacked the Trust row and printed unknown command for /trade <name>. Later typed-command trials distinguish the bare selected-target route from argument forms.",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5). Kuluu check 2026-12-20 (implement-846d-w9, build implement-846d-w5 387e3ce68): golden menu-nov-root-trade-w426 --require-match match true (1 path, diffs []); Commands menu rows Chat, Magic, Abilities, Trust, Items, Trade, Check; Enter on Trade opens the \"Trade | Select target to trade with.\" picker with Surveythrr as candidate. Frames build/implement-846d-w9/frames/root-trade-picker.",
+   "reason": "The Commands menu includes the Trust row and the Trade row opens the target picker with the nearby player as candidate.",
    "identity": "november"
   },
   {
