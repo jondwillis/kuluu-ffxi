@@ -1,0 +1,44 @@
+{
+  "id": "event-255-ship-docking-end-timing-20261221",
+  "bead": "kuluu-next-yxn4.111",
+  "author": "implement-3471-w210",
+  "date": "2026-12-21",
+  "question": "On the ship docking event (zone 220, Ship bound for Selbina, event 255), what does the reference client wait on before it sends EVENT_END (c2s 0x05B), and for how long?",
+  "pin": {
+    "reference": "reference/xi-on-anything 4cb22de1",
+    "game": "30261102_0",
+    "server": "shared trial server (LSB build/lsb-server 73e01519)"
+  },
+  "host": "MacBookPro.lan, reference baseline profile, --timing (30 FPS cap); it ran at about 29 fps (34 ms frames).",
+  "script": {
+    "source": "Event DAT ROM/21/29.DAT (file id 6040, zone 220), block 0, actor 0x7FFFFFF0, event 255 at offset 2; refs [0x1cbd, 0x1cbf, 0xc8, 0x0]. Decoded with Kuluu ffxi-event parsers.",
+    "behavior": [
+      "Offset 2: 0x48 shows the docking line (message ref0 = 7357). It does not yield.",
+      "Offset 5: 0x1A calls the subroutine at 0x55.",
+      "0x55: 0x30 keeps cancel enabled past the event end; 0x42 disarms cancel.",
+      "0x57: 0x45 loads scheduler file ref2 (200, DAT 30904), routine fdo2, on the player for both actors. Duration operand ref3 = 0: the routine's authored timing.",
+      "0x68 (104): 0x55 holds until fdo2 on the player stops running.",
+      "0x1B returns; offset 8: 0x21 ends execution; 0x00 ends the program."
+    ],
+    "only_timed_wait": "The 0x55 hold on fdo2. The message does not wait for a key.",
+    "fdo2": "DAT 30904 (ROM/62/110.DAT) routine fdo2: one stage 0x0F (screen colour fade to black) with delay 120 and duration 120 routine units, then end. Units are 60 Hz frames; the reference counts 2 units a rendered frame at 30 fps, so the hold is 60 rendered frames and stretches when the frame rate drops.",
+    "contracts": "docs/reference-citation-events-vm-contracts.json (0x55 body at FFXiMain 30261102_0 VA 0x100b4af0, running check 0x10062ed0; 0x45 loader 0x100b4390; 0x21 at 0x100b34e0; 0x48 at 0x100b2200)."
+  },
+  "method": "Read-only Lua hooks on control port 54300. A packet_in/packet_out tap stamped s2c 0x032/0x052/0x00B and c2s 0x05B/0x00D with a frame counter. A frame hook read, for actor slots 1024 to 1031, actor +0x120 bit 0x80 and the event VM at actor +0xD4: exec pointer (u16 at VM +0x256) and the opcode byte at it. Addresses come from the pinned generated C, read as evidence only.",
+  "runs": [
+    {"trigger": "Server DisembarkAll after !zone 220 while docked", "frames_0x032_to_0x05B": 78, "seconds": 2.686, "vm_trace": false},
+    {"trigger": "Server DisembarkAll re-send after GM !release", "vm_start_frames": 13, "hold_frames": 61, "vm_end_to_0x05B_frames": 4, "frames_0x032_to_0x05B": 80, "seconds": 2.752},
+    {"trigger": "GM !exec player:startEvent(255) in zone 220", "vm_start_frames": 10, "hold_frames": 61, "vm_end_to_0x05B_frames": 4, "frames_0x032_to_0x05B": 77, "seconds": 2.646}
+  ],
+  "spans": {
+    "start": "0x032 receipt to the first VM step (0x48 at offset 2): 10 to 13 frames (0.33 to 0.42 s). The VM reaches the 0x55 hold on the next frame.",
+    "hold": "Exec pointer 104 (0x55) to 8 (0x21): 61 frames (2.08 to 2.10 s at 29 fps).",
+    "end": "0x21 to the VM release: 1 frame. VM release to c2s 0x05B leaving the client: 4 frames (about 0.15 s).",
+    "after": "s2c 0x052 arrives 1 frame after 0x05B; s2c 0x00B (zone out to Selbina) 0.45 to 0.48 s after 0x05B. No repeated 0x032 was seen in these runs."
+  },
+  "answer": "The reference waits on one condition: the 0x55 hold until scheduler routine fdo2 (DAT 30904) on the player finishes, 120 routine units = 60 rendered frames at 30 fps. Total 0x032 to 0x05B is 77 to 80 frames, 2.65 to 2.75 s at 29 fps.",
+  "side_observation": "Twice, after !zone 220 while docked, s2c 0x032 arrived after s2c 0x00A but before the client sent c2s 0x00C. The reference did not start the event VM for it; the player stayed in event status 4 with no 0x05B for over 30 s, until GM !release. Kuluu behavior for this case is not measured.",
+  "kuluu_comparison": "The kuluu-next-yxn4.111 w41 trace (direct route 07:54) has Kuluu at about 2.63 s from 'cutscene session opened' (0x032 receipt) to EVENT_END: 0.56 s to the docking frame, a 2.03 s 0x55 hold (ffxi-event/src/vm.rs, reported as park=Frame because a message frame is displayed), and about 0.03 s to the 0x05B. The reference is 2.65 to 2.75 s: start 0.33 to 0.42 s, hold 2.08 to 2.10 s, end 0.15 s. The difference is 0.02 to 0.12 s, inside the 0.13 s event timing tolerance. The '3.0 to 3.4 s' figure in the Bead comes from server DecreaseZoneCounter times, which include zone-out latency after EVENT_END.",
+  "reason_class": "undecided",
+  "evidence": "artifacts/implement-3471-w210/event-255-ship-docking/ (t1.json, t3.json packet taps; v2.json, v5.json VM traces)"
+}
