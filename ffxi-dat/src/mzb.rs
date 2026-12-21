@@ -14,6 +14,8 @@ pub enum MzbError {
     PlacementTableOutOfRange { end: usize, len: usize },
     #[error("MZB mesh-data offset {offset} out of range (body is {len} bytes)")]
     MeshDataOutOfRange { offset: usize, len: usize },
+    #[error("MZB visibility list at {offset} runs past the {len}-byte body")]
+    VisibilityListOutOfRange { offset: usize, len: usize },
     #[error("MZB mesh record at {pos} has crossed offsets (verts={verts}, normals={normals}, tris={tris})")]
     CrossedOffsets {
         pos: usize,
@@ -418,6 +420,9 @@ const COLL_OBJECT_FLAGS: usize = 2 * COLL_OBJECT_MATRIX_LEN + COLL_OBJECT_NORMAL
 /// interior replaces this object. `CollisionManager::KO_CharaCollision` and three
 /// sibling walkers skip the object while that sub-area is the active one.
 const COLL_OBJECT_SUB_AREA_LINK: usize = COLL_OBJECT_FLAGS + 0x18;
+/// Offset from the body base of the object's placement visibility list, 0 for none.
+/// Observed in game 30261102_0 (docs/zone-collision-visibility-list-implement-3471-w128-20261220.json).
+const COLL_OBJECT_VISIBILITY_LIST: usize = COLL_OBJECT_FLAGS + 4;
 // FFXiMain.dll retail-2026-09 RVA 0x169A47 / 0x169A53 reads CollisionObjectData area and light references.
 const COLL_OBJECT_LIGHT_REFS: usize = COLL_OBJECT_FLAGS + 8;
 const COLL_OBJECT_AREA: usize = COLL_OBJECT_LIGHT_REFS + LIGHT_REFERENCE_COUNT;
@@ -754,6 +759,108 @@ pub fn collision_object_sub_area_links(body: &[u8], header: &MzbHeader) -> Resul
             )
         })
         .collect())
+}
+
+/// The placement visibility lists of a zone's collision objects.
+///
+/// While the player stands on an object with a list, the reference world pass
+/// draws only the placements on that list. Objects that stand on one floor
+/// share a list, so each distinct list is kept once.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CollisionVisibilityLists {
+    /// Per collision object, in [`MzbPlacement::object_index`] order: an index
+    /// into [`Self::lists`], or `None` for an object with no list.
+    pub object_list: Vec<Option<u32>>,
+    /// Indices into [`parse_mmb_placements`]'s table, sorted ascending.
+    pub lists: Vec<Vec<u32>>,
+}
+
+impl CollisionVisibilityLists {
+    /// The list of one collision object, `None` when it has none.
+    pub fn list_of_object(&self, object_index: u32) -> Option<u32> {
+        self.object_list
+            .get(object_index as usize)
+            .copied()
+            .flatten()
+    }
+
+    /// Whether `list` names placement `placement_index`.
+    pub fn lists_placement(&self, list: u32, placement_index: u32) -> bool {
+        self.lists
+            .get(list as usize)
+            .is_some_and(|l| l.binary_search(&placement_index).is_ok())
+    }
+}
+
+/// One visibility list, in file order: a u32 count, then that many u32
+/// indices into [`parse_mmb_placements`]'s table.
+pub fn parse_visibility_list(body: &[u8], offset: usize) -> Result<Vec<u32>> {
+    let out_of_range = || MzbError::VisibilityListOutOfRange {
+        offset,
+        len: body.len(),
+    };
+    if offset.saturating_add(4) > body.len() {
+        return Err(out_of_range().into());
+    }
+    let count = dword(body, offset) as usize;
+    let end = count
+        .checked_mul(4)
+        .and_then(|n| n.checked_add(offset + 4))
+        .filter(|end| *end <= body.len())
+        .ok_or_else(out_of_range)?;
+    Ok((offset + 4..end)
+        .step_by(4)
+        .map(|o| dword(body, o))
+        .collect())
+}
+
+/// Every collision object's visibility list. Empty on the legacy short
+/// record, which has no list field.
+pub fn collision_object_visibility_lists(
+    body: &[u8],
+    header: &MzbHeader,
+) -> Result<CollisionVisibilityLists> {
+    let Some(mt) = collision_header(body, header)? else {
+        return Ok(CollisionVisibilityLists::default());
+    };
+    if !header.has_collision_object_tail() {
+        return Ok(CollisionVisibilityLists::default());
+    }
+    let base = dword(body, mt + COLL_OBJECT_ARRAY_OFFSET) as usize;
+    let count = dword(body, mt + COLL_OBJECT_ARRAY_COUNT) as usize;
+    let end = base.saturating_add(count.saturating_mul(COLL_OBJECT_RECORD_LEN));
+    if count != 0 && (base == 0 || end > body.len()) {
+        return Err(MzbError::CollisionDataOutOfRange {
+            offset: base,
+            len: body.len(),
+        }
+        .into());
+    }
+    let mut out = CollisionVisibilityLists::default();
+    let mut by_offset: HashMap<u32, u32> = HashMap::new();
+    for i in 0..count {
+        let offset = dword(
+            body,
+            base + i * COLL_OBJECT_RECORD_LEN + COLL_OBJECT_VISIBILITY_LIST,
+        );
+        if offset == 0 {
+            out.object_list.push(None);
+            continue;
+        }
+        let list = match by_offset.get(&offset) {
+            Some(&list) => list,
+            None => {
+                let mut entries = parse_visibility_list(body, offset as usize)?;
+                entries.sort_unstable();
+                let list = out.lists.len() as u32;
+                out.lists.push(entries);
+                by_offset.insert(offset, list);
+                list
+            }
+        };
+        out.object_list.push(Some(list));
+    }
+    Ok(out)
 }
 
 pub fn parse_placements(body: &[u8], header: &MzbHeader) -> Result<Vec<MzbPlacement>> {
@@ -3204,5 +3311,107 @@ mod tests {
 
         assert!(!groups.is_empty());
         assert_group_shape(&placements, &groups);
+    }
+
+    #[test]
+    fn visibility_list_reads_count_then_indices_and_rejects_a_short_body() {
+        let mut body = vec![0u8; 8];
+        body.extend(3u32.to_le_bytes());
+        for i in [7u32, 2, 9] {
+            body.extend(i.to_le_bytes());
+        }
+        assert_eq!(parse_visibility_list(&body, 8).unwrap(), [7, 2, 9]);
+        assert!(parse_visibility_list(&body[..19], 8).is_err());
+        assert!(parse_visibility_list(&body, body.len()).is_err());
+
+        let lists = CollisionVisibilityLists {
+            object_list: vec![None, Some(0)],
+            lists: vec![vec![2, 7, 9]],
+        };
+        assert_eq!(lists.list_of_object(0), None);
+        assert_eq!(lists.list_of_object(1), Some(0));
+        assert_eq!(lists.list_of_object(2), None);
+        assert!(lists.lists_placement(0, 7));
+        assert!(!lists.lists_placement(0, 3));
+        assert!(!lists.lists_placement(1, 7));
+    }
+
+    /// Mount Zhayolm, where the live reference list was read.
+    const VISIBILITY_ZONE_ID: u16 = 61;
+    /// Body offset of the list active at Zhayolm (682, 363).
+    const VISIBILITY_LIST_OFFSET: usize = 0x73974;
+    /// The reference's active list at Zhayolm (682, 363), read live through the
+    /// control port (docs/zone-collision-visibility-list-implement-3471-w128-20261220.json).
+    const ZHAYOLM_682_363_LIST: [u32; 168] = [
+        2, 3, 5, 9, 10, 11, 12, 13, 16, 17, 39, 41, 42, 94, 95, 96, 97, 98, 99, 100, 101, 107, 481,
+        748, 750, 751, 760, 891, 1424, 1425, 1426, 1431, 1432, 1433, 1434, 1437, 1438, 1439, 1440,
+        1441, 1442, 1443, 1444, 1445, 1446, 1447, 1448, 1449, 1450, 1833, 2388, 2408, 2450, 2451,
+        2452, 2453, 2454, 2455, 2456, 2457, 2458, 2459, 2460, 2461, 2462, 2537, 2538, 2539, 2540,
+        2541, 2542, 2543, 2544, 2545, 2546, 2547, 2548, 2549, 2550, 2551, 2552, 2553, 2554, 2555,
+        2556, 2557, 2558, 2559, 2560, 2561, 2562, 2563, 2564, 2565, 2566, 2567, 2568, 2569, 3093,
+        3094, 3095, 3096, 3098, 3099, 3100, 3101, 3102, 3103, 3252, 3253, 3254, 3256, 3258, 3259,
+        3260, 3261, 3262, 3263, 3264, 3265, 3266, 3267, 3268, 3269, 3270, 3271, 3272, 3273, 3274,
+        3275, 3276, 3277, 3278, 3279, 3280, 3281, 3282, 3283, 3284, 3285, 3286, 3287, 3288, 3289,
+        3290, 3291, 3292, 3293, 3294, 3295, 3296, 3297, 3298, 3299, 3300, 3301, 3896, 3897, 3898,
+        3899, 3906, 3907, 3912, 4120, 4234, 4235, 4244, 4261,
+    ];
+    /// back_4_m, the ridge placement the reference does not draw from that floor.
+    const ZHAYOLM_BACK_4_M: u32 = 3305;
+
+    #[test]
+    fn zhayolm_visibility_list_holds_the_live_reference_placements() {
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let body = zone_mzb_body(&root, VISIBILITY_ZONE_ID);
+        let h = MzbHeader::parse(&body).unwrap();
+        let list = parse_visibility_list(&body, VISIBILITY_LIST_OFFSET).unwrap();
+        assert_eq!(list, ZHAYOLM_682_363_LIST);
+
+        let placements = parse_mmb_placements(&body, &h).unwrap();
+        assert_eq!(
+            placements[ZHAYOLM_BACK_4_M as usize].id_str().trim_end(),
+            "back_4_m"
+        );
+
+        let lists = collision_object_visibility_lists(&body, &h).unwrap();
+        assert_eq!(lists.object_list.len(), placements.len());
+        let id = lists
+            .lists
+            .iter()
+            .position(|l| *l == ZHAYOLM_682_363_LIST)
+            .expect("an object carries the live list") as u32;
+        assert!(lists.lists_placement(id, 2539));
+        assert!(!lists.lists_placement(id, ZHAYOLM_BACK_4_M));
+    }
+
+    /// Zones with lists (Mount Zhayolm, Lower Jeuno, Lufaykue Mire) and without
+    /// (Bastok Markets, La Theine Plateau).
+    const VISIBILITY_LIST_ZONES: [(u16, bool); 5] = [
+        (61, true),
+        (230, true),
+        (24, true),
+        (235, false),
+        (102, false),
+    ];
+
+    #[test]
+    fn retail_visibility_lists_name_placements_of_their_own_zone() {
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        for (zone_id, has_lists) in VISIBILITY_LIST_ZONES {
+            let body = zone_mzb_body(&root, zone_id);
+            let h = MzbHeader::parse(&body).unwrap();
+            let placements = parse_mmb_placements(&body, &h).unwrap().len() as u32;
+            let lists = collision_object_visibility_lists(&body, &h).unwrap();
+            assert_eq!(!lists.lists.is_empty(), has_lists, "zone {zone_id}");
+            for list in &lists.lists {
+                assert!(!list.is_empty(), "zone {zone_id}");
+                assert!(list.iter().all(|&i| i < placements), "zone {zone_id}");
+            }
+        }
     }
 }

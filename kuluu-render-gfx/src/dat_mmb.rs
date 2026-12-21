@@ -218,6 +218,7 @@ impl Plugin for DatOverlayPlugin {
             .init_resource::<crate::dat_mzb::DrawDistance>()
             .init_resource::<crate::dat_mzb::ClippingPlane>()
             .init_resource::<crate::dat_mzb::MzbCollisionGeometry>()
+            .init_resource::<crate::dat_mzb::ActiveZoneVisibility>()
             .init_resource::<crate::dat_mzb::ZoneAreaMap>()
             .init_resource::<crate::dat_mzb::ZoneChunkLightMap>()
             .init_resource::<crate::dat_mzb::LoadMzbInFlight>()
@@ -245,7 +246,11 @@ impl Plugin for DatOverlayPlugin {
                 (
                     crate::dat_mzb::resolve_draw_distance,
                     crate::dat_mzb::cull_entities_by_distance,
-                    crate::dat_mzb::select_zone_mmb_lod,
+                    (
+                        crate::dat_mzb::update_active_zone_visibility,
+                        crate::dat_mzb::select_zone_mmb_lod,
+                    )
+                        .chain(),
                     crate::zone_lod_readout::report_zone_lod
                         .after(crate::dat_mzb::select_zone_mmb_lod),
                     crate::dat_mzb::apply_sub_area_shell_visibility,
@@ -1219,6 +1224,7 @@ mod tests {
                 level_mask: 0b111,
                 uses_lod_rendering: true,
                 placement: [0; 16],
+                placement_index: 0,
             }),
             ..zone_placement_at(pos)
         }
