@@ -825,18 +825,7 @@ fn rebuild_zone_stars(
         .and_then(|c| decode_texture(c.chunk.data).ok())
         .map(|t| images.add(decoded_sky_texture_to_image(&t, quality)));
 
-    // Unlit additive: stars are self-luminous points on a black field, so scene
-    // lighting must not dim them and the black background must add nothing.
-    // Bevy applies DistanceFog to unlit StandardMaterials too, and the star generators
-    // clear fog in the DAT (measured star/sta1 = 0x02440204).
-    let material = materials.add(StandardMaterial {
-        base_color_texture: texture,
-        unlit: true,
-        alpha_mode: AlphaMode::Add,
-        fog_enabled: false,
-        depth_bias: kuluu_render_gfx::skybox::SKY_SORT_DEPTH_STARS,
-        ..default()
-    });
+    let material = materials.add(star_dome_material(texture));
 
     // Spawn hidden; drive_zone_stars (chained right after) sets visibility from
     // the night factor this same frame.
@@ -854,6 +843,23 @@ fn rebuild_zone_stars(
         .id();
     state.entity = Some(e);
     info!(file_id, half_xz, scale, "zone star dome spawned");
+}
+
+/// Unlit additive: stars are self-luminous points on a black field, so scene lighting must not
+/// dim them and the black background must add nothing. Bevy applies `DistanceFog` to unlit
+/// `StandardMaterial`s too, and the star generators clear fog in the DAT (measured star/sta1 =
+/// 0x02440204). The camera sits inside the dome and the DAT quads wind away from it under the
+/// mesh basis, so back-face culling removed every star; the dome draws both faces.
+fn star_dome_material(texture: Option<Handle<Image>>) -> StandardMaterial {
+    StandardMaterial {
+        base_color_texture: texture,
+        unlit: true,
+        alpha_mode: AlphaMode::Add,
+        fog_enabled: false,
+        cull_mode: None,
+        depth_bias: kuluu_render_gfx::skybox::SKY_SORT_DEPTH_STARS,
+        ..default()
+    }
 }
 
 #[allow(clippy::type_complexity)]
@@ -957,6 +963,15 @@ impl Plugin for ZoneCloudsPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn star_dome_draws_both_faces_additively_behind_the_canopy() {
+        let m = star_dome_material(None);
+        assert_eq!(m.cull_mode, None);
+        assert!(matches!(m.alpha_mode, AlphaMode::Add));
+        assert!(m.unlit && !m.fog_enabled);
+        assert_eq!(m.depth_bias, kuluu_render_gfx::skybox::SKY_SORT_DEPTH_STARS);
+    }
 
     #[test]
     fn canopy_include_filter_covers_primary_cloud_generators() {
