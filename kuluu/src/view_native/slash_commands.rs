@@ -8241,7 +8241,6 @@ pub(crate) mod tests {
             "/partycmd add",
             "/join zzz",
             "/decline zzz",
-            "/bell",
             "/nosuchword",
             "/me tests the list.",
             "/yl hello",
