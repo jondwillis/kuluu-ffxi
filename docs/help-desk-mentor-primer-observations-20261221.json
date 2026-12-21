@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "session": "implement-846d-r20 (2026-12-20), reference observation; extends docs/help-desk-mentor-primer-observations-20261220.json",
+  "beads": ["kuluu-next-zdd.106", "kuluu-next-zdd.105"],
+  "identities": {
+    "host": "MacBookPro.lan (macOS, Metal)",
+    "game": "30261102_0",
+    "reference": {
+      "pin": "4cb22de",
+      "profile": "baseline (scripts/run-reference.py --reference-profile baseline --accept-agreement)",
+      "window": "1280x720",
+      "server": "xi-trial (auth 58431, data 58430, view 58001, search relay 58002)",
+      "control_port": 54380,
+      "launch_script": "build/implement-846d-r20/launch_q4.py (direct launch for DAT trace only; baseline profile flags and env)"
+    },
+    "fixture_zdd106_char9": {
+      "account": "svref1111",
+      "charid": 9,
+      "original": {"settings": 134250500, "settings_hex": "0x08008004", "mentor": 0},
+      "q1_mentor_on": {"settings": 151027716, "settings_hex": "0x09008004", "mentor": 0, "set_by": "UPDATE chars SET settings=151027716 before login"},
+      "q1_mentor_active": {"settings": 184582148, "settings_hex": "0x0B008004", "mentor": 0, "set_by": "UPDATE chars SET settings=184582148 before login"},
+      "restored": true,
+      "restore_note": "UPDATE chars SET settings=134250500, mentor=0; char_flags.disconnecting=0. No DELETE."
+    },
+    "fixture_zdd106_cancel": {
+      "account": "tp28ref1220",
+      "charid": 94,
+      "name": "Trialabr",
+      "pair": "tp28ref1220 / tp28nat1220 added to docs/trial-characters.json; disposable for this Bead",
+      "original": {"settings": 134217732, "settings_hex": "0x08000004", "mentor": 0, "zone": 230},
+      "after_yes": {"settings": 201326596, "settings_hex": "0x0C000004", "mentor": 0},
+      "restored": true,
+      "restore_note": "UPDATE chars SET settings=134217732, mentor=0; char_flags.disconnecting=0. No DELETE."
+    }
+  },
+  "frames": "artifacts/implement-846d-r20 (published with scripts/artifact_store.py publish implement-846d-r20)",
+  "observations": {
+    "zdd106_mentor_config": {
+      "case": "Q1. chars.settings bit 0x01000000 set (mentor unlocked), 0x02000000 clear (mentor not active).",
+      "menu": "Help Desk main list (faqsub) row 5 Config Enter opens menu faqsub with title 'Config', notice panel beginning 'Please note that registering and serving as a mentor...', and three rows: 'Enable Mentor Status.', 'Disable Mentor Status.', 'Cancel New Adventurer Status.'.",
+      "rows_mentor_unlocked_inactive": {
+        "settings_hex": "0x09008004",
+        "Enable Mentor Status.": "active (bright)",
+        "Disable Mentor Status.": "dim",
+        "Cancel New Adventurer Status.": "active (bright)",
+        "frames": ["q1-a-helpdesk.png", "q1-b-config-cursor.png", "q1-c-config.png"],
+        "help_bar": "Follows the cursor row and repeats the row label."
+      },
+      "enter_on_enable": {
+        "c2s": {"opcode": "0x0DC", "size": 20, "hex": "dc0a320000000002000000000000000001000000"},
+        "c2s_fields": {"flags_u32_le_at_4": "0x02000000", "operation_u32_le_at_16": 1},
+        "s2c": {"opcode": "0x0B4", "hex": "b40c27000480000900000000000019000000000002000000"},
+        "s2c_note": "32-bit config word at offset 4 is 0x09008004, unchanged from login packet b40c0c00048000090000000000000019000000000002000000. Only the two sync bytes at offset 2 changed (0x0c -> 0x27).",
+        "after": "UI unchanged: Enable bright, Disable dim. No 0x0B4 with 0x02000000 set arrived. SQL settings 151027716, mentor 0. No optimistic toggle.",
+        "frames": ["q1-e-after-enable-enter.png", "q1-g-after-enable-wait.png"],
+        "packets": ["pk-q1-d-before-enable.json", "pk-q1-f-after-enable-enter.json", "pk-q1-h-after-enable-wait.json"]
+      },
+      "enter_on_dim_disable": {
+        "c2s": "none (no 0x0DC sent; only periodic outbound 0x015)",
+        "after": "No UI or state change; stays in faqsub.",
+        "frames": ["q1-i-disable-cursor.png", "q1-k-after-disable-enter.png"],
+        "packets": ["pk-q1-j-before-disable.json", "pk-q1-l-after-disable-enter.json"]
+      },
+      "rows_mentor_active": {
+        "case": "chars.settings 0x0B008004 (0x01000000 and 0x02000000 both set).",
+        "Enable Mentor Status.": "dim",
+        "Disable Mentor Status.": "active (bright)",
+        "Cancel New Adventurer Status.": "active (bright)",
+        "nameplate": "Mentor 'M' icon shown beside the character name.",
+        "frames": ["q1-m-mentor-on-helpdesk.png", "q1-n-mentor-on-config.png", "q1-s-cancel-row-mentor-on.png"],
+        "packets": ["pk-q1-o-mentor-on-before.json"]
+      },
+      "enter_on_disable_when_active": {
+        "c2s": {"opcode": "0x0DC", "size": 20, "hex": "dc0a390000000002000000000000000002000000"},
+        "c2s_fields": {"flags_u32_le_at_4": "0x02000000", "operation_u32_le_at_16": 2},
+        "s2c": {"opcode": "0x0B4", "hex": "b40c2f000480000b00000000000019000000000002000000"},
+        "s2c_note": "Word at offset 4 is 0x0B008004, unchanged; only sync bytes 0x0c -> 0x2f changed.",
+        "after": "UI unchanged: Disable stays bright. SQL settings 184582148, mentor 0.",
+        "frames": ["q1-p-mentor-on-disable-cursor.png", "q1-q-mentor-on-after-disable-enter.png"],
+        "packets": ["pk-q1-r-mentor-on-after-disable-enter.json"]
+      },
+      "packet_layout_note": "c2s 0x0DC (20 bytes): [0]=0xdc, [1]=0x0a, [2..3]=sync u16, [4..7]=flags u32 LE, [8..15]=zero, [16..19]=operation u32 LE (1 raise, 2 lower). s2c 0x0B4 carries the config word at offset 4 LE. Trial LSB server replies to 0x0DC with 0x0B4 but does not apply flag 0x02000000 to chars.settings; the client UI changes only when the server word carries the bit."
+    },
+    "zdd106_mentor_search": {
+      "case": "Q2. Help Desk main list (faqsub) row 3 Mentor Search Enter.",
+      "window": "Menu scresult. Title 'Search'. Help bar 'Add condition to search.'. Right window header 'Search Results' with count '[0]' and 'more...'. Empty result list. Chat log line 'Search result: 0 people found in all known areas.'",
+      "frames": ["q2-r-mentor-cursor.png", "q2-s-mentor-search-window.png"],
+      "packets": ["pk-q2-t-open-mentor-search.json"],
+      "search_server_traffic": {
+        "new_connection": true,
+        "peer": "127.0.0.1:58002",
+        "timing": "TCP connect happened immediately on opening the Search window, not at login. Login view connection 127.0.0.1:58001 had already closed at login end.",
+        "c2s": "76 bytes: 4c 00 00 00 49 58 46 46 <68-byte session-encrypted body>",
+        "s2c": "8 bytes: 2c 00 00 00 49 58 46 46, then 36 bytes: 4a f5 52 36 <32-byte session-encrypted body>",
+        "connection_state": "Stayed open for the rest of the run; no further send/recv on 58002 during the observed steps.",
+        "excerpt": "artifacts/implement-846d-r20/q2-search-trace-excerpt.txt (bodies elided; raw log kept private in build/)"
+      },
+      "condition_column": "Enter on the Search Results row opens right-side condition menu scsibori with rows: Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Comment. Help bar 'Refine search by area.'. No further search-server traffic on this step.",
+      "frames_condition": ["q2-u-condition-menu.png"],
+      "packets_condition": ["pk-q2-v-condition-menu.json"]
+    },
+    "zdd106_cancel_new_adventurer_yes": {
+      "case": "Q3. Disposable Trialabr (charid 94), settings 0x08000004. Help Desk > Config > Cancel New Adventurer Status. Enter opens comyn.",
+      "confirm_dialog": "Menu comyn, lower left: 'Once New Adventurer Status has been canceled, it cannot be reinstated. Are you sure you want to cancel?' Buttons Yes (left) and No (right). Default cursor on No. Left selects Yes.",
+      "frames_confirm": ["q3-e-comyn.png", "q3-g-comyn-left.png"],
+      "packets_confirm": ["pk-q3-d-before-cancel-enter.json", "pk-q3-f-comyn.json", "pk-q3-h-before-yes.json"],
+      "enter_on_yes": {
+        "c2s": {"opcode": "0x0DC", "size": 20, "hex": "dc0a6c0000000004000000000000000001000000"},
+        "c2s_fields": {"flags_u32_le_at_4": "0x04000000", "operation_u32_le_at_16": 1},
+        "s2c_0x0B4": {"hex": "b40c6b000400000c00000000000000000000000002000000", "word_at_4": "0x0C000004"},
+        "other_s2c": "0x037 (96 bytes): sync byte 2 0x0c -> 0x6c, byte 56 0x08 -> 0x00, byte 64 0x5e -> 0x88. 0x067 and 0x0DF: sync byte only.",
+        "sql_after": {"settings": 201326596, "settings_hex": "0x0C000004", "mentor": 0},
+        "bit_note": "0x04000000 raised; 0x08000000 unchanged."
+      },
+      "follow_up_frames": {
+        "immediate": "New Adventurer '?' nameplate marker beside Trialabr disappears. Config menu remains open and Cancel row still appears bright until the menu is re-entered.",
+        "reenter": "After Escape and re-enter Config, Cancel New Adventurer Status row is dim. Enter on the dim row sends nothing and stays in faqsub (no comyn).",
+        "frames": ["q3-i-after-yes.png", "q3-k-after-yes-wait.png", "q3-m-reopen-config.png", "q3-o-after-dim-cancel-enter.png"],
+        "packets": ["pk-q3-j-after-yes.json", "pk-q3-n-before-dim-cancel-enter.json", "pk-q3-p-after-dim-cancel-enter.json"]
+      }
+    },
+    "zdd105_primer_page_dat_provenance": {
+      "case": "Q4. Direct launch with --dats overlay symlinking ROM, ROM2..ROM9 (52957 files) and FFXI_DATS_TRACE=1; baseline flags/env otherwise. Each trace line is '[dats] <guest path> -> <overlay path>' on VFS overlay lookup.",
+      "page_open_movement": {
+        "path": "Help Desk > Adventuring Primer > Basics > Movement (first entry) Enter",
+        "reads": {"ROM/347/74.DAT": 2, "ROM/320/26.DAT": 20},
+        "frame": ["q4-page-movement-1.png", "q4-page-movement-2.png", "q4-page-movement-2b.png", "q4-page-movement-3.png"]
+      },
+      "page_advance_movement": {"reads": {"ROM/347/75.DAT": 2}},
+      "page_open_synergy_same_session": {"reads": {"ROM/347/112.DAT": 2}, "note": "ROM/320/26.DAT not read again in this session."},
+      "page_advance_synergy_same_session": {"reads": {"ROM/347/113.DAT": 2}},
+      "fresh_relaunch_open_synergy_first": {"reads": {"ROM/347/112.DAT": 2, "ROM/320/26.DAT": 20}, "frames": ["q4-page-synergy-1.png", "q4-page-synergy-2.png", "q4b-synergy-page.png"]},
+      "file_sizes": {"ROM/347/74.DAT": 1049856, "ROM/320/26.DAT": 102400},
+      "conclusion": "Per-page content lives in ROM/347/<n>.DAT (file id 74 for the first Movement page, 75 for the next, 112 for the first Synergy page, 113 for its next). ROM/320/26.DAT is a once-per-session shared page-viewer asset (read 20 times on the first page open of a session regardless of page).",
+      "transient_ui": "Page header shows 'Downloading data...' for about 4 seconds before content appears.",
+      "excerpt": "artifacts/implement-846d-r20/q4-dats-trace-excerpt.txt"
+    },
+    "zdd105_primer_title_slot": {
+      "frames": ["q4-g-communication-entry.png", "q4-af-synergy-entry.png"],
+      "basics_entry_list": "Basics entries include Communication (row 10) and Synergy (row 34).",
+      "communication_row": "Rows visible around selection: Camera, Log Windows, Screenshots, Logging Out, Communication, Changing Equipment, Forming a Party, Requesting to Join a Party. Title slot shows 'Communication'.",
+      "synergy_row": "Rows visible around selection: Chocobo Digging, Crystal Synthesis, Synergy, Trading, Auctions, Delivering Items, Bazaars, Transportation. Title slot shows 'Synergy'.",
+      "note": "Frame confirms the displayed title text for both entries; the three-slot decode (title vs body labels) was not separately distinguished."
+    }
+  },
+  "incidental": {
+    "help_desk_row4": "Help Desk main list row 4 opens support submenu (menu faqmain, names swapped vs expectation) with topics: 'I want to report a violation of the PlayOnline user agreement.', \"I can't move my character or log out of the game.\", 'I need help with the game controls.', 'I need technical support.', 'Return.'. Article pages have 'Go back.' and 'Return.'.",
+    "primer_topics": "Six topics: Basics, Growing Your Character, Story Content, Early Content, Intermediate Content, Advanced Content. Entry counts observed: Basics 39+, Growing Your Character 7, Story Content 8, Early Content 4, Intermediate Content 11 (includes Reives, Wanted Objectives), Advanced Content 11 (includes Domain Invasion, Sinister Reign).",
+    "menu_names": "Help Desk main list and Config submenu use menu name faqsub; support submenu uses faqmain; primer topics guide00, entries guide01, page mapframe; search results scresult, condition column scsibori; cancel confirmation comyn."
+  },
+  "not_observed": [
+    "Server reply with bit 0x02000000 applied (trial LSB server ignores it), so the post-reply UI swap after Enable/Disable was not directly observed.",
+    "Plaintext search request/response body (session-encrypted on loopback 58002).",
+    "Internal role of ROM/320/26.DAT beyond its once-per-session read pattern on first page open.",
+    "Three-slot decode of primer title slot beyond the displayed text."
+  ],
+  "reason_classes_vs_kuluu": {
+    "kuluu-next-zdd.106": {
+      "mentor_config_rows_activation": "needs-fix",
+      "mentor_config_enable_disable_packets": "needs-fix",
+      "mentor_search_window": "needs-fix",
+      "mentor_search_58002_connection": "needs-fix",
+      "cancel_new_adventurer_yes": "needs-fix"
+    },
+    "kuluu-next-zdd.105": {
+      "primer_page_data_provenance": "needs-fix",
+      "primer_title_slot": "needs-fix"
+    },
+    "intentional": [],
+    "undecided": []
+  }
+}
