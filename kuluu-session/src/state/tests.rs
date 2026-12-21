@@ -3597,6 +3597,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PartyMemberLowHp { .. } => (),
         AgentEvent::EngagedBy { .. } => (),
         AgentEvent::TargetChanged { .. } => (),
+        AgentEvent::StyleLockSet { .. } => (),
         AgentEvent::ForcedMove { .. } => (),
         AgentEvent::ZoneLineEntered { .. } => (),
         AgentEvent::ZoneLineRefused { .. } => (),
@@ -7545,4 +7546,10 @@ fn own_search_comment_survives_zone_and_clears_on_disconnect_and_new_character()
         state.own_search_comment,
         [String::new(), String::new(), String::new()]
     );
+}
+
+#[test]
+fn a_style_lock_set_changes_no_session_state() {
+    let mut state = SessionState::default();
+    assert!(!state.apply_event(&AgentEvent::StyleLockSet { on: true }));
 }

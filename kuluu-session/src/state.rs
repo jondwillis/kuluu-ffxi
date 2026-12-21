@@ -2625,6 +2625,7 @@ impl SessionState {
             | AgentEvent::SubAreaSynced { .. }
             | AgentEvent::ZoneAreaSynced { .. }
             | AgentEvent::WeatherUpdated { .. }
+            | AgentEvent::StyleLockSet { .. }
             | AgentEvent::LowHp { .. }
             | AgentEvent::PartyMemberLowHp { .. }
             | AgentEvent::EngagedBy { .. }
@@ -3436,6 +3437,11 @@ pub enum AgentEvent {
     /// target went away rather than moved.
     TargetChanged {
         target_id: Option<u32>,
+    },
+
+    /// s2c 0x11B: the server set the Style Lock mode, true for Static.
+    StyleLockSet {
+        on: bool,
     },
 
     ForcedMove {

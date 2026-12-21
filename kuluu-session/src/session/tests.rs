@@ -11797,3 +11797,16 @@ fn remote_caster_point_heading_is_the_last_cached_heading() {
     assert_eq!(emote_caster_heading(7, 7, 64, &kinds), Some(64));
     assert_eq!(emote_caster_heading(99, 7, 64, &kinds), None);
 }
+
+#[test]
+fn style_lock_packet_sets_the_mode_and_nothing_else() {
+    use ffxi_proto::map::style_lock::S2C_STATE;
+    for (byte, on) in [(1u8, true), (0, false)] {
+        let events = sub_packet_events(S2C_STATE, &[byte, 0, 0, 0]);
+        assert!(
+            matches!(events.as_slice(), [AgentEvent::StyleLockSet { on: got }] if *got == on),
+            "{events:?}"
+        );
+    }
+    assert!(sub_packet_events(S2C_STATE, &[2, 0, 0, 0]).is_empty());
+}
