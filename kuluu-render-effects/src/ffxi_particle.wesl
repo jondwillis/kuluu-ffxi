@@ -50,7 +50,7 @@ struct ParticleUniform {
     //     set for MMB (ffxi_particle_material.rs).
     // w = the stage table selector (PATH_*), from ffxi_particle_material.rs.
     params: vec4<f32>,
-    // x = the distance along the view ray that the vertex depth moves toward the camera.
+    // x = the near-plane shift of the element: minus its op 0x30 or 0x72 offset, or 0.
     depth: vec4<f32>,
 };
 
@@ -158,7 +158,8 @@ fn specular_env_uv(normal: vec3<f32>, instance_index: u32) -> vec2<f32> {
     return t.xy;
 }
 
-const DEPTH_SHIFT_EYE_FRACTION: f32 = 0.9;
+const NEAR_PLANE_FADE_DEPTH: f32 = 32.0;
+const NEAR_PLANE_SHIFT_GAIN: f32 = 0.3;
 
 @vertex
 fn vertex(v: Vertex) -> VertexOutput {
@@ -170,13 +171,12 @@ fn vertex(v: Vertex) -> VertexOutput {
     out.world_position = world.xyz;
     out.clip_position = position_world_to_clip(world.xyz);
     if (data.depth.x != 0.0) {
-        let to_eye = view_bindings::view.world_position - world.xyz;
-        let eye_distance = length(to_eye);
-        // A large bias (-10 on the hit8 sprite) would carry the point past the eye and flip
-        // its clip w. Stop short of the eye so the sprite keeps its screen position.
-        let shift = min(data.depth.x, eye_distance * DEPTH_SHIFT_EYE_FRACTION);
-        let moved = position_world_to_clip(world.xyz + to_eye / max(eye_distance, 1.0e-4) * shift);
-        out.clip_position.z = moved.z / moved.w * out.clip_position.w;
+        // The element's near plane moves by the factor below, which scales the reverse-Z depth
+        // and leaves the screen position alone. ffxi_particle_material.rs halo_depth_shift
+        // states the rule. The reference takes the view depth of the element origin; a vertex's
+        // own depth is the same for a camera-facing sprite and close for a small mesh.
+        let fade = max(0.0, 1.0 - out.clip_position.w / NEAR_PLANE_FADE_DEPTH);
+        out.clip_position.z *= 1.0 + NEAR_PLANE_SHIFT_GAIN * data.depth.x * fade * fade * fade;
     }
     out.uv = v.uv;
     out.color = v.color;
