@@ -2374,11 +2374,11 @@
   {
    "family": "config",
    "scenario": "Main menu row position survives a zone change and reopens on page 1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.52",
    "reason_class": "needs-fix",
-   "reason": "After !zone 109 the reference reopens on page 1 at the remembered row position (Synthesis); Kuluu reopens on page 2 (Bazaar). Same defect as the no-zone row, owned by kuluu-next-vxne.52.",
-   "evidence": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json (survey-67d9-p57, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 15 FPS; xi-trial Bastok Mines/Pashhow Marshlands); frames build/survey-67d9-p57/Z1_ref.png Z1_kuluu.png",
+   "reason": "Row position survives the zone change and the page resets to 1 in both clients. Reference: closed on page 2 row 4 (Bazaar), !zone 109, minus -> page 1 row 4 (Synthesis) (Z1_ref.png). Kuluu check 2026-12-21 on Surveythrn (kuluu-next-vxne.52 notes, main with vxne.56 fix 555663303): closed on page 2 row 5 (Config), !zone 109, minus -> page 1 row 5 (Party). Same rule.",
+   "evidence": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json (case Z1, reference pin 4cb22de, game 30261102_0); kuluu-next-vxne.52 notes 2026-12-21 (commit e81f6b628); docs/trial-goldens/commands-cursor-after-zone-page2-row3-w414.json",
    "identity": "november"
   },
   {

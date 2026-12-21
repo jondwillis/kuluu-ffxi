@@ -485,6 +485,111 @@ mod geo_indi_dat_tests {
         assert!(!dead.is_empty());
     }
 
+    /// The generator directory of each Luopan model 2850..=2865 (w45 spec item 9): ally fire
+    /// through dark, then enemy fire through dark.
+    const LUOPAN_DIRS: [&str; 16] = [
+        "gsfa", "gsic", "gswi", "gsgr", "gsel", "gswa", "gsli", "gsda", "gsjf", "gsji", "gsjw",
+        "gsjg", "gsje", "gsjw", "gsjl", "gsjd",
+    ];
+
+    /// A Luopan model selects its own element file and generator directory. The LSB server script
+    /// geomancer.lua maps spell 809 Geo-Fury to model 2850 and spell 811 Geo-Acumen to model 2851;
+    /// the client sees the model id, and the NPC formula maps it to the file. Self-skips without a
+    /// real install.
+    #[test]
+    fn luopan_model_selects_its_own_element_file_and_directory() {
+        use kuluu_render_actors::look_resolver::npc_dat_id;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let root = Arc::new(root);
+        for (spell, model) in [(809u16, 2850u16), (811, 2851), (801, 2852), (815, 2865)] {
+            let file = npc_dat_id(model);
+            let index = usize::from(model - 2850);
+            assert_eq!(file, 53145 + index as u32, "spell {spell} model {model}");
+            let parsed = load_action_dat(Some(Arc::clone(&root)), file);
+            let lookup = RoutineLookup::new().with_dat(&parsed.schedulers);
+            let active =
+                ActiveScheduler::effects_only(&lookup, b"init").expect("luopan init routine");
+            let dirs: std::collections::BTreeSet<String> = active
+                .stages
+                .iter()
+                .filter(|t| {
+                    matches!(
+                        t.stage.kind,
+                        StageKind::Particle | StageKind::GeneratorHandOff
+                    )
+                })
+                .map(|t| String::from_utf8_lossy(&t.stage.local_dir).to_string())
+                .collect();
+            assert_eq!(
+                dirs,
+                [LUOPAN_DIRS[index].to_string()].into_iter().collect(),
+                "spell {spell} model {model} file {file}"
+            );
+            assert!(
+                parsed
+                    .assets
+                    .particle_defs_by_dir
+                    .keys()
+                    .any(|(dir, _)| *dir == LUOPAN_DIRS[index].as_bytes()),
+                "file {file} lacks a generator in {}",
+                LUOPAN_DIRS[index]
+            );
+        }
+        for (index, dir) in LUOPAN_DIRS.iter().enumerate() {
+            let model = 2850 + index as u16;
+            assert_eq!(npc_dat_id(model), 53145 + index as u32, "model {model}");
+            let parsed = load_action_dat(Some(Arc::clone(&root)), 53145 + index as u32);
+            let lookup = RoutineLookup::new().with_dat(&parsed.schedulers);
+            let active =
+                ActiveScheduler::effects_only(&lookup, b"init").expect("luopan init routine");
+            assert!(
+                active.stages.iter().any(|t| {
+                    matches!(
+                        t.stage.kind,
+                        StageKind::Particle | StageKind::GeneratorHandOff
+                    ) && t.stage.local_dir == dir.as_bytes()
+                }),
+                "model {model} init lacks a {dir} generator stage"
+            );
+        }
+    }
+
+    /// The Geo-Fury Luopan file 53145 resolves its generators in gsfa. The 53151 file (model
+    /// 2856, light) falls back to gsli for a gsfa query, so a rebuilt 53145 `init` must carry
+    /// its own model DAT assets rather than the wire entity's first writer.
+    #[test]
+    fn luopan_init_assets_select_gsfa_over_the_old_gsli_file() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let root = Arc::new(root);
+        let gsfa = load_action_dat(Some(Arc::clone(&root)), 53145);
+        let gsli = load_action_dat(Some(Arc::clone(&root)), 53151);
+        let (dir, _) = gsfa
+            .assets
+            .particle_def_scoped(*b"gsfa", b"gl06")
+            .expect("53145 holds gsfa gl06");
+        assert_eq!(dir, *b"gsfa");
+        let (stale_dir, _) = gsli
+            .assets
+            .particle_def_scoped(*b"gsfa", b"gl06")
+            .expect("53151 falls back to its file-wide gl06");
+        assert_eq!(stale_dir, *b"gsli");
+        let init = ActiveScheduler::effects_only(
+            &RoutineLookup::new().with_dat(&gsfa.schedulers),
+            b"init",
+        )
+        .expect("53145 init");
+        let scheds = ActiveSchedulers::one(init.with_assets(Arc::clone(&gsfa.assets)));
+        let instance = scheds.routines[0].instance;
+        assert!(
+            scheds.routine_assets(instance).is_some(),
+            "the routine keeps the 53145 assets"
+        );
+    }
+
     /// The Luopan model (2850, file 53145) plays `init` -> `star` -> `eff0` -> `mh00`, whose
     /// generators draw the orb. Self-skips without a real install.
     #[test]

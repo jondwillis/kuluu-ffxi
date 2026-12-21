@@ -1,0 +1,35 @@
+{
+ "name": "monster-bomb-berserk-status-tint-fk50-112",
+ "specs": [
+  {
+   "name": "bomb entity",
+   "path": "entities[name=Bomb].name"
+  },
+  {
+   "name": "readies",
+   "path": "chat",
+   "contains": "readies Berserk"
+  },
+  {
+   "name": "uses",
+   "path": "chat",
+   "contains": "uses Berserk"
+  },
+  {
+   "name": "gains",
+   "path": "chat",
+   "contains": "gains the effect of Berserk"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Bomb 17187061 staged on shared xi-trial West Ronfaure zone 100 (mobhere, NO_MOVE, unkillable, engaged), !mobskill 510. Reference chat prints readies/uses/gains and the body ambient tint ramps orange (cap5). Kuluu-only re-check: stage Bomb, send !mobskill 510, check while the effect is active.",
+ "recorded_at": 1797848654,
+ "ref": {
+  "bomb entity": "Bomb",
+  "readies": true,
+  "uses": true,
+  "gains": true
+ },
+ "ref_missing": []
+}

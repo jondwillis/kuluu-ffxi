@@ -18,6 +18,7 @@ Observable specification for the original Config pages that Kuluu draws through
 | Font Colors groups, colour editor, Default rows, Log lists, Windows slider scales | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-16 |
 | Chat log consumers | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-15 and 2026-11-16 |
 | Field enumeration | feca21f0 | 30261006_0 | baseline | `docs/feature-census-october-config-controls.json` |
+| Keyboard control vocabulary re-trial | pin 4cb22de | 30261102_0 | launcher baseline (frame pacing divisor 4, 15 FPS), 1280x720 | Lobbyrone, Selbina, 2026-12-21 |
 
 Help text comes from the install's menu help table, `ffxi_dat::menu_text`
 `MENU_HELP_FILE_ID` (`ROM/165/75.DAT` on the retail-2026-11 install). Each
@@ -100,6 +101,41 @@ Square Enix documents the original keyboard route and changes to retail
 Config defaults. The paired trial establishes values for its fixtures.
 [Key Assignment update](https://www.playonline.com/comnewsus/200310210583.html)
 [July 2026 default changes](https://forum.square-enix.com/ffxi/threads/threads/threads/threads/threads/64429-July-9-2026-%28JST%29-Version-Update?mode=linear&p=676223&s=11f5f0e33d5e893160c44379cf3d64b9)
+
+### Keyboard control vocabulary re-trial (2026-12-21)
+
+Reference-only run on the baseline profile. Kuluu did not run in this trial.
+The launch used frame pacing divisor 4 (15 FPS), not the baseline 30 FPS.
+Visible states, help text, step counts, wrap and clamp do not depend on frame pacing.
+The repeat timing below is a lower bound until a 30 FPS launch confirms it.
+Full table with frame locators: `artifacts/ctw2-config-controls-20261221/result.json`.
+
+| Control kind | Keys | Steps | Focus and applied mark | Help |
+| --- | --- | --- | --- | --- |
+| Category list (14 rows) | Up, Down, Enter, Escape | One row per press; wraps 0 to 13 and 13 to 0 | Orange pill and pointer arrow | One string per category; "Config" in the title cell on the list |
+| On/off toggle | Left, Right move focus with wrap; Enter applies | 2 options | Focus pill and arrow; red underline on the applied option | Follows the focused option; some pairs share one string |
+| Choice row (pills) | Left, Right move focus with wrap; Enter applies; Left and Right never apply | 2, 3 or 7 options; wraps both ends | Focus pill and arrow; red underline on applied | Follows focused option; long strings clip at the title cell or screen edge |
+| Volume slider | Enter grabs; Left, Right step; Enter or Escape releases and keeps value; Up, Down keep the grab | 100 levels; track x=104..295 (191 px), 1.91 px per level; clamps both ends | Pointer hides while grabbed; Min and Max marks | Constant for the field |
+| Gamma slider | Same as volume slider | 100 levels; same track; opens at half (fill edge x=199); clamps both ends | Coloured R, G or B letter, no Min/Max text | Constant: "Red gamma adjustment." and so on |
+| Background Aspect Ratio slider | Enter grabs; Left, Right step; Enter or Escape releases and keeps value | 6 levels at 0, 20, 40, 60, 80 and 100% of track | Value text under the Max label updates live | Clipped both ends; visible text starts "ge the background screen proportions..." |
+| Key Assignment button row | Left, Right move focus; Enter opens the dialog | One button per press | Focus pill and arrow; no red underline | "Assign keys for movement, cursor, and camera controls. (Compact keyboard only)" |
+| Effects rows (reference port page) | Up, Down move; Left, Right and Enter toggle a pill | One row per press | Pill focus | Every row shows "Remove onscreen battle effects to improve frame rate." |
+
+- Left and Right on an ungrabbed slider do nothing.
+- Held-key repeat on volume: first repeat between 150 and 250 ms after key down, then about 14 to 15 steps a second.
+  From full after one tap, holds of 150, 250, 350, 450, 550, 650, 800, 1000, 1300 and 1600 ms gave fill edges x=291, 289, 283, 276, 264, 251, 234, 211, 178 and 138 px.
+  A 2000 ms hold reached empty (0). Each hold was a separate key down.
+- Background Aspect Ratio labels in step order: (4:3) empty, (15:9) 20%, (15:10) 40%, (16:9) 60% initial, (16:10) 80%, (5:4) full.
+- Auto-Disconnect has seven narrow pills: 10, 20, 30, 40, 50, 60 and OFF. All share "Automatically disconnect from server after specified time." Right on OFF wraps to 10.
+- Software Keyboard Compact is drawn grey but can take focus and shows its help. Enter on it was not observed.
+- Icon Type uses two round buttons, 1 and 2. Type 2 is marked "(Default)".
+- Chat Language Filter ON and OFF share "Filter out words that could be interpreted as offensive."
+- Effects and Advanced appear to be reference-port pages, not original in-game UI. The Effects help-bar title cell shows "Filter".
+- Escape from an ungrabbed field row closes the page and returns to the category row.
+  Escape from the list returns to Commands page 2 row 6 (Config).
+  A reopened page puts the cursor on its last field.
+- Focus-only moves were made on all other fields. Eight settings were changed and restored in the same session: Auto-target, Sound Effects Volume, Gamma R, Sort, Type, On-screen damage display, Background Aspect Ratio and Auto-Disconnect.
+  The fixture dump verification shows the character row and login-added effect row restored.
 
 ### Gameplay pointer trial
 
@@ -560,7 +596,7 @@ to its reference chat-log mode.
 ## Not observed
 
 - Mouse drag and click on pills and sliders.
-- The key repeat delay in milliseconds.
+- The exact key repeat delay in milliseconds; the 15 FPS trial bounds the first repeat between 150 and 250 ms.
 - The volume level-to-gain curve, and whether the volume is kept per
   character.
 - Whether changing Auto-target on the page sends the server flag that

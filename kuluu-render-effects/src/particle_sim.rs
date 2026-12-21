@@ -28,7 +28,8 @@ use ffxi_dat::ChunkKind;
 
 use crate::ffxi_particle_material::FfxiParticleMaterial;
 use crate::scheduler_runtime::{
-    assets_holding, ActionAssets, GlobalEffectDir, MmbSpriteMesh, SchedulerStageEvent, ROUTINE_FPS,
+    assets_holding, ActionAssets, ActiveSchedulers, GlobalEffectDir, MmbSpriteMesh,
+    SchedulerStageEvent, ROUTINE_FPS,
 };
 use ffxi_dat::scheduler::{StageKind, NO_LOCAL_DIR};
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
@@ -3346,6 +3347,36 @@ pub fn stop_generators_for_despawned_owners(
     mut sim: ResMut<ParticleSimulator>,
 ) {
     sim.stop_generators_of_dead_owners(|e| q_alive.get(e).is_ok());
+}
+
+/// Ends the `init` and special-pose routines of a model root that a look rebuild replaced. The
+/// reference destroys the old model object on a look change
+/// (docs/actor-appearance-rebuild-execution-20261213.json), so its routines stop with it. Their
+/// generators are not children of the root, so they are stopped here too.
+pub fn end_replaced_model_routines(
+    mut q_scheds: Query<(
+        Entity,
+        &mut ActiveSchedulers,
+        &kuluu_render_actors::ffxi_actor_render::FfxiRenderRoot,
+    )>,
+    mut sim: ResMut<ParticleSimulator>,
+) {
+    for (owner, mut scheds, root) in &mut q_scheds {
+        let current = root.0;
+        let mut ended = Vec::new();
+        scheds.routines.retain(|routine| {
+            let replaced = routine
+                .model_root
+                .is_some_and(|model_root| model_root != current);
+            if replaced {
+                ended.push(routine.name);
+            }
+            !replaced
+        });
+        for name in ended {
+            sim.stop_routine(owner, name);
+        }
+    }
 }
 
 // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Per-update
@@ -10453,6 +10484,98 @@ mod tests {
             stopped,
             vec![true, true, true, false],
             "a despawned caster's aura stops; a zone/auto-run generator is untouched"
+        );
+    }
+
+    // A look rebuild replaces the actor root and the reference releases the old model's
+    // routines with it (docs/actor-appearance-rebuild-execution-20261213.json). Only routines
+    // tagged with the replaced root end; an action routine on the same entity keeps running.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_rebuilt_model_root_ends_the_replaced_roots_routines() {
+        use kuluu_render_actors::ffxi_actor_render::FfxiRenderRoot;
+        use kuluu_render_actors::routine_timeline::ActiveScheduler;
+        let mut app = App::new();
+        app.init_resource::<ParticleSimulator>()
+            .add_systems(Update, end_replaced_model_routines);
+        let old_root = app.world_mut().spawn_empty().id();
+        let new_root = app.world_mut().spawn_empty().id();
+        let wire = app.world_mut().spawn(FfxiRenderRoot(old_root)).id();
+        let routine = |name: [u8; 4], model_root: Option<Entity>| {
+            let active = ActiveScheduler::from_scheduler(&ffxi_dat::scheduler::Scheduler {
+                name,
+                stages: Vec::new(),
+            });
+            match model_root {
+                Some(root) => active.with_model_root(root),
+                None => active,
+            }
+        };
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(ActiveSchedulers::many(vec![
+                routine(*b"init", Some(old_root)),
+                routine(*b"ini1", Some(old_root)),
+                routine(*b"cba1", None),
+            ]));
+        {
+            let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+            let mut model = live(def(0.0, 1.0, 1), 0.0);
+            model.origin_routine = Some(RoutineOrigin {
+                owner: wire,
+                gen_id: *b"gl06",
+                routine: *b"init",
+            });
+            advance(&mut model, 1.0);
+            let mut action = live(def(4.0, 1.0, 1), 600.0);
+            action.origin_routine = Some(RoutineOrigin {
+                owner: wire,
+                gen_id: *b"cba1",
+                routine: *b"cba1",
+            });
+            sim.generators.push(model);
+            sim.generators.push(action);
+        }
+
+        app.update();
+        assert_eq!(
+            app.world()
+                .get::<ActiveSchedulers>(wire)
+                .unwrap()
+                .routines
+                .len(),
+            3,
+            "a routine of the current root stays"
+        );
+        assert!(app
+            .world()
+            .resource::<ParticleSimulator>()
+            .generators
+            .iter()
+            .all(|g| !g.stopped));
+
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(FfxiRenderRoot(new_root));
+        app.update();
+        let names: Vec<[u8; 4]> = app
+            .world()
+            .get::<ActiveSchedulers>(wire)
+            .unwrap()
+            .routines
+            .iter()
+            .map(|r| r.name)
+            .collect();
+        assert_eq!(names, vec![*b"cba1"]);
+        let sim = app.world().resource::<ParticleSimulator>();
+        assert!(sim.generators[0].stopped);
+        assert!(
+            sim.generators[0].particles.is_empty(),
+            "endless elements go with the model"
+        );
+        assert!(
+            !sim.generators[1].stopped,
+            "an action routine outlives the model rebuild"
         );
     }
 

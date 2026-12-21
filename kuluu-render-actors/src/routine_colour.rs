@@ -3,13 +3,15 @@
 //! Opcodes `0x29` (caster) and `0x2A` (target) start a colour task that moves the actor's
 //! colour to the stage's RGBA over the stage's frames; 0 frames means at once. The task
 //! outlives the routine that started it. A later stage on the same actor replaces it, and the
-//! new task starts from the colour the old one had reached. Only the alpha channel is drawn:
-//! [`crate::actor_arrival::BaselineActorFadePlugin`] multiplies it with its own fades.
+//! new task starts from the colour the old one had reached. The alpha byte scales the body
+//! opacity: [`crate::actor_arrival::BaselineActorFadePlugin`] multiplies it with its own fades.
+//! The RGB bytes scale only the ambient lighting term of the body ([`RoutineActorColour::ambient_multiplier`]).
 //!
 //! The component sits on the wire entity, which survives a look publication that replaces
 //! the render root. A revival, the entity's removal and a zone teardown end it. Mount
 //! departures keep their own presentation and are not given a colour.
-//! Rule source: `docs/synmob-dead-routine-fade-research-20261211.md`.
+//! Rule sources: `docs/synmob-dead-routine-fade-research-20261211.md` and
+//! `docs/actor-colour-tint-reference-observations-20261221.md`.
 
 use std::collections::HashMap;
 
@@ -63,14 +65,22 @@ impl RoutineActorColour {
         }
     }
 
-    /// The colour now, in the DAT byte scale.
+    /// The colour now, in the DAT byte scale. Each byte truncates to an integer.
     pub fn current(&self) -> [f32; 4] {
         let progress = if self.frames == 0 {
             1.0
         } else {
             (self.elapsed_frames / f32::from(self.frames)).clamp(0.0, 1.0)
         };
-        std::array::from_fn(|i| self.from[i] + (f32::from(self.to[i]) - self.from[i]) * progress)
+        std::array::from_fn(|i| {
+            (self.from[i] + (f32::from(self.to[i]) - self.from[i]) * progress).floor()
+        })
+    }
+
+    /// The multiplier of the body ambient lighting term: the RGB bytes over 128.
+    pub fn ambient_multiplier(&self) -> Vec3 {
+        let colour = self.current();
+        Vec3::new(colour[0], colour[1], colour[2]) / NEUTRAL_CHANNEL
     }
 
     /// The opacity the colour gives the body: 0 is invisible, 1 is the model's own.
@@ -188,5 +198,30 @@ mod tests {
         assert!((task.alpha() - 0.5).abs() < 0.01, "{}", task.alpha());
         task.elapsed_frames = 100.0;
         assert!(task.hides_body());
+    }
+
+    #[test]
+    fn a_colour_stage_scales_the_body_ambient_term() {
+        let mut task =
+            RoutineActorColour::starting(INITIAL_COLOUR, [0xF0, 0x80, 0x80, 0x80], 52, false);
+        task.elapsed_frames = 1.0;
+        assert_eq!(
+            task.current()[0],
+            130.0,
+            "each byte truncates to an integer"
+        );
+        task.elapsed_frames = 52.0;
+        let rgb = task.current();
+        assert_eq!([rgb[0], rgb[1], rgb[2]], [240.0, 128.0, 128.0]);
+        assert!(
+            task.ambient_multiplier()
+                .abs_diff_eq(Vec3::new(1.875, 1.0, 1.0), 1e-6),
+            "{}",
+            task.ambient_multiplier()
+        );
+        let mut neutral =
+            RoutineActorColour::starting(INITIAL_COLOUR, [0x80, 0x80, 0x80, 0x80], 52, false);
+        neutral.elapsed_frames = 52.0;
+        assert_eq!(neutral.ambient_multiplier(), Vec3::ONE);
     }
 }

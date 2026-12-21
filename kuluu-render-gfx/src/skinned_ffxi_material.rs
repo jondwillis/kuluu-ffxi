@@ -199,6 +199,9 @@ pub struct FfxiInstance {
     pub overlay_colour: Vec4,
     /// Body overlay texture offset (U, V), read only by the overlay draw. Zero at rest.
     pub overlay_offset: Vec2,
+    /// Multiplier of the body ambient lighting term from a routine colour stage: RGB over 128.
+    /// One at rest. It does not scale the diffuse term.
+    pub ambient_tint: Vec3,
 }
 
 impl Default for FfxiInstance {
@@ -215,6 +218,7 @@ impl Default for FfxiInstance {
             light_multiplier: 1.0,
             overlay_colour: Vec4::ZERO,
             overlay_offset: Vec2::ZERO,
+            ambient_tint: Vec3::ONE,
         }
     }
 }
@@ -487,6 +491,16 @@ impl FfxiSkinRegistry {
         }
         inst.overlay_colour = colour;
         inst.overlay_offset = offset;
+        self.instance_meta[slot as usize].epoch = self.next_epoch();
+    }
+
+    /// Sets the ambient tint that scales only the ambient term of the body draw.
+    pub fn set_instance_ambient_tint(&mut self, slot: u32, tint: Vec3) {
+        let inst = &mut self.instances[slot as usize];
+        if inst.ambient_tint == tint {
+            return;
+        }
+        inst.ambient_tint = tint;
         self.instance_meta[slot as usize].epoch = self.next_epoch();
     }
 
@@ -1351,12 +1365,12 @@ mod tests {
             (MAX_JOINTS * 64) as u64
         );
         assert_eq!(FfxiSkin::min_size().get(), 9072);
-        assert_eq!(FfxiInstance::min_size().get(), 96);
+        assert_eq!(FfxiInstance::min_size().get(), 112);
 
         assert_eq!(SKIN_STRIDE, 9072);
         assert_eq!(SKIN_JOINTS_BYTES, (MAX_JOINTS * 64) as u64);
         assert_eq!(JOINT_MATRIX_STRIDE, 64);
-        assert_eq!(INSTANCE_STRIDE, 96);
+        assert_eq!(INSTANCE_STRIDE, 112);
     }
 
     fn reference_skin_bytes(reg: &FfxiSkinRegistry) -> Vec<u8> {
@@ -1692,12 +1706,13 @@ mod tests {
         color: Vec3,
         ambient_from_material: bool,
         light_multiplier: f32,
+        ambient_tint: Vec3,
     ) -> Vec3 {
         let ambient_material = if ambient_from_material {
             Vec3::ONE
         } else {
             color
-        };
+        } * ambient_tint;
         ((ambient * light_multiplier).clamp(Vec3::ZERO, Vec3::ONE) * ambient_material
             + light * light_multiplier * color)
             .clamp(Vec3::ZERO, Vec3::ONE)
@@ -1707,13 +1722,15 @@ mod tests {
     fn faithful_lit_mirror_matches_shader() {
         let src = include_str!("skinned_ffxi.wesl");
         assert!(src.contains(
-            "let ambient_material = select(color, vec3<f32>(1.0), ambient_from_material > 0.5);"
+            "let ambient_material = select(color, vec3<f32>(1.0), ambient_from_material > 0.5) * ambient_tint;"
         ));
         assert!(src.contains("return saturate(saturate(ambient * light_multiplier) * ambient_material + light * light_multiplier * color);"));
         // Both faithful paths (vertex and shadow receive) route through the helper.
         assert_eq!(src.matches("faithful_lit(\n").count(), 2);
         assert!(src.contains("instances[inst].ambient_from_material,"));
         assert!(src.contains("rec.ambient_from_material,"));
+        assert!(src.contains("instances[inst].ambient_tint,"));
+        assert!(src.contains("rec.ambient_tint,"));
     }
 
     // Reference actor draws without a vertex colour take material diffuse 0.5 and ambient
@@ -1724,16 +1741,16 @@ mod tests {
         let ambient = Vec3::new(0.443, 0.404, 0.388);
         let sun = Vec3::new(1.065, 0.935, 0.700);
 
-        let backlit = faithful_lit(ambient, Vec3::ZERO, stand_in, true, 1.0);
+        let backlit = faithful_lit(ambient, Vec3::ZERO, stand_in, true, 1.0, Vec3::ONE);
         assert!(backlit.abs_diff_eq(ambient, 1e-6), "{backlit}");
 
         let n_dot_l = 0.217;
-        let lit = faithful_lit(ambient, sun * n_dot_l, stand_in, true, 1.0);
+        let lit = faithful_lit(ambient, sun * n_dot_l, stand_in, true, 1.0, Vec3::ONE);
         let want = ambient + sun * n_dot_l * 0.5;
         assert!(lit.abs_diff_eq(want, 2e-3), "{lit} vs {want}");
 
         assert_eq!(
-            faithful_lit(Vec3::ONE, sun, stand_in, true, 1.0),
+            faithful_lit(Vec3::ONE, sun, stand_in, true, 1.0, Vec3::ONE),
             Vec3::ONE,
             "the lit colour saturates before the texture stage"
         );
@@ -1744,7 +1761,7 @@ mod tests {
         let color = Vec3::new(0.8, 0.4, 0.2);
         let ambient = Vec3::splat(0.5);
         let light = Vec3::splat(0.25);
-        let lit = faithful_lit(ambient, light, color, false, 1.0);
+        let lit = faithful_lit(ambient, light, color, false, 1.0, Vec3::ONE);
         assert!(lit.abs_diff_eq((ambient + light) * color, 1e-6), "{lit}");
     }
 
@@ -1756,6 +1773,7 @@ mod tests {
             Vec3::splat(0.5),
             false,
             1.6,
+            Vec3::ONE,
         );
         assert!(lit.abs_diff_eq(Vec3::splat(0.7), 1e-6));
     }
@@ -1764,6 +1782,22 @@ mod tests {
     fn instances_default_to_vertex_colour_ambient() {
         assert_eq!(FfxiInstance::default().ambient_from_material, 0.0);
         assert_eq!(FfxiInstance::default().light_multiplier, 1.0);
+        assert_eq!(FfxiInstance::default().ambient_tint, Vec3::ONE);
+    }
+
+    #[test]
+    fn ambient_tint_scales_only_the_ambient_term() {
+        let stand_in = Vec3::splat(128.0 / 255.0);
+        let ambient = Vec3::new(0.443, 0.404, 0.388);
+        let sun = Vec3::new(1.065, 0.935, 0.700);
+        let tint = Vec3::new(1.875, 1.0, 1.0);
+        let lit = faithful_lit(ambient, sun * 0.217, stand_in, true, 1.0, tint);
+        let want = ambient * tint + sun * 0.217 * 0.5;
+        assert!(lit.abs_diff_eq(want, 2e-3), "{lit} vs {want}");
+        assert_eq!(
+            faithful_lit(ambient, Vec3::ZERO, stand_in, true, 1.0, Vec3::ZERO),
+            Vec3::ZERO
+        );
     }
 
     #[test]

@@ -177,9 +177,9 @@
    "scenario": "Geomancy: luopan model and effect",
    "status": "different",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "Kuluu 71946293f (MacBookPro.lan, 2026-12-21) build/implement-846d-w52/frames indi1 indi2 indi3 geo1 orb_cmp + artifacts/parity-survey-61fc/w4/pairs/g3.png, g4.png, g6.png, g7.png",
+   "evidence": "Kuluu b041b767c (MacBookPro.lan, 2026-12-21) build/implement-846d-w62/census_*.json, frames/geo1.png, frames/orb_cmp.png; reference build/implement-846d-r61/ref_geo.png, census_all2.json + artifacts/parity-survey-61fc/w4/pairs/g6.png, g7.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws a thin ring about 215 px across with a star flare and cyan arcs; the reference a filled orb about 80 px across (1280x720). Luma>=230 pixels in a 240 px box: 1519 Kuluu, 4725-5780 reference.",
+   "reason": "Luopan now plays file 53145 gsfa (12 reference generators: gl06 mh01 mh06 gl07 sen1 sen4 sen8 sen9 pk02 rg02 hk01 hk02; gsli 0 running). gl06 drawn scale matches 3.52941*(0.31+0.0021*age) exactly (1.786 at age 93.4; 1.406 at age 42). The filled orb, purple haze and embers draw at the reference size; the core is still dimmer: max luma 225 vs 250, luma>=230 0 vs 275 px in a 240 px box (1280x720). Open: additive particle strength (linear vs gamma, kuluu-next-cpc).",
    "identity": "november"
   },
   {

@@ -1290,12 +1290,12 @@
   {
    "family": "world-render",
    "scenario": "Dynamic NPC spawn with equipped look kind 1 (Synthfellow): body, hands and legs gear (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.107",
-   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Synthfellow dynamic NPC spawn' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Synthfellow dynamic NPC spawn' (survey-e1c4-zz73, a07b4ff6; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/ref-B-spawn.png, artifacts/zz73/nat/B-spawn.png)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference renders a dark top and wristguards. Kuluu renders a white top and shorts for the same 0x00E slot ids."
+   "reason_class": "none",
+   "reason": "Duplicate of the npc row 'Synthfellow dynamic NPC spawn', scored matched by implement-3471-w190 2026-12-21: the recorded paired frames, cropped and enlarged, show the same white cropped top, dark sleeves, brown wristguards, white shorts and boots in both clients. The survey note of a dark top in the reference was wrong (kuluu-next-fk50.107 close)."
   },
   {
    "family": "world-render",
@@ -1463,10 +1463,10 @@
    "scenario": "Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.49",
-   "evidence": "docs/scene-camera-fade-focal-check-implement-846d-w56-20261221.json; docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221; golden docs/trial-goldens/scene-camera-cs955-k010-focal-846d-w56.json",
+   "evidence": "docs/cs955-player-talk-motion-paired-implement-846d-w56-20261221.json; docs/scene-camera-fade-focal-check-implement-846d-w56-20261221.json; docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221; golden docs/trial-goldens/scene-camera-cs955-k010-focal-846d-w56.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 230: from t=2.0 s Kuluu holds the same Amaura close-up as the reference (eye (-85.551,-8.553,90.735), yaw -1.3, pitch 0.0062; 17 of 18 shots identical). The opening shot is chunk k010, not k020. Check 2026-12-21 (implement-846d-w56): Kuluu's k010 zoom (focal 628.9 to 581.4) follows the reference proj5 x 192 within 0.2%; the r50 view_focal 350.0 was the zoom, not the drawn projection. Remaining differences: Kuluu cuts about 1.9 s late; dialog appears all at once with a different speaker prefix; the frame is brighter and washed out. In Enter runs Kuluu plays the same shots one to two presses ahead, roll sign is opposite where nonzero (-0.0142 vs +0.0123), and Kuluu ends the event about 9 s early. Mode-3 chunks j020 and j070 were not reached."
+   "reason": "Opening chunk is k010, not k020 (scenario text kept as the row key). 30 FPS paired check 2026-12-21 (implement-846d-w56): after the 0x7F07 entity-race fix the Enter run matches the reference: same 12 shots in order, k100 cut 3.31 vs 3.12 s after press 1, message 2 at 5.49 vs 5.21 s, message 9 at 52.74 vs 52.49 s, event end 83.12 vs 82.78 s; no press ahead. The r50 timing ran at 15 FPS and is superseded. Remaining: first k010 cut 4.05-4.13 s after the GM line vs 5.04 s on the reference (0.9 s early, before the first scene frame); dialog typewriter not modelled; event chat lines mode 9 vs 150+152 (f6s0.67.19); post-event camera yaw -1.31 and focal 350 vs the reference pre-event view focal 494; brightness not re-measured."
   },
   {
    "family": "world-render",
@@ -1640,7 +1640,7 @@
    "family": "world-render",
    "scenario": "Marine Bliss item use: translucent blue sphere",
    "status": "different",
-   "bead": "kuluu-next-fk50.31.1",
+   "bead": "kuluu-next-fk50.170",
    "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.marine; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
    "reason": "Reference: a translucent blue sphere around the caster. Kuluu: vertical blue streaks and no sphere. The distortion pass is not drawn.",
    "identity": "november",
@@ -1902,7 +1902,7 @@
    "family": "world-render",
    "scenario": "Barfira shell look: blue shell brightness and orange inner sphere fill",
    "status": "different",
-   "bead": "kuluu-next-fk50.31.1",
+   "bead": "kuluu-next-fk50.170",
    "evidence": "Paired 2026-12-03 (survey-19ec-ds2), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, fixture restored), Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, matched camera (pitch -0.2, look-rot 64, focal 350), reference pin 4cb22de baseline profile with FFXI_DRAWLOG, Kuluu target/debug/kuluu sha256 7ccd783d saved profile Reference Minimum 30 FPS, game 30261102_0; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json; frames under artifacts/survey-19ec-ds2/ (git-ignored). case B2; cmp3.png.",
    "reason": "Reference: bright saturated blue shell around a dark-brown gradient orange disc with an orange rim. Kuluu: dimmer blue shell and thin pink-orange rings over a bluish fill. Same phase, different colour and fill.",
    "identity": "november",
@@ -2365,12 +2365,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family bomb: Berserk gain (mobskill 510) status tint on the mob",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.112",
-   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json family bomb action; artifacts/survey-a0a0-w14/bomb/ref_action vs kul_action; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main 2869dbfc build sha256 880095df, minimal-ui 30 fps cap, local lock server slot 3 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w14 2026-12-04",
+   "evidence": "build/implement-846d-w60/cap5 paired ScreenCaptureKit capture 2026-12-21 (shared xi-trial West Ronfaure zone 100, Bomb 17187061 staged !mobskill 510; Kuluu implement-846d-w60 a26303889 debug build sha256 3284f7ea, ref pin 4cb22de1 baseline, 30 fps cap, both windows fresh at 35.8 fps); golden docs/trial-goldens/monster-bomb-berserk-status-tint-fk50-112.json; earlier 10 fps reference artifacts/survey-a0a0-w14/bomb/ref_action",
    "identity": "november",
-   "reason": "Both print readies, uses and gains the effect of Berserk. The reference bomb body turns orange and glows; Kuluu keeps it dark red in 5 fps key-drive frames. A status-effect visual is a feature, not remastering.",
-   "reason_class": "needs-fix"
+   "reason": "Paired 36 fps capture: the Kuluu bomb body ramps to the same orange ambient tint and returns to neutral within 0.1 s of the reference (onset 12.22 vs 12.19 s, peak 12.97 vs 13.00 s, return 15.61-15.69 vs 15.64 s after the mobskill line). Peak body colour rgb(177,84,53) vs reference rgb(186,100,68), same hue."
   },
   {
    "family": "world-render",
@@ -3786,7 +3785,7 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-fk50.31.3",
+   "bead": "kuluu-next-fk50.31.2",
    "evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json; Kuluu target/debug/kuluu sha256 2829fd1d (main dbc50999) saved profile, key-drive effect_draws; reference draw log of survey-67d9-p31 (pin 4cb22de1 baseline); local slot 0, Surveynat, West Ronfaure held Funguar 4.27 yalms, 2026-12-05 survey-67d9-p38; docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json",
    "identity": "november",
    "scenario": "Paralyze and Bind cast on a held mob: ring and mesh-class screen copy (return 0x10043027)",
@@ -15961,18 +15960,6 @@
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 228, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
    "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family huf (model 229) (group 90): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 10.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (10.7, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
   }
  ]
 }

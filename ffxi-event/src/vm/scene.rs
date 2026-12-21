@@ -2481,3 +2481,6 @@ mod map_load_tests;
 
 #[cfg(test)]
 mod smove_budget_tests;
+
+#[cfg(test)]
+mod nested_request_tests;
