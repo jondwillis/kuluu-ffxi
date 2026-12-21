@@ -372,6 +372,26 @@ impl ConfigPageCursors {
     }
 }
 
+/// Choice rows drawn disabled for now. Only the drawing changes: the cursor
+/// still moves along the row and Enter still applies an option. The plugin
+/// that owns a row's key adds and removes it.
+#[derive(Resource, Debug, Clone, Default, PartialEq, Eq)]
+pub struct DisabledConfigRows(Vec<ConfigKey>);
+
+impl DisabledConfigRows {
+    pub fn contains(&self, key: ConfigKey) -> bool {
+        self.0.contains(&key)
+    }
+
+    pub fn set(&mut self, key: ConfigKey, disabled: bool) {
+        match (disabled, self.contains(key)) {
+            (true, false) => self.0.push(key),
+            (false, true) => self.0.retain(|row| *row != key),
+            _ => {}
+        }
+    }
+}
+
 impl PageCursor {
     /// Applies one key. `values` gives the slider's current level.
     pub fn press(
@@ -431,7 +451,9 @@ impl PageCursor {
             }
             PageKey::Confirm => match field.control {
                 ConfigControl::Choice { options, .. } => {
-                    if let Some(option) = options.get(self.option) {
+                    // A greyed option ignores Enter
+                    // (docs/software-keyboard-research-20261202.md s1).
+                    if let Some(option) = options.get(self.option).filter(|o| !o.greyed) {
                         return PageOutcome::Edit(ConfigFieldEdited {
                             key: field.key,
                             value: option.value,
@@ -785,5 +807,21 @@ mod tests {
         cursor.press(page, &values, PageKey::Left);
         assert_eq!(cursor.option, 2, "Left wraps to the greyed Compact");
         assert_eq!(cursor.help(page), Some(HelpEntry(148)));
+        assert_eq!(
+            cursor.press(page, &values, PageKey::Confirm),
+            PageOutcome::Stay,
+            "Enter on the greyed Compact applies nothing"
+        );
+    }
+
+    #[test]
+    fn disabled_rows_hold_each_key_once() {
+        let term = ConfigKey::new("term_filter");
+        let mut rows = DisabledConfigRows::default();
+        rows.set(term, true);
+        rows.set(term, true);
+        assert!(rows.contains(term));
+        rows.set(term, false);
+        assert_eq!(rows, DisabledConfigRows::default());
     }
 }

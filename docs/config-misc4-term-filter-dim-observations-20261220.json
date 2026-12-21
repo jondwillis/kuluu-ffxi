@@ -1,0 +1,101 @@
+{
+ "bead": "kuluu-next-vxne.67",
+ "actor": "implement-846d-r31",
+ "date": "2026-12-20",
+ "host": "MacBookPro.lan",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline (15 FPS, --fps-divisor 4)",
+  "resolution": "1280x720",
+  "launch": "scripts/run-reference.py --credentials .../jw-ref-login.json --character Shadecheck --accept-agreement --reference-profile baseline, XI_CONTROL_PORT=54300, runtime baseline-qwponewn",
+  "account": "jwref1102 (Shadecheck), zone 230 Southern San d'Oria, shared server",
+  "prohibited_txt": "absent",
+  "inputs": "numpad minus -> Left (Commands 2/2) -> Down x6 -> Enter (Config) -> Misc. 4 (row 8) -> Enter -> Term Filter row (row 2 of page; cursor enters on On)"
+ },
+ "observations": {
+  "q1_reproduce_and_colours": {
+   "result": "Reproduced. Enter on Term Filter On with no prohibited.txt prints the mode 123 line ('Unable to find prohibited.txt.\\n Create \\\\ffxiuser in prohibited.txt to activate the Term Filter.') as two pink lines; option 0xce stays 0 (Off, red underline). Immediately the whole Term Filter row (all three options On, Display Name Only, Off) is drawn dimmed. Software Keyboard row unchanged.",
+   "cursor_arrow": "normal grey-pink (159,147,151) -> dimmed brown (116,91,88)",
+   "cursor_option_pill": "normal blue pill; dimmed cursor option (On) becomes dark orange pill (44,29,17)/(38,25,15) with dim orange text, identical to the disabled Compact button when the cursor rests on it",
+   "non_cursor_option_pill": "Off normal (101,112,158)/(95,96,150) text (255,255,255) -> dimmed (51,56,78)/(47,48,74) text max ~(149,149,176), retaining blue hue at about half brightness; DNO dimmed text max ~(139,141,168)",
+   "disabled_compact_reference": "not under cursor: pill (24,25,36)/(25,26,37), grey text max (153,150,179); under cursor: dark orange pill (44,29,17)/(38,25,15), text ~(94,60,30). Enter on disabled Compact does nothing (no dim, no change).",
+   "red_selection_underline": "unchanged (225,13,52) while row is dimmed",
+   "duration": "TRANSIENT. Timeline after Enter: dim visible from first sample (~0.66 s) through ~2.2-2.4 s; normal by 2.74-2.80 s. Same after Enter on Off and on DNO refused. Static code compares elapsed time against 3 (unit not identified; observed ~2.5 s wall clock).",
+   "frames": [
+    "r-misc4-before.png",
+    "r-term-on-refused.png",
+    "r-term-on-refused-2.png",
+    "timeline/f*.png",
+    "crops/crop-before-x3.png",
+    "crops/crop-after-x3.png",
+    "crops/crop-refused-t1-x3.png",
+    "crops/crop-refused-t8-x3.png",
+    "crops/crop-refused-t18-x3.png"
+   ]
+  },
+  "q2_select_while_dimmed": {
+   "cursor_movement": "Cursor still moves while dimmed. Right moved cursor On -> DNO; row stayed dimmed; DNO showed the dimmed dark-orange cursor style (r-dim-cursor-dno.png).",
+   "enter_on_dno_during_dim": "Prints the same two pink mode 123 lines again (new chat entries); option stays 0 (Off); row remains dimmed for the remaining timer.",
+   "enter_on_off": "Enter on Off (already selected) while row normal prints NO chat lines, option stays 0, and the row still dims for ~2.5 s (dim through 2.36 s, normal at 2.8 s). So every Enter on any Term Filter option starts the transient row disable.",
+   "software_keyboard_control": "Enter on already-selected Off or Full in Software Keyboard row does NOT dim. Full becomes selected (0xc9=1, underline moves), Off restores (0xc9=0).",
+   "frames": [
+    "r-right-during-dim.png",
+    "r-dim-cursor-dno.png",
+    "r-enter-dno-during-dim.png",
+    "crops/crop-right-during-dim.png",
+    "crops/crop-dim-dno-x3.png",
+    "r-off-before-enter.png",
+    "r-off-cursor.png",
+    "r-off-enter.png",
+    "off-timeline/off-tl-*.png"
+   ]
+  },
+  "q3_persistence": {
+   "escape_reenter": "Dim timer runs in real time across Escape out of Misc. 4 and re-entry; it does not restart. Still dim at 2.61 s after Enter after re-entry, normal by 2.94 s.",
+   "close_reopen_config": "After Escape x2 to Commands menu, wait >3 s, reopen Config -> Misc. 4: row normal (reopen-misc4.png). No persistent disabled state.",
+   "relogin": "After reconnect and re-login the row is normal.",
+   "cursor_option_memory": "Page restores last cursor option on re-entry within a session (DNO stayed DNO). One Escape-during-dim case showed cursor on Off rather than On; minor, unresolved, not central.",
+   "frames": [
+    "reenter-before.png",
+    "reenter-dim-inside.png",
+    "reenter-config-list.png",
+    "reenter-0.png",
+    "reenter-2.png",
+    "esc-test-before.png",
+    "esc-test-dim.png",
+    "esc-test-reenter.png",
+    "reopen-misc4.png",
+    "after-close-config.png"
+   ]
+  },
+  "q4_dno_without_list": {
+   "result": "Display Name Only with no list, row normal: Enter prints the same two pink mode 123 lines, option stays 0 (Off), and the row dims for ~2.5 s (same timeline as On).",
+   "frames": [
+    "r-dno-normal.png",
+    "r-dno-refused.png",
+    "crops/crop-r-dno-normal.png",
+    "crops/crop-r-dno-refused.png"
+   ]
+  },
+  "q5_static": {
+   "source": "reference/xi-on-anything build/reference-november/generated/all/funcs_028.c (read as evidence only)",
+   "summary": "Misc. 4 page keeps a per-page disable timestamp field (+0x28), initialized 0. Any Enter on a Term Filter row option (On, Display Name Only, or Off) stores the current time there. Each update the page reports the row disabled while (now - stored) < 3, and clears the field to 0 when the interval reaches 3. While disabled it applies the disabled style to rows 3-6 (Term Filter options); when enabled it applies the normal style. The option-change listener forces term_filter (0xce) back to 0 when a list-loaded check returns <= 0 for On or DNO; Off stores directly. Option 0xce never holds 1 or 2 without a loaded list. The time-source unit is not identified; observed wall duration is about 2.5 s.",
+   "frames": []
+  }
+ },
+ "implementation_rule": {
+  "trigger": "Every Enter on any Term Filter row option (On, Display Name Only, Off) starts a transient row-disable window of about 2.5 s (reference compares elapsed < 3 in its timer unit).",
+  "refusal": "On and Display Name Only without a loaded list print the two mode 123 lines and leave term_filter at Off. Off prints nothing.",
+  "render_while_disabled": "All three Term Filter option buttons and the cursor arrow draw dimmed; the red selection underline stays normal. The cursor option uses the dark-orange disabled-highlight style (same as disabled Compact under cursor). Non-cursor options dim to about half brightness retaining hue, with grey text ~ (150,150,180). Software Keyboard row unaffected.",
+  "interaction": "Cursor still moves across options while disabled. Enter on On or DNO during the window prints the lines again and restarts/keeps the timer; Enter on Off does nothing visible but the window is active.",
+  "clearing": "Clears automatically when the timer expires. Real-time countdown continues across Escape and re-entry of Misc. 4; never persists across closing/reopening Config or relogin. Not a stored persistent state.",
+  "reason_class": "needs-fix"
+ },
+ "kuluu_comparison": {
+  "current": "Kuluu prints the two pink mode 123 lines and stays Off but keeps the row at normal brightness.",
+  "difference": "Missing transient disabled-row styling after Enter on a Term Filter option.",
+  "reason_class": "needs-fix"
+ },
+ "evidence_root": "artifacts/implement-846d-r31-termfilter-dim/ (shared store; frame names below are relative to it)"
+}

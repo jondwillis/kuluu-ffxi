@@ -291,12 +291,11 @@
   {
    "family": "targeting",
    "scenario": "<lastst> in /check and <bt>/<lastst> expansion in /echo text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.50",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-d-lastst, l-i-bt",
+   "evidence": "artifacts/implement-846d-w28/text-token-paired-observations-20261220.json",
    "identity": "november",
-   "reason": "Reference: /check <lastst> examines the last sub-target; /echo <bt> zz prints 'Forest Hare zz' and /echo <lastst> x prints 'Surveyref x'. Kuluu: /check <lastst> does nothing and /echo prints the tokens literally.",
-   "reason_class": "needs-fix"
+   "reason": "Commit 513148e00 landed <bt> and <lastst>; <lastst> in /check was fixed in 9c3072b8e (kuluu-next-1yjl.88, closed). Live check on xi-trial: Kuluu unengaged /echo PRE <bt> zz prints literal 'PRE <bt> zz' and reference Trialaar prints the same; engaged on a Wild Rabbit Kuluu /echo ENG <bt> zz prints 'ENG Wild Rabbit zz', matching the recorded reference form 'Pugil zz' while engaged; after /attack off both print 'OFF <bt> zz'. Reference Trialaar could not engage live (its /targetnpc chose a far mob), so the engaged reference form is the recorded w113 observation."
   },
   {
    "family": "targeting",

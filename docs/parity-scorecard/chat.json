@@ -335,10 +335,9 @@
   {
    "family": "chat",
    "scenario": "Text placeholders for pets, party slots, job variants and focus expand in chat lines",
-   "status": "different",
-   "evidence": "docs/solo-command-paired-observations-20261201.json case c03-placeholders (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi)",
-   "reason": "Reference expands <job>, <mjob>, <sjob>, <p0>, <p1>, <pettp> (0 without a pet), and <pet>, <pethpp>, <petmpp> with a pet, and <focust> while focus is on; <ft>, <ht>, <r>, <scan>, <st*>, <a10> stay literal. Kuluu expands only <me> and <pos>.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/implement-846d-w28/text-token-paired-observations-20261220.json",
+   "reason": "Paired live check on xi-trial, reference 4cb22de1 baseline (game 30261102_0) vs Kuluu branch implement-846d-w28 (commit 2a31d23ed + this fix), four characters in an alliance of two parties in West Ronfaure. Reference forms recorded: <p0>..<p5> list the player's own party (self first, then server order) whatever the server party_no; <a10>..<a15> then <a20>..<a25> list the other alliance parties in ascending server party order, members in server order; <job> prints main/support or the main job alone without a support job, and <sjob> stays literal; <focust> prints the focus target name while focus is on and <ft>, <fthpp> stay literal; <pet>/<pethpp>/<petmpp> expand with a pet and stay literal without one while <pettp> is 0; <lastst>, <ht>, <r>, <scan>, <st*> stay literal. Fresh Kuluu lines match every form (Trialaak: P0=Trialaak P1=Trialaar A10=Trialabr A11=Trialabk; Trialabk: P0=Trialabk P1=Trialabr A10=Trialaar A11=Trialaak; F=Trialaar FT=<ft> FH=<fthpp>; J=SMN99/BLM49 M=SMN99 S=BLM49; PET=Carbuncle PH=100% PM=100% PT=0; no pet PET=<pet> PH=<pethpp> PM=<petmpp> PT=0). No-subjob <job> form covered by unit test from the recorded reference observation.",
    "identity": "november",
    "bead": "kuluu-next-1yjl.57"
   },
