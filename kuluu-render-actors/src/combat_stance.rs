@@ -682,10 +682,15 @@ impl EntityMotion {
     pub const TURN_THRESHOLD_RAD_PER_SEC: f32 = 0.5;
 }
 
+/// Ground speed in yalms per second above which one frame's step of a cutscene-moved actor is a
+/// placement, not travel; the fastest event walk is far below it.
+const EVENT_SNAP_YPS: f32 = 60.0;
+
 pub fn track_entity_motion_system(
     time: Res<Time>,
     state: Res<SceneState>,
     prediction: Res<EntityPrediction>,
+    cutscene: Option<Res<crate::cutscene_actor_state::CutsceneActorState>>,
     mut motion: ResMut<EntityMotion>,
     mut probe: ResMut<MotionProbe>,
     q: Query<(&WorldEntity, &Transform)>,
@@ -704,6 +709,9 @@ pub fn track_entity_motion_system(
             continue;
         }
         let pos = transform.translation;
+        // A running cutscene moves the transform itself and the chase model stops tracking it, so
+        // such an actor's speed and facing come from the transform.
+        let cutscene_owned = cutscene.as_ref().is_some_and(|c| c.is_touched(world.id));
 
         // Entities the chase model owns get their motion sample from the chase state itself:
         // moving is "inside its arrival segment" (is_chasing), speed is the tween's constant
@@ -711,7 +719,7 @@ pub fn track_entity_motion_system(
         // direction components are where the target still is relative to the rendered heading.
         // No velocity smoothing or enter/exit hysteresis on this path (research/XiPackets
         // world/server/0x000E: walk toward the target, stop on arrival).
-        if let Some(chase) = prediction.by_id.get(&world.id) {
+        if let Some(chase) = prediction.by_id.get(&world.id).filter(|_| !cutscene_owned) {
             let to_target = Vec3::new(chase.server_pos.x - pos.x, 0.0, chase.server_pos.z - pos.z);
             let chasing = chase.is_chasing();
             let heading_rad = chase.rendered_heading_rad;
@@ -758,10 +766,13 @@ pub fn track_entity_motion_system(
             continue;
         }
 
-        let heading_u8 = heading_by_id.get(&world.id).copied().unwrap_or(0);
-        let heading_rad = heading_to_rad(heading_u8);
-
-        let fwd = heading_forward(heading_u8);
+        let (heading_rad, fwd) = if cutscene_owned {
+            let rad = -transform.rotation.to_euler(EulerRot::YXZ).0;
+            (rad, forward_from_rad(rad))
+        } else {
+            let heading_u8 = heading_by_id.get(&world.id).copied().unwrap_or(0);
+            (heading_to_rad(heading_u8), heading_forward(heading_u8))
+        };
         let (fwd_x, fwd_z) = (fwd.x, fwd.z);
 
         let right_x = -fwd_z;
@@ -776,8 +787,13 @@ pub fn track_entity_motion_system(
                 last_heading_rad: heading_rad,
                 ..Default::default()
             });
-        let dx = pos.x - prev.last_pos.x;
-        let dz = pos.z - prev.last_pos.z;
+        let mut dx = pos.x - prev.last_pos.x;
+        let mut dz = pos.z - prev.last_pos.z;
+        // An event placement snaps the actor; that step is not travel.
+        if cutscene_owned && (dx * dx + dz * dz).sqrt() / dt > EVENT_SNAP_YPS {
+            dx = 0.0;
+            dz = 0.0;
+        }
 
         const VEL_TAU: f32 = 0.25;
         let alpha = 1.0 - (-dt / VEL_TAU).exp();
@@ -3004,6 +3020,92 @@ mod tests {
             p.by_id[&7].segment_duration,
             seeded_budget
         );
+    }
+
+    #[test]
+    fn a_cutscene_moved_actor_reads_as_moving_from_its_transform() {
+        const FRAME_SECS: f32 = 1.0 / 30.0;
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<EntityPrediction>()
+            .init_resource::<crate::cutscene_actor_state::CutsceneActorState>()
+            .init_resource::<EntityMotion>();
+        app.world_mut().insert_resource(MotionProbe::init());
+        app.add_systems(
+            Update,
+            (predict_entities_system, track_entity_motion_system).chain(),
+        );
+        let actor = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 9,
+                    act_index: 31,
+                    kind: EntityKind::Npc,
+                },
+                Transform::default(),
+            ))
+            .id();
+        // The NPC has a settled server position, so its chase entry reports no travel.
+        app.world_mut()
+            .resource_mut::<EntityPrediction>()
+            .observe(9, Vec3::ZERO, 0, 40, 40);
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .touch(9);
+        // The event VM walks it along +x at 5 yalms per second, facing its travel.
+        for frame in 1..=12 {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(FRAME_SECS));
+            let mut transform = app.world_mut().get_mut::<Transform>(actor).unwrap();
+            transform.translation.x = 5.0 * FRAME_SECS * frame as f32;
+            transform.rotation = Quat::from_rotation_y(0.0);
+            app.update();
+        }
+        let motion = app.world().resource::<EntityMotion>();
+        assert!(motion.is_moving(9), "the event walk must read as moving");
+        let sample = motion.sample(9).unwrap();
+        assert!(sample.forward_component > 0.0 && sample.strafe_component.abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_cutscene_placement_is_not_travel() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<EntityPrediction>()
+            .init_resource::<crate::cutscene_actor_state::CutsceneActorState>()
+            .init_resource::<EntityMotion>();
+        app.world_mut().insert_resource(MotionProbe::init());
+        app.add_systems(Update, track_entity_motion_system);
+        let actor = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 9,
+                    act_index: 31,
+                    kind: EntityKind::Npc,
+                },
+                Transform::default(),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .touch(9);
+        for x in [0.0, 30.0, 30.0, 30.0] {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / 30.0));
+            app.world_mut()
+                .get_mut::<Transform>(actor)
+                .unwrap()
+                .translation
+                .x = x;
+            app.update();
+        }
+        assert!(!app.world().resource::<EntityMotion>().is_moving(9));
     }
 
     #[test]
