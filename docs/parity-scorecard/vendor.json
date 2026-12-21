@@ -390,9 +390,9 @@
    "scenario": "Guild shop Sell: count control before the sale",
    "status": "matched",
    "bead": "kuluu-next-f6s0.28.12",
-   "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Chaupire. ref/rg3-rg12.png, kuluu/kg1-kg6.png",
+   "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Chaupire. ref/rg3-rg12.png, kuluu/kg1-kg6.png; 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r09-hide1-enter.png, r15-hide12-focus.png, r16-hide12-itemctrl.png, r17-hide12-qty2.png, artifacts/implement-846d-w14/kuluu/k09-hide12-itemctrl.png, k12-qty2.png",
    "identity": "november",
-   "reason": "Re-trial 2026-12-01 survey-e1c4-xo: both open the count control 'All < 1 /12 > 1' with help 'Sell merchandise.' after Enter on Elm Log x12, and Up raises it to 2. Earlier: Kuluu sold one item at once. No sale was submitted.",
+   "reason": "Re-trial 2026-12-01 survey-e1c4-xo: both open the count control 'All < 1 /12 > 1' with help 'Sell merchandise.' after Enter on Elm Log x12, and Up raises it to 2. Earlier: Kuluu sold one item at once. Kueh 2026-12-21 confirms the same count control on a 12-stack Wolf Hide and Up to 2 /12.",
    "reason_class": null
   },
   {
@@ -475,17 +475,17 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.28.11",
    "identity": "november",
-   "evidence": "artifacts/survey-u71b/ref/count2.png; artifacts/survey-u71b/kuluu/count2.png; artifacts/survey-u71b/ref/after-00.png; artifacts/survey-u71b/kuluu/after-00.png; kuluu-next-f6s0.28.11",
-   "reason": "Paired November Chaupire trial on the separately identified isolated provider, stock 254/255 and selected quantity 2/2; fixture, identities and reset on kuluu-next-f6s0.28.11. Both server readbacks retained one log, gained 512 gil and reached stock 255. Feedback is separately scored."
+   "evidence": "artifacts/survey-u71b/ref/count2.png; artifacts/survey-u71b/kuluu/count2.png; artifacts/survey-u71b/ref/after-00.png; artifacts/survey-u71b/kuluu/after-00.png; kuluu-next-f6s0.28.11; 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r20-partial-after.png, artifacts/implement-846d-w14/kuluu/k15-partial-after.png, artifacts/implement-846d-w14/packets/ref-tap-c2s-partial.json, artifacts/implement-846d-w14/packets/ref-tap-s2c-partial.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
+   "reason": "Paired November Chaupire trial on the separately identified isolated provider, stock 254/255 and selected quantity 2/2; fixture, identities and reset on kuluu-next-f6s0.28.11. Both server readbacks retained one log, gained 512 gil and reached stock 255. Feedback is separately scored. Kueh 2026-12-21 (implement-846d-w14): stock 119, requested 2 of a 12-stack Wolf Hide; both accepted 1 (server stock 120, 0x084 count 120 trade -1), gil 5,000 to 5,187 and stack 12 to 11. Kuluu sends one 0x0AC (item 858, slot 21, qty 2); the reference tap logged four identical records."
   },
   {
    "family": "vendor",
    "scenario": "Guild shop partial sale displays stock-full and sale feedback",
    "status": "different",
    "bead": "kuluu-next-f6s0.28.21",
-   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sold1.png vs artifacts/survey-503c-t3/kuluu/s2-k-sold1.png, s2-k-after1.png; server state matched",
+   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sold1.png vs artifacts/survey-503c-t3/kuluu/s2-k-sold1.png, s2-k-after1.png; server state matched; 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r20-partial-after.png, artifacts/implement-846d-w14/kuluu/k15-partial-after.png, artifacts/implement-846d-w14/packets/kuluu-agent-events-guild.json; golden docs/trial-goldens/guild-kueh-partial-sale-feedback.json check: stock_full_notice false",
    "identity": "november",
-   "reason": "Reference prints stock-full and sale lines; Kuluu prints no chat line",
+   "reason": "Reference prints 'The guild could not purchase the full amount.' and 'Its stock of that item became full.' in red (log mode 123) then 'You sell a wolf hide to the guild.' (mode 121, item span); Kuluu emits no chat lines for the partial receipt (0x084 trade -1) and its frame shows no chat strip. Needs-fix.",
    "reason_class": "needs-fix"
   },
   {
@@ -539,16 +539,16 @@
    "scenario": "Guild shop sell list, inventory row price, quantity step and Sell/Cancel at Chaupire",
    "status": "matched",
    "bead": "kuluu-next-f6s0.28.8",
-   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sell2.png,s2-r-q1.png,s2-r-q2.png,s2-r-q3.png vs artifacts/survey-503c-t3/kuluu/s2-k-sell1.png,s2-k-inv1.png,s2-k-q1.png,s2-k-conf.png",
+   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sell2.png,s2-r-q1.png,s2-r-q2.png,s2-r-q3.png vs artifacts/survey-503c-t3/kuluu/s2-k-sell1.png,s2-k-inv1.png,s2-k-q1.png,s2-k-conf.png; 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r02-selllist.png, r09-hide1-enter.png, r11-hide-single-enter.png, r15-hide12-focus.png, r17-hide12-qty2.png, r19-hide12-sell-focus.png, artifacts/implement-846d-w14/kuluu/k02-sell.png, k09-hide12-itemctrl.png, k11-single-enter.png, k12-qty2.png, k13-sell-confirm.png",
    "identity": "november",
-   "reason": "Same rows, order, 512 G price and default Cancel 2026-12-01 survey-e1c4-xo: in the whole-inventory Sell list Kuluu showed no price on the listed Elm Log row; scored separately (kuluu-next-f6s0.28.24)."
+   "reason": "Same rows, order, 512 G price and default Cancel 2026-12-01 survey-e1c4-xo: in the whole-inventory Sell list Kuluu showed no price on the listed Elm Log row; scored separately (kuluu-next-f6s0.28.24). Kueh 2026-12-21 confirms the same Sell list, whole-inventory flow, quantity step and Sell/Cancel prompt; the missing whole-inventory price remains scored separately."
   },
   {
    "family": "vendor",
    "scenario": "Guild shop sale at zero remaining capacity: no change and 'You were unable to carry out that transaction.' line",
    "status": "different",
-   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
-   "reason": "Both leave gil and the bag unchanged; the reference prints the refusal line and Kuluu prints nothing.",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm); 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r25-zero-after.png, artifacts/implement-846d-w14/kuluu/k17-zero-after.png, artifacts/implement-846d-w14/packets/ref-tap-s2c-zero.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
+   "reason": "Both leave gil and the bag unchanged; the reference prints 'You were unable to carry out that transaction.' in red and Kuluu prints nothing. Kueh 2026-12-21: stock 120, sell qty 1; both received 0x084 item 0 count 0 trade -4; Kuluu emits no chat line and shows no chat strip. Needs-fix.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.28.21"
@@ -565,8 +565,8 @@
    "family": "vendor",
    "scenario": "Guild shop ordinary sale prints the sale line",
    "status": "matched",
-   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
-   "reason": "Both print 'You sell 3 elm logs to the guild.'; Kuluu shows it after leaving the shop because its guild menus hide the chat panel.",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm); 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r26-below-after.png, artifacts/implement-846d-w14/ref/r27-atcap-after.png, artifacts/implement-846d-w14/kuluu/k18-below-after.png, artifacts/implement-846d-w14/kuluu/k19-atcap-after.png",
+   "reason": "Both print 'You sell 3 elm logs to the guild.'; Kuluu shows it after leaving the shop because its guild menus hide the chat panel. Kueh 2026-12-21: ordinary sale below capacity (stock 12, qty 1, 0x084 count 13 trade 1) and at exact capacity (stock 119, qty 1, 0x084 count 120 trade 1) both print 'You sell a wolf hide to the guild.' with the item span and green item colour; Kuluu renders it in the shop view's chat strip (tab label 'Say' vs reference 'Window1:Say', within tolerance).",
    "identity": "november"
   },
   {
@@ -592,9 +592,9 @@
    "scenario": "Guild shop Sell from whole inventory: listed row price and unlisted Enter no-op",
    "status": "different",
    "bead": "kuluu-next-f6s0.28.24",
-   "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Chaupire. ref/rg3-rg12.png, kuluu/kg1-kg6.png",
+   "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Chaupire. ref/rg3-rg12.png, kuluu/kg1-kg6.png; 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r05-inv-end.png, artifacts/implement-846d-w14/kuluu/k05-inv-end.png, artifacts/implement-846d-w14/kuluu/k04-boots-enter.png, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
    "reason_class": "needs-fix",
-   "reason": "Both list the whole inventory and ignore Enter on the unlisted Hume M Boots (no prompt, no chat). The reference shows '512 G' on the listed Elm Log row; Kuluu shows no price. Needs-fix: missing price information. Item order differed with different staged inventories and is not scored.",
+   "reason": "Kueh Igunahmori 2026-12-21: both list the whole inventory and ignore Enter on the unlisted Hume M Boots (no prompt, no chat, no outbound 0x0AC/0x0AD or inbound 0x084/0x085 on the Enter). The reference shows '187 G' on both listed Wolf Hide rows; Kuluu shows no price. Needs-fix: missing price information. Earlier Chaupire evidence agrees.",
    "identity": "november"
   },
   {
@@ -723,6 +723,60 @@
    "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.8 part5 (stored reference); docs/shop-npc-move-ko-evidence-implement-2660-w46-20261219.json part15 (Kuluu-only live check). MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0 stored frames, Kuluu sha256 d3bc29ce baseline profile with e69a8b9b8, 2026-12-19.",
    "identity": "november",
    "reason": "Shop open, !exec player:setHP(0): input_mode world, status 3, K.O. help bar and Back to Home Point window shown, no Buy/Sell window. !raise opened the Revival prompt with input_mode world; Enter on Yes revived the player and no Buy/Sell window returned (input_mode world after 5 s)."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Sell from whole inventory: Enter on a listed single Wolf Hide opens Sell/Cancel with help 'Sell merchandise.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.8",
+   "identity": "november",
+   "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r10-hide-single-focus.png, r11-hide-single-enter.png, r12-cancel.png; artifacts/implement-846d-w14/kuluu/k11-single-enter.png, k08-cancel.png; artifacts/implement-846d-w14/packets/ref-tap-hide-single-enter.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
+   "reason": "Kueh Igunahmori 2026-12-21: both open a Sell/Cancel prompt with Cancel focused and help 'Sell merchandise.', keep the Wolf hide description panel, print no chat line and send no 0x0AC/0x0AD or receive 0x084 on the Enter. Reference shows 187 G on the selected row; Kuluu omits the row price, scored separately."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Sell from whole inventory: Enter on a listed 12-stack Wolf Hide opens the count control and help 'Sell merchandise.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.8",
+   "identity": "november",
+   "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r09-hide1-enter.png, r15-hide12-focus.png, r16-hide12-itemctrl.png, r17-hide12-qty2.png; artifacts/implement-846d-w14/kuluu/k09-hide12-itemctrl.png, k12-qty2.png; artifacts/implement-846d-w14/packets/ref-tap-hide1-enter.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
+   "reason": "Kueh Igunahmori 2026-12-21: both open 'All < 1 /12 > 1' with up/down arrows and help 'Sell merchandise.', keep the description panel, print no chat line and send no packet on Enter; Up raises the count to 2."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Sell from whole inventory: Cancel at Sell/Cancel leaves bag, gil and chat unchanged",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.8",
+   "identity": "november",
+   "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r12-cancel.png; artifacts/implement-846d-w14/kuluu/k08-cancel.png; artifacts/implement-846d-w14/packets/ref-tap-hide-single-enter.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
+   "reason": "Kueh Igunahmori 2026-12-21: Enter on the default Cancel returns to the whole-inventory list with the cursor on the same Wolf Hide row, restores the Current Gil panel, prints no chat line and sends no packet; inventory and gil are unchanged."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop partial sale returns to the whole-inventory list with the sold row selected and gil updated",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.11",
+   "identity": "november",
+   "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r20-partial-after.png; artifacts/implement-846d-w14/kuluu/k15-partial-after.png",
+   "reason": "Kueh Igunahmori 2026-12-21: after the partial sale both show the whole-inventory list with the sold Wolf Hide row highlighted and Current Gil 5,187 G; the description panel remains."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop sale at exact remaining capacity prints the sale line and fills stock",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.11",
+   "identity": "november",
+   "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r27-atcap-after.png; artifacts/implement-846d-w14/kuluu/k19-atcap-after.png; artifacts/implement-846d-w14/packets/ref-tap-s2c-atcap.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
+   "reason": "Kueh Igunahmori 2026-12-21: stock 119, sell qty 1; both receive 0x084 count 120 trade 1, print only 'You sell a wolf hide to the guild.', add 187 gil and show no stock-full notice."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Kueh greeting line on talk",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.8",
+   "identity": "november",
+   "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r01-open.png, r02-selllist.png; artifacts/implement-846d-w14/kuluu/k01-open.png; artifacts/implement-846d-w14/packets/kuluu-agent-events-guild.json",
+   "reason": "Kueh Igunahmori 2026-12-21: both print 'Kueh Igunahmori : Good day! We have lots in stock today.' in log mode 142 on talk; the reference chat log carries a trailing control character that is not visible in its frame."
   }
  ]
 }
