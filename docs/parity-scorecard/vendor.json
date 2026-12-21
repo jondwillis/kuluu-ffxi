@@ -100,11 +100,10 @@
   {
    "family": "vendor",
    "scenario": "Vendor Sell list: rows shown and dim rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5s9k",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-5s9k)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Sell list shows every inventory item in bag order with unsellable rows dim; Kuluu lists only the items it judges sellable, then empty slot boxes.",
+   "evidence": "Fresh Kuluu check 2026-12-20, binary sha256 995eab35e6514ee1c9711238eb4f665faea03d62c0d1ec5a70304992f6659553, baseline minimal-ui 15 FPS, Surveyfivn at Northern San d'Oria Lucretia with 5000 gil: build/implement-846d-w10/frames/02-sell-list.png and 03-dim-enter.png vs recorded reference artifacts/parity-survey-20261111/sheets/sh3-sell.png and sh3-22.png",
+   "reason": "Fresh Kuluu check 2026-12-20: Sell list shows all 9 inventory rows in bag order; the six unsellable gear/coupon rows dim, Hare Meat, New Linkshell and Workshop Anvil bright, no stack count suffix. Enter on dim Onion Sword leaves the list open with no price.",
    "identity": "november"
   },
   {
@@ -134,11 +133,10 @@
   {
    "family": "vendor",
    "scenario": "Vendor: Buy/Sell menu remembers the last row on reopen",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5s9k",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-5s9k)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Buy/Sell menu reopens on the last used row; Kuluu resets the cursor.",
+   "evidence": "Fresh Kuluu check 2026-12-20, binary sha256 995eab35e6514ee1c9711238eb4f665faea03d62c0d1ec5a70304992f6659553, baseline minimal-ui 15 FPS, Surveyfivn at Northern San d'Oria Lucretia: build/implement-846d-w10/frames/09-reopened-menu2.png and 14-anvil-last-unit-sold.png vs recorded reference artifacts/parity-survey-20261111/sheets/sh3-22.png and sh3-17.png",
+   "reason": "Fresh Kuluu check 2026-12-20: after entering Sell, closing the shop and reopening it in the same session, the picker highlights Sell. Selling the last unit of Workshop Anvil removed its row, moved the cursor to the row above (Hare Meat) and showed no price.",
    "identity": "november"
   },
   {
