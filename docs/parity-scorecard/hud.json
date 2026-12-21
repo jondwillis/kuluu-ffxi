@@ -382,9 +382,9 @@
   {
    "family": "hud",
    "scenario": "Target window header: own name colour on a self target, with and without the new-adventurer flag (synthetic provider, T7 self)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5hv6",
-   "evidence": "docs/lock-bundle-ak76-bauw-paired-observations-20261204-w73.json p1-p4; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 1 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveyref and Surveynat; survey-a0a0-w73; frames build/w73 (git-ignored)",
+   "evidence": "artifacts/implement-3471-w232/final-self_ref.png and final-self_kuluu.png header crops both blue with the new-adventurer flag set; flag-off path covered by target_header unit tests; Kuluu build at 0311b0b27 (includes abd4495a9)",
    "identity": "november",
    "reason": "Reference draws the own name blue in every state (fresh, setNewPlayer false and true). Kuluu draws it white and turns it blue only after the injected 0x037. Self falls to the PC row in name_color_choice. No remaster rationale. (survey-a0a0-w73)",
    "reason_class": "needs-fix"
