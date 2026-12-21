@@ -42,6 +42,9 @@ pub const RECORD_SIZE: usize = 0x20;
 
 pub const NAME_LEN: usize = 0x1C;
 
+/// Bytes of the 28-byte name field the reference copies into an actor name.
+const NAME_COPY_LEN: usize = 24;
+
 const ID_OFFSET: usize = NAME_LEN;
 
 const ID_MARKER: u32 = 0x0100_0000;
@@ -126,7 +129,7 @@ impl NpcNameTable {
         record_name(&self.bytes, usize::from(slot))
     }
 
-    pub fn lookup_by_id(&self, npc_id: u32) -> Option<&str> {
+    fn record_index_by_id(&self, npc_id: u32) -> Option<usize> {
         if (npc_id & ID_MARKER_MASK) != ID_MARKER {
             return None;
         }
@@ -135,12 +138,37 @@ impl NpcNameTable {
             return None;
         }
         if let Some(&index) = self.by_id.get(&npc_id) {
-            return record_name(&self.bytes, index);
+            return Some(index);
         }
         if self.by_id.is_empty() {
-            return self.lookup_by_slot((npc_id & u32::from(SLOT_MASK)) as u16);
+            let slot = (npc_id & u32::from(SLOT_MASK)) as u16;
+            if slot == 0 {
+                return None;
+            }
+            let index = usize::from(slot);
+            let end = index.checked_mul(RECORD_SIZE)?.checked_add(RECORD_SIZE)?;
+            if end <= self.bytes.len() {
+                return Some(index);
+            }
         }
         None
+    }
+
+    pub fn lookup_by_id(&self, npc_id: u32) -> Option<&str> {
+        let index = self.record_index_by_id(npc_id)?;
+        record_name(&self.bytes, index)
+    }
+
+    /// Looks up the record whose embedded id is `npc_id` and keeps an empty
+    /// name: `Some("")` is a record with no name, `None` is no record. The
+    /// reference takes the first 24 bytes of the 28-byte name field and uses an
+    /// empty name as is (docs/npc-0x00e-name-selection-research-20261204-w12.json).
+    pub fn lookup_record_by_id(&self, npc_id: u32) -> Option<String> {
+        let index = self.record_index_by_id(npc_id)?;
+        let offset = index.checked_mul(RECORD_SIZE)?;
+        let field = self.bytes.get(offset..offset.checked_add(NAME_COPY_LEN)?)?;
+        let end = field.iter().position(|&b| b == 0).unwrap_or(field.len());
+        Some(String::from_utf8_lossy(&field[..end]).into_owned())
     }
 }
 
@@ -325,6 +353,50 @@ mod tests {
         let t = synth_table(230);
 
         assert_eq!(t.lookup_by_id(0x000E_600A), None);
+    }
+
+    #[test]
+    fn lookup_record_by_id_distinguishes_an_empty_record_from_no_record() {
+        let mut buf = vec![0u8; 4 * RECORD_SIZE];
+        write_record(&mut buf, 1, b"", entity_id(TEST_ZONE_ID, 2));
+        write_record(&mut buf, 2, b"Ceraule", entity_id(TEST_ZONE_ID, 3));
+        let t = NpcNameTable::from_bytes(TEST_ZONE_ID, buf);
+
+        assert_eq!(t.lookup_by_id(entity_id(TEST_ZONE_ID, 2)), None);
+        assert_eq!(
+            t.lookup_record_by_id(entity_id(TEST_ZONE_ID, 2)).as_deref(),
+            Some("")
+        );
+        assert_eq!(
+            t.lookup_record_by_id(entity_id(TEST_ZONE_ID, 3)).as_deref(),
+            Some("Ceraule")
+        );
+        assert_eq!(t.lookup_record_by_id(entity_id(TEST_ZONE_ID, 4)), None);
+        assert_eq!(
+            t.lookup_record_by_id(0x0100_0000 | (100u32 << 12) | 3),
+            None
+        );
+    }
+
+    #[test]
+    fn lookup_record_by_id_copies_at_most_24_bytes_of_the_name() {
+        let mut buf = vec![0u8; 2 * RECORD_SIZE];
+        write_record(
+            &mut buf,
+            1,
+            b"ABCDEFGHIJKLMNOPQRSTUVWXYZ12",
+            entity_id(TEST_ZONE_ID, 5),
+        );
+        let t = NpcNameTable::from_bytes(TEST_ZONE_ID, buf);
+
+        assert_eq!(
+            t.lookup_record_by_id(entity_id(TEST_ZONE_ID, 5)).as_deref(),
+            Some("ABCDEFGHIJKLMNOPQRSTUVWX")
+        );
+        assert_eq!(
+            t.lookup_by_id(entity_id(TEST_ZONE_ID, 5)),
+            Some("ABCDEFGHIJKLMNOPQRSTUVWXYZ12")
+        );
     }
 
     #[test]

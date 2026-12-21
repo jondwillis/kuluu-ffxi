@@ -11791,6 +11791,226 @@ fn named_npc_spawn_above_zone_255_takes_the_dat_name_over_the_wire_name() {
     }
 }
 
+/// Minimal 0x00E CHAR_NPC body: UniqueNo at 0, ActIndex at 4, SendFlg at 6,
+/// look kind at 0x2C, name fields at 0x30 and 0x40 (packet offsets minus 4).
+fn npc_update_body(
+    unique_no: u32,
+    act_index: u16,
+    send_flag: u8,
+    look_kind: u16,
+    len: usize,
+) -> Vec<u8> {
+    let mut body = vec![0u8; len];
+    body[0..4].copy_from_slice(&unique_no.to_le_bytes());
+    body[4..6].copy_from_slice(&act_index.to_le_bytes());
+    body[6] = send_flag;
+    body[0x2C..0x2E].copy_from_slice(&look_kind.to_le_bytes());
+    body
+}
+
+/// A zone NPC-name table whose records carry `(slot, name)`; each embedded id is
+/// `compose_id(zone, slot)`.
+fn npc_name_resolver(zone: u16, records: &[(u16, &str)]) -> NpcNameResolver {
+    let max_slot = records.iter().map(|&(slot, _)| slot).max().unwrap_or(0);
+    let record_size = ffxi_dat::npc_names::RECORD_SIZE;
+    let mut bytes = vec![0u8; (usize::from(max_slot) + 1) * record_size];
+    for &(slot, name) in records {
+        let off = usize::from(slot) * record_size;
+        bytes[off..off + name.len()].copy_from_slice(name.as_bytes());
+        let id = ffxi_dat::compose_id(zone, slot);
+        bytes[off + ffxi_dat::npc_names::NAME_LEN..off + record_size]
+            .copy_from_slice(&id.to_le_bytes());
+    }
+    NpcNameResolver {
+        root: None,
+        current: Some(ffxi_dat::NpcNameTable::from_bytes(zone, bytes)),
+        overlay: None,
+    }
+}
+
+fn apply_npc_packet(
+    state: &mut crate::state::SessionState,
+    resolver: &mut NpcNameResolver,
+    body: &[u8],
+) -> Vec<AgentEvent> {
+    let events = sub_packet_events_with_npc_names(
+        ffxi_proto::map::s2c::CHAR_NPC,
+        body,
+        &ffxi_dat::autotranslate_names::InstalledNames::default(),
+        0,
+        &mut std::collections::HashMap::new(),
+        resolver,
+    );
+    for event in &events {
+        state.apply_event(event);
+    }
+    events
+}
+
+fn entity_name(state: &crate::state::SessionState, id: u32) -> Option<String> {
+    state
+        .entities
+        .iter()
+        .find(|entity| entity.id == id)
+        .and_then(|entity| entity.name.clone())
+}
+
+/// Rule E: ActIndex 1000 is static, so a plain name at 0x34 is ignored and an
+/// id with no zone NPC-list record resolves to `NPC`
+/// (paired case turnclip-0x00e-spawn-2712).
+#[test]
+fn static_npc_0x00e_without_a_zone_record_falls_back_to_npc() {
+    let id = ffxi_dat::compose_id(235, 1000);
+    let mut resolver = npc_name_resolver(235, &[(2, "Horatius")]);
+    let mut state = crate::state::SessionState::default();
+    let mut body = npc_update_body(id, 1000, 0x1F, 0, 0x40);
+    body[0x30..0x36].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &body);
+    assert_eq!(entity_name(&state, id).as_deref(), Some("NPC"));
+}
+
+/// Rule E: a zone NPC-list record wins over a plain packet name at 0x34.
+#[test]
+fn static_npc_0x00e_uses_the_zone_record_name_over_a_plain_packet_name() {
+    let id = ffxi_dat::compose_id(235, 2);
+    let mut resolver = npc_name_resolver(235, &[(2, "Horatius")]);
+    let mut state = crate::state::SessionState::default();
+    let mut body = npc_update_body(id, 2, 0x1F, 0, 0x40);
+    body[0x30..0x36].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &body);
+    assert_eq!(entity_name(&state, id).as_deref(), Some("Horatius"));
+}
+
+/// Rule D: the 0x01 marker at 0x34 and text at 0x35 beat the zone record
+/// (paired variant V2).
+#[test]
+fn static_npc_0x00e_rule_d_marker_name_overrides_the_zone_record() {
+    let id = ffxi_dat::compose_id(235, 2);
+    let mut resolver = npc_name_resolver(235, &[(2, "Horatius")]);
+    assert_eq!(resolver.lookup(id), Some("Horatius"));
+    let mut state = crate::state::SessionState::default();
+    let mut body = npc_update_body(id, 2, 0x1F, 0, 0x40);
+    body[0x30] = 0x01;
+    body[0x31..0x37].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &body);
+    assert_eq!(entity_name(&state, id).as_deref(), Some("Turner"));
+}
+
+/// Rule E keeps an empty zone record name as is.
+#[test]
+fn static_npc_0x00e_empty_zone_record_yields_an_empty_name() {
+    let id = ffxi_dat::compose_id(235, 98);
+    let mut resolver = npc_name_resolver(235, &[(98, "")]);
+    let mut state = crate::state::SessionState::default();
+    let mut body = npc_update_body(id, 98, 0x1F, 0, 0x40);
+    body[0x30..0x36].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &body);
+    assert_eq!(entity_name(&state, id).as_deref(), Some(""));
+}
+
+/// The 0x00E acceptance gate drops SendFlg 0 and ActIndex 0x400..0x6FF or
+/// 0x900 and above before any entity state changes (paired variant V4).
+#[test]
+fn npc_0x00e_ignores_out_of_range_act_index_and_zero_send_flag() {
+    let id = ffxi_dat::compose_id(235, 1280);
+    let mut resolver = npc_name_resolver(235, &[(2, "Horatius")]);
+    let mut kinds = std::collections::HashMap::new();
+    for (act_index, send_flag) in [
+        (1280u16, 0x1Fu8),
+        (0x400, 0x1F),
+        (0x6FF, 0x1F),
+        (0x900, 0x1F),
+        (1000, 0),
+    ] {
+        let mut body = npc_update_body(id, act_index, send_flag, 0, 0x40);
+        body[0x30..0x36].copy_from_slice(b"Turner");
+        let events = sub_packet_events_with_npc_names(
+            ffxi_proto::map::s2c::CHAR_NPC,
+            &body,
+            &ffxi_dat::autotranslate_names::InstalledNames::default(),
+            0,
+            &mut kinds,
+            &mut resolver,
+        );
+        assert!(
+            events.is_empty(),
+            "act_index {act_index:#x}, send_flag {send_flag:#x}: {events:?}"
+        );
+    }
+    assert!(kinds.is_empty());
+}
+
+/// Every accepted 0x00E re-resolves a static actor, so a rule-D rename reverts
+/// to the zone record or `NPC` when a later update lacks the marker (variant V5).
+#[test]
+fn static_npc_0x00e_reverts_to_the_zone_name_when_a_later_update_lacks_the_marker() {
+    let mut resolver = npc_name_resolver(235, &[(2, "Horatius")]);
+    let mut state = crate::state::SessionState::default();
+
+    let npc_id = ffxi_dat::compose_id(235, 1000);
+    let mut rename = npc_update_body(npc_id, 1000, 0x1F, 0, 0x40);
+    rename[0x30] = 0x01;
+    rename[0x31..0x37].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &rename);
+    assert_eq!(entity_name(&state, npc_id).as_deref(), Some("Turner"));
+    let position_only = npc_update_body(npc_id, 1000, 0x01, 0, 0x40);
+    apply_npc_packet(&mut state, &mut resolver, &position_only);
+    assert_eq!(entity_name(&state, npc_id).as_deref(), Some("NPC"));
+
+    let dat_id = ffxi_dat::compose_id(235, 2);
+    let mut rename = npc_update_body(dat_id, 2, 0x1F, 0, 0x40);
+    rename[0x30] = 0x01;
+    rename[0x31..0x37].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &rename);
+    assert_eq!(entity_name(&state, dat_id).as_deref(), Some("Turner"));
+    let position_only = npc_update_body(dat_id, 2, 0x01, 0, 0x40);
+    apply_npc_packet(&mut state, &mut resolver, &position_only);
+    assert_eq!(entity_name(&state, dat_id).as_deref(), Some("Horatius"));
+}
+
+/// Rule F: a dynamic update without a rule-A or rule-B packet name keeps the
+/// previous name (variant V6 door kind).
+#[test]
+fn dynamic_npc_0x00e_keeps_the_previous_name_without_a_rule_a_or_b_name() {
+    let id = ffxi_dat::compose_id(235, 2032);
+    let mut resolver = npc_name_resolver(235, &[]);
+    let mut state = crate::state::SessionState::default();
+    let mut spawn = npc_update_body(id, 2032, 0x1F, 0, 0x40);
+    spawn[0x30..0x36].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &spawn);
+    assert_eq!(entity_name(&state, id).as_deref(), Some("Turner"));
+
+    let mut door = npc_update_body(id, 2032, 0x1F, 2, 0x40);
+    door[0x30..0x36].copy_from_slice(b"Turner");
+    apply_npc_packet(&mut state, &mut resolver, &door);
+    assert_eq!(entity_name(&state, id).as_deref(), Some("Turner"));
+
+    let fresh = ffxi_dat::compose_id(235, 2033);
+    let fresh_door = npc_update_body(fresh, 2033, 0x1F, 2, 0x40);
+    apply_npc_packet(&mut state, &mut resolver, &fresh_door);
+    assert_eq!(entity_name(&state, fresh), None);
+}
+
+/// Rules B and C read the equipped name at 0x44 for a look kind 1 update with
+/// SendFlg 0x40, with no 0x18 marker.
+#[test]
+fn npc_0x00e_rules_b_and_c_read_the_equipped_name_slot() {
+    for slot in [2032u16, 1000] {
+        let id = ffxi_dat::compose_id(235, slot);
+        let mut resolver = npc_name_resolver(235, &[]);
+        let mut state = crate::state::SessionState::default();
+        let mut body = npc_update_body(id, slot, 0x57, 1, 0x54);
+        body[0x30..0x40].copy_from_slice(&[0x11u8; 0x10]);
+        body[0x40..0x49].copy_from_slice(b"RuleBname");
+        apply_npc_packet(&mut state, &mut resolver, &body);
+        assert_eq!(
+            entity_name(&state, id).as_deref(),
+            Some("RuleBname"),
+            "slot {slot}"
+        );
+    }
+}
+
 #[test]
 fn articleless_pets_are_the_wyvern_and_the_scraped_avatars_less_the_exclusions() {
     const ARTICLELESS_AVATARS_PINNED_COUNT: usize = 13;

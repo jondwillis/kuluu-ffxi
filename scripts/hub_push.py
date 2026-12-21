@@ -57,7 +57,7 @@ SECRET_LINES = [
 PLACEHOLDER = re.compile(r"(?i)synthetic|example|dummy|placeholder|fake|redacted|changeme|<[a-z_-]+>")
 # Paths that hold game data, recompilation output, build output, or local credentials.
 BLOCKED_PATHS = re.compile(
-    r"(^|/)(build|target[^/]*|generated|artifacts)/"
+    r"(^|/)(build|target(-[^/]*)?|generated|artifacts)/"
     r"|\.(dat|DAT|dll|DLL|exe|EXE|spw|bin)$"
     r"|(^|/)\.beads/(embeddeddolt|dolt|credentials)"
     r"|(^|/)(local-login|credentials|\.env)[^/]*$"

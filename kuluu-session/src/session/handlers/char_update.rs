@@ -41,6 +41,14 @@ pub(super) fn handle(
             if let Ok(head) =
                 decode::PosHead::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
+                // The reference drops a 0x00E with SendFlg 0 or an ActIndex
+                // outside the static and dynamic ranges before any entity state
+                // changes (docs/npc-0x00e-name-selection-research-20261204-w12.json).
+                if op == s2c::CHAR_NPC
+                    && !decode::PosHead::accepts_char_npc(head.act_index, head.send_flag)
+                {
+                    return true;
+                }
                 if decode::PosHead::is_entity_despawn(op, sub.data) {
                     claim_cache.remove(&head.unique_no);
                     kind_cache.remove(&head.unique_no);
@@ -86,15 +94,19 @@ pub(super) fn handle(
                     );
                 }
 
-                // Wire names can contain door codes ("_6i3") or helper script
-                // names ("blank"). Prefer the zone NPC-name DAT for display.
-                // Unverified lead: does retail ignore the wire name even
-                // when the DAT lacks the static NPC's ID?
+                // Reference name selection (docs/npc-0x00e-name-selection-research-20261204-w12.json):
+                // rules A..D come from the packet (try_extract_name above). A
+                // static actor without a packet name takes the zone NPC-list
+                // record or `NPC` (rule E), and a dynamic actor keeps its
+                // previous name (rule F). Every accepted 0x00E re-resolves.
                 let name = if op == s2c::CHAR_NPC {
-                    npc_name_resolver
-                        .lookup(head.unique_no)
-                        .map(str::to_string)
-                        .or(wire_name)
+                    match wire_name {
+                        Some(wire) => Some(wire),
+                        None if head.act_index < 0x400 => {
+                            Some(npc_name_resolver.static_name(head.unique_no))
+                        }
+                        None => None,
+                    }
                 } else {
                     wire_name
                 };
@@ -103,9 +115,7 @@ pub(super) fn handle(
 
                 let name = name.as_deref().map(entity_display_name);
                 if let Some(n) = name.as_ref() {
-                    if !n.is_empty() {
-                        name_cache.insert(head.unique_no, n.clone());
-                    }
+                    name_cache.insert(head.unique_no, n.clone());
                 }
 
                 const UPDATE_STATUS: u8 = 0x02;

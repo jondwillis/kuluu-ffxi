@@ -198,7 +198,7 @@ MODIFIERS = {"ctrl": "ctrl", "control": "ctrl", "shift": "shift", "alt": "alt", 
 COMMON = (["enter", "escape", "tab", "space", "backspace", "delete", "home", "end", "pageup", "pagedown",
            "up", "down", "left", "right", "numpadenter", "numpad-", "numpad+"]
           + [f"numpad{i}" for i in range(10)] + [f"f{i}" for i in range(1, 13)])
-KULUU_NAMES = set(COMMON) | {"insert", "printscreen"}
+KULUU_NAMES = set(COMMON) | {"insert", "printscreen", "scrolllock"}
 KULUU_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789/,.-[]=;'`\\")
 REF_NAMES = set(COMMON) | {"insert", "numpad.", "numpad/", "numpad*", "printscreen"}
 REF_CHARS = KULUU_CHARS

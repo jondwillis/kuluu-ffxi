@@ -485,6 +485,10 @@ pub mod basic_message {
     pub const ALREADY_CLAIMED: u16 = 12;
     /// "<target> is too far away."
     pub const TOO_FAR_AWAY: u16 = 78;
+    /// "You cannot attack that target." An NPC is targetable but not
+    /// attackable (vendor/server/src/map/enums/msg_basic.h,
+    /// CannotAttackTarget = 446).
+    pub const CANNOT_ATTACK_TARGET: u16 = 446;
 }
 
 /// Entries of [`MessageResource::Errors`] on the 2026-09 and 2026-10 retail

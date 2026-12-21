@@ -58,6 +58,12 @@ pub struct CharStatus {
     pub gm_level: u8,
     /// `Flags1.GmIconFlag` (bit 31 of the word at body 0x28): hides the GM badge.
     pub gm_icon: bool,
+    /// Self job-master stars: `Flags4.JobMasterFlag` (bit 7 of the byte at
+    /// body 0x54, packet offset 0x58), the self counterpart of 0x0D's
+    /// `Flags4.JobMasterFlag` (vendor/server/src/map/packets/char_status.cpp).
+    /// Self never receives its own 0x0D, so this is the only channel for the
+    /// own plate's three-star crown.
+    pub job_master_display: bool,
 }
 
 impl CharStatus {
@@ -97,6 +103,10 @@ impl CharStatus {
     pub(crate) const FLAGS3_OFFSET: usize = 0x34;
     pub(crate) const NEW_CHARACTER_BIT: u8 = 1 << 3;
     pub(crate) const MENTOR_BIT: u8 = 1 << 4;
+    /// `Flags4` byte at body 0x54; bit 7 is `JobMasterFlag`
+    /// (vendor/server/src/map/packets/char_status.cpp).
+    pub(crate) const FLAGS4_OFFSET: usize = 0x54;
+    pub(crate) const JOB_MASTER_BIT: u8 = 1 << 7;
     /// `field_57`, the byte the disassembly's own struct puts right before
     /// `Field58Flags` (research/XIClient/src/XIClient/include/Game/Net/Packets/s2c/0x037.h
     /// static_asserts), which LSB fills from the mount effect's power.
@@ -138,6 +148,9 @@ impl CharStatus {
             away: flags0 & Self::AWAY_BIT != 0,
             gm_level: ((flags0 >> Self::GM_LEVEL_SHIFT) & Self::GM_LEVEL_MASK) as u8,
             gm_icon: rd(Self::FLAGS1_OFFSET) & Self::GM_ICON_BIT != 0,
+            job_master_display: body
+                .get(Self::FLAGS4_OFFSET)
+                .is_some_and(|b| b & Self::JOB_MASTER_BIT != 0),
         })
     }
 
@@ -835,6 +848,7 @@ mod char_status_tests {
                 away: false,
                 gm_level: 0,
                 gm_icon: false,
+                job_master_display: false,
             }
             .seconds_until_homepoint()
         };
@@ -955,6 +969,18 @@ mod char_status_tests {
         body[CharStatus::FLAGS3_OFFSET] = CharStatus::MENTOR_BIT;
         let status = CharStatus::decode(&body).unwrap();
         assert!(status.mentor && !status.new_character);
+    }
+
+    #[test]
+    fn char_status_decodes_the_self_job_master_flag() {
+        let mut body = vec![0u8; CharStatus::MIN_LEN];
+        assert!(!CharStatus::decode(&body).unwrap().job_master_display);
+        body.resize(CharStatus::FLAGS4_OFFSET + 1, 0);
+        // The GEO bits below bit 7 must not read as the flag.
+        body[CharStatus::FLAGS4_OFFSET] = 0b0111_1111;
+        assert!(!CharStatus::decode(&body).unwrap().job_master_display);
+        body[CharStatus::FLAGS4_OFFSET] = CharStatus::JOB_MASTER_BIT;
+        assert!(CharStatus::decode(&body).unwrap().job_master_display);
     }
 
     #[test]

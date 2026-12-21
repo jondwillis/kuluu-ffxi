@@ -13,6 +13,13 @@ use kuluu_render::{
 
 use super::debug_heights::DebugHeightsRequest;
 
+#[cfg(test)]
+use crate::view_native::target_selection::sub_target::{cursor_ended, sync_sub_target_open};
+pub(super) use crate::view_native::target_selection::sub_target::{
+    gather_filtered_sub_targets, gather_sub_target_entities, open_sub_target,
+    open_sub_target_narrowed, open_typed_spell_sub_target,
+};
+
 mod ability_groups;
 mod catalogue_menu;
 mod chat;
@@ -316,6 +323,16 @@ pub struct KeyEventStreams<'w, 's> {
     pub pad: MessageReader<'w, 's, super::gamepad_input::PadKeyEvent>,
     /// Held keys, for the modifiers a bound press requires.
     pub held: Option<Res<'w, ButtonInput<KeyCode>>>,
+}
+
+/// Whether a held Ctrl turns the key into a chord rather than typed text.
+///
+/// The reference leaves a chat draft unchanged under Ctrl+V, Ctrl+A and Ctrl+C, and a Ctrl chord
+/// types nothing in the macro line editor (docs/macro-chat-draft-survey-8d0c-w135-20261209.json).
+pub(super) fn chord_text_suppressed(held: Option<&ButtonInput<KeyCode>>) -> bool {
+    held.is_some_and(|keys| {
+        keys.pressed(KeyCode::ControlLeft) || keys.pressed(KeyCode::ControlRight)
+    })
 }
 
 /// The navmesh overlay's visibility latch and cached mesh as one parameter:
@@ -913,6 +930,7 @@ fn handle_chat_key(
     bindings: &Bindings,
     buffer: &mut ChatBuffer,
     history: &ChatHistory,
+    chord_text_suppressed: bool,
 ) -> ChatAction {
     if bindings.matches_logical(Action::ChatSubmit, key) {
         return ChatAction::Submit;
@@ -943,6 +961,9 @@ fn handle_chat_key(
     }
     if bindings.matches_logical(Action::ChatBackspace, key) {
         buffer.backspace();
+        return ChatAction::Stay;
+    }
+    if chord_text_suppressed && matches!(key, Key::Space | Key::Character(_)) {
         return ChatAction::Stay;
     }
     match key {
@@ -998,7 +1019,7 @@ fn self_main_job(snapshot: &kuluu_snapshot::SceneSnapshot) -> (u8, u8) {
 /// The non-player F8 would pick now, which `/targetnpc` selects.
 fn nearest_non_player(scene_state: &SceneState, slash_writers: &SlashWriters) -> Option<u32> {
     nearest_of(
-        crate::view_native::nearest_target::Candidates::NonPlayers,
+        crate::view_native::target_selection::nearest::Candidates::NonPlayers,
         scene_state,
         slash_writers,
     )
@@ -1007,19 +1028,19 @@ fn nearest_non_player(scene_state: &SceneState, slash_writers: &SlashWriters) ->
 /// The other player the same rule picks now, which `/targetpc` selects.
 fn nearest_player(scene_state: &SceneState, slash_writers: &SlashWriters) -> Option<u32> {
     nearest_of(
-        crate::view_native::nearest_target::Candidates::Players,
+        crate::view_native::target_selection::nearest::Candidates::Players,
         scene_state,
         slash_writers,
     )
 }
 
 fn nearest_of(
-    candidates: crate::view_native::nearest_target::Candidates,
+    candidates: crate::view_native::target_selection::nearest::Candidates,
     scene_state: &SceneState,
     slash_writers: &SlashWriters,
 ) -> Option<u32> {
     let (camera, camera_transform) = slash_writers.operator_camera.single().ok()?;
-    crate::view_native::nearest_target::nearest_in_view(
+    crate::view_native::target_selection::nearest::nearest_in_view(
         &scene_state.snapshot,
         candidates,
         camera,
@@ -1618,7 +1639,7 @@ fn publish_action_refusal(
     feedback.write(CommandFeedbackEmitted(line));
 }
 
-pub(super) fn push_system_chat_line(scene_state: &mut SceneState, text: String) {
+pub(crate) fn push_system_chat_line(scene_state: &mut SceneState, text: String) {
     scene_state.push_local_toast(system_chat_line(text));
 }
 
@@ -1849,173 +1870,6 @@ pub(crate) fn publish_camera_heading_system(
     }
 }
 
-/// Per-frame snapshot of targetable entities for sub-target candidate
-/// selection (kuluu-render::sub_target owns the pure logic).
-fn gather_sub_target_entities(
-    scene_state: &SceneState,
-) -> Vec<kuluu_render::sub_target::SubTargetEntity> {
-    use kuluu_snapshot::EntityKind;
-    let snap = &scene_state.snapshot;
-    let self_id = snap.self_char_id;
-    let self_pet = snap.self_pet_targid;
-    let self_pos = snap.self_pos.pos;
-    let (cam_fx, cam_fy) = super::input::heading_to_forward(scene_state.camera_forward_heading);
-    let (cam_rx, cam_ry) =
-        super::input::heading_to_forward(scene_state.camera_forward_heading.wrapping_add(64));
-    // A pet joins the enemy set only when its allegiance differs from ours:
-    // the server's TARGET_ENEMY check is the allegiance inequality
-    // (vendor/server/src/map/entities/battle_entity.cpp
-    // CBattleEntity::ValidTarget) and a pet inherits its master's allegiance
-    // (vendor/server/src/map/utils/petutils.cpp). The 0x00A self sync can OR
-    // in a display belligerence bit (vendor/server/src/map/packets/
-    // char_status.cpp), so compare the low three bits.
-    let self_allegiance = self_id
-        .and_then(|id| snap.entities.iter().find(|e| e.id == id))
-        .map(|e| e.char_flags.allegiance & 7);
-    let self_party = snap
-        .party
-        .iter()
-        .find(|m| Some(m.id) == self_id)
-        .map_or(0, |m| m.party_no);
-    let (self_fx, self_fy) = super::input::heading_to_forward(snap.self_pos.heading);
-    // The reference sweeps candidates by their screen position, which is a bearing
-    // from the camera eye. The eye sits `camera_standoff` behind the player.
-    let eye_x = self_pos.x - cam_fx * scene_state.camera_standoff;
-    let eye_y = self_pos.y - cam_fy * scene_state.camera_standoff;
-    snap.entities
-        .iter()
-        .map(|e| {
-            let dx = e.pos.x - self_pos.x;
-            let dy = e.pos.y - self_pos.y;
-            let dz = e.pos.z - self_pos.z;
-            let (bx, by) = (e.pos.x - eye_x, e.pos.y - eye_y);
-            let member = snap.party.iter().find(|m| m.id == e.id);
-            let is_party = member.is_some_and(|m| m.party_no == self_party);
-            kuluu_render::sub_target::SubTargetEntity {
-                id: e.id,
-                is_self: Some(e.id) == self_id,
-                is_pc: matches!(e.kind, EntityKind::Pc),
-                is_party,
-                is_alliance: member.is_some(),
-                is_enemy: matches!(e.kind, EntityKind::Mob)
-                    || (matches!(e.kind, EntityKind::Pet)
-                        && self_allegiance.is_some_and(|a| e.char_flags.allegiance & 7 != a)),
-                is_npc: matches!(e.kind, EntityKind::Npc),
-                is_own_pet: self_pet.is_some_and(|t| e.act_index == t),
-                // A mob killed by the server keeps its last hp percent; its
-                // status byte (2 or 3) marks it dead.
-                is_dead: e.hp_pct == Some(0) || matches!(e.status, 2 | 3),
-                dist_sq: dx * dx + dy * dy + dz * dz,
-                bearing: (bx * cam_rx + by * cam_ry)
-                    .atan2(bx * cam_fx + by * cam_fy)
-                    .rem_euclid(std::f32::consts::TAU),
-                ahead: dx * self_fx + dy * self_fy > 0.0,
-            }
-        })
-        .collect()
-}
-
-/// Open the retail sub-target confirm step for `action`. Returns None (stay
-/// in the current mode) when nothing in range qualifies, echoing retail's
-/// refusal line. "Switch Target" picks a *different* mob: parking the cursor
-/// on the main target would make the first confirm a no-op, so the picker
-/// starts on the nearest valid candidate other than it.
-pub(super) fn open_sub_target(
-    action: kuluu_render::input_mode::SubTargetAction,
-    current_target: Option<u32>,
-    scene_state: &mut SceneState,
-    return_to: InputMode,
-) -> Option<InputMode> {
-    use kuluu_render::input_mode::SubTargetAction;
-    use kuluu_render::sub_target;
-    let flags = sub_target::action_flags(action);
-    let ents = gather_sub_target_entities(scene_state);
-    let parked = if matches!(action, SubTargetAction::PickSub) {
-        None
-    } else {
-        current_target
-    };
-    let candidate = if matches!(action, SubTargetAction::PickSub) {
-        sub_target::initial_candidate(flags, None, &ents)
-            .filter(|id| Some(*id) != current_target)
-            .or_else(|| {
-                ents.iter()
-                    .filter(|e| e.id != current_target.unwrap_or(0))
-                    .filter(|e| sub_target::entity_valid(flags, e))
-                    .min_by(|a, b| a.dist_sq.total_cmp(&b.dist_sq))
-                    .map(|e| e.id)
-            })
-    } else {
-        sub_target::initial_candidate(flags, parked, &ents)
-    };
-    let Some(candidate) = candidate else {
-        push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
-        return None;
-    };
-    let mut st = kuluu_render::input_mode::SubTargetState::open(action, flags.0, return_to);
-    st.candidate = Some(candidate);
-    Some(InputMode::SubTarget(st))
-}
-
-pub(super) fn gather_filtered_sub_targets(
-    scene_state: &SceneState,
-    filter: Option<u16>,
-) -> Vec<kuluu_render::sub_target::SubTargetEntity> {
-    let mut entities = gather_sub_target_entities(scene_state);
-    if let Some(filter) = filter {
-        entities.retain(|entity| {
-            let mut membership = *entity;
-            membership.is_dead = false;
-            kuluu_render::sub_target::entity_valid(
-                ffxi_vocab::valid_target::TargetFlags(filter),
-                &membership,
-            )
-        });
-    }
-    entities
-}
-
-/// A typed `/ma ... <st>` cursor takes every kind of nearby entity: the
-/// reference applied no spell valid-target filter to it.
-const TYPED_ST_KINDS: u16 = ffxi_vocab::valid_target::TargetFlags::SELF
-    | ffxi_vocab::valid_target::TargetFlags::PLAYER
-    | ffxi_vocab::valid_target::TargetFlags::PLAYER_PARTY
-    | ffxi_vocab::valid_target::TargetFlags::PLAYER_ALLIANCE
-    | ffxi_vocab::valid_target::TargetFlags::NPC
-    | ffxi_vocab::valid_target::TargetFlags::ENEMY;
-
-/// Opens on the main target when it is set and in reach, else on the caster.
-fn open_typed_spell_sub_target(
-    action: kuluu_render::input_mode::SubTargetAction,
-    narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
-    current_target: Option<u32>,
-    scene: &mut SceneState,
-) -> Option<InputMode> {
-    use kuluu_render::sub_target;
-    let flags = ffxi_vocab::valid_target::TargetFlags(TYPED_ST_KINDS);
-    let ents = gather_filtered_sub_targets(scene, narrow.map(|n| n.0));
-    let candidate = current_target
-        .filter(|id| {
-            ents.iter()
-                .any(|e| e.id == *id && sub_target::entity_valid(flags, e))
-        })
-        .or_else(|| {
-            ents.iter()
-                .find(|e| e.is_self && sub_target::entity_valid(flags, e))
-                .map(|e| e.id)
-        })
-        .or_else(|| sub_target::initial_candidate(flags, None, &ents));
-    let Some(candidate) = candidate else {
-        push_system_chat_line(scene, "Unable to see any qualified targets.".into());
-        return None;
-    };
-    let mut st = kuluu_render::input_mode::SubTargetState::open(action, flags.0, InputMode::World);
-    st.candidate = Some(candidate);
-    st.candidate_filter = narrow.map(|n| n.0);
-    st.typed_spell = true;
-    Some(InputMode::SubTarget(st))
-}
-
 /// Next or previous id in the party list, wrapping. A cursor off the list
 /// steps from the caster. With no party the cursor returns to the caster.
 fn party_list_step(party: &[u32], self_id: u32, from: Option<u32>, reverse: bool) -> Option<u32> {
@@ -2103,43 +1957,6 @@ fn chat_over_cursor(
     Some(InputMode::Chat(line))
 }
 
-/// Mirrors the cursor into [`SceneState::sub_target_open`]. A chat line open over
-/// the cursor keeps it set, so `/attack` and `/lockon` typed there refuse.
-pub(crate) fn sub_target_open_system(
-    mut mode: ResMut<InputMode>,
-    mut scene_state: ResMut<SceneState>,
-    mut seen: Local<(u64, bool)>,
-) {
-    let snap = &scene_state.snapshot;
-    let engaged = snap.self_server_status == ffxi_proto::decode::animation::ATTACK;
-    let ended = cursor_ended(*seen, (snap.zone_generation, engaged));
-    *seen = (snap.zone_generation, engaged);
-    if ended && cursor_is_up(&mode) {
-        *mode = InputMode::World;
-    }
-    sync_sub_target_open(&mode, &mut scene_state);
-}
-
-/// A zone change or a disengage ends an open sub-target cursor.
-fn cursor_ended(before: (u64, bool), now: (u64, bool)) -> bool {
-    before.0 != now.0 || (before.1 && !now.1)
-}
-
-fn cursor_is_up(mode: &InputMode) -> bool {
-    match mode {
-        InputMode::SubTarget(_) => true,
-        InputMode::Chat(buffer) => buffer.under_sub_target.is_some(),
-        _ => false,
-    }
-}
-
-fn sync_sub_target_open(mode: &InputMode, scene_state: &mut SceneState) {
-    let cursor_up = cursor_is_up(mode);
-    if scene_state.sub_target_open != cursor_up {
-        scene_state.sub_target_open = cursor_up;
-    }
-}
-
 /// One cursor step. `which` is `None` for Tab; `shift` reverses Tab.
 fn step_typed_spell_cursor(
     state: &mut kuluu_render::input_mode::SubTargetState,
@@ -2193,29 +2010,6 @@ fn open_slash_sub_target(
         }
     }
     Some(pick)
-}
-
-fn open_sub_target_narrowed(
-    action: kuluu_render::input_mode::SubTargetAction,
-    narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
-    current_target: Option<u32>,
-    scene_state: &mut SceneState,
-    return_to: InputMode,
-) -> Option<InputMode> {
-    let Some(narrow) = narrow else {
-        return open_sub_target(action, current_target, scene_state, return_to);
-    };
-    use kuluu_render::sub_target;
-    let flags = sub_target::action_flags(action);
-    let ents = gather_filtered_sub_targets(scene_state, Some(narrow.0));
-    let Some(candidate) = sub_target::initial_candidate(flags, current_target, &ents) else {
-        push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
-        return None;
-    };
-    let mut st = kuluu_render::input_mode::SubTargetState::open(action, flags.0, return_to);
-    st.candidate = Some(candidate);
-    st.candidate_filter = Some(narrow.0);
-    Some(InputMode::SubTarget(st))
 }
 
 /// How long a Switch Target confirm waits for the server's 0x058
@@ -3992,7 +3786,7 @@ mod chat_history_tests {
         ] {
             for key in keys {
                 assert!(matches!(
-                    handle_chat_key(&key, &bindings, &mut buffer, &history),
+                    handle_chat_key(&key, &bindings, &mut buffer, &history, false),
                     ChatAction::Stay
                 ));
             }
@@ -4000,19 +3794,51 @@ mod chat_history_tests {
             assert_eq!(buffer.cursor(), cursor);
         }
         assert!(matches!(
-            handle_chat_key(&Key::Enter, &bindings, &mut buffer, &history),
+            handle_chat_key(&Key::Enter, &bindings, &mut buffer, &history, false),
             ChatAction::Submit
         ));
         assert!(matches!(
-            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history),
+            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history, false),
             ChatAction::Stay
         ));
         assert_eq!(buffer.cursor(), 0);
         assert!(buffer.text.is_empty());
         assert!(matches!(
-            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history),
+            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history, false),
             ChatAction::Exit
         ));
+    }
+
+    /// A Ctrl chord leaves the chat draft unchanged, as the reference showed for Ctrl+V,
+    /// Ctrl+A and Ctrl+C (docs/macro-chat-draft-survey-8d0c-w135-20261209.json).
+    #[test]
+    fn chord_text_leaves_the_chat_draft_unchanged() {
+        let bindings = Bindings::default();
+        let history = ChatHistory::default();
+        let mut buffer = ChatBuffer::with_prefix("abc");
+        for key in [
+            Key::Character("v".into()),
+            Key::Character("a".into()),
+            Key::Character("c".into()),
+            Key::Space,
+        ] {
+            assert!(matches!(
+                handle_chat_key(&key, &bindings, &mut buffer, &history, true),
+                ChatAction::Stay
+            ));
+        }
+        assert_eq!(buffer.text, "abc");
+        assert!(matches!(
+            handle_chat_key(
+                &Key::Character("v".into()),
+                &bindings,
+                &mut buffer,
+                &history,
+                false
+            ),
+            ChatAction::Stay
+        ));
+        assert_eq!(buffer.text, "abcv");
     }
 
     #[test]
@@ -4022,7 +3848,7 @@ mod chat_history_tests {
         let mut buffer = ChatBuffer::with_prefix("/tell Surveynat ");
         buffer.under_link_menu = Some(kuluu_render::input_mode::PassiveCursorState::fresh_chat());
         assert!(matches!(
-            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history),
+            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history, false),
             ChatAction::Stay
         ));
         assert!(buffer.text.is_empty());
@@ -4049,7 +3875,7 @@ mod chat_history_tests {
         // Clearing a typed line keeps the cursor under it.
         line.text = "/attack".into();
         assert!(matches!(
-            handle_chat_key(&Key::Escape, &bindings, &mut line, &history),
+            handle_chat_key(&Key::Escape, &bindings, &mut line, &history, false),
             ChatAction::Stay
         ));
         assert!(line.under_sub_target.is_some());
@@ -4079,7 +3905,7 @@ mod chat_history_tests {
             (Key::ArrowDown, "/tell Zilart hi"),
             (Key::ArrowDown, "draft"),
         ] {
-            handle_chat_key(&key, &bindings, &mut buffer, &history);
+            handle_chat_key(&key, &bindings, &mut buffer, &history, false);
             assert_eq!(buffer.text, expected, "after {key:?}");
         }
     }
@@ -4097,7 +3923,7 @@ mod chat_history_tests {
             Key::ArrowUp,
             Key::Character("t".into()),
         ] {
-            handle_chat_key(&key, &bindings, &mut buffer, &history);
+            handle_chat_key(&key, &bindings, &mut buffer, &history, false);
         }
 
         assert_eq!(buffer.text, "hi t");
@@ -4110,14 +3936,14 @@ mod chat_history_tests {
         history.push("/heal");
 
         let mut buffer = ChatBuffer::empty();
-        handle_chat_key(&Key::ArrowUp, &bindings, &mut buffer, &history);
+        handle_chat_key(&Key::ArrowUp, &bindings, &mut buffer, &history, false);
         assert_eq!(buffer.history_pos, Some(0));
 
-        handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history);
+        handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history, false);
         assert_eq!(buffer.text, "");
         assert_eq!(buffer.history_pos, None);
 
-        handle_chat_key(&Key::ArrowUp, &bindings, &mut buffer, &history);
+        handle_chat_key(&Key::ArrowUp, &bindings, &mut buffer, &history, false);
         assert_eq!(buffer.text, "/heal");
     }
 }

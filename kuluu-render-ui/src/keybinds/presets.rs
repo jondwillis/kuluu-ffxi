@@ -111,12 +111,13 @@ fn shared() -> Vec<(Action, KeyBind)> {
 }
 
 /// Keys both compact sizes share in the reference: WASD movement, I/K/J/L
-/// camera and menu cursor, Y and N for confirm and cancel, H heal, and the
-/// bracket keys for screenshot and hide windows. The arrow keys keep
-/// turning the camera, as the reference does at both sizes.
+/// camera and menu cursor, Y and N for confirm and cancel, H for lock-on or
+/// heal, and the bracket keys for screenshot and hide windows. The arrow keys
+/// keep turning the camera, as the reference does at both sizes.
 fn compact_base() -> Vec<(Action, KeyBind)> {
     let mut pairs = shared();
-    // Lock-on has no compact keyboard key; H heals instead.
+    // Lock-on has no separate compact keyboard key. H resolves to lock-on when
+    // a target is set and to heal otherwise, in the world input system.
     pairs.retain(|(action, _)| {
         !matches!(
             action,
@@ -141,7 +142,7 @@ fn compact_base() -> Vec<(Action, KeyBind)> {
 
 /// The reference's Ctrl or Alt plus letter chords, identical at every keyboard
 /// size: Ctrl is the primary bind and Alt the alternate.
-const CHORDS: [(Action, KeyCode); 18] = [
+const CHORDS: [(Action, KeyCode); 19] = [
     (Action::OpenItems, KeyCode::KeyI),
     (Action::OpenMagic, KeyCode::KeyM),
     (Action::OpenAbilities, KeyCode::KeyJ),
@@ -160,6 +161,7 @@ const CHORDS: [(Action, KeyCode); 18] = [
     (Action::ChordFirstPerson, KeyCode::KeyV),
     (Action::ChordLogWindow, KeyCode::KeyF),
     (Action::ChordTargetNpc, KeyCode::KeyY),
+    (Action::ChordAttack, KeyCode::KeyA),
 ];
 
 fn bind_chords(bindings: &mut Bindings) {
@@ -212,6 +214,10 @@ pub fn compact2() -> Bindings {
     ]);
     let mut bindings = Bindings::from_pairs(pairs);
     compact_alternates(&mut bindings);
+    // Compact 2 zooms with Numpad 9 and Numpad 3 as well as the shared keys
+    // (docs/config-client-local-paired-observations-20261128.json, keyboard-zoom).
+    bindings.set_alternate(Action::CameraZoomIn, KeyBind::new(KeyCode::Numpad9));
+    bindings.set_alternate(Action::CameraZoomOut, KeyBind::new(KeyCode::Numpad3));
     bindings
 }
 
@@ -565,6 +571,28 @@ mod tests {
             let b = preset.bindings();
             assert_eq!(b.matches_keycode(Action::RotateLeft, KeyCode::KeyQ), bound);
             assert_eq!(b.matches_keycode(Action::RotateRight, KeyCode::KeyE), bound);
+        }
+    }
+
+    /// Compact 2 zooms with Numpad 9 and Numpad 3 as well as the shared keys
+    /// (docs/config-client-local-paired-observations-20261128.json, keyboard-zoom).
+    /// Compact 1 and the Full layout were not observed with those keys.
+    #[test]
+    fn only_compact2_binds_keypad_zoom() {
+        let compact2 = Preset::Compact2.bindings();
+        for (action, key) in [
+            (Action::CameraZoomIn, KeyCode::Numpad9),
+            (Action::CameraZoomOut, KeyCode::Numpad3),
+        ] {
+            assert!(compact2.matches_keycode(action, key), "{action:?} {key:?}");
+            let mut keys = bevy::input::ButtonInput::default();
+            keys.press(key);
+            assert!(compact2.pressed(action, &keys), "{action:?} {key:?}");
+        }
+        for preset in [Preset::Compact1, Preset::Standard] {
+            let b = preset.bindings();
+            assert!(!b.matches_keycode(Action::CameraZoomIn, KeyCode::Numpad9));
+            assert!(!b.matches_keycode(Action::CameraZoomOut, KeyCode::Numpad3));
         }
     }
 

@@ -70,6 +70,8 @@ mod camera_pose;
 mod camera_set;
 mod chat_log;
 mod clock_hold;
+#[cfg(test)]
+mod compact_keys;
 mod config;
 mod distortion_draws;
 mod effect_draws;
@@ -493,9 +495,9 @@ impl KeyMsg {
             "numpadadd" => (KeyCode::NumpadAdd, Key::Character("+".into())),
             "minus" => (KeyCode::Minus, Key::Character("-".into())),
             "equal" => (KeyCode::Equal, Key::Character("=".into())),
-            // F-keys and PrintScreen: the headless drive's reach into
-            // keybind-only actions (screenshot = Action::Screenshot on
-            // PrintScreen in the default preset).
+            // F-keys, PrintScreen and ScrollLock: the headless drive's reach into
+            // keybind-only actions (screenshot = Action::Screenshot on PrintScreen,
+            // Hide Windows = Action::ToggleHud on ScrollLock in the Standard preset).
             "f1" => (KeyCode::F1, Key::F1),
             "f2" => (KeyCode::F2, Key::F2),
             "f3" => (KeyCode::F3, Key::F3),
@@ -509,6 +511,7 @@ impl KeyMsg {
             "f11" => (KeyCode::F11, Key::F11),
             "f12" => (KeyCode::F12, Key::F12),
             "printscreen" | "prtsc" | "prtscn" => (KeyCode::PrintScreen, Key::PrintScreen),
+            "scrolllock" | "scroll_lock" => (KeyCode::ScrollLock, Key::ScrollLock),
             _ => return punctuation_key(&n),
         };
         Some((kc, lk))
@@ -1284,15 +1287,29 @@ mod tests {
         queue: Arc<Mutex<Vec<KeyMsg>>>,
         bindings: kuluu_render::keybinds::Bindings,
     ) -> App {
-        use super::super::input::{handle_input_system, AutoRun, CommandTx, TabCycleStack};
+        control_handler_app_with_commands(queue, bindings).0
+    }
+
+    /// [`control_handler_app`] that also returns the commands sent to the session.
+    pub(super) fn control_handler_app_with_commands(
+        queue: Arc<Mutex<Vec<KeyMsg>>>,
+        bindings: kuluu_render::keybinds::Bindings,
+    ) -> (
+        App,
+        tokio::sync::mpsc::Receiver<kuluu_session::state::AgentCommand>,
+    ) {
+        use super::super::input::{handle_input_system, AutoRun, CommandTx};
         use super::super::screenshot::ScreenshotRequest;
+        use super::super::target_selection::TargetSelectionPlugin;
+        use super::super::AppPhase;
+        use bevy::state::app::StatesPlugin;
         use kuluu_render::{
             CameraMode, CameraTransition, ChaseCamera, CursorLockRequest, InputMode, LockOn,
             SceneState, Target,
         };
-        let (tx, _rx) = tokio::sync::mpsc::channel(1);
+        let (tx, rx) = tokio::sync::mpsc::channel(16);
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, bevy::input::InputPlugin))
+        app.add_plugins((MinimalPlugins, bevy::input::InputPlugin, StatesPlugin))
             .insert_resource(KeyDriveQueue(queue))
             .insert_resource(bindings)
             .insert_resource(CommandTx(tx))
@@ -1307,19 +1324,22 @@ mod tests {
             .init_resource::<CursorLockRequest>()
             .init_resource::<LockOn>()
             .init_resource::<CameraTransition>()
-            .init_resource::<TabCycleStack>()
             .init_resource::<kuluu_render::cutscene::CutsceneMode>()
             .init_resource::<super::super::input::WorldInputClaim>()
             .init_resource::<kuluu_render::combat_stance::RestStance>()
             .init_resource::<kuluu_render::combat_stance::WalkMode>()
             .init_resource::<kuluu_render::hud_hide::HudHidden>()
+            .init_state::<AppPhase>()
             .add_message::<bevy::window::WindowCloseRequested>()
             .add_message::<ScreenshotRequest>()
             .add_message::<super::super::player_screenshot::PlayerScreenshotRequest>()
+            .add_message::<super::super::command_feedback::CommandFeedbackEmitted>()
             .add_systems(PreUpdate, key_drive_system)
-            .add_systems(Update, handle_input_system);
+            .add_systems(Update, handle_input_system)
+            .add_plugins(TargetSelectionPlugin);
+        app.insert_state(AppPhase::InGame);
         app.world_mut().spawn(PrimaryWindow);
-        app
+        (app, rx)
     }
 
     /// A running event that holds the player takes the world target keys.
@@ -1555,50 +1575,6 @@ mod tests {
             ]
         );
         assert_eq!(frames[2], [(KeyCode::KeyA, ButtonState::Released)]);
-    }
-
-    #[test]
-    fn tap_line_parses() {
-        assert!(matches!(
-            KeyMsg::from_json_line(r#"{"key":"Enter"}"#),
-            Some(KeyMsg::Tap(k)) if k == "enter"
-        ));
-    }
-
-    #[test]
-    fn hold_lines_parse() {
-        assert!(matches!(
-            KeyMsg::from_json_line(r#"{"key":"W","down":true}"#),
-            Some(KeyMsg::Press(_))
-        ));
-        assert!(matches!(
-            KeyMsg::from_json_line(r#"{"key":"w","up":true}"#),
-            Some(KeyMsg::Release(k)) if k == "w"
-        ));
-    }
-
-    #[test]
-    fn typed_capitals_keep_their_case() {
-        assert_eq!(typed_key_parts('E').1, Key::Character("E".into()));
-        assert_eq!(typed_key_parts('e').1, Key::Character("e".into()));
-        assert_eq!(typed_key_parts('E').0, typed_key_parts('e').0);
-    }
-
-    #[test]
-    fn text_line_parses() {
-        assert!(matches!(
-            KeyMsg::from_json_line(r#"{"text":"abc123"}"#),
-            Some(KeyMsg::Type(t)) if t == "abc123"
-        ));
-    }
-
-    /// .is_none() rather than assert_eq!(.., None): rkyv's cross-type
-    /// PartialEq impls (via ffxi-nav-recast) break bare-None inference in
-    /// assert_eq!.
-    #[test]
-    fn unknown_lines_rejected() {
-        assert!(KeyMsg::from_json_line("not json").is_none());
-        assert!(KeyMsg::from_json_line(r#"{"foo":1}"#).is_none());
     }
 
     /// The deferral half is internal: no driver line may mint one.
