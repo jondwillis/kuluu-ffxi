@@ -1,17 +1,19 @@
 //! The wares list of a browsed bazaar (View Wares in the /check window).
 //!
-//! The layout below is an unverified lead (no pinned-executable observation):
-//! a private-server client (horizonxi-2023) draws a fixed-height list of `<icon> <name> ....... <price> G` rows
-//! over a Current Gil box and the focused item's description panel; the gil box
-//! is replaced by the `All ◄ n/max ►` quantity picker while a purchase is being
-//! sized, and the purchase itself is confirmed from a chat prompt.
+//! Reference observation (pinned reference 4cb22de, Bazaar browse and confirm
+//! frames): a fixed-height list of `<icon> <name> ....... <price> G` rows, a
+//! Current Gil box under its left end, and the focused item's description
+//! panel beside the box. Sizing a stack swaps the gil box for the quantity
+//! picker; confirming a purchase hides the gil box and opens a Buy/Cancel list
+//! over the chat log with Cancel as the default.
 //!
 //! Rows come straight from the server's s2c 0x105 packets, one per priced
 //! seller slot; the seller's own bazaar is the authority, so this window only
 //! renders what arrived and sends purchases by slot index.
 
-use crate::hud::style::pt;
+use crate::hud::style::{self, pt};
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_snapshot::{BazaarEntry, SceneSnapshot};
 
@@ -20,9 +22,14 @@ use crate::hud::delivery::current_gil;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail;
-use crate::hud::item_ui::{set_icon, text_font, theme, transparent_placeholder};
-use crate::hud::list_view::{self, row_color, ListViewport, LIST_ROWS, ROW_ICON_PX};
-use kuluu_render_core::snapshot::SceneState;
+use crate::hud::item_ui::{self, set_icon, text_font, theme, transparent_placeholder};
+use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::list_view::{self, row_color, ListViewport, LIST_ROWS};
+use crate::hud::menu_list::{self, MenuList, MenuListRow};
+use ffxi_dat::item_dat::ItemTable;
+use ffxi_dat::sysmes::{SysMesDat, SysMesParams};
+use kuluu_render_core::snapshot::{sysmes_chat_lines, SceneState};
+use kuluu_snapshot::ChatLine;
 
 /// LSB's purchase validator caps a single buy at 99
 /// (vendor/server/src/map/packets/c2s/0x106_bazaar_buy.cpp validate).
@@ -40,6 +47,39 @@ pub struct BazaarScreenState {
     pub pending: Option<PendingBuy>,
 }
 
+/// The Buy/Cancel menu that answers the purchase prompt (reference confirm frame).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum BazaarPurchaseConfirm {
+    Buy,
+    /// The reference starts on Cancel, so a stray confirm buys nothing.
+    #[default]
+    Cancel,
+}
+
+impl BazaarPurchaseConfirm {
+    pub fn toggle(&mut self) {
+        *self = match self {
+            Self::Buy => Self::Cancel,
+            Self::Cancel => Self::Buy,
+        };
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Buy => "Buy",
+            Self::Cancel => "Cancel",
+        }
+    }
+
+    /// The row of the two-row menu that holds the cursor.
+    pub fn slot(self) -> usize {
+        match self {
+            Self::Buy => 0,
+            Self::Cancel => 1,
+        }
+    }
+}
+
 /// A purchase the player has sized but not yet confirmed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PendingBuy {
@@ -47,6 +87,7 @@ pub struct PendingBuy {
     pub item_no: u16,
     pub quantity: u32,
     pub total_gil: u32,
+    pub confirm: BazaarPurchaseConfirm,
 }
 
 impl BazaarScreenState {
@@ -86,6 +127,7 @@ impl BazaarScreenState {
             item_no: entry.item_no,
             quantity,
             total_gil: entry.total_price(quantity),
+            confirm: BazaarPurchaseConfirm::default(),
         };
         self.quantity = None;
         self.pending = Some(buy);
@@ -93,13 +135,35 @@ impl BazaarScreenState {
     }
 }
 
-/// The confirmation line (unverified lead: wording not tracked), e.g.
-/// `Purchase 5 pieces of hickory lumber for 124,995 gil?`.
-pub fn purchase_prompt(item_name: &str, quantity: u32, total_gil: u32) -> String {
-    format!(
-        "Purchase {quantity} {item_name} for {} gil?",
-        group_digits(total_gil)
-    )
+/// The purchase prompt line from system message 94, such as `Purchase a
+/// workshop anvil for 7 gil?` with the item name green. Reference observation
+/// (pinned reference 4cb22de, f_100e0a50): item slot 0, count and gil are
+/// filled. `None` without the message table or the item's names.
+pub fn purchase_prompt_line(
+    sysmes: &mut SysMesDat,
+    table: &ItemTable,
+    item_no: u16,
+    quantity: u32,
+    total_gil: u32,
+) -> Option<ChatLine> {
+    let item = table.lookup(item_no)?;
+    let singular = (!item.log_name.is_empty()).then_some(item.log_name.as_str());
+    let plural = (!item.log_name_plural.is_empty()).then_some(item.log_name_plural.as_str());
+    let article = table.log_article(item_no).map(|a| a.word());
+    let mut params = SysMesParams {
+        items: [singular, None, None, None, None, None, None, None],
+        item_plurals: [plural, None, None, None, None, None, None, None],
+        item_articles: [article, None, None, None, None, None, None, None],
+        ..Default::default()
+    };
+    params.b_numbers[0] = i64::from(item_no);
+    params.b_numbers[1] = i64::from(quantity);
+    params.b_numbers[2] = i64::from(total_gil);
+    params.e_numbers[0] = i64::from(item_no);
+    params.e_numbers[1] = i64::from(quantity);
+    params.e_numbers[2] = i64::from(total_gil);
+    let line = sysmes.message(94, &params)?;
+    sysmes_chat_lines(&line).into_iter().next()
 }
 
 pub use ffxi_vocab::gil::group_digits;
@@ -126,24 +190,36 @@ pub(crate) struct BazaarRowIcon(usize);
 pub(crate) struct BazaarDetailIcon;
 
 #[derive(Component)]
+pub(crate) struct BazaarRowBar(usize);
+
+/// The Current Gil box, hidden while the Buy/Cancel menu answers a purchase.
+#[derive(Component)]
+pub(crate) struct BazaarGilBox;
+
+/// The Buy/Cancel menu over the chat log.
+#[derive(Component)]
+pub(crate) struct BazaarConfirmList;
+
+#[derive(Component)]
 pub(crate) struct BazaarScrollTrack;
 
 #[derive(Component)]
 pub(crate) struct BazaarScrollThumb;
 
-const BAZAAR_PANEL_WIDTH_PX: f32 = 340.0;
-const PRICE_COL_PX: f32 = 110.0;
-const GIL_BOX_PX: f32 = 116.0;
+/// The wares list window width (reference wares frame, x 15..290).
+const BAZAAR_PANEL_WIDTH_PX: f32 = 274.0;
+const PRICE_COL_PX: f32 = 80.0;
+/// The Current Gil box width (reference wares frame, x 15..129).
+const GIL_BOX_PX: f32 = 114.0;
 const GIL_BOX_MIN_HEIGHT_PX: f32 = 56.0;
-
-/// The amount line of the Current Gil box, which shows a purchase total while one awaits an answer.
-#[derive(Component)]
-pub(crate) struct BazaarGilValue;
+/// The focused item's description panel width (reference wares frame, x 131..495).
+const DETAIL_WIDTH_PX: f32 = 360.0;
+/// The gap between the list window, its boxes, and the description panel.
+const LIST_GAP_PX: f32 = 2.0;
 
 /// The quantity picker's box over the Current Gil box.
 #[derive(Component)]
 pub(crate) struct BazaarQuantityBox;
-const LIST_GAP_PX: f32 = 4.0;
 
 /// Draws another player's Bazaar list and its scrollbar from
 /// [`BazaarScreenState`]. The HUD keeps the state and the input owner drives
@@ -167,7 +243,9 @@ impl Plugin for BazaarViewPresentationPlugin {
         app.add_systems(self.spawn_schedule, spawn_bazaar_view)
             .add_systems(
                 Update,
-                (update_bazaar_view, update_bazaar_scrollbar).chain(),
+                (update_bazaar_view, update_bazaar_scrollbar)
+                    .chain()
+                    .before(crate::hud::menu_list::MenuListSet),
             );
     }
 }
@@ -179,16 +257,15 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
         .spawn((
             kuluu_render_core::components::InGameEntity,
             BazaarPanel,
+            HudPlace::at(HudRegion::LeftStack),
             Node {
-                position_type: PositionType::Absolute,
-                top: Val::Percent(20.0),
-                left: Val::Percent(30.0),
-                row_gap: pt(6.0),
+                row_gap: pt(4.0),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
                 display: Display::None,
                 ..default()
             },
+            GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|root| {
             let (mut n, bg, bd) = menu_frame();
@@ -204,42 +281,33 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                 })
                 .with_children(|list| {
                     for i in 0..LIST_ROWS {
-                        list.spawn(list_view::row_node()).with_children(|row| {
-                            row.spawn((
-                                BazaarRowIcon(i),
-                                Node {
-                                    width: pt(ROW_ICON_PX),
-                                    height: pt(ROW_ICON_PX),
-                                    flex_shrink: 0.0,
-                                    ..default()
-                                },
-                                ImageNode::new(placeholder.clone()),
-                                BackgroundColor(theme::CELL_BG),
-                            ));
-                            row.spawn(list_view::row_label_clip()).with_children(|col| {
-                                col.spawn((
-                                    BazaarText(BazaarRole::RowName(i)),
+                        list_view::spawn_compact_item_row(
+                            list,
+                            placeholder.clone(),
+                            (),
+                            BazaarRowBar(i),
+                            BazaarRowIcon(i),
+                            (),
+                            BazaarText(BazaarRole::RowName(i)),
+                        )
+                        .with_children(|row| {
+                            // A fixed price column, pinned to the row's right
+                            // edge as in the reference wares frame.
+                            row.spawn(Node {
+                                width: pt(PRICE_COL_PX),
+                                flex_shrink: 0.0,
+                                justify_content: JustifyContent::FlexEnd,
+                                ..default()
+                            })
+                            .with_children(|cell| {
+                                cell.spawn((
+                                    BazaarText(BazaarRole::RowPrice(i)),
                                     Text::new(""),
                                     text_font(13.0),
                                     TextColor(theme::TEXT),
                                     list_view::row_label_layout(),
                                 ));
                             });
-                            row.spawn((
-                                BazaarText(BazaarRole::RowPrice(i)),
-                                Text::new(""),
-                                text_font(13.0),
-                                TextColor(theme::TEXT),
-                                TextLayout {
-                                    justify: Justify::Right,
-                                    linebreak: LineBreak::NoWrap,
-                                },
-                                Node {
-                                    width: pt(PRICE_COL_PX),
-                                    flex_shrink: 0.0,
-                                    ..default()
-                                },
-                            ));
                         });
                     }
                 });
@@ -249,7 +317,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
-                column_gap: pt(6.0),
+                column_gap: pt(LIST_GAP_PX),
                 ..default()
             })
             .with_children(|under| {
@@ -257,8 +325,8 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                     under,
                     pt(GIL_BOX_PX),
                     GIL_BOX_MIN_HEIGHT_PX,
+                    (BazaarGilBox, Visibility::Inherited),
                     (),
-                    BazaarGilValue,
                     |g| {
                         // The quantity picker covers the balance while a purchase is sized.
                         let (mut n, bg, _) = menu_frame();
@@ -280,7 +348,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                 );
 
                 let (mut n, bg, bd) = menu_frame();
-                n.width = pt(BAZAAR_PANEL_WIDTH_PX - GIL_BOX_PX - 6.0);
+                n.width = pt(DETAIL_WIDTH_PX);
                 n.flex_direction = FlexDirection::Row;
                 n.column_gap = pt(6.0);
                 under.spawn((n, bg, bd)).with_children(|d| {
@@ -314,40 +382,131 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                 });
             });
         });
+
+    // The Buy/Cancel answers stand on the chat log while a purchase waits.
+    let (list, mut n, bg, bd) = menu_list::frame();
+    n.margin = UiRect::bottom(style::space::GUTTER.val());
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            BazaarConfirmList,
+            HudPlace::at(HudRegion::AboveChat),
+            list,
+            n,
+            bg,
+            bd,
+            GlobalZIndex(item_ui::WINDOW_Z),
+        ))
+        .with_children(|p| {
+            menu_list::spawn_slots(p, 2, |_, _| {});
+        });
 }
 
-pub(crate) fn update_bazaar_view(
-    state: Res<SceneState>,
-    screen: Res<BazaarScreenState>,
-    dat_root: Res<ItemDatRoot>,
-    mut icon_cache: ResMut<ItemIconCache>,
-    mut images: ResMut<Assets<Image>>,
-    mut panel_q: Query<
-        &mut Node,
+/// The Buy/Cancel menu, drawn only while a purchase awaits its answer.
+fn confirm_list(confirm: BazaarPurchaseConfirm) -> MenuList {
+    MenuList {
+        question: None,
+        rows: vec![
+            MenuListRow::pill(BazaarPurchaseConfirm::Buy.label()),
+            MenuListRow::pill(BazaarPurchaseConfirm::Cancel.label()),
+        ],
+        cursor: Some(confirm.slot()),
+        focused: true,
+    }
+}
+
+/// The nodes and labels the wares window updates.
+#[derive(SystemParam)]
+struct BazaarWidgets<'w, 's> {
+    panel_q: Query<
+        'w,
+        's,
+        &'static mut Node,
         (
             With<BazaarPanel>,
             Without<BazaarText>,
             Without<BazaarRowIcon>,
             Without<BazaarDetailIcon>,
             Without<BazaarQuantityBox>,
+            Without<BazaarGilBox>,
+            Without<BazaarConfirmList>,
         ),
     >,
-    mut text_q: Query<
+    lists: Query<
+        'w,
+        's,
+        (&'static mut Node, &'static mut MenuList),
         (
-            &BazaarText,
-            &mut Text,
-            Option<&mut TintedText>,
-            &mut TextColor,
-            Option<&mut BackgroundColor>,
+            With<BazaarConfirmList>,
+            Without<BazaarPanel>,
+            Without<BazaarText>,
+            Without<BazaarGilBox>,
+            Without<BazaarQuantityBox>,
+            Without<BazaarRowIcon>,
+        ),
+    >,
+    text_q: Query<
+        'w,
+        's,
+        (
+            &'static BazaarText,
+            &'static mut Text,
+            Option<&'static mut TintedText>,
+            &'static mut TextColor,
+            Option<&'static mut BackgroundColor>,
         ),
         Without<BazaarRowIcon>,
     >,
-    mut icon_q: Query<(&BazaarRowIcon, &mut ImageNode), Without<BazaarDetailIcon>>,
-    mut detail_icon_q: Query<&mut ImageNode, With<BazaarDetailIcon>>,
-    mut quantity_box: Query<&mut Node, With<BazaarQuantityBox>>,
-    mut gil_values: Query<&mut super::gil_panel::GilPending, With<BazaarGilValue>>,
+    icon_q: Query<
+        'w,
+        's,
+        (
+            &'static BazaarRowIcon,
+            &'static mut Node,
+            &'static mut ImageNode,
+        ),
+        (Without<BazaarDetailIcon>, Without<BazaarRowBar>),
+    >,
+    detail_icon_q: Query<'w, 's, &'static mut ImageNode, With<BazaarDetailIcon>>,
+    quantity_box: Query<
+        'w,
+        's,
+        &'static mut Node,
+        (
+            With<BazaarQuantityBox>,
+            Without<BazaarGilBox>,
+            Without<BazaarPanel>,
+            Without<BazaarConfirmList>,
+            Without<BazaarRowIcon>,
+        ),
+    >,
+    gil_boxes: Query<
+        'w,
+        's,
+        (&'static mut Node, &'static mut Visibility),
+        (
+            With<BazaarGilBox>,
+            Without<BazaarQuantityBox>,
+            Without<BazaarPanel>,
+            Without<BazaarConfirmList>,
+            Without<BazaarText>,
+            Without<BazaarRowIcon>,
+            Without<BazaarDetailIcon>,
+            Without<BazaarRowBar>,
+        ),
+    >,
+    bars: Query<'w, 's, (&'static BazaarRowBar, &'static mut Visibility)>,
+}
+
+fn update_bazaar_view(
+    state: Res<SceneState>,
+    screen: Res<BazaarScreenState>,
+    dat_root: Res<ItemDatRoot>,
+    mut icon_cache: ResMut<ItemIconCache>,
+    mut images: ResMut<Assets<Image>>,
+    mut widgets: BazaarWidgets,
 ) {
-    let Ok(mut panel) = panel_q.single_mut() else {
+    let Ok(mut panel) = widgets.panel_q.single_mut() else {
         return;
     };
     let snap: &SceneSnapshot = &state.snapshot;
@@ -355,42 +514,64 @@ pub(crate) fn update_bazaar_view(
         if panel.display != Display::None {
             panel.display = Display::None;
         }
+        for (mut node, mut drawn) in &mut widgets.lists {
+            menu_list::present(&mut node, &mut drawn, None);
+        }
         return;
     };
     if panel.display != Display::Flex {
         panel.display = Display::Flex;
     }
+    // The Buy/Cancel menu answers the purchase prompt; Cancel is the default.
+    let want_confirm = screen.pending.as_ref().map(|buy| confirm_list(buy.confirm));
+    for (mut node, mut drawn) in &mut widgets.lists {
+        menu_list::present(&mut node, &mut drawn, want_confirm.clone());
+    }
 
     let gil = current_gil(snap);
-    // Retail swaps the Current Gil box for the quantity picker while a
+    let confirming = screen.pending.is_some();
+    // The reference hides the Current Gil box under the Buy/Cancel menu but
+    // keeps its column, so the description panel does not move (reference
+    // confirm frame).
+    let purse = if confirming {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherited
+    };
+    for (mut node, mut visibility) in &mut widgets.gil_boxes {
+        if node.display != Display::Flex {
+            node.display = Display::Flex;
+        }
+        if *visibility != purse {
+            *visibility = purse;
+        }
+    }
+    // The reference swaps the Current Gil box for the quantity picker while a
     // purchase is being sized.
     let sizing = if screen.quantity.is_some() {
         Display::Flex
     } else {
         Display::None
     };
-    for mut node in &mut quantity_box {
+    for mut node in &mut widgets.quantity_box {
         if node.display != sizing {
             node.display = sizing;
-        }
-    }
-    let pending = screen.pending.as_ref().map(|buy| {
-        let tint = if buy.total_gil <= gil {
-            theme::CURSOR
-        } else {
-            theme::DANGER
-        };
-        (format!("{} G?", group_digits(buy.total_gil)), tint)
-    });
-    for mut value in &mut gil_values {
-        if value.0 != pending {
-            value.0 = pending.clone();
         }
     }
     let start = screen
         .viewport
         .start
         .min(ListViewport::max_start(view.items.len()));
+    for (bar, mut visibility) in &mut widgets.bars {
+        let want = if !confirming && start + bar.0 == screen.cursor {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
     let focused = view.items.get(screen.cursor);
     let table = icon_cache.table(&dat_root);
     let static_of = |item_no: u16| {
@@ -399,7 +580,7 @@ pub(crate) fn update_bazaar_view(
             .and_then(|t| item_detail::lookup_static(t, item_no))
     };
 
-    for (tag, mut text, mut tinted, mut color, background) in text_q.iter_mut() {
+    for (tag, mut text, mut tinted, mut color, background) in widgets.text_q.iter_mut() {
         if let (Some(mut background), BazaarRole::Spinner(slot)) = (background, tag.0) {
             let bg = match screen.quantity.as_ref() {
                 Some(spin) => digit_spinner::slot_style(spin, slot, SpinnerUnit::Count).2,
@@ -411,16 +592,23 @@ pub(crate) fn update_bazaar_view(
         }
         let (want, want_color) = match tag.0 {
             BazaarRole::RowName(i) => match view.items.get(start + i) {
-                Some(entry) => (
-                    item_name(entry.item_no, static_of(entry.item_no).map(|s| s.name)),
-                    row_color(start + i == screen.cursor, entry.total_price(1) <= gil),
-                ),
+                Some(entry) => {
+                    let focused = start + i == screen.cursor;
+                    let affordable = entry.total_price(1) <= gil;
+                    // Browsing keeps the focused name white under its cursor
+                    // bar; the confirm menu moves the orange focus to the name
+                    // (reference wares and confirm frames).
+                    (
+                        item_name(entry.item_no, static_of(entry.item_no).map(|s| s.name)),
+                        row_color(focused && confirming, affordable),
+                    )
+                }
                 None => (String::new(), theme::TEXT),
             },
             BazaarRole::RowPrice(i) => match view.items.get(start + i) {
                 Some(entry) => (
                     format!("{} G", group_digits(entry.price)),
-                    row_color(start + i == screen.cursor, entry.total_price(1) <= gil),
+                    row_color(false, entry.total_price(1) <= gil),
                 ),
                 None => (String::new(), theme::TEXT),
             },
@@ -433,7 +621,7 @@ pub(crate) fn update_bazaar_view(
             },
             BazaarRole::DetailName => match focused {
                 Some(entry) => (
-                    item_name(entry.item_no, static_of(entry.item_no).map(|s| s.name)),
+                    crate::hud::item_meta::ItemDisplayName::detail(table.as_deref(), entry.item_no),
                     theme::TITLE,
                 ),
                 None => ("Nothing for sale.".to_string(), theme::MUTED),
@@ -452,14 +640,14 @@ pub(crate) fn update_bazaar_view(
         }
     }
 
-    for (icon, mut image) in icon_q.iter_mut() {
+    for (icon, mut node, mut image) in widgets.icon_q.iter_mut() {
         let handle = view
             .items
             .get(start + icon.0)
             .and_then(|e| icon_cache.ensure(e.item_no, &dat_root, &mut images));
-        set_icon(&mut image, handle);
+        list_view::set_slot_icon(&mut node, &mut image, handle);
     }
-    if let Ok(mut image) = detail_icon_q.single_mut() {
+    if let Ok(mut image) = widgets.detail_icon_q.single_mut() {
         let handle = focused.and_then(|e| icon_cache.ensure(e.item_no, &dat_root, &mut images));
         set_icon(&mut image, handle);
     }
@@ -518,11 +706,44 @@ mod tests {
     }
 
     #[test]
-    fn purchase_prompt_matches_the_retail_wording() {
+    fn purchase_prompt_line_comes_from_system_message_94() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let table = ItemTable::open_from_root(&root);
+        let Some(mut sysmes) = SysMesDat::open(&root) else {
+            return;
+        };
+        let one = purchase_prompt_line(&mut sysmes, &table, 4096, 1, 7).expect("one-unit prompt");
+        assert_eq!(one.text, "Purchase a fire crystal for 7 gil?");
         assert_eq!(
-            purchase_prompt("pieces of hickory lumber", 5, 124_995),
-            "Purchase 5 pieces of hickory lumber for 124,995 gil?"
+            one.channel,
+            kuluu_snapshot::ChatChannel::GameMessage {
+                log_mode: Some(138)
+            }
         );
+        let item: Vec<&str> = one
+            .spans
+            .iter()
+            .filter(|s| s.kind == kuluu_snapshot::ChatSpanKind::Item)
+            .map(|s| s.text.as_str())
+            .collect();
+        assert_eq!(item, ["fire crystal"], "the item name is green");
+        let two = purchase_prompt_line(&mut sysmes, &table, 4096, 2, 14).expect("stack prompt");
+        assert_eq!(two.text, "Purchase 2 fire crystals for 14 gil?");
+    }
+
+    #[test]
+    fn confirm_menu_defaults_to_cancel_and_lists_buy_above_cancel() {
+        let mut confirm = BazaarPurchaseConfirm::default();
+        assert_eq!(confirm, BazaarPurchaseConfirm::Cancel);
+        let list = confirm_list(confirm);
+        let labels: Vec<&str> = list.rows.iter().map(|r| r.label.as_str()).collect();
+        assert_eq!(labels, ["Buy", "Cancel"]);
+        assert_eq!(list.cursor, Some(1));
+        assert!(list.rows.iter().all(|r| r.pill));
+        confirm.toggle();
+        assert_eq!(confirm_list(confirm).cursor, Some(0));
     }
 
     #[test]
@@ -548,6 +769,7 @@ mod tests {
                 item_no: 4096,
                 quantity: 2,
                 total_gil: 10,
+                confirm: BazaarPurchaseConfirm::Cancel,
             }),
         };
         s.move_cursor(1, 0);
@@ -657,8 +879,8 @@ mod tests {
             assert_eq!(clip_node.flex_basis, list_view::row_label_clip().flex_basis);
             let plate = world.get::<ChildOf>(clip).expect("column has a row").0;
             let plate_node = world.get::<Node>(plate).expect("row is a node");
-            assert_eq!(plate_node.height, list_view::row_node().height);
-            assert_eq!(plate_node.overflow, list_view::row_node().overflow);
+            assert_eq!(plate_node.height, list_view::compact_row_node().height);
+            assert_eq!(plate_node.overflow, list_view::compact_row_node().overflow);
         }
     }
 }

@@ -3799,9 +3799,10 @@ pub enum AgentEvent {
         server: bool,
     },
 
-    /// s2c 0x106: result of our purchase attempt.
+    /// s2c 0x106: result of our purchase attempt, with the bazaar owner's name.
     BazaarBuyResult {
         ok: bool,
+        seller: String,
     },
 
     /// s2c 0x109: another customer bought `quantity` of row `index` while we

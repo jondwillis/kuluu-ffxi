@@ -367,12 +367,11 @@
   {
    "family": "communication",
    "scenario": "Check window on another player: lower panel contents",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3bnz",
-   "evidence": "docs/displayhead-mount-doom-paired-observations-20261128.json anon_observer; artifacts/survey-8409-a/social/montage-A.png, montage-B.png",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh4/b6.png vs build/implement-846d-w6/frames2/k-check/pair_kuluu.png, k-bought/pair_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "2026-11-28 paired trial: the reference Check window on a player leaves its lower panel empty; Kuluu fills it with Linkshell, Bazaar message and 'Main: -' rows."
+   "reason": "Kuluu trial 2026-12-20 (branch implement-846d-w6, cfc431bec + 6825634b3, baseline 1280x720, shared xi-trial, Surveynat seller / Surveyref buyer, item 2144 Workshop Anvil bazaar price 7, reference pin 4cb22de game 30261102_0): Check on Surveynat with no linkshell, bazaar message, or published main-hand data shows an empty description bar at the lower left and no Linkshell, Bazaar message or 'Main: -' rows, matching the reference frame."
   },
   {
    "family": "communication",
