@@ -252,7 +252,8 @@ pub use self_chat::*;
 // v157: TradeClose::Refused and Silent - the 0x022 refusal and no-line results.
 // v158: SceneSnapshot.own_bazaar_message - the character's own bazaar comment from the zone-entry s2c 0x0CA.
 // v159: ShopState.list_reset - the s2c 0x040 counter that pops the shop window to its picker.
-pub const PROTOCOL_VERSION: u32 = 159;
+// v160: ChatSpanKind::Objective - a Records of Eminence objective name in a battle line.
+pub const PROTOCOL_VERSION: u32 = 160;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -997,6 +998,8 @@ pub enum ChatSpanKind {
     Highlight,
     /// Another player's name in a system line, drawn yellow.
     PlayerName,
+    /// A Records of Eminence objective name in a battle line, drawn orange.
+    Objective,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
@@ -5464,7 +5467,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 159;
+        const VERSION: u32 = 160;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

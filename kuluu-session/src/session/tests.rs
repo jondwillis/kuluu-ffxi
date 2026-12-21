@@ -3708,8 +3708,8 @@ fn trust_party_packet(speaker_id: u32, index: u32) -> Vec<u8> {
 }
 
 /// Message 704 names the objective through the install's objective table and
-/// logs on mode 121. The recorded line has no quote marks
-/// (docs/roe-observations.json). Self-skips without game files.
+/// logs on mode 121. Reference frame ro13.png keeps the curly quotes and
+/// colours the objective name. Self-skips without game files.
 #[test]
 fn a_roe_start_message_names_the_objective_on_mode_121() {
     let Some(root) = test_dat_root() else {
@@ -3737,12 +3737,27 @@ fn a_roe_start_message_names_the_objective_on_mode_121() {
         &super::PartyRoster::default(),
     );
     assert_eq!(lines.len(), 1, "got: {lines:?}");
-    assert_eq!(lines[0].text, "You have undertaken First Step Forward.");
+    assert_eq!(
+        lines[0].text,
+        "You have undertaken \u{201C}First Step Forward.\u{201D}"
+    );
     assert_eq!(
         lines[0].channel,
         ChatChannel::GameMessage {
             log_mode: Some(121)
         }
+    );
+    assert_eq!(
+        lines[0]
+            .spans
+            .iter()
+            .map(|span| (span.text.as_str(), span.kind))
+            .collect::<Vec<_>>(),
+        vec![
+            ("You have undertaken \u{201C}", ChatSpanKind::Text),
+            ("First Step Forward", ChatSpanKind::Objective),
+            (".\u{201D}", ChatSpanKind::Text),
+        ]
     );
 }
 
@@ -7638,6 +7653,41 @@ fn bag_capacity_line_is_devhud_only() {
         format!("Bag capacities: c0={}", MAIN_BAG_WIRE_CAP - 1)
     );
     assert!(lines[0].text.is_ascii(), "{}", lines[0].text);
+}
+
+#[test]
+fn item_attr_publishes_the_slot_without_a_chat_line() {
+    // vendor/server/src/map/packets/s2c/0x020_item_attr.cpp GP_SERV_COMMAND_ITEM_ATTR
+    const ITEM_ATTR_BODY_LEN: usize = 37;
+    let mut body = vec![0u8; ITEM_ATTR_BODY_LEN];
+    body[0..4].copy_from_slice(&6u32.to_le_bytes());
+    body[8..10].copy_from_slice(&4376u16.to_le_bytes());
+    body[10] = 0;
+    body[11] = 30;
+
+    let events = sub_packet_events(ffxi_proto::map::s2c::ITEM_ATTR, &body);
+    assert!(
+        events.iter().any(|event| matches!(
+            event,
+            AgentEvent::InventoryUpdated {
+                container: 0,
+                update: InventoryUpdate::SlotChanged { slot, .. },
+            } if slot.index == 30 && slot.item_no == 4376 && slot.quantity == 6
+        )),
+        "got: {events:?}"
+    );
+    assert!(
+        !events
+            .iter()
+            .any(|event| matches!(event, AgentEvent::ChatLine { .. })),
+        "got: {events:?}"
+    );
+    assert!(!sub_packet_events(
+        ffxi_proto::map::s2c::ITEM_ATTR,
+        &body[..ITEM_ATTR_BODY_LEN - 1]
+    )
+    .iter()
+    .any(|event| matches!(event, AgentEvent::ChatLine { .. })));
 }
 
 #[test]

@@ -1493,6 +1493,10 @@ const KEY_ITEM_NAME_COLOR: Color = Color::srgb_u8(158, 151, 255);
 /// Another player's name in a system line: the yellow the reference draws.
 const PLAYER_NAME_COLOR: Color = Color::srgb_u8(255, 255, 80);
 
+/// A Records of Eminence objective name in a battle line: the orange the
+/// reference draws (frames ro13.png and rbp1.png, name glyph cores).
+const OBJECTIVE_NAME_COLOR: Color = Color::srgb_u8(255, 160, 128);
+
 pub fn span_color(kind: ChatSpanKind, base: Color) -> Color {
     match kind {
         ChatSpanKind::Text => base,
@@ -1500,6 +1504,7 @@ pub fn span_color(kind: ChatSpanKind, base: Color) -> Color {
         ChatSpanKind::KeyItem => KEY_ITEM_NAME_COLOR,
         ChatSpanKind::Highlight => theme::TEXT_HIGHLIGHT,
         ChatSpanKind::PlayerName => PLAYER_NAME_COLOR,
+        ChatSpanKind::Objective => OBJECTIVE_NAME_COLOR,
     }
 }
 

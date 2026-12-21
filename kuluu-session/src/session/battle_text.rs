@@ -968,6 +968,7 @@ pub(super) fn compose_mes_basic(
                             sysmes::SpanKind::Text => ChatSpanKind::Text,
                             sysmes::SpanKind::Item => ChatSpanKind::Item,
                             sysmes::SpanKind::KeyItem => ChatSpanKind::KeyItem,
+                            sysmes::SpanKind::Objective => ChatSpanKind::Objective,
                         },
                     })
                     .collect(),

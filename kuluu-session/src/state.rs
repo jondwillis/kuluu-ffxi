@@ -261,6 +261,8 @@ pub enum ChatSpanKind {
     Highlight,
     /// Another player's name in a system line, drawn yellow.
     PlayerName,
+    /// A Records of Eminence objective name in a battle line, drawn orange.
+    Objective,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
