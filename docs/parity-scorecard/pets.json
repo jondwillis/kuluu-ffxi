@@ -57,10 +57,10 @@
    "scenario": "GEO luopan: glow on the luopan (reference bright white-gold orb at the caster; Kuluu orange ribbons and white crescent, no orb)",
    "status": "different",
    "bead": "kuluu-next-ptu4.1",
-   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/geo02.png, artifacts/parity-survey-61fc/w11/pairs/geo03.png",
+   "evidence": "Kuluu b6258381c (sha256 5cbe21f1c1b95a2a, MacBookPro.lan, 2026-12-21) build/implement-846d-w48/frames indi1 indi2 geo2 after1 + artifacts/parity-survey-61fc/w4/pairs/g3.png, g4.png, g7.png, w11/pairs/geo02.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Luopan glow effect is missing; Kuluu draws a different ribbon effect."
+   "reason": "Orb now present (mh00 generators run); Kuluu orb is a thin ring with star flares and a weaker purple glow, reference a filled soft orb."
   },
   {
    "family": "pets",

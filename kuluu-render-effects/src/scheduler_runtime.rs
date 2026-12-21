@@ -44,6 +44,8 @@ pub mod additional_effect;
 #[cfg(not(target_arch = "wasm32"))]
 mod death;
 pub use kuluu_render_actors::melee_swing::follow_up_swing;
+mod geo_indi;
+pub use geo_indi::GeoIndiAuraPlugin;
 mod job_change;
 pub use job_change::JobChangeEffectPlugin;
 #[cfg(test)]

@@ -253,7 +253,8 @@ pub use self_chat::*;
 // v158: SceneSnapshot.own_bazaar_message - the character's own bazaar comment from the zone-entry s2c 0x0CA.
 // v159: ShopState.list_reset - the s2c 0x040 counter that pops the shop window to its picker.
 // v160: ChatSpanKind::Objective - a Records of Eminence objective name in a battle line.
-pub const PROTOCOL_VERSION: u32 = 160;
+// v161: SceneSnapshot.geo_indi_auras - the Indi aura each character shows (s2c 0x037 and 0x00D).
+pub const PROTOCOL_VERSION: u32 = 161;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1495,6 +1496,19 @@ pub struct PetState {
     pub tp: u16,
 }
 
+/// The Indi aura one character shows. The packed byte of s2c 0x037 and 0x00D sets it; the
+/// session lists only characters whose aura bit is set.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GeoIndiAura {
+    /// The character's server id.
+    pub id: u32,
+    /// 0..=7 are the ally auras fire, ice, wind, earth, thunder, water, light and dark;
+    /// 8..=15 are the same elements for enemies.
+    pub element: u8,
+    /// The aura size, 0..=3.
+    pub size: u8,
+}
+
 /// A pet or charmed monster and the act index of its master.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EntityMaster {
@@ -1556,6 +1570,10 @@ pub struct SceneSnapshot {
     /// The player's own pet also has the dedicated `self_pet_targid` receipt.
     #[serde(default)]
     pub entity_masters: Vec<EntityMaster>,
+
+    /// The Indi aura of each visible character that shows one, in id order.
+    #[serde(default)]
+    pub geo_indi_auras: Vec<GeoIndiAura>,
 
     #[serde(default)]
     pub dialog: Option<DialogState>,
@@ -5124,6 +5142,11 @@ mod tests {
                 act_index: 0x0111,
                 master_act_index: 0x0400,
             }],
+            geo_indi_auras: vec![GeoIndiAura {
+                id: 0xCAFE_F00D,
+                element: 0,
+                size: 1,
+            }],
             dialog: None,
             fish_ranking: None,
             shop: None,
@@ -5467,7 +5490,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 160;
+        const VERSION: u32 = 161;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5886,6 +5909,7 @@ mod tests {
             "self_pet_targid",
             "own_pet",
             "entity_masters",
+            "geo_indi_auras",
             "dialog",
             "shop",
             "delivery_box",
@@ -6134,7 +6158,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
