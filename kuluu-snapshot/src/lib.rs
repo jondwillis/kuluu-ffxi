@@ -3270,6 +3270,10 @@ pub const CHOICE_RUN_UNAVAILABLE: u8 = 243;
 /// pale violet of its key-item log runs.
 pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
 
+/// The colour code of a Records of Eminence objective name in event text. The
+/// session marks the name; the reference draws it in its objective orange-red.
+pub const CHOICE_RUN_OBJECTIVE: u8 = 245;
+
 impl MogHouseMenuLevel {
     pub const ALL: [Self; 17] = [
         Self::Root,
