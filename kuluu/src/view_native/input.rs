@@ -1183,18 +1183,7 @@ pub fn handle_input_system(
             }
         };
         if let Some(text) = toast {
-            state.push_local_toast(kuluu_snapshot::ChatLine {
-                spans: Vec::new(),
-                channel: kuluu_snapshot::ChatChannel::Debug,
-                sender: "client".into(),
-                text,
-                server_ts: 0,
-                local_seq: 0,
-                stamp: String::new(),
-                relation: None,
-                result: None,
-                battle: None,
-            });
+            state.push_local_toast(kuluu_render::snapshot::debug_chat_line(text));
         }
     }
 

@@ -405,9 +405,9 @@ fn toggle_debug_panel(
     };
 
     // Print Pos is a button, not a toggle: fire and return before the
-    // on/off banner below. Prints self wire coords to the system chat.
+    // on/off banner below. Prints self wire coords to the Debug chat.
     if label == DEBUG_PRINT_POS {
-        push_system_chat_line(
+        push_debug_chat_line(
             scene_state,
             format!(
                 "[debug] pos: x={:.3} y={:.3} z={:.3}",

@@ -1611,6 +1611,12 @@ pub(super) fn push_system_chat_line(scene_state: &mut SceneState, text: String) 
     scene_state.push_local_toast(system_chat_line(text));
 }
 
+/// Adds a client-internal diagnostic line to the opt-in Debug channel, which
+/// the chat log shows only when `graphics.debug_chat` is on.
+pub(super) fn push_debug_chat_line(scene_state: &mut SceneState, text: String) {
+    scene_state.push_local_toast(kuluu_render::snapshot::debug_chat_line(text));
+}
+
 /// Adds the player's own sent line to the chat log. The reference follows a
 /// party line sent outside a party with the no-members message
 /// (docs/command-sweep-20261111-b.json).
