@@ -416,7 +416,7 @@ fn other_name_withheld(
     event_loaded: bool,
     event_name_hidden: bool,
 ) -> bool {
-    if crate::nameplate::model_suppresses_name(record.entity.look.as_ref()) {
+    if crate::nameplate::model_withholds_overhead_name(record.entity.look.as_ref()) {
         return true;
     }
     let server_rule = || record.is_invisible() || record.entity.overhead_name_hidden();
@@ -2137,6 +2137,28 @@ mod tests {
             monstrosity: false,
             name_vis: None,
         }
+    }
+
+    #[test]
+    fn luopan_models_withhold_the_name_of_owned_and_peer_pets_only() {
+        let mut table = kuluu_render_core::entity_table::EntityTable::default();
+        let mut pet = |id, modelid, name: &str| {
+            let mut entity = keyed_entity(0, Some(100));
+            entity.id = id;
+            entity.kind = EntityKind::Pet;
+            entity.name = Some(name.into());
+            entity.look = Some(kuluu_snapshot::EntityLook::Standard { modelid });
+            entity.name_vis = Some(0);
+            table.upsert(&entity);
+        };
+        // Geo-Fury (2850), the other end of the range (2865), and an ordinary pet model.
+        pet(1, 2850, "Luopan");
+        pet(2, 2865, "Luopan");
+        pet(3, 337, "Carrie");
+        let withheld = |id| other_name_withheld(table.get(id).unwrap(), false, false);
+        assert!(withheld(1));
+        assert!(withheld(2));
+        assert!(!withheld(3), "an ordinary pet keeps its name");
     }
 
     #[test]
