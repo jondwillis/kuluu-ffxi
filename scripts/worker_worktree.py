@@ -8,6 +8,7 @@ holds a lease, because the path names the actor. `build_storage.py` enrolls it l
 
 A second run reuses the worktree. A tree whose HEAD main already contains moves forward to main;
 a tree with its own commits or local changes stays as it is. The `.beads` link is written each run.
+So is the `artifacts/<actor>` link to the main checkout's evidence directory (`checkout_root.evidence_dir`).
 """
 
 import argparse
@@ -76,6 +77,10 @@ def ensure(actor, root=ROOT):
         if made.returncode:
             raise RuntimeError((made.stderr or made.stdout).strip()[-300:])
     checkout_root.link_beads(path)
+    try:
+        checkout_root.evidence_dir(actor, path)
+    except (RuntimeError, OSError) as error:  # the worker can still start; the scorecard check catches a bad path
+        print(f'worker_worktree: evidence directory not linked: {error}', file=sys.stderr)
     return path
 
 
