@@ -289,16 +289,19 @@ pub struct TokenValues {
     pub last_sub_target_name: Option<String>,
     /// Names of the player's own party in slot order (`<p0>`..`<p5>`).
     pub party_names: Vec<Option<String>>,
+    /// Names of the other alliance parties in slot order (`<a10>`..`<a15>`,
+    /// then `<a20>`..`<a25>`).
+    pub alliance_names: Vec<Vec<Option<String>>>,
     /// The player's HP, MP and TP, or `None` before the vitals and the
     /// maximums of 0x061 arrive.
     pub vitals: Option<VitalTexts>,
     /// Main job and level as `DNC99` (`<mjob>`).
     pub main_job: Option<String>,
-    /// Support job and level as `BLM49` (`<sjob>`), or `None` without one. The
-    /// reference was not observed without a support job, so `<sjob>` and
-    /// `<job>` then stay literal.
+    /// Support job and level as `BLM49` (`<sjob>`), or `None` without one.
+    /// Without a support job the reference leaves `<sjob>` literal.
     pub sub_job: Option<String>,
-    /// `<job>`: the main and support jobs as `DNC99/BLM49`.
+    /// `<job>`: the main and support jobs as `DNC99/BLM49`, or the main job
+    /// alone as `RDM76` without a support job.
     pub job: Option<String>,
     /// The own pet, or `None` with no pet out.
     pub pet: Option<PetTexts>,
@@ -347,8 +350,20 @@ impl TokenValues {
                     .and_then(|id| snapshot.entities.iter().find(|e| e.id == id))
                     .and_then(|e| e.name.clone())
             });
+        // The server numbers alliance parties by the alliance's global index,
+        // but the reference prints the player's own party as `<p0>`..`<p5>` and
+        // the other parties as `<a10>`..`<a15>`, `<a20>`..`<a25>`.
+        let own_party_no = snapshot
+            .party
+            .iter()
+            .find(|m| Some(m.id) == snapshot.self_char_id)
+            .map_or(0, |m| m.party_no);
         // `<p0>` is the player; the other members follow in server order.
-        let mut members: Vec<_> = snapshot.party.iter().filter(|m| m.party_no == 0).collect();
+        let mut members: Vec<_> = snapshot
+            .party
+            .iter()
+            .filter(|m| m.party_no == own_party_no)
+            .collect();
         members.sort_by_key(|m| Some(m.id) != snapshot.self_char_id);
         let mut party_names: Vec<Option<String>> = members
             .iter()
@@ -358,6 +373,25 @@ impl TokenValues {
             // Solo, `<p0>` is the player.
             party_names.push(self_name.clone());
         }
+        let mut other_party_nos: Vec<u8> = snapshot
+            .party
+            .iter()
+            .map(|m| m.party_no)
+            .filter(|no| *no != own_party_no)
+            .collect();
+        other_party_nos.sort_unstable();
+        other_party_nos.dedup();
+        let alliance_names: Vec<Vec<Option<String>>> = other_party_nos
+            .iter()
+            .map(|no| {
+                snapshot
+                    .party
+                    .iter()
+                    .filter(|m| m.party_no == *no)
+                    .map(|m| m.name.clone().filter(|n| !n.is_empty()))
+                    .collect()
+            })
+            .collect();
         let self_row = snapshot
             .self_char_id
             .filter(|_| snapshot.self_vitals_ready)
@@ -383,10 +417,10 @@ impl TokenValues {
         let sub_job = jobs
             .filter(|(.., sub, level)| *sub != 0 && *level != 0)
             .and_then(|(.., sub, level)| job_text(sub, level));
-        let job = main_job
-            .as_ref()
-            .zip(sub_job.as_ref())
-            .map(|(main, sub)| format!("{main}/{sub}"));
+        let job = main_job.as_ref().map(|main| match sub_job.as_ref() {
+            Some(sub) => format!("{main}/{sub}"),
+            None => main.clone(),
+        });
         let pet = snapshot.own_pet.as_ref().map(|pet| PetTexts {
             name: pet.name.clone().filter(|n| !n.is_empty()),
             hpp: format!("{}%", pet.hp_pct),
@@ -401,6 +435,7 @@ impl TokenValues {
             battle_name: None,
             last_sub_target_name: None,
             party_names,
+            alliance_names,
             vitals,
             main_job,
             sub_job,
@@ -462,12 +497,25 @@ impl TokenValues {
             // With no pet out the reference printed 0.
             "pettp" => Some(Some(self.pet.as_ref().map_or("0", |p| p.tp.as_str()))),
             _ => {
-                let slot = token
-                    .strip_prefix('p')?
-                    .parse::<usize>()
-                    .ok()
-                    .filter(|slot| *slot < 6)?;
-                Some(self.party_names.get(slot).and_then(|n| n.as_deref()))
+                if let Some(slot) = token.strip_prefix('p') {
+                    let slot = slot.parse::<usize>().ok().filter(|slot| *slot < 6)?;
+                    return Some(self.party_names.get(slot).and_then(|n| n.as_deref()));
+                }
+                let slot = token.strip_prefix('a')?;
+                if slot.len() != 2 {
+                    return None;
+                }
+                let party: usize = slot[..1].parse().ok()?;
+                let index: usize = slot[1..].parse().ok()?;
+                if !(1..=2).contains(&party) || index >= 6 {
+                    return None;
+                }
+                Some(
+                    self.alliance_names
+                        .get(party - 1)
+                        .and_then(|names| names.get(index))
+                        .and_then(|n| n.as_deref()),
+                )
             }
         }
     }
@@ -592,10 +640,76 @@ pub(crate) mod tests {
             party_names: vec![Some("Selfy".into()), Some("Friend".into())],
             ..Default::default()
         };
-        let (text, missing) = expand("<focust> <p0> <p1> <p2> <ft>", &values);
-        assert_eq!(text, "Friend Selfy Friend <p2> <ft>");
+        let (text, missing) = expand("<focust> <p0> <p1> <p2> <ft> <fthpp>", &values);
+        assert_eq!(text, "Friend Selfy Friend <p2> <ft> <fthpp>");
         assert_eq!(missing, vec!["<p2>".to_string()]);
         assert_eq!(expand("<focust>", &TokenValues::default()).0, "<focust>");
+    }
+
+    #[test]
+    fn party_slots_follow_the_players_own_party() {
+        let member = |id: u32, name: &str, party_no: u8| kuluu_snapshot::PartyMember {
+            id,
+            name: Some(name.into()),
+            ..crate::view_native::slash_commands::tests::party_member(id, id as u16, party_no)
+        };
+        // The player is in party 1; party 0 is the other alliance party.
+        let snapshot = SceneSnapshot {
+            self_char_id: Some(4),
+            party: vec![
+                member(1, "OtherLead", 0),
+                member(2, "OtherMate", 0),
+                member(5, "Mate", 1),
+                member(4, "Me", 1),
+            ],
+            ..Default::default()
+        };
+        let values = TokenValues::from_scene(&snapshot, None, None);
+        let (text, missing) = expand("<p0> <p1> <p2> <a10> <a11> <a12> <a20> <a21>", &values);
+        assert_eq!(text, "Me Mate <p2> OtherLead OtherMate <a12> <a20> <a21>");
+        assert_eq!(
+            missing,
+            vec![
+                "<p2>".to_string(),
+                "<a12>".to_string(),
+                "<a20>".to_string(),
+                "<a21>".to_string()
+            ]
+        );
+
+        // Solo, only `<p0>` is the player and no alliance slot resolves.
+        let solo = SceneSnapshot {
+            char_name: Some("Me".into()),
+            ..Default::default()
+        };
+        let values = TokenValues::from_scene(&solo, None, None);
+        assert_eq!(expand("<p0> <p1> <a10>", &values).0, "Me <p1> <a10>");
+    }
+
+    #[test]
+    fn alliance_slots_list_the_other_parties_in_server_order() {
+        let member = |id: u32, name: &str, party_no: u8| kuluu_snapshot::PartyMember {
+            id,
+            name: Some(name.into()),
+            ..crate::view_native::slash_commands::tests::party_member(id, id as u16, party_no)
+        };
+        // The player is in party 1; parties 0 and 2 are the other alliance parties.
+        let snapshot = SceneSnapshot {
+            self_char_id: Some(1),
+            party: vec![
+                member(2, "HighLead", 2),
+                member(1, "Me", 1),
+                member(3, "LowLead", 0),
+                member(4, "LowMate", 0),
+                member(5, "HighMate", 2),
+            ],
+            ..Default::default()
+        };
+        let values = TokenValues::from_scene(&snapshot, None, None);
+        assert_eq!(
+            expand("<p0> <p1> <a10> <a11> <a12> <a20> <a21> <a22>", &values).0,
+            "Me <p1> LowLead LowMate <a12> HighLead HighMate <a22>"
+        );
     }
 
     /// Reference trial of 2026-12-20: engaged on a Pugil, `<bt>` printed
@@ -778,7 +892,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn jobs_prefer_the_status_packet_and_need_a_support_job_for_job() {
+    fn jobs_prefer_the_status_packet_and_omit_a_missing_support_job() {
         let mut scene = dancer_scene();
         scene.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
             main_job: 1,
@@ -789,7 +903,7 @@ pub(crate) mod tests {
         let values = TokenValues::from_scene(&scene, None, None);
         assert_eq!(
             expand("<mjob> <sjob> <job>", &values).0,
-            "WAR75 <sjob> <job>"
+            "WAR75 <sjob> WAR75"
         );
     }
 
@@ -807,6 +921,20 @@ pub(crate) mod tests {
         assert_eq!(
             expand("<pet> <pethpp> <petmpp> <pettp>", &values).0,
             "Carbuncle 100% 100% 0"
+        );
+
+        // Without a pet only `<pettp>` prints a value, as the reference does.
+        scene.own_pet = None;
+        let values = TokenValues::from_scene(&scene, None, None);
+        let (text, missing) = expand("<pet> <pethpp> <petmpp> <pettp>", &values);
+        assert_eq!(text, "<pet> <pethpp> <petmpp> 0");
+        assert_eq!(
+            missing,
+            vec![
+                "<pet>".to_string(),
+                "<pethpp>".to_string(),
+                "<petmpp>".to_string()
+            ]
         );
     }
 
