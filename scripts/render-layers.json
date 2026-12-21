@@ -150,6 +150,7 @@
   "rest_stance": "core",
   "rotation_drives": "actors",
   "routine_colour": "actors",
+  "routine_overlay": "actors",
   "routine_timeline": "actors",
   "rumble": "world",
   "scene": "actors",

@@ -55,6 +55,7 @@ mod ranged_motion;
 pub mod rotation_drives;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod routine_colour;
+pub mod routine_overlay;
 pub mod routine_timeline;
 pub mod scene;
 pub mod self_battle_status;

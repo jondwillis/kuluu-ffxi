@@ -74,6 +74,46 @@ Uncertainty:
   Candidates are the sequencer submit step and the tick clock.
 - Kuluu implements message 9 only. The other queued messages are not observed.
 
+## Body glow
+
+Observed (paired Combo kill, `artifacts/parity-o9ra1-combo-20261220`, `inspect/ref_body_sheet.png`):
+
+- A blue-white glow covers the levelling character's body from about 0.17 s to 1.7 s after the banner starts.
+
+Static rule (pinned recomp 4cb22de, game 30261102_0; addresses for the research record only, bead `kuluu-next-o9ra.1`):
+
+- The stage dispatch indexes jump table `0x1005DC1C` with opcode minus 2.
+  Opcode 0x43 goes to `0x1005bb38`, 0x46 to `0x1005b22b`, and 0x54 to `0x1005bc28`.
+- ROM/13/35.DAT `main` uses these stages, in 1/60 s ticks:
+  - t=10: 0x46, 0 ticks, colour bytes `80 80 80 00`.
+  - t=10: 0x43, 90 ticks, f32 `0x3EFFFFFA` (0.5).
+  - t=10: 0x54, 90 ticks, texture `hit3`, extra dword 0x48.
+  - t=15: 0x46, 20 ticks, colour bytes `80 63 47 80`.
+  - t=170: 0x46, 30 ticks, colour bytes `80 80 80 00`.
+- 0x54 attaches an overlay texture to the actor for its ticks. At the end it removes the texture only if it is still its own.
+- 0x46 moves the overlay colour (a D3DCOLOR, B G R A bytes) per channel to its value, truncating. 0 ticks sets it at once.
+- 0x43 moves the overlay V offset to its f32, wrapped with `fmod 2.0`; 0x42 does the same for U.
+  0 ticks does nothing. Nothing resets the offset.
+- A resting actor has no overlay texture, colour 0, and offset 0.
+- While a texture is attached, each body mesh is drawn again: unlit, no depth write, additive (`SRCALPHA`, `ONE`).
+  - Texture coordinates come from the camera-space normal through a projection built from 0.5 constants, plus the offset. The sampler wraps.
+  - Stage 0 is `MODULATE2X(texture, diffuse)`. Stage 1 is `MODULATE2X(current, TFACTOR)`, where TFACTOR is the overlay colour.
+  - So `src = sat(sat(2 T) 2 F)`, and the frame buffer gains `src.rgb * src.a`.
+
+Uncertainty:
+
+- `hit3` is not in 35.DAT. Kuluu finds an image with that id in the global effect DAT (ROM/0/0.DAT). That this is the reference's texture is inferred.
+- The vertex diffuse is inferred to be white. The projection is inferred to be `n.xy * (0.5, -0.5) + 0.5`.
+- The use of the extra dword 0x48 in the 0x54 record is not established.
+
+Kuluu live check (2026-12-21, kuluu-next-o9ra.1, build/implement-846d-w43/givexp2, givexp3 and kill6):
+
+- The glow plays for about 1.5 s with the banner, on the leveller, after a !givexp level-up and after a Combo kill.
+- It is weaker than the reference: thin blue-white streaks on the folds, not the broad blue sheen of `inspect/ref_body_sheet.png`.
+- The chunk with id `hit3` in ROM/0/0.DAT holds the image `hit10   hit101` (128x128). Its mean alpha is low.
+- The images named `hit3    hit30`, `hit31` and `hit32` are in chunks `hit9`, `hit8` and `hi29`. Their mean alpha is about twice as high.
+- Next check: establish in the reference which image the 0x54 lookup returns, by chunk id or by image name.
+
 ## Observer pan of the other character's cue
 
 w22 run 3 (mirror geometry): the reference plays the other character's se012094 at -242 at pan +4444 (byte 92).
