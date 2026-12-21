@@ -6,8 +6,8 @@
 //! `kuluu_render::minimap::retail::MapOwnership`; this plugin only words it.
 
 use bevy::prelude::*;
-use ffxi_dat::xistring::format_text;
-use kuluu_render::hud::event_map_preview::{EventMapPreview, EventMapPreviewSet};
+use ffxi_dat::xistring::{format_text, refusal_text};
+use kuluu_render::hud::event_map_preview::{DenyReason, EventMapPreview, EventMapPreviewSet};
 use kuluu_render::hud::map_screen::{map_open, MapScreenState};
 use kuluu_render::hud::zone_flash::ZoneNameResolver;
 use kuluu_render::input_mode::InputMode;
@@ -52,13 +52,18 @@ fn announce_missing_map(
     }));
 }
 
-/// Emits the no-map line for each Home Point style preview the player lacks
-/// the map of. The preview owner publishes the refusal; this words it.
+/// Emits the refusal line for each Home Point style preview that draws no map.
+/// The preview owner publishes the refusal; this words it. The reference does
+/// not repeat the no-map line while it is the last one printed: the same line
+/// shows once for five cursor moves over Reisenjima rows of one zone. The
+/// area refusal repeats on every move
+/// (docs/transport-paired-observations-implement-3471-w222-20261221.json).
 fn announce_refused_preview(
     preview: Res<EventMapPreview>,
     resolver: Option<Res<ZoneNameResolver>>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
     mut announced: Local<u32>,
+    mut last_no_map_zone: Local<Option<u16>>,
 ) {
     let request = preview.denied().map_or(0, |denied| denied.request);
     if request == *announced {
@@ -66,8 +71,20 @@ fn announce_refused_preview(
     }
     *announced = request;
     let Some(denied) = preview.denied() else {
+        *last_no_map_zone = None;
         return;
     };
+    if denied.reason == DenyReason::NoAreaMap {
+        *last_no_map_zone = None;
+        feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+            MessageResource::Refusals,
+            refusal_text::NO_MAP_FOR_AREA as u16,
+        )));
+        return;
+    }
+    if last_no_map_zone.replace(denied.zone) == Some(denied.zone) {
+        return;
+    }
     let name = resolver
         .and_then(|resolver| (resolver.0)(denied.zone))
         .map(|name| name.replace('_', " "));
@@ -191,5 +208,46 @@ mod tests {
         assert_eq!(lines.len(), 1);
         app.update();
         assert!(emitted(&mut app).is_empty(), "no repeat for one request");
+    }
+
+    #[test]
+    fn the_no_map_line_is_not_repeated_until_another_line_intervenes() {
+        let mut app = app(false);
+        app.init_resource::<EventMapPreview>();
+        let refuse = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<EventMapPreview>()
+                .refuse(291, Some(2309));
+            app.update();
+            emitted(app).len()
+        };
+        assert_eq!(refuse(&mut app), 1);
+        assert_eq!(refuse(&mut app), 0, "same line twice in a row");
+        app.world_mut()
+            .resource_mut::<EventMapPreview>()
+            .refuse_no_area_map(291);
+        app.update();
+        assert_eq!(emitted(&mut app).len(), 1);
+        assert_eq!(
+            refuse(&mut app),
+            1,
+            "after the area refusal it prints again"
+        );
+    }
+
+    #[test]
+    fn a_marker_on_no_map_prints_the_area_refusal_each_request() {
+        let mut app = app(false);
+        app.init_resource::<EventMapPreview>();
+        for _ in 0..2 {
+            app.world_mut()
+                .resource_mut::<EventMapPreview>()
+                .refuse_no_area_map(291);
+            app.update();
+            assert_eq!(
+                emitted(&mut app),
+                [CommandFeedback::game_message(MessageResource::Refusals, 97)]
+            );
+        }
     }
 }

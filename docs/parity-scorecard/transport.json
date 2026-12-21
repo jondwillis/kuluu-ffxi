@@ -1464,11 +1464,11 @@
   {
    "family": "transport",
    "scenario": "Reisenjima Ingress: map-line sequence on repeated destination previews",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu repeats 'You do not possess a map of Reisenjima.' on every preview; reference prints it once, then 'There is no map for this area.' Fix Bead kuluu-next-f6s0.20.40. Paired local trial 2026-12-21, Kuluu 99dd9ba0e, pin 4cb22de1, game 30261102_0, JonathaMini8044.lan, fixture eschan-portal-mask-blob-reisenjima-droplet. Record: docs/transport-paired-observations-implement-3471-w217-20261221.json.",
+   "reason": "Paired local trial 2026-12-21, pin 4cb22de1, game 30261102_0, JonathaMini8044.lan: the 8 cursor moves log possess once then no-map x3 in both; Up moves match. Kuluu on branch implement-3471-w222.",
    "bead": "kuluu-next-f6s0.20.40",
-   "evidence": "artifacts/implement-3471-w217/a-03-last_ref.png, artifacts/implement-3471-w217/a-03-last_kuluu.png, artifacts/implement-3471-w217/a-05-d9_ref.png, artifacts/implement-3471-w217/a-05-d9_kuluu.png",
+   "evidence": "artifacts/implement-3471-w222/d9_ref.png, artifacts/implement-3471-w222/e9_kuluu.png, artifacts/implement-3471-w222/f-up7_kuluu.png, docs/transport-paired-observations-implement-3471-w222-20261221.json",
    "identity": "november"
   },
   {
