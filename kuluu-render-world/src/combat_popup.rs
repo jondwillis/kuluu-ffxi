@@ -38,7 +38,7 @@ use kuluu_snapshot::{CombatPopupResult, CombatPopupText, EntityKind, ViewerEvent
 
 use crate::camera::nameplate_anchor;
 use crate::nameplate_billboard::{
-    legibility_scale_for_view_depth, scale_for_view_depth, NameplateLettering,
+    legibility_scale_for_view_depth, window_shaped_plate_scale, NameplateLettering,
 };
 use crate::nameplate_final_pass::FinalPassQuad;
 use kuluu_render_actors::scene::NameplateLocator;
@@ -590,18 +590,13 @@ type ActorAnchorQuery<'w, 's> = Query<
 /// The depth factor an overhead name of `lettering` takes at this view depth, relative to its
 /// full size, or `None` where names are not drawn. It mirrors the plate sizing in
 /// `nameplate_billboard`: legible lettering keeps its floor; the baseline letterings follow the
-/// raw depth ramp, except that the local player's own name stays full size.
-fn name_depth_scale(
-    lettering: NameplateLettering,
-    view_depth_yalms: f32,
-    is_self: bool,
-) -> Option<f32> {
+/// raw depth ramp, including the local player's own name.
+fn name_depth_scale(lettering: NameplateLettering, view_depth_yalms: f32) -> Option<f32> {
     let legible = legibility_scale_for_view_depth(view_depth_yalms)?;
     Some(match lettering {
         NameplateLettering::Legible => legible,
-        NameplateLettering::Owned | NameplateLettering::ShapeGroup if is_self => 1.0,
         NameplateLettering::Owned | NameplateLettering::ShapeGroup => {
-            scale_for_view_depth(view_depth_yalms).unwrap_or(legible)
+            window_shaped_plate_scale(view_depth_yalms, legible)
         }
     })
 }
@@ -609,16 +604,14 @@ fn name_depth_scale(
 /// What a popup needs to size itself like the name over its target.
 #[derive(SystemParam)]
 struct NameScale<'w> {
-    state: Res<'w, SceneState>,
     lettering: Option<Res<'w, NameplateLettering>>,
 }
 
 impl NameScale<'_> {
-    fn at(&self, target_id: u32, view_depth: f32) -> Option<f32> {
+    fn at(&self, view_depth: f32) -> Option<f32> {
         name_depth_scale(
             self.lettering.as_deref().copied().unwrap_or_default(),
             view_depth,
-            self.state.snapshot.self_char_id == Some(target_id),
         )
     }
 }
@@ -669,7 +662,7 @@ fn layout_combat_popups(
                 let forward = Vec3::from(cam.forward());
                 let world = anchor + Vec3::Y * popup_rise(popup.style, frame);
                 let depth = (world - cam.translation).dot(forward);
-                let scale = names.at(popup.target_id, depth)?;
+                let scale = names.at(depth)?;
                 // World height of the whole viewport at this depth.
                 let view_height = 2.0 * depth * half_fov_tan;
                 let em = popup.style.size().pt() / FRAME_LINES * view_height * scale;

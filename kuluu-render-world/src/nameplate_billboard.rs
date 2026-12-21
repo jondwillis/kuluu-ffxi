@@ -769,16 +769,10 @@ pub fn update_nameplate_billboards_system(
             }
             Some(legible_scale) => {
                 let (scale, across) = if aspect.window_shaped {
-                    // The reference keeps the local name at full size over the
-                    // whole zoom range. Other names use the depth ramp; three
-                    // distant NPC names agree with it, and the view depths
-                    // behind them were not measured.
-                    let ramp = if is_self {
-                        1.0
-                    } else {
-                        scale_for_view_depth(view_depth).unwrap_or(legible_scale)
-                    };
-                    (ramp, drawn_aspect)
+                    (
+                        window_shaped_plate_scale(view_depth, legible_scale),
+                        drawn_aspect,
+                    )
                 } else {
                     (legible_scale * NAMEPLATE_LEGIBILITY_SCALE, 1.0)
                 };
@@ -1033,6 +1027,14 @@ pub fn view_depth_to_fixed_point(view_depth_yalms: f32) -> Option<u32> {
 
 pub fn legibility_scale_for_view_depth(view_depth_yalms: f32) -> Option<f32> {
     scale_for_view_depth(view_depth_yalms).map(|s| s.max(NAMEPLATE_MIN_DEPTH_SCALE))
+}
+
+/// Scale of a window-shaped plate at this view depth, the same for the
+/// player's own name and other names. The reference shrinks the local name
+/// with distance: 0.5625 at 10 yalms, 0.1625 at 50 and 0.1125 at 100
+/// (`docs/nameplate-distance-scale-observations-20261221.json`).
+pub fn window_shaped_plate_scale(view_depth_yalms: f32, legible_scale: f32) -> f32 {
+    scale_for_view_depth(view_depth_yalms).unwrap_or(legible_scale)
 }
 
 /// How far the top of a plate's name line sits above its anchor on screen
@@ -3037,6 +3039,27 @@ mod tests {
     }
 
     #[test]
+    fn window_shaped_plate_scale_follows_the_depth_ramp_at_field_and_chase_depths() {
+        // Reference field fixture and cs 15 chase camera: the local name shrinks
+        // by the same depth ramp as other names.
+        let table = [
+            (4.0_f32, 1.0_f32),
+            (5.38, 1.0),
+            (10.0, 0.5625),
+            (50.0, 0.1625),
+            (100.0, 0.1125),
+        ];
+        for (depth, want) in table {
+            let legible = legibility_scale_for_view_depth(depth).unwrap();
+            let got = window_shaped_plate_scale(depth, legible);
+            assert!(
+                (got - want).abs() < SCALE_EPSILON,
+                "depth {depth}: got {got}, want {want}"
+            );
+        }
+    }
+
+    #[test]
     fn plates_outrank_camera_anchored_transparents_at_any_populated_distance() {
         // Camera-anchored quads (lens flare, weather) rank ~0 in the
         // Transparent3d sort; a plate at view depth d ranks -d + bias. Server
@@ -3324,9 +3347,9 @@ mod tests {
 
     /// A shape-group plate is sized in glyph units: down by the viewport
     /// height and across by its width, with no legibility scale. The local
-    /// name keeps full size past the depth where other names shrink.
+    /// name shrinks with depth like other names.
     #[test]
-    fn shape_group_plates_stretch_with_the_window_and_keep_the_local_name_full_size() {
+    fn shape_group_plates_stretch_with_the_window_and_shrink_with_depth() {
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .init_resource::<kuluu_render_gfx::graphics::settings::GraphicsSettings>()
@@ -3409,13 +3432,13 @@ mod tests {
         app.update();
 
         let line = 2.0 * depth * half_fov_tan * NAME_LINE_SCREEN_FRACTION;
-        let own = app.world().get::<Transform>(own).unwrap().scale;
-        assert!((own.y - line * 100.0 / 32.0).abs() < 1e-5, "{own:?}");
-        assert!((own.x / own.y - 4.0 * 16.0 / 9.0).abs() < 1e-4, "{own:?}");
-        let other = app.world().get::<Transform>(other).unwrap().scale;
         let ramp = scale_for_view_depth(depth).unwrap();
         assert!(ramp < 1.0);
-        assert!((other.y - own.y * ramp).abs() < 1e-5, "{other:?}");
+        let own = app.world().get::<Transform>(own).unwrap().scale;
+        assert!((own.y - line * ramp * 100.0 / 32.0).abs() < 1e-5, "{own:?}");
+        assert!((own.x / own.y - 4.0 * 16.0 / 9.0).abs() < 1e-4, "{own:?}");
+        let other = app.world().get::<Transform>(other).unwrap().scale;
+        assert!((other.y - own.y).abs() < 1e-5, "{other:?}");
         assert!((other.x / other.y - own.x / own.y).abs() < 1e-4);
     }
 }
