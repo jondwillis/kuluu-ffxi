@@ -597,6 +597,34 @@ fn chat_rows_hold_the_reference_default_levels() {
 }
 
 #[test]
+fn message_rows_hold_the_reference_default_levels() {
+    use super::rows::{OTHERS_ROWS, SELF_ROWS, SYSTEM_ROWS};
+    let expected = [
+        ("self_recover", [24, 36, 48]),
+        ("self_lose", [40, 16, 16]),
+        ("self_beneficial", [32, 32, 32]),
+        ("self_detrimental", [32, 32, 32]),
+        ("self_resist", [32, 32, 20]),
+        ("self_evade", [32, 32, 32]),
+        ("others_recover", [36, 48, 60]),
+        ("others_lose", [48, 32, 32]),
+        ("others_beneficial", [32, 32, 32]),
+        ("others_detrimental", [32, 32, 32]),
+        ("others_resist", [40, 32, 16]),
+        ("others_evade", [28, 28, 28]),
+        ("system_battle", [32, 32, 4]),
+        ("system_help", [48, 24, 52]),
+        ("system_basic", [48, 48, 20]),
+    ];
+    let rows: Vec<_> = [SELF_ROWS, OTHERS_ROWS, SYSTEM_ROWS].concat();
+    assert_eq!(rows.len(), expected.len());
+    for (row, (id, want)) in rows.iter().zip(expected) {
+        assert_eq!(row.color[0].name(), format!("font_color_{id}_r"));
+        assert_eq!(row.initial, want, "{id}");
+    }
+}
+
+#[test]
 fn mapped_rows_start_near_the_chat_log_colours() {
     for row in CHAT_ROWS {
         let [channel] = *row.channels else {

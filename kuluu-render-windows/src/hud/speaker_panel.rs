@@ -24,7 +24,7 @@ use kuluu_snapshot::{ChatChannel, ChatLine};
 
 use super::chat_log_settings::ChatLogSettings;
 use super::chat_panel::{
-    line_runs, sync_row_spans, ActiveChatTab, ChatPalette, ChatPanel, ChatPanelDecay, ChatRowSpan,
+    line_runs, sync_row_spans, ActiveChatTab, ChatPaint, ChatPanel, ChatPanelDecay, ChatRowSpan,
     ChatSpanItem, ZoneEntry,
 };
 use super::config_page::ConfigFieldValuesExt;
@@ -167,7 +167,9 @@ pub(crate) struct SpeakerRow {
     slot: usize,
 }
 
+/// A pinned row's text root. Its Font Colors runs draw on the byte-space path.
 #[derive(Component)]
+#[require(kuluu_render_ui::byte_space_ui::ByteSpaceUiText)]
 pub(crate) struct SpeakerRowBody;
 
 /// Spawns the pinned-row frame as a child of a chat panel.
@@ -309,7 +311,7 @@ pub fn update_speaker_panel(
 /// Draws the pinned rows and measures the height they take.
 pub(crate) fn present_speaker_panel(
     mut commands: Commands,
-    palette: Option<Res<ChatPalette>>,
+    paint: ChatPaint,
     mut panels: Query<(&mut SpeakerPanel, &Children), With<ChatPanel>>,
     mut frames: Query<(&ComputedNode, &mut Node, &Children), With<SpeakerFrame>>,
     mut rows: Query<(&SpeakerRow, &Children, &mut Node), Without<SpeakerFrame>>,
@@ -349,8 +351,15 @@ pub(crate) fn present_speaker_panel(
                 let Ok(span_children) = bodies.get(body) else {
                     continue;
                 };
-                let segments = line.map_or_else(Vec::new, |l| line_runs(l, palette.as_deref()));
-                sync_row_spans(&mut commands, body, span_children, &segments, &mut spans);
+                let segments = line.map_or_else(Vec::new, |l| line_runs(l, paint.palette()));
+                sync_row_spans(
+                    &mut commands,
+                    body,
+                    span_children,
+                    &segments,
+                    line.and_then(|l| paint.lit(l)),
+                    &mut spans,
+                );
             }
         }
         let measured = computed.size().y * computed.inverse_scale_factor();

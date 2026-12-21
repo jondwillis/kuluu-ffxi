@@ -18,6 +18,7 @@ use crate::hud::style::{self, theme};
 use kuluu_render_core::graphics_settings::{ChatLayout, GraphicsSettings};
 use kuluu_render_core::pointer_state::MousePointer;
 use kuluu_render_core::snapshot::{rendered_chat, SceneState};
+use kuluu_render_ui::byte_space_ui::{ByteSpaceGlyphTint, ByteSpaceUiAvailable, ByteSpaceUiText};
 use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
 
 /// The log's layer: one under the right-column panels.
@@ -531,7 +532,9 @@ pub struct ChatRow {
     pub slot: usize,
 }
 
+/// A chat row's text root. Its Font Colors runs draw on the byte-space path.
 #[derive(Component)]
+#[require(ByteSpaceUiText)]
 pub struct ChatRowBody;
 
 #[derive(Component, Clone)]
@@ -927,9 +930,9 @@ pub fn update_chat_panel(
         With<ChatRowBody>,
     >,
     mut span_q: Query<ChatSpanItem, With<ChatRowSpan>>,
-    (graphics, palette, log_settings, holds): (
+    (graphics, paint, log_settings, holds): (
         Res<GraphicsSettings>,
-        Option<Res<ChatPalette>>,
+        ChatPaint,
         Option<Res<ChatLogSettings>>,
         Option<Res<super::speaker_panel::SpeakerHolds>>,
     ),
@@ -953,7 +956,7 @@ pub fn update_chat_panel(
         || battle_scroll.is_changed()
         || debug_scroll.is_changed()
         || graphics.is_changed()
-        || palette.as_ref().is_some_and(|palette| palette.is_changed())
+        || paint.palette_changed()
         || log_settings.as_ref().is_some_and(|log| log.is_changed())
         || prompt.as_ref().is_some_and(|prompt| prompt.is_changed());
     let held = prompt.as_ref().and_then(|prompt| prompt.0.as_ref());
@@ -1168,7 +1171,7 @@ pub fn update_chat_panel(
                 }
 
                 let mut segments: Vec<(String, Color)> = match line {
-                    Some(l) => line_runs(l, palette.as_deref()),
+                    Some(l) => line_runs(l, paint.palette()),
                     None => Vec::new(),
                 };
                 if let (Some(l), Some(marked)) = (line, marked) {
@@ -1181,6 +1184,7 @@ pub fn update_chat_panel(
                     body_child,
                     span_children,
                     &segments,
+                    line.and_then(|l| paint.lit(l)),
                     &mut span_q,
                 );
             }
@@ -1194,17 +1198,26 @@ pub(crate) type ChatSpanItem = crate::hud::icon_cell::RunChild;
 /// Writes `segments` into the body's children through
 /// [`crate::hud::icon_cell::sync_line_runs`]. A segment that is one element
 /// icon cell becomes an icon box, so the value after it sits against it.
+/// With `lit`, the segments drawn in its shown colour become additive runs.
 pub(crate) fn sync_row_spans(
     commands: &mut Commands,
     body_child: Entity,
     span_children: Option<&Children>,
     segments: &[(String, Color)],
+    lit: Option<LitBase>,
     span_q: &mut Query<ChatSpanItem, With<ChatRowSpan>>,
 ) {
     use crate::hud::icon_cell::{sync_line_runs, LineRun, RunStyle};
     let runs: Vec<LineRun> = segments
         .iter()
-        .map(|(text, color)| LineRun::from_segment(text, *color))
+        .map(
+            |(text, color)| match (LineRun::from_segment(text, *color), lit) {
+                (LineRun::Text(text, _), Some(lit)) if *color == lit.shown => {
+                    LineRun::Lit(text, lit.tint)
+                }
+                (run, _) => run,
+            },
+        )
         .collect();
     let style = RunStyle {
         font: style::text_font(style::text_size::BODY),
@@ -1364,7 +1377,7 @@ impl ChatPalette {
         self.0
             .iter()
             .find(|(c, _)| *c == channel)
-            .map_or_else(|| channel_color(channel), |(_, color)| *color)
+            .map_or_else(|| lit_default(channel), |(_, color)| *color)
     }
 }
 
@@ -1435,11 +1448,71 @@ pub(crate) fn line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Str
         .collect()
 }
 
+/// The colour a line's own text takes before its spans and phrase markers.
+fn line_base(l: &ChatLine, palette: Option<&ChatPalette>) -> Color {
+    lit_over_log(l.channel, line_level_color(l.channel, palette))
+}
+
+/// The Font Colors colour of `channel`: an edited row's colour from the
+/// palette, otherwise the channel default.
+fn line_level_color(channel: ChatChannel, palette: Option<&ChatPalette>) -> Color {
+    palette.map_or_else(|| lit_default(channel), |p| p.color(channel))
+}
+
+/// The additive form of a line's base colour, for a Font Colors chat channel
+/// while the byte-space path is installed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct LitBase {
+    /// The colour [`line_runs`] gives the runs that take the base colour.
+    shown: Color,
+    /// What the byte-space pass adds instead, unclamped.
+    tint: ByteSpaceGlyphTint,
+}
+
+/// The chat colour state a log draws its lines with.
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct ChatPaint<'w> {
+    palette: Option<Res<'w, ChatPalette>>,
+    byte_space: Option<Res<'w, ByteSpaceUiAvailable>>,
+}
+
+impl ChatPaint<'_> {
+    pub(crate) fn palette(&self) -> Option<&ChatPalette> {
+        self.palette.as_deref()
+    }
+
+    pub(crate) fn palette_changed(&self) -> bool {
+        self.palette
+            .as_ref()
+            .is_some_and(|palette| palette.is_changed())
+    }
+
+    /// See [`lit_base`].
+    pub(crate) fn lit(&self, l: &ChatLine) -> Option<LitBase> {
+        lit_base(l, self.palette(), self.byte_space.is_some())
+    }
+}
+
+/// The additive base of `l`, or None when `l` is not on a Font Colors chat
+/// channel or the byte-space path is missing.
+pub(crate) fn lit_base(
+    l: &ChatLine,
+    palette: Option<&ChatPalette>,
+    byte_space: bool,
+) -> Option<LitBase> {
+    if !byte_space || !is_font_colors_channel(l.channel) {
+        return None;
+    }
+    let c = line_level_color(l.channel, palette).to_srgba();
+    let byte = |v: f32| (v * 255.0).round().clamp(0.0, f32::from(u16::MAX)) as u16;
+    Some(LitBase {
+        shown: line_base(l, palette),
+        tint: ByteSpaceGlyphTint([byte(c.red), byte(c.green), byte(c.blue)]),
+    })
+}
+
 fn unstamped_line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(String, Color)> {
-    let base = lit_over_log(
-        l.channel,
-        palette.map_or_else(|| channel_color(l.channel), |p| p.color(l.channel)),
-    );
+    let base = line_base(l, palette);
     if l.spans.is_empty() {
         let formatted = format_chat_line(l.channel, &l.sender, &l.text);
         if formatted.trim().is_empty() {
@@ -1543,21 +1616,46 @@ pub fn segment_chat_line(line: &str, base: Color) -> Vec<(String, Color)> {
 /// the outdoor scene (implement-3471-w93, Bead kuluu-next-0x8c.20).
 const REFERENCE_LOG_BACKDROP: [u8; 3] = [40, 39, 53];
 
+/// The chat channels whose colour is a Font Colors level that the reference
+/// adds to the log background.
+fn is_font_colors_channel(channel: ChatChannel) -> bool {
+    use ChatChannel::*;
+    matches!(
+        channel,
+        Say | Shout | Tell | Party | Linkshell | Linkshell2 | AssistJ | AssistE | Yell | Unity
+    )
+}
+
+/// A Font Colors channel's unclamped default: eight sRGB bytes per default
+/// level of the Chat row that colours it. A channel with no row keeps its
+/// drawn default.
+fn lit_default(channel: ChatChannel) -> Color {
+    use crate::hud::config_submenu::{unclamped_level_color, RowGroup, RowGroupExt};
+    RowGroup::Chat
+        .rows()
+        .iter()
+        .find(|row| row.channels.contains(&channel))
+        .map_or_else(
+            || channel_color(channel),
+            |row| unclamped_level_color(row.initial),
+        )
+}
+
 /// The colour the reference draws a Font Colors channel's glyph core in. The
 /// reference adds the glyph to the log background under it, so a core pixel is
 /// the channel colour plus the backdrop, clamped per channel. Other channels
-/// hold colours measured as drawn, so they pass through unchanged.
+/// hold colours measured as drawn, so they pass through clamped.
 ///
-/// The simpler form of the two options: Bevy UI text has no additive blend, and
-/// Kuluu's own panel is darker than the reference's, so one resolved colour
-/// stands in for the blend.
+/// The fallback when the byte-space path is missing: Bevy UI text has no
+/// additive blend, and Kuluu's own panel is darker than the reference's, so
+/// one resolved colour stands in for the blend.
 fn lit_over_log(channel: ChatChannel, color: Color) -> Color {
-    use ChatChannel::*;
-    if !matches!(
-        channel,
-        Say | Shout | Tell | Party | Linkshell | Linkshell2 | AssistJ | AssistE | Yell | Unity
-    ) {
-        return color;
+    if !is_font_colors_channel(channel) {
+        let c = color.to_srgba();
+        if c.red <= 1.0 && c.green <= 1.0 && c.blue <= 1.0 {
+            return color;
+        }
+        return Color::Srgba(Srgba::from_f32_array(c.to_f32_array().map(|v| v.min(1.0))));
     }
     let c = color.to_srgba();
     let lit = |v: f32, bg: u8| ((v * 255.0).round() as u16 + u16::from(bg)).min(255) as u8;
