@@ -191,9 +191,9 @@
    "bead": "kuluu-next-fk50.166",
    "identity": "november",
    "scenario": "Monster family flag (model 814) (group 237): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-cloth-retrial-20261220-implement-3471-w157.json | local slot 2 (synthetic provider via synmob, not LSB-produced), Kuluu 05e01c82b baseline, w157 2026-12-20, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Kuluu draws no mesh for this model: model_draws shows visible_meshes 0 and submitted false while a control mob (model 2879) draws at the same spot; the reference draws the banner or disc (w312). Kuluu plays idl0 only, so the clip matches but nothing is drawn. Possible link to cloth models admitted to baseline motion in 05e01c82b; not checked on an earlier build (kuluu-next-fk50.165).",
+   "status": "matched",
+   "evidence": "docs/monster-motionless-body-observations-20261220.json | fk50.166 w161 2026-12-21: local slot 0 synmob zone 270, Kuluu worktree build implement-3471-w161 baseline; model_draws + frames in both mob states; live reference pin 4cb22de1 paired for 814",
+   "reason": "An engaged synmob (spawns attacking) with no btl0 clip draws no body in either client (Kuluu visible_meshes 0; reference frame empty at the target arrow): the reference motionless-body rule. After GetMobByID(id):disengage() both draw the flag or banner (Kuluu visible_meshes 8, submitted true). The w157 'draws nothing' reading compared an engaged Kuluu mob with the stored w312 unengaged reference. Not caused by cloth admission.",
    "reason_class": "needs-fix"
   },
   {
@@ -251,9 +251,9 @@
    "bead": "kuluu-next-fk50.166",
    "identity": "november",
    "scenario": "Monster family flag (model 817) (group 240): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-cloth-retrial-20261220-implement-3471-w157.json | local slot 2 (synthetic provider via synmob, not LSB-produced), Kuluu 05e01c82b baseline, w157 2026-12-20, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Kuluu draws no mesh for this model: model_draws shows visible_meshes 0 and submitted false while a control mob (model 2879) draws at the same spot; the reference draws the banner or disc (w312). Kuluu plays idl0 only, so the clip matches but nothing is drawn. Possible link to cloth models admitted to baseline motion in 05e01c82b; not checked on an earlier build (kuluu-next-fk50.165).",
+   "status": "matched",
+   "evidence": "docs/monster-motionless-body-observations-20261220.json | fk50.166 w161 2026-12-21: local slot 0 synmob zone 270, Kuluu worktree build implement-3471-w161 baseline; model_draws + frames in both mob states",
+   "reason": "An engaged synmob (spawns attacking) with no btl0 clip draws no body in either client (Kuluu visible_meshes 0; reference frame empty at the target arrow): the reference motionless-body rule. After GetMobByID(id):disengage() both draw the flag or banner (Kuluu visible_meshes 11, submitted true). The w157 'draws nothing' reading compared an engaged Kuluu mob with the stored w312 unengaged reference. Not caused by cloth admission.",
    "reason_class": "needs-fix"
   },
   {
