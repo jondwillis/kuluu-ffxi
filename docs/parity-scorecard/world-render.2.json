@@ -10854,7 +10854,7 @@
    "scenario": "Distortion fan (0x22) per-fan copy and offset on self-cast: Aquaveil, Barfira, Meditate",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference draws a small scene copy (about 100 px) per fan with a +4/-4 px offset, mid-frame. Kuluu draws one 380x360 rect copy, none for Aquaveil, and 4-5 s early.",
+   "reason": "Kuluu (953a8aa78) now draws one copy per fan mid-phase like the reference: Aquaveil 3-10, Barfira 1, Meditate 5-45 per frame, right and up shift. Fans and shift run about 1.4x large: Aquaveil 102-224 px and 6-7 px against 75-135 and 4-5; Barfira 388 against 200-257. Start still 4-5 s early (fk50.31.5).",
    "bead": "kuluu-next-fk50.31.4",
    "evidence": "docs/screen-distortion-paired-observations-20261221.json",
    "identity": "november"
