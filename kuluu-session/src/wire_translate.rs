@@ -1166,6 +1166,7 @@ pub fn char_flags_to_wire(f: ffxi_proto::decode::CharFlags) -> wire::CharFlags {
         job_master_display: f.job_master_display,
         invis: f.invis,
         untargetable: f.untargetable,
+        special_spawn: f.special_spawn,
     }
 }
 
