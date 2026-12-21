@@ -4218,10 +4218,6 @@ pub enum ViewerEvent {
         target_id: Option<u32>,
     },
 
-    /// s2c 0x11B: the server set the Style Lock mode, true for Static.
-    StyleLockSet {
-        on: bool,
-    },
     TellReceived {
         from: String,
         text: String,
@@ -4471,6 +4467,10 @@ pub enum ViewerEvent {
     MapMarkerRemoved {
         map_id: Option<u16>,
         slot: u16,
+    },
+    /// s2c 0x11B: the server set the Style Lock mode, true for Static.
+    StyleLockSet {
+        on: bool,
     },
 }
 
