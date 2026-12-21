@@ -180,7 +180,6 @@ pub use kuluu_render_gfx::sun_moon;
 pub use kuluu_render_gfx::weather;
 pub use kuluu_render_gfx::weather_fx;
 pub use kuluu_render_gfx::weather_transition;
-#[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_gfx::zone_lifts;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_gfx::zone_lod_readout;
@@ -189,7 +188,6 @@ pub use kuluu_render_gfx::zone_point_lights;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_gfx::zone_spawn_tags;
 pub use kuluu_render_gfx::zone_texture;
-#[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_gfx::zone_vegetation_sway;
 pub use kuluu_render_ui::config_ids;
 pub use kuluu_render_ui::entity_typography;
@@ -213,7 +211,6 @@ pub use kuluu_render_windows::journal_metadata;
 pub use kuluu_render_windows::minimap;
 pub use kuluu_render_world::cursor;
 pub use kuluu_render_world::cutscene;
-#[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_world::elevators;
 pub use kuluu_render_world::event_target;
 pub use kuluu_render_world::first_person_aim;
