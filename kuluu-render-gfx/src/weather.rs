@@ -8,8 +8,8 @@ use ffxi_dat::mzb::AreaResourceId;
 #[cfg(not(target_arch = "wasm32"))]
 use ffxi_dat::weather::collect_zone_weather_sets;
 use ffxi_dat::weather::{
-    blend_weather_records, sample_weather, weather_type_id_or_default, WeatherRecord,
-    WeatherSetsByType, WeatherTypeId, ZoneWeatherSets, WEATHER_TYPE_FALLBACK,
+    blend_weather_records, sample_weather, sample_weather_at, weather_type_id_or_default,
+    WeatherRecord, WeatherSetsByType, WeatherTypeId, ZoneWeatherSets, WEATHER_TYPE_FALLBACK,
 };
 use kuluu_snapshot::Weather;
 
@@ -395,10 +395,10 @@ pub fn sample_zone_weather(
         return;
     }
     let sky = crate::sun_moon::vana_sky_from_clock(&vana_clock);
-    let time_minutes = (sky.hour * 60.0).rem_euclid(1440.0) as u32;
-    zone_weather.current = sample_weather(&zone_weather.records, time_minutes);
+    let time_minutes = (sky.hour * 60.0).rem_euclid(1440.0);
+    zone_weather.current = sample_weather_at(&zone_weather.records, time_minutes);
     zone_weather.area_current =
-        sample_weather(&zone_weather.area_records, time_minutes).or(zone_weather.current);
+        sample_weather_at(&zone_weather.area_records, time_minutes).or(zone_weather.current);
 
     match transition.as_deref().filter(|t| t.is_transitioning()) {
         Some(transition) => {
@@ -415,7 +415,7 @@ fn blend_outgoing_weather(
     transition: &WeatherTransition,
     want: WeatherTypeId,
     indoor: bool,
-    time_minutes: u32,
+    time_minutes: f32,
 ) {
     let area = zone_weather.area;
     zone_weather
@@ -447,12 +447,12 @@ fn blend_outgoing_weather(
     let mut area_total = total;
     for o in &zone_weather.outgoing {
         let weight = transition.weight_of(o.weather);
-        let Some(rec) = sample_weather(&o.records, time_minutes) else {
+        let Some(rec) = sample_weather_at(&o.records, time_minutes) else {
             continue;
         };
         total += weight;
         current = blend_weather_records(&current, &rec, weight / total);
-        let area_rec = sample_weather(&o.area_records, time_minutes).unwrap_or(rec);
+        let area_rec = sample_weather_at(&o.area_records, time_minutes).unwrap_or(rec);
         area_total += weight;
         area_current = blend_weather_records(&area_current, &area_rec, weight / area_total);
     }
