@@ -111,6 +111,11 @@ pub struct ActionAssets {
     pub sound_defs: HashMap<[u8; 4], ffxi_dat::particle_gen::SoundGeneratorDef>,
     /// Generators whose setup links a Distortion (0x22) — a screen-space haze/smear element.
     pub distortion_defs: HashMap<[u8; 4], ffxi_dat::particle_gen::DistortionGeneratorDef>,
+    /// The same defs keyed by (containing directory, name). A stage resolves its generator in its
+    /// own directory first, so `enm6/g002` (Aquaveil's haze) wins over a particle `g002` of another
+    /// directory or tier.
+    pub distortion_defs_by_dir:
+        HashMap<([u8; 4], [u8; 4]), ffxi_dat::particle_gen::DistortionGeneratorDef>,
     /// Generators of kind 0x23, 0x2C, 0x5A or 0x5C. A Particle stage that names one draws
     /// nothing; [`ffxi_dat::particle_gen::ElementClass::outcome`] gives the reason.
     pub element_defs: HashMap<[u8; 4], ffxi_dat::particle_gen::ElementGeneratorDef>,
@@ -208,6 +213,7 @@ impl ActionAssets {
         merge_map!(particle_defs);
         merge_map!(sound_defs);
         merge_map!(distortion_defs);
+        merge_map!(distortion_defs_by_dir);
         merge_map!(element_defs);
         merge_map!(particle_defs_by_dir);
         merge_map!(particle_def_dirs);
@@ -264,6 +270,19 @@ impl ActionAssets {
             .copied()
             .unwrap_or(ffxi_dat::scheduler::NO_LOCAL_DIR);
         Some((dir, def))
+    }
+
+    /// The distortion def a stage authored in `local_dir` names, when that directory holds one
+    /// and no particle def of the same name.
+    pub fn scoped_distortion_def(
+        &self,
+        local_dir: [u8; 4],
+        id: &[u8; 4],
+    ) -> Option<&ffxi_dat::particle_gen::DistortionGeneratorDef> {
+        if self.particle_defs_by_dir.contains_key(&(local_dir, *id)) {
+            return None;
+        }
+        self.distortion_defs_by_dir.get(&(local_dir, *id))
     }
 
     /// The keyframe track a generator authored in `local_dir` binds for `id`: its own
@@ -578,6 +597,7 @@ pub fn parse_action_tree_reporting(
                     c.data, &mut sink,
                 ) {
                     assets.distortion_defs.insert(c.name, d);
+                    assets.distortion_defs_by_dir.insert((dir, c.name), d);
                 }
                 if let Ok(Some(d)) =
                     ffxi_dat::particle_gen::ElementGeneratorDef::parse_detailed(c.data, &mut sink)

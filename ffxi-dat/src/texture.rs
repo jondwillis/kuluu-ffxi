@@ -260,6 +260,12 @@ mod imginfo {
     pub(super) const PALETTE_OFF_EXT: usize = PALETTE_OFF + EXT_HEADER_WORD;
 
     pub(super) const PIXELS_OFF_EXT: usize = PALETTE_OFF_EXT + PALETTE_LEN;
+
+    // The u16 bit count of the embedded bitmap header (BITMAPINFOHEADER biBitCount). A 32-bit
+    // 0xB1 image stores raw BGRA rows at PALETTE_OFF_EXT, with no palette, bottom row first.
+    pub(super) const BIT_COUNT_OFF: usize = 0x1F;
+
+    pub(super) const BIT_COUNT_32: u16 = 32;
 }
 
 pub use imginfo::FLG_DXT;
@@ -299,14 +305,18 @@ pub fn decode_texture(body: &[u8]) -> std::result::Result<DecodedTexture, Textur
     match body[0] {
         imginfo::FLG_DXT => decode_imginfo_a1(body),
         imginfo::FLG_PALETTE => decode_palettized(body, imginfo::PALETTE_OFF, imginfo::PIXELS_OFF),
+        imginfo::FLG_PALETTE_EXT if bitmap_bit_count(body) == Some(imginfo::BIT_COUNT_32) => {
+            decode_bitmap_bgra32(body, imginfo::PALETTE_OFF_EXT)
+        }
         imginfo::FLG_PALETTE_EXT => {
             decode_palettized(body, imginfo::PALETTE_OFF_EXT, imginfo::PIXELS_OFF_EXT)
         }
-        // research/XIClient GameTexture.cpp GameTexture::ConfigureFromImageData — GetTextureFormat() is 0 for both, and
-        // `case 0: case 1:` falls straight through to the ColorFormat walk at :249. Two gaps
-        // there are unimplemented (kuluu-tm7m caveat): decode_palettized assumes the
-        // Indexed8Bit/BitDepth-32 arm at :262-272 for every Img, and 0x81's IsCompressed() bit
-        // additionally sends retail to the trailing-fourcc check at :291-300.
+        // research/XIClient GameTexture.cpp GameTexture::ConfigureFromImageData — GetTextureFormat() is 0 for both,
+        // and `case 0: case 1:` falls straight through to the ColorFormat walk at :249. One gap
+        // remains (kuluu-tm7m caveat): 0x81's IsCompressed() bit additionally sends retail to the
+        // trailing-fourcc check at :291-300. The 8-bit palettised arm is assumed here; the
+        // BitDepth-32 arm is decoded only for 0xB1, the one type byte that ships 32-bit images
+        // (5 of 8233 in the retail ROM; none of 0x91, 0x81 or 0x01 does).
         imginfo::FLG_FMT0 | imginfo::FLG_FMT0_COMPRESSED => {
             decode_palettized(body, imginfo::PALETTE_OFF, imginfo::PIXELS_OFF)
         }
@@ -398,6 +408,68 @@ fn decode_imginfo_a1(body: &[u8]) -> std::result::Result<DecodedTexture, Texture
         alpha_scale: AlphaScale::Stored,
         rgba,
     })
+}
+
+fn bitmap_bit_count(body: &[u8]) -> Option<u16> {
+    let bytes = body.get(imginfo::BIT_COUNT_OFF..imginfo::BIT_COUNT_OFF + 2)?;
+    Some(u16::from_le_bytes([bytes[0], bytes[1]]))
+}
+
+/// A 32-bit bitmap Img: raw BGRA texels from `pixel_off`, stored bottom row first like the
+/// palettised kinds, so rows flip on decode and the alpha takes the palettised scale.
+fn decode_bitmap_bgra32(
+    body: &[u8],
+    pixel_off: usize,
+) -> std::result::Result<DecodedTexture, TextureError> {
+    let (width, height) = bitmap_dimensions(body)?;
+    let row_len = (width as usize)
+        .checked_mul(4)
+        .ok_or(TextureError::SizeOverflow { width, height })?;
+    let total = row_len
+        .checked_mul(height as usize)
+        .ok_or(TextureError::SizeOverflow { width, height })?;
+    let pixels =
+        body.get(pixel_off..)
+            .and_then(|p| p.get(..total))
+            .ok_or(TextureError::Truncated {
+                offset: pixel_off,
+                needed: total,
+                available: body.len().saturating_sub(pixel_off),
+            })?;
+    let mut rgba = Vec::with_capacity(total);
+    for row in pixels.chunks_exact(row_len).rev() {
+        for px in row.as_chunks::<4>().0 {
+            rgba.extend_from_slice(&[px[2], px[1], px[0], px[3]]);
+        }
+    }
+    Ok(DecodedTexture::palettized(width, height, rgba))
+}
+
+fn bitmap_dimensions(body: &[u8]) -> std::result::Result<(u32, u32), TextureError> {
+    if body.len() < imginfo::DIMS_END {
+        return Err(TextureError::Truncated {
+            offset: 0,
+            needed: imginfo::DIMS_END,
+            available: body.len(),
+        });
+    }
+    let width = i32::from_le_bytes(
+        body[imginfo::WIDTH_OFF..imginfo::HEIGHT_OFF]
+            .try_into()
+            .unwrap(),
+    );
+    let height = i32::from_le_bytes(
+        body[imginfo::HEIGHT_OFF..imginfo::DIMS_END]
+            .try_into()
+            .unwrap(),
+    );
+    if width <= 0 || height <= 0 {
+        return Err(TextureError::BadDimensions {
+            width: width as u32,
+            height: height as u32,
+        });
+    }
+    Ok((width as u32, height as u32))
 }
 
 fn decode_palettized(
@@ -814,6 +886,41 @@ pub(crate) mod tests {
                 AlphaScale::Doubled { stored: vec![0; 4] }
             );
         }
+    }
+
+    fn ext_body(bits: u16, width: i32, height: i32, tail: &[u8], pixel_off: usize) -> Vec<u8> {
+        let mut body = vec![0; pixel_off + tail.len()];
+        body[0] = imginfo::FLG_PALETTE_EXT;
+        body[imginfo::WIDTH_OFF..imginfo::HEIGHT_OFF].copy_from_slice(&width.to_le_bytes());
+        body[imginfo::HEIGHT_OFF..imginfo::DIMS_END].copy_from_slice(&height.to_le_bytes());
+        body[imginfo::BIT_COUNT_OFF..imginfo::BIT_COUNT_OFF + 2]
+            .copy_from_slice(&bits.to_le_bytes());
+        body[pixel_off..].copy_from_slice(tail);
+        body
+    }
+
+    #[test]
+    fn ext_32_bit_image_decodes_raw_bgra_bottom_row_first() {
+        // Stored rows: bottom row first. BGRA (1,2,3,0x10) is the bottom-left texel.
+        let tail = [
+            1, 2, 3, 0x10, 4, 5, 6, 0x20, 7, 8, 9, 0x30, 10, 11, 12, 0x40,
+        ];
+        let body = ext_body(32, 2, 2, &tail, imginfo::PALETTE_OFF_EXT);
+        let decoded = decode_texture(&body).expect("32-bit ext image");
+        assert_eq!((decoded.width, decoded.height), (2, 2));
+        assert_eq!(
+            decoded.stored_rgba(),
+            [9, 8, 7, 0x30, 12, 11, 10, 0x40, 3, 2, 1, 0x10, 6, 5, 4, 0x20]
+        );
+    }
+
+    #[test]
+    fn ext_8_bit_image_still_decodes_through_the_palette() {
+        let mut body = ext_body(8, 2, 1, &[0, 1], imginfo::PIXELS_OFF_EXT);
+        body[imginfo::PALETTE_OFF_EXT..imginfo::PALETTE_OFF_EXT + 8]
+            .copy_from_slice(&[1, 2, 3, 0x10, 4, 5, 6, 0x20]);
+        let decoded = decode_texture(&body).expect("8-bit ext image");
+        assert_eq!(decoded.stored_rgba(), [3, 2, 1, 0x10, 6, 5, 4, 0x20]);
     }
 
     #[test]

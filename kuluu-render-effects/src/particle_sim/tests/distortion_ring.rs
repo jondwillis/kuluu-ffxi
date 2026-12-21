@@ -122,6 +122,9 @@ fn a_distortion_model_ring_sends_its_triangles_to_the_ring_pass() {
     let draws = world.resource::<DistortionRingDraws>();
     // Both strips keep one edge with alpha 0x80, so every triangle is drawn.
     assert_eq!(draws.vertices.len(), 2 * 12 * 6);
+    // One element, so the pass takes one scene copy for it.
+    assert_eq!(draws.elements.len(), 1);
+    assert_eq!(draws.elements[0], 0..2 * 12 * 6);
     let peak = draws
         .vertices
         .iter()
@@ -137,7 +140,8 @@ fn a_distortion_model_ring_sends_its_triangles_to_the_ring_pass() {
     // The next frame clears the list before it refills it.
     world.resource_mut::<ParticleSimulator>().generators.clear();
     schedule.run(&mut world);
-    assert!(world.resource::<DistortionRingDraws>().vertices.is_empty());
+    let draws = world.resource::<DistortionRingDraws>();
+    assert!(draws.vertices.is_empty() && draws.elements.is_empty());
 }
 
 // eis3/ge34 in DAT file 0 carries the ring setup the reference draw log shows. Skips without a

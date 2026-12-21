@@ -9,34 +9,40 @@
 //! (docs/distortion-ring-ge34-contract-implement-6f5f-w49-20261214.json).
 //!
 //! `particle_sim` writes the ring triangles of each frame into [`DistortionRingDraws`] in world
-//! space with the reference diffuse colour. This pass runs after post-processing in its place in
-//! [`kuluu_render_core::processed_frame_order`]. It takes an exact copy of the frame and a 256x256 linear
-//! downsample, then draws every ring over the frame. The add is done on sRGB-encoded values,
-//! because the reference blends stored bytes and the Kuluu target is linear.
-//!
-//! The pass has no depth test, as it runs after post-processing like the 0x22 field pass.
-//! Rings that overlap in one frame read the same copy, so they do not compound.
+//! space with the reference diffuse colour, grouped by element. Each element queues one
+//! [`SceneCopyClass::Ring`] draw at its view depth among the transparent items
+//! (`kuluu_render_core::scene_copy`). The draw takes an exact copy of the scene drawn so far and a
+//! 256x256 linear downsample, then draws the ring over the view with a depth test and no depth
+//! write. Effects drawn later are not in the copy, as in the reference Chakra draw log
+//! (docs/screen-distortion-paired-observations-20261221.json, ring_class). The add is done on
+//! sRGB-encoded values, because the reference blends stored bytes and the Kuluu target is linear.
+
+use std::ops::Range;
+use std::sync::{Arc, Mutex};
 
 use bevy::asset::{embedded_asset, AssetServer};
-use bevy::core_pipeline::Core3d;
+use bevy::core_pipeline::core_3d::CORE_3D_DEPTH_FORMAT;
 use bevy::mesh::VertexBufferLayout;
 use bevy::prelude::*;
 use bevy::render::render_resource::{
     binding_types::{sampler as smp_entry, texture_2d},
     BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries, BlendComponent,
     BlendFactor, BlendOperation, BlendState, Buffer, BufferDescriptor, BufferUsages,
-    CachedRenderPipelineId, ColorTargetState, ColorWrites, Extent3d, FilterMode, FragmentState,
-    LoadOp, MultisampleState, Operations, PipelineCache, PrimitiveState, PrimitiveTopology,
-    RenderPassColorAttachment, RenderPassDescriptor, RenderPipelineDescriptor, Sampler,
-    SamplerBindingType, SamplerDescriptor, ShaderStages, StoreOp, Texture, TextureDescriptor,
-    TextureDimension, TextureFormat, TextureSampleType, TextureUsages, TextureView,
-    TextureViewDescriptor, VertexFormat, VertexState, VertexStepMode,
+    CachedRenderPipelineId, ColorTargetState, ColorWrites, CompareFunction, DepthBiasState,
+    DepthStencilState, Extent3d, FilterMode, FragmentState, LoadOp, MultisampleState, Operations,
+    PipelineCache, PrimitiveState, PrimitiveTopology, RenderPassColorAttachment,
+    RenderPassDescriptor, RenderPipelineDescriptor, Sampler, SamplerBindingType, SamplerDescriptor,
+    ShaderStages, StencilState, StoreOp, Texture, TextureDescriptor, TextureDimension,
+    TextureFormat, TextureSampleType, TextureUsages, TextureView, TextureViewDescriptor,
+    VertexFormat, VertexState, VertexStepMode,
 };
-use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery};
-use bevy::render::view::{ExtractedView, ViewTarget};
-use bevy::render::{Extract, RenderApp, RenderStartup};
+use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue};
+use bevy::render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget};
+use bevy::render::{Extract, Render, RenderApp, RenderStartup, RenderSystems};
 
-use kuluu_render_core::processed_frame_order::ProcessedFramePass;
+use kuluu_render_core::scene_copy::{
+    PhaseSlot, SceneCopyClass, SceneCopyDraw, SceneCopyDrawers, SceneCopyPlugin, SceneCopyQueue,
+};
 
 /// The edge of the square texture that the reference copies the frame into.
 pub const RING_COPY_EDGE: u32 = 256;
@@ -48,16 +54,35 @@ pub struct RingVertex {
     pub diffuse: [f32; 4],
 }
 
-/// The ring triangles of the current frame, three vertices each. `particle_sim` clears and
-/// refills it every frame.
+/// The ring triangles of the current frame, three vertices each, and the vertex range of each
+/// element. `particle_sim` clears and refills it every frame.
 #[derive(Resource, Clone, Default, Debug)]
 pub struct DistortionRingDraws {
     pub vertices: Vec<RingVertex>,
+    /// One range of `vertices` per ring element. Each element takes its own scene copy.
+    pub elements: Vec<Range<u32>>,
+}
+
+impl DistortionRingDraws {
+    pub fn clear(&mut self) {
+        self.vertices.clear();
+        self.elements.clear();
+    }
+
+    /// Adds one element's triangles. An element with no triangles adds nothing.
+    pub fn push_element(&mut self, triangles: impl IntoIterator<Item = RingVertex>) {
+        let start = self.vertices.len() as u32;
+        self.vertices.extend(triangles);
+        let end = self.vertices.len() as u32;
+        if end > start {
+            self.elements.push(start..end);
+        }
+    }
 }
 
 #[derive(Resource, Default)]
 struct DistortionRingData {
-    vertices: Vec<RingVertex>,
+    draws: DistortionRingDraws,
     operator_cam: Option<Entity>,
 }
 
@@ -66,11 +91,104 @@ fn extract_rings(
     src: Extract<Option<Res<DistortionRingDraws>>>,
     operator_cameras: Extract<Query<Entity, With<kuluu_render_core::view_camera::OperatorCamera>>>,
 ) {
-    data.vertices.clear();
+    data.draws.clear();
     if let Some(src) = src.as_ref() {
-        data.vertices.extend_from_slice(&src.vertices);
+        data.draws.vertices.extend_from_slice(&src.vertices);
+        data.draws.elements.extend_from_slice(&src.elements);
     }
     data.operator_cam = operator_cameras.iter().next();
+}
+
+/// What one ring element drew in the last frame that drew any. Harness readout only.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RingDrawRecord {
+    pub vertices: u32,
+    /// View-space z of the element's vertex centroid, the key it sorts by among the transparent
+    /// items.
+    pub distance: f32,
+    /// Screen box of the vertices in front of the eye, in viewport pixels from the top left:
+    /// `[x0, y0, x1, y1]`. `None` when every vertex is behind the eye.
+    pub box_px: Option<[f32; 4]>,
+    /// Where the ring drew among the transparent phase items. `None` until its draw ran.
+    pub phase_slot: Option<PhaseSlot>,
+}
+
+/// The ring elements of the last frame that drew any.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct RingDrawFrame {
+    /// Counts frames that queued at least one ring.
+    pub draw_seq: u64,
+    pub elements: Vec<RingDrawRecord>,
+}
+
+/// Shared handle to the latest [`RingDrawFrame`]. The same value is a resource in both worlds.
+#[derive(Resource, Clone, Default)]
+pub struct RingDrawLog(Arc<Mutex<RingDrawFrame>>);
+
+impl RingDrawLog {
+    /// The latest frame, or `None` when the lock is poisoned.
+    pub fn snapshot(&self) -> Option<RingDrawFrame> {
+        self.0.lock().ok().map(|frame| frame.clone())
+    }
+
+    fn record_frame(&self, elements: Vec<RingDrawRecord>) {
+        if let Ok(mut frame) = self.0.lock() {
+            frame.draw_seq += 1;
+            frame.elements = elements;
+        }
+    }
+
+    fn record_slot(&self, element: usize, slot: PhaseSlot) {
+        if let Ok(mut frame) = self.0.lock() {
+            if let Some(record) = frame.elements.get_mut(element) {
+                record.phase_slot = Some(slot);
+            }
+        }
+    }
+}
+
+/// The view-space z of each element's vertex centroid and its screen box, for the draw queue and
+/// the draw log.
+pub fn ring_element_records(
+    draws: &DistortionRingDraws,
+    view_from_world: Mat4,
+    clip_from_view: Mat4,
+    viewport_px: Vec2,
+) -> Vec<RingDrawRecord> {
+    draws
+        .elements
+        .iter()
+        .map(|range| {
+            let verts = &draws.vertices[range.start as usize..range.end as usize];
+            let centroid = verts.iter().map(|v| v.world).sum::<Vec3>() / verts.len().max(1) as f32;
+            let mut box_px: Option<[f32; 4]> = None;
+            for v in verts {
+                let clip = clip_from_view * view_from_world * v.world.extend(1.0);
+                if clip.w <= 0.0 {
+                    continue;
+                }
+                let ndc = clip.truncate().truncate() / clip.w;
+                let px = Vec2::new(
+                    (ndc.x * 0.5 + 0.5) * viewport_px.x,
+                    (0.5 - ndc.y * 0.5) * viewport_px.y,
+                );
+                box_px = Some(box_px.map_or([px.x, px.y, px.x, px.y], |b| {
+                    [
+                        b[0].min(px.x),
+                        b[1].min(px.y),
+                        b[2].max(px.x),
+                        b[3].max(px.y),
+                    ]
+                }));
+            }
+            RingDrawRecord {
+                vertices: range.end - range.start,
+                distance: view_from_world.transform_point3(centroid).z,
+                box_px,
+                phase_slot: None,
+            }
+        })
+        .collect()
 }
 
 /// Floats per GPU vertex: the clip position, then the diffuse colour.
@@ -324,165 +442,278 @@ fn fullscreen_pass(
     pass.draw(0..3, 0..1);
 }
 
-/// Core3d sub-schedule: copy the frame, downsample it to 256x256, then draw every ring over the
-/// frame. Only the operator camera's primary view draws, as in the 0x22 field pass.
-fn draw_distortion_rings(
-    view: ViewQuery<(&ExtractedView, &ViewTarget)>,
-    data: Res<DistortionRingData>,
-    mut gpu: ResMut<DistortionRingGpu>,
-    device: Res<RenderDevice>,
-    pipeline_cache: Res<PipelineCache>,
-    queue: Res<RenderQueue>,
-    mut ctx: RenderContext,
-    mut pipe_state: Local<Option<(TextureFormat, RingPipelines)>>,
+/// The ring draw states the reference uses: depth tested, no depth write. Bevy's depth is
+/// reversed.
+fn ring_pipeline_descriptor(
+    gpu: &DistortionRingGpu,
+    format: TextureFormat,
+    samples: u32,
+) -> RenderPipelineDescriptor {
+    let mut descriptor = pipeline_descriptor(
+        "distortion_ring_draw",
+        &gpu.shader,
+        &gpu.ring_bgl,
+        format,
+        ("vs_ring", "fs_ring"),
+        vec![ring_vertex_layout()],
+        Some(RING_BLEND),
+    );
+    descriptor.depth_stencil = Some(DepthStencilState {
+        format: CORE_3D_DEPTH_FORMAT,
+        depth_write_enabled: Some(false),
+        depth_compare: Some(CompareFunction::GreaterEqual),
+        stencil: StencilState::default(),
+        bias: DepthBiasState::default(),
+    });
+    descriptor.multisample.count = samples;
+    descriptor
+}
+
+/// This frame's rings of the operator view, uploaded and queued in [`SceneCopyQueue`].
+#[derive(Resource, Default)]
+struct RingBatch {
+    /// Render-world entity of the view the rings belong to.
+    view: Option<Entity>,
+    pipelines: Option<RingPipelines>,
+    /// The vertex range of each queued element in the uploaded buffer.
+    elements: Vec<Range<u32>>,
+}
+
+/// Pipelines by view colour format and sample count.
+#[derive(Resource, Default)]
+struct RingPipelineCache(Vec<(TextureFormat, u32, RingPipelines)>);
+
+/// Projects the operator view's rings, uploads them, sizes the copy targets, and queues one
+/// scene-copy draw per ring element. Only the operator camera's primary view draws, as in the
+/// 0x22 fan pass.
+fn prepare_distortion_rings(
+    views: Query<(Entity, &ExtractedView, &ViewTarget, Option<&Msaa>)>,
+    (data, log): (Res<DistortionRingData>, Res<RingDrawLog>),
+    (mut gpu, mut pipelines, mut batch): (
+        ResMut<DistortionRingGpu>,
+        ResMut<RingPipelineCache>,
+        ResMut<RingBatch>,
+    ),
+    mut queue_draws: ResMut<SceneCopyQueue>,
+    (device, queue, pipeline_cache): (Res<RenderDevice>, Res<RenderQueue>, Res<PipelineCache>),
     mut packed: Local<Vec<u8>>,
 ) {
-    if data.vertices.is_empty() {
+    *batch = RingBatch::default();
+    if data.draws.elements.is_empty() {
         return;
     }
-    let (ev, target) = view.into_inner();
     let Some(operator_cam) = data.operator_cam else {
         return;
     };
-    if ev.retained_view_entity.main_entity.id() != operator_cam
-        || ev.retained_view_entity.subview_index != 0
-    {
-        return;
-    }
-
-    let format = target.main_texture_format();
-    let size = target.main_texture().size();
-    if pipe_state.as_ref().is_none_or(|(f, _)| *f != format) {
-        let full = Vec::new;
-        let ids = (
-            pipeline_cache.queue_render_pipeline(pipeline_descriptor(
-                "distortion_ring_copy",
-                &gpu.shader,
-                &gpu.copy_bgl,
-                format,
-                ("vs_full", "fs_copy"),
-                full(),
-                None,
-            )),
-            pipeline_cache.queue_render_pipeline(pipeline_descriptor(
-                "distortion_ring_down",
-                &gpu.shader,
-                &gpu.down_bgl,
-                format,
-                ("vs_full", "fs_down"),
-                full(),
-                None,
-            )),
-            pipeline_cache.queue_render_pipeline(pipeline_descriptor(
-                "distortion_ring_draw",
-                &gpu.shader,
-                &gpu.ring_bgl,
-                format,
-                ("vs_ring", "fs_ring"),
-                vec![ring_vertex_layout()],
-                Some(RING_BLEND),
-            )),
-        );
-        *pipe_state = Some((format, ids));
-    }
-    let (_, (copy_id, down_id, ring_id)) = pipe_state.expect("set above");
-    let (Some(copy_pipeline), Some(down_pipeline), Some(ring_pipeline)) = (
-        pipeline_cache.get_render_pipeline(copy_id),
-        pipeline_cache.get_render_pipeline(down_id),
-        pipeline_cache.get_render_pipeline(ring_id),
-    ) else {
+    let Some((view_entity, ev, target, msaa)) = views.iter().find(|(_, ev, ..)| {
+        ev.retained_view_entity.main_entity.id() == operator_cam
+            && ev.retained_view_entity.subview_index == 0
+    }) else {
         return;
     };
+    let format = target.main_texture_format();
+    let samples = msaa.map_or(1, Msaa::samples);
+    let ids = match pipelines
+        .0
+        .iter()
+        .find(|(f, s, _)| *f == format && *s == samples)
+    {
+        Some(&(.., ids)) => ids,
+        None => {
+            let ids = (
+                pipeline_cache.queue_render_pipeline(pipeline_descriptor(
+                    "distortion_ring_copy",
+                    &gpu.shader,
+                    &gpu.copy_bgl,
+                    format,
+                    ("vs_full", "fs_copy"),
+                    Vec::new(),
+                    None,
+                )),
+                pipeline_cache.queue_render_pipeline(pipeline_descriptor(
+                    "distortion_ring_down",
+                    &gpu.shader,
+                    &gpu.down_bgl,
+                    format,
+                    ("vs_full", "fs_down"),
+                    Vec::new(),
+                    None,
+                )),
+                pipeline_cache
+                    .queue_render_pipeline(ring_pipeline_descriptor(&gpu, format, samples)),
+            );
+            pipelines.0.push((format, samples, ids));
+            ids
+        }
+    };
 
-    let clip_from_world = ev.clip_from_view * ev.world_from_view.to_matrix().inverse();
-    pack_ring_vertices(clip_from_world, &data.vertices, &mut packed);
-    let vertex_count = (packed.len() / GPU_VERTEX_BYTES) as u32;
+    let size = target.main_texture().size();
+    let viewport_px = Vec2::new(size.width as f32, size.height as f32);
+    let view_from_world = ev.world_from_view.to_matrix().inverse();
+    let records =
+        ring_element_records(&data.draws, view_from_world, ev.clip_from_view, viewport_px);
+    for (index, record) in records.iter().enumerate() {
+        queue_draws.push(
+            view_entity,
+            SceneCopyDraw {
+                distance: record.distance,
+                class: SceneCopyClass::Ring,
+                index: index as u32,
+            },
+        );
+    }
+    log.record_frame(records);
+
+    pack_ring_vertices(
+        ev.clip_from_view * view_from_world,
+        &data.draws.vertices,
+        &mut packed,
+    );
     let buffer = gpu.vertex_buffer(&device, packed.len());
     queue.write_buffer(&buffer, 0, &packed);
-
-    let frame_copy = ensure_target(
+    ensure_target(
         &mut gpu.frame_copy,
         &device,
         "distortion_ring_frame_copy",
         (size.width, size.height, format),
     );
-    let small_copy = ensure_target(
+    ensure_target(
         &mut gpu.small_copy,
         &device,
         "distortion_ring_small_copy",
         (RING_COPY_EDGE, RING_COPY_EDGE, format),
     );
+    batch.view = Some(view_entity);
+    batch.pipelines = Some(ids);
+    batch.elements = data.draws.elements.clone();
+}
+
+/// The [`SceneCopyClass::Ring`] drawer: copies the scene drawn so far, downsamples the copy to
+/// 256x256, then draws ring element `index` over the view sampling it. The three run at the
+/// element's place among the transparent items, so effects drawn later are not in its copy.
+fn draw_ring(world: &World, view: Entity, index: u32, slot: PhaseSlot, ctx: &mut RenderContext) {
+    let batch = world.resource::<RingBatch>();
+    let gpu = world.resource::<DistortionRingGpu>();
+    let cache = world.resource::<PipelineCache>();
+    let device = world.resource::<RenderDevice>();
+    if batch.view != Some(view) {
+        return;
+    }
+    let (Some(target), Some(depth), Some(range)) = (
+        world.get::<ViewTarget>(view),
+        world.get::<ViewDepthStencilTexture>(view),
+        batch.elements.get(index as usize),
+    ) else {
+        return;
+    };
+    let Some((copy_id, down_id, ring_id)) = batch.pipelines else {
+        return;
+    };
+    let (
+        Some(copy_pipeline),
+        Some(down_pipeline),
+        Some(ring_pipeline),
+        Some(frame_copy),
+        Some(small_copy),
+        Some((buffer, _)),
+    ) = (
+        cache.get_render_pipeline(copy_id),
+        cache.get_render_pipeline(down_id),
+        cache.get_render_pipeline(ring_id),
+        gpu.frame_copy.as_ref(),
+        gpu.small_copy.as_ref(),
+        gpu.vertices.as_ref(),
+    )
+    else {
+        return;
+    };
 
     let copy_bg = device.create_bind_group(
         "distortion_ring_copy",
-        &pipeline_cache.get_bind_group_layout(&gpu.copy_bgl),
+        &cache.get_bind_group_layout(&gpu.copy_bgl),
         &BindGroupEntries::sequential((target.main_texture_view(),)),
     );
     fullscreen_pass(
-        &mut ctx,
+        ctx,
         "distortion_ring_copy",
-        &frame_copy,
+        &frame_copy.view,
         copy_pipeline,
         &copy_bg,
     );
     let down_bg = device.create_bind_group(
         "distortion_ring_down",
-        &pipeline_cache.get_bind_group_layout(&gpu.down_bgl),
-        &BindGroupEntries::with_indices(((0, &frame_copy), (2, &gpu.sampler))),
+        &cache.get_bind_group_layout(&gpu.down_bgl),
+        &BindGroupEntries::with_indices(((0, &frame_copy.view), (2, &gpu.sampler))),
     );
     fullscreen_pass(
-        &mut ctx,
+        ctx,
         "distortion_ring_down",
-        &small_copy,
+        &small_copy.view,
         down_pipeline,
         &down_bg,
     );
 
     let ring_bg = device.create_bind_group(
         "distortion_ring_draw",
-        &pipeline_cache.get_bind_group_layout(&gpu.ring_bgl),
-        &BindGroupEntries::sequential((&frame_copy, &small_copy, &gpu.sampler)),
+        &cache.get_bind_group_layout(&gpu.ring_bgl),
+        &BindGroupEntries::sequential((&frame_copy.view, &small_copy.view, &gpu.sampler)),
     );
     let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
         label: Some("distortion_ring_draw"),
-        color_attachments: &[Some(target.get_unsampled_color_attachment())],
-        depth_stencil_attachment: None,
+        color_attachments: &[Some(target.get_color_attachment())],
+        depth_stencil_attachment: Some(depth.get_attachment(StoreOp::Store)),
         timestamp_writes: None,
         occlusion_query_set: None,
         multiview_mask: None,
     });
     pass.set_render_pipeline(ring_pipeline);
     pass.set_bind_group(0, &ring_bg, &[]);
-    pass.set_vertex_buffer(0, buffer.slice(..));
-    pass.draw(0..vertex_count, 0..1);
+    let bytes = GPU_VERTEX_BYTES as u64;
+    pass.set_vertex_buffer(
+        0,
+        buffer.slice(u64::from(range.start) * bytes..u64::from(range.end) * bytes),
+    );
+    pass.draw(0..range.end - range.start, 0..1);
+    world
+        .resource::<RingDrawLog>()
+        .record_slot(index as usize, slot);
 }
 
 fn init_distortion_ring_gpu(
     mut commands: Commands,
     device: Res<RenderDevice>,
     asset_server: Res<AssetServer>,
+    mut drawers: ResMut<SceneCopyDrawers>,
 ) {
     commands.insert_resource(DistortionRingGpu::new(&device, &asset_server));
+    drawers.register(SceneCopyClass::Ring, draw_ring);
 }
 
-/// Draws distortion-model rings. Without it, `particle_sim` still simulates them and draws
-/// nothing for them.
+/// Draws distortion-model rings among the transparent effect draws. Without it, `particle_sim`
+/// still simulates them and draws nothing for them.
 pub struct DistortionRingPlugin;
 
 impl Plugin for DistortionRingPlugin {
     fn build(&self, app: &mut App) {
         embedded_asset!(app, "distortion_ring.wesl");
-        app.init_resource::<DistortionRingDraws>();
+        if !app.is_plugin_added::<SceneCopyPlugin>() {
+            app.add_plugins(SceneCopyPlugin);
+        }
+        app.init_resource::<DistortionRingDraws>()
+            .init_resource::<RingDrawLog>();
+        let log = app.world().resource::<RingDrawLog>().clone();
         if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
             render_app
                 .init_resource::<DistortionRingData>()
+                .init_resource::<RingBatch>()
+                .init_resource::<RingPipelineCache>()
+                .insert_resource(log)
                 .add_systems(ExtractSchedule, extract_rings)
                 .add_systems(RenderStartup, init_distortion_ring_gpu)
                 .add_systems(
-                    Core3d,
-                    draw_distortion_rings.in_set(ProcessedFramePass::DistortionRing),
+                    Render,
+                    prepare_distortion_rings.in_set(RenderSystems::PrepareResources),
                 );
-            kuluu_render_core::processed_frame_order::configure_processed_frame_order(render_app);
         }
     }
 }
@@ -490,6 +721,56 @@ impl Plugin for DistortionRingPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn vertex(world: Vec3) -> RingVertex {
+        RingVertex {
+            world,
+            diffuse: [0.5; 4],
+        }
+    }
+
+    #[test]
+    fn each_element_keeps_its_own_vertex_range() {
+        let mut draws = DistortionRingDraws::default();
+        draws.push_element([vertex(Vec3::X); 6]);
+        draws.push_element([]);
+        draws.push_element([vertex(Vec3::Y); 3]);
+        assert_eq!(draws.elements, [0..6, 6..9]);
+        draws.clear();
+        assert!(draws.vertices.is_empty() && draws.elements.is_empty());
+    }
+
+    /// An element sorts by the view z of its vertex centroid, and its box covers the projected
+    /// vertices in pixels from the top left.
+    #[test]
+    fn element_records_carry_view_depth_and_screen_box() {
+        let mut draws = DistortionRingDraws::default();
+        draws.push_element([
+            vertex(Vec3::new(-1.0, -1.0, -4.0)),
+            vertex(Vec3::new(1.0, 1.0, -4.0)),
+            vertex(Vec3::new(0.0, 0.0, -4.0)),
+        ]);
+        draws.push_element([vertex(Vec3::new(0.0, 0.0, -10.0)); 3]);
+        // An orthographic-like clip that keeps x and y and puts w at 1.
+        let clip = Mat4::from_cols(Vec4::X * 0.25, Vec4::Y * 0.25, Vec4::ZERO, Vec4::W);
+        let records = ring_element_records(&draws, Mat4::IDENTITY, clip, Vec2::new(800.0, 600.0));
+        assert_eq!(records.len(), 2);
+        assert_eq!(records[0].distance, -4.0);
+        assert_eq!(records[1].distance, -10.0);
+        assert_eq!(records[0].vertices, 3);
+        assert_eq!(records[0].box_px, Some([300.0, 225.0, 500.0, 375.0]));
+        assert_eq!(records[0].phase_slot, None);
+    }
+
+    /// Every vertex behind the eye leaves the element without a screen box.
+    #[test]
+    fn element_behind_the_eye_has_no_box() {
+        let mut draws = DistortionRingDraws::default();
+        draws.push_element([vertex(Vec3::new(0.0, 0.0, 2.0)); 3]);
+        let clip = Mat4::from_cols(Vec4::X, Vec4::Y, -Vec4::W, Vec4::ZERO);
+        let records = ring_element_records(&draws, Mat4::IDENTITY, clip, Vec2::splat(100.0));
+        assert_eq!(records[0].box_px, None);
+    }
 
     #[test]
     fn packed_vertices_carry_the_clip_position_then_the_diffuse() {

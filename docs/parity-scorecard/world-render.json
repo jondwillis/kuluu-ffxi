@@ -2022,36 +2022,37 @@
    "scenario": "Mount Zhayolm sky brightness at dawn and dusk (weather 1)",
    "status": "matched",
    "bead": "kuluu-next-fk50.109",
-   "evidence": "docs/sky-sheet-alpha-4x-paired-implement-3471-w115-20261220.json | local slot 0 synthetic provider, reference xi-ref-fog 1a0bd9a draw log, game 30261102_0, paired live final frames, implement-3471-w115 2026-12-20",
+   "evidence": "docs/weather-exact-minute-retrial-implement-3471-w170-20261221.json | Kuluu-only re-check 2026-12-21 implement-3471-w170, main 58b39f778 with 0db5aa043, local slot 2 synthetic provider (not LSB-produced behaviour), game 30261102_0 || earlier: docs/sky-sheet-alpha-4x-paired-implement-3471-w115-20261220.json | local slot 0 synthetic provider, reference xi-ref-fog 1a0bd9a draw log, game 30261102_0, paired live final frames, implement-3471-w115 2026-12-20",
    "identity": "november",
-   "reason": "implement-3471-w115 2026-12-20: reference sky sheets log tss1 alpha MODULATE4X; Kuluu used 2X, so bkc1 and bkc2 darkened about half as much. After the fix, sky-only top band Kuluu/reference 1.06 at 04:17, 1.01 at 04:59, 0.935 at 17:43, 0.94 at 18:00; lower bands 0.93-1.04."
+   "reason": "2026-12-21 implement-3471-w170 re-check after exact-minute weather keys (kuluu-next-fk50.168): sky bands at 04:17 are 57.0/52.1 against the reference 57.1/52.1 (1.00, before 1.06); 04:59 0.95/1.00; 17:45 0.96/0.99 against the 17:43 half. The 0.30-0.45 band (ridge and character) at 04:17 reads 0.84 against a half with another character; kuluu-next-q8rp confirms it with a paired capture. Earlier: implement-3471-w115 2026-12-20: reference sky sheets log tss1 alpha MODULATE4X; Kuluu used 2X, so bkc1 and bkc2 darkened about half as much. After the fix, sky-only top band Kuluu/reference 1.06 at 04:17, 1.01 at 04:59, 0.935 at 17:43, 0.94 at 18:00; lower bands 0.93-1.04."
   },
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm dusk sky hue (weather 1)",
    "status": "matched",
    "bead": "kuluu-next-fk50.109",
-   "evidence": "docs/zone-collision-visibility-list-implement-3471-w128-20261220.json | stored reference halves build/implement-3471-w115/R1743/ref.png and build/implement-3471-w128/E0/ref.png; Kuluu build f2d40afd3 (implement-3471-w130), local slot 2, game 30261102_0, frames build/implement-3471-w130/K1743/, implement-3471-w130 2026-12-20",
+   "evidence": "docs/weather-exact-minute-retrial-implement-3471-w170-20261221.json | Kuluu-only re-check 2026-12-21 implement-3471-w170, main 58b39f778 with 0db5aa043, local slot 2 synthetic provider (not LSB-produced behaviour), game 30261102_0 || earlier: docs/zone-collision-visibility-list-implement-3471-w128-20261220.json | stored reference halves build/implement-3471-w115/R1743/ref.png and build/implement-3471-w128/E0/ref.png; Kuluu build f2d40afd3 (implement-3471-w130), local slot 2, game 30261102_0, frames build/implement-3471-w130/K1743/, implement-3471-w130 2026-12-20",
    "identity": "november",
-   "reason": "implement-3471-w130 2026-12-20 at !pos 682 -24 363 61, weather 1, camera east pitch 0.245, Vana 17:38-17:41: Kuluu now draws only placements on the collision visibility list under the player, so back_4_m (placement 3305) is not drawn and the dark stroke above the ridge is gone (stroke box x 480-600 y 100-180 min luma 32-34, reference 30, before 14). Top band luma 38.1-39.7 vs reference 39.9 (ratio 0.955-0.996), top RGB (37,38,37)-(40,40,39) vs reference (40,40,39). All 13 reference E0 zone placements are drawn in Kuluu."
+   "reason": "2026-12-21 implement-3471-w170 re-check after exact-minute weather keys (kuluu-next-fk50.168): the rule leaves zone 61 sky rings unchanged from 05:00 to 18:00; Kuluu top band 38.4 at 17:45 against the reference 39.9 at 17:43 (0.96). Earlier: implement-3471-w130 2026-12-20 at !pos 682 -24 363 61, weather 1, camera east pitch 0.245, Vana 17:38-17:41: Kuluu now draws only placements on the collision visibility list under the player, so back_4_m (placement 3305) is not drawn and the dark stroke above the ridge is gone (stroke box x 480-600 y 100-180 min luma 32-34, reference 30, before 14). Top band luma 38.1-39.7 vs reference 39.9 (ratio 0.955-0.996), top RGB (37,38,37)-(40,40,39) vs reference (40,40,39). All 13 reference E0 zone placements are drawn in Kuluu."
   },
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm dusk sky curve shape (16:43-18:43)",
-   "status": "matched",
-   "bead": "kuluu-next-dwfc.5.12",
-   "evidence": "docs/zhayolm-dusk-curve-retrial-paired-implement-08ef-w18-20261219.json | local slot 0 synthetic provider, pin 4cb22de1 game 30261102_0, Kuluu 86289de31 baseline profile, implement-08ef-w18 2026-12-19",
+   "status": "different",
+   "bead": "kuluu-next-q8rp",
+   "evidence": "docs/zhayolm-dusk-sky-paired-retrial-implement-3471-w179-20261221.json | local slot 2 synthetic provider, main ddd28baf2 baseline profile, pin 4cb22de1, implement-3471-w179 2026-12-21",
    "identity": "november",
-   "reason": "2026-12-19 paired re-trial at 16:43-18:57: both skies ease (flat to 17:15, steepest to 18:15, equal after 18:15). Band luma ratio Kuluu/reference 0.93-1.10 in the middle and lower bands and 0.98-1.22 in the top band; whole-sky 0.97-1.12. Hue and glow stay under kuluu-next-fk50.109."
+   "reason": "2026-12-21 paired re-trial with matched cameras: 18:15 middle band Kuluu/reference 0.876 (0.870 at 18:11), top 0.96, low 1.01; the exact-minute keys did not close it. Reference sky is brighter and warmer over 18:00-18:30 where the key rings are equal; file-order key pairing (17:00 to 18:30) is the candidate. Other times stay matched per the 2026-12-19 trial.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm cliff light at the 06:00 and 18:00 swap",
    "status": "matched",
    "bead": "kuluu-next-fk50.15.8",
-   "evidence": "docs/terrain-light-gating-implement-ad37-w79-20261217.json | local slot 0 (synthetic provider, not LSB-produced behaviour), Kuluu target/debug/kuluu sha256 ccaa7dffd1533e73 branch implement-ad37-w79, minimal-ui baseline profile, Surveysixn; reference half survey-131d-w327 z61 frames (pin 4cb22de1, game 30261102_0)",
+   "evidence": "docs/weather-exact-minute-retrial-implement-3471-w170-20261221.json | Kuluu-only re-check 2026-12-21 implement-3471-w170, main 58b39f778 with 0db5aa043, local slot 2 synthetic provider (not LSB-produced behaviour), game 30261102_0 || earlier: docs/terrain-light-gating-implement-ad37-w79-20261217.json | local slot 0 (synthetic provider, not LSB-produced behaviour), Kuluu target/debug/kuluu sha256 ccaa7dffd1533e73 branch implement-ad37-w79, minimal-ui baseline profile, Surveysixn; reference half survey-131d-w327 z61 frames (pin 4cb22de1, game 30261102_0)",
    "identity": "november",
-   "reason": "implement-ad37-w79 2026-12-17: Kuluu terrain no longer steps. Dawn 1 s series 05:54-06:07 falls smoothly 49.4 to 48.0; dusk series 17:54-18:07 moves +2.8 percent at 18:00 (39.2 to 40.3), inside the 0.9 tolerance. The reference changes smoothly at both."
+   "reason": "2026-12-21 implement-3471-w170 re-check after exact-minute weather keys (kuluu-next-fk50.168): terrain rows 0.45-1.0 turn smoothly at 18:00 (31.55, 31.49, 31.40, 31.34, 31.29, 31.80, 32.09 from 17:55 to 18:04; largest step 1.6 percent). The earlier +2.8 percent step at 18:00 is gone. The 06:00 window is unchanged by the rule. Earlier: implement-ad37-w79 2026-12-17: Kuluu terrain no longer steps. Dawn 1 s series 05:54-06:07 falls smoothly 49.4 to 48.0; dusk series 17:54-18:07 moves +2.8 percent at 18:00 (39.2 to 40.3), inside the 0.9 tolerance. The reference changes smoothly at both."
   },
   {
    "family": "world-render",
@@ -3797,12 +3798,11 @@
   {
    "family": "world-render",
    "bead": "kuluu-next-fk50.114",
-   "evidence": "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json for the earlier state; re-trial 2026-12-20 implement-3471-w97 on main 9cf08fcb4: ref 4cb22de1 baseline, Kuluu target/debug/kuluu (main 9cf08fcb4) baseline menus --fps-cap 60, both BLM99 Bind (spell 258) via scripts/cast_capture.py aligned 20 fps bursts, chars Surveysixr/Surveysixn, West Ronfaure 100, ephemeral local slot 0, held unkillable Forest Hares 4 yalms ahead (one per client), camera behind the caster; frames build/implement-3471-w97/bind4 (cast_capture.json, offsets +0.0 to +6.5 s from cast start)",
+   "evidence": "re-trial 2026-12-21 implement-3471-w174 on main 2ef819c3d (includes 18eac2e42): ref 4cb22de1 baseline, Kuluu target/debug/kuluu (main 2ef819c3d) baseline menus --fps-cap 60; both BLM99 Bind (spell 258, addSpell via GM) via scripts/cast_capture.py, 20 fps ref burst and 8 fps Kuluu burst, chars Surveythrr/Surveythrn, West Ronfaure 100, ephemeral local slot 0, held unkillable Forest Hares 4 yalms ahead; equal camera pitch 0.359 (Kuluu set twice, readback 0.35899), distance 4.0, behind the caster; frames build/implement-3471-w174/bind2 (cast_capture.json, cast-start aligned)",
    "identity": "november",
    "scenario": "Bind cast on a held mob: pillar colour and target burst shape",
-   "status": "different",
-   "reason": "Pillar and ground disc now match: both draw a yellow-green translucent cylinder over a pale ground disc, +3.0 to +4.0 s (the 2026-12-05 gold pillar is fixed). Target burst still differs: the reference draws a ring of short lilac and cyan radial ticks with a gold core and a few thin red-pink horizontal rays, about 1.5 yalms radius, +3.5 to +6.5 s. Kuluu draws the same ring and gold core, but adds several long (3 to 4 yalms) parallel cyan diagonal streaks across the target and lacks the red-pink rays.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "reason": "Pillar colour (yellow-green over a pale disc) and burst shape (lilac and cyan tick ring, gold core, red-pink band, white flash) match at an equal camera. Timing: aligned by cast start, onset, pillar, flash and ring end agree within about 0.25 s; aligned by send, Kuluu leads by about 0.5 s because the reference chat_send line reaches the server about 0.3 s after the Kuluu agent action (0x028 tap +0.46 s from send, Kuluu chat +0.16 s)."
   },
   {
    "family": "world-render",
@@ -3829,10 +3829,10 @@
    "status": "different",
    "reason_class": "needs-fix",
    "identity": "november",
-   "evidence": "Kuluu-only 2026-12-21 (implement-3471-w170) against the stored reference half w164 cap/c_pair_ref.png (artifact w164-fk50-160); Kuluu branch implement-3471-w170 target/debug/kuluu with the full-screen sun glare; local server slot 2 (synthetic provider, not LSB behaviour); frame build/implement-3471-w170/cap/g1_kuluu.png (git-ignored)",
+   "evidence": "Kuluu-only 2026-12-21 (implement-3471-w170) against the stored reference half artifacts/w164-fk50-160 (cap/c_pair_ref.png, draws.txt frame 27450 at Vana 16.84); Kuluu target/debug/kuluu with the exact-minute weather keyframe rule (branch implement-3471-w170); local server slot 1 (synthetic provider, not LSB behaviour); frame build/implement-3471-w170/f168/x84_kuluu.png (git-ignored)",
    "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
    "bead": "kuluu-next-fk50.168",
-   "reason": "2026-12-21 implement-3471-w170: Kuluu now adds the reference full-screen sun glare (10 levels here, display encoded; frame floor 10 vs reference 11). Weather 1, HUD 16:27 (Kuluu hour 16.448), focal 242, look-rot 122.9, sun (581.6,191.0) vs reference (589.2,188.3). Rows 0-60 and 60-100 now saturate to 255 like the reference (254+ share 0.99/1.00 vs 1.00/0.95; was 0.06/0.69). Rows 60-230 full-width 254+ share now 0.413 vs reference 0.322 (was 0.25): over by 1.28, outside 0.9. Median scene-pixel difference after aligning the sun: rows 60-230 +16/+12/+14, 300-450 +4/+2/+6, 450-620 +7/+6/+3. Remaining term: Kuluu's pre-glare scene is about 5-8 levels above the reference pre-glare buffer; the missing glare had hidden it. One-level glare gap (10 vs 11) points to generator +0x19C above 0x80 at this hour."
+   "reason": "2026-12-21 implement-3471-w170, exact-minute keyframes: Kuluu Vana 16.848, weather 1, look-rot 124.71, sun (590.2,189.9) vs reference (589.2,188.3). Terrain light 0 now 1.095/0.928/0.638 vs reference 1.098/0.933/0.635. Medians rows 300-450 101/107/85 vs 99/109/81, rows 450-620 103/103/63 vs 102/103/64 (terrain within tolerance). Sky: 254+ share rows 0-60 0.666 vs 0.780 (0.85), rows 60-100 0.441 vs 0.550 (0.80), rows 60-230 0.246 vs 0.322 (0.76); median rows 60-230 255/246/231 vs 255/253/239; sun 80 px box 253 vs 255. Residual: sky near the sun is dimmer than the reference (the sky rings are equal at 16:30 and 18:00, so the keyframe rule does not move the dome)."
   },
   {
    "family": "world-render",
@@ -4402,11 +4402,10 @@
   {
    "family": "world-render",
    "scenario": "Omaern_blm (Al'Taieu 16912500, model 1371) casts Burst (spell 212): spell effect on the target (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.116",
-   "evidence": "docs/monster-family-omaern-av-slowga-paired-observations-20261206-survey-67d9-p110.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38, survey-67d9-p110 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a green lightning column and a brighter flash on the target. Kuluu draws neither the column nor the full flash. Both clients are in baseline profile and the cast pose and timing matched, so the difference is the spell effect itself, which is observable information that a player sees on every Burst. It is not a presentation remaster, not a port addition and not a reference defect, so it is needs-fix.",
+   "evidence": "Paired own-cast Burst (spell 212, same spell id and effect as the mob cast), West Ronfaure, BLM99 on a held unkillable Forest Hare, camera pitch -0.359 distance 4.0 both sides, cast_capture bursts burst9 (reference) and burst8 (Kuluu), 2026-12-21; scratch build/implement-3471-w174",
+   "reason": "Both clients draw the same sequence: cyan streaks and violet motes during the cast, a green-yellow vertical light column at the target at about +7 s, a white-lilac climax flash on both hands and feet, green lightning arcs rising above the target, a blue ring, then fade by +11 s. Kuluu now draws the column that 18eac2e42 added. Kuluu's green dome wash lasts longer than the reference's brief green tint; that is within tolerance.",
    "identity": "november"
   },
   {
@@ -11516,12 +11515,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.95",
    "identity": "november",
    "scenario": "Monster family bas (model 1287) (group 329): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-motionless-body-observations-20261220.json | Kuluu build/implement-e757-w92/kuluu-fix sha256 bda586a2ec079440 (branch implement-e757-w92), live reference pin 4cb22de1 game 30261102_0 in the same launch, local slot 4 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns 270, characters Shadecheck and Shadenative, 2026-12-20",
-   "reason": "Paired re-trial 2026-12-20 (implement-e757-w92): Kuluu no longer draws the pillars and lantern block (body without motion), but the reference red discs and blue flame at the mob do not show; a blue light shows high above the mob instead.",
+   "status": "matched",
+   "evidence": "docs/effect-only-monster-time-gate-observations-20261221.json | Kuluu w176 build (main ae6bfed7a placement fix), live reference pin 4cb22de1 game 30261102_0 in the same launch, local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns 270, Shadecheck and Shadenative, 2026-12-21; frames artifacts/implement-3471-w177/m1287b/night_ref.png night_kuluu.png",
+   "reason": "Paired re-trial 2026-12-21 (implement-3471-w177), clock 22:00 on both clients, one fresh zone-in, 1287 synmob only: 3 red discs, 6 blue orbs and a blue flame at the mob in both. Kuluu spawns 11 of 11 generators as the reference. Time-gated: the red discs, blue orbs and orange burst show only from 20:10 to 5:49 Vana'diel (alpha track 0 from 6:00 to 20:00). Trial at a matched clock: 22:00 (1287), 4:23 (1268). Earlier difference came from the daytime clock.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.95"
@@ -12925,8 +12924,8 @@
    "identity": "november",
    "scenario": "Attohwa Chasm (zone 7) pit walls, floor and actor lighting by daylight beside the mm05 pit",
    "status": "matched",
-   "evidence": "docs/world-render-attohwa-pit-revsubtract-layer-implement-e757-w14-20261219.json (darkening_layer); reference artifacts/implement-e757-w12/pit_ref_baseline_1132.png, pit_ref_baseline_1205.png, artifacts/implement-e757-w14/cap2_after_revsub_546.png; Kuluu artifacts/implement-e757-w18/pit_kuluu_g1..g5.png (front), pit_kuluu_h1..h5.png (back), particle_census_dark_1142.json",
-   "reason": "implement-e757-w18 2026-12-20, Kuluu f3a184e37 (debug, native-window), local slot 1, zone 7 (-449,-3.4,133), fine, Vana 11:42-11:46. The difference was the effe/dark/bm01..bm20 smoke (blend byte 0x42, dkrs, 128x128): the reference subtracts it with BLENDOP REVSUBTRACT and TFACTOR 0x615f57; Kuluu drew a multiply with 0x464646. Now reverse-subtract on stored bytes, TFACTOR (97,95,86), 28 live elements, alpha to 0x51. Front view, 5 Kuluu frames vs reference 11:32/12:05 (region luma): left wall 18-70 mean 37 vs 19-22, centre wall 23-26 vs 23-24, right wall 4-54 mean 20 vs 2-9, floor left 70-184 mean 124 vs 84-125, floor right 25-149 mean 83 vs 71-91; before the fix Kuluu walls were 37-78. Back view vs w14 cap2 after the layer: frame luma 71-107 mean 88 vs 80, upper-left wall mean 61 vs 58, floor 57-105 mean 90 vs 61. The layer moves per frame in both clients, as w14 recorded. Within the 0.9 tolerance for walls, floor and actor lighting. The sky stays brighter blue in Kuluu ((11,35,118)-(46,80,161) vs (0,0,40)-(0,1,87)); tracked separately.",
+   "evidence": "docs/weather-exact-minute-retrial-implement-3471-w170-20261221.json | Kuluu-only re-check 2026-12-21 implement-3471-w170, main 58b39f778 with 0db5aa043, local slot 2 synthetic provider (not LSB-produced behaviour), game 30261102_0 || earlier: docs/world-render-attohwa-pit-revsubtract-layer-implement-e757-w14-20261219.json (darkening_layer); reference artifacts/implement-e757-w12/pit_ref_baseline_1132.png, pit_ref_baseline_1205.png, artifacts/implement-e757-w14/cap2_after_revsub_546.png; Kuluu artifacts/implement-e757-w18/pit_kuluu_g1..g5.png (front), pit_kuluu_h1..h5.png (back), particle_census_dark_1142.json",
+   "reason": "2026-12-21 implement-3471-w170 re-check after exact-minute weather keys (kuluu-next-fk50.168): zone 7 fine terrain and entity light change by at most 2.9/255 at 11:30 and 0 from 12:00, inside the tolerance; no relaunch. Earlier: implement-e757-w18 2026-12-20, Kuluu f3a184e37 (debug, native-window), local slot 1, zone 7 (-449,-3.4,133), fine, Vana 11:42-11:46. The difference was the effe/dark/bm01..bm20 smoke (blend byte 0x42, dkrs, 128x128): the reference subtracts it with BLENDOP REVSUBTRACT and TFACTOR 0x615f57; Kuluu drew a multiply with 0x464646. Now reverse-subtract on stored bytes, TFACTOR (97,95,86), 28 live elements, alpha to 0x51. Front view, 5 Kuluu frames vs reference 11:32/12:05 (region luma): left wall 18-70 mean 37 vs 19-22, centre wall 23-26 vs 23-24, right wall 4-54 mean 20 vs 2-9, floor left 70-184 mean 124 vs 84-125, floor right 25-149 mean 83 vs 71-91; before the fix Kuluu walls were 37-78. Back view vs w14 cap2 after the layer: frame luma 71-107 mean 88 vs 80, upper-left wall mean 61 vs 58, floor 57-105 mean 90 vs 61. The layer moves per frame in both clients, as w14 recorded. Within the 0.9 tolerance for walls, floor and actor lighting. The sky stays brighter blue in Kuluu ((11,35,118)-(46,80,161) vs (0,0,40)-(0,1,87)); tracked separately.",
    "needs": [
     "kuluu-next-utjo"
    ],
@@ -13839,13 +13838,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.97",
    "identity": "november",
    "scenario": "Monster family toum (group model 2410): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-motionless-body-observations-20261220.json | Kuluu build/implement-e757-w92/kuluu-fix sha256 bda586a2ec079440 (branch implement-e757-w92), live reference pin 4cb22de1 game 30261102_0 in the same launch, local slot 4 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns 270, characters Shadecheck and Shadenative, 2026-12-20",
-   "reason": "Paired re-trial 2026-12-20 (implement-e757-w92): unchanged by the body-without-motion fix: Kuluu draws a large flat opaque blue striped quad with a white core and green rim; the reference draws a soft blue orb, a vertical beam and a ground ring. The quad is an effect, not the hf_t body.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/implement-3471-w185/m2410/fix_kuluu.png vs artifacts/implement-3471-w182/m2410/idle1_ref.png; Kuluu build implement-3471-w185 debug, local slot 0 lazy, Cirdas 270, Surveythrn, 2026-12-21; Kuluu only against the stored reference frame",
+   "reason": "implement-3471-w185 2026-12-21: the striped quad was the 32-bit 0xB1 glow texture decoded as 8-bit indices (ffxi-dat texture.rs). After the fix Kuluu draws the soft orb, beam and ground ring like the stored reference idle1_ref.png (artifacts/implement-3471-w182/m2410); the body is hidden in both clients and 2410 ships only idl0 (w182 table).",
    "needs": [
     "kuluu-next-w7r7.97"
    ]
@@ -15973,28 +15971,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
    "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 10.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (10.7, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family huf (model 229) (group 90): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 233) (group 91): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 11.8 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (11.8, 'idl0')].",
    "needs": [
     "kuluu-next-w7r7.44"
    ]

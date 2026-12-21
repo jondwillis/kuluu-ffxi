@@ -4322,6 +4322,16 @@
    "scenario": "Windurst Waters event 874: NPC MOVE2 (0x5A) leg rises 5.7 yalm in height over about 15 yalm of travel (idx 253)",
    "evidence": "Paired live trial 2026-12-20 implement-3471-w118: reference run-reference.py baseline game 30261102_0 --timing with frame hook artifacts/implement-cc-w3/refhook.py (idx 83,252,253,254); Kuluu debug build of main b652df640 baseline menus, key-drive model_draws; !zone 238 then !exec player:startEvent(874), fresh clients; Bead note on kuluu-next-f6s0.18.11.8.5",
    "reason": "Both clients run a planar leg at height -10.15, then a 0x5A leg from (-184.7, -10.10) to (-183.94, -4.40) rising with distance, ending at -4.40 and north -100.88; the last frames before the event-end teleport to (-23.5, 98.0, -5.25) agree. The 0x1F-after-0x5A order was not exercised: in this script 0x1F comes first. Preemption and resumption not observed."
+  },
+  {
+   "family": "npc",
+   "scenario": "Synthfellow dynamic NPC spawn: Hume female with an equipped look (0x00E kind 1, long name) draws the same gear (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason_class": "none",
+   "reason": "implement-3471-w190 2026-12-21 re-read the recorded paired frames, cropped and enlarged: both clients draw the same white cropped top, dark sleeves, brown wristguards, white shorts and boots. The survey note of a dark top in the reference was wrong. ffxi-proto decode test added for the fixture bytes.",
+   "bead": "kuluu-next-fk50.107",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Synthfellow dynamic NPC spawn' (survey-e1c4-zz73, a07b4ff6; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/ref-B-spawn.png, artifacts/zz73/nat/B-spawn.png)",
+   "identity": "november"
   }
  ]
 }

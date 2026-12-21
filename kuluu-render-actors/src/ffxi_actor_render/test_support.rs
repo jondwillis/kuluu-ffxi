@@ -12,11 +12,23 @@ use ffxi_dat::skel_anim::SkeletonAnimation;
 
 use super::{
     advance_actor_pose, empty_loaded_actor, make_render_actor, render_actor_stub, FfxiRenderActor,
+    MotionSlot,
 };
 
 /// A posed actor with no model behind it, for tests that need the pose/skeleton pair a particle
-/// attachment reads and nothing else.
+/// attachment reads and nothing else. A motion has filled its base slot.
 pub fn render_actor_for_test(skeleton: Skeleton, world_pose: Vec<Mat4>) -> FfxiRenderActor {
+    let loaded = empty_loaded_actor(skeleton, None);
+    FfxiRenderActor {
+        world_pose,
+        motion_slot: MotionSlot::Filled,
+        ..make_render_actor(&loaded, 0, Vec::new(), 0, 0.0, 1.0)
+    }
+}
+
+/// [`render_actor_for_test`] before any motion has filled the base slot: the model never
+/// finished a pose pass.
+pub fn unposed_render_actor_for_test(skeleton: Skeleton, world_pose: Vec<Mat4>) -> FfxiRenderActor {
     let loaded = empty_loaded_actor(skeleton, None);
     FfxiRenderActor {
         world_pose,

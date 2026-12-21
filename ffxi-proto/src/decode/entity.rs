@@ -1335,6 +1335,37 @@ mod look_data_tests {
         );
     }
 
+    /// The synthetic provider fixture fellow-0x00e-spawn-zone102 sends a Hume female with slot-tagged gear words
+    /// (slot nibble over model 0). The decoder keeps the words as sent; the resolver strips the tag. The pinned
+    /// reference and Kuluu draw the same gear for it (docs/fellow-marker-lock-paired-observations-zz73-20261202.json).
+    #[test]
+    fn fellow_spawn_fixture_look_decodes_to_slot_tagged_words() {
+        let mut body = vec![0u8; 0x48 - 4];
+        body[6] = 0x57;
+        body[0x2C..0x2E].copy_from_slice(&1u16.to_le_bytes());
+        body[0x2E] = 1;
+        body[0x2F] = 2;
+        for slot in 1..=8u16 {
+            let at = 0x30 + 2 * (usize::from(slot) - 1);
+            body[at..at + 2].copy_from_slice(&(slot << 12).to_le_bytes());
+        }
+        assert_eq!(
+            LookData::decode_char_npc(&body),
+            Some(LookData::Equipped {
+                face: 1,
+                race: 2,
+                head: 0x1000,
+                body: 0x2000,
+                hands: 0x3000,
+                legs: 0x4000,
+                feet: 0x5000,
+                main: 0x6000,
+                sub: 0x7000,
+                ranged: 0x8000,
+            })
+        );
+    }
+
     /// The stable Chocobo (server id 17719586) in zone 230 event 821 sends this kind 7 look. The pinned
     /// reference stores race 32 and draws a yellow chocobo (docs/event-visibility-retrial-w-f18-20261213.json).
     #[test]

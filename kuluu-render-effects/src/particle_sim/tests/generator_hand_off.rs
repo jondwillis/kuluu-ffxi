@@ -211,6 +211,7 @@ fn mode_9_frame_follows_the_joint_rotation_not_the_actor_yaw() {
             root,
             facing_dir: 0.0,
             scale: 1.0,
+            posed: true,
         }),
     };
     let (translation, rotation) = reference_matrix_frame(Some(&actor), WAIST_REFERENCE);
