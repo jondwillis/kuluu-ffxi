@@ -94,8 +94,8 @@ const AUTO_PLURAL_SUFFIX: u8 = 0x92;
 /// A gil amount from numeric parameter `n`, rendered with its unit.
 const AUTO_GIL: u8 = 0xb4;
 /// Merit category name from the Merit Points menu table (basic messages 380,
-/// 381). The reference loads the table only inside that menu; without it the
-/// line fails.
+/// 381). The reference loads the table only inside that menu; without the
+/// caller's [`SysMesParams::merit_names`] the line fails.
 const AUTO_MERIT_CATEGORY: u8 = 0xb0;
 /// Job point category name from the Job Points menu table (basic message 720).
 /// The reference loads the table only inside that menu; without it the line
@@ -207,6 +207,10 @@ pub struct SysMesParams<'a> {
     /// Resource names for the entry's [`MesBasicDat::resource_refs`], indexed
     /// by the same parameter slot the id was read from.
     pub names: [Option<&'a str>; PARAM_SLOTS],
+    /// Merit category names for code `0xB0`, indexed by the parameter slot the
+    /// code reads. The reference reads them from the Merit menu's table; a slot
+    /// left `None` keeps the line from rendering.
+    pub merit_names: [Option<&'a str>; PARAM_SLOTS],
     /// Fills [`SLOT_TARGET_NAME`].
     pub target_name: Option<&'a str>,
     /// Keep the leading article of a `[the /]` alternative — cleared for a
@@ -834,7 +838,13 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                 AUTO_RESULT_CLAUSE => {}
                 // Menu-only category tables: without their menu the reference
                 // expander fails the whole line (basic messages 380, 381, 720).
-                AUTO_MERIT_CATEGORY | AUTO_JOB_POINT_CATEGORY => c.fully_rendered = false,
+                // The caller names a merit category only while the Merit page
+                // can supply it.
+                AUTO_MERIT_CATEGORY => match params.merit_names.get(param).copied().flatten() {
+                    Some(name) => c.push_text(name),
+                    None => c.fully_rendered = false,
+                },
+                AUTO_JOB_POINT_CATEGORY => c.fully_rendered = false,
                 // dmsg.rs: the caster-emphasis pair and the gender alternatives carry no
                 // parameter of their own.
                 dmsg::AUTO_EMOTE_CASTER_OPEN | dmsg::AUTO_EMOTE_CASTER_CLOSE => {
@@ -1402,6 +1412,22 @@ mod tests {
         let line = compose(entry, &p).line;
         assert_eq!(line.log_mode, Some(0x7f));
         assert_eq!(line.to_plain(), "Daisy obtains 1,200 gil.");
+    }
+
+    #[test]
+    fn a_merit_category_renders_only_with_its_name() {
+        let entry = b"Your \x7f\xb0\x00 modification has risen to level \x12\x01.";
+        let mut p = SysMesParams::default();
+        p.b_numbers[0] = 0x20;
+        p.b_numbers[1] = 1;
+        assert!(!compose(entry, &p).fully_rendered);
+        p.merit_names[0] = Some("Max HP");
+        let composed = compose(entry, &p);
+        assert!(composed.fully_rendered);
+        assert_eq!(
+            composed.line.to_plain(),
+            "Your Max HP modification has risen to level 1."
+        );
     }
 
     /// Entry 100's shape: `[The /]<caster> [uses/use] <ability>.`

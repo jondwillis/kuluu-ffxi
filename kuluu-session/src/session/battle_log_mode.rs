@@ -172,6 +172,13 @@ const MSG_TARGET_NO_EFFECT: u16 = 283;
 const MSG_SKILL_RISES: u16 = 38;
 /// "<target>'s <skill> skill reaches level N."
 const MSG_SKILL_REACHES_LEVEL: u16 = 53;
+/// Merit Points Raise and Lower results ("Your Max HP modification has risen
+/// to level 1.") and the log modes the reference stored them under
+/// (artifacts/survey-568a-merit/merit-result-lines.json).
+const MSG_MERIT_RAISED: u16 = 380;
+const MSG_MERIT_LOWERED: u16 = 381;
+const MERIT_RAISED_MODE: u8 = 132;
+const MERIT_LOWERED_MODE: u8 = 123;
 /// "You have undertaken <objective>." for a Records of Eminence set
 /// (vendor/server/src/map/enums/msg_basic.h ROEStart, server contract).
 pub(super) const MSG_ROE_START: u16 = 704;
@@ -440,6 +447,11 @@ pub(super) fn battle_log_mode(
     }
     if message_num == MSG_ROE_START || message_num == MSG_ROE_TIMED {
         return Some(ROE_START_MODE);
+    }
+    match message_num {
+        MSG_MERIT_RAISED => return Some(MERIT_RAISED_MODE),
+        MSG_MERIT_LOWERED => return Some(MERIT_LOWERED_MODE),
+        _ => {}
     }
     // A paired `!givexp` trial (Bead kuluu-next-o9ra,
     // build/implement-846d-w36/givexp-run8) shows the unpartied peer's

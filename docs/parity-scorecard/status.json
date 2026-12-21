@@ -685,12 +685,10 @@
   {
    "family": "status",
    "scenario": "Merit Points: confirm Raise and spend one point on Max HP",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1.5",
-   "evidence": "Paired 2026-12-21 implement-3471-w207, Kuluu at commit 158ba0a72 vs stored reference artifacts/survey-568a-merit/ref-raise-committed-ref.png. Balance 30 to 29, Max HP level 1 NEXT 2 P and list return match. Kuluu prints no result line; the reference prints 'Your Max HP modification has risen to level 1.'. Frame artifacts/implement-3471-w207/r7_raised_kuluu.png. docs/merit-spend-retrial-20261221.json",
-   "identity": "november",
-   "reason": "Missing result line: commit cc81edcef drops messages 380 and 381 (printed at a9ed50798). Follow-up kuluu-next-f6s0.23.1.5.",
-   "reason_class": "needs-fix"
+   "evidence": "Paired re-trial after the fix: Kuluu shows the result line in the log bar with the reference text and log mode (artifacts/implement-3471-w207/g3_raised_kuluu.png, g5_lowered_kuluu.png; docs/merit-spend-retrial-20261221.json fix block)",
+   "identity": "november"
   },
   {
    "family": "status",
@@ -703,12 +701,10 @@
   {
    "family": "status",
    "scenario": "Merit Points: confirm Lower without a refund",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1.5",
-   "evidence": "Paired 2026-12-21 implement-3471-w207, Kuluu at commit 158ba0a72 vs stored reference artifacts/survey-568a-merit/ref-lower-question-ref.png and ref-lower-committed-ref.png. Question text matches; balance stays 29, level 0. Kuluu prints no result line; the reference prints 'Your Max HP modification has dropped to level 0.'. Frames artifacts/implement-3471-w207/l2_prompt_kuluu.png and l3_lowered_kuluu.png. docs/merit-spend-retrial-20261221.json",
-   "identity": "november",
-   "reason": "Missing result line, same cause as the Raise row (cc81edcef). Follow-up kuluu-next-f6s0.23.1.5.",
-   "reason_class": "needs-fix"
+   "evidence": "Paired re-trial after the fix: Kuluu shows the result line in the log bar with the reference text and log mode (artifacts/implement-3471-w207/g3_raised_kuluu.png, g5_lowered_kuluu.png; docs/merit-spend-retrial-20261221.json fix block)",
+   "identity": "november"
   },
   {
    "family": "status",

@@ -11060,11 +11060,10 @@ fn gain_lines_use_the_install_status_noun() {
     }
 }
 
-/// Outside the Merit Points and Job Points menus the reference has no
-/// category table, so basic messages 380, 381 and 720 fail and print no line.
-/// Self-skips without game files.
+/// The Job Points category table is menu-only, so basic message 720 fails and
+/// prints no line. Self-skips without game files.
 #[test]
-fn menu_category_basic_messages_print_no_line_outside_their_menus() {
+fn job_point_category_basic_message_prints_no_line() {
     let Some(root) = test_dat_root() else {
         eprintln!("skipping: no FFXI install");
         return;
@@ -11073,7 +11072,8 @@ fn menu_category_basic_messages_print_no_line_outside_their_menus() {
         eprintln!("skipping: install has no basic-message table");
         return;
     };
-    for (message, data1, data2) in [(380u16, 64u32, 1u32), (381, 64, 0), (720, 32, 1)] {
+    {
+        let (message, data1, data2) = (720u16, 32u32, 1u32);
         assert!(
             tables.has_entry(message as usize),
             "message {message} must exist in the table"
@@ -11119,6 +11119,68 @@ fn menu_category_basic_messages_print_no_line_outside_their_menus() {
         assert!(
             decoded.is_empty(),
             "message {message} must print no line on 0x029 either: {decoded:?}"
+        );
+    }
+}
+
+/// The Merit Points result lines name the category from the merit id half in
+/// parameter 0 and the level in parameter 1, as the reference prints them
+/// after a Raise or Lower (artifacts/survey-568a-merit). Self-skips without
+/// game files.
+#[test]
+fn merit_result_lines_name_the_category_and_level() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    for (message, data1, data2, expected) in [
+        (
+            380u16,
+            0x20u32,
+            1u32,
+            "Your Max HP modification has risen to level 1.",
+        ),
+        (
+            381,
+            0x20,
+            0,
+            "Your Max HP modification has dropped to level 0.",
+        ),
+        (
+            380,
+            0x21,
+            2,
+            "Your Max MP modification has risen to level 2.",
+        ),
+    ] {
+        let mut packet = vec![0u8; 24];
+        packet[0..4].copy_from_slice(&1u32.to_le_bytes());
+        packet[4..8].copy_from_slice(&1u32.to_le_bytes());
+        packet[8..12].copy_from_slice(&data1.to_le_bytes());
+        packet[12..16].copy_from_slice(&data2.to_le_bytes());
+        packet[20..22].copy_from_slice(&message.to_le_bytes());
+        let names = std::collections::HashMap::from([(1u32, "Daisy".to_string())]);
+        let decoded = super::decode_battle_message(
+            &packet,
+            &names,
+            &std::collections::HashMap::new(),
+            true,
+            Some(&tables),
+            1,
+            &super::PartyRoster::default(),
+        );
+        assert_eq!(decoded.len(), 1, "message {message}: {decoded:?}");
+        assert_eq!(decoded[0].text, expected);
+        let mode = if message == 380 { 132 } else { 123 };
+        assert_eq!(
+            decoded[0].channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(mode)
+            }
         );
     }
 }
