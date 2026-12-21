@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use kuluu_render::hud::help_desk::{HelpDeskPresentationReady, HELP_DESK_ROWS};
 use kuluu_render::hud::menu_navigation::{
-    MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
+    MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
@@ -77,7 +77,13 @@ pub(super) fn publish(
                 "Help Desk" if data.as_ref().is_some_and(|d| d.has_support_list()) => {
                     MenuRowAction::OpenPage(super::help_desk_pages::SUPPORT_LIST)
                 }
-                // Mentor Search and Config are not implemented; Q&A needs the retail service.
+                "Mentor Search" => MenuRowAction::Domain(MenuActionId(
+                    super::help_desk_pages::MENTOR_SEARCH_ACTION,
+                )),
+                "Config" if data.as_ref().is_some_and(|d| d.has_config()) => {
+                    MenuRowAction::OpenPage(super::help_desk_pages::CONFIG_PAGE)
+                }
+                // Q&A needs the retail service; a Config without its data stays inert.
                 _ => MenuRowAction::ReadOnly,
             },
         })

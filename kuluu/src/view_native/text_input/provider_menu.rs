@@ -60,6 +60,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(kuluu_render::hud::help_desk::HelpDeskPresentationPlugin)
             .add(super::help_desk::HelpDeskMenuPlugin)
             .add(kuluu_render::hud::help_desk_list::HelpDeskListPlugin)
+            .add(kuluu_render::hud::help_desk_page::PrimerPagePresentationPlugin)
             .add(super::help_desk_pages::HelpDeskPagesPlugin)
             .add(kuluu_render::hud::linkshell::LinkshellPresentationPlugin)
             .add(super::linkshell::LinkshellMenuPlugin)
@@ -164,6 +165,9 @@ pub struct ProviderMenuBridge<'w> {
         Option<ResMut<'w, Messages<kuluu_render::hud::catalogue_menu::CatalogueSortRequested>>>,
     world_right:
         Option<ResMut<'w, Messages<kuluu_render::hud::world_commands::WorldCommandsRight>>>,
+    help_desk: Option<Res<'w, super::help_desk_pages::HelpDeskData>>,
+    primer_page: Option<ResMut<'w, kuluu_render::hud::help_desk_page::PrimerPageView>>,
+    config: Option<ResMut<'w, super::help_desk_pages::HelpDeskConfig>>,
 }
 
 #[derive(Clone, Copy)]
@@ -321,6 +325,36 @@ fn navigate(
         NavigationInput::Cancel | NavigationInput::Other => {}
     }
     result
+}
+
+/// Step the title arrows on a primer topic's entries page with wrap. The new
+/// topic opens with its cursor on the first row.
+fn step_help_desk_topic(stack: &mut MenuStack, count: usize, step: i64) -> bool {
+    let Some(level) = stack.current() else {
+        return false;
+    };
+    let MenuKind::Provided {
+        route: MenuRoute::HelpDesk,
+        page,
+    } = level.kind
+    else {
+        return false;
+    };
+    let Some(index) = super::help_desk_pages::topic_index(page) else {
+        return false;
+    };
+    if count == 0 {
+        return false;
+    }
+    let next = (index as i64 + step).rem_euclid(count as i64) as usize;
+    if let Some(level) = stack.current_mut() {
+        level.kind = MenuKind::Provided {
+            route: MenuRoute::HelpDesk,
+            page: super::help_desk_pages::topic_page(next),
+        };
+        level.cursor = 0;
+    }
+    true
 }
 
 impl ProviderMenuBridge<'_> {
@@ -576,6 +610,36 @@ impl ProviderMenuBridge<'_> {
         if self.closing() {
             return Some(None);
         }
+        if let Some(config) = self.config.as_deref_mut() {
+            if config.prompt_cursor().is_some() {
+                if bindings.matches_logical(Action::NavLeft, key) {
+                    config.prompt_left();
+                } else if bindings.matches_logical(Action::NavRight, key) {
+                    config.prompt_right();
+                } else if bindings.matches_logical(Action::NavConfirm, key) {
+                    config.confirm_prompt();
+                } else if bindings.matches_logical(Action::NavCancel, key) {
+                    config.close_prompt();
+                }
+                return Some(None);
+            }
+        }
+        if self
+            .primer_page
+            .as_deref()
+            .is_some_and(|view| view.is_open())
+        {
+            if bindings.matches_logical(Action::NavConfirm, key) {
+                if let Some(view) = self.primer_page.as_deref_mut() {
+                    view.advance();
+                }
+            } else if bindings.matches_logical(Action::NavCancel, key) {
+                if let Some(view) = self.primer_page.as_deref_mut() {
+                    view.close();
+                }
+            }
+            return Some(None);
+        }
         if bindings.matches_logical(Action::NavConfirm, key) && self.confirm_root(stack, dynamic) {
             return Some(None);
         }
@@ -610,6 +674,23 @@ impl ProviderMenuBridge<'_> {
                     }
                     return Some(None);
                 }
+            }
+        }
+        let topic_step = if bindings.matches_logical(Action::NavLeft, key) {
+            Some(-1i64)
+        } else if bindings.matches_logical(Action::NavRight, key) {
+            Some(1)
+        } else {
+            None
+        };
+        if let Some(step) = topic_step {
+            let count = self
+                .help_desk
+                .as_deref()
+                .and_then(|data| data.primer.as_ref())
+                .map_or(0, |primer| primer.topics().len());
+            if step_help_desk_topic(stack, count, step) {
+                return Some(None);
             }
         }
         if bindings.matches_logical(Action::NavRight, key)
@@ -671,6 +752,20 @@ impl ProviderMenuBridge<'_> {
         if self.closing() {
             return true;
         }
+        if self
+            .config
+            .as_deref()
+            .is_some_and(|config| config.prompt_cursor().is_some())
+        {
+            return true;
+        }
+        if self
+            .primer_page
+            .as_deref()
+            .is_some_and(|view| view.is_open())
+        {
+            return true;
+        }
         let provided = stack
             .current()
             .is_some_and(|level| matches!(level.kind, MenuKind::Provided { .. }));
@@ -719,6 +814,8 @@ fn reconcile_provider_navigation(
     mut previous: Local<Option<(Option<u32>, u64)>>,
     mut boundary: ResMut<ProviderMenuBoundary>,
     mut catalogue_memory: Option<ResMut<super::catalogue_menu::CatalogueCategoryMemory>>,
+    mut primer_page: Option<ResMut<kuluu_render::hud::help_desk_page::PrimerPageView>>,
+    mut config: Option<ResMut<super::help_desk_pages::HelpDeskConfig>>,
 ) {
     boundary.close = false;
     let context = scene
@@ -726,6 +823,40 @@ fn reconcile_provider_navigation(
         .map(|scene| (scene.snapshot.self_char_id, scene.snapshot.zone_generation));
     let changed = previous.is_some() && *previous != context;
     *previous = context;
+    let page_view_valid = !changed
+        && match &*mode {
+            InputMode::Menu(stack) => stack.current().is_some_and(|level| {
+                matches!(
+                    level.kind,
+                    MenuKind::Provided {
+                        route: MenuRoute::HelpDesk,
+                        page,
+                    } if super::help_desk_pages::topic_index(page).is_some()
+                )
+            }),
+            _ => false,
+        };
+    if !page_view_valid {
+        if let Some(view) = primer_page.as_deref_mut() {
+            view.close();
+        }
+    }
+    let config_valid = !changed
+        && match &*mode {
+            InputMode::Menu(stack) => stack.current().is_some_and(|level| {
+                level.kind
+                    == (MenuKind::Provided {
+                        route: MenuRoute::HelpDesk,
+                        page: super::help_desk_pages::CONFIG_PAGE,
+                    })
+            }),
+            _ => false,
+        };
+    if !config_valid {
+        if let Some(config) = config.as_deref_mut() {
+            config.close_prompt();
+        }
+    }
     if changed {
         if let Some(memory) = catalogue_memory.as_deref_mut() {
             memory.focus = None;
@@ -964,9 +1095,17 @@ pub(super) fn apply_sort_navigation(
 fn reset_provider_navigation(
     mut mode: ResMut<InputMode>,
     providers: Option<ResMut<MenuProviders>>,
+    mut primer_page: Option<ResMut<kuluu_render::hud::help_desk_page::PrimerPageView>>,
+    mut config: Option<ResMut<super::help_desk_pages::HelpDeskConfig>>,
 ) {
     if let Some(mut providers) = providers {
         providers.clear_projections();
+    }
+    if let Some(view) = primer_page.as_deref_mut() {
+        view.close();
+    }
+    if let Some(config) = config.as_deref_mut() {
+        config.close_prompt();
     }
     let owned = match &*mode {
         InputMode::Menu(stack) => stack
@@ -1039,6 +1178,29 @@ pub(super) mod tests {
             page: MenuPageId::ROOT,
         });
         (providers, stack)
+    }
+
+    #[test]
+    fn primer_title_arrows_step_topics_with_wrap_and_reset_the_cursor() {
+        let kind = |index| MenuKind::Provided {
+            route: MenuRoute::HelpDesk,
+            page: super::super::help_desk_pages::topic_page(index),
+        };
+        let mut stack = MenuStack::root();
+        stack.push(kind(0));
+        stack.current_mut().unwrap().cursor = 5;
+        assert!(step_help_desk_topic(&mut stack, 6, -1));
+        assert_eq!(stack.current().unwrap().kind, kind(5));
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        stack.current_mut().unwrap().cursor = 3;
+        assert!(step_help_desk_topic(&mut stack, 6, 1));
+        assert_eq!(stack.current().unwrap().kind, kind(0));
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::HelpDesk,
+            page: super::super::help_desk_pages::PRIMER_TOPICS,
+        });
+        assert!(!step_help_desk_topic(&mut stack, 6, 1));
     }
 
     #[test]

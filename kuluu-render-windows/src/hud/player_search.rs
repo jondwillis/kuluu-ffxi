@@ -154,7 +154,8 @@ pub fn results_help(mode: &InputMode) -> &'static str {
 /// True when the results window stands without the Search rows.
 pub fn hides_search_rows(stack: &kuluu_render_ui::input_mode::MenuStack) -> bool {
     stack.current().is_some_and(|l| l.kind == MenuKind::Search)
-        && (stack.search_results.is_some_and(|focus| focus.direct)
+        && (stack.search_mentor
+            || stack.search_results.is_some_and(|focus| focus.direct)
             || stack.search_comment.is_some()
             || stack.search_criteria.is_some()
             || stack.search_refine.is_some())
