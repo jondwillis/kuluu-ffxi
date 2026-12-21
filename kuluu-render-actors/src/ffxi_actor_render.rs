@@ -8084,6 +8084,11 @@ pub fn tick_live_ffxi_actors(
 
     // Self rest pose comes from local input (RestStance), not the wire byte.
     let self_rest_kind = match rest.kind {
+        combat_stance::RestKind::None
+            if state.snapshot.self_server_status == ffxi_proto::decode::animation::SYNTH =>
+        {
+            RestKind::Kneel
+        }
         combat_stance::RestKind::None => RestKind::None,
         combat_stance::RestKind::Sit => RestKind::Sit,
         combat_stance::RestKind::Heal => RestKind::Heal,

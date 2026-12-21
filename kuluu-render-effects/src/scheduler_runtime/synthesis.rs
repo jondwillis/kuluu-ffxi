@@ -206,12 +206,16 @@ fn dispatch_synthesis_effects(
             ended.push(id);
             continue;
         };
-        let synth = scene
-            .snapshot
-            .entities
-            .iter()
-            .find(|e| e.id == id)
-            .is_some_and(|e| e.animation == ffxi_proto::decode::animation::SYNTH);
+        let synth = if scene.snapshot.self_char_id == Some(id) {
+            scene.snapshot.self_server_status
+        } else {
+            scene
+                .snapshot
+                .entities
+                .iter()
+                .find(|e| e.id == id)
+                .map_or(0, |e| e.animation)
+        } == ffxi_proto::decode::animation::SYNTH;
         let scheds = q_active.get(entity).ok();
         let ending = match crafter.phase {
             Phase::Ending { .. } => end_routine(crafter.kind).is_some_and(|n| runs(scheds, &n)),
