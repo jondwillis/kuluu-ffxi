@@ -720,6 +720,9 @@ pub fn update_target_panel_system(
         kuluu_render_ui::input_mode::InputMode::SubTarget(st) => st.candidate.or(target.id),
         // The reference hides the target window while the trade window is open.
         kuluu_render_ui::input_mode::InputMode::Trade => None,
+        // The reference hides the target window while the wares list is open
+        // (reference Bazaar wares frame).
+        kuluu_render_ui::input_mode::InputMode::Bazaar => None,
         // The reference Mog House Layout view drew no target window
         // (docs/mog-layout-reference-observations-20261216.json).
         _ if layout.as_deref().is_some_and(|layout| layout.active) => None,

@@ -899,6 +899,11 @@ pub mod s2c {
     // count u32 (docs/shop-transaction-observations.json).
     pub const SHOP_BUY: u16 = 0x03F;
 
+    // GP_SERV_COMMAND_SHOP_CLOSE: the server discards the open NPC shop's
+    // stock list and the window returns to its Buy/Sell menu. Four unread
+    // padding bytes (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json).
+    pub const SHOP_CLOSE: u16 = 0x040;
+
     // Guild shop replies, vendor/server/src/map/packets/s2c/0x082_guild_buy.h through
     // 0x086_guild_open.h. GUILD_BUY and GUILD_SELL: ItemNo u16, Count u8 (stock now
     // held), Trade i8 (units moved; negative refuses). GUILD_BUYLIST and GUILD_SELLLIST:
@@ -1074,6 +1079,10 @@ pub mod s2c {
     // GP_SERV_COMMAND_BAZAAR_SELL, vendor/server/src/map/packets/s2c/0x109_bazaar_sell.h.
     // Another customer bought a row of the bazaar we are browsing.
     pub const BAZAAR_SELL: u16 = 0x109;
+
+    // GP_SERV_COMMAND_BAZAAR_SALE, vendor/server/src/map/packets/s2c/0x10a_bazaar_sale.h.
+    // A customer bought from our own bazaar; the seller's sale notice.
+    pub const BAZAAR_SALE: u16 = 0x10A;
 
     // vendor/server/src/map/packets/s2c/0x10e_reqsubmapnum.h GP_SERV_COMMAND_REQSUBMAPNUM.
     pub const REQSUBMAPNUM: u16 = super::event_query_wire::S2C_REQSUBMAPNUM;

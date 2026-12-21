@@ -1,7 +1,10 @@
 use super::*;
 
-use kuluu_render::hud::bazaar_view::BazaarScreenState;
+use crate::view_native::DatRootRes;
+use ffxi_dat::sysmes::SysMesDat;
+use kuluu_render::hud::bazaar_view::{self, BazaarPurchaseConfirm, BazaarScreenState, PendingBuy};
 use kuluu_render::hud::check_view::{self, CheckTarget};
+use kuluu_render::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 
 /// Owns the Check and Bazaar window keys and keeps both windows in step with
 /// the server ([`bazaar_mode_sync_system`]). The HUD keeps [`CheckTarget`]
@@ -24,8 +27,33 @@ impl Plugin for CheckBazaarInputPlugin {
                         .before(super::text_input_system),
                 )
                     .run_if(in_state(AppPhase::InGame)),
-            );
+            )
+            .add_systems(OnExit(AppPhase::InGame), clear_check_bazaar);
     }
+}
+
+/// Leaving the game drops any open Check or Bazaar window and its pending buy.
+fn clear_check_bazaar(mut check: ResMut<CheckTarget>, mut screen: ResMut<BazaarScreenState>) {
+    check.close();
+    screen.reset();
+}
+
+/// The windows the input keys move: the input mode, the Check target, the
+/// wares list state, and the scene the windows read.
+#[derive(SystemParam)]
+struct CheckWindows<'w> {
+    mode: ResMut<'w, InputMode>,
+    check: ResMut<'w, CheckTarget>,
+    screen: ResMut<'w, BazaarScreenState>,
+    scene_state: ResMut<'w, SceneState>,
+}
+
+/// The install tables the purchase prompt composes from.
+#[derive(SystemParam)]
+struct BazaarTables<'w> {
+    dat_root: Option<Res<'w, DatRootRes>>,
+    item_root: Option<Res<'w, ItemDatRoot>>,
+    item_icons: Option<ResMut<'w, ItemIconCache>>,
 }
 
 fn check_bazaar_input_system(
@@ -33,10 +61,9 @@ fn check_bazaar_input_system(
     mut claims: ResMut<WorldKeyClaims>,
     bindings: Res<Bindings>,
     cmd_tx: Res<CommandTx>,
-    mut mode: ResMut<InputMode>,
-    mut check: ResMut<CheckTarget>,
-    mut screen: ResMut<BazaarScreenState>,
-    mut scene_state: ResMut<SceneState>,
+    mut windows: CheckWindows,
+    mut tables: BazaarTables,
+    mut sysmes: Local<Option<Option<SysMesDat>>>,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
@@ -47,23 +74,33 @@ fn check_bazaar_input_system(
         .map(|ev| ev.logical_key.clone())
         .collect();
     for key in keys {
-        let next = match *mode {
+        let next = match *windows.mode {
             InputMode::Check => handle_check_key(
                 &key,
                 &bindings,
-                &mut check,
-                &mut screen,
-                &scene_state,
+                &mut windows.check,
+                &mut windows.screen,
+                &windows.scene_state,
                 &cmd_tx.0,
             ),
-            InputMode::Bazaar => {
-                handle_bazaar_key(&key, &bindings, &mut screen, &mut scene_state, &cmd_tx.0)
-            }
+            InputMode::Bazaar => handle_bazaar_key(
+                &key,
+                &bindings,
+                &mut windows.screen,
+                &mut windows.scene_state,
+                &cmd_tx.0,
+                &mut BazaarPrompt {
+                    dat_root: tables.dat_root.as_deref(),
+                    item_root: tables.item_root.as_deref(),
+                    item_icons: tables.item_icons.as_deref_mut(),
+                    sysmes: &mut sysmes,
+                },
+            ),
             _ => return,
         };
         claims.claim(&key);
         if let Some(next) = next {
-            *mode = next;
+            *windows.mode = next;
         }
     }
 }
@@ -161,6 +198,14 @@ pub(super) fn handle_check_key(
     Some(InputMode::Bazaar)
 }
 
+/// The install tables the purchase prompt composes from.
+pub(super) struct BazaarPrompt<'a> {
+    dat_root: Option<&'a DatRootRes>,
+    item_root: Option<&'a ItemDatRoot>,
+    item_icons: Option<&'a mut ItemIconCache>,
+    sysmes: &'a mut Option<Option<SysMesDat>>,
+}
+
 /// Keyboard handling for the browsed bazaar's wares list.
 pub(super) fn handle_bazaar_key(
     key: &Key,
@@ -168,19 +213,30 @@ pub(super) fn handle_bazaar_key(
     screen: &mut BazaarScreenState,
     scene_state: &mut SceneState,
     cmd_tx: &Sender<AgentCommand>,
+    prompt: &mut BazaarPrompt<'_>,
 ) -> Option<InputMode> {
     let Some(view) = scene_state.snapshot.bazaar.clone() else {
         return Some(InputMode::Check);
     };
 
-    // Retail asks "Purchase N x for Y gil?" in chat before sending the buy.
-    if let Some(buy) = screen.pending {
+    // The Buy/Cancel menu answers the purchase prompt. The reference starts
+    // on Cancel, so confirming it sends nothing.
+    if let Some(mut buy) = screen.pending {
+        if bindings.matches_logical(Action::NavUp, key)
+            || bindings.matches_logical(Action::NavDown, key)
+        {
+            buy.confirm.toggle();
+            screen.pending = Some(buy);
+            return None;
+        }
         if bindings.matches_logical(Action::NavConfirm, key) {
             screen.pending = None;
-            let _ = cmd_tx.try_send(AgentCommand::BuyBazaarItem {
-                index: buy.index,
-                quantity: buy.quantity,
-            });
+            if buy.confirm == BazaarPurchaseConfirm::Buy {
+                let _ = cmd_tx.try_send(AgentCommand::BuyBazaarItem {
+                    index: buy.index,
+                    quantity: buy.quantity,
+                });
+            }
             return None;
         }
         if bindings.matches_logical(Action::NavCancel, key) {
@@ -195,7 +251,7 @@ pub(super) fn handle_bazaar_key(
             let quantity = spinner.confirm();
             if let Some(entry) = view.items.get(screen.cursor).copied() {
                 let buy = screen.stage_purchase(&entry, quantity);
-                push_purchase_prompt(scene_state, buy);
+                push_purchase_prompt(scene_state, buy, prompt);
             } else {
                 screen.quantity = None;
             }
@@ -236,22 +292,41 @@ pub(super) fn handle_bazaar_key(
         Some(spinner) => screen.quantity = Some(spinner),
         None => {
             let buy = screen.stage_purchase(&entry, 1);
-            push_purchase_prompt(scene_state, buy);
+            push_purchase_prompt(scene_state, buy, prompt);
         }
     }
     None
 }
 
-/// The retail prompt line; confirm sends the buy, cancel drops it.
+/// The purchase prompt from system message 94, such as `Purchase a workshop
+/// anvil for 7 gil?` with the item name green.
 fn push_purchase_prompt(
     scene_state: &mut SceneState,
-    buy: kuluu_render::hud::bazaar_view::PendingBuy,
+    buy: PendingBuy,
+    prompt: &mut BazaarPrompt<'_>,
 ) {
-    let name = kuluu_render::hud::bazaar_view::item_name(buy.item_no, None);
-    push_system_chat_line(
-        scene_state,
-        kuluu_render::hud::bazaar_view::purchase_prompt(&name, buy.quantity, buy.total_gil),
-    );
+    let Some(root) = prompt.dat_root.and_then(|r| r.0.as_deref()) else {
+        return;
+    };
+    let (Some(item_root), Some(item_icons)) = (prompt.item_root, prompt.item_icons.as_deref_mut())
+    else {
+        return;
+    };
+    let Some(table) = item_icons.table(item_root) else {
+        return;
+    };
+    let Some(sysmes) = prompt
+        .sysmes
+        .get_or_insert_with(|| SysMesDat::open(root))
+        .as_mut()
+    else {
+        return;
+    };
+    if let Some(line) =
+        bazaar_view::purchase_prompt_line(sysmes, &table, buy.item_no, buy.quantity, buy.total_gil)
+    {
+        scene_state.push_local_toast(line);
+    }
 }
 
 #[cfg(test)]
@@ -311,6 +386,7 @@ mod check_return_tests {
                 item_no: 4096,
                 quantity: 1,
                 total_gil: 5,
+                confirm: BazaarPurchaseConfirm::Cancel,
             });
         app.update();
         assert!(app
@@ -378,13 +454,30 @@ mod check_return_tests {
         scene
     }
 
+    /// Enter on the wares list with no install tables loaded.
+    fn enter_on_wares(
+        bindings: &Bindings,
+        screen: &mut BazaarScreenState,
+        scene: &mut SceneState,
+        tx: &Sender<AgentCommand>,
+    ) -> Option<InputMode> {
+        let mut sysmes = None;
+        let mut prompt = BazaarPrompt {
+            dat_root: None,
+            item_root: None,
+            item_icons: None,
+            sysmes: &mut sysmes,
+        };
+        handle_bazaar_key(&Key::Enter, bindings, screen, scene, tx, &mut prompt)
+    }
+
     #[test]
     fn enter_on_an_unaffordable_row_does_nothing() {
         let (tx, mut rx) = tokio::sync::mpsc::channel(4);
         let bindings = Bindings::default();
         let mut screen = BazaarScreenState::default();
         let mut scene = bazaar_scene(100, 500, 2);
-        assert!(handle_bazaar_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx).is_none());
+        assert!(enter_on_wares(&bindings, &mut screen, &mut scene, &tx).is_none());
         assert!(screen.quantity.is_none(), "no quantity control opens");
         assert!(screen.pending.is_none(), "no purchase prompt is staged");
         assert!(rx.try_recv().is_err(), "no request reaches the server");
@@ -396,7 +489,7 @@ mod check_return_tests {
         let bindings = Bindings::default();
         let mut screen = BazaarScreenState::default();
         let mut scene = bazaar_scene(1000, 500, 2);
-        assert!(handle_bazaar_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx).is_none());
+        assert!(enter_on_wares(&bindings, &mut screen, &mut scene, &tx).is_none());
         let spinner = screen.quantity.expect("affordable stack opens the picker");
         assert_eq!((spinner.value, spinner.cap), (1, 2));
         assert!(screen.pending.is_none());
@@ -409,7 +502,7 @@ mod check_return_tests {
         let bindings = Bindings::default();
         let mut screen = BazaarScreenState::default();
         let mut scene = bazaar_scene(499, 500, 1);
-        handle_bazaar_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
+        enter_on_wares(&bindings, &mut screen, &mut scene, &tx);
         assert!(screen.pending.is_none());
         assert!(rx.try_recv().is_err());
         assert!(scene.snapshot.chat.is_empty());

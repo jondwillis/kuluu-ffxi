@@ -6,7 +6,9 @@
 //! character is InEvent (vendor/server/src/map/packets/c2s/0x083_shop_buy.cpp
 //! validate). There is likewise no close-shop packet — c2s 0x082 SHOP_REQ is
 //! deprecated and GM-only (research/XiPackets client 0x0082) — so the window
-//! opens on s2c 0x03E and closes entirely on the client's say-so.
+//! opens on s2c 0x03E and closes entirely on the client's say-so. The server
+//! may pop the list with s2c 0x040, which returns the window to the Buy/Sell
+//! picker without closing it; the rows stay for a later Buy selection.
 //!
 //! Retail splits the window across four menu primitives — `shop`, `shopmain`,
 //! `shopbuy`, `shopsell` (research/XIClient
@@ -97,6 +99,58 @@ pub struct ShopRow {
     /// row that is sold out. The row is listed in grey and Enter does nothing
     /// on it.
     pub sellable: bool,
+    /// The guild rank a regular-shop buy row requires, from the 0x03C row's
+    /// Skill and GuildInfo fields. `None` on sell rows and on rows with no
+    /// craft rank requirement.
+    pub guild_rank: Option<GuildRank>,
+}
+
+/// The craft guild rank a regular-shop buy row requires. A row whose shown
+/// rank is above the player's rank in `craft` is dim and ignores Enter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GuildRank {
+    /// Craft skill id from the 0x03C row's Skill field, 48..=57.
+    pub craft: u8,
+    /// 0-based rank from GuildInfo / 100 - 1, Amateur at 0.
+    pub rank: u8,
+}
+
+/// The guild rank a 0x03C row requires. Skill holds a craft skill id (48..=57)
+/// and GuildInfo holds (rank + 1) * 100; other Skill values (a job
+/// restriction, Skill >= 64) carry no guild rank. GuildInfo below 100 has no
+/// observed meaning and reads as no requirement.
+pub fn guild_rank_of(skill: u16, guild_info: u16) -> Option<GuildRank> {
+    let craft = u8::try_from(skill).ok()?;
+    if !crate::hud::status_panel::CRAFT_SKILL_IDS.contains(&craft) || guild_info < 100 {
+        return None;
+    }
+    let rank = u8::try_from(guild_info / 100 - 1).unwrap_or(u8::MAX);
+    Some(GuildRank { craft, rank })
+}
+
+/// The rank word a Buy row draws: rank 0 (Amateur) draws no word; rank 1 and
+/// up always draws its word, even when the player holds the rank.
+pub fn guild_rank_word(rank: u8) -> Option<&'static str> {
+    if rank == 0 {
+        None
+    } else {
+        crate::hud::status_panel::craft_rank_name(rank)
+    }
+}
+
+/// The player's 0-based rank in `craft` from the 0x062 skill table. A craft
+/// the table has not reported reads as Amateur.
+pub fn player_craft_rank(snap: &SceneSnapshot, craft: u8) -> u8 {
+    snap.skill_base
+        .get(usize::from(craft))
+        .map_or(0, |&raw| crate::hud::status_panel::craft_rank(raw))
+}
+
+/// Whether a Buy row requires a guild rank above the player's rank in the
+/// craft its Skill field names. Skill level does not count.
+pub fn rank_locked(row: &ShopRow, snap: &SceneSnapshot) -> bool {
+    row.guild_rank
+        .is_some_and(|req| req.rank > player_craft_rank(snap, req.craft))
 }
 
 /// `item_no` of the guild sell list's first row, "Select from your
@@ -193,6 +247,10 @@ pub struct ShopScreenState {
     /// lands. Cleared when the snapshot's shop finally goes away.
     pub dismissed: bool,
 
+    /// The `ShopState::list_reset` count the screen has already answered. A
+    /// newer count returns the screen to the Buy/Sell picker once.
+    pub seen_list_reset: u32,
+
     /// True selects Buy/Sell; false selects Cancel.
     pub confirm_yes: bool,
 
@@ -217,6 +275,7 @@ impl Default for ShopScreenState {
             sale_vendor: None,
             guild_sell: GuildSellView::default(),
             dismissed: false,
+            seen_list_reset: 0,
             confirm_yes: CONFIRM_DEFAULT_YES,
             last_side: None,
         }
@@ -365,6 +424,23 @@ impl ShopScreenState {
         self.set_cursor(cursor, len);
     }
 
+    /// Return to the Buy/Sell picker without closing the window. A server
+    /// list pop (s2c 0x040) drops the open list's quotes and any half-made
+    /// transaction, as the reference menu pop does; the picker cursor stays
+    /// where the player left it.
+    pub fn return_to_menu(&mut self) {
+        self.focus = ShopFocus::Menu;
+        self.cursor = 0;
+        self.viewport = ListViewport::default();
+        self.appraised.clear();
+        self.quantity = None;
+        self.pending_buy = None;
+        self.pending_sell = None;
+        self.sale_vendor = None;
+        self.guild_sell = GuildSellView::Merchandise;
+        self.confirm_yes = CONFIRM_DEFAULT_YES;
+    }
+
     /// Open the answers with the cursor on Cancel.
     pub fn enter_confirm(&mut self) {
         self.focus = ShopFocus::Confirm;
@@ -439,6 +515,7 @@ pub fn rows_for(mode: ShopMode, snap: &SceneSnapshot) -> Vec<ShopRow> {
                 price: 0,
                 quantity: it.quantity,
                 sellable: !it.locked && ffxi_vocab::item_flags::sellable(it.item_no),
+                guild_rank: None,
             })
             .collect(),
     }
@@ -499,6 +576,7 @@ fn guild_sell_rows(view: GuildSellView, snap: &SceneSnapshot) -> Vec<ShopRow> {
         price: price_of(it.item_no).unwrap_or(0),
         quantity: it.quantity,
         sellable: !it.locked && price_of(it.item_no).is_some(),
+        guild_rank: None,
     };
     match view {
         GuildSellView::Merchandise => {
@@ -514,6 +592,7 @@ fn guild_sell_rows(view: GuildSellView, snap: &SceneSnapshot) -> Vec<ShopRow> {
                 price: 0,
                 quantity: 0,
                 sellable: true,
+                guild_rank: None,
             })
             .chain(guild.sell.iter().enumerate().map(|(index, ware)| {
                 let quantity = held(ware.item_no);
@@ -523,6 +602,7 @@ fn guild_sell_rows(view: GuildSellView, snap: &SceneSnapshot) -> Vec<ShopRow> {
                     price: ware.price,
                     quantity,
                     sellable: quantity > 0,
+                    guild_rank: None,
                 }
             }))
             .collect()
@@ -544,6 +624,7 @@ fn guild_buy_row(index: usize, ware: &GuildWare) -> ShopRow {
         price: ware.price,
         quantity: u32::from(ware.count),
         sellable: ware.count > 0,
+        guild_rank: None,
     }
 }
 
@@ -554,6 +635,7 @@ fn buy_row(item: &ShopItem) -> ShopRow {
         price: item.price,
         quantity: 0,
         sellable: true,
+        guild_rank: guild_rank_of(item.skill, item.guild_info),
     }
 }
 
@@ -595,6 +677,8 @@ pub struct ShopPanel;
 enum ShopTextRole {
     RowName(usize),
     RowPrice(usize),
+    /// The guild rank word a Buy row requires; empty on rows with none.
+    RowRank(usize),
     /// The reference swaps the Current Gil label and figure for the count
     /// control while a stack is sized.
     Count(StackCountPart),
@@ -639,10 +723,16 @@ pub(crate) struct ShopScrollTrack;
 #[derive(Component)]
 pub(crate) struct ShopScrollThumb;
 
-const LIST_WIDTH_PX: f32 = 270.0;
+/// Width of the reference shop list frame, measured from reference shop
+/// captures (Cletae and Coullave): 382 points.
+const LIST_WIDTH_PX: f32 = 382.0;
 const GIL_BOX_PX: f32 = 116.0;
 const GIL_BOX_MIN_HEIGHT_PX: f32 = 56.0;
-const DETAIL_WIDTH_PX: f32 = 300.0;
+/// Width of the reference item detail frame beside the list: 360 points.
+const DETAIL_WIDTH_PX: f32 = 360.0;
+/// Right-aligned guild rank column at the list's right edge. The reference
+/// keeps the price column clear of it on shops with no guild rank.
+const RANK_COLUMN_PX: f32 = 108.0;
 const FRAME_GAP_PX: f32 = 6.0;
 /// Detail body lines, matching the rows `item_detail::detail_rows` composes.
 const DETAIL_LINES: usize = 4;
@@ -699,6 +789,9 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                                 row.spawn(list_view::row_value(ShopText(ShopTextRole::RowPrice(
                                     i,
                                 ))));
+                                row.spawn(rank_column()).with_children(|cell| {
+                                    cell.spawn(rank_text(ShopText(ShopTextRole::RowRank(i))));
+                                });
                             });
                         }
                     });
@@ -806,6 +899,32 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                 });
             });
     }
+}
+
+/// A row's guild rank cell: a fixed column at the list's right edge, with the
+/// word held against its right side so the price keeps its place on every row
+/// and on shops with no rank words.
+fn rank_column() -> impl Bundle {
+    Node {
+        width: pt(RANK_COLUMN_PX),
+        flex_shrink: 0.0,
+        justify_content: JustifyContent::FlexEnd,
+        ..default()
+    }
+}
+
+/// The rank word inside [`rank_column`].
+fn rank_text(mark: impl Bundle) -> impl Bundle {
+    (
+        mark,
+        Text::new(""),
+        text_font(13.0),
+        TextColor(theme::TEXT),
+        TextLayout {
+            justify: Justify::Right,
+            linebreak: LineBreak::NoWrap,
+        },
+    )
 }
 
 /// The Buy/Sell picker, drawn only while it has focus. A side with an empty
@@ -975,7 +1094,7 @@ pub(super) fn update_shop_panel_system(
         item_no => crate::hud::item_detail::list_name(table.as_deref(), item_no),
     };
     let enabled = |row: &ShopRow| match screen.mode {
-        ShopMode::Buy => affordable(row, gil) && row.sellable,
+        ShopMode::Buy => affordable(row, gil) && row.sellable && !rank_locked(row, snap),
         ShopMode::Sell => row.sellable || whole_inventory,
     };
     // The inventory row has no item to describe; the reference leaves the
@@ -1009,14 +1128,26 @@ pub(super) fn update_shop_panel_system(
             ShopTextRole::RowName(i) => match rows.get(start + i) {
                 Some(row) => (
                     row_name(row),
-                    row_color(start + i == screen.cursor && enabled(row), enabled(row)),
+                    row_color(start + i == screen.cursor, enabled(row)),
                 ),
                 None => (String::new(), theme::TEXT),
             },
             ShopTextRole::RowPrice(i) => match rows.get(start + i) {
                 Some(row) => (
                     row_price(row, &screen, guild_sell),
-                    row_color(start + i == screen.cursor && enabled(row), enabled(row)),
+                    row_color(start + i == screen.cursor, enabled(row)),
+                ),
+                None => (String::new(), theme::TEXT),
+            },
+            // The rank word never takes the cursor colour: on a selected
+            // locked row it stays dim (reference Cletae r3 Buffalo Hide).
+            ShopTextRole::RowRank(i) => match rows.get(start + i) {
+                Some(row) => (
+                    row.guild_rank
+                        .and_then(|req| guild_rank_word(req.rank))
+                        .unwrap_or_default()
+                        .to_string(),
+                    row_color(false, enabled(row)),
                 ),
                 None => (String::new(), theme::TEXT),
             },
@@ -1458,6 +1589,126 @@ mod tests {
     }
 
     #[test]
+    fn guild_rank_words_start_at_recruit_and_skip_amateur() {
+        assert_eq!(guild_rank_word(0), None, "Amateur draws no word");
+        assert_eq!(guild_rank_word(1), Some("Recruit"));
+        assert_eq!(guild_rank_word(2), Some("Initiate"));
+        assert_eq!(guild_rank_word(3), Some("Novice"));
+        assert_eq!(guild_rank_word(4), Some("Apprentice"));
+        assert_eq!(guild_rank_word(5), Some("Journeyman"));
+        assert_eq!(guild_rank_word(6), Some("Craftsman"));
+        assert_eq!(guild_rank_word(7), Some("Artisan"));
+        assert_eq!(guild_rank_word(15), Some("Legend"));
+        assert_eq!(guild_rank_word(16), None, "beyond the craft rank table");
+    }
+
+    #[test]
+    fn a_buy_row_reads_its_craft_and_rank_from_skill_and_guild_info() {
+        assert_eq!(
+            guild_rank_of(53, 100),
+            Some(GuildRank { craft: 53, rank: 0 })
+        );
+        assert_eq!(
+            guild_rank_of(53, 200),
+            Some(GuildRank { craft: 53, rank: 1 })
+        );
+        assert_eq!(
+            guild_rank_of(50, 500),
+            Some(GuildRank { craft: 50, rank: 4 })
+        );
+        assert_eq!(guild_rank_of(0, 100), None, "no craft");
+        assert_eq!(guild_rank_of(53, 0), None, "no guild info");
+        assert_eq!(
+            guild_rank_of(64, 200),
+            None,
+            "Skill >= 64 is a job restriction"
+        );
+        let snap = SceneSnapshot {
+            shop: Some(ShopState {
+                items: vec![ShopItem {
+                    price: 600,
+                    item_no: 852,
+                    shop_index: 3,
+                    skill: 53,
+                    guild_info: 200,
+                }],
+                opened: true,
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let rows = rows_for(ShopMode::Buy, &snap);
+        assert_eq!(rows[0].guild_rank, Some(GuildRank { craft: 53, rank: 1 }));
+    }
+
+    #[test]
+    fn a_row_locks_above_the_players_rank_in_the_craft_its_skill_names() {
+        let row = |craft, rank| ShopRow {
+            index: 0,
+            item_no: 852,
+            price: 600,
+            quantity: 0,
+            sellable: true,
+            guild_rank: Some(GuildRank { craft, rank }),
+        };
+        let snap_with = |leathercraft: u16, smithing: u16| {
+            let mut skill_base = vec![0u16; 64];
+            skill_base[53] = leathercraft;
+            skill_base[50] = smithing;
+            SceneSnapshot {
+                skill_base,
+                ..Default::default()
+            }
+        };
+        let amateur = row(53, 0);
+        let recruit = row(53, 1);
+        let novice = row(53, 3);
+        let no_rank = snap_with(0, 0);
+        assert!(!rank_locked(&amateur, &no_rank), "Amateur never locks");
+        assert!(rank_locked(&recruit, &no_rank));
+        assert!(rank_locked(&novice, &no_rank));
+        let rank_one = snap_with(1, 0);
+        assert!(
+            !rank_locked(&recruit, &rank_one),
+            "a held rank is not locked"
+        );
+        assert_eq!(
+            guild_rank_word(1),
+            Some("Recruit"),
+            "a held rank still draws its word"
+        );
+        assert!(rank_locked(&novice, &rank_one));
+        let rank_three = snap_with(3, 0);
+        assert!(!rank_locked(&novice, &rank_three));
+        let levelled = snap_with(0x8320, 0);
+        assert!(
+            rank_locked(&recruit, &levelled),
+            "skill level 25 with rank 0 stays Amateur"
+        );
+        let smith_five = snap_with(0, 5);
+        assert!(
+            rank_locked(&recruit, &smith_five),
+            "the row's Skill picks the craft"
+        );
+        assert!(!rank_locked(&row(50, 5), &smith_five));
+        assert!(
+            rank_locked(&recruit, &SceneSnapshot::default()),
+            "a missing 0x062 table reads as Amateur"
+        );
+        assert!(!rank_locked(
+            &ShopRow {
+                index: 0,
+                item_no: 4096,
+                price: 100,
+                quantity: 0,
+                sellable: true,
+                guild_rank: None,
+            },
+            &no_rank
+        ));
+    }
+
+    #[test]
     fn sell_rows_list_locked_and_nosale_items_as_not_taken() {
         // item 7 (gold_bed) carries @FLAG_NOSALE in item_basic.sql; item 2
         // (simple_bed) does not.
@@ -1530,6 +1781,7 @@ mod tests {
             price: 0,
             quantity: 12,
             sellable: true,
+            guild_rank: None,
         };
         let ore = ShopRow {
             index: 9,
@@ -1537,6 +1789,7 @@ mod tests {
             price: 0,
             quantity: 3,
             sellable: true,
+            guild_rank: None,
         };
         let mut s = ShopScreenState::opened();
         s.mode = ShopMode::Sell;
@@ -1573,6 +1826,7 @@ mod tests {
             price: 250,
             quantity: 0,
             sellable: true,
+            guild_rank: None,
         };
         let buy = s.stage_buy(&row, 4);
         assert_eq!((buy.shop_index, buy.quantity, buy.total_gil), (3, 4, 1000));
@@ -1650,6 +1904,7 @@ mod tests {
             price: 0,
             quantity: 12,
             sellable: true,
+            guild_rank: None,
         };
         let ore = ShopRow {
             index: 9,
@@ -1657,6 +1912,7 @@ mod tests {
             price: 0,
             quantity: 3,
             sellable: true,
+            guild_rank: None,
         };
         let mut s = ShopScreenState::opened();
         s.mode = ShopMode::Sell;
@@ -1784,6 +2040,7 @@ mod tests {
             price: 328,
             quantity: 0,
             sellable: true,
+            guild_rank: None,
         };
         assert_eq!(buy_limit(&antidote, 5_000), 12, "the stack size");
         assert_eq!(buy_limit(&antidote, 1_000), 3, "what the purse covers");
@@ -1958,6 +2215,7 @@ mod tests {
             price: 187,
             quantity: 1,
             sellable: true,
+            guild_rank: None,
         };
         let inventory_row = ShopRow {
             item_no: INVENTORY_ROW_ITEM,
