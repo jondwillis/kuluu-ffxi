@@ -1,0 +1,26 @@
+{
+ "name": "guild-kueh-partial-sale-feedback",
+ "specs": [
+  {
+   "name": "stock_full_notice",
+   "path": "chat",
+   "contains": "The guild could not purchase the full amount."
+  },
+  {
+   "name": "sale_line",
+   "path": "chat",
+   "contains": "You sell a wolf hide to the guild."
+  },
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Kueh Igunahmori Wolf Hide partial sale: stock-full notice and sale line present in chat, shop list still open",
+ "recorded_at": 1797817878,
+ "ref": {
+  "stock_full_notice": true,
+  "sale_line": true,
+  "menu_stack.open": true
+ },
+ "ref_missing": []
+}
