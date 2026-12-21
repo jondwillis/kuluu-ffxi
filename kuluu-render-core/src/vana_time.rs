@@ -18,6 +18,64 @@ pub const VANA_DAYS_PER_MONTH: u64 = 30;
 pub const VANA_DAYS_PER_YEAR: u64 = 360;
 pub const VANA_BASE_YEAR: u64 = 886;
 
+/// Vana'diel days in one full moon cycle, and the day offset of the cycle.
+pub const MOON_CYCLE_VANA_DAYS: u64 = 84;
+pub const MOON_PHASE_OFFSET: u64 =
+    (VANA_BASE_YEAR * VANA_DAYS_PER_YEAR + 26) % MOON_CYCLE_VANA_DAYS;
+
+/// Phase names the reference prints in the Current Time and `/clock` moon
+/// line, indexed from full moon. The reference names the last quarter
+/// "Last Quarter Moon" (docs/command-sweep-20261111.json).
+pub const MOON_PHASE_NAMES: [&str; 8] = [
+    "Full",
+    "Waning Gibbous",
+    "Last Quarter Moon",
+    "Waning Crescent",
+    "New",
+    "Waxing Crescent",
+    "First Quarter",
+    "Waxing Gibbous",
+];
+
+/// The moon phase name and illumination percent at an Earth Unix time, as the
+/// reference Current Time and `/clock` lines print them.
+pub fn moon_phase_label(earth_unix_secs: u64) -> (&'static str, u32) {
+    let earth_since = earth_unix_secs.saturating_sub(EARTH_EPOCH_UNIX);
+    let total_vana_days = earth_since.saturating_mul(25) / 86_400;
+    let daysmod = (total_vana_days + MOON_PHASE_OFFSET) % MOON_CYCLE_VANA_DAYS;
+    let moon_phase = daysmod as f32 / MOON_CYCLE_VANA_DAYS as f32;
+    let illumination = if daysmod < 42 {
+        1.0 - daysmod as f32 / 42.0
+    } else {
+        (daysmod as f32 - 42.0) / 42.0
+    };
+    let bucket = ((moon_phase * 8.0).floor() as i32).rem_euclid(8) as usize;
+    (
+        MOON_PHASE_NAMES[bucket],
+        (illumination * 100.0).round() as u32,
+    )
+}
+
+/// Host wall clock for the Earth time line. The default reads the system
+/// clock; tests and headless runs pin one reading.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct HostClock(Option<u64>);
+
+impl HostClock {
+    pub const fn pinned(unix_secs: u64) -> Self {
+        Self(Some(unix_secs))
+    }
+
+    pub fn earth_unix_secs(&self) -> u64 {
+        self.0.unwrap_or_else(|| {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(EARTH_EPOCH_UNIX)
+        })
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum VanaWeekday {
     Firesday,
@@ -280,6 +338,13 @@ impl VanaClock {
     fn anchor(&mut self, game_time: u32) {
         self.anchor_earth_unix = Some(EARTH_EPOCH_UNIX + game_time as u64);
         self.anchor_instant = Some(Instant::now());
+    }
+
+    /// Hold every reader at one fixed Earth Unix second (headless renders and tests).
+    pub fn frozen_at_unix(earth_unix_secs: u64, origin: ClockHoldOrigin) -> Self {
+        let mut clock = Self::default();
+        clock.freeze_at_earth_unix(earth_unix_secs as f64, origin);
+        clock
     }
 
     // Pin the clock to a fixed Vana'diel hour (headless renders / tests).

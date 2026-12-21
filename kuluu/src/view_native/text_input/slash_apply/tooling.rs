@@ -309,14 +309,15 @@ fn apply_devpanel_outcome(
             );
         }
         SlashOutcome::ClockQuery => {
-            let earth = slash_writers.vana_clock.earth_unix_secs_now();
-            let local = chrono::Local::now();
-            for line in clock_query_lines(earth, &local) {
+            use kuluu_render::hud::vana_clock::{current_time_chat_lines, CURRENT_TIME_LOG_MODE};
+            let lines =
+                current_time_chat_lines(&slash_writers.vana_clock, &slash_writers.host_clock);
+            for text in lines {
                 slash_writers.feedback.write(
                     crate::view_native::command_feedback::CommandFeedbackEmitted(
                         CommandFeedback::ModeLine {
-                            log_mode: CLOCK_LOG_MODE,
-                            text: line,
+                            log_mode: CURRENT_TIME_LOG_MODE,
+                            text,
                         },
                     ),
                 );
@@ -719,62 +720,45 @@ fn minimap_retail_desc(state: &kuluu_render::minimap::MinimapState, zone: Option
     )
 }
 
-/// Chat mode of the reference `/clock` lines.
-const CLOCK_LOG_MODE: u8 = 140;
-
-/// The two records the reference `/clock` prints: the Vana'diel line with its
-/// indented moon line, then the Earth line in host local time.
-fn clock_query_lines<Tz: chrono::TimeZone>(
-    earth_unix_secs: u64,
-    local: &chrono::DateTime<Tz>,
-) -> [String; 2]
-where
-    Tz::Offset: std::fmt::Display,
-{
-    use kuluu_render::vana_time::{format_vana_time, VanaDate};
-    let date = VanaDate::from_earth_unix(earth_unix_secs);
-    let (phase, percent) = kuluu_render::sun_moon::moon_phase_label(earth_unix_secs);
-    [
-        format!(
-            "Vana'diel: {}/{}/{}, {}, {}\n              {} ({}%)",
-            date.year,
-            date.month,
-            date.day,
-            date.weekday.name(),
-            format_vana_time(earth_unix_secs),
-            phase,
-            percent
-        ),
-        format!("Earth: {}", local.format("%Y, %b. %-d %-H:%M:%S")),
-    ]
-}
-
 #[cfg(test)]
 mod clock_query_tests {
-    use super::*;
     use chrono::TimeZone;
+    use kuluu_render::hud::vana_clock::{current_time_records, CURRENT_TIME_LOG_MODE};
+    use kuluu_render::vana_time::{ClockHoldOrigin, HostClock, VanaClock};
 
     /// The recorded reference answer is Vana'diel 1517/4/10 Windsday 6:20,
-    /// waxing gibbous 83% (docs/slash-command-november-retrial-observations.json).
+    /// waxing gibbous 83%, Earth 2026 Nov 20 15:53:37
+    /// (docs/slash-command-november-retrial-observations.json). `/clock` and
+    /// the Current Time menu row share this formatter and log mode.
     #[test]
     fn clock_query_prints_the_reference_lines() {
         use kuluu_render::vana_time::{
             EARTH_EPOCH_UNIX, EARTH_SECS_PER_VANA_DAY, VANA_BASE_YEAR, VANA_DAYS_PER_YEAR,
         };
+        assert_eq!(CURRENT_TIME_LOG_MODE, 140);
         let days = (1517 - VANA_BASE_YEAR) * VANA_DAYS_PER_YEAR + 3 * 30 + 9;
         let at = EARTH_EPOCH_UNIX + days * EARTH_SECS_PER_VANA_DAY + (6 * 3600 + 20 * 60) / 25;
-        let local = chrono::Utc
-            .with_ymd_and_hms(2026, 11, 20, 15, 53, 37)
-            .unwrap();
-        let lines = clock_query_lines(at, &local);
+        let clock = VanaClock::frozen_at_unix(at, ClockHoldOrigin::DebugRow);
+        let host = HostClock::pinned(
+            chrono::Utc
+                .with_ymd_and_hms(2026, 11, 20, 15, 53, 37)
+                .unwrap()
+                .timestamp() as u64,
+        );
+        let lines = current_time_records(&clock, &host, &chrono::Utc);
         assert_eq!(
             lines[0],
             "Vana'diel: 1517/4/10, Windsday, 6:20\n              Waxing Gibbous (83%)"
         );
         assert_eq!(lines[1], "Earth: 2026, Nov. 20 15:53:37");
-        let single = chrono::Utc.with_ymd_and_hms(2026, 11, 2, 4, 5, 6).unwrap();
+        let single = HostClock::pinned(
+            chrono::Utc
+                .with_ymd_and_hms(2026, 11, 2, 4, 5, 6)
+                .unwrap()
+                .timestamp() as u64,
+        );
         assert_eq!(
-            clock_query_lines(at, &single)[1],
+            current_time_records(&clock, &single, &chrono::Utc)[1],
             "Earth: 2026, Nov. 2 4:05:06"
         );
     }

@@ -595,7 +595,10 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(10) => Color::srgb_u8(255, 184, 201),
         // Skill-up lines (129) share the option-line cream; the reward and
         // experience lines (131) are a shade paler, as sampled from the paired kill frames.
-        Some(121 | 127 | 129 | 136 | 138) => ECHO_TEXT_COLOR,
+        // Current Time and `/clock` lines (140) draw cream-white; the pinned
+        // reference's glyph peaks read (255,255,214) to (255,255,243) over the
+        // chat backdrop.
+        Some(121 | 127 | 129 | 136 | 138 | 140) => ECHO_TEXT_COLOR,
         Some(131) => REWARD_MESSAGE_COLOR,
         Some(123) => REFUSAL_MESSAGE_COLOR,
         Some(122 | 141) => Color::srgb_u8(255, 255, 114),
@@ -2418,7 +2421,7 @@ mod tests {
         assert_eq!(game_message_color(Some(31)), Some(ACTION_TEXT_COLOR));
         assert_eq!(game_message_color(Some(36)), Some(OWN_DEFEAT_COLOR));
         assert_eq!(game_message_color(Some(38)), Some(DEFEATED_BY_COLOR));
-        for mode in [121, 129] {
+        for mode in [121, 129, 140] {
             assert_eq!(game_message_color(Some(mode)), Some(ECHO_TEXT_COLOR));
         }
         assert_eq!(game_message_color(Some(131)), Some(REWARD_MESSAGE_COLOR));
