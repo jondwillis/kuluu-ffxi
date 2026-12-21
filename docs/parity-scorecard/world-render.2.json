@@ -10793,7 +10793,7 @@
    "evidence": "implement-3471-w168 2026-12-21 paired trial, main 7e6c7c605 (decoder fix f33905388), local --why time server, both clients zoned after !addtime, Vana 1:24, sunshine, !pos 0 0 0 29, same camera (pitch max, focal 242), 1280x720 baseline. Sky crops (rock/trees excluded): star peaks above 5x5 ring contrast 12: ref 35-40, Kuluu 7-11; contrast 30: ref 16, Kuluu 3-5. Bright-point peak brightness comparable (ref max 112, Kuluu 82-96), mean cloud luma 33 vs 28.5. Missing: dim star points. Per-layer filter does not gate the star dome (only cloud sheets), so star02 vs star01 not isolated; domes=2 spawned. Frames: build/implement-3471-w168/f/t4_{ref,kuluu}.png; artifact https://claude.ai/artifact/Xh18ehSKvxhUAsDJaYnNxp",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the bright star points at reference brightness but about 0.3 of the reference star count: the reference also shows many dim points."
+   "reason": "Star generators now draw through the canopy Add path; Kuluu has about 0.4 of the reference faint-point density at Vana 1:35 (local peaks above 16 levels: 55 vs 140 per 1e5 px), short of 0.9"
   },
   {
    "family": "world-render",
