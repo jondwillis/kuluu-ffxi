@@ -1,0 +1,26 @@
+{
+  "beads": ["kuluu-next-fk50.168", "kuluu-next-dwfc.5.12", "kuluu-next-fk50.109", "kuluu-next-fk50.15.8", "kuluu-next-fk50.146", "kuluu-next-utjo"],
+  "follow_up": "kuluu-next-q8rp",
+  "actor": "implement-3471-w170",
+  "date": "2026-12-21",
+  "build": "main 58b39f778 (includes 0db5aa043 exact-minute weather keyframes), target/debug/kuluu, baseline profile, 15 FPS, 1280x720",
+  "setup": "Kuluu only. Local slot 2 synthetic provider (--why time, not LSB-produced behaviour), game 30261102_0, account svnat1111 Surveynat. !pos 682 -24 363 61, !setweather 1, camera_view kuluu --pitch=0.234 --look-rot 128 (readback pitch -0.233, yaw 1.5708). Clock set with !addtime (earth seconds) and a re-zone through zone 230.",
+  "reference_halves": "Stored numbers only: docs/zhayolm-dusk-curve-retrial-paired-implement-08ef-w18-20261219.json (luma_centre, luma_full) and docs/sky-sheet-alpha-4x-paired-implement-3471-w115-20261220.json (after_fix_paired). Their frames were not kept. Their characters differ (Surveyfoun, w18 character), so the 0.30-0.45 band, which holds the character and the ridge, is weaker evidence than the sky bands.",
+  "bands": "Rec.709 luma of rows y 0-0.15, 0.15-0.30, 0.30-0.45; full width and centre x 0.2-0.8",
+  "rule_change_bound": "Old hour rule against the exact-minute rule, max sampled difference in 0-255 units (temporary example, removed): zone 61 suny sky rings 21.0 at 03:30, 9.3 at 04:20, 2.3 at 04:50, 0 from 05:00 to 18:00, 5.7 at 18:10, 11.3 at 18:20, 17.0 at 18:30, 5.7 at 18:50, 0 from 19:00. Zone 7 fine sky 1.2 at 11:30, 0.8 at 11:40, 0 from 12:00; entity light at most 2.9 at 11:30.",
+  "captures": {
+    "04:17 (Vana 4.286)": {"full": [57.01, 52.09, 34.44], "ref_w115": [57.1, 52.1, 41.1], "old_kuluu_w115": [60.5, 54.0, 42.6]},
+    "04:56 (4.933)": {"full": [67.11, 57.63, 43.64]},
+    "04:59 (4.984)": {"full": [63.87, 57.62, 44.52], "ref_w115": [67.5, 57.7, 46.0], "old_kuluu_w115": [67.9, 58.8, 46.5]},
+    "16:51 (16.895)": {"centre": [72.46, 65.06, 37.6], "ref_w18": [77.62, 63.08, 31.08], "old_kuluu_w18": [76.24, 67.36, 33.79]},
+    "17:45 (17.750)": {"full": [38.36, 42.23, 34.16], "ref_w115_1743": [39.9, 42.5, 48.1]},
+    "18:15 (18.278)": {"centre": [35.8, 37.91, 41.94], "ref_w18": [36.72, 43.26, 40.94], "old_kuluu_w18": [37.39, 40.22, 41.47]},
+    "18:21 (18.352)": {"centre": [34.19, 36.6, 41.64]},
+    "18:43 (18.736)": {"centre": [34.24, 35.96, 40.62], "ref_w18": [31.98, 35.72, 39.86], "old_kuluu_w18": [33.36, 35.68, 38.9]},
+    "18:57 (18.977)": {"centre": [34.02, 32.71, 36.71], "ref_w18": [27.98, 33.62, 37.33], "old_kuluu_w18": [32.67, 33.62, 37.28]}
+  },
+  "fall_middle_band_full_1857_vs_1651": {"kuluu_new": 0.462, "ref_w18": 0.482, "kuluu_old_w18": 0.461},
+  "terrain_series_1754_1812": {"note": "luma of rows 0.45-1.0, one capture every 1.5 Vana minutes", "hour_luma": [[17.922, 31.55], [17.947, 31.49], [17.969, 31.40], [17.996, 31.34], [18.020, 31.29], [18.040, 31.80], [18.073, 32.09], [18.105, 32.35], [18.161, 32.96], [18.200, 33.30]], "result": "smooth turn at 18:00, largest step 0.5 levels (1.6 percent); the earlier +2.8 percent step at 18:00 is gone"},
+  "golden": "Not recorded: pair_drive.py golden records only with the reference attached, and this check was Kuluu only.",
+  "frames": "build/implement-3471-w170/rt/ in the implement-3471-w170 worktree (git-ignored)"
+}

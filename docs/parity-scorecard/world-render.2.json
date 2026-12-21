@@ -4,6 +4,40 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family huf (model 229) (group 90): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
+   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 10.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (10.7, 'idl0')].",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family huf (model 229) (group 90): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 233) (group 91): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
+   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 11.8 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (11.8, 'idl0')].",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family mit (model 233) (group 91): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 233, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -5207,8 +5241,8 @@
    "identity": "november",
    "scenario": "Mount Zhayolm sky at 04:56 to 06:53 Vana (weather 1, pitch 0.238, look-rot 0): Kuluu 0.995 to 1.022 of the reference",
    "status": "matched",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
-   "reason": "Sky box x 0.1-0.9 y 0.01-0.10, four frames. Level agrees at dawn. The 2026-12-03 trial found Kuluu 1.1 to 1.3 with a different box."
+   "evidence": "docs/weather-exact-minute-retrial-implement-3471-w170-20261221.json | Kuluu-only re-check 2026-12-21 implement-3471-w170, main 58b39f778 with 0db5aa043, local slot 2 synthetic provider (not LSB-produced behaviour), game 30261102_0 || earlier: docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
+   "reason": "2026-12-21 implement-3471-w170 re-check after exact-minute weather keys (kuluu-next-fk50.168): the rule changes zone 61 suny sky rings by at most 2.3/255 at 04:50 and not at all from 05:00 to 18:00, so this window does not move; Kuluu 04:56 top band 67.1. Earlier: Sky box x 0.1-0.9 y 0.01-0.10, four frames. Level agrees at dawn. The 2026-12-03 trial found Kuluu 1.1 to 1.3 with a different box."
   },
   {
    "family": "world-render",
@@ -5216,8 +5250,8 @@
    "identity": "november",
    "scenario": "Mount Zhayolm dusk sky fall 16:51 to 18:57 Vana (weather 1, look-rot 128): reference falls to 0.48, Kuluu to 0.28 of the 16:51 level",
    "status": "matched",
-   "evidence": "docs/zhayolm-dusk-curve-retrial-paired-implement-08ef-w18-20261219.json | local slot 0 synthetic provider, pin 4cb22de1 game 30261102_0, Kuluu 86289de31 baseline profile, implement-08ef-w18 2026-12-19",
-   "reason": "2026-12-19 paired re-trial: middle band falls to 0.482 of its 16:51 level in the reference and 0.461 in Kuluu (ratio 0.96); whole-sky fall 0.55 against 0.55. Top band 0.356 against 0.419."
+   "evidence": "docs/weather-exact-minute-retrial-implement-3471-w170-20261221.json | Kuluu-only re-check 2026-12-21 implement-3471-w170, main 58b39f778 with 0db5aa043, local slot 2 synthetic provider (not LSB-produced behaviour), game 30261102_0 || earlier: docs/zhayolm-dusk-curve-retrial-paired-implement-08ef-w18-20261219.json | local slot 0 synthetic provider, pin 4cb22de1 game 30261102_0, Kuluu 86289de31 baseline profile, implement-08ef-w18 2026-12-19",
+   "reason": "2026-12-21 implement-3471-w170 re-check after exact-minute weather keys (kuluu-next-fk50.168): full-width middle band falls to 0.462 of its 16:51 level (reference 0.482, ratio 0.96; before 0.461). Earlier: 2026-12-19 paired re-trial: middle band falls to 0.482 of its 16:51 level in the reference and 0.461 in Kuluu (ratio 0.96); whole-sky fall 0.55 against 0.55. Top band 0.356 against 0.419."
   },
   {
    "family": "world-render",
@@ -10801,8 +10835,8 @@
    "identity": "november",
    "scenario": "Attohwa Chasm (zone 7) sky band beside the dark-smoke pit by day, front camera (700..1000, 0..100 of 1280x720), fine weather, Vana 11:30-12:05",
    "status": "matched",
-   "evidence": "Paired comparison 2026-12-21 implement-3471-w135: Kuluu branch implement-3471-w135 at 5213be26c (target/debug/kuluu), local server slot 0 --why time, fine, pose -449 -3.4 133 zone 7, chase camera yaw 1.5708 pitch 0 distance 4; 125 one-second samples (key-drive census plus screenshots) in build/implement-3471-w135/k1 (w135 worktree, not committed); stored reference series from implement-3471-w131 build/implement-3471-w131/{rc_series.json,rana.out,r1}",
-   "reason": "After the zone emit path drew the life variance (bm05 life 240, variance 90): Kuluu bm05 element life 240..329 (quartiles 265/290/311, reference 262/286/306), live quads mean 30.6 (reference 30.9), scale median 1.73 max 2.18 (reference 1.72 / 2.16). Band (700..1000, 0..100) blue channel per second: Kuluu mean 75, median 73, 37% of seconds below 60, 28% above 100, min 2, max 171; reference mean 81, median 83, 28% below 60, 30% above 100, min 0, max 206. Before the fix Kuluu was mean 129 with 5% below 60 and 80% above 100. Both clients show the same dark-smoke band with intermittent clear gaps."
+   "evidence": "docs/weather-exact-minute-retrial-implement-3471-w170-20261221.json | Kuluu-only re-check 2026-12-21 implement-3471-w170, main 58b39f778 with 0db5aa043, local slot 2 synthetic provider (not LSB-produced behaviour), game 30261102_0 || earlier: Paired comparison 2026-12-21 implement-3471-w135: Kuluu branch implement-3471-w135 at 5213be26c (target/debug/kuluu), local server slot 0 --why time, fine, pose -449 -3.4 133 zone 7, chase camera yaw 1.5708 pitch 0 distance 4; 125 one-second samples (key-drive census plus screenshots) in build/implement-3471-w135/k1 (w135 worktree, not committed); stored reference series from implement-3471-w131 build/implement-3471-w131/{rc_series.json,rana.out,r1}",
+   "reason": "2026-12-21 implement-3471-w170 re-check after exact-minute weather keys (kuluu-next-fk50.168): zone 7 fine sky rings change by at most 1.2/255 at 11:30 and 0 from 12:00, so the band does not move; no relaunch. Earlier: After the zone emit path drew the life variance (bm05 life 240, variance 90): Kuluu bm05 element life 240..329 (quartiles 265/290/311, reference 262/286/306), live quads mean 30.6 (reference 30.9), scale median 1.73 max 2.18 (reference 1.72 / 2.16). Band (700..1000, 0..100) blue channel per second: Kuluu mean 75, median 73, 37% of seconds below 60, 28% above 100, min 2, max 171; reference mean 81, median 83, 28% below 60, 30% above 100, min 0, max 206. Before the fix Kuluu was mean 129 with 5% below 60 and 80% above 100. Both clients show the same dark-smoke band with intermittent clear gaps."
   },
   {
    "family": "world-render",
