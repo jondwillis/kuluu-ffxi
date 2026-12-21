@@ -18,6 +18,11 @@ const PINNED_DISTANCE: f32 = 512.0;
 // (16 bytes apart at the least) still separate at f32 resolution near -512, while a 16 MiB DAT
 // spreads under 256 units and stays inside the pinned band.
 const DAT_ORDER_STEP: f32 = 1.0 / 65536.0;
+// The same `OT->Init(512, 0.0, 512.0)` ceiling applies to an offset: a pinned generator whose
+// authored offset passes it (Selbina's `sea2` sheet authors 2800) keeps the top key. It does not
+// sort thousands of units ahead of the depth-sorted elements, where it would draw before the
+// sky's sun and moon sheets and its depth write would hide them (kuluu-next-fk50.159).
+const PINNED_OFFSET_MAX: f32 = 512.0;
 
 /// `dat_offset` is the generator chunk's byte offset in its DAT; pass 0 when there is no
 /// chunk order to keep (effect DATs resolve their elements one routine at a time).
@@ -26,7 +31,8 @@ pub fn transparent_sort_bias(def: &ParticleGeneratorDef, dat_offset: usize) -> f
         DrawPriority::Depth => -def.sort_offset,
         DrawPriority::Low => -(def.sort_offset + LOW_PRIORITY_DISTANCE),
         DrawPriority::Pinned => {
-            PINNED_DISTANCE - def.sort_offset + dat_offset as f32 * DAT_ORDER_STEP
+            PINNED_DISTANCE - def.sort_offset.min(PINNED_OFFSET_MAX)
+                + dat_offset as f32 * DAT_ORDER_STEP
         }
     }
 }
@@ -73,6 +79,17 @@ mod tests {
             let shifted = transparent_sort_bias(&def(p, 10.0), 64);
             assert_eq!(base - shifted, 10.0);
         }
+    }
+
+    #[test]
+    fn a_pinned_offset_past_the_ordering_table_range_keeps_the_top_key() {
+        let capped = transparent_sort_bias(&def(DrawPriority::Pinned, 512.0), 64);
+        let selbina_sea2 = transparent_sort_bias(&def(DrawPriority::Pinned, 2800.0), 64);
+        assert_eq!(selbina_sea2, capped);
+        assert!(
+            selbina_sea2 >= 0.0,
+            "{selbina_sea2} sorts behind the sky layers"
+        );
     }
 
     #[test]
