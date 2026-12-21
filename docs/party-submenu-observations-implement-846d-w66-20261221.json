@@ -1,0 +1,90 @@
+{
+  "bead": "kuluu-next-zdd.6",
+  "title": "Party submenu rows: solo observation and remaining reference gaps",
+  "status": "partial observation; paused before implementation",
+  "fresh_observation": {
+    "date": "2026-12-21",
+    "actor": "implement-846d-w66",
+    "identity": {
+      "reference_root": "reference/xi-on-anything (submodule pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2)",
+      "game": "30261102_0",
+      "profile": "run-reference.py --reference-profile baseline --accept-agreement, 1280x720, default 15 FPS",
+      "control_port": 54350,
+      "character": "Surveythrr (charid 13, account sv3ref1114)",
+      "zone": "West Ronfaure (100)",
+      "server": "xi-trial"
+    },
+    "scenario": "Solo character opens Commands (numpad-), moves to Party, opens it, then presses Down through the rows. Screenshots after each row; no row was activated.",
+    "solo_menu": {
+      "menu_id": "prty1",
+      "reported_length": 8,
+      "visible_rows": [
+        "Seek Party",
+        "Find Member",
+        "Request",
+        "View Request",
+        "Autogroup",
+        "Languages",
+        "Alarm Type"
+      ],
+      "help_title": "Party",
+      "help_text": {
+        "Seek Party": "Toggle party flag.",
+        "Languages": "Set party language.",
+        "Alarm Type": "Set audio alert for when you have been invited to a party."
+      },
+      "cursor": "Opened on Seek Party (row 0). Down from Alarm Type wrapped to row 0.",
+      "artifacts": [
+        "build/implement-846d-w66/obs/party_solo.png",
+        "build/implement-846d-w66/obs/solo_row0.png",
+        "build/implement-846d-w66/obs/solo_row5.png",
+        "build/implement-846d-w66/obs/solo_row6.png"
+      ]
+    },
+    "not_activated": [
+      "Languages",
+      "Alarm Type",
+      "Find Member",
+      "View Request",
+      "Seek Party",
+      "Autogroup",
+      "Request"
+    ]
+  },
+  "existing_recorded_evidence": {
+    "row_sets_and_help": "docs/party-menu-observations.json (reference feca21f0, 2026-11-13, trial reference-v101-party) records the solo, member and leader row sets and help text.",
+    "languages": {
+      "menu_id": "prty5us",
+      "row_count": 6,
+      "source": "build/survey-131d-w572/states/013-lang.json (reference pin 4cb22de, 2026-12-11, menu stack depth 2: prty1 then prty5us, row 0). Labels, help text, current-value mark and the selection result are not recorded.",
+      "wire": "c2s 0x0DB Kind 1 carries the party search languages in Param (vendor LSB 0x0db_config_language.h); the reference packet was not captured."
+    },
+    "alarm_type": {
+      "menu_id": "alarm",
+      "row_count": 8,
+      "source": "build/survey-131d-w572/states/012-alarm.json (reference pin 4cb22de, 2026-12-11, menu stack depth 2: prty1 then alarm, row 0).",
+      "recorded_behaviour": "docs/party-two-client-paired-observations-20261201.json: Enter opens a vertical list OFF, 1 to 7 with the cursor on OFF and help 'Turn off audio alerts for party invitations (default).'. docs/social-sounds-paired-observations-20261201.json: selecting a type previews its sound; Off is silent; types 1-7 play se000027, 31, 33, 34, 38, 29, 22 on an invitation.",
+      "wire": "Client-local setting was assumed; a c2s packet was not captured."
+    },
+    "find_member": {
+      "recorded": "Unobserved. Enter result, prompts, packets and party-member variants are not recorded."
+    },
+    "view_request": {
+      "recorded": "docs/two-client-social-paired-observations-20261201.json: with no request the Search Results window opens empty ('Search Results [0]'); with one pending request it lists the requester and Enter opens Options (Tell, Clear History, Delete Request, Send Message, Invite). docs/party-request-packets-20261220.json records the sender and receiver request packets."
+    },
+    "already_implemented_on_main": [
+      "Seek Party toggles ConfigFlag::Seek and relabels row 1 to Play Solo (kuluu-next-zdd.51).",
+      "Autogroup toggles ConfigFlag::AutoParty and relabels row 5 to Play Solo.",
+      "Request toggles ConfigFlag::Request and relabels to Stop Request (docs/party-request-packets-20261220.json)."
+    ]
+  },
+  "remaining_acceptance": [
+    "Activate Languages in the reference: capture all 6 labels, per-row help, current-value mark, selection result, c2s packet and Escape behaviour; then implement the submenu and row intent.",
+    "Activate Alarm Type in the reference: capture all 8 labels, per-row help, current-value mark, selection result, whether a packet is sent, sound preview, and Escape behaviour; then implement the submenu and config storage.",
+    "Activate Find Member in the reference solo, member and leader: capture prompt, window, c2s/s2c packets, refusal lines and Escape behaviour; then implement.",
+    "Activate View Request in the reference with zero and one pending request and as member and leader; implement the inbox-backed Search Results list and Options (overlaps kuluu-next-1yjl.12.1 and .12.2).",
+    "Composition check: omitting PartyMenuPlugin leaves roster HUD and chat unchanged.",
+    "Paired Kuluu/reference trials and scorecard rows for each implemented row."
+  ],
+  "next_check": "With the reference client on survey3-ref-login.json (Surveythrr) in West Ronfaure: open Commands > Party, move to Languages (row 5), install a c2s packet tap (reference_packet_tap.py --port PORT install --direction c2s), press Enter, screenshot the prty5us list and press Down through all 6 rows for help text, then Enter on one value and read the tap. Repeat on Alarm Type (row 6) with an all-ids s2c tap and then on Find Member (row 1)."
+}
