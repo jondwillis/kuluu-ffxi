@@ -31567,6 +31567,51 @@
       "trials": [],
       "lock_bundle": "",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "eschan-portal-mask-blob-reisenjima-droplet",
+      "kind": "content-overlay",
+      "census_gaps": [
+        "Reisenjima Ethereal Ingress tenth destination and nine-destination registration",
+        "Reisenjima Ethereal Droplet pickup, single-item limit and use at an Ingress"
+      ],
+      "owner_bead": "kuluu-next-f6s0.20.16",
+      "zone": {
+        "id": 291,
+        "name": "Reisenjima"
+      },
+      "actor": {
+        "id": 17969989,
+        "name": "??? (droplet)",
+        "script": "qm",
+        "source": "image /server/data/zones/reisenjima/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/reisenjima-droplet-qm/qm.lua",
+        "mount": "/server/scripts/zones/Reisenjima/npcs/qm.lua"
+      },
+      "events": {
+        "trigger": "Droplet ??? 17969989 Talk: the overlay binds the image qm_ethereal_droplet body to the generic script name `qm`, so the touch gives item 9202 or prints NOTHING_OUT_OF_ORDINARY. The registration mask needs `local N stage-fixture eschan-portal-mask-blob-reisenjima-droplet` after acquire.",
+        "params": "none"
+      },
+      "layout_source": "LSB data/zones/reisenjima/npcs.yaml of the pinned image lists 17969989 with script `qm` while the droplet actors 17969990 and later use qm_ethereal_droplet; the image has no Reisenjima/npcs/qm.lua. charutils.cpp SaveTeleport binds the uint32 eschanPortal to the blob column char_unlocks.eschan_portals as text, while extractFromBlob reads raw bytes (LSB build/lsb-server at 73e015192696e3208d0e3af46215db8fc79fb49c). The sql_staging trigger rewrites a digit-only text value to the 4-byte little-endian blob on every UPDATE; the real fix is a C++ blob bind in SaveTeleport.",
+      "sql_staging": [
+        "CREATE OR REPLACE TRIGGER eschan_portals_blob BEFORE UPDATE ON char_unlocks FOR EACH ROW SET NEW.eschan_portals = IF(NEW.eschan_portals REGEXP '^[0-9]+$', UNHEX(CONCAT(LPAD(HEX(CAST(NEW.eschan_portals AS UNSIGNED) & 255),2,'0'),LPAD(HEX((CAST(NEW.eschan_portals AS UNSIGNED) >> 8) & 255),2,'0'),LPAD(HEX((CAST(NEW.eschan_portals AS UNSIGNED) >> 16) & 255),2,'0'),LPAD(HEX((CAST(NEW.eschan_portals AS UNSIGNED) >> 24) & 255),2,'0'))), NEW.eschan_portals)"
+      ],
+      "staging": {
+        "zone": 291,
+        "pos": [
+          221.5,
+          -66.4,
+          182.0,
+          0
+        ],
+        "note": "Droplet ??? 17969989 at (220, -66.4, 181). Existing corrupt eschan_portals rows are not repaired: rewrite them with UPDATE char_unlocks SET eschan_portals = UNHEX('<8 hex digits, little-endian>')."
+      },
+      "limits": "Provider fix for the trial database only: the shared server keeps the text bind. Overlay mounts apply to every local hold; the trigger needs stage-fixture. A binary mask already in digit-only bytes would be rewritten, but the unpatched server never writes binary.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
     }
   ],
   "gaps": [
