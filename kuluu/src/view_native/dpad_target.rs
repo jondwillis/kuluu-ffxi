@@ -7,7 +7,7 @@
 use bevy::prelude::*;
 use kuluu_snapshot::Entity as WireEntity;
 
-use super::input::{CYCLE_NDC_X_LIMIT, CYCLE_NDC_Y_LIMIT, TAB_SAMPLE_HEIGHTS};
+use super::target_selection::model::{CYCLE_NDC_X_LIMIT, CYCLE_NDC_Y_LIMIT, TAB_SAMPLE_HEIGHTS};
 
 /// Which d-pad direction fired.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

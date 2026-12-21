@@ -93,4 +93,57 @@ mod tests {
             assert_eq!(KeyMsg::resolve(name), Some((KeyCode::Insert, Key::Insert)));
         }
     }
+
+    #[test]
+    fn tap_line_parses() {
+        assert!(matches!(
+            crate::view_native::key_drive::KeyMsg::from_json_line(r#"{"key":"Enter"}"#),
+            Some(crate::view_native::key_drive::KeyMsg::Tap(k)) if k == "enter"
+        ));
+    }
+
+    #[test]
+    fn hold_lines_parse() {
+        assert!(matches!(
+            crate::view_native::key_drive::KeyMsg::from_json_line(r#"{"key":"W","down":true}"#),
+            Some(crate::view_native::key_drive::KeyMsg::Press(_))
+        ));
+        assert!(matches!(
+            crate::view_native::key_drive::KeyMsg::from_json_line(r#"{"key":"w","up":true}"#),
+            Some(crate::view_native::key_drive::KeyMsg::Release(k)) if k == "w"
+        ));
+    }
+
+    #[test]
+    fn typed_capitals_keep_their_case() {
+        assert_eq!(
+            crate::view_native::key_drive::typed_key_parts('E').1,
+            Key::Character("E".into())
+        );
+        assert_eq!(
+            crate::view_native::key_drive::typed_key_parts('e').1,
+            Key::Character("e".into())
+        );
+        assert_eq!(
+            crate::view_native::key_drive::typed_key_parts('E').0,
+            crate::view_native::key_drive::typed_key_parts('e').0
+        );
+    }
+
+    #[test]
+    fn text_line_parses() {
+        assert!(matches!(
+            crate::view_native::key_drive::KeyMsg::from_json_line(r#"{"text":"abc123"}"#),
+            Some(crate::view_native::key_drive::KeyMsg::Type(t)) if t == "abc123"
+        ));
+    }
+
+    /// .is_none() rather than assert_eq!(.., None): rkyv's cross-type
+    /// PartialEq impls (via ffxi-nav-recast) break bare-None inference in
+    /// assert_eq!.
+    #[test]
+    fn unknown_lines_rejected() {
+        assert!(crate::view_native::key_drive::KeyMsg::from_json_line("not json").is_none());
+        assert!(crate::view_native::key_drive::KeyMsg::from_json_line(r#"{"foo":1}"#).is_none());
+    }
 }

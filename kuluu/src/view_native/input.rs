@@ -1,4 +1,3 @@
-use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
 use bevy::ecs::system::SystemParam;
@@ -134,13 +133,6 @@ impl DispatchLocals {
     }
 }
 
-/// Target acquisition state: the Tab cycle history and the NPC a talk released.
-#[derive(SystemParam)]
-pub struct TargetAcquireParams<'w> {
-    tab_stack: ResMut<'w, TabCycleStack>,
-    last_talk: Option<ResMut<'w, kuluu_render::LastTalkTarget>>,
-}
-
 #[derive(SystemParam)]
 pub struct HudCaptureParams<'w> {
     pub hud_hidden: ResMut<'w, kuluu_render::hud_hide::HudHidden>,
@@ -178,20 +170,38 @@ use kuluu_render::{
     ChatBuffer, CursorLockRequest, InputMode, IsSelf, LockOn, LockOnToggle, MenuKind, MenuStack,
     OperatorCamera, PassiveCursorState, SceneState, Target, ViewFov, WorldEntity, ZoomArm,
 };
-use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
+use kuluu_snapshot::EntityKind;
 use tokio::sync::mpsc;
 
 use kuluu_session::state::{ActionKind, AgentCommand};
 
+pub use super::target_selection::model::{build_tab_candidates, tab_cycle_next, TabCycleStack};
+
 /// Set by a modal world-input owner (e.g. `FishingInputPlugin`) that ran
 /// before [`handle_input_system`] and consumed this frame's world keys.
 /// `handle_input_system` clears it every frame and skips world actions.
+/// Target selection reads the claim after the handler, so it also skips them.
 #[derive(Resource, Default)]
-pub struct WorldInputClaim(bool);
+pub struct WorldInputClaim {
+    claimed: bool,
+    seen_by_input: bool,
+}
 
 impl WorldInputClaim {
     pub fn claim(&mut self) {
-        self.0 = true;
+        self.claimed = true;
+    }
+
+    /// Clears the pending claim and records it as this frame's world-input state.
+    pub fn take(&mut self) -> bool {
+        let claimed = std::mem::take(&mut self.claimed);
+        self.seen_by_input = claimed;
+        claimed
+    }
+
+    /// Whether the world input handler saw a modal claim this frame.
+    pub fn claimed_this_frame(&self) -> bool {
+        self.seen_by_input
     }
 }
 
@@ -934,124 +944,24 @@ fn ground_dialog_feet_wire_z(
         .unwrap_or(position.z)
 }
 
-/// What one targeting key asks `Target` to hold this frame. Every targeting
-/// key maps to one request, and [`apply_target_request`] is the single writer
-/// for them.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum TargetRequest {
-    /// A row of the own party list, counted from zero: zero is the player.
-    PartyRow(usize),
-    /// The player, from the F7 key.
-    SelfActor,
-    /// The nearest on-screen non-player, as F8 and F10 select.
-    NearestNpc,
-    /// The nearest own-party member ahead of the player in view, as F9 selects.
-    NearestPartyMember,
-    /// The leader of an allied party window, counted from one: one is F11 and
-    /// two is F12.
-    AlliedPartyLeader(usize),
-}
-
-/// The targeting keys in resolution order when several arrive in one frame.
-pub(crate) const TARGET_KEYS: [Action; 13] = [
-    Action::TargetSelf,
-    Action::TargetParty2,
-    Action::TargetParty3,
-    Action::TargetParty4,
-    Action::TargetParty5,
-    Action::TargetParty6,
-    Action::TargetSelfF7,
-    Action::TargetNearestNpc,
-    Action::ChordTargetNpc,
-    Action::TargetNearestNpcF10,
-    Action::TargetNearestPartyMember,
-    Action::TargetAlliedPartyLeader,
-    Action::TargetSecondAlliedPartyLeader,
-];
-
-impl TargetRequest {
-    /// The request a targeting key makes, or `None` for any other action.
-    pub(crate) fn from_action(action: Action) -> Option<Self> {
-        match action {
-            Action::TargetSelf => Some(Self::PartyRow(0)),
-            Action::TargetParty2 => Some(Self::PartyRow(1)),
-            Action::TargetParty3 => Some(Self::PartyRow(2)),
-            Action::TargetParty4 => Some(Self::PartyRow(3)),
-            Action::TargetParty5 => Some(Self::PartyRow(4)),
-            Action::TargetParty6 => Some(Self::PartyRow(5)),
-            Action::TargetSelfF7 => Some(Self::SelfActor),
-            Action::TargetNearestNpc | Action::ChordTargetNpc | Action::TargetNearestNpcF10 => {
-                Some(Self::NearestNpc)
-            }
-            Action::TargetNearestPartyMember => Some(Self::NearestPartyMember),
-            Action::TargetAlliedPartyLeader => Some(Self::AlliedPartyLeader(1)),
-            Action::TargetSecondAlliedPartyLeader => Some(Self::AlliedPartyLeader(2)),
-            _ => None,
-        }
-    }
-}
-
-/// Resolves a targeting request against the published roster and camera. A
-/// request with no match leaves the current target unchanged, and a repeated
-/// press keeps the same target.
-pub(crate) fn apply_target_request(
-    request: TargetRequest,
-    snapshot: &kuluu_snapshot::SceneSnapshot,
-    target: &mut Target,
-    camera: Option<(&Camera, &Transform)>,
-) {
-    use kuluu_render::hud::party_frame;
-    let picked = match request {
-        TargetRequest::PartyRow(row) => {
-            party_frame::own_party_row_member(&snapshot.party, snapshot.self_char_id, row)
-        }
-        TargetRequest::SelfActor => snapshot.self_char_id,
-        TargetRequest::NearestNpc => camera.and_then(|(camera, cam_t)| {
-            super::nearest_target::nearest_in_view(
-                snapshot,
-                super::nearest_target::Candidates::F8,
-                camera,
-                cam_t,
-            )
-        }),
-        TargetRequest::NearestPartyMember => camera.and_then(|(camera, cam_t)| {
-            let self_id = snapshot.self_char_id?;
-            let party_ids: Vec<u32> =
-                party_frame::own_party_rows(&snapshot.party, snapshot.self_char_id)
-                    .into_iter()
-                    .filter(|&id| id != self_id)
-                    .collect();
-            super::nearest_target::nearest_party_member_in_view(snapshot, &party_ids, camera, cam_t)
-        }),
-        TargetRequest::AlliedPartyLeader(window) => {
-            party_frame::allied_party_leader(&snapshot.party, snapshot.self_char_id, window)
-        }
-    };
-    if let Some(id) = picked {
-        target.id = Some(id);
-    }
-}
-
 pub fn handle_input_system(
     input_src: KeyActionSources,
     mut window_close: MessageReader<WindowCloseRequested>,
     mut state: ResMut<SceneState>,
     cmd_tx: Res<CommandTx>,
     mut mode: ResMut<InputMode>,
-    mut target: ResMut<Target>,
+    target: Res<Target>,
     mut autorun: ResMut<AutoRun>,
     mut camera: CameraInputParams,
-    cam_q: Query<(&Camera, &Transform), With<OperatorCamera>>,
     mut output: WorldOutputParams,
     mut rest_stance: ResMut<kuluu_render::combat_stance::RestStance>,
     mut walk_mode: ResMut<kuluu_render::combat_stance::WalkMode>,
-    mut acquire: TargetAcquireParams,
     mut hud_capture: HudCaptureParams,
     mut world_claim: ResMut<WorldInputClaim>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
 ) {
     // Taken first so a claim never outlives its frame.
-    let world_claimed = std::mem::take(&mut world_claim.0);
+    let world_claimed = world_claim.take();
     let camera_mode = &mut camera.mode;
     let chase = &mut camera.chase;
     let cursor_lock = &mut camera.cursor_lock;
@@ -1135,99 +1045,6 @@ pub fn handle_input_system(
         return;
     }
 
-    let engaged = matches!(
-        state.snapshot.current_goal,
-        Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
-    );
-    let target_pinned = kuluu_render::suppresses_retarget(engaged, lock_on);
-
-    if !target_pinned && just(Action::ClearTarget) {
-        target.id = None;
-    }
-
-    let tab = just(Action::CycleTarget);
-
-    let mut enter_acquire = just(Action::ConfirmAction)
-        && target.id.is_none()
-        && !kuluu_render::hud::death_prompt::is_dead(&state);
-    // After a talk released the target, confirm selects that NPC again.
-    if enter_acquire && !target_pinned {
-        let reselect = acquire
-            .last_talk
-            .as_deref_mut()
-            .and_then(|last| last.take_reselect(&state.snapshot.entities));
-        if let Some(npc) = reselect {
-            target.id = Some(npc);
-            enter_acquire = false;
-        }
-    }
-    if tab && !target_pinned {
-        if let Ok((camera, cam_t)) = cam_q.single() {
-            let cam_global = GlobalTransform::from(*cam_t);
-
-            let party_ids: Vec<u32> = state.snapshot.party.iter().map(|p| p.id).collect();
-            let owner = state.snapshot.self_char_id.unwrap_or(0);
-            let owned_pet_ids: Vec<u32> = state
-                .snapshot
-                .entities
-                .iter()
-                .filter(|e| matches!(e.kind, EntityKind::Pet) && e.claim_id == owner)
-                .map(|e| e.id)
-                .collect();
-
-            if let Some(next) = tab_cycle_next(
-                &mut acquire.tab_stack,
-                &state.snapshot.entities,
-                state.snapshot.self_pos.pos,
-                target.id,
-                state.snapshot.self_char_id,
-                &party_ids,
-                &owned_pet_ids,
-                |world_pos| camera.world_to_ndc(&cam_global, world_pos),
-            ) {
-                target.id = Some(next);
-            }
-        }
-    }
-
-    if let (Some(step), false) = (input_src.pad.target_step(), target_pinned) {
-        if let (Ok((camera, cam_t)), Some(self_id)) = (cam_q.single(), state.snapshot.self_char_id)
-        {
-            let cam_global = GlobalTransform::from(*cam_t);
-            let line = super::dpad_target::on_screen_targets(
-                &state.snapshot.entities,
-                Some(self_id),
-                |p| camera.world_to_ndc(&cam_global, p),
-            );
-            if let Some(next) =
-                super::dpad_target::dpad_target_step(&line, self_id, target.id, step)
-            {
-                target.id = Some(next);
-            }
-        }
-    }
-
-    let target_request = TARGET_KEYS
-        .into_iter()
-        .find(|action| bindings.just_pressed(*action, keys))
-        .and_then(TargetRequest::from_action);
-    if let Some(request) = target_request {
-        if !target_pinned {
-            let camera = cam_q.single().ok();
-            apply_target_request(request, &state.snapshot, &mut target, camera);
-        }
-    } else if enter_acquire && !target_pinned {
-        if let Ok((camera, cam_t)) = cam_q.single() {
-            if let Some(id) = super::nearest_target::nearest_in_view(
-                &state.snapshot,
-                super::nearest_target::Candidates::Everyone,
-                camera,
-                cam_t,
-            ) {
-                target.id = Some(id);
-            }
-        }
-    }
     autorun.phantom_forward = autorun_after_toggle(
         autorun.phantom_forward,
         just(Action::ToggleAutorun),
@@ -3011,158 +2828,6 @@ fn wrap_signed_pi(x: f32) -> f32 {
     (x + PI).rem_euclid(TAU) - PI
 }
 
-#[derive(Resource, Default)]
-pub struct TabCycleStack {
-    ids: VecDeque<u32>,
-
-    idle_secs: f32,
-
-    last_emitted: Option<u32>,
-}
-
-impl TabCycleStack {
-    pub fn pending_len(&self) -> usize {
-        self.ids.len()
-    }
-
-    pub fn idle_secs(&self) -> f32 {
-        self.idle_secs
-    }
-}
-
-pub fn build_tab_candidates<F>(
-    entities: &[WireEntity],
-    from: WireVec3,
-    self_id: Option<u32>,
-    party_ids: &[u32],
-    owned_pet_ids: &[u32],
-    project: F,
-) -> Vec<u32>
-where
-    F: Fn(Vec3) -> Option<Vec3>,
-{
-    struct Cand {
-        id: u32,
-        tier: u8,
-        score: f32,
-        tie_rank: u8,
-    }
-
-    let mut candidates: Vec<Cand> = entities
-        .iter()
-        .filter(|e| Some(e.id) != self_id)
-        .filter(|e| e.is_cycle_candidate())
-        .filter_map(|e| {
-            let ground = kuluu_render::ffxi_to_bevy(e.pos);
-            let mut center_off: Option<f32> = None;
-            for h in TAB_SAMPLE_HEIGHTS {
-                let Some(ndc) = project(ground + Vec3::Y * h) else {
-                    continue;
-                };
-                if ndc.z < 0.0 || ndc.z > 1.0 {
-                    continue;
-                }
-                if ndc.x.abs() > CYCLE_NDC_X_LIMIT || ndc.y.abs() > CYCLE_NDC_Y_LIMIT {
-                    continue;
-                }
-                let off = ndc.x.abs();
-                if center_off.is_none_or(|m| off < m) {
-                    center_off = Some(off);
-                }
-            }
-            // The reference's Tab reaches the Mog House exit door from the room
-            // centre although it stands behind the default camera, between the
-            // Moogle and itself (docs/mog-house-exit-destinations-observations-20261215.json).
-            let center_off = if e.id == kuluu_snapshot::MH_DOOR_NPC_ID {
-                center_off.unwrap_or(MH_DOOR_OFF_VIEW_NDC)
-            } else {
-                center_off?
-            };
-
-            let dx = e.pos.x - from.x;
-            let dy = e.pos.y - from.y;
-            let dz = e.pos.z - from.z;
-            let dist = (dx * dx + dy * dy + dz * dz).sqrt();
-            let tier = u8::from(party_ids.contains(&e.id) || owned_pet_ids.contains(&e.id));
-            Some(Cand {
-                id: e.id,
-                tier,
-                score: dist + NDC_PENALTY_YALMS * center_off,
-                tie_rank: match e.kind {
-                    EntityKind::Mob => 0,
-                    EntityKind::Pc => 1,
-                    _ => 2,
-                },
-            })
-        })
-        .collect();
-
-    // At an equal score a mob comes first, then a player, then an NPC. Snapshot
-    // order must not decide this tie: the session appends a respawned mob after
-    // every player already present. The reference chose a Forest Funguar standing
-    // on the other player (holy_ii in
-    // docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json), and
-    // chose the player over the NPC Fulchia at the same point
-    // (docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json).
-    // Only coincident cases are observed; a near tie still orders by score.
-    candidates.sort_by(|a, b| {
-        a.tier.cmp(&b.tier).then_with(|| {
-            a.score
-                .partial_cmp(&b.score)
-                .unwrap_or(std::cmp::Ordering::Equal)
-                .then_with(|| a.tie_rank.cmp(&b.tie_rank))
-        })
-    });
-    candidates.into_iter().map(|c| c.id).collect()
-}
-
-#[allow(clippy::too_many_arguments)]
-pub fn tab_cycle_next<F>(
-    stack: &mut TabCycleStack,
-    entities: &[WireEntity],
-    from: WireVec3,
-    current: Option<u32>,
-    self_id: Option<u32>,
-    party_ids: &[u32],
-    owned_pet_ids: &[u32],
-    project: F,
-) -> Option<u32>
-where
-    F: Fn(Vec3) -> Option<Vec3>,
-{
-    stack
-        .ids
-        .retain(|id| Some(*id) != current && entities.iter().any(|e| e.id == *id));
-
-    if stack.ids.is_empty() {
-        let order =
-            build_tab_candidates(entities, from, self_id, party_ids, owned_pet_ids, &project);
-        stack.ids = order
-            .into_iter()
-            .filter(|id| Some(*id) != current)
-            .collect();
-    }
-    let next = stack.ids.pop_front()?;
-    stack.idle_secs = 0.0;
-    stack.last_emitted = Some(next);
-    Some(next)
-}
-
-pub fn tab_cycle_invalidate_system(
-    target: Res<Target>,
-    time: Res<Time>,
-    mut stack: ResMut<TabCycleStack>,
-) {
-    stack.idle_secs += time.delta_secs();
-    if stack.idle_secs > TAB_CYCLE_IDLE_RESET_SECS {
-        stack.ids.clear();
-    }
-    if target.is_changed() && target.id != stack.last_emitted {
-        stack.ids.clear();
-        stack.last_emitted = target.id;
-    }
-}
-
 const FP_LOCK_PITCH_RATE: f32 = 3.0;
 
 const TARGET_HEAD_OFFSET_Y: f32 = 1.5;
@@ -3237,18 +2902,6 @@ pub fn camera_polish_system(
     let step = diff.clamp(-max_step, max_step);
     chase.pitch += step;
 }
-
-pub(super) const CYCLE_NDC_X_LIMIT: f32 = 1.1;
-
-pub(super) const CYCLE_NDC_Y_LIMIT: f32 = 1.6;
-
-const TAB_CYCLE_IDLE_RESET_SECS: f32 = 2.0;
-
-const NDC_PENALTY_YALMS: f32 = 10.0;
-/// Screen offset scored for the exit door while it is out of view.
-const MH_DOOR_OFF_VIEW_NDC: f32 = 1.0;
-
-pub(super) const TAB_SAMPLE_HEIGHTS: [f32; 5] = [0.0, 0.5, 1.0, 1.5, 2.0];
 
 #[cfg(test)]
 mod tests {
