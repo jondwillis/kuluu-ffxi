@@ -1617,6 +1617,36 @@ mod tests {
         assert_eq!(shown(&mut app), 0, "an answered line idles out as before");
     }
 
+    /// A cutscene event without a message or selection frame, such as the
+    /// Selbina ferry arrival, lets the log rows idle out while it runs
+    /// (docs/ferry-arrival-log-idle-hide-observations-20261221.json).
+    #[test]
+    fn a_frameless_cutscene_event_does_not_hold_the_log() {
+        use std::time::Duration;
+        let mut app = chat_app();
+        log(&mut app, "We are now docking in Selbina.");
+        let cutscene = DialogState {
+            event_id: 202,
+            mode: 3,
+            ..default()
+        };
+        show(&mut app, Some(cutscene), 0);
+        for _ in 0..4 {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(Duration::from_secs_f32(chat_panel::ROW_HIDE_SECS));
+            app.update();
+        }
+        let world = app.world_mut();
+        let shown = world
+            .query::<(&chat_panel::ChatPanel, &chat_panel::ChatPanelDecay)>()
+            .iter(world)
+            .find(|(panel, _)| panel.kind == chat_panel::ChatKind::Social)
+            .map(|(_, decay)| decay.shown_rows)
+            .unwrap();
+        assert_eq!(shown, 0, "the line idles out during the cutscene");
+    }
+
     #[test]
     fn pointer_uses_owned_hand_without_installed_art_and_swaps_providers() {
         let mut app = App::new();

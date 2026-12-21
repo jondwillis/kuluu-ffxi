@@ -889,6 +889,26 @@ fn log_window_focus(mode: &InputMode, kind: ChatKind, active: ChatKind) -> (bool
     (expanded, chat.is_some() && kind != ChatKind::Debug)
 }
 
+/// Whether an event frame holds the log's rows, as the reference does while
+/// a message or selection is open.
+///
+/// The Layout levels of the Mog House menu do not hold the log: the
+/// reference showed one row on entering Layout and none a little later
+/// (Layout frames s04a and s12a on Bead kuluu-next-f6s0.24.3). An event with
+/// no frame does not hold it either: in the Selbina arrival cutscene the
+/// reference log lost a row about every 5 s, from 10 rows at the load to 5
+/// when control returned
+/// (docs/ferry-arrival-log-idle-hide-observations-20261221.json).
+fn event_frame_holds_log(snapshot: &SceneSnapshot) -> bool {
+    snapshot.dialog.as_ref().is_some_and(|dialog| {
+        let framed = !super::dialog::undecoded_frame(dialog) || !dialog.choices.is_empty();
+        framed
+            && !dialog
+                .mog_house_menu_level()
+                .is_some_and(|level| level.is_layout_view())
+    })
+}
+
 pub fn update_chat_panel(
     mut commands: Commands,
     time: Res<Time>,
@@ -957,14 +977,7 @@ pub fn update_chat_panel(
         || log_settings.as_ref().is_some_and(|log| log.is_changed())
         || prompt.as_ref().is_some_and(|prompt| prompt.is_changed());
     let held = prompt.as_ref().and_then(|prompt| prompt.0.as_ref());
-    // The Layout levels of the Mog House menu do not hold the log: the
-    // reference showed one row on entering Layout and none a little later
-    // (Layout frames s04a and s12a on Bead kuluu-next-f6s0.24.3).
-    let event_open = state.snapshot.dialog.as_ref().is_some_and(|dialog| {
-        !dialog
-            .mog_house_menu_level()
-            .is_some_and(|level| level.is_layout_view())
-    });
+    let event_open = event_frame_holds_log(&state.snapshot);
     let region_map_covers_log = crate::hud::region_maps::page_open(&mode);
     // The event input bar takes the log's place: the log is hidden and gives
     // up its height.
@@ -1068,7 +1081,7 @@ pub fn update_chat_panel(
             decay.hold(cap, now);
         } else if event_open && shows_say {
             // The reference keeps the log's rows while an event frame is open
-            // and starts the idle hide when it closes: a Home Point message
+            // and starts the idle hide when it closes. A Home Point message
             // and its selection kept two rows for 8 s, then one row dropped
             // 5 s after the close and the other 5 s later
             // (artifacts/chat-cf72-w6/ref-ev2-times.json).
