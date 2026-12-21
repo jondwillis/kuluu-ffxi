@@ -1,0 +1,221 @@
+{
+ "schema_version": 1,
+ "session": "implement-846d-r37 (2026-12-21), paired observation on the shared trial server",
+ "beads": [
+  "kuluu-next-f6s0.18.112"
+ ],
+ "identities": {
+  "host": "MacBookPro.lan (macOS, Metal)",
+  "game": "30261102_0",
+  "server": "xi-trial (shared)",
+  "reference": {
+   "pin": "4cb22de1",
+   "profile": "baseline (scripts/run-reference.py --reference-profile baseline)",
+   "window": "1280x720",
+   "control_port": 54385,
+   "character": "Surveyfour charid 15, account sv4ref1114, zone 230, pos -180.11 27.551 -8.8"
+  },
+  "kuluu": {
+   "binary": "/Users/jon/src/kuluu/build/implement-846d-r37/kuluu (copied from .claude/worktrees/implement-846d-self/target/debug/kuluu; main 6230e848a plus e1cf060d7, built 2026-12-21 05:40 UTC)",
+   "sha256": "6d5942561105f6cff34c6487e28832ead5ba18a674f3de40799dd05d45c1a600",
+   "profile": "baseline (scripts/run-client.py)",
+   "window": "2560x1440",
+   "agent_listen": "/tmp/kuluu-r37.sock",
+   "key_drive_port": 47371,
+   "character": "Surveyfoun charid 16, account sv4nat1114, zone 230, pos -180.11 27.551 -8.8"
+  }
+ },
+ "fixture": {
+  "zone": 230,
+  "npc": "Hanaa Punaa, target_id 17719385, act_index 89, pos -179.726 -8.8 27.574",
+  "starting_state_both": {
+   "nation": 0,
+   "rank_sandoria": 1,
+   "rank_points": 0,
+   "fame_sandoria": "char15 70, char16 80",
+   "quests_area0_current": "[4] FATHER_AND_SON accepted",
+   "quests_area0_complete": "char15 none, char16 [77] Starting a Flame",
+   "quest_15_lizard_skins": "AVAILABLE"
+  },
+  "staging_gm_on_both": [
+   "!completequest 0 5 (The Seamstress)",
+   "!additem 852 6 (six Lizard Skins)",
+   "!additem 16656 1 (one Orcish Axe for the paired M1-1 Bead)",
+   "!delquest 0 15 <name> (reset quest 15)",
+   "!setquestvar <name> 0 15 Prog 0"
+  ],
+  "restore": "chars, char_effects, char_history, char_inventory, char_profile, char_recast and char_stats restored from build/implement-846d-r37/before.sql with UPDATE (no DELETE). The four Lizard Gloves inventory rows added at slots char15 57-58 and char16 65-66 were zeroed (itemId 0, quantity 0) because the brief forbids DELETE. Verified by diff of a fresh dump: all rows match before.sql except those four zeroed rows."
+ },
+ "inputs": {
+  "step_1_talk_offer": "Talk Hanaa Punaa on both clients (reference keys Enter on target; Kuluu agent action kind talk).",
+  "step_2_non_accept": "At the event 559 query 'Accept?' move Down to row 1 \"I'm sorry.\" and press Enter, then dismiss the closing page.",
+  "step_3_talk_again": "Talk Hanaa Punaa again -> event 562; at the query 'Accept?' press Enter on default row 0 \"Yes.\", then dismiss the closing page.",
+  "step_4_talk_accepted": "Talk Hanaa Punaa again -> event 560; dismiss both pages.",
+  "step_5_trade_first": "Trade three Lizard Skins (reference: Commands > Trade, select Lizard Skin, quantity Up x2 to 3, OK; Kuluu agent npc_trade offer [[slot,3]], char15 DB slot 52, char16 DB slot 63) -> event 561; dismiss all four pages.",
+  "step_6_talk_repeat_offer": "Talk Hanaa Punaa again -> event 591; dismiss all three pages.",
+  "step_7_trade_repeat": "Trade three more Lizard Skins (same method; char15 DB slot 52, char16 DB slot 63) -> event 561 again; dismiss all four pages."
+ },
+ "results": {
+  "step_1_event_559": {
+   "event_id": "559 (reference packet tap 2f020000)",
+   "reference_pages": [
+    "As an adventurer, you should appreciate the satisfaction you get from honing your skills day by day.",
+    "I could make you a fine piece of leather, if you could provide three lizard skins from the Valkurm Dunes.",
+    "Well? Will you collect the skins?"
+   ],
+   "kuluu_pages": [
+    "As an adventurer, you should appreciate the satisfaction you get from honing your skills day by day.",
+    "I've been getting too many sheepskins of late, so perrrhaps you could bring me something else this time.",
+    "I could make you a fine piece of leather, if you could provide three lizard skins from the Valkurm Dunes.",
+    "Well? Will you collect the skins?"
+   ],
+   "query": {
+    "reference": {"title": "Accept?", "rows": ["Yes.", "I'm sorry."], "default_row": 0},
+    "kuluu": {"title": "Accept?", "rows": ["Yes.", "I'm sorry."], "default_row": 0, "menu_stack_length": 3}
+   },
+   "difference": "Kuluu event 559 has a fourth page: the sheepskins line appears between the adventurer line and the lizard skins line. Reference event 559 has three pages. Event 562 (repeat offer) includes the sheepskins line on both clients.",
+   "frames": [
+    "artifacts/implement-846d-r37/lizard-10-559-page1/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-10-559-page1/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-11-559-page2/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-11-559-page2/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-12-559-page3/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-12-559-page3/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-13-559-ref-query-kuluu-page4/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-13-559-ref-query-kuluu-page4/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-14-559-query/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-14-559-query/pair_kuluu.png"
+   ]
+  },
+  "step_2_non_accept": {
+   "option_sent": {"reference": 1, "kuluu": 1, "label": "I'm sorry.", "moved_by": "Down once from default row 0, Enter"},
+   "closing_page": "How unforrrtunate. You should know that goods made from lizard skin fetch a fine price.",
+   "after_both": {"Quest[0][15]Prog": 1, "quest_15_status": "AVAILABLE"},
+   "frames": [
+    "artifacts/implement-846d-r37/lizard-15-559-query-sorry/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-15-559-query-sorry/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-16-559-unfortunate/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-16-559-unfortunate/pair_kuluu.png"
+   ]
+  },
+  "step_3_event_562": {
+   "event_id": "562 (reference packet tap 32020000)",
+   "pages_both": [
+    "Oh, it's you again!",
+    "As an adventurer, you should appreciate the satisfaction you get from honing your skills day by day.",
+    "I've been getting too many sheepskins of late, so perrrhaps you could bring me something else this time.",
+    "I could make you a fine piece of leather, if you could provide three lizard skins from the Valkurm Dunes.",
+    "Well? Will you collect the skins?"
+   ],
+   "query": {"title": "Accept?", "rows": ["Yes.", "I'm sorry."], "default_row": 0, "both": true},
+   "option_sent": {"reference": 0, "kuluu": 0, "label": "Yes."},
+   "closing_page": "Excellent! I know you'll be pleased with the results. Watch out for those lizard teeth!",
+   "after_both": {"Quest[0][15]Prog": 1, "quest_15_status": "ACCEPTED"},
+   "frames": [
+    "artifacts/implement-846d-r37/lizard-20-562-page1/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-20-562-page1/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-21-562-page2/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-21-562-page2/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-22-562-page3/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-22-562-page3/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-23-562-page4/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-23-562-page4/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-24-562-page5/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-24-562-page5/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-25-562-query/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-25-562-query/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-26-562-excellent/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-26-562-excellent/pair_kuluu.png"
+   ]
+  },
+  "step_4_event_560": {
+   "event_id": "560 (reference packet tap 30020000)",
+   "pages_both": [
+    "Well, what about the lizard skins? I need thrrree of them to make anything.",
+    "I'll still take sheepskins, too, so come back once you've got thrrree."
+   ],
+   "after_both": {"quest_15_status": "ACCEPTED"},
+   "frames": [
+    "artifacts/implement-846d-r37/lizard-30-560-page1/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-30-560-page1/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-31-560-page2/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-31-560-page2/pair_kuluu.png"
+   ]
+  },
+  "step_5_first_trade": {
+   "event_id": "561 (reference packet tap 31020000)",
+   "pages_both": [
+    "You've brought them? Joy! You always bring the best skins, you know. You should work for me full-time!",
+    "I was only joking. I'm sure you have plenty of things to do. Wait rrright here, and I'll get to work.",
+    "It's finished! Rrreally, a good skin makes all the difference, I think you'll agree.",
+    "Come back again!"
+   ],
+   "reward_chat": {
+    "reference": "Obtained: Lizard gloves.1",
+    "kuluu": "Obtained: Lizard gloves.",
+    "note": "The reference readback appends a trailing 1 on the first line of a reward (mode 150); frames show 'Obtained: Lizard gloves.' on both. Kuluu also logs [dbg] lines that the reference chat log lacks."
+   },
+   "after_both": {
+    "quest_15_status": "COMPLETED",
+    "lizard_skin": "6 -> 3",
+    "lizard_gloves_item_12697": "1 added (char15 slot 57, char16 slot 65)",
+    "title": "70 LIZARD_SKINNER set (titles byte 8 bit 0x40)",
+    "fame_sandoria": "char15 70 -> 80, char16 80 -> 90"
+   },
+   "frames": [
+    "artifacts/implement-846d-r37/lizard-40-561-page1/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-40-561-page1/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-41-561-page2/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-41-561-page2/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-42-561-page3/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-42-561-page3/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-43-561-page3/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-43-561-page3/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-44-561-page4/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-44-561-page4/pair_kuluu.png"
+   ]
+  },
+  "step_6_event_591": {
+   "event_id": "591 (reference packet tap 4f020000)",
+   "pages_both": [
+    "Oh, it's you again!",
+    "Bring me three more lizard skins, and I'll be happy to craft you another!",
+    "Really, I'd prrrefer more exotic skins to work with, but that would be too much to ask of a new recruit such as yourself. Maybe later..."
+   ],
+   "after_both": {"quest_15_status": "COMPLETED"},
+   "frames": [
+    "artifacts/implement-846d-r37/lizard-50-591-page1/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-50-591-page1/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-51-591-page2/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-51-591-page2/pair_kuluu.png",
+    "artifacts/implement-846d-r37/lizard-52-591-page3/pair_ref.png",
+    "artifacts/implement-846d-r37/lizard-52-591-page3/pair_kuluu.png"
+   ]
+  },
+  "step_7_repeat_trade": {
+   "event_id": "561 again (reference packet tap 31020000)",
+   "pages_both": "Same four pages as step 5.",
+   "reward_chat": "Same 'Obtained: Lizard gloves.' line on both.",
+   "after_both": {
+    "lizard_skin": "3 -> 0",
+    "lizard_gloves_item_12697": "2 total (char15 slots 57-58, char16 slots 65-66)",
+    "fame_sandoria": "char15 90, char16 100",
+    "title": "unchanged LIZARD_SKINNER",
+    "quest_15_status": "COMPLETED"
+   }
+  }
+ },
+ "scorecard": {
+  "row": "Repeatable branching quest: Lizard Skins branches and repeat turn-in",
+  "family": "quests-roe",
+  "status": "different",
+  "reason_class": "needs-fix",
+  "summary": "All branches, event ids, option values, completion state, reward, title, fame and repeat turn-in match except event 559: Kuluu adds the sheepskins page (4 pages vs reference 3)."
+ },
+ "incidental": [
+  "Reference chat readback appends a trailing '1' to the first reward line (mode 150) and duplicates it as mode 152; frames do not show it. Kuluu logs the reward once (mode 9) without the trailing '1'.",
+  "Kuluu chat_log includes [dbg] debug lines (skybox, bag capacity, slot, Vana day) absent from the reference chat log.",
+  "Reference target focus clears after each event; the first talk after an event sometimes returns no menu until the dialog arrives, and the Kuluu event dialog after a trade can lag several seconds behind cutscene_started."
+ ],
+ "frames": "artifacts/implement-846d-r37 (published with scripts/artifact_store.py publish implement-846d-r37)"
+}
