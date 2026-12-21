@@ -94,7 +94,7 @@ Put scratch files under `build/<actor>/`, never in the repository root.
 - The baseline keyboard is the reference Full layout (since `7ab6bc47`). `run-client.py` seeds `keybinds.json` with `{"preset":"Standard"}` in its private minimal-ui settings directory (`--keyboard none` opts out). A `--graphics-profile saved` launch uses the real HOME and gets no seeded file. Walk with `numpad8`, `numpad2`, `numpad4`, `numpad6`, not W/A/S/D.
   A character that does not move on W in a baseline trial is expected, not a regression.
 - Reach Config in the Kuluu Commands menu (checked 2026-12-13, impl-cc-w-c). Enter with a target near you runs a check, not the menu: use `numpad -` (`key --hold 0.08 subtract`) to open it.
-  `key --hold 0.1 minus` pages to Commands 2/2. `menu-goto Config` homes the cursor to page 1 and then fails; run `menu-goto --no-reset Config` after paging. `menu-seek` pages with Left and does not fit this menu.
+  `key left` pages to Commands 2/2 (`minus` did not page on 2026-12-20). `menu-goto Config` homes the cursor to page 1 and then fails; run `menu-goto --no-reset Config` after paging. `menu-seek` pages with Left and does not fit this menu.
   Chat Filters list rows have no label text in `menu_stack`, so `menu-goto` cannot find them. Enter opens the page at the last row it held; count with Up and Down, and read the row from a screenshot.
   A row value reaches `config` only after you leave the page with Escape.
 - Key names are exact. Use `-` or `NumpadSubtract` for the menu key, `Up`/`Down`/`Left`/`Right` for arrows, and `NumpadAdd` for Select active window (compact preset).
