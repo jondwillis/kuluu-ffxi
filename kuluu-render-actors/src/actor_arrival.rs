@@ -382,6 +382,11 @@ fn withhold_arriving_self(
     }
 }
 
+/// The ambient multiplier of the body for this routine colour, or one without a colour.
+fn routine_ambient_tint(colour: Option<&RoutineActorColour>) -> Vec3 {
+    colour.map_or(Vec3::ONE, RoutineActorColour::ambient_multiplier)
+}
+
 /// Gives an actor with a routine colour or a translucent visibility a fade to carry it, once its
 /// parts exist.
 fn start_routine_colour_fade(
@@ -442,6 +447,7 @@ fn begin_whole_actor_fade(
     };
     let gain = fade.composed_gain(colour, visibility).unwrap_or(0.0);
     let departed = fade.invisible(colour);
+    let tint = routine_ambient_tint(colour);
     let Ok(root_children) = children.get(fade.actor_root) else {
         return;
     };
@@ -455,6 +461,7 @@ fn begin_whole_actor_fade(
         let blended = material_cache.get_for_phase(texture.clone(), true, &mut materials);
         let depth = material_cache.get_depth_only(texture, &mut materials);
         registry.set_instance_composite_gain(slot.0, gain);
+        registry.set_instance_ambient_tint(slot.0, tint);
         commands.entity(part).insert((
             MeshMaterial3d(blended),
             WholeActorFadePart,
@@ -556,11 +563,13 @@ fn tick_whole_actor_fade(
             fade.kind = WholeActorFadeKind::Routine;
         }
         let departed = fade.invisible(colour);
+        let tint = routine_ambient_tint(colour);
         for &part in root_children {
             let Ok((slot, layers)) = parts.get(part) else {
                 continue;
             };
             registry.set_instance_composite_gain(slot.0, gain);
+            registry.set_instance_ambient_tint(slot.0, tint);
             // Views that draw the part, such as the self silhouette, also need its depth.
             for &sibling in children.get(part).into_iter().flatten() {
                 let Ok(current) = depth_layers.get(sibling) else {
@@ -611,6 +620,7 @@ fn end_whole_actor_fade(
             continue;
         };
         registry.set_instance_composite_gain(slot.0, 0.0);
+        registry.set_instance_ambient_tint(slot.0, Vec3::ONE);
         let texture = materials
             .get(&material.0)
             .and_then(|m| m.base_color_texture.clone());
@@ -1219,6 +1229,47 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    /// A routine colour stage carries its RGB tint to every body part and restores it when the
+    /// stage state ends.
+    #[test]
+    fn a_routine_colour_scales_the_body_ambient_and_restores() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let wire = app.world_mut().spawn_empty().id();
+        let (root, mut parts) = spawn_actor(&mut app);
+        parts.sort();
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(FfxiRenderRoot(root));
+        next_frame(&mut app);
+        assert_opaque(&mut app, &parts);
+        let mut colour =
+            RoutineActorColour::starting([128.0; 4], [0xF0, 0x80, 0x80, 0x80], 52, false);
+        colour.elapsed_frames = 52.0;
+        app.world_mut().entity_mut(wire).insert(colour);
+        next_frame(&mut app);
+        next_frame(&mut app);
+        for &(_, slot) in &parts {
+            let tint = app
+                .world()
+                .resource::<FfxiSkinRegistry>()
+                .instance(slot)
+                .ambient_tint;
+            assert!(tint.abs_diff_eq(Vec3::new(1.875, 1.0, 1.0), 1e-6), "{tint}");
+        }
+        app.world_mut()
+            .entity_mut(wire)
+            .remove::<RoutineActorColour>();
+        next_frame(&mut app);
+        for &(_, slot) in &parts {
+            let tint = app
+                .world()
+                .resource::<FfxiSkinRegistry>()
+                .instance(slot)
+                .ambient_tint;
+            assert_eq!(tint, Vec3::ONE);
         }
     }
 

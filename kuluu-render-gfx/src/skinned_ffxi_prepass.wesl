@@ -76,6 +76,8 @@ struct FfxiInstance {
     light_multiplier: f32,
     overlay_colour: vec4<f32>,
     overlay_offset: vec2<f32>,
+    // Multiplier of the ambient lighting term from a routine colour stage: RGB over 128.
+    ambient_tint: vec3<f32>,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;
