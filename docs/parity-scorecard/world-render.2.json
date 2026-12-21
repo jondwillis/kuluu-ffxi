@@ -10477,11 +10477,10 @@
   {
    "family": "world-render",
    "scenario": "Spell cast hit phase on the target: Bind",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.114",
-   "evidence": "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json for the earlier state; re-trial 2026-12-20 implement-3471-w97 on main 9cf08fcb4: ref 4cb22de1 baseline, Kuluu target/debug/kuluu (main 9cf08fcb4) baseline menus --fps-cap 60, both BLM99 Bind (spell 258) via scripts/cast_capture.py aligned 20 fps bursts, chars Surveysixr/Surveysixn, West Ronfaure 100, ephemeral local slot 0, held unkillable Forest Hares 4 yalms ahead (one per client), camera behind the caster; frames build/implement-3471-w97/bind4 (cast_capture.json, offsets +0.0 to +6.5 s from cast start)",
-   "reason_class": "needs-fix",
-   "reason": "Reference: pastel radial ring burst around the target at +3.5 to +6.5 s with a gold core, thin red-pink rays. Kuluu: the ring and core now draw, but long parallel cyan diagonal streaks (same orientation for every streak, 3 to 4 yalms) overlay the target and the red-pink rays are missing.",
+   "evidence": "re-trial 2026-12-21 implement-3471-w174 on main 2ef819c3d (includes 18eac2e42): ref 4cb22de1 baseline, Kuluu target/debug/kuluu (main 2ef819c3d) baseline menus --fps-cap 60; both BLM99 Bind (spell 258, addSpell via GM) via scripts/cast_capture.py, 20 fps ref burst and 8 fps Kuluu burst, chars Surveythrr/Surveythrn, West Ronfaure 100, ephemeral local slot 0, held unkillable Forest Hares 4 yalms ahead; equal camera pitch 0.359 (Kuluu set twice, readback 0.35899), distance 4.0, behind the caster; frames build/implement-3471-w174/bind2 (cast_capture.json, cast-start aligned)",
+   "reason": "Cast-start aligned frames show the same order: ground disc and yellow-green pillar at +3.0 s, white-pink flash at +4.0 s, a ring of lilac and cyan radial ticks with a gold core and thin red-pink horizontal rays at +4.5 to +6.0 s, gone by +6.5 s. The long parallel cyan streaks are gone. Kuluu red band is slightly tighter than the reference, inside the 0.9 tolerance.",
    "identity": "november"
   },
   {

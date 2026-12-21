@@ -3798,12 +3798,11 @@
   {
    "family": "world-render",
    "bead": "kuluu-next-fk50.114",
-   "evidence": "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json for the earlier state; re-trial 2026-12-20 implement-3471-w97 on main 9cf08fcb4: ref 4cb22de1 baseline, Kuluu target/debug/kuluu (main 9cf08fcb4) baseline menus --fps-cap 60, both BLM99 Bind (spell 258) via scripts/cast_capture.py aligned 20 fps bursts, chars Surveysixr/Surveysixn, West Ronfaure 100, ephemeral local slot 0, held unkillable Forest Hares 4 yalms ahead (one per client), camera behind the caster; frames build/implement-3471-w97/bind4 (cast_capture.json, offsets +0.0 to +6.5 s from cast start)",
+   "evidence": "re-trial 2026-12-21 implement-3471-w174 on main 2ef819c3d (includes 18eac2e42): ref 4cb22de1 baseline, Kuluu target/debug/kuluu (main 2ef819c3d) baseline menus --fps-cap 60; both BLM99 Bind (spell 258, addSpell via GM) via scripts/cast_capture.py, 20 fps ref burst and 8 fps Kuluu burst, chars Surveythrr/Surveythrn, West Ronfaure 100, ephemeral local slot 0, held unkillable Forest Hares 4 yalms ahead; equal camera pitch 0.359 (Kuluu set twice, readback 0.35899), distance 4.0, behind the caster; frames build/implement-3471-w174/bind2 (cast_capture.json, cast-start aligned)",
    "identity": "november",
    "scenario": "Bind cast on a held mob: pillar colour and target burst shape",
-   "status": "different",
-   "reason": "Pillar and ground disc now match: both draw a yellow-green translucent cylinder over a pale ground disc, +3.0 to +4.0 s (the 2026-12-05 gold pillar is fixed). Target burst still differs: the reference draws a ring of short lilac and cyan radial ticks with a gold core and a few thin red-pink horizontal rays, about 1.5 yalms radius, +3.5 to +6.5 s. Kuluu draws the same ring and gold core, but adds several long (3 to 4 yalms) parallel cyan diagonal streaks across the target and lacks the red-pink rays.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "reason": "Pillar colour (yellow-green over a pale disc) and burst shape (lilac and cyan tick ring, gold core, red-pink band, white flash) match at an equal camera. Timing: aligned by cast start, onset, pillar, flash and ring end agree within about 0.25 s; aligned by send, Kuluu leads by about 0.5 s because the reference chat_send line reaches the server about 0.3 s after the Kuluu agent action (0x028 tap +0.46 s from send, Kuluu chat +0.16 s)."
   },
   {
    "family": "world-render",
