@@ -713,6 +713,35 @@ pub mod style_lock {
     pub const ON: u8 = 4;
     /// Bytes after the header.
     pub const BODY_LEN: usize = 132;
+
+    /// s2c 0x11B: the Style Lock mode, one u32 after the header. The reference
+    /// read it into Config Misc. 3 and sent no reply
+    /// (docs/lock-bundle-ak76-paired-observations-w103-20261203.json style-lock-0x11b).
+    /// LSB defines no packet of this number, so it is not in [`super::s2c`].
+    pub const S2C_STATE: u16 = 0x11B;
+
+    /// Decodes the body of s2c 0x11B: byte 0 is 0 for Normal and 1 for
+    /// Static. Other values were not observed and decode to `None`.
+    pub fn decode_state(body: &[u8]) -> Option<bool> {
+        match body.first()? {
+            0 => Some(false),
+            1 => Some(true),
+            _ => None,
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn the_observed_packets_decode_to_normal_and_static() {
+            assert_eq!(decode_state(&[0, 0, 0, 0]), Some(false));
+            assert_eq!(decode_state(&[1, 0, 0, 0]), Some(true));
+            assert_eq!(decode_state(&[2, 0, 0, 0]), None);
+            assert_eq!(decode_state(&[]), None);
+        }
+    }
 }
 
 /// Emote wire vocabulary shared by c2s 0x05D MOTION and s2c 0x05A MOTIONMES.
