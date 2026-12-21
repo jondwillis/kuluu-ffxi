@@ -396,14 +396,38 @@ Then the guard also invalidates every package that depends on an invalidated pac
 
 Other packages stay cached.
 
-The receipt hashes every tracked and nonignored file, including documentation. Ignored artifacts and `.beads` are excluded.
-Freeze the whole build checkout until the wrapper exits. Committing evidence docs during Cargo invalidates provenance even when Rust sources are unchanged.
-Preserve the failed receipt, then rerun the wrapper against a stable tree. Do not disable or narrow the guard to excuse concurrent edits.
+A file outside every package root is an input only of packages that may read it at compile time.
+Rust code that includes a data file, such as `include_str!("../../docs/x.json")`, reads that file only.
+Data files have extensions such as `json`, `txt`, `yaml`, `png` and `ttf`.
+Markdown is not data, because doctests can include code.
+A read of code, a directory, or a symlink reaches the whole top-level directory, such as `vendor/`.
+A build script or procedural macro reaches the whole top-level directory of each path it names.
+The guard also scans each reached directory for further paths.
+Paths inside a data file of a package without build code are not reads, such as a web manifest's `"scope": "../"`.
+In these cases a package reads every other package and every file outside the package roots:
+
+- build or macro code that calls `parent()`, `ancestors()` or `Command::new`
+- a file that names the absolute workspace path
+- a package file that is not UTF-8 and not data
+- a read of a file in the workspace root that is not data
+- any listed `.cargo` directory, which can pass paths through `[env]`
+
+Each reader's selected files are part of its package digest.
+Files that no package reads, such as most of `docs/`, `scripts/` and `.agents/`, are in no digest.
+Edits to them keep fingerprints and receipts valid.
+
+The receipt covers tracked and nonignored files only. Ignored artifacts and `.beads` are excluded.
+Tests that open files at run time read current bytes on each run, so the guard does not certify those reads.
+Examples are `docs/` evidence records and `vendor/server` data that tests locate through `parent()`.
+
+After Cargo exits, the guard repeats the snapshot. A changed input fails with "Sources changed during Cargo".
+An edit to a file that no package reads does not fail the check.
+Do not edit package sources, manifests or read files while the wrapper runs.
+Preserve the failed receipt, then rerun the wrapper against a stable tree. Do not disable the guard to excuse concurrent edits.
 
 These changes invalidate every local package and its dependents:
 
-- a file outside every package root, such as `docs/` or `vendor/server`
-- any `Cargo.toml`, `Cargo.lock`, `rust-toolchain` or `rust-toolchain.toml`
+- any `Cargo.toml`, `Cargo.lock`, `rust-toolchain`, `rust-toolchain.toml`, `clippy.toml` or `.clippy.toml`
 - any file below a `.cargo` directory, or a changed package layout or dependency graph
 - a missing receipt, a receipt from an older schema, or a different source root
 - `cargo metadata` that does not give the complete local package set
@@ -412,9 +436,8 @@ The guard always runs its own `cargo metadata` with `--locked --offline`.
 So the guard never writes `Cargo.lock` or uses the network.
 A stale lockfile makes the query fail, and then the guard invalidates every package.
 
-Build-script and procedural-macro code that calls `parent()` or `ancestors()` reads every package.
-The guard does not see paths that a build script gets from environment variables or data files.
-The guard keeps the whole-workspace check that fails with "Sources changed during Cargo".
+The guard does not see paths that a build script gets from environment variables.
+It does not see Cargo configuration outside the checkout, such as in a parent directory or `CARGO_HOME`.
 
 ## Verification and provenance
 
