@@ -1009,6 +1009,10 @@ pub(super) fn compose_mes_basic(
     for (r, name) in refs.iter().zip(&resolved) {
         params.names[r.slot] = Some(name);
     }
+    let merit_label = matches!(message_num, 380 | 381)
+        .then(|| merit_name_known(numbers[0] as u32))
+        .flatten();
+    params.merit_names[0] = merit_label.as_deref();
     for (&slot, name) in item_slots.iter().zip(&item_names) {
         if let Some(param) = params.items.get_mut(slot) {
             *param = Some(name);
@@ -2023,6 +2027,15 @@ pub(super) fn substitute_battle_placeholders(
 }
 
 /// The category a merit message names, from the half-id in its first parameter.
+fn merit_name_known(half_id: u32) -> Option<String> {
+    match half_id {
+        0x20 => Some("Max HP".to_owned()),
+        0x21 => Some("Max MP".to_owned()),
+        0x22 => Some("Maximum Merit Points".to_owned()),
+        _ => None,
+    }
+}
+
 fn merit_name(half_id: u32) -> String {
     match half_id {
         0x20 => "Max HP".to_owned(),
