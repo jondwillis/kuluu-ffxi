@@ -9,13 +9,10 @@ use ffxi_dat::skel_mesh;
 const KIND_SKEL_MESH: u8 = 0x2A;
 
 /// DATs whose every cloth resource carries a motion membership.
-const ADMITTED: [u32; 23] = [
-    1366, 1367, 1370, 1371, 1373, 1378, 1571, 1574, 1575, 1688, 1689, 2008, 2010, 2020, 2114, 2115,
-    2116, 2117, 51795, 53005, 53108, 53171, 53174,
+const ADMITTED: [u32; 28] = [
+    1366, 1367, 1368, 1370, 1371, 1373, 1378, 1571, 1574, 1575, 1688, 1689, 1943, 2008, 2009, 2010,
+    2011, 2020, 2114, 2115, 2116, 2117, 51795, 53005, 53108, 53171, 53174, 101879,
 ];
-/// DATs whose cloth block does not parse (a list runs past the body or names a missing vertex),
-/// so the actor stays refused.
-const UNPARSED: [u32; 5] = [1368, 1943, 2009, 2011, 101879];
 
 fn cloth_memberships(file_id: u32) -> Option<Vec<Option<Vec<u16>>>> {
     let root = open_test_install()?;
@@ -46,19 +43,6 @@ fn cloth_models_are_admitted_through_their_skin_joints() {
                 .iter()
                 .all(|m| m.as_ref().is_some_and(|joints| !joints.is_empty())),
             "DAT {file_id}: every cloth mesh has a membership"
-        );
-    }
-}
-
-#[test]
-fn unparsed_cloth_blocks_stay_unadmitted() {
-    for file_id in UNPARSED {
-        let Some(found) = cloth_memberships(file_id) else {
-            return;
-        };
-        assert!(
-            found.iter().all(Option::is_none),
-            "DAT {file_id}: a cloth block that parses is now admitted; move it to ADMITTED"
         );
     }
 }
