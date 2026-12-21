@@ -103,6 +103,8 @@ struct FfxiInstance {
     light_multiplier: f32,
     overlay_colour: vec4<f32>,
     overlay_offset: vec2<f32>,
+    // Multiplier of the ambient lighting term from a routine colour stage: RGB over 128.
+    ambient_tint: vec3<f32>,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;
@@ -169,6 +171,7 @@ fn vertex(v: Vertex) -> VertexOutput {
             v.color.rgb,
             instances[inst].ambient_from_material,
             instances[inst].light_multiplier,
+            instances[inst].ambient_tint,
         );
     }
     return out;
@@ -181,8 +184,10 @@ fn vertex(v: Vertex) -> VertexOutput {
 // Ops with a vertex colour keep it as the ambient material too. The D3DMCS_COLOR1 sources
 // and D3DCOLOR saturation were first taken from research/XIClient
 // Rendering/Direct3D8Manager.cpp InitializeRenderStateBlocks (unverified legacy citation).
-fn faithful_lit(ambient: vec3<f32>, light: vec3<f32>, color: vec3<f32>, ambient_from_material: f32, light_multiplier: f32) -> vec3<f32> {
-    let ambient_material = select(color, vec3<f32>(1.0), ambient_from_material > 0.5);
+// `ambient_tint` is the routine colour stage multiplier (RGB over 128); it scales the
+// material ambient only, never the diffuse term.
+fn faithful_lit(ambient: vec3<f32>, light: vec3<f32>, color: vec3<f32>, ambient_from_material: f32, light_multiplier: f32, ambient_tint: vec3<f32>) -> vec3<f32> {
+    let ambient_material = select(color, vec3<f32>(1.0), ambient_from_material > 0.5) * ambient_tint;
     return saturate(saturate(ambient * light_multiplier) * ambient_material + light * light_multiplier * color);
 }
 
@@ -390,6 +395,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
             in.color.rgb,
             rec.ambient_from_material,
             rec.light_multiplier,
+            rec.ambient_tint,
         );
     }
     // The stage runs on the gamma-encoded texel, as zone_ffxi.wesl's chain does.
