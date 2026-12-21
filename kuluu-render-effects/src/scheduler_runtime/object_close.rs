@@ -49,7 +49,7 @@ pub fn close_opened_objects(
             children.iter().any(|child| {
                 q_render
                     .get(child)
-                    .is_ok_and(|actor| actor.holds_unlimited_motion())
+                    .is_ok_and(|actor| actor.holds_event_motion())
             })
         });
         if !holds_open_pose {
