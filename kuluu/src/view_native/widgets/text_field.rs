@@ -7,7 +7,7 @@ use bevy::input::ButtonState;
 use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::input_focus::{FocusedInput, InputFocus};
 use bevy::prelude::*;
-use bevy::text::{EditableText, FontCx, LayoutCx, TextCursorStyle, TextEdit, TextEditChange};
+use bevy::text::{EditableText, FontCx, LayoutCx, TextCursorStyle, TextEditChange};
 use bevy::ui_widgets::{TextInput, ValueChange};
 
 /// Launcher text entry contract. Unmasked fields edit through Bevy's
@@ -172,14 +172,22 @@ fn pull_text_input_value(
 }
 
 /// Programmatic writes (for example the login form's Escape clear) flow back
-/// into the Bevy buffer.
-fn push_text_field_value(mut q: Query<(&TextField, &mut EditableText), Changed<TextField>>) {
+/// into the Bevy buffer. The caret moves at once: an edit already queued would
+/// otherwise apply at an index past a shorter text, which panics.
+fn push_text_field_value(
+    mut q: Query<(&TextField, &mut EditableText), Changed<TextField>>,
+    mut font_cx: ResMut<FontCx>,
+    mut layout_cx: ResMut<LayoutCx>,
+) {
     for (field, mut editable) in &mut q {
         if editable.is_composing() || editable.value().to_string() == field.value {
             continue;
         }
-        editable.editor_mut().set_text(&field.value);
-        editable.queue_edit(TextEdit::TextEnd(false));
+        let editor = editable.editor_mut();
+        editor.set_text(&field.value);
+        editor
+            .driver(&mut font_cx.context, &mut layout_cx.0)
+            .move_to_text_end();
     }
 }
 
@@ -552,7 +560,7 @@ mod input_tests {
 mod bevy_input_tests {
     use super::*;
     use bevy::clipboard::Clipboard;
-    use bevy::text::apply_text_edits;
+    use bevy::text::{apply_text_edits, TextEdit};
 
     #[derive(Resource, Default)]
     struct Changes(Vec<String>);
@@ -633,6 +641,36 @@ mod bevy_input_tests {
         app.update();
         let editable = app.world().get::<EditableText>(entity).unwrap();
         assert_eq!(editable.value().to_string(), "");
+    }
+
+    #[test]
+    fn a_queued_edit_applies_after_a_shorter_programmatic_write() {
+        let mut app = app();
+        let entity = app
+            .world_mut()
+            .spawn(TextField {
+                value: "user".into(),
+                ..default()
+            })
+            .id();
+        app.update();
+        app.world_mut()
+            .get_mut::<EditableText>(entity)
+            .unwrap()
+            .queue_edit(TextEdit::TextEnd(false));
+        app.update();
+        app.world_mut()
+            .get_mut::<EditableText>(entity)
+            .unwrap()
+            .queue_edit(TextEdit::Insert("1".into()));
+        app.world_mut()
+            .get_mut::<TextField>(entity)
+            .unwrap()
+            .value
+            .clear();
+        app.update();
+        let editable = app.world().get::<EditableText>(entity).unwrap();
+        assert_eq!(editable.value().to_string(), "1");
     }
 
     #[test]

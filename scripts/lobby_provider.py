@@ -643,10 +643,11 @@ class Profile:
         return (live + rest)[:ROSTER_MAX]
 
     def note_name_check(self, packet):
-        """Remember the 0x22 name and world name for the 0x21 that follows."""
+        """Remember the 0x22 name, world name and pass for the 0x21 that follows."""
         name = text(packet[CREATE_NAME:CREATE_NAME + 15]) if len(packet) >= CREATE_NAME + 15 else ""
         world = text(packet[CREATE_WORLD_NAME:CREATE_WORLD_NAME + 15]) if len(packet) >= CREATE_PASS else None
-        self.pending = {"name": name, "world_name": world}
+        gold_pass = text(packet[CREATE_PASS:CREATE_PASS + 15]) if len(packet) >= CREATE_PASS + 15 else ""
+        self.pending = {"name": name, "world_name": world, "gold_world_pass": gold_pass}
         return self.pending
 
     def register(self, packet):

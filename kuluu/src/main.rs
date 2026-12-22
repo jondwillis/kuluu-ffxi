@@ -341,6 +341,8 @@ async fn run_command_async(args: Args, auth: auth_client::AuthClient) -> Result<
                 nation,
                 size,
                 face,
+                world_name: String::new(),
+                gold_world_pass: String::new(),
                 skip_intro_cs: u8::from(skip_intro_cs),
             };
             lobby
