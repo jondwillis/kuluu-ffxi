@@ -3741,10 +3741,10 @@
    "status": "different",
    "identity": "november",
    "reason_class": "needs-fix",
-   "evidence": "docs/weather-flare-transition-paired-implement-b978-w34-20261222.json; artifacts/implement-b978-w34/fx_clouds",
+   "evidence": "docs/weather-flare-transition-paired-implement-b978-w34-20261222.json; artifacts/implement-b978-w34/s175_fade, s175_fade2",
    "scenario": "Sun fade after a weather change to clouds (Selbina dock, clear to !setweather 2, matched look-rot 138)",
-   "bead": "kuluu-next-fk50.175",
-   "reason": "Paired 2026-12-22 (implement-b978-w34), lens-flare crossfade build. The fade now matches: rays persist in both past 9 s and the sun window is within 8 levels up to 14 s. From 20 s Kuluu is 25 to 49 levels brighter around the sun, which is the settled weather 2 difference (kuluu-next-fk50.175), present before the fade change too."
+   "bead": "kuluu-next-67jg",
+   "reason": "Paired 2026-12-22 (implement-b978-w34) after the sun draws under the canopy (kuluu-next-fk50.175). Settled weather 2 is within 13 levels at 16:25 and the sun window is within 9 up to 45 s of the fade. From 60 s the reference keeps darkening and Kuluu does not: the sun window is 20 to 31 levels brighter in two runs (limit 15), while the whole upper sky stays within 12."
   },
   {
    "family": "world-render",
@@ -15757,6 +15757,16 @@
    "needs": [
     "kuluu-next-w7r7.44"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family huf (model 229) (group 90): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
   }
  ]
 }
