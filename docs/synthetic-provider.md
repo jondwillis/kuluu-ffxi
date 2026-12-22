@@ -468,6 +468,11 @@ python3 scripts/synthetic_provider.py local N synmob --zone Z --model M [--pool 
 - The Lua command `!synmob` is installed when the slot is staged. It needs no hand edit of the staged files.
 - `--pos` only adds a `!pos` line to the printed GM lines. The mob appears 4 yalms east of the GM.
 - `!synmob` inserts one aggressive level 1 mob. `!synmob off` despawns it.
+- `!synmob <model>` sets the model before the spawn, so one seeded group serves many models without a map restart.
+- `!synmob hold [model]` inserts the mob idle: no enmity, not aggressive, fixed in place. Use it for every idle row.
+  The aggressive forms engage at once. The reference draws no body for a model that has played no clip since it was built.
+  A model that ships only `idl0` then shows nothing until it goes idle
+  ([observations](monster-motionless-body-observations-20261220.json)).
 - The model `M` is the 16-bit model id. Re-run the command with another `M` to change the model.
 - A lock release restores the database baseline. Not run live yet: the next paired worker checks that the mob chases and dies in both clients.
 

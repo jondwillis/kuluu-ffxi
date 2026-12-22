@@ -204,6 +204,57 @@ impl LookChangeGap {
 #[derive(Component, Debug, Clone, Copy)]
 pub struct LookChangeAbsent;
 
+/// Marks a wire entity whose last seen status was `DISAPPEAR`. The server lists a dynamic mob with
+/// this status, and often with its pool's model, before the real spawn. The reference builds no
+/// actor for it, so a new model on the next status is a first appearance and not a model change
+/// (docs/motionless-body-model-change-observations-20261221.json).
+#[derive(Component, Debug, Clone, Copy)]
+pub struct LookWithheld;
+
+/// Keep [`LookWithheld`] in step with the snapshot. Runs after [`kick_load_actor_tasks`], which
+/// therefore reads the status that came before this frame's look request.
+pub fn track_withheld_looks(
+    mut commands: Commands,
+    state: Option<Res<kuluu_render_core::snapshot::SceneState>>,
+    tracked: Res<crate::scene::TrackedEntities>,
+    withheld: Query<(), With<LookWithheld>>,
+) {
+    let Some(state) = state else {
+        return;
+    };
+    for entity in &state.snapshot.entities {
+        let Some(&wire) = tracked.by_id.get(&entity.id) else {
+            continue;
+        };
+        let disappeared = entity.status == kuluu_snapshot::status_type::DISAPPEAR;
+        if disappeared && !withheld.contains(wire) {
+            commands.entity(wire).try_insert(LookWithheld);
+        } else if !disappeared && withheld.contains(wire) {
+            commands.entity(wire).try_remove::<LookWithheld>();
+        }
+    }
+}
+
+/// Start an in-place model change on `wire`. An actor that was never shown drops its old body at
+/// once and takes the new one as a first appearance; a shown one runs the [`LookChangeGap`].
+fn begin_model_change(
+    commands: &mut Commands,
+    wire: Entity,
+    root: Option<&FfxiRenderRoot>,
+    withheld: bool,
+) {
+    if !withheld {
+        commands.entity(wire).try_insert(LookChangeGap::begin());
+        return;
+    }
+    if let Some(FfxiRenderRoot(old_root)) = root {
+        commands.entity(*old_root).try_despawn();
+    }
+    commands
+        .entity(wire)
+        .try_remove::<(FfxiRenderRoot, PublishedLookKey)>();
+}
+
 /// Despawn the old root when the hold ends; the actor stays without a root until the gap
 /// elapses and the new look publishes.
 pub fn tick_look_change_gap(
@@ -2142,7 +2193,9 @@ fn is_blank_texture(name: &str) -> bool {
 /// only while that slot holds a motion. A request whose clip the model lacks leaves the slot as
 /// it was, so a body that has played any clip stays drawn. A mob that spawns engaged and ships no
 /// `btl?` clip never fills the slot, and only its effects show
-/// (docs/monster-motionless-body-observations-20261220.json).
+/// (docs/monster-motionless-body-observations-20261220.json). A live model change builds a new,
+/// empty slot, even on an engaged mob whose old body was drawn
+/// (docs/motionless-body-model-change-observations-20261221.json).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) enum MotionSlot {
     /// No selection has run yet.
@@ -2152,22 +2205,6 @@ pub(crate) enum MotionSlot {
     Empty,
     /// A selection has resolved to a clip.
     Filled,
-}
-
-/// Marks the body of a model rebuilt in place by a look change as having held a motion.
-///
-/// An actor that was already moving rebuilds into its current state, such as an engaged mob.
-/// Run as a deferred world edit so it lands after the spawn commands that insert the actor.
-/// A reference paired run drew the rebuilt body of model 2704, which ships no `btl?` clip,
-/// on an engaged mob (docs/synmob-body-removal-paired-observations-implement-3471-w213-20261221.json).
-/// The reference rule for a model built engaged (docs/monster-motionless-body-observations-20261220.json)
-/// would hide it. The mechanism that fills the slot on a rebuild is an unverified lead.
-fn keep_body_drawn_after_rebuild(commands: &mut Commands, root: Entity) {
-    commands.queue(move |world: &mut World| {
-        if let Some(mut actor) = world.get_mut::<FfxiRenderActor>(root) {
-            actor.motion_slot = MotionSlot::Filled;
-        }
-    });
 }
 
 impl MotionSlot {
@@ -6522,6 +6559,7 @@ impl Plugin for ActorLoadPlugin {
                     (
                         tick_look_change_gap,
                         kick_load_actor_tasks,
+                        track_withheld_looks,
                         poll_load_actor_tasks,
                     )
                         .chain()
@@ -6547,6 +6585,7 @@ pub fn kick_load_actor_tasks(
     positions: Query<&Transform, With<kuluu_render_core::components::WorldEntity>>,
     published_keys: Query<&PublishedLookKey>,
     gaps: Query<(), With<LookChangeGap>>,
+    owners: Query<(Option<&FfxiRenderRoot>, Has<LookWithheld>)>,
 ) {
     let quality = settings.texture_quality();
     in_flight.retire_stale(&tracked);
@@ -6560,7 +6599,8 @@ pub fn kick_load_actor_tasks(
                 .get(owner)
                 .is_ok_and(|before| prep_key(&req.subject, quality).is_npc_model_change(&before.0))
         {
-            commands.entity(owner).try_insert(LookChangeGap::begin());
+            let (root, withheld) = owners.get(owner).unwrap_or_default();
+            begin_model_change(&mut commands, owner, root, withheld);
         }
         commands.entity(owner).remove::<Mesh3d>();
         in_flight.cancel(req.entity_id);
@@ -6822,7 +6862,6 @@ pub fn poll_load_actor_tasks(
             });
             continue;
         }
-        let model_rebuilt = q_gap.contains(wire_entity);
         commands
             .entity(wire_entity)
             .try_remove::<(LookChangeGap, LookChangeAbsent)>();
@@ -6844,9 +6883,6 @@ pub fn poll_load_actor_tasks(
             prepared.scale,
         );
 
-        if model_rebuilt {
-            keep_body_drawn_after_rebuild(&mut commands, root);
-        }
         commands.entity(wire_entity).remove::<Mesh3d>();
         commands
             .entity(wire_entity)
@@ -7399,6 +7435,8 @@ pub struct SnapshotActorState {
     // server echoes, and only some UIs set it, so it can't be the source of truth.
     engaged: bool,
     dead: bool,
+    /// The status is `DISAPPEAR`: the reference holds no actor, so no motion fills its slot.
+    disappeared: bool,
     // The server broadcasts the fsh* and /heal//sit states in the entity's
     // animation byte (server_status), the same channel as engage. Self drives
     // its rest pose from local state and its fishing pose from
@@ -7449,6 +7487,7 @@ impl SnapshotActorState {
             face_target: 0,
             engaged: false,
             dead: false,
+            disappeared: false,
             fishing_phase,
             rest: ffxi_actor::actor_state::RestKind::None,
             mount_or_chocobo: false,
@@ -7741,6 +7780,7 @@ pub fn tick_live_ffxi_actors(
                     face_target: e.face_target,
                     engaged: e.animation == ffxi_proto::decode::animation::ATTACK,
                     dead: entity_hp_reads_dead(e.hp_pct, self_id == Some(e.id)),
+                    disappeared: e.status == kuluu_snapshot::status_type::DISAPPEAR,
                     fishing_phase: ffxi_proto::decode::animation::fishing_phase(e.animation),
                     rest: observed_rest_kind(e.animation),
                     mount_or_chocobo: mounted,
@@ -7782,6 +7822,7 @@ pub fn tick_live_ffxi_actors(
                         face_target: 0,
                         engaged: false,
                         dead: false,
+                        disappeared: false,
                         fishing_phase: None,
                         rest: ffxi_actor::actor_state::RestKind::None,
                         mount_or_chocobo: true,
@@ -8510,6 +8551,10 @@ pub fn tick_live_ffxi_actors(
                     animation_locked.contains(&world_id),
                     snap.and_then(|s| s.name.as_deref()),
                 );
+            }
+
+            if snap.is_some_and(|s| s.disappeared) {
+                actor.motion_slot = MotionSlot::Unrequested;
             }
 
             // Special-pose visibility: status INVISIBLE hides the model root outright (retail

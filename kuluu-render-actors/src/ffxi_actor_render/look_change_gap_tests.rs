@@ -104,17 +104,32 @@ fn gap_without_a_published_look_clears_after_the_timeout() {
     assert!(app.world().get::<LookChangeGap>(wire).is_none());
 }
 
-#[test]
-fn a_rebuilt_body_keeps_drawing_when_its_model_lacks_the_engaged_clip() {
+/// Runs a model change on an actor with a body and returns the app, the wire entity and the old root.
+fn model_change(withheld: bool) -> (App, Entity, Entity) {
     let mut app = App::new();
-    let mut engaged_without_clip = render_actor_stub(1);
-    engaged_without_clip.motion_slot = MotionSlot::Empty;
-    assert!(engaged_without_clip.body_without_motion());
-    let root = app.world_mut().spawn(engaged_without_clip).id();
+    let root = app.world_mut().spawn_empty().id();
+    let wire = app
+        .world_mut()
+        .spawn((FfxiRenderRoot(root), PublishedLookKey(npc(1))))
+        .id();
     let mut commands = app.world_mut().commands();
-    keep_body_drawn_after_rebuild(&mut commands, root);
+    begin_model_change(&mut commands, wire, Some(&FfxiRenderRoot(root)), withheld);
     app.world_mut().flush();
-    let actor = app.world().get::<FfxiRenderActor>(root).unwrap();
-    assert!(!actor.body_without_motion());
-    assert!(actor.pose_evaluated());
+    (app, wire, root)
+}
+
+#[test]
+fn a_shown_actor_runs_the_gap_on_a_model_change() {
+    let (app, wire, root) = model_change(false);
+    assert!(app.world().get::<LookChangeGap>(wire).is_some());
+    assert!(app.world().get_entity(root).is_ok(), "the old body holds");
+}
+
+#[test]
+fn a_model_change_before_the_real_spawn_is_a_first_appearance() {
+    let (app, wire, root) = model_change(true);
+    assert!(app.world().get::<LookChangeGap>(wire).is_none());
+    assert!(app.world().get::<PublishedLookKey>(wire).is_none());
+    assert!(app.world().get::<FfxiRenderRoot>(wire).is_none());
+    assert!(app.world().get_entity(root).is_err());
 }

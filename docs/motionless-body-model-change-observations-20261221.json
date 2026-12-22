@@ -1,0 +1,30 @@
+{
+ "id": "motionless-body-model-change-observations-20261221",
+ "beads": ["kuluu-next-w7r7.34", "kuluu-next-w7r7.117"],
+ "author": "implement-b978-w3",
+ "date": "2026-12-21",
+ "identities": "Reference pin 4cb22de1, game 30261102_0, baseline profile, control-port Lua reads (xi.memory, read-only). Synthetic provider local slot 0 (not LSB-produced behaviour): Cirdas Caverns 270, synmob group 990270 seeded with model 1996. Reference character Surveysevr, Kuluu character Surveysevn.",
+ "extends": "docs/monster-motionless-body-observations-20261220.json",
+ "rule": [
+  "An actor that has never held a motion draws no body. The four models read here that spawn engaged with only an idl0 clip submit 0 primitives; the same models draw when they spawn idle, and stay drawn when they then engage and chase.",
+  "A model with a walk or run clip fills its slot on the approach, so it draws in melee without a btl0 clip.",
+  "A live model change empties the slot again. An engaged, drawn mob that changes to a model without btl0 submits 0 primitives, also when the new model ships wlk0 and run0 and the mob stands still.",
+  "The server lists a dynamic mob with status DISAPPEAR and its pool model about 0.4 s before the real spawn. The reference keeps a record but builds no actor for it. The actor is built from the next update, with the requested model and the engaged status together. When the status returns to DISAPPEAR the actor is dropped."
+ ],
+ "reads": "Actor record table 0x10481CA0 by slot index; actor pointer at record +0xA0; primitive count at actor +0x728; motion slot at *(actor+0x6B8) +0x28; wire status word at record +0x170 (0 idle, 1 engaged).",
+ "primitives": {
+  "spawn_engaged": {"1996": 0, "2467": 0, "1286": 0, "2343": 0, "1997": 844, "2437": 3584, "789": 3694, "2206": 2920, "2704": 2908},
+  "spawn_idle": {"1996": 192, "1997": 844, "2467": 4356, "1286": 440, "2343": 296, "2206": 2920},
+  "spawn_idle_then_engage_and_chase": {"1996": 192, "2467": 4356, "1286": 440, "2343": 296},
+  "spawn_engaged_then_disengage": {"1996": 192, "2467": 4356}
+ },
+ "live_model_change": {
+  "engaged 2206 -> 1996": 0,
+  "engaged standing 1996 -> 2704": 0,
+  "spawned idle, engaged in place, 2206 -> 1996": 0,
+  "kuluu_before_fix": "main a123b2b7e drew the body in all three cases"
+ },
+ "spawn_timeline_s": {"record_created_status_disappear": 7.426, "actor_built_status_engaged": 7.834, "slot_filled_by_first_clip": 7.903},
+ "correction": "The reference drew model 2704 in kuluu-next-w7r7.117 because the mob walked to the player, not because a rebuild fills the slot.",
+ "frames": "Untracked: artifacts/implement-b978-w3 (hold_ref.png idle spawn, agg_ref.png engaged spawn, eng2_ref.png engaged after idle; sweep/ paired frames per model)."
+}
