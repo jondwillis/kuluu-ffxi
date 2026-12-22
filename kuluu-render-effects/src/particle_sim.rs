@@ -798,6 +798,7 @@ impl GeneratorTracks {
                         .clone()
                         .find_map(|tier| tier.point_sets_by_name.get(&spawn.list))
                 })
+                .filter(|points| !points.is_empty())
                 .cloned()
         });
         self
@@ -836,11 +837,25 @@ enum ChildPayload {
 // marks a sec4 0x01 binding — one burst when the parent particle dies (research/xim
 // ParticleExpirationHandlers.kt EmitChildHandler). `children` are this def's own bindings,
 // resolved recursively.
+/// The frame a child generator's elements sit in, by the parent op that binds it
+/// (docs/point-list-spawn-observations-20261222.json, child_frames).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum ChildPlacement {
+    /// sec2 0x44 and the sec4 expiry child: the parent generator's frame.
+    #[default]
+    Generator,
+    /// sec2 0x53 with sec3 0x33: the parent element's rotation inside its own frame.
+    Element,
+    /// sec2 0x6A with sec3 0x46: the parent element's rotation inside the camera's frame.
+    ElementInView,
+}
+
 #[derive(Clone)]
 struct ChildFactory {
     // The bound generator's name — the trace and diagnostics need it.
     name: [u8; 4],
     on_expiry: bool,
+    placement: ChildPlacement,
     payload: ChildPayload,
     children: Vec<ChildFactory>,
 }
@@ -955,6 +970,7 @@ struct LiveGenerator {
     // The anchor particle's state at the last sync; refreshed every frame while `parent` is
     // Some. None for top-level generators.
     anchor: Option<AnchorState>,
+    child_placement: ChildPlacement,
     // This def's child bindings, resolved at spawn (research/xim ParticleInitializers.kt
     // ChildGeneratorSetup + sec4 EmitChildHandler).
     child_factories: Vec<ChildFactory>,
@@ -1245,6 +1261,7 @@ impl LiveGenerator {
             bounds_half_extent: Vec3::ZERO,
             parent: None,
             anchor: None,
+            child_placement: ChildPlacement::Generator,
             child_factories: Vec::new(),
             next_particle_id: 0,
             dead_child_gens: Vec::new(),
@@ -1353,6 +1370,8 @@ struct Particle {
     // ProgressValueUpdater — initialValueOverride is set only while null), so it must not
     // drift with the 0x12 growth.
     scale_seed: Vec2,
+    /// The spawn angles that seed the rotation tracks.
+    rotation_seed: Vec3,
     // The 0x12 scale rate (x/y); zero while the generator's sec3 0x08 scale updater is off
     // (research/xim ParticleUpdaters.kt ScaleUpdater is the only integrator).
     scale_vel: Vec2,
@@ -3358,6 +3377,21 @@ fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
     Some(Quat::from_euler(EulerRot::XYZ, r[0], r[1], r[2]))
 }
 
+// A rotation track's keys are half turns, and the angle the element spawned with replaces key 0
+// (FFXiMain.dll 30261102_0, seed store 0x10052B70 and sampler 0x1003DE80;
+// docs/point-list-spawn-observations-20261222.json, rotation_track).
+fn rotation_track_angle(track: &KeyFrameTrack, progress: f32, seed: f32) -> f32 {
+    use std::f32::consts::{PI, TAU};
+    let angle = (track.sample_from(progress, Some(seed / PI)) % 2.0) * PI;
+    if angle > PI {
+        angle - TAU
+    } else if angle < -PI {
+        angle + TAU
+    } else {
+        angle
+    }
+}
+
 // The live orientation of a fixed-orientation particle: its 0x09 seed plus whatever the spin
 // has added, in the same Euler order `particle_orientation` seeds with.
 fn particle_rotation(p: &Particle, moon_phase_sprite: bool) -> Quat {
@@ -3587,8 +3621,11 @@ pub fn tick_particle_simulator(
     let frames = time.delta_secs() * ROUTINE_FPS;
     // research/xim Particle.kt update — children read the parent's state before anything ages.
     anchor_children(&mut sim);
+    place_transform_children(&mut sim);
     advance_simulator(&mut sim, frames);
     detach_expired_parent_children(&mut sim);
+    // The drawn frame is the one the parent's update left behind.
+    place_transform_children(&mut sim);
     remove_dead_generators(&mut sim, &mut commands, std::collections::BTreeSet::new());
     instantiate_child_generators(
         &mut sim,
@@ -3740,6 +3777,62 @@ fn anchor_children(sim: &mut ParticleSimulator) {
     }
     for gi in orphans {
         detach_child(sim.generators.get_mut(gi));
+    }
+}
+
+// The frame a 0x53 or 0x6A child takes from its parent element: the element's world point, its
+// rotation, and its scale as the position fit. The child's own attach record is not read.
+// Reference census, Shell III and Blaze Spikes at two caster headings: the drawn child elements
+// spin and grow with the parent (docs/point-list-spawn-observations-20261222.json, child_frames).
+fn parent_element_frame(
+    parent: &LiveGenerator,
+    p: &Particle,
+    placement: ChildPlacement,
+    child_basis: Vec3,
+    clock: &CelestialClock,
+) -> AttachFrame {
+    let draw = particle_draw(parent, p, clock);
+    let scale_z = depth_scale(parent, is_axial_camera_billboard(parent), &draw);
+    let frame = particle_frame(parent, p);
+    let spin = Mat3::from_quat(particle_rotation(p, parent.def.moon_phase_sprite));
+    // The camera's axes are the view's own, so only the parent's frame needs its basis undone.
+    let outer = if placement == ChildPlacement::ElementInView {
+        Mat3::from_quat(parent.cam_view)
+    } else {
+        Mat3::from_quat(parent.actor_rot * frame.rotation) * Mat3::from_diagonal(parent.vel_basis)
+    };
+    AttachFrame {
+        translation: particle_world(parent, p),
+        rotation: Quat::from_mat3(&(outer * spin * Mat3::from_diagonal(child_basis))),
+        position_fit: parent.position_fit * draw.scale.extend(scale_z),
+        model_fit: frame.model_fit,
+    }
+}
+
+// Runs in index order: a parent is always pushed before its children, so a nested child reads a
+// frame that is already current.
+fn place_transform_children(sim: &mut ParticleSimulator) {
+    for i in 0..sim.generators.len() {
+        let g = &sim.generators[i];
+        if g.child_placement == ChildPlacement::Generator {
+            continue;
+        }
+        let Some((parent, id)) = g.parent else {
+            continue;
+        };
+        let frame = sim.generators.get(parent).and_then(|parent| {
+            let p = parent.particles.iter().find(|p| p.id == id)?;
+            Some(parent_element_frame(
+                parent,
+                p,
+                g.child_placement,
+                g.vel_basis,
+                &sim.clock,
+            ))
+        });
+        if let Some(frame) = frame {
+            sim.generators[i].place_in(&frame);
+        }
     }
 }
 
@@ -3926,6 +4019,7 @@ fn instantiate_child_generators(
         };
         // Clone the factory's payload out before pushing: the push shifts every index.
         let children = f.children.clone();
+        let placement = f.placement;
         // A child's field answers to the generator holding its factory, so a dampen on that generator
         // takes the haze with the rest of the effect instead of only its particles.
         let factory_origin = sim.generators[r.factory_owner].origin_routine;
@@ -4049,6 +4143,7 @@ fn instantiate_child_generators(
                 let mut child = LiveGenerator {
                     emit_window_frames: r.window,
                     parent: r.owner,
+                    child_placement: placement,
                     anchor: r.anchor,
                     child_label: Some(d.label),
                     child_factories: children,
@@ -4107,11 +4202,11 @@ fn resolve_child_bindings(
     // (id, on_expiry): the sec2 per-particle bindings in authored order, then the sec4 expiry
     // binding.
     let mut out = Vec::new();
-    for (id_opt, on_expiry) in [
-        (def.child_generator, false),
-        (def.child_generator_2, false),
-        (def.child_generator_3, false),
-        (def.emit_child_id, true),
+    for (id_opt, on_expiry, placement) in [
+        (def.child_generator, false, ChildPlacement::Generator),
+        (def.child_generator_2, false, ChildPlacement::Element),
+        (def.child_generator_3, false, ChildPlacement::ElementInView),
+        (def.emit_child_id, true, ChildPlacement::Generator),
     ] {
         let Some(id) = id_opt else { continue };
         // research/xim ParticleInitializers.kt ChildGeneratorSetup — the 0x44 family stays in
@@ -4137,6 +4232,7 @@ fn resolve_child_bindings(
                     out.push(ChildFactory {
                         name: id,
                         on_expiry,
+                        placement,
                         payload: ChildPayload::Sound {
                             se_id,
                             near: sound.near,
@@ -4162,6 +4258,7 @@ fn resolve_child_bindings(
                     out.push(ChildFactory {
                         name: id,
                         on_expiry,
+                        placement,
                         payload: ChildPayload::Distortion {
                             haze_offset: dist.haze_offset,
                             life_frames: dist.max_life_frames,
@@ -4202,6 +4299,7 @@ fn resolve_child_bindings(
             out.push(ChildFactory {
                 name: id,
                 on_expiry,
+                placement,
                 payload: ChildPayload::Rumble {
                     envelope,
                     scale: child_def
@@ -4239,6 +4337,7 @@ fn resolve_child_bindings(
                 child_def, tier, global, child_dir, images, mats, visited,
             ),
             on_expiry,
+            placement,
             payload: ChildPayload::Draw(Box::new(ChildDraw {
                 label: ChunkLabel {
                     directory: child_dir,
@@ -4496,7 +4595,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         let progress = (p.age_frames / p.life_frames).clamp(0.0, 1.0);
         for (axis, track) in g.tracks.rotation.iter().enumerate() {
             if let Some(track) = track {
-                p.rotation[axis] = track.sample(progress);
+                p.rotation[axis] = rotation_track_angle(track, progress, p.rotation_seed[axis]);
             }
         }
         if g.def.rotation_updater {
@@ -5116,6 +5215,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         rgb,
         color_transform,
         scale,
+        rotation_seed: rotation,
         scale_seed: scale,
         scale_vel,
         scale_z,
@@ -6706,6 +6806,7 @@ mod tests {
     mod birth_frame;
     mod camera_space_mesh;
     mod census;
+    mod child_frame;
     mod cleanup_capture;
     #[cfg(not(target_arch = "wasm32"))]
     mod distortion_ring;
@@ -6982,6 +7083,7 @@ mod tests {
             bounds_half_extent: Vec3::ZERO,
             parent: None,
             anchor: None,
+            child_placement: ChildPlacement::Generator,
             child_factories: Vec::new(),
             next_particle_id: 0,
             dead_child_gens: Vec::new(),
@@ -8765,6 +8867,7 @@ mod tests {
                 rgb: Vec3::ONE,
                 color_transform: None,
                 scale: Vec2::ONE,
+                rotation_seed: Vec3::ZERO,
                 scale_seed: Vec2::ONE,
                 scale_vel: Vec2::ZERO,
                 scale_z: 1.0,
@@ -9700,9 +9803,8 @@ mod tests {
         assert!(g.particles.iter().all(|p| p.scale == Vec2::ZERO));
     }
 
-    // sec2 0x24..0x26 + sec3 0x12..0x14: the rotation axis follows its track at life progress
-    // and ignores the init rotation on that axis (FFXiMain.dll reference-november updater
-    // 0x1004bae8 stores the plain sample).
+    // sec2 0x24..0x26 + sec3 0x12..0x14: the track replaces its axis. Its keys are half turns and
+    // the init angle stands in for key 0.
     #[test]
     fn rotation_track_replaces_its_axis() {
         let mut d = def(10.0, 100.0, 1);
@@ -9718,8 +9820,31 @@ mod tests {
         let p = &g.particles[0];
         let progress = p.age_frames / p.life_frames;
         assert!(progress > 0.0);
-        assert!((p.rotation.z - progress).abs() < 1e-5, "{:?}", p.rotation);
+        let expected = 2.0 * (1.0 - progress) + std::f32::consts::PI * progress;
+        assert!((p.rotation.z - expected).abs() < 1e-5, "{:?}", p.rotation);
         assert!((p.rotation.x - 0.5).abs() < 1e-6, "other axes keep theirs");
+    }
+
+    // Reference census of Shell III's `mah3` (track `m3rz`, spawn roll -2.461): the frame its child
+    // takes is rolled -2.04 at age 8 and -1.026 at age 26 of 140.
+    #[test]
+    fn rotation_track_reads_half_turns_from_the_spawn_angle() {
+        let track = KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![
+                (0.0, 0.0),
+                (0.088, -0.58),
+                (0.189, -0.32),
+                (0.271, -0.16),
+                (1.0, 0.0),
+            ],
+        };
+        for (age, angle) in [(0.0, -2.461), (8.0, -2.04), (26.0, -1.026)] {
+            let sampled = rotation_track_angle(&track, age / 140.0, -2.461);
+            assert!((sampled - angle).abs() < 0.02, "age {age}: {sampled}");
+        }
+        let wrapped = rotation_track_angle(&track, 0.0, 3.5);
+        assert!((wrapped - (3.5 - std::f32::consts::TAU)).abs() < 1e-5);
     }
 
     // Reference helper 0x1003e500: c = clamp((c << 8) + trunc(t x step), 0, 0xffff) >> 8.
@@ -9867,6 +9992,7 @@ mod tests {
             life_frames: 1000.0,
             rgb: Vec3::ONE,
             scale: Vec2::ONE,
+            rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::ONE,
             scale_vel: Vec2::ZERO,
             scale_z: 1.0,
@@ -10029,6 +10155,7 @@ mod tests {
                 rgb: Vec3::ONE,
                 color_transform: None,
                 scale: Vec2::ONE,
+                rotation_seed: Vec3::ZERO,
                 scale_seed: Vec2::ONE,
                 scale_vel: Vec2::ZERO,
                 scale_z: 1.0,
@@ -11227,6 +11354,7 @@ mod tests {
             rgb: Vec3::from_slice(&g.def.init_color[..3]),
             color_transform: None,
             scale: Vec2::ONE,
+            rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::ONE,
             scale_vel: Vec2::ZERO,
             scale_z: 1.0,
@@ -13001,6 +13129,7 @@ mod tests {
             rgb: Vec3::ONE,
             color_transform: None,
             scale: Vec2::splat(0.1),
+            rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::splat(0.1),
             scale_vel: Vec2::ZERO,
             scale_z: 1.0,
@@ -16358,6 +16487,7 @@ mod tests {
         ChildFactory {
             name: *b"tst1",
             on_expiry,
+            placement: ChildPlacement::Generator,
             payload: ChildPayload::Draw(Box::new(ChildDraw {
                 label: ChunkLabel {
                     directory: *b"tdir",
@@ -16859,6 +16989,7 @@ mod tests {
         parent.child_factories.push(ChildFactory {
             name: *b"ai90",
             on_expiry: false,
+            placement: ChildPlacement::Generator,
             payload: ChildPayload::Distortion {
                 haze_offset: 0.02,
                 life_frames: 60.0,
@@ -16915,6 +17046,7 @@ mod tests {
         parent.child_factories.push(ChildFactory {
             name: *b"g14s",
             on_expiry: false,
+            placement: ChildPlacement::Generator,
             payload: ChildPayload::Sound {
                 se_id: 5008,
                 near: 0.0,
