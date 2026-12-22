@@ -35,6 +35,10 @@ pub(super) struct StageRow(u8);
 #[derive(Component)]
 pub(super) struct StatText;
 
+/// The header line naming the highlighted world on the world stage.
+#[derive(Component)]
+pub(super) struct WorldHeader;
+
 #[derive(Component)]
 pub(super) struct SummaryText;
 
@@ -135,7 +139,10 @@ pub(super) fn rebuild_stage(
                 .with_children(|left| {
                     spawn_entry(left, stage, &form, &worlds, dat.as_deref());
                     if character {
-                        left.spawn((StatText, label("")));
+                        // The reference's world list covers the stat block.
+                        if stage != CreationStage::World {
+                            left.spawn((StatText, label("")));
+                        }
                         left.spawn((SummaryText, label(model::summary(&form))));
                     }
                 });
@@ -225,8 +232,11 @@ fn spawn_entry(
             let Some(list) = &worlds.0 else {
                 return;
             };
+            parent.spawn(panel()).with_children(|header| {
+                header.spawn(label("World"));
+                header.spawn((WorldHeader, label(&form.world_name)));
+            });
             parent.spawn(panel()).with_children(|rows| {
-                rows.spawn(label("World"));
                 for (index, world) in list.iter().enumerate() {
                     spawn_row(rows, index as u8, world.name.clone());
                 }
@@ -394,6 +404,7 @@ pub(super) fn redraw(
         Query<&mut Text, With<SummaryText>>,
         Query<&mut Text, With<RaceTitle>>,
         Query<&mut Text, With<NationText>>,
+        Query<&mut Text, With<WorldHeader>>,
     )>,
     mut hints: Query<&mut Visibility, With<PassHint>>,
     preview: Option<ResMut<PreviewStyle>>,
@@ -423,6 +434,7 @@ pub(super) fn redraw(
         format!("{}\n\n{stats}", race_label(form.race)),
     );
     set(&mut texts.p1(), model::summary(&form));
+    set(&mut texts.p4(), form.world_name.clone());
     set(&mut texts.p2(), model::race_symbol(form.race).to_owned());
     if let Some(mut preview) = preview {
         preview.set_hidden(*stage == CreationStage::Nation);
