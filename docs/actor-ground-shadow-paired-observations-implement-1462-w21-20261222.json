@@ -1,0 +1,557 @@
+{
+ "schema": "paired-observations",
+ "observer": "implement-1462-w21",
+ "date": "2026-12-22",
+ "beads": [
+  "kuluu-next-w7r7.131",
+  "kuluu-next-w7r7.134",
+  "kuluu-next-w7r7.135",
+  "kuluu-next-ctw2.3.1"
+ ],
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_build": "draw-log build (xi-ref-fog)",
+  "kuluu_source": "0c5ed69d2",
+  "kuluu_sha256_prefix": "1ce93af05338ab7e"
+ },
+ "fixture": "Local slot 2 synthetic provider, zone 270, native mobs despawned, players at (-223,30.25,111) rot 0, !synmob hold, rot 0 (a) and 64 (b). Kuluu focal 422, camera distance 4, Shadows Normal. Kuluu frames sit 3 to 9 px higher than the reference.",
+ "answer": "The dark patch is the per-actor ground shadow, not a model mesh.",
+ "reference_rule": {
+  "selection": "Normal: the player gets a projected silhouette, every other actor a radial blob. High: every actor within depth 40 gets a silhouette. Off: no actor gets a shadow.",
+  "none_when": [
+   "Shadows Off",
+   "last body draw had at most 1 primitive",
+   "feet more than 2 yalms above the camera eye",
+   "actor show flag clear, or server entity flag bit 12 set"
+  ],
+  "texture": "system kage_tex, file 7052, 256x256, radial, red 0.98 at centre to 0 at the edge, clamp, point filter",
+  "radial_red_0_to_1_by_sixteenths": [
+   249,
+   243,
+   230,
+   213,
+   197,
+   180,
+   156,
+   136,
+   120,
+   106,
+   84,
+   65,
+   49,
+   32,
+   16,
+   8
+  ],
+  "blend": "ground * (1 - 2 * texel * gray)",
+  "gray": "0x60 at the feet, minus 48 for each yalm of height difference",
+  "state": "unlit, no fog, depth test on, depth write off",
+  "diameter": "mss * 5/27 on terrain; twice that for the far quad",
+  "mss": "larger of the two extents along the shadow direction of the first skeleton bounding box, with yaw and scale, minimum 0.01",
+  "far_quad_when": "farthest view depth of the 8 box corners is 20 or more",
+  "surface": "collision triangles in the 3x3 block of 4-yalm cells round the feet",
+  "direction": "strongest point light when 1/(distance^2*attenuation) >= 0.001, else the area directional light; elevation below 60 degrees becomes 40.9 degrees"
+ },
+ "options_observed": {
+  "command": "/localsettings shadows normal|high|off",
+  "normal": "2340: blob; player: silhouette. Option value 0",
+  "off": "no shadow primitive drawn. Option value 1",
+  "high": "2340 and player: silhouettes, long lattice shadow under the arch. Option value 2",
+  "frames": [
+   "artifacts/implement-1462-w21/pair/opt_normal_ref.png",
+   "artifacts/implement-1462-w21/pair/opt_high_ref.png",
+   "artifacts/implement-1462-w21/pair/opt_off_ref.png"
+  ]
+ },
+ "evidence_basis": {
+  "live_draw_log_and_probe": [
+   "selection by option",
+   "terrain or quad path for each model",
+   "blend stage",
+   "box corners",
+   "light positions"
+  ],
+  "static_reading_only": [
+   "height above eye",
+   "show and server flags",
+   "depth 40 limit of High",
+   "2 yalm fade"
+  ],
+  "computed": "diameters are computed from live box corners and light direction, not measured in frames"
+ },
+ "uncertain": [
+  "The hard polygon edge at (-176,30,-314) is explained by the steep collision triangles there; flat ground gives a round blob.",
+  "For 2336 and 2834 the reference blob is known from the draw log only; no frame here shows it.",
+  "Tops of 1274, 1243, 1283 and 1285 are outside the frame."
+ ],
+ "models": [
+  {
+   "model": 1274,
+   "reference_path": "quad",
+   "diameter_yalms": 14.44,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1274_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1274_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1274_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1274_b_kuluu.png"
+   ],
+   "near_centre_ground_ratio_ref": 0.28,
+   "result": "different"
+  },
+  {
+   "model": 1074,
+   "reference_path": "quad",
+   "diameter_yalms": 7.7,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1074_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1074_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1074_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1074_b_kuluu.png"
+   ],
+   "near_centre_ground_ratio_ref": 0.3,
+   "result": "different"
+  },
+  {
+   "model": 1285,
+   "reference_path": "quad",
+   "diameter_yalms": 9.7,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1285_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1285_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1285_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1285_b_kuluu.png"
+   ],
+   "result": "different"
+  },
+  {
+   "model": 1243,
+   "reference_path": "quad",
+   "diameter_yalms": 11.11,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1243_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1243_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1243_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1243_b_kuluu.png"
+   ],
+   "near_centre_ground_ratio_ref": 0.3,
+   "result": "different"
+  },
+  {
+   "model": 1283,
+   "reference_path": "quad",
+   "diameter_yalms": 3.99,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1283_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1283_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1283_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1283_b_kuluu.png"
+   ],
+   "result": "different"
+  },
+  {
+   "model": 1295,
+   "reference_path": "quad",
+   "diameter_yalms": 2.23,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1295_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1295_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1295_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1295_b_kuluu.png"
+   ],
+   "result": "different"
+  },
+  {
+   "model": 1505,
+   "reference_path": "quad",
+   "diameter_yalms": 4.44,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1505_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1505_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1505_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1505_b_kuluu.png"
+   ],
+   "near_centre_ground_ratio_ref": 0.28,
+   "result": "different"
+  },
+  {
+   "model": 1097,
+   "reference_path": "quad",
+   "diameter_yalms": 6.71,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1097_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1097_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1097_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1097_b_kuluu.png"
+   ],
+   "near_centre_ground_ratio_ref": 0.25,
+   "result": "different"
+  },
+  {
+   "model": 1506,
+   "reference_path": "quad",
+   "diameter_yalms": 7.93,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1506_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1506_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1506_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1506_b_kuluu.png"
+   ],
+   "result": "different"
+  },
+  {
+   "model": 1286,
+   "reference_path": "terrain",
+   "diameter_yalms": 1.77,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1286_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1286_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1286_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1286_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.61,
+    0.61
+   ],
+   "result": "different"
+  },
+  {
+   "model": 759,
+   "reference_path": "terrain",
+   "diameter_yalms": 1.56,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/759_a_ref.png",
+    "artifacts/implement-1462-w21/pair/759_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/759_b_ref.png",
+    "artifacts/implement-1462-w21/pair/759_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.96,
+    0.76
+   ],
+   "result": "different"
+  },
+  {
+   "model": 1387,
+   "reference_path": "terrain",
+   "diameter_yalms": 0.99,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1387_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1387_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1387_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1387_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.81,
+    0.8
+   ],
+   "result": "different"
+  },
+  {
+   "model": 1388,
+   "reference_path": "terrain",
+   "diameter_yalms": 0.99,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1388_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1388_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1388_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1388_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.81,
+    0.8
+   ],
+   "result": "different"
+  },
+  {
+   "model": 2332,
+   "reference_path": "terrain",
+   "diameter_yalms": 1.74,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2332_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2332_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2332_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2332_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.71,
+    0.61
+   ],
+   "result": "different"
+  },
+  {
+   "model": 2310,
+   "reference_path": "terrain",
+   "diameter_yalms": 1.2,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2310_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2310_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2310_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2310_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.67,
+    0.72
+   ],
+   "result": "different"
+  },
+  {
+   "model": 2311,
+   "reference_path": "terrain",
+   "diameter_yalms": 1.2,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2311_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2311_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2311_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2311_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.67,
+    0.72
+   ],
+   "result": "different"
+  },
+  {
+   "model": 2313,
+   "reference_path": "terrain",
+   "diameter_yalms": 1.31,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2313_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2313_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2313_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2313_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.61,
+    0.78
+   ],
+   "result": "different"
+  },
+  {
+   "model": 1507,
+   "reference_path": "terrain",
+   "diameter_yalms": 0.93,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/1507_a_ref.png",
+    "artifacts/implement-1462-w21/pair/1507_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/1507_b_ref.png",
+    "artifacts/implement-1462-w21/pair/1507_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.71,
+    0.7
+   ],
+   "result": "different"
+  },
+  {
+   "model": 2314,
+   "reference_path": "terrain",
+   "diameter_yalms": 0.87,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2314_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2314_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2314_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2314_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.69,
+    0.68
+   ],
+   "result": "different"
+  },
+  {
+   "model": 2316,
+   "reference_path": "terrain",
+   "diameter_yalms": 0.88,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2316_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2316_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2316_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2316_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.71,
+    0.7
+   ],
+   "result": "different"
+  },
+  {
+   "model": 2340,
+   "reference_path": "terrain",
+   "diameter_yalms": 1.03,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2340_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2340_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2340_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2340_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.65,
+    0.65
+   ],
+   "result": "different"
+  },
+  {
+   "model": 2336,
+   "reference_path": "terrain",
+   "diameter_yalms": 0.52,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2336_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2336_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2336_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2336_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.93,
+    0.93
+   ],
+   "result": "different",
+   "note": "The draw log shows the reference blob, but the body covers it in both angles here. Another trial sees it: artifacts/implement-b978-w22/w7r7.123/fixed/fx.jpg."
+  },
+  {
+   "model": 2817,
+   "reference_path": "terrain",
+   "diameter_yalms": 0.57,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2817_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2817_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2817_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2817_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.51,
+    0.51
+   ],
+   "result": "different"
+  },
+  {
+   "model": 2445,
+   "reference_path": "terrain",
+   "diameter_yalms": 0.24,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2445_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2445_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2445_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2445_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.7,
+    0.73
+   ],
+   "result": "different"
+  },
+  {
+   "model": 2432,
+   "reference_path": "terrain",
+   "diameter_yalms": 0.31,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2432_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2432_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2432_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2432_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.57,
+    0.72
+   ],
+   "result": "different"
+  },
+  {
+   "model": 2455,
+   "reference_path": "terrain",
+   "diameter_yalms": 0.26,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2455_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2455_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2455_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2455_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.64,
+    0.56
+   ],
+   "result": "different"
+  },
+  {
+   "model": 2832,
+   "reference_path": "terrain",
+   "diameter_yalms": 0.08,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2832_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2832_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2832_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2832_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.95,
+    0.96
+   ],
+   "result": "matched",
+   "note": "Matched within tolerance: the reference blob is 0.08 yalm wide and not visible in either angle."
+  },
+  {
+   "model": 2834,
+   "reference_path": "terrain",
+   "diameter_yalms": 0.29,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2834_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2834_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2834_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2834_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.9,
+    0.94
+   ],
+   "result": "different",
+   "note": "The draw log shows the reference blob, but the body covers it in both angles here."
+  },
+  {
+   "model": 2300,
+   "reference_path": "none",
+   "diameter_yalms": 0,
+   "kuluu_shadow": "none",
+   "frames": [
+    "artifacts/implement-1462-w21/pair/2300_a_ref.png",
+    "artifacts/implement-1462-w21/pair/2300_a_kuluu.png",
+    "artifacts/implement-1462-w21/pair/2300_b_ref.png",
+    "artifacts/implement-1462-w21/pair/2300_b_kuluu.png"
+   ],
+   "ref_over_kuluu_p10_at_feet": [
+    0.93,
+    0.93
+   ],
+   "result": "matched",
+   "note": "Neither client draws a body or a shadow; the reference submits 1 primitive."
+  }
+ ]
+}
