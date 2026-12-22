@@ -1,0 +1,32 @@
+{
+  "title": "Character creation stages, stat blocks and local refusals",
+  "date": "2026-12-22",
+  "actor": "implement-b978-w39",
+  "beads": ["kuluu-next-7m8.27.1", "kuluu-next-7m8.27.1.1"],
+  "identities": {
+    "reference": "pin 4cb22de, game 30261102_0 (private clone with sibling PlayOnlineViewer/data/dic), baseline profile, 1280x720",
+    "server": "local slot 4 behind scripts/lobby_provider.py with fixture two-worlds.json (0x22 and 0x21 answered locally, no database write)",
+    "frames": "artifacts/implement-b978-w39/ref/"
+  },
+  "reference_observations": {
+    "stage_order": "race, face, hair, size, job, name, world, Gold World Pass, nation, Register confirm",
+    "race_rows": "Hume male, Hume female, Elvaan male, Elvaan female, Tarutaru male, Tarutaru female, Mithra female, Galka male, each named with a gender symbol; the title at the top right shows the same",
+    "stat_blocks_STR_DEX_VIT_AGI_INT_MND_CHR": {
+      "hume": [8, 7, 6, 7, 5, 5, 6],
+      "elvaan": [9, 7, 7, 6, 4, 6, 6],
+      "tarutaru": [7, 7, 6, 8, 7, 5, 6],
+      "mithra": [8, 9, 6, 8, 5, 5, 5],
+      "galka": [9, 7, 8, 7, 5, 5, 5]
+    },
+    "stat_block_heading": "the full race and gender name, then the seven lines, then 'Face 1  Hair A  Size S'",
+    "world_stage": "the typed name stays above the world list; the cursor is on the first world each time the stage opens",
+    "pass_stage": "name and world stay above the field; 'Not specified.' while empty; letters are dropped as typed; at most ten digits",
+    "short_name": "a two-letter name passes the name stage; after the pass stage it gives 'Error code: FFXI-3110 / Character names must be at least three letters in length.' and OK returns to the name stage with the name kept",
+    "short_pass": "four or nine digits give 'Error code: FFXI-3111 / Gold World Pass too short to be valid.' and OK returns to the world stage with the pass cleared",
+    "nation_stage": "nation rows, heading, history text, crest at the top right and a city scene; no character, stat block or race title",
+    "escape_from_nation": "returns to the race stage; the nation row and the name are kept",
+    "register_confirm": "'Register \"<name>\" / and begin play?' Yes or No, cursor on No",
+    "per_stage_scene": "an animated character and moving camera in an open field, a different motion per stage and per race"
+  },
+  "not_observed": ["Escape from the race stage in this run", "mouse input", "3316 and 3317 (recorded earlier)", "Register Yes"]
+}

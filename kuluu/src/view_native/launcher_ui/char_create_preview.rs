@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 
-use super::char_preview::spawn_preview_pc;
+use super::char_preview::{entering, spawn_preview_pc};
 use super::{CharCreateForm, LauncherState};
 use crate::view_native::launcher_backdrop::{overlay_camera, PREVIEW_RENDER_LAYER};
 
@@ -33,16 +33,56 @@ const PREVIEW_PARENT_POS: Vec3 = Vec3::new(0.0, 0.0, 0.0);
 // the full-screen preview render, beside the left-aligned create panel rather
 // than behind it. Tune alongside MODEL_AREA_PCT in char_create.rs.
 const MODEL_SCREEN_SHIFT: f32 = 1.05;
-const PREVIEW_CAMERA_OFFSET: Vec3 = Vec3::new(-MODEL_SCREEN_SHIFT, 1.3, 3.0);
-const PREVIEW_LOOK_AT_OFFSET: Vec3 = Vec3::new(-MODEL_SCREEN_SHIFT, 1.0, 0.0);
+const PREVIEW_CAMERA_OFFSET: Vec3 = Vec3::new(0.0, 1.3, 3.0);
+const PREVIEW_LOOK_AT_OFFSET: Vec3 = Vec3::new(0.0, 1.0, 0.0);
 
-pub(super) fn register(app: &mut App) {
-    app.add_observer(tag_create_preview_meshes)
+/// How a creation screen frames its preview.
+#[derive(Resource, Clone, Copy)]
+pub(super) struct PreviewStyle {
+    /// Metres the view moves left of the model, which sets the model right of
+    /// centre.
+    screen_shift: f32,
+    turntable: bool,
+    hidden: bool,
+}
+
+impl PreviewStyle {
+    /// The one-page form: the model turns beside the panel.
+    pub(super) const FORM: Self = Self {
+        screen_shift: MODEL_SCREEN_SHIFT,
+        turntable: true,
+        hidden: false,
+    };
+    /// The staged screens: the model stands centred.
+    pub(super) const STAGED: Self = Self {
+        screen_shift: 0.0,
+        turntable: false,
+        hidden: false,
+    };
+
+    /// Hides the model, for a stage that shows none.
+    pub(super) fn set_hidden(&mut self, hidden: bool) {
+        self.hidden = hidden;
+    }
+}
+
+pub(super) fn register(app: &mut App, style: PreviewStyle) {
+    app.insert_resource(style)
+        .add_observer(tag_create_preview_meshes)
         .add_systems(OnEnter(LauncherState::CharCreate), spawn_preview)
-        .add_systems(OnExit(LauncherState::CharCreate), despawn_preview)
+        .add_systems(OnExit(LauncherState::CharCreate), despawn_unless_confirming)
+        .add_systems(
+            OnExit(LauncherState::CharCreateConfirm),
+            despawn_unless_returning,
+        )
         .add_systems(
             Update,
-            (mark_dirty_on_form_change, rebake_if_debounced, turntable)
+            (
+                mark_dirty_on_form_change,
+                rebake_if_debounced,
+                turntable,
+                apply_hidden,
+            )
                 .run_if(in_state(LauncherState::CharCreate)),
         );
 }
@@ -73,11 +113,18 @@ fn tag_create_preview_meshes(
 fn spawn_preview(
     mut commands: Commands,
     form: Res<CharCreateForm>,
+    style: Res<PreviewStyle>,
+    existing: Query<(), With<CharCreatePreviewRoot>>,
     dat_root: Res<crate::view_native::DatRootRes>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut images: ResMut<Assets<Image>>,
 ) {
+    // The confirm keeps the preview, so its return needs no new one.
+    if !existing.is_empty() {
+        return;
+    }
+    let shift = Vec3::new(-style.screen_shift, 0.0, 0.0);
     let root = commands
         .spawn((
             CharCreatePreviewRoot,
@@ -90,8 +137,8 @@ fn spawn_preview(
         Camera3d::default(),
         overlay_camera(-1),
         RenderLayers::layer(PREVIEW_RENDER_LAYER),
-        Transform::from_translation(PREVIEW_PARENT_POS + PREVIEW_CAMERA_OFFSET)
-            .looking_at(PREVIEW_PARENT_POS + PREVIEW_LOOK_AT_OFFSET, Vec3::Y),
+        Transform::from_translation(PREVIEW_PARENT_POS + PREVIEW_CAMERA_OFFSET + shift)
+            .looking_at(PREVIEW_PARENT_POS + PREVIEW_LOOK_AT_OFFSET + shift, Vec3::Y),
         AmbientLight {
             color: Color::srgb(0.88, 0.90, 1.0),
             brightness: 2_500.0,
@@ -169,6 +216,26 @@ fn spawn_preview(
     });
 }
 
+fn despawn_unless_confirming(
+    mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
+    commands: Commands,
+    roots: Query<Entity, With<CharCreatePreviewRoot>>,
+) {
+    if !entering(&mut transitions, LauncherState::CharCreateConfirm) {
+        despawn_preview(commands, roots);
+    }
+}
+
+fn despawn_unless_returning(
+    mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
+    commands: Commands,
+    roots: Query<Entity, With<CharCreatePreviewRoot>>,
+) {
+    if !entering(&mut transitions, LauncherState::CharCreate) {
+        despawn_preview(commands, roots);
+    }
+}
+
 fn despawn_preview(mut commands: Commands, q_root: Query<Entity, With<CharCreatePreviewRoot>>) {
     for e in q_root.iter() {
         commands.entity(e).despawn();
@@ -229,7 +296,27 @@ fn rebake_if_debounced(
     state.last_face = form.face;
 }
 
-fn turntable(time: Res<Time>, mut q: Query<&mut Transform, With<CharCreatePreviewTurntable>>) {
+fn apply_hidden(
+    style: Res<PreviewStyle>,
+    mut roots: Query<&mut Visibility, With<CharCreatePreviewRoot>>,
+) {
+    for mut visibility in &mut roots {
+        visibility.set_if_neq(if style.hidden {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        });
+    }
+}
+
+fn turntable(
+    time: Res<Time>,
+    style: Res<PreviewStyle>,
+    mut q: Query<&mut Transform, With<CharCreatePreviewTurntable>>,
+) {
+    if !style.turntable {
+        return;
+    }
     let delta = TURNTABLE_RAD_PER_SEC * time.delta_secs();
     for mut t in q.iter_mut() {
         t.rotation = Quat::from_rotation_y(delta) * t.rotation;

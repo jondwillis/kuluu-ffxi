@@ -1,0 +1,26 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-dwfc.4.7",
+ "date": "2026-12-22",
+ "scope": "Emission window of a scheduled particle stage outside an item task graph.",
+ "identities": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_build": "30261102_0",
+  "kuluu_commit": "aa9700e7e"
+ },
+ "scenario": "Clarion Call (BRD 99) used by the reference character; both clients census particle generators of directory brd_ during the effect. West Ronfaure, local server slot 0, 30 FPS.",
+ "data": {
+  "file_id": 4692,
+  "routine": "cst2",
+  "generator": "ahy0",
+  "child": "ahm0",
+  "stage_frame": 89,
+  "stage_duration": 15,
+  "emission_period": 15,
+  "ahm0_elements_per_instance": 3
+ },
+ "reference_observation": "brd_ element ages and instances: ahm0 has two live instances (the child of two ahy0 bursts); fl02 (duration 10, period 5) holds 2 bursts; fl01 (duration 6, period 2) 3; dst1 (duration 3, period 2) 2; aur1 (duration 40, period 20, two per burst) 4 elements 20 frames apart.",
+ "kuluu_before": "ahm0 had one instance and ahy0 a live maximum of 1.",
+ "contract": "A scheduled stage outside an item task graph uses the ordinary countdown with its authored duration as the emission window, end exclusive against the pre-update age. The item task graph window keeps one extra clock unit (docs/item-use-pie-generator-window-observations.json).",
+ "exclusions": "Rate-tracked generators outside item task graphs, singleton, batched, continuous, auto-run, nonzero source clock and unknown resource ancestry keep the legacy clock."
+}
