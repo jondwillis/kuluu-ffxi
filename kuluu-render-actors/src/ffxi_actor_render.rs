@@ -2685,6 +2685,17 @@ impl FfxiRenderActor {
         self.motion_slot == MotionSlot::Filled
     }
 
+    /// Fill the slot for travel that ended before this body was built, when the model ships a
+    /// straight gait clip that the travel would have played.
+    pub(crate) fn fill_slot_from_travel(&mut self) {
+        let has_gait = self.animations.iter().any(|clip| {
+            matches!(clip.id.as_str().get(..3), Some("wlk" | "run")) && is_usable_clip(clip)
+        });
+        if has_gait {
+            self.motion_slot = MotionSlot::Filled;
+        }
+    }
+
     /// Whether the body is left undrawn because no motion has played on it yet.
     pub(crate) fn body_without_motion(&self) -> bool {
         self.motion_slot == MotionSlot::Empty
@@ -6560,6 +6571,7 @@ impl Plugin for ActorLoadPlugin {
                         tick_look_change_gap,
                         kick_load_actor_tasks,
                         track_withheld_looks,
+                        crate::unbuilt_travel::track_unbuilt_travel,
                         poll_load_actor_tasks,
                     )
                         .chain()
@@ -6730,6 +6742,7 @@ pub fn poll_load_actor_tasks(
     q_existing: Query<&FfxiRenderRoot>,
     q_published_key: Query<&PublishedLookKey>,
     q_gap: Query<&LookChangeGap>,
+    q_travel: Query<&crate::unbuilt_travel::UnbuiltTravel>,
     gpu_assets: Option<Res<kuluu_render_gfx::gpu_assets::GpuAssetResidency>>,
     mut published: MessageWriter<ActorLookPublished>,
 ) {
@@ -6883,6 +6896,12 @@ pub fn poll_load_actor_tasks(
             prepared.scale,
         );
 
+        if q_travel.get(wire_entity).is_ok_and(|travel| travel.moved) {
+            crate::unbuilt_travel::credit_travel(&mut commands, root);
+        }
+        commands
+            .entity(wire_entity)
+            .try_remove::<crate::unbuilt_travel::UnbuiltTravel>();
         commands.entity(wire_entity).remove::<Mesh3d>();
         commands
             .entity(wire_entity)
@@ -16292,7 +16311,7 @@ mod pose_resolution_tests {
     }
 
     /// A clip that keys `joint` on every frame, so the pose pass can play it.
-    fn keyed_test_anim(id: &[u8; 4], joint: u32, length: usize) -> SkeletonAnimation {
+    pub(super) fn keyed_test_anim(id: &[u8; 4], joint: u32, length: usize) -> SkeletonAnimation {
         SkeletonAnimation {
             id: DatId::from_name(id),
             num_joints: joint as usize + 1,

@@ -133,3 +133,19 @@ fn a_model_change_before_the_real_spawn_is_a_first_appearance() {
     assert!(app.world().get::<FfxiRenderRoot>(wire).is_none());
     assert!(app.world().get_entity(root).is_err());
 }
+
+#[test]
+fn travel_before_the_body_fills_the_slot_only_for_a_model_with_a_gait() {
+    let clip = |id: &[u8; 4]| super::pose_resolution_tests::keyed_test_anim(id, 0, 10);
+    for (clips, filled) in [
+        (vec![clip(b"idl0")], false),
+        (vec![clip(b"idl0"), clip(b"wlk0")], true),
+        (vec![clip(b"run0")], true),
+    ] {
+        let mut actor = render_actor_stub(1);
+        actor.animations = clips.into();
+        actor.motion_slot = MotionSlot::Empty;
+        actor.fill_slot_from_travel();
+        assert_eq!(actor.pose_evaluated(), filled);
+    }
+}
