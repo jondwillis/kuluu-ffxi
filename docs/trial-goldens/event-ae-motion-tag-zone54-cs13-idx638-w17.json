@@ -1,0 +1,14 @@
+{
+ "name": "event-ae-motion-tag-zone54-cs13-idx638-w17",
+ "specs": [
+  "event_actors[index=638].motion_tag"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "implement-b978-w17 paired",
+ "recorded_at": 1797927137,
+ "ref": {
+  "event_actors[index=638].motion_tag": "kut4"
+ },
+ "ref_missing": []
+}
