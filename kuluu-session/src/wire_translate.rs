@@ -48,6 +48,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         dialog: s.dialog.as_ref().map(dialog_to_wire),
 
         fish_ranking: s.fish_ranking.clone(),
+        chocobet: s.chocobet.clone(),
 
         shop: s.shop.as_ref().map(shop_to_wire),
 
