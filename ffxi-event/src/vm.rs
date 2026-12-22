@@ -45,6 +45,11 @@ pub struct EventMessage {
     /// speakerless message opcodes, which print through `EventMessDecodePut`
     /// with no name (research/XiEvents/OpCodes/0x0048.md, 0x0049.md).
     pub speaker_index: Option<u16>,
+    /// Set by 0x48, the one message opcode the reference prints as narration
+    /// (chat mode 0x97, logged as 190) instead of dialogue (0x96, logged as
+    /// 152). A line with no name is not narration by that alone: 0x49 prints
+    /// unnamed dialogue.
+    pub narration: bool,
     /// The event's numeric parameters (`num[8]` from the 0x33/0x34 trigger
     /// packet), consumed by the dialog string's parameterized control codes:
     /// `{Num:N}` prints `params[N]`, `{Choice:N}[a/b/…]` selects alternative
@@ -3326,6 +3331,9 @@ impl EventVm {
                 OP_MESSAGE_UNNAMED => {
                     let message_id = self.getworkofs(MESSAGE_ID_OFS, 0) as u32;
                     self.open_message(message_id, None);
+                    if let Some(message) = self.pending_message.as_mut() {
+                        message.narration = true;
+                    }
                     self.advance(op);
                     return self.emit_open_message();
                 }
@@ -4794,6 +4802,7 @@ impl EventVm {
         self.pending_message = Some(EventMessage {
             message_id,
             speaker_index,
+            narration: false,
             params: self.params(),
         });
     }
@@ -7041,6 +7050,7 @@ mod tests {
         assert_eq!(
             e.take_message_publications(),
             [EventMessage {
+                narration: false,
                 message_id: 900,
                 speaker_index: Some(5),
                 params: vec![],
@@ -7203,6 +7213,7 @@ mod tests {
         assert_eq!(
             e.take_message_publications(),
             [EventMessage {
+                narration: false,
                 message_id: 900,
                 speaker_index: Some(5),
                 params: params.clone(),
@@ -7232,6 +7243,7 @@ mod tests {
         assert_eq!(
             e.take_message_publications(),
             [EventMessage {
+                narration: false,
                 message_id: 0,
                 speaker_index: Some(5),
                 params: vec![],
@@ -8064,6 +8076,7 @@ mod tests {
         assert_eq!(
             e.take_message_publications(),
             [EventMessage {
+                narration: false,
                 message_id: 55,
                 speaker_index: Some(5),
                 params: vec![],
@@ -8146,6 +8159,7 @@ mod tests {
         assert_eq!(
             e.take_message_publications(),
             [EventMessage {
+                narration: false,
                 message_id: 8,
                 speaker_index: Some(5),
                 params: vec![],
@@ -8224,6 +8238,7 @@ mod tests {
         assert_eq!(
             e.step(),
             StepResult::AwaitMessage(EventMessage {
+                narration: op == OP_MESSAGE_UNNAMED,
                 message_id: MSG_ID,
                 speaker_index,
                 params: vec![],
@@ -10208,6 +10223,7 @@ mod tests {
         assert_eq!(
             e.take_message_publications(),
             [EventMessage {
+                narration: false,
                 message_id: 900,
                 speaker_index: Some(5),
                 params: vec![],

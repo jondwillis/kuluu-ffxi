@@ -18,6 +18,18 @@ use crate::vm::{EventTextInput, EventVm, PendingTag, StepResult};
 /// it as `utils.EVENT_CANCELLED_OPTION` (vendor/server/scripts/utils/utils.lua).
 pub const EVENT_CANCELLED_END_PARA: u32 = 1 << 30;
 
+/// The chat mode the reference logs an event narration line under
+/// (docs/lock-bundle-4y3c-paired-observations-20261203.json member A4).
+const EVENT_NARRATION_LOG_MODE: u8 = 190;
+
+/// The chat-log message type of a message frame: the entry's own, else the
+/// narration mode for a line its opcode prints as narration.
+fn message_log_mode(strings: &StringDat, message_id: u32, narration: bool) -> Option<u8> {
+    strings
+        .log_mode(message_id as usize)
+        .or(narration.then_some(EVENT_NARRATION_LOG_MODE))
+}
+
 /// One renderable dialog frame: NPC speech (and, for a menu, the selectable
 /// `choices`). `text` is already decoded from the dialog DAT.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -775,7 +787,7 @@ impl DialogRunner {
                     item_card: self.vm.item_card(),
                     query_serial: 0,
                     string_slots: string_slots.clone(),
-                    log_mode: strings.log_mode(m.message_id as usize),
+                    log_mode: message_log_mode(strings, m.message_id, m.narration),
                 }
             }));
             if published {
@@ -811,7 +823,7 @@ impl DialogRunner {
                         item_card: self.vm.item_card(),
                         query_serial: 0,
                         string_slots,
-                        log_mode: strings.log_mode(m.message_id as usize),
+                        log_mode: message_log_mode(strings, m.message_id, m.narration),
                     }));
                 }
                 StepResult::AwaitMessageAck
@@ -2787,6 +2799,24 @@ mod tests {
             DialogStep::Waiting
         ));
         assert!(runner.vm.waiting_for_completion_request());
+    }
+
+    /// The reference logs a 0x48 line as narration (190) and every other
+    /// message line as dialogue, so only the 0x48 frame carries the mode.
+    #[test]
+    fn narration_opcode_gives_its_frame_the_narration_log_mode() {
+        const OP_MESSAGE_UNNAMED: u8 = 0x48;
+        let strings = strings_with(&[b"beastmen\x00"]);
+        let log_mode = |op: u8| {
+            let block = one_event_block(vec![op, 0, 0x80, OP_MESWAIT, OP_END], vec![0]);
+            let mut runner = DialogRunner::start(&block, 1, 5, vec![]).unwrap();
+            let DialogStep::Frame(frame) = runner.advance(None, &strings) else {
+                panic!("missing frame");
+            };
+            frame.log_mode
+        };
+        assert_eq!(log_mode(OP_MESSAGE_UNNAMED), Some(EVENT_NARRATION_LOG_MODE));
+        assert_eq!(log_mode(OP_MESSAGE), None);
     }
 
     #[test]

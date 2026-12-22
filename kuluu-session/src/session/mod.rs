@@ -3018,7 +3018,7 @@ const EVENT_DIALOGUE_LOG_MODE: u8 = 152;
 /// The channel event speech logs on. An event string with a chat-log message
 /// type logs under it, so the line takes that type's colour and, like every
 /// game-table line, prints with no speaker prefix. Speech with a speaker is
-/// event dialogue, and speakerless speech is a Say line.
+/// event dialogue, and speakerless speech with no mode is a Say line.
 fn event_speech_channel(log_mode: Option<u8>, speaker: &str) -> ChatChannel {
     let log_mode = log_mode.or((!speaker.is_empty()).then_some(EVENT_DIALOGUE_LOG_MODE));
     match log_mode {
