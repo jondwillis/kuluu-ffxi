@@ -3544,6 +3544,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ZoneChanged { .. } => (),
         AgentEvent::FishRankingView { .. } => (),
         AgentEvent::ChocobetWindow { .. } => (),
+        AgentEvent::ChocobetRefresh { .. } => (),
         AgentEvent::ChocobetToteboard { .. } => (),
         AgentEvent::ChocobetList { .. } => (),
         AgentEvent::SubAreaSynced { .. } => (),

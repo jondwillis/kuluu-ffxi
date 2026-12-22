@@ -266,7 +266,8 @@ pub use self_chat::*;
 // v170: SceneSnapshot.mission_log - the current and completed mission values (s2c 0x056).
 // v171: ViewerEvent::PartyCallCue - the call sound of a party chat line.
 // v172: SceneSnapshot.chocobet - the Chocobet odds board and entrant card (s2c 0x073/0x074).
-pub const PROTOCOL_VERSION: u32 = 172;
+// v173: ChocobetEntrant.abilities and order; ChocobetView.refresh_ends_unix_ms.
+pub const PROTOCOL_VERSION: u32 = 173;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3983,7 +3984,12 @@ pub struct ChocobetEntrant {
     pub ranks: [u8; 4],
     pub gender: u8,
     pub color: u8,
+    /// The racing weather preference, 0 (none shown) to 8.
     pub weather: u8,
+    /// Two ability ids, 0 for none.
+    pub abilities: [u8; 2],
+    /// The racing order the card draws as two arrows.
+    pub order: u8,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -3991,6 +3997,8 @@ pub struct ChocobetView {
     pub kind: ChocobetKind,
     /// When betting closes, from the seconds the event passed.
     pub betting_ends_unix_ms: u64,
+    /// When the odds board next asks for data; 0 when it asks no more.
+    pub refresh_ends_unix_ms: u64,
     pub race: Option<ChocobetRace>,
     /// Quinella pair odds, empty until the board's data arrives.
     pub odds: Vec<u16>,
@@ -5726,7 +5734,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 172;
+        const VERSION: u32 = 173;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
