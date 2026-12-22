@@ -4237,9 +4237,7 @@ mod cs_input_lock_tests {
     fn fishing_confirmation_is_exclusive_across_world_and_logical_input() {
         use crate::view_native::fishing::FishingInputPlugin;
         use crate::view_native::gamepad_input::PadPressed;
-        use crate::view_native::input::{
-            handle_input_system, AutoRun, TabCycleStack, WorldInputClaim,
-        };
+        use crate::view_native::input::{handle_input_system, AutoRun, WorldInputClaim};
         use crate::view_native::AppPhase;
         use bevy::state::app::StatesPlugin;
         use kuluu_render::{CameraMode, CameraTransition, ChaseCamera, CursorLockRequest};
@@ -4254,7 +4252,6 @@ mod cs_input_lock_tests {
                 .init_resource::<PadPressed>()
                 .init_resource::<WorldInputClaim>()
                 .init_resource::<AutoRun>()
-                .init_resource::<TabCycleStack>()
                 .init_resource::<CameraMode>()
                 .init_resource::<CameraTransition>()
                 .init_resource::<ChaseCamera>()

@@ -6,7 +6,7 @@ use crate::view_native::input;
 use crate::view_native::text_input;
 use crate::view_native::AppPhase;
 
-use super::model::{TabCycleStack, TargetRequest};
+use super::model::TargetRequest;
 use super::{input as selection_input, sub_target};
 
 /// The target selection stages, ordered after world input mapping and before
@@ -29,8 +29,7 @@ pub struct TargetSelectionPlugin;
 
 impl Plugin for TargetSelectionPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<TabCycleStack>()
-            .add_message::<TargetRequest>()
+        app.add_message::<TargetRequest>()
             .configure_sets(
                 Update,
                 TargetSelectionSet
@@ -68,12 +67,6 @@ impl Plugin for TargetSelectionPlugin {
                 )
                     .chain()
                     .in_set(SubTargetStartSet),
-            )
-            .add_systems(
-                Update,
-                selection_input::tab_cycle_invalidate_system
-                    .after(input::sync_target_lock_system)
-                    .run_if(in_state(AppPhase::InGame)),
             )
             .add_systems(
                 OnExit(AppPhase::InGame),
@@ -153,7 +146,6 @@ mod tests {
         let mut app = input_app(true);
         assert!(app.is_plugin_added::<TargetSelectionPlugin>());
         assert!(TargetSelectionPlugin.is_unique());
-        assert!(app.world().contains_resource::<TabCycleStack>());
         assert!(app.world().contains_resource::<Messages<TargetRequest>>());
         app.update();
     }

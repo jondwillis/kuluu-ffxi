@@ -82,11 +82,11 @@
   {
    "family": "targeting",
    "scenario": "Tab cycle set and order after the first press",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-nhp9",
-   "evidence": "docs/targeting-nov-retrial-survey-131d-w463-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w463 2026-12-08 local slot 1",
+   "evidence": "artifacts/implement-3471-w237/tab-ring-live/ (run6, run7); ref 4cb22de game 30261102_0, Kuluu 201221857",
    "reason_class": "needs-fix",
-   "reason": "From no target the reference Tab cycles seven actors in Bastok Mines (Bountibox, Proud Beard, Phara, Conrad, Trail Markings, Explorer Moogle, Home Point #2) and repeats; Kuluu alternates between the other player character and Trail Markings only, so the set and order differ.",
+   "reason": "Paired zone-100 trials at focal 242 (Kuluu 201221857): ring matched press for press with hare 17186878 off screen left (excluded, 15 presses) and right (included, 16 presses)",
    "identity": "november"
   },
   {

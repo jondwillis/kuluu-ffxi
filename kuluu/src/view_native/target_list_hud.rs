@@ -3,7 +3,8 @@ use kuluu_render::hud::{style::theme, HudPanels};
 use kuluu_render::{InGameEntity, OperatorCamera, SceneState, Target};
 use kuluu_snapshot::EntityKind;
 
-use super::input::{build_tab_candidates, TabCycleStack};
+use super::target_selection::model::{tab_cycle_order, CycleCamera};
+use super::target_selection::nearest::drawn_from;
 
 const MAX_ROWS: usize = 24;
 const INFO_LINES: usize = 1;
@@ -102,7 +103,7 @@ pub fn update_target_list_hud(
     time: Res<Time>,
     scene: Res<SceneState>,
     target: Res<Target>,
-    tab_stack: Res<TabCycleStack>,
+    view_fov: Option<Res<kuluu_render::ViewFov>>,
     cam_q: Query<(&Camera, &Transform), With<OperatorCamera>>,
     mut refresh: Local<f32>,
     mut info_q: Query<(&InfoLine, &mut Text, &mut TextColor), Without<TargetListRow>>,
@@ -120,7 +121,6 @@ pub fn update_target_list_hud(
     let Ok((camera, cam_t)) = cam_q.single() else {
         return;
     };
-    let cam_global = GlobalTransform::from(*cam_t);
     let snap = &scene.snapshot;
 
     let party_ids: Vec<u32> = snap.party.iter().map(|p| p.id).collect();
@@ -132,16 +132,19 @@ pub fn update_target_list_hud(
         .map(|e| e.id)
         .collect();
 
-    let order = build_tab_candidates(
+    let focal = view_fov
+        .as_deref()
+        .map_or(kuluu_render::ViewFov::default().focal_length, |fov| {
+            fov.focal_length
+        });
+    let drawn = drawn_from(camera, cam_t);
+    let order = tab_cycle_order(
         &snap.entities,
-        snap.self_pos.pos,
         snap.self_char_id,
-        &party_ids,
-        &owned_pet_ids,
-        |world_pos| camera.world_to_ndc(&cam_global, world_pos),
+        &CycleCamera::new(cam_t, focal, &drawn),
     );
 
-    let info = build_info_lines(&order, &tab_stack);
+    let info = build_info_lines(&order);
     for (line, mut text, mut color) in info_q.iter_mut() {
         if let Some((s, c)) = info.get(line.0) {
             if **text != *s {
@@ -171,13 +174,11 @@ pub fn update_target_list_hud(
     }
 }
 
-fn build_info_lines(order: &[u32], tab_stack: &TabCycleStack) -> Vec<(String, Color)> {
+fn build_info_lines(order: &[u32]) -> Vec<(String, Color)> {
     let header = (
         format!(
-            "TAB CYCLE \u{21bb}  {} on-screen   pending:{}  idle:{:.1}s",
-            order.len(),
-            tab_stack.pending_len(),
-            tab_stack.idle_secs(),
+            "TAB CYCLE \u{21bb}  {} in range, left to right",
+            order.len()
         ),
         theme::TITLE,
     );
