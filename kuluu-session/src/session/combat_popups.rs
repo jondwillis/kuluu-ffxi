@@ -5,6 +5,8 @@
 //! number, including zero; a melee or ranged miss shows "Miss!"; a closed skillchain shows its
 //! damage as a second number. A Cure that restores HP shows its amount as a blue-white number
 //! over the one healed (survey-67d9-p13: the player and another character outside the party).
+//! HP or MP a drain takes shows as a blue-white number over the one drained: the monster for
+//! Drain and Aspir, the player for a monster's Blood Saber.
 //! Magic-burst damage shows a number in the earlier survey captures. docs/combat-popup-observations.md lists the trials.
 //! Ranged critical and "pummels" hits share the observed ranged hit's family and show too.
 //! Other result messages (parry, other job-ability forms, additional-effect damage) were not
@@ -26,6 +28,12 @@ const MSG_RECOVER_HP: u16 = 24;
 const MSG_MAGIC_RECOVERS_HP: u16 = 7;
 const MSG_HIT_CRIT: u16 = 67;
 const MSG_DAMAGE: u16 = 185;
+/// "<user> uses <skill>. <n> HP drained from <target>."
+const MSG_SKILL_DRAIN_HP: u16 = 187;
+/// "<caster> casts <spell>. <n> HP drained from <target>."
+const MSG_MAGIC_DRAIN_HP: u16 = 227;
+/// "<caster> casts <spell>. <n> MP drained from <target>."
+const MSG_MAGIC_DRAIN_MP: u16 = 228;
 const MSG_MAGIC_BURST_DAMAGE: u16 = 252;
 const MSG_DAMAGE_SECONDARY: u16 = 264;
 /// "<user> uses <ability>. <target> takes <n> points of damage.", Jump's result.
@@ -52,7 +60,11 @@ fn main_text(message: u16, value: u32) -> Option<CombatPopupText> {
         | MSG_RANGED_CRIT
         | MSG_RANGED_SQUARELY
         | MSG_RANGED_PUMMELS => Some(CombatPopupText::Damage(value)),
-        MSG_RECOVER_HP | MSG_MAGIC_RECOVERS_HP => Some(CombatPopupText::Recovery(value)),
+        MSG_RECOVER_HP
+        | MSG_MAGIC_RECOVERS_HP
+        | MSG_SKILL_DRAIN_HP
+        | MSG_MAGIC_DRAIN_HP
+        | MSG_MAGIC_DRAIN_MP => Some(CombatPopupText::Recovery(value)),
         MSG_HIT_MISS | MSG_RANGED_MISS => Some(CombatPopupText::Miss),
         _ => None,
     }
@@ -192,6 +204,20 @@ mod tests {
 
     const PC: u64 = 0x0000_0007;
     const HARE: u64 = 0x0106_403D;
+
+    #[test]
+    fn a_drain_result_is_a_recovery_coloured_popup_on_the_drained_target() {
+        for message in [MSG_SKILL_DRAIN_HP, MSG_MAGIC_DRAIN_HP, MSG_MAGIC_DRAIN_MP] {
+            assert_eq!(
+                main_text(message, 45),
+                Some(CombatPopupText::Recovery(45)),
+                "message {message}"
+            );
+        }
+        for unobserved in [225, 226] {
+            assert_eq!(main_text(unobserved, 45), None, "message {unobserved}");
+        }
+    }
 
     #[test]
     fn a_cure_result_is_a_recovery_popup_on_the_healed_target() {
