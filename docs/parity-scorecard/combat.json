@@ -354,10 +354,10 @@
    "family": "combat",
    "scenario": "/targetbnpc near a Tunnel Worm: initial selection",
    "status": "different",
-   "bead": "kuluu-next-nhp9",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: docs/unverified-retrial-20261112.json)",
+   "bead": "kuluu-next-nhp9.1",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0; Kuluu 201221857 artifacts/implement-3471-w237/targetbnpc/result.txt",
    "reason_class": "needs-fix",
-   "reason": "Reference /targetbnpc selected nothing with a Forest Hare at 2.5 yalms and at 18 yalms from a Tunnel Worm in October; Kuluu selected the nearby actor each time (November: Forest Hare 17186879).",
+   "reason": "Reference /targetbnpc selected nothing with a Forest Hare at 2.5 yalms (November) and at 2 and 18 yalms from a Tunnel Worm (October); Kuluu 201221857 selected Scarab Beetle 17186885 at 2.47 yalms (Kuluu-only check 2026-12-21).",
    "identity": "november"
   },
   {
