@@ -19,6 +19,13 @@
   "1072/1073/2939": "matched: the reference also washes the screen during these effects; no camera dip",
   "799/1309": "differs in zone 36 only: reference actors teal-blue and dim, Kuluu warm and bright; floor 41,54,91 vs 95,110,137. Matches in Bastok Mines",
   "2595": "matched: identical in Bastok Mines; wing violet in both in Marjami (cameras differ there)",
-  "2404": "differs: a stair-stepped patch of wall draws over the left orb and spike in Kuluu"
+  "2404": "differs: a stair-stepped patch of wall draws over the left orb and spike in Kuluu",
+  "w7r7.2 Big Horn (494, model 2920)": "different: reference starburst on the player +3.0..3.8 s, none in Kuluu",
+  "w7r7.2 Blood Saber (485, model 572)": "different: aura and ring match; drain number 3 (message 187) not drawn by Kuluu",
+  "w7r7.2 Death Spin (2989, model 2520)": "matched: dust, column, rings, swirl",
+  "w7r7.2 Sacred Caper (2979, model 2530)": "matched: glow, starburst, vines",
+  "w7r7.2 Fluid Toss (432, model 292), no open row": "observed alike: glow, bubbles, burst on player; Kuluu about 0.3 s later with fewer visible bubbles",
+  "w7r7.2 Smite of Rage (513, model 451), no open row": "observed alike: raised arms, miss line in both",
+  "combat popup on local player": "different: Kuluu hides it behind the player head; reference draws it over the head"
  }
 }

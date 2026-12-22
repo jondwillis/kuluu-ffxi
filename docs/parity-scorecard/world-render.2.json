@@ -10650,6 +10650,19 @@
    "bead": "kuluu-next-w7r7.142",
    "evidence": "docs/npc-drawn-point-implement-b978-w35-20261222.json | artifacts/implement-b978-w35/new2/498_swing",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Combat popup over the local player: drawn in front of the player's own head (chase camera)",
+   "needs": [
+    "kuluu-next-w7r7.2"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Self-target popups sit at the same screen height in both clients, just under the name. The reference draws them over the player's head and body. Kuluu depth-tests them behind the player's own head: Miss! is half covered and a one-glyph 0 is fully hidden; damage 24 is partly covered.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/velkk_death_spin_ref.jpg, artifacts/implement-b978-w40/frames/velkk_popup_behind_head_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "identity": "november"
   }
  ]
 }

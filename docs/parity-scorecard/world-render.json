@@ -4433,8 +4433,8 @@
    "needs": [
     "kuluu-next-w7r7.2"
    ],
-   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w166-20261206.json | local slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu (built 2026-12-05 23:18), reference leg 25-30 fps, Kuluu key-drive burst 30 fps, survey-131d-w166 2026-12-06",
-   "reason": "Dense capture at 30 fps (reference and Kuluu): the calf charges in from the side in both clients, and the reference then draws an orange-white radial starburst on the player at 3.6 s, knocks the player back and shows damage 1. Kuluu shows the charge but no burst, no knockback and no damage number in 360 frames; frame difference after the charge stays under 1.6 of 255. Absence confirmed, not timing; owner kuluu-next-w7r7.2."
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/bighorn_ref.jpg, artifacts/implement-b978-w40/frames/bighorn_kuluu.jpg, artifacts/implement-b978-w40/frames/bighorn_both.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Skill 494 forced on a synmob (model 2920), two camera views: the reference draws an orange-white radial starburst on the player from about +3.0 to +3.8 s after the force (about 0.6 s) at skill resolve. Kuluu draws no burst. The charge, both chat lines and damage 24 match. No knockback was seen in either client."
   },
   {
    "family": "world-render",
@@ -5021,8 +5021,8 @@
    "needs": [
     "kuluu-next-w7r7.2"
    ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06",
-   "reason": "Dense capture (reference 30.0 fps, Kuluu 29.8 fps): both show ready sparks and an orange pumpkin ring, but the reference then shows a strong purple aura around the player and floating damage 18 at about 4.5 to 6 s, while Kuluu shows only a faint pink tint and no number. Owned by kuluu-next-w7r7.2."
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/saber_ref.jpg, artifacts/implement-b978-w40/frames/saber_kuluu.jpg, artifacts/implement-b978-w40/frames/mobskill_chat_ref_vs_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "The purple aura and orange pumpkin ring now match. The reference draws the drained number (3) over the player at about +4.9 to +5.4 s; Kuluu draws no number in three captures. Both chats print \"3 HP drained from Surveynat\". Cause from source: message 187 is not in main_text in kuluu-session/src/session/combat_popups.rs."
   },
   {
    "family": "world-render",
@@ -6523,13 +6523,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family blue_velkk (Ceizak Battlegrounds Velkk_Torturer 17846573): Death Spin (useMobAbility 2989), forced skill (dense 30 fps)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
-   "reason": "Reference: tan dust ring bursts around the mob, then a gold ring appears on the player. Kuluu: a vertical light column on the player and no dust ring."
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/velkk_death_spin_ref.jpg, artifacts/implement-b978-w40/frames/velkk_death_spin_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Dust burst, tan column, gold rings and purple swirl on the player match, about 0.3 s later in Kuluu. The old difference (light column, no dust) is gone. The 0 damage popup is judged on the separate self-popup occlusion row."
   },
   {
    "family": "world-render",
@@ -6555,13 +6551,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family leafkin (Ceizak Battlegrounds Mischievous_Leafkin 17846572): Sacred Caper (useMobAbility 2979), forced skill (dense 30 fps)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
-   "reason": "Reference: the mob glows green, then a gold-white starburst on the player. Kuluu: green sparkle then a green vine swirl on the player; effect colour and shape differ."
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/leafkin_ref.jpg, artifacts/implement-b978-w40/frames/leafkin_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Green glow, gold-green starburst on the player and vines match. The 0 damage popup is judged on the separate self-popup occlusion row."
   },
   {
    "family": "world-render",
