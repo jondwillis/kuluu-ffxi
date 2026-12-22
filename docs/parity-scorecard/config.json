@@ -3050,11 +3050,10 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Log shows a player-vs-player hit's lines and no popups",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.62",
-   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider) | docs/damage-display-pc-vs-pc-effects-survey-131d-w226-20261206.json (survey-131d-w226; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider; state E re-trial)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Log: lines only, no number or Miss! in any cell. Kuluu Log: lines plus red number and Miss! over the victim. Same Log popup gate defect as the other Log rows. | 2026-12-06 survey-131d-w226: state E (R solo, K in party) shows the same split: reference lines only, Kuluu lines plus popups. | 2026-12-16 implement-ad37-w47: not re-run. Needs a local server slot with !synpvp 0x028 synthetic actions and a headless third PC (see w224/w226 docs); the shared server has no PvP fixture. Popup gate is global, so expect matched once run."
+   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json | docs/damage-display-pc-vs-pc-log-kuluu-retrial-implement-1462-w12-20261222.json",
+   "reason": "2026-12-22 implement-1462-w12: Kuluu 68297b66f Damage Display Log shows the PvP hit and miss lines and no number or Miss! popup over the victim (synthetic 0x028, headless third PC; Damage Display Both control draws both popups). Matches the stored reference half (lines, no popup)."
   },
   {
    "family": "config",
