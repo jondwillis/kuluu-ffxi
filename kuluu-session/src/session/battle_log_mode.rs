@@ -142,6 +142,11 @@ const MSG_STATUS_GAIN: u16 = 280;
 const MSG_OBTAINS_GIL: u16 = 565;
 /// "<target> obtains N tabs. (Total: M)" after a training regime.
 const MSG_OBTAINS_TABS: u16 = 566;
+/// "<caster> casts <spell> on <target>." with no result text, as Raise prints
+/// it. The reference logged it as mode 122 for the caster and for the target
+/// (artifacts/implement-b978-w38/chat/raise_reference.txt).
+const MSG_CASTS_ON: u16 = 309;
+const CASTS_ON_MODE: u8 = 122;
 /// "<caster> starts casting <spell> on <target>."
 const MSG_STARTS_CASTING: u16 = 327;
 /// "<entity> readies <skill>.", the start of a weapon skill.
@@ -707,6 +712,9 @@ pub(super) fn battle_log_mode(
         return None;
     }
     let on_self = target == self_id;
+    if message_num == MSG_CASTS_ON && (on_self || caster == self_id) {
+        return Some(CASTS_ON_MODE);
+    }
     if caster == self_id {
         match message_num {
             MSG_READIES => return Some(OWN_READIES_MODE),
@@ -1020,6 +1028,11 @@ mod tests {
             assert_eq!(mode(m), Some(123));
         }
         assert_eq!(mode(MSG_ITEM_NO_USE_INVENTORY), Some(123));
+        assert_eq!(mode(MSG_CASTS_ON), Some(122));
+        assert_eq!(
+            battle_log_mode(MSG_CASTS_ON, ME, ME + 1, ME, &party, None),
+            Some(122)
+        );
     }
 
     #[test]
