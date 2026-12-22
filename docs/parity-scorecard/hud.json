@@ -178,11 +178,10 @@
   {
    "family": "hud",
    "scenario": "Screenshot album capacity: refuse at 200 files and resume after freeing a slot",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.1",
-   "evidence": "artifacts/screenshot-census-568a/trial.json; album-chat-at200.json, album-chat-reopen-slot.json and k-capacity-verified.log.",
-   "reason_class": "needs-fix",
-   "reason": "The reference refuses capture when its album holds 200 files and saves after one slot is freed. With the same isolated album, Kuluu saves an independent host PNG in either state and leaves the album count unchanged.",
+   "evidence": "Paired 2026-12-22 implement-b978-w40: reference pin 4cb22de, game 30261102_0, baseline profile, private album with 199 seeds (artifacts/implement-b978-w40/recheck31/ref-album-capacity-chat.json); Kuluu binary kuluu-main30, commit ac5c7a4f1 (ucg31-chat.json)",
+   "reason": "Both report \"Screenshot saved. (200/200)\" in mode 121, refuse the next press with \"Cannot save screenshot.\" in mode 123, and save again after one file is removed.",
    "identity": "november"
   },
   {
