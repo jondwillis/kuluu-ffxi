@@ -509,6 +509,23 @@ pub mod theme {
     use bevy::color::palettes::css;
     use bevy::prelude::Color;
 
+    /// Shield fills of the Conflict scoreboard crests: the three nations, then
+    /// the Wyverns, the Griffons and the third Brenner column.
+    pub const CONFLICT_CRESTS: [Color; 6] = [
+        Color::srgb_u8(191, 41, 41),
+        Color::srgb_u8(51, 92, 209),
+        Color::srgb_u8(51, 153, 61),
+        Color::srgb_u8(41, 133, 204),
+        Color::srgb_u8(107, 158, 51),
+        Color::srgb_u8(128, 76, 168),
+    ];
+    pub const CONFLICT_EMBLEM_INK: Color = Color::srgb_u8(245, 240, 219);
+    pub const CONFLICT_MATCH_MARK: Color = Color::srgb_u8(245, 204, 76);
+    pub const CONFLICT_FLAME_LIT: Color = Color::srgb_u8(250, 143, 41);
+    pub const CONFLICT_FLAME_DARK: Color = Color::srgb_u8(87, 87, 102);
+    pub const CONFLICT_PETRA: Color = Color::srgb_u8(242, 189, 71);
+    pub const CONFLICT_GATE_BREACH: Color = Color::srgb_u8(230, 61, 51);
+
     pub const FRAME_BG: Color = Color::srgba(0.05, 0.07, 0.16, 0.88);
     /// Grey plate and dark lettering of the chat composer label tab.
     pub const CHAT_TAB_FILL: Color = Color::Srgba(css::DARK_GRAY);

@@ -440,10 +440,12 @@ impl SessionState {
             }
             AgentEvent::SelfConflictUpdated {
                 petra_count,
+                board,
                 gate_breach,
             } => {
                 let before = self.self_conflict;
                 self.self_conflict.petra_count = petra_count.unwrap_or(before.petra_count);
+                self.self_conflict.board = board.unwrap_or(before.board);
                 self.self_conflict.gate_breach = gate_breach.unwrap_or(before.gate_breach);
                 before != self.self_conflict
             }

@@ -173,6 +173,7 @@ pub(super) fn handle(
                     }
                     let _ = event_tx.send(AgentEvent::SelfConflictUpdated {
                         petra_count: None,
+                        board: None,
                         gate_breach: Some(cs.gate_breach),
                     });
                     // Self allegiance rides this packet, not 0x0D — the server
