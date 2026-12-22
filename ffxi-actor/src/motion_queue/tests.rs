@@ -324,3 +324,16 @@ fn invalid_arithmetic_is_reported_without_publishing_a_nonfinite_clock() {
 }
 
 mod replay;
+
+#[test]
+fn an_endless_node_told_to_end_holds_the_end_of_its_current_loop() {
+    let mut queue = MotionQueue::default();
+    let id = queue.register(request(0, clip("at00", 4, 1.0))).unwrap();
+    tick(&mut queue, 2.0);
+    queue.end_after_current_loop(id);
+    for _ in 0..20 {
+        tick(&mut queue, 2.0);
+    }
+    let node = one(&queue, 0);
+    assert_eq!((node.remaining_loops, node.speed), (-1, 0.0));
+}

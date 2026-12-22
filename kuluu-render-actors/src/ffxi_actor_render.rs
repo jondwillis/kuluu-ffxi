@@ -127,85 +127,36 @@ pub struct ActorLookPublished {
 #[derive(Component)]
 pub struct PublishedLookKey(ActorPrepKey);
 
-/// Seconds the old model stays after an in-place model change starts. Paired trial
-/// survey-ak76-w21 (docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json,
-/// look_change): the reference holds the old model about 0.7 s.
-pub const LOOK_CHANGE_HOLD_SECS: f32 = 0.7;
-
-/// Seconds the actor is absent between the old and the new model. The same trial records the
-/// reference absent from about 0.8 s to between 1.5 s and 1.6 s; this takes the low end, inside
-/// the 0.4 to 1.0 s acceptance band of kuluu-next-fk50.113.
-pub const LOOK_CHANGE_ABSENT_SECS: f32 = 0.8;
-
-/// Seconds after the gap elapses that a missing new look is waited for. Past it the actor is
-/// shown again without a model change, so a failed load cannot leave it invisible.
+/// Seconds a missing new look is waited for after an in-place model change starts. Past it the
+/// actor is shown again without a model change, so a failed load cannot leave it invisible.
 pub const LOOK_CHANGE_PUBLISH_TIMEOUT_SECS: f32 = 5.0;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LookChangePhase {
-    /// The old model still shows.
-    Hold,
-    /// No model and no nameplate.
-    Absent,
-    /// The new look may publish.
-    Elapsed,
-}
-
-/// Phase of an in-place model change on a live wire entity: hold the old model, vanish, then
-/// let the new look publish through [`ActorLookPublished`] so the arrival fade and shimmer run.
-/// A second change during the gap keeps this component and its phase. A despawn removes it.
-#[derive(Component, Debug, Clone, Copy, PartialEq)]
+/// An in-place model change on a live wire entity: the old model goes at once and the actor is
+/// absent until the new look is resident, which then publishes through [`ActorLookPublished`] so
+/// the arrival fade runs. The absent time is the load time: the reference hides the actor one
+/// frame for a model it already has loaded and 0.90 s on a first load
+/// (docs/world-render-retrial-observations-20261221.json, row1_look_change).
+/// A second change during the gap keeps this component. A despawn removes it.
+#[derive(Component, Debug, Clone, Copy, Default, PartialEq)]
 pub struct LookChangeGap {
-    pub phase: LookChangePhase,
-    left: f32,
+    waited: f32,
 }
 
 impl LookChangeGap {
-    pub fn begin() -> Self {
-        Self {
-            phase: LookChangePhase::Hold,
-            left: LOOK_CHANGE_HOLD_SECS,
-        }
-    }
-
-    /// Advance by `dt` seconds. Returns true on the step the old model must vanish.
+    /// Advance by `dt` seconds. Returns true when no new look published within the timeout.
     pub fn advance(&mut self, dt: f32) -> bool {
-        match self.phase {
-            LookChangePhase::Hold => {
-                self.left -= dt;
-                if self.left <= 0.0 {
-                    self.phase = LookChangePhase::Absent;
-                    self.left = LOOK_CHANGE_ABSENT_SECS;
-                    return true;
-                }
-            }
-            LookChangePhase::Absent => {
-                self.left -= dt;
-                if self.left <= 0.0 {
-                    self.phase = LookChangePhase::Elapsed;
-                }
-            }
-            LookChangePhase::Elapsed => self.left += dt,
-        }
-        false
-    }
-
-    pub fn elapsed(&self) -> bool {
-        self.phase == LookChangePhase::Elapsed
-    }
-
-    /// The gap elapsed and no new look published within the timeout.
-    pub fn timed_out(&self) -> bool {
-        self.elapsed() && self.left >= LOOK_CHANGE_PUBLISH_TIMEOUT_SECS
+        self.waited += dt;
+        self.waited >= LOOK_CHANGE_PUBLISH_TIMEOUT_SECS
     }
 }
 
-/// Marks a wire entity in the absent phase of a [`LookChangeGap`]: no model, no nameplate.
+/// Marks a wire entity between the old and the new model of a [`LookChangeGap`]: no model, no
+/// nameplate.
 #[derive(Component, Debug, Clone, Copy)]
 pub struct LookChangeAbsent;
 
-/// Despawn the old root when the hold ends; the actor stays without a root until the gap
-/// elapses and the new look publishes.
+/// Despawn the old root of a changing actor, which stays without a root until the new look
+/// publishes.
 pub fn tick_look_change_gap(
     mut commands: Commands,
     time: Res<Time>,
@@ -213,19 +164,16 @@ pub fn tick_look_change_gap(
 ) {
     let dt = time.delta_secs();
     for (wire, mut gap, root) in &mut gaps {
-        let vanish = gap.advance(dt);
-        if gap.timed_out() {
+        if gap.advance(dt) {
             commands
                 .entity(wire)
                 .try_remove::<(LookChangeGap, LookChangeAbsent)>();
             continue;
         }
-        if !vanish {
+        let Some(FfxiRenderRoot(old_root)) = root else {
             continue;
-        }
-        if let Some(FfxiRenderRoot(old_root)) = root {
-            commands.entity(*old_root).try_despawn();
-        }
+        };
+        commands.entity(*old_root).try_despawn();
         commands
             .entity(wire)
             .try_remove::<FfxiRenderRoot>()
@@ -877,8 +825,8 @@ pub enum ActorPrepKey {
 }
 
 impl ActorPrepKey {
-    /// An NPC look that swaps to another model file. Only this change runs the hold, absent and
-    /// fade sequence; a PC appearance edit or a quality change swaps in one step.
+    /// An NPC look that swaps to another model file. Only this change runs the vanish and fade
+    /// sequence; a PC appearance edit or a quality change swaps in one step.
     fn is_npc_model_change(&self, other: &Self) -> bool {
         let file = |key: &Self| match key {
             Self::Npc { file_id, .. } => Some(*file_id),
@@ -2307,6 +2255,10 @@ pub struct FfxiRenderActor {
     /// actor reads dead ([`step_selection_state`]).
     deferred_action_slot: Option<usize>,
 
+    /// The ended action keeps its last frame on a dead actor whose model has no corpse clip, so
+    /// it no longer defers the death.
+    death_holds_action: bool,
+
     /// Whether the `dead` routine reaches a SpellEffect stage in each displayed mode, filled when
     /// first asked ([`crate::routine_timeline::routine_plays_spell_effect`]).
     dead_effect_by_mode: [Option<bool>; 4],
@@ -2541,6 +2493,7 @@ impl FfxiRenderActor {
         self.routine_corpse = false;
         self.death_deferred = false;
         self.deferred_action_slot = None;
+        self.death_holds_action = false;
         self.engage = EngageMachine::NotEngaged;
         self.weapon_holds = WeaponHolds::default();
         self.head_look = HeadLook::default();
@@ -3124,6 +3077,15 @@ impl FfxiRenderActor {
     /// set, then its battle set. For Hume male `mi3?` that is `mi30`. The original selection
     /// is unverified. With `mi31` as primary, the arm would return at the stage end, about
     /// 0.2 s before the recorded Potion and Apple Pie envelopes; with `mi30` it falls inside.
+    /// Whether this model or `local_clips` holds a clip for `clip_id`.
+    pub fn ships_motion_clip(&self, clip_id: DatId, local_clips: &[SkeletonAnimation]) -> bool {
+        local_clips
+            .iter()
+            .chain(self.animations.iter())
+            .chain(self.battle_clips.iter())
+            .any(|clip| clip.id.parameterized_match(&clip_id))
+    }
+
     fn primary_motion_clip(&self, clip_id: DatId) -> Option<&SkeletonAnimation> {
         [
             &self.action_clips[..],
@@ -4081,6 +4043,7 @@ pub fn make_render_actor(
         routine_stance_gates_waist: false,
         death_deferred: false,
         deferred_action_slot: None,
+        death_holds_action: false,
         dead_motion_by_mode: [None; 4],
         dead_effect_by_mode: [None; 4],
         engage: EngageMachine::NotEngaged,
@@ -4969,6 +4932,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.routine_corpse = false;
     actor.death_deferred = false;
     actor.deferred_action_slot = None;
+    actor.death_holds_action = false;
 }
 
 /// The standing pose (`idl?`) from the actor's own sets, the pose that faces the target when a crossfade turns
@@ -6558,8 +6522,8 @@ impl Plugin for ActorLoadPlugin {
                 (
                     crate::look_resolver::dispatch_look_driven_models.in_set(ZoneLoadSet::Looks),
                     (
-                        tick_look_change_gap,
                         kick_load_actor_tasks,
+                        tick_look_change_gap,
                         poll_load_actor_tasks,
                     )
                         .chain()
@@ -6598,7 +6562,7 @@ pub fn kick_load_actor_tasks(
                 .get(owner)
                 .is_ok_and(|before| prep_key(&req.subject, quality).is_npc_model_change(&before.0))
         {
-            commands.entity(owner).try_insert(LookChangeGap::begin());
+            commands.entity(owner).try_insert(LookChangeGap::default());
         }
         commands.entity(owner).remove::<Mesh3d>();
         in_flight.cancel(req.entity_id);
@@ -6727,7 +6691,7 @@ pub fn poll_load_actor_tasks(
     mut in_flight: ResMut<ActorLoadInFlight>,
     q_existing: Query<&FfxiRenderRoot>,
     q_published_key: Query<&PublishedLookKey>,
-    q_gap: Query<&LookChangeGap>,
+    q_gap: Query<(), With<LookChangeGap>>,
     gpu_assets: Option<Res<kuluu_render_gfx::gpu_assets::GpuAssetResidency>>,
     mut published: MessageWriter<ActorLookPublished>,
 ) {
@@ -6849,17 +6813,6 @@ pub fn poll_load_actor_tasks(
         let Some(&wire_entity) = tracked.by_id.get(&entity_id) else {
             continue;
         };
-        if q_gap.get(wire_entity).is_ok_and(|gap| !gap.elapsed()) {
-            spawned -= 1;
-            in_flight.ready.push_back(PendingActorSpawn {
-                entity_id,
-                key,
-                prepared,
-                images: image_handles,
-                meshes: Some(mesh_handles),
-            });
-            continue;
-        }
         let model_rebuilt = q_gap.contains(wire_entity);
         commands
             .entity(wire_entity)
@@ -8289,7 +8242,11 @@ pub fn tick_live_ffxi_actors(
             // once ded? owns the pose via the completion motion, dead may be true again.
             let wire_dead = snap.map(|s| s.dead).unwrap_or(false);
             actor.death_deferred =
-                actor_death_deferred(wire_dead, is_self, actor.action.is_some());
+                actor_death_deferred(
+                    wire_dead,
+                    is_self,
+                    actor.action.is_some() && !actor.death_holds_action,
+                );
             let dead = ((is_self && self_dead)
                 || (wire_dead && !actor.death_deferred)
                 || dead_from_action.is_some())
@@ -14581,6 +14538,62 @@ mod pose_resolution_tests {
                 );
             }
         }
+    }
+
+    // Selh 3094 ships a `dead` routine that names `ded?` and `cor?`, and neither clip. The
+    // reference started no clip at its death: `btl0` looped on, or a swing held its last frame
+    // (docs/world-render-retrial-observations-20261221.json, row2_selh_3094).
+    #[test]
+    fn a_death_with_no_death_clip_keeps_the_motion_the_actor_dies_in() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(3094)).expect("model 3094");
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.inputs = inputs_for_pose(PoseState::Idle, true);
+        for _ in 0..10 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert!(!actor.ships_motion_clip(DatId::from_str("cor?"), &[]));
+        actor.begin_completion_motion(
+            DatId::from_str("at0?"),
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 20.0,
+                max_loops: 0,
+                transition_in: HalfFrames::from_dat(0),
+                transition_out: HalfFrames::from_dat(0),
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        actor.death_deferred = true;
+        for _ in 0..200 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert_eq!(actor.active_action_clip(), Some(&DatId::from_str("at0?")));
+        actor.death_deferred = false;
+        actor.inputs.dead = true;
+        actor.inputs.engage_state = actor_state::EngageAnimationState::NotEngaged;
+        for _ in 0..30 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        let at_swing_end = actor.current_clip_id().copied();
+        assert!(at_swing_end.is_some_and(|id| id.as_str().starts_with("at0")));
+
+        let mut idle = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        idle.inputs = inputs_for_pose(PoseState::Idle, true);
+        for _ in 0..10 {
+            advance_actor_pose_standalone(&mut idle, 1.0, None);
+        }
+        idle.inputs.dead = true;
+        idle.inputs.engage_state = actor_state::EngageAnimationState::NotEngaged;
+        for _ in 0..30 {
+            advance_actor_pose_standalone(&mut idle, 1.0, None);
+        }
+        assert!(idle
+            .current_clip_id()
+            .is_some_and(|id| id.as_str().starts_with("btl")));
     }
 
     /// A Raise is a 0 -> >0 transition of that entity's hp_pct on the snapshot: the wire owns

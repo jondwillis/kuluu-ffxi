@@ -263,7 +263,7 @@ fn empty_template() -> SpriteTemplate {
 
 /// The haze field one live element draws this frame, or `None` when it would draw nothing.
 ///
-/// The footprint is the built-in unit diamond at the element's current scale. The alpha is
+/// The footprint is the built-in unit diamond at the element's current scale and z rotation. The alpha is
 /// PS2 half-scale, as the spell path reads it, so an authored 0x80 is full strength. The
 /// reference fan stage multiplies the vertex alpha by a 0x80 texture factor and then by 4, so a
 /// 0x80 centre alpha saturates (`docs/effects-haze-strength-reanalysis-impl-haze-w52-20261206.json`).
@@ -292,6 +292,7 @@ fn element_field(
     Some(LiveField {
         center: particle_world(g, p),
         half_extent,
+        roll: p.rotation.z,
         haze_offset,
         started_at: now.checked_sub(age).unwrap_or(now),
         duration_secs: p.life_frames / ROUTINE_FPS,
