@@ -75,3 +75,38 @@ fn request_marker_masks(
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render::input_mode::{MenuKind, MenuStack};
+
+    fn open(app: &mut App) {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Map);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        app.update();
+    }
+
+    #[test]
+    fn each_player_open_asks_once_and_an_event_map_does_not() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let mut app = App::new();
+        app.insert_resource(CommandTx(tx))
+            .insert_resource(InputMode::World)
+            .init_resource::<MapScreenState>()
+            .add_plugins(MapMarkerRequestPlugin);
+        app.update();
+        for _ in 0..2 {
+            open(&mut app);
+            assert!(matches!(rx.try_recv(), Ok(AgentCommand::RequestMapMarkers)));
+            assert!(rx.try_recv().is_err());
+            app.insert_resource(InputMode::World);
+            app.update();
+        }
+        app.world_mut().resource_mut::<MapScreenState>().event_view = true;
+        open(&mut app);
+        assert!(rx.try_recv().is_err());
+    }
+}

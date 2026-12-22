@@ -356,6 +356,8 @@ pub struct DialogSession {
     /// Cleared when the event ends.
     auto_confirm: bool,
     pub(crate) walk_pacer: crate::session::event_transport::WalkPacer,
+    /// The open odds board's refresh clock. Cleared with the event.
+    pub(crate) chocobet_refresh: Option<crate::chocobet_refresh::BoardRefresh>,
     /// Per-zone dialog-numbering skew between the server and this install,
     /// learned from the messages themselves.
     skew: std::collections::HashMap<u16, ZoneTextSkew>,
@@ -421,6 +423,7 @@ impl DialogSession {
             motion_loader: Default::default(),
             auto_confirm: false,
             walk_pacer: Default::default(),
+            chocobet_refresh: None,
             skew: std::collections::HashMap::new(),
             liveness: None,
             registration_result: None,
@@ -1756,6 +1759,7 @@ impl DialogSession {
         self.active = None;
         self.frame_was_up = false;
         self.text_input_open = false;
+        self.chocobet_refresh = None;
         self.segment_clock = None;
         self.auto_confirm = false;
         self.pending_motion_holds.clear();

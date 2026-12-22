@@ -11,6 +11,7 @@ pub mod auth_binary;
 pub mod auth_client;
 pub mod blue_magic_sources;
 pub mod chat_sources;
+mod chocobet_refresh;
 pub mod config_dir;
 pub mod debug_control;
 pub mod delivery_box;
