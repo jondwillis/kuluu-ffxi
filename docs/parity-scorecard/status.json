@@ -1174,31 +1174,25 @@
   {
    "family": "status",
    "scenario": "Status rows: Merit Points dim and closed without s2c 0x063 type 2 bit 0x2000 (below level 75 or no Limit Breaker), as the reference does",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu enables and opens Merit Points whenever the type 2 balances arrived",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.3",
-   "evidence": "docs/status-gates-and-job-line-colour-paired-implement-1462-w38-20261222.json; artifacts/implement-1462-w38/",
+   "evidence": "Kuluu e51b761df (sha256 prefix 9f4100d8cfa089b4, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): WHM 99 open in artifacts/implement-1462/batch/status_whm99_kuluu.png, WAR 21 dim in status_war21_kuluu.png and (merit mode off, Kuluu 127aafa14 (sha256 prefix 956b0c1a5e75e14b, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22)) status_war21_mode0_kuluu.png, against artifacts/implement-1462-w38/w99_status_ref.png, w21_status_ref.png and m0w21_status_ref.png. The closed Enter is unit tested, not pressed live.",
    "identity": "november"
   },
   {
    "family": "status",
    "scenario": "Status rows: Job Points dim and closed below main job level 99, as the reference does",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu enables and opens Job Points whenever the type 5 balances arrived",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.3",
-   "evidence": "docs/status-gates-and-job-line-colour-paired-implement-1462-w38-20261222.json; artifacts/implement-1462-w38/",
+   "evidence": "Kuluu e51b761df (sha256 prefix 9f4100d8cfa089b4, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): WHM 99 open in artifacts/implement-1462/batch/status_whm99_kuluu.png, WAR 21 dim in status_war21_kuluu.png, against artifacts/implement-1462-w38/w99_status_ref.png and w21_status_ref.png. The closed Enter is unit tested, not pressed live.",
    "identity": "november"
   },
   {
    "family": "status",
    "scenario": "Status sidebar: job line, Level line and EXP text colours follow s2c 0x063 type 2 bit 0x4000 (XP capped or merit mode)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu always draws the job and Level lines blue and EXP grey; the reference draws all white without the bit",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.106",
-   "evidence": "docs/status-gates-and-job-line-colour-paired-implement-1462-w38-20261222.json; artifacts/implement-1462-w38/",
+   "evidence": "Kuluu e51b761df (sha256 prefix 9f4100d8cfa089b4, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): WHM 99 and WAR 21 with merit mode on, blue and grey, artifacts/implement-1462/batch/status_whm99_kuluu.png and status_war21_kuluu.png; Kuluu 127aafa14 (sha256 prefix 956b0c1a5e75e14b, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): WAR 21 with merit mode off, white, artifacts/implement-1462/batch/status_war21_mode0_kuluu.png; against artifacts/implement-1462-w38/w99_status_ref.png, w21_status_ref.png and m0w21_status_ref.png",
    "identity": "november"
   }
  ]
