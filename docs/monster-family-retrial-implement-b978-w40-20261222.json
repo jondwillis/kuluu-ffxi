@@ -13,6 +13,8 @@
   "1839": "matched: body gone within 1 s (Kuluu earlier), plate same second",
   "2678": "matched: idle, melee, death",
   "2674": "idle and death pose agree; rows already matched",
-  "1074": "matched: idle, battle stance, gh00/gh10 death and removal"
+  "1074": "matched: idle, battle stance, gh00/gh10 death and removal",
+  "2327": "matched: death lamp black in both, fade +16 s",
+  "2329": "matched: no tilt in either; streak in both; Kuluu plate about 2 s later in one leg"
  }
 }

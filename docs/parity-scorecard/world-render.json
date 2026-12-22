@@ -7023,21 +7023,19 @@
   {
    "family": "world-render",
    "scenario": "Monster family belfrys (Allied_Mantelet 17133678, synmob model 2327, zone 253): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.23",
-   "evidence": "docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 4404f2be), survey-67d9-p133 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A large dark shield wall with a yellow lamp notch at the top. Model, chase and engage match. At death the reference turns the notch black and removes the target ring; Kuluu keeps the notch yellow. The Kuluu camera frames the body larger than the reference camera in this zone. Bead kuluu-next-w7r7.23.",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2327_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Idle, chase, melee, death lamp turning black at about +4 s on both, and the body fade at about +16 s on both agree at 10 yalms from the same camera. Neither client topples the body.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster family belfrys (Allied_Belfry 17133690, synmob model 2329, zone 254): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.23",
-   "evidence": "docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 4404f2be), survey-67d9-p133 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A tall pole with a gold ring. Model, chase and engage match. The reference draws a wide additive gold streak across the ring in idle and damage that Kuluu lacks; at death the reference tilts the pole over and dims the ring while Kuluu keeps it upright and lit for 16 s. The first run at 9 yalms cut the head off in the crop and was discarded; the accepted run is at 14 yalms with a taller crop. Bead kuluu-next-w7r7.23.",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2329_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Idle gold ring streak, chase, melee, death and body fade (+17 to +18 s, Kuluu up to 1 s earlier) agree at 8 yalms from the same camera. Neither client tilts the pole or dims the ring, so the recorded reference tilt did not reproduce. In one leg the Kuluu Synmob plate ended about 2 s after the reference plate.",
    "identity": "november"
   },
   {
@@ -15836,6 +15834,16 @@
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 248, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7.131",
+   "identity": "november",
+   "scenario": "Monster family dumm (model 523) (group 184): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/synmob-retrial-implement-b978-w22-20261222.json | artifacts/implement-b978-w22/w7r7.125/I523, E523_*.json",
+   "reason": "Paired on Kuluu e8bfbe25f: idle, engaged with server melee lines, and disengaged; frames and motion traces agree. One difference: the reference draws a ground shadow under the mob and Kuluu draws none (kuluu-next-w7r7.131).",
+   "reason_class": "needs-fix"
   }
  ]
 }
