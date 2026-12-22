@@ -627,11 +627,11 @@
   {
    "family": "mog-house",
    "scenario": "Gardening: Examine growth stage lines (struggling, doing well, ready to be picked, dried)",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.24.4.1",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/c07-examine.png, c18-examine-fed.png, c20-mature.png, d15-driedmenu.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "evidence": "artifacts/implement-1462-w55/gardening/; reference artifacts/survey-8409-n/ref/c07-examine.png, c18-examine-fed.png, c20-mature.png and docs/world-npc-mog-house-paired-observations-20261128.json; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
    "identity": "november",
-   "reason": "Reference Examine prints the seed and stage lines and the STG item card; Kuluu opens no flowerpot.",
+   "reason": "The pot now opens and Examine prints the seed lines, but the stage line is always 'There are seeds in this pot, kupo.' (checked at exdata step 10) and step 10 offers no Harvest or Dry Flowers. The reference prints the stage lines (dry and withered, not doing well, doing well, ready to be picked, dried). The Kuluu pot also shows no plant model.",
    "reason_class": "needs-fix"
   },
   {
@@ -657,12 +657,11 @@
   {
    "family": "mog-house",
    "scenario": "Gardening: Empty Pot confirm and return to Plant Seeds",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.4.1",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/d16-empty.png, d17-emptied.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "evidence": "artifacts/implement-1462-w55/gardening/e1_kuluu.png, e2_kuluu.png, e3_kuluu.png; reference artifacts/survey-8409-n/ref/d16-empty.png, d17-emptied.png; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
    "identity": "november",
-   "reason": "Reference 'Throw this away?' Yes empties the pot and shows Examine / Plant Seeds / Exit; Kuluu opens no flowerpot.",
-   "reason_class": "needs-fix"
+   "reason": "Same two Moogle lines and 'Throw this away?' with default No; Yes empties the pot and the reopened pot shows Examine / Plant Seeds / Exit."
   },
   {
    "family": "mog-house",

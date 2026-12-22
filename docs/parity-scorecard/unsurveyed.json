@@ -95,11 +95,10 @@
   {
    "family": "unsurveyed",
    "scenario": "Obtain lines for Judge's bow and arrows: log name and plural",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.55",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow",
-   "reason_class": "needs-fix",
-   "reason": "Reference obtain lines use the log name and plural by count; Kuluu prints the menu name with no plural for Judge's bow and arrows.",
+   "evidence": "artifacts/implement-1462-w55/kuluu-judge-arrows.png, kuluu-judge-obtain.png; reference artifacts/parity-survey-20261111/ref-sh65/bow-a.png; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
+   "reason": "Both lines match the reference: 'Obtained: Judge's bow.' and 'You obtain 99 Judge's arrows!', item names in green.",
    "identity": "november"
   },
   {
