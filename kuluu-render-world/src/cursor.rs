@@ -127,14 +127,19 @@ fn rotate_writer_system(
     pointer: Res<MousePointer>,
     camera_mode: Option<Res<crate::camera::CameraMode>>,
     roles: Option<Res<crate::mouse::MouseButtonRoles>>,
+    mode: Option<Res<kuluu_render_ui::input_mode::InputMode>>,
     mut req: ResMut<CursorRequests>,
 ) {
     let roles = roles.as_deref().copied().unwrap_or_default();
     let left_aims = camera_mode
         .as_deref()
         .is_some_and(|mode| roles.left_aims(*mode));
-    req.rotate = (left_aims && pointer.left && pointer.left_dragged)
-        || (pointer.right && pointer.right_dragged);
+    // Only the world takes a camera drag; a menu drag keeps its cursor free.
+    let world =
+        mode.is_none_or(|mode| matches!(*mode, kuluu_render_ui::input_mode::InputMode::World));
+    req.rotate = world
+        && ((left_aims && pointer.left && pointer.left_dragged)
+            || (pointer.right && pointer.right_dragged));
 }
 
 fn entity_hover_writer_system(hovered: Res<HoveredEntity>, mut req: ResMut<CursorRequests>) {

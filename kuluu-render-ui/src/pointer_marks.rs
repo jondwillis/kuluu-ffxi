@@ -10,3 +10,8 @@ pub struct ScrollGrip;
 /// anchor, then the row's cell. The sprite glides to that cell after a focus change.
 #[derive(Component, Debug, Clone, Copy, Default)]
 pub struct FocusedRowPointer;
+
+/// The focused row of a paged list, which has no pointer anchor of its own. The sprite glides to
+/// it as to a [`FocusedRowPointer`]'s cell.
+#[derive(Component, Debug, Clone, Copy, Default)]
+pub struct FocusedRowCell;

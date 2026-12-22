@@ -16,6 +16,7 @@ use crate::hud::item_ui::theme;
 pub use kuluu_render_ui::list_cursor::{
     page_cursor, step_cursor, ListViewport, LIST_ROWS, POINTER_FRAMES, POINTER_FRAME_SECS,
 };
+use kuluu_render_ui::pointer_marks::FocusedRowCell;
 
 /// The icon plate on a list row.
 pub const ROW_ICON_PX: f32 = 18.0;
@@ -256,6 +257,8 @@ fn load_list_pointer(
 /// clip their overflow, and the hand hangs outside the list.
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 fn sync_list_cursor(
+    mut commands: Commands,
+    marked: Query<Entity, With<FocusedRowCell>>,
     time: Res<Time>,
     bars: Query<(&ChildOf, &Visibility), (With<ListRowBar>, Without<ListPointer>)>,
     mut slots: Query<
@@ -286,6 +289,7 @@ fn sync_list_cursor(
     >,
 ) {
     let mut target = None;
+    let mut target_row = None;
     for (row, children, transform, computed, mut face, mut border, ready) in &mut slots {
         let focused = bars.iter().any(|(bar_row, shown)| {
             bar_row.parent() == row.parent() && *shown != Visibility::Hidden
@@ -295,6 +299,7 @@ fn sync_list_cursor(
         if focused && laid_out && target.is_none() {
             let top_left = transform.translation - computed.size() / 2.0;
             target = Some(top_left * computed.inverse_scale_factor());
+            target_row = Some(row.parent());
         }
         let want_face = if ready && !focused {
             Color::NONE
@@ -329,6 +334,14 @@ fn sync_list_cursor(
                 }
             }
         }
+    }
+    for row in &marked {
+        if Some(row) != target_row {
+            commands.entity(row).remove::<FocusedRowCell>();
+        }
+    }
+    if let Some(row) = target_row.filter(|&row| !marked.contains(row)) {
+        commands.entity(row).insert(FocusedRowCell);
     }
     for (mut node, mut visibility) in &mut pointers {
         let want = match target {
