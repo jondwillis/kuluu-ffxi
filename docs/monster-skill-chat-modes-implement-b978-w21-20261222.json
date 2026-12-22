@@ -1,0 +1,96 @@
+{
+ "bead": "kuluu-next-zdd.108",
+ "related": [
+  "kuluu-next-zdd.108.1"
+ ],
+ "actor": "implement-b978-w21 (trial), implement-b978 (colour measurement)",
+ "date": "2026-12-22",
+ "identity": "reference pin 4cb22de1 baseline, game 30261102_0, --timing, shared xi-trial, South Gustaberg; observer Trialkr, party members Triallr and Trialkk, outsider Triallk",
+ "fixture": "Rock Lizard held by the four characters; monster skills by '!mobskill <id>'",
+ "artifacts": "artifacts/implement-b978-w21/ (ref-party-chat-log.txt, s1.png, q5.png, t2.png, u3.png, v1.png, v2.png)",
+ "modes": {
+  "readies": {
+   "player": 100,
+   "party member": 105,
+   "outsider": 110
+  },
+  "uses <skill>, <target> is <status>": {
+   "player": 102,
+   "party member": 107,
+   "outsider": 112
+  },
+  "further targets of the same use": {
+   "player": 102,
+   "party member": 107
+  },
+  "no effect": {
+   "player": 59,
+   "party member": 63
+  },
+  "damage skill": {
+   "player": 28,
+   "party member": 32,
+   "outsider": 40
+  },
+  "uses <skill>, the monster gains the effect of <status>": 111,
+  "wears off, player": 191,
+  "hits": {
+   "party member acts": 25,
+   "on party member": 32,
+   "outsider either side": 40
+  },
+  "misses": {
+   "party member acts": 26,
+   "on party member": 33,
+   "outsider either side": 41
+  },
+  "additional effect, party member acts": 34
+ },
+ "entries": "'uses <skill>.' and the first target's row are one log entry with a line break; each further target is its own entry.",
+ "colours": {
+  "method": "average of glyph pixels with red 240 or more, green and blue 90 or more, maximum 250 or more, over x 20 to 420 and 11 rows of each line. The scene shines through the log, so the lowest rows are the cleanest.",
+  "25 and 40, lowest rows": [
+   255,
+   241,
+   253
+  ],
+  "26, 33 and 41": [
+   254,
+   253,
+   255
+  ],
+  "102": [
+   254,
+   253,
+   255
+  ],
+  "107": [
+   [
+    254,
+    253,
+    255
+   ],
+   [
+    255,
+    255,
+    255
+   ]
+  ],
+  "34": [
+   254,
+   255,
+   255
+  ],
+  "100, over a bright scene": [
+   255,
+   255,
+   144
+  ],
+  "63, over a bright scene": [
+   255,
+   252,
+   214
+  ]
+ },
+ "rows": "The modes group as the Font Colors rows do in kuluu-render-windows/src/hud/config_submenu/rows.rs: 20, 25, 32 and 40 in 'HP/MP others lose', 107 in 'Detrimental effects others receive', 102 in 'Detrimental effects you receive', and 100, 105, 110 and 112 in 'Standard battle messages'. The colours of 20, 32 and 112 are taken from their rows, not from these frames."
+}

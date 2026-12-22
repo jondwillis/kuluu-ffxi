@@ -158,6 +158,11 @@ const MSG_CAST_GAINS: [u16; 2] = [230, 266];
 const MSG_CAST_AFFLICTS: [u16; 2] = [236, 237];
 /// "<caster> uses <skill>. <target> is <status>." and its sibling wordings.
 const MSG_STATUS_EFFECT: [u16; 4] = [127, 231, 242, 277];
+/// "<target> is <status>." after a skill: the wordings with an observed mode.
+const MSG_SKILL_AFFLICTS: [u16; 3] = [127, 242, 277];
+/// "<caster> uses <skill>. <target> gains the effect of <status>.", observed
+/// for a monster that strengthens itself.
+const MSG_SKILL_GAINS_EFFECT: u16 = 186;
 /// "<user> uses <ability> on <target>.", observed for Provoke.
 const MSG_USES_ABILITY_ON: u16 = 119;
 /// Plain "<player> uses <ability>." lines: UsesJobAbility (100),
@@ -351,6 +356,14 @@ const OUT_OF_SIGHT_MODE: u8 = 122;
 /// A monster's readies and effect lines on another player use the same modes
 /// (docs/survey-4ce9-w2-chat-filters-20261203.json).
 const NPC_STATUS_EFFECT_MODE: u8 = 112;
+/// A monster's readies line at a party member, and its status line on one
+/// (docs/monster-skill-chat-modes-implement-b978-w21-20261222.json).
+const READIES_AT_PARTY_MODE: u8 = 105;
+const STATUS_ON_PARTY_MODE: u8 = 107;
+/// A skill's status line on the player.
+const STATUS_ON_SELF_MODE: u8 = 102;
+/// A status gain on anyone but the player.
+const OTHER_STATUS_GAIN_MODE: u8 = 111;
 /// The "No effect on <target>." line on a party member; [`MODE_TABLE`] holds the
 /// player's (59) and anyone else's (69)
 /// (docs/lock-bundle-obdg2-paired-observations-20261204-survey-0a90-w10.json,
@@ -521,8 +534,16 @@ const MODE_TABLE: &[ModeRow] = &[
     ),
     row(&MSG_CAST_GAINS, [56, 64, 64], ModeGate::OutsiderPc),
     row(&MSG_CAST_AFFLICTS, [57, 65, 65], ModeGate::OutsiderPc),
-    row(&[127, 242, 277], [102, 112, 112], ModeGate::OutsiderPc),
-    row(&[MSG_STATUS_GAIN], [101, 111, 111], ModeGate::Anyone),
+    row(
+        &MSG_SKILL_AFFLICTS,
+        [STATUS_ON_SELF_MODE, 112, 112],
+        ModeGate::OutsiderPc,
+    ),
+    row(
+        &[MSG_STATUS_GAIN],
+        [101, OTHER_STATUS_GAIN_MODE, OTHER_STATUS_GAIN_MODE],
+        ModeGate::Anyone,
+    ),
     row(
         &[MSG_STARTS_CASTING],
         [52, 52, 50],
@@ -711,6 +732,13 @@ pub(super) fn battle_log_mode(
             MSG_MISS if caster_in_party => Some(26),
             MSG_MISS if target_in_party => Some(33),
             MSG_DEFEATS if caster_in_party => Some(37),
+            MSG_READIES if target_in_party && !caster_in_party => Some(READIES_AT_PARTY_MODE),
+            n if MSG_SKILL_AFFLICTS.contains(&n) && target_in_party && !caster_in_party => {
+                Some(STATUS_ON_PARTY_MODE)
+            }
+            MSG_SKILL_GAINS_EFFECT if caster == target && kinds.caster == Some(EntityKind::Mob) => {
+                Some(OTHER_STATUS_GAIN_MODE)
+            }
             _ => None,
         };
         if party_mode.is_some() {
@@ -766,11 +794,11 @@ pub(super) fn classify(
 /// damage into one log entry, rows split by a line break. The reference
 /// stores "casts <spell>." or "uses <skill>." and the damage line under it as
 /// one mode-20 entry. A spell that recovers HP joins the same way in mode 31
-/// (self), 43 (another player) or 23 (the player's cure of another). A third-party NPC action whose rows all take
-/// mode 40 or 112 joins the same way: the reference holds "scores a critical
-/// hit!" with its damage row, and "uses <skill>." with its damage or effect
-/// row, as one entry (kuluu-next-1yjl.90). Other two-row messages keep one line
-/// per row.
+/// (self), 43 (another player) or 23 (the player's cure of another). An NPC or
+/// monster action whose rows all take mode 40, 102, 107, 111 or 112 joins the
+/// same way: the reference holds "scores a critical hit!" with its damage row,
+/// and "uses <skill>." with its damage or effect row, as one entry
+/// (kuluu-next-1yjl.90). Other two-row messages keep one line per row.
 pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16) {
     let own_hit = ChatChannel::GameMessage {
         log_mode: Some(OWN_HIT_MODE),
@@ -779,9 +807,15 @@ pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16)
         log_mode: Some(mode),
     };
     let npc_entry = lines.len() > 1
-        && [THIRD_PARTY_HIT_MODE, NPC_STATUS_EFFECT_MODE]
-            .into_iter()
-            .any(|mode| lines.iter().all(|line| line.channel == recovery(mode)));
+        && [
+            THIRD_PARTY_HIT_MODE,
+            STATUS_ON_SELF_MODE,
+            STATUS_ON_PARTY_MODE,
+            OTHER_STATUS_GAIN_MODE,
+            NPC_STATUS_EFFECT_MODE,
+        ]
+        .into_iter()
+        .any(|mode| lines.iter().all(|line| line.channel == recovery(mode)));
     let joins = npc_entry
         || lines.len() > 1
             && (matches!(message_num, MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE)
@@ -1705,6 +1739,53 @@ mod tests {
             ),
             Some(110),
             "a monster's readies line on another player takes mode 110"
+        );
+    }
+
+    #[test]
+    fn a_monster_skill_takes_the_mode_of_its_target() {
+        let mut party = PartyRoster::default();
+        party.set_party(ME, 0, true);
+        party.set_party(FRIEND, 0, false);
+        let mode = |message, target, kind| {
+            let sides = kinds(EntityKind::Mob, kind);
+            battle_log_mode(message, MOB, target, ME, &party, sides)
+        };
+        for (target, readies, status) in [(ME, 100, 102), (FRIEND, 105, 107), (ALLY, 110, 112)] {
+            assert_eq!(mode(MSG_READIES, target, EntityKind::Pc), Some(readies));
+            for message in MSG_SKILL_AFFLICTS {
+                assert_eq!(
+                    mode(message, target, EntityKind::Pc),
+                    Some(status),
+                    "{message}"
+                );
+            }
+        }
+        let gains = |target, kind| mode(MSG_SKILL_GAINS_EFFECT, target, kind);
+        assert_eq!(gains(MOB, EntityKind::Mob), Some(111));
+        assert_eq!(gains(ME, EntityKind::Pc), None);
+    }
+
+    #[test]
+    fn a_monster_skill_and_its_first_status_are_one_entry() {
+        let line = |text: &str| ChatLine {
+            channel: ChatChannel::Battle,
+            text: text.into(),
+            ..Default::default()
+        };
+        let mut lines = vec![
+            line("The Rock Lizard uses Sheep Song."),
+            line("Trialkr is asleep."),
+        ];
+        let message = MSG_SKILL_AFFLICTS[1];
+        let party = PartyRoster::default();
+        let sides = kinds(EntityKind::Mob, EntityKind::Pc);
+        classify(&mut lines, message, MOB, ME, ME, &party, sides);
+        join_own_damage_entry(&mut lines, message);
+        let texts: Vec<_> = lines.iter().map(|line| line.text.as_str()).collect();
+        assert_eq!(
+            texts,
+            ["The Rock Lizard uses Sheep Song.\nTrialkr is asleep."]
         );
     }
 
