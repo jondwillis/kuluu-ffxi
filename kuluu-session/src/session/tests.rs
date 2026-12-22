@@ -11108,6 +11108,14 @@ fn ability_display_name_prefers_the_install_name_with_its_apostrophe() {
     assert_eq!(super::ability_display_name(None, 16), built_in);
 }
 
+/// Message 133 with ability id 1
+/// (docs/ak76-conflict-text-paired-observations-20261202.json S9b).
+#[test]
+fn an_ability_without_a_name_prints_empty_text() {
+    assert_eq!(ffxi_vocab::ability_names::lookup(1), None);
+    assert_eq!(super::ability_display_name(None, 1), "");
+}
+
 /// Spell finish category of a 0x028 action packet (cast completes).
 const SPELL_FINISH_CATEGORY: u8 = 4;
 

@@ -1770,10 +1770,13 @@ pub(super) fn ability_display_name(
         .unwrap_or_else(|| ability_name(u32::from(ability_id)))
 }
 
+/// The ability's name. An id without a name prints empty text, as the
+/// reference does (docs/ak76-conflict-text-paired-observations-20261202.json
+/// S9b).
 pub(super) fn ability_name(action_id: u32) -> String {
     ffxi_vocab::ability_names::lookup(action_id as u16)
-        .map(str::to_string)
-        .unwrap_or_else(|| format!("ability #{action_id}"))
+        .unwrap_or_default()
+        .to_string()
 }
 
 pub(super) fn name_for_id(id: u32, name_cache: &std::collections::HashMap<u32, String>) -> String {
