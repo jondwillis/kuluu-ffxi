@@ -303,26 +303,32 @@ impl MacroLibrary {
     }
 }
 
-/// The bar shown while Ctrl or Alt is held; `row` is `None` when hidden.
+/// The bar shown while Ctrl or Alt is held, or while a pad palette function
+/// latched it open; `row` is `None` when hidden.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MacroBarState {
     pub row: Option<MacroRow>,
     pub cursor: u8,
+    /// The palette a pad trigger left open after its release.
+    pub latched: Option<MacroRow>,
 }
 
 impl MacroBarState {
     /// Show `row` with the cursor on slot 1, as each hold starts (frame 58).
     pub fn show(&mut self, row: MacroRow) {
         if self.row != Some(row) {
-            *self = Self {
-                row: Some(row),
-                cursor: 0,
-            };
+            self.row = Some(row);
+            self.cursor = 0;
         }
     }
 
     pub fn hide(&mut self) {
         self.row = None;
+    }
+
+    /// Latch `row` open; the same row again closes it.
+    pub fn toggle_latch(&mut self, row: MacroRow) {
+        self.latched = (self.latched != Some(row)).then_some(row);
     }
 
     pub fn step_cursor(&mut self, forward: bool) {

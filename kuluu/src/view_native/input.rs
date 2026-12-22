@@ -162,8 +162,8 @@ pub struct CameraInputParams<'w> {
 #[derive(SystemParam)]
 pub struct WorldOutputParams<'w> {
     pub exit: MessageWriter<'w, AppExit>,
-    /// Present in the client app; test apps without command feedback skip it.
-    pub feedback: Option<MessageWriter<'w, super::command_feedback::CommandFeedbackEmitted>>,
+    /// Present with the Attack key owner; without it the key does nothing.
+    pub attack: Option<MessageWriter<'w, super::engage::AttackKeyPressed>>,
 }
 use kuluu_render::{
     heading_for_yaw, yaw_for_heading, Action, Bindings, CameraMode, CameraTransition, ChaseCamera,
@@ -1120,17 +1120,14 @@ pub fn handle_input_system(
         toggle_heal(&mut rest_stance, &cmd_tx);
     }
 
-    // Ctrl or Alt with A is the Attack command. A non-attackable NPC target
-    // gets the reference's refusal line and no engage is sent; an attackable
-    // target or no target sends nothing.
     if just(Action::ChordAttack) {
-        let refusal = target
-            .id
-            .and_then(|id| state.snapshot.entities.iter().find(|e| e.id == id))
-            .and_then(super::engage::cannot_attack_feedback);
-        if let (Some(feedback), Some(line)) = (output.feedback.as_mut(), refusal) {
-            feedback.write(super::command_feedback::CommandFeedbackEmitted(line));
+        if let Some(attack) = output.attack.as_mut() {
+            attack.write(super::engage::AttackKeyPressed);
         }
+    }
+    if input_src.pad.logout_just_pressed() {
+        *mode = InputMode::Menu(log_out_prompt());
+        return;
     }
 
     if let Some(id) = lock_on.target_id {
@@ -1142,6 +1139,17 @@ pub fn handle_input_system(
             lock_on.target_id = None;
         }
     }
+}
+
+/// The "Log out?" question the pad's Logout function asks, on its No row.
+fn log_out_prompt() -> MenuStack {
+    let mut stack = MenuStack::direct(MenuKind::SessionExitConfirm {
+        exit: kuluu_render::input_mode::SessionExit::LogOut,
+    });
+    if let Some(level) = stack.current_mut() {
+        level.cursor = kuluu_render::hud::session_exit_prompt::DEFAULT_CURSOR;
+    }
+    stack
 }
 
 fn toggle_heal(rest_stance: &mut kuluu_render::combat_stance::RestStance, cmd_tx: &CommandTx) {

@@ -423,12 +423,23 @@ fn macro_bar_input_system(
     mut library: ResMut<MacroLibrary>,
     mut run: ResMut<MacroRun>,
     mut claims: ResMut<WorldKeyClaims>,
+    pad: Option<Res<crate::view_native::gamepad_input::PadPressed>>,
 ) {
-    let row = held_row(&keys).filter(|_| {
-        matches!(*mode, InputMode::World)
-            && !dialog::cutscene_input_locked(&cutscene_mode, &scene_state)
-            && !cutscene_mode.holds_player()
-    });
+    let world = matches!(*mode, InputMode::World)
+        && !dialog::cutscene_input_locked(&cutscene_mode, &scene_state)
+        && !cutscene_mode.holds_player();
+    if let Some(pad) = pad {
+        if let Some(toggled) = pad.macro_toggle() {
+            bar.toggle_latch(toggled);
+        }
+        if pad.macro_dismiss() {
+            bar.latched = None;
+        }
+    }
+    if !world && bar.latched.is_some() {
+        bar.latched = None;
+    }
+    let row = held_row(&keys).or(bar.latched).filter(|_| world);
     match row {
         Some(row) => bar.show(row),
         None if bar.row.is_some() => bar.hide(),
@@ -440,7 +451,8 @@ fn macro_bar_input_system(
         .read()
         .chain(pad_synth.iter())
         .filter(|ev| ev.state == ButtonState::Pressed);
-    let Some(row) = row else {
+    // A latched palette takes no keys: its pad navigation is unobserved.
+    let Some(row) = row.filter(|_| held_row(&keys).is_some()) else {
         return;
     };
     for ev in pressed {

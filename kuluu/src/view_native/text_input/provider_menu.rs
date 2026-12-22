@@ -28,6 +28,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add_group(kuluu_render::spell_catalog::OriginalSpellCatalogPlugins)
             .add(NativeProviderMenuInputPlugin)
             .add(super::engaged_action_menu::EngagedActionMenuPlugin)
+            .add(super::AttackKeyPlugin)
             .add(super::party_menu::PartyMenuActionsPlugin)
             .add(super::party_menu_input::PartyMenuInputPlugin)
             .add(super::search_menu::SearchMenuPlugin)
