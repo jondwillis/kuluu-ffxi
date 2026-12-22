@@ -12120,13 +12120,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family adam (model 2925) (group 746): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-doubles-first-group-paired-observations-20261207-survey-131d-w300.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w300 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The Kuluu tortoise is gone by death6; the reference never drew it.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "status": "matched",
+   "evidence": "docs/death-held-gait-implement-b978-w29-20261222.json | artifacts/implement-b978-w29/adam_death",
+   "reason": "Paired on Kuluu 7fe9b6db2: the corpse loops wlk0 at the authored rate; the body and dimmed nameplate stay and then go together. The missing ground shadow is kuluu-next-w7r7.131."
   },
   {
    "family": "world-render",
