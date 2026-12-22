@@ -5524,17 +5524,22 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
 
 // The depth-axis scale rebuild_mesh applies. A flat sprite quad has z = 0, so its depth scale
 // has no effect. A 3-D particle mesh keeps its DAT depth axis: a fixed-orientation one, a
-// screen (Xyz) billboard, or an axial camera billboard, which stays a world-oriented solid. Its scale is the armed time-of-day
-// z track when present, else the life-progress z track, else the init z-scale. FFXiMain.dll
-// (reference-november) writes the sampled z track into the element's scale z each frame, as
-// it does for x and y. The cast-finish column `ge30` grows its height from that track.
+// screen (Xyz) billboard, a velocity-oriented (Movement) solid such as the wasp nest's shards,
+// or an axial camera billboard, which stays a world-oriented solid. Its scale is the armed
+// time-of-day z track when present, else the life-progress z track, else the init z-scale.
+// FFXiMain.dll (reference-november) writes the sampled z track into the element's scale z each
+// frame, as it does for x and y. The cast-finish column `ge30` grows its height from that
+// track.
 fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
     if axial {
         axial_depth_scale(g, draw)
     } else if g.orientation.is_some()
         || matches!(
             g.def.billboard,
-            ParticleBillboard::Xz | ParticleBillboard::Xyz
+            ParticleBillboard::Xz
+                | ParticleBillboard::Xyz
+                | ParticleBillboard::Movement
+                | ParticleBillboard::MovementHorizontal
         )
         || g.def.mesh_kind == ParticleMeshKind::WeightedMesh
     {
@@ -12121,15 +12126,26 @@ mod tests {
             depth_scale(&g, is_axial_camera_billboard(&g), &draw),
             p.scale_z
         );
+    }
 
-        // A flat sprite keeps its depth at 1.0, so its mesh stays a billboard.
-        let mut flat = def(30.0, 1.0, 1);
-        flat.billboard = ParticleBillboard::Movement;
-        flat.init_scale = [0.015, 0.015, 0.025];
-        let mut g = live(flat, 1000.0);
-        advance(&mut g, 1.0);
-        let draw = particle_draw(&g, &g.particles[0], &clock);
-        assert_eq!(depth_scale(&g, is_axial_camera_billboard(&g), &draw), 1.0);
+    // The wasp nest's death shards (hive/hiv0) are solid meshes under a Movement billboard. The
+    // reference element scale reads 0.105 0.085 0.085: the depth axis is scaled like y, so an
+    // unscaled depth draws them as long spikes.
+    #[test]
+    fn movement_billboard_solid_takes_the_particle_z_scale() {
+        for billboard in [
+            ParticleBillboard::Movement,
+            ParticleBillboard::MovementHorizontal,
+        ] {
+            let mut d = def(30.0, 1.0, 1);
+            d.billboard = billboard;
+            d.init_scale = [0.09, 0.07, 0.07];
+            let mut g = live(d, 1000.0);
+            advance(&mut g, 1.0);
+            let clock = CelestialClock::default();
+            let draw = particle_draw(&g, &g.particles[0], &clock);
+            assert_eq!(depth_scale(&g, is_axial_camera_billboard(&g), &draw), 0.07);
+        }
     }
 
     // East Ronfaure's riverbed gyj2 generator draws its weighted-mesh fish through the
