@@ -462,7 +462,8 @@ enum ModeGate {
     Anyone,
     /// Both sides give a third-party relation.
     KnownKinds,
-    /// A character or a non-character acts; a monster on a character was not observed.
+    /// A character or a non-character acts. Of a monster's lines on a character, only
+    /// [`MSG_SKILL_DAMAGE`] was observed (docs/config-chat-filters-paired-observations-w78-20261203.json).
     PcOrNpc,
     /// A character outside the party and alliance acts on one outside them.
     OutsiderPc,
@@ -582,6 +583,9 @@ fn table_mode(
         ModeGate::PcOrNpc => match third_party_relation(kinds) {
             Some(ActorRelation::Npc) => true,
             Some(ActorRelation::OtherPc) => outside(caster) && outside(target),
+            Some(ActorRelation::MonsterOnOther) => {
+                message_num == MSG_SKILL_DAMAGE && outside(target)
+            }
             _ => false,
         },
         ModeGate::OutsiderPc => outsider_caster && outside(target),
@@ -1764,6 +1768,22 @@ mod tests {
         let gains = |target, kind| mode(MSG_SKILL_GAINS_EFFECT, target, kind);
         assert_eq!(gains(MOB, EntityKind::Mob), Some(111));
         assert_eq!(gains(ME, EntityKind::Pc), None);
+    }
+
+    #[test]
+    fn a_monster_skill_damaging_another_player_takes_mode_40() {
+        let party = PartyRoster::default();
+        let sides = kinds(EntityKind::Mob, EntityKind::Pc);
+        let mut lines = [ChatLine {
+            channel: ChatChannel::Battle,
+            ..Default::default()
+        }];
+        classify(&mut lines, MSG_SKILL_DAMAGE, MOB, FRIEND, ME, &party, sides);
+        assert_eq!(
+            lines[0].channel,
+            ChatChannel::GameMessage { log_mode: Some(40) }
+        );
+        assert_eq!(lines[0].relation, Some(ActorRelation::MonsterOnOther));
     }
 
     #[test]
