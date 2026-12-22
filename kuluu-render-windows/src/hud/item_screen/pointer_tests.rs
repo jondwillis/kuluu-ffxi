@@ -27,6 +27,7 @@ fn motion(app: &mut App, pointer_id: PointerId, delta: Vec2) {
 fn setup(movement_provider: bool) -> (App, Entity, Entity) {
     let mut app = App::new();
     app.add_message::<PointerPress>()
+        .add_message::<PointerClick>()
         .add_message::<MenuRowActivated>()
         .add_message::<item_detail::InventorySortRequested>()
         .init_resource::<ItemListViewport>()
@@ -177,6 +178,34 @@ fn press(app: &mut App, entity: Entity) {
     });
 }
 
+fn click(app: &mut App, entity: Entity) {
+    app.world_mut().write_message(PointerClick {
+        entity,
+        pointer: Pointer::new(PointerId::Mouse, location()),
+        button: PointerButton::Primary,
+        hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
+        duration: std::time::Duration::ZERO,
+        count: 1,
+    });
+}
+
+#[test]
+fn pressing_an_item_row_uses_nothing_until_the_release_clicks_it() {
+    let (mut app, row, _) = setup(false);
+    press(&mut app, row);
+    app.update();
+    assert!(app
+        .world()
+        .resource::<Messages<MenuRowActivated>>()
+        .is_empty());
+    click(&mut app, row);
+    app.update();
+    assert_eq!(
+        app.world().resource::<Messages<MenuRowActivated>>().len(),
+        1
+    );
+}
+
 #[test]
 fn missing_motion_provider_keeps_keyboard_focus_and_click_confirmation_remains_independent() {
     let (mut app, row, option) = setup(false);
@@ -188,7 +217,7 @@ fn missing_motion_provider_keeps_keyboard_focus_and_click_confirmation_remains_i
         *app.world().resource::<ItemMenuFocus>(),
         ItemMenuFocus::Sort(SortOptionId::Manual)
     );
-    press(&mut app, row);
+    click(&mut app, row);
     app.update();
     let activations: Vec<_> = app
         .world_mut()

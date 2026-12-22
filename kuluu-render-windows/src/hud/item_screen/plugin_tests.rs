@@ -9,6 +9,7 @@ fn window_app() -> App {
     app.add_plugins(bevy::asset::AssetPlugin::default());
     app.init_asset::<Image>();
     app.add_message::<PointerPress>()
+        .add_message::<PointerClick>()
         .add_message::<PointerInput>()
         .init_resource::<kuluu_render_ui::keybinds::Bindings>()
         .insert_resource(InputMode::World)

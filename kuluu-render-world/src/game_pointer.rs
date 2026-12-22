@@ -1,10 +1,12 @@
 //! The reference game pointer: a sprite drawn into the frame, not an OS cursor icon.
 //!
 //! Over the world it is a small brown arrow. Over an actor or an interactive UI element a white
-//! ring surrounds it. Keyboard or pad input hides it until the pointer moves, and a camera drag
-//! hides it while the pointer is locked. The art is built from Bevy UI nodes, so it scales with
-//! the UI scale. Omitting [`GamePointerSpritePlugin`] leaves [`crate::cursor::CursorPlugin`]
-//! writing OS cursor icons.
+//! ring surrounds it. Over a list scroll grip it is an up/down double arrow. A held camera or
+//! walking drag draws a blue arrow that points along the drag. Keyboard or pad input hides it
+//! until the pointer moves, and Hide Windows (Scroll Lock) hides it even while the pointer moves.
+//! After a menu focus change without pointer motion it glides to the focused row. The art is
+//! built from Bevy UI nodes, so it scales with the UI scale. Omitting [`GamePointerSpritePlugin`]
+//! leaves [`crate::cursor::CursorPlugin`] writing OS cursor icons.
 
 use bevy::picking::Pickable;
 use bevy::prelude::*;
@@ -12,6 +14,8 @@ use bevy::window::PrimaryWindow;
 
 use crate::cursor::{resolve_cursor_style_system, CursorStyle};
 use crate::mouse::MousePointer;
+use kuluu_render_ui::hud_hide::{HudHidden, HudHideExempt};
+use kuluu_render_ui::pointer_marks::{FocusedRowPointer, ScrollGrip};
 use kuluu_render_ui::ui_style::Length;
 
 /// What the game pointer sprite shows this frame.
@@ -20,7 +24,25 @@ pub enum PointerPresentation {
     #[default]
     Arrow,
     Ring,
+    /// An up/down double arrow over a list scroll grip.
+    ScrollGrip,
+    /// The blue arrow of a held camera or walking drag, turned by [`PointerDragAngle`].
+    Drag,
     Hidden,
+}
+
+/// Clockwise radians from straight up to the held drag's direction.
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq)]
+pub struct PointerDragAngle(pub f32);
+
+/// Where the sprite draws while it differs from the pointer: a glide to the focused menu row. The
+/// next pointer motion clears it.
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq)]
+pub struct PointerGlide {
+    pub draw: Option<Vec2>,
+    target: Vec2,
+    /// Ease timer in the reference's 30 Hz ticks. It starts at 18 and the distance halves per tick.
+    ticks_left: f32,
 }
 
 /// True while keyboard or pad input has hidden the pointer. Pointer motion clears it.
@@ -37,24 +59,76 @@ struct PointerSprite;
 #[derive(Component)]
 struct PointerRing;
 
+#[derive(Component)]
+struct PointerArrow;
+
+#[derive(Component)]
+struct PointerGrip;
+
+#[derive(Component)]
+struct PointerDragArrow;
+
 const ARROW_WIDTH: f32 = 9.0;
 const ARROW_HEIGHT: f32 = 14.0;
 const RING_DIAMETER: f32 = 22.0;
 const RING_BORDER: f32 = 2.0;
 const ARROW_FILL: Color = Color::hsl(30.0, 0.65, 0.32);
+const DRAG_FILL: Color = Color::hsl(230.0, 0.75, 0.55);
+/// The reference draws the drag arrow at twice the pointer arrow.
+const DRAG_WIDTH: f32 = ARROW_WIDTH * 2.0;
+const DRAG_HEIGHT: f32 = ARROW_HEIGHT * 2.0;
+const GRIP_HALF_WIDTH: f32 = 5.0;
+const GRIP_HEAD: f32 = 6.0;
+const GRIP_GAP: f32 = 2.0;
+/// The scrollbar thumb is a few points wide, so the grip hit area reaches this far past each side.
+const GRIP_HIT_MARGIN: f32 = 4.0;
+/// The reference eases at 30 Hz: the timer starts at 18 and the distance halves each tick.
+const GLIDE_TICKS: f32 = 18.0;
+const GLIDE_TICK_HZ: f32 = 30.0;
+/// Hover moves menu focus a frame after the pointer. A focus change this soon after pointer
+/// motion follows the pointer and starts no glide.
+const GLIDE_QUIET_SECS: f32 = 0.25;
+/// The glide ends this far along each row's width from the cell's left edge.
+const ROW_ANCHOR_FRACTION: f32 = 0.25;
+
+/// The facts that decide what the sprite shows.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct PointerFacts {
+    pub hidden_by_input: bool,
+    pub in_window: bool,
+    pub style: CursorStyle,
+    pub dragging: bool,
+    pub over_scroll_grip: bool,
+}
 
 /// Pure resolution of the sprite from the pointer state.
-pub fn resolve_presentation(
-    hidden_by_input: bool,
-    pointer_in_window: bool,
-    style: CursorStyle,
-) -> PointerPresentation {
-    if hidden_by_input || !pointer_in_window || style == CursorStyle::Rotate {
+pub fn resolve_presentation(facts: PointerFacts) -> PointerPresentation {
+    if facts.hidden_by_input || !facts.in_window {
         PointerPresentation::Hidden
-    } else if style == CursorStyle::Hand {
+    } else if facts.dragging || facts.style == CursorStyle::Rotate {
+        PointerPresentation::Drag
+    } else if facts.over_scroll_grip {
+        PointerPresentation::ScrollGrip
+    } else if facts.style == CursorStyle::Hand {
         PointerPresentation::Ring
     } else {
         PointerPresentation::Arrow
+    }
+}
+
+/// Clockwise radians from straight up to `drag`, with y down. None for a drag too short to aim.
+pub fn drag_angle(drag: Vec2) -> Option<f32> {
+    (drag.length_squared() >= 1.0).then(|| drag.x.atan2(-drag.y))
+}
+
+/// One glide step of `dt` seconds toward `target` from `from`. The distance halves each 30 Hz tick.
+pub fn glide_step(from: Vec2, target: Vec2, ticks_left: f32, dt: f32) -> (Vec2, f32) {
+    let ticks = dt * GLIDE_TICK_HZ;
+    let left = ticks_left - ticks;
+    if left <= 0.0 {
+        (target, 0.0)
+    } else {
+        (from.lerp(target, 1.0 - 0.5_f32.powf(ticks)), left)
     }
 }
 
@@ -64,12 +138,16 @@ impl Plugin for GamePointerSpritePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<PointerPresentation>()
             .init_resource::<PointerHiddenByInput>()
+            .init_resource::<PointerDragAngle>()
+            .init_resource::<PointerGlide>()
+            .init_resource::<PointerRest>()
             .init_resource::<GamePointerSpriteActive>()
             .add_systems(Startup, spawn_pointer_sprite)
             .add_systems(
                 Update,
                 (
                     track_pointer_input_system,
+                    glide_to_focused_row_system,
                     resolve_presentation_system,
                     place_pointer_sprite_system,
                 )
@@ -79,10 +157,16 @@ impl Plugin for GamePointerSpritePlugin {
     }
 }
 
+fn pointer_node() -> impl Bundle {
+    (Pickable::IGNORE, Visibility::Hidden)
+}
+
 fn spawn_pointer_sprite(mut commands: Commands) {
     commands
         .spawn((
             PointerSprite,
+            // Hide Windows hides the sprite through its own rule, which motion cannot undo.
+            HudHideExempt,
             Node {
                 position_type: PositionType::Absolute,
                 ..default()
@@ -107,11 +191,11 @@ fn spawn_pointer_sprite(mut commands: Commands) {
                     ..default()
                 },
                 BorderColor::all(Color::WHITE),
-                Visibility::Hidden,
-                Pickable::IGNORE,
+                pointer_node(),
             ));
             // A zero-size node whose left border mitres into a right triangle, tip at the origin.
             sprite.spawn((
+                PointerArrow,
                 Node {
                     position_type: PositionType::Absolute,
                     border: UiRect {
@@ -125,7 +209,86 @@ fn spawn_pointer_sprite(mut commands: Commands) {
                     left: ARROW_FILL,
                     ..BorderColor::all(Color::NONE)
                 },
-                Pickable::IGNORE,
+                pointer_node(),
+            ));
+            // Up and down heads about the pointer. Each is a zero-size node whose bottom or top
+            // border mitres into an isosceles triangle.
+            sprite
+                .spawn((
+                    PointerGrip,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        ..default()
+                    },
+                    pointer_node(),
+                ))
+                .with_children(|grip| {
+                    for up in [true, false] {
+                        let side = Length::points(GRIP_HALF_WIDTH).val();
+                        let head = Length::points(GRIP_HEAD).val();
+                        let (border, top, color) = if up {
+                            (
+                                UiRect {
+                                    left: side,
+                                    right: side,
+                                    bottom: head,
+                                    ..default()
+                                },
+                                -(GRIP_HEAD + GRIP_GAP),
+                                BorderColor {
+                                    bottom: ARROW_FILL,
+                                    ..BorderColor::all(Color::NONE)
+                                },
+                            )
+                        } else {
+                            (
+                                UiRect {
+                                    left: side,
+                                    right: side,
+                                    top: head,
+                                    ..default()
+                                },
+                                GRIP_GAP,
+                                BorderColor {
+                                    top: ARROW_FILL,
+                                    ..BorderColor::all(Color::NONE)
+                                },
+                            )
+                        };
+                        grip.spawn((
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: Length::points(-GRIP_HALF_WIDTH).val(),
+                                top: Length::points(top).val(),
+                                border,
+                                ..default()
+                            },
+                            color,
+                            Pickable::IGNORE,
+                        ));
+                    }
+                });
+            // An isosceles triangle pointing up, turned about its centre, which sits on the pointer.
+            sprite.spawn((
+                PointerDragArrow,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Length::points(-DRAG_WIDTH / 2.0).val(),
+                    top: Length::points(-DRAG_HEIGHT / 2.0).val(),
+                    border: UiRect {
+                        left: Length::points(DRAG_WIDTH / 2.0).val(),
+                        right: Length::points(DRAG_WIDTH / 2.0).val(),
+                        bottom: Length::points(DRAG_HEIGHT).val(),
+                        ..default()
+                    },
+                    ..default()
+                },
+                BorderColor {
+                    bottom: DRAG_FILL,
+                    ..BorderColor::all(Color::NONE)
+                },
+                UiTransform::default(),
+                pointer_node(),
             ));
         });
 }
@@ -134,6 +297,7 @@ fn track_pointer_input_system(
     keys: Res<ButtonInput<KeyCode>>,
     gamepads: Query<&Gamepad>,
     pointer: Res<MousePointer>,
+    hud_hidden: Option<Res<HudHidden>>,
     mut last_pos: Local<Option<Vec2>>,
     mut hidden: ResMut<PointerHiddenByInput>,
 ) {
@@ -144,10 +308,113 @@ fn track_pointer_input_system(
             .iter()
             .any(|pad| pad.get_just_pressed().next().is_some());
     // Pointer motion wins over a key in the same frame, since the pointer is where the user is.
-    let want = if moved { false } else { pressed || hidden.0 };
+    let mut want = if moved { false } else { pressed || hidden.0 };
+    // Hide Windows forces the sprite hidden every frame. Motion does not bring it back, and after
+    // the second toggle it stays hidden until the next motion.
+    if hud_hidden.is_some_and(|hud| hud.manual) {
+        want = true;
+    }
     if hidden.0 != want {
         hidden.0 = want;
     }
+}
+
+/// The last pointer position, kept for the sprite while the window loses focus. The mouse
+/// collector resets `MousePointer` on focus loss to cancel drags; the reference sprite stays
+/// where it was, so the sprite path keeps its own copy until the next pointer position arrives.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq)]
+pub struct PointerRest {
+    last: Option<Vec2>,
+    kept: bool,
+}
+
+impl PointerRest {
+    /// Folds in this frame's pointer and focus; returns where the sprite sits, if anywhere.
+    fn settle(&mut self, cursor: Option<Vec2>, focused: bool) -> Option<Vec2> {
+        if cursor.is_some() {
+            self.last = cursor;
+            self.kept = false;
+            return cursor;
+        }
+        if !focused && self.last.is_some() {
+            self.kept = true;
+        }
+        self.kept.then_some(self.last).flatten()
+    }
+}
+
+/// What the glide system remembers between frames.
+#[derive(Default)]
+struct GlideMemory {
+    cursor: Option<Vec2>,
+    target: Option<Vec2>,
+    quiet_secs: f32,
+}
+
+/// Starts and steps the glide to the focused menu row. A focus change that no pointer motion
+/// caused (a click that closes a menu, a click that opens one) sends the sprite to the new row.
+fn glide_to_focused_row_system(
+    time: Option<Res<Time>>,
+    pointer: Res<MousePointer>,
+    pointers: Query<(&InheritedVisibility, &ChildOf), With<FocusedRowPointer>>,
+    parents: Query<&ChildOf>,
+    cells: Query<(&ComputedNode, &UiGlobalTransform)>,
+    mut glide: ResMut<PointerGlide>,
+    mut memory: Local<GlideMemory>,
+) {
+    let dt = time.map_or(0.0, |time| time.delta_secs());
+    if pointer.cursor_pos != memory.cursor {
+        memory.cursor = pointer.cursor_pos;
+        memory.quiet_secs = 0.0;
+        if *glide != PointerGlide::default() {
+            *glide = PointerGlide::default();
+        }
+    } else {
+        memory.quiet_secs += dt;
+    }
+    // The row pointer hangs from an anchor inside the row's cell.
+    let target = pointers
+        .iter()
+        .filter(|(visible, _)| visible.get())
+        .find_map(|(_, anchor)| {
+            let cell = parents.get(anchor.parent()).ok()?.parent();
+            let (node, at) = cells.get(cell).ok()?;
+            let scale = node.inverse_scale_factor();
+            let size = node.size() * scale;
+            let center = at.translation * scale;
+            Some(Vec2::new(
+                center.x - size.x / 2.0 + size.x * ROW_ANCHOR_FRACTION,
+                center.y,
+            ))
+        });
+    if let (Some(target), Some(start)) = (target, pointer.cursor_pos) {
+        let changed = memory
+            .target
+            .is_none_or(|last| last.distance_squared(target) > 1.0);
+        if changed && memory.quiet_secs >= GLIDE_QUIET_SECS {
+            glide.draw = Some(glide.draw.unwrap_or(start));
+            glide.target = target;
+            glide.ticks_left = GLIDE_TICKS;
+        }
+    }
+    memory.target = target;
+    if let (Some(from), true) = (glide.draw, glide.ticks_left > 0.0) {
+        let (at, left) = glide_step(from, glide.target, glide.ticks_left, dt);
+        glide.draw = Some(at);
+        glide.ticks_left = left;
+    }
+}
+
+fn pointer_over_scroll_grip(
+    pointer: Vec2,
+    grips: &Query<(&ComputedNode, &UiGlobalTransform, &InheritedVisibility), With<ScrollGrip>>,
+) -> bool {
+    grips.iter().any(|(node, at, visible)| {
+        let scale = node.inverse_scale_factor();
+        let half = node.size() * scale / 2.0;
+        let offset = (pointer - at.translation * scale).abs();
+        visible.get() && half.y > 0.0 && offset.x <= half.x + GRIP_HIT_MARGIN && offset.y <= half.y
+    })
 }
 
 fn resolve_presentation_system(
@@ -155,25 +422,96 @@ fn resolve_presentation_system(
     style: Res<CursorStyle>,
     pointer: Res<MousePointer>,
     window: Query<&Window, With<PrimaryWindow>>,
+    grips: Query<(&ComputedNode, &UiGlobalTransform, &InheritedVisibility), With<ScrollGrip>>,
     mut presentation: ResMut<PointerPresentation>,
+    mut angle: ResMut<PointerDragAngle>,
+    mut rest: ResMut<PointerRest>,
 ) {
     let focused = window.single().map(|w| w.focused).unwrap_or(true);
-    let want = resolve_presentation(hidden.0, pointer.cursor_pos.is_some() && focused, *style);
+    let held = if pointer.right && pointer.right_dragged {
+        Some(&pointer.right_track)
+    } else if pointer.left && pointer.left_dragged {
+        Some(&pointer.left_track)
+    } else {
+        None
+    };
+    if let (Some(track), Some(at)) = (held, pointer.cursor_pos) {
+        let drag = track
+            .press_pos
+            .map_or(track.travel_since_press, |from| at - from);
+        if let Some(radians) = drag_angle(drag) {
+            angle.set_if_neq(PointerDragAngle(radians));
+        }
+    }
+    let want = resolve_presentation(PointerFacts {
+        hidden_by_input: hidden.0,
+        in_window: rest.settle(pointer.cursor_pos, focused).is_some(),
+        style: *style,
+        dragging: held.is_some(),
+        over_scroll_grip: pointer
+            .cursor_pos
+            .is_some_and(|at| pointer_over_scroll_grip(at, &grips)),
+    });
     presentation.set_if_neq(want);
+}
+
+/// The visible parts of the sprite, each toggled by what the pointer shows.
+#[derive(bevy::ecs::system::SystemParam)]
+struct SpriteParts<'w, 's> {
+    ring: Query<'w, 's, &'static mut Visibility, (With<PointerRing>, Without<PointerSprite>)>,
+    arrow: Query<
+        'w,
+        's,
+        &'static mut Visibility,
+        (
+            With<PointerArrow>,
+            Without<PointerRing>,
+            Without<PointerSprite>,
+        ),
+    >,
+    grip: Query<
+        'w,
+        's,
+        &'static mut Visibility,
+        (
+            With<PointerGrip>,
+            Without<PointerRing>,
+            Without<PointerArrow>,
+            Without<PointerSprite>,
+        ),
+    >,
+    drag: Query<
+        'w,
+        's,
+        (&'static mut Visibility, &'static mut UiTransform),
+        (
+            With<PointerDragArrow>,
+            Without<PointerRing>,
+            Without<PointerArrow>,
+            Without<PointerGrip>,
+            Without<PointerSprite>,
+        ),
+    >,
 }
 
 fn place_pointer_sprite_system(
     presentation: Res<PointerPresentation>,
+    angle: Res<PointerDragAngle>,
+    glide: Res<PointerGlide>,
     pointer: Res<MousePointer>,
+    rest: Res<PointerRest>,
     window: Query<&Window, With<PrimaryWindow>>,
-    mut sprite: Query<(&mut Node, &mut Visibility), (With<PointerSprite>, Without<PointerRing>)>,
-    mut ring: Query<&mut Visibility, With<PointerRing>>,
+    mut sprite: Query<(&mut Node, &mut Visibility), With<PointerSprite>>,
+    mut parts: SpriteParts,
 ) {
     let Ok((mut node, mut shown)) = sprite.single_mut() else {
         return;
     };
     let (Some(pos), true) = (
-        pointer.cursor_pos,
+        glide
+            .draw
+            .or(pointer.cursor_pos)
+            .or(rest.kept.then_some(rest.last).flatten()),
         *presentation != PointerPresentation::Hidden,
     ) else {
         shown.set_if_neq(Visibility::Hidden);
@@ -182,17 +520,33 @@ fn place_pointer_sprite_system(
     let Ok(window) = window.single() else {
         return;
     };
+    let size = Vec2::new(window.width().max(1.0), window.height().max(1.0));
+    // A locked camera drag moves the virtual pointer past the window edge. The sprite stays in.
+    let at = pos.clamp(Vec2::ZERO, size) / size * 100.0;
     // Percent of the root node tracks the pointer at any UI scale and root size.
-    let at = pos / Vec2::new(window.width().max(1.0), window.height().max(1.0)) * 100.0;
     node.left = Val::Percent(at.x);
     node.top = Val::Percent(at.y);
     shown.set_if_neq(Visibility::Inherited);
-    if let Ok(mut ring) = ring.single_mut() {
-        ring.set_if_neq(if *presentation == PointerPresentation::Ring {
+    let show = |on: bool| {
+        if on {
             Visibility::Inherited
         } else {
             Visibility::Hidden
-        });
+        }
+    };
+    use PointerPresentation::*;
+    for mut v in &mut parts.ring {
+        v.set_if_neq(show(*presentation == Ring));
+    }
+    for mut v in &mut parts.arrow {
+        v.set_if_neq(show(matches!(*presentation, Arrow | Ring)));
+    }
+    for mut v in &mut parts.grip {
+        v.set_if_neq(show(*presentation == ScrollGrip));
+    }
+    for (mut v, mut transform) in &mut parts.drag {
+        v.set_if_neq(show(*presentation == Drag));
+        transform.rotation = Rot2::radians(angle.0);
     }
 }
 
@@ -203,25 +557,153 @@ mod tests {
     use crate::picking::HoveredEntity;
     use bevy::window::{CursorIcon, SystemCursorIcon};
 
-    #[test]
-    fn world_gives_arrow_actor_or_ui_gives_ring() {
-        use PointerPresentation::*;
-        assert_eq!(resolve_presentation(false, true, CursorStyle::Arrow), Arrow);
-        assert_eq!(resolve_presentation(false, true, CursorStyle::Hand), Ring);
+    fn facts(f: impl FnOnce(&mut PointerFacts)) -> PointerFacts {
+        let mut facts = PointerFacts {
+            in_window: true,
+            ..default()
+        };
+        f(&mut facts);
+        facts
     }
 
     #[test]
-    fn keyboard_drag_and_absence_hide_the_pointer() {
+    fn world_gives_arrow_actor_or_ui_gives_ring() {
+        use PointerPresentation::*;
+        assert_eq!(resolve_presentation(facts(|_| {})), Arrow);
+        assert_eq!(
+            resolve_presentation(facts(|f| f.style = CursorStyle::Hand)),
+            Ring
+        );
+    }
+
+    #[test]
+    fn keyboard_and_absence_hide_the_pointer() {
         use PointerPresentation::Hidden;
-        assert_eq!(resolve_presentation(true, true, CursorStyle::Hand), Hidden);
         assert_eq!(
-            resolve_presentation(false, true, CursorStyle::Rotate),
+            resolve_presentation(facts(|f| {
+                f.hidden_by_input = true;
+                f.style = CursorStyle::Hand;
+            })),
             Hidden
         );
+        assert_eq!(resolve_presentation(facts(|f| f.in_window = false)), Hidden);
+    }
+
+    #[test]
+    fn a_held_drag_shows_the_drag_arrow_and_a_scroll_grip_the_double_arrow() {
+        use PointerPresentation::*;
         assert_eq!(
-            resolve_presentation(false, false, CursorStyle::Arrow),
-            Hidden
+            resolve_presentation(facts(|f| f.style = CursorStyle::Rotate)),
+            Drag
         );
+        assert_eq!(resolve_presentation(facts(|f| f.dragging = true)), Drag);
+        assert_eq!(
+            resolve_presentation(facts(|f| {
+                f.over_scroll_grip = true;
+                f.style = CursorStyle::Hand;
+            })),
+            ScrollGrip
+        );
+    }
+
+    #[test]
+    fn the_drag_angle_runs_clockwise_from_up() {
+        use std::f32::consts::{FRAC_PI_2, PI};
+        let near = |a: f32, b: f32| (a - b).abs() < 1e-5;
+        assert!(near(drag_angle(Vec2::new(0.0, -10.0)).unwrap(), 0.0));
+        assert!(near(drag_angle(Vec2::new(10.0, 0.0)).unwrap(), FRAC_PI_2));
+        assert!(near(drag_angle(Vec2::new(0.0, 10.0)).unwrap(), PI));
+        assert!(
+            drag_angle(Vec2::new(0.3, 0.2)).is_none(),
+            "too short to aim"
+        );
+    }
+
+    #[test]
+    fn the_glide_halves_the_distance_per_tick_and_lands_after_eighteen() {
+        let tick = 1.0 / GLIDE_TICK_HZ;
+        let (at, left) = glide_step(Vec2::ZERO, Vec2::new(100.0, 0.0), GLIDE_TICKS, tick);
+        assert!((at.x - 50.0).abs() < 1e-3);
+        assert!((left - 17.0).abs() < 1e-3);
+        let (at, left) = glide_step(Vec2::ZERO, Vec2::new(100.0, 0.0), 0.5, tick);
+        assert_eq!((at, left), (Vec2::new(100.0, 0.0), 0.0));
+    }
+
+    #[test]
+    fn the_sprite_keeps_its_place_through_focus_loss_until_the_next_position() {
+        let mut rest = PointerRest::default();
+        let at = Vec2::new(30.0, 40.0);
+        assert_eq!(rest.settle(Some(at), true), Some(at));
+        // The collector resets the pointer on focus loss; the sprite stays.
+        assert_eq!(rest.settle(None, false), Some(at));
+        assert_eq!(rest.settle(None, true), Some(at));
+        let next = Vec2::new(5.0, 6.0);
+        assert_eq!(rest.settle(Some(next), true), Some(next));
+        // A pointer that leaves the window while focused is not kept.
+        assert_eq!(rest.settle(None, true), None);
+    }
+
+    #[test]
+    fn hide_windows_hides_through_motion_and_holds_until_the_next_motion() {
+        let mut app = input_app();
+        app.init_resource::<HudHidden>();
+        app.world_mut().resource_mut::<MousePointer>().cursor_pos = Some(Vec2::new(5.0, 5.0));
+        app.update();
+        app.world_mut().resource_mut::<HudHidden>().manual = true;
+        for x in [9.0, 12.0] {
+            app.world_mut().resource_mut::<MousePointer>().cursor_pos = Some(Vec2::new(x, 5.0));
+            app.update();
+            assert!(app.world().resource::<PointerHiddenByInput>().0, "moving");
+        }
+        app.world_mut().resource_mut::<HudHidden>().manual = false;
+        app.update();
+        assert!(app.world().resource::<PointerHiddenByInput>().0, "held");
+        app.world_mut().resource_mut::<MousePointer>().cursor_pos = Some(Vec2::new(20.0, 5.0));
+        app.update();
+        assert!(!app.world().resource::<PointerHiddenByInput>().0);
+    }
+
+    #[test]
+    fn a_focus_change_without_motion_glides_to_the_row_and_motion_ends_it() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<MousePointer>()
+            .init_resource::<PointerGlide>()
+            .add_systems(Update, glide_to_focused_row_system);
+        let cell = app
+            .world_mut()
+            .spawn((
+                ComputedNode {
+                    size: Vec2::new(200.0, 20.0),
+                    inverse_scale_factor: 1.0,
+                    ..default()
+                },
+                UiGlobalTransform::from_xy(300.0, 80.0),
+            ))
+            .id();
+        let anchor = app.world_mut().spawn(ChildOf(cell)).id();
+        app.world_mut().resource_mut::<MousePointer>().cursor_pos = Some(Vec2::new(10.0, 10.0));
+        app.update();
+        // The pointer rests, and then the menu focus moves to a row.
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        app.update();
+        app.world_mut().spawn((
+            FocusedRowPointer,
+            InheritedVisibility::VISIBLE,
+            ChildOf(anchor),
+        ));
+        app.update();
+        let glide = *app.world().resource::<PointerGlide>();
+        assert!(glide.draw.is_some(), "glide started");
+        for _ in 0..40 {
+            std::thread::sleep(std::time::Duration::from_millis(40));
+            app.update();
+        }
+        let end = app.world().resource::<PointerGlide>().draw.unwrap();
+        assert!((end - Vec2::new(250.0, 80.0)).length() < 1.0, "{end}");
+        app.world_mut().resource_mut::<MousePointer>().cursor_pos = Some(Vec2::new(11.0, 10.0));
+        app.update();
+        assert_eq!(app.world().resource::<PointerGlide>().draw, None);
     }
 
     fn input_app() -> App {
@@ -267,7 +749,11 @@ mod tests {
             .query_filtered::<Entity, With<Node>>()
             .iter(world)
             .collect();
-        assert_eq!(nodes.len(), 3, "root, ring and arrow");
+        assert_eq!(
+            nodes.len(),
+            7,
+            "root, ring, arrow, grip with two heads, drag arrow"
+        );
         for node in nodes {
             let pickable = world.get::<Pickable>(node);
             assert!(

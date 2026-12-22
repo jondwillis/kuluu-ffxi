@@ -487,6 +487,7 @@ pub fn spawn_scrollbar(parent: &mut ChildSpawnerCommands, track: impl Bundle, th
         .with_children(|track| {
             track.spawn((
                 thumb,
+                kuluu_render_ui::pointer_marks::ScrollGrip,
                 Node {
                     position_type: PositionType::Absolute,
                     left: pt(0.0),

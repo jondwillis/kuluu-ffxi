@@ -20,6 +20,7 @@ pub mod menu_nav;
 pub mod nameplate_color;
 pub mod nameplate_marker;
 pub mod original_numeric_art;
+pub mod pointer_marks;
 pub mod search_nav;
 pub mod ui_element_atlas;
 pub mod ui_font;
