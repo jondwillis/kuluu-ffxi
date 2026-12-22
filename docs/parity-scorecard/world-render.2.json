@@ -7029,12 +7029,16 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.132",
+   "bead": "kuluu-next-w7r7.133",
    "identity": "november",
    "scenario": "Player-race look chasing the player 8 yalms away (race 6 gear and Hume M with hand to hand, dagger, polearm, katana, club): walk and run locomotion (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Re-trial 2026-12-22: the run-only chase is gone. Race 6 unarmed starts wlk0 then idl0, run0, wlk0; race 6 dagger started run0 0.12 s before wlk0; the other weapon legs did not run. Next check: a paired 8-yalm chase leg per weapon with motion_trace on both clients."
+   "status": "different",
+   "evidence": "docs/race-chase-retrial-implement-b978-w25-20261222.json | artifacts/implement-b978-w25/chase, chase2 (Kuluu e8bfbe25f, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
+   "reason": "Paired 8-yalm chase, all six looks: both start wlk0 first. The reference then runs (idl0, then run0 on top) until btl0. Kuluu starts run0, then idl0 about 0.1 s later replaces it and holds while the mob closes.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.133"
+   ]
   },
   {
    "family": "world-render",
