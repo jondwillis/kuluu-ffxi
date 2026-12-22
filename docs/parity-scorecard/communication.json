@@ -1133,11 +1133,9 @@
   {
    "family": "communication",
    "scenario": "Local avatar race: a character whose server look race is Tarutaru (5) draws as that race on its own client",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/two-client-social-assist-cde-20261202.json#cases.emote_motion_galka; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r5B_kuluu.png",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Kuluu now draws a race-5 character as Tarutaru in its own view. Not paired: the reference own view of race 5 is still not captured.",
+   "evidence": "docs/two-client-social-assist-cde-20261202.json#cases.emote_motion_galka; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r5B_kuluu.png | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/n8.png, artifacts/implement-b978-w21/kr1_kuluu.png",
    "identity": "november"
   },
   {
