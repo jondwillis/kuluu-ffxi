@@ -439,6 +439,12 @@ pub struct JobInfo {
     pub equip_lock_slots: u16,
     /// Mastery rank shown on the Profile page. Zero when the body ends before it.
     pub mastery_rank: u8,
+    /// Above 0 when a non-mentor may rate Assist lines. Zero when the body
+    /// ends before it.
+    pub can_thumbs_up_mentor: u8,
+    /// The mentor rank behind the Assist rank icon. Zero when the body ends
+    /// before it.
+    pub mentor_rank: u8,
 }
 
 impl JobInfo {
@@ -454,6 +460,8 @@ impl JobInfo {
     pub(crate) const JOB_LEVELS_OFFSET: usize = 0x44;
     pub(crate) const MIN_LEN: usize = Self::JOB_LEVELS_OFFSET + Self::MAX_JOBTYPE;
     pub(crate) const ENCUMBRANCE_OFFSET: usize = Self::MIN_LEN;
+    pub(crate) const CAN_THUMBS_UP_MENTOR_OFFSET: usize = 0x60;
+    pub(crate) const MENTOR_RANK_OFFSET: usize = 0x61;
     pub(crate) const MASTERY_RANK_OFFSET: usize = 0x62;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
@@ -483,6 +491,11 @@ impl JobInfo {
                 .get(Self::ENCUMBRANCE_OFFSET..Self::ENCUMBRANCE_OFFSET + 2)
                 .map_or(0, |b| u16::from_le_bytes([b[0], b[1]])),
             mastery_rank: body.get(Self::MASTERY_RANK_OFFSET).copied().unwrap_or(0),
+            can_thumbs_up_mentor: body
+                .get(Self::CAN_THUMBS_UP_MENTOR_OFFSET)
+                .copied()
+                .unwrap_or(0),
+            mentor_rank: body.get(Self::MENTOR_RANK_OFFSET).copied().unwrap_or(0),
         })
     }
 }
@@ -744,6 +757,8 @@ mod job_info_tests {
         buf[JobInfo::ENCUMBRANCE_OFFSET..JobInfo::ENCUMBRANCE_OFFSET + 4]
             .copy_from_slice(&0x0003_0060u32.to_le_bytes());
         buf[JobInfo::MASTERY_RANK_OFFSET] = 1;
+        buf[JobInfo::CAN_THUMBS_UP_MENTOR_OFFSET] = 2;
+        buf[JobInfo::MENTOR_RANK_OFFSET] = 3;
         // Legacy truncated job_lev[16] @0x0C left zeroed: proves we read job_lev2.
         let info = JobInfo::decode(&buf).unwrap();
         assert_eq!(info.mjob_no, 5);
@@ -755,6 +770,7 @@ mod job_info_tests {
         assert_eq!(info.sjobflg, 1);
         assert_eq!(info.equip_lock_slots, 0x0060);
         assert_eq!(info.mastery_rank, 1);
+        assert_eq!((info.can_thumbs_up_mentor, info.mentor_rank), (2, 3));
         assert_eq!(
             JobInfo::decode(&buf[..JobInfo::MIN_LEN])
                 .unwrap()

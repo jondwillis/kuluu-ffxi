@@ -273,7 +273,8 @@ pub use self_chat::*;
 // v180: SceneSnapshot.party_status_effects - the other members' status icons (s2c 0x076).
 // v181: SceneSnapshot.self_conflict - the Petra count of 0x0E6 and the Gate Breach bit of 0x037.
 // v182: ViewerEvent::ActionStarted.first_resolution - mob skill `dami` switches branch on it.
-pub const PROTOCOL_VERSION: u32 = 182;
+// v183: SceneSnapshot.mentor_rank and can_thumbs_up_mentor of 0x01B.
+pub const PROTOCOL_VERSION: u32 = 183;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1785,6 +1786,12 @@ pub struct SceneSnapshot {
     /// Mastery rank from s2c 0x01B JOB_INFO. `None` until then.
     #[serde(default)]
     pub mastery_rank: Option<u8>,
+    /// The mentor rank of s2c 0x01B; zero until it arrives.
+    #[serde(default)]
+    pub mentor_rank: u8,
+    /// Above 0 when s2c 0x01B lets a non-mentor rate Assist lines.
+    #[serde(default)]
+    pub can_thumbs_up_mentor: u8,
     /// Raw skill table from s2c 0x062 CLISTATUS2 (index = skill id). Empty until
     /// the first CLISTATUS2. See ffxi_proto::decode::CliStatus2 for the encoding.
     #[serde(default)]
@@ -5494,6 +5501,8 @@ mod tests {
             main_job: 0,
             equip_lock_slots: 0,
             mastery_rank: None,
+            mentor_rank: 0,
+            can_thumbs_up_mentor: 0,
             skill_base: Vec::new(),
             currencies_1: Vec::new(),
             currencies_2: Vec::new(),
@@ -5868,7 +5877,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 182;
+        const VERSION: u32 = 183;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6386,6 +6395,8 @@ mod tests {
             "unity_info",
             "map_marker_masks",
             "mastery_rank",
+            "mentor_rank",
+            "can_thumbs_up_mentor",
             "party_status_effects",
             "self_conflict",
         ];
@@ -6542,7 +6553,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
