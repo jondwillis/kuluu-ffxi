@@ -1,0 +1,25 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.127",
+  "kuluu-next-w7r7.34",
+  "kuluu-next-w7r7.55",
+  "kuluu-next-w7r7.61"
+ ],
+ "actor": "implement-1462-w19",
+ "date": "2026-12-22",
+ "identity": "Kuluu 0c5ed69d2 (target/debug/kuluu sha256 1ce93af05338ab7e), baseline profile, --timing; reference pin 4cb22de1, game 30261102_0; local slot 0 synmob (synthetic provider, not LSB-produced behaviour), Cirdas Caverns 270",
+ "method": {
+  "bodies": "!synmob <model> (engaged) and !synmob hold <model> (idle), model_draws visible_meshes, motion_trace, one frame each: artifacts/implement-1462-w19/bodies.json and *_bodies.png",
+  "death": "scripts/synmob_death_batch.py rule in death.json (10 per batch: plate end with server end, 17.4-19.5 s after setHP 0); death_early.json (3 per batch, 0.05 s start) samples drawn meshes through death",
+  "pairs": "live reference frames and primitive counts (actor+0x728) under artifacts/implement-1462-w19/pair/ for 1286 1505 759 1243 2058 2348 1248 2310 2314 2316 1387 1074 2453 (engaged), 1243 1248 2335 2340 2813 1097 1506 (held), 759 and 2348 death, 2058 melee",
+  "clips": "npc_trace.json (106, 2449), race_trace.json (race 6 and Hume M gear chases)"
+ },
+ "results": {
+  "engaged": "every idle-only model draws 0 visible meshes in Kuluu; the reference submits 0 primitives (paired models). 2453 walks and draws in Kuluu; in the reference it drew in 1 of 4 spawns with a loaded actor at 0 primitives in another (load timing)",
+  "death": "Kuluu draws no body through death for every row model except 2348, whose cart the reference also draws for about 2 s before the smoke (the stored half missed it)",
+  "held_shadows": "the reference draws a dark ground patch under held 1097, 1506 and 2340 that Kuluu lacks; scored under the character ground shadow row (kuluu-next-ctw2.3.1), not on these family rows",
+  "held_1243": "the reference draws a dark flat floor polygon that Kuluu lacks (kuluu-next-w7r7.131)",
+  "stale_plates": "extra Synmob plates in the Kuluu frames are despawned mobs (kuluu-next-w7r7.119, fixed on main after this build)"
+ },
+ "not_covered": "w7r7.125 models (including the 2925 death row); 8-yalm race chase first-clip order; night effects; the Kuluu hit effect seen once at a 2058 critical hit was not reproduced in either client"
+}
