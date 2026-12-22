@@ -447,6 +447,7 @@ pub(super) fn magic_actions(
     target: Option<Res<Target>>,
     cmd: Option<Res<CommandTx>>,
     art: CatalogueArtAccess,
+    mut feedback: MessageWriter<crate::view_native::command_feedback::CommandFeedbackEmitted>,
 ) {
     let (Some(mut mode), Some(mut scene)) = (mode, scene) else {
         return;
@@ -477,6 +478,10 @@ pub(super) fn magic_actions(
             continue;
         }
         let id = request.action.0 as u16;
+        if let Some(refusal) = super::super::spell_admission_refusal(&scene.snapshot) {
+            feedback.write(crate::view_native::command_feedback::CommandFeedbackEmitted(refusal));
+            continue;
+        }
         let cost = catalog
             .as_deref()
             .and_then(|catalog| spell_cost(&scene.snapshot, catalog, id));
