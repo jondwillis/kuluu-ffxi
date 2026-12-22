@@ -1,0 +1,50 @@
+{
+ "schema": "paired-observations",
+ "observer": "implement-1462-w27",
+ "date": "2026-12-22",
+ "beads": ["kuluu-next-w7r7.135"],
+ "identity": {
+  "reference": "xi-ref-fog c99668e (pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 plus draw-log patch), --timing",
+  "game": "30261102_0",
+  "kuluu_source": "5af36b6af",
+  "kuluu_sha256_prefix": "357e9dd9561eb128",
+  "host": "Mac mini, local server slot 0"
+ },
+ "fixture": "Zone 270, '!synmob hold <model>', mob moved to (-197.46,29.64,116.21) rot 0, player at (-223,30.25,111), near leg at (-214,30.1,111). '!addtime 1393' and a zone hop: Vana 00:00 to 03:00.",
+ "evidence": "artifacts/implement-1462-w27/ (pair/, census_*, motion_*, joints_*, drawlog/)",
+ "idle_clip": {
+  "observation": "Reference plays clip 'idl ' (name ends in a space) on slot 0, frame 0, extent 1, rate 1, for models 1283 and 1285. Kuluu plays no layer for them. Kuluu plays 'idl0' for 1286 and 1295.",
+  "joint_yaw_deg_1285": {"root_and_joints_0_to_9": {"reference": 90.0, "kuluu": 90.0}, "joint_10_and_children": {"reference": 112.25, "kuluu": 90.0}},
+  "samples": "reference 730 frames and Kuluu 374 frames over 24 s, constant",
+  "cause": "The clip turns joint 10 by -22.25 degrees. kuluu-render-actors/src/ffxi_actor_render/baseline_motion.rs motion_resources drops a clip that has no final digit.",
+  "scope_static": "Model files below model id 2900 whose only idle clip is 'idl ': 1129-1133, 1140, 1141, 1143, 1268, 1271, 1273, 1274, 1275, 1283, 1285"
+ },
+ "lanterns": "The lit lanterns are camera-billboard MMB generators af00-af08 (mesh 'malt'), one element each in both clients at equal positions. The paper bodies are skeletal mesh. Both clients draw both. The turned canopy hides or misaligns them in Kuluu.",
+ "glow": {
+  "counts": "1 live element per generator in both clients, 1283, 1285, 1286, 1295",
+  "equal": "element positions, init colour, drawn scale, blend SRCALPHA/ONE, time-of-day alpha",
+  "difference_1_band_fade": {
+   "opcode": "section 3 updater 0x48: float start, full, full_end, end, then a flag word (0 in all four files)",
+   "rule": "d = camera distance to the element + length of (mesh half extents * drawn element scale). Alpha factor: 0 for d < start; (d-start)/(full-start) up to full; 1 up to full_end; 1-(d-full_end)/(end-full_end) up to end; 0 beyond.",
+   "provenance": "static reading of the pinned recompilation: the element update dispatches 0x2E and 0x48 to one handler; confirmed by the live draw alphas below",
+   "kuluu": "the opcode is dropped",
+   "generators": {"1283 alff": [40, 80, 100, 150], "1285 alf1-alf4": [50, 70, 90, 110], "1286 sub1": [30, 60, 100, 120], "1295 reg1": [10, 40, 50, 70]},
+   "drawn_alpha_byte_reference_kuluu": {"1283 alff": [10, 36], "1285 alf1": [6, 14], "1285 alf4": [4, 14], "1286 sub1": [9, 29], "1295 reg1": [83, 98]},
+   "near_leg_1285": "d < 50: the reference draws no alf halo; Kuluu draws it at 14",
+   "files_using_0x48_static": {"dat_files": 175, "generators": 3374}
+  },
+  "difference_2_fade_radius": {
+   "observation": "Sec3 0x2E on actor-attached MMB generators: the reference adds the mesh bounds radius, Kuluu adds 0 (census fade_radius 0.0).",
+   "examples": {"1285 af01": "reference draw alpha 32 of 121 = 0.264, Kuluu fade 0.484", "1285 af05": "reference 43 of 121, Kuluu 0.642", "1286 sub2": "reference 20 of 124, Kuluu 60"},
+   "cause": "kuluu-render-effects/src/particle_sim.rs spawn_actor_local_generator leaves bounds_half_extent at zero; only the zone generator path sets it",
+   "half_extents_checked": "malt: 1.5, 1.5, 0.5718"
+  },
+  "gamma": "Not the cause. sRGB encoding is concave, so a linear-light additive sum is never brighter than the stored-byte sum. Kuluu also composites these elements in byte space (anti-aliasing off)."
+ },
+ "reason_class": "needs-fix",
+ "uncertain": [
+  "The 0x48 flag word was 0 in every case seen; its effect when set is not checked.",
+  "Red minus blue was not measured again. The earlier figures were taken without the reference ground shadow in Kuluu.",
+  "Whether a non-digit clip suffix other than a space also takes slot 0 in the reference is not observed."
+ ]
+}
