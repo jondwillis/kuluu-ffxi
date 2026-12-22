@@ -197,6 +197,8 @@ pub(super) fn decode_battle_message_lines(
     let tar_name = name_for_id(tar_id, name_cache);
     let cas_articleless = battle_name_is_articleless(cas_id, &cas_name, kind_cache);
     let tar_articleless = battle_name_is_articleless(tar_id, &tar_name, kind_cache);
+    let cas_female = is_female(cas_id, kind_cache);
+    let tar_female = is_female(tar_id, kind_cache);
     let sender = if subject_is_tar(message_num) {
         tar_name.clone()
     } else {
@@ -214,6 +216,8 @@ pub(super) fn decode_battle_message_lines(
                 tar: &tar_name,
                 cas_articleless,
                 tar_articleless,
+                cas_female,
+                tar_female,
             },
             numbers,
             &cas_name,
@@ -252,6 +256,8 @@ pub(super) fn decode_battle_message_lines(
             tar: &tar_name,
             cas_articleless,
             tar_articleless,
+            cas_female,
+            tar_female,
         },
         numbers,
         &sender,
@@ -275,6 +281,8 @@ pub(super) fn decode_battle_message_lines(
             tar: &tar_name,
             cas_articleless,
             tar_articleless,
+            cas_female,
+            tar_female,
         },
         data1,
         data2,
@@ -558,6 +566,8 @@ pub(super) fn decode_battle2_action(
         let result_sum = br.read(4).unwrap_or(0) as usize;
         let tar_name = name_for_id(target_id as u32, name_cache);
         let tar_articleless = battle_name_is_articleless(target_id as u32, &tar_name, kind_cache);
+        let cas_female = is_female(actor_id, kind_cache);
+        let tar_female = is_female(target_id as u32, kind_cache);
 
         for _r in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
             let _miss = br.read(3);
@@ -623,6 +633,8 @@ pub(super) fn decode_battle2_action(
                         tar: &tar_name,
                         cas_articleless,
                         tar_articleless,
+                        cas_female,
+                        tar_female,
                     },
                     amount,
                     cmd_arg,
@@ -846,6 +858,8 @@ pub(super) struct BattleNames<'a> {
     pub(super) tar: &'a str,
     pub(super) cas_articleless: bool,
     pub(super) tar_articleless: bool,
+    pub(super) cas_female: bool,
+    pub(super) tar_female: bool,
 }
 
 pub(super) fn build_battle2_line(
@@ -862,6 +876,8 @@ pub(super) fn build_battle2_line(
         tar: tar_name,
         cas_articleless,
         tar_articleless,
+        cas_female,
+        tar_female,
     } = names;
     let sender = if subject_is_tar(message_num) {
         tar_name
@@ -876,6 +892,8 @@ pub(super) fn build_battle2_line(
             tar: tar_name,
             cas_articleless,
             tar_articleless,
+            cas_female,
+            tar_female,
         },
         numbers,
         sender,
@@ -904,6 +922,8 @@ pub(super) fn build_battle2_line(
             tar: tar_name,
             cas_articleless,
             tar_articleless,
+            cas_female,
+            tar_female,
         },
         amount,
         0,
@@ -984,6 +1004,8 @@ pub(super) fn compose_mes_basic(
         tar: tar_name,
         cas_articleless,
         tar_articleless,
+        cas_female,
+        tar_female,
     } = names;
     let tables = mes_basic?;
     let table = &tables.dat;
@@ -1004,6 +1026,8 @@ pub(super) fn compose_mes_basic(
         caster_article: !cas_articleless,
         target_name: Some(tar_name),
         target_article: !tar_articleless,
+        caster_female: cas_female,
+        target_female: tar_female,
         ..Default::default()
     };
     for (r, name) in refs.iter().zip(&resolved) {
@@ -1763,6 +1787,8 @@ pub(super) struct CachedEntityKind {
     /// Heading byte of the last update that carried a position, or `None`
     /// before the first such update.
     pub(super) heading: Option<u8>,
+    /// Whether the last appearance that named a race named a female one.
+    pub(super) female: bool,
 }
 
 impl From<crate::state::EntityKind> for CachedEntityKind {
@@ -1774,6 +1800,7 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
             spawn_bits: 0,
             cutscene_only: false,
             heading: None,
+            female: false,
         }
     }
 }
@@ -1792,6 +1819,23 @@ pub(super) fn is_pc(
     kind_cache
         .get(&id)
         .is_some_and(|cached| cached.kind == crate::state::EntityKind::Pc)
+}
+
+/// Whether the entity's last appearance has a female race. Models without a race are not female.
+pub(super) fn is_female(
+    id: u32,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+) -> bool {
+    kind_cache.get(&id).is_some_and(|cached| cached.female)
+}
+
+/// Record the gender of an appearance that names a race.
+pub(super) fn note_female(cached: &mut CachedEntityKind, look: &decode::LookData) {
+    if let decode::LookData::Equipped { race, .. } = look {
+        if let Some(female) = crate::event_dialog::race_is_female(*race) {
+            cached.female = female;
+        }
+    }
 }
 
 /// The wyvern is a pet that no summoning spell names, so the spell scrape cannot supply it.
@@ -1850,23 +1894,29 @@ pub(super) fn refused_emote_line(emote_text: &mut EmoteTextResolver) -> Option<C
     })
 }
 
+/// The logged-in character, as an emote line names it.
+pub(super) struct EmoteSelf<'a> {
+    pub(super) char_id: u32,
+    pub(super) name: &'a str,
+    pub(super) heading: u8,
+    pub(super) race: Option<u8>,
+}
+
 /// Compose a third-person chat line for 0x05A MOTIONMES from the emote DialogTable.
 /// The reference client's wording for self remains unverified (kuluu-d4u).
 /// Fall back to a name alone if the DAT or entry is absent.
 pub(super) fn emote_chat_line(
     m: &decode::MotionMes,
-    self_char_id: u32,
-    self_char_name: &str,
+    me: &EmoteSelf<'_>,
     name_cache: &std::collections::HashMap<u32, String>,
     kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
     emote_text: &mut EmoteTextResolver,
-    self_heading: u8,
 ) -> ChatLine {
-    let direction = emote_caster_heading(m.cas_unique_no, self_char_id, self_heading, kind_cache)
-        .map(compass_word);
+    let direction =
+        emote_caster_heading(m.cas_unique_no, me.char_id, me.heading, kind_cache).map(compass_word);
     let name_of = |id: u32| -> String {
-        if id == self_char_id {
-            self_char_name.to_string()
+        if id == me.char_id {
+            me.name.to_string()
         } else {
             name_for_id(id, name_cache)
         }
@@ -1874,6 +1924,10 @@ pub(super) fn emote_chat_line(
     let cas_name = name_of(m.cas_unique_no);
     let targeted = m.targeted();
     let tar_name = targeted.then(|| name_of(m.tar_unique_no));
+    let caster_female = match me.race.filter(|_| m.cas_unique_no == me.char_id) {
+        Some(race) => crate::event_dialog::race_is_female(race) == Some(true),
+        None => is_female(m.cas_unique_no, kind_cache),
+    };
     // The "[the /]" article: NPCs/mobs keep "the ", player characters drop it.
     let target_article = targeted && !is_pc(m.tar_unique_no, kind_cache);
     let text = emote_text
@@ -1887,6 +1941,7 @@ pub(super) fn emote_chat_line(
                     target: tar_name.as_deref(),
                     target_article,
                     direction,
+                    caster_female,
                 },
             )
         })
@@ -1971,6 +2026,7 @@ pub(super) fn substitute_battle_placeholders(
         tar: tar_name,
         cas_articleless,
         tar_articleless,
+        ..
     } = names;
     let mut s = raw.to_string();
 

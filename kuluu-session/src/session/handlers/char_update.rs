@@ -155,6 +155,10 @@ pub(super) fn handle(
                     None
                 };
 
+                if let (Some(look), Some(cached)) = (&look, kind_cache.get_mut(&head.unique_no)) {
+                    note_female(cached, look);
+                }
+
                 const UPDATE_HP: u8 = 0x04;
                 let npc_state = (send_flag & UPDATE_HP != 0)
                     .then(|| match op {
@@ -411,6 +415,7 @@ fn cache_entity_kind(
             heading: positioned_heading(head, None),
             spawn_bits: head.send_flag,
             cutscene_only: spawned_cutscene_only(op, data),
+            female: false,
         });
 }
 

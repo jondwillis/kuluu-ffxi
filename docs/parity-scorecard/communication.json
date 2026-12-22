@@ -292,13 +292,12 @@
   },
   {
    "family": "communication",
-   "scenario": "Targeted emotes (/wave <t>): text names the target and the character turns",
-   "status": "different",
+   "scenario": "Targeted emotes (/wave <t>): text names the target and the performer keeps its heading",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A4 | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/p90a_sheet.png, artifacts/implement-b978-w12/twa_sheet.png",
+   "evidence": "artifacts/implement-b978-w23/turn2.png, artifacts/implement-b978-w23/turn3.png, artifacts/implement-b978-w23/turn3-typed_ref.png, artifacts/implement-b978-w23/turn3-lock_ref.png",
    "identity": "november",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Observer now keeps the performer heading, but the performer's own view still does not turn toward the target; reference turns locally. Fix in scheduler_runtime.rs (dispatch_entity_emoted, queue_turns_from_stages).",
-   "reason_class": "needs-fix"
+   "reason": "implement-b978-w23, Kuluu 2630d8e7c: with the performer about 90 degrees from a confirmed target, neither client turns the performer (heading and frames) in own or observer view. Reference checked with /wave and /point, typed and injected, and with lock-on. This replaces the 2026-12-02 A4 note that the reference turns locally."
   },
   {
    "family": "communication",
@@ -1393,12 +1392,11 @@
   {
    "family": "communication",
    "scenario": "Observer view of a no-argument /aim by a reference Galka performer: reference no motion and a local error, Kuluu observer arm motion",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimnw_sheet.png",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Cause isolated. Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w23/galka-aim-ref.png, artifacts/implement-b978-w23/galka-aim-kul.png, artifacts/implement-b978-w23/galka-aim2",
+   "reason": "implement-b978-w23, Kuluu 2630d8e7c: a reference Galka without a ranged weapon sends /aim; the Kuluu observer and the performer print 'Failed to execute command.' and neither draws motion.",
+   "identity": "november"
   },
   {
    "family": "communication",
@@ -1421,12 +1419,11 @@
   {
    "family": "communication",
    "scenario": "Observer motion of a received no-argument /aim from a reference Galka performer without a ranged weapon: reference none, Kuluu plays the aim arm pose",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/aim-observer-residual-am1-paired-observations-20261203.json (survey-19ec-am1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial Bastok Mines, reference Galka Trialdr performer, Kuluu Trialgk and reference Trialgr observers) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimnw_sheet.png",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w23/galka-aim-ref.png, artifacts/implement-b978-w23/galka-aim-kul.png, artifacts/implement-b978-w23/galka-aim2",
+   "reason": "implement-b978-w23, Kuluu 2630d8e7c: a reference Galka without a ranged weapon sends /aim; the Kuluu observer and the performer print 'Failed to execute command.' and neither draws motion.",
+   "identity": "november"
   },
   {
    "family": "communication",
@@ -1524,11 +1521,10 @@
   {
    "family": "communication",
    "scenario": "Emote lines for a female performer use the female pronoun (/aim, /jobemote)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu e6f3d8e53: reference prints 'readies her weapon.' for a Mithra performer; Kuluu prints 'his'.",
+   "status": "matched",
+   "reason": "implement-b978-w23, Kuluu 2630d8e7c: female Tarutaru /jobemote thf and /aim print 'her' on the performer and observer sides, both roles.",
    "bead": "kuluu-next-1yjl.94",
-   "evidence": "artifacts/implement-b978-w23/c3-aim-bow-ammo, artifacts/implement-b978-w23/k-aim-bow",
+   "evidence": "artifacts/implement-b978-w23/pronoun-chat.json, artifacts/implement-b978-w23/pronoun_ref.png, artifacts/implement-b978-w23/pronoun_kuluu.png",
    "identity": "november"
   }
  ]
