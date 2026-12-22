@@ -319,9 +319,8 @@ pub fn name_color_choice(entity: &Entity, ctx: SelfContext<'_>) -> NameColorChoi
         return Row(ncol::PARTY);
     }
 
-    // Retail reads Flags1.MonsterFlag here, but LSB writes STATUS_TYPE over that
-    // byte, so the bit is 0 for a live mob (see `pc_flags_are_real`). Our own
-    // classification of the spawn is the trustworthy signal.
+    // The session classifies Flags1.MonsterFlag (bit 0 of the status byte)
+    // together with the look and ownership, so the kind is the signal here.
     if matches!(entity.kind, EntityKind::Mob) {
         Row(ncol::MOB)
     } else {
@@ -789,8 +788,8 @@ mod tests {
         );
     }
 
-    /// LSB writes STATUS_TYPE over the byte retail reads MonsterFlag from, so
-    /// the bit is 0 for a live mob. Colouring must not depend on it.
+    /// The kind already carries the monster bit, so colouring must not depend
+    /// on the flag a second time.
     #[test]
     fn a_mob_colours_from_its_kind_not_the_monster_bit() {
         let mut unclaimed = mob(0);
@@ -798,7 +797,7 @@ mod tests {
         assert_eq!(
             name_color_choice(&unclaimed, solo(&[])),
             NameColorChoice::Row(ncol::MOB),
-            "a live mob has MonsterFlag clear under LSB"
+            "the kind alone picks the mob row"
         );
 
         let mut claimed = mob(STRANGER_ID);

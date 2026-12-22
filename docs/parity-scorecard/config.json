@@ -1610,11 +1610,10 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: third-person right-stick camera rate on a diagonal tilt",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.5",
-   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-f8a8-w28). Reference yaw on a full diagonal tilt equals the single-axis value (56.7 and 37.8 deg); Kuluu falls to 0.63-0.77 of its single-axis value because the stick is limited to the unit circle. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): fresh Kuluu capture on HEAD a31086b7 still shows the difference; no fix has landed.",
+   "evidence": "artifacts/implement-1462-w17/camera-readings.txt; docs/virtual-gamepad-paired-observations-20261202.json",
+   "reason": "Re-trial implement-1462-w17 2026-12-22, key-drive virtual gamepad: Full diagonal yaw 100-101 deg/s against 94 single-axis (within 10 percent).",
    "identity": "november-virtual-gamepad-34d136d"
   },
   {
@@ -1764,10 +1763,10 @@
    "identity": "november",
    "scenario": "Log Multi-window Vertical: For Others 'HP/MP others lose' OFF in Window 1 and ON in Window 2 moves monster hits on another player to Window 2; its misses, Provoke and readies stay in Window 1",
    "status": "different",
-   "bead": "kuluu-next-vxne.14",
+   "bead": "kuluu-next-vxne.73",
    "reason_class": "needs-fix",
-   "reason": "Reference: monster hits on the other player (mode 40) go to Window 2 only; monster misses on it (41), its Provoke (65), readies (110) and the fall (44) stay in Window 1. Kuluu draws all third-party hits and misses in both windows.",
-   "evidence": "docs/config-chat-filters-paired-observations-w78-20261203.json (survey-f8a8-w78 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile baseline-118nc9_b; Kuluu target/debug/kuluu sha256 6eeafc36581f2bbf0690b10cef1e9d6b890a75e9a8549e527b4315f44d151a9e, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8-w78/{ref,kuluu,ocr} (routing case R1)"
+   "reason": "Re-trial implement-1462-w17 2026-12-22: monster melee hits on another player now move to Window 2; its misses, Provoke and readies stay in Window 1, as the reference. Still differs: the monster TP-move lines ('uses <move>. X takes N points', category 11 message 185) get no log mode in Kuluu (battle_log_mode MODE_TABLE gate PcOrNpc) and stay in Window 1; the reference gives them mode 40.",
+   "evidence": "artifacts/implement-1462-w17/routeA.png, artifacts/implement-1462-w17/routeA.json; docs/config-chat-filters-paired-observations-w78-20261203.json case R1"
   },
   {
    "family": "config",
@@ -1811,21 +1810,19 @@
    "family": "config",
    "identity": "november",
    "scenario": "Log Multi-window Vertical: For Others 'Actions others evade' and 'HP/MP others recover' OFF in Window 1 and ON in Window 2 move monster misses on another player and their Cure cast and recover lines to Window 2",
-   "status": "different",
-   "bead": "kuluu-next-vxne.14",
-   "reason_class": "needs-fix",
-   "evidence": "docs/config-chat-filters-foes-w99-20261203.json (survey-f8a8-w99 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 8606244af3f0904f9401fcf8a4968cf85b77b15cf7bdaf685d2ba5221de84fd5, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8/w99",
-   "reason": "Reference: monster misses on the other player (mode 41) and the other player's 'casts Cure' (43) and 'recovers HP' lines go to Window 2 only; hits, readies and defeat stay in Window 1. Kuluu draws the misses, casts and recovers in both windows."
+   "status": "matched",
+   "bead": "kuluu-next-vxne.73",
+   "evidence": "artifacts/implement-1462-w17/routeB.png, artifacts/implement-1462-w17/routeB.json; docs/config-chat-filters-foes-w99-20261203.json",
+   "reason": "Re-trial implement-1462-w17 2026-12-22 (Kuluu-only, injected packets): misses on another player, the Cure cast and recover lines move to Window 2; hits and readies stay in Window 1."
   },
   {
    "family": "config",
    "identity": "november",
    "scenario": "Log Multi-window Vertical: For Self HP/MP lose, beneficial and detrimental rows OFF in Window 1 and ON in Window 2 move own hits, own casts, Protect gain and Petro Eyes lines to Window 2",
-   "status": "different",
-   "bead": "kuluu-next-vxne.14",
-   "reason_class": "needs-fix",
-   "evidence": "docs/chat-routing-damage-party-w100-20261203.json (survey-f8a8-w100 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8/w100",
-   "reason": "Reference: monster hits on self, own hits, starts casting, Cure recover, Protect gain, readies and Petro Eyes lines go to Window 2 only; misses (evade) stay in Window 1. Kuluu draws all of them in both windows."
+   "status": "matched",
+   "bead": "kuluu-next-vxne.73",
+   "evidence": "artifacts/implement-1462-w17/routeC.png, artifacts/implement-1462-w17/routeC.json; docs/chat-routing-damage-party-w100-20261203.json phase A",
+   "reason": "Re-trial implement-1462-w17 2026-12-22 (Kuluu-only, injected packets, w100 configuration): own hits, hits on self, own and incoming casts, Protect gain, readies, poison and resist lines draw in Window 2; the evaded miss stays in Window 1."
   },
   {
    "family": "config",
@@ -2147,12 +2144,11 @@
   {
    "family": "config",
    "bead": "kuluu-next-lg9.5",
-   "evidence": "docs/config-first-person-mouse-drag-paired-observations-survey-0a90-w39-20261205.json (survey-0a90-w39; MacBookPro, reference pin 4cb22de baseline launch baseline-gpz8zu2d, game 30261102_0, Kuluu target/debug/kuluu 89b634e4; Surveyref vs Surveynat, local slot 1, synthetic provider, zone 234)",
+   "evidence": "artifacts/implement-1462-w17/camera-readings.txt; docs/config-first-person-mouse-drag-paired-observations-survey-0a90-w39-20261205.json",
    "identity": "november",
    "scenario": "Config > Mouse/Cam.: first-person right-button mouse drag distance: view turn per pixel of travel",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference first-person drag turns about 0.42 degrees per pixel, proportional to travel (120 px = 50 degrees yaw, 70 pitch; 240 px = 101). Kuluu turns about 5 degrees yaw and 6.7 pitch for 120 px and the same for 240 px: only about one 12 px step registers. Third-person Kuluu drag accumulates. Fix target: first-person mouse drag path in kuluu-render mouse.rs and view_native input.rs (Bead kuluu-next-lg9.5)."
+   "status": "matched",
+   "reason": "Re-trial implement-1462-w17 2026-12-22: 120/240/-120 px drags hold 50.4/101.1/50.6 deg yaw and 120 px vertical 67.4 deg pitch (ref 50.4/101/50.9, 70.6). No code change: the earlier 5 deg reading came from posted events with no raw motion delta while the cursor was grabbed."
   },
   {
    "family": "config",

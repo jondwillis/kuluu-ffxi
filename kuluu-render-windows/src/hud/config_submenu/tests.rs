@@ -510,66 +510,38 @@ fn a_default_row_asks_first_and_yes_restores_its_fields_only() {
 }
 
 #[test]
-fn message_rows_list_the_observed_log_modes_once() {
-    let mode = |row: &LogRow| -> Vec<u8> {
-        row.log_modes
-            .iter()
-            .map(|channel| match channel {
-                kuluu_snapshot::ChatChannel::GameMessage { log_mode } => log_mode.unwrap(),
-                other => panic!("{}: {other:?}", row.label),
-            })
-            .collect()
-    };
-    let system: Vec<_> = RowGroup::System.rows().iter().map(mode).collect();
-    assert_eq!(
-        system,
-        [
-            vec![51, 52, 90, 100, 105, 110, 112, 122, 177],
-            vec![16],
-            vec![121, 127, 129, 133, 140]
-        ]
-    );
-    let own: Vec<_> = RowGroup::ForSelf.rows().iter().map(mode).collect();
-    assert_eq!(
-        own,
-        [
-            vec![31],
-            vec![28],
-            vec![56, 101],
-            vec![102],
-            vec![59],
-            vec![29]
-        ]
-    );
-    let others: Vec<_> = RowGroup::ForOthers.rows().iter().map(mode).collect();
-    assert_eq!(
-        others,
-        [
-            vec![24, 43],
-            vec![20, 25, 32, 40],
-            vec![64, 111],
-            vec![107],
-            vec![63, 69],
-            vec![21, 33, 41]
-        ]
-    );
-    let mut all: Vec<u8> = [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System]
-        .into_iter()
-        .flat_map(RowGroup::rows)
-        .flat_map(mode)
-        .collect();
+fn message_rows_list_the_reference_log_modes_once() {
+    let map: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../docs/font-colors-mode-to-row-map-implement-1462-w15-20261222.json"
+    ))
+    .unwrap();
+    let mut all = Vec::new();
+    for group in [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System] {
+        for row in group.rows() {
+            let modes: Vec<u8> = row
+                .channels
+                .iter()
+                .map(|channel| match channel {
+                    kuluu_snapshot::ChatChannel::GameMessage { log_mode } => log_mode.unwrap(),
+                    other => panic!("{}: {other:?}", row.label),
+                })
+                .collect();
+            let name = row.color[0].name();
+            let id = name
+                .strip_prefix("font_color_")
+                .and_then(|name| name.strip_suffix("_r"))
+                .unwrap();
+            let want: Vec<u8> = serde_json::from_value(map["rows"][id]["reference_modes"].clone())
+                .unwrap_or_else(|e| panic!("{id}: {e}"));
+            assert_eq!(modes, want, "{id}");
+            all.extend(modes);
+        }
+    }
     let unique = all.len();
     all.sort_unstable();
     all.dedup();
     assert_eq!(unique, all.len(), "a log mode is listed twice");
     assert_eq!(all, crate::hud::chat_log_settings::ROUTED_LOG_MODES);
-    assert!(
-        RowGroup::Chat
-            .rows()
-            .iter()
-            .all(|row| row.log_modes.is_empty()),
-        "chat rows route by channel"
-    );
 }
 
 #[test]

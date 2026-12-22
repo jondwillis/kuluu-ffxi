@@ -126,9 +126,13 @@ impl LogWindowSettings {
 /// The game-message log modes that have a row in the For Self, For Others
 /// or System list, sorted. The rows are in
 /// [`config_submenu::rows`](super::config_submenu::rows).
-pub const ROUTED_LOG_MODES: [u8; 36] = [
-    16, 20, 21, 24, 25, 28, 29, 31, 32, 33, 40, 41, 43, 51, 52, 56, 59, 63, 64, 69, 90, 100, 101,
-    102, 105, 107, 110, 111, 112, 121, 122, 127, 129, 133, 140, 177,
+pub const ROUTED_LOG_MODES: [u8; 115] = [
+    8, 16, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 40, 41, 42, 43, 50, 51,
+    52, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 80, 81, 82, 83, 84,
+    85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110,
+    111, 112, 113, 114, 121, 122, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139,
+    140, 162, 163, 164, 165, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181,
+    182, 183, 184, 185, 186, 187, 188, 189,
 ];
 
 /// The chat channels that have a row in the Log > Chat list. Other channels
@@ -144,13 +148,39 @@ pub const ROUTED_CHAT_CHANNELS: [ChatChannel; 8] = [
     ChatChannel::Unity,
 ];
 
+/// A set of log modes, one bit for each of the 256 mode numbers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct ModeSet([u64; 4]);
+
+impl ModeSet {
+    const EMPTY: Self = Self([0; 4]);
+    const ROUTED: Self = {
+        let mut set = Self::EMPTY;
+        let mut i = 0;
+        while i < ROUTED_LOG_MODES.len() {
+            set = set.with(ROUTED_LOG_MODES[i]);
+            i += 1;
+        }
+        set
+    };
+
+    const fn with(mut self, mode: u8) -> Self {
+        self.0[(mode / 64) as usize] |= 1 << (mode % 64);
+        self
+    }
+
+    const fn contains(&self, mode: u8) -> bool {
+        self.0[(mode / 64) as usize] & (1 << (mode % 64)) != 0
+    }
+}
+
 /// Which lines one log window shows while two windows are drawn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LogRoute {
     /// One bit for each [`ROUTED_CHAT_CHANNELS`] entry, in order.
     chat: u16,
-    /// One bit for each [`ROUTED_LOG_MODES`] entry, in order.
-    modes: u64,
+    /// The shown modes of [`ROUTED_LOG_MODES`].
+    modes: ModeSet,
     /// Lines of every channel with no row of its own. The reference kept
     /// these in Window 1 under every Log row setting, including command
     /// errors and server notices (docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json).
@@ -164,12 +194,12 @@ impl LogRoute {
         match window {
             LogWindow::One => Self {
                 chat: 0,
-                modes: (1_u64 << ROUTED_LOG_MODES.len()) - 1,
+                modes: ModeSet::ROUTED,
                 others: true,
             },
             LogWindow::Two => Self {
                 chat: (1 << ROUTED_CHAT_CHANNELS.len()) - 1,
-                modes: 0,
+                modes: ModeSet::EMPTY,
                 others: false,
             },
         }
@@ -183,14 +213,13 @@ impl LogRoute {
             .filter(|(_, channel)| shown(**channel))
             .fold(0, |bits, (i, _)| bits | 1 << i);
         let modes = ROUTED_LOG_MODES
-            .iter()
-            .enumerate()
-            .filter(|(_, mode)| {
+            .into_iter()
+            .filter(|mode| {
                 shown(ChatChannel::GameMessage {
-                    log_mode: Some(**mode),
+                    log_mode: Some(*mode),
                 })
             })
-            .fold(0, |bits, (i, _)| bits | 1 << i);
+            .fold(ModeSet::EMPTY, ModeSet::with);
         Self {
             chat,
             modes,
@@ -202,15 +231,11 @@ impl LogRoute {
         if let Some(i) = ROUTED_CHAT_CHANNELS.iter().position(|c| *c == channel) {
             return self.chat & (1 << i) != 0;
         }
-        let routed_mode = match channel {
+        match channel {
             ChatChannel::GameMessage {
                 log_mode: Some(mode),
-            } => ROUTED_LOG_MODES.iter().position(|m| *m == mode),
-            _ => None,
-        };
-        match routed_mode {
-            Some(i) => self.modes & (1 << i) != 0,
-            None => self.others,
+            } if ModeSet::ROUTED.contains(mode) => self.modes.contains(mode),
+            _ => self.others,
         }
     }
 }
