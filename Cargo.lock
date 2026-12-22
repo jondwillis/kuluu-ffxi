@@ -3287,7 +3287,6 @@ version = "0.8.0"
 dependencies = [
  "anyhow",
  "dirs",
- "encoding_rs",
  "ffxi-proto",
  "lsb-scrape",
  "sha2 0.11.1",
@@ -3349,6 +3348,7 @@ name = "ffxi-proto"
 version = "0.8.0"
 dependencies = [
  "anyhow",
+ "encoding_rs",
  "ffxi-vocab",
  "lsb-scrape",
  "md-5",

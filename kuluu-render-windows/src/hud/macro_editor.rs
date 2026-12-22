@@ -137,7 +137,7 @@ pub fn edit_window_help(draft: &MacroEditDraft, line_option: Option<usize>) -> (
     let title = if draft.editing.is_some() || draft.draft.name.is_empty() {
         EDITOR_EMPTY_TITLE.to_string()
     } else {
-        draft.draft.name.clone()
+        ffxi_proto::text::display(&draft.draft.name)
     };
     let text = line_option
         .and_then(|row| LINE_EDIT_HELP.get(row))
@@ -440,7 +440,7 @@ fn sync_macro_editor(
     memory.slot = cursor;
     let title = library
         .active_macro(cursor)
-        .map(|m| m.name.clone())
+        .map(|m| ffxi_proto::text::display(&m.name))
         .filter(|n| !n.is_empty())
         .unwrap_or_else(|| EDITOR_EMPTY_TITLE.to_string());
     // A focused option replaces the set caption with its help (frame 07).
@@ -739,9 +739,13 @@ fn field_display(draft: &MacroEditDraft, field: usize, cursor: usize) -> String 
     match (&draft.editing, field == cursor) {
         (Some(buffer), true) => {
             let at = buffer.cursor();
-            format!("{}|{}", &buffer.text[..at], &buffer.text[at..])
+            format!(
+                "{}|{}",
+                ffxi_proto::text::display(&buffer.text[..at]),
+                ffxi_proto::text::display(&buffer.text[at..])
+            )
         }
-        _ => draft.field_text(field).to_string(),
+        _ => ffxi_proto::text::display(draft.field_text(field)),
     }
 }
 

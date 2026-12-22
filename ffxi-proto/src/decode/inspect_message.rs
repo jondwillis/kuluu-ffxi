@@ -41,9 +41,7 @@ impl InspectMessage {
         }
         let flags = body[Self::FLAGS_OFFSET];
         Ok(Self {
-            message: nul_terminated(
-                &body[Self::MESSAGE_OFFSET..Self::MESSAGE_OFFSET + Self::MESSAGE_LEN],
-            ),
+            message: comment(&body[Self::MESSAGE_OFFSET..Self::MESSAGE_OFFSET + Self::MESSAGE_LEN]),
             name: nul_terminated(&body[Self::NAME_OFFSET..Self::NAME_OFFSET + Self::NAME_LEN]),
             title: u32::from_le_bytes(
                 body[Self::TITLE_OFFSET..Self::TITLE_OFFSET + 4]
@@ -55,6 +53,11 @@ impl InspectMessage {
             race: flags >> Self::RACE_SHIFT,
         })
     }
+}
+
+fn comment(bytes: &[u8]) -> String {
+    let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
+    crate::autotranslate::decode(&bytes[..end])
 }
 
 fn nul_terminated(bytes: &[u8]) -> String {
