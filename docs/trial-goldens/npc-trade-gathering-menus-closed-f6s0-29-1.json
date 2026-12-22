@@ -1,0 +1,16 @@
+{
+ "name": "npc-trade-gathering-menus-closed-f6s0-29-1",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.depth"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797928853,
+ "ref": {
+  "menu_stack.open": false,
+  "menu_stack.depth": 0
+ },
+ "ref_missing": []
+}

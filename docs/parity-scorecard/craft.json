@@ -47,10 +47,10 @@
   {
    "family": "craft",
    "scenario": "Gathering: point effect and tool prop during the motion",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "docs/gathering-event-emote-observations-20261215.json, paired trial on local slot 3 (implement-6f5f-w77, 2026-12-15)",
-   "reason": "Needs a new paired trial. docs/gathering-event-emote-observations-20261215.json records the hatchet in the hand, but nothing about a point effect or dome on either client. Kuluu result: Both draw a hatchet in the hand during the chop and no dome at the point. The Kuluu hatchet is darker in a darker Vana'diel hour.",
+   "evidence": "docs/gathering-break-depletion-observations-20261222.json; artifacts/implement-1462-w16/logging-motion-ref.png, artifacts/implement-1462-w16/logging-motion-kuluu.png",
+   "reason": "Matched camera bursts: the same sparkle with no dome at the point, and a hatchet in the hand through the chop, as trader and as observer.",
    "identity": "november"
   },
   {
@@ -1209,6 +1209,33 @@
    "bead": "kuluu-next-f6s0.102",
    "evidence": "Reference: implement-2b65-w4 2026-12-19, pin 4cb22de1, game 30261102_0, baseline, Surveyref (9) Woodworking 8 rank 0 Guild_Member 2, artifact f6s0-102-guild-advice-ref (list1, s4..t17, p2a..p2c). Kuluu: implement-2b65 2026-12-19, target/debug/kuluu at 170b7ad38 baseline, JonathaMini8044, shared xi-trial, Surveythrn (14) same fixture, key-drive cursor rows and frames artifacts/f6s0.102-kuluu-2b65/{R1,R2}_kuluu.png.",
    "reason": "Both list page 1 as None, Banquet tables, Flutes, arrowwood lumber x2, lauan lumber x2, Stone arrows, Wooden arrows, Padded boxes x2, maple lumber x2, Maple wands, Lauan shields, Workbenches, Ash poles, View more recipes; page 2 as None, ash lumber x2, bewitched ash lumber. The whole plural item name draws green (fixed in 170b7ad38).",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering: hatchet break with no item obtained",
+   "status": "matched",
+   "reason": "Both print 'Your hatchet breaks!' (message 7513) and the hatchet count falls by one.",
+   "bead": "kuluu-next-f6s0.29.13",
+   "evidence": "docs/gathering-break-depletion-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering: nothing obtained, and repeated trades with no wait restriction",
+   "status": "matched",
+   "reason": "Both print 'You are unable to log anything.' (message 7516), keep the hatchet, and accept the next trade at once on a server with ENABLE_HELM_WAIT false.",
+   "bead": "kuluu-next-f6s0.29.13",
+   "evidence": "docs/gathering-break-depletion-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Logging Point removal and reappearance timing after a cut",
+   "status": "matched",
+   "reason": "Both lose the point during the cut motion and get it back about 61 s after OK. One trial; the pulsing sparkle does not resolve a removal difference under 1 s.",
+   "bead": "kuluu-next-f6s0.29.13",
+   "evidence": "docs/gathering-break-depletion-observations-20261222.json; artifacts/implement-1462-w16/point-removal-ref.png, artifacts/implement-1462-w16/point-removal-kuluu-observer.png",
    "identity": "november"
   }
  ]
