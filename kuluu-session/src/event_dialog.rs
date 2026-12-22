@@ -1906,6 +1906,7 @@ impl DialogSession {
         let text = substitute_weather_names(text, nums, &self.item_wording);
         let text = substitute_event_names(text, nums, &self.item_wording);
         let text = substitute_mission_names(text, nums, &self.item_wording);
+        let text = substitute_area_names(text, nums, &self.item_wording);
         Some((text, dat.log_mode(index)))
     }
 
@@ -3709,6 +3710,16 @@ impl ItemWording {
         wording
     }
 
+    /// A wording with the area names given, for tests without an install.
+    #[cfg(test)]
+    fn with_areas(names: Vec<String>) -> Self {
+        let wording = Self::default();
+        let _ = wording
+            .areas
+            .set(crate::area_line::AreaNames::from_names(names));
+        wording
+    }
+
     /// The install's name for a title id ("New Adventurer" for 206). An empty
     /// table entry counts as unresolved.
     fn title_name(&self, title_id: u16) -> Option<String> {
@@ -4110,9 +4121,13 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
     ffxi_dat::dmsg::strip_case_markers(&text)
 }
 
-/// Resolve `{AreaName:N}`: `params[N]` is a zone id and the text is its name
-/// in the install's area-name table. An unresolved marker is left as it is.
+/// Resolve `{AreaName:N}`, where `params[N]` is a zone id, and `{ZoneName:Z}`,
+/// where `Z` is the zone id. The text is the zone's name in the install's
+/// area-name table. An unresolved marker is left as it is.
 pub fn substitute_area_names(text: String, params: &[i32], wording: &ItemWording) -> String {
+    let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_ZONE_NAME, &|zone| {
+        wording.area_name(u16::try_from(zone).ok()?)
+    });
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_AREA_NAME, &|index| {
         wording.area_name(u16::try_from(*params.get(index)?).ok()?)
     })
@@ -10300,6 +10315,21 @@ pub(crate) mod tests {
         );
         let two = substitute_nums(ffxi_event::clean_display(&raw, &[0, 2]), &[0, 2]);
         assert!(two.ends_with("within 2 minutes."), "{two:?}");
+    }
+
+    /// The delivery line of event 3581 names zone 100 itself; the parameters
+    /// do not select it (docs/escutcheon-proximity-observations-20261122.json).
+    #[test]
+    fn a_zone_marker_names_the_zone_without_a_parameter() {
+        let mut names = vec![String::new(); 101];
+        names[2] = "Carpenters' Landing".to_string();
+        names[100] = "West Ronfaure".to_string();
+        let wording = ItemWording::with_areas(names);
+        let text = "the watch tower in {ZoneName:100}. {AreaName:0}";
+        assert_eq!(
+            substitute_area_names(text.to_string(), &[2], &wording),
+            "the watch tower in West Ronfaure. Carpenters' Landing"
+        );
     }
 
     #[test]

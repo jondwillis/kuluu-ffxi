@@ -180,7 +180,11 @@ pub(crate) const INLINE_KIND_WEATHER_ADJECTIVE: u8 = 0x17;
 /// Weather name, noun form ("dust storms"), of the weather id the parameter
 /// holds.
 pub(crate) const INLINE_KIND_WEATHER: u8 = 0x18;
-/// Zone name (system-message table entry 318 lists linkshell-concierge zones).
+/// Zone name: `01 05 37 82 <n0> <n1> <n2>`. The length byte counts the bytes
+/// after itself, and the 7-bit groups are the zone id itself, not a parameter
+/// index. Every use in the zone dialogs of game 30261102_0 has this form
+/// (docs/escutcheon-proximity-observations-20261122.json; system-message table
+/// entry 318 lists linkshell-concierge zones).
 pub(crate) const INLINE_KIND_ZONE: u8 = 0x37;
 /// Area name of the zone id that the parameter holds. The Home Point menus
 /// use it for their destination rows (docs/event-map-query-observations.md).
@@ -245,6 +249,8 @@ pub const MARKER_KEY_ITEM_ARTICLED: &str = "KeyItemArticled";
 pub const MARKER_KEY_ITEM_PLURAL: &str = "KeyItemPlural";
 /// The area name of the zone id in the parameter.
 pub const MARKER_AREA_NAME: &str = "AreaName";
+/// `{ZoneName:Z}`: the area name of zone `Z`, which the entry itself names.
+pub const MARKER_ZONE_NAME: &str = "ZoneName";
 /// The noun form of the weather name for the weather id in the parameter.
 pub const MARKER_WEATHER: &str = "Weather";
 /// `{RoeObjective:N}`: the name of the Records of Eminence objective whose id
@@ -1227,6 +1233,12 @@ fn decode_dialog_entry(bytes: &[u8]) -> DecodedEntry {
                     i += tag.len - 1;
                 }
             }
+            CC_INLINE_TAG if zone_name_tag(bytes, i).is_some() => {
+                if let Some((zone, len)) = zone_name_tag(bytes, i) {
+                    out.push_str(&format!("{{{MARKER_ZONE_NAME}:{zone}}}"));
+                    i += len - 1;
+                }
+            }
             // A malformed tag drops only the 0x01, like other control bytes.
             CC_INLINE_TAG => {
                 if let Some(tag) = parse_inline_tag(bytes, i) {
@@ -1305,6 +1317,18 @@ fn mission_name_tag(bytes: &[u8], at: usize) -> Option<MissionNameTag> {
     })
 }
 
+/// The zone id and byte count of the [`INLINE_KIND_ZONE`] tag at `at`.
+fn zone_name_tag(bytes: &[u8], at: usize) -> Option<(u16, usize)> {
+    let tag = parse_inline_tag(bytes, at).filter(|tag| tag.kind == INLINE_KIND_ZONE)?;
+    let &[TAG_OPERAND_WORD, n0, n1, n2] =
+        bytes.get(at + INLINE_TAG_HEADER_LEN + 1..at + tag.len)?
+    else {
+        return None;
+    };
+    let zone = u16::from(n0 & 0x7f) | (u16::from(n1 & 0x7f) << 7) | (u16::from(n2 & 0x03) << 14);
+    Some((zone, tag.len))
+}
+
 pub(crate) struct InlineTag {
     /// Marker name to emit, `None` for a recognized-but-unrenderable kind
     /// (the tag is still consumed whole so its data bytes never leak as text).
@@ -1332,6 +1356,7 @@ fn is_word_operand_kind(kind: u8) -> bool {
             | INLINE_KIND_EVENT_NAME
             | INLINE_KIND_SLOT_NAME
             | INLINE_KIND_SLOT_CHOICE
+            | INLINE_KIND_ZONE
     )
 }
 
@@ -2365,6 +2390,35 @@ mod tests {
         ];
         let dat = StringDat::parse(&synth(&[&row])).expect("parse");
         assert_eq!(dat.text(0).as_deref(), Some("{AreaName:2} #{Num:18}."));
+    }
+
+    /// The Escutcheon deliveries of zone 230 (entries 16584, 16586 and 16587)
+    /// and an id of two groups from entry 16814.
+    #[test]
+    fn a_zone_name_tag_names_the_zone_itself() {
+        for (n0, n1, zone) in [
+            (0xe4, 0x80, 100),
+            (0xec, 0x81, 236),
+            (0xf5, 0x81, 245),
+            (0x81, 0x82, 257),
+        ] {
+            let line = [
+                b'i',
+                b'n',
+                b' ',
+                CC_INLINE_TAG,
+                0x05,
+                INLINE_KIND_ZONE,
+                TAG_OPERAND_WORD,
+                n0,
+                n1,
+                0x80,
+                b'.',
+            ];
+            let dat = StringDat::parse(&synth(&[&line])).expect("parse");
+            assert_eq!(dat.text(0), Some(format!("in {{ZoneName:{zone}}}.")));
+            assert_eq!(dat.param_slots(0), Some(0), "the zone is no parameter");
+        }
     }
 
     /// The Synergy furnace claim line of zone 230 (entry 63): the plural
