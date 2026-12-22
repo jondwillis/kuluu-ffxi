@@ -4417,13 +4417,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family buta: Big Horn impact burst on the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/bighorn_ref.jpg, artifacts/implement-b978-w40/frames/bighorn_kuluu.jpg, artifacts/implement-b978-w40/frames/bighorn_both.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "Skill 494 forced on a synmob (model 2920), two camera views: the reference draws an orange-white radial starburst on the player from about +3.0 to +3.8 s after the force (about 0.6 s) at skill resolve. Kuluu draws no burst. The charge, both chat lines and damage 24 match. No knockback was seen in either client."
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w39/popups/bighorn_ref.jpg, bighorn_kuluu_fixed.jpg; Kuluu cb2cc78e8, reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing; paired 2026-12-22 (implement-b978-w39)",
+   "reason": "Both clients draw the orange-white starburst on the player at skill resolve, then damage 24. The particle census shows the same pig_ generators (ch00 ht00 pp00 rn00 sl00 sl01 ut00), Kuluu 3.44-4.22 s and reference 3.18-4.14 s. The reference camera follows its knocked-back player, so burst size is not compared pixel for pixel."
   },
   {
    "family": "world-render",
@@ -5010,8 +5006,8 @@
    "needs": [
     "kuluu-next-w7r7.2"
    ],
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/saber_ref.jpg, artifacts/implement-b978-w40/frames/saber_kuluu.jpg, artifacts/implement-b978-w40/frames/mobskill_chat_ref_vs_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "The purple aura and orange pumpkin ring now match. The reference draws the drained number (3) over the player at about +4.9 to +5.4 s; Kuluu draws no number in three captures. Both chats print \"3 HP drained from Surveynat\". Cause from source: message 187 is not in main_text in kuluu-session/src/session/combat_popups.rs."
+   "evidence": "artifacts/implement-b978-w39/popups/saber_ref.jpg, saber_kuluu_fixed.jpg; Kuluu cb2cc78e8, reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing; paired 2026-12-22 (implement-b978-w39)",
+   "reason": "The drain number (3) now shows over the player in both clients, and the pumpkin ring matches. During the aura (about +4.5 to +5.5 s) Kuluu also draws a second, displaced copy of the player's body with the purple aura; the reference shows the aura on the one body. Cause not yet traced."
   },
   {
    "family": "world-render",
@@ -15786,6 +15782,15 @@
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 248, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7.131",
+   "identity": "november",
+   "scenario": "Monster family dumm (model 523) (group 184): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/523_near_ref.png and 523_near_kuluu.png (Kuluu 2f89edce1) | docs/synmob-retrial-implement-b978-w22-20261222.json",
+   "reason": "The ground shadow, the last open difference, now matches at idle: the shadow is mostly hidden by the body in both. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host."
   }
  ]
 }
