@@ -640,6 +640,9 @@ async fn acknowledgement_contract() {
                 };
                 assert!(matches!(step.advance, Advance::Waiting));
                 let step = host.step(Drive::Tick(0.0));
+                // The released 0x47 poll steps past and yields.
+                assert!(matches!(step.advance, Advance::Waiting));
+                let step = host.step(Drive::Tick(0.0));
                 assert!(matches!(step.advance, Advance::Ended { .. }));
                 let packets = packets(&step);
                 assert_eq!(
@@ -761,6 +764,15 @@ async fn server_reply_contract() {
     }
 }
 
+/// A 0x10E REQSUBMAPNUM reply with `data` as its body.
+fn submap_reply(data: &[u8]) -> framing::SubPacket<'_> {
+    framing::SubPacket {
+        opcode: map::s2c::REQSUBMAPNUM,
+        sequence: 0,
+        data,
+    }
+}
+
 async fn submap_reply_contract() {
     const OP_SUBMAP: u8 = 0xA6;
     const MAP_NUMBER: u32 = 400;
@@ -794,13 +806,11 @@ async fn submap_reply_contract() {
     let request = framing::walk_sub_packets(&request).next().unwrap().unwrap();
     assert_eq!(request.opcode, map::c2s::REQSUBMAPNUM);
     let body = MAP_NUMBER.to_le_bytes();
-    let packet = framing::SubPacket {
-        opcode: map::s2c::REQSUBMAPNUM,
-        sequence: 0,
-        data: &body,
-    };
+    let packet = submap_reply(&body);
     assert!(server_ack_matches(&mut host.dialog, &packet));
     let step = host.step(Drive::ServerAck);
+    assert!(matches!(step.advance, Advance::Waiting), "case 2 yields");
+    let step = host.step(Drive::Tick(0.0));
     let Advance::Frame(frame) = step.advance else {
         panic!("submap reply did not resume")
     };
@@ -842,25 +852,14 @@ async fn rejected_submap_reply_preserves_result(other_request: bool) {
     .await;
     assert!(!server_ack_matches(
         &mut host.dialog,
-        &framing::SubPacket {
-            opcode: map::s2c::REQSUBMAPNUM,
-            sequence: 0,
-            data: &[1, 2, 3],
-        }
+        &submap_reply(&[1, 2, 3])
     ));
     assert_eq!(
         host.dialog.pending_tag(),
         Some(ffxi_event::PendingTag::SubMapNum)
     );
     let body = ACCEPTED_MAP.to_le_bytes();
-    assert!(server_ack_matches(
-        &mut host.dialog,
-        &framing::SubPacket {
-            opcode: map::s2c::REQSUBMAPNUM,
-            sequence: 0,
-            data: &body,
-        }
-    ));
+    assert!(server_ack_matches(&mut host.dialog, &submap_reply(&body)));
     let step = host.step(Drive::ServerAck);
     if other_request {
         assert!(matches!(step.advance, Advance::Waiting));
@@ -869,6 +868,8 @@ async fn rejected_submap_reply_preserves_result(other_request: bool) {
             Some(ffxi_event::PendingTag::SendTag { .. })
         ));
     } else {
+        assert!(matches!(step.advance, Advance::Waiting), "case 2 yields");
+        let step = host.step(Drive::Tick(0.0));
         let Advance::Frame(frame) = step.advance else {
             panic!("accepted submap reply did not publish dialogue");
         };
@@ -876,14 +877,7 @@ async fn rejected_submap_reply_preserves_result(other_request: bool) {
         assert_eq!(host.dialog.pending_tag(), None);
     }
     for body in [&999u32.to_le_bytes()[..], &[1, 2, 3][..]] {
-        assert!(!server_ack_matches(
-            &mut host.dialog,
-            &framing::SubPacket {
-                opcode: map::s2c::REQSUBMAPNUM,
-                sequence: 0,
-                data: body,
-            }
-        ));
+        assert!(!server_ack_matches(&mut host.dialog, &submap_reply(body)));
     }
     let step = if other_request {
         assert!(matches!(
@@ -901,6 +895,9 @@ async fn rejected_submap_reply_preserves_result(other_request: bool) {
         assert!(matches!(dismissal.advance, Advance::Waiting));
         host.step(Drive::Tick(0.0))
     };
+    // The second case-2 read steps past and yields before the message.
+    assert!(matches!(step.advance, Advance::Waiting), "case 2 yields");
+    let step = host.step(Drive::Tick(0.0));
     let Advance::Frame(frame) = step.advance else {
         panic!("event did not continue after rejected submap reply");
     };
@@ -940,11 +937,7 @@ async fn submap_reply_cancellation_diagnostic_contract() {
     )
     .await;
     let body = 0u32.to_le_bytes();
-    let packet = framing::SubPacket {
-        opcode: map::s2c::REQSUBMAPNUM,
-        sequence: 0,
-        data: &body,
-    };
+    let packet = submap_reply(&body);
     assert!(server_ack_matches(&mut host.dialog, &packet));
     let step = host.step(Drive::ServerAck);
     let Advance::Ended { error, .. } = step.advance else {
