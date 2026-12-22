@@ -4,6 +4,7 @@ use kuluu_render::{InGameEntity, OperatorCamera, SceneState, Target};
 use kuluu_snapshot::EntityKind;
 
 use super::target_selection::model::{tab_cycle_order, CycleCamera};
+use super::target_selection::nearest::drawn_from;
 
 const MAX_ROWS: usize = 24;
 const INFO_LINES: usize = 1;
@@ -103,7 +104,7 @@ pub fn update_target_list_hud(
     scene: Res<SceneState>,
     target: Res<Target>,
     view_fov: Option<Res<kuluu_render::ViewFov>>,
-    cam_q: Query<&Transform, With<OperatorCamera>>,
+    cam_q: Query<(&Camera, &Transform), With<OperatorCamera>>,
     mut refresh: Local<f32>,
     mut info_q: Query<(&InfoLine, &mut Text, &mut TextColor), Without<TargetListRow>>,
     mut row_q: Query<(&TargetListRow, &mut Text, &mut TextColor, &mut Node), Without<InfoLine>>,
@@ -117,7 +118,7 @@ pub fn update_target_list_hud(
     }
     *refresh = 0.0;
 
-    let Ok(cam_t) = cam_q.single() else {
+    let Ok((camera, cam_t)) = cam_q.single() else {
         return;
     };
     let snap = &scene.snapshot;
@@ -136,10 +137,11 @@ pub fn update_target_list_hud(
         .map_or(kuluu_render::ViewFov::default().focal_length, |fov| {
             fov.focal_length
         });
+    let drawn = drawn_from(camera, cam_t);
     let order = tab_cycle_order(
         &snap.entities,
         snap.self_char_id,
-        &CycleCamera::new(cam_t, focal),
+        &CycleCamera::new(cam_t, focal, &drawn),
     );
 
     let info = build_info_lines(&order);

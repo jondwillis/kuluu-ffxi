@@ -103,24 +103,28 @@ const CYCLE_RANGE_YALMS: f32 = 50.0;
 const CYCLE_MAX_KEY_GAP: f32 = 3600.0;
 
 /// The camera a Tab step orders candidates from.
-#[derive(Debug, Clone, Copy)]
-pub struct CycleCamera {
+#[derive(Clone, Copy)]
+pub struct CycleCamera<'a> {
     /// World to camera view space. The camera looks down -Z, with +X to screen right.
     pub to_view: Affine3A,
     /// The zoom focal length in reference units: 350 by default, 242 to 900 with zoom.
     pub focal: f32,
+    /// Whether the reference draws an actor whose feet stand at a world point.
+    pub drawn: &'a dyn Fn(Vec3) -> bool,
 }
 
-impl CycleCamera {
-    pub fn new(camera_transform: &Transform, focal: f32) -> Self {
+impl<'a> CycleCamera<'a> {
+    pub fn new(camera_transform: &Transform, focal: f32, drawn: &'a dyn Fn(Vec3) -> bool) -> Self {
         Self {
             to_view: GlobalTransform::from(*camera_transform).affine().inverse(),
             focal,
+            drawn,
         }
     }
 
-    /// The left-to-right screen key of `world`. A point behind the camera keys
-    /// as if mirrored in front of it, and a depth under one yalm counts as one.
+    /// The left-to-right screen key of `world`. A depth under one yalm counts
+    /// as one. A current target behind the camera keys as if mirrored in front;
+    /// the reference ring never contains such an actor, so that case is unobserved.
     fn key(&self, world: Vec3) -> f32 {
         let view = self.to_view.transform_point3(world);
         self.focal * view.x / view.z.abs().max(1.0)
@@ -132,7 +136,8 @@ impl CycleCamera {
 }
 
 /// The Tab candidates with their screen keys, in roster order. Every actor kind
-/// counts, with no view cone: only the camera-eye range limits the set.
+/// counts. A candidate must be drawn and within range of the camera eye. The
+/// reference draws actors past the right screen edge, so those count too.
 fn keyed_candidates(
     entities: &[WireEntity],
     self_id: Option<u32>,
@@ -143,7 +148,11 @@ fn keyed_candidates(
         .filter(|e| Some(e.id) != self_id && e.is_cycle_candidate())
         .filter_map(|e| {
             let feet = kuluu_render::ffxi_to_bevy(e.pos);
-            camera.in_range(feet).then(|| (e.id, camera.key(feet)))
+            // The reference's Tab reaches the Mog House exit door from the room
+            // centre although it stands behind the default camera, between the
+            // Moogle and itself (docs/mog-house-exit-destinations-observations-20261215.json).
+            let shown = e.id == kuluu_snapshot::MH_DOOR_NPC_ID || (camera.drawn)(feet);
+            (shown && camera.in_range(feet)).then(|| (e.id, camera.key(feet)))
         })
         .collect()
 }
@@ -273,8 +282,14 @@ mod tests {
         actor(id, EntityKind::Mob, right, ahead)
     }
 
-    fn camera() -> CycleCamera {
-        CycleCamera::new(&Transform::IDENTITY, FOCAL)
+    /// Drawn like the reference: in front of the camera, out to 45 degrees on
+    /// the left and to the camera plane on the right.
+    fn drawn(p: Vec3) -> bool {
+        p.z < 0.0 && -p.x <= -p.z
+    }
+
+    fn camera() -> CycleCamera<'static> {
+        CycleCamera::new(&Transform::IDENTITY, FOCAL, &drawn)
     }
 
     fn step(entities: &[Entity], current: Option<u32>, direction: CycleDirection) -> Option<u32> {
@@ -337,9 +352,26 @@ mod tests {
     }
 
     #[test]
-    fn an_actor_behind_the_camera_keys_as_if_mirrored_in_front() {
+    fn an_actor_behind_the_camera_is_out_of_the_ring() {
         let entities = vec![mob(1, -2.0, 10.0), mob(2, 1.0, -10.0), mob(3, 2.0, 10.0)];
-        assert_eq!(walk(&entities, 1, CycleDirection::Forward, 2), vec![2, 3]);
+        assert_eq!(walk(&entities, 1, CycleDirection::Forward, 2), vec![3, 1]);
+    }
+
+    #[test]
+    fn the_mog_house_exit_door_is_in_the_ring_from_behind_the_camera() {
+        let door = mob(kuluu_snapshot::MH_DOOR_NPC_ID, 1.0, -3.0);
+        let entities = vec![mob(1, 0.0, 10.0), door];
+        assert_eq!(
+            step(&entities, Some(1), CycleDirection::Forward),
+            Some(kuluu_snapshot::MH_DOOR_NPC_ID)
+        );
+    }
+
+    #[test]
+    fn only_drawn_actors_are_in_the_ring() {
+        // Mob 2 is drawn far to the right; mob 3 is as far left and is not drawn.
+        let entities = vec![mob(1, 0.0, 10.0), mob(2, 10.0, 2.0), mob(3, -10.0, 2.0)];
+        assert_eq!(tab_cycle_order(&entities, None, &camera()), [1, 2]);
     }
 
     #[test]
@@ -350,7 +382,7 @@ mod tests {
 
     #[test]
     fn a_key_gap_of_3600_or_more_is_not_stepped() {
-        // Beside the camera the depth counts as one yalm: key 350 * 11 = 3850.
+        // Just in front of the camera the depth counts as one yalm: key 350 * 11 = 3850.
         let entities = vec![mob(1, 0.0, 10.0), mob(2, 11.0, 0.5)];
         assert_eq!(
             step(&entities, Some(1), CycleDirection::Forward),
@@ -386,7 +418,12 @@ mod tests {
     #[test]
     fn the_camera_pose_decides_the_order() {
         // Turned to face wire +x, the actor ahead of the old view is on the left.
-        let cam = CycleCamera::new(&Transform::IDENTITY.looking_to(Vec3::X, Vec3::Y), FOCAL);
+        let everywhere = |_: Vec3| true;
+        let cam = CycleCamera::new(
+            &Transform::IDENTITY.looking_to(Vec3::X, Vec3::Y),
+            FOCAL,
+            &everywhere,
+        );
         let entities = vec![mob(1, 10.0, 3.0), mob(2, 10.0, -3.0)];
         assert_eq!(tab_cycle_order(&entities, None, &cam), [1, 2]);
     }

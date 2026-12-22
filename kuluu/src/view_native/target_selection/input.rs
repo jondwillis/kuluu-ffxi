@@ -109,11 +109,12 @@ pub(crate) fn apply_target_request_system(
                         .map_or(kuluu_render::ViewFov::default().focal_length, |fov| {
                             fov.focal_length
                         });
+                    let drawn = nearest::drawn_from(camera, cam_t);
                     let next = tab_cycle_step(
                         &snapshot.entities,
                         snapshot.self_char_id,
                         target.id,
-                        &CycleCamera::new(cam_t, focal),
+                        &CycleCamera::new(cam_t, focal, &drawn),
                         *direction,
                         || {
                             nearest::nearest_in_view(
