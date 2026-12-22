@@ -6625,10 +6625,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 3 Elvaan M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r3/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6647,10 +6646,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 8 Galka: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r8/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6669,10 +6667,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 1 Hume M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r1/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6865,10 +6862,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a sword, great axe, staff or bow: death reaction and body removal (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Set to unverified 2026-12-21: the earlier match compared corpses with no weapon drawn in either client. With the fixed fixture the weapon on a corpse can differ (great sword, great katana, scythe: kuluu-next-w7r7.121). Sword, great axe, staff and bow corpses are not yet compared.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/{sword,axe,staff,bow}/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6887,10 +6883,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 2 Hume F: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r2/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6909,10 +6904,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 4 Elvaan F: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r4/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6931,10 +6925,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 5 Tarutaru M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r5/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6965,10 +6958,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 7 Mithra: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r7/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -7021,9 +7013,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 6 Tarutaru F: death reaction and corpse hold (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-race-locomotion-survey-8d0c-w36-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w36 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load above 100 during the run, so only clip presence is scored",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill."
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r6/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",

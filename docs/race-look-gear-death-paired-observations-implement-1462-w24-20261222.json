@@ -1,0 +1,207 @@
+{
+ "schema": "race-look-gear-death-paired/1",
+ "actor": "implement-1462-w24",
+ "recorded": "2026-12-22",
+ "bead": "kuluu-next-w7r7.121",
+ "setup": {
+  "server": "local slot 3, synthetic provider, not LSB-produced behaviour; Cirdas Caverns 270",
+  "reference": "baseline profile, --timing 30 FPS, pin 4cb22de1, game 30261102_0",
+  "kuluu": "source 5af36b6af, sha256 357e9dd9561eb128, baseline menu profile, --timing 30 FPS",
+  "spot": "mob setPos(-176.8,29.86,-314,128) on the 20.3 degree triangle; both players setPos(-181,30,-316.4) facing it; matched focal 422; cameras differ by about 20 px in screen offset",
+  "method": "synmob r<race>,<words>; setHP(0); motion_trace ded/cor per side, times relative to the first ded0 start; paired frames about 5 s and 9 s after the kill (held cor)"
+ },
+ "legs": [
+  {
+   "leg": "r1",
+   "race": 1,
+   "words": "1036,2005,3066,4066,5066,610c,7029",
+   "corpse": "sword 610c: hilt tip only by the right hand, blade under the floor; shield 7029 visible (both)",
+   "reference": {
+    "cor_start_s": 1.95,
+    "cor_end_s": 18.42,
+    "last_present_s": 18.38
+   },
+   "kuluu": {
+    "cor_start_s": 2.0,
+    "cor_end_s": 18.16,
+    "last_present_s": 18.07
+   }
+  },
+  {
+   "leg": "r2",
+   "race": 2,
+   "words": "1060,2024,3060,4060,5060,60b5,7000",
+   "corpse": "no weapon above the floor (both)",
+   "reference": {
+    "cor_start_s": 2.63,
+    "cor_end_s": 18.5,
+    "last_present_s": 18.46
+   },
+   "kuluu": {
+    "cor_start_s": 2.65,
+    "cor_end_s": 18.19,
+    "last_present_s": 18.12
+   }
+  },
+  {
+   "leg": "r3",
+   "race": 3,
+   "words": "1000,2026,3000,403a,503a,6108,701b",
+   "corpse": "sword and shield 701b visible (both)",
+   "reference": {
+    "cor_start_s": 1.41,
+    "cor_end_s": 18.5,
+    "last_present_s": 18.41
+   },
+   "kuluu": {
+    "cor_start_s": 1.42,
+    "cor_end_s": 18.11,
+    "last_present_s": 18.01
+   }
+  },
+  {
+   "leg": "r4",
+   "race": 4,
+   "words": "1019,2019,3019,4019,5019,606b,701c",
+   "corpse": "weapon 606b visible beside the hand (both)",
+   "reference": {
+    "cor_start_s": 2.28,
+    "cor_end_s": 18.28,
+    "last_present_s": 18.23
+   },
+   "kuluu": {
+    "cor_start_s": 2.24,
+    "cor_end_s": 18.38,
+    "last_present_s": 18.27
+   }
+  },
+  {
+   "leg": "r5",
+   "race": 5,
+   "words": "1014,2069,3069,4069,5069,6065,7028",
+   "corpse": "small shield visible (both)",
+   "reference": {
+    "cor_start_s": 1.11,
+    "cor_end_s": 18.22,
+    "last_present_s": 18.19
+   },
+   "kuluu": {
+    "cor_start_s": 1.2,
+    "cor_end_s": 18.6,
+    "last_present_s": 18.57
+   }
+  },
+  {
+   "leg": "r6",
+   "race": 6,
+   "words": "1034,206d,306d,406d,506d,611a,7023",
+   "corpse": "shield visible (both)",
+   "reference": {
+    "cor_start_s": 1.09,
+    "cor_end_s": 18.27,
+    "last_present_s": 18.23
+   },
+   "kuluu": {
+    "cor_start_s": 1.16,
+    "cor_end_s": 18.16,
+    "last_present_s": 18.12
+   }
+  },
+  {
+   "leg": "r7",
+   "race": 7,
+   "words": "1018,2018,3018,4015,5018,60b7,7024",
+   "corpse": "sword 60b7 and shield 7024 visible (both)",
+   "reference": {
+    "cor_start_s": 2.0,
+    "cor_end_s": 18.43,
+    "last_present_s": 18.4
+   },
+   "kuluu": {
+    "cor_start_s": 2.01,
+    "cor_end_s": 18.44,
+    "last_present_s": 18.38
+   }
+  },
+  {
+   "leg": "r8",
+   "race": 8,
+   "words": "103d,2024,303d,4010,5010,6075,7075",
+   "corpse": "both weapons 6075 and 7075 visible (both)",
+   "reference": {
+    "cor_start_s": 2.01,
+    "cor_end_s": 18.14,
+    "last_present_s": 18.1
+   },
+   "kuluu": {
+    "cor_start_s": 2.02,
+    "cor_end_s": 18.34,
+    "last_present_s": 18.3
+   }
+  },
+  {
+   "leg": "sword",
+   "race": 1,
+   "words": "1036,2005,3066,4066,5066,610c",
+   "corpse": "hilt tip only, blade under the floor (both)",
+   "reference": {
+    "cor_start_s": 1.92,
+    "cor_end_s": 18.16,
+    "last_present_s": 18.12
+   },
+   "kuluu": {
+    "cor_start_s": 2.02,
+    "cor_end_s": 18.41,
+    "last_present_s": 18.32
+   }
+  },
+  {
+   "leg": "axe",
+   "race": 1,
+   "words": "1036,2005,3066,4066,5066,605f",
+   "corpse": "axe head and part of the haft above the floor beside the hand (both)",
+   "reference": {
+    "cor_start_s": 1.93,
+    "cor_end_s": 18.21,
+    "last_present_s": 18.17
+   },
+   "kuluu": {
+    "cor_start_s": 1.93,
+    "cor_end_s": 18.16,
+    "last_present_s": 18.12
+   }
+  },
+  {
+   "leg": "staff",
+   "race": 1,
+   "words": "1036,2005,3066,4066,5066,6121",
+   "corpse": "one end of the staff above the floor (both)",
+   "reference": {
+    "cor_start_s": 1.93,
+    "cor_end_s": 18.77,
+    "last_present_s": 18.74
+   },
+   "kuluu": {
+    "cor_start_s": 1.95,
+    "cor_end_s": 18.56,
+    "last_present_s": 18.48
+   }
+  },
+  {
+   "leg": "bow",
+   "race": 1,
+   "words": "1036,2005,3066,4066,5066,0,0,8032",
+   "corpse": "no weapon drawn (both)",
+   "reference": {
+    "cor_start_s": 1.92,
+    "cor_end_s": 18.39,
+    "last_present_s": 18.35
+   },
+   "kuluu": {
+    "cor_start_s": 2.08,
+    "cor_end_s": 18.17,
+    "last_present_s": 18.05
+   }
+  }
+ ]
+}
