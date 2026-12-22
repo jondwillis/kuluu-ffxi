@@ -628,6 +628,9 @@ pub(super) fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
 /// removed." (survey g2, artifacts/parity-survey-61fc). A slot that holds
 /// nothing was not observed; Kuluu prints nothing and sends nothing.
 pub(super) fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
+    if let Some(refusal) = super::refuse_under_costume(ctx) {
+        return refusal;
+    }
     let parts = split_command_args(ctx.rest);
     let (slot_word, name) = match parts.as_slice() {
         [slot_word] => (slot_word, None),

@@ -3152,6 +3152,16 @@ fn handle_eventucoff(data: &[u8], event_tx: &EventSender) {
     }
 }
 
+/// Chat Attr bit 0: the speaker is a game master, whose name the reference tags `[GM]`.
+const CHAT_ATTR_GM: u8 = 0x01;
+/// Chat Attr bit 3: the text starts with a DAT message reference and five parameters.
+const CHAT_ATTR_MESSAGE_REF: u8 = 0x08;
+/// The shortest text a message-reference line can carry without overrunning the reference.
+const CHAT_MESSAGE_REF_MIN_TEXT: usize = 53;
+/// The reference shows at most this many text bytes of a chat packet (static survey
+/// survey-e1c4-xq, kuluu-next-1yjl.60).
+const CHAT_TEXT_CAP: usize = 150;
+
 fn decode_chat_std(
     data: &[u8],
     names: &impl ffxi_proto::autotranslate::NameResolver,
@@ -3165,12 +3175,24 @@ fn decode_chat_std(
     // text with no speaker attribution (used for unattributed NPC narration like
     // the Home Point description). Blank the sender so the HUD omits the prefix
     // (vendor/server/src/map/enums/chat_message_type.h CHAT_MESSAGE_TYPE MESSAGE_NS_SAY).
-    let sender = if is_no_speaker_chat_kind(kind) {
+    let attr = data[1];
+    let mut sender = if is_no_speaker_chat_kind(kind) {
         String::new()
     } else {
         trim_nul_string(&data[4..PREFIX])
     };
-    let mut text = decode_chat_text(&data[PREFIX..], names);
+    if attr & CHAT_ATTR_GM != 0 {
+        // The tag also keeps the speaker out of the blacklist match, as the reference does.
+        sender.insert_str(0, "[GM]");
+    }
+    let body = &data[PREFIX..];
+    // A message reference needs a full parameter block; the reference overruns on a shorter
+    // body (kuluu-next-axig), so Kuluu drops the line instead.
+    if attr & CHAT_ATTR_MESSAGE_REF != 0 && body.len() < CHAT_MESSAGE_REF_MIN_TEXT {
+        return None;
+    }
+    let body = &body[..body.len().min(CHAT_TEXT_CAP)];
+    let mut text = decode_chat_text(body, names);
     let channel = match chat_log_mode(kind) {
         Some(log_mode) => {
             // The server ends these lines with a newline; the log shows none.

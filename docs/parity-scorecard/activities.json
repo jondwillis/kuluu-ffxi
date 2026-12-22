@@ -139,11 +139,10 @@
   {
    "family": "activities",
    "scenario": "Harvest Festival: /equip and /item <t> are refused while the Costume effect is active ('That command cannot be performed while wearing a costume.')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-m6m8",
-   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json case D ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
-   "reason_class": "needs-fix",
-   "reason": "The reference refuses both commands with a mode 123 line and changes nothing. Kuluu equips normally under Costume and prints no refusal for /item. Reference behaviour with a client rule, so it must be matched.",
+   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json case D; artifacts/implement-3471-w238/chat_costume.json; kuluu-next-m6m8",
+   "reason": "Kuluu-only live check on a local slot, branch implement-3471-w238, against the stored reference case D: with Costume (127) added by GM, typed /equip head and /item <me> each printed the mode 123 line 'That command cannot be performed while wearing a costume.' and sent nothing. Unit test equip_and_item_refuse_under_the_costume_effect. Menu-driven equip and trade not covered.",
    "identity": "november"
   },
   {

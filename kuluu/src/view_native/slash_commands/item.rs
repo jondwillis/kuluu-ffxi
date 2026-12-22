@@ -45,6 +45,9 @@ impl Plugin for ItemActionDispatchPlugin {
 }
 
 fn parse_item(ctx: &SlashCtx) -> SlashOutcome {
+    if let Some(refusal) = super::refuse_under_costume(ctx) {
+        return refusal;
+    }
     let parts = split_command_args(ctx.rest);
     if parts.first().is_some_and(|word| word.parse::<u8>().is_ok()) {
         return parse_numeric_item(ctx, &parts);
