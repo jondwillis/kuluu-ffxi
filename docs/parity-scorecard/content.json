@@ -1677,11 +1677,10 @@
   {
    "family": "content",
    "scenario": "Al Zahbi siege cutscenes 12 and 13: chat mode of the event lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.91",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-20261203.json member A4 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the lines in event modes 150/152 (cs 12) and 151/190 (cs 13); Kuluu prints both on the say channel. Mode sets colour and filter routing, so it is behaviour, not presentation.",
+   "evidence": "artifacts/implement-1462-w11/cs13-ref.png, cs13-kuluu.png, cs12-kuluu-before-colour.png (Kuluu f1ee6b71d plus the mode 190 colour commit, local slot 2, 2026-12-22).",
+   "reason": "cs 12: both log the Syaid lines as event mode 152 (the reference also sends 150, drawn in neither log). cs 13: both draw the Hall of Binding lines as mode 190 in white.",
    "identity": "november"
   },
   {

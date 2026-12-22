@@ -2517,11 +2517,10 @@
   {
    "family": "npc",
    "scenario": "Rendezvous Point: fellow reply lines show the fellow name as speaker (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.98",
-   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 414 (survey-4ce9-w41, lock mixed2 leg A, pin 4cb22de, game 30261102_0, baseline)",
-   "reason_class": "needs-fix",
-   "reason": "Reference labels the fellow's level/style reply lines 'Beatrice'; Kuluu prints the same text with speaker '???'. Speaker identity is missing information, not presentation.",
+   "evidence": "Reference: docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 414. Kuluu f1ee6b71d: artifacts/implement-1462-w11/rp-fellow-you-called.png, rp-fellow-level.png, rp-chat-kuluu.txt (synthetic overlay, local slot 2, 2026-12-22).",
+   "reason": "Both label the fellow reply lines Beatrice.",
    "identity": "november"
   },
   {
