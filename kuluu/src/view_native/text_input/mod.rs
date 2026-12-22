@@ -124,7 +124,9 @@ pub mod view_house;
 use menu::{confirm_menu_at_cursor, handle_menu_key};
 use provider_menu::ProviderMenuBridge;
 
+mod attack_key;
 mod slash_apply;
+pub(crate) use attack_key::AttackKeyPlugin;
 pub(crate) use slash_apply::apply_core_outcomes;
 use slash_apply::apply_slash_outcome;
 pub(crate) use slash_apply::features::{apply_movement_outcomes, apply_status_menu_outcomes};
