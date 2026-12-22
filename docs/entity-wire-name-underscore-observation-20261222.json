@@ -1,0 +1,25 @@
+{
+  "bead": "kuluu-next-gwfn",
+  "date": "2026-12-22",
+  "method": "Paired trial on a local synthetic server (slot 1, West Ronfaure, !synnpcfight fixture plus !mobhere 17186877). The raw name passed to entity_display_name was logged by a temporary trace that is not committed.",
+  "reference_pin": "4cb22de baseline, game 30261102_0",
+  "entities": [
+    {
+      "entity": "Synth_Soldier / Synth_Funguar (dynamic synthetic ids)",
+      "wire_0x00E_name_bytes": "53 79 6e 74 68 5f 53 6f 6c 64 69 65 72 (Synth_Soldier); 53 79 6e 74 68 5f 46 75 6e 67 75 61 72 (Synth_Funguar)",
+      "reference_nameplate": "Synth_Soldier / Synth_Funguar (artifacts/implement-3471-w236/y8_ref.png)",
+      "reference_chat": "The Synth_Funguar scores a critical hit! (y8_ref.png; ref_chat_s44.json)",
+      "kuluu_before": "Synth Soldier / Synth Funguar (y6_kuluu.png, build 4bf93f87a)",
+      "kuluu_after": "Synth_Soldier / Synth_Funguar in scene names and chat ('The Synth_Soldier hits the Synth_Funguar for 2 points of damage.'); frame artifacts/implement-3471-w236/g2_kuluu.png, build = this commit"
+    },
+    {
+      "entity": "Forest Hare (zone mob 17186877 in the zone name table, spawned with !mobhere)",
+      "wire_0x00E_name_bytes": "none: the 0x00E carried no name; the zone table gave 'Forest Hare' with spaces, 46 6f 72 65 73 74 20 48 61 72 65",
+      "reference_nameplate": "Forest Hare (state --scene entity name)",
+      "kuluu_before": "Forest Hare",
+      "kuluu_after": "Not re-measured after the change; the unit test covers the zone-table path."
+    }
+  ],
+  "rule": "A name carried on the wire is shown verbatim. A name taken from the zone name table is shown as the table gives it, with spaces.",
+  "unobserved": "Charmed-pet rename (0x067) and pet sync (0x068) wire names, party names and wide scan names keep the existing conversion until a trial covers them."
+}
