@@ -1,0 +1,10 @@
+{
+ "bead": "kuluu-next-vxne.62",
+ "actor": "implement-1462-w12",
+ "date": "2026-12-22",
+ "kind": "Kuluu half only. Reference half reused from docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json cell log-all-relations.",
+ "identity": "Kuluu main 68297b66f, target/debug/kuluu sha256 9283ec354d76, run-client --menu-profile baseline, local synthetic slot 0 (Mac mini), West Ronfaure. K Surveynat (observer), H Lobbyrone headless. !synpvp 0x028 actions are synthetic provider (not LSB-produced behaviour). Non-party.",
+ "result": "Damage Display Log (--config-set damage_display=0): 'Lobbyrone hits Surveynat for 7 points of damage.' (mode 28), 'misses' (29), 'Surveynat hits Lobbyrone' (20) and 'misses' (21) drawn; no number or Miss! popup over either victim, with the partner stacked and with the partner 5 yalms ahead. Positive control Damage Display Both (damage_display=1): red 7 and Miss! popups over the victim in the same scene.",
+ "verdict": "matched",
+ "evidence": "artifacts/implement-1462-w12/vxne62/"
+}
