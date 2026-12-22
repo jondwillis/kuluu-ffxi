@@ -273,6 +273,7 @@ pub use self_chat::*;
 // v180: SceneSnapshot.party_status_effects - the other members' status icons (s2c 0x076).
 // v181: SceneSnapshot.self_conflict - the Petra count of 0x0E6 and the Gate Breach bit of 0x037.
 // v182: ViewerEvent::ActionStarted.first_resolution - mob skill `dami` switches branch on it.
+// ViewerEvent::PartyCallCue.kind and .sender - call tags pulse the controller.
 pub const PROTOCOL_VERSION: u32 = 182;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
@@ -284,18 +285,32 @@ pub const MAX_STATUS_TIMER_SECS: u32 = 100 * 3600;
 /// The highest `<callN>` number that names a sound.
 pub const PARTY_CALL_MAX_VARIANT: u8 = 21;
 
-/// The sound variant of the first call token in a party chat line: `<call>` and
-/// `<call0>` are 0, `<callN>` is N up to [`PARTY_CALL_MAX_VARIANT`]. `<scall>`
-/// and `<ncall>` forms are equal to `<call>` ones. The token stays in the text.
-pub fn party_call_variant(text: &str) -> Option<u8> {
+/// Which form a party line's call token takes. All three play the call sound; they differ in
+/// the controller pulse.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PartyCallKind {
+    /// `<callN>`: pulses the controller.
+    Call,
+    /// `<ncallN>`: pulses when the sender is the player or within 4 yalms.
+    Near,
+    /// `<scallN>`: never pulses.
+    Silent,
+}
+
+/// The variant and form of the first call token in a party chat line: `<call>`
+/// and `<call0>` are 0, `<callN>` is N up to [`PARTY_CALL_MAX_VARIANT`], with
+/// the `<scall>` and `<ncall>` forms alike. The token stays in the text.
+pub fn party_call_token(text: &str) -> Option<(u8, PartyCallKind)> {
     text.split('<').skip(1).find_map(|rest| {
         let (token, _) = rest.split_once('>')?;
-        let number = token
-            .strip_prefix(['s', 'n'])
-            .unwrap_or(token)
-            .strip_prefix("call")?;
+        let (kind, token) = match token.split_at_checked(1) {
+            Some(("s", rest)) => (PartyCallKind::Silent, rest),
+            Some(("n", rest)) => (PartyCallKind::Near, rest),
+            _ => (PartyCallKind::Call, token),
+        };
+        let number = token.strip_prefix("call")?;
         if number.is_empty() {
-            return Some(0);
+            return Some((0, kind));
         }
         let canonical = number.bytes().all(|b| b.is_ascii_digit())
             && (number == "0" || !number.starts_with('0'));
@@ -303,7 +318,13 @@ pub fn party_call_variant(text: &str) -> Option<u8> {
             .parse()
             .ok()
             .filter(|n| canonical && *n <= PARTY_CALL_MAX_VARIANT)
+            .map(|n| (n, kind))
     })
+}
+
+/// The sound variant of [`party_call_token`].
+pub fn party_call_variant(text: &str) -> Option<u8> {
+    party_call_token(text).map(|(variant, _)| variant)
 }
 
 /// Legacy server-declared hide-name flag; overhead labels use their own presentation policy.
@@ -4781,9 +4802,11 @@ pub enum ViewerEvent {
     /// A multiple-choice prompt for the GM tell window (s2c 0x017 kind 0x0C).
     GmTellPrompt(GmTellPrompt),
     /// A party chat line from another player carried a call token.
-    /// `variant` is [`party_call_variant`]'s answer.
+    /// `variant` and `kind` are [`party_call_token`]'s answer.
     PartyCallCue {
         variant: u8,
+        kind: PartyCallKind,
+        sender: String,
     },
 }
 

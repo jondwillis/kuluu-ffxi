@@ -598,7 +598,15 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         AgentEvent::TellReceived { from, text } => {
             Some(wire::ViewerEvent::TellReceived { from, text })
         }
-        AgentEvent::PartyCallCue { variant } => Some(wire::ViewerEvent::PartyCallCue { variant }),
+        AgentEvent::PartyCallCue {
+            variant,
+            kind,
+            sender,
+        } => Some(wire::ViewerEvent::PartyCallCue {
+            variant,
+            kind,
+            sender,
+        }),
         AgentEvent::Reconnected { downtime_ms } => {
             Some(wire::ViewerEvent::Reconnected { downtime_ms })
         }
