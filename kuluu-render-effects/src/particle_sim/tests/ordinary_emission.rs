@@ -357,3 +357,25 @@ fn a_rate_track_still_needs_the_item_tier() {
     };
     assert!(OrdinaryEmission::for_scheduled_stage(&def, *b"ahy0", *b"brd_", 15, None).is_none());
 }
+
+// The white-magic casting generator `eis4`/`ge42` (stage 50, period 10): the reference bursts five
+// times. A live client steps by a little under or over two frames, which must not add the burst due
+// on the window's last frame; an odd window keeps the burst due on it.
+#[test]
+fn a_fractional_frame_step_bursts_as_the_whole_tick_reference_does() {
+    for delta in [1.9f32, 1.999, 2.0, 2.001, 2.1] {
+        for (duration, period, expected) in [(50, 10.0, 5), (15, 15.0, 2)] {
+            let def = ordinary_def(85.0, period);
+            let mut g = live(def, OrdinaryEmission::window(duration, false));
+            g.emission = EmissionClock::Ordinary(
+                OrdinaryEmission::for_scheduled_stage(&def, *b"ge42", *b"eis4", duration, None)
+                    .expect("a routine stage without a rate track qualifies"),
+            );
+            assert_eq!(
+                bursts(&mut g, delta, 40).iter().sum::<u32>(),
+                expected,
+                "delta {delta}, duration {duration}, period {period}"
+            );
+        }
+    }
+}

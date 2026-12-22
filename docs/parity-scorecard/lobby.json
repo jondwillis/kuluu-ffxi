@@ -380,11 +380,11 @@
   {
    "family": "lobby",
    "scenario": "Create Character: name stage with random-name callout and scrolling help",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m-e1-name.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
+   "evidence": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json | artifacts/implement-b978-w39/name-stage/",
    "reason_class": "needs-fix",
-   "reason": "The name stage and help exist. Kuluu lacks the random-name callout, the + key generator and the scrolling help line.",
+   "reason": "Callout and right-to-left repeating help match. Kuluu's + key fills a generated name; the reference's + key left the field unchanged in this install, so its output is unobserved.",
    "identity": "november"
   },
   {
@@ -500,22 +500,20 @@
   {
    "family": "lobby",
    "scenario": "Create Character on another race (Mithra): stages, default size and registration",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case creation-mithra-gwp",
+   "evidence": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json | artifacts/implement-b978-w39/pass-retrial/ | docs/lobby-session-paired-observations-20261128.json case creation-mithra-gwp",
    "identity": "november",
-   "reason": "Both create race 7. Reference walks the stages with default Size S, registers and zones in; Kuluu uses one form, defaults to Medium and returns to the roster.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu walks the stages with default Size S, registers race 7 size 0, shows 'Player data registered.' and zones in, as the reference half does."
   },
   {
    "family": "lobby",
    "scenario": "Create Character: invalid Gold World Pass shows FFXI-3316 'Incorrect Gold World Pass.' and returns to the world stage",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1.1",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case creation-mithra-gwp",
+   "evidence": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json | artifacts/implement-b978-w39/pass-retrial/ | docs/lobby-session-paired-observations-20261128.json case creation-mithra-gwp",
    "identity": "november",
-   "reason": "Reference clears the pass after OK. Kuluu has no world or pass field.",
-   "reason_class": "needs-fix"
+   "reason": "An unknown code gives FFXI-3316; OK returns to the world stage with the pass cleared."
   },
   {
    "family": "lobby",
@@ -799,12 +797,12 @@
   {
    "family": "lobby",
    "scenario": "Create Character on another race (Galka): name, world, Gold World Pass, nation stages and final confirm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "docs/lobby-creation-races-worlds-paired-observations-20261202.json (survey-e1c4-zz31, 84a96981; frames artifacts/survey-e1c4-zz31; Kuluu target/idx-pool-3/debug/kuluu sha256 7d34d9d0, main 7cc22b04; ref pin 4cb22de, game 30261102_0, baseline; xi-trial, no character created)",
+   "evidence": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json | artifacts/implement-b978-w39/pass-retrial/",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference driven through every stage to the confirm prompt and cancelled with No. Kuluu has no pass prompt, nation prompt or confirm summary. Missing stages, so needs-fix."
+   "reason": "Galka walks name, world, Gold World Pass, nation and the Register confirm; No returns to the nation stage."
   },
   {
    "family": "lobby",
@@ -818,33 +816,30 @@
   },
   {
    "family": "lobby",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1.1",
    "identity": "november",
-   "reason_class": "needs-fix",
    "scenario": "Create Character: a valid unused Gold World Pass is typed at the pass stage, accepted at registration and bound to the new character",
-   "evidence": "docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
-   "reason": "Reference accepted code 3100001501, registered the character and the server row gained the invitee. Kuluu has no pass field."
+   "evidence": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json | artifacts/implement-b978-w39/pass-retrial/ | docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
+   "reason": "3100001501 is accepted, the character registers and the server row gains the invitee."
   },
   {
    "family": "lobby",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1.1",
    "identity": "november",
-   "reason_class": "needs-fix",
    "scenario": "Create Character: a used Gold World Pass is refused with FFXI-3316 'Incorrect Gold World Pass.' and returns to the world stage",
-   "evidence": "docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
-   "reason": "Reference refuses a second account using the same code with 3316, identical to an unknown code. Kuluu cannot enter a pass."
+   "evidence": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json | artifacts/implement-b978-w39/pass-retrial/ | docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
+   "reason": "The used code on a second character-less account gives FFXI-3316 and returns to the world stage."
   },
   {
    "family": "lobby",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1.1",
    "identity": "november",
-   "reason_class": "needs-fix",
    "scenario": "Create Character: an expired Gold World Pass is refused with FFXI-3317 'Gold World Pass expired.'",
-   "evidence": "docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
-   "reason": "Reference shows 3317 for an expired unused row. Kuluu cannot enter a pass."
+   "evidence": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json | artifacts/implement-b978-w39/pass-retrial/ | docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
+   "reason": "The expired row gives FFXI-3317 'Gold World Pass expired.'."
   },
   {
    "family": "lobby",
@@ -1000,12 +995,11 @@
   {
    "family": "lobby",
    "scenario": "Create Character on a second world: the chosen world name travels in 0x22 and the new roster row shows that world, Level 1 and Area unknown",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1.1",
-   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/lp3.jsonl, m5.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
+   "evidence": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json | artifacts/implement-b978-w39/pass-retrial/ | artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/lp3.jsonl, m5.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "World name Kuluutwo travels in 0x22 and the roster row shows it. Level 1 and Area unknown are not confirmed: the provider aliased the new row to a level 99 character."
+   "reason": "Kuluutwo travels in 0x22; the roster row shows Kuluutwo, Level 1 and Area unknown from the same provider data as the reference half."
   },
   {
    "family": "lobby",

@@ -21,7 +21,8 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
 use ffxi_dat::particle_gen::{
-    KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, TransformSlot,
+    KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, PointPick,
+    TransformSlot,
 };
 use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
 use ffxi_dat::ChunkKind;
@@ -674,6 +675,8 @@ struct GeneratorTracks {
         std::sync::Arc<ffxi_dat::vehicle::Spline>,
         Option<KeyFrameTrack>,
     )>,
+    // The points sec2 0x4E / 0x4F spawn elements on (`with_point_spawn`).
+    spawn_points: Option<std::sync::Arc<[[f32; 3]]>>,
     // sec2 0x24..0x26 rotation tracks, armed per axis by sec3 0x12..0x14: each frame the
     // sample at life progress replaces that rotation axis outright.
     rotation: [Option<KeyFrameTrack>; 3],
@@ -724,6 +727,7 @@ impl GeneratorTracks {
             })
         };
         GeneratorTracks {
+            spawn_points: None,
             weights: std::array::from_fn(|i| {
                 def.weight_updaters[i]
                     .then(|| {
@@ -773,6 +777,30 @@ impl GeneratorTracks {
             }),
             emission_rate: resolve(def.emission_rate_track),
         }
+    }
+
+    // The list often ships only in the global effect DAT (Clarion Call's `sann` is in
+    // ROM/0/0.DAT), so `shared` is that tier even where the keyframes resolve without it.
+    fn with_point_spawn(
+        mut self,
+        def: &ParticleGeneratorDef,
+        def_dir: [u8; 4],
+        assets: &ActionAssets,
+        shared: Option<&ActionAssets>,
+    ) -> Self {
+        self.spawn_points = def.point_spawn.and_then(|spawn| {
+            let tiers = std::iter::once(assets).chain(shared);
+            tiers
+                .clone()
+                .find_map(|tier| tier.point_sets.get(&(def_dir, spawn.list)))
+                .or_else(|| {
+                    tiers
+                        .clone()
+                        .find_map(|tier| tier.point_sets_by_name.get(&spawn.list))
+                })
+                .cloned()
+        });
+        self
     }
 }
 
@@ -1094,6 +1122,8 @@ impl OrdinaryEmission {
 // The window is checked against the pre-update age, and its end is exclusive. The countdown
 // drains only while strictly negative. Each update's drain also stops when a budget, which
 // starts at the full window and loses one period per burst, reaches the pre-update age.
+// The reference ages in whole ticks, so a burst due on the window's last frame is judged at the
+// tick boundary at or before it. A fractional frame step would add a burst there.
 fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
     let window = g.emit_window_frames;
     if g.stopped || pre_age >= window {
@@ -1105,16 +1135,20 @@ fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
         return;
     };
     clock.sample_rate((pre_age / window).min(1.0));
+    let tick = frames.round().clamp(1.0, ORDINARY_COUNTDOWN_CAP_FRAMES);
+    let mut due = pre_age + clock.countdown;
     clock.countdown -= frames.min(ORDINARY_COUNTDOWN_CAP_FRAMES);
     let mut budget = window;
     while clock.countdown < 0.0 {
         // A culled update skips its bursts but still advances the countdown and budget.
-        if !g.emit_culled {
+        let reference_age = (due.round() / tick).floor() * tick;
+        if !g.emit_culled && reference_age < window {
             for _ in 0..=clock.count {
                 emit_ordinary(g);
             }
         }
         clock.countdown += clock.period;
+        due += clock.period;
         budget -= clock.period;
         if budget <= pre_age {
             break;
@@ -2642,7 +2676,12 @@ pub fn spawn_particle_generators(
             start_stage: Some(message.id),
             ..LiveGenerator::new(
                 def,
-                GeneratorTracks::resolve(&def, def_dir, assets, None),
+                GeneratorTracks::resolve(&def, def_dir, assets, None).with_point_spawn(
+                    &def,
+                    def_dir,
+                    assets,
+                    global.as_ref().map(|g| &g.assets),
+                ),
                 template,
                 sprite_frames,
                 draw_path,
@@ -2699,7 +2738,8 @@ pub fn spawn_particle_generators(
             linked.setup_position = Vec3::from_array(linked_def.base_position);
             linked.orientation = particle_orientation(&linked_def);
             // .agents/skills/retail-observe/references/2026-10-04-immediate-generator-bindings.md Supported rule.
-            linked.tracks = GeneratorTracks::resolve(&linked_def, dir, assets, None);
+            linked.tracks = GeneratorTracks::resolve(&linked_def, dir, assets, None)
+                .with_point_spawn(&linked_def, dir, assets, global.as_ref().map(|g| &g.assets));
             linked.child_factories = resolve_child_factories(
                 &linked_def,
                 assets,
@@ -3282,7 +3322,12 @@ fn spawn_zone_generator(
         }),
         ..LiveGenerator::new(
             def,
-            GeneratorTracks::resolve(&def, opts.directory, assets, global),
+            GeneratorTracks::resolve(&def, opts.directory, assets, global).with_point_spawn(
+                &def,
+                opts.directory,
+                assets,
+                global,
+            ),
             template,
             sprite_frames,
             draw_path,
@@ -4204,7 +4249,8 @@ fn resolve_child_bindings(
                 sprite_frames,
                 mat,
                 draw_path,
-                tracks: GeneratorTracks::resolve(child_def, child_dir, tier, None),
+                tracks: GeneratorTracks::resolve(child_def, child_dir, tier, None)
+                    .with_point_spawn(child_def, child_dir, tier, global),
             })),
         });
     }
@@ -4795,6 +4841,27 @@ fn initial_scale_velocity(
     (scale_vel, scale_z_vel)
 }
 
+// The sec2 0x4E / 0x4F offset of the next element, in the frame `Particle::pos` holds. A camera
+// frame point is turned by the camera and taken out of the attach frame, as the reference
+// cancels the element matrix (docs/point-list-spawn-observations-20261222.json).
+fn point_spawn_offset(g: &mut LiveGenerator) -> Vec3 {
+    let (Some(spawn), Some(points)) = (g.def.point_spawn, &g.tracks.spawn_points) else {
+        return Vec3::ZERO;
+    };
+    let index = match spawn.pick {
+        PointPick::Counted => g.elements_emitted as usize % points.len(),
+        PointPick::Random => {
+            ((next_unit(&mut g.emit_rng) * points.len() as f32) as usize).min(points.len() - 1)
+        }
+    };
+    let point = Vec3::from_array(points[index]);
+    if spawn.camera_frame {
+        g.frame_rot.inverse() * (g.actor_rot.inverse() * (g.cam_view * point))
+    } else {
+        point * g.vel_basis
+    }
+}
+
 fn emit(g: &mut LiveGenerator, life_frames: f32) {
     // A batched sheet element skips the 0x06 spread but keeps the 0x07 one (FFXiMain.dll
     // 30261102_0 ElemGenerate VA 0x10051EA4 and 0x10051F53); its sub-particles carry the rest.
@@ -4836,6 +4903,11 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
             offset
         };
     }
+    let point_offset = if batched {
+        Vec3::ZERO
+    } else {
+        point_spawn_offset(g)
+    };
     g.elements_emitted += 1;
     let mut pos = (g.setup_position + pos_local) * g.vel_basis;
     // 0x03 VelocityVarianceSetup: a uniform [-v, v] draw per axis on top of the 0x02 base
@@ -5019,6 +5091,9 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
             scale = a.scale;
         }
     }
+    // Every shipped 0x4E / 0x4F record follows the spread, velocity and parent-copy records, so
+    // the point moves the element after all of them and steers no velocity.
+    pos += point_offset;
     let id = g.next_particle_id;
     g.next_particle_id += 1;
     // research/xim ParticleInitializers.kt ChildGeneratorSetup — each
@@ -6642,6 +6717,8 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod ordinary_emission;
     #[cfg(not(target_arch = "wasm32"))]
+    mod point_spawn;
+    #[cfg(not(target_arch = "wasm32"))]
     mod position_track;
     #[cfg(not(target_arch = "wasm32"))]
     mod routine_auto_run;
@@ -6834,8 +6911,7 @@ mod tests {
             velocity_rotation_updater: false,
             weather_weighted: false,
             random_velocity: None,
-            fixed_point_position_variance: None,
-            fixed_point_position_variance_2: None,
+            point_spawn: None,
             child_generator_2: None,
             child_generator_3: None,
             emit_child_id: None,
