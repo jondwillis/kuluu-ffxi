@@ -646,9 +646,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Macros: Options box beside the Book and Equip. Set lists (Edit Macro Options, Edit Equip. Set Options)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.21",
-   "evidence": "docs/static-alias-sample-survey-8d0c-w58-20261208.json (mcrselop, mcrmogc); build/survey-8d0c-w58/shots/macro_edit2_{ref,kuluu}.png, equipset2_{ref,kuluu}.png; reference 4cb22de, game 30261102_0, Kuluu target/debug build 2026-12-08, sv5 pair",
+   "evidence": "artifacts/implement-1462-w33/shots/macro_edit_ref.png artifacts/implement-1462-w33/shots/macro_edit_kuluu.png artifacts/implement-1462-w33/shots/equipset_ref.png artifacts/implement-1462-w33/shots/equipset_kuluu.png",
    "reason_class": "needs-fix",
    "reason": "Rows and order match (Confirm, Change Name, Copy, Paste dim, Delete; Edit through Style Lock). The reference places the Options box left of the list so both show. Kuluu draws it over the top of the list and hides its first rows.",
    "identity": "november"

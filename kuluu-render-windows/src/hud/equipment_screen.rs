@@ -1856,6 +1856,57 @@ mod tests {
         );
     }
 
+    /// A level 21 Warrior keeps the above-level and other-job weapons in the
+    /// Main list, greyed (reference observation, kuluu-next-da43).
+    #[test]
+    fn main_slot_list_keeps_items_the_job_cannot_equip() {
+        use kuluu_snapshot::{ContainerView, InventoryItem};
+        let item = |index, item_no| InventoryItem {
+            container: 0,
+            index,
+            item_no,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+            bazaar_price: 0,
+        };
+        let snap = kuluu_snapshot::SceneSnapshot {
+            received_clistatus_jobs: Some(kuluu_snapshot::CliStatusJobContext {
+                main_job: 1,
+                main_level: 21,
+                sub_job: 3,
+                sub_level: 10,
+            }),
+            containers: vec![ContainerView {
+                id: 0,
+                capacity: 30,
+                items: vec![
+                    item(1, 18924),
+                    item(2, 17465),
+                    item(3, 16509),
+                    item(4, 20505),
+                ],
+            }],
+            ..default()
+        };
+        let rows = equipment_storage_rows(&snap, &default(), false, 0, None, None);
+        let got: Vec<(u16, bool)> = rows.iter().map(|r| (r.item_no, r.equippable)).collect();
+        assert_eq!(
+            got,
+            [
+                (16509, true),
+                (17465, false),
+                (18924, false),
+                (20505, false)
+            ],
+            "without the install's item table the rows stay in id order"
+        );
+    }
+
     #[test]
     fn ammo_slot_and_list_rows_show_stack_counts() {
         use crate::hud::menu::DynamicMenu;
