@@ -696,11 +696,13 @@ const OTHERS_DAMAGE_COLOR: Color = Color::srgb_u8(255, 241, 253);
 const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
 
 /// The glyph level of mode 161, which the reference adds to the log
-/// background. Its glyph cores less the background beside them measure 130 to
-/// 139 in each channel, centred near 135, over backgrounds from (25,23,31) to
-/// (46,43,75) (artifacts/survey-8409-n/ref/t01-tallystart.png and
-/// t02-control.png, artifacts/parity-survey-20261111/ref-sh69/kox8.png).
-const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(136, 136, 136);
+/// background, inferred as 128. Its glyph cores less the background beside
+/// them measure 130 to 139 in each channel, centred near 135, over backgrounds
+/// from (25,23,31) to (46,43,75) (artifacts/survey-8409-n/ref/t01-tallystart.png
+/// and t02-control.png, artifacts/parity-survey-20261111/ref-sh69/kox8.png).
+/// The same measurement reads about 6 above the level Kuluu adds
+/// (artifacts/implement-1462/b6/conq_kuluu.png).
+const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(128, 128, 128);
 
 /// The event message that holds for input. Its newest matching log line ends
 /// with [`PROMPT_MARKER`]; the chat log is the marker's only owner. The event
@@ -4872,9 +4874,9 @@ mod tests {
         });
         assert_eq!(
             lit_base(&line, None, true).map(|base| base.tint.0),
-            Some([136, 136, 136])
+            Some([128, 128, 128])
         );
-        assert_eq!(line_base(&line, None), Color::srgb_u8(176, 175, 189));
+        assert_eq!(line_base(&line, None), Color::srgb_u8(168, 167, 181));
         let white = line_on(ChatChannel::GameMessage { log_mode: None });
         assert!(lit_base(&white, None, true).is_none());
     }
